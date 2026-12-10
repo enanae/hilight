@@ -50,4 +50,15 @@ describe("every place of a phrase, for its page's Context (Ane, 10 Dec)", () => 
     ]);
     expect(await timesInBook(book, 'es', phrase, formOf)).toBe(places.length);
   });
+
+  it('says where each place is for Open in book: its first word and how many of that word come before it in the section', async () => {
+    const book = bookOf([['Llena de gente. La casa estaba llena de flores.', 'Otra vez llena de agua.'], ['Llena de luz.']]);
+    const places = (await placesInBook(book, 'es', row(['llena', 'de']), formOf))!;
+    expect(places.map((p) => [p.sectionIndex, p.word, p.nth])).toEqual([
+      [0, 'llena', 0],
+      [0, 'llena', 1],
+      [0, 'llena', 2],
+      [1, 'llena', 0],
+    ]);
+  });
 });

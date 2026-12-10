@@ -25,6 +25,7 @@ import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
 import { PhraseSimilar } from './PhraseSimilar';
 import { ContextSentence } from './ContextSentence';
+import type { Place } from './open-in-book';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
@@ -48,6 +49,8 @@ export function PhraseView(props: {
   chapterOf: ChapterNamer | null;
   /** The last row's label: Back to the book when the phrase was opened from the book (Ane, 10 Dec). */
   backLabel?: string;
+  /** Opens the book at a place of the phrase, as Open in book does for a word's sentence. */
+  onReadThere(place: Place): void;
 }): JSX.Element {
   const { row } = props;
   const [tab, setTab] = useState<PhraseTab>('context');
@@ -70,7 +73,7 @@ export function PhraseView(props: {
         <>
           {/* A phrase not saved yet has no note: a note is kept with a saved phrase. */}
           {props.onForget !== null && <PhraseNoteTop row={row} />}
-          <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
+          <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} onReadThere={props.onReadThere} />
         </>
       ) : tab === 'similar' ? (
         <PhraseSimilar row={row} form={props.form} book={props.book} />
@@ -135,7 +138,7 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
  * "see all 44 instances of it"): the same places the phrase panel counts, so the count and this list agree. Without
  * the book, or while it is read, the sentence the phrase was saved from.
  */
-function PhraseContext({ row, book, chapterOf }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null }): JSX.Element {
+function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
   const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
   // The sentences open, as on a word's Context: the first at first; a tap opens or closes one.
@@ -172,6 +175,7 @@ function PhraseContext({ row, book, chapterOf }: { row: SavedPhrase; book: Book 
                     open={open.has(first + i)}
                     language={row.language}
                     onToggle={() => toggle(first + i)}
+                    onReadThere={() => onReadThere(place)}
                     class="vt-phrase-place"
                   >
                     {place.sentence.slice(0, place.start)}
