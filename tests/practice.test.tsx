@@ -1127,7 +1127,7 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     await start();
     await answer(true);
     expect(vocabulary.level('es', 'casa')).toBe(3);
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Previous card' })));
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^(Previous card|Back to casa)/ })));
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(records('es').casa).toBeUndefined();
   });
