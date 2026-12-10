@@ -625,6 +625,24 @@ export function DefinitionPopup() {
   // Whatever grows the sheet (a sentence's translation, a longer definition arriving, a note), it is measured again
   // and the word kept clear above it: the word and its line stay in view while the panel is open (Ane, 10 Dec). Not
   // every growth renders this component (Translate the sentence grows the line inside it), so its size is watched.
+  /** The sheet's spring to a new height while it runs, and the placement it was going to. */
+  const running = useRef<{ animation: Animation; placed: string } | null>(null);
+  // Placed again while the spring runs (Fix opened: its list, once drawn, sizes the page anew), the spring goes on
+  // from where it has got to towards the new height. Before, it ran to the old height and the sheet then jumped by the
+  // difference (frame by frame, 10 Dec: Fix rose to 487 px, then dropped to 406 px).
+  useLayoutEffect(() => {
+    const run = running.current;
+    const el = element.current;
+    if (!run || !el || !placement?.sheet) return;
+    if (JSON.stringify(placement) === run.placed) return;
+    const box = el.getBoundingClientRect();
+    const shift = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42;
+    run.animation.onfinish = run.animation.oncancel = null;
+    run.animation.cancel();
+    running.current = null;
+    delete el.dataset.settling;
+    settleFrom.current = { height: box.height, shift, speed: 0 };
+  });
   // A change of height animated from where it started.
   useLayoutEffect(() => {
     const el = element.current;
@@ -646,7 +664,9 @@ export function DefinitionPopup() {
     // While it settles, what does not fit in it yet is hidden (reading-screen.css).
     el.dataset.settling = '';
     const settling = el.animate(frames, { duration });
+    running.current = { animation: settling, placed: JSON.stringify(placement) };
     settling.onfinish = settling.oncancel = () => {
+      if (running.current?.animation === settling) running.current = null;
       delete el.dataset.settling;
       latestMeasure.current();
     };
