@@ -132,7 +132,7 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   await desk.key('Escape');
   await desk.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closes the panel' });
 
-  // On a touch screen on a phone: Fix, a tool inside the tab with the levels still there, and back.
+  // On a touch screen on a phone: Fix, a tool inside Fix's own step, and back.
   const phone = await openBook(ctx, PHONE);
   await define(phone, 'casa');
   await openOutlineTool(phone);
@@ -142,8 +142,8 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
     levels: document.querySelector('.hl-popup .level-band') !== null,
     tab: document.querySelector('.hl-popup .word-panel-tabs [aria-selected="true"]')?.textContent ?? null,
   }));
-  // Fix is the low word panel's button on a phone (WP2): the page it opens has no Fix tab, so none is pressed.
-  assert.deepEqual(fix, { list: false, levels: true, tab: null }, 'the tool takes the place of the list, with no tab pressed');
+  // Fix is the low word panel's button on a phone (WP2), a step of its own with no tabs and no levels (Ane, 10 Dec).
+  assert.deepEqual(fix, { list: false, levels: false, tab: null }, 'the tool takes the place of the list, with no tabs or levels');
   await phone.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await phone.waitFor(() => document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the list' });
 }

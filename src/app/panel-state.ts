@@ -28,6 +28,13 @@ export const wordTab = signal<WordTab>('here');
 export const panelStepBack = signal<{ label: string; name: string; onBack(): void } | null>(null);
 
 /**
+ * Fix pressed in a phone's low word panel (Ane, 10 Dec: it opened inside the old page, with its tabs and levels): Fix
+ * is then a step of its own, with "‹ Back" and Close, and so is the definition list its "does not fit" row opens. Set
+ * while that step (or a view it opened) shows; cleared when the panel closes, a new word opens or the sheet goes low.
+ */
+export const fixStep = signal(false);
+
+/**
  * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
  * step to another word (Previous, Next, a line up or down, a level that moves on): a sheet the reader pulled up for
  * focus stays up while they step, and the buttons just pressed stay under the finger (edge paths, motion finding 5:
@@ -76,6 +83,7 @@ effect(() => {
 effect(() => {
   if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
+  fixStep.value = false;
   clearHeaderNote();
 });
 
@@ -88,6 +96,7 @@ effect(() => {
   const word = shown ? wordInText(shown) : null;
   if (word === null || word === tabWord) return;
   tabWord = word;
+  fixStep.value = false;
   if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
 

@@ -68,6 +68,35 @@ export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
   await shot(page, 'phone-2-fix-list');
 }
 
+export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
+  // Ane, 10 Dec: Fix opened inside the old page, with its tabs (none pressed) and the level row. It is a step of its
+  // own: no tabs, no levels, "‹ Back" and Close; the definitions its "does not fit" row opens have "‹ Fix".
+  const page = await openBook(ctx);
+  await openWord(page, 'casa');
+  await openFix(page);
+  await page.settled({ atLeast: 300 });
+  const bare = () => page.evaluate(() => ({ tabs: window.__e2e.popup().querySelectorAll('[role="tab"]').length, levels: window.__e2e.popup().querySelectorAll('.word-panel-levels').length }));
+  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the Fix step has no tabs and no levels');
+  assert.ok(await page.buttonCenter('Back to the word', { within: '.hl-popup' }), '‹ Back to the word');
+  assert.ok(await page.buttonCenter('Close', { within: '.hl-popup' }), 'Close');
+  await shot(page, 'phone-2b-fix-step');
+  await page.clickButton('The definition does not fit this sentence', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') === null, { message: 'the definitions' });
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the definitions from Fix have no tabs and no levels');
+  await shot(page, 'phone-2c-fix-definitions');
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'back on the Fix list' });
+  await page.clickButton('Back to the word', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel again' });
+  await page.settled({ atLeast: 300 });
+  assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'the low panel with its Fix button');
+  // Pulled up now, it is the word's page with its tabs, on Context.
+  await page.wholeSheet();
+  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms']);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim()), 'Context');
+}
+
 export async function formsNoLongerHoldsTheFixes(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
