@@ -22,11 +22,11 @@
  *
  * In two steps (story SP5): first a calm page (the title, "3 new words this reading session", Previous chapter), with "See
  * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
- * button reads "Hide what you marked", kept under the finger. The first chapter end a reader sees starts open.
+ * button reads "Hide your words and what’s next", kept under the finger. The first chapter end a reader sees starts open.
  *
  * At the end of the book (story Q14, SP5), "Fin", "End of <title>" and two
  * plain sentences on how much of it the reader knew at its first opening and
- * today; under "See what you marked", the first page then and today, mark the
+ * today; under "Your words and what’s next", the first page then and today, mark the
  * rest of the last chapter and the Learning words to practise; then "Choose
  * your next book", which opens the start page.
  *
@@ -248,7 +248,7 @@ function noteSeenOpen(place: string): void {
   }
 }
 
-/** Whether the chapter end has anything to show under "See what you marked". */
+/** Whether the chapter end has anything to show under "Your words and what’s next". */
 function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
   const book = reader.book.peek();
   const sitting = sittingNow();
@@ -261,9 +261,9 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
 }
 
 /**
- * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "See what you marked"
+ * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "Your words and what’s next"
  * above the main button; pressed, what was marked and the offers open in place above it, and the same button reads
- * "Hide what you marked", kept under the finger. The very first chapter end the reader sees starts open.
+ * "Hide your words and what’s next", kept under the finger. The very first chapter end the reader sees starts open.
  */
 function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
   const [open, setOpen] = useState(() => !seenOpenBefore(place));
@@ -293,7 +293,7 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
               setOpen(!shown);
             }}
           >
-            {shown ? 'Hide what you marked' : 'See what you marked'}
+            {shown ? 'Hide your words and what’s next' : 'Your words and what’s next'}
           </button>
         )}
         {main}
@@ -627,7 +627,7 @@ const markedHere = signal<{ book: Book | null; section: number; part?: number; c
 
 /**
  * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
- * and for "See what you marked": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ * and for "Your words and what’s next": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
  */
 function markedHereFor(section: number, part?: number): { count: number } | null {
   const marked = markedHere.value;
@@ -636,7 +636,7 @@ function markedHereFor(section: number, part?: number): { count: number } | null
 
 /**
  * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
- * words are nearly all unknown). "See what you marked" asks the same, so a beginner's first chapter end has no empty sheet.
+ * words are nearly all unknown). "Your words and what’s next" asks the same, so a beginner's first chapter end has no empty sheet.
  */
 function offersMarkRest(unmarked: number): boolean {
   return unmarked > 0 && !newHere(language.value);
@@ -1208,13 +1208,13 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
 
 /**
  * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
- * "When you started, you knew 12% of the words in this book. Today you know 41%." Only today's when the start is not
+ * "When you began, 12% of this book’s text was marked Known. Today, 41%." Only today's when the start is not
  * known or the same.
  */
 export function knownSaid(start: number | null, now: number): string {
   const percent = (share: number) => Math.floor(share * 100);
-  if (start === null || percent(start) === percent(now)) return `You know ${percent(now)}% of the words in this book.`;
-  return `When you started, you knew ${percent(start)}% of the words in this book. Today you know ${percent(now)}%.`;
+  if (start === null || percent(start) === percent(now)) return `You marked ${percent(now)}% of this book’s text Known.`;
+  return `When you began, ${percent(start)}% of this book’s text was marked Known. Today, ${percent(now)}%.`;
 }
 
 /**

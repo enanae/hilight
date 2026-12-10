@@ -135,7 +135,7 @@ describe('VocabPanel with saved words', () => {
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
     // (The second ⋯, in the title row, fades in only once the search has scrolled away: VT17.)
     fireEvent.click(document.querySelector<HTMLElement>('.vt-search-row .action-menu-button')!);
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Export your words']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Back up now']);
   });
 
   it('filters by level', async () => {

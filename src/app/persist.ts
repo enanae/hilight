@@ -51,7 +51,7 @@ export function tellIfDataNotKept(kept: boolean, backUp: (at?: RequestAnswerAt) 
   ask({
     id: 'storage',
     message: notKeptMessage(),
-    label: 'Back up',
+    label: 'Back up now',
     run: (at) => {
       said();
       backUp(at);

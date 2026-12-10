@@ -164,7 +164,7 @@ export async function startPageSettingsReturnToTheStartPage(ctx) {
     const page = await ctx.newPage(SIZES[size]);
     await page.goto(ctx.appUrl);
     for (const [name, within] of [
-      ['Privacy & data', '.start-links'],
+      ['Privacy', '.start-links'],
       ['Settings', '.app-header'],
     ]) {
       await page.evaluate((n, w) => window.__e2e.button(n, w).scrollIntoView({ block: 'center' }), name, within);

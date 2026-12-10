@@ -38,7 +38,7 @@ setting, empty state, aria label and site page against them.
 | bottom bar | footline |
 | menu | desk (the desk look stays) |
 | Recent books (the last six books opened) | shelf, Your books |
-| In context, Test yourself, Other forms | older panel tab names |
+| Context, Test, Define, Forms (word panel tabs, since the 9 Dec tabs round) | In context, Test yourself, Other forms (older tab names) |
 | Ignore, Ignored, Stop ignoring | Not for me, Give back |
 | reading session | sitting |
 | language pack | word data, word list |

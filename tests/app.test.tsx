@@ -292,7 +292,7 @@ describe('App', () => {
     const problem = screen.getByRole('link', { name: 'Report a problem' });
     expect(problem.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
     // One description of what goes out: Settings at the Data page (story DD8).
-    fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy' }));
     const dialog = await findDialog('Privacy');
     expect(dialog.textContent).toContain('Services HiLight connects to');
     expect(dialog.textContent).toContain("Wikimedia's privacy policy");

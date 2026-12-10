@@ -37,13 +37,13 @@ export function DiaryBook(): JSX.Element {
   const open = id ? all.find((s) => s.id === id) : undefined;
   return (
     <Modal
-      title="History"
+      title="Reading log"
       class="help-content diary-content"
       place="diary"
       onClose={close}
       footer={open ? <SittingNav sitting={open} /> : undefined}
-      // A sitting's page is one step in: "‹ Diary" goes back to the list (round E, CF3).
-      back={open ? { label: 'History', onBack: () => (diarySitting.value = null) } : null}
+      // A sitting's page is one step in: "‹ Reading log" goes back to the list (round E, CF3).
+      back={open ? { label: 'Reading log', onBack: () => (diarySitting.value = null) } : null}
     >
       {open ? <SittingPage sitting={open} /> : <DiaryList />}
     </Modal>

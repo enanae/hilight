@@ -52,10 +52,10 @@ export function ListNotices(props: Props): JSX.Element {
           <span>
             Showing only words <b>{markedSaid}</b> · {formatCount(shown)} {wordsOf(shown)}
           </span>
-          {/* Move to…: every word shown, chosen at once, to give them another level or ignore them (VT8's review). */}
+          {/* Choose them all: every word shown, chosen at once, to give them another level or ignore them (VT8's review). */}
           {props.onMoveAll && (
             <button type="button" class="btn btn-secondary btn-small" onClick={props.onMoveAll}>
-              Move to…
+              Choose them all
             </button>
           )}
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllMarked}>

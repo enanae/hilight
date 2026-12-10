@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsBook } from '../src/app/components/settings/SettingsBook';
-import { lastSeenSample, ReadingPage } from '../src/app/components/settings/ReadingPage';
+import { ReadingPage } from '../src/app/components/settings/ReadingPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
-import { chooseBookLanguage, defaultBookLanguage, language } from '../src/app/state';
+import { chooseBookLanguage, defaultBookLanguage } from '../src/app/state';
 import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
 afterEach(() => {
@@ -219,32 +219,5 @@ describe('what the pages show, as the mockups draw them', () => {
       useRecordVersion.value++;
     });
     expect(within(dialog()).getByRole('button', { name: 'Delete the statistics' })).toBeTruthy();
-  });
-});
-
-describe("the last sentence's example under Reading (R21 daniel-13, kasia-13, rosa-14)", () => {
-  it("is in the book's language: the word as the dictionary lists it, and the sentence it stands in", () => {
-    expect(lastSeenSample('nb')).toMatchObject({ word: 'hund', meaning: 'dog', inSentence: 'hunden', lang: 'nb', sentence: 'Den raske brune reven hopper over den late hunden.' });
-    expect(lastSeenSample('de')).toMatchObject({ word: 'Hund', inSentence: 'Hund', lang: 'de' });
-    expect(lastSeenSample('fr')).toMatchObject({ word: 'chien', lang: 'fr' });
-    expect(lastSeenSample('ar')).toMatchObject({ lang: 'ar', dir: 'rtl' });
-  });
-
-  it('is in English, with its meaning in words, for a language with no sample of its own', () => {
-    expect(lastSeenSample('xx')).toMatchObject({ word: 'dog', meaning: 'an animal kept as a pet', lang: 'en' });
-  });
-
-  it('shows no Spanish to a reader of Norwegian', () => {
-    const was = language.peek();
-    language.value = 'nb';
-    try {
-      const { container } = render(<ReadingPage onGo={() => {}} />);
-      const sample = container.querySelector('.last-seen-sample')!;
-      expect(sample.textContent).not.toMatch(/casa|pequeña/);
-      expect(sample.textContent).toContain('hunden');
-      expect(sample.querySelector('.last-seen-sample-sentence')?.getAttribute('lang')).toBe('nb');
-    } finally {
-      language.value = was;
-    }
   });
 });

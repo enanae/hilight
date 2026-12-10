@@ -15,7 +15,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { keepWordAfter, nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
@@ -981,7 +981,11 @@ function wordMarks(word: string): boolean {
 function whyNoLevel(word: string): string | null {
   const span = pressedWordSpan();
   if (span === null || span.dataset.word !== word) return null;
-  if (span.dataset.name !== undefined) return 'Names don’t get a level.';
+  if (span.dataset.name !== undefined) {
+    // A word the reader ignored is kept as a name too (corrections.ts), so say which it is and how to take it back.
+    const ignored = storedName(language.value, span.textContent ?? word, word) !== null;
+    return ignored ? 'You ignored this word, so it has no level. Stop ignoring it under Fix.' : 'Names don’t get a level.';
+  }
   if (span.dataset.grammar !== undefined) return 'Grammar words like this don’t get a level, so they never count as new words.';
   if (span.dataset.skip !== undefined) return 'This doesn’t get a level, so it never counts as a new word.';
   return null;
@@ -1359,9 +1363,10 @@ function stepText(note: WordModeNote): string {
     case 'first':
       return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
     case 'book-end':
-      return 'This is the last word in this book.';
+      // Next passes over Known words unless the reader asked it to stop at them, so this is the last one it stops at.
+      return stopAtKnown.value ? 'This is the last word in this book.' : 'There are no more words to mark after this one in this book.';
     case 'book-start':
-      return 'This is the first word in this book.';
+      return stopAtKnown.value ? 'This is the first word in this book.' : 'There are no more words to mark before this one in this book.';
   }
 }
 

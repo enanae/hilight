@@ -613,7 +613,7 @@ function Links({ returning }: { returning: boolean }) {
       )}
       <p class="upload-links">
         <button type="button" class="upload-link" onClick={() => openDataPage()}>
-          Privacy & data
+          Privacy
         </button>
       </p>
     </div>

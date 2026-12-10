@@ -552,20 +552,6 @@
   align-items: center;
   gap: var(--space-5);
 }
-/* Under "Show the sentence where I last looked it up": a Learning word and its definition, then the sentence. */
-.last-seen-sample {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 4px;
-}
-.last-seen-sample-head {
-  font-size: var(--text-lg);
-}
-.last-seen-sample-sentence {
-  font-family: var(--font-book);
-  font-size: var(--text-base);
-}
 /* One short line in ink under a tick box's name, never a grey paragraph (rule GT5). */
 .book-switch-hint {
   font-size: var(--text-base);

@@ -365,7 +365,7 @@ function CircleKey(): JSX.Element {
       </span>
       <span>
         <span class="vb-key-dot vb-key-ring" aria-hidden="true" />
-        new to you
+        not in this book or marked
       </span>
     </p>
   );

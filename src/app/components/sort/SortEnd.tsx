@@ -137,7 +137,7 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
             <div class="sort-box sort-harder" role="status">
               <p class="sort-harder-title">These are getting harder</p>
               <p>
-                You were not sure of {HARDER.unsure} of the last {HARDER.of} words. The rest are best learned in the book, where the story helps.
+                You were not sure of most of the last {HARDER.of} words. The rest are best learned in the book, where the story helps.
               </p>
             </div>
           )}

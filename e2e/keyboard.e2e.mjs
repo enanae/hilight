@@ -350,14 +350,14 @@ export async function keyboardReachesTheChapterAndBookEnd(ctx) {
     return (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim();
   });
   const along = await tabTo(footline);
-  assert.deepEqual(along, ['Mark them Known', 'Hide what you marked', 'Go on to El puente', footline]);
+  assert.deepEqual(along, ['Mark them Known', 'Hide your words and what’s next', 'Go on to El puente', footline]);
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-desk', 'after the end, Tab goes on to the footline');
   // Shift+Tab goes back along the end.
   await page.evaluate(() => document.activeElement?.blur());
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup(), { message: 'Tab opened a word again' });
   await tabTo('Go on to El puente');
-  await tabTo('Hide what you marked', { shift: true });
+  await tabTo('Hide your words and what’s next', { shift: true });
   // Enter on "Go on to …" opens the next chapter.
   await page.key('Tab');
   await page.key('Enter');
