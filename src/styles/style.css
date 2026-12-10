@@ -2566,7 +2566,7 @@ kbd,
 .phrase-translation { margin-top: var(--space-2); }
 .phrase-translation .hint { margin: 0; }
 .phrase-translation .question-main { margin: 0 0 var(--space-3); }
-.phrase-translation .question-detail { margin: 0 0 var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
+.phrase-translation .question-detail { margin: var(--space-2) 0 var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
 .phrase-translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-left: calc(-1 * var(--space-4)); }
 .phrase-translation-actions > .btn-secondary { margin-left: var(--space-4); }
 .sentence-translation-text { margin: 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }

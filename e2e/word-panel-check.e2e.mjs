@@ -89,7 +89,8 @@ export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx)
       const levels = box('.level-band-row');
       return {
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
-        buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.textContent.trim()),
+        // By their names: Translate the sentence also holds its hidden "Translating..." label, to keep its width (PR 625).
+        buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
         name: p.querySelector('.word-panel-low-level b')?.textContent ?? null,
         purpose: (() => {
           const span = p.querySelector('.word-panel-low-level span');

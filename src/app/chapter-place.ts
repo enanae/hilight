@@ -82,6 +82,9 @@ export function chapterPlace(): ChapterPlace {
   const book = reader.book.value;
   const lengths = reader.sectionLengths.value;
   const story = openStory.value;
+  // Worked out again once a long chapter is all laid out: its pages left were partly guessed until then (D1, 10 Dec:
+  // the bottom bar said "35 pages left" on the first page of a chapter Contents counts as 35 pages).
+  void reader.farParagraphsLaidOut?.value;
   if (!book) return { key: null, facts: undefined, number: null };
   const toc = book.toc;
   const { key, state } = placeState(toc, story);

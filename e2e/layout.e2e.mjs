@@ -26,6 +26,10 @@ async function verticalBook(ctx, size = DESKTOP, book = ctx.books.japanese) {
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(book);
   await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });
+  // The Japanese book face arrives after the first page shows (book fonts, PR 646) and lays the columns out again: a
+  // word measured before then is not where the finger lands.
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.settled();
   return page;
 }
 
@@ -193,6 +197,7 @@ export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) 
     await page.reload();
     await page.waitForBook();
     await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out again' });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.settled();
     const before = await page.evaluate(() => ({ scrollLeft: window.__e2e.scroller().scrollLeft, lowest: Math.max(...window.__e2e.words().filter((s) => window.__e2e.inView(s, true)).map((s) => s.getBoundingClientRect().bottom)) }));
     at = await lowWord();

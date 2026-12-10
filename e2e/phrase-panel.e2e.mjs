@@ -265,19 +265,21 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
 export async function phoneLongPhraseKeepsItsLevelWhole(ctx) {
   const page = await openChapterThree(ctx, PHONE);
   await select(page, await wordsFrom(page, 'Sin', 7));
+  // The jump to chapter three leaves its own message (Back to my place): what counts is that the level adds none.
+  const messageBefore = await page.evaluate(() => document.querySelector('.panel-message-line')?.textContent ?? null);
   await level(page, 'Learning');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
   await page.settled({ atLeast: 300 });
   const shape = await page.evaluate(() => {
     const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
-      line: document.querySelector('.panel-message-line') !== null,
+      message: document.querySelector('.panel-message-line')?.textContent ?? null,
       phraseCut: phrase.scrollWidth > phrase.clientWidth + 1,
       phraseLines: Math.round(phrase.getBoundingClientRect().height / parseFloat(getComputedStyle(phrase).lineHeight)),
     };
   });
   await shot(page, 'phrase-long-header');
-  assert.equal(shape.line, false, 'no message after the level');
+  assert.equal(shape.message, messageBefore, 'no message after the level');
   assert.equal(shape.phraseCut, false, 'the phrase not cut');
   assert.ok(shape.phraseLines >= 2, `the phrase wraps (${shape.phraseLines} lines)`);
   await page.close();

@@ -69,6 +69,7 @@ import { clipAroundWord } from '../text/examples';
 import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
+import { bookFontReady } from '../reader/book-fonts';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
 import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
@@ -910,7 +911,8 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   // Started first so that the book's first page is most often split with it already.
   const wordList = loadWordList(language.value);
-  await vocabulary.load(language.value);
+  // The book's face first, so that its lines do not move under the reader's finger when it arrives.
+  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text))]);
   panel.value = null;
   definition.value = null;
   lastLooked.value = null;
@@ -933,6 +935,12 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   void wordList.then((changed) => {
     if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
   });
+}
+
+/** The text of the section a book opens at, without its markup, or '' when it cannot be read. */
+async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
+  const section = await book.section(at?.sectionIndex ?? 0).catch(() => null);
+  return section?.html.replace(/<[^>]*>/gu, '') ?? '';
 }
 
 /** Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts). Resolves true when it newly came into use. */
