@@ -29,7 +29,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { PopupLayout } from './PopupLayout';
 import { vocabulary } from '../../vocab/vocabulary';
-import { defineWord, pressedWordSpan, reader } from '../actions';
+import { defineWord, openPhraseInVocabulary, pressedWordSpan, reader } from '../actions';
 import { partialAround } from '../../phrases/chunks';
 import { chunksDrawn } from '../../phrases/recognise';
 import { LikePhrase, selectionPartial } from './LikePhrase';
@@ -207,6 +207,10 @@ export function PhraseSheet({
           onTranslated={heard}
           onOwn={keepOwn}
           onOpen={low.onOpen}
+          // A sentence chosen whole is its own translation: no Translate the sentence under it.
+          sentence={phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null)}
+          onVocabulary={row ? () => openPhraseInVocabulary(row.text, row.id) : null}
+          onResize={onResize}
         />
       </PopupLayout>
     );

@@ -118,7 +118,8 @@ export async function phoneDictionaryEntryComesFirst(ctx) {
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'silencio', 2);
   const line = await lowLine(page);
-  assert.equal(line, 'in silence, silentlyDictionary', 'the entry, labelled Dictionary');
+  // The low line holds the definition only, as a word's does; where it comes from is said on the whole panel (Ane, 10 Dec).
+  assert.equal(line, 'in silence, silently', 'the entry');
   await pickLevel(page, 'Unknown');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Unknown', { message: 'saved' });
   await page.settled({ atLeast: 300 });
@@ -144,7 +145,7 @@ export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.clickButton('Done', { within: '.hl-popup' });
-  assert.equal(await lowLine(page), 'twiceYours');
+  assert.equal(await lowLine(page), 'twice');
   assert.equal((await stored(page)).length, 0, 'writing it saves nothing');
   const levelsAfter = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band')));
   assert.ok(Math.abs(levelsAfter.y - levelsBefore.y) < 1, 'the levels stay under the finger');

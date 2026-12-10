@@ -88,6 +88,22 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('give a past participle its verb, unless text uses it mostly as a noun (Ane, 10 Dec: pegado and pegar)', () => {
+    const es = answers('es', ['pegado', 'pegadas', 'cansada', 'cubierta', 'dormido', 'estado', 'partido', 'helado', 'resultado']);
+    console.log('es participles', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      pegado: 'pegar',
+      pegadas: 'pegar',
+      cansada: 'cansar',
+      cubierta: 'cubrir',
+      dormido: 'dormir',
+      estado: 'estado',
+      partido: 'partido',
+      helado: 'helado',
+      resultado: 'resultado',
+    });
+  });
+
   it('give "van" and "iba" one level: the one set on either', async () => {
     const vocab = createVocabulary({ forms: storeFor({ es: load('es') }) });
     await vocab.load('es');

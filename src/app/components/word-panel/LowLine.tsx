@@ -14,7 +14,7 @@ import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { fontSize, languageName } from '../../state';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
-import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
+import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
@@ -51,7 +51,8 @@ export interface LowActions {
   say: string;
   /** The sentence around the word, for Translate the sentence; null when there is none. */
   sentence: string | null;
-  onFix(): void;
+  /** Fix, for a word; a phrase has none (its words are fixed one by one). */
+  onFix?: (() => void) | undefined;
   onResize(): void;
 }
 
@@ -225,7 +226,7 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabulary: () => void }) {
+function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabulary: (() => void) | null }) {
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
@@ -267,10 +268,12 @@ function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabular
           </button>
         )}
         {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
-        <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
-          <Icon name="tab-fix" />
-        </button>
-        <OpenInVocabulary onPress={onVocabulary} />
+        {onFix && (
+          <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
+            <Icon name="tab-fix" />
+          </button>
+        )}
+        {onVocabulary && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
     </div>
   );
@@ -348,8 +351,13 @@ export function PhraseLowLine(props: {
   onOpen(): void;
   /** Keeps the reader's own definition (an empty box keeps nothing). */
   onOwn(text: string): void;
+  /** The sentence around the phrase, for Translate the sentence; null when there is none. */
+  sentence: string | null;
+  /** Opens a saved phrase in Vocabulary's Phrases; null while the phrase is not saved. */
+  onVocabulary: (() => void) | null;
+  onResize(): void;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn } = props;
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn, sentence, onVocabulary, onResize } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -366,11 +374,16 @@ export function PhraseLowLine(props: {
   const missing = shown === null && reason !== null;
   return (
     <>
-      <div class="word-panel-low word-panel-low-phrase" onClick={onOpen}>
-        <div class="word-panel-low-phrase-text">
+      {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
+          its definition on one line, Translate the sentence and Open in Vocabulary under it. Only what a phrase lacks
+          differs: no Fix, and Open in Vocabulary once it is saved. */}
+      <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
+        <div class="word-panel-low-line">
+        <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
             {text}
           </span>
+          <ListenButton say={text} lang={lang} />
           {covered ? (
             <button
               type="button"
@@ -383,15 +396,16 @@ export function PhraseLowLine(props: {
               Show translation
             </button>
           ) : shown ? (
-            <span class="word-panel-low-gloss word-panel-low-definition">
-              <span class="word-panel-low-definition-text">{shown.shown}</span>
-              <SourceLabel source={shown.source} />
+            // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
+            <span class="word-panel-low-gloss word-panel-low-definition" dir="auto">
+              {shown.shown}
             </span>
           ) : (
             <span class="word-panel-low-gloss word-panel-low-fact" title={whole || undefined} aria-label={whole || undefined}>
               {standIn}
             </span>
           )}
+        </div>
         </div>
       </div>
       {!covered && box !== null ? (
@@ -425,6 +439,11 @@ export function PhraseLowLine(props: {
             </button>
           </div>
         )
+      )}
+      {/* What a missing definition needs comes first, right under the line; then the row every word has. */}
+      {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
+      {((sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary) && (
+        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize }} onVocabulary={onVocabulary} />
       )}
     </>
   );

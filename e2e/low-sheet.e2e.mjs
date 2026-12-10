@@ -33,7 +33,8 @@ const sheet = (page) =>
       })(),
       low: popup.querySelector('.word-panel-low') !== null,
       line: (popup.querySelector('.word-panel-low-row') ?? popup.querySelector('.word-panel-low'))?.textContent ?? null,
-      lineBox: rect(popup.querySelector('.word-panel-low-row') ?? popup.querySelector('.word-panel-low')),
+      // Where a tap on the line lands: on the word (or the phrase), clear of Listen beside it, which is a button of its own.
+      lineBox: rect(popup.querySelector('.word-panel-low-word') ?? popup.querySelector('.word-panel-low')),
       tabs: popup.querySelector('[role="tablist"]') !== null,
       show: rect(popup.querySelector('.word-panel-low-show')),
       // Where a finger takes the sheet: its handle, or the top of the low sheet, which has none (Ane, 10 Dec).
