@@ -623,7 +623,7 @@
 .hl-diary-ask > p {
   margin-bottom: var(--space-4) !important;
 }
-/* "Mark 14 Known" where "Mark them Known" was, "Leave them unmarked" under it (study C1). */
+/* Mark them Known with Sort them now under it; asked, "Mark 14 Known" in its place, "Leave them unknown" under it (study C1). */
 .hl-end-stack {
   display: grid;
   gap: var(--gap-buttons);
@@ -637,30 +637,6 @@
 .hl-end-legend {
   font-size: var(--text-base);
   color: var(--text-muted);
-}
-/* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */
-/* "Know most of them?" in ink; the two buttons under it are numbered 1 and 2 (grey-text rule 2.12). */
-.hl-sort-first-hint {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4) !important;
-}
-.hl-step-number {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-inline-end: var(--space-3);
-  border-radius: 50%;
-  background: var(--primary-fill);
-  color: var(--on-primary);
-  font: 600 var(--text-sm) / 1 var(--font-ui);
-}
-.hl-end-button.hl-sort-first-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  margin-bottom: var(--gap-buttons);
 }
 :host(.hl-lead-row) {
   margin-bottom: var(--space-5) !important;
@@ -679,7 +655,7 @@
   font-size: var(--text-lg);
 }
 
-/* Under Mark the rest: a note of the words it marks is kept, to look over later in Sort (story SP9). */
+/* Once the rest is marked: where to look the words over in Sort (story SP9). */
 .hl-mark-rest-note {
   margin: var(--space-4) 0 0 !important;
   font: 13px / 1.4 var(--font-ui);
@@ -687,14 +663,6 @@
 }
 .hl-end-card > .hl-mark-rest-note:first-child {
   margin: 0 !important;
-}
-/* Give them levels (QM5, study 3A): the words a tap marked in this chapter; a firmer edge than the cards around it. */
-.hl-give-levels {
-  border-color: var(--border-control);
-}
-.hl-give-levels-later {
-  margin-top: var(--space-3) !important;
-  font-size: 0.8125rem !important;
 }
 
 /* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,

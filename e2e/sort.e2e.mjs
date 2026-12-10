@@ -241,16 +241,15 @@ export async function desktopSortHasAModestWidthAndItsEdgeDrags(ctx) {
   await page.close();
 }
 
-/** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked known in one go" (SP9). */
+/** Mark the rest known offers Sort them now beside it, then says where to find the words; Sort then offers "Marked known in one go" (SP9). */
 export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   const page = await openSpanish(ctx);
-  const inBook = (t) => page.evaluate((x) => window.__e2e.root().textContent.includes(x), t);
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
-  assert.ok(await inBook('You can check these words later, in Sort'), 'the note under Mark the rest');
+  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort')?.textContent.trim() === 'Sort them now'), 'Sort them now beside Mark them Known');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());

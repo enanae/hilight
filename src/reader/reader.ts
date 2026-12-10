@@ -338,6 +338,12 @@ export interface Reader {
    * word and the label of its part, or null when there is none.
    */
   crossFrom(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): Promise<{ span: HTMLElement; label: string | null } | null>;
+  /**
+   * Scroll on towards the end that follows `from`'s part (the chapter's end, or a tale's end in a file of several), as
+   * far as brings that end's top to the top of the screen, but never so far that `from` leaves the screen's top: text
+   * still to read after `from` stays in view.
+   */
+  scrollToEndAfter(from: HTMLElement): void;
   /** Mark every word of the shown section now, in one piece (a caller that needs every span). */
   finishMarking(): void;
 }
@@ -359,6 +365,9 @@ const HOLD_PLACE_MS = 3000;
  * graham-8), and a message lasts until the next step (style guide 2.7).
  */
 const FOUND_CLASS = 'hl-found';
+/** The room, in px, kept between the screen's top and a word scrolled up towards the end after it (scrollToEndAfter). */
+const ROOM_ABOVE_WORD = 48;
+
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
@@ -1171,6 +1180,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return null;
   }
 
+  /** The end that follows `from`: the first part end after it in the text, else the chapter's own end. */
+  function endAfter(from: HTMLElement): HTMLElement | null {
+    if (!mounted) return null;
+    const partEnd = [...mounted.view.content.querySelectorAll<HTMLElement>('.hl-part-end-row:not(.hl-lead-row)')].find(
+      (box) => from.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    return partEnd ?? mounted.endOffer?.row ?? mounted.end;
+  }
+
   /** The spans of the part that holds `from`, or null when `from` is not a word of the shown section. */
   function partAround(from: HTMLElement): { spans: HTMLElement[]; at: number; part: number } | null {
     const at = words.spans.indexOf(from);
@@ -1860,6 +1878,19 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const from = first ? words.spans.indexOf(first) : 0;
       const span = stopIn(words.spans, Math.max(0, from), 1, includeKnown);
       return span ? { span, onScreen: onScreen(span) } : null;
+    },
+
+    scrollToEndAfter(from) {
+      if (!mounted) return;
+      const end = endAfter(from);
+      if (!end) return;
+      layOutBefore(end);
+      const along = (rect: DOMRect) => (vertical.value ? -rect.right : rect.top);
+      const screenStart = along(mounted.scroller.getBoundingClientRect());
+      const toEnd = along(end.getBoundingClientRect()) - screenStart;
+      const toWord = along(from.getBoundingClientRect()) - screenStart - ROOM_ABOVE_WORD;
+      const by = Math.min(toEnd, toWord);
+      if (by > 0) axis().scrollBy(mounted.scroller, by, smoothScroll());
     },
 
     endControls(onScreen = false) {

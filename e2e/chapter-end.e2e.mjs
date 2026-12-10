@@ -99,10 +99,9 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
-  // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
-  // The first chapter end opens its words without a press; the button under them closes them again (SP5).
-  // The two are numbered 1 and 2 for their order (grey-text rule 2.12); the numbers are not read out.
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['1Sort the most used first', '2Mark them Known', 'Hide your words and what’s next']);
+  // Mark them Known or Sort them now, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
+  // press; the button under them closes them again (SP5).
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Sort them now', 'Hide your words and what’s next']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -130,7 +129,7 @@ export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
 
 /**
  * Mark them Known asks in the same card (study C1): "Mark N Known" takes the pressed button's place and size, "Leave
- * them unmarked" comes under it, and a double tap does not answer the question.
+ * them unknown" takes Sort them now's place under it, and a double tap does not answer the question.
  */
 export async function phoneMarkTheRestAsksInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
@@ -150,7 +149,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const keep = await rectOf(page, '.hl-mark-rest-keep');
   assert.ok(Math.abs(yes.top - button.top) <= 1 && Math.abs(yes.width - button.width) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').textContent.trim()), `Mark ${count} Known`);
-  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unknown under the answer, 8 px or more away');
+  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unknown under the answer, where Sort them now was, 8 px or more away');
   // Leave them unknown: the card as it was, Mark them Known where it was.
   await page.click(keep.x, keep.y);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known again' });
@@ -394,7 +393,14 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
   await page.settled({ atLeast: 300 });
   const after = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(after.y - before.y) <= 2, `Hide your words and what’s next is where Your words and what’s next was (${before.y} -> ${after.y})`);
+  // What opened is seen from its top (Ane, 10 Dec: taller than the room above the button, its top was under the
+  // book's title); when it fits there, the button stays where it was.
+  const opened = await page.evaluate(() => ({
+    top: window.__e2e.root().querySelector('.hl-end-open').getBoundingClientRect().top,
+    screenTop: window.__e2e.scroller().getBoundingClientRect().top,
+  }));
+  assert.ok(opened.top >= opened.screenTop, `the top of what opened is on screen (${opened.top}, the screen from ${opened.screenTop})`);
+  if (opened.top > opened.screenTop + 17) assert.ok(Math.abs(after.y - before.y) <= 2, `Hide your words and what’s next is where Your words and what’s next was (${before.y} -> ${after.y})`);
   const open = await page.evaluate(() => ({
     toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
     rows: [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => w.textContent),
