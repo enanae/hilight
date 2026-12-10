@@ -20,7 +20,9 @@ const sheet = (page) =>
     const handle = popup.querySelector('.hl-popup-handle');
     const body = popup.querySelector('.hl-popup-body').getBoundingClientRect();
     const r = popup.getBoundingClientRect();
-    return { top: r.top, height: r.height, handle: window.__e2e.rect(handle), body: { x: body.left + body.width / 2, y: body.top + 30 }, large: handle.getAttribute('aria-expanded') === 'true' };
+    // A word's low sheet has no handle (Ane, 10 Dec): a finger takes it by its top edge.
+    const grab = handle ? window.__e2e.rect(handle) : { x: r.left + r.width / 2, y: r.top + 10, width: 0, height: 0 };
+    return { top: r.top, height: r.height, handle: grab, body: { x: body.left + body.width / 2, y: body.top + 30 }, large: handle?.getAttribute('aria-expanded') === 'true' };
   });
 
 /** A finger down at (x, y), moved by `dy` in steps, and lifted unless `hold`. */

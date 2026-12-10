@@ -3,32 +3,17 @@
  * once in this browser on this device, with no account, so nothing is on another device unless the reader moves a
  * backup there. In discovery 17 of 36 simulated readers did not know this and expected something like iCloud.
  *
- * Said in three places: a row at the top of Vocabulary (1C), once on the message line after the reader's tenth marked
- * word while they have no backup (1B), and with a tick at a chapter end under what was marked (2B).
+ * Said in two places: once on the message line after the reader's tenth marked word while they have no backup (1B),
+ * and with a tick at a chapter end under what was marked (2B). The row at the top of Vocabulary (1C) was taken out
+ * (Ane, 10 Dec): a box on every visit.
  */
 import { readStored, writeStored } from '../storage';
-import { changesSinceBackup, daysAgoText, lastCopySaved } from './backup-reminder';
+import { lastCopySaved } from './backup-reminder';
 import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
-import { formatCount } from './format';
-
-/** The icon for this device: a phone (or tablet) or a computer. */
-export function deviceIcon(kind: DeviceKind = thisDevice()): 'device-phone' | 'device-computer' {
-  return sendsCopies(kind) ? 'device-phone' : 'device-computer';
-}
 
 /** "Kept on this iPhone" (at a chapter end, beside a tick). */
 export function keptHere(kind: DeviceKind = thisDevice()): string {
   return `Kept on ${deviceHere(kind)}`;
-}
-
-/**
- * Vocabulary's row: "Kept on this iPhone. Last backup 3 days ago, 38 words changed since." or, with no backup yet,
- * "Kept only on this iPhone. No backup yet."
- */
-export function keptHereLine(now = Date.now(), kind: DeviceKind = thisDevice(), saved = lastCopySaved(), changed = changesSinceBackup()): string {
-  if (saved === undefined) return `Kept only on ${deviceHere(kind)}. No backup yet.`;
-  const since = changed === 0 ? 'no words changed since' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since`;
-  return `${keptHere(kind)}. Last backup ${daysAgoText(saved, now)}, ${since}.`;
 }
 
 export const TOLD_KEPT_HERE_KEY = 'hilight-told-kept-here';

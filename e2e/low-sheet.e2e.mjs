@@ -36,7 +36,8 @@ const sheet = (page) =>
       lineBox: rect(popup.querySelector('.word-panel-low-row') ?? popup.querySelector('.word-panel-low')),
       tabs: popup.querySelector('[role="tablist"]') !== null,
       show: rect(popup.querySelector('.word-panel-low-show')),
-      handle: rect(popup.querySelector('.hl-popup-handle')),
+      // Where a finger takes the sheet: its handle, or the top of the low sheet, which has none (Ane, 10 Dec).
+      handle: rect(popup.querySelector('.hl-popup-handle')) ?? { x: r.left + r.width / 2, y: r.top + 10, width: 0, height: 0 },
       // The row of level buttons: the line naming the chosen level moves around it (focus group, 9 Dec).
       levels: rect(popup.querySelector('.level-band-row')),
       back: rect(popup.querySelector('[aria-label="Previous word"]')),
@@ -66,7 +67,7 @@ async function drag(page, x, y, dy, steps = 16) {
   await wait(page, 700);
 }
 
-async function openCasa(ctx, { setup = null } = {}) {
+export async function openCasa(ctx, { setup = null } = {}) {
   const page = await ctx.newPage();
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
@@ -96,7 +97,7 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   assert.equal(low.tabs, false, 'no tabs in the low sheet');
   assert.match(low.line, /casa/);
   assert.match(low.line, /house/);
-  assert.ok(low.key > 0, 'the line under the levels names the chosen level');
+  assert.equal(low.key, 0, 'no line names the chosen level: the level row shows it (Ane, 10 Dec)');
   // 12 px more than before round A: the 40 px top row holds the message and Undo beside the handle (MA1).
   // 10 px more since the iPhone-native round: the level row sits in a filled track (2 px inset each side)
   // and phone text is one step larger (17 px body), plus the gap above the line naming the chosen level.
@@ -257,6 +258,7 @@ export async function theDesktopCardIsUnchanged(ctx) {
 /** A quick flick up from the line or the handle settles at the whole panel, never stuck between (Ane, 4 Dec). */
 export async function aQuickFlickUpSettlesAtTheWholePanel(ctx) {
   for (const from of ['lineBox', 'handle']) {
+    // 'handle': the top of the low sheet, where a handle was until 10 Dec.
     const page = await openCasa(ctx);
     const low = await sheet(page);
     const start = low[from];
@@ -546,6 +548,42 @@ export async function contextPointsToTheWordsPartsOnFamily(ctx) {
   assert.equal(pointer.text, 'ca + sa');
   await page.click(pointer.x, pointer.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the Family tab with the parts' });
+}
+
+export async function aRelativeOpenedFromTheWordPanelGoesBackToTheWord(ctx) {
+  // Ane, 10 Dec: a word opened from the family of the word studied in the word panel goes back to that word, on its
+  // Family tab, before it goes back to the book.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
+    families: { casa: ['casar'] },
+    roots: { casar: 'casa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.family-pointer').click());
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tree-relatives .vb-node') != null, { message: 'the family tree' });
+  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node')].find((n) => n.textContent.includes('casar')).click());
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tp-open') != null, { message: 'Open entry' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.vb-tp-open').click());
+  const shown = () =>
+    page.evaluate(() => {
+      const sheet = document.querySelector('.vocab-panel .vt-word');
+      return sheet && { word: sheet.getAttribute('aria-label'), tab: sheet.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim(), back: sheet.querySelector('.vt-word-back')?.textContent.trim() };
+    });
+  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casar', { message: "casar's page in Vocabulary" });
+  assert.equal((await shown()).back, 'Back to casa', 'Back names the word studied');
+  await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').click());
+  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
+  assert.deepEqual(await shown(), { word: 'casa', tab: 'Family', back: 'Back to the book' }, 'back on casa, on its Family tab');
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {

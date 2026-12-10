@@ -1,6 +1,6 @@
 /**
  * The panel's Define tab (stories R8 and F1): the dictionary's definitions in its order, as one pick-one column (word
- * panel tabs round, 9 Dec: 11 of 17 readers), the one this page uses outlined with a ✓, as every chosen option is.
+ * panel tabs round, 9 Dec: 11 of 17 readers), the one this page uses outlined, as every chosen option is (no ✓ since 10 Dec).
  * Pressing another makes it the one shown for this word from then on.
  */
 import { getDictionarySetting } from '../../../dictionary/settings';

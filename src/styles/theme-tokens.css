@@ -53,7 +53,14 @@
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
   /* Literata comes with the app, with its optical-size axis (opsz 7 to 72, main.tsx);
      font-optical-sizing: auto, the default, picks the cut for the font size. */
-  --font-book: 'Literata Variable', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  /* --font-book is the book's face for the text it draws, in whatever script: Literata, then the face that comes
+     with the app for each other script, so a Korean chapter name or a Japanese title in a line of the book's look is
+     drawn in the book's face, not in a face of the device's (font check, 10 Dec). A script's face is fetched only for a
+     book in that script (book-fonts.ts), and only the slices for the letters shown. Text that says its language
+     (lang) takes its own script's list instead (book-lang-faces.css), so Chinese and Japanese characters are not
+     drawn in each other's face. */
+  --font-book-any: 'Literata Variable', 'Zen Old Mincho', 'Noto Serif SC', 'Noto Serif TC', 'Noto Serif KR', 'Scheherazade New', 'Eczar', 'Noto Sans Thai Looped', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  --font-book: var(--font-book-any);
   /* The book's face per script (font study, 9 Dec): each comes with the app and is fetched only for a book in that
      script (book-fonts.ts), slice by slice for Chinese, Japanese and Korean. Latin letters inside these books stay in
      Literata, which pairs with them; the device's own faces follow for any character a face lacks. */

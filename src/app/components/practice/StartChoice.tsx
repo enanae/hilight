@@ -90,7 +90,6 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
             detail: (
               <>
                 <span class="practice-source-detail">Most overdue first</span>
-                <Tick />
               </>
             ),
           },
@@ -109,7 +108,6 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                         <span class="practice-source-pages"> · {whereAhead(ahead.scope)}</span>
                       </span>
                       <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
-                      <Tick />
                     </>
                   ),
                 },
@@ -130,7 +128,6 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                         <i class="practice-dot missed" />
                         <i class="practice-dot missed" />
                       </span>
-                      <Tick />
                     </>
                   ),
                 },
@@ -239,15 +236,6 @@ function waitedSince(due: number, oldestDue: number | null, now: number): string
   const date = new Date(oldestDue);
   const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
   return ` ${due === 1 ? 'It has' : 'Some have'} waited since ${day}.`;
-}
-
-/** The tick at the end of the chosen source's row (drawn only on the chosen one, by its style). */
-function Tick(): JSX.Element {
-  return (
-    <span class="practice-source-tick" aria-hidden="true">
-      <Icon name="check" size={16} />
-    </span>
-  );
 }
 
 /**

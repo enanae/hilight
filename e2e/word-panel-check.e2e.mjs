@@ -74,9 +74,9 @@ export async function steppingWordToWordKeepsTheTopEdge(ctx) {
   }
 }
 
-export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx) {
+export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
   // Word panel focus group (9 Dec): Listen beside the word, as on the computer's card; Translate the sentence and Fix stay
-  // visible; the chosen level's name ends their row, right above the levels, and follows a new mark.
+  // visible. The chosen level is not named in words on the low panel: the level row shows it (Ane, 10 Dec, "redundant").
   const page = await germanPhone(ctx);
   await openWordAt(page, 12);
   const read = () =>
@@ -85,37 +85,19 @@ export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx)
       const box = (s) => p.querySelector(s)?.getBoundingClientRect() ?? null;
       const word = box('.word-panel-low-word');
       const listen = box('.word-panel-low-row > .word-panel-low-listen');
-      const named = box('.word-panel-low-actions > .word-panel-low-level');
-      const levels = box('.level-band-row');
+      const shown = (s) => [...p.querySelectorAll(s)].some((el) => el.getClientRects().length > 0);
       return {
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
         // By their names: Translate the sentence also holds its hidden "Translating..." label, to keep its width (PR 625).
         buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
-        name: p.querySelector('.word-panel-low-level b')?.textContent ?? null,
-        purpose: (() => {
-          const span = p.querySelector('.word-panel-low-level span');
-          const r = span?.getBoundingClientRect();
-          return r && r.width > 0 && span.scrollWidth <= Math.ceil(r.width) ? span.textContent : null;
-        })(),
-        nameAbove: named !== null && named.bottom <= levels.top && levels.top - named.bottom < 30,
-        nameWhole: named !== null && p.querySelector('.word-panel-low-level b').scrollWidth <= Math.ceil(named.width),
-        bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
+        named: shown('.word-panel-low-level, .level-band-chosen'),
       };
     });
   const before = await read();
   assert.ok(before.listenBeside, 'Listen beside the word');
   // Open in Vocabulary ends the row since 10 Dec (Ane), out of the word's line.
   assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Open in Vocabulary']);
-  assert.equal(before.name, 'Unknown');
-  assert.equal(before.purpose, 'New to you', 'what the level is for shows under its name');
-  assert.ok(before.nameAbove && before.nameWhole, `the level's name, whole, right above the levels: ${JSON.stringify(before)}`);
-  assert.equal(before.bandLine, false, 'no second line naming the level under the levels');
-  // Marked, the panel moves on to the next word (the setting's default); back on the word, its row names the new level.
-  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await settle(page, 800);
-  await page.clickButton('Previous word', { within: '.hl-popup' });
-  await settle(page, 800);
-  assert.equal((await read()).name, 'Learning', 'the name follows the mark');
+  assert.equal(before.named, false, 'no words name the chosen level');
 }
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
@@ -178,8 +160,7 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
 export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   const page = await germanPhone(ctx);
   await openWordAt(page, 12);
-  const handle = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-handle')));
-  await page.click(handle.x, handle.y);
+  await page.wholeSheet();
   await settle(page, 1500);
   const read = () =>
     page.evaluate(() => {
@@ -221,6 +202,48 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
  * buttons under the line, beside Translate the sentence and Fix (drawn as a marked word and a pencil), so the line keeps
  * its width for the definition.
  */
+export async function theLowPanelKeepsOneSpacingRule(ctx) {
+  // Ane, 10 Dec ("like 6 different spacings going on on the low panel"): one rule, style guide part 4 "Spacing". The
+  // edges 16 px (top, left, right), 8 px between buttons side by side and between rows, 16 px above Close (a group of
+  // its own); Fix and Open in Vocabulary, the two small buttons, together at the row's end.
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    const page = await germanPhone(ctx, size);
+    for (const index of [6, 12]) {
+      await openWordAt(page, index);
+      const m = await page.evaluate(() => {
+        const p = window.__e2e.popup();
+        const box = (s) => p.querySelector(s).getBoundingClientRect();
+        const panel = p.getBoundingClientRect();
+        const line = box('.word-panel-low-line');
+        const buttons = [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => ({ name: b.getAttribute('aria-label'), ...b.getBoundingClientRect().toJSON() }));
+        const band = box('.word-panel-band');
+        const levels = box('.word-panel-levels');
+        const moves = [...p.querySelectorAll('.panel-nav > button:not(.panel-nav-close)')].map((b) => b.getBoundingClientRect().toJSON());
+        const close = box('.panel-nav-close');
+        const r = (n) => Math.round(n);
+        const lastRow = buttons.filter((b) => r(b.top) === r(buttons.at(-1).top));
+        return {
+          edges: [line, buttons[0], levels, moves[0], close].map((b) => r(b.left - panel.left)),
+          ends: [line, buttons.at(-1), levels, moves.at(-1), close].map((b) => r(panel.right - b.right)),
+          top: r(line.top - panel.top - p.clientTop),
+          rows: [r(buttons[0].top - line.bottom), r(band.top - Math.max(...buttons.map((b) => b.bottom))), r(levels.top - band.top), r(moves[0].top - levels.bottom), r(close.top - moves[0].bottom)],
+          between: [...lastRow.slice(1).map((b, i) => r(b.left - lastRow[i].right)), ...moves.slice(1).map((b, i) => r(b.left - moves[i].right))],
+          order: buttons.map((b) => b.name),
+          smallTogether: r(buttons.at(-1).left - buttons.at(-2).right),
+        };
+      });
+      const where = `${size.width} px, word ${index}`;
+      assert.deepEqual(m.edges, [16, 16, 16, 16, 16], `${where}: every row starts 16 px in`);
+      assert.deepEqual(m.ends, [16, 16, 16, 16, 16], `${where}: every row ends 16 px in`);
+      assert.equal(m.top, 16, `${where}: 16 px above the word's line`);
+      assert.deepEqual(m.rows, [8, 8, 8, 8, 16], `${where}: 8 px between rows, 16 above Close`);
+      assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
+      assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
+      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+    }
+  }
+}
+
 export async function theWordsLineSharesOneMiddle(ctx) {
   for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     const page = await germanPhone(ctx, size);

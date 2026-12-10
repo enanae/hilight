@@ -103,33 +103,31 @@ describe("the sheet's handle", () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 
-  it('is a button that switches a word\'s sheet between low and the page it grows into, on a tap and with the arrow keys (WP7)', () => {
+  it('is not on a word\'s low sheet, whose line opens the page it grows into; the page has it, with the arrow keys (WP7)', () => {
     const popup = open();
-    const handle = within(popup).getByRole('button', { name: 'Expand definition' });
-    // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1).
-    expect(handle.getAttribute('aria-expanded')).toBe('false');
+    // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1), with no handle (Ane, 10 Dec).
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
+    expect(within(popup).queryByRole('button', { name: 'Expand definition' })).toBeNull();
     expect(popup.style.height).toBe('');
 
-    act(() => void fireEvent.click(handle));
-    expect(handle.getAttribute('aria-expanded')).toBe('true');
+    act(() => void fireEvent.click(popup.querySelector('.word-panel-low-word')!));
     expect(popup.querySelector('.word-panel-low')).toBeNull();
     // The page stops 8 px under the word's line: the test's word ends 120 px down a 768 px window.
     const page = popup.style.height;
     expect(page).toBe('640px');
-    expect(within(popup).getByRole('button', { name: 'Back to the book' })).toBeTruthy();
+    const handle = within(popup).getByRole('button', { name: 'Expand definition' });
+    expect(handle.getAttribute('aria-expanded')).toBe('true');
 
     act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
-    expect(handle.getAttribute('aria-expanded')).toBe('false');
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
-    act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
+    act(() => void fireEvent.click(popup.querySelector('.word-panel-low-word')!));
     expect(popup.style.height).toBe(page);
     // Back to the book shrinks it back to the low panel on the same word.
     act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Back to the book' })));
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
-    // The arrow keys did not close the popup; Escape still does.
+    // Escape still closes it.
     expect(definition.value).not.toBeNull();
-    act(() => void fireEvent.keyDown(handle, { key: 'Escape' }));
+    act(() => void fireEvent.keyDown(popup, { key: 'Escape' }));
     expect(definition.value).toBeNull();
   });
 

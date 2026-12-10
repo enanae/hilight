@@ -408,26 +408,27 @@ export class Page {
   }
 
   /**
-   * On a phone, take an open word's low sheet (stories LP1 to LP3) to the whole panel with a tap on its handle; the
-   * size is then kept from word to word for the rest of the page's sitting. Does nothing when no sheet is low.
+   * On a phone, take an open word's low sheet (stories LP1 to LP3) to the whole panel with a tap on the word in its line
+   * (the low sheet has no handle since 10 Dec); the size is then kept from word to word for the rest of the page's
+   * sitting. Does nothing when no sheet is low.
    */
   async wholeSheet() {
-    const handleNow = () =>
+    const wordNow = () =>
       this.evaluate(() => {
         const popup = window.__e2e.popup();
-        return popup?.querySelector('.word-panel-low') ? window.__e2e.rect(popup.querySelector('.hl-popup-handle')) : null;
+        return popup?.querySelector('.word-panel-low') ? window.__e2e.rect(popup.querySelector('.word-panel-low-word')) : null;
       });
-    // The low panel is as tall as what it holds (focus group, 9 Dec): a row that arrives late (the two dictionary forms)
-    // raises it. The tap waits until the handle has stopped moving, as a finger would.
-    let handle = await handleNow();
-    for (let i = 0; handle && i < 20; i++) {
+    // The low panel is as tall as what it holds (focus group, 9 Dec): a row that arrives late raises it. The tap waits
+    // until the word has stopped moving, as a finger would.
+    let word = await wordNow();
+    for (let i = 0; word && i < 20; i++) {
       await sleep(150);
-      const next = await handleNow();
-      if (next && Math.abs(next.y - handle.y) < 0.5) break;
-      handle = next;
+      const next = await wordNow();
+      if (next && Math.abs(next.y - word.y) < 0.5) break;
+      word = next;
     }
-    if (!handle) return;
-    await this.click(handle.x, handle.y);
+    if (!word) return;
+    await this.click(word.x, word.y);
     await this.waitFor(() => window.__e2e.popup()?.querySelector('[role="tablist"]') && !('settling' in window.__e2e.popup().dataset), { message: 'the whole word panel, settled' });
     await sleep(300);
   }

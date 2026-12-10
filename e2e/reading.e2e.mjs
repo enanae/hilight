@@ -407,13 +407,18 @@ const sheetState = (page) =>
     if (!popup) return null;
     const handle = popup.querySelector('.hl-popup-handle');
     const head = document.querySelector('.running-head-title').getBoundingClientRect();
-    return { ...window.__e2e.rect(popup), handle: handle && window.__e2e.rect(handle), expanded: handle?.getAttribute('aria-expanded'), headBottom: head.bottom };
+    // A word's low sheet has no handle (Ane, 10 Dec): a finger takes it by its top edge, and it is not expanded.
+    const r = popup.getBoundingClientRect();
+    const grab = handle ? window.__e2e.rect(handle) : { x: r.left + r.width / 2, y: r.top + 10, width: 0, height: 0 };
+    const word = popup.querySelector('.word-panel-low-word');
+    return { ...window.__e2e.rect(popup), handle: grab, word: word && window.__e2e.rect(word), expanded: handle ? handle.getAttribute('aria-expanded') : 'false', headBottom: head.bottom };
   });
 
 /**
  * A word's sheet on a phone has two heights since the word panel round (stories WP1, WP7, WP9): low, and the page it
  * grows into. A drag up opens the page, which stops under the word's line; a drag down from it goes low, and a drag
- * down from low closes it. A tap on the handle switches between the two.
+ * down from low closes it. A tap on the low line opens the page; a tap on the page's handle takes it low (the low sheet
+ * has no handle since 10 Dec).
  */
 export async function sheetHandleDragsBetweenLowAndThePage(ctx) {
   const page = await spanishBook(ctx);
@@ -449,18 +454,18 @@ export async function sheetHandleDragsBetweenLowAndThePage(ctx) {
   await fingerDrag(page, back.handle.x, back.handle.y, back.height / 2);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed by a drag down from low' });
 
-  // A tap on the handle switches between low and the page; the word's level is untouched.
+  // A tap on the low line's word opens the page, and a tap on the page's handle takes it low; the word's level is untouched.
   const again = await open();
   const level = (await page.wordRect('casa', 0)).level;
-  await page.click(again.handle.x, again.handle.y);
+  await page.click(again.word.x, again.word.y);
   const tapped = await sheetState(page);
-  assert.equal(tapped?.expanded, 'true', 'a tap on the handle opens the page');
+  assert.equal(tapped?.expanded, 'true', 'a tap on the word opens the page');
   assert.ok(Math.abs(tapped.height - large.height) < 2, `the page, not a height between (${again.height} → ${tapped.height}, the page ${large.height})`);
   await page.click(tapped.handle.x, tapped.handle.y);
   const after = await sheetState(page);
   assert.equal(after?.expanded, 'false', 'a second tap takes it low again');
   assert.ok(Math.abs(after.height - again.height) < 2, `the low height again: ${again.height} → ${after.height}`);
-  assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the handle does not change the word');
+  assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the line and the handle does not change the word');
 }
 
 /**
@@ -473,7 +478,7 @@ export async function thePageShowsTheWholeDefinition(ctx) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
-  // A phone's sheet opens low (story LP1); a tap on its handle opens the page.
+  // A phone's sheet opens low (story LP1); a tap on its line opens the page.
   await page.wholeSheet();
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the page' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sense'), { message: 'the definition' });
@@ -485,12 +490,11 @@ export async function thePageShowsTheWholeDefinition(ctx) {
     return el.scrollHeight > el.clientHeight + 1;
   }));
   assert.deepEqual(cut, [], 'the definition and the sentence are whole');
-  // Its handle's arrow keys go low and back to the page: still no cut.
+  // The page's handle goes low with ArrowDown, and a tap on the line opens the page again: still no cut.
   await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
   await page.key('ArrowDown');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'low again' });
-  await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
-  await page.key('ArrowUp');
+  await page.wholeSheet();
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true' && window.__e2e.popup().querySelector('.here-sense'), { message: 'the page again' });
   assert.deepEqual(await clamp(), ['none', 'none'], 'on the page again, no cut');
   await page.close();

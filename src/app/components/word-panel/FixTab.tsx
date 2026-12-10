@@ -56,9 +56,10 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
   useEffect(() => {
     if (view === 'list') return;
     const step = { label: 'Fix', name: 'Back to the Fix list', onBack: () => setView('list') };
+    const before = panelStepBack.peek();
     panelStepBack.value = step;
     return () => {
-      if (panelStepBack.value === step) panelStepBack.value = null;
+      if (panelStepBack.value === step) panelStepBack.value = before;
     };
   }, [view]);
   useBackCloses(view !== 'list', () => setView('list'));

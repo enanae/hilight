@@ -53,8 +53,8 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });
 
-  // Nothing to take back on the first card: no Undo at all, not a greyed-out one (SP1).
-  assert.equal(await page.evaluate(() => document.querySelector('.undo-button')), null, 'no Undo with nothing to take back');
+  // Nothing to go back to on the first card: Previous is greyed out, an ordinary button keeping its room (Ane, 10 Dec).
+  assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.practice-prev'); return b && { disabled: b.disabled, main: b.classList.contains('btn-primary') }; }), { disabled: true, main: false }, 'Previous greyed out on the first card');
 
   if (kind === 'recognise') {
     assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), 'Pick a definition first', 'the reason line says why Next waits');
@@ -94,10 +94,10 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 
-  // The end: Close is the main button, Undo the small ordinary one; Close took the focus after a tap, with no ring.
+  // The end: Close is the main button, Previous an ordinary one at the band's start; Close took the focus after a tap, with no ring.
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Close'], 'Close is the one main button at the end');
-  assert.equal((await page.evaluate(looks, '.undo-button')).primary, false, 'Undo is not a main button at the end');
-  assert.equal(await page.evaluate(() => document.querySelector('.undo-button').closest('.practice-actions, .frame-last')), null, 'Undo is never in the band beside Close');
+  assert.equal((await page.evaluate(looks, '.practice-prev')).primary, false, 'Previous is not a main button at the end');
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-button, .message-line')), null, 'no Undo or message line after the answers');
   const ring = () => {
     const el = document.activeElement;
     const s = getComputedStyle(el);
@@ -111,9 +111,9 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
 }
 
-export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
-  // Word panel focus group (9 Dec): every pick-one row's chosen cell is an outline with a tick, as the level row's; no
-  // raised white cell (Ane, 6 Dec: "too iPhone gimmicky").
+export async function phoneChosenOptionsAreAnOutlineWithNoTick(ctx) {
+  // Word panel focus group (9 Dec): every pick-one row's chosen cell is an outline, as the level row's; no raised white
+  // cell (Ane, 6 Dec: "too iPhone gimmicky"), and no tick beside the outline (Ane, 10 Dec: "a bit redundant").
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -133,7 +133,7 @@ export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
       };
     }),
   );
-  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, outlined: true, otherOutlined: false }, `the chosen cell of ${m.row} is an outline, with a tick`);
+  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: false, otherTick: false, outlined: true, otherOutlined: false }, `the chosen cell of ${m.row} is an outline, with no tick`);
   await page.key('Escape');
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content'), { message: 'practice open' });
@@ -144,8 +144,8 @@ export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
     const label = chosen.querySelector('.cell-label');
     return { own, label: label ? getComputedStyle(label, '::before').content.includes('✓') : false };
   });
-  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries one tick.
-  if (ticks !== null) assert.deepEqual(ticks, { own: true, label: false }, 'a chosen cell carries one tick');
+  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries no tick.
+  if (ticks !== null) assert.deepEqual(ticks, { own: false, label: false }, 'a chosen cell carries no tick');
 }
 
 export async function strongerMarksAreOnForJapaneseUntilTheReaderChooses(ctx) {

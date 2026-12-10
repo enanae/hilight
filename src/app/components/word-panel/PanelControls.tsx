@@ -32,7 +32,7 @@ export function hasForms(lang: string): boolean {
 }
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, noLevel = null, firstTab, low = false, page = null, onBackToBook }: { word: string; marks: boolean; noLevel?: string | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined }) {
+export function PanelControls({ word, marks, noLevel = null, firstTab, low = false, page = null, onBackToBook, step }: { word: string; marks: boolean; noLevel?: string | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
@@ -51,8 +51,16 @@ export function PanelControls({ word, marks, noLevel = null, firstTab, low = fal
       // it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb already is).
       onChoose={(chosen) => markWith(chosen, moveAfterMark.value && (chosen !== UNKNOWN || level === UNKNOWN), 'button')}
       onBackToBook={onBackToBook}
+      step={step}
     />
   );
+}
+
+/** A step of its own in the panel (Fix from the low word panel): the way back, named on the button and to a screen reader. */
+export interface PanelStep {
+  label: string;
+  name: string;
+  onBack(): void;
 }
 
 /** Which tabs the Vocabulary word page that grew from the low word panel has besides its own (WP7). */
@@ -93,24 +101,33 @@ export function PanelBand(props: {
   slots?: readonly WordTab[] | undefined;
   /** On the page a phone's low word panel grew into (WP7): Back to the book in Close's place. */
   onBackToBook?: (() => void) | undefined;
+  /**
+   * A step of its own (Fix opened from the low word panel): no tabs and no levels, which belong to the word's page,
+   * and "‹ Back" with Close in the last row (Ane, 10 Dec).
+   */
+  step?: PanelStep | null | undefined;
 }) {
-  const { tabs, level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook } = props;
+  const { level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook, step } = props;
+  const stepping = step !== null && step !== undefined;
+  const tabs = stepping ? null : props.tabs;
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
   // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
   // whose step buttons name their words.
-  const ignoreBeside = ignore !== undefined && asSheet() && !panelStepBack.value && reader.vertical?.value !== true;
+  const ignoreBeside = ignore !== undefined && asSheet() && !panelStepBack.value && !stepping && reader.vertical?.value !== true;
   return (
-    <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
+    <div class={tabs || stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
       {tabs && <PanelTabs names={tabs} slots={slots} />}
       <div class="word-panel-band">
-        <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-          <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
-          {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
-        </div>
+        {!stepping && (
+          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
+            <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
+            {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
+          </div>
+        )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
-        <PanelNav onBackToBook={onBackToBook} ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} />
+        <PanelNav onBackToBook={onBackToBook} ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} step={step} />
       </div>
     </div>
   );
@@ -166,9 +183,10 @@ function focusNoteField(tabs: HTMLElement): boolean {
  * Next word in one row, Close under them; ergonomics round, 9 Dec). In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
-export function PanelNav({ onBackToBook, ignore }: { onBackToBook?: (() => void) | undefined; ignore?: (BandIgnore & { disabled: boolean }) | undefined } = {}) {
+export function PanelNav({ onBackToBook, ignore, step: own }: { onBackToBook?: (() => void) | undefined; ignore?: (BandIgnore & { disabled: boolean }) | undefined; step?: PanelStep | null | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
-  const step = panelStepBack.value;
+  // A Fix tool's step, inside the panel's own step (Fix from the low panel): the tool's way back comes first.
+  const step = panelStepBack.value ?? own ?? null;
   // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
   if (step) {
     return (

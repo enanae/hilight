@@ -159,17 +159,11 @@ export async function warmUpOnADesktop(ctx) {
   await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelectorAll('.practice-dots .done').length === 1, { message: 'the next card' });
   const second = (await cardState(page)).buttons.at(-1);
   if (second) assert.equal(Math.round(second.bottom), Math.round(first.bottom), 'the buttons stay in place on a desktop');
-  // The answer's message line ("casa: Knew it", Undo) sits over the practice column only, never across the book (Ane, 7 Dec).
-  const line = await page.waitFor(() => {
-    const el = document.querySelector('.slip-area .message-line');
-    const column = document.querySelector('#practice-column');
-    if (!el || !column) return null;
-    const r = el.getBoundingClientRect();
-    const c = column.getBoundingClientRect();
-    return { left: Math.round(r.left), right: Math.round(r.right), columnLeft: Math.round(c.left), columnRight: Math.round(c.right) };
-  }, { message: "the answer's message line" });
-  assert.ok(line.left >= line.columnLeft - 1 && line.right <= line.columnRight + 1, `the message line stays in the column: ${JSON.stringify(line)}`);
-  await shot(page, 'desktop-03-answer-line');
+  // No message line names the answer (Ane, 10 Dec): Previous, at the band's start, goes back to the card.
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => document.querySelector('.message-line')), null, 'no message line after an answer');
+  assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-prev')?.disabled), false, 'Previous can go back');
+  await shot(page, 'desktop-03-after-answer');
   // On a computer practice sits in the column beside the book, with no darkened dialog, and the footline's Close closes it (CS12).
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column[open]') !== null && document.querySelector('dialog:modal') === null), 'practice in the column, no modal dialog');
   await page.clickButton('Close', { within: '#footline' });

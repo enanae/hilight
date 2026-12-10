@@ -134,6 +134,20 @@
 .practice-actions > .practice-retry {
   align-self: center;
 }
+/* Previous (PreviousCard.tsx, Ane 10 Dec): a short ‹ at the start of the band, as wide as the word panel's ‹ beside
+   Next word (a fifth of its row, less its two 12 px gaps); the main button or the two answers take the rest. Greyed
+   out on the first card, it keeps its room, so the buttons beside it stand in the same place on every card. */
+.practice-actions {
+  container-type: inline-size;
+}
+.practice-actions > .practice-prev {
+  flex: 0 0 calc((100% - 24px) / 5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  padding: 0;
+}
 
 /* Key chips only where a keyboard is likely. */
 @media (hover: none), (pointer: coarse) {
@@ -366,12 +380,12 @@
   color: var(--text);
   white-space: nowrap;
 }
-/* The three answers in the bottom band, a column above Next (SP5, drawing 13). */
+/* The three answers in the bottom band, a column above Previous and Next (SP5, drawing 13). */
 .practice-actions-choices {
-  flex-direction: column;
   align-items: stretch;
 }
 .practice-actions-choices > .practice-choices {
+  flex: 1 0 100%;
   margin-bottom: 8px;
 }
 
@@ -552,23 +566,17 @@
 }
 
 /* The start (R21 D, mix M1): what to practise as a short list of rows on one card, the chosen row in the soft strong
-   fill with a round tick at its end (not the ink fill: the start button stays the one light shape), then how many. */
-.practice-sources.joined-column {
-  padding: 0;
-  overflow: hidden;
-}
+   fill and the chosen outline, with no tick (Ane, 10 Dec), then how many.
+   The card is a joined column like any other: its rows sit inside the track with the track's corner less the inset,
+   so the chosen row's fill and outline follow the card's rounded corners (Ane, 10 Dec: a square frame clipped by a
+   round card looked unfinished). */
 .practice-sources > .practice-source {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-4);
   row-gap: 2px;
   min-height: 56px;
   padding: var(--space-4) var(--space-5);
-  border-radius: 0;
-}
-.practice-sources > .practice-source > :not(.practice-source-tick) {
-  grid-column: 1;
 }
 .practice-sources > .practice-source[aria-pressed='true'] {
   background-color: var(--fill-strong);
@@ -590,25 +598,6 @@
 .practice-sources > .practice-source[aria-pressed='true'] .practice-source-detail {
   color: var(--ink2, var(--text));
   opacity: 1;
-}
-/* The tick: a round ink badge at the row's end, on the chosen row only. It is laid out on every row and only shown on
-   the chosen one: added to the grid on choosing, it spanned a third row and the chosen row grew 2 px, moving the rows
-   under it (press sweep, 10 Dec). Choosing a row changes its look, never its size. */
-.practice-source-tick {
-  display: inline-flex;
-  visibility: hidden;
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--chosen-fill);
-  color: var(--on-chosen);
-}
-.practice-source[aria-pressed='true'] > .practice-source-tick {
-  visibility: visible;
 }
 /* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
 .practice-source-dots {
@@ -852,11 +841,25 @@
   font-size: var(--text-lg);
 }
 /* The two answers each keep their words on one line (Did not know wrapped on an iPhone while Knew it did not, and
-   again in the laptop's side column, 8 Dec): 14 px words and 8 px sides, at every width. */
+   again in the laptop's side column, 8 Dec): 14 px words and 8 px sides, at every width. They share the room beside
+   Previous equally, whatever their words. */
 .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+  min-width: 0;
   padding-inline: var(--space-4);
   font-size: var(--text-base);
   white-space: nowrap;
+}
+/* In a narrow band (a phone of 375 px or less) the two answers leave out their ›, and on the narrowest their sides
+   are 4 px, so that "Did not know" fits beside Previous. */
+@container (max-width: 360px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: none;
+  }
+}
+@container (max-width: 300px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+    padding-inline: var(--space-2);
+  }
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
    tight block"): no line between them, and the home bar's room left to Close's row. Next and Close are 16 px apart, as
@@ -1122,9 +1125,6 @@
   flex: 1;
   min-width: 0;
 }
-.practice-sense-tick {
-  flex: none;
-}
 .practice-sense[aria-current='true'] {
   background: var(--selected);
 }
@@ -1152,4 +1152,9 @@
 .practice-sheet-note textarea {
   width: 100%;
   box-sizing: border-box;
+}
+
+/* At a session's end with nothing to go on to, Previous alone keeps the band's start, where it stands on every card. */
+.practice-end-actions > .practice-prev:only-child {
+  margin-inline-end: auto;
 }

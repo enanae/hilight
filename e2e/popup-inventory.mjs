@@ -440,9 +440,9 @@ const SCENES = [
       await waitForLookup(page);
       await t.cap('', 'A long definition with several senses', '"tiempo": a stand-in entry with two parts of speech and three long senses each (six, the most the popup shows).');
       if (page.mobile) {
-        await page.evaluate(() => window.__e2e.button('Expand definition', '.hl-popup').click());
+        await page.wholeSheet();
         await pause(page, 500);
-        await t.cap('expanded', 'The same, the sheet at its large height', 'Phone only: the handle pulls the sheet up.');
+        await t.cap('expanded', 'The same, the sheet at its large height', 'Phone only: a tap on the line opens the page.');
       }
     },
   },
@@ -491,9 +491,8 @@ const SCENES = [
       await define(page, 'Tomás');
       await waitForLookup(page);
       await page.clickButton('Ignore', { within: '.hl-popup' });
-      await page.waitFor(() => /: Ignored/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo in the state line' });
       await waitForLookup(page);
-      await t.cap('undo', 'After "This is a name"', 'The mode moved on to the next word; the state line offers the undo ("Tomás: a name · Undo"), and no toast does.');
+      await t.cap('undo', 'After Ignore', 'The mode moved on to the next word, with no message and no Undo (Ane, 10 Dec).');
       await closePopup(page).catch(() => {});
       await define(page, 'Tomás');
       await waitForLookup(page);
