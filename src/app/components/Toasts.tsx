@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, backUpUnsaved, changedList, dismissToast, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning } from '../state';
+import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
@@ -12,6 +12,7 @@ import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
 import { readingPart } from '../reading-part-loader';
 import { undoByKey } from '../undo-key';
+import { columnPlace } from './frame/frame-place';
 
 /**
  * A toast's button takes the focus with it when the toast goes: the focus goes back to the open Sort or Practice, whose
@@ -174,6 +175,10 @@ export const footersMoved = signal(0);
 export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const area = useRef<HTMLDivElement>(null);
   void footersMoved.value;
+  // A place opened over or beside the book brings its own pinned footer (Practice's Start): the toasts are placed again
+  // (D1, 10 Dec: a message from before Practice opened lay over its Start on a laptop).
+  void modal.value;
+  void columnPlace.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
   const update = updateOffer.value;
@@ -228,10 +233,19 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     window.addEventListener('resize', place);
     // Go on to … scrolls with the page: the toasts are placed again as it comes up under them.
     document.addEventListener('scroll', place, { capture: true, passive: true });
+    // A place that slides in has its footer where it stays only once the slide ends. Only a place's own motion counts,
+    // so that a button's hover fading does not make the page measure itself.
+    const arrived = (event: Event) => {
+      if (event.target instanceof Element && event.target.matches('.frame, dialog')) place();
+    };
+    document.addEventListener('animationend', arrived, true);
+    document.addEventListener('transitionend', arrived, true);
     return () => {
       cancelAnimationFrame(again);
       window.removeEventListener('resize', place);
       document.removeEventListener('scroll', place, { capture: true });
+      document.removeEventListener('animationend', arrived, true);
+      document.removeEventListener('transitionend', arrived, true);
     };
   });
 
