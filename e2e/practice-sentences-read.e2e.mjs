@@ -77,7 +77,7 @@ export async function practiceSentencesComeFromThePagesRead(ctx) {
   const allowed = [
     /^You marked this word in Sort\. It is not in the chapters you have read yet\.Show a sentence from later in the book$/,
     /^This word is not in the chapters you have read yet\.Show a sentence from later in the book$/,
-    /^No sentence with this word was found in this book\.$/,
+    /^This book has no sentence with this word\.$/,
   ];
   for (const why of whys) assert.ok(allowed.some((a) => a.test(why)), `a known reason: ${why}`);
   // Sort is named only for words marked there.
