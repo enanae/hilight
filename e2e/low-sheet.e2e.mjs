@@ -681,3 +681,40 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
   assert.ok(n >= 2 && n >= inBook, `${counted} (${inBook} in this chapter)`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band button[aria-pressed="true"]')), null, 'nothing saved');
 }
+
+// Ane, 10 Dec ("poniéndose", "poner"): a long word with its dictionary form left the definition a narrow column, three
+// lines deep and cut, with the width under it empty. The definition goes beside the word only while it gets at least
+// half the row; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
+// the layout, at 390 and 320 px.
+export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
+  const LONG = 'to put (cause to assume a specified state), to set (a table), to turn on (a device)';
+  for (const width of [390, 320]) {
+    const page = await ctx.newPage({ width, height: 844 });
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await tapWord(page, 'casa', 0);
+    const shape = async (word, base, gloss) => page.evaluate(([word, base, gloss]) => {
+      const row = window.__e2e.popup().querySelector('.word-panel-low-row');
+      row.querySelector('.word-panel-low-word').textContent = word;
+      row.querySelectorAll('.word-panel-low-base, .word-panel-low-plural, .word-panel-low-article').forEach((e) => e.remove());
+      if (base) {
+        const b = document.createElement('span');
+        b.className = 'word-panel-low-base book-lang';
+        b.textContent = base;
+        row.querySelector('.word-panel-low-listen').after(b);
+      }
+      const g = row.querySelector('.word-panel-low-gloss');
+      g.textContent = gloss;
+      const r = row.getBoundingClientRect(), d = g.getBoundingClientRect(), w = row.querySelector('.word-panel-low-word').getBoundingClientRect();
+      return { rowLeft: r.left, rowWidth: r.width, left: d.left, width: d.width, top: d.top, wordBottom: w.bottom, cut: g.scrollHeight > g.clientHeight + 1 };
+    }, [word, base, gloss]);
+    const long = await shape('poniéndose', 'poner', LONG);
+    near(long.left, long.rowLeft, `${width} px: the long word's definition starts at the row's edge`);
+    near(long.width, long.rowWidth, `${width} px: and takes the whole row`);
+    assert.ok(long.top >= long.wordBottom - 1, `${width} px: under the word`);
+    assert.equal(long.cut, false, `${width} px: shown in full`);
+    const short = await shape('casa', '', 'house');
+    assert.ok(short.left > short.rowLeft + 40, `${width} px: a short word keeps its definition beside it`);
+    await page.close();
+  }
+}

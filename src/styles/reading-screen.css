@@ -1919,8 +1919,8 @@
 .word-panel-low-translation:not(:has(.phrase-translation > *)) {
   display: none;
 }
-/* The definition takes up to three lines, then ends with three dots (WP5, and the focus group of 9 Dec): the sheet grows
-   upwards for it. */
+/* The definition takes up to four lines, then ends with three dots (WP5, the focus group of 9 Dec, and Ane, 10 Dec: a
+   definition is not cut while the screen has room for it): the sheet grows upwards for it. */
 .word-panel-low-sheet .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
@@ -1930,15 +1930,16 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  /* Beside the word while the two leave the definition about 8rem; under it only for a long word. At 12rem a word of
-     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. At a large text size
-     the room grows with the text, so that a definition goes under the word at full width, never into a narrow column. */
-  flex: 1 1 max(8rem, 8 * (var(--panel-book-size, 18px) - 2px));
+  /* Beside the word while the word, Listen and the dictionary form leave it at least half the row; otherwise on a line
+     of its own under the word, at full width, never in a narrow column (Ane, 10 Dec: "poniéndose" and "poner" left the
+     definition a third of the row, three lines deep and cut, with the width below empty). How long the word is decides
+     where the definition goes, never how much of it shows. At a large text size the half grows with the text. */
+  flex: 1 1 max(50%, 8rem, 8 * (var(--panel-book-size, 18px) - 2px));
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 /* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
    at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
