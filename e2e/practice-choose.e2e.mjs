@@ -71,16 +71,20 @@ export async function chooseOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
-  // A wrong pick: struck through, at full strength (F3); the right word gets the tick and drops into the sentence.
+  // A wrong pick: a thick purple line through the word, on a purple tint, at full strength (wrong-choice round, 10 Dec);
+  // the right word gets the outline and drops into the sentence.
   const wrong = options.find((o) => o !== 'hablaba');
   await page.clickButton(wrong, { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   const looks = await page.evaluate(() => {
     const wrongButton = document.querySelector('.practice-choice.wrong');
     const style = getComputedStyle(wrongButton);
-    return { line: style.textDecorationLine, opacity: style.opacity, right: document.querySelector('.practice-choice.right').textContent };
+    const text = getComputedStyle(wrongButton.querySelector('.practice-choice-text'));
+    return { line: text.textDecorationLine, thickness: parseFloat(text.textDecorationThickness), tint: style.backgroundColor, opacity: style.opacity, right: document.querySelector('.practice-choice.right').textContent };
   });
   assert.equal(looks.line, 'line-through');
+  assert.ok(looks.thickness >= 3, `a line that can be seen: ${looks.thickness}px`);
+  assert.notEqual(looks.tint, 'rgba(0, 0, 0, 0)', 'the wrong pick has a purple tint');
   assert.equal(looks.opacity, '1', 'a wrong pick is not greyed out');
   // The outline shows the right word, with no tick beside it (Ane, 10 Dec).
   assert.match(looks.right, /hablaba/);

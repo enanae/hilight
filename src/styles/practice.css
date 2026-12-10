@@ -480,12 +480,20 @@
 .practice-choice:disabled:not(.right, .wrong) {
   opacity: 0.72;
 }
-/* The reader's own wrong pick (F3): struck through in the Unknown line's colour, at full strength, so it reads as
-   "this was your pick, and it was wrong", not as a button that can't be pressed. */
-.practice-choice.wrong {
+/* The reader's own wrong pick (wrong-choice round, 10 Dec): a thick solid purple line through the word, on a purple
+   tint, at full strength. Purple is the missed colour of the session's dots. The line carries the meaning, so it still
+   reads for colour-blind readers and in greyscale; the tint (30 %) lets low-vision readers find it; Next stays the
+   brightest thing in the band. Today's 2 px line in the Unknown underline's colour was too faint to see. Colour only:
+   nothing moves. */
+.practice-choice.wrong.wrong {
+  background-color: color-mix(in srgb, var(--unknown) 30%, transparent);
+  color: var(--text);
+}
+.practice-choice.wrong .practice-choice-text {
   text-decoration: line-through;
-  text-decoration-color: var(--unknown-line, var(--unknown));
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--unknown);
+  text-decoration-thickness: 3px;
+  text-decoration-skip-ink: none;
 }
 /* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
    choices stay in the band. */
