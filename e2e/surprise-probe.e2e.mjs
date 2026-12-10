@@ -80,14 +80,13 @@ function tasks(phone) {
     await s.placeSince(before, 'closing the word panel');
   });
 
-  task('Switch the tabs of the full word panel', [], async (s, page) => {
+  task('Open Fix from the word panel and go back', [], async (s, page) => {
     const w = await aWordOnScreen(page);
     await s.press(w, { how: phone ? 'tap' : 'right', label: 'the word' });
     await popupOpen(page);
-    if (phone) await s.press({ selector: '.hl-popup .word-panel-low-word' }, { label: 'the word on the line', movesBecause: 'the line becomes the page it grows into' });
-    await page.waitFor(() => window.__e2e.popup()?.querySelector('[role="tab"]'), { message: 'tabs', timeout: 8000 });
-    const tabs = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim()).filter(Boolean));
-    for (const tab of [...tabs.slice(1), tabs[0]]) await s.press({ name: tab, within: '.hl-popup' }, { label: `${tab} tab` });
+    await s.press({ name: 'Fix', within: '.hl-popup' }, { label: 'Fix' });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab'), { message: 'the Fix step', timeout: 8000 });
+    await s.press({ name: 'Back to the word', within: '.hl-popup' }, { label: 'Back' });
   });
 
   task('Open and close the menu', [], async (s, page) => {

@@ -1,7 +1,8 @@
 /**
- * The word panel's Fix tab (stories FX1 to FX6): a fifth tab with what can look wrong in the reader's words, the
- * outline tool with its preview, "Look it up as another word" (under Definition's list) with This sentence or Every (no longer on the low line, Ane 10 Dec), F on a
- * computer, and Make it one word for a phrase. Phone size with touch unless a test says desktop.
+ * The word panel's Fix (stories FX1 to FX6): the low panel's Fix button opens a step with what can look wrong in the
+ * reader's words, the outline tool with its preview, "Look it up as another word" (under Definition's list) with This
+ * sentence or Every (no longer on the low line, Ane 10 Dec), and F on a computer. Phone size with touch unless a test
+ * says desktop.
  * FIX_SHOTS=<dir> writes screenshots for the design audit.
  */
 import assert from 'node:assert/strict';
@@ -40,23 +41,20 @@ async function openWord(page, text, nth = 0) {
 
 const tabs = (page) => page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('[role="tab"]') ?? [])].map((t) => t.textContent.trim()));
 const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
-/** The panel's text above its levels: Ignore stands beside the levels for every tab (R18 Q7). */
-const tabText = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-body')?.textContent ?? '');
 
 async function openFix(page) {
-  // On a phone, Fix is a button of the low word panel (WP2), which opens the page at the Fix tab's content.
+  // Fix is a button of the low word panel (WP2), which opens the Fix step.
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
 }
 
-export async function aWordsPageHasNoFixTabAndTheLowPanelHasFix(ctx) {
-  // Word panel round (WP2, WP7): Fix is a button of the low word panel; the page it grows into has no Fix tab.
+export async function theLowPanelHasFixAndNoTabs(ctx) {
+  // Fix is a button of the low word panel (WP2), the only word panel since 10 Dec (Ane).
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'Fix in the low word panel');
-  await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms']);
-  await shot(page, 'phone-1-tabs');
+  assert.deepEqual(await tabs(page), []);
+  await shot(page, 'phone-1-low');
 }
 
 export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
@@ -69,8 +67,8 @@ export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
 }
 
 export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
-  // Ane, 10 Dec: Fix opened inside the old page, with its tabs (none pressed) and the level row. It is a step of its
-  // own: no tabs, no levels, "‹ Back" and Close; the definitions its "does not fit" row opens have "‹ Fix".
+  // Ane, 10 Dec: Fix is a step of its own: no tabs, no levels, "‹ Back" and Close; the definitions its Definition row
+  // opens have "‹ Fix".
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await openFix(page);
@@ -91,21 +89,6 @@ export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel again' });
   await page.settled({ atLeast: 300 });
   assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'the low panel with its Fix button');
-  // Pulled up now, it is the word's page with its tabs, on Context.
-  await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms']);
-  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim()), 'Context');
-}
-
-export async function formsNoLongerHoldsTheFixes(ctx) {
-  const page = await openBook(ctx);
-  await openWord(page, 'casa');
-  await page.wholeSheet();
-  await page.clickButton('Forms', { within: '.hl-popup' });
-  await page.settled({ atLeast: 200 });
-  const text = await tabText(page);
-  assert.ok(text.length > 0, 'the Forms tab has text');
-  assert.ok(!/Fix this word|Ignore|Counts as/.test(text), `Forms has none of the fixes: ${text}`);
 }
 
 export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
@@ -163,19 +146,9 @@ export async function fOpensTheFixTabOnAComputer(ctx) {
   await shot(page, 'desktop-1-fix');
 }
 
-export async function aPhraseCanBeMadeOneWord(ctx) {
-  const page = await openBook(ctx, DESKTOP);
-  await openWord(page, 'casa', 1);
-  await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => /casa pequeña/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase casa pequeña' });
-  await page.clickButton('Words', { within: '.hl-popup' });
-  await page.clickButton('Make it one word', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.words('casa pequeña').length > 0, { message: 'casa pequeña as one word' });
-}
-
 /**
- * A word low on the page on a computer: the card above it was held at Here's height and the Fix list scrolled inside
- * it. The card grows upwards for Fix, so the list shows whole, and its tabs, levels and ‹ Close › stay put.
+ * A word low on the page on a computer: the card grows upwards for Fix, so the list shows whole, and its Close stays
+ * under the pointer.
  */
 export async function aComputerCardGrowsUpwardsForFix(ctx) {
   const page = await openBook(ctx, DESKTOP);
@@ -184,18 +157,18 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
     page.evaluate(() => {
       const p = window.__e2e.popup();
       const body = p.querySelector('.hl-popup-body');
-      const tabs = p.querySelector('.word-panel-tabs').getBoundingClientRect();
+      const close = p.querySelector('.panel-nav-close').getBoundingClientRect();
       const word = window.__e2e.words('era')[0].getBoundingClientRect();
       const card = p.getBoundingClientRect();
-      return { scrolls: body.scrollHeight > body.clientHeight + 1, over: body.scrollHeight - body.clientHeight, tabsTop: Math.round(tabs.top), cardTop: card.top, cardBottom: card.bottom, wordTop: word.top };
+      return { scrolls: body.scrollHeight > body.clientHeight + 1, over: body.scrollHeight - body.clientHeight, closeTop: Math.round(close.top), cardTop: card.top, cardBottom: card.bottom, wordTop: word.top };
     });
   const here = await measure();
   assert.ok(here.cardBottom <= here.wordTop, `the card is above era (${JSON.stringify(here)})`);
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
   await page.settled({ atLeast: 300 });
   const fix = await measure();
-  assert.equal(fix.tabsTop, here.tabsTop, 'the tabs stay under the pointer');
+  assert.equal(fix.closeTop, here.closeTop, 'Close stays under the pointer');
   assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
   await shot(page, 'desktop-2-fix-low-word');
   await page.clickButton('Definition', { within: '.hl-popup', partial: true });
@@ -203,7 +176,7 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   await page.settled({ atLeast: 300 });
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');
-  assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
+  assert.equal(tool.closeTop, here.closeTop, 'Close stays put with a tool open');
   // On a short laptop screen the tool may scroll a little inside the card, as the Fix list can (product owner, 7 Dec):
   // its last row, the field and Save, is reached by scrolling the card's body.
   const reached = await page.evaluate(() => {
@@ -214,23 +187,5 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
     return last.top >= b.top - 0.5 && last.bottom <= b.bottom + 0.5;
   });
   assert.ok(reached, `the tool's last row is reached by scrolling inside the card (${tool.over} px over)`);
-  await page.evaluate(() => (window.__e2e.popup().querySelector('.hl-popup-body').scrollTop = 0));
-  await page.clickButton('Context', { within: '.hl-popup' });
-  await page.settled({ atLeast: 300 });
-  assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
 }
 
-/** On a phone, a phrase made one word from its whole panel comes back as the whole panel, not low (iPhone check, 6 Dec). */
-export async function aPhraseMadeOneWordKeepsTheWholePanel(ctx) {
-  const page = await openBook(ctx);
-  await openWord(page, 'casa', 1);
-  await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => /casa pequeña/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase casa pequeña' });
-  await page.wholeSheet();
-  await page.clickButton('Words', { within: '.hl-popup' });
-  await page.clickButton('Make it one word', { within: '.hl-popup', reveal: true });
-  await page.waitFor(() => window.__e2e.words('casa pequeña').length > 0, { message: 'casa pequeña as one word' });
-  await page.settled({ atLeast: 400 });
-  const state = await page.evaluate(() => ({ low: window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), tabs: window.__e2e.popup()?.querySelector('.word-panel-tabs') !== null }));
-  assert.deepEqual(state, { low: false, tabs: true }, 'the whole panel, with its tabs');
-}

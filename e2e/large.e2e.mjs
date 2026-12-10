@@ -257,8 +257,7 @@ export async function largeSectionWithSavedPhrases(ctx) {
   await page.click(entry.x, entry.y);
   const show = await showResult();
   const drawn = await page.evaluate(() => new Set([...window.__e2e.root().querySelectorAll('.hl-chunk')].map((c) => c.dataset.chunk)).size);
-  const partials = await page.evaluate(() => new Set([...window.__e2e.root().querySelectorAll('.hl-partial')].map((c) => c.dataset.chunk)).size);
-  ctx.measure(`show the 30,000-word section with ${SAVED_PHRASES.length} saved phrases (${drawn.toLocaleString('en-US')} chunks, ${partials.toLocaleString('en-US')} partial matches)`, show);
+  ctx.measure(`show the 30,000-word section with ${SAVED_PHRASES.length} saved phrases (${drawn.toLocaleString('en-US')} chunks)`, show);
   assert.ok(drawn > 500, `the common phrases are drawn (${drawn} chunks)`);
   assert.ok(show < CEILING_MS, `showing took ${Math.round(show)} ms, over the ${CEILING_MS} ms ceiling`);
 

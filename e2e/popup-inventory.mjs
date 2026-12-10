@@ -439,11 +439,6 @@ const SCENES = [
       await define(page, 'tiempo');
       await waitForLookup(page);
       await t.cap('', 'A long definition with several senses', '"tiempo": a stand-in entry with two parts of speech and three long senses each (six, the most the popup shows).');
-      if (page.mobile) {
-        await page.wholeSheet();
-        await pause(page, 500);
-        await t.cap('expanded', 'The same, the sheet at its large height', 'Phone only: a tap on the line opens the page.');
-      }
     },
   },
   {

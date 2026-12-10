@@ -70,10 +70,9 @@ export async function networkCutMidLookup(ctx) {
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(casa.x, casa.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
-  // Waiting: grey bars, no "could not reach the dictionary" yet.
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-ph-line') !== null, { message: 'the placeholders' });
+  // Waiting: the line has no definition yet, and no "could not reach the dictionary".
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss') !== null, { message: 'the line, waiting' });
+  assert.doesNotMatch(await popupText(page), /Could not reach the dictionary|house/);
   assert.equal(await offlineNotices(page), 0);
 
   await page.setOffline(true);
@@ -96,8 +95,7 @@ export async function networkCutMidLookup(ctx) {
   await page.waitFor(() => !document.querySelector('.notice-toast') || !/offline/i.test(document.querySelector('.notice-toast').textContent), {
     message: 'the offline notice is taken away',
   });
-  // hablaba's sheet opened low, where the line says what failed; Try again is in the whole panel.
-  await page.wholeSheet();
+  // hablaba's low panel says what failed, with Try again on its line.
   await page.clickButton('Try again', { within: '.hl-popup' });
   await page.waitFor(() => /speak|hablar/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition after Try again' });
   assert.equal(await offlineNotices(page), 1);

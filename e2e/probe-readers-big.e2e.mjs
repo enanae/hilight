@@ -64,7 +64,6 @@ async function tour(page, tag, book) {
   }
   await page.settled({ atLeast: 500 });
   await check(page, `${tag} panel`);
-  await page.wholeSheet().catch(() => {});
   await check(page, `${tag} panel whole`);
   await page.clickButton('Learning', { within: '.hl-popup' }).catch(() => {});
   await page.key('Escape');

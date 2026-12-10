@@ -64,7 +64,6 @@ export async function screenReaderPlaces(ctx) {
   const after = await audit(page, 'word panel after Learning');
   // The live region text after marking
   log('[after mark] live text', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')].map((e) => `${e.getAttribute('aria-live') ?? e.getAttribute('role')}: ${e.textContent.trim().slice(0, 60)}`).filter((s) => !/: $/.test(s)))));
-  await page.wholeSheet();
   await audit(page, 'word panel whole');
   await page.key('Escape');
   await sleep(300);

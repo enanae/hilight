@@ -265,41 +265,6 @@
   }
 }
 
-/* === Part of a saved phrase met in another shape (a partial match, chunks.ts) === */
-/* A guess, so weaker than a chunk and of another shape: a dotted line in the
-   phrase's level colour under the words matched and what stands between them,
-   below the line a word's own mark may have (the words keep their marks). A
-   chunk's mark is a solid line or a tint, a word's a solid line under that
-   word only, a name's 1 px dots close under the word: these dots are 2 px and
-   lower down. Drawn as a text decoration of the element, which runs under its
-   spaces too and takes no room. In vertical text it is on the column's left,
-   further out than a word's line. */
-#hilight-book .hl-partial {
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--level-text, var(--text-muted));
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.42em;
-  text-decoration-skip-ink: none;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-#hilight-book .hl-partial:is(:lang(ar), :lang(hi)) {
-  text-underline-offset: 0.5em;
-}
-#hilight-book .hl-partial:lang(th) {
-  text-underline-offset: 0.58em;
-}
-:host([data-writing='vertical-rl']) #hilight-book .hl-partial {
-  text-underline-position: left;
-  text-underline-offset: 0.3em;
-}
-@media (forced-colors: active) {
-  #hilight-book .hl-partial {
-    text-decoration-color: CanvasText;
-  }
-}
-
 /* === Phrase selection (src/phrases/, gestures.ts) === */
 /* A finger scrolls the page only across the lines: a finger moving along a
    line from a word is left to the page, which selects a phrase with it. In
