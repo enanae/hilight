@@ -652,8 +652,8 @@ const SCENES = [
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-placeholder') !== null || window.__e2e.popup()?.textContent.includes('Looking up'), { message: 'the lookup waiting' });
       await pause(page, 600);
       await ctx.capture('popup-loading', { note: `"${word}" (rect ${Math.round(rect.y)})` });
-      if (await page.evaluate(() => document.querySelector('.hl-popup-handle') !== null)) {
-        await page.clickButton('Expand definition', { within: '.hl-popup' });
+      if (await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null)) {
+        await page.wholeSheet();
         await pause(page, 500);
         await ctx.capture('popup-loading-large', { note: `"${word}", the sheet's large height` });
       } else ctx.skip('popup-loading-large', 'the card has one height');

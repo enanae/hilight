@@ -1,7 +1,7 @@
 /**
  * The word panel's Fix tab (stories FX1 to FX6): a fifth tab with what can look wrong in the reader's words, the
- * outline tool with its preview, "Looked up as" with Only here or Every, the low line's choice of two dictionary
- * forms, F on a computer, and Make it one word for a phrase. Phone size with touch unless a test says desktop.
+ * outline tool with its preview, "Looked up as" with Only here or Every (no longer on the low line, Ane 10 Dec), F on a
+ * computer, and Make it one word for a phrase. Phone size with touch unless a test says desktop.
  * FIX_SHOTS=<dir> writes screenshots for the design audit.
  */
 import assert from 'node:assert/strict';
@@ -116,52 +116,13 @@ export async function lookedUpAsCanHoldOnlyHere(ctx) {
   assert.deepEqual(stored, [{ printed: 'era', form: 'ser', at: ['letra', 'elegante'] }]);
 }
 
-export async function theLowLineOffersTheOtherDictionaryForm(ctx) {
+/** The low line offers no dictionary forms: "Looked up as" is on the Fix screen only (Ane, 10 Dec). */
+export async function theLowLineLeavesTheDictionaryFormToFix(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'era');
-  const offer = () => page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('.word-panel-low-forms button') ?? [])].map((b) => `${b.textContent.trim()}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`));
-  assert.deepEqual(await offer(), ['era*', 'ser']);
-  await shot(page, 'phone-5-low-offer');
-  await page.clickButton('ser', { within: '.hl-popup' });
-  await page.waitFor(() => (localStorage.getItem('hilight-corrections') ?? '').includes('ser'), { message: 'the correction kept' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-forms button[aria-pressed="true"]')?.textContent.trim() === 'ser', { message: 'ser pressed now' });
-  await shot(page, 'phone-6-low-offer-picked');
-}
-
-/**
- * The two forms sit on a row of their own under the line (Ane, 7 Dec): the definition keeps the whole line, even on a
- * 320 px phone, the row is drawn whole, and stepping on to a word without forms leaves Next where it was.
- */
-export async function theFormsLeaveTheDefinitionTheWholeLine(ctx) {
-  const page = await openBook(ctx, { width: 320, height: 690 });
-  await openWord(page, 'era');
-  const layout = () =>
-    page.evaluate(() => {
-      const popup = window.__e2e.popup();
-      const box = (el) => (el ? el.getBoundingClientRect().toJSON() : null);
-      const gloss = popup.querySelector('.word-panel-low-gloss');
-      return {
-        word: box(popup.querySelector('.word-panel-low-word')),
-        gloss: box(gloss),
-        cut: gloss ? gloss.scrollWidth > gloss.clientWidth + 1 : null,
-        line: box(popup.querySelector('.word-panel-low')),
-        forms: box(popup.querySelector('.word-panel-low-forms')),
-        formsLine: box(popup.querySelector('.word-panel-low-forms-line')),
-        next: box(popup.querySelector('[aria-label="Next word"]')),
-      };
-    });
-  const before = await layout();
-  assert.ok(before.forms, 'era offers its two forms');
-  assert.ok(before.forms.top >= before.word.bottom, 'the forms are under the word, not beside it');
-  assert.ok(!before.cut || before.gloss.right - before.gloss.left > (before.line.right - before.line.left) * 0.5, `the definition is whole or has more than half the line: ${JSON.stringify(before)}`);
-  assert.ok(before.forms.bottom <= before.formsLine.bottom + 0.5 && before.forms.bottom <= before.line.bottom + 0.5, 'the row is drawn whole, not clipped');
-  await shot(page, 'phone-7-forms-under-320');
-  await page.click(before.next.x + before.next.width / 2, before.next.y + before.next.height / 2);
-  await page.waitFor(() => !/\bera\b/.test(window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? 'era'), { message: 'the next word' });
-  await page.settled({ atLeast: 500 });
-  const after = await layout();
-  assert.equal(after.forms, null, 'the next word offers no forms');
-  assert.deepEqual([after.next.x, after.next.y], [before.next.x, before.next.y], 'Next stays under the finger');
+  const said = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? '');
+  assert.match(said, /era/);
+  assert.doesNotMatch(said, /Looked up as/, 'no Looked up as on the low line');
 }
 
 export async function fOpensTheFixTabOnAComputer(ctx) {

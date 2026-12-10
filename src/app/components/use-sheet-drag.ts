@@ -112,10 +112,13 @@ export function useSheetDrag(ctx: SheetDragContext) {
     if (drag.current && drag.current.id !== BODY_PULL && drag.current.id !== event.pointerId) endDrag(true, event.clientX, event.clientY, event.timeStamp);
     const target = event.target instanceof Element ? event.target : null;
     if (!event.isPrimary || event.button !== 0) return;
-    // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
-    const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low');
+    // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header. A word's
+    // low sheet has no handle (Ane, 10 Dec): its top edge, where the handle was, takes the finger as its line does.
+    const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low') ?? (target?.matches('.word-panel-low-sheet') ? target : null);
     if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
-    if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'), handle.classList.contains('word-panel-low'))) return;
+    // The top edge stands in for the handle it replaced: a pull there, or a sideways swipe to another word.
+    const onHandle = handle.matches('.hl-popup-handle, .word-panel-low-sheet');
+    if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, onHandle, handle.classList.contains('word-panel-low'))) return;
     followPointer(event.pointerId, event.target);
     try {
       handle.setPointerCapture(event.pointerId);

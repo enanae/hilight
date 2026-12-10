@@ -67,9 +67,10 @@ export async function theWordPanelFollowsADraggingFinger(ctx) {
   // A word with a definition (the test dictionary's), so that the panel is as full as when reading.
   const word = await page.wordRect('casa', 3, { scroll: true });
   await page.click(word.x, word.y);
-  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house') && document.querySelector('.hl-popup-handle'), { message: 'the word panel with its definition' });
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the word panel with its definition' });
   await sleep(800);
-  const handle = await page.evaluate(() => window.__e2e.rect(document.querySelector('.hl-popup-handle')));
+  // The low panel has no handle (Ane, 10 Dec): the finger takes its line.
+  const handle = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-word')));
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   const moves = 80;
   const spent = await work(page, async () => {
@@ -95,10 +96,10 @@ export async function theWordPanelFollowsADraggingFinger(ctx) {
   await sleep(500);
   const shown = await page.evaluate(() => {
     const sheet = window.__e2e.popup();
-    return sheet && { expanded: sheet.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded'), transform: sheet.style.transform, bottom: Math.round(sheet.getBoundingClientRect().bottom) };
+    return sheet && { expanded: sheet.querySelector('.word-panel-low') ? 'false' : 'true', transform: sheet.style.transform, bottom: Math.round(sheet.getBoundingClientRect().bottom) };
   });
   assert.ok(shown, 'the panel is still open after a drag back to where it started');
-  assert.equal(shown.expanded, 'false', 'at its default height');
+  assert.equal(shown.expanded, 'false', 'at its default height, low');
   assert.equal(shown.transform, '', 'not pushed down');
 }
 
