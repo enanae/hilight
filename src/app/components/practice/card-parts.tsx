@@ -45,7 +45,8 @@ export function MissingSentenceLine({ word, lang, level, blank }: { word: string
   const missing = why?.word === word ? why.missing : null;
   if (!missing) return null;
   if (shown !== null && shown === missing.later) return <CardSentence text={shown} word={word} lang={lang} level={level} blank={blank} />;
-  if (missing.why === 'none') return <p class="practice-no-sentence practice-no-sentence-error">No sentence with this word was found in this book.</p>;
+  // Not an error: the word may have been saved from another book (Ane, 10 Dec: the red line read as something broken).
+  if (missing.why === 'none') return <p class="practice-no-sentence">This book has no sentence with this word.</p>;
   return (
     <div class="practice-no-sentence">
       <p>{missing.why === 'sorted' ? 'You marked this word in Sort. It is not in the chapters you have read yet.' : 'This word is not in the chapters you have read yet.'}</p>

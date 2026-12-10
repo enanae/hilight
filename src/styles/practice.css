@@ -1233,7 +1233,8 @@
 }
 
 /* A card with no sentence from the chapters read says why where the sentence would be (Ane, 10 Dec), in the card's
-   small type, with a button that shows one from later in the book; with no sentence in the book at all, as an error. */
+   small type, with a button that shows one from later in the book; with no sentence in the book at all, calmly in the
+   same muted type (Ane, 10 Dec: the word may come from another book, so it is no error). */
 .practice-no-sentence {
   display: flex;
   flex-direction: column;
@@ -1246,9 +1247,6 @@
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
-}
-.modal-body p.practice-no-sentence-error {
-  color: var(--danger);
 }
 
 /* Alone at a session's end, Previous names the card it goes back to ("‹ Back to hablar"; walkthrough, 10 Dec): as
