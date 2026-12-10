@@ -22,6 +22,10 @@ The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS ap
 
 `node e2e/run.mjs --files=long-chapter-probe.e2e.mjs` opens the full-size book for the well-used reader at phone size (processor slowed 4×) and laptop size, as Chrome takes it and as Safari does (Safari's vendor and no scroll anchoring), and prints one `PROBE` line per case: the book reopened at its place, scrolling back up from there, the next chapter from Contents, scrolling back up after a jump far down, and plain scrolling. Times are from the press or reload to the first frame with the chapter's words on screen and to the end of the marking; a jump is how far the text moved beyond the scroll. `long-chapters.e2e.mjs` is the test that keeps the jumps at zero. On a Mac, `node tools/long-chapter-webkit.mjs` takes the same cases in WebKit, Safari's own engine (see its header).
 
+## Measuring a mark
+
+`node e2e/run.mjs --files=mark-probe.e2e.mjs` marks words with the low word panel on a phone with motion on, in a short chapter and in the 30,000-word one, and prints for each mark the gaps between frames in the 600 ms after the press, the long frames and what ran in them, and, frame by frame, how far the word's strike and its drawn mark had got. `PROBE_SLOWER=4` slows the processor (the default; 1 for none), `PROBE_PROFILE=1` adds the busiest functions, `PROBE_READS=1` lists the reads of the layout that took over a millisecond, with where they came from. `mark-motion.e2e.mjs` is the test that keeps the mark drawn at once and the stroke and strike together.
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

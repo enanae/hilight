@@ -91,7 +91,8 @@ export interface Vocabulary {
    * putBack). Entries that do not change anything are skipped. Returns the
    * previous levels of the rows that changed, each with its date when known;
    * undoSet() turns them into an undo. Notifies subscribers once if anything
-   * changed. Loads the language first if needed. A change that cannot be
+   * changed, before the change is stored, so the page shows it at once. Loads
+   * the language first if needed. A change that cannot be
    * stored is kept in memory and reported, not thrown.
    */
   set(language: string, entries: DatedWordLevel[], options?: { exact?: boolean; dated?: boolean }): Promise<DatedWordLevel[]>;
@@ -549,9 +550,13 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       // A form whose level went to its dictionary form is no longer apart from it.
       const apart = held.get(language);
       if (apart) for (const { word, level } of next) if (level === 0) apart.delete(word);
-      await flush(language);
+      // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the reader
+      // presses), not after the database's write, which takes 20 to 150 ms on a phone and landed in the middle of the
+      // mark's motion (thread "Smooth the word-marking animation", 10 Dec). A write that fails is reported (saveFailed)
+      // and its changes are kept for the next one, so the level shown stays the one this session holds.
       const shown = formsShowing(language, changes.keys(), new Set(changes.keys()));
       notify(shown.length > 0 ? { language, entries: next, before: previous, forms: shown } : { language, entries: next, before: previous });
+      await flush(language);
       return previous;
     },
 

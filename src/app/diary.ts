@@ -238,7 +238,7 @@ export function noteDiaryLookup(lang: string, word: string): void {
 
 /** Levels changed while a book is open: each word's change goes on the sitting under way. */
 function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
-  if (undoing || !readerRef?.book.peek()) return;
+  if (!readerRef?.book.peek()) return;
   let sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
   const was = new Map(before.map((b) => [b.word, b]));
@@ -355,7 +355,12 @@ export function startDiary(reader: Reader): () => void {
     return () => clearTimeout(timer);
   });
   const stopVocab = vocabulary.subscribe((change) => {
-    if (change.before && !change.imported) noteLevels(change.language, change.entries, change.before);
+    const before = change.before;
+    if (!before || change.imported || undoing) return;
+    // Once the press is drawn, and outside the drawing of any frame, as reading is noted (onActivity): noting reads the
+    // words on screen, which lays out the page the mark has just changed; in a long chapter on a slow phone it held the
+    // mark's first frame back by a third of a second (thread "Smooth the word-marking animation", 10 Dec).
+    void afterFrame().then(() => setTimeout(() => noteLevels(change.language, change.entries, before), 0));
   });
   const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
