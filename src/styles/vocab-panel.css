@@ -2123,28 +2123,6 @@
   color: var(--text-muted);
 }
 
-/* Where the words are kept (motion round 12, 1C): a soft row at the top of the list, the device drawn beside it. A tap
-   opens Backups and copies. It is a plain button in ink, not grey text, so it reads at a glance. */
-.vt-kept-here {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: calc(100% - 2 * var(--space-6));
-  min-height: 44px;
-  margin: var(--space-3) var(--space-6) var(--space-2);
-  padding: 8px 12px;
-  border: 1px solid var(--border-faint);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  font: 400 var(--text-base) / 1.35 var(--font-ui);
-  text-align: start;
-  cursor: pointer;
-}
-.vt-kept-here > .icon {
-  flex: none;
-}
-
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
    iphone-controls.css. */
 .vocab-search {

@@ -7,15 +7,14 @@ import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekLookup, printedForLookup } from '../../dictionary/cached-lookup';
 import { onNetworkChange } from '../../dictionary/network';
-import type { DictionaryEntry, LookupResult } from '../../types';
+import type { LookupResult } from '../../types';
 import { KNOWN } from '../../types';
-import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { keepWordAfter, nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
@@ -62,13 +61,12 @@ import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phras
 import { springFrames } from '../drag-motion';
 import { leaveAfterRemoval, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
-import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
+import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { FamilyPointer } from './word-panel/FamilyPointer';
 import { PageFamily, PageHistory, usePageExtras, type PageExtras } from './word-panel/PageExtras';
 import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
-import { formChoices } from './word-panel/form-choices';
-import { setDictionaryForm, storedName } from '../corrections';
+import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
@@ -871,10 +869,11 @@ export function DefinitionPopup() {
           low={lowShown ? { onOpen: () => performance.now() - dragged.current > CLICK_AFTER_DRAG_MS && settleSheet('default') } : null}
         />
       ) : lowShown ? (
-        // The low sheet (LP1): the one line, the state line, the levels and ‹ Close ›; the whole panel is a pull away.
+        // The low sheet (LP1): the one line, the state line, the levels and ‹ Close ›; the whole panel is a pull away or
+        // a tap on the line. No handle: Open in Vocabulary and Close say where the panel goes (Ane, 10 Dec).
         <PopupLayout
           head={null}
-          corner={handle}
+          corner={null}
           bodyRef={body}
           controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} firstTab="Context" low />}
         >
@@ -1068,12 +1067,7 @@ function WordPanelBody(props: {
   const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
   if (low) {
     const sense = senses[here] ?? null;
-    // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
-    // mid-sentence: rosa, roso): its capital says more (Ane, 6 Dec); its forms stay in the Fix tab. A word in lower
-    // case keeps its forms there instead.
-    // A single guessed name's Ignore is beside the levels now (R18 Q7): it leaves the line to the forms.
-    const nameFirst = name !== null && name.kind !== 'word';
-    const forms = nameFirst ? null : lineForms(popup, entry);
+    // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
     return (
       <LowLine
@@ -1087,9 +1081,8 @@ function WordPanelBody(props: {
         onShow={low.onShow}
         onOpen={low.onOpen}
         onVocabulary={openCardInVocabulary}
-        name={forms ? null : name}
-        forms={forms}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, levelOf: wordMarks(popup.word) ? popup.word : null, onFix: low.onFix, onResize }}
+        name={name}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
         parts={parts}
       />
     );
@@ -1152,26 +1145,6 @@ function WordPanelBody(props: {
     </>
   );
 }
-
-/**
- * The line's choice of dictionary form (story FX5): when the app knows exactly two for the word, each short enough to
- * sit at the line's end. Picking one applies it here only, between the word's two neighbours.
- */
-function lineForms(popup: DefinitionPopupState, entry: DictionaryEntry | null): LowForms | null {
-  const context = popup.context;
-  if (!context) return null;
-  const lang = language.value;
-  const printed = context.printed.trim();
-  const choices = formChoices(lang, popup.word, printed, entry);
-  if (!choices || choices.offered.length !== 2 || choices.offered.some((form) => Array.from(form).length > LINE_FORM_CHARS)) return null;
-  const plain = normalizeWord(printed, lang);
-  const at = [context.previous?.printed ?? '', context.next?.printed ?? ''] as const;
-  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at })) };
-}
-
-
-/** The longest dictionary form the low line offers at its end (FX5), in characters. */
-const LINE_FORM_CHARS = 9;
 
 /** The card's line about a word that looks like a name (NM6): the whole name when it has several words, and its button with key I. */
 function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>; lang: string }) {

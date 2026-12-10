@@ -84,7 +84,7 @@ function tasks(phone) {
     const w = await aWordOnScreen(page);
     await s.press(w, { how: phone ? 'tap' : 'right', label: 'the word' });
     await popupOpen(page);
-    if (phone) await s.press({ name: 'Expand definition', within: '.hl-popup' }, { label: 'the handle', movesBecause: 'the handle rises with the sheet it pulls up' });
+    if (phone) await s.press({ selector: '.hl-popup .word-panel-low-word' }, { label: 'the word on the line', movesBecause: 'the line becomes the page it grows into' });
     await page.waitFor(() => window.__e2e.popup()?.querySelector('[role="tab"]'), { message: 'tabs', timeout: 8000 });
     const tabs = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim()).filter(Boolean));
     for (const tab of [...tabs.slice(1), tabs[0]]) await s.press({ name: tab, within: '.hl-popup' }, { label: `${tab} tab` });

@@ -66,9 +66,6 @@ import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '..
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
-import { deviceIcon, keptHereLine } from '../kept-here';
-import { copySavedVersion } from '../backup-reminder';
-import { openCopies } from '../copies';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
 import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
@@ -854,7 +851,6 @@ export function VocabPanel(): JSX.Element {
         )}
         {!searchBelow && kindRow}
       </div>
-      {inScroll && <KeptHereRow />}
       {chosen && (
         <ChooseBar
           count={chosen.size}
@@ -918,8 +914,6 @@ export function VocabPanel(): JSX.Element {
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
         {inScroll && topParts}
-        {/* With the bars beside the list (a short window), the row goes at the top of the list, which keeps the whole height. */}
-        {barsBeside && chosen === null && <KeptHereRow />}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
@@ -1405,17 +1399,3 @@ function markedAs(marked: Record<MarkedHow, Set<string>>, filter: MarkedFilter, 
   return vocabulary.level(lang, word) !== 0 && !MARKED_HOW.some((how) => marked[how].has(word));
 }
 
-/**
- * Where the words are kept, at the top of the list (motion round 12, 1C): "Kept on this iPhone. Last backup 3 days ago,
- * 38 words changed since." A tap opens Backups and copies. It scrolls away with the list's top.
- */
-function KeptHereRow(): JSX.Element {
-  void vocabularyVersion.value;
-  void copySavedVersion.value;
-  return (
-    <button type="button" class="vt-kept-here" onClick={openCopies}>
-      <Icon name={deviceIcon()} size={22} />
-      <span>{keptHereLine()}</span>
-    </button>
-  );
-}

@@ -310,13 +310,13 @@ export async function phoneDrags(ctx) {
   await page.tapOutsidePopup().catch(() => {});
   await sleep(500);
 
-  // 2. The word panel by its handle (the test dictionary's 'casa', with a definition).
+  // 2. The word panel by its line (the test dictionary's 'casa', with a definition); it has no handle since 10 Dec.
   const casa = await page.wordRect('casa', 3, { scroll: true });
   await page.click(casa.x, casa.y);
-  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house') && document.querySelector('.hl-popup-handle'), { message: 'the word panel' });
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the word panel' });
   await sleep(800);
-  let handle = await rect(page, '.hl-popup-handle');
-  await measureDrag(ctx, page, 'phone: word panel handle', { ...handle, path: outAndBack(30, 0, -240), touch: true, follow: '.hl-popup', slower });
+  let handle = await rect(page, '.hl-popup .word-panel-low-word');
+  await measureDrag(ctx, page, 'phone: word panel line', { ...handle, path: outAndBack(30, 0, -240), touch: true, follow: '.hl-popup', slower });
   await sleep(800);
   await page.tapOutsidePopup().catch(() => {});
   await sleep(800);
