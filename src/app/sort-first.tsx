@@ -1,8 +1,8 @@
 /**
  * Sort first (stories SF4 and SF5): readers who already know many words are asked to Sort before reading. Before the
  * book shows, once per language, the setup page "Before you start" (SF4, SP5); the title page of a book opened for the
- * first time (SP5); at the chapter ends of the first book in a language, "Sort the most used first" on the Mark the
- * rest card (SF5, in chapter-end.tsx).
+ * first time (SP5); at every chapter end, "Sort them now" beside "Mark them Known" on the Mark the rest card
+ * (chapter-end.tsx; Ane, 10 Dec, in place of SF5's "Sort the most used first" in the first book of a language).
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -27,7 +27,7 @@ import type { Book } from '../types';
 
 /** Under this many words with a level in a language, a book opening offers to sort first (SF4). */
 export const OFFER_BELOW = 100;
-/** Under this many, the chapter ends of the first book in a language offer "Sort the most used first" (SF5). */
+/** Under this many words with a level, a reader new to the language is not offered to mark a chapter's words Known (R18 Q4). */
 export const CHAPTER_OFFER_BELOW = 300;
 
 /**
@@ -355,12 +355,6 @@ function TitlePage({ book, onRead }: { book: Book; onRead(): void }): JSX.Elemen
       </button>
     </section>
   );
-}
-
-/** The open book is the reader's first in this language: no other book on the shelf is in it (SF5). */
-export function firstBookIn(lang: string): boolean {
-  // The open book may be on the shelf already: one there is still the first.
-  return shelf.value.filter((b) => b.language === lang).length <= 1;
 }
 
 /** Which answers on Before you start can be changed later in Settings, said plainly; null when none of them can. */

@@ -850,17 +850,6 @@ button.sort-list-row:focus-visible {
   width: 100%;
   min-height: var(--target-min, 44px);
 }
-.give-done {
-  text-align: center;
-}
-.give-done-line {
-  margin: 0 0 var(--space-4);
-  font: var(--text-xl) / 1.4 var(--font-book);
-  color: var(--text);
-}
-.give-done-back {
-  min-height: 48px;
-}
 
 /* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
 .sort-round-end .vt-share {
