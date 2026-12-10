@@ -1015,6 +1015,10 @@ describe('the warm-up (P4)', () => {
     // Three of the saved words come up, the commonest first; sombrero does not.
     expect(dots()).toHaveLength(3);
     expect(currentWord()).toBe('rabo');
+    // Started from the chapter's end, not from Practice's start: Close goes back to the book, no "‹ Practice" (Ane, 10 Dec).
+    expect(document.querySelector('.frame-last-back-only')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Practice$/ })).toBeNull();
+    expect(document.querySelector('.frame-last')?.textContent).toContain('Close');
     for (let i = 0; i < 3; i++) await answer(true);
     expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
     // GT2: the chapter with the share before → now, and a key of two totals.
