@@ -89,3 +89,22 @@ describe('readings in a backup', () => {
     expect(JSON.parse(localStorage.getItem(READ_AS_KEY) ?? '{}')).toMatchObject({ pt: { cuenta: 'contar', vino: 'venir' }, it: { regge: 'reggere' } });
   });
 });
+
+describe('a spelling read as a dictionary form that is usually another word', () => {
+  /** "pedidos": the noun pedido's plural and the verb's participle; "pedido" alone is usually pedir's participle. */
+  const pedir = {
+    answer: (_language: string, word: string): TableAnswer | null =>
+      word === 'pedidos' ? ({ candidates: ['pedir', 'pedido'] } as TableAnswer) : word === 'pedido' ? ({ self: 'pedido', candidates: ['pedir', 'pedido'] } as TableAnswer) : null,
+    formsOf: (_language: string, form: string) => (form === 'pedir' ? ['pedido', 'pedidos'] : []),
+    subscribe: () => () => {},
+    settled: () => true,
+  } as unknown as FormTables;
+
+  it('stays on that form ("los pedidos" read as the noun pedido, not walked on to pedir)', () => {
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: pedir, readings: { read: () => new Map(), write: () => {} } });
+    expect(store.formOf('es', 'pedidos')).toBe('pedir');
+    store.readAs('es', 'pedidos', 'pedido');
+    expect(store.formOf('es', 'pedidos')).toBe('pedido');
+    expect(store.formOf('es', 'pedido')).toBe('pedir');
+  });
+});

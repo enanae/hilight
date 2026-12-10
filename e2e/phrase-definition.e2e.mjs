@@ -357,3 +357,43 @@ export async function savedPhrasesShowTheirDictionaryForm(ctx) {
   assert.equal(page2.title, 'dar en el clavo');
   assert.match(page2.context, /da en el clavo/, 'the sentence keeps the words as read');
 }
+
+/**
+ * Ane, 10 Dec: Practice asked "negó con la cabeza" as "Snagged his", a translation cut short, and the card had no way
+ * to fix it. A phrase card now has the same round button as a word's after its definition: its sheet shows the
+ * definition in use, and Write your own puts the reader's in its place.
+ */
+export async function practiceLetsTheReaderWriteTheirOwnPhraseDefinition(ctx) {
+  const page = await openSpanish(ctx);
+  await seed(page);
+  await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Phrases', { within: '.practice' });
+  await page.clickButton('Start', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-card .practice-phrase')?.textContent.includes('a menudo'), { message: 'the phrase card' });
+  // Before the pick its room is kept and nothing is offered: the definitions would give the answer away.
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-check-button:not(.practice-check-later)')), null);
+  await page.clickButton('often, frequently', { within: '.practice-choices', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
+  await page.clickButton('Check or fix the definition', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-definitions-sheet')?.textContent.includes('often, frequently'), { message: 'the sheet with the definition in use' });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/practice-phrase-sheet.png`);
+  await page.clickButton('Write your own', { within: '.practice-definitions-sheet' });
+  await page.waitFor(() => document.activeElement?.matches('.practice-definitions-sheet .definition-box input'), { message: 'the box, with the focus' });
+  await page.evaluate(() => {
+    const input = document.querySelector('.practice-definitions-sheet .definition-box input');
+    input.value = 'gets it exactly right';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/practice-phrase-write.png`);
+  await page.clickButton('Done', { within: '.practice-definitions-sheet' });
+  await page.waitFor(() => !document.querySelector('.practice-definitions-sheet'), { message: 'the sheet closed' });
+  await page.settled({ atLeast: 300 });
+  const row = (await stored(page)).find((r) => r.id === 'a menudo');
+  assert.deepEqual(row.definition, { text: 'gets it exactly right', from: 'yours' });
+}

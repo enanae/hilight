@@ -4,6 +4,7 @@
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
 import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
+import { forms } from '../phrases/forms';
 import { capitalisesNouns } from '../text/word-key';
 import { opensSentence } from '../dictionary/casing';
 import { textBefore } from '../dictionary/fetch-ahead-page';
@@ -1381,7 +1382,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
     // The word the panel chose for it here, while it is in focus (src/app/context-word.ts), else its own.
-    const word = span.dataset.follows ?? span.dataset.word;
+    // A spelling now read as the word it follows (keepReadingOf, run first) is saved under its own key, which leads
+    // there: the followed word's spelling alone may lead on to another word ("pedido", alone usually pedir's).
+    const printed = span.dataset.word;
+    const follows = span.dataset.follows;
+    const word = printed !== undefined && follows !== undefined && forms.readingOf(language, printed) === follows ? printed : (follows ?? printed);
     if (!word) return;
     // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
     if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);

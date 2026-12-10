@@ -1668,6 +1668,13 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Limits: Matched by tests.
 - Known problems: none.
 
+#### `undo.nouns-saved-as-nouns`
+- Text: `“pedidos” is now saved as the noun pedido, not as pedir: an article comes before it.`; for more than one: `3 words are now saved as nouns (“pedidos”, “cartas”, “tazas”): an article comes before them.`
+- Where: `src/app/noun-readings.ts`, in the What changed card, with Undo.
+- When: Once per language, when its table of forms comes into use: a saved word whose last lookup stood right after an article, and whose dictionary entry makes it a form of a noun other than the word its level was saved under.
+- Job: Says which words moved to the noun, and offers to put them back.
+- Known problems: none.
+
 #### `error.undo-failed`
 - Text: `Undo failed. Check the console for details.`
 - Where: `Toasts.tsx:10`; error toast.

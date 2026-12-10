@@ -256,3 +256,85 @@ export async function phoneAPluralNounIsReadAsTheNounNotARareAdjective(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('roco')[0] ?? '0'), '0', 'the adjective roco is not marked');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('rocas')[0]), '1');
 }
+
+/** Open the book with the "los pedidos" sentence on a phone, once the Spanish table of forms is in use. */
+async function openPedidos(ctx, setup = () => {}) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await setup(page);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishPedidos);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  return page;
+}
+
+/** The saved words of the device, as [word, level]. */
+const savedWords = () =>
+  new Promise((resolve) => {
+    const open = indexedDB.open('hilight-vocab');
+    open.onsuccess = () => {
+      const get = open.result.transaction('words').objectStore('words').getAll();
+      get.onsuccess = () => {
+        open.result.close();
+        resolve(get.result.map((row) => [row.word, row.level]).sort());
+      };
+    };
+  });
+
+/**
+ * Ane, 10 Dec: "los pedidos" (orders) was practised as the verb pedir. The panel showed the noun pedido, but the
+ * spelling pedido alone is usually pedir's participle, so the level could only be kept on pedir. The word in focus now
+ * follows the noun, and the mark is saved on it.
+ */
+export async function phoneAPluralNounAfterAnArticleIsSavedAsTheNounNotTheVerb(ctx) {
+  const page = await openPedidos(ctx);
+  const rect = await page.wordRect('pedidos', 0, { scroll: true });
+  assert.ok(rect, '"pedidos" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.words('pedidos')[0]?.dataset.follows === 'pedido', { message: 'pedidos follows the noun pedido in focus', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/pedidos-panel.png`);
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.settled({ atLeast: 500 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('pedidos')[0]), '1', 'pedidos shows the Learning just given');
+  assert.deepEqual(await page.evaluate(savedWords), [['pedido', 1]], 'saved as the noun pedido, not the verb pedir');
+}
+
+/**
+ * Words saved as the verb before that fix are moved to the noun once, where the reader looked the word up right after
+ * an article; the message says so and offers Undo.
+ */
+export async function phoneANounSavedAsAVerbBeforeIsMovedToTheNoun(ctx) {
+  // First visit: the word is looked up (its sentence and dictionary entry are kept), and nothing is saved.
+  const first = await openPedidos(ctx);
+  const rect = await first.wordRect('pedidos', 0, { scroll: true });
+  await first.click(rect.x, rect.y);
+  await first.waitFor(() => /order/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "order"', timeout: 10_000 });
+  await first.escapeOut({ message: 'panel closed' });
+  // As saved before the fix: the verb pedir Learning, and the check not yet run.
+  await first.evaluate(() =>
+    new Promise((resolve) => {
+      localStorage.removeItem('hilight-noun-readings');
+      const open = indexedDB.open('hilight-vocab');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('words', 'readwrite');
+        tx.objectStore('words').put({ language: 'es', word: 'pedir', level: 1, changed: Date.now() });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+    }),
+  );
+  await first.reload();
+  await first.waitForBook();
+  await first.waitFor(() => /now saved as the noun pedido/.test(document.body.textContent ?? ''), { message: 'the message says pedidos moved', timeout: 15_000 });
+  if (process.env.E2E_SHOTS) await first.screenshot(`${process.env.E2E_SHOTS}/pedidos-moved.png`);
+  assert.deepEqual(await first.evaluate(savedWords), [['pedido', 1]], 'the level moved from pedir to pedido');
+  await first.waitFor(() => window.__e2e.levelsOf('pedidos')[0] === '1', { message: 'pedidos keeps its level, now on the noun' });
+}

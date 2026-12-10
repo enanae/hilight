@@ -1633,6 +1633,10 @@
   gap: 4px 8px;
   align-items: baseline;
 }
+/* After the phrase's definition, the round button that puts the reader's own in its place, as on a Practice card. */
+.vt-word-def .phrase-definition-fix {
+  align-self: center;
+}
 .vt-phrase-also {
   margin: 0 0 4px;
   font-size: 12px;

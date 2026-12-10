@@ -631,6 +631,108 @@
           ]
         }
       ]
+    },
+    "pedidos": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedido#Spanish\" title=\"pedido\">pedido</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Participle",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "masculine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedido#Spanish\" title=\"pedido\">pedido</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pedido": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "order (request for some product or service)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Participle",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "past participle of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedir#Spanish\" title=\"pedir\">pedir</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pedir": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to ask for something",
+              "examples": []
+            },
+            {
+              "definition": "to order something",
+              "examples": []
+            },
+            {
+              "definition": "to plead",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "terrenos": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/terreno#Spanish\" title=\"terreno\">terreno</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "terreno": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "land, ground, terrain",
+              "examples": []
+            },
+            {
+              "definition": "plot (of land)",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

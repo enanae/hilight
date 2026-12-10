@@ -56,7 +56,10 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
   const usual = spelling ? vocabulary.levelWord(language, spelling) : undefined;
   const key = chosen === null ? undefined : spellingKeyOf(chosen, language);
   const word = key === undefined ? undefined : vocabulary.levelWord(language, key);
-  const followable = key === spelling || word === key;
+  // A dictionary form the spelling may be a form of can be followed too, though that form alone is usually another
+  // word: the reading keeps it as itself (forms.formOf). "los pedidos", the noun pedido, "order", whose spelling alone
+  // is usually pedir's participle, gave its level to the verb pedir (Ane, 10 Dec 2026).
+  const followable = key === spelling || word === key || (spelling !== undefined && key !== undefined && forms.candidates(language, spelling).includes(key));
   // A spelling that is a word of its own and that the reader has marked keeps that mark in focus too: the panel's
   // sense never shows another word's level on it, nor sends a level there (Ane, 10 Dec: "fuera", marked, read as Known
   // "ser" in the panel, looked Known until Next word moved on).
@@ -91,6 +94,9 @@ export function keepReadingOf(language: string, span: HTMLElement | null): void 
   if (!follows || !word) return;
   // A reading given earlier is the reader's own too, and the one given last wins ("baja" read as bajar, now as bajo).
   const readBefore = forms.readingOf(language, word) !== undefined;
-  if (follows !== word && !readBefore && vocabulary.level(language, word) !== 0) return;
+  // A spelling marked as its own word keeps that; a level it only shows from the word it usually is gives way to the
+  // reading the reader marks now ("los pedidos" shown as pedir's form, marked as the noun pedido: Ane, 10 Dec 2026).
+  const ownMark = vocabulary.levelWord(language, word) === word && vocabulary.level(language, word) !== 0;
+  if (follows !== word && !readBefore && ownMark) return;
   forms.readAs(language, word, follows);
 }

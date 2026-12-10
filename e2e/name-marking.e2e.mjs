@@ -251,3 +251,23 @@ export async function theUndoMessageGoesWhenSortOpens(ctx) {
   const left = await page.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent).filter((t) => /Ignored/.test(t)));
   assert.deepEqual(left, [], 'no undo message left over the sorting pile');
 }
+
+/**
+ * Ane, 10 Dec ("trying to see what terrenos means"): "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" is
+ * written with a capital inside a title, and the line showed only "Terrenos de Hogwarts, a name?". A word with a
+ * definition of its own shows it; the whole name's outline and Ignore all of it stay.
+ */
+export async function aCapitalisedWordWithADefinitionShowsItInsideAGuessedName(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishTerrenos);
+  const terrenos = await openWord(page, 'Terrenos');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/terrenos-panel.png`);
+  assert.match(terrenos.text, /land, ground/, `the definition shows (${terrenos.text})`);
+  assert.doesNotMatch(terrenos.text, /a name\?/);
+  assert.equal(terrenos.button, 'Ignore all of it', 'the whole name can still be ignored');
+  assert.ok(terrenos.outline, 'its dashed outline stays');
+}
