@@ -1,0 +1,1857 @@
+{
+ "lang": "fr",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 161,
+   "printed": "LES",
+   "key": "les",
+   "sentence": "LES TROIS OURS.\n\n[1]"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 162,
+   "printed": "TROIS",
+   "key": "trois",
+   "sentence": "LES TROIS OURS.\n\n[1]"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 163,
+   "printed": "OURS",
+   "key": "ours",
+   "sentence": "LES TROIS OURS.\n\n[1]"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 164,
+   "printed": "Il",
+   "key": "il",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 165,
+   "printed": "y",
+   "key": "y",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 166,
+   "printed": "avait",
+   "key": "avait",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 167,
+   "printed": "une",
+   "key": "une",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 168,
+   "printed": "fois",
+   "key": "fois",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 169,
+   "printed": "un",
+   "key": "un",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 170,
+   "printed": "deux",
+   "key": "deux",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 174,
+   "printed": "grand",
+   "key": "grand",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 178,
+   "printed": "de",
+   "key": "de",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 179,
+   "printed": "grandeur",
+   "key": "grandeur",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 180,
+   "printed": "moyenne",
+   "key": "moyenne",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 181,
+   "printed": "et",
+   "key": "et",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 183,
+   "printed": "petit",
+   "key": "petit",
+   "sentence": "Il y avait une fois un, deux, trois ours: un grand ours, un ours de\ngrandeur moyenne, et un petit ours."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 188,
+   "printed": "demeuraient",
+   "key": "demeuraient",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 189,
+   "printed": "dans",
+   "key": "dans",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 191,
+   "printed": "petite",
+   "key": "petite",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 192,
+   "printed": "maison",
+   "key": "maison",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 21,
+   "chapter": 0,
+   "index": 195,
+   "printed": "grande",
+   "key": "grande",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 22,
+   "chapter": 0,
+   "index": 196,
+   "printed": "forêt",
+   "key": "forêt",
+   "sentence": "Les trois ours demeuraient dans une petite maison, dans une grande\nforêt."
+  },
+  {
+   "n": 23,
+   "chapter": 0,
+   "index": 198,
+   "printed": "la",
+   "key": "la",
+   "sentence": "Dans la maison, il y avait trois lits: un grand lit pour le grand ours,\nun lit de grandeur moyenne pour l'ours de grandeur moyenne, et un petit\nlit pour le petit ours."
+  },
+  {
+   "n": 24,
+   "chapter": 0,
+   "index": 204,
+   "printed": "lits",
+   "key": "lits",
+   "sentence": "Dans la maison, il y avait trois lits: un grand lit pour le grand ours,\nun lit de grandeur moyenne pour l'ours de grandeur moyenne, et un petit\nlit pour le petit ours."
+  },
+  {
+   "n": 25,
+   "chapter": 0,
+   "index": 207,
+   "printed": "lit",
+   "key": "lit",
+   "sentence": "Dans la maison, il y avait trois lits: un grand lit pour le grand ours,\nun lit de grandeur moyenne pour l'ours de grandeur moyenne, et un petit\nlit pour le petit ours."
+  },
+  {
+   "n": 26,
+   "chapter": 0,
+   "index": 208,
+   "printed": "pour",
+   "key": "pour",
+   "sentence": "Dans la maison, il y avait trois lits: un grand lit pour le grand ours,\nun lit de grandeur moyenne pour l'ours de grandeur moyenne, et un petit\nlit pour le petit ours."
+  },
+  {
+   "n": 27,
+   "chapter": 0,
+   "index": 209,
+   "printed": "le",
+   "key": "le",
+   "sentence": "Dans la maison, il y avait trois lits: un grand lit pour le grand ours,\nun lit de grandeur moyenne pour l'ours de grandeur moyenne, et un petit\nlit pour le petit ours."
+  },
+  {
+   "n": 28,
+   "chapter": 0,
+   "index": 233,
+   "printed": "aussi",
+   "key": "aussi",
+   "sentence": "Il y avait aussi trois chaises: une grande chaise pour le grand ours,\nune chaise de grandeur moyenne pour l'ours de grandeur moyenne, et une\npetite chaise pour le petit ours."
+  },
+  {
+   "n": 29,
+   "chapter": 0,
+   "index": 235,
+   "printed": "chaises",
+   "key": "chaises",
+   "sentence": "Il y avait aussi trois chaises: une grande chaise pour le grand ours,\nune chaise de grandeur moyenne pour l'ours de grandeur moyenne, et une\npetite chaise pour le petit ours."
+  },
+  {
+   "n": 30,
+   "chapter": 0,
+   "index": 238,
+   "printed": "chaise",
+   "key": "chaise",
+   "sentence": "Il y avait aussi trois chaises: une grande chaise pour le grand ours,\nune chaise de grandeur moyenne pour l'ours de grandeur moyenne, et une\npetite chaise pour le petit ours."
+  },
+  {
+   "n": 31,
+   "chapter": 0,
+   "index": 266,
+   "printed": "assiettes",
+   "key": "assiettes",
+   "sentence": "Il y avait aussi trois assiettes et trois cuillères: une grande assiette\net une grande cuillère pour le grand ours, une assiette de grandeur\nmoyenne et une cuillère de grandeur moyenne pour l'ours de "
+  },
+  {
+   "n": 32,
+   "chapter": 0,
+   "index": 269,
+   "printed": "cuillères",
+   "key": "cuillères",
+   "sentence": "Il y avait aussi trois assiettes et trois cuillères: une grande assiette\net une grande cuillère pour le grand ours, une assiette de grandeur\nmoyenne et une cuillère de grandeur moyenne pour l'ours de "
+  },
+  {
+   "n": 33,
+   "chapter": 0,
+   "index": 272,
+   "printed": "assiette",
+   "key": "assiette",
+   "sentence": "Il y avait aussi trois assiettes et trois cuillères: une grande assiette\net une grande cuillère pour le grand ours, une assiette de grandeur\nmoyenne et une cuillère de grandeur moyenne pour l'ours de "
+  },
+  {
+   "n": 34,
+   "chapter": 0,
+   "index": 276,
+   "printed": "cuillère",
+   "key": "cuillère",
+   "sentence": "Il y avait aussi trois assiettes et trois cuillères: une grande assiette\net une grande cuillère pour le grand ours, une assiette de grandeur\nmoyenne et une cuillère de grandeur moyenne pour l'ours de "
+  },
+  {
+   "n": 35,
+   "chapter": 0,
+   "index": 310,
+   "printed": "jour",
+   "key": "jour",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 36,
+   "chapter": 0,
+   "index": 314,
+   "printed": "dit",
+   "key": "dit",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 37,
+   "chapter": 0,
+   "index": 316,
+   "printed": "sa",
+   "key": "sa",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 38,
+   "chapter": 0,
+   "index": 318,
+   "printed": "voix",
+   "key": "voix",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 39,
+   "chapter": 0,
+   "index": 319,
+   "printed": "ai",
+   "key": "ai",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 40,
+   "chapter": 0,
+   "index": 320,
+   "printed": "faim",
+   "key": "faim",
+   "sentence": "Un jour le grand ours dit de sa grande voix: \"J'ai faim.\""
+  },
+  {
+   "n": 41,
+   "chapter": 0,
+   "index": 321,
+   "printed": "Oui",
+   "key": "oui",
+   "sentence": "\"Oui,\" dit l'ours de grandeur moyenne de sa voix de grandeur moyenne,\n\"J'ai faim.\""
+  },
+  {
+   "n": 42,
+   "chapter": 0,
+   "index": 351,
+   "printed": "firent",
+   "key": "firent",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 43,
+   "chapter": 0,
+   "index": 353,
+   "printed": "soupe",
+   "key": "soupe",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 44,
+   "chapter": 0,
+   "index": 354,
+   "printed": "Alors",
+   "key": "alors",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 45,
+   "chapter": 0,
+   "index": 355,
+   "printed": "ils",
+   "key": "ils",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 46,
+   "chapter": 0,
+   "index": 356,
+   "printed": "versèrent",
+   "key": "versèrent",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 47,
+   "chapter": 0,
+   "index": 367,
+   "printed": "portion",
+   "key": "portion",
+   "sentence": "Les trois ours firent la soupe. Alors ils versèrent la soupe dans les\ntrois assiettes. Ils versèrent une grande portion dans la grande\nassiette pour le grand ours. Ils versèrent une portion de grandeu"
+  },
+  {
+   "n": 48,
+   "chapter": 0,
+   "index": 409,
+   "printed": "prit",
+   "key": "prit",
+   "sentence": "Alors le grand ours prit la grande cuillère, goûta la soupe et dit: \"La\nsoupe est trop chaude.\" L'ours de grandeur moyenne prit la cuillère de\ngrandeur moyenne, goûta la soupe et dit: \"Oui, la soupe e"
+  },
+  {
+   "n": 49,
+   "chapter": 0,
+   "index": 413,
+   "printed": "goûta",
+   "key": "goûta",
+   "sentence": "Alors le grand ours prit la grande cuillère, goûta la soupe et dit: \"La\nsoupe est trop chaude.\" L'ours de grandeur moyenne prit la cuillère de\ngrandeur moyenne, goûta la soupe et dit: \"Oui, la soupe e"
+  },
+  {
+   "n": 50,
+   "chapter": 0,
+   "index": 420,
+   "printed": "est",
+   "key": "est",
+   "sentence": "Alors le grand ours prit la grande cuillère, goûta la soupe et dit: \"La\nsoupe est trop chaude.\" L'ours de grandeur moyenne prit la cuillère de\ngrandeur moyenne, goûta la soupe et dit: \"Oui, la soupe e"
+  },
+  {
+   "n": 51,
+   "chapter": 0,
+   "index": 421,
+   "printed": "trop",
+   "key": "trop",
+   "sentence": "Alors le grand ours prit la grande cuillère, goûta la soupe et dit: \"La\nsoupe est trop chaude.\" L'ours de grandeur moyenne prit la cuillère de\ngrandeur moyenne, goûta la soupe et dit: \"Oui, la soupe e"
+  },
+  {
+   "n": 52,
+   "chapter": 0,
+   "index": 422,
+   "printed": "chaude",
+   "key": "chaude",
+   "sentence": "Alors le grand ours prit la grande cuillère, goûta la soupe et dit: \"La\nsoupe est trop chaude.\" L'ours de grandeur moyenne prit la cuillère de\ngrandeur moyenne, goûta la soupe et dit: \"Oui, la soupe e"
+  },
+  {
+   "n": 53,
+   "chapter": 0,
+   "index": 469,
+   "printed": "Allons",
+   "key": "allons",
+   "sentence": "Alors le grand ours dit: \"Allons nous promener dans la forêt.\" \"Oui,\"\ndit l'ours de grandeur moyenne, \"allons nous promener dans la forêt;\" et\nle petit ours dit: \"Oui, oui, allons nous promener dans l"
+  },
+  {
+   "n": 54,
+   "chapter": 0,
+   "index": 470,
+   "printed": "nous",
+   "key": "nous",
+   "sentence": "Alors le grand ours dit: \"Allons nous promener dans la forêt.\" \"Oui,\"\ndit l'ours de grandeur moyenne, \"allons nous promener dans la forêt;\" et\nle petit ours dit: \"Oui, oui, allons nous promener dans l"
+  },
+  {
+   "n": 55,
+   "chapter": 0,
+   "index": 471,
+   "printed": "promener",
+   "key": "promener",
+   "sentence": "Alors le grand ours dit: \"Allons nous promener dans la forêt.\" \"Oui,\"\ndit l'ours de grandeur moyenne, \"allons nous promener dans la forêt;\" et\nle petit ours dit: \"Oui, oui, allons nous promener dans l"
+  },
+  {
+   "n": 56,
+   "chapter": 0,
+   "index": 503,
+   "printed": "partirent",
+   "key": "partirent",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 57,
+   "chapter": 0,
+   "index": 505,
+   "printed": "laissèrent",
+   "key": "laissèrent",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 58,
+   "chapter": 0,
+   "index": 507,
+   "printed": "porte",
+   "key": "porte",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 59,
+   "chapter": 0,
+   "index": 511,
+   "printed": "ouverte",
+   "key": "ouverte",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 60,
+   "chapter": 0,
+   "index": 515,
+   "printed": "sur",
+   "key": "sur",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 61,
+   "chapter": 0,
+   "index": 517,
+   "printed": "table",
+   "key": "table",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 62,
+   "chapter": 0,
+   "index": 520,
+   "printed": "fille",
+   "key": "fille",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 63,
+   "chapter": 0,
+   "index": 521,
+   "printed": "passa",
+   "key": "passa",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 64,
+   "chapter": 0,
+   "index": 522,
+   "printed": "Elle",
+   "key": "elle",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 65,
+   "chapter": 0,
+   "index": 523,
+   "printed": "vit",
+   "key": "vit",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 66,
+   "chapter": 0,
+   "index": 546,
+   "printed": "entra",
+   "key": "entra",
+   "sentence": "Les trois ours partirent. Ils laissèrent la porte de la maison ouverte,\net la soupe sur la table. Une petite fille passa. Elle vit la petite\nmaison, elle vit la porte ouverte, et elle vit la soupe sur"
+  },
+  {
+   "n": 67,
+   "chapter": 0,
+   "index": 564,
+   "printed": "Cette",
+   "key": "cette",
+   "sentence": "Elle prit la grande cuillère, goûta la soupe dans la grande assiette, et\ndit: \"Cette soupe est trop chaude.\" Alors elle prit la cuillère de\ngrandeur moyenne, goûta la soupe dans l'assiette de grandeur"
+  },
+  {
+   "n": 68,
+   "chapter": 0,
+   "index": 591,
+   "printed": "froide",
+   "key": "froide",
+   "sentence": "Elle prit la grande cuillère, goûta la soupe dans la grande assiette, et\ndit: \"Cette soupe est trop chaude.\" Alors elle prit la cuillère de\ngrandeur moyenne, goûta la soupe dans l'assiette de grandeur"
+  },
+  {
+   "n": 69,
+   "chapter": 0,
+   "index": 610,
+   "printed": "excellente",
+   "key": "excellente",
+   "sentence": "Elle prit la grande cuillère, goûta la soupe dans la grande assiette, et\ndit: \"Cette soupe est trop chaude.\" Alors elle prit la cuillère de\ngrandeur moyenne, goûta la soupe dans l'assiette de grandeur"
+  },
+  {
+   "n": 70,
+   "chapter": 0,
+   "index": 614,
+   "printed": "mangea",
+   "key": "mangea",
+   "sentence": "Elle prit la grande cuillère, goûta la soupe dans la grande assiette, et\ndit: \"Cette soupe est trop chaude.\" Alors elle prit la cuillère de\ngrandeur moyenne, goûta la soupe dans l'assiette de grandeur"
+  },
+  {
+   "n": 71,
+   "chapter": 0,
+   "index": 615,
+   "printed": "toute",
+   "key": "toute",
+   "sentence": "Elle prit la grande cuillère, goûta la soupe dans la grande assiette, et\ndit: \"Cette soupe est trop chaude.\" Alors elle prit la cuillère de\ngrandeur moyenne, goûta la soupe dans l'assiette de grandeur"
+  },
+  {
+   "n": 72,
+   "chapter": 0,
+   "index": 623,
+   "printed": "Je",
+   "key": "je",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 73,
+   "chapter": 0,
+   "index": 624,
+   "printed": "suis",
+   "key": "suis",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 74,
+   "chapter": 0,
+   "index": 625,
+   "printed": "fatiguée",
+   "key": "fatiguée",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 75,
+   "chapter": 0,
+   "index": 626,
+   "printed": "où",
+   "key": "où",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 76,
+   "chapter": 0,
+   "index": 628,
+   "printed": "a",
+   "key": "a",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 77,
+   "chapter": 0,
+   "index": 638,
+   "printed": "alla",
+   "key": "alla",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 78,
+   "chapter": 0,
+   "index": 639,
+   "printed": "à",
+   "key": "à",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 79,
+   "chapter": 0,
+   "index": 643,
+   "printed": "assit",
+   "key": "assit",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 80,
+   "chapter": 0,
+   "index": 649,
+   "printed": "pas",
+   "key": "pas",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 81,
+   "chapter": 0,
+   "index": 650,
+   "printed": "confortable",
+   "key": "confortable",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 82,
+   "chapter": 0,
+   "index": 680,
+   "printed": "très",
+   "key": "très",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 83,
+   "chapter": 0,
+   "index": 686,
+   "printed": "sauta",
+   "key": "sauta",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 84,
+   "chapter": 0,
+   "index": 688,
+   "printed": "joie",
+   "key": "joie",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 85,
+   "chapter": 0,
+   "index": 692,
+   "printed": "se",
+   "key": "se",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 86,
+   "chapter": 0,
+   "index": 693,
+   "printed": "cassa",
+   "key": "cassa",
+   "sentence": "Alors la petite fille dit: \"Je suis fatiguée, où y a-t-il une chaise?\"\nElle vit les trois chaises. Elle alla à la grande chaise, s'assit, et\ndit: \"Cette chaise n'est pas confortable.\" Elle alla à la c"
+  },
+  {
+   "n": 87,
+   "chapter": 0,
+   "index": 699,
+   "printed": "sommeil",
+   "key": "sommeil",
+   "sentence": "La petite fille dit: \"J'ai sommeil, où y a-t-il un lit?\" Elle vit les\ntrois lits. Elle alla au grand lit, se coucha, et dit: \"Ce lit n'est pas\nconfortable.\" Elle alla au lit de grandeur moyenne, se co"
+  },
+  {
+   "n": 88,
+   "chapter": 0,
+   "index": 713,
+   "printed": "au",
+   "key": "au",
+   "sentence": "La petite fille dit: \"J'ai sommeil, où y a-t-il un lit?\" Elle vit les\ntrois lits. Elle alla au grand lit, se coucha, et dit: \"Ce lit n'est pas\nconfortable.\" Elle alla au lit de grandeur moyenne, se co"
+  },
+  {
+   "n": 89,
+   "chapter": 0,
+   "index": 717,
+   "printed": "coucha",
+   "key": "coucha",
+   "sentence": "La petite fille dit: \"J'ai sommeil, où y a-t-il un lit?\" Elle vit les\ntrois lits. Elle alla au grand lit, se coucha, et dit: \"Ce lit n'est pas\nconfortable.\" Elle alla au lit de grandeur moyenne, se co"
+  },
+  {
+   "n": 90,
+   "chapter": 0,
+   "index": 720,
+   "printed": "Ce",
+   "key": "ce",
+   "sentence": "La petite fille dit: \"J'ai sommeil, où y a-t-il un lit?\" Elle vit les\ntrois lits. Elle alla au grand lit, se coucha, et dit: \"Ce lit n'est pas\nconfortable.\" Elle alla au lit de grandeur moyenne, se co"
+  },
+  {
+   "n": 91,
+   "chapter": 0,
+   "index": 760,
+   "printed": "endormit",
+   "key": "endormit",
+   "sentence": "La petite fille dit: \"J'ai sommeil, où y a-t-il un lit?\" Elle vit les\ntrois lits. Elle alla au grand lit, se coucha, et dit: \"Ce lit n'est pas\nconfortable.\" Elle alla au lit de grandeur moyenne, se co"
+  },
+  {
+   "n": 92,
+   "chapter": 0,
+   "index": 761,
+   "printed": "Quelques",
+   "key": "quelques",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 93,
+   "chapter": 0,
+   "index": 762,
+   "printed": "minutes",
+   "key": "minutes",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 94,
+   "chapter": 0,
+   "index": 763,
+   "printed": "après",
+   "key": "après",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 95,
+   "chapter": 0,
+   "index": 767,
+   "printed": "arrivèrent",
+   "key": "arrivèrent",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 96,
+   "chapter": 0,
+   "index": 771,
+   "printed": "regarda",
+   "key": "regarda",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 97,
+   "chapter": 0,
+   "index": 785,
+   "printed": "Quelqu'un",
+   "key": "quelqu'un",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 98,
+   "chapter": 0,
+   "index": 787,
+   "printed": "entré",
+   "key": "entré",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 99,
+   "chapter": 0,
+   "index": 790,
+   "printed": "goûté",
+   "key": "goûté",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 100,
+   "chapter": 0,
+   "index": 791,
+   "printed": "ma",
+   "key": "ma",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 101,
+   "chapter": 0,
+   "index": 804,
+   "printed": "son",
+   "key": "son",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 102,
+   "chapter": 0,
+   "index": 851,
+   "printed": "mangé",
+   "key": "mangé",
+   "sentence": "Quelques minutes après les trois ours arrivèrent. Le grand ours regarda\nsa grande cuillère et sa grande assiette, et dit de sa grande voix:\n\"Quelqu'un est entré et a goûté ma soupe.\" L'ours de grandeu"
+  },
+  {
+   "n": 103,
+   "chapter": 0,
+   "index": 873,
+   "printed": "assis",
+   "key": "assis",
+   "sentence": "Le grand ours regarda sa grande chaise et dit de sa grande voix:\n\"Quelqu'un est entré et s'est assis sur ma chaise.\" L'ours de grandeur\nmoyenne regarda sa chaise de grandeur moyenne, et dit de sa voix"
+  },
+  {
+   "n": 104,
+   "chapter": 0,
+   "index": 926,
+   "printed": "cassé",
+   "key": "cassé",
+   "sentence": "Le grand ours regarda sa grande chaise et dit de sa grande voix:\n\"Quelqu'un est entré et s'est assis sur ma chaise.\" L'ours de grandeur\nmoyenne regarda sa chaise de grandeur moyenne, et dit de sa voix"
+  },
+  {
+   "n": 105,
+   "chapter": 0,
+   "index": 949,
+   "printed": "couché",
+   "key": "couché",
+   "sentence": "Alors le grand ours regarda son grand lit et dit de sa grande voix:\n\"Quelqu'un est entré et s'est couché sur mon grand lit.\" L'ours de\ngrandeur moyenne regarda son lit de grandeur moyenne, et dit de s"
+  },
+  {
+   "n": 106,
+   "chapter": 0,
+   "index": 951,
+   "printed": "mon",
+   "key": "mon",
+   "sentence": "Alors le grand ours regarda son grand lit et dit de sa grande voix:\n\"Quelqu'un est entré et s'est couché sur mon grand lit.\" L'ours de\ngrandeur moyenne regarda son lit de grandeur moyenne, et dit de s"
+  },
+  {
+   "n": 107,
+   "chapter": 0,
+   "index": 1005,
+   "printed": "couchée",
+   "key": "couchée",
+   "sentence": "Alors le grand ours regarda son grand lit et dit de sa grande voix:\n\"Quelqu'un est entré et s'est couché sur mon grand lit.\" L'ours de\ngrandeur moyenne regarda son lit de grandeur moyenne, et dit de s"
+  },
+  {
+   "n": 108,
+   "chapter": 0,
+   "index": 1013,
+   "printed": "approchèrent",
+   "key": "approchèrent",
+   "sentence": "Les trois ours s'approchèrent: \"Oh!\" dit le grand ours, \"cette petite\nfille est jolie.\" L'ours de grandeur moyenne dit: \"Oh, oui, cette\npetite fille est jolie,\" et le petit ours dit: \"Oh! oui, oui, ce"
+  },
+  {
+   "n": 109,
+   "chapter": 0,
+   "index": 1014,
+   "printed": "Oh",
+   "key": "oh",
+   "sentence": "Les trois ours s'approchèrent: \"Oh!\" dit le grand ours, \"cette petite\nfille est jolie.\" L'ours de grandeur moyenne dit: \"Oh, oui, cette\npetite fille est jolie,\" et le petit ours dit: \"Oh! oui, oui, ce"
+  },
+  {
+   "n": 110,
+   "chapter": 0,
+   "index": 1023,
+   "printed": "jolie",
+   "key": "jolie",
+   "sentence": "Les trois ours s'approchèrent: \"Oh!\" dit le grand ours, \"cette petite\nfille est jolie.\" L'ours de grandeur moyenne dit: \"Oh, oui, cette\npetite fille est jolie,\" et le petit ours dit: \"Oh! oui, oui, ce"
+  },
+  {
+   "n": 111,
+   "chapter": 0,
+   "index": 1051,
+   "printed": "cet",
+   "key": "cet",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 112,
+   "chapter": 0,
+   "index": 1052,
+   "printed": "instant",
+   "key": "instant",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 113,
+   "chapter": 0,
+   "index": 1057,
+   "printed": "réveilla",
+   "key": "réveilla",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 114,
+   "chapter": 0,
+   "index": 1075,
+   "printed": "peur",
+   "key": "peur",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 115,
+   "chapter": 0,
+   "index": 1079,
+   "printed": "du",
+   "key": "du",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 116,
+   "chapter": 0,
+   "index": 1082,
+   "printed": "partit",
+   "key": "partit",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 117,
+   "chapter": 0,
+   "index": 1083,
+   "printed": "vite",
+   "key": "vite",
+   "sentence": "A cet instant la petite fille se réveilla. Elle vit le grand ours,\nl'ours de grandeur moyenne, et le petit ours. Elle dit: \"Oh! J'ai peur,\"\net elle sauta du lit et partit vite, vite! \"Oh!\" dit le gran"
+  },
+  {
+   "n": 118,
+   "chapter": 0,
+   "index": 1123,
+   "printed": "ne",
+   "key": "ne",
+   "sentence": "La petite fille ne visita plus jamais la maison des ours."
+  },
+  {
+   "n": 119,
+   "chapter": 0,
+   "index": 1124,
+   "printed": "visita",
+   "key": "visita",
+   "sentence": "La petite fille ne visita plus jamais la maison des ours."
+  },
+  {
+   "n": 120,
+   "chapter": 0,
+   "index": 1125,
+   "printed": "plus",
+   "key": "plus",
+   "sentence": "La petite fille ne visita plus jamais la maison des ours."
+  },
+  {
+   "n": 121,
+   "chapter": 0,
+   "index": 1126,
+   "printed": "jamais",
+   "key": "jamais",
+   "sentence": "La petite fille ne visita plus jamais la maison des ours."
+  },
+  {
+   "n": 122,
+   "chapter": 0,
+   "index": 1129,
+   "printed": "des",
+   "key": "des",
+   "sentence": "La petite fille ne visita plus jamais la maison des ours."
+  },
+  {
+   "n": 123,
+   "chapter": 0,
+   "index": 1132,
+   "printed": "QUATRE",
+   "key": "quatre",
+   "sentence": "LES QUATRE SAISONS.[2]"
+  },
+  {
+   "n": 124,
+   "chapter": 0,
+   "index": 1133,
+   "printed": "SAISONS",
+   "key": "saisons",
+   "sentence": "LES QUATRE SAISONS.[2]"
+  },
+  {
+   "n": 125,
+   "chapter": 0,
+   "index": 1145,
+   "printed": "demeurait",
+   "key": "demeurait",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 126,
+   "chapter": 0,
+   "index": 1151,
+   "printed": "avec",
+   "key": "avec",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 127,
+   "chapter": 0,
+   "index": 1153,
+   "printed": "mère",
+   "key": "mère",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 128,
+   "chapter": 0,
+   "index": 1156,
+   "printed": "sœur",
+   "key": "sœur",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 129,
+   "chapter": 0,
+   "index": 1160,
+   "printed": "Claire",
+   "key": "claire",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 130,
+   "chapter": 0,
+   "index": 1161,
+   "printed": "était",
+   "key": "était",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 131,
+   "chapter": 0,
+   "index": 1162,
+   "printed": "bonne",
+   "key": "bonne",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 132,
+   "chapter": 0,
+   "index": 1172,
+   "printed": "Laure",
+   "key": "laure",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 133,
+   "chapter": 0,
+   "index": 1174,
+   "printed": "méchante",
+   "key": "méchante",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 134,
+   "chapter": 0,
+   "index": 1176,
+   "printed": "laide",
+   "key": "laide",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 135,
+   "chapter": 0,
+   "index": 1186,
+   "printed": "aimait",
+   "key": "aimait",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 136,
+   "chapter": 0,
+   "index": 1188,
+   "printed": "mais",
+   "key": "mais",
+   "sentence": "Il y avait une fois une petite fille. Cette petite fille demeurait dans\nune jolie petite maison avec sa mère et sa sœur. La petite fille,\nClaire, était bonne et très jolie. La sœur de la petite fille,"
+  },
+  {
+   "n": 137,
+   "chapter": 0,
+   "index": 1204,
+   "printed": "envoyez",
+   "key": "envoyez",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 138,
+   "chapter": 0,
+   "index": 1209,
+   "printed": "cueillir",
+   "key": "cueillir",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 139,
+   "chapter": 0,
+   "index": 1211,
+   "printed": "violettes",
+   "key": "violettes",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 140,
+   "chapter": 0,
+   "index": 1214,
+   "printed": "répondit",
+   "key": "répondit",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 141,
+   "chapter": 0,
+   "index": 1219,
+   "printed": "saison",
+   "key": "saison",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 142,
+   "chapter": 0,
+   "index": 1221,
+   "printed": "impossible",
+   "key": "impossible",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 143,
+   "chapter": 0,
+   "index": 1230,
+   "printed": "seulement",
+   "key": "seulement",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 144,
+   "chapter": 0,
+   "index": 1233,
+   "printed": "neige",
+   "key": "neige",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 145,
+   "chapter": 0,
+   "index": 1237,
+   "printed": "glace",
+   "key": "glace",
+   "sentence": "Un jour la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à la\nforêt cueillir des violettes. La mère répondit: \"Des violettes, dans\ncette saison! C'est impossible, ma fille, dans la forêt il y"
+  },
+  {
+   "n": 146,
+   "chapter": 0,
+   "index": 1242,
+   "printed": "insista",
+   "key": "insista",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 147,
+   "chapter": 0,
+   "index": 1249,
+   "printed": "Allez",
+   "key": "allez",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 148,
+   "chapter": 0,
+   "index": 1255,
+   "printed": "bouquet",
+   "key": "bouquet",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 149,
+   "chapter": 0,
+   "index": 1259,
+   "printed": "votre",
+   "key": "votre",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 150,
+   "chapter": 0,
+   "index": 1266,
+   "printed": "surprise",
+   "key": "surprise",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 151,
+   "chapter": 0,
+   "index": 1296,
+   "printed": "pauvre",
+   "key": "pauvre",
+   "sentence": "Mais la méchante fille insista, et la mère dit à Claire: \"Allez à la\nforêt cueillir un bouquet de violettes pour votre sœur.\" Claire regarda\nsa mère avec surprise, et répondit: \"Ma mère, c'est impossi"
+  },
+  {
+   "n": 152,
+   "chapter": 0,
+   "index": 1304,
+   "printed": "chercha",
+   "key": "chercha",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 153,
+   "chapter": 0,
+   "index": 1308,
+   "printed": "trouva",
+   "key": "trouva",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 154,
+   "chapter": 0,
+   "index": 1322,
+   "printed": "froid",
+   "key": "froid",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 155,
+   "chapter": 0,
+   "index": 1328,
+   "printed": "feu",
+   "key": "feu",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 156,
+   "chapter": 0,
+   "index": 1332,
+   "printed": "droite",
+   "key": "droite",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 157,
+   "chapter": 0,
+   "index": 1336,
+   "printed": "gauche",
+   "key": "gauche",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 158,
+   "chapter": 0,
+   "index": 1346,
+   "printed": "distance",
+   "key": "distance",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 159,
+   "chapter": 0,
+   "index": 1354,
+   "printed": "douze",
+   "key": "douze",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 160,
+   "chapter": 0,
+   "index": 1355,
+   "printed": "hommes",
+   "key": "hommes",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 161,
+   "chapter": 0,
+   "index": 1357,
+   "printed": "autour",
+   "key": "autour",
+   "sentence": "Elle alla à la forêt, chercha les violettes, et trouva seulement de la\nneige et de la glace. La pauvre fille dit: \"J'ai froid; où y a-t-il du\nfeu?\" Elle regarda à droite, elle regarda à gauche, et ell"
+  },
+  {
+   "n": 162,
+   "chapter": 0,
+   "index": 1362,
+   "printed": "avaient",
+   "key": "avaient",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 163,
+   "chapter": 0,
+   "index": 1364,
+   "printed": "longues",
+   "key": "longues",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 164,
+   "chapter": 0,
+   "index": 1365,
+   "printed": "barbes",
+   "key": "barbes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 165,
+   "chapter": 0,
+   "index": 1366,
+   "printed": "blanches",
+   "key": "blanches",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 166,
+   "chapter": 0,
+   "index": 1370,
+   "printed": "robes",
+   "key": "robes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 167,
+   "chapter": 0,
+   "index": 1378,
+   "printed": "blondes",
+   "key": "blondes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 168,
+   "chapter": 0,
+   "index": 1383,
+   "printed": "vertes",
+   "key": "vertes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 169,
+   "chapter": 0,
+   "index": 1390,
+   "printed": "brunes",
+   "key": "brunes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 170,
+   "chapter": 0,
+   "index": 1395,
+   "printed": "jaunes",
+   "key": "jaunes",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 171,
+   "chapter": 0,
+   "index": 1403,
+   "printed": "noires",
+   "key": "noires",
+   "sentence": "Trois hommes avaient de longues barbes blanches et de longues robes\nblanches; trois hommes avaient de longues barbes blondes et de longues\nrobes vertes; trois hommes avaient de longues barbes brunes e"
+  },
+  {
+   "n": 172,
+   "chapter": 0,
+   "index": 1412,
+   "printed": "approcha",
+   "key": "approcha",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 173,
+   "chapter": 0,
+   "index": 1413,
+   "printed": "en",
+   "key": "en",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 174,
+   "chapter": 0,
+   "index": 1414,
+   "printed": "silence",
+   "key": "silence",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 175,
+   "chapter": 0,
+   "index": 1422,
+   "printed": "barbe",
+   "key": "barbe",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 176,
+   "chapter": 0,
+   "index": 1423,
+   "printed": "blanche",
+   "key": "blanche",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 177,
+   "chapter": 0,
+   "index": 1426,
+   "printed": "bâton",
+   "key": "bâton",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 178,
+   "chapter": 0,
+   "index": 1429,
+   "printed": "main",
+   "key": "main",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 179,
+   "chapter": 0,
+   "index": 1431,
+   "printed": "homme",
+   "key": "homme",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 180,
+   "chapter": 0,
+   "index": 1433,
+   "printed": "tourna",
+   "key": "tourna",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 181,
+   "chapter": 0,
+   "index": 1438,
+   "printed": "que",
+   "key": "que",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 182,
+   "chapter": 0,
+   "index": 1439,
+   "printed": "cherchez",
+   "key": "cherchez",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 183,
+   "chapter": 0,
+   "index": 1440,
+   "printed": "vous",
+   "key": "vous",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 184,
+   "chapter": 0,
+   "index": 1448,
+   "printed": "Monsieur",
+   "key": "monsieur",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 185,
+   "chapter": 0,
+   "index": 1450,
+   "printed": "cherche",
+   "key": "cherche",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 186,
+   "chapter": 0,
+   "index": 1504,
+   "printed": "forcée",
+   "key": "forcée",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 187,
+   "chapter": 0,
+   "index": 1505,
+   "printed": "obéir",
+   "key": "obéir",
+   "sentence": "La petite fille s'approcha en silence, et elle vit qu'un des hommes à\nbarbe blanche avait un bâton à la main. Cet homme se tourna et dit:\n\"Petite fille, que cherchez vous dans la forêt?\" La petite fil"
+  },
+  {
+   "n": 188,
+   "chapter": 0,
+   "index": 1518,
+   "printed": "Chauffez",
+   "key": "chauffez",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 189,
+   "chapter": 0,
+   "index": 1522,
+   "printed": "enfant",
+   "key": "enfant",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 190,
+   "chapter": 0,
+   "index": 1530,
+   "printed": "vers",
+   "key": "vers",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 191,
+   "chapter": 0,
+   "index": 1536,
+   "printed": "blonde",
+   "key": "blonde",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 192,
+   "chapter": 0,
+   "index": 1537,
+   "printed": "lui",
+   "key": "lui",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 193,
+   "chapter": 0,
+   "index": 1538,
+   "printed": "donna",
+   "key": "donna",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 194,
+   "chapter": 0,
+   "index": 1543,
+   "printed": "Frère",
+   "key": "frère",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 195,
+   "chapter": 0,
+   "index": 1544,
+   "printed": "Mai",
+   "key": "mai",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 196,
+   "chapter": 0,
+   "index": 1547,
+   "printed": "sont",
+   "key": "sont",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 197,
+   "chapter": 0,
+   "index": 1549,
+   "printed": "affaire",
+   "key": "affaire",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 198,
+   "chapter": 0,
+   "index": 1550,
+   "printed": "Voulez",
+   "key": "voulez",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 199,
+   "chapter": 0,
+   "index": 1552,
+   "printed": "aider",
+   "key": "aider",
+   "sentence": "L'homme à barbe blanche regarda la petite fille un instant, et dit:\n\"Chauffez-vous, ma pauvre enfant.\" Alors il prit son bâton, se tourna\nvers un des hommes à barbe blonde, lui donna le bâton et dit: "
+  },
+  {
+   "n": 200,
+   "chapter": 0,
+   "index": 1556,
+   "printed": "Certainement",
+   "key": "certainement",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 201,
+   "chapter": 0,
+   "index": 1565,
+   "printed": "attisa",
+   "key": "attisa",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 202,
+   "chapter": 0,
+   "index": 1573,
+   "printed": "disparut",
+   "key": "disparut",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 203,
+   "chapter": 0,
+   "index": 1586,
+   "printed": "chaud",
+   "key": "chaud",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 204,
+   "chapter": 0,
+   "index": 1593,
+   "printed": "herbe",
+   "key": "herbe",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 205,
+   "chapter": 0,
+   "index": 1595,
+   "printed": "verte",
+   "key": "verte",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 206,
+   "chapter": 0,
+   "index": 1597,
+   "printed": "bientôt",
+   "key": "bientôt",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 207,
+   "chapter": 0,
+   "index": 1600,
+   "printed": "beaucoup",
+   "key": "beaucoup",
+   "sentence": "\"Certainement,\" répondit Frère Mai. Il prit le bâton et attisa le feu.\nEn un instant la glace disparut, et la neige aussi. La petite fille\nn'avait plus froid, elle avait chaud. Un instant après elle v"
+  },
+  {
+   "n": 208,
+   "chapter": 0,
+   "index": 1615,
+   "printed": "chère",
+   "key": "chère",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 209,
+   "chapter": 0,
+   "index": 1618,
+   "printed": "cueillez",
+   "key": "cueillez",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 210,
+   "chapter": 0,
+   "index": 1626,
+   "printed": "possible",
+   "key": "possible",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 211,
+   "chapter": 0,
+   "index": 1628,
+   "printed": "partez",
+   "key": "partez",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 212,
+   "chapter": 0,
+   "index": 1632,
+   "printed": "cueillit",
+   "key": "cueillit",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 213,
+   "chapter": 0,
+   "index": 1638,
+   "printed": "Merci",
+   "key": "merci",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 214,
+   "chapter": 0,
+   "index": 1640,
+   "printed": "bon",
+   "key": "bon",
+   "sentence": "Alors Frère Mai se tourna vers elle et dit: \"Ma chère petite fille,\ncueillez un bouquet de violettes, aussi vite que possible, et partez.\"\nLa petite fille cueillit un bouquet de violettes, dit: \"Merci"
+  },
+  {
+   "n": 215,
+   "chapter": 0,
+   "index": 1668,
+   "printed": "disparu",
+   "key": "disparu",
+   "sentence": "Frère Mai donna le bâton à l'homme à barbe blanche, il attisa le feu, et\nen un instant les violettes et l'herbe avaient disparu, et la glace et\nla neige étaient là comme avant."
+  },
+  {
+   "n": 216,
+   "chapter": 0,
+   "index": 1675,
+   "printed": "étaient",
+   "key": "étaient",
+   "sentence": "Frère Mai donna le bâton à l'homme à barbe blanche, il attisa le feu, et\nen un instant les violettes et l'herbe avaient disparu, et la glace et\nla neige étaient là comme avant."
+  },
+  {
+   "n": 217,
+   "chapter": 0,
+   "index": 1676,
+   "printed": "là",
+   "key": "là",
+   "sentence": "Frère Mai donna le bâton à l'homme à barbe blanche, il attisa le feu, et\nen un instant les violettes et l'herbe avaient disparu, et la glace et\nla neige étaient là comme avant."
+  },
+  {
+   "n": 218,
+   "chapter": 0,
+   "index": 1677,
+   "printed": "comme",
+   "key": "comme",
+   "sentence": "Frère Mai donna le bâton à l'homme à barbe blanche, il attisa le feu, et\nen un instant les violettes et l'herbe avaient disparu, et la glace et\nla neige étaient là comme avant."
+  },
+  {
+   "n": 219,
+   "chapter": 0,
+   "index": 1678,
+   "printed": "avant",
+   "key": "avant",
+   "sentence": "Frère Mai donna le bâton à l'homme à barbe blanche, il attisa le feu, et\nen un instant les violettes et l'herbe avaient disparu, et la glace et\nla neige étaient là comme avant."
+  },
+  {
+   "n": 220,
+   "chapter": 0,
+   "index": 1687,
+   "printed": "frappa",
+   "key": "frappa",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 221,
+   "chapter": 0,
+   "index": 1693,
+   "printed": "ouvrit",
+   "key": "ouvrit",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 222,
+   "chapter": 0,
+   "index": 1698,
+   "printed": "Avez",
+   "key": "avez",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 223,
+   "chapter": 0,
+   "index": 1718,
+   "printed": "trouvé",
+   "key": "trouvé",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 224,
+   "chapter": 0,
+   "index": 1719,
+   "printed": "ces",
+   "key": "ces",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 225,
+   "chapter": 0,
+   "index": 1748,
+   "printed": "rien",
+   "key": "rien",
+   "sentence": "La petite fille alla à la maison et frappa à la porte. La mère ouvrit la\nporte et dit: \"Avez-vous les violettes?\" \"Oui, ma mère,\" répondit\nClaire, et elle donna les violettes à sa mère. \"Où avez-vous "
+  },
+  {
+   "n": 226,
+   "chapter": 0,
+   "index": 1750,
+   "printed": "lendemain",
+   "key": "lendemain",
+   "sentence": "Le lendemain la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à\nla forêt cueillir des fraises.\" \"Des fraises, dans cette saison, c'est\nimpossible, ma fille,\" répondit la mère. Mais Laure insi"
+  },
+  {
+   "n": 227,
+   "chapter": 0,
+   "index": 1767,
+   "printed": "fraises",
+   "key": "fraises",
+   "sentence": "Le lendemain la méchante fille dit à sa mère: \"Ma mère, envoyez Claire à\nla forêt cueillir des fraises.\" \"Des fraises, dans cette saison, c'est\nimpossible, ma fille,\" répondit la mère. Mais Laure insi"
+  },
+  {
+   "n": 228,
+   "chapter": 0,
+   "index": 1949,
+   "printed": "qui",
+   "key": "qui",
+   "sentence": "La petite fille s'approcha et dit à l'homme à barbe blanche qui avait un\nbâton à la main: \"Monsieur, j'ai froid, voulez-vous me permettre de me\nchauffer à votre feu?\" \"Certainement,\" répondit l'homme."
+  },
+  {
+   "n": 229,
+   "chapter": 0,
+   "index": 1961,
+   "printed": "me",
+   "key": "me",
+   "sentence": "La petite fille s'approcha et dit à l'homme à barbe blanche qui avait un\nbâton à la main: \"Monsieur, j'ai froid, voulez-vous me permettre de me\nchauffer à votre feu?\" \"Certainement,\" répondit l'homme."
+  },
+  {
+   "n": 230,
+   "chapter": 0,
+   "index": 1962,
+   "printed": "permettre",
+   "key": "permettre",
+   "sentence": "La petite fille s'approcha et dit à l'homme à barbe blanche qui avait un\nbâton à la main: \"Monsieur, j'ai froid, voulez-vous me permettre de me\nchauffer à votre feu?\" \"Certainement,\" répondit l'homme."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*"
+ ],
+ "untranslated": [],
+ "errors": []
+}

@@ -1,0 +1,1746 @@
+{
+ "built": "2026-12-10",
+ "targets": {
+  "definition": {
+   "story": "A2",
+   "target": 90
+  },
+  "phrases": {
+   "story": "A3",
+   "target": 100
+  },
+  "split": {
+   "story": "A4",
+   "target": 99
+  },
+  "starter": {
+   "story": "A5",
+   "target": 100
+  },
+  "forms": {
+   "story": "later",
+   "target": 85
+  },
+  "family": {
+   "story": "later",
+   "target": 60
+  },
+  "history": {
+   "story": "later",
+   "target": 85
+  }
+ },
+ "rows": [
+  {
+   "code": "ar",
+   "name": "Arabic",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Words carry 'and', 'for', 'with' and pronouns written onto them; the app's fallback rules take them off (99% then have a definition)."
+    },
+    "definition": {
+     "value": 99.1,
+     "text": "99.1% found",
+     "note": "Reviewed 8 Dec but not counted as a share; 50 of 230 had no entry then, 3 of 230 after PRs 395 and 397. Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 14.3,
+     "text": "14.3%",
+     "note": "3 of 21 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 0,
+     "text": "No table",
+     "note": "Arabic has no form table yet; the app only uses a list of forms to find the dictionary word."
+    },
+    "family": {
+     "value": 56,
+     "text": "56%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 96.1,
+     "text": "96.1%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories, fully vowelled (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Scheherazade New",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": 100,
+     "text": "Works",
+     "note": "Right to left: browser tests pass (rtl-laptop, probe-readers-rtl)."
+    }
+   },
+   "weakest": [
+    {
+     "column": "forms",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "da",
+   "name": "Danish",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Words the dictionary lacks are compounds (voksklumpen, fuglebror) and sound words, not splits."
+    },
+    "definition": {
+     "value": 96.5,
+     "text": "96.5% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 12.5,
+     "text": "12.5%",
+     "note": "3 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 87,
+     "text": "87% Choose",
+     "note": "Practice gets its Choose step on 87% of cards from the book's 150 most common words; 65% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 63,
+     "text": "63%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 92.6,
+     "text": "92.6%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "de",
+   "name": "German",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Particle verbs are joined (RC4, PR 524); none slipped on the first page."
+    },
+    "definition": {
+     "value": 99.6,
+     "text": "99.6% found",
+     "note": "Reviewed 8 Dec but not counted as a share; the casing and part-of-speech fixes (PR 389) came after. Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 18.2,
+     "text": "18.2%",
+     "note": "4 of 22 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 93,
+     "text": "93% Choose",
+     "note": "Practice gets its Choose step on 93% of cards from the book's 150 most common words; 70% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 80,
+     "text": "80%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 99.1,
+     "text": "99.1%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "en",
+   "name": "English",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 99.1,
+     "text": "99.1% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 20.8,
+     "text": "20.8%",
+     "note": "5 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 69,
+     "text": "69% Choose",
+     "note": "Practice gets its Choose step on 69% of cards from the book's 150 most common words; 72% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 64,
+     "text": "64%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 98.7,
+     "text": "98.7%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "English into Norwegian, for Norwegian readers learning English. Not checkable from the cloud (see the other rows)."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "Beatrix Potter's stories (Gutenberg, early 1900s): spelling of its time, close to today's."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "forms",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "es",
+   "name": "Spanish",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 99.6,
+     "text": "99.6% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 45.8,
+     "text": "45.8%",
+     "note": "11 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 85,
+     "text": "85% Choose",
+     "note": "Practice gets its Choose step on 85% of cards from the book's 150 most common words; 70% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 67,
+     "text": "67%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 99.1,
+     "text": "99.1%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "fi",
+   "name": "Finnish",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Words the dictionary lacks are old spellings, not splits."
+    },
+    "definition": {
+     "value": 94.3,
+     "text": "94.3% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 16.7,
+     "text": "16.7%",
+     "note": "4 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 91,
+     "text": "91% Choose",
+     "note": "Practice gets its Choose step on 91% of cards from the book's 150 most common words; 55% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 61,
+     "text": "61%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 94.3,
+     "text": "94.3%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 45,
+     "text": "Weak",
+     "note": "1917 translation in old spelling: 7 of the first page's 230 words (viimmellisestä, hyvempi, tukkiella...) are not today's Finnish; one chapter is 86 pages."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "starter",
+     "story": "A5",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "fr",
+   "name": "French",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 81.8,
+     "text": "100% found",
+     "note": "Fitting: 81.8% (184 of 225). Reviewed 8 Dec, before the part-of-speech and sense fixes of PRs 397, 427 and 526."
+    },
+    "phrases": {
+     "value": 20.8,
+     "text": "20.8%",
+     "note": "5 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 89,
+     "text": "89% Choose",
+     "note": "Practice gets its Choose step on 89% of cards from the book's 150 most common words; 64% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 57,
+     "text": "57%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 100,
+     "text": "100%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "Contes et légendes (Gutenberg, early 1900s): today's spelling, the language a little formal."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "hi",
+   "name": "Hindi",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 98.3,
+     "text": "98.3% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 16.7,
+     "text": "16.7%",
+     "note": "4 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 92,
+     "text": "92% Choose",
+     "note": "Practice gets its Choose step on 92% of cards from the book's 150 most common words; 72% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 36,
+     "text": "36%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 97.4,
+     "text": "97.4%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Eczar",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "it",
+   "name": "Italian",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 98.7,
+     "text": "98.7% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 20.8,
+     "text": "20.8%",
+     "note": "5 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 90,
+     "text": "90% Choose",
+     "note": "Practice gets its Choose step on 90% of cards from the book's 150 most common words; 62% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 53,
+     "text": "53%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 97,
+     "text": "97%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "ja",
+   "name": "Japanese",
+   "cells": {
+    "split": {
+     "value": 99.1,
+     "text": "99.1%",
+     "note": "Slips: 或日, 引取り手. Whole book: 1.2% of words not in the analyser's dictionary, 1.1% two words the dictionary has as one (では, すると)."
+    },
+    "definition": {
+     "value": 90,
+     "text": "90% found",
+     "note": "Reviewed 8 Dec but not counted as a share. Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 0,
+     "text": "0%",
+     "note": "0 of 21 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 100,
+     "text": "100% Choose",
+     "note": "Practice gets its Choose step on 100% of cards from the book's 150 most common words; 33% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 67,
+     "text": "67%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 71.7,
+     "text": "71.7%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 60,
+     "text": "Weak",
+     "note": "羅生門 (1915), a short literary classic with older writing (云う, 或): hard for learners, 1,695 words."
+    },
+    "font": {
+     "value": 100,
+     "text": "Zen Old Mincho",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": 100,
+     "text": "Works",
+     "note": "Vertical text: browser tests pass (probe-readers-cjk, phone and laptop)."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "starter",
+     "story": "A5",
+     "why": "below target"
+    },
+    {
+     "column": "history",
+     "story": "later",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "ko",
+   "name": "Korean",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Words the dictionary lacks are compounds and adverbs (금도끼, 그제야), not splits."
+    },
+    "definition": {
+     "value": 90.9,
+     "text": "90.9% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 0,
+     "text": "0%",
+     "note": "0 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 94,
+     "text": "94% Choose",
+     "note": "Practice gets its Choose step on 94% of cards from the book's 150 most common words; 88% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 79,
+     "text": "79%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 88.3,
+     "text": "88.3%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "12 tales by 방정환 (1920s) in today's spelling (Wikisource, CC BY-SA)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Noto Serif KR",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "nb",
+   "name": "Norwegian",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 97.8,
+     "text": "97.8% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 25,
+     "text": "25%",
+     "note": "6 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 91,
+     "text": "91% Choose",
+     "note": "Practice gets its Choose step on 91% of cards from the book's 150 most common words; 64% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 70,
+     "text": "70%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 95.2,
+     "text": "95.2%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "nl",
+   "name": "Dutch",
+   "cells": {
+    "split": {
+     "value": 99.6,
+     "text": "99.6%",
+     "note": "Slips: Ting-gi. A name with a hyphen is cut in two (Ting-gi); Russian already joins such words."
+    },
+    "definition": {
+     "value": 96.1,
+     "text": "96.1% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 4.2,
+     "text": "4.2%",
+     "note": "1 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 95,
+     "text": "95% Choose",
+     "note": "Practice gets its Choose step on 95% of cards from the book's 150 most common words; 70% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 71,
+     "text": "71%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 95.7,
+     "text": "95.7%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 85,
+     "text": "Weak",
+     "note": "Only 10 stories at levels 1 and 2 (1,120 words), with a few typos in the source (all for al)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "starter",
+     "story": "A5",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "pl",
+   "name": "Polish",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 100,
+     "text": "100% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 8.3,
+     "text": "8.3%",
+     "note": "2 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 95,
+     "text": "95% Choose",
+     "note": "Practice gets its Choose step on 95% of cards from the book's 150 most common words; 59% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 62,
+     "text": "62%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 100,
+     "text": "100%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "pt",
+   "name": "Portuguese",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 100,
+     "text": "100% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 25,
+     "text": "25%",
+     "note": "6 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 89,
+     "text": "89% Choose",
+     "note": "Practice gets its Choose step on 89% of cards from the book's 150 most common words; 70% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 56,
+     "text": "56%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 100,
+     "text": "100%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories, Brazilian Portuguese (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "ru",
+   "name": "Russian",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 87.8,
+     "text": "98.7% found",
+     "note": "Fitting: 87.8% (202 of 230). Reviewed 8 Dec, before PRs 427, 508 and 526."
+    },
+    "phrases": {
+     "value": 12.5,
+     "text": "12.5%",
+     "note": "3 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 93,
+     "text": "93% Choose",
+     "note": "Practice gets its Choose step on 93% of cards from the book's 150 most common words; 63% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 54,
+     "text": "54%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 97.8,
+     "text": "97.8%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "17 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "sv",
+   "name": "Swedish",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks."
+    },
+    "definition": {
+     "value": 99.6,
+     "text": "99.6% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 25,
+     "text": "25%",
+     "note": "6 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 93,
+     "text": "93% Choose",
+     "note": "Practice gets its Choose step on 93% of cards from the book's 150 most common words; 68% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 72,
+     "text": "72%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 97,
+     "text": "97%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "lowest share left"
+    }
+   ]
+  },
+  {
+   "code": "th",
+   "name": "Thai",
+   "cells": {
+    "split": {
+     "value": null,
+     "text": "Not measured",
+     "note": "No starter book, so no first page. Safari splits Thai itself; story A4 checks it there."
+    },
+    "definition": {
+     "value": null,
+     "text": "Not measured",
+     "note": "No starter book, so no first page to measure."
+    },
+    "phrases": {
+     "value": null,
+     "text": "Not measured",
+     "note": "No starter book, so no first page to measure."
+    },
+    "forms": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Words in this language take no endings."
+    },
+    "family": {
+     "value": 0,
+     "text": "None",
+     "note": "No family file for this language yet."
+    },
+    "history": {
+     "value": null,
+     "text": "Not measured",
+     "note": "No starter book, so no first page to measure."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 0,
+     "text": "None",
+     "note": "No starter book: Global Storybooks has no Thai stories."
+    },
+    "font": {
+     "value": 100,
+     "text": "Noto Sans Thai Looped",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "starter",
+     "story": "A5",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "tr",
+   "name": "Turkish",
+   "cells": {
+    "split": {
+     "value": 98.3,
+     "text": "98.3%",
+     "note": "Slips: Tavşan’ın, Ateş’ı, Aygırı’nı, Aygırı’nın. A name's ending after an apostrophe stays on the word (Tavşan’ın is saved whole, not as Tavşan)."
+    },
+    "definition": {
+     "value": 94.3,
+     "text": "94.3% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 16.7,
+     "text": "16.7%",
+     "note": "4 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": 15,
+     "text": "15% Choose",
+     "note": "Practice gets its Choose step on 15% of cards from the book's 150 most common words; 52% of the book's words are in the table (the rest are mostly small words with no endings)."
+    },
+    "family": {
+     "value": 51,
+     "text": "51%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 93.9,
+     "text": "93.9%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "forms",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "vi",
+   "name": "Vietnamese",
+   "cells": {
+    "split": {
+     "value": 99.6,
+     "text": "99.6%",
+     "note": "Slips: xửa. Ngày xửa ngày xưa ('once upon a time') is cut so xửa stands alone."
+    },
+    "definition": {
+     "value": 98.7,
+     "text": "98.7% found",
+     "note": "Not judged yet: judging needs the definitions the app picks from live Wiktionary, which refuses the cloud. Story A2 records them on the Mac and reviews them (days 4 to 7)."
+    },
+    "phrases": {
+     "value": 8.3,
+     "text": "8.3%",
+     "note": "2 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Words in this language take no endings."
+    },
+    "family": {
+     "value": 0,
+     "text": "None",
+     "note": "No family file for this language yet."
+    },
+    "history": {
+     "value": 88.7,
+     "text": "88.7%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "29 graded stories (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Literata",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Written left to right in rows."
+    }
+   },
+   "weakest": [
+    {
+     "column": "family",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "not judged yet"
+    }
+   ]
+  },
+  {
+   "code": "zh",
+   "name": "Chinese",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Whole book: 4.1% of words not in the word list (mostly names from the stories), 0.1% two words the list has as one."
+    },
+    "definition": {
+     "value": 82.6,
+     "text": "97.8% found",
+     "note": "Fitting: 82.6% (190 of 230). Reviewed 8 Dec, before the 地 fix and PR 427."
+    },
+    "phrases": {
+     "value": 16.7,
+     "text": "16.7%",
+     "note": "4 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Words in this language take no endings."
+    },
+    "family": {
+     "value": 95,
+     "text": "95%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 47.8,
+     "text": "47.8%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "The 29 stories in Traditional characters with Taiwan's words (Global Storybooks, CC BY)."
+    },
+    "font": {
+     "value": 100,
+     "text": "Noto Serif SC (Traditional shapes only when Taiwan Mandarin is chosen)",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": 100,
+     "text": "Works",
+     "note": "Vertical text: browser tests pass (probe-readers-cjk)."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "history",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "below target"
+    }
+   ]
+  },
+  {
+   "code": "zh-TW",
+   "name": "Taiwan Mandarin",
+   "cells": {
+    "split": {
+     "value": 100,
+     "text": "100%",
+     "note": "No slips among the words the dictionary lacks. Same book and splitter as Chinese."
+    },
+    "definition": {
+     "value": 82.6,
+     "text": "97.8% found",
+     "note": "Fitting: 82.6% (190 of 230). Reviewed 8 Dec, before the 地 fix and PR 427."
+    },
+    "phrases": {
+     "value": 16.7,
+     "text": "16.7%",
+     "note": "4 of 24 first-page phrases have a dictionary entry. The rest can only show a translation (story A3)."
+    },
+    "forms": {
+     "value": null,
+     "text": "Not needed",
+     "note": "Words in this language take no endings."
+    },
+    "family": {
+     "value": 95,
+     "text": "95%",
+     "note": "Of the starter book's words, open a word family."
+    },
+    "history": {
+     "value": 47.8,
+     "text": "47.8%",
+     "note": "Of the first page's words, have a word history (their own or their dictionary form's)."
+    },
+    "translation": {
+     "value": 100,
+     "text": "Model hosted",
+     "note": "How good its sentences are cannot be checked from the cloud: the model files are on GitHub Pages, which the cloud cannot reach. tools/mac-morning/translation-check.sh does it on the Mac."
+    },
+    "starter": {
+     "value": 100,
+     "text": "Good",
+     "note": "Same book as Chinese, which is already in Traditional characters with Taiwan's words."
+    },
+    "font": {
+     "value": 100,
+     "text": "Noto Serif TC",
+     "note": ""
+    },
+    "listen": {
+     "value": null,
+     "text": "Not measured",
+     "note": "Depends on the voices on the reader's device; the cloud browser has none. Checked in Ane's iPhone session in week 2."
+    },
+    "direction": {
+     "value": 100,
+     "text": "Works",
+     "note": "Vertical text: browser tests pass (probe-readers-cjk)."
+    }
+   },
+   "weakest": [
+    {
+     "column": "phrases",
+     "story": "A3",
+     "why": "below target"
+    },
+    {
+     "column": "history",
+     "story": "later",
+     "why": "below target"
+    },
+    {
+     "column": "definition",
+     "story": "A2",
+     "why": "below target"
+    }
+   ]
+  }
+ ]
+}

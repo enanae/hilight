@@ -1,0 +1,1850 @@
+{
+ "lang": "de",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Ich",
+   "key": "ich",
+   "sentence": "Ich lese gerne!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "lese",
+   "key": "lese",
+   "sentence": "Ich lese gerne!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "gerne",
+   "key": "gerne",
+   "sentence": "Ich lese gerne!"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "Stufe",
+   "key": "stufe",
+   "sentence": "Stufe 1"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 7,
+   "printed": "Wem",
+   "key": "wem",
+   "sentence": "Wem lese ich vor?"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 10,
+   "printed": "vor",
+   "key": "vor",
+   "sentence": "Wem lese ich vor?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 11,
+   "printed": "Meine",
+   "key": "meine",
+   "sentence": "Meine Schwester schläft."
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 12,
+   "printed": "Schwester",
+   "key": "schwester",
+   "sentence": "Meine Schwester schläft."
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 13,
+   "printed": "schläft",
+   "key": "schläft",
+   "sentence": "Meine Schwester schläft."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 19,
+   "printed": "Mutter",
+   "key": "mutter",
+   "sentence": "Meine Mutter und Oma sind beschäftigt."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 20,
+   "printed": "und",
+   "key": "und",
+   "sentence": "Meine Mutter und Oma sind beschäftigt."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 21,
+   "printed": "Oma",
+   "key": "oma",
+   "sentence": "Meine Mutter und Oma sind beschäftigt."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 22,
+   "printed": "sind",
+   "key": "sind",
+   "sentence": "Meine Mutter und Oma sind beschäftigt."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 23,
+   "printed": "beschäftigt",
+   "key": "beschäftigt",
+   "sentence": "Meine Mutter und Oma sind beschäftigt."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 28,
+   "printed": "Mein",
+   "key": "mein",
+   "sentence": "Mein Vater und Opa sind beschäftigt."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 29,
+   "printed": "Vater",
+   "key": "vater",
+   "sentence": "Mein Vater und Opa sind beschäftigt."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 31,
+   "printed": "Opa",
+   "key": "opa",
+   "sentence": "Mein Vater und Opa sind beschäftigt."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 40,
+   "printed": "mir",
+   "key": "mir",
+   "sentence": "Wem lese ich vor? Ich lese mir selbst vor!"
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 41,
+   "printed": "selbst",
+   "key": "selbst",
+   "sentence": "Wem lese ich vor? Ich lese mir selbst vor!"
+  },
+  {
+   "n": 20,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Tiere",
+   "key": "tiere",
+   "sentence": "Tiere zählen"
+  },
+  {
+   "n": 21,
+   "chapter": 1,
+   "index": 1,
+   "printed": "zählen",
+   "key": "zählen",
+   "sentence": "Tiere zählen"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 3,
+   "printed": "Ein",
+   "key": "ein",
+   "sentence": "Ein Elefant will Wasser trinken."
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 4,
+   "printed": "Elefant",
+   "key": "elefant",
+   "sentence": "Ein Elefant will Wasser trinken."
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 5,
+   "printed": "will",
+   "key": "will",
+   "sentence": "Ein Elefant will Wasser trinken."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 6,
+   "printed": "Wasser",
+   "key": "wasser",
+   "sentence": "Ein Elefant will Wasser trinken."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 7,
+   "printed": "trinken",
+   "key": "trinken",
+   "sentence": "Ein Elefant will Wasser trinken."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 8,
+   "printed": "Zwei",
+   "key": "zwei",
+   "sentence": "Zwei Giraffen wollen Wasser trinken."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 9,
+   "printed": "Giraffen",
+   "key": "giraffen",
+   "sentence": "Zwei Giraffen wollen Wasser trinken."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 10,
+   "printed": "wollen",
+   "key": "wollen",
+   "sentence": "Zwei Giraffen wollen Wasser trinken."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 13,
+   "printed": "Drei",
+   "key": "drei",
+   "sentence": "Drei Büffel und vier Vögel wollen Wasser trinken."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 14,
+   "printed": "Büffel",
+   "key": "büffel",
+   "sentence": "Drei Büffel und vier Vögel wollen Wasser trinken."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 16,
+   "printed": "vier",
+   "key": "vier",
+   "sentence": "Drei Büffel und vier Vögel wollen Wasser trinken."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 17,
+   "printed": "Vögel",
+   "key": "vögel",
+   "sentence": "Drei Büffel und vier Vögel wollen Wasser trinken."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 21,
+   "printed": "Fünf",
+   "key": "fünf",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 22,
+   "printed": "Antilopen",
+   "key": "antilopen",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 24,
+   "printed": "sechs",
+   "key": "sechs",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 25,
+   "printed": "Warzenschweine",
+   "key": "warzenschweine",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 26,
+   "printed": "laufen",
+   "key": "laufen",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 27,
+   "printed": "zum",
+   "key": "zum",
+   "sentence": "Fünf Antilopen und sechs Warzenschweine laufen zum Wasser."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 29,
+   "printed": "Sieben",
+   "key": "sieben",
+   "sentence": "Sieben Zebras galoppieren zum Wasser."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 30,
+   "printed": "Zebras",
+   "key": "zebras",
+   "sentence": "Sieben Zebras galoppieren zum Wasser."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 31,
+   "printed": "galoppieren",
+   "key": "galoppieren",
+   "sentence": "Sieben Zebras galoppieren zum Wasser."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 34,
+   "printed": "Acht",
+   "key": "acht",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 35,
+   "printed": "Frösche",
+   "key": "frösche",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 37,
+   "printed": "neun",
+   "key": "neun",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 38,
+   "printed": "Fische",
+   "key": "fische",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 39,
+   "printed": "schwimmen",
+   "key": "schwimmen",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 40,
+   "printed": "im",
+   "key": "im",
+   "sentence": "Acht Frösche und neun Fische schwimmen im Wasser."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 43,
+   "printed": "Löwe",
+   "key": "löwe",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 44,
+   "printed": "brüllt",
+   "key": "brüllt",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 45,
+   "printed": "Auch",
+   "key": "auch",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 46,
+   "printed": "er",
+   "key": "er",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 49,
+   "printed": "Wer",
+   "key": "wer",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 50,
+   "printed": "hat",
+   "key": "hat",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 51,
+   "printed": "Angst",
+   "key": "angst",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 52,
+   "printed": "vorm",
+   "key": "vorm",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 53,
+   "printed": "Löwen",
+   "key": "löwen",
+   "sentence": "Ein Löwe brüllt. Auch er will trinken. Wer hat Angst vorm Löwen?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 56,
+   "printed": "trinkt",
+   "key": "trinkt",
+   "sentence": "Ein Elefant trinkt mit dem Löwen Wasser."
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 57,
+   "printed": "mit",
+   "key": "mit",
+   "sentence": "Ein Elefant trinkt mit dem Löwen Wasser."
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 58,
+   "printed": "dem",
+   "key": "dem",
+   "sentence": "Ein Elefant trinkt mit dem Löwen Wasser."
+  },
+  {
+   "n": 61,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Feuer",
+   "key": "feuer",
+   "sentence": "Feuer"
+  },
+  {
+   "n": 62,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Guck",
+   "key": "guck",
+   "sentence": "Guck mal, Feuer!"
+  },
+  {
+   "n": 63,
+   "chapter": 2,
+   "index": 3,
+   "printed": "mal",
+   "key": "mal",
+   "sentence": "Guck mal, Feuer!"
+  },
+  {
+   "n": 64,
+   "chapter": 2,
+   "index": 6,
+   "printed": "brennt",
+   "key": "brennt",
+   "sentence": "Feuer brennt."
+  },
+  {
+   "n": 65,
+   "chapter": 2,
+   "index": 8,
+   "printed": "kocht",
+   "key": "kocht",
+   "sentence": "Feuer kocht."
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 10,
+   "printed": "spendet",
+   "key": "spendet",
+   "sentence": "Feuer spendet Wärme."
+  },
+  {
+   "n": 67,
+   "chapter": 2,
+   "index": 11,
+   "printed": "Wärme",
+   "key": "wärme",
+   "sentence": "Feuer spendet Wärme."
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 14,
+   "printed": "Licht",
+   "key": "licht",
+   "sentence": "Feuer spendet Licht."
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 19,
+   "printed": "ist",
+   "key": "ist",
+   "sentence": "Feuer ist wundervoll."
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 20,
+   "printed": "wundervoll",
+   "key": "wundervoll",
+   "sentence": "Feuer ist wundervoll."
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 23,
+   "printed": "mächtig",
+   "key": "mächtig",
+   "sentence": "Feuer ist mächtig."
+  },
+  {
+   "n": 72,
+   "chapter": 3,
+   "index": 0,
+   "printed": "Das",
+   "key": "das",
+   "sentence": "Das hungrige Krokodil"
+  },
+  {
+   "n": 73,
+   "chapter": 3,
+   "index": 1,
+   "printed": "hungrige",
+   "key": "hungrige",
+   "sentence": "Das hungrige Krokodil"
+  },
+  {
+   "n": 74,
+   "chapter": 3,
+   "index": 2,
+   "printed": "Krokodil",
+   "key": "krokodil",
+   "sentence": "Das hungrige Krokodil"
+  },
+  {
+   "n": 75,
+   "chapter": 3,
+   "index": 4,
+   "printed": "Es",
+   "key": "es",
+   "sentence": "Es war einmal ein sehr hungriges Krokodil."
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 5,
+   "printed": "war",
+   "key": "war",
+   "sentence": "Es war einmal ein sehr hungriges Krokodil."
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 6,
+   "printed": "einmal",
+   "key": "einmal",
+   "sentence": "Es war einmal ein sehr hungriges Krokodil."
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 8,
+   "printed": "sehr",
+   "key": "sehr",
+   "sentence": "Es war einmal ein sehr hungriges Krokodil."
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 9,
+   "printed": "hungriges",
+   "key": "hungriges",
+   "sentence": "Es war einmal ein sehr hungriges Krokodil."
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 11,
+   "printed": "Langsam",
+   "key": "langsam",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 13,
+   "printed": "leise",
+   "key": "leise",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 14,
+   "printed": "suchte",
+   "key": "suchte",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 16,
+   "printed": "nach",
+   "key": "nach",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 17,
+   "printed": "Fressen",
+   "key": "fressen",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 19,
+   "printed": "dann",
+   "key": "dann",
+   "sentence": "Langsam und leise suchte es nach Fressen. Und dann …"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 20,
+   "printed": "ZACK",
+   "key": "zack",
+   "sentence": "ZACK!!! Das Krokodil schlägt zu!"
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 23,
+   "printed": "schlägt",
+   "key": "schlägt",
+   "sentence": "ZACK!!! Das Krokodil schlägt zu!"
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 24,
+   "printed": "zu",
+   "key": "zu",
+   "sentence": "ZACK!!! Das Krokodil schlägt zu!"
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 25,
+   "printed": "Danach",
+   "key": "danach",
+   "sentence": "Danach ist es nicht mehr hungrig. Es ist glücklich."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 28,
+   "printed": "nicht",
+   "key": "nicht",
+   "sentence": "Danach ist es nicht mehr hungrig. Es ist glücklich."
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 29,
+   "printed": "mehr",
+   "key": "mehr",
+   "sentence": "Danach ist es nicht mehr hungrig. Es ist glücklich."
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 30,
+   "printed": "hungrig",
+   "key": "hungrig",
+   "sentence": "Danach ist es nicht mehr hungrig. Es ist glücklich."
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 33,
+   "printed": "glücklich",
+   "key": "glücklich",
+   "sentence": "Danach ist es nicht mehr hungrig. Es ist glücklich."
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 34,
+   "printed": "Bis",
+   "key": "bis",
+   "sentence": "Bis es wieder hungrig wird."
+  },
+  {
+   "n": 95,
+   "chapter": 3,
+   "index": 36,
+   "printed": "wieder",
+   "key": "wieder",
+   "sentence": "Bis es wieder hungrig wird."
+  },
+  {
+   "n": 96,
+   "chapter": 3,
+   "index": 38,
+   "printed": "wird",
+   "key": "wird",
+   "sentence": "Bis es wieder hungrig wird."
+  },
+  {
+   "n": 97,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Was",
+   "key": "was",
+   "sentence": "Was tust du?"
+  },
+  {
+   "n": 98,
+   "chapter": 4,
+   "index": 1,
+   "printed": "tust",
+   "key": "tust",
+   "sentence": "Was tust du?"
+  },
+  {
+   "n": 99,
+   "chapter": 4,
+   "index": 2,
+   "printed": "du",
+   "key": "du",
+   "sentence": "Was tust du?"
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 5,
+   "printed": "singe",
+   "key": "singe",
+   "sentence": "Ich singe."
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 6,
+   "printed": "Sie",
+   "key": "sie",
+   "sentence": "Sie winkt."
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 7,
+   "printed": "winkt",
+   "key": "winkt",
+   "sentence": "Sie winkt."
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 9,
+   "printed": "klatsche",
+   "key": "klatsche",
+   "sentence": "Ich klatsche."
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 11,
+   "printed": "streckt",
+   "key": "streckt",
+   "sentence": "Sie streckt sich."
+  },
+  {
+   "n": 105,
+   "chapter": 4,
+   "index": 12,
+   "printed": "sich",
+   "key": "sich",
+   "sentence": "Sie streckt sich."
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 14,
+   "printed": "ruft",
+   "key": "ruft",
+   "sentence": "Er ruft."
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 16,
+   "printed": "beantworte",
+   "key": "beantworte",
+   "sentence": "Ich beantworte."
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 18,
+   "printed": "hört",
+   "key": "hört",
+   "sentence": "Sie hört zu."
+  },
+  {
+   "n": 109,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Warum",
+   "key": "warum",
+   "sentence": "Warum Flußpferde keine Haare haben"
+  },
+  {
+   "n": 110,
+   "chapter": 5,
+   "index": 1,
+   "printed": "Flußpferde",
+   "key": "flußpferde",
+   "sentence": "Warum Flußpferde keine Haare haben"
+  },
+  {
+   "n": 111,
+   "chapter": 5,
+   "index": 2,
+   "printed": "keine",
+   "key": "keine",
+   "sentence": "Warum Flußpferde keine Haare haben"
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 3,
+   "printed": "Haare",
+   "key": "haare",
+   "sentence": "Warum Flußpferde keine Haare haben"
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 4,
+   "printed": "haben",
+   "key": "haben",
+   "sentence": "Warum Flußpferde keine Haare haben"
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 6,
+   "printed": "Eines",
+   "key": "eines",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 7,
+   "printed": "Tages",
+   "key": "tages",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 8,
+   "printed": "lief",
+   "key": "lief",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 9,
+   "printed": "Hase",
+   "key": "hase",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 10,
+   "printed": "am",
+   "key": "am",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 11,
+   "printed": "Fluss",
+   "key": "fluss",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 12,
+   "printed": "entlang",
+   "key": "entlang",
+   "sentence": "Eines Tages lief Hase am Fluss entlang."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 13,
+   "printed": "Flußpferd",
+   "key": "flußpferd",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 16,
+   "printed": "da",
+   "key": "da",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 18,
+   "printed": "machte",
+   "key": "machte",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 19,
+   "printed": "einen",
+   "key": "einen",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 20,
+   "printed": "Spaziergang",
+   "key": "spaziergang",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 22,
+   "printed": "fraß",
+   "key": "fraß",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 23,
+   "printed": "etwas",
+   "key": "etwas",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 24,
+   "printed": "schönes",
+   "key": "schönes",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 25,
+   "printed": "grünes",
+   "key": "grünes",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 26,
+   "printed": "Gras",
+   "key": "gras",
+   "sentence": "Flußpferd war auch da. Sie machte einen Spaziergang und fraß etwas schönes grünes Gras."
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 28,
+   "printed": "bemerkte",
+   "key": "bemerkte",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 32,
+   "printed": "trat",
+   "key": "trat",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 33,
+   "printed": "aus",
+   "key": "aus",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 34,
+   "printed": "Versehen",
+   "key": "versehen",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 35,
+   "printed": "auf",
+   "key": "auf",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 36,
+   "printed": "Hases",
+   "key": "hases",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 37,
+   "printed": "Fuß",
+   "key": "fuß",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 39,
+   "printed": "schrie",
+   "key": "schrie",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 40,
+   "printed": "los",
+   "key": "los",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 43,
+   "printed": "Siehst",
+   "key": "siehst",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 46,
+   "printed": "dass",
+   "key": "dass",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 49,
+   "printed": "meinem",
+   "key": "meinem",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 51,
+   "printed": "stehst",
+   "key": "stehst",
+   "sentence": "Flußpferd bemerkte Hase nicht und trat aus Versehen auf Hases Fuß. Hase schrie los: „Du, Flußpferd! Siehst du nicht, dass du auf meinem Fuß stehst?“"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 53,
+   "printed": "entschuldigte",
+   "key": "entschuldigte",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 55,
+   "printed": "Tut",
+   "key": "tut",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 57,
+   "printed": "leid",
+   "key": "leid",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 59,
+   "printed": "habe",
+   "key": "habe",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 60,
+   "printed": "dich",
+   "key": "dich",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 62,
+   "printed": "gesehen",
+   "key": "gesehen",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 63,
+   "printed": "Bitte",
+   "key": "bitte",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 64,
+   "printed": "vergib",
+   "key": "vergib",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 66,
+   "printed": "Aber",
+   "key": "aber",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 68,
+   "printed": "hörte",
+   "key": "hörte",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 74,
+   "printed": "an",
+   "key": "an",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 76,
+   "printed": "hast",
+   "key": "hast",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 79,
+   "printed": "Absicht",
+   "key": "absicht",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 80,
+   "printed": "gemacht",
+   "key": "gemacht",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 83,
+   "printed": "wirst",
+   "key": "wirst",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 85,
+   "printed": "sehen",
+   "key": "sehen",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 86,
+   "printed": "Dafür",
+   "key": "dafür",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 89,
+   "printed": "bezahlen",
+   "key": "bezahlen",
+   "sentence": "Flußpferd entschuldigte sich: „Tut mir leid. Ich habe dich nicht gesehen. Bitte vergib mir!“ Aber Hase hörte nicht zu und schrie Flußpferd an: „Das hast du mit Absicht gemacht! Eines Tages wirst du se"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 91,
+   "printed": "zog",
+   "key": "zog",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 93,
+   "printed": "um",
+   "key": "um",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 96,
+   "printed": "suchen",
+   "key": "suchen",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 98,
+   "printed": "sagte",
+   "key": "sagte",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 100,
+   "printed": "verbrenne",
+   "key": "verbrenne",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 102,
+   "printed": "wenn",
+   "key": "wenn",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 107,
+   "printed": "kommt",
+   "key": "kommt",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 115,
+   "printed": "mich",
+   "key": "mich",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 116,
+   "printed": "drauf",
+   "key": "drauf",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 117,
+   "printed": "getreten",
+   "key": "getreten",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 120,
+   "printed": "antwortete",
+   "key": "antwortete",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 121,
+   "printed": "Kein",
+   "key": "kein",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 122,
+   "printed": "Problem",
+   "key": "problem",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 125,
+   "printed": "Freund",
+   "key": "freund",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 127,
+   "printed": "werde",
+   "key": "werde",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 128,
+   "printed": "tun",
+   "key": "tun",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 129,
+   "printed": "worum",
+   "key": "worum",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 132,
+   "printed": "bittest",
+   "key": "bittest",
+   "sentence": "Hase zog los, um Feuer zu suchen und sagte: „Los, verbrenne Flußpferd, wenn sie aus dem Wasser kommt, um Gras zu fressen. Sie ist auf mich drauf getreten!“ Das Feuer antwortete: „Kein Problem, Hase, m"
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 133,
+   "printed": "Als",
+   "key": "als",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 135,
+   "printed": "später",
+   "key": "später",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 136,
+   "printed": "weit",
+   "key": "weit",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 137,
+   "printed": "vom",
+   "key": "vom",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 139,
+   "printed": "entfernt",
+   "key": "entfernt",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 142,
+   "printed": "brachen",
+   "key": "brachen",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 143,
+   "printed": "wusch",
+   "key": "wusch",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 144,
+   "printed": "die",
+   "key": "die",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 145,
+   "printed": "Flammen",
+   "key": "flammen",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 148,
+   "printed": "begannen",
+   "key": "begannen",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 149,
+   "printed": "Flußpferdes",
+   "key": "flußpferdes",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 152,
+   "printed": "verbrennen",
+   "key": "verbrennen",
+   "sentence": "Als Flußpferd später weit vom Fluss entfernt Gras fraß, brachen -wusch!- die Flammen aus und begannen Flußpferdes Haare zu verbrennen."
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 154,
+   "printed": "fing",
+   "key": "fing",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 157,
+   "printed": "weinen",
+   "key": "weinen",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 194,
+   "chapter": 5,
+   "index": 162,
+   "printed": "All",
+   "key": "all",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 195,
+   "chapter": 5,
+   "index": 163,
+   "printed": "ihr",
+   "key": "ihr",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 196,
+   "chapter": 5,
+   "index": 164,
+   "printed": "Haar",
+   "key": "haar",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 197,
+   "chapter": 5,
+   "index": 168,
+   "printed": "verbrannt",
+   "key": "verbrannt",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 198,
+   "chapter": 5,
+   "index": 170,
+   "printed": "schluchzte",
+   "key": "schluchzte",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 199,
+   "chapter": 5,
+   "index": 181,
+   "printed": "weg",
+   "key": "weg",
+   "sentence": "Flußpferd fing an zu weinen und lief zum Wasser. All ihr Haar war vom Feuer verbrannt. Flußpferd schluchzte: „Mein Haar ist im Feuer verbrannt! All mein Haar ist weg! Mein schönes Haar!“"
+  },
+  {
+   "n": 200,
+   "chapter": 5,
+   "index": 186,
+   "printed": "freute",
+   "key": "freute",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 201,
+   "chapter": 5,
+   "index": 191,
+   "printed": "des",
+   "key": "des",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 202,
+   "chapter": 5,
+   "index": 197,
+   "printed": "heute",
+   "key": "heute",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 203,
+   "chapter": 5,
+   "index": 203,
+   "printed": "bleibt",
+   "key": "bleibt",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 204,
+   "chapter": 5,
+   "index": 205,
+   "printed": "immer",
+   "key": "immer",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 205,
+   "chapter": 5,
+   "index": 206,
+   "printed": "in",
+   "key": "in",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 206,
+   "chapter": 5,
+   "index": 207,
+   "printed": "der",
+   "key": "der",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 207,
+   "chapter": 5,
+   "index": 208,
+   "printed": "Nähe",
+   "key": "nähe",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 208,
+   "chapter": 5,
+   "index": 209,
+   "printed": "von",
+   "key": "von",
+   "sentence": "Hase freute sich, dass das Haar des Flußpferdes verbrannt war. Und bis heute, aus Angst vor dem Feuer, bleibt Flußpferd immer in der Nähe von Wasser."
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Kinder",
+   "key": "kinder",
+   "sentence": "Kinder aus Wachs"
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 2,
+   "printed": "Wachs",
+   "key": "wachs",
+   "sentence": "Kinder aus Wachs"
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 7,
+   "printed": "eine",
+   "key": "eine",
+   "sentence": "Es war einmal eine glückliche Familie."
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 8,
+   "printed": "glückliche",
+   "key": "glückliche",
+   "sentence": "Es war einmal eine glückliche Familie."
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 9,
+   "printed": "Familie",
+   "key": "familie",
+   "sentence": "Es war einmal eine glückliche Familie."
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 11,
+   "printed": "stritten",
+   "key": "stritten",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 12,
+   "printed": "nie",
+   "key": "nie",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 13,
+   "printed": "miteinander",
+   "key": "miteinander",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 15,
+   "printed": "halfen",
+   "key": "halfen",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 16,
+   "printed": "ihren",
+   "key": "ihren",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 17,
+   "printed": "Eltern",
+   "key": "eltern",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 19,
+   "printed": "Haus",
+   "key": "haus",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 22,
+   "printed": "den",
+   "key": "den",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 23,
+   "printed": "Feldern",
+   "key": "feldern",
+   "sentence": "Sie stritten nie miteinander. Sie halfen ihren Eltern im Haus und auf den Feldern."
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 26,
+   "printed": "durften",
+   "key": "durften",
+   "sentence": "Aber sie durften nicht in die Nähe von Feuer."
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 34,
+   "printed": "mussten",
+   "key": "mussten",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 36,
+   "printed": "ihre",
+   "key": "ihre",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 37,
+   "printed": "Arbeit",
+   "key": "arbeit",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 38,
+   "printed": "nachts",
+   "key": "nachts",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 39,
+   "printed": "verrichten",
+   "key": "verrichten",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 40,
+   "printed": "Denn",
+   "key": "denn",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 42,
+   "printed": "waren",
+   "key": "waren",
+   "sentence": "Sie mussten all ihre Arbeit nachts verrichten. Denn sie waren aus Wachs!"
+  }
+ ],
+ "phrases": [],
+ "missing": [],
+ "untranslated": [],
+ "errors": []
+}
