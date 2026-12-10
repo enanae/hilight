@@ -1,8 +1,8 @@
 /**
  * Previous in a Practice session (Ane, 10 Dec): a short ‹ button at the start of the answer band, beside the card's
- * main button, as the word panel's ‹ stands beside Next word. It takes the reader back to the card before, with that
- * card's answer taken back, so that they can answer it again. It replaces the message line's Undo after each answer:
- * the session's dots already show how each card went.
+ * main button, as the word panel's ‹ stands beside Next word. It takes the reader back to the card before, shown as
+ * it was answered, with the pick or the button pressed marked (GivenAnswerContext); Next gives that answer again. It
+ * replaces the message line's Undo after each answer: the session's dots already show how each card went.
  *
  * It is in every band of a session, greyed out on the first card, so that the main button beside it never moves from
  * one card to the next (design rule 5: a button just pressed stays under the finger).

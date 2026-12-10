@@ -105,6 +105,7 @@ export function PhraseDefinitionLine({
         <div class="phrase-definition-asking" onClick={stop}>
           <PhraseTranslation
             text={row.text}
+            sentence={row.sentence}
             language={row.language}
             noun="phrase"
             saved

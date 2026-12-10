@@ -183,3 +183,25 @@ export async function aPhrasesSentenceOpensOnATapWithItsTranslation(ctx) {
   await page.settled({ atLeast: 600 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/phrase-sentence-opened.png`);
 }
+
+// Coordinator, 10 Dec: a phrase's sentences offer Open in book, as a word's do; it shows that sentence in the book
+// with the phrase's first word marked.
+export async function aPhrasesSentenceOpensInTheBook(ctx) {
+  const page = await openChapterThree(ctx);
+  await saveTheExpression(page);
+  await page.tapOutsidePopup();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
+  await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
+  const open = '#vocab-panel .vt-phrase-place.open .vt-read-there';
+  await page.waitFor((sel) => document.querySelector(sel) || null, { message: 'Open in book on the open sentence' }, open);
+  await page.settled({ atLeast: 600 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/phrase-open-in-book.png`);
+  await page.evaluate((sel) => document.querySelector(sel).click(), open);
+  const found = await page.waitFor(() => {
+    const span = !window.__e2e.busy() && window.__e2e.root()?.querySelector('.hl-found');
+    return span ? span.dataset.word : null;
+  }, { timeout: 15_000, message: 'the phrase’s first word marked in the book' });
+  assert.equal(found, 'sin');
+}

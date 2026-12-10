@@ -449,7 +449,7 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all four steps$/);
   });
 
-  it('Previous goes back to the card before: the card, its dot and its record are as they were (Ane, 10 Dec)', async () => {
+  it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {
     await save(['casa', 'perro']);
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     await open();
@@ -467,10 +467,19 @@ describe('practice: three steps', () => {
     expect(screen.queryAllByRole('button', { name: /^Undo/ })).toHaveLength(0);
     expect(previous().disabled).toBe(false);
     await act(() => void fireEvent.click(previous()));
-    expect(currentWord()).toBe('casa');
+    // The card as it was answered ("what i picked should be marked"): its definition shown, Knew it marked.
+    expect(currentWord()).toMatch(/^casa/);
+    expect(document.querySelector('.practice-answer')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Knew it/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Did not know/ }).getAttribute('aria-pressed')).toBe('false');
     expect(records('es').casa).toEqual({ box: 1, due: NOW, step: 1, level: 1 });
     expect(dots()[0]).toBe('now:1');
     expect(previous().disabled).toBe(true);
+    // Answered again, it counts once.
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
+    expect(records('es').casa?.step).toBe(2);
+    expect(currentWord()).toBe('perro');
+    expect(screen.getByRole('button', { name: /^Show the/ })).toBeTruthy();
   });
 
   it('Previous from the end screen, and Backspace; a word never practised has no record again', async () => {
@@ -485,10 +494,10 @@ describe('practice: three steps', () => {
     expect(previous.closest('.practice-end-actions')).toBeTruthy();
     expect(previous.textContent).toBe('Back to casa');
     await act(() => void fireEvent.click(previous));
-    expect(currentWord()).toBe('casa');
+    expect(currentWord()).toMatch(/^casa/);
     await answer(true);
     await act(() => void fireEvent.keyDown(document.body, { key: 'Backspace' }));
-    expect(currentWord()).toBe('casa');
+    expect(currentWord()).toMatch(/^casa/);
     expect(records('es').casa).toBeUndefined();
   });
 

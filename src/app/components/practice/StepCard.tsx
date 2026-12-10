@@ -28,8 +28,8 @@ import { readingOf } from '../../../text/word-reading';
 import { bookText } from '../../../text/script';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
-import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { createContext, type ComponentChildren, type JSX } from 'preact';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
@@ -58,18 +58,38 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import type { SentenceTranslations } from '../../sense-fit';
 
 interface Answers {
-  onAnswer(correct: boolean): void;
+  /** `picked`: the choice picked, on a card with choices to pick from. */
+  onAnswer(correct: boolean, picked?: string): void;
   /** The answer is being shown: a page turns (sound/feedback.ts). */
   onShown(): void;
 }
+
+/** How the reader answered a card before going back to it with Previous: the choice picked, and whether it was right. */
+export interface GivenAnswer {
+  knew: boolean;
+  picked?: string;
+}
+
+/**
+ * The answer the card shown was given, when Previous has gone back to it (Ane, 10 Dec: "what i picked should be
+ * marked"): the card opens answered, the pick outlined and the right answer filled, or the answer shown and the button
+ * pressed marked, and Next gives the same answer again.
+ */
+export const GivenAnswerContext = createContext<GivenAnswer | null>(null);
+
+/** The cards that hide the answer now. A card drawn anew can come before the old one's cleanup: the book stays blurred while any still does. */
+const hidingAnswer = new Set<object>();
 
 /** While `hidden`, the book beside Practice is blurred, so that it doesn't show the word the card asks for (F1). */
 function useHidesAnswer(hidden: boolean): void {
   useEffect(() => {
     if (!hidden) return;
+    const card = {};
+    hidingAnswer.add(card);
     practiceAnswerHidden.value = true;
     return () => {
-      practiceAnswerHidden.value = false;
+      hidingAnswer.delete(card);
+      practiceAnswerHidden.value = hidingAnswer.size > 0;
     };
   }, [hidden]);
 }
@@ -91,15 +111,17 @@ export function useCardKeys(handle: (key: string) => boolean): void {
 }
 
 /** The answer row: Did not know and Knew it, two equal ordinary buttons (round B, S1): neither is the main one. */
-function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
+function AnswerButtons({ onAnswer, given }: Pick<Answers, 'onAnswer'> & { given: boolean | undefined }): JSX.Element {
+  // Back on a card with Previous, the button pressed before is marked as a pick is (.practice-given).
+  const marked = (knew: boolean) => (given === knew ? ' practice-given' : '');
   return (
     <div class="practice-actions">
       <PreviousCard />
-      <button type="button" class="btn-secondary practice-missed" onClick={() => onAnswer(false)}>
+      <button type="button" class={'btn-secondary practice-missed' + marked(false)} aria-pressed={given === undefined ? undefined : given === false} onClick={() => onAnswer(false)}>
         Did not know <kbd>1</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
-      <button type="button" class="btn-secondary practice-knew" onClick={() => onAnswer(true)}>
+      <button type="button" class={'btn-secondary practice-knew' + marked(true)} aria-pressed={given === undefined ? undefined : given === true} onClick={() => onAnswer(true)}>
         Knew it <kbd>2</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
@@ -144,7 +166,9 @@ const RECOGNISE_PICK: PickKind = { question: 'Which definition?', reason: 'Pick 
  * are shown, and Next goes on. `children` is the card, given whether a pick was made.
  */
 function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers & { kind: PickKind; choices: readonly string[]; right: string; children(picked: boolean): ComponentChildren }): JSX.Element {
-  const [picked, setPicked] = useState<string | null>(null);
+  // Back on the card with Previous: the pick made before, if it is still among the choices.
+  const given = useContext(GivenAnswerContext);
+  const [picked, setPicked] = useState<string | null>(() => (given?.picked !== undefined && choices.includes(given.picked) ? given.picked : null));
   const next = useRef<HTMLButtonElement>(null);
   // At Choose the card asks for the word: the book beside it must not show it (F1).
   useHidesAnswer(kind.lang !== undefined && picked === null);
@@ -163,7 +187,7 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
       return true;
     }
     if (picked !== null && (key === ' ' || key === 'Enter')) {
-      onAnswer(picked === right);
+      onAnswer(picked === right, picked);
       return true;
     }
     return false;
@@ -194,7 +218,7 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
           ))}
         </div>
         <PreviousCard />
-        <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
+        <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => picked !== null && onAnswer(picked === right, picked)}>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
@@ -242,7 +266,9 @@ function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.El
  * Knew it, left Did not know.
  */
 function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren; asksForWord?: boolean }): JSX.Element {
-  const [shown, setShown] = useState(false);
+  // Back on the card with Previous: the answer shows, and the button pressed before is marked.
+  const given = useContext(GivenAnswerContext);
+  const [shown, setShown] = useState(given !== null);
   useHidesAnswer(asksForWord && !shown);
   const swipeCard = useRef<HTMLDivElement>(null);
   useSwipe(swipeCard, (side) => onAnswer(side === 'right'), shown);
@@ -292,7 +318,7 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
         {front(shown)}
         <AnswerRoom shown={shown}>{answer}</AnswerRoom>
       </div>
-      {shown ? <AnswerButtons onAnswer={onAnswer} /> : <ShowButton hint={hint} onShow={show} />}
+      {shown ? <AnswerButtons onAnswer={onAnswer} given={given?.knew} /> : <ShowButton hint={hint} onShow={show} />}
     </>
   );
 }

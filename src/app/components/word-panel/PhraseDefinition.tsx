@@ -3,13 +3,14 @@
  * source label, the phrase's dictionary entry and the reason there is no translation, as hooks, the one-line box for
  * the reader's own definition, and the wait for the reader to come back from Google Translate.
  */
+import { translatePhrase } from '../../../phrases/translate-phrase';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PhraseDefinition } from '../../../phrases/db';
 import type { DefinitionSource } from '../../../phrases/definition';
 import { lookUpPhrase } from '../../../phrases/dictionary';
 import { translationState, type NoTranslation } from '../../../phrases/why-none';
-import { targetLanguage, translate, translationSupport } from '../../../translate/translator';
+import { targetLanguage, translationSupport } from '../../../translate/translator';
 
 /** The small label beside a definition that names where it came from (PD1). */
 export function SourceLabel({ source }: { source: DefinitionSource }): JSX.Element {
@@ -19,7 +20,8 @@ export function SourceLabel({ source }: { source: DefinitionSource }): JSX.Eleme
 export type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string } | { kind: 'none' };
 
 /** The phrase's translation when this device can make one without a download; null text: none wanted. */
-export function useLineTranslation(text: string | null, lang: string): LineTranslation {
+/** `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
+export function useLineTranslation(text: string | null, lang: string, sentence: string | null = null): LineTranslation {
   const [state, setState] = useState<LineTranslation>({ kind: text === null ? 'none' : 'working' });
   useEffect(() => {
     if (text === null) return setState({ kind: 'none' });
@@ -33,14 +35,14 @@ export function useLineTranslation(text: string | null, lang: string): LineTrans
           if (current) setState({ kind: 'none' });
           return;
         }
-        const done = await translate(text, lang, to);
+        const done = await translatePhrase(text, sentence, lang, to);
         if (current) setState({ kind: 'done', text: done });
       } catch {
         if (current) setState({ kind: 'none' });
       }
     })();
     return () => void (current = false);
-  }, [text, lang]);
+  }, [text, lang, sentence]);
   return state;
 }
 
