@@ -71,22 +71,29 @@ export async function chooseOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
-  // A wrong pick: a thick purple line through the word, on a purple tint, at full strength (wrong-choice round, 10 Dec);
-  // the right word gets the outline and drops into the sentence.
+  // A wrong pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. The
+  // picked word is outlined in the missed purple at full strength; the right word is filled green and drops into the
+  // sentence. The fill is not the Next button's.
   const wrong = options.find((o) => o !== 'hablaba');
   await page.clickButton(wrong, { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   const looks = await page.evaluate(() => {
     const wrongButton = document.querySelector('.practice-choice.wrong');
+    const rightButton = document.querySelector('.practice-choice.right');
     const style = getComputedStyle(wrongButton);
-    const text = getComputedStyle(wrongButton.querySelector('.practice-choice-text'));
-    return { line: text.textDecorationLine, thickness: parseFloat(text.textDecorationThickness), tint: style.backgroundColor, opacity: style.opacity, right: document.querySelector('.practice-choice.right').textContent };
+    const colour = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
+    return {
+      outline: style.borderTopColor, missed: colour('--unknown'), line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
+      fill: getComputedStyle(rightButton).backgroundColor, known: colour('--known'), next: getComputedStyle(document.querySelector('.practice-next')).backgroundColor,
+      opacity: style.opacity, right: rightButton.textContent,
+    };
   });
-  assert.equal(looks.line, 'line-through');
-  assert.ok(looks.thickness >= 3, `a line that can be seen: ${looks.thickness}px`);
-  assert.notEqual(looks.tint, 'rgba(0, 0, 0, 0)', 'the wrong pick has a purple tint');
+  assert.equal(looks.outline, looks.missed, 'the wrong pick is outlined in the missed purple');
+  assert.equal(looks.line, 'none', 'no line through the wrong pick');
+  assert.equal(looks.fill, looks.known, 'the right answer is filled green');
+  assert.notEqual(looks.fill, looks.next, 'the right answer does not look like Next');
   assert.equal(looks.opacity, '1', 'a wrong pick is not greyed out');
-  // The outline shows the right word, with no tick beside it (Ane, 10 Dec).
+  // The fill shows the right word, with no tick beside it (Ane, 10 Dec).
   assert.match(looks.right, /hablaba/);
   assert.doesNotMatch(looks.right, /✓/);
   assert.equal(await sentence(page), 'Su hermano Tomás hablaba poco.');
