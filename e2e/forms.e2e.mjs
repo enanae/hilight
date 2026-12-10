@@ -151,14 +151,15 @@ async function openFormTool(page, { every = true } = {}) {
   // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
   if (!(await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null))) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   if (every) await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
 }
 
 export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(ctx) {
   const page = await openChapter(ctx, null, DESKTOP);
   await lookUp(page, 'era', { close: false });
-  // The choice is on the panel's Fix tab, under "It is looked up as the wrong word".
+  // The choice is on the panel's Fix tab, under Definition, "None fit? Look it up as another word".
   await openFormTool(page);
   // The noun comes first: the status follows "era" until the reader chooses "ser".
   const offered = await page.evaluate(() =>
@@ -241,7 +242,8 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known again' });
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('era', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
@@ -249,7 +251,8 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row. Making era its own word
   // again leaves the tool open: ‹ Fix goes back (the Fix tab did, before the page had none, WP7).
   if (await page.evaluate(() => window.__e2e.button('Back to the Fix list', '.hl-popup') !== null)) await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser' && s.dataset.level === '2'), { message: 'era follows ser, which is Known' });

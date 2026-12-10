@@ -259,13 +259,14 @@
   --dot-fill: var(--known);
   --dot-line: var(--known);
 }
-/* Anything that means missed is one solid purple dot (Ane, 10 Dec: the dashed and hollow rings looked like glitches):
-   a card answered wrong, and a missed word that comes back later in the session. */
+/* Anything that means missed is one solid dot in the Learning yellow (Ane, 10 Dec: the dashed and hollow rings looked
+   like glitches; a word got wrong is still being learned, not unknown, so yellow, not purple): a card answered wrong,
+   and a missed word that comes back later in the session. The same yellow outlines a wrong pick (.practice-choices). */
 .practice-dot.missed,
 .practice-dot.again {
   --dot-part: 100%;
-  --dot-fill: var(--unknown);
-  --dot-line: var(--unknown);
+  --dot-fill: var(--missed);
+  --dot-line: var(--missed);
 }
 
 /* A session's row: two runs either side of the card shown now. A run that is short of room shrinks its dots together,
@@ -285,7 +286,7 @@
   max-width: 33%;
 }
 /* A run with more cards than its room holds as dots becomes one bar, a segment per card in the dot's colour (SessionDots
-   marks it): green and purple for the answers, grey and purple for the cards to come. Every card stays in the row, and
+   marks it): green and yellow for the answers, grey and yellow for the cards to come. Every card stays in the row, and
    its ends are rounded like a dot's, never cut off or faded (Ane, 10 Dec: the fade looked unfinished). */
 .practice-run[data-bar] {
   flex: 1 1 0;
@@ -480,12 +481,21 @@
 .practice-choice:disabled:not(.right, .wrong) {
   opacity: 0.72;
 }
-/* The reader's own wrong pick (F3): struck through in the Unknown line's colour, at full strength, so it reads as
-   "this was your pick, and it was wrong", not as a button that can't be pressed. */
-.practice-choice.wrong {
-  text-decoration: line-through;
-  text-decoration-color: var(--unknown-line, var(--unknown));
-  text-decoration-thickness: 2px;
+/* After a pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. A wrong pick
+   is outlined in the missed colour, at full strength; the right answer beside it is filled in the right colour. A right
+   pick is both: filled, with the outline drawn just inside its edge. The colours are the session dots' own (green for
+   a right answer, the Learning yellow for a missed one: Ane, 10 Dec, a word got wrong is still being learned), so the
+   buttons and the dots say the same thing. They are fixed, whatever level colours the reader has picked. Colours and
+   shadows only, so nothing moves. See .practice-choice.right below. */
+.practice-choices {
+  --practice-missed: var(--missed);
+  --practice-right: var(--known);
+  --on-practice-right: var(--on-known);
+}
+.practice-choice.wrong.wrong {
+  border-color: var(--practice-missed);
+  box-shadow: inset 0 0 0 1px var(--practice-missed);
+  color: var(--text);
 }
 /* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
    choices stay in the band. */
@@ -500,19 +510,14 @@
 .practice-choice.book-lang {
   font-family: var(--book-lang-family, var(--font-book));
 }
-/* Choose (R21 C): the three words side by side, as rounded word buttons, so that a Choose card never looks like
-   Recognise's three meanings. Still in the band, in the thumb's reach. */
-.practice-choice-words {
-  flex-direction: row;
-}
+/* Choose: the three words always stacked, one full-width row each (Ane, 10 Dec: side by side, long words broke in the
+   middle, as in "cuchichean / do"; the band keeps one shape on every card). Centred, in the book's typeface, so a
+   Choose card still differs from Recognise's three definitions. A word never breaks inside itself: only a phrase
+   wraps, at its spaces. Still in the band, in the thumb's reach. */
 .practice-choice-words > .practice-choice {
-  flex: 1 1 0;
-  min-width: 0;
   justify-content: center;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 /* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
 .modal-body .practice-choose-meaning {
@@ -1049,10 +1054,14 @@
 }
 
 .practice-choice.right.right {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  background-color: var(--paper);
-  color: var(--text);
+  border-color: transparent;
+  box-shadow: none;
+  background-color: var(--practice-right);
+  color: var(--on-practice-right);
+}
+.practice-choice.right.right[aria-pressed='true'] {
+  border-color: var(--practice-right);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--practice-right);
 }
 
 /* Check or fix the definition (stories PD1 to PD8): a round button after the definition, and a low sheet over the card

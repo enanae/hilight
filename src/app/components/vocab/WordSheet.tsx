@@ -9,6 +9,7 @@
  * highlight), Family (the tree) and History (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { hasMeanings } from '../../../dictionary/meanings';
 import { bookText } from '../../../text/script';
 import { shownForm } from '../../../vocab/shown-forms';
 import type { ComponentChildren, JSX } from 'preact';
@@ -183,14 +184,14 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
   const [attempt, setAttempt] = useState(0);
   const result = useLookup(language, group.key, attempt);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
-  const notFound = result !== null && !result.ok && result.reason === 'not-found';
+  const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
   const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const definition = chosen
     ? [cutShort(chosen.sense.text), [chosen.sense.partOfSpeech.toLowerCase(), chosen.group.own ? '' : chosen.group.word].filter(Boolean).join(' · ')]
-    : result?.ok
+    : result?.ok && hasMeanings(result.entry)
       ? [shortGloss(result.entry), partOfSpeech(result.entry)]
       : null;
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.

@@ -410,7 +410,8 @@ export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx)
   const page = await openApp(ctx);
   await define(page, 'casa');
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input'), { message: 'the field' });
   await page.evaluate(() => {
     const input = window.__e2e.popup().querySelector('.word-fix-input');

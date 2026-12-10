@@ -2,10 +2,32 @@
   "comment": "Canned answers for en.wiktionary.org (see e2e/lib/network.mjs). A word under definitions gets that answer from /api/rest_v1/page/definition/<word>; any other word gets notFound with status 404; /w/api.php gets missingPage.",
   "definitions": {
     "en silencio": {
-      "es": [{ "partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{ "definition": "in silence, silently", "examples": [] }] }]
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "in silence, silently",
+              "examples": []
+            }
+          ]
+        }
+      ]
     },
     "a menudo": {
-      "es": [{ "partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{ "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/often\" title=\"often\">often</a>, frequently", "examples": [] }] }]
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/often\" title=\"often\">often</a>, frequently",
+              "examples": []
+            }
+          ]
+        }
+      ]
     },
     "casa": {
       "es": [
@@ -13,8 +35,14 @@
           "partOfSpeech": "Noun",
           "language": "Spanish",
           "definitions": [
-            { "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/house\" title=\"house\">house</a>, home", "examples": [] },
-            { "definition": "household, family", "examples": [] }
+            {
+              "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/house\" title=\"house\">house</a>, home",
+              "examples": []
+            },
+            {
+              "definition": "household, family",
+              "examples": []
+            }
           ]
         }
       ]
@@ -24,7 +52,11 @@
         {
           "partOfSpeech": "Noun",
           "language": "Spanish",
-          "definitions": [{ "definition": "era, age" }]
+          "definitions": [
+            {
+              "definition": "era, age"
+            }
+          ]
         },
         {
           "partOfSpeech": "Verb",
@@ -56,20 +88,27 @@
           "partOfSpeech": "Verb",
           "language": "Spanish",
           "definitions": [
-            { "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/speak\" title=\"speak\">speak</a>", "examples": [] },
-            { "definition": "to talk", "examples": [] }
+            {
+              "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/speak\" title=\"speak\">speak</a>",
+              "examples": []
+            },
+            {
+              "definition": "to talk",
+              "examples": []
+            }
           ]
         }
       ]
-    }
-,
+    },
     "mostraba": {
       "es": [
         {
           "partOfSpeech": "Verb",
           "language": "Spanish",
           "definitions": [
-            { "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>" }
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>"
+            }
           ]
         }
       ]
@@ -80,7 +119,9 @@
           "partOfSpeech": "Verb",
           "language": "Spanish",
           "definitions": [
-            { "definition": "<span class=\"form-of-definition use-with-mention\">third-person plural imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>" }
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person plural imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>"
+            }
           ]
         }
       ]
@@ -91,22 +132,184 @@
           "partOfSpeech": "Verb",
           "language": "Spanish",
           "definitions": [
-            { "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/show\" title=\"show\">show</a>", "examples": [] }
+            {
+              "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/show\" title=\"show\">show</a>",
+              "examples": []
+            }
           ]
         }
       ]
     },
-    "fängt": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/fangen#German\" title=\"fangen\">fangen</a></i></span></span>"}]}]},
-    "fangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to catch", "examples": []}]}]},
-    "anfangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to begin, to start", "examples": []}]}]},
-    "wartet": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/warten#German\" title=\"warten\">warten</a></i></span></span>"}]}]},
-    "warten": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to wait", "examples": []}]}]},
-    "debajo": {"es": [{"partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{"definition": "underneath", "examples": []}, {"definition": "(loosely) below", "examples": []}]}]},
-    "bajo": {"es": [
-      {"partOfSpeech": "Adjective", "language": "Spanish", "definitions": [{"definition": "short (of little height)", "examples": []}, {"definition": "low, ground (situated close to the ground)", "examples": []}]},
-      {"partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{"definition": "low", "examples": []}, {"definition": "down (location)", "examples": []}]},
-      {"partOfSpeech": "Preposition", "language": "Spanish", "definitions": [{"definition": "under (in both literal and figurative senses)", "examples": []}]}
-    ]}
+    "fängt": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/fangen#German\" title=\"fangen\">fangen</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "fangen": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to catch",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "anfangen": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to begin, to start",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "wartet": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/warten#German\" title=\"warten\">warten</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "warten": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to wait",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "debajo": {
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "underneath",
+              "examples": []
+            },
+            {
+              "definition": "(loosely) below",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bajo": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "short (of little height)",
+              "examples": []
+            },
+            {
+              "definition": "low, ground (situated close to the ground)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "low",
+              "examples": []
+            },
+            {
+              "definition": "down (location)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Preposition",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "under (in both literal and figurative senses)",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "rió": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "Superseded spelling of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/rio#Spanish\" title=\"rio\">rio</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "rio": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular preterite indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/reír#Spanish\" title=\"reír\">reír</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "reír": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to laugh",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    }
   },
   "notFound": {
     "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",
@@ -115,6 +318,9 @@
     "detail": "Page or revision not found."
   },
   "missingPage": {
-    "error": { "code": "missingtitle", "info": "The page you specified doesn't exist." }
+    "error": {
+      "code": "missingtitle",
+      "info": "The page you specified doesn't exist."
+    }
   }
 }

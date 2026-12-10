@@ -255,6 +255,9 @@ describe('wiktionary parsing', () => {
     // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
     const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
     expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // A pointer that gives the meaning keeps its place among the entry's meanings: moto is "motorcycle", then "milestone" (10 Dec).
+    const moto = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'motocicleta')}; motorcycle` }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'milestone' }] }] };
+    expect(entryFrom(sectionsFor(moto, 'es'), 'moto', undefined, 'es')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['motorcycle', 'milestone']);
     // A word with nothing but a pointer is still that word's other spelling (いる: 居る).
     const iru = { ja: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('alternative spelling of', '居る') }] }] };
     expect(entryFrom(sectionsFor(iru, 'ja'), 'いる', undefined, 'ja')?.lemma).toBe('居る');
@@ -750,6 +753,23 @@ describe('dictionary settings', () => {
 });
 
 describe('lookupWord', () => {
+  it('follows a dictionary form that is only a form of another word to that word (rió: rio, a form of reír)', async () => {
+    const formOfLink = (what: string, link: string) =>
+      `${what} of <span class="form-of-definition-link"><a href="/wiki/${link}">${link}</a></span>`;
+    const pages: Record<string, unknown> = {
+      rió: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('Superseded spelling', 'rio') }] }] },
+      rio: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('third-person singular preterite indicative', 'reír') }] }] },
+      reír: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'to laugh' }] }] },
+    };
+    routeFetch({
+      rest: (word) => (pages[word] ? jsonResponse(pages[word]) : jsonResponse({ title: 'Not found' }, 404)),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    const result = await lookupWord('es', 'rió');
+    expect(result.ok && result.entry.lemma).toBe('reír');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to laugh']);
+  });
+
   it('fetches from Wiktionary and caches the entry', async () => {
     fetchMock.mockResolvedValue(jsonResponse(libroResponse));
     const result = await lookupWord('es', 'libro');
@@ -793,13 +813,13 @@ describe('lookupWord', () => {
     });
   });
 
-  it('keeps the entry when the lemma request fails', async () => {
+  it('neither keeps nor shows a form whose dictionary form could not be fetched (acordarse, 10 Dec 2026)', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(formOfResponse))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    const result = await lookupWord('es', 'desaparecerán');
-    expect(result.ok && result.entry.lemmaDefinitions).toBeUndefined();
-    expect(result.ok).toBe(true);
+    // Only "third-person plural future of desaparecer", with nothing it means: the look failed as the fetch did.
+    expect(await lookupWord('es', 'desaparecerán')).toEqual({ ok: false, reason: 'offline' });
+    expect(putDefinition).not.toHaveBeenCalled();
   });
 
   it('uses the custom URL and caches under its source', async () => {

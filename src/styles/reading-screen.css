@@ -1210,6 +1210,11 @@
   line-height: 1.3;
   text-align: center;
   color: var(--text-muted);
+  gap: var(--space-5);
+}
+.word-panel-stop-ignoring {
+  flex: none;
+  color: var(--text);
 }
 
 /* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
@@ -1919,8 +1924,8 @@
 .word-panel-low-translation:not(:has(.phrase-translation > *)) {
   display: none;
 }
-/* The definition takes up to three lines, then ends with three dots (WP5, and the focus group of 9 Dec): the sheet grows
-   upwards for it. */
+/* The definition takes up to four lines, then ends with three dots (WP5, the focus group of 9 Dec, and Ane, 10 Dec: a
+   definition is not cut while the screen has room for it): the sheet grows upwards for it. */
 .word-panel-low-sheet .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
@@ -1930,15 +1935,16 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  /* Beside the word while the two leave the definition about 8rem; under it only for a long word. At 12rem a word of
-     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. At a large text size
-     the room grows with the text, so that a definition goes under the word at full width, never into a narrow column. */
-  flex: 1 1 max(8rem, 8 * (var(--panel-book-size, 18px) - 2px));
+  /* Beside the word while the word, Listen and the dictionary form leave it at least half the row; otherwise on a line
+     of its own under the word, at full width, never in a narrow column (Ane, 10 Dec: "poniéndose" and "poner" left the
+     definition a third of the row, three lines deep and cut, with the width below empty). How long the word is decides
+     where the definition goes, never how much of it shows. At a large text size the half grows with the text. */
+  flex: 1 1 max(50%, 8rem, 8 * (var(--panel-book-size, 18px) - 2px));
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 /* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
    at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
@@ -2054,9 +2060,30 @@
   height: 20px;
 }
 /* Without Fix (a phrase), Open in Vocabulary takes the room in front of it itself. */
-.word-panel-low-actions > .word-panel-low-translate + .word-panel-low-open,
+.word-panel-low-actions > :not(.word-panel-low-fix) + .word-panel-low-open,
 .word-panel-low-actions > .word-panel-low-open:first-child {
   margin-inline-start: auto;
+}
+/* A phrase's count in the book: the book's icon and the number, in muted text, at the row's end. */
+.word-panel-low-times {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  align-self: center;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.word-panel-low-times svg {
+  width: 18px;
+  height: 18px;
+}
+/* Open in Vocabulary follows the count, 8 px after it: the count already took the room in front. */
+.word-panel-low-actions > .word-panel-low-times + .word-panel-low-open {
+  margin-inline-start: 0;
 }
 /* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
 .word-panel-low-actions > .word-panel-low-open {
@@ -2065,25 +2092,6 @@
   max-width: none;
   padding: 0;
   justify-content: center;
-}
-/* The chosen level's name at the end of the word's row on the page the low panel grows into (focus group, 9 Dec), and
-   under it in muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT). */
-.word-panel-low-level {
-  flex: none;
-  margin-inline-start: auto;
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin-block: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  text-align: end;
-  white-space: nowrap;
-}
-.word-panel-low-level b {
-  color: var(--text);
 }
 /* The low word panel names no level: the level row's chosen button already shows it (Ane, 10 Dec: "redundant"). In
    every other phone sheet (a phrase's, and the page a panel grows into) the name has a line of its own above the
@@ -2343,6 +2351,18 @@
 .fix-row-line {
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+/* Each row's icon from the line icon family, in the text's colour (Ane, 10 Dec: short rows with icons). */
+.fix-row-icon {
+  flex: none;
+  color: var(--text);
+}
+.fix-row-text {
+  flex: 1;
+}
+/* Fix's way on under the definitions it opened: "None fit? Look it up as another word". */
+.meanings-view > .fix-row {
+  margin-top: var(--space-3);
 }
 .fix-row-chevron {
   flex: none;
@@ -2911,9 +2931,6 @@ body:has(.message-line) .vertical-foot {
    panel focus group, 9 Dec): the line it took over the levels goes to what the tab holds. */
 .word-panel-page .level-band-chosen {
   display: none;
-}
-.word-panel-head > .word-panel-low-level {
-  align-self: center;
 }
 
 /* Context on the page a phone's low word panel grows into: Translate the sentence and "Add a note" side by side

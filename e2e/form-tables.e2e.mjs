@@ -192,7 +192,8 @@ export async function desktopStatusFollowsListsTheTablesTwoCandidates(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
   // The word it is looked up as is chosen on the panel's Fix tab (story FX4), here for every "casa".
   await page.clickButton('Fix', { within: '.hl-popup .word-panel-tabs' });
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.fix-choices button').length === 2, { message: 'two dictionary forms offered' });
   const offered = await page.evaluate(() =>

@@ -59,30 +59,43 @@ export async function chooseOnAPhone(ctx) {
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
   // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
-  // side by side.
+  // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
   assert.equal(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), 'to speak');
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
     meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
     tops: [...document.querySelectorAll('.practice-choice')].map((b) => Math.round(b.getBoundingClientRect().top)),
+    oneLine: [...document.querySelectorAll('.practice-choice-text')].every((t) => t.getClientRects().length === 1),
   }));
+  assert.ok(layout.oneLine, 'each word on one line');
   assert.ok(layout.meaningUnder, 'the meaning under the sentence');
-  assert.equal(new Set(layout.tops).size, 1, `the three words side by side: ${layout.tops}`);
+  assert.equal(new Set(layout.tops).size, 3, `the three words stacked, one row each: ${layout.tops}`);
   assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
-  // A wrong pick: struck through, at full strength (F3); the right word gets the tick and drops into the sentence.
+  // A wrong pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. The
+  // picked word is outlined in the Learning yellow at full strength; the right word is filled green and drops into the
+  // sentence. The fill is not the Next button's.
   const wrong = options.find((o) => o !== 'hablaba');
   await page.clickButton(wrong, { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   const looks = await page.evaluate(() => {
     const wrongButton = document.querySelector('.practice-choice.wrong');
+    const rightButton = document.querySelector('.practice-choice.right');
     const style = getComputedStyle(wrongButton);
-    return { line: style.textDecorationLine, opacity: style.opacity, right: document.querySelector('.practice-choice.right').textContent };
+    const colour = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
+    return {
+      outline: style.borderTopColor, missed: colour('--missed'), line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
+      fill: getComputedStyle(rightButton).backgroundColor, known: colour('--known'), next: getComputedStyle(document.querySelector('.practice-next')).backgroundColor,
+      opacity: style.opacity, right: rightButton.textContent,
+    };
   });
-  assert.equal(looks.line, 'line-through');
+  assert.equal(looks.outline, looks.missed, 'the wrong pick is outlined in the Learning yellow');
+  assert.equal(looks.line, 'none', 'no line through the wrong pick');
+  assert.equal(looks.fill, looks.known, 'the right answer is filled green');
+  assert.notEqual(looks.fill, looks.next, 'the right answer does not look like Next');
   assert.equal(looks.opacity, '1', 'a wrong pick is not greyed out');
-  // The outline shows the right word, with no tick beside it (Ane, 10 Dec).
+  // The fill shows the right word, with no tick beside it (Ane, 10 Dec).
   assert.match(looks.right, /hablaba/);
   assert.doesNotMatch(looks.right, /✓/);
   assert.equal(await sentence(page), 'Su hermano Tomás hablaba poco.');

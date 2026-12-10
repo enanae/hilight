@@ -237,6 +237,8 @@
   --unknown-bg: rgba(157, 134, 233, 0.14);
   /* The learning word's tint, also behind --learning text. */
   --learning: #e0b040;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow (Ane, 10 Dec). */
+  --missed: var(--learning);
   --learning-bg: #584518;
   /* The ribbon at a place the reader comes back to (place-mark.ts): a deep red, solid at night too. */
   --ribbon: #c0574c;
@@ -336,6 +338,10 @@
   --unknown-line: rgba(124, 92, 214, 0.45);
   --unknown-bg: rgba(124, 92, 214, 0.1);
   --learning: #865c00;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+     wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
+     colour reads as brown at dot size. */
+  --missed: #b8860b;
   --learning-bg: #fbe3a0;
   --ribbon: #b0453c;
   --known: #27714e;
@@ -427,6 +433,10 @@
   --unknown-line: rgba(125, 95, 184, 0.6);
   --unknown-bg: rgba(125, 95, 184, 0.1);
   --learning: #76510f;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+     wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
+     colour reads as brown at dot size. */
+  --missed: #a97c0c;
   --learning-bg: #e8cf8a;
   --ribbon: #a4473a;
   --known: #41643d;

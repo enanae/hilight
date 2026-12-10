@@ -10,12 +10,18 @@
  * only when marking the word left the translation as it was. Otherwise, and with the browser's own translator, which
  * keeps no alignment, it is read off a second translation without the word.
  *
+ * Two more readings guard against the translation model's slips. A word whose mark comes back empty (it turned into no
+ * word of its own, so does a grammar job) is checked against the translation without it: "¿ya conocías a Quirrell?"
+ * came back "you <b></b>already knew Quirrell", and "already" is what ya added. And the word's clause is translated
+ * alone too, a second reading of the word that comes first when it says something (sense-fit.ts).
+ *
  * Sentences are translated only where this device can without a download or a question, so nothing here asks the
  * reader anything or sends the text anywhere.
  */
 import { useEffect } from 'preact/hooks';
+import { classFromWordBefore } from '../text/degree-words';
 import { tokenize, wordKey } from '../text/tokenizer';
-import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport } from '../translate/translator';
+import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
@@ -40,8 +46,28 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .slice(from, to)
       .map((token) => token.text)
       .join('');
-  const { text: word, wordClass } = tokens[at]!;
-  return { sentence, before: text(0, at), word, after: text(at + 1), ...(wordClass && { wordClass }) };
+  const { text: word } = tokens[at]!;
+  const before = text(0, at);
+  const wordClass = tokens[at]!.wordClass ?? classFromWordBefore(before, lang);
+  return { sentence, before, word, after: text(at + 1), ...(wordClass && { wordClass }) };
+}
+
+/** Punctuation that ends a clause, in the scripts of the app's languages. */
+const CLAUSE_END = /[,;:.!?¿¡…"“”„«»‹›()[\]{}—–、。，；：！？「」『』（）《》〈〉،؛؟।]/u;
+
+/** Fewer words than this make no clause worth translating alone: "et tint ferme" says too little to read a word by. */
+const CLAUSE_WORDS = 4;
+
+/**
+ * The word with only its clause around it (the text between the punctuation marks before and after it), when that is
+ * not the whole sentence and has enough words to read the word by; null otherwise.
+ */
+export function clauseAround(around: WordInSentence, lang: string): { before: string; after: string } | null {
+  const before = around.before.split(CLAUSE_END).pop()!.trimStart();
+  const after = around.after.split(CLAUSE_END)[0]!.trimEnd();
+  if (before === around.before && after === around.after) return null;
+  const words = tokenize(`${before}${around.word}${after}`, lang).filter((token) => token.isWord).length;
+  return words >= CLAUSE_WORDS ? { before, after } : null;
 }
 
 /**
@@ -64,8 +90,13 @@ export function useSentenceTranslations(around: WordInSentence | null, from: str
 export async function translateAround(around: WordInSentence, from: string): Promise<SentenceTranslations | null> {
   const to = targetLanguage(from);
   if ((await translationSupport(from, to)) !== 'ready') return null;
-  const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
-  if (!trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
+  const clause = clauseAround(around, from);
+  const [whole, word] = await Promise.all([
+    translate(around.sentence, from, to),
+    translateWord(around.before, around.word, around.after, from, to),
+    clause && translateWord(clause.before, around.word, clause.after, from, to),
+  ]);
+  if (!trusted(word, whole) || word!.words.length === 0) await translate(sentenceWithout(around.before, around.after), from, to);
   return knownSentenceTranslations(around, from);
 }
 
@@ -92,11 +123,40 @@ export function knownSentenceTranslations(around: WordInSentence | null, from: s
   const to = targetLanguage(from);
   const whole = knownTranslation(around.sentence, from, to);
   if (whole === null) return null;
-  const word = knownWordTranslation(around.before, around.word, around.after, from, to);
-  if (trusted(word, whole)) return { whole, own: word!.words, to };
-  const without = knownTranslation(sentenceWithout(around.before, around.after), from, to);
+  const clause = clauseAround(around, from);
+  return translationsFrom({
+    whole,
+    to,
+    word: knownWordTranslation(around.before, around.word, around.after, from, to),
+    without: knownTranslation(sentenceWithout(around.before, around.after), from, to),
+    inClause: clause ? knownWordTranslation(clause.before, around.word, clause.after, from, to) : undefined,
+  });
+}
+
+/** What this page has translated for a word's sentence (null or undefined: not, or not yet). */
+export interface TranslatedParts {
+  whole: string;
+  to: string;
+  /** The sentence with the word marked, and the words the mark wrapped. */
+  word: WordTranslation | null | undefined;
+  /** The sentence without the word. */
+  without: string | null;
+  /** The word's clause alone, the word marked. */
+  inClause?: WordTranslation | null;
+}
+
+/**
+ * The word's own words, read off its sentence's translations: the engine's mark when it can be trusted, else what the
+ * word adds to the translation without it. An empty mark may be the engine's slip rather than a grammar word, so what
+ * the word adds tells there too ("you <b></b>already knew" for ya: "already"). Pure.
+ */
+export function translationsFrom({ whole, to, word, without, inClause }: TranslatedParts): SentenceTranslations {
   const added = without === null ? null : wordsAdded(whole, without);
-  return { whole, own: added && added.length <= MOST_WORDS ? added : null, to };
+  const addedWords = added && added.length <= MOST_WORDS ? added : null;
+  const second = inClause ? { clause: inClause.words } : {};
+  if (!trusted(word, whole)) return { whole, own: addedWords, to, ...second };
+  if (word!.words.length > 0 || !addedWords || addedWords.length === 0) return { whole, own: word!.words, to, ...second };
+  return { whole, own: addedWords, to, emptyMark: true, ...second };
 }
 
 /** The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be. */

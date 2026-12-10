@@ -178,6 +178,18 @@ describe('metadata and spine', () => {
     expect((await openEpub(oneSection(xhtml('<p>x</p>')))).language).toBeNull();
   });
 
+  it('reads a language field that names no language as none: "undefined", "und", empty', async () => {
+    for (const field of ['undefined', 'und', 'null', '', 'x']) {
+      const book = await openEpub(
+        zip({
+          'OEBPS/content.opf': opf({ metadata: `<dc:language>${field}</dc:language>`, manifest: '<item id="c" href="c.xhtml" media-type="application/xhtml+xml"/>', spine: '<itemref idref="c"/>' }),
+          'OEBPS/c.xhtml': xhtml('<p>x</p>'),
+        }),
+      );
+      expect(book.language, field).toBeNull();
+    }
+  });
+
   it('keeps linear="no" items and skips non-HTML spine items', async () => {
     const book = await openEpub(zip({
       'OEBPS/content.opf': opf({

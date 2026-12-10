@@ -658,3 +658,63 @@ export async function thePagePullsOnUpToTheWholeScreenAndBackStepsDown(ctx) {
   const down = await sheet(page);
   assert.ok(Math.abs(down.height - under.height) < 2 && !down.low, `pulled down from the whole page, the stop under the word (${down.height})`);
 }
+
+export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
+  // Ane, 10 Dec: "see the count in the phrase panel while reading so i can decide whether it's worth saving it".
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'La', 2);
+  const label = await page.evaluate(() => window.__e2e.popupLabel());
+  assert.equal(label, 'Phrase: La casa');
+  // The book's icon and a number (Ane, 10 Dec: words beside Translate the sentence read as "translate it once"), named
+  // in words for a screen reader.
+  const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
+  const shown = await page.evaluate(() => { const t = window.__e2e.popup().querySelector('.word-panel-low-times'); return { text: t.textContent, icon: t.querySelector('svg') !== null }; });
+  const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
+  assert.deepEqual(shown, { text: String(n), icon: true }, 'an icon and the number');
+  // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
+  const inBook = await page.evaluate(() => {
+    const w = window.__e2e.words();
+    return w.filter((s, i) => s.textContent.toLowerCase() === 'la' && w[i + 1]?.textContent.toLowerCase() === 'casa').length;
+  });
+  assert.ok(n >= 2 && n >= inBook, `${counted} (${inBook} in this chapter)`);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band button[aria-pressed="true"]')), null, 'nothing saved');
+}
+
+// Ane, 10 Dec ("poniéndose", "poner"): a long word with its dictionary form left the definition a narrow column, three
+// lines deep and cut, with the width under it empty. The definition goes beside the word only while it gets at least
+// half the row; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
+// the layout, at 390 and 320 px.
+export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
+  const LONG = 'to put (cause to assume a specified state), to set (a table), to turn on (a device)';
+  for (const width of [390, 320]) {
+    const page = await ctx.newPage({ width, height: 844 });
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await tapWord(page, 'casa', 0);
+    const shape = async (word, base, gloss) => page.evaluate(([word, base, gloss]) => {
+      const row = window.__e2e.popup().querySelector('.word-panel-low-row');
+      row.querySelector('.word-panel-low-word').textContent = word;
+      row.querySelectorAll('.word-panel-low-base, .word-panel-low-plural, .word-panel-low-article').forEach((e) => e.remove());
+      if (base) {
+        const b = document.createElement('span');
+        b.className = 'word-panel-low-base book-lang';
+        b.textContent = base;
+        row.querySelector('.word-panel-low-listen').after(b);
+      }
+      const g = row.querySelector('.word-panel-low-gloss');
+      g.textContent = gloss;
+      const r = row.getBoundingClientRect(), d = g.getBoundingClientRect(), w = row.querySelector('.word-panel-low-word').getBoundingClientRect();
+      return { rowLeft: r.left, rowWidth: r.width, left: d.left, width: d.width, top: d.top, wordBottom: w.bottom, cut: g.scrollHeight > g.clientHeight + 1 };
+    }, [word, base, gloss]);
+    const long = await shape('poniéndose', 'poner', LONG);
+    near(long.left, long.rowLeft, `${width} px: the long word's definition starts at the row's edge`);
+    near(long.width, long.rowWidth, `${width} px: and takes the whole row`);
+    assert.ok(long.top >= long.wordBottom - 1, `${width} px: under the word`);
+    assert.equal(long.cut, false, `${width} px: shown in full`);
+    const short = await shape('casa', '', 'house');
+    assert.ok(short.left > short.rowLeft + 40, `${width} px: a short word keeps its definition beside it`);
+    await page.close();
+  }
+}

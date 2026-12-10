@@ -134,7 +134,10 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     (await zip.head(sectionPaths[index] ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>');
 
   const metadata = first(opf, 'metadata') ?? opf;
-  const language = first(metadata, 'language')?.textContent?.trim().split(/[-_]/)[0]?.toLowerCase();
+  // Only a well-formed language subtag counts as the book's label: a field left empty by the tool that made the book
+  // reads "undefined", "null" or "und", which say no language (the opening message said "The book said undefined.").
+  const subtag = first(metadata, 'language')?.textContent?.trim().split(/[-_]/)[0]?.toLowerCase();
+  const language = subtag && /^[a-z]{2,3}$/.test(subtag) && subtag !== 'und' ? subtag : null;
   const vertical = await isVertical(zip, metadata, spine, items);
 
   const blobUrls = new Map<string, string>();
@@ -211,7 +214,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   return {
     title: first(metadata, 'title')?.textContent?.trim() || 'Untitled',
     author: first(metadata, 'creator')?.textContent?.trim() ?? '',
-    language: language || null,
+    language,
     vertical,
     toc,
     sectionCount: sectionPaths.length,

@@ -108,6 +108,14 @@ const SHAPES = {
       <Dot x={8.5} y={8.5} r={1.3} />
     </>
   ),
+  // Two word boxes either side of a dashed cut: where a word splits (cut it, or join it to the next).
+  'fix-split': (
+    <>
+      <rect x="2.75" y="7" width="8" height="10" rx="1.9" fill="currentColor" fill-opacity=".14" />
+      <rect x="13.25" y="7" width="8" height="10" rx="1.9" />
+      <path d="M12 4v16" stroke-dasharray="2 2.5" />
+    </>
+  ),
   // A sheet with a folded corner and two lines: the reader's note.
   note: <path d="M4.93 2.75h9.25L19.07 7.65v13.6H4.93zM14.18 2.75V7.65H19.07M8.19 12.54h7.62M8.19 16.35h5.44" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />,

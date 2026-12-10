@@ -1,5 +1,6 @@
 import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
+import { hasMeanings } from './meanings';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
@@ -51,17 +52,36 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
 
 const cached = cachedEntry;
 
-/** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
+/**
+ * Adds the definitions of the entry's dictionary form. Returns why they could not be fetched (the dictionary was
+ * unreachable, slow or busy), or null when they were, or when there is none to fetch or the dictionary has none.
+ */
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
   // The entry's dictionary form; else the word another line names it a form of ("era": a noun, and a form of ser), so
   // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
   const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
-  if (!lemma || lemma === entry.word) return;
+  if (!lemma || lemma === entry.word) return null;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
-  if (answer.kind !== 'found') return;
+  if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
+  if (answer.kind !== 'found') return null;
   const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language), language);
-  if (lemmaEntry) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions);
+  if (!lemmaEntry) return null;
+  // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
+  // of reír. The entry follows on to reír, so that the panel names it and shows its definitions.
+  const further = lemmaEntry.lemma;
+  if (further && further !== lemma && further !== entry.word && !lemmaEntry.definitions.some((d) => !d.formOf)) {
+    const next = await fetchWiktionary(language, further, { signal, limit });
+    const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
+    if (nextEntry?.definitions.some((d) => !d.formOf)) {
+      entry.lemma = further;
+      entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, nextEntry.definitions);
+      return null;
+    }
+  }
+  entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions);
+  return null;
 }
+
 
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
@@ -438,8 +458,12 @@ async function findAs(
   }
   if (signal?.aborted) return CANCELLED;
   if (!result.ok) return result;
-  await addLemmaDefinitions(language, result.entry, limit, signal);
+  const missed = await addLemmaDefinitions(language, result.entry, limit, signal);
   if (signal?.aborted) return CANCELLED;
+  // Without its dictionary form's definitions the entry is not kept, so that the next look fetches them: kept, a form
+  // such as acordarse ("verb form of acordar") said "No definition found" for good (Ane, 10 Dec 2026). With nothing
+  // to show at all, the look failed as the fetch did.
+  if (missed) return hasMeanings(result.entry) ? result : { ok: false, reason: missed };
   remember(key, result.entry);
   putDefinition(language, word, source, result.entry).catch(() => {});
   return result;

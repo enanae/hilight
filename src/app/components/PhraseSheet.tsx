@@ -22,7 +22,7 @@ import { lookupWord } from '../../dictionary/lookup';
 import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
 import { backToPhrase, phrase as phraseSignal, phraseText, piecesOf, viewPhraseWord, type Phrase, type PhraseLimit } from '../../phrases/selection';
 import { forms } from '../../phrases/forms';
-import { isKept, shapesInBook, type SeenShape } from '../../phrases/also-seen';
+import { countedBefore, isKept, shapesInBook, timesInBook, type SeenShape } from '../../phrases/also-seen';
 import { withVariant, withoutVariant } from '../../phrases/variants';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
@@ -174,6 +174,8 @@ export function PhraseSheet({
   const [tappedFor, setTappedFor] = useState<string | null>(null);
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
   const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence;
+  // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole.
+  const times = useTimesInBook(phrase.sentence || single ? null : (row ?? pageRow(phrase, lang)), lang, low !== null);
   const band = (tabs: readonly string[] | null, before: ComponentChildren) => (
     <PanelBand
       before={before}
@@ -210,6 +212,7 @@ export function PhraseSheet({
           // A sentence chosen whole is its own translation: no Translate the sentence under it.
           sentence={phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null)}
           onVocabulary={row ? () => openPhraseInVocabulary(row.text, row.id) : null}
+          times={times}
           onResize={onResize}
         />
       </PopupLayout>
@@ -663,6 +666,30 @@ function AlsoSeen({ phrase, row, lang, onResize, saveFirst }: { phrase: Phrase; 
 }
 
 /** The row a phrase of the page would be saved as, for looking for its shapes before it is saved. */
+/**
+ * How many times the phrase is in the open book (Ane, 10 Dec), counted after the panel has drawn and in slices, so
+ * that it never holds the panel up; null until counted. A phrase counted before shows its count at once.
+ */
+function useTimesInBook(source: SavedPhrase | null, lang: string, wanted: boolean): number | null {
+  const book = reader.book.value;
+  const key = source ? `${source.language}|${source.id}|${source.variants?.length ?? 0}` : '';
+  const known = wanted && book && source ? countedBefore(book, lang, source) : null;
+  const [times, setTimes] = useState<{ key: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!wanted || !book || !source || known !== null) return;
+    const controller = new AbortController();
+    void forms
+      .load(lang)
+      .then(() => timesInBook(book, lang, source, (word) => forms.formOf(lang, word), controller.signal))
+      .then((n) => {
+        if (n !== null && !controller.signal.aborted) setTimes({ key, n });
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [book, key, wanted]);
+  return known ?? (times?.key === key ? times.n : null);
+}
+
 function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
@@ -732,7 +759,7 @@ function lineDefinition(line: Line | null, translations: SentenceTranslations | 
     (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations, wordClass)) : null);
   if (shown) return shown;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
-  const fromSentence = line.missing ? wordFromSentence(translations) : null;
+  const fromSentence = wordFromSentence(translations);
   if (fromSentence) return <FromSentence text={fromSentence} short />;
   return line.missing ? 'No definition found' : 'Could not look up this word';
 }
