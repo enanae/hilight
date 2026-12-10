@@ -57,3 +57,9 @@ Usual words of Spanish spellings (src/forms/usual/es.txt)
    Changes: only the counts of each spelling's dictionary forms were used, to list the spellings that are more often
    a form of another word than a word of their own, with that word (tools/build-usual-forms.ts). The list is shared
    under CC BY-SA 4.0.
+
+Word types of Spanish spellings (src/dictionary/word-types/es.txt)
+   Which word types a spelling such as "bajo" (a preposition, an adjective, a noun) is used as, the most used first,
+   was counted in the same two treebanks, UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0).
+   Changes: only the counts of each spelling's word classes, and the words it is a form of, were used, to rank them
+   (tools/build-word-types.ts). The list is shared under CC BY-SA 4.0.

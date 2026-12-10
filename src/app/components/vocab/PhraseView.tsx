@@ -20,11 +20,13 @@ import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-
 import { formatCount } from '../../format';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
+import { PhraseSimilar } from './PhraseSimilar';
 
-type PhraseTab = 'context' | 'words';
+type PhraseTab = 'context' | 'similar' | 'words';
 
 const TABS: readonly (readonly [PhraseTab, string])[] = [
   ['context', 'Context'],
+  ['similar', 'Similar'],
   ['words', 'Words'],
 ];
 
@@ -34,7 +36,8 @@ export function PhraseView(props: {
   form: string;
   onChoose(level: Level): void;
   onOpenWord(word: string): void;
-  onForget(): void;
+  /** Null for a phrase not saved yet: nothing to forget. */
+  onForget: (() => void) | null;
   onBack(): void;
   /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
   book: Book | null;
@@ -59,7 +62,13 @@ export function PhraseView(props: {
       backLabel={props.backLabel ?? 'Back to list'}
       onBack={props.onBack}
     >
-      {tab === 'context' ? <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} /> : <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />}
+      {tab === 'context' ? (
+        <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
+      ) : tab === 'similar' ? (
+        <PhraseSimilar row={row} form={props.form} book={props.book} />
+      ) : (
+        <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />
+      )}
     </SheetFrame>
   );
 }
@@ -202,7 +211,7 @@ export function MarkedSentence({ sentence, phrase, level, language }: { sentence
 }
 
 /** Each word of the phrase in its own mark; a tap opens the word. Forget this phrase at the foot. */
-function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWord(word: string): void; onForget(): void }): JSX.Element {
+function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWord(word: string): void; onForget: (() => void) | null }): JSX.Element {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const words = row.words.filter((word, i) => word && row.words.indexOf(word) === i);
@@ -222,9 +231,11 @@ function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWo
         ))}
       </ul>
       <p class="vt-info">Tap a word to open it on its own.</p>
-      <button type="button" class="btn btn-secondary btn-small vt-phrase-forget" onClick={onForget}>
-        Forget this phrase
-      </button>
+      {onForget && (
+        <button type="button" class="btn btn-secondary btn-small vt-phrase-forget" onClick={onForget}>
+          Forget this phrase
+        </button>
+      )}
     </div>
   );
 }

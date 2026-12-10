@@ -390,7 +390,7 @@ export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
 export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   // Word panel round (WP4): a noun's article comes from its Wiktionary headword line, kept on the device.
   const kept = JSON.stringify({ 'es\ncasa': [{ partOfSpeech: 'Noun', genders: ['f'], plural: 'casas', hanja: null }] });
-  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-2', ${JSON.stringify(kept)});` });
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-3', ${JSON.stringify(kept)});` });
   await page.waitFor(() => /la\s*casa/.test(window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? ''), { message: 'la casa in the line' });
   const line = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low').textContent);
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
@@ -744,4 +744,33 @@ export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   assert.equal(back, 'Back to the book');
   await page.clickButton('Back to the book', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open') === null, { message: 'Vocabulary closed, the book again' });
+}
+
+// Ane, 10 Dec ("i want the open vocab button for phrases too!"): a phrase not saved yet has Open in Vocabulary in its
+// low panel too; its page opens with every place it is in, and nothing is saved until a level is picked there.
+export async function anUnsavedPhraseOpensItsPageWithoutBeingSaved(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'La', 2);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-open'), { message: 'Open in Vocabulary before saving' });
+  const savedCount = () => page.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('hilight-phrases');
+    open.onsuccess = () => {
+      if (!open.result.objectStoreNames.contains('phrases')) return resolve(0);
+      const all = open.result.transaction('phrases').objectStore('phrases').getAll();
+      all.onsuccess = () => resolve(all.result.length);
+    };
+    open.onerror = () => resolve(0);
+  }));
+  await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-open').click());
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: "the phrase's page" });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vt-phrase-place').length >= 2, { message: 'every place' });
+  assert.equal(await page.evaluate(() => window.__e2e.button('Forget this phrase', document.querySelector('#vocab-panel')) !== null), false);
+  await wait(page, 300);
+  assert.equal(await savedCount(), 0, 'opening the page saves nothing');
+  await page.clickButton('Learning', { within: '#vocab-panel .vt-word-levels', partial: true });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-levels button[aria-pressed="true"]'), { message: 'a level picked' });
+  await wait(page, 300);
+  assert.equal(await savedCount(), 1, 'picking a level saves it');
 }

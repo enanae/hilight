@@ -129,7 +129,8 @@ export async function laptopDotsNeverOverlap(ctx) {
 
 /**
  * A long session (Ane, 10 Dec: the row faded out at its edge and the dashed purple rings looked like glitches): the
- * answers given pass the room for dots and become one bar, whole inside the row; a missed answer is a solid dot in the Learning yellow.
+ * answers given pass the room for dots and become one bar, whole inside the row; a missed answer is an empty ring in ink,
+ * the ink of a right answer's filled dot (Ane, 10 Dec: no colour on answered dots).
  */
 export async function longSessionRowStaysWhole(ctx) {
   const page = await openFullReader(ctx, PHONE);
@@ -142,9 +143,18 @@ export async function longSessionRowStaysWhole(ctx) {
     const look = await page.evaluate(() => {
       const missed = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.missed, .practice-run:not([data-bar]) > .practice-dot.again');
       const style = missed && getComputedStyle(missed, '::before');
-      return { bar: document.querySelector('.practice-run.answered[data-bar]') !== null, solid: style ? style.backgroundImage.includes('conic') && style.borderStyle === 'solid' : null };
+      const done = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.done');
+      const doneStyle = done && getComputedStyle(done, '::before');
+      // The ink: the card shown now's dot is drawn in it.
+      const ink = getComputedStyle(document.querySelector('.practice-now > .practice-dot'), '::before').borderTopColor;
+      return {
+        bar: document.querySelector('.practice-run.answered[data-bar]') !== null,
+        ring: style ? style.borderStyle === 'solid' && style.borderTopColor === ink && !style.backgroundImage.includes(ink) : null,
+        doneInk: doneStyle ? doneStyle.borderTopColor === ink : null,
+      };
     });
-    if (look.solid !== null) assert.equal(look.solid, true, `a missed dot is solid (card ${card + 1})`);
+    if (look.ring !== null) assert.equal(look.ring, true, `a missed dot is an empty ink ring (card ${card + 1})`);
+    if (look.doneInk !== null) assert.equal(look.doneInk, true, `a right answer's dot is in ink (card ${card + 1})`);
     bar ||= look.bar;
     if (process.env.E2E_SHOTS && [6, 20, 39].includes(card)) {
       await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));

@@ -1,7 +1,7 @@
 /**
  * A word opened from Vocabulary's list (stories VT6, VT9, VT12, VT15, VT16; Context tab option C, picked 8 Dec): a sheet
  * over the list. Its top bar, on the desk tone, holds only the word in its mark, its definition and, under it, the
- * word's last practice answers as dots (R21 D: green for right, a larger hollow ring for missed, as a session draws
+ * word's last practice answers as dots (R21 D: an ink dot for right, an empty ink ring for missed, as a session draws
  * them), so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Define
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
@@ -38,6 +38,7 @@ import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
 import { chosenSense, defineGroups, flatSenses, type ChosenSense } from './define-groups';
+import { hasWordTypes, typeRank, useWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -49,6 +50,7 @@ import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
+import { PracticeDot } from '../practice/PracticeDot';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -94,12 +96,24 @@ export function WordSheet(props: Props): JSX.Element {
   const lookup = useLookup(language, group.key, 0);
   const entry = lookup?.ok ? lookup.entry : null;
   // The definitions, grouped, and the one the page shows: it sets the line under the word, Forms, Family and History.
-  const groups = useMemo(() => defineGroups(entry, group.key, vocabulary.levelWord(language, group.key)), [entry, group.key, language]);
+  // The word type text uses most comes first (bajo: "under" before "low"), by the word alone, so that nothing moves on a choice.
+  // Until a language's file is in (a moment, once a session), Define says "Looking up…", so its first row never changes under the eye.
+  const types = useWordTypes(language);
+  const typesIn = types !== null || !hasWordTypes(language);
+  const groups = useMemo(
+    () => (typesIn ? defineGroups(entry, group.key, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, group.key, owner, kind)) : []),
+    [entry, group.key, language, types, typesIn],
+  );
   const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
   useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
   const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
+  // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
+  // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
+  const [changed, setChanged] = useState(0);
+  useEffect(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
+    if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
     setLinkedTo(null);
   };
@@ -132,17 +146,18 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} chosen={chosen} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
+      head={<WordHead group={group} language={language} chosen={chosen} changed={changed} ready={typesIn} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
       onTab={(next) => setTab(next)}
+      changed={changed > 0 ? { tabs: FOLLOWING_TABS, count: changed } : undefined}
       tabsLabel="About this word"
       noun="word"
       backLabel={props.backLabel}
       onBack={props.onBack}
     >
-      {tab === 'define' && <DefineTab word={group.key} language={language} result={lookup} groups={groups} chosen={chosen} onChoose={choose} />}
+      {tab === 'define' && <DefineTab word={group.key} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
       {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={group.key} onOpen={() => setTab('family')} />}
       {tab === 'context' && (
         <ContextTab
@@ -176,13 +191,21 @@ export function WordSheet(props: Props): JSX.Element {
   );
 }
 
-/** The word in its mark, "to have · verb" on the line under it, and its practice dots. */
-function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSense | null; met: Occurrence | null }): JSX.Element {
-  const { group, language, chosen, met } = props;
+/** The tabs that follow the definition chosen on Define. */
+const FOLLOWING_TABS: readonly WordTab[] = ['forms', 'family', 'history'];
+
+/**
+ * The word in its mark, "to have · verb" on the line under it, and its practice dots. `changed` counts the choices
+ * that changed the definition: each one fades a fill over the line.
+ */
+function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSense | null; changed: number; ready: boolean; met: Occurrence | null }): JSX.Element {
+  const { group, language, chosen, changed, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
-  const result = useLookup(language, group.key, attempt);
+  const looked = useLookup(language, group.key, attempt);
+  // Waits for the word types too, as Define does (`ready`), so that the line is not replaced a moment later.
+  const result = props.ready ? looked : null;
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
@@ -211,6 +234,7 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
           )}
         </h3>
         <p class="vt-word-def vb-entry-meaning">
+          {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
           {result === null ? (
             <span class="vb-quiet">Looking up the definition…</span>
           ) : definition ? (
@@ -243,8 +267,8 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
 }
 
 /**
- * The word's last practice answers, oldest first, as a session's dots draw them (R21 D, M3): green for right, a larger
- * hollow ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
+ * The word's last practice answers, oldest first, as a session's dots draw them (R21 D, M3; PracticeDot): an ink dot
+ * for right, an empty ink ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
  */
 export function PracticeDots({ word, language }: { word: string; language: string }): JSX.Element | null {
   const record = records(language)[vocabulary.levelWord(language, word)];
@@ -254,7 +278,7 @@ export function PracticeDots({ word, language }: { word: string; language: strin
   return (
     <p class="vt-word-dots practice-dots">
       {answers.map((a, i) => (
-        <i key={i} class={`practice-dot ${a === 'm' ? 'missed' : 'done'}`} aria-hidden="true" />
+        <PracticeDot key={i} state={a === 'm' ? 'missed' : 'done'} />
       ))}
       <span class="visually-hidden">
         Last {answers.length === 1 ? 'practice' : `${formatCount(answers.length)} practices`}: {formatCount(answers.length - missed)} right, {formatCount(missed)} missed

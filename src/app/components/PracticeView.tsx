@@ -48,7 +48,7 @@ import { isRightToLeft } from '../../text/script';
 import { language, languageName, levels, modal, practiceSource, sayInPlace, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
-import { PreviousCardAction } from './practice/PreviousCard';
+import { PreviousCardAction, PreviousCardName } from './practice/PreviousCard';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
@@ -97,6 +97,13 @@ interface Undo {
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
 
+/**
+ * How many of the open book's own words are read from this device's dictionary cache as more wrong choices: a new
+ * reader with only a few saved words of a kind still gets Recognise, from words the book has and the dictionary
+ * gave while reading (fetch-ahead caches the words on the pages read).
+ */
+const BOOK_POOL_WORDS = 200;
+
 /** How many more "Practise 5 more" takes at a session's end (R21 D): a short break's worth. */
 const MORE_SIZE = 5;
 
@@ -130,6 +137,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** Words whose picked definition waits for their card to move on (pickDefinition). */
   const heldPicks = useRef(new Set<string>());
   const pool = useRef<ClassedOption[]>([]);
+  // The wrong choices still being read from this device: a Recognise card short of choices waits for them.
+  const poolReading = useRef(0);
   // Each word's Choose card once found (null: none is fair, the card goes to Produce), or 'looking'.
   const chooseCards = useRef(new Map<string, ChooseCard | null | 'looking'>());
   const chooseSearch = useRef(new AbortController());
@@ -324,21 +333,44 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function lookAll(items: readonly string[]): void {
     const words = items.filter((item) => phraseIdOf(item) === null);
     words.forEach((word, i) => look(word, false, i > 0));
-    const others = shuffled(saved.map((s) => s.word).filter((word) => !words.includes(word))).slice(0, POOL_WORDS);
+    const savedWords = saved.map((s) => s.word);
+    const others = shuffled(savedWords.filter((word) => !words.includes(word))).slice(0, POOL_WORDS);
     pool.current = [];
+    poolReading.current = 0;
+    readIntoPool(others);
+    // The book's own words, the reader's saved ones apart, as more wrong choices of each kind (Ane, 10 Dec).
+    const taken = new Set([...savedWords, ...words]);
+    poolReading.current++;
+    void Promise.resolve(bookWordsFor(lang))
+      .then((book) => readIntoPool(shuffled(book.filter((word) => !taken.has(word))).slice(0, BOOK_POOL_WORDS)))
+      .catch(() => {})
+      .finally(poolReadDone);
+  }
+
+  /** Each word's definition kept on this device, with its word class, into the pool of wrong choices. */
+  function readIntoPool(words: readonly string[]): void {
     const { source: dictionary } = sourceOf(lang);
-    for (const word of others) {
+    for (const word of words) {
       const entry = peekDefinition(lang, word);
       const meaning = entry && shortMeaning(entry);
       if (meaning) pool.current.push({ text: meaning, wordClass: entryClass(entry) });
-      else
+      else if (!entry) {
+        poolReading.current++;
         void cachedEntry(lang, word, dictionary)
           .then((cached) => {
             const found = cached && shortMeaning(cached);
             if (found) pool.current.push({ text: found, wordClass: entryClass(cached) });
           })
-          .catch(() => {});
+          .catch(() => {})
+          .finally(poolReadDone);
+      }
     }
+  }
+
+  /** One read into the pool done: once all are, a Recognise card waiting for its choices is drawn again. */
+  function poolReadDone(): void {
+    poolReading.current = Math.max(0, poolReading.current - 1);
+    if (poolReading.current === 0) setLooked((n) => n + 1);
   }
 
   function forgetChooseCards(): void {
@@ -472,6 +504,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
       const choices = meaning ? threeChoices(meaning, meaningsBesides(target, wanted, meaning), target, roundMeaningsBesides(target), shownBefore(target)) : null;
       if (choices) return { step, choices, right: meaning };
+      // Too few wrong choices of its kind so far, while more are read from this device: the card waits for them.
+      if (id === null && meaning && poolReading.current > 0) return { step, choices: null, right: null, waiting: true };
       // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
       // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
       const gap = id !== null ? gapChoices(id, target) : null;
@@ -525,6 +559,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function skip(): void {
     if (!run || !session || item === undefined) return;
     moveOn({ ...run, session: skipCard(session) }, { run, record: null });
+  }
+
+  /** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
+  function previousName(): string | null {
+    const item = undos.at(-1)?.run.session.queue[0];
+    if (item === undefined) return null;
+    const id = phraseIdOf(item);
+    return id !== null ? (phraseStore.get(lang, id)?.text ?? null) : shownForm(lang, item);
   }
 
   /** Previous: the card before, as it was before its answer or skip, and the record that answer replaced. */
@@ -711,7 +753,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         word={target}
         level={levelOfWord(target)}
         step={shown.step}
-        result={lookups.current.get(target) ?? null}
+        result={shown.waiting ? null : (lookups.current.get(target) ?? null)}
         choices={shown.choices}
         right={shown.right}
         choose={shown.choose ?? null}
@@ -841,7 +883,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   return (
     <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
-        <PreviousCardAction.Provider value={canGoBack ? back : null}>{body}</PreviousCardAction.Provider>
+        <PreviousCardAction.Provider value={canGoBack ? back : null}>
+          <PreviousCardName.Provider value={previousName()}>{body}</PreviousCardName.Provider>
+        </PreviousCardAction.Provider>
       </div>
       <DefinitionsSheet />
     </PracticeFrame>
@@ -855,6 +899,8 @@ interface CardShown {
   right: string | null;
   /** At Choose: the card's sentence and answer, or null while it is looked for. */
   choose?: ChooseCard | null;
+  /** At Recognise: its wrong choices are still read from this device, so the card waits for them. */
+  waiting?: true;
 }
 
 /** A copy of `items` in a new random order. */

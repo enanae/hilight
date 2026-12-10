@@ -2,8 +2,9 @@
  * The Vocabulary word page's Define tab (Ane, 10 Dec, option A): every definition of the word, as the word panel's
  * Define tab lists them (wordSenses), grouped by the dictionary word they belong to and, within it, by word type.
  * bajo's own definitions come as Preposition, Adjective, Adverb and Noun; the line that says bajo is a form of bajar
- * brings bajar's definitions as a group of their own, headed by bajar. The order is the panel's, so the first
- * definition is the same on both, and choosing one never moves a group.
+ * brings bajar's definitions as a group of their own, headed by bajar. The word type real text uses most comes first
+ * (bajo is mostly "under": src/dictionary/word-types.ts); otherwise the order is the panel's. Groups are ordered by
+ * the word alone, never by the reader's choice, so choosing a definition never moves a group.
  */
 import type { DictionaryEntry } from '../../../types';
 import { wordSenses, type Sense } from '../word-panel/senses';
@@ -24,11 +25,15 @@ export interface ChosenSense {
   group: DefineGroup;
 }
 
+/** How used a group's word type is (0 the most); Infinity where nothing says. See typeRank. */
+export type GroupRank = (owner: string, kind: string) => number;
+
 /**
  * The definitions of `entry`, grouped. `word` is the page's word; `follows` the word its level follows
- * (vocabulary.levelWord), whose definitions come first, as in the panel.
+ * (vocabulary.levelWord), whose definitions come first, as in the panel; `rank` puts the most used word type before
+ * them, where it knows (groups it does not know keep their order, after those it does).
  */
-export function defineGroups(entry: DictionaryEntry | null, word: string, follows?: string): DefineGroup[] {
+export function defineGroups(entry: DictionaryEntry | null, word: string, follows?: string, rank?: GroupRank): DefineGroup[] {
   if (!entry) return [];
   const own = new Set(entry.definitions.filter((d) => !d.formOf).map((d) => d.text));
   const other = entry.lemma && entry.lemma !== entry.word ? entry.lemma : null;
@@ -43,7 +48,12 @@ export function defineGroups(entry: DictionaryEntry | null, word: string, follow
     }
     group.senses.push(sense);
   }
-  return groups;
+  if (!rank) return groups;
+  const ranks = new Map(groups.map((group) => [group, rank(group.word, group.kind)]));
+  return [...groups].sort((a, b) => {
+    const [first, second] = [ranks.get(a)!, ranks.get(b)!];
+    return first === second ? 0 : first < second ? -1 : 1;
+  });
 }
 
 /** Every definition with its group, in the tab's order. */

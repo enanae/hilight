@@ -226,6 +226,104 @@
         }
       ]
     },
+    "pasar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to pass, to hand, to slip",
+              "examples": []
+            },
+            {
+              "definition": "to happen",
+              "examples": []
+            },
+            {
+              "definition": "to pass, to get past, to go past, to go by, to go over, to get through",
+              "examples": []
+            },
+            {
+              "definition": "(of time) to pass",
+              "examples": []
+            },
+            {
+              "definition": "to enter a room",
+              "examples": []
+            },
+            {
+              "definition": "to go too far, exaggerate",
+              "examples": []
+            },
+            {
+              "definition": "to exceed, surpass, go over",
+              "examples": []
+            },
+            {
+              "definition": "to ripen too much, become rotten, become off (food)",
+              "examples": []
+            },
+            {
+              "definition": "to pass (filter)",
+              "examples": []
+            },
+            {
+              "definition": "to strain, to sieve, to sift",
+              "examples": []
+            },
+            {
+              "definition": "to break the law, rule, order",
+              "examples": []
+            },
+            {
+              "definition": "to trespass (enter on someone's property without permission)",
+              "examples": []
+            },
+            {
+              "definition": "to puree (crush or grind food into a puree)",
+              "examples": []
+            },
+            {
+              "definition": "to omit, leave out",
+              "examples": []
+            },
+            {
+              "definition": "to send, transmit",
+              "examples": []
+            },
+            {
+              "definition": "to stand, tolerate, bear",
+              "examples": []
+            },
+            {
+              "definition": "to go through, to pass through, to swing by (+ por)",
+              "examples": []
+            },
+            {
+              "definition": "(with a + infinitive) to begin a process or action",
+              "examples": []
+            },
+            {
+              "definition": "to pass an exam",
+              "examples": []
+            },
+            {
+              "definition": "to stop by, to swing by",
+              "examples": []
+            },
+            {
+              "definition": "to spend (time)",
+              "examples": []
+            },
+            {
+              "definition": "to beat a (video) game",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
     "bajo": {
       "es": [
         {

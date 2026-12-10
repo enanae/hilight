@@ -240,3 +240,44 @@ export async function desktopEscapeInFixThisWordGoesBackToTheWord(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'a second Escape closes it' });
 }
+
+// Ane, 10 Dec ("let's not put the user decision of is this a similar phrase ... on the reading screen ... put it on
+// something like a family tab for the phrase vocab screen"): the phrase's page has a Similar tab listing its other
+// forms in the book, each in its sentence; "Count it as this phrase" keeps it with the phrase, and its Context then
+// lists that sentence too; "Not the same" stops it, and Undo takes either back.
+export async function aPhrasesSimilarTabAsksAboutItsOtherForms(ctx) {
+  const page = await openChapterThree(ctx);
+  await saveTheExpression(page);
+  await page.tapOutsidePopup();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
+  await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
+  await page.clickButton('Similar', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
+  const rows = await page.waitFor(() => {
+    const found = [...document.querySelectorAll('#vocab-panel .vt-similar-row')];
+    return found.length > 0 ? found.map((r) => ({ key: r.dataset.key, shape: r.querySelector('.vt-similar-shape')?.textContent ?? null })) : null;
+  }, { message: 'the other forms' });
+  const dio = rows.find((r) => r.shape === 'dio cuenta');
+  assert.ok(dio, `"dio cuenta" is asked about (${JSON.stringify(rows)})`);
+  const row = (key) => `#vocab-panel .vt-similar-row[data-key="${key}"]`;
+  await page.clickButton('Count it as this phrase', { within: row(dio.key) });
+  await page.waitFor((sel) => document.querySelector(sel)?.textContent.includes('Counted as this phrase'), { message: 'counted' }, row(dio.key));
+  const kept = await page.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('hilight-phrases');
+    open.onsuccess = () => { const all = open.result.transaction('phrases').objectStore('phrases').getAll(); all.onsuccess = () => resolve(all.result.flatMap((r) => (r.variants ?? []).map((v) => v.text))); };
+  }));
+  assert.ok(kept.includes('dio cuenta'), `kept with the phrase (${kept})`);
+  // Context now lists the counted form's sentence.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vt-phrase-place .vt-sentence-word')].some((m) => m.textContent === 'dio cuenta'), { message: 'Context takes it in' });
+  // Not the same, then Undo: asked again.
+  await page.clickButton('Similar', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
+  const other = await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vt-similar-row')].find((r) => r.querySelector('.vt-similar-shape'))?.dataset.key ?? null, { message: 'another form', timeout: 5_000 }).catch(() => null);
+  if (other) {
+    await page.clickButton('Not the same', { within: row(other) });
+    await page.waitFor((sel) => document.querySelector(sel)?.textContent.includes('Won’t be suggested again'), { message: 'declined' }, row(other));
+    await page.clickButton('Undo', { within: row(other) });
+    await page.waitFor((sel) => document.querySelector(sel)?.textContent.includes('Not the same'), { message: 'asked again' }, row(other));
+  }
+}
