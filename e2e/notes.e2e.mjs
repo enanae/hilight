@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { openNote } from './lib/open-note.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -66,7 +67,6 @@ async function define(page, text, nth = 0) {
     text,
   );
   await page.settled({ atLeast: 300 });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
 }
 
 /** Type text one key at a time, as a keyboard does: each key goes through the app's key handling. */
@@ -74,99 +74,73 @@ async function type(page, text) {
   for (const char of text) await page.key(char);
 }
 
-const popupState = (page) =>
+/** The note field on the word's page in Vocabulary (the word panel holds no note since 10 Dec), and the page's word. */
+const noteState = (page) =>
   page.evaluate(() => {
-    const popup = window.__e2e.popup();
-    const field = popup?.querySelector('.note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     return {
-      label: window.__e2e.labelOf(popup) ?? null,
       value: field?.value ?? null,
-      focused: field !== null && field !== undefined && document.activeElement === field,
-      levels: popup?.querySelector('.level-band')?.getBoundingClientRect().top ?? null,
-      tab: popup?.querySelector('.word-panel-tabs [aria-selected="true"]')?.textContent ?? null,
+      focused: field !== null && document.activeElement === field,
+      page: document.querySelector('#vocab-panel .vt-word')?.getAttribute('aria-label') ?? null,
     };
   });
 
-/**
- * Open the note of the word shown: on a phone's full panel, the "Add a note" (or "Your note") button beside Translate the
- * sentence (word panel tabs round, 9 Dec); on a laptop's card, its Note tab.
- */
+/** Open the word's note from its panel: its page in Vocabulary, Define, "Add a note" or the note itself. */
 async function pressNote(page) {
-  const at = await page.waitFor(() => {
-    const button = [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].find((b) => /^(Add a note|Your note|Note)$/.test(b.textContent.trim()));
-    if (!button) return null;
-    button.scrollIntoView({ block: 'nearest' });
-    return window.__e2e.rect(button);
-  }, { message: 'the way to the note' });
-  await page.click(at.x, at.y);
+  await openNote(page);
 }
 
-/** Open the Note tab and tap its field. */
+/** Open the note and tap its field. */
 async function openNoteTab(page) {
   await pressNote(page);
-  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
-  await tapInBody(page, '.note-tab-field');
+  const at = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .note-tab-field')));
+  await page.click(at.x, at.y);
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
 }
 
-/** The note kept for the word shown, as the Note tab shows it. */
+/** The note kept for the word shown. */
 async function noteShown(page) {
   await pressNote(page);
-  return page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value ?? null, { message: 'the note in the Note tab' });
+  return page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value ?? null, { message: 'the note on the word page' });
 }
 
-/** Scroll the popup's body to a control under the definition, then tap it. */
-async function tapInBody(page, selector) {
-  const rect = await page.evaluate((sel) => {
-    const el = window.__e2e.popup()?.querySelector(sel);
-    if (!el) return null;
-    el.scrollIntoView({ block: 'nearest' });
-    return window.__e2e.rect(el);
-  }, selector);
-  assert.ok(rect, `${selector} is in the popup`);
-  await page.settled({ atLeast: 100 });
-  await page.click(rect.x, rect.y);
-}
-
-async function closePopup(page) {
-  await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
+/** Back from the word's page in Vocabulary to the book. */
+async function closeWordPage(page) {
+  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open') && window.__e2e.popup() === null, { message: 'back in the book' });
 }
 
 export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvivesAReload(ctx) {
   const page = await openBook(ctx, { 'hilight-fetch-ahead': 'off' });
   await toMountain(page);
   await define(page, 'mostraba');
-  const before = await popupState(page);
   const levelsBefore = await page.evaluate(() => window.__e2e.levelsOf('mostraba'));
 
+  // The note is on the word's page in Vocabulary, at the top of Define (Ane, 10 Dec).
   await openNoteTab(page);
+  const shownFor = (await noteState(page)).page;
   // Digits are levels, n and p move on, a, s, i and k are shortcuts, Space pages: here they are text.
   const text = 'shown 1 2 3 nap sik';
   await type(page, text);
-  const writing = await popupState(page);
+  const writing = await noteState(page);
   assert.equal(writing.value, text, 'every key arrived in the field');
   assert.ok(writing.focused, 'the field kept the focus');
-  assert.equal(writing.label, 'Definition of mostraba', 'the popup stayed on its word');
-  // The full panel has no Note tab (word panel tabs round, 9 Dec): the note stays open, with no tab pressed.
-  assert.equal(writing.tab, null, 'still on the note, no tab pressed');
+  assert.equal(writing.page, shownFor, 'the page stayed on its word');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('mostraba')), levelsBefore, 'typing changed no level');
-  await shot(page, 'popup-note-field');
+  await shot(page, 'word-page-note-field');
 
   // Enter (Done on a phone) closes the keyboard; the note is saved as typed.
   await page.key('Enter');
   await page.waitFor(() => !document.activeElement?.classList.contains('note-tab-field'), { message: 'Enter left the field' });
-  const saved = await popupState(page);
-  assert.equal(saved.value, text, 'Enter added no new line');
-  assert.equal(saved.levels, before.levels, 'the level row is where it was');
+  assert.equal((await noteState(page)).value, text, 'Enter added no new line');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('mostraba')), levelsBefore, 'a note changed no level');
   await page.settled({ atLeast: 500 });
-  await closePopup(page);
+  await closeWordPage(page);
 
   // Another form of the word shows the note.
   await define(page, 'mostraban');
   assert.equal(await noteShown(page), text, 'the note shows on mostraban');
-  await closePopup(page);
+  await closeWordPage(page);
 
   // After a reload.
   await page.reload();
@@ -174,7 +148,7 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   await toMountain(page);
   await define(page, 'mostraba');
   assert.equal(await noteShown(page), text, 'the note is there after a reload');
-  await closePopup(page);
+  await closeWordPage(page);
 
   // The vocabulary panel lists the word with its note's mark, and its search finds the note.
   await page.openPlace('Vocabulary');
@@ -191,12 +165,6 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   );
   // The panel lists the book's words by dictionary form: each row found wears the note's mark.
   assert.ok(rows.length > 0 && rows.every((r) => r.note), `the search finds the word by its note (${JSON.stringify(rows)})`);
-  // A tap on the row opens the word (story VT4) on Define, its first tab, with the note at its top (10 Dec).
-  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
-  await page.click(row.x, row.y);
-  await page.waitFor(() => document.querySelector('#vocab-panel .vt-tabs'), { message: 'the word page' });
-  await page.waitFor((t) => document.querySelector('#vocab-panel .vt-define .note-tab-field')?.value === t, { message: 'the note at the top of Define' }, text);
-  await shot(page, 'panel-word-note');
 }
 
 /**
@@ -265,9 +233,11 @@ export async function noteOnASavedPhrase(ctx) {
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
-  // A phone's phrase sheet opens low (Ane, 4 Dec): the Note tab is in the whole panel.
-  // The note is the panel's Note tab (story R12), as for a word.
-  await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
+  // The note is on the phrase's page in Vocabulary, at the top of Context (Ane, 10 Dec: the panel is the low panel only).
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-open'), { message: 'Open in Vocabulary' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-open').click());
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: "the phrase's page" });
+  await page.clickButton('Add a note', { within: '#vocab-panel .vt-sheet-phrase' });
   await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   const text = 'where she lived 2';
   await page.evaluate((t) => {
@@ -276,10 +246,8 @@ export async function noteOnASavedPhrase(ctx) {
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }, text);
   await page.settled({ atLeast: 600 });
-  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the panel stayed on its phrase');
-  assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), /Learning/, 'the note left the level as it was');
-  await shot(page, 'phrase-sheet-with-note');
-  await closePopup(page);
+  await shot(page, 'phrase-page-with-note');
+  await page.clickButton('Back to the book', { within: '#vocab-panel' });
 
   await page.reload();
   await page.waitForBook();
@@ -289,15 +257,15 @@ export async function noteOnASavedPhrase(ctx) {
   const search = await searchField(page);
   await page.click(search.x, search.y);
   await type(page, 'she lived');
-  // Found by its note: one row wearing the note's mark (VT9); opened, its page shows the note under the definition.
+  // Found by its note: one row wearing the note's mark (VT9); opened, its page shows the note at the top of Context.
   const mark = await page.waitFor(() => {
     const r = document.querySelector('#vocab-panel .vb-item');
     return r ? r.querySelector('.vb-note-mark') !== null : null;
   }, { message: 'the phrase found by its note' });
   assert.equal(mark, true, 'the row wears the note mark');
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-item .vb-row-btn').click());
-  const shown = await page.waitFor(() => document.querySelector('#vocab-panel .vt-word .vt-word-note-text')?.textContent ?? null, { message: 'the note on the phrase page' });
-  assert.equal(shown, `“${text}”`);
+  const shown = await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase .note-tab-field')?.value ?? null, { message: 'the note on the phrase page' });
+  assert.equal(shown, text);
 }
 
 /** Two saved phrases that share "señales", written into the phrases' database before the app reads it. */
@@ -373,89 +341,3 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   assert.deepEqual(await page.counts(), countsBefore, 'no word changed level');
 }
 
-/**
- * The note view on a small phone (375 × 667) with the keyboard up, simulated by a visual viewport 300 px shorter
- * than the window: the sheet stands on the keyboard's top edge, the whole field and both buttons show, nothing
- * covers the field; Back throws the draft away; when the keyboard goes, the sheet is back where it was.
- */
-export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
-  const page = await ctx.newPage({ width: 375, height: 667 });
-  await page.goto(ctx.appUrl);
-  await page.evaluate((theme) => {
-    localStorage.setItem('hilight-fetch-ahead', 'off');
-    if (theme) localStorage.setItem('hilight-theme', theme);
-  }, THEME);
-  await page.reload();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
-  await toMountain(page);
-  // A stand-in for the visual viewport, which a phone's keyboard shortens.
-  await page.evaluate(() => {
-    const fake = new EventTarget();
-    const state = { height: innerHeight };
-    Object.defineProperties(fake, {
-      width: { get: () => innerWidth },
-      height: { get: () => state.height },
-      offsetTop: { get: () => 0 },
-      offsetLeft: { get: () => 0 },
-      scale: { get: () => 1 },
-    });
-    Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
-    window.__keyboard = (up) => {
-      state.height = up ? innerHeight - 300 : innerHeight;
-      document.querySelector('#fake-keyboard')?.remove();
-      if (up) {
-        const board = document.createElement('div');
-        board.id = 'fake-keyboard';
-        board.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:300px;background:#8f949c;z-index:2147483647;display:grid;place-items:center;font:600 16px system-ui;color:#fff';
-        board.textContent = 'keyboard (simulated)';
-        document.body.append(board);
-      }
-      fake.dispatchEvent(new Event('resize'));
-    };
-  });
-  await define(page, 'mostraba');
-  await pressNote(page);
-  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
-  const sheetBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
-  await tapInBody(page, '.note-tab-field');
-  await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
-  await page.evaluate(() => window.__keyboard(true));
-  await page.settled({ atLeast: 300 });
-  await type(page, 'one two three four five six seven eight nine ten eleven twelve thirteen');
-  await page.settled({ atLeast: 200 });
-  const view = await page.evaluate(() => {
-    const popup = window.__e2e.popup();
-    const box = (el) => el.getBoundingClientRect();
-    const field = box(popup.querySelector('.note-tab-field'));
-    const sheet = box(popup);
-    const keyboardTop = innerHeight - 300;
-    // What is drawn at points along the field: the field itself, nothing over it.
-    const covered = [0.1, 0.5, 0.9].flatMap((fx) => [0.2, 0.8].map((fy) => {
-      const el = document.elementFromPoint(field.left + fx * field.width, field.top + fy * field.height);
-      return el && !el.classList.contains('note-tab-field') ? el.className : null;
-    })).filter(Boolean);
-    return {
-      sheetBottom: sheet.bottom,
-      sheetTop: sheet.top,
-      keyboardTop,
-      field: { top: field.top, bottom: field.bottom },
-      levels: window.__e2e.visible(popup.querySelector('.level-band')),
-      covered,
-    };
-  });
-  assert.ok(Math.abs(view.sheetBottom - view.keyboardTop) < 1, `the sheet stands on the keyboard (${view.sheetBottom} against ${view.keyboardTop})`);
-  assert.ok(view.sheetTop >= 0, 'the sheet starts on screen');
-  assert.ok(view.field.top >= view.sheetTop && view.field.bottom <= view.keyboardTop, 'the whole field is above the keyboard');
-  assert.equal(view.levels, false, 'no level row while writing');
-  assert.deepEqual(view.covered, [], 'nothing is drawn over the field');
-  await shot(page, 'small-note-view-keyboard');
-
-  // Done closes the keyboard; the sheet is where it was, and the note is kept.
-  await page.key('Enter');
-  await page.evaluate(() => window.__keyboard(false));
-  await page.settled({ atLeast: 300 });
-  const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
-  assert.ok(Math.abs(after.y - sheetBefore.y) < 1, `the sheet is back where it was (${sheetBefore.y}, ${after.y})`);
-  assert.ok((await popupState(page)).value.startsWith('one two'), 'the note is kept');
-}

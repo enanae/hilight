@@ -64,7 +64,6 @@ async function select(page, [a, b, c], mobile = true) {
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
-  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
 }
 
 async function choose(page, name) {
@@ -136,7 +135,6 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   const inside = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(inside.x, inside.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
-  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => [...(window.__e2e.popup()?.querySelectorAll('.phrase-word-head') ?? [])].some((w) => w.textContent === 'mostraban'), { message: 'the word in Words' });
   // Forgetting the phrase (at the foot of Words) takes both chunks away.
@@ -166,13 +164,11 @@ export async function desktopWordModeStopsOnAChunkOnce(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the definition of suelo' });
   await page.key('n');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'the mode stopped on the chunk' });
-  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-moves')), 'the sheet has the mode’s moves');
   await page.key('n');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of de', { message: 'the next word after the chunk' });
   await page.key('p');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'back on the chunk' });
-  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.key('p');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the word before the chunk' });
 }

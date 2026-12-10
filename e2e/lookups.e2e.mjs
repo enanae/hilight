@@ -70,7 +70,6 @@ export async function networkCutMidLookup(ctx) {
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(casa.x, casa.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
   // Waiting: grey bars, no "could not reach the dictionary" yet.
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-ph-line') !== null, { message: 'the placeholders' });
   assert.equal(await offlineNotices(page), 0);

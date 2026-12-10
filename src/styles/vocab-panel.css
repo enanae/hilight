@@ -1256,18 +1256,6 @@
   margin-top: var(--space-7);
   text-decoration: none;
 }
-.vt-word-note {
-  margin: 2px 0 8px;
-  padding: 2px 10px;
-  border-left: 3px solid var(--border-control);
-  font: italic 16px / 1.4 var(--font-book);
-  /* A note with a long address or a long compound word wraps inside the page (R16 V4). */
-  overflow-wrap: anywhere;
-}
-.vt-word-note-label {
-  font: normal 12px var(--font-ui);
-  color: var(--text-muted);
-}
 .vt-word-levels {
   display: flex;
 }

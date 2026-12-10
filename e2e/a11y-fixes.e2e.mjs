@@ -51,7 +51,6 @@ async function define(page, text) {
   await page.longPress(again.x, again.y);
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading') && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: `the definition of ${text}`, timeout: 10_000 });
   await page.settled({ atLeast: 300 });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
 }
 
 async function openSettings(page, at = 'contents', tab = null) {
