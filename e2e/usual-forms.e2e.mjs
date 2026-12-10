@@ -51,3 +51,32 @@ export async function phoneMarkingPegarMarksPegadoToo(ctx) {
   // The participle, used here as an adjective, is a form of pegar.
   await page.waitFor(() => window.__e2e.levelsOf('pegado')[0] === '1', { message: 'pegado follows pegar' });
 }
+
+/**
+ * Ane, 10 Dec: "rió" (an older spelling of rio, a form of reír) wore New on the page while the panel showed the level
+ * she had just set. It is two steps from reír, and only the forms one step away were repainted.
+ */
+export async function phoneALevelSetOnRioShowsOnThePageAtOnce(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishGoes);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  const rect = await page.wordRect('rió', 0, { scroll: true });
+  assert.ok(rect, '"rió" is on the page');
+  // A long press opens the panel and looks the word up (rió: rio, a form of reír); then a tap on the word sets Learning.
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => /reír/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel names reír', timeout: 10_000 });
+  await page.escapeOut({ message: 'panel closed' });
+  await page.click(rect.x, rect.y);
+  if (process.env.E2E_SHOTS) {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await page.screenshot(`${process.env.E2E_SHOTS}/rio-marked.png`);
+  }
+  await page.waitFor(() => window.__e2e.levelsOf('rió')[0] === '1', { message: 'rió learning on the page' });
+}

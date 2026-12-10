@@ -202,6 +202,25 @@ export function createFormStore({
     return first ?? word;
   }
 
+  /**
+   * Words that may show this dictionary form's level: its forms in the table and from lookups, and the forms lookups
+   * gave of those, up to MAX_STEPS away (rió, an older spelling, is looked up as rio, which the table makes a form of
+   * reír: rió shows reír's level, so it is repainted when reír's changes).
+   */
+  function relatedForms(language: string, form: string): string[] {
+    const learned = (word: string) => reverse.get(language)?.get(word) ?? [];
+    const found = new Set<string>([...learned(form), ...(tables ? tables.formsOf(language, form) : [])]);
+    found.delete(form);
+    let step = [...found];
+    for (let depth = 1; depth < MAX_STEPS && step.length > 0; depth++) {
+      const next: string[] = [];
+      for (const word of step) for (const further of learned(word)) if (further !== form && !found.has(further)) next.push(further);
+      for (const word of next) found.add(word);
+      step = next;
+    }
+    return [...found];
+  }
+
   function formOf(language: string, word: string): string {
     let current = word;
     const seen = [word];
@@ -223,18 +242,10 @@ export function createFormStore({
     formOf,
 
     formsOf(language, form) {
-      const learned = [...(reverse.get(language)?.get(form) ?? [])].filter((word) => formOf(language, word) === form);
-      if (!tables) return learned;
-      const result = new Set(learned);
-      for (const word of tables.formsOf(language, form)) if (word !== form && formOf(language, word) === form) result.add(word);
-      return [...result];
+      return relatedForms(language, form).filter((word) => formOf(language, word) === form);
     },
 
-    relatedForms(language, form) {
-      const result = new Set(reverse.get(language)?.get(form) ?? []);
-      if (tables) for (const word of tables.formsOf(language, form)) if (word !== form) result.add(word);
-      return [...result];
-    },
+    relatedForms,
 
     known(language, word) {
       return forms.get(language)?.has(word) === true || itself.get(language)?.has(word) === true || tableAnswer(language, word) !== null;
