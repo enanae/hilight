@@ -591,9 +591,12 @@
   color: var(--ink2, var(--text));
   opacity: 1;
 }
-/* The tick: a round ink badge at the row's end, on the chosen row only. */
+/* The tick: a round ink badge at the row's end, on the chosen row only. It is laid out on every row and only shown on
+   the chosen one: added to the grid on choosing, it spanned a third row and the chosen row grew 2 px, moving the rows
+   under it (press sweep, 10 Dec). Choosing a row changes its look, never its size. */
 .practice-source-tick {
-  display: none;
+  display: inline-flex;
+  visibility: hidden;
   grid-column: 2;
   grid-row: 1 / span 3;
   align-items: center;
@@ -605,7 +608,7 @@
   color: var(--on-chosen);
 }
 .practice-source[aria-pressed='true'] > .practice-source-tick {
-  display: inline-flex;
+  visibility: visible;
 }
 /* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
 .practice-source-dots {
