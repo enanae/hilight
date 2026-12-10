@@ -324,6 +324,34 @@
         }
       ]
     },
+    "decir": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to say, to tell",
+              "examples": []
+            },
+            {
+              "definition": "to speak",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "saying",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
     "bajo": {
       "es": [
         {
