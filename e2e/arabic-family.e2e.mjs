@@ -148,6 +148,8 @@ export async function arabicSentencesOutsideThePageRunRightToLeft(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
   await wait(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  // The word page opens on Define since 10 Dec (thread "Show all definitions on the word page"); the sentences are on Context.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence') != null, { message: 'the word page with its sentences' });
   const sentences = await page.evaluate(() => {
     const root = document.querySelector('#vocab-panel');

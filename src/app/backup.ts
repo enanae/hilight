@@ -44,7 +44,7 @@ import {
 } from './backup-records';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
-import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
+import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_MOVES_LEVELS_KEY, PRACTICE_PHRASES_KEY, practiceMovesLevels, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
@@ -508,6 +508,16 @@ const SETTINGS: Setting[] = [
     clean: (v) => readPhraseOrder(v),
     apply: (v) => {
       practicePhrases.value = readPhraseOrder(v) ?? 'mixed';
+    },
+  },
+  {
+    name: 'practiceMovesLevels',
+    said: 'Practice moving words between levels',
+    key: PRACTICE_MOVES_LEVELS_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      practiceMovesLevels.value = v !== 'off';
     },
   },
   {

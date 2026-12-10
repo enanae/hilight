@@ -23,7 +23,8 @@
 
 /* --- The parts --- */
 
-/* The handle: a swipe down from it, or from the title, closes the frame (CF7). */
+/* The handle: a swipe down from it, or from the title, closes the frame (CF7); never from a list that scrolls, and
+   Vocabulary has none (only its Close closes it, Ane 10 Dec). */
 .frame-handle {
   flex: none;
   display: flex;
@@ -317,8 +318,7 @@
     display: none;
   }
   /* Without a book they keep their own Close row, and need no handle (nothing to swipe on a computer). */
-  .frame.toc-panel > .frame-handle,
-  .frame.vocab-panel > .frame-handle {
+  .frame.toc-panel > .frame-handle {
     display: none;
   }
 }

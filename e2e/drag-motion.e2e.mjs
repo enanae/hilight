@@ -1,7 +1,7 @@
 /**
  * Option B of the native-feel proposal (src/app/drag-motion.ts), on a phone: the word sheet gives a little past its
  * large height and springs back, a pull down on the definition at its top pulls the sheet down, a scroll that is
- * not such a pull stays a scroll, and Vocabulary follows a swipe down and springs back when the finger stops short.
+ * not such a pull stays a scroll, and Vocabulary stays where it is on a pull down: only its Close closes it.
  */
 import assert from 'node:assert/strict';
 
@@ -103,7 +103,11 @@ export async function aPullThatStartsUpwardsStaysAScroll(ctx) {
   assert.notEqual(await sheet(page), null, 'and the sheet stays open');
 }
 
-export async function vocabularyFollowsASwipeDownAndSpringsBackWhenItStopsShort(ctx) {
+/**
+ * Vocabulary closes only with its Close (Ane, 10 Dec: it closed when she meant to scroll up): a pull down on its list,
+ * or on its title, neither moves nor closes it, and it has no handle.
+ */
+export async function vocabularyStaysOpenOnAPullDown(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -112,21 +116,18 @@ export async function vocabularyFollowsASwipeDownAndSpringsBackWhenItStopsShort(
   await wait(page, 400);
   const top = () => page.evaluate(() => document.querySelector('#vocab-panel').getBoundingClientRect().top);
   const before = await top();
-  const start = await page.evaluate(() => {
-    const r = document.querySelector('#vocab-panel .vocab-scroll').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + 40 };
-  });
-  await drag(page, start.x, start.y, 60, { hold: true });
-  const during = await top();
-  assert.ok(during > before + 40, `the panel comes down with the finger (${before} → ${during})`);
-  await wait(page, 200);
-  await page.touch('touchEnd', []);
-  await wait(page, 800);
-  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'a short slow swipe does not close it');
-  assert.ok(Math.abs((await top()) - before) < 1, 'it springs back to where it was');
-
-  await drag(page, start.x, start.y, 160);
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'a long swipe closes it' });
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel > .frame-handle')), null, 'no handle to swipe');
+  for (const part of ['.vocab-scroll', '.vocab-header']) {
+    const start = await page.evaluate((s) => {
+      const r = document.querySelector(`#vocab-panel ${s}`).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + Math.min(40, r.height / 2) };
+    }, part);
+    await drag(page, start.x, start.y, 60, { hold: true });
+    assert.ok(Math.abs((await top()) - before) < 1, `${part}: the panel does not come down with the finger`);
+    await page.touch('touchEnd', []);
+    await drag(page, start.x, start.y, 200);
+    assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), `${part}: a long pull down does not close it`);
+  }
 }
 
 export async function settingsLightensThePageBehindAsItIsSwipedDown(ctx) {
@@ -139,9 +140,10 @@ export async function settingsLightensThePageBehindAsItIsSwipedDown(ctx) {
   const shade = () => page.evaluate(() => Number(getComputedStyle(document.querySelector('.modal[open]'), '::backdrop').opacity));
   assert.equal(await shade(), 1, 'the page behind is dimmed');
   const start = await page.evaluate(() => {
-    const r = document.querySelector('.modal[open] .modal-body').getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + 40 };
+    const r = document.querySelector('.modal[open] .modal-header').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
+  // From the title: a pull on a body that scrolls is a scroll (Ane, 10 Dec).
   await drag(page, start.x, start.y, 200, { hold: true });
   const during = await shade();
   assert.ok(during < 1, `swiped down, the page behind is less dimmed (${during})`);

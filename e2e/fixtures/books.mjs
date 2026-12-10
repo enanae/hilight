@@ -555,6 +555,7 @@ export function writeBooks(dir) {
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
+    spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };

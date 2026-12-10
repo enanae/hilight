@@ -3,7 +3,9 @@
  * of reach of a thumb). A finger that comes down where nothing under it is scrolled away from its top, and moves
  * down, mostly straight, takes the panel with it (option B of the native-feel proposal): let go far enough down, or
  * with a flick, and it carries on off the screen and closes; let go short of that and it springs back. A finger on a
- * list scrolled down scrolls the list as before; a sideways move (a slider, a row of filters) does nothing.
+ * list that can scroll always scrolls it, even at its top (Ane, 10 Dec: Vocabulary closed when she meant to scroll
+ * up): the swipe starts from what does not scroll, the handle, the title or the last row. A sideways move (a slider,
+ * a row of filters) does nothing.
  */
 import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed, springFrames } from './drag-motion';
@@ -24,6 +26,18 @@ const FLICK_LEAST_PX = 30;
 const LEAVE_SHARE = 0.9;
 /** How long a closed panel stays drawn off the screen, for its own closing (a slide sideways) to finish unseen. */
 const OFF_SCREEN_MS = 400;
+
+/**
+ * Whether `target` or any box between it and `root` can scroll up and down: a finger there means to scroll, and a
+ * pull down at the list's top is a scroll up that went one line too far, not a wish to close.
+ */
+function inScroller(target: EventTarget | null, root: HTMLElement): boolean {
+  for (let node = target instanceof Element ? target : null; node; node = node.parentElement) {
+    if (node.scrollHeight > node.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) return true;
+    if (node === root) break;
+  }
+  return false;
+}
 
 /** Whether `target` or any box between it and `root` is scrolled down from its top. */
 function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boolean {
@@ -82,7 +96,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     const touch = event.touches[0];
     press = null;
     if (!showsHandle(root)) return;
-    if (event.touches.length !== 1 || !touch || inField(event.target) || scrolledAwayFromTop(event.target, root)) return;
+    if (event.touches.length !== 1 || !touch || inField(event.target) || inScroller(event.target, root)) return;
     press = { x: touch.clientX, y: touch.clientY, following: false, down: 0, speed: new FingerSpeed() };
     press.speed.add(touch.clientY, event.timeStamp);
   }

@@ -24,6 +24,7 @@ import { tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
+import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
 
 /** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */
@@ -107,7 +108,8 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
   if (!around) return entry;
-  return entryFittingSentence(entry, await translateAround(around, lang).catch(() => null), around.wordClass);
+  const [translations, pronominal] = await Promise.all([translateAround(around, lang).catch(() => null), pronominalFor(around, lang, entry)]);
+  return entryFittingSentence(entryWithPronominal(entry, pronominal, translations), translations, classAfterPronoun(around, lang, entry));
 }
 
 const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();

@@ -1,6 +1,7 @@
 import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
+import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
@@ -52,8 +53,6 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
 
 const cached = cachedEntry;
 
-/** A sense the dictionary labels as the verb's reflexive or pronominal use ("(reflexive) to become, to get"). */
-const isReflexiveSense = (d: Definition) => d.labels?.some((label) => /\b(?:reflexive|pronominal)\b/u.test(label)) === true;
 
 /**
  * The dictionary form's senses with its reflexive ones first, for a word whose joined pronoun makes the verb reflexive:
@@ -62,7 +61,7 @@ const isReflexiveSense = (d: Definition) => d.labels?.some((label) => /\b(?:refl
  */
 export function reflexiveFirst(language: string, word: string, senses: Definition[]): Definition[] {
   if (!joinedPronouns(language, word)?.reflexive || !senses.some(isReflexiveSense)) return senses;
-  return [...senses.filter(isReflexiveSense), ...senses.filter((d) => !isReflexiveSense(d))];
+  return byReflexiveRank(senses);
 }
 
 /**

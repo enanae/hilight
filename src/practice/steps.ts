@@ -9,8 +9,10 @@
  *
  * Where a word starts is set by the reader's level (story P8): each level
  * between Unknown and Known has a starting step, or is left out of practice.
- * Practice never changes a level; it suggests the next level up once a word
- * has climbed into that level's starting step, one level at a time.
+ * Once a word has climbed into the next level's starting step, Practice moves it
+ * there, one level at a time, and a miss that takes it below its own level's
+ * starting step moves it one level down (levelAfterAnswer, Ane 10 Dec). With
+ * that setting off, Practice only suggests the next level up (suggestion).
  *
  * Steps are numbered in their order here. They are stored under codes that never change meaning (storedStep):
  * records kept before Choose came hold 2 for Produce, and still do.
@@ -133,4 +135,22 @@ export function suggestion(config: LevelConfig, starts: ReadonlyMap<Level, Start
   if (!next) return null;
   const start = starts.get(next.id) as Step;
   return step > own && step >= start ? { to: next.id } : null;
+}
+
+/**
+ * The level an answer moves an item to, when Practice moves words between levels (Ane, 10 Dec), or null when it stays.
+ * `step` is the step the answer left it at; `readyForKnown`: the answer passed Produce, on time, often enough in a row
+ * (schedule.ts, readyForKnown).
+ * - Up: the level the end screen would otherwise suggest (suggestion), Known only when `readyForKnown`.
+ * - Down, after a miss: one practised level down when the step fell below where the item's own level starts; a Known
+ *   item (practised only once Practice made it Known) goes back to the highest practised level. Never below the lowest
+ *   practised level, and never from or to a level left out of practice.
+ */
+export function levelAfterAnswer(config: LevelConfig, starts: ReadonlyMap<Level, StartStep>, level: Level, step: Step, correct: boolean, readyForKnown: boolean): Level | null {
+  if (correct) return suggestion(config, starts, level, step, readyForKnown)?.to ?? null;
+  const practised = config.slice(1, -1).filter((l) => isStep(starts.get(l.id)));
+  if (level === KNOWN) return practised.at(-1)?.id ?? null;
+  const at = practised.findIndex((l) => l.id === level);
+  if (at <= 0) return null;
+  return step < (starts.get(level) as Step) ? practised[at - 1]!.id : null;
 }

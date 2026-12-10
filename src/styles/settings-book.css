@@ -1761,3 +1761,25 @@ p.help-card-text {
   border-color: transparent;
   background-color: var(--control);
 }
+
+/* "Let Practice move words between levels": each practised level's "Aa" and Known's, two-way arrows between them. */
+.moves-sample {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-5);
+}
+.moves-sample-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.moves-sample-step > :last-child {
+  padding: 2px 4px;
+}
+.moves-sample-arrow {
+  color: var(--text-muted);
+}

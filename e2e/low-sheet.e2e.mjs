@@ -683,8 +683,8 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
 }
 
 // Ane, 10 Dec ("poniéndose", "poner"): a long word with its dictionary form left the definition a narrow column, three
-// lines deep and cut, with the width under it empty. The definition goes beside the word only while it gets at least
-// half the row; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
+// lines deep and cut, with the width under it empty. The definition goes beside the word only when it fits there on
+// one line; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
 // the layout, at 390 and 320 px.
 export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
   const LONG = 'to put (cause to assume a specified state), to set (a table), to turn on (a device)';
@@ -713,6 +713,10 @@ export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
     near(long.width, long.rowWidth, `${width} px: and takes the whole row`);
     assert.ok(long.top >= long.wordBottom - 1, `${width} px: under the word`);
     assert.equal(long.cut, false, `${width} px: shown in full`);
+    // A short phrase with a definition that would wrap beside it (Ane, 10 Dec, "Sin embargo"): under it too.
+    const phrase = await shape('Sin embargo', '', 'however, notwithstanding, nevertheless, in spite of, nonetheless');
+    near(phrase.left, phrase.rowLeft, `${width} px: a definition that does not fit on one line beside goes under`);
+    near(phrase.width, phrase.rowWidth, `${width} px: at full width`);
     const short = await shape('casa', '', 'house');
     assert.ok(short.left > short.rowLeft + 40, `${width} px: a short word keeps its definition beside it`);
     await page.close();
