@@ -221,7 +221,9 @@ export async function arrowsInVerticalText(ctx) {
 }
 
 /** At the end of a chapter the popup says so; one more press goes on into the next chapter. */
-export async function crossingAChapterNeedsOneMorePress(ctx) {
+export async function nextPastAChaptersLastWordStopsAtItsEnd(ctx) {
+  // Past a chapter's last word, Next word closes the panel and the chapter's end comes into view, in the same chapter
+  // (PR 697, Ane 10 Dec); going on into the next chapter is the chapter end's own button.
   const page = await openBook(ctx, ctx.books.spanish);
   // The last word of chapter 1 (the first file) that the mode stops at.
   const last = await page.evaluate(() => {
@@ -230,16 +232,11 @@ export async function crossingAChapterNeedsOneMorePress(ctx) {
     const span = stops.at(-1);
     return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
   });
-  const from = await define(page, last.text, last.nth);
+  await define(page, last.text, last.nth);
   await page.key('n');
-  await page.waitFor(() => /^End of /.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
-  const still = await focus(page);
-  assert.equal(still.index, from.index, 'the first press stays on the word');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'N past the last word closed the panel' });
+  await page.waitFor(() => window.__e2e.inView(window.__e2e.root().querySelector('.hl-chapter-end'), true), { message: "the chapter's end in view" });
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#cap2')), null, 'still in chapter 1');
-  await page.key('n');
-  await page.waitFor(() => window.__e2e.root().querySelector('#cap2') !== null && window.__e2e.popup() !== null && window.__e2e.words().some((s) => s.classList.contains('hl-pressed')), { message: 'the second press went on into chapter 2' });
-  const there = await focus(page);
-  assert.equal(there.index, 0, `the mode is on the first word of chapter 2 (${there.text})`);
 }
 
 /** Shift with an arrow, and S for the sentence, open sprint A's phrase sheet. */
