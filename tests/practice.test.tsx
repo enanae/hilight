@@ -949,7 +949,7 @@ describe('the warm-up (P4)', () => {
     };
   }
 
-  it('from a chapter\'s end: starts at once with the words that come up most, and ends with the bar grown and "Start Chapter III"', async () => {
+  it('from a chapter\'s end: starts at once with the words that come up most, and ends with the bar grown and "Start the chapter", with Practise more beside it', async () => {
     await save(['rabo', 'regalo', 'bigote', 'sombrero']);
     await vocabulary.set('es', [{ word: 'el', level: 2 }]);
     const book = bookWith('El rabo y el regalo. El rabo, el rabo y el bigote. Otro regalo.');
@@ -972,7 +972,8 @@ describe('the warm-up (P4)', () => {
     // Each total after an "Aa" in its level's look (GP1).
     expect(known).toMatch(/^Aa\d+% Known$/);
     expect(withLearning).toMatch(/^Aa\d+% with the Learning words you got right$/);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
+    expect(screen.getByRole('button', { name: 'Practise more' })).toBeTruthy();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start the chapter' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });
   });
