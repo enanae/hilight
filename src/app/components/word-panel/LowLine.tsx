@@ -390,7 +390,7 @@ export function PhraseLowLine(props: {
   times?: number | null;
 }) {
   const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
-  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
+  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
   }, [made]);
@@ -447,7 +447,7 @@ export function PhraseLowLine(props: {
       </div>
       {!covered && fetching && missing ? (
         <div class="word-panel-low-translation phrase-low-download">
-          <PhraseTranslation text={text} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
+          <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
         </div>
       ) : !covered && box !== null ? (
         <DefinitionBox

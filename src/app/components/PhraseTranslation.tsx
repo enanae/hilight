@@ -5,7 +5,8 @@ import { noTranslationLine } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
 import { SourceLabel } from './word-panel/PhraseDefinition';
-import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/files';
+import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes, type DownloadProgress } from '../../translate/files';
+import { translatePhrase } from '../../phrases/translate-phrase';
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
 import { sheetSaid } from '../announce';
@@ -91,6 +92,7 @@ function megabytes(bytes: number): string {
  */
 export function PhraseTranslation({
   text,
+  sentence = null,
   noun,
   onResize,
   onTranslated,
@@ -105,6 +107,8 @@ export function PhraseTranslation({
   onWorking,
 }: {
   text: string;
+  /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
+  sentence?: string | null;
   noun: 'phrase' | 'sentence';
   onResize(): void;
   onTranslated?(text: string): void;
@@ -212,14 +216,15 @@ export function PhraseTranslation({
     if (downloading) waitFor(NOT_STARTED_MS);
     else waitFor(TRANSLATING_MS, TRANSLATION_TOO_SLOW);
     try {
-      const translated = await translate(text, from, to, (progress, bytes) => {
+      const onProgress: DownloadProgress = (progress, bytes) => {
         const received = bytes?.received ?? 0;
         // Once the files are all here, translating takes what it takes.
         if (progress >= 1) waitFor(TRANSLATING_MS, TRANSLATION_TOO_SLOW);
         else if (downloading && (progress > seen.progress || received > seen.received)) waitFor(STALLED_MS);
         seen = { progress: Math.max(progress, seen.progress), received: Math.max(received, seen.received) };
         if (current()) setState({ kind: 'working', progress: progress < 1 ? progress : null, ...(bytes && progress < 1 && { bytes }) });
-      });
+      };
+      const translated = noun === 'phrase' ? await translatePhrase(text, sentence, from, to, onProgress) : await translate(text, from, to, onProgress);
       if (!current()) return;
       setState({ kind: 'done', text: translated });
       onTranslated?.(translated);

@@ -1,0 +1,49 @@
+/** A phrase's translation read off its sentence's (src/phrases/translate-phrase.ts): Ane, 10 Dec, "Quita de en medio". */
+import { describe, expect, it, vi } from 'vitest';
+
+const SENTENCE = '—Quita de en medio —dijo, golpeando a Harry en las costillas.';
+// As the real es-en model gives it: a space after the quote where the tag was.
+const WHOLE = '“Get out of the way,” he said, hitting Harry on the ribs.';
+const LATER = 'Sin darse cuenta, Marta había dejado el mapa.';
+const LATER_WHOLE = 'Without realizing it, Marta had left the map.';
+
+vi.mock('../src/translate/translator', () => ({
+  translate: vi.fn(async (text: string) =>
+    text === 'Quita de en medio' ? 'Remove from the middle' : text === SENTENCE ? WHOLE : text === 'Sin darse cuenta' ? 'Without realizing it' : text === LATER ? LATER_WHOLE : `[${text}]`,
+  ),
+  translateWord: vi.fn(async (before: string, word: string, after: string) =>
+    before === '—' && word === 'Quita de en medio' && after.startsWith(' —dijo')
+      ? { words: ['Get', 'out', 'of', 'the', 'way'], sentence: '“ Get out of the way,” he said, hitting Harry on the ribs.' }
+      : word === 'Sin darse cuenta'
+        ? { words: ['Without', 'realizing'], sentence: LATER_WHOLE }
+      : word === 'cambia'
+        ? { words: ['changes'], sentence: 'Something else entirely.' }
+        : null,
+  ),
+}));
+
+const { translatePhrase, phraseInSentence } = await import('../src/phrases/translate-phrase');
+
+describe('translatePhrase', () => {
+  it('reads an idiom off its sentence: "Get out of the way", not "Remove from the middle"', async () => {
+    expect(await translatePhrase('Quita de en medio', SENTENCE, 'es', 'en')).toBe('Get out of the way');
+  });
+
+  it('translates the phrase alone with no sentence, or where the engine cannot say', async () => {
+    expect(await translatePhrase('Quita de en medio', null, 'es', 'en')).toBe('Remove from the middle');
+    expect(await translatePhrase('de en medio', 'Está de en medio.', 'es', 'en')).toBe('[de en medio]');
+  });
+
+  it('keeps the phrase alone where the sentence\'s translation has it word for word', async () => {
+    expect(await translatePhrase('Sin darse cuenta', LATER, 'es', 'en')).toBe('Without realizing it');
+  });
+
+  it('does not trust a part read off a translation that marking the phrase changed', async () => {
+    expect(await phraseInSentence('cambia', 'Todo cambia hoy.', 'es', 'en')).toBeNull();
+  });
+
+  it('finds nothing when the phrase is not in the sentence, or is the whole sentence', async () => {
+    expect(await phraseInSentence('por supuesto', 'No lo sé.', 'es', 'en')).toBeNull();
+    expect(await phraseInSentence('Quita de en medio', 'Quita de en medio', 'es', 'en')).toBeNull();
+  });
+});
