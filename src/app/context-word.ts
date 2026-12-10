@@ -9,6 +9,7 @@
 import { signal } from '@preact/signals';
 import { spellingKeyOf } from '../text/word-key';
 import { vocabulary } from '../vocab/vocabulary';
+import { forms } from '../phrases/forms';
 import type { Level } from '../types';
 
 /** The span in focus and the word its level follows there, while that is not the span's usual word. */
@@ -52,4 +53,18 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
   span.dataset.follows = follows;
   paintFollowed(language, span);
   if (earlier?.span !== span || earlier.word !== follows) followedHere.value = { span, word: follows };
+}
+
+/**
+ * A level set on the span in focus while it follows another word here tells how the reader reads this spelling: it
+ * keeps following that word once the panel leaves it, everywhere in the book and after a reload (forms.readAs), so the
+ * mark stays on it. Before (Ane, 10 Dec), "aguanta", whose table lists a rare noun of its own first, wore aguantar's
+ * level only while in focus, and lost its new mark the moment Next word moved on. A spelling whose own word has a
+ * level keeps its own: the reader has read it as that word before.
+ */
+export function keepReadingOf(language: string, span: HTMLElement | null): void {
+  const follows = span?.dataset.follows;
+  const word = span?.dataset.word;
+  if (!follows || !word || vocabulary.level(language, word) !== 0) return;
+  forms.readAs(language, word, follows);
 }
