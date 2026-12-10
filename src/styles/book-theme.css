@@ -1,5 +1,6 @@
 /* The shared joined row (pick one): the chapter end's 6 / 12 / 20 is the same row as everywhere in the app. */
 @import './joined-row.css';
+@import './book-lang-faces.css';
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 @import './iphone-controls.css';

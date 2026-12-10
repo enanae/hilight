@@ -442,7 +442,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **Laptop sizes, five only:** 12, 14, 16, 18, 24.
 - **No other sizes.**
 - **Weights:** 400 and 600. Filled buttons are 600.
-- **Book face per script:** see `design.md`.
+- **Book face per script:** see `design.md`. The book's face follows the text, wherever it is: a title, chapter name or word in the book's language on any screen (a cover, Vocabulary, Sort, a message) is drawn in its script's book face, never in a face of the device's. `--font-book` does this by itself: an element with `lang` sets it to its script's list (`book-lang-faces.css`), and without one it tries Literata, then each script's book face (font check, 10 Dec).
 
 **Why:**
 - 16 sizes were in use (brand round inspector), and readers felt the clash on the word page (iPhone round).
@@ -702,5 +702,4 @@ Still to do, each a settled rule that some screens break:
 | Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
 | Undo | One look everywhere (part 7): the shared components build. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
-| Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |
