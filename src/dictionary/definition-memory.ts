@@ -7,7 +7,8 @@
  * replace lookupWord.
  */
 import { lettersLast } from './letter-names';
-import type { DictionaryEntry } from '../types';
+import { onlyPointsToWords } from './meanings';
+import type { Definition, DictionaryEntry } from '../types';
 import { getDefinition, getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
@@ -69,14 +70,20 @@ function withLettersLast(entry: DictionaryEntry): DictionaryEntry {
   return { ...entry, definitions: lettersLast(entry.definitions), ...(entry.lemmaDefinitions && { lemmaDefinitions: lettersLast(entry.lemmaDefinitions) }) };
 }
 
+/** The entry without lines that only send the reader to its words (meanings.ts), which entries kept before 10 Dec have. */
+function withoutPointersToWords(entry: DictionaryEntry): DictionaryEntry {
+  const kept = (list: Definition[]) => list.filter((d) => !onlyPointsToWords(d.text));
+  return { ...entry, definitions: kept(entry.definitions), ...(entry.lemmaDefinitions && { lemmaDefinitions: kept(entry.lemmaDefinitions) }) };
+}
+
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
     const stored = await storedEntry(language, word, source);
     if (!stored || namesPhraseAsLemma(stored.entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
-    // letter names go last in entries kept before they did.
-    const read = withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry));
+    // letter names go last and lines that only point to the words go, in entries kept before they did.
+    const read = withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry)));
     if (stored.earlier) earlierShape.add(read);
     return read;
   } catch {
