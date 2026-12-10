@@ -33,7 +33,7 @@ export function hasForms(lang: string): boolean {
 }
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, noLevel = null, firstTab, low = false, page = null, onBackToBook, step }: { word: string; marks: boolean; noLevel?: string | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined; step?: PanelStep | null | undefined }) {
+export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, firstTab, low = false, page = null, onBackToBook, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = levelHere(language.value, word);
@@ -45,6 +45,7 @@ export function PanelControls({ word, marks, noLevel = null, firstTab, low = fal
       level={level}
       marks={marks}
       noLevel={noLevel}
+      onStopIgnoring={onStopIgnoring}
       label="Word level"
       ignore={WORD_IGNORE}
       // Unknown puts a word back as it was, a correction: the panel stays on it. Pressed on a word that is already
@@ -94,6 +95,8 @@ export function PanelBand(props: {
   marks: boolean;
   /** Said in the level row's place when the word takes no level (a name, a grammar word). */
   noLevel?: string | null;
+  /** For a word the reader ignored: Stop ignoring, beside the line that says so (it was on the Fix list until 10 Dec). */
+  onStopIgnoring?: (() => void) | null;
   label: string;
   onChoose(level: Level): void;
   before?: ComponentChildren;
@@ -108,7 +111,7 @@ export function PanelBand(props: {
    */
   step?: PanelStep | null | undefined;
 }) {
-  const { level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook, step } = props;
+  const { level, marks, noLevel, onStopIgnoring, label, onChoose, before, ignore, slots, onBackToBook, step } = props;
   const stepping = step !== null && step !== undefined;
   const tabs = stepping ? null : props.tabs;
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
@@ -121,9 +124,21 @@ export function PanelBand(props: {
       {tabs && <PanelTabs names={tabs} slots={slots} />}
       <div class="word-panel-band">
         {!stepping && (
-          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-            <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
-            {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
+          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
+            {/* Out of reach while the word takes no level; the line in their place (and its Stop ignoring) is not. */}
+            <div inert={!marks}>
+              <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
+            </div>
+            {!marks && noLevel && (
+              <p class="word-panel-no-level">
+                {noLevel}
+                {onStopIgnoring && (
+                  <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts="I" onClick={onStopIgnoring}>
+                    Stop ignoring
+                  </button>
+                )}
+              </p>
+            )}
           </div>
         )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line

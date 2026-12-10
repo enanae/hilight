@@ -37,8 +37,11 @@ async function open(span: HTMLElement) {
 /** Define the word, turn to Fix and open one of its tools: the outline (cut or join) or the word it is looked up as. */
 async function fix(span: HTMLElement, tool: 'outline' | 'form' = 'outline') {
   const popup = await open(span);
-  const row = tool === 'outline' ? /^The word is split in the wrong place/ : /^It is looked up as the wrong word/;
-  fireEvent.click(menu(popup).getByRole('button', { name: row }));
+  if (tool === 'outline') fireEvent.click(menu(popup).getByRole('button', { name: /^Word splits/ }));
+  else {
+    fireEvent.click(menu(popup).getByRole('button', { name: /^Definition/ }));
+    fireEvent.click(await within(popup).findByRole('button', { name: /^None fit\? Look it up as another word/ }));
+  }
   return within(popup);
 }
 
@@ -138,10 +141,10 @@ describe('The Fix tab', () => {
     language.value = 'ko';
     const [word] = page('<p><span class="hl-word" data-word="팔다">팔을</span></p>');
     const popup = await fix(word!, 'form');
-    // "Every" keeps the form for every time the word is printed; the tool starts on "Only here".
-    expect(popup.getByRole('button', { name: 'Only here' }).getAttribute('aria-pressed')).toBe('true');
+    // "Every" keeps the form for every time the word is printed; the tool starts on "This sentence".
+    expect(popup.getByRole('button', { name: 'This sentence' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(popup.getByRole('button', { name: /^Every/ }));
-    const field = popup.getByRole<HTMLInputElement>('textbox', { name: /Look it up as|Or another word/ });
+    const field = popup.getByRole<HTMLInputElement>('textbox', { name: /Dictionary form|Or another word/ });
     document.addEventListener('keydown', handleKeydown);
     try {
       fireEvent.keyDown(field, { key: 'v' });
@@ -173,7 +176,7 @@ describe('The Fix tab', () => {
     const popup = await fixList(i!);
     expect(popup.getByRole('button', { name: 'Undo: 대학생이 is split into 대학생 + 이' })).toBeTruthy();
     // Joining with the part before would only undo the split: the undo above is the one offer.
-    fireEvent.click(popup.getByRole('button', { name: /^The word is split in the wrong place/ }));
+    fireEvent.click(popup.getByRole('button', { name: /^Word splits/ }));
     expect(popup.queryByRole('button', { name: /^‹ / })).toBeNull();
   });
 
@@ -194,9 +197,9 @@ describe('The Fix tab', () => {
     clearPopupUndo();
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
-    const rows = menu(next);
-    expect(rows.queryAllByRole('button', { name: /^Ignore/ }).filter((button) => !button.closest('.level-band'))).toEqual([]);
-    fireEvent.click(rows.getByRole('button', { name: /^Stop ignoring/ }));
+    // Stop ignoring stands beside the line that says the word is ignored, where the levels would be (Fix lists it no more).
+    expect(within(next).getByText(/You ignored this word/)).toBeTruthy();
+    fireEvent.click(within(next).getByRole('button', { name: 'Stop ignoring' }));
     expect(corrections.value.en).toBeUndefined();
     expect(popupUndo.value?.message).toBe('Albus is no longer ignored');
   });
@@ -214,7 +217,7 @@ describe('The Fix tab', () => {
     expect(corrections.value.en?.names).toEqual(['Albus']);
   });
 
-  it('offers Ignore beside the levels and on the Fix tab when a definition was found', async () => {
+  it('offers Ignore beside the levels, and not on the Fix tab, when a definition was found', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope, said] = page('<p><span class="hl-word" data-word="hope">Hope</span> <span class="hl-word" data-word="said">said</span></p>');
@@ -225,15 +228,10 @@ describe('The Fix tab', () => {
     const popup = within(dialog);
     await popup.findByText('a wish');
     expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
+    // The Fix tab has Definition and Word splits only: Ignore beside the levels is enough (Ane, 10 Dec).
     const rows = menu(dialog);
-    const name = rows.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;
-    expect(name.getAttribute('aria-keyshortcuts')).toBe('I');
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Forms' }));
-    expect(popup.queryByRole('button', { name: /name/ })).toBeNull();
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Fix' }));
-    const again = popup.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;
-    expect(again.isConnected).toBe(true);
-    fireEvent.click(again);
+    expect(rows.queryAllByRole('button', { name: /^Ignore/ }).filter((button) => !button.closest('.level-band'))).toEqual([]);
+    fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Hope']);
     expect(definition.value).not.toBeNull();
   });

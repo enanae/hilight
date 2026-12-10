@@ -24,8 +24,6 @@ import { reader } from '../../actions';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
-import { useEffect, useState } from 'preact/hooks';
-import { vocabulary } from '../../../vocab/vocabulary';
 
 /** More levels than this and the band takes two rows of three. */
 const ONE_ROW_MOST = 4;
@@ -196,14 +194,4 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
       Ignore
     </button>
   );
-}
-
-/**
- * The chosen level's name at the end of the low panel's button row, and of the word's row on the page it grows into,
- * which follows the word's level as the reader marks it.
- */
-export function LowLevelName({ word, lang }: { word: string; lang: string }) {
-  const [, redraw] = useState(0);
-  useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  return <ChosenLevelName current={vocabulary.level(lang, word)} class="word-panel-low-level" short />;
 }

@@ -202,7 +202,7 @@ export async function popupOnDesktopKeepsClearAsItGrows(ctx) {
     await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card with "house"' });
     await expectPopupClear(page, `the card for a word at ${fraction * 100} % of the height`);
     await page.clickButton('Fix', { within: '.hl-popup' });
-    await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true });
+    await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
     await page.waitFor(() => document.querySelector('.hl-popup .fix-tool'), { message: 'the outline tool open' });
     await expectPopupClear(page, `the card with the Fix tab's outline tool open, for a word at ${fraction * 100} % of the height`);
     // Escape goes back from the tool to the Fix list; a second one closes the card.

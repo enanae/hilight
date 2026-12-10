@@ -35,6 +35,15 @@ export const panelStepBack = signal<{ label: string; name: string; onBack(): voi
 export const fixStep = signal(false);
 
 /**
+ * The definitions were opened from Fix's Definition row: under them, "None fit? Look it up as another word" opens
+ * Fix's dictionary form tool (Ane, 10 Dec: one way in to correct a definition, not two). Cleared with the tab.
+ */
+export const definitionsFromFix = signal(false);
+
+/** The Fix tool to open on next, rather than the Fix list: set by "Look it up as another word" under the definitions. */
+export const fixOpensOn = signal<'form' | null>(null);
+
+/**
  * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
  * step to another word (Previous, Next, a line up or down, a level that moves on): a sheet the reader pulled up for
  * focus stays up while they step, and the buttons just pressed stay under the finger (edge paths, motion finding 5:
@@ -84,6 +93,7 @@ effect(() => {
   if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
   fixStep.value = false;
+  definitionsFromFix.value = false;
   clearHeaderNote();
 });
 
@@ -97,6 +107,7 @@ effect(() => {
   if (word === null || word === tabWord) return;
   tabWord = word;
   fixStep.value = false;
+  definitionsFromFix.value = false;
   if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
 
@@ -135,3 +146,8 @@ export function showRecalled(): void {
   const open = recall.peek();
   if (open) recall.value = { ...open, shown: true };
 }
+
+// Another tab picked: the definitions are no longer the ones Fix opened.
+effect(() => {
+  if (wordTab.value !== 'meanings' && definitionsFromFix.peek()) definitionsFromFix.value = false;
+});
