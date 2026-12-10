@@ -188,6 +188,26 @@ const DESCRIPTION = '.use-with-mention:not(.form-of-definition)';
 /** A reference under the senses ("↑ 1868, A. Brachet, An etymological dictionary …"), which the endpoint lists as one. */
 const REFERENCE = '.mw-reference-text, .mw-cite-backlink';
 
+/** The element holding a whole "[with … ]" usage note around an object tag that carries no template id of its own. */
+function objectBracketAround(el: Element, body: HTMLElement): Element | null {
+  if (!el.matches('.object-usage-tag')) return null;
+  for (let at = el.parentElement; at && at !== body; at = at.parentElement) {
+    const text = (at.textContent ?? '').trim();
+    if (text.startsWith('[') && text.endsWith(']')) return at;
+  }
+  return null;
+}
+
+/** What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a note left without its point. */
+export function withoutEmptyNotes(text: string): string {
+  return text
+    .replace(/\s*\[with\b[^\]]*\(\s*\+?\s*\)[^\]]*\]/gu, '')
+    .replace(/\s*\(\s*\+?\s*\)|\s*\[\s*\]/gu, '')
+    .replace(/\s+([,;.])/gu, '$1')
+    .replace(/[\s,;]+$/u, '')
+    .trim();
+}
+
 /**
  * The labels of a definition, taken out of it: each label element with everything its template made (Parsoid marks a
  * template's output with one `about` id, which takes the brackets and "with" of "[with accusative]" too).
@@ -196,8 +216,11 @@ function takeLabels(body: HTMLElement): string[] {
   const labels: string[] = [];
   for (const el of body.querySelectorAll(LABELS)) {
     if (!el.isConnected) continue;
-    const about = el.getAttribute('about');
-    const own = about ? [...body.querySelectorAll('[about]')].filter((part) => part.getAttribute('about') === about) : [el];
+    // {{+obj}} nested inside another element's output ("[with de (+ infinitive) ‘to do something’]", tratar) marks only
+    // its tag: the whole bracket goes, not just "infinitive", which left "[with de (+ ) …]" (Ane, 10 Dec).
+    const wrapper = el.getAttribute('about') ? null : objectBracketAround(el, body);
+    const about = (wrapper ?? el).getAttribute('about');
+    const own = about ? [...body.querySelectorAll('[about]')].filter((part) => part.getAttribute('about') === about) : [wrapper ?? el];
     const text = bare(own.map((part) => part.textContent ?? '').join('').replace(/^[\s([]+|[\s)\]]+$/gu, ''));
     if (text) labels.push(text);
     for (const part of own) part.remove();
@@ -257,7 +280,7 @@ function readDefinition(html: string): Line {
   // Over nested senses, a description alone is their heading, not a definition of its own.
   const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
   const link = formOfLink(body);
-  let text = reference || heading ? '' : (body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim();
+  let text = reference || heading ? '' : withoutEmptyNotes((body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim());
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
