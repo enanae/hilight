@@ -115,3 +115,37 @@ export async function laptopPreviousGoesBackToTheCardBefore(ctx) {
   await startPractice(page, ctx);
   await previousGoesBack(page);
 }
+
+/**
+ * Alone at a session's end, ‹ said nothing to a beginner (walkthrough, 10 Dec): it names the card it goes back to,
+ * "Back to hablar", from the place where ‹ stood on every card, and takes the reader back to that card.
+ */
+export async function phoneLonePreviousAtTheEndNamesItsCard(ctx) {
+  const page = await ctx.newPage();
+  await startPractice(page, ctx);
+  let last = null;
+  let onCard = null;
+  for (let i = 0; i < 12; i++) {
+    const kind = await page.waitFor(() => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-choice:not(:disabled), .practice-show') ? 'card' : null), { message: 'a card or the end' });
+    if (kind === 'end') break;
+    onCard = (await bandOfTheCard(page)).previous;
+    last = await answer(page);
+  }
+  await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end' });
+  const end = await page.evaluate(() => {
+    const b = document.querySelector('.practice-end-actions .practice-prev');
+    const r = b?.getBoundingClientRect();
+    return b && { text: b.textContent.trim(), alone: document.querySelector('.practice-end-actions .btn-primary') === null, left: Math.round(r.left), bottom: Math.round(r.bottom) };
+  });
+  assert.ok(end, 'Previous at the end');
+  if (end.alone) {
+    assert.ok(last, 'the last card had a word');
+    assert.equal(end.text, `Back to ${last}`, 'it names the card it goes back to');
+    assert.deepEqual({ left: end.left, bottom: end.bottom }, { left: onCard.left, bottom: onCard.bottom }, 'it starts where ‹ stood on the cards');
+    await shot(page, 'end-named-previous');
+    await page.clickButton(`Back to ${last}`, { within: '.practice', partial: true });
+    await page.waitFor((w) => document.querySelector('.practice-card .practice-word')?.textContent === w, { message: 'back on that card' }, last);
+  } else assert.equal(end.text, '', 'beside a main button it stays a short ‹');
+}
+
+const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
