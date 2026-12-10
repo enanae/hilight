@@ -46,11 +46,18 @@ export function sensesOf(entry: DictionaryEntry): Definition[] {
 }
 
 /** The round button after the definition that opens the sheet (PD1). */
-export function DefinitionCheckButton({ onOpen }: { onOpen(): void }): JSX.Element {
+/**
+ * `later`: the button is not offered yet (a Recognise card before its pick, where the definitions would give the answer
+ * away), but its room is kept, so that nothing on the card moves when it comes (Ane, 10 Dec).
+ */
+export function DefinitionCheckButton({ onOpen, later = false }: { onOpen(): void; later?: boolean }): JSX.Element {
   return (
     <button
       type="button"
-      class="practice-check-button"
+      class={later ? 'practice-check-button practice-check-later' : 'practice-check-button'}
+      aria-hidden={later ? 'true' : undefined}
+      tabIndex={later ? -1 : undefined}
+      disabled={later}
       aria-label="Check or fix the definition"
       title="Check or fix the definition (F)"
       aria-keyshortcuts="F"

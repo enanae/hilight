@@ -8,8 +8,9 @@
  * - Choose (story CH2): the meaning, the sentence with the word blanked, and
  *   three words in the same form to pick from; a pick drops the right word
  *   into the blank, and Next goes on.
- * - Produce: the meaning, and the sentence with the word blanked; a tap fills
- *   the blank.
+ * - Produce: the meaning, and the sentence with the word blanked, the blank
+ *   naming the form it asks for ("nosotros · present"); a tap fills the blank,
+ *   and the answer shows that form in its tense or grid.
  *
  * The card's main button sits at the bottom of the dialog on every card (Show
  * the definition, then Did not know and Knew it; or Next), so that it stays
@@ -28,7 +29,7 @@ import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { shortMeaning } from '../../../practice/choices';
+import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
 import type { Level, LookupResult } from '../../../types';
@@ -50,6 +51,8 @@ import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
+import { useAskedForm } from './use-asked-form';
+import { FormCard } from '../word-panel/FormCard';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -182,7 +185,8 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
               onClick={() => pick(choice)}
             >
               <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
-              {picked !== null && choice === right && <span aria-label="right"> ✓</span>}
+              {/* The outline shows the right one; no tick beside it (Ane, 10 Dec). Said to a screen reader. */}
+              {picked !== null && choice === right && <span class="visually-hidden"> (right)</span>}
             </button>
           ))}
         </div>
@@ -329,17 +333,20 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // The reader's own note on the word comes with the answer (R23 nina-4, jiwoo-10: "nonna = grandmother" was written,
   // and the card said only "No definition found."): in place of a definition when there is none, else under it.
   const note = useWordNote(lang, word);
+  // At Produce the gap says which form it asks for, and the answer shows that form in its table (Ane, 10 Dec).
+  const askedForm = useAskedForm(lang, word, step === PRODUCE ? sentence : null, result?.ok ? result.entry : null);
   // F presses the card's Check or fix the definition button, where the card shows one (PD1).
   useCardKeys((key) => {
     if (key !== 'f' && key !== 'F') return false;
-    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button');
+    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
     button?.click();
     return button !== null;
   });
   /** The button that opens the Definitions sheet for the card's definition, as the card shows it now (PD1, PD2). */
-  const checkButton = (wordHidden: boolean, answersShown: boolean) =>
+  const checkButton = (wordHidden: boolean, answersShown: boolean, later = false) =>
     result?.ok && (
       <DefinitionCheckButton
+        later={later}
         onOpen={() => openDefinitionCheck({ lang, word, entry: result.entry, sentence, wordHidden, answersShown, onPick: props.onPickDefinition })}
       />
     );
@@ -382,7 +389,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
     ) : (
       <p class="practice-note">No definition found.</p>
     );
-  const inSentence = (blank: boolean) => sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} />;
+  const inSentence = (blank: boolean) =>
+    sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />;
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (
@@ -392,7 +400,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {label}
             <div class="practice-meaning-row">
               <Headword word={word} level={level} lang={lang} reading={reading} />
-              {picked && checkButton(false, true)}
+              {/* There before the pick, its room kept and nothing shown, so the card stays still when it comes. */}
+              {checkButton(false, true, !picked)}
             </div>
             {inSentence(false)}
           </>
@@ -416,7 +425,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
-    const meaning = <p class="practice-choose-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
+    const meaning = <p class="practice-choose-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>;
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
@@ -451,7 +460,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
+              <p class="practice-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>
               {checkButton(!shown, false)}
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}
@@ -464,6 +473,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
             {parts}
+            {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
+            {askedForm && (
+              <div class="practice-form-card">
+                <FormCard found={askedForm.found} printed={askedForm.printed} lang={lang} />
+              </div>
+            )}
           </>
         }
       />

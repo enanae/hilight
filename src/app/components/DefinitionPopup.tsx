@@ -59,7 +59,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
-import { leaveAfterRemoval, stopLeaving } from '../../motion';
+import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
@@ -227,6 +227,8 @@ export function DefinitionPopup() {
 
   /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
   const ownScroll = useRef<HTMLElement | null>(null);
+  /** Stops the book's own scroll on its way (reveal), where it has got to. */
+  const stopScrolling = useRef<() => void>(() => {});
 
   /**
    * The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low.
@@ -428,19 +430,24 @@ export function DefinitionPopup() {
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
     ownScroll.current = scroller;
+    stopScrolling.current();
+    let stop = () => {};
+    // The reader's own wheel or finger takes over from the scroll.
+    const cancel = () => {
+      stop();
+      for (const name of ['wheel', 'touchstart'] as const) scroller.removeEventListener(name, done);
+    };
     const done = () => {
-      clearTimeout(timer);
-      for (const name of ['scrollend', 'wheel', 'touchstart'] as const) scroller.removeEventListener(name, done);
+      cancel();
       if (ownScroll.current !== scroller) return;
       ownScroll.current = null;
       latestPlace.current();
     };
-    // The scroll ends with scrollend; a browser without it, by the timer.
-    const timer = setTimeout(done, 1000);
-    for (const name of ['scrollend', 'wheel', 'touchstart'] as const) scroller.addEventListener(name, done, { passive: true });
-    // At once, not smoothly: stepping from word to word must answer in the same frame (story R9, Ane 3 Dec), and a
-    // glide of a few hundred milliseconds reads as lag.
-    scroller.scrollBy({ top: delta, behavior: 'auto' });
+    for (const name of ['wheel', 'touchstart'] as const) scroller.addEventListener(name, done, { passive: true });
+    stopScrolling.current = cancel;
+    // Smoothly, so that the reader sees the text move up out from under the panel, or on to the next word, and where
+    // it went (Ane, 10 Dec). It starts in the next frame and moves most at first, so stepping still answers at once.
+    stop = scrollBySmoothly(scroller, delta, done);
   };
   /** The height of the message line standing on the sheet's top edge, 0 when there is none. */
   const messageLineHeight = (): number => element.current?.querySelector<HTMLElement>(':scope > .panel-message-line')?.getBoundingClientRect().height ?? 0;
@@ -452,8 +459,11 @@ export function DefinitionPopup() {
     const room = roomBetweenBars(visibleArea());
     if (word.top >= room.top + END_DOT_ROOM_PX && word.bottom <= room.bottom) return;
     ownScroll.current = scroller;
-    scroller.scrollBy({ top: word.top + word.height / 2 - (room.top + room.bottom) / 2, behavior: 'auto' });
-    ownScroll.current = null;
+    stopScrolling.current();
+    // Smoothly, as the phone's book moves for its sheet (reveal).
+    stopScrolling.current = scrollBySmoothly(scroller, word.top + word.height / 2 - (room.top + room.bottom) / 2, () => {
+      if (ownScroll.current === scroller) ownScroll.current = null;
+    });
   };
   /** A control that had focus and was replaced (Try again, N more forms, a Fix tool) hands focus to the popup. */
   const keepFocus = () => {
@@ -494,6 +504,7 @@ export function DefinitionPopup() {
   useEffect(() => {
     if (!surface) cardBeside.value = null;
   }, [surface === null]);
+  useEffect(() => () => stopScrolling.current(), []);
   useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
   // A message appearing above the sheet (a level just set, with its Undo) must not cover the word: the text moves
@@ -602,6 +613,18 @@ export function DefinitionPopup() {
   };
   const latestMeasure = useRef(measureDrawn);
   latestMeasure.current = measureDrawn;
+  /** The sheet at rest, drawn for this word, grew by itself: the word is kept clear of it as drawn now. */
+  const keepWordClear = () => {
+    const el = element.current;
+    if (!el || !placement?.sheet || 'settling' in el.dataset || isPage(sheetHeight) || pose || noting || placement.overKeyboard) return;
+    if (drawnFor.current !== surface?.anchor) return;
+    reveal();
+  };
+  const latestKeepClear = useRef(keepWordClear);
+  latestKeepClear.current = keepWordClear;
+  // Whatever grows the sheet (a sentence's translation, a longer definition arriving, a note), it is measured again
+  // and the word kept clear above it: the word and its line stay in view while the panel is open (Ane, 10 Dec). Not
+  // every growth renders this component (Translate the sentence grows the line inside it), so its size is watched.
   // A change of height animated from where it started.
   useLayoutEffect(() => {
     const el = element.current;
@@ -783,8 +806,11 @@ export function DefinitionPopup() {
   // A card grows for its Fix and Forms tabs (fixGrowth): placed again when what the tab shows changes (a tool opens). So does the
   // page a phone's low word panel grew into, which is as tall as what its tab holds (keptPage): a family or a
   // definition that arrives after the tab opened grows it.
+  // And the low panel, grown by what came into its line (a sentence's translation) with no render here: the word and its
+  // line are kept in view above it (Ane, 10 Dec).
   useMoreBelow(body, () => {
     if (asSheet() ? lowFits && isPage(sheetHeight) && !lowShown : (wordTab.peek() === 'fix' || wordTab.peek() === 'forms')) latestPlace.current();
+    else if (asSheet() && lowShown) latestKeepClear.current();
   });
 
   useOfflineNotice();
@@ -1085,6 +1111,11 @@ function WordPanelBody(props: {
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   // On the page that grew from the low panel, the way to the same parts on its Family tab (root cause 5).
   const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
+  // The parts button comes once the family file has answered, after the page took its height: the page grows for it,
+  // as for anything else that arrives late (its body's height does not change, only what it holds).
+  useEffect(() => {
+    if (pageParts) onResize();
+  }, [pageParts]);
   if (low) {
     const sense = senses[here] ?? null;
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
@@ -1403,7 +1434,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
 }
 
 /** The name the word panel's leaving copy is kept under (motion.ts). */
-const LEAVING_PANEL = 'word-panel';
+const LEAVING_PANEL = WORD_PANEL;
 
 /**
  * The phone's word panel, closed by any way but a drag (which already sends it off, settleSheet), sinks away down

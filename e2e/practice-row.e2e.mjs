@@ -50,8 +50,8 @@ const rowNow = (page) =>
       rowHeight: box.height,
       // One line: every dot's middle on the row's middle.
       oneLine: tops.every((t) => Math.abs(t - (box.top + box.height / 2)) < 2),
-      // Every card in the row, or, when even the smallest dots cannot hold them, the cards to come fading out at the row's end.
-      lastInside: last ? last.left < box.right || row.querySelector('.practice-run.ahead')?.hasAttribute('data-cut') === true : true,
+      // Every card in the row: when even the smallest dots cannot hold them, the cards to come become one bar inside it.
+      lastInside: last ? last.right <= box.right + 1 : true,
       name: now?.querySelector('.practice-step')?.textContent ?? null,
       nameInsideNow: now ? now.contains(now.querySelector('.practice-dot.now')) : false,
       namesOnCard: document.querySelectorAll('.practice-card .practice-step').length,

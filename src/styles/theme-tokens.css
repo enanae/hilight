@@ -130,6 +130,10 @@
      round 3 done wide, 9 Dec: Ane found the 0.2 s chapter turn too quick to notice). Never waited on: the text is there
      at once and readable throughout. */
   --dur-notice: 0.8s;
+  /* The book scrolling by itself: to make room for the word panel, or to the next word as the reader steps (Ane, 10 Dec:
+     "a scrolling transition when the text moves"). Long enough to see the text go and where it went; it starts at
+     once on --ease-arrive, so the reader never waits on it (scrollBySmoothly in motion.ts). */
+  --dur-scroll: 0.45s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */

@@ -35,7 +35,7 @@ const OLD: Record<string, number> = {
   'known-share.css': 2,
   'message-line.css': 2,
   'practice.css': 10,
-  'reading-screen.css': 23,
+  'reading-screen.css': 22,
   'settings-book.css': 40,
   'sort.css': 18,
   'start-screen.css': 14,

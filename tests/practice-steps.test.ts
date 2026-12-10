@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
-import { shortMeaning, threeChoices } from '../src/practice/choices';
+import { shortMeaning, wholeMeaning, threeChoices } from '../src/practice/choices';
 import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
 
@@ -127,11 +127,11 @@ describe('the next pages: nextPages and chapterPages are the one span the warm-u
 });
 
 describe('choices at Recognise', () => {
-  it('a short meaning: the first sense up to a semicolon, cut at a word when long', () => {
+  it('a short meaning: the first sense up to a semicolon, never cut in the middle', () => {
     expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house; home' }] })).toBe('house');
-    const long = shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a '.repeat(60) + 'end' }] })!;
-    expect(long.length).toBeLessThanOrEqual(81);
-    expect(long.endsWith('…')).toBe(true);
+    const text = 'to do, perform, execute, carry out (in Latin America sometimes with dative of the person, to make someone do)';
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] })).toBe(text);
+    expect(wholeMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] })).toBe(`${text}; to cause`);
     expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'plural of y', formOf: true }] })).toBeNull();
   });
 

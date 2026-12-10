@@ -82,7 +82,9 @@ export async function chooseOnAPhone(ctx) {
   });
   assert.equal(looks.line, 'line-through');
   assert.equal(looks.opacity, '1', 'a wrong pick is not greyed out');
-  assert.match(looks.right, /hablaba ✓/);
+  // The outline shows the right word, with no tick beside it (Ane, 10 Dec).
+  assert.match(looks.right, /hablaba/);
+  assert.doesNotMatch(looks.right, /✓/);
   assert.equal(await sentence(page), 'Su hermano Tomás hablaba poco.');
   await shot(page, 'phone-3b-wrong');
 

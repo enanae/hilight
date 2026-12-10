@@ -220,13 +220,29 @@ function readDefinition(html: string): Line {
   const labels = takeLabels(body);
   // Over nested senses, a description alone is their heading, not a definition of its own.
   const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
-  const link = body.querySelector('.form-of-definition-link a');
+  const link = formOfLink(body);
   let text = reference || heading ? '' : (body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim();
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
   const describes = !formOf && text !== '' && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim() === text);
   return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels, qualified, describes };
+}
+
+/**
+ * The link to the word a form-of line names: the first link that follows "of" ("plural of casa", "contraction of à +
+ * le"), else the first link. A Spanish verb used only with its pronoun names that phrase first: "only used in me
+ * escabullía, first-person singular imperfect indicative of escabullirse" is a form of escabullirse, not of the pronoun
+ * me (Ane, 10 Dec 2026: escabullía showed "me · me").
+ */
+function formOfLink(body: HTMLElement): Element | null {
+  const links = [...body.querySelectorAll('.form-of-definition-link a')];
+  const said = (body.textContent ?? '').replace(/\s+/g, ' ');
+  const named = links.find((link) => {
+    const word = link.textContent?.trim();
+    return word ? new RegExp(`\\bof ${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}])`, 'u').test(said) : false;
+  });
+  return named ?? links[0] ?? null;
 }
 
 /** Whether every bracket in the text is closed after it is opened. */

@@ -9,7 +9,8 @@ import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 
 /** Finds a card's example sentence, at once or later; null when there is none. */
-export type FindSentence = (word: string, lang: string, signal: AbortSignal) => string | null | Promise<string | null>;
+/** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
+export type FindSentence = (word: string, lang: string, signal: AbortSignal, warmUpTo?: number) => string | null | Promise<string | null>;
 
 /** The example sentence for the card's word, once found; null while looking, or when none is found. */
 export function useCardSentence(word: string, lang: string, find: FindSentence): string | null {
@@ -28,17 +29,18 @@ export function useCardSentence(word: string, lang: string, find: FindSentence):
 /**
  * The sentence with the word (in any form that shows its level) in its level's mark, as on the page, answering
  * tap and hold as there (design rule 8); or blanked out while it is the answer. `printed`: the one form that is the
- * answer, as printed (Choose), in place of every form of the word.
+ * answer, as printed (Choose), in place of every form of the word. `hint`: the form the gap asks for, shown in it.
  */
-export function CardSentence({ text, word, lang, level, blank, printed }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string }) {
+export function CardSentence({ text, word, lang, level, blank, printed, hint }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string; hint?: string | undefined }) {
   const isAnswer = (token: ReturnType<typeof tokenize>[number]) => token.isWord && (printed !== undefined ? token.text === printed : standsFor(wordKey(token, lang), word, lang));
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {tokenize(text, lang).map((token, i) =>
         isAnswer(token) ? (
           blank ? (
-            <span key={i} class="practice-blank" aria-label="missing word">
-              ___
+            // The gap says which form it asks for, as a worksheet does (Produce, Ane 10 Dec): "nosotros · present".
+            <span key={i} class={'practice-blank' + (hint ? ' practice-blank-hinted' : '')} aria-label={hint ? `missing word, ${hint}` : 'missing word'}>
+              {hint ? <span class="practice-blank-hint" aria-hidden="true">{hint}</span> : '___'}
             </span>
           ) : (
             <mark key={i} class="practice-mark">
