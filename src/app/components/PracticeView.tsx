@@ -41,7 +41,8 @@ import { forgetPick, pickedSense, pickSense } from '../sense-picks';
 import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
-import { bookWords, cardSentence } from '../card-sentence';
+import { bookWords, cardSentence, formIn, formsMet } from '../card-sentence';
+import { nextForm, withFormAnswer, type FormMet } from '../../practice/form-rotation';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { isRightToLeft } from '../../text/script';
@@ -66,6 +67,8 @@ interface Props {
   sentenceFor?: FindSentence;
   /** The open book's words, for Choose's options (src/app/card-sentence.ts), injectable for tests. */
   bookWordsFor?: (language: string) => Promise<readonly string[]>;
+  /** The forms of a word met in the chapters read, for Produce's rotating forms (src/app/card-sentence.ts), injectable for tests. */
+  formsFor?: (word: string, language: string, warmUpTo?: number) => Promise<readonly FormMet[]>;
 }
 
 /** A session under way, and what the end screen needs from it. */
@@ -110,7 +113,7 @@ const MORE_SIZE = 5;
 /** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
 const FIT_WAIT_MS = 1500;
 
-export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords }: Props) {
+export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords, formsFor = formsMet }: Props) {
   const lang = language.value;
   const config = levels.value;
   vocabularyVersion.value;
@@ -134,6 +137,32 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const warmUpTo = useRef<number | undefined>(undefined);
   /** A card's sentence: from the pages read, or a warm-up's pages, never from further on (Ane, 10 Dec). */
   const findSentence: FindSentence = (word, language, signal) => sentenceFor(word, language, signal, warmUpTo.current);
+  // Each word's Produce sentence this session, and the form of the word it asks for (form-rotation.ts): chosen once,
+  // so that a card shown again in the session asks for the same form.
+  const produceSentences = useRef(new Map<string, Promise<string | null>>());
+  const askedForms = useRef(new Map<string, string>());
+  /**
+   * A Produce card's sentence: once the word has been answered right at Produce, a sentence with the form its turn has
+   * come for, among the forms met in the chapters read (Ane, 10 Dec); before that, the card's usual sentence.
+   */
+  const findProduceSentence: FindSentence = (word, language) => {
+    const kept = produceSentences.current.get(word);
+    if (kept) return kept;
+    // Not tied to one card's search: the choice is kept for the session, whatever happens to the card that asked.
+    const signal = new AbortController().signal;
+    const record = records(language)[vocabulary.levelWord(language, word)];
+    const chosen = formsFor(word, language, warmUpTo.current)
+      .catch(() => [])
+      .then(async (met) => {
+        const next = nextForm(met, record);
+        const sentence = next ? next.sentence : await Promise.resolve(sentenceFor(word, language, signal, warmUpTo.current)).catch(() => null);
+        const form = next?.form ?? (sentence && formIn(sentence, word, language));
+        if (form) askedForms.current.set(word, form);
+        return sentence;
+      });
+    produceSentences.current.set(word, chosen);
+    return chosen;
+  };
   /** Words whose picked definition waits for their card to move on (pickDefinition). */
   const heldPicks = useRef(new Set<string>());
   const pool = useRef<ClassedOption[]>([]);
@@ -262,6 +291,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (phrases.size > 0) prune(lang, phrases, PHRASE_PRACTICE_KEY);
     lookups.current.clear();
     forgetChooseCards();
+    produceSentences.current.clear();
+    askedForms.current.clear();
     setUndos([]);
     warmUpTo.current = chosen === 'ahead' && ahead ? ahead.sectionIndex : undefined;
     // "All due" takes the items due, never those not practised yet (R22 lucia-1); a number takes that many.
@@ -282,6 +313,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     setPaused(null);
     lookups.current.clear();
     forgetChooseCards();
+    produceSentences.current.clear();
+    askedForms.current.clear();
     setUndos([]);
     warmUpTo.current = kept.source === 'ahead' && ahead ? ahead.sectionIndex : undefined;
     setRun({
@@ -539,7 +572,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       const target = id ?? vocabulary.levelWord(lang, item);
       const key = id !== null ? PHRASE_PRACTICE_KEY : undefined;
       const before = records(lang, key)[target];
-      const after = answerAtStep(before, correct, now(), next, level, passed);
+      const answered = answerAtStep(before, correct, now(), next, level, passed);
+      // A word's answer at Produce is kept for the form it asked for, which picks the next form (form-rotation.ts).
+      const form = id === null && shownStep === PRODUCE ? askedForms.current.get(item) : undefined;
+      const after = form ? withFormAnswer(answered, before, form, correct) : answered;
       // The answer moves the level (Ane, 10 Dec), and the record keeps the step under the new level.
       const to = practiceMovesLevels.peek() ? levelAfterAnswer(config, starts, level, next, correct, passed && readyForKnown(after)) : null;
       saveRecord(lang, target, to === null ? after : { ...after, level: to }, key);
@@ -757,7 +793,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         choices={shown.choices}
         right={shown.right}
         choose={shown.choose ?? null}
-        findSentence={findSentence}
+        findSentence={shown.step === PRODUCE ? findProduceSentence : findSentence}
         languageName={languageName(lang)}
         labelled={withPhraseCards(current)}
         onAnswer={grade}

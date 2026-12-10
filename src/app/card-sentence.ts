@@ -27,6 +27,8 @@ import { reader } from './actions';
 import { lastEncounter } from './encounters';
 import { exampleAround } from './sentence';
 import { sortedIn } from './sort';
+import { tokenize, wordKey } from '../text/tokenizer';
+import type { FormMet } from '../practice/form-rotation';
 
 /**
  * The sentence for a card: found at once when it can be, else by reading the open book up to the section open now,
@@ -162,4 +164,40 @@ function sentenceAfter(examples: Map<string, SectionExample[]>, word: string, la
     if (example && (!nearest || example.section < nearest.section)) nearest = example;
   }
   return nearest?.sentence ?? null;
+}
+
+/**
+ * The forms of the word met in the chapters read, each with its sentence (for Produce's rotating forms,
+ * form-rotation.ts): from the open book's scan, each form's nearest sentence up to the section open now, else, for a
+ * warm-up, up to its pages; a form's last looked-up sentence goes before the book's. More recent: a higher `recency`.
+ * Empty when no book is open.
+ */
+export async function formsMet(word: string, language: string, warmUpTo?: number): Promise<FormMet[]> {
+  const book = reader.book.peek();
+  if (!book) return [];
+  const { examples } = await examplesOf(book, language);
+  const isWord = (key: string) => standsFor(key, word, language);
+  const limits = [reader.sectionIndex.peek(), ...(warmUpTo === undefined ? [] : [warmUpTo])];
+  for (const upTo of limits) {
+    const met: FormMet[] = [];
+    for (const [form, found] of examples) {
+      if (!isWord(form)) continue;
+      const example = lastUpTo(found, upTo);
+      if (!example) continue;
+      const encounter = lastEncounter(language, form);
+      const looked = encounter && isGoodExample(encounter.sentence, language) && formIn(encounter.sentence, word, language) === form ? encounter.sentence : null;
+      const sentence = looked ?? example.sentence;
+      // The card asks for the sentence's first form of the word (use-asked-form.ts): it must be this one.
+      if (formIn(sentence, word, language) !== form) continue;
+      met.push({ form, sentence: clipAroundWord(sentence, language, (key) => key === form), recency: example.section });
+    }
+    if (met.length > 0) return met;
+  }
+  return [];
+}
+
+/** The form of the word a sentence has (its first), as a word key spells it; null when it has none. */
+export function formIn(sentence: string, word: string, language: string): string | null {
+  const token = tokenize(sentence, language).find((t) => t.isWord && standsFor(wordKey(t, language), word, language));
+  return token ? wordKey(token, language) : null;
 }

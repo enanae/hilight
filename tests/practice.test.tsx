@@ -359,7 +359,24 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-sentence')?.textContent).toContain('La casa es grande.');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeNull();
     await answer(false);
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 2, level: 1, answers: 'm' });
+    // The answer is kept for the form the card asked for too, which picks the next one (form-rotation.ts).
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 2, level: 1, answers: 'm', forms: { casa: 'm' }, lastForm: 'casa' });
+  });
+
+  it('Produce asks for another form met in the chapters read, once a form was answered right (Ane, 10 Dec)', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1, forms: { casa: 'r' }, lastForm: 'casa' });
+    const formsFor = vi.fn(async () => [
+      { form: 'casa', sentence: 'La casa es grande.', recency: 2 },
+      { form: 'casas', sentence: 'Las casas son blancas.', recency: 1 },
+    ]);
+    await open({ sentenceFor: (word) => `La ${word} es grande.`, formsFor });
+    await start();
+    await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toContain('son blancas'));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the word' })));
+    expect(document.querySelector('.practice-sentence')?.textContent).toBe('Las casas son blancas.');
+    await answer(true);
+    expect(records('es').casa).toMatchObject({ forms: { casa: 'r', casas: 'r' }, lastForm: 'casas' });
   });
 
   it('1 on a card not yet turned over shows its meaning first, and grades nothing (FS6, GP4)', async () => {
