@@ -5,7 +5,7 @@ import { isListLike, isVocabulary, normalizeWord, sentenceBounds, splitSentences
 import type { Book } from '../types';
 import type { SectionWords } from '../pile/scan';
 import { browserYield } from '../reader/slices';
-import { isGoodExample, tidyExample } from '../text/examples';
+import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
 const MIN_EXAMPLE_WORDS = 2;
@@ -216,12 +216,20 @@ export async function findExamplesWhere(
   return examples;
 }
 
+/** A word's example sentence and the section it is in. */
+export interface SectionExample {
+  section: number;
+  sentence: string;
+}
+
 /**
- * The first example sentence (see findExamples) of each word in the book, by
- * word key, read in one pass. Stops early, with what it found so far, when aborted.
+ * The first example sentence (see findExamples) of each word in each section of the book, by word key, the sections
+ * in reading order, read in one pass: a card takes the one from the pages the reader has read (card-sentence.ts). A
+ * sentence where the word stands only in a name ("Nick Casi Decapitado") is no example of it. Stops early, with what it
+ * found so far, when aborted.
  */
-export async function firstExamples(book: Book, language: string, signal?: AbortSignal): Promise<Map<string, string>> {
-  const examples = new Map<string, string>();
+export async function examplesBySection(book: Book, language: string, signal?: AbortSignal): Promise<Map<string, SectionExample[]>> {
+  const examples = new Map<string, SectionExample[]>();
   for (let i = 0; i < book.sectionCount; i++) {
     if (signal?.aborted) break;
     const blocks = await book.textBlocks(i).catch(() => []);
@@ -232,7 +240,12 @@ export async function firstExamples(book: Book, language: string, signal?: Abort
         // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
         if (!isGoodExample(sentence, language)) continue;
         const example = tidyExample(sentence);
-        for (const word of wordsOf(sentence, language)) if (!examples.has(word)) examples.set(word, example);
+        for (const [word, use] of keysOfSentence(sentence, language)) {
+          if (use.onlyInNames) continue;
+          const found = examples.get(word);
+          if (!found) examples.set(word, [{ section: i, sentence: example }]);
+          else if (found.at(-1)!.section !== i) found.push({ section: i, sentence: example });
+        }
       }
     }
   }
