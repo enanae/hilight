@@ -373,6 +373,34 @@ export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
 }
 
+export async function aNounHasItsArticleFromTheFirstFrame(ctx) {
+  // Ane, 10 Dec: "for nouns there's a lag before the article is added". The form tables on the device know a noun's
+  // gender, so its article stands before it from the first frame the word is drawn, and the word never moves.
+  const page = await ctx.newPage({ formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => performance.getEntriesByType('resource').some((r) => r.name.includes('paradigms.es')), { message: 'the Spanish tables are fetched ahead', timeout: 15000 });
+  await wait(page, 1500);
+  await page.evaluate(() => {
+    window.__frames = [];
+    const look = () => {
+      const word = window.__e2e.popup()?.querySelector('.word-panel-low-word');
+      if (word) {
+        const article = window.__e2e.popup().querySelector('.word-panel-low-article');
+        window.__frames.push({ left: Math.round(word.getBoundingClientRect().left), article: article?.textContent ?? null });
+      }
+      if (window.__frames.length < 90) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await tapWord(page, 'casa', 0);
+  await wait(page, 1200);
+  const frames = await page.evaluate(() => window.__frames);
+  assert.ok(frames.length > 10, `the line was drawn (${frames.length} frames)`);
+  assert.deepEqual([...new Set(frames.map((f) => f.article))], ['la'], 'la before casa in every frame');
+  assert.equal(new Set(frames.map((f) => f.left)).size, 1, `the word never moves (${[...new Set(frames.map((f) => f.left))].join(', ')})`);
+}
+
 export async function openInVocabularyOpensTheWordPageWithItsFamily(ctx) {
   // Ane, 10 Dec: everything the old pulled-up panel held is on the word's page in Vocabulary.
   const page = await openCasa(ctx);
@@ -515,8 +543,8 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
 }
 
 // Ane, 10 Dec ("poniéndose", "poner"): a long word with its dictionary form left the definition a narrow column, three
-// lines deep and cut, with the width under it empty. The definition goes beside the word only while it gets at least
-// half the row; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
+// lines deep and cut, with the width under it empty. The definition goes beside the word only when it fits there on
+// one line; otherwise it takes a line of its own at full width. The text is swapped in place: what is checked is
 // the layout, at 390 and 320 px.
 export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
   const LONG = 'to put (cause to assume a specified state), to set (a table), to turn on (a device)';
@@ -545,6 +573,10 @@ export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
     near(long.width, long.rowWidth, `${width} px: and takes the whole row`);
     assert.ok(long.top >= long.wordBottom - 1, `${width} px: under the word`);
     assert.equal(long.cut, false, `${width} px: shown in full`);
+    // A short phrase with a definition that would wrap beside it (Ane, 10 Dec, "Sin embargo"): under it too.
+    const phrase = await shape('Sin embargo', '', 'however, notwithstanding, nevertheless, in spite of, nonetheless');
+    near(phrase.left, phrase.rowLeft, `${width} px: a definition that does not fit on one line beside goes under`);
+    near(phrase.width, phrase.rowWidth, `${width} px: at full width`);
     const short = await shape('casa', '', 'house');
     assert.ok(short.left > short.rowLeft + 40, `${width} px: a short word keeps its definition beside it`);
     await page.close();

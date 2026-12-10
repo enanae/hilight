@@ -226,13 +226,20 @@ export interface SectionExample {
  * The first example sentence (see findExamples) of each word in each section of the book, by word key, the sections
  * in reading order, read in one pass: a card takes the one from the pages the reader has read (card-sentence.ts). A
  * sentence where the word stands only in a name ("Nick Casi Decapitado") is no example of it. Stops early, with what it
- * found so far, when aborted.
+ * found so far, when aborted. A section that can't be read is tried once more, then passed over and its index put in
+ * `unread` (Ane, 10 Dec: a word met in other chapters was said to be nowhere in the book).
  */
-export async function examplesBySection(book: Book, language: string, signal?: AbortSignal): Promise<Map<string, SectionExample[]>> {
+export async function examplesBySection(book: Book, language: string, signal?: AbortSignal, unread?: number[]): Promise<Map<string, SectionExample[]>> {
   const examples = new Map<string, SectionExample[]>();
   for (let i = 0; i < book.sectionCount; i++) {
     if (signal?.aborted) break;
-    const blocks = await book.textBlocks(i).catch(() => []);
+    const blocks = await book
+      .textBlocks(i)
+      .catch(() => book.textBlocks(i))
+      .catch(() => {
+        unread?.push(i);
+        return [];
+      });
     for (const block of blocks) {
       // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
       if (isListLike(block)) continue;

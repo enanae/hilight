@@ -142,7 +142,8 @@ export async function phonePagesAreFullPages(ctx) {
         if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
       }
       // Every place on a phone opens with its handle: a swipe down from it closes the place (full pages open pulled up, PR 414).
-      if (!s.handleShown) problems.push(`${name}: no handle`);
+      // Not Vocabulary: only its Close closes it, as a pull down there was meant as a scroll up (Ane, 10 Dec).
+      if (name === 'Vocabulary' ? s.handleShown : !s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle with no swipe' : 'no handle'}`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
       // Layer look A: the body is the paper sheet, and Close's row is the same sheet (Vocabulary too, vocab-panel.css).
       if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);

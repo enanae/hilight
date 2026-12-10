@@ -16,7 +16,8 @@ import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../../sentence-help';
+import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
 import type { SentenceTranslations } from '../../sense-fit';
 import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
@@ -70,7 +71,7 @@ function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element
   return (
     <>
       <WordHead item={item} lang={lang} live>
-        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} wordClass={around?.wordClass} /> : <Cover kind="definition" />}
+        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} around={around} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
       {sentence &&
@@ -102,9 +103,11 @@ function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
  * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
  * where the Vocabulary word page and the word panel put a definition.
  */
-function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null; wordClass?: string }): JSX.Element {
-  const { word, heading, lang, translations, wordClass } = props;
+function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null; around: WordInSentence | null }): JSX.Element {
+  const { word, heading, lang, translations, around } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
+  const found = result?.ok ? result.entry : null;
+  usePronominalLookup(around, lang, found);
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
   const arrived = useArrivesAfterWait(result === null);
   const [tries, setTries] = useState(0);
@@ -121,7 +124,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok && hasMeanings(result.entry) ? (
-        <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations, wordClass)} hide={[]} heading={heading} />
+        <CardDefinitions lang={lang} entry={entryFittingSentence(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), translations, classAfterPronoun(around, lang, result.entry))} hide={[]} heading={heading} />
       ) : result.ok || result.reason === 'not-found' || wordFromSentence(translations) ? (
         <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (

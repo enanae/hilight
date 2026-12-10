@@ -66,3 +66,9 @@ describe('English irregular forms (check of 10 Dec 2026)', () => {
     expect(englishBase('was')).toBe('be');
   });
 });
+
+describe("a definition's possessive 's (quedarse, 10 Dec 2026)", () => {
+  it('is not "is": "Tinggi was silent" does not fit "to kid, to pull someone\'s leg"', () => {
+    expect(senseFittingTranslation(["to kid, to pull someone's leg", 'to be (as a result of something), to end up'], 'Tinggi was', 'en')).toBe(1);
+  });
+});

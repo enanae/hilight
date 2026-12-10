@@ -5,8 +5,10 @@
  * word missed (where it went back to) or ready for a new level. A word that passed Produce gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
- * place, so a choice can be changed until the screen is closed. Practice
- * changes no level by itself (design rule 4). A warm-up's share is one bar with "54% → 57%" and a key of totals,
+ * place, so a choice can be changed until the screen is closed. With "Let
+ * Practice move words between levels" on (the default, Ane 10 Dec), Practice
+ * has already moved those words: each such row says it moved up or down, and a
+ * joined row of its two levels, the new one chosen, puts it back with one tap. A warm-up's share is one bar with "54% → 57%" and a key of totals,
  * and what the session did to the steps is drawn as a ladder (story GT2).
  */
 import type { JSX } from 'preact';
@@ -46,6 +48,8 @@ export interface EndRow {
   passed: boolean;
   /** The level the end screen offers, or null. */
   offer: Level | null;
+  /** The level the session's answer moved the item to, or null. */
+  moved: Level | null;
 }
 
 interface Props {
@@ -105,6 +109,15 @@ function shareChange(before: Readiness, after: Readiness): string {
   return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
 }
 
+/** "2 words moved up a level, 1 moved down."; nothing when none moved. */
+function movesText(up: number, down: number): string | null {
+  const words = (n: number) => (n === 1 ? 'One word' : `${formatCount(n)} words`);
+  if (up > 0 && down > 0) return `${words(up)} moved up a level, ${formatCount(down)} moved down.`;
+  if (up > 0) return `${words(up)} moved up a level.`;
+  if (down > 0) return `${words(down)} moved down a level.`;
+  return null;
+}
+
 /** "One word is ready for a new level." (round 4); nothing when none is. */
 function offersText(count: number): string | null {
   if (count === 0) return null;
@@ -130,7 +143,10 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(new Map());
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
-  const offers = offersText(rows.filter((row) => row.offer !== null).length);
+  const rank = (level: Level) => (level === KNOWN ? config.length : config.findIndex((l) => l.id === level));
+  const movedUp = (row: EndRow) => row.moved !== null && rank(row.moved) > rank(row.level);
+  const movedRows = rows.filter((row) => row.moved !== null);
+  const offers = offersText(rows.filter((row) => row.offer !== null).length) ?? movesText(movedRows.filter(movedUp).length, movedRows.filter((row) => !movedUp(row)).length);
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -186,7 +202,8 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </div>
         )}
         {wordsIn && <YourWords lang={wordsIn} />}
-        <StepLadder climbs={rows} />
+        {/* Each word on the ladder wears the level it has now, as in its row below. */}
+        <StepLadder climbs={rows.map((row) => ({ ...row, level: chosen.get(row.item) ?? row.moved ?? row.level }))} />
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
         {/* Above the words it moves, so it is seen before the list (Ane, 10 Dec). */}
@@ -199,8 +216,10 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
         <ul class="practice-end-rows">
           {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
               word keeps its row, which says where it went back to. */}
-          {rows.filter((row) => !row.correct || row.offer !== null).map((row) => {
-            const pick = chosen.get(row.item) ?? row.level;
+          {rows.filter((row) => !row.correct || row.offer !== null || row.moved !== null).map((row) => {
+            const pick = chosen.get(row.item) ?? row.moved ?? row.level;
+            // The two levels of a move, the lower first, as on the level row.
+            const pair = row.moved === null ? [] : movedUp(row) ? [row.level, row.moved] : [row.moved, row.level];
             return (
               <li key={row.item}>
                 <div class="practice-end-row">
@@ -213,8 +232,24 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       </PanelWord>
                     )}
                   </span>
-                  {!row.correct && <span class="practice-end-change">{missedText(row.after)}</span>}
+                  {row.moved !== null ? (
+                    <span class="practice-end-change">{movedUp(row) ? 'moved up a level' : 'moved down a level'}</span>
+                  ) : (
+                    !row.correct && <span class="practice-end-change">{missedText(row.after)}</span>
+                  )}
                 </div>
+                {row.moved !== null && (
+                  <>
+                    {/* The new level is chosen; the other puts the word back (Ane, 10 Dec: a way to undo each move). */}
+                    <PickOne
+                      label={`Level of ${row.phrase ? row.text : shownForm(row.lang, row.text)}`}
+                      class="practice-end-choice"
+                      value={pick}
+                      onChange={(level) => choose(row, level)}
+                      options={pair.map((level) => ({ value: level, label: <LevelMark level={level}>{name(level)}</LevelMark> }))}
+                    />
+                  </>
+                )}
                 {row.offer !== null && (
                   <>
                     <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Ready for ${name(row.offer)}?`}</p>

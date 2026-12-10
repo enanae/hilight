@@ -1626,11 +1626,14 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
+/* Its one child, the word's row, stands at the top: when the line keeps the height a longer definition gave it
+   (LowLine.tsx, useKeptHeight), the room left over goes under the definition, and the word stays where the reader
+   saw it on the word before, not dropped into the middle of the room (Ane, 10 Dec, "el chico" after "aguanta"). */
 .word-panel-low-line {
   display: flex;
   flex: 1 1 100%;
   min-width: 0;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--gap-buttons, 8px);
 }
 .word-panel-low-line > .word-panel-low-row {
@@ -1718,11 +1721,11 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  /* Beside the word while the word, Listen and the dictionary form leave it at least half the row; otherwise on a line
-     of its own under the word, at full width, never in a narrow column (Ane, 10 Dec: "poniéndose" and "poner" left the
-     definition a third of the row, three lines deep and cut, with the width below empty). How long the word is decides
-     where the definition goes, never how much of it shows. At a large text size the half grows with the text. */
-  flex: 1 1 max(50%, 8rem, 8 * (var(--panel-book-size, 18px) - 2px));
+  /* Beside the word only when the whole definition fits there on one line; otherwise on a line of its own under the
+     word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
+     one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
+     with "poner", and "Sin embargo" with "however, notwithstanding, …", each wrapped four lines deep beside it). */
+  flex: 1 1 auto;
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -2655,10 +2658,12 @@ body:has(.message-line) .vertical-foot {
   font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-2xl);
 }
-.forms-this {
-  padding: 0 var(--space-2);
+/* The form printed in the book: its own level's mark (never a colour of its own: Ane, 10 Dec), picked out by an ink
+   ring, as a pick is outlined in Practice. */
+.forms-this,
+.forms-card-form.forms-this > .forms-chip {
   border-radius: var(--radius-sm);
-  background: var(--learning-bg);
+  box-shadow: 0 0 0 1.5px var(--text);
 }
 /* Forms: the tense or grid that holds the form in the book, as a grammar book prints it, with no ruled lines (Ane
    rejected hairline lists in the panel): a person or a number in small grey type, each form in the book's type. */

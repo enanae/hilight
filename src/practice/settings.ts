@@ -146,3 +146,13 @@ function readStartSteps(): Record<string, StartStep> {
 export const chosenStartSteps = signal<Readonly<Record<string, StartStep>>>(readStartSteps());
 effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(storedStartSteps(chosenStartSteps.value))));
 
+
+/**
+ * Whether Practice moves words between levels by itself (Ane, 10 Dec, on by default): a right answer that brings a word
+ * to the next level's starting step moves it up, three on-time passes of Produce make it Known, and a miss that takes a
+ * word below its own level's starting step moves it one level down (steps.ts, levelAfterAnswer). Off: Practice only
+ * offers the next level up on its end screen, and a miss moves the step alone.
+ */
+export const PRACTICE_MOVES_LEVELS_KEY = 'hilight-practice-moves-levels';
+export const practiceMovesLevels = signal<boolean>(readStored(PRACTICE_MOVES_LEVELS_KEY) !== 'off');
+effect(() => void writeStored(PRACTICE_MOVES_LEVELS_KEY, practiceMovesLevels.value ? 'on' : 'off'));

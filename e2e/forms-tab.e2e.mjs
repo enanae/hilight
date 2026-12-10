@@ -112,3 +112,101 @@ export async function laptopFormsTab(ctx) {
   await page.screenshot(`${process.env.FORMS_SHOTS}/laptop-scrolled.png`);
   await page.close();
 }
+
+/** Saved rows written straight into the app's database before a book opens (rows of an earlier version, or of before a rule of forms). */
+async function saveRows(page, rows) {
+  await page.evaluate(
+    (given) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('words', 'readwrite');
+          for (const row of given) tx.objectStore('words').put(row);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve(null);
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    rows,
+  );
+}
+
+/** decir open on its Forms tab, from the list named `listName`. */
+async function openDecirOnForms(ctx, rows, listName, size = {}) {
+  const page = await ctx.newPage({ ...size, formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  if (process.env.E2E_THEME) {
+    await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
+    await page.goto(ctx.appUrl);
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  }
+  await saveRows(page, rows);
+  await page.openBook(ctx.books.spanish);
+  await settle(page, 300);
+  await page.openPlace('Vocabulary');
+  await page.clickButton(listName, { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-row-btn')].some((b) => /^decir\b/.test(b.textContent.trim())), { message: 'decir in the list' });
+  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row-btn')].find((b) => /^decir\b/.test(b.textContent.trim())).click());
+  await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
+  await page.clickButton('Forms', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-forms .vt-form-met'), { message: 'the forms' });
+  await settle(page, 500);
+  return page;
+}
+
+/** The levels the forms met wear, by form, and how a met form and one not met look. */
+const formLooks = (page) =>
+  page.evaluate(() => {
+    const met = [...document.querySelectorAll('#vocab-panel .vt-forms .vt-form-met .panel-word')].filter((el) => !el.closest('.vt-forms-key'));
+    const unmet = document.querySelector('#vocab-panel .vt-forms .vt-tense .vt-form-unmet');
+    const look = (el) => el && { colour: getComputedStyle(el).color, weight: getComputedStyle(el).fontWeight };
+    return {
+      levels: Object.fromEntries(met.map((el) => [el.textContent.trim(), el.dataset.level ?? el.className])),
+      met: look(met[0]),
+      unmet: look(unmet),
+    };
+  });
+
+/**
+ * Ane, 10 Dec (decir with dicho in yellow): every form seen wears the word's level, the rest stay grey. dijo had a row
+ * of its own at Known from before it was known to be decir's; decir was set to Learning later: they join at Learning.
+ */
+export async function everyFormSeenWearsTheWordsLevel(ctx) {
+  const page = await openDecirOnForms(
+    ctx,
+    [
+      { language: 'es', word: 'decir', level: 1, changed: 3000 },
+      { language: 'es', word: 'dijo', level: 2, changed: 1000 },
+    ],
+    'Learning',
+  );
+  if (process.env.FORMS_SHOTS) {
+    await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-form-met')].find((el) => el.textContent.trim() === 'dijo')?.scrollIntoView({ block: 'center' }));
+    await settle(page, 300);
+    await page.screenshot(`${process.env.FORMS_SHOTS}/decir-learning.png`);
+  }
+  const looks = await formLooks(page);
+  const levels = new Set(Object.values(looks.levels));
+  assert.ok(Object.keys(looks.levels).includes('dijo'), `dijo is among the forms seen (${Object.keys(looks.levels)})`);
+  assert.equal(levels.size, 1, `one level on every form seen: ${JSON.stringify(looks.levels)}`);
+  await page.close();
+}
+
+/** Known has no highlight: a form seen is still told from one not seen, ink and bold against grey. */
+export async function formsSeenOfAKnownWordStandApartFromGrey(ctx) {
+  const page = await openDecirOnForms(ctx, [{ language: 'es', word: 'decir', level: 2, changed: 3000 }], 'Known');
+  if (process.env.FORMS_SHOTS) {
+    await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-form-met')].find((el) => el.textContent.trim() === 'dijo')?.scrollIntoView({ block: 'center' }));
+    await settle(page, 300);
+    await page.screenshot(`${process.env.FORMS_SHOTS}/decir-known.png`);
+  }
+  const looks = await formLooks(page);
+  assert.ok(looks.met && looks.unmet, 'a form seen and one not seen');
+  assert.notEqual(looks.met.colour, looks.unmet.colour, `ink against grey (${looks.met.colour} / ${looks.unmet.colour})`);
+  assert.ok(Number(looks.met.weight) > Number(looks.unmet.weight), `bold against plain (${looks.met.weight} / ${looks.unmet.weight})`);
+  await page.close();
+}

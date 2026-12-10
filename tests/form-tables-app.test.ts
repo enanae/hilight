@@ -295,20 +295,17 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     arrive(table);
     const ms = performance.now() - started;
     // The in-memory database stands in for IndexedDB; its write of 8,700 operations is slow under a parallel test run.
-    // The verbs whose forms disagree keep their three rows until matched.
-    await vi.waitFor(async () => expect((await getWords('es')).length).toBe(verbs + 2 * (verbs / 10)), { timeout: 20_000, interval: 100 });
+    // Every verb's forms join under it in the same write; the verbs whose forms disagree join at the one further along.
+    await vi.waitFor(async () => expect((await getWords('es')).length).toBe(verbs), { timeout: 20_000, interval: 100 });
     console.log(`first-run move of ${rows.length} saved forms (${verbs} words): ${ms.toFixed(0)} ms in the page, one write of ${writes.mock.calls[0]?.[1].length} rows and ${writes.mock.calls[0]?.[2].length} deletions`);
     expect(writes).toHaveBeenCalledTimes(1);
-    // Every tenth verb's forms disagree: kept apart, each form at its own level, until the reader matches them (R21 A).
-    expect(vocab.level('es', 'v00000o')).toBe(1);
+    expect(vocab.level('es', 'v00000o')).toBe(2);
     expect(vocab.level('es', 'v00001as')).toBe(1);
+    expect(vocab.apart('es')).toHaveLength(0);
+    // One change, with one undo for every conflict.
     const moved = changes.filter((change) => change.all);
     expect(moved).toHaveLength(1);
-    expect(moved[0]!.merged).toHaveLength(0);
-    expect(vocab.apart('es')).toHaveLength(verbs / 10);
-    await vocab.matchForms('es', vocab.apart('es').map(({ word }) => word));
-    expect(vocab.level('es', 'v00000o')).toBe(2);
-    expect(changes.at(-1)!.merged).toHaveLength(verbs / 10);
+    expect(moved[0]!.merged).toHaveLength(verbs / 10);
     expect(ms).toBeLessThan(2000);
   });
 

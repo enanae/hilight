@@ -11,6 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS } from './word-by-translation';
+import { isLetterName } from '../dictionary/letter-names';
 
 export { englishBase } from './english-forms';
 
@@ -31,7 +32,8 @@ function words(text: string): string[] {
 
 /** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler, as base forms. */
 function meaningWords(meaning: string, english: boolean): string[] {
-  const outside = words(meaning.replace(/\([^)]*\)/g, ' '));
+  // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
+  const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
   const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
   // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
   return (telling.length > 0 ? telling : outside).map((w) => (english ? englishBase(w) : w));
@@ -153,11 +155,13 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
  * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
  */
 export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
-  const inClass = placesInClass(senses, wordClass);
-  const places = inClass ?? senses.map((_, i) => i);
+  // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
+  const words = senses.flatMap((sense, i) => (isLetterName(sense.text) ? [] : [i]));
+  const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
+  const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
-  return inClass ? inClass[0]! : -1;
+  return inClass && inClass.length > 0 ? inClass[0]! : -1;
 }
 
 /** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */

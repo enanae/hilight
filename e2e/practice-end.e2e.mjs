@@ -49,6 +49,11 @@ const endState = (page) =>
 
 export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   const page = await openFullReader(ctx, PHONE);
+  // Move all is offered with "Let Practice move words between levels" off; on (the default), Practice moves them itself.
+  await page.evaluate(() => localStorage.setItem('hilight-practice-moves-levels', 'off'));
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await settle(page, 800);
   await openPlace(page, 'Practice', '.practice-content[open]');
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });

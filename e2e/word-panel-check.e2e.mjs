@@ -37,8 +37,9 @@ async function openWordAt(page, index) {
 }
 
 export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
-  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe, Schwester and mir have one-line
-  // definitions and share one top edge; gerne's longer one raises it by a line at most.
+  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe and mir fit on one line and share
+  // one top edge; gerne's longer definition, and Schwester's, which carries its article and plural from the first
+  // frame (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
   const page = await germanPhone(ctx);
   const tops = {};
   for (const index of [3, 12, 40, 6]) {
@@ -47,11 +48,12 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
     await page.key('Escape');
     await settle(page);
   }
-  const short = [tops.Stufe, tops.Schwester, tops.mir];
-  assert.equal(new Set(short).size, 1, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
+  assert.equal(tops.Stufe, tops.mir, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
   // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
-  assert.ok(812 - short[0] <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - short[0]}`);
-  assert.ok(short[0] - tops.gerne > 0 && short[0] - tops.gerne <= 30, `a longer definition grows it by a line at most: ${JSON.stringify(tops)}`);
+  assert.ok(812 - tops.mir <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops.mir}`);
+  for (const word of ['gerne', 'Schwester']) {
+    assert.ok(tops.mir - tops[word] > 0 && tops.mir - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
+  }
 }
 
 export async function steppingWordToWordKeepsTheTopEdge(ctx) {
@@ -61,12 +63,18 @@ export async function steppingWordToWordKeepsTheTopEdge(ctx) {
     const page = await germanPhone(ctx, size);
     const first = await openWordAt(page, 6);
     const tops = [first.top];
+    // The word stays where it was too: the room kept from a longer definition goes under it (Ane, 10 Dec, "el chico").
+    const wordTop = () => page.evaluate(() => Math.round(window.__e2e.popup().querySelector('.word-panel-low-word').getBoundingClientRect().top));
+    const words = [await wordTop()];
     for (let i = 0; i < 4; i++) {
       await page.clickButton('Next word', { within: '.hl-popup' });
       await settle(page, 700);
       tops.push(await page.evaluate(() => Math.round(window.__e2e.popup().getBoundingClientRect().top)));
+      words.push(await wordTop());
+      if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
     assert.equal(new Set(tops).size, 1, `one top edge while stepping at ${size.width} px: ${JSON.stringify(tops)}`);
+    assert.ok(Math.max(...words) - Math.min(...words) <= 2, `the word stays in its place while stepping at ${size.width} px: ${JSON.stringify(words)}`);
     await page.key('Escape');
     await settle(page);
     const again = await openWordAt(page, 3);
@@ -213,6 +221,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
       assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
       assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
       assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+      // Closed before the next word: a definition under its word makes the panel taller, over the next word on a small phone.
+      await page.clickButton('Close', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
     }
   }
 }

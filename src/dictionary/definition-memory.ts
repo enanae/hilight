@@ -6,13 +6,14 @@
  * lookup.ts so that the components and fetch-ahead can use it while tests
  * replace lookupWord.
  */
+import { lettersLast } from './letter-names';
 import type { DictionaryEntry } from '../types';
 import { getDefinition } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
-export const WIKTIONARY_SOURCE = 'wiktionary:8';
+export const WIKTIONARY_SOURCE = 'wiktionary:9';
 
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
 export function sourceOf(language: string): { source: string; template: string | null } {
@@ -30,12 +31,18 @@ function namesPhraseAsLemma(entry: DictionaryEntry): boolean {
 }
 
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
+/** The entry with letter names after its other senses (letter-names.ts). */
+function withLettersLast(entry: DictionaryEntry): DictionaryEntry {
+  return { ...entry, definitions: lettersLast(entry.definitions), ...(entry.lemmaDefinitions && { lemmaDefinitions: lettersLast(entry.lemmaDefinitions) }) };
+}
+
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
     const entry = await getDefinition(language, word, source);
     if (entry && namesPhraseAsLemma(entry)) return null;
-    // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here.
-    return entry && withLemmaDefinitionsOfItsKind(entry);
+    // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
+    // letter names go last in entries kept before they did.
+    return entry && withLettersLast(withLemmaDefinitionsOfItsKind(entry));
   } catch {
     return null;
   }

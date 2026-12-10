@@ -1,6 +1,7 @@
 import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
+import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
@@ -24,7 +25,7 @@ const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5', 'wiktionary:6', 'wiktionary:7'];
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5', 'wiktionary:6', 'wiktionary:7', 'wiktionary:8'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -52,8 +53,6 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
 
 const cached = cachedEntry;
 
-/** A sense the dictionary labels as the verb's reflexive or pronominal use ("(reflexive) to become, to get"). */
-const isReflexiveSense = (d: Definition) => d.labels?.some((label) => /\b(?:reflexive|pronominal)\b/u.test(label)) === true;
 
 /**
  * The dictionary form's senses with its reflexive ones first, for a word whose joined pronoun makes the verb reflexive:
@@ -62,7 +61,7 @@ const isReflexiveSense = (d: Definition) => d.labels?.some((label) => /\b(?:refl
  */
 export function reflexiveFirst(language: string, word: string, senses: Definition[]): Definition[] {
   if (!joinedPronouns(language, word)?.reflexive || !senses.some(isReflexiveSense)) return senses;
-  return [...senses.filter(isReflexiveSense), ...senses.filter((d) => !isReflexiveSense(d))];
+  return byReflexiveRank(senses);
 }
 
 /**

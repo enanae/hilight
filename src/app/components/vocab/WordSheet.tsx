@@ -12,9 +12,9 @@
 import { hasMeanings } from '../../../dictionary/meanings';
 import { bookText } from '../../../text/script';
 import { shownForm } from '../../../vocab/shown-forms';
-import type { ComponentChildren, JSX } from 'preact';
+import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
 import { pickedSense, pickSense } from '../../sense-picks';
@@ -635,9 +635,11 @@ function likelyWord(words: readonly string[], language: string, key: string, lik
 const UNCHANGING_KINDS = new Set(['preposition', 'adverb', 'conjunction', 'interjection', 'particle', 'postposition']);
 
 /** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
+/** A table's kind as the dictionary names a word type. */
+const KIND_NAMES = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun', art: 'article' } as const;
+
 function kindsOf(table: ParadigmTable, word: string): string {
-  const names = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun', art: 'article' } as const;
-  const kinds = [...new Set(table.of(word).map((p) => names[p.kind]))];
+  const kinds = [...new Set(table.of(word).map((p) => KIND_NAMES[p.kind]))];
   return kinds.join(' and ');
 }
 
@@ -686,7 +688,12 @@ function FormsTab({
         ))}
       </div>
     ) : null;
-  const tables = (paradigms && shownWord ? paradigms.of(shownWord) : [])
+  // The definition chosen on Define sets which tables show (Ane, 10 Dec: decir "saying", a noun, showed the verb's
+  // tenses too): only the tables of its word type, where the word has one of that type. A word picked in the row
+  // above is shown whole, as is a word with no table of the chosen type (a preposition: see `unchanging`).
+  const all = paradigms && shownWord ? paradigms.of(shownWord) : [];
+  const ofKind = chosen === null && chosenKind ? all.filter((p) => KIND_NAMES[p.kind] === chosenKind) : [];
+  const tables = (ofKind.length > 0 ? ofKind : all)
     .map((p) => layParadigm(language, p, timesOf))
     .filter((t): t is LaidTable => t !== null);
   // An adjective that is also a noun (chico) shows the noun as one line under its grid: "As a noun: el chico, los chicos".
@@ -702,11 +709,18 @@ function FormsTab({
   ) : (
     <NoBookLine />
   );
-  if (tables.length === 0) return <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />;
+  // Every form met wears the level of the word whose forms these are (Ane, 10 Dec): one word, one level.
+  if (tables.length === 0)
+    return (
+      <FormsLevel.Provider value={vocabulary.level(language, group.key)}>
+        <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />
+      </FormsLevel.Provider>
+    );
   // A definition of a kind of word that does not change (bajo "under", a preposition) says so above the tables of the
   // kinds that do, so that the adjective's grid is not taken for the preposition's.
   const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === group.key && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
   return (
+    <FormsLevel.Provider value={vocabulary.level(language, shownWord ?? group.key)}>
     <div class="vt-forms">
       {unchanging && (
         <p class="vt-forms-unchanging">
@@ -725,8 +739,12 @@ function FormsTab({
       {nounLine && <NounLine table={nounLine} language={language} onPickForm={pickForm} />}
       <OutsideTheTable forms={[...times.keys()].filter((form) => !cells.some((c) => c.form.toLowerCase() === form))} times={times} language={language} onPickForm={onPickForm} />
     </div>
+    </FormsLevel.Provider>
   );
 }
+
+/** The level of the word whose forms the tab shows: every form met wears it. */
+const FormsLevel = createContext<Level>(0);
 
 /**
  * Forms seen in this book that the table has no cell for (Korean 구름에게로, a noun with two particles): listed under the
@@ -917,13 +935,14 @@ function FormGrid({ grid, language, onPickForm }: { grid: LaidGrid; language: st
   );
 }
 
-/** A form met wears its level's mark and opens its sentences; one not met is plain muted text. */
-function FormCell({ form, met, language, onPickForm }: { form: string; met: boolean; language: string; onPickForm(form: string): void }): JSX.Element {
+/** A form met wears its word's level and opens its sentences; one not met is plain muted text. */
+function FormCell({ form, met, onPickForm }: { form: string; met: boolean; language: string; onPickForm(form: string): void }): JSX.Element {
+  const level = useContext(FormsLevel);
   if (!met) return <span class="vt-form-unmet">{form}</span>;
   return (
     // A finger's tap is the button's (its sentences); the word itself answers a mouse and a hold as in the book (PanelWord).
     <button type="button" class="vt-form-met" aria-label={`Show sentences with ${form}`} onClick={() => onPickForm(form)}>
-      <PanelWord word={form} level={vocabulary.level(language, form)} onMeaning={() => onPickForm(form)}>
+      <PanelWord word={form} level={level} onMeaning={() => onPickForm(form)}>
         {form}
       </PanelWord>
     </button>
