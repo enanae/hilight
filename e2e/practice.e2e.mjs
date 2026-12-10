@@ -109,8 +109,18 @@ export async function warmUpFromAChaptersEnd(ctx) {
   assert.match(end, /Ready for El puente/);
   assert.match(end, /El puente\d+%( → \d+%)?/);
   assert.match(end, /\d+% Known/);
+  // Practise more on a row of its own over Start (Ane, 10 Dec); Start names no chapter, so it keeps to one line.
+  const band = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+    const start = box('.practice-end-actions .btn-primary');
+    const more = box('.practice-end-actions .practice-more');
+    return { start: start && { top: start.top, height: start.height, text: document.querySelector('.practice-end-actions .btn-primary').textContent }, more: more && { bottom: more.bottom } };
+  });
+  assert.ok(band.more && band.start && band.more.bottom <= band.start.top, `Practise more over Start: ${JSON.stringify(band)}`);
+  assert.equal(band.start.text, 'Start the chapter');
+  assert.ok(band.start.height <= 56, `Start on one line: ${band.start.height} px`);
   await shot(page, 'phone-04-end');
-  await page.clickButton('Start El puente', { within: '.practice' });
+  await page.clickButton('Start the chapter', { within: '.practice' });
   await page.waitFor(() => !document.querySelector('.modal') && window.__e2e.words('sombrero').length > 0, { message: 'chapter two opened' });
 }
 
@@ -219,4 +229,39 @@ export async function cardsLeaveOutAGlossaryPage(ctx) {
     await page.waitFor(() => !document.querySelector('.practice-choice.right'), { message: 'the next card' });
     state = await cardState(page);
   }
+}
+
+/** After a warm-up the end offers another round as well as the chapter (Ane, 10 Dec): Practise more goes back to the start screen. */
+export async function practiseMoreAfterAWarmUp(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
+  await tapToLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
+  await page.waitFor(() => window.__e2e.words('casa').length > 0 && !window.__e2e.busy(), { message: 'chapter one' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-warmup-go'), { timeout: 10_000, message: 'the warm-up offered' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-dots'), { message: 'the warm-up started' });
+  for (let i = 0; i < 20; i++) {
+    const kind = await page.waitFor(
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-card .hl-placeholder') ? null : document.querySelector('.practice-choice') ? 'choice' : document.querySelector('.practice-show, .practice-knew') ? 'recall' : null),
+      { timeout: 15_000, message: 'a card or the end' },
+    );
+    if (kind === 'end') break;
+    if (kind === 'choice') {
+      await page.key('1');
+      await page.waitFor(() => document.querySelector('.practice-choice.right, .practice-choice.wrong'), { message: 'the pick shown' });
+      await page.key('Enter');
+    } else {
+      await page.key(' ');
+      await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the answer shown' });
+      await page.key('2');
+    }
+    await page.settled({ atLeast: 150 });
+  }
+  await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end' });
+  await page.clickButton('Practise more', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen, for another round' });
 }

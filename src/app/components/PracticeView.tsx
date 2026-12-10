@@ -750,7 +750,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     // some (R21 D); when there are none, it says so and ends with the frame's Close alone (CF9).
     const more = aheadDone ? [] : moreAfter(current);
     const moreCount = Math.min(MORE_SIZE, more.length);
-    const doneLabel = aheadDone ? (current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on') : moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
+    // The chapter is named in the title over it ("Ready for 2 El vidrio que se desvaneció"); in the button its name
+    // wrapped onto two lines (Ane, 10 Dec).
+    const doneLabel = aheadDone ? (current.from === 'book' ? (ahead.label ? 'Start the chapter' : 'Start the next chapter') : 'Read on') : moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
     const nothingDue = !aheadDone && moreCount === 0;
     return (
       <SessionEnd
@@ -766,6 +768,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           close();
           if (current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
         }}
+        onMore={
+          aheadDone
+            ? () => {
+                setRun(null);
+                setUndos([]);
+              }
+            : undefined
+        }
         onLevel={(row, level) => void setItemLevel(row, level)}
       />
     );
