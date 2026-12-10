@@ -65,10 +65,10 @@ export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(c
   await press(page, marta.ignore);
   const next = await line(page);
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
-  assert.match(next.state, /Marta: Ignored/);
-  assert.match(next.state, /Undo/);
+  // No message and no Undo after Ignore (Ane, 10 Dec): Vocabulary's "Ignored words" puts it back.
+  assert.doesNotMatch(next.state ?? '', /Ignored|Undo/);
   assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
-  // The next word has no definition either. With the state line shown, Ignore stays under the finger from word to word.
+  // The next word has no definition either. Ignore stays under the finger from word to word.
   assert.ok(next.ignore);
   await press(page, next.ignore);
   const third = await line(page);
@@ -96,7 +96,7 @@ export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
   await press(page, ruiz.box);
   const next = await line(page);
   assert.equal(next.label, 'Definition of hablaba', 'the first word after the name opens');
-  assert.match(next.state, /Tomás Ruiz: Ignored/);
+  assert.doesNotMatch(next.state ?? '', /Ignored|Undo/);
   assert.equal(next.outline, false, 'the outline goes with the guess');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
   const river = await openWord(page, 'Río');

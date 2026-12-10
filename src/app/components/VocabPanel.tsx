@@ -156,6 +156,9 @@ export function VocabPanel(): JSX.Element {
   const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
   // Words with notes only (R16 V3), from the ⋯ menu.
   const [notesOnly, setNotesOnly] = useState(false);
+  // The ignored words' list under the word list, and how often ⋯'s "Ignored words" asked for it (each time it is brought into view).
+  const [ignoredOpen, setIgnoredOpen] = useState(false);
+  const [ignoredAsked, setIgnoredAsked] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
@@ -815,6 +818,10 @@ export function VocabPanel(): JSX.Element {
     ...(showingPhrases || !book || unknownWords.size === 0
       ? []
       : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
+    // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
+    ...(showingPhrases || ignoredCount(lang, names) === 0
+      ? []
+      : [{ label: 'Ignored words', icon: 'name' as const, run: () => (setIgnoredOpen(true), setIgnoredAsked((n) => n + 1)) }]),
     { label: 'Back up now', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const searchRow = (
@@ -984,7 +991,7 @@ export function VocabPanel(): JSX.Element {
             <FindNames book={book} lang={lang} />
           </div>
         )}
-        {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
+        {!showingPhrases && <IgnoredRow lang={lang} names={names} open={ignoredOpen} asked={ignoredAsked} onToggle={() => setIgnoredOpen(!ignoredOpen)} />}
       </div>
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>
@@ -1210,19 +1217,24 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
  * → Word corrections, which the result opens. Without the Chinese word data
  * the search cannot run, and the button opens Settings, which says why.
  */
+/** How many words are ignored: kept as names, or ignored in a sort. */
+function ignoredCount(lang: string, names: readonly string[]): number {
+  void notForMeVersion.value;
+  return names.length + notForMe(lang).size;
+}
+
 /**
  * Every ignored word in one list (one Ignore, Ane 6 Dec): those ignored from the reading panel, kept as names with
- * their capitals, and those ignored in a sort (story SP11). "3 words ignored" opens the list; Stop ignoring takes a
- * word back to the levels as unknown.
+ * their capitals, and those ignored in a sort (story SP11). "3 words ignored", or "Ignored words" in ⋯, opens the
+ * list; Stop ignoring takes a word back to the levels as unknown.
  */
-function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] }): JSX.Element | null {
+function IgnoredRow({ lang, names, open, asked, onToggle }: { lang: string; names: readonly string[]; open: boolean; asked: number; onToggle(): void }): JSX.Element | null {
   void notForMeVersion.value;
-  const [open, setOpen] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Opened, the list is brought into view: it sits under the word list, at the panel's foot.
   useEffect(() => {
     if (open) list.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [open]);
+  }, [open, asked]);
   const words: { text: string; stop(): void }[] = [
     ...names.map((name) => ({ text: name, stop: () => removeName(lang, name, name) })),
     ...[...notForMe(lang)].map((word) => ({ text: word, stop: () => setNotForMe(lang, [word], false) })),
@@ -1230,7 +1242,7 @@ function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] })
   if (words.length === 0) return null;
   return (
     <div class="vocab-names-row vocab-aside">
-      <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={onToggle}>
         {formatCount(words.length)} {words.length === 1 ? 'word' : 'words'} ignored
       </button>
       {open && (

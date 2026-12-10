@@ -176,7 +176,7 @@ describe('The Fix tab', () => {
     expect(popup.queryByRole('button', { name: /^‹ / })).toBeNull();
   });
 
-  it('sets a word aside as a name, keeps the word-by-word mode on, and offers to undo it there next time', async () => {
+  it('sets a word aside as a name with no message or Undo, keeps the word-by-word mode on, and offers Stop ignoring next time', async () => {
     language.value = 'en';
     const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
     const popup = await open(albus!);
@@ -184,7 +184,8 @@ describe('The Fix tab', () => {
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
     expect(definition.value).not.toBeNull();
-    expect(popupUndo.value?.message).toBe('Albus: Ignored');
+    // No message line and no Undo (Ane, 10 Dec): Vocabulary's list of ignored words puts it back.
+    expect(popupUndo.value).toBeNull();
     expect(toasts.value).toEqual([]);
     cleanup();
     clearPopupUndo();
@@ -239,7 +240,7 @@ describe('The Fix tab', () => {
     const popup = await open(harry!);
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(popupUndo.value?.message).toBe('해리: Ignored');
+    expect(popupUndo.value).toBeNull();
   });
 });
 

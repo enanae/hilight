@@ -597,6 +597,16 @@ describe('VocabPanel with names', () => {
     expect(correctionsOf('es').names).toEqual([]);
   });
 
+  it("opens the ignored words from ⋯'s Ignored words, so a word ignored in the book can be put back (Ane, 10 Dec)", async () => {
+    await openPanel();
+    expect(screen.queryByRole('button', { name: 'Stop ignoring' })).toBeNull();
+    fireEvent.click(document.querySelector<HTMLElement>('button.vt-more')!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Ignored words/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '1 word ignored' }).getAttribute('aria-expanded')).toBe('true'));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
+    expect(correctionsOf('es').names).toEqual([]);
+  });
+
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = bookOf();
     await openPanel();
