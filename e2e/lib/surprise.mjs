@@ -78,7 +78,9 @@ const WATCH = `(() => {
     if (s.pressAt === null) return;
     const at = s.pressAt;
     s.pressAt = null;
-    requestAnimationFrame(() => setTimeout(() => s.changes.push({ press: at, shown: performance.now() }), 0));
+    // The frame that draws the change starts with this callback and paints before any other task runs; a timer
+    // set here would wait behind whatever work the press started after that frame (a chapter being laid out).
+    requestAnimationFrame(() => s.changes.push({ press: at, shown: performance.now() }));
   };
   const press = (event) => {
     if (event.isTrusted) s.pressAt = performance.now();
@@ -245,6 +247,7 @@ export class Surprise {
     const covering = await this.coveredAt(before.x, before.y);
     if (covering) this.task.covering.push(`${label}: covered by "${covering}"`);
     await this.page.evaluate(`(() => { document.querySelectorAll('[data-surprise]').forEach((e) => e.removeAttribute('data-surprise')); window.__e2e.root()?.querySelectorAll('[data-surprise]').forEach((e) => e.removeAttribute('data-surprise')); (${LOCATE})(${JSON.stringify(target)})?.setAttribute('data-surprise', ''); })()`);
+    this.lastPress = await this.now();
     if (how === 'long') await this.page.longPress(before.x, before.y);
     else if (how === 'right') await this.page.rightClick(before.x, before.y);
     else await this.page.click(before.x, before.y);
@@ -268,6 +271,7 @@ export class Surprise {
 
   /** Press a key, and time its first change. */
   async key(name, { label = `key ${name}`, settleMs = 300, shift = false } = {}) {
+    this.lastPress = await this.now();
     await this.page.key(name, { shift });
     await this.page.settled({ atLeast: settleMs });
     await this.recordPause(label);
@@ -293,17 +297,22 @@ export class Surprise {
     if (distance > 1) this.task.moved.push({ label, dx, dy, when, stillUnder });
   }
 
-  /** The time from the last press to the first change shown, and the slowest event's time to the next frame. */
+  /** The page's clock, read just before a press, so only that press's own events are timed. */
+  now() {
+    return this.page.evaluate(() => performance.now());
+  }
+
+  /** The time from this press to the first change shown, and its slowest event's time to the next frame. */
   async recordPause(label) {
     const seen = await this.page.evaluate((since) => {
       const s = window.__surprise;
       const change = s.changes.filter((c) => c.press >= since).at(-1);
       const events = s.events.filter((e) => e.t >= since);
-      return { change: change ? Math.round(change.shown - change.press) : null, slowest: events.length ? Math.max(...events.map((e) => e.duration)) : 0 };
+      const slowest = events.reduce((a, e) => (e.duration > (a?.duration ?? -1) ? e : a), null);
+      return { change: change ? Math.round(change.shown - change.press) : null, slowest: slowest?.duration ?? 0, slowestEvent: slowest?.name ?? null };
     }, this.lastPress ?? this.task.started);
-    this.lastPress = await this.page.evaluate(() => performance.now());
     const ms = Math.max(seen.change ?? 0, seen.slowest);
-    this.task.pause.push({ label, ms, firstChange: seen.change, eventToFrame: seen.slowest });
+    this.task.pause.push({ label, ms, firstChange: seen.change, eventToFrame: seen.slowest, slowestEvent: seen.slowestEvent });
   }
 
   /** The reading place now. */

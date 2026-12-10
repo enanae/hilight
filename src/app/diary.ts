@@ -15,6 +15,7 @@ import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
+import { afterFrame } from '../reader/slices';
 import { phraseStore } from '../phrases/store';
 import type { Book, Level } from '../types';
 import { putBack, vocabulary } from '../vocab/vocabulary';
@@ -219,7 +220,9 @@ function onActivity(event?: Event): void {
   const now = Date.now();
   if (now - lastNoted >= NOTE_EVERY_MS) {
     lastNoted = now;
-    noteReading(now);
+    // Once the press is drawn, and outside the drawing of any frame: noting reads the words on screen, which on a slow
+    // phone held the press's first frame back by a tenth of a second (surprise probe, Lane C).
+    void afterFrame().then(() => setTimeout(() => noteReading(now), 0));
     return;
   }
   noteLater.soon();
