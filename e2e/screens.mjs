@@ -1488,7 +1488,7 @@ const SCENES = [
      * History, and the backup reminder.
      */
     name: 'well-used',
-    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'full-history', 'toast-backup'],
+    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'sort-card', 'full-history', 'toast-backup'],
     async run(page, ctx) {
       const place = (name) => PLACES.find(([n]) => n === name)[1];
       const open = async (name) => {
@@ -1550,6 +1550,12 @@ const SCENES = [
       await ctx.capture('full-practice');
       await open('Sort words');
       await ctx.capture('full-sort');
+      // The first word's card (Ane, 10 Dec: in dark it did not stand out from the sheet).
+      if (await page.clickButton('Sort 5 words').then(() => true, () => false)) {
+        await page.waitFor(() => document.querySelector('.sort-pass .sort-card:not(.under)'), { message: 'the first card' });
+        await page.settled({ atLeast: 500 });
+        await ctx.capture('sort-card');
+      } else ctx.skip('sort-card', 'no Sort 5 words');
       await open('History');
       await ctx.capture('full-history');
 

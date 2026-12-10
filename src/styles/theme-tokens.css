@@ -195,6 +195,9 @@
   --paper: #2a2520;
   /* Layer look A (guidelines GB2): a group of rows on the paper sheet, one tone off the paper; lighter at night. */
   --layer-card: #332c25;
+  /* A card you can pick up (Sort's word card): in light and sepia the paper with a shadow is enough, at night a shadow
+     hardly shows, so the card is lighter than the sheet it lies on (Ane, 10 Dec: "doesn't stand out"). */
+  --card-raised: #3d352d;
   /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
   --layer-tray: #302a23;
   /* Inside a control: fields, secondary buttons, key chips. */

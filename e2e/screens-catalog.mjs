@@ -107,6 +107,7 @@ export const CATALOG = [
   ['full-word-page', 'full-word-page', BOTH, "A word's page, opened from its row in that Vocabulary."],
   ['full-practice', 'full-practice', BOTH, 'Practice as it opens for that reader, with words due.'],
   ['full-sort', 'full-sort', BOTH, "Sort as it opens in the full-size book."],
+  ['sort-card', 'sort-card', BOTH, "Sort's first word card in the full-size book."],
   ['full-history', 'full-history', BOTH, 'History with two months of reading.'],
 ];
 
