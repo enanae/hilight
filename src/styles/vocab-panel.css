@@ -2266,3 +2266,33 @@
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--layer-card);
 }
+
+/* A phrase's Similar tab (Ane, 10 Dec): its other forms in the book, each in its sentence with the question under it.
+   The head is the chapter heading's look; rows are the Context rows; the buttons sit 8 px apart, 8 px under the
+   sentence (style guide 4, Spacing). */
+.vt-similar-head {
+  margin: 0 0 var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.vt-similar-row {
+  padding: var(--space-4) 0;
+}
+.vt-similar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-buttons);
+  margin-top: var(--space-4);
+}
+.vt-similar-said {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* The form asked about, before it is counted: underlined in the text colour, as a question, not yet in a level's mark. */
+.vt-similar-shape {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}

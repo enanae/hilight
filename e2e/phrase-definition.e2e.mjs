@@ -333,3 +333,27 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')), null, 'the phrase drops into the gap');
 }
+
+// Ane, 10 Dec ("can the saved phrases get shown here as their dictionary forms unless they're fixed expressions?"):
+// the list and the phrase's page show "dar en el clavo" for "da en el clavo"; "a pesar de" has no verb and stays; the
+// page's sentence keeps the words as read.
+export async function savedPhrasesShowTheirDictionaryForm(ctx) {
+  const page = await openSpanish(ctx, { formTables: 'real' });
+  await seed(page);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
+  const shown = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#vocab-panel .vb-item')].map((li) => [li.dataset.id, li.querySelector('.vb-phrase-text')?.textContent])));
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-item[data-id="da en el clavo"] .vb-phrase-text')?.textContent === 'dar en el clavo', { message: 'dar en el clavo in the list', timeout: 15_000 });
+  const rows = await shown();
+  assert.equal(rows['a pesar de'], 'a pesar de', 'no verb: as read');
+  assert.equal(rows['a menudo'], 'a menudo');
+  await page.clickButton('dar en el clavo', { within: '#vocab-panel .vb-phrases', partial: true });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: 'the page' });
+  const page2 = await page.evaluate(() => ({ title: document.querySelector('#vocab-panel .vt-phrase-word').textContent, context: document.querySelector('#vocab-panel .vt-context').textContent }));
+  assert.equal(page2.title, 'dar en el clavo');
+  assert.match(page2.context, /da en el clavo/, 'the sentence keeps the words as read');
+}

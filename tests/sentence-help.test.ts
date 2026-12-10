@@ -191,3 +191,16 @@ describe('an entry that only says whose form the word is', () => {
     expect(hasMeanings({ word: 'acordarse', phonetic: '', definitions: [form], lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to remember, recall' }] })).toBe(true);
   });
 });
+
+describe('a sense the dictionary form adds (manzanas, 10 Dec 2026)', () => {
+  it('fits "two blocks away" to manzana\'s "city block", not "apple"', () => {
+    const senses = [
+      { text: 'apple', partOfSpeech: 'Noun' },
+      { text: 'butterfingers', partOfSpeech: 'Noun' },
+      { text: 'an area corresponding to 10,000 varas, equivalent to c. 6987 m²', partOfSpeech: 'Noun' },
+      { text: 'city block', partOfSpeech: 'Noun' },
+    ];
+    const whole = 'Every year, Harry stayed with Mrs. Figg, a crazy old woman who lived two blocks away.';
+    expect(fittingSense(senses, { whole, own: ['blocks'], to: 'en' })).toBe(3);
+  });
+});

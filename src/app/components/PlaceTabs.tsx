@@ -77,6 +77,7 @@ export const TAB_ICONS: Readonly<Record<string, IconName>> = {
   Note: 'tab-note',
   Fix: 'tab-fix',
   Family: 'tab-family',
+  Similar: 'tab-family',
   History: 'tab-history',
   Words: 'tab-words',
   Phrases: 'tab-phrase',

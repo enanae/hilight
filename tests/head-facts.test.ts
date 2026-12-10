@@ -19,7 +19,7 @@ describe("a noun's head facts from its Wiktionary page (WP4)", () => {
     const de = section(
       '<div class="mw-heading mw-heading3"><h3>Noun</h3></div><p><span class="headword-line"><strong class="Latn headword" lang="de">Ausnahme</strong>&#160;<span class="gender"><abbr title="feminine gender">f</abbr></span> (<i>genitive</i> <b>Ausnahme</b>, <i>plural</i> <b class="Latn form-of lang-de p-form-of">Ausnahmen</b>)</span></p>',
     );
-    expect(headFactsFromSectionHtml(de)).toEqual([{ partOfSpeech: 'Noun', genders: ['f'], plural: 'Ausnahmen', hanja: null, partner: null, root: null }]);
+    expect(headFactsFromSectionHtml(de)).toEqual([{ partOfSpeech: 'Noun', genders: ['f'], pluralNoun: false, plural: 'Ausnahmen', hanja: null, partner: null, root: null }]);
     const ko = section('<h3>Noun</h3><p><span class="headword-line"><strong class="Kore headword" lang="ko">후회</strong> (<i>hanja</i> <b class="Kore" lang="ko"><a>後悔</a></b>)</span></p>');
     expect(headFactsFromSectionHtml(ko)[0]?.hanja).toBe('後悔');
   });
@@ -49,5 +49,26 @@ describe("a noun's head facts from its Wiktionary page (WP4)", () => {
     expect(articleFor('nl', 'huis', ['n'])).toBe('het');
     expect(articleFor('nb', 'jente', ['f'])).toBe('ei');
     expect(articleFor('ja', '家', ['n'])).toBeNull();
+  });
+});
+
+describe('a plural noun with a page of its own (manzanas, 10 Dec 2026)', () => {
+  it('reads "f pl" as a feminine plural', () => {
+    const es = section(
+      '<h3>Noun</h3><p><span class="headword-line"><strong class="headword">manzanas</strong>&nbsp;<span class="gender"><abbr title="feminine gender">f</abbr>&#160;<abbr title="plural number">pl</abbr></span></span></p>',
+    );
+    expect(headFactsFromSectionHtml(es)[0]).toMatchObject({ genders: ['f'], pluralNoun: true });
+  });
+
+  it('gives it the plural article', () => {
+    expect(articleFor('es', 'manzanas', ['f'], true)).toBe('las');
+    expect(articleFor('es', 'libros', ['m'], true)).toBe('los');
+    expect(articleFor('pt', 'casas', ['f'], true)).toBe('as');
+    expect(articleFor('fr', 'arbres', ['m'], true)).toBe('les');
+    expect(articleFor('it', 'libri', ['m'], true)).toBe('i');
+    expect(articleFor('it', 'studenti', ['m'], true)).toBe('gli');
+    expect(articleFor('it', 'case', ['f'], true)).toBe('le');
+    expect(articleFor('de', 'Häuser', ['n'], true)).toBe('die');
+    expect(articleFor('nb', 'jenter', ['f'], true)).toBeNull();
   });
 });
