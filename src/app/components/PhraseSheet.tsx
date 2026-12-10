@@ -212,7 +212,17 @@ export function PhraseSheet({
           onOpen={low.onOpen}
           // A sentence chosen whole is its own translation: no Translate the sentence under it.
           sentence={phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null)}
-          onVocabulary={row ? () => openPhraseInVocabulary(row.text, row.id) : null}
+          // Also before it is saved (Ane, 10 Dec: "i want the open vocab button for phrases too!"): its page opens, unsaved.
+          onVocabulary={
+            row
+              ? () => openPhraseInVocabulary(row.text, row.id)
+              : !phrase.sentence && !single
+                ? () => {
+                    const unsaved = rowFor(phrase, found.current, 0);
+                    if (unsaved) openPhraseInVocabulary(unsaved.text, unsaved.id, unsaved);
+                  }
+                : null
+          }
           times={times}
           onResize={onResize}
         />

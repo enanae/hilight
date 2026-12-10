@@ -45,6 +45,8 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
   if (found.shapes.length === 0) return <p class="vt-word-empty">No other forms of this phrase in this book.</p>;
 
   const now = () => phraseStore.get(row.language, row.id) ?? row;
+  // A phrase not saved yet (opened from the phrase panel) is saved only when a level is picked: no answers until then.
+  const saved = phraseStore.get(row.language, row.id) !== undefined;
   const answer = async (shape: SeenShape, counted: boolean) => {
     const before = now();
     setAnswered(new Map([...answered, [shape.key, { before, counted }]]));
@@ -73,6 +75,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
       <p class="vt-similar-head">
         Other forms of <span class="book-lang" lang={row.language}>{form}</span> in this book
       </p>
+      {!saved && <p class="vt-info vt-similar-unsaved">Pick a level to save this phrase. Then you can count these as the same phrase.</p>}
       <ul class="vt-sentence-list">
         {found.shapes.map((shape) => {
           const given = answered.get(shape.key);
@@ -82,6 +85,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
               <p class="vt-sentence book-lang" lang={row.language} dir="auto">
                 <Sentence shape={shape} level={counted ? row.level : null} />
               </p>
+              {saved && (
               <div class="vt-similar-actions">
                 {given ? (
                   <>
@@ -108,6 +112,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
                   </>
                 )}
               </div>
+              )}
             </li>
           );
         })}
