@@ -500,7 +500,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **From:** Ane (3 Dec); iPhone round, Ink 3.
 
 ### Greyed out
-**Rule:** A greyed-out button keeps its shape and place and drops its fill. Its label is dimmed, but to about 3:1, not further. No dashed edge, and never the live fill at low opacity.
+**Rule:** A greyed-out button keeps its shape and place and drops its fill. A faint solid outline (the control border colour, dimmed with the label) shows where it is, so its label never looks out of line with the buttons beside it (Ane, 10 Dec). Its label is dimmed, but to about 3:1, not further. No dashed edge, and never the live fill at low opacity.
 
 **Why:** Dashed edges read as broken or as a text field (round B, VT14). In the open points test (7 Dec), today's label at 1.8 to 2.4:1 nearly vanished for low-vision readers, and a live fill at 40% was taken for a live button by 5 of 8 readers.
 

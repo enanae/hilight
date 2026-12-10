@@ -75,8 +75,10 @@ textarea {
   }
 }
 
-/* --- Greyed out: same shape and place, no fill, no edge, the label dimmed to about 3:1 (IN7; open points P1,
-   Ane 7 Dec). At 0.32 the label nearly vanished (1.8 to 2.4:1); the live fill at low opacity read as live. --- */
+/* --- Greyed out: same shape and place, no fill, the label dimmed to about 3:1 (IN7; open points P1, Ane 7 Dec), and a
+   faint outline that shows where the button is, so a lone label such as "Next" doesn't look out of line with the
+   buttons around it (Ane, 10 Dec). At 0.32 the label nearly vanished (1.8 to 2.4:1); the live fill at low opacity read
+   as live. The outline is drawn inside the edge, so the button keeps its size. --- */
 :is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice) {
   border-color: transparent;
   background: transparent;
@@ -85,6 +87,10 @@ textarea {
   color: var(--text);
   opacity: var(--greyed-opacity);
   cursor: default;
+}
+/* Not in a pick-one row, where an outline means the chosen cell (joined-row.css). */
+:is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice, .joined-row > *) {
+  box-shadow: inset 0 0 0 1px var(--border-control);
 }
 
 /* --- Every other button drawn with an outline: a fill instead (IN5) --- */
