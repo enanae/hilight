@@ -118,3 +118,45 @@ describe('fetching a word history', () => {
     expect(answer.kind === 'found' && answer.groups[0]?.history.first).toBe('From Middle Japanese いでく.');
   });
 });
+
+describe('a long chain of borrowings, read as steps whatever the markup (azabache, Ane 10 Dec)', () => {
+  const SENTENCE =
+    'Borrowed from Andalusian Arabic سبج (sabáj), from Arabic سَبَج (sabaj), borrowed from Middle Persian špk\' (/šabag/), from šp (/šab/), from Proto-Iranian *xšáfš, from Proto-Indo-European *kʷséps.';
+  const OLDEST_FIRST = ['Proto-Indo-European *kʷséps', 'Proto-Iranian *xšáfš', 'Middle Persian šp', "Middle Persian špk'", 'Arabic سَبَج', 'Andalusian Arabic سبج'];
+  const named = (steps: { language: string; word: string }[] | undefined) => steps?.map((s) => `${s.language} ${s.word}`);
+  const etyl = (name: string) => `<span class="etyl"><a href="https://en.wikipedia.org/wiki/${name}" class="extiw">${name}</a></span>`;
+  const wiki = (name: string) => `<a href="https://en.wikipedia.org/wiki/${name}" class="extiw" title="w:${name}">${name}</a>`;
+  const mention = (lang: string, word: string, tr?: string) =>
+    `<i class="mention" lang="${lang}">${word}</i>${tr ? ` <span class="mention-gloss-paren">(</span><span class="tr Latn">${tr}</span><span class="mention-gloss-paren">)</span>` : ''}`;
+
+  it('reads the steps when the sentence sits inside a wrapper, not at the top of the paragraph', () => {
+    const html = `<h3>Etymology</h3><p><span class="etym-wrapper"><a href="/wiki/Appendix:Glossary#borrowing">Borrowed</a> from ${etyl('Andalusian Arabic')} ${mention('xaa', 'سبج', 'sabáj')}, from ${etyl('Arabic')} ${mention('ar', 'سَبَج', 'sabaj')}, borrowed from ${etyl('Middle Persian')} ${mention('pal', "špk'")} (/šabag/), from ${mention('pal', 'šp')} (/šab/), from ${etyl('Proto-Iranian')} ${mention('ira-pro', '*xšáfš')}, from ${etyl('Proto-Indo-European')} ${mention('ine-pro', '*kʷséps')}.</span></p><h3>Noun</h3>`;
+    const [group] = historiesFromSectionHtml(section(html), 'es');
+    expect(named(group?.history.steps)).toEqual(OLDEST_FIRST);
+    expect(group?.history.steps.at(-1)?.reading).toBe('sabáj');
+    expect(group?.history.steps[0]?.reading).toBeUndefined();
+  });
+
+  it('takes a link to Wikipedia as the language name when the page has no language label', () => {
+    const html = `<h3>Etymology</h3><p>Borrowed from ${wiki('Andalusian Arabic')} ${mention('xaa', 'سبج')}, from ${wiki('Arabic')} ${mention('ar', 'سَبَج')}, borrowed from ${wiki('Middle Persian')} ${mention('pal', "špk'")}, from ${mention('pal', 'šp')}, from ${wiki('Proto-Iranian')} ${mention('ira-pro', '*xšáfš')}, from ${wiki('Proto-Indo-European')} ${mention('ine-pro', '*kʷséps')}.</p><h3>Noun</h3>`;
+    const [group] = historiesFromSectionHtml(section(html), 'es');
+    expect(named(group?.history.steps)).toEqual(OLDEST_FIRST);
+  });
+
+  it('reads the steps from the words of the sentence when the page marks none', () => {
+    const [group] = historiesFromSectionHtml(section(`<h3>Etymology</h3><p>${SENTENCE}</p><h3>Noun</h3>`), 'es');
+    expect(named(group?.history.steps)).toEqual(OLDEST_FIRST);
+    expect(group?.history.steps.find((s) => s.word === 'šp')?.reading).toBe('/šab/');
+  });
+
+  it('draws nothing from words that do not read as a chain', () => {
+    const [group] = historiesFromSectionHtml(section('<h3>Etymology</h3><p>Of uncertain origin, perhaps from a dialect word.</p><h3>Noun</h3>'), 'es');
+    expect(group?.history.steps).toEqual([]);
+  });
+
+  it('keeps a word mentioned after the first sentence out of the steps', () => {
+    const html = `<h3>Etymology</h3><p>From ${etyl('Latin')} ${mention('la', 'facere')}. Compare ${etyl('Italian')} ${mention('it', 'fare')}, from the same.</p><h3>Verb</h3>`;
+    const [group] = historiesFromSectionHtml(section(html), 'es');
+    expect(named(group?.history.steps)).toEqual(['Latin facere']);
+  });
+});

@@ -163,27 +163,16 @@ export function LowLine(props: {
             </span>
           )}
         </div>
-        {/* The line's end (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is
-            not taken for the next-word › under it. */}
-        <button
-          type="button"
-          class="panel-button word-panel-low-open"
-          aria-label="Open in Vocabulary"
-          title="Open in Vocabulary"
-          onClick={(event) => {
-            event.stopPropagation();
-            (onVocabulary ?? onOpen)();
-          }}
-        >
-          <Icon name="vocabulary" />
-        </button>
+        {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
+            definition (Ane, 10 Dec). */}
+        {!actions && <OpenInVocabulary onPress={onVocabulary ?? onOpen} />}
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' && <NameButton name={name} />}
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
-      {actions && <ActionRow actions={actions} />}
+      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary ?? onOpen} />}
     </div>
   );
 }
@@ -236,7 +225,7 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions }: { actions: LowActions }) {
+function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabulary: () => void }) {
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
@@ -277,11 +266,34 @@ function ActionRow({ actions }: { actions: LowActions }) {
             </span>
           </button>
         )}
-        <button type="button" class="panel-button word-panel-low-fix" onClick={onFix}>
-          Fix
+        {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
+        <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
+          <Icon name="tab-fix" />
         </button>
+        <OpenInVocabulary onPress={onVocabulary} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Open in Vocabulary (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is not
+ * taken for the next-word › near it.
+ */
+function OpenInVocabulary({ onPress }: { onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      class="panel-button word-panel-low-open"
+      aria-label="Open in Vocabulary"
+      title="Open in Vocabulary"
+      onClick={(event) => {
+        event.stopPropagation();
+        onPress();
+      }}
+    >
+      <Icon name="vocabulary" />
+    </button>
   );
 }
 

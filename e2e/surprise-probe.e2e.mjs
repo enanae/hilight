@@ -226,10 +226,10 @@ function tasks(phone) {
     await s.wayBack('Practice');
   });
 
-  task('Sort six words', ['words'], async (s, page) => {
+  task('Sort five words', ['words'], async (s, page) => {
     await openPlace(page, 'Sort words', '.sort-column[open]');
     await s.press({ selector: '.sort-column[open] .btn-primary' }, { label: 'Start sorting', lateMs: 0 });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const names = await page.evaluate(() =>
         [...document.querySelectorAll('.sort-column[open] button')]
           .filter((b) => b.getBoundingClientRect().height > 0 && !b.disabled)

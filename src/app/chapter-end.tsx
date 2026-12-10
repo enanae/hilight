@@ -10,7 +10,7 @@
  *   marked, the card says where to look them over: Sort's "Marked all at once".
  *   Nothing reminds the reader.
  * - The warm-up for the next chapter (story P5): how much of it the reader
- *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
+ *   knows, the 5, 12 or 20 choice and "Warm up with 5 words" (fewer when fewer wait, story M8). Shown only when
  *   the next chapter has at least MIN_WARM_UP saved words or phrases to practise.
  *
  * - A request waiting for a chapter end (story MA6): the storage note, the backup reminder or the Home Screen invite,

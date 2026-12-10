@@ -110,7 +110,10 @@ function Steps({ history, word, language }: { history: History; word: string; la
       {steps.map((step) => (
         <li key={`${step.language}${step.word}`} class="vt-history-step">
           <span class="vt-history-dot" aria-hidden="true" />
-          <i class="vt-history-word book-lang">{step.word}</i>
+          <span class="vt-history-word-line">
+            <i class="vt-history-word book-lang" dir="auto">{step.word}</i>
+            {step.reading && <span class="vt-history-reading">{step.reading}</span>}
+          </span>
           <span class="vt-history-language">{step.gloss ? `${step.language}, “${step.gloss}”` : step.language}</span>
         </li>
       ))}

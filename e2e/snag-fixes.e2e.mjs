@@ -114,7 +114,9 @@ export async function laptopPracticeEndScrolls(ctx) {
   }
   const after = await page.evaluate(where);
   await shot(page, 'practice-end-after');
-  assert.ok(after.lastBottom < before.lastBottom - 100, `the wheel scrolls the end (its last part from ${before.lastBottom} to ${after.lastBottom})`);
+  // Scrolled, and as far as it goes: with a shorter end page (PR 672's one-line counts) less than 100 px is all there is.
+  const scrolledAway = before.lastBottom - after.lastBottom;
+  assert.ok(scrolledAway > 50 && (scrolledAway >= 100 || after.lastBottom <= after.height + 1), `the wheel scrolls the end (its last part from ${before.lastBottom} to ${after.lastBottom}, window ${after.height})`);
   // One scroller, and no scroll bar across (a rough edge).
   const boxes = await page.evaluate(() =>
     ['.practice-content > .modal-body', '.practice-end'].map((s) => {

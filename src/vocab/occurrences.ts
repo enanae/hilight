@@ -38,6 +38,12 @@ export interface BookOccurrences {
 /** A sentence found before the book's length is known: its start in characters from the book's start. */
 type Found = Omit<Occurrence, 'at'> & { offset: number };
 
+/** How long a read of the book runs before it lets the page draw a frame. */
+const SLICE_MS = 8;
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+/** A new task: the browser draws and answers input in between. */
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 /**
  * Every sentence of the book with a word whose key matches, once per
  * sentence (the first matching word in it), in reading order. Sections that
@@ -57,12 +63,20 @@ export async function findOccurrences(
   const found: Found[] = [];
   const starts: number[] = [];
   let bookOffset = 0;
+  let slice = now();
   for (let index = 0; index < book.sectionCount; index++) {
     if (signal?.aborted) break;
     starts.push(bookOffset);
     const blocks = await book.textBlocks(index).catch(() => [] as string[]);
     const seen = new Map<string, number>();
     for (const { text, length } of joinBrokenLines(blocks)) {
+      // A whole book read in one go holds the page for seconds on a slow phone (a sheet's rise stood still: D1, 10 Dec),
+      // so the read gives the page its frames every few milliseconds.
+      if (now() - slice > SLICE_MS) {
+        await nextTask();
+        if (signal?.aborted) break;
+        slice = now();
+      }
       found.push(...occurrencesInBlock(text, language, matches, seen, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
       bookOffset += length;
     }

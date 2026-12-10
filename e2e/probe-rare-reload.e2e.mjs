@@ -81,12 +81,12 @@ export async function sortDoubleTapsAndReload(ctx) {
   await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'sort start' });
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('6');
+  await page.clickButton('5');
   // Double tap on the start button.
-  const s = await page.buttonCenter('Sort 6 words');
+  const s = await page.buttonCenter('Sort 5 words');
   await page.click(s.x, s.y); await page.click(s.x, s.y);
   await settle(page, 500);
-  log('after double tap on Sort 6 words', await sortText());
+  log('after double tap on Sort 5 words', await sortText());
   const w0 = await current();
   const k = await page.buttonCenter('Know it');
   await page.click(k.x, k.y); await page.click(k.x, k.y);

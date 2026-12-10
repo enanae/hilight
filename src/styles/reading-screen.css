@@ -1855,6 +1855,10 @@
   height: 18px;
 }
 .word-panel-low-row {
+  /* The word's size and line, which Listen centres on (below). */
+  --low-word-size: calc(20px * var(--book-lang-scale, 1));
+  /* At least Listen's height, so that Listen and the word share one line, with the same middle. */
+  --low-word-line: max(36px, var(--low-word-size) * 1.2);
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -1863,9 +1867,9 @@
 .word-panel-low-word {
   flex: none;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(20px * var(--book-lang-scale, 1));
+  font-size: var(--low-word-size);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--low-word-line);
 }
 /* The fact and the definition on one line, cut with an ellipsis: the line never grows (LP2). */
 .word-panel-low-gloss {
@@ -1932,19 +1936,23 @@
 .word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
   font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
 }
-.word-panel-low-sheet .word-panel-low-row > .word-panel-low-word {
-  font-size: calc(clamp(20px, var(--panel-book-size, 18px) + 2px, 28px) * var(--book-lang-scale, 1));
-  /* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
-  line-height: 1.45;
+/* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
+.word-panel-low-sheet .word-panel-low-row {
+  --low-word-size: calc(clamp(20px, var(--panel-book-size, 18px) + 2px, 28px) * var(--book-lang-scale, 1));
+  --low-word-line: max(36px, var(--low-word-size) * 1.45);
 }
 /* A right-to-left book's English definition under the word starts on the word's side (focus group, 9 Dec). */
 .word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
   text-align: right;
 }
-/* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. */
+/* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle
+   is the middle of the word's line, whatever the definition beside it wraps to (Ane, 10 Dec: centred on the whole
+   row, it sat lower than the word once the definition took two lines). */
 .word-panel-low-row > .word-panel-low-listen {
   flex: none;
-  align-self: center;
+  align-self: flex-start;
+  margin-block: calc((var(--low-word-line) - 36px) / 2) 0;
+  /* (0 at most sizes: the word's line is at least 36 px.) */
   width: 36px;
   height: 36px;
   min-height: 36px;
@@ -2023,6 +2031,23 @@
 }
 .word-panel-low-actions > .word-panel-low-fix {
   flex: none;
+  width: 44px;
+  max-width: none;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-actions > .word-panel-low-fix svg {
+  width: 20px;
+  height: 20px;
+}
+/* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
+.word-panel-low-actions > .word-panel-low-open {
+  flex: none;
+  width: 44px;
+  max-width: none;
+  padding: 0;
+  justify-content: center;
+  margin-inline-start: auto;
 }
 /* The chosen level's name at the end of the word's row on the page the low panel grows into (focus group, 9 Dec), and
    under it in muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT). */

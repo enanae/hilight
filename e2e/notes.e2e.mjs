@@ -198,6 +198,13 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-tabs'), { message: 'the word page' });
   await page.clickButton('Note', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor((t) => document.querySelector('#vocab-panel .note-tab-field')?.value === t, { message: 'the note in the word\'s Note tab' }, text);
+  // The field reaches down to the foot of the page, in thumb reach, with only its line under it (Ane, 10 Dec).
+  const reach = await page.evaluate(() => {
+    const pane = document.querySelector('#vocab-panel .vt-word-page').getBoundingClientRect();
+    const field = document.querySelector('#vocab-panel .note-tab-field').getBoundingClientRect();
+    return { gap: Math.round(pane.bottom - field.bottom), share: field.height / pane.height };
+  });
+  assert.ok(reach.gap < 60 && reach.share > 0.6, `the field fills the page (${JSON.stringify(reach)})`);
   await shot(page, 'panel-word-note');
 }
 

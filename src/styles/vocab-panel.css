@@ -1184,6 +1184,18 @@
   font: 24px / 1.25 var(--font-book);
   overflow-wrap: anywhere;
 }
+/* A word in another script with its reading in Latin letters beside it: سبج sabáj. */
+.vt-history-word-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+.vt-history-reading {
+  font-size: var(--text-base);
+  color: var(--ink2);
+}
 .vt-history-step.now .vt-history-word {
   font-weight: 600;
 }
@@ -1278,6 +1290,19 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--paper);
+}
+/* Note (Ane, 10 Dec): the field fills the page down to its foot, so a thumb can tap anywhere below the word to write;
+   the line under it sits at the foot. */
+.vt-word-page:has(> .note-tab) {
+  display: flex;
+  flex-direction: column;
+}
+.vt-word-page > .note-tab {
+  flex: 1 1 auto;
+}
+.vt-word-page .note-tab-field {
+  flex: 1 1 auto;
+  min-height: 7.5em;
 }
 .vt-word-empty {
   margin: 6px 0;

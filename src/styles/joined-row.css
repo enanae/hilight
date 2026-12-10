@@ -1,7 +1,7 @@
 /* === The joined row: pick one of these (CS1, rule A1) ===
    A row (or, with .joined-column, a column) of cells with no gaps always means "pick one". Picking changes a
    setting in place and never takes the reader anywhere; anything that opens, starts or leaves is a separate button.
-   Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 6/12/20,
+   Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 5/12/20,
    the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
 
    A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.

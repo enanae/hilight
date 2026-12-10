@@ -20,6 +20,8 @@ export interface HistoryStep {
   word: string;
   /** The page's short gloss for it, where it gives one: "wind" for Latin ventus. */
   gloss?: string;
+  /** How it is read, in Latin letters, where the page gives it: "sabáj" for Andalusian Arabic سبج. */
+  reading?: string;
 }
 
 /** One part a word is built from: "glauben". */
@@ -106,7 +108,7 @@ function glossAfter(mention: Element): string | undefined {
 
 const isMention = (el: Element) => el.classList.contains('mention');
 
-/** The steps the first paragraph names, newest first as written: each language name followed by its word. */
+/** The steps a paragraph names, newest first as written: each language name followed by its word (dates of first record). */
 function stepsOf(paragraph: Element): HistoryStep[] {
   const steps: HistoryStep[] = [];
   const elements = [...paragraph.children];
@@ -116,10 +118,101 @@ function stepsOf(paragraph: Element): HistoryStep[] {
     if (!mention || !isMention(mention)) return;
     const word = shownText(mention);
     const language = el.textContent?.trim();
-    if (!word || !language) return;
-    const gloss = glossAfter(mention);
-    steps.push(gloss ? { language: plainLanguage(language), word, gloss } : { language: plainLanguage(language), word });
+    if (word && language) steps.push(stepOf(plainLanguage(language), word, mention));
   });
+  return steps;
+}
+
+function stepOf(language: string, word: string, mention: Element): HistoryStep {
+  const gloss = glossAfter(mention);
+  const reading = readingAfter(mention);
+  return { language, word, ...(gloss ? { gloss } : {}), ...(reading ? { reading } : {}) };
+}
+
+/** The reading in Latin letters written right after a mention in another script: Andalusian Arabic سبج (sabáj). */
+function readingAfter(mention: Element): string | undefined {
+  if (/^[\p{Script=Latin}\p{M}\s*'’-]+$/u.test(mention.textContent ?? '')) return undefined;
+  let next = mention.nextElementSibling;
+  while (next && !next.matches('.mention, .etyl')) {
+    const reading = next.matches('.tr, .mention-tr') ? next : next.querySelector('.tr, .mention-tr');
+    if (reading) return reading.textContent?.trim() || undefined;
+    next = next.nextElementSibling;
+  }
+  return undefined;
+}
+
+/** "from", "borrowed from", "inherited from" just written: what comes next is a step back in time. */
+const LEADS_BACK = /\bfrom\s*$/i;
+/** A full stop that ends the first sentence: the steps it names are over. */
+const SENTENCE_END = /[^.\s]{3,}[.!?]\s+[A-Z(]/;
+
+/**
+ * The chain of steps the first sentence tells, newest first as written: "Borrowed from Andalusian Arabic سبج (sabáj),
+ * from Arabic سَبَج (sabaj), borrowed from Middle Persian špk', from šp, ...". A step is a word (a mention) that comes
+ * right after "from", with the language named before it; a word with no language of its own ("from šp") is in the
+ * language of the step before. The page's markup is read wherever it sits in the paragraph, not only at its top level,
+ * and a language name is either the page's language label or its link to Wikipedia.
+ */
+function chainOf(paragraph: Element): HistoryStep[] {
+  const steps: HistoryStep[] = [];
+  let since = '';
+  let language: string | null = null;
+  let over = false;
+  const visit = (node: Node): void => {
+    if (over) return;
+    if (node.nodeType === Node.TEXT_NODE) {
+      since += node.textContent ?? '';
+      if (steps.length > 0 && SENTENCE_END.test(since)) over = true;
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const el = node as Element;
+    if (el.matches(NOT_TEXT)) return;
+    if (el.matches('.etyl, a.extiw')) {
+      language = LEADS_BACK.test(since) ? plainLanguage(el.textContent?.trim() ?? '') || null : null;
+      since = LEADS_BACK.test(since) ? 'from ' : '';
+      return;
+    }
+    if (isMention(el)) {
+      const word = shownText(el);
+      const inLanguage = LEADS_BACK.test(since) ? (language ?? steps.at(-1)?.language ?? null) : null;
+      if (word && inLanguage) steps.push(stepOf(inLanguage, word, el));
+      language = null;
+      since = '';
+      return;
+    }
+    for (const child of el.childNodes) visit(child);
+  };
+  for (const child of paragraph.childNodes) visit(child);
+  return steps;
+}
+
+/** A language name: capitalised words, joined by hyphens or spaces ("Proto-Indo-European", "Old Persian"). */
+const LANGUAGE_WORD = /^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)*$/u;
+
+/**
+ * The same chain read from the first sentence's words alone, for a page whose markup names no steps: each part after
+ * "from" is a language name, the word, and what the brackets hold (a gloss in quotes, otherwise its reading). Nothing
+ * is shown unless every part reads this way: half a chain is worse than the sentence.
+ */
+function chainInWords(first: string): HistoryStep[] {
+  if (!/^(?:\p{L}+ )?from /iu.test(first)) return [];
+  const parts = first.replace(/\.$/, '').split(/,\s*(?=(?:\p{L}+ )?from )/u);
+  const steps: HistoryStep[] = [];
+  for (const part of parts) {
+    const rest = /^(?:\p{L}+ )?from (.+)$/iu.exec(part.trim())?.[1];
+    if (!rest) return [];
+    const [, named, bracket] = /^(.*?)\s*(?:\(([^()]*)\))?$/u.exec(rest) ?? [];
+    const words = (named ?? '').split(/\s+/).filter(Boolean);
+    let cut = 0;
+    while (cut < words.length - 1 && LANGUAGE_WORD.test(words[cut] ?? '')) cut++;
+    const word = words.slice(cut).join(' ');
+    const language = cut > 0 ? plainLanguage(words.slice(0, cut).join(' ')) : steps.at(-1)?.language;
+    if (!word || !language || words.slice(cut).length > 2) return [];
+    const gloss = bracket && /[“"‘]/.test(bracket) ? bracket.replace(/[“”"‘’]/g, '').trim() : undefined;
+    const reading = bracket && !gloss ? bracket.trim() : undefined;
+    steps.push({ language, word, ...(gloss ? { gloss } : {}), ...(reading ? { reading } : {}) });
+  }
   return steps;
 }
 
@@ -155,6 +248,8 @@ function attested(paragraphs: Element[]): HistoryStep[] | null {
   return steps.length > 0 ? steps : null;
 }
 
+const orEmpty = <T>(found: T[], instead: () => T[]): T[] => (found.length > 0 ? found : instead());
+
 /** A history from an Etymology section's paragraphs, or null when there is nothing Wiktionary drew without error. */
 function historyFrom(paragraphs: Element[], language: string): WordHistory | null {
   // A paragraph with a Lua error lost words in the middle ("From [error] 強"): leave it out rather than show half a sentence.
@@ -170,7 +265,7 @@ function historyFrom(paragraphs: Element[], language: string): WordHistory | nul
   return {
     first,
     more: rest.length > 0,
-    steps: attested(usable) ?? stepsOf(firstParagraph).reverse(),
+    steps: attested(usable) ?? orEmpty(chainOf(firstParagraph), () => chainInWords(first)).slice().reverse(),
     parts: partsOf(firstParagraph, language),
   };
 }
