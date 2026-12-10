@@ -9,6 +9,7 @@ import { PracticeView } from '../src/app/components/PracticeView';
 import { language, levels, modal, panel, toasts } from '../src/app/state';
 import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
+import { memoryKey, remember, sourceOf } from '../src/dictionary/definition-memory';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
 import { chosenStartSteps, practicePhrases, sessionSize } from '../src/practice/settings';
@@ -298,6 +299,21 @@ describe('practice: three steps', () => {
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
     expect(records('es').casa).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r' });
     expect(currentWord()).toBe('perro');
+  });
+
+  it("Recognise for a new reader with one saved word: the wrong choices come from the book's own words of the same kind, kept on this device (Ane, 10 Dec)", async () => {
+    const keep = (word: string, partOfSpeech: string) =>
+      remember(memoryKey(sourceOf('es').source, 'es', word), { word, phonetic: '', definitions: [{ partOfSpeech, text: `${word}-meaning` }] });
+    keep('mesa', 'noun');
+    keep('silla', 'noun');
+    keep('correr', 'verb');
+    await save(['casa']);
+    await open({ sentenceFor: (word) => `La ${word} es grande.`, bookWordsFor: async () => ['casa', 'mesa', 'silla', 'correr', 'rojo'] });
+    await start();
+    await lookupsSettle();
+    expect(currentWord()).toBe('casa');
+    // Nouns only: correr is a verb, and rojo has no definition kept.
+    expect(new Set(choices())).toEqual(new Set(['casa-meaning', 'mesa-meaning', 'silla-meaning']));
   });
 
   it('a wrong pick at Recognise keeps it at Recognise, due again', async () => {

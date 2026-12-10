@@ -1987,15 +1987,14 @@
   color: var(--text);
 }
 
-/* The word's last practice answers under its definition (R21 D, M3): a session's dots, a miss a larger ring. */
-.vt-word-dots {
-  gap: 8px;
+/* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), each in a slot
+   of its own size, on one line. */
+.vt-word-dots.practice-dots {
+  gap: 6px;
   margin: 0 0 8px;
 }
-.vt-word-dots > .practice-dot.missed {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
+.vt-word-dots.practice-dots > .practice-dot {
+  width: var(--dot-w);
 }
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {
@@ -2256,6 +2255,45 @@
   background: var(--layer-card);
 }
 
+/* A definition chosen on the word page's Define tab shows where it reached (thread "Show all definitions on the word
+   page", from the reader test of Define: nothing showed that Forms, Family and History had changed). The line under
+   the word and those tabs take a soft fill (--fill-strong, the chosen tab's pill) that fades over --dur-notice, each
+   time the choice changes the definition; never when the page opens. Only its opacity moves (2.13), behind the text.
+   With reduced motion there is none: the line itself shows the new definition. */
+.vt-word-def,
+.vt-tabs > .place-tab {
+  position: relative;
+  isolation: isolate;
+}
+.vt-changed {
+  position: absolute;
+  inset: -2px -6px;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--fill-strong);
+  opacity: 0;
+  pointer-events: none;
+  animation: hl-changed-fade var(--dur-notice) var(--ease-leave) 1;
+}
+.vt-tabs > .place-tab > .vt-changed {
+  inset: 2px;
+  border-radius: var(--radius-pill);
+}
+@keyframes hl-changed-fade {
+  from,
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-changed {
+    display: none;
+  }
+}
+/* "Show 17 more" under a long group on Define: a small button, 8 px under the column. */
+.vt-define-more {
+  margin-top: var(--space-4);
+}
 /* A phrase's Similar tab (Ane, 10 Dec): its other forms in the book, each in its sentence with the question under it.
    The head is the chapter heading's look; rows are the Context rows; the buttons sit 8 px apart, 8 px under the
    sentence (style guide 4, Spacing). */

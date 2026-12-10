@@ -1,3 +1,4 @@
+import type { SavedPhrase } from '../phrases/db';
 /** The operations behind the buttons and shortcuts. */
 import { WORD_PANEL, goesAtOnce } from '../motion';
 import { ordinaryWord } from './ordinary-word';
@@ -1112,12 +1113,16 @@ effect(() => {
 /** The word whose card opened its Vocabulary word page on a computer (WP12): its card opens again when Vocabulary closes. */
 let openedFromCard: HTMLElement | null = null;
 
-/** Open in Vocabulary on a saved phrase's low panel: the panel goes and Vocabulary's Phrases opens on the phrase. */
-export function openPhraseInVocabulary(text: string, id: string): void {
+/**
+ * Open in Vocabulary on a phrase's low panel: the panel goes and Vocabulary opens on the phrase's page. A phrase not
+ * saved yet (`unsaved`, the row it would be saved as) opens on its page too, still unsaved: it is saved only when a
+ * level is picked (Ane, 4 Dec and 10 Dec).
+ */
+export function openPhraseInVocabulary(text: string, id: string, unsaved?: SavedPhrase): void {
   goesAtOnce(WORD_PANEL);
   closePhrase();
   panel.value = 'vocab';
-  vocabularySeek.value = { language: language.value, word: text, phraseId: id, page: true };
+  vocabularySeek.value = { language: language.value, word: text, phraseId: id, page: true, ...(unsaved && { phraseRow: unsaved }) };
 }
 
 /**

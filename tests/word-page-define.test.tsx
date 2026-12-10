@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { defineGroups } from '../src/app/components/vocab/define-groups';
-import { forgetPick, pickedSense } from '../src/app/sense-picks';
+import { forgetPick, pickedSense, pickSense } from '../src/app/sense-picks';
 import type { DictionaryEntry } from '../src/types';
 
 const BAJO: DictionaryEntry = {
@@ -27,8 +27,20 @@ const BAJO: DictionaryEntry = {
   ],
 } as DictionaryEntry;
 
+/** A word with a long list: eight definitions as a verb, one as a noun. */
+const PASAR: DictionaryEntry = {
+  word: 'pasar',
+  phonetic: '',
+  definitions: [
+    ...['to pass', 'to happen', 'to spend (time)', 'to go through', 'to come in', 'to cross', 'to hand', 'to overtake'].map((text) => ({ partOfSpeech: 'Verb', text })),
+    { partOfSpeech: 'Noun', text: 'a pass' },
+  ],
+} as DictionaryEntry;
+
 vi.mock('../src/dictionary/lookup', () => ({
-  lookupWord: vi.fn(async (_language: string, word: string) => (word === 'bajo' ? { ok: true, entry: BAJO } : { ok: false, reason: 'not-found' })),
+  lookupWord: vi.fn(async (_language: string, word: string) =>
+    word === 'bajo' ? { ok: true, entry: BAJO } : word === 'pasar' ? { ok: true, entry: PASAR } : { ok: false, reason: 'not-found' },
+  ),
   fetchLemmas: vi.fn(async () => new Map()),
 }));
 // bajo's own history is the adjective's (Latin bassus); bajar's is its own (Old Spanish baxar).
@@ -42,10 +54,10 @@ vi.mock('../src/dictionary/word-history', () => ({
         : { kind: 'none' },
 }));
 
-function page(shownDefinition?: string) {
+function page(shownDefinition?: string, word = 'bajo') {
   return render(
     <WordSheet
-      group={{ key: 'bajo', words: [{ word: 'bajo', level: 1 as const }] }}
+      group={{ key: word, words: [{ word, level: 1 as const }] }}
       language="es"
       book={null}
       splitting={0}
@@ -63,7 +75,10 @@ function page(shownDefinition?: string) {
 const headLine = () => document.querySelector('.vt-word-def')?.textContent?.replace(/\s+/g, ' ').trim();
 const chosenRow = () => document.querySelector('.vt-define .meanings-pick[aria-pressed="true"]')?.textContent;
 
-beforeEach(() => forgetPick('es', 'bajo'));
+beforeEach(() => {
+  forgetPick('es', 'bajo');
+  forgetPick('es', 'pasar');
+});
 afterEach(cleanup);
 
 describe('the groups of definitions', () => {
@@ -75,17 +90,48 @@ describe('the groups of definitions', () => {
       ['bajar', 'verb', ['to go down', 'to lower']],
     ]);
   });
+
+  it('puts the word type text uses most first, and keeps the order of those it does not know', () => {
+    const used = (owner: string, kind: string) => (owner !== 'bajo' ? Infinity : kind === 'preposition' ? 0 : kind === 'adjective' ? 1 : Infinity);
+    expect(defineGroups(BAJO, 'bajo', undefined, used).map((g) => g.kind)).toEqual(['preposition', 'adjective', 'verb']);
+  });
 });
 
 describe('the Define tab', () => {
-  it('opens first, with every definition, the first outlined, and says what form of bajar bajo is', async () => {
+  it('opens first, with every definition, the most used word type first and outlined, and says what form of bajar bajo is', async () => {
     page();
     expect(screen.getAllByRole('tab')[0]?.textContent).toBe('Define');
-    await waitFor(() => expect(chosenRow()).toBe('short (of little height)'));
-    expect([...document.querySelectorAll('.vt-define-kind')].map((h) => h.textContent)).toEqual(['Adjective', 'Preposition']);
+    // Spanish text uses bajo as a preposition most (src/dictionary/word-types/es.txt), then as an adjective.
+    await waitFor(() => expect(chosenRow()).toBe('under'));
+    expect([...document.querySelectorAll('.vt-define-kind')].map((h) => h.textContent)).toEqual(['Preposition', 'Adjective']);
     expect(document.querySelector('.vt-define-other')?.textContent).toBe('bajar');
     expect(document.querySelector('.vt-define-line')?.textContent).toBe('bajo is the first-person singular present indicative of bajar');
-    expect(headLine()).toBe('short · adjective');
+    expect(headLine()).toBe('under · preposition');
+    expect(document.querySelector('.vt-changed')).toBeNull();
+  });
+
+  it('a choice that changes the definition fades a fill over the line under the word and the tabs that follow it', async () => {
+    page();
+    await waitFor(() => expect(chosenRow()).toBe('under'));
+    await screen.findByRole('tab', { name: 'History' });
+    fireEvent.click(screen.getByRole('button', { name: 'under' }));
+    expect(document.querySelector('.vt-changed')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'to go down' }));
+    expect(document.querySelector('.vt-word-def .vt-changed')).not.toBeNull();
+    await screen.findByRole('tab', { name: 'History' });
+    const changedTabs = [...document.querySelectorAll('[role="tab"]')].filter((tab) => tab.querySelector('.vt-changed')).map((tab) => tab.textContent);
+    expect(changedTabs).toEqual(['Forms', 'History']);
+  });
+
+  it('a long group shows five definitions and the chosen one further down, with "Show 2 more"', async () => {
+    pickSense('es', 'pasar', 'to overtake');
+    page(undefined, 'pasar');
+    await waitFor(() => expect(chosenRow()).toBe('to overtake'));
+    const verbs = () => [...document.querySelectorAll('.vt-define-group')][0]!.querySelectorAll('.meanings-pick');
+    expect([...verbs()].map((row) => row.textContent)).toEqual(['to pass', 'to happen', 'to spend (time)', 'to go through', 'to come in', 'to overtake']);
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));
+    expect(verbs()).toHaveLength(8);
+    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).toBeNull();
   });
 
   it('a definition chosen there is the word\'s pick everywhere, and sets the line under the word and the History tab', async () => {

@@ -4,7 +4,9 @@
  * dictionary word they belong to where the word is also a form of another (bajo, bajar: "bajo is the yo form of
  * bajar, in the present (indicative)"). Each group is a pick-one column, as the word panel's Define tab draws it, the
  * definition the page shows outlined. Choosing one saves it as the word's pick everywhere, as the panel does (Ane's
- * choice, 10 Dec), and sets the line under the word, Forms, Family and History.
+ * choice, 10 Dec), and sets the line under the word, Forms, Family and History. A long group shows its first
+ * SHOWN_AT_FIRST definitions, and the chosen one, with "Show 17 more" under them (pasar has 22 as a verb: on a small
+ * phone the other word types were screens away).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -31,6 +33,9 @@ export function DefineTab(props: {
 }): JSX.Element {
   const { word, language, result, groups, chosen, onChoose } = props;
   const entry = result?.ok ? result.entry : null;
+  // The groups the reader opened in full; another word starts with none.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => setOpened(new Set()), [word]);
   return (
     <div class="vt-define">
       <WordNoteTop key={word} word={word} language={language} />
@@ -41,33 +46,43 @@ export function DefineTab(props: {
           <p class="vt-word-empty">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>
         )
       ) : (
-        groups.map((group) => (
-          <section key={`${group.word}\n${group.kind}`} class="vt-define-group" aria-label={group.own ? group.kind || 'Definitions' : `${group.word}, ${group.kind}`}>
-            {group.own ? (
-              group.kind && <p class="vt-define-kind">{capital(group.kind)}</p>
-            ) : (
-              <>
-                <p class="vt-define-word">
-                  <span class="vt-define-other book-lang" lang={language}>
-                    {group.word}
-                  </span>
-                  {group.kind && <span class="vt-define-kind-beside">{group.kind}</span>}
-                </p>
-                <FormOfLine word={word} other={group.word} entry={entry} language={language} />
-              </>
-            )}
-            <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
-              {group.senses.map((sense) => {
-                const here = chosen?.sense === sense;
-                return (
-                  <button key={sense.text} type="button" class={here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={here} onClick={() => onChoose(sense.text)}>
-                    {sense.text}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))
+        groups.map((group) => {
+          const key = `${group.word}\n${group.kind}`;
+          const all = opened.has(key) || group.senses.length <= SHOWN_AT_FIRST + 1;
+          const shown = all ? group.senses : group.senses.filter((sense, at) => at < SHOWN_AT_FIRST || chosen?.sense === sense);
+          return (
+            <section key={key} class="vt-define-group" aria-label={group.own ? group.kind || 'Definitions' : `${group.word}, ${group.kind}`}>
+              {group.own ? (
+                group.kind && <p class="vt-define-kind">{capital(group.kind)}</p>
+              ) : (
+                <>
+                  <p class="vt-define-word">
+                    <span class="vt-define-other book-lang" lang={language}>
+                      {group.word}
+                    </span>
+                    {group.kind && <span class="vt-define-kind-beside">{group.kind}</span>}
+                  </p>
+                  <FormOfLine word={word} other={group.word} entry={entry} language={language} />
+                </>
+              )}
+              <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
+                {shown.map((sense) => {
+                  const here = chosen?.sense === sense;
+                  return (
+                    <button key={sense.text} type="button" class={here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={here} onClick={() => onChoose(sense.text)}>
+                      {sense.text}
+                    </button>
+                  );
+                })}
+              </div>
+              {shown.length < group.senses.length && (
+                <button type="button" class="btn btn-secondary btn-small vt-define-more" onClick={() => setOpened(new Set([...opened, key]))}>
+                  Show {group.senses.length - shown.length} more
+                </button>
+              )}
+            </section>
+          );
+        })
       )}
       {entry && getDictionarySetting(language) === null && (
         <p class="vt-define-source">
@@ -80,6 +95,13 @@ export function DefineTab(props: {
     </div>
   );
 }
+
+/**
+ * How many definitions a group shows before "Show N more" (with the chosen one, when it is further down): five, as
+ * the design guidelines break long sets into groups of three to five (principle 12). A group of six shows all six, as a
+ * button to show one more would take as much room as the definition.
+ */
+const SHOWN_AT_FIRST = 5;
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

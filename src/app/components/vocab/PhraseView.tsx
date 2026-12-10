@@ -39,7 +39,8 @@ export function PhraseView(props: {
   form: string;
   onChoose(level: Level): void;
   onOpenWord(word: string): void;
-  onForget(): void;
+  /** Null for a phrase not saved yet: nothing to forget. */
+  onForget: (() => void) | null;
   onBack(): void;
   /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
   book: Book | null;
@@ -66,7 +67,8 @@ export function PhraseView(props: {
     >
       {tab === 'context' ? (
         <>
-          <PhraseNoteTop row={row} />
+          {/* A phrase not saved yet has no note: a note is kept with a saved phrase. */}
+          {props.onForget !== null && <PhraseNoteTop row={row} />}
           <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
         </>
       ) : tab === 'similar' ? (
@@ -243,7 +245,7 @@ export function MarkedSentence({ sentence, phrase, level, language }: { sentence
 }
 
 /** Each word of the phrase in its own mark; a tap opens the word. Forget this phrase at the foot. */
-function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWord(word: string): void; onForget(): void }): JSX.Element {
+function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWord(word: string): void; onForget: (() => void) | null }): JSX.Element {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const words = row.words.filter((word, i) => word && row.words.indexOf(word) === i);
@@ -263,9 +265,11 @@ function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWo
         ))}
       </ul>
       <p class="vt-info">Tap a word to open it on its own.</p>
-      <button type="button" class="btn btn-secondary btn-small vt-phrase-forget" onClick={onForget}>
-        Forget this phrase
-      </button>
+      {onForget && (
+        <button type="button" class="btn btn-secondary btn-small vt-phrase-forget" onClick={onForget}>
+          Forget this phrase
+        </button>
+      )}
     </div>
   );
 }
