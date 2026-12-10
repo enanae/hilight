@@ -132,6 +132,14 @@ describe('choosing between dictionary forms', () => {
   const es = parseFormTable(SPANISH);
   const nb = parseFormTable(NORWEGIAN);
 
+  it('names a word two steps from its dictionary form among those that show its level (rió: rio, a form of reír)', () => {
+    const { store } = storeWith({ es: parseFormTable('#hilight-forms 1 lemma-edits\nreír 1io\n') });
+    store.learn('es', 'rió', 'rio');
+    expect(store.formOf('es', 'rió')).toBe('reír');
+    expect(store.formsOf('es', 'reír').sort()).toEqual(['rio', 'rió']);
+    expect(store.relatedForms('es', 'reír')).toContain('rió');
+  });
+
   it('(b) follows a candidate the reader has given a level, the one further along', () => {
     const { store, levels } = storeWith({ es });
     levels.es = { ser: 1 };

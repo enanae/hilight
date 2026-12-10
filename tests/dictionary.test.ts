@@ -753,6 +753,23 @@ describe('dictionary settings', () => {
 });
 
 describe('lookupWord', () => {
+  it('follows a dictionary form that is only a form of another word to that word (rió: rio, a form of reír)', async () => {
+    const formOfLink = (what: string, link: string) =>
+      `${what} of <span class="form-of-definition-link"><a href="/wiki/${link}">${link}</a></span>`;
+    const pages: Record<string, unknown> = {
+      rió: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('Superseded spelling', 'rio') }] }] },
+      rio: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('third-person singular preterite indicative', 'reír') }] }] },
+      reír: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'to laugh' }] }] },
+    };
+    routeFetch({
+      rest: (word) => (pages[word] ? jsonResponse(pages[word]) : jsonResponse({ title: 'Not found' }, 404)),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    const result = await lookupWord('es', 'rió');
+    expect(result.ok && result.entry.lemma).toBe('reír');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to laugh']);
+  });
+
   it('fetches from Wiktionary and caches the entry', async () => {
     fetchMock.mockResolvedValue(jsonResponse(libroResponse));
     const result = await lookupWord('es', 'libro');
