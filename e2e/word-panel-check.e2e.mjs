@@ -61,12 +61,18 @@ export async function steppingWordToWordKeepsTheTopEdge(ctx) {
     const page = await germanPhone(ctx, size);
     const first = await openWordAt(page, 6);
     const tops = [first.top];
+    // The word stays where it was too: the room kept from a longer definition goes under it (Ane, 10 Dec, "el chico").
+    const wordTop = () => page.evaluate(() => Math.round(window.__e2e.popup().querySelector('.word-panel-low-word').getBoundingClientRect().top));
+    const words = [await wordTop()];
     for (let i = 0; i < 4; i++) {
       await page.clickButton('Next word', { within: '.hl-popup' });
       await settle(page, 700);
       tops.push(await page.evaluate(() => Math.round(window.__e2e.popup().getBoundingClientRect().top)));
+      words.push(await wordTop());
+      if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
     assert.equal(new Set(tops).size, 1, `one top edge while stepping at ${size.width} px: ${JSON.stringify(tops)}`);
+    assert.ok(Math.max(...words) - Math.min(...words) <= 2, `the word stays in its place while stepping at ${size.width} px: ${JSON.stringify(words)}`);
     await page.key('Escape');
     await settle(page);
     const again = await openWordAt(page, 3);

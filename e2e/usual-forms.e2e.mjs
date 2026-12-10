@@ -80,3 +80,32 @@ export async function phoneALevelSetOnRioShowsOnThePageAtOnce(ctx) {
   }
   await page.waitFor(() => window.__e2e.levelsOf('rió')[0] === '1', { message: 'rió learning on the page' });
 }
+
+/**
+ * Ane, 10 Dec ("what's happening to the marking?"): "aguanta" is a headword of its own in the table (a rare noun), so
+ * its level is its own; the panel showed aguantar's meaning for it, so in focus it wore and set aguantar's level, and
+ * the mark she gave it went the moment the panel moved on. A level given there now sticks to the spelling: it follows
+ * aguantar on the page, after the panel leaves and after a reload.
+ */
+export async function phoneAMarkSetWhileAWordFollowsAnotherStaysOnItAfterThePanelMovesOn(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishAguanta);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  const rect = await page.wordRect('aguanta', 0, { scroll: true });
+  assert.ok(rect, '"aguanta" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.words('aguanta')[0]?.dataset.follows === 'aguantar', { message: 'aguanta follows aguantar while in focus', timeout: 10_000 });
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  // The panel moves on to the next word: aguanta is no longer in focus.
+  await page.waitFor(() => window.__e2e.words('aguanta')[0]?.dataset.follows === undefined, { message: 'the panel left aguanta' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('aguanta')[0]), '1', 'aguanta keeps the Learning just given');
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => window.__e2e.levelsOf('aguanta')[0] === '1', { message: 'and after a reload', timeout: 10_000 });
+}

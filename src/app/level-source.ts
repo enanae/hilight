@@ -14,7 +14,8 @@ import { piecesOf } from '../phrases/selection';
 import { vocabulary } from '../vocab/vocabulary';
 import type { VocabChange } from '../types';
 import { say } from './announce';
-import { levels } from './state';
+import { language, levels } from './state';
+import { keepReadingOf } from './context-word';
 
 export type LevelSource = 'tap' | 'button' | 'key' | 'ring';
 /** How the popup came to show another word: Previous, Next or a line up or down (`step`), or a tap on another word (`tap`). */
@@ -50,6 +51,8 @@ export function levelSetBy(source: LevelSource, span: HTMLElement | null): void 
  */
 export async function setLevelBy(source: LevelSource, span: HTMLElement, set: () => Promise<void>): Promise<void> {
   levelSetBy(source, span);
+  // A level given to the word a spelling follows here sticks to the spelling (context-word.ts).
+  keepReadingOf(language.peek(), span);
   const told = pendingLevel;
   try {
     await set();

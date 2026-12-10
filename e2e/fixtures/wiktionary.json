@@ -435,6 +435,34 @@
           ]
         }
       ]
+    },
+    "aguanta": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/aguantar#Spanish\" title=\"aguantar\">aguantar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "aguantar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to put up with, to tolerate, to bear",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

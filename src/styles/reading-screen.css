@@ -1830,11 +1830,14 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
+/* Its one child, the word's row, stands at the top: when the line keeps the height a longer definition gave it
+   (LowLine.tsx, useKeptHeight), the room left over goes under the definition, and the word stays where the reader
+   saw it on the word before, not dropped into the middle of the room (Ane, 10 Dec, "el chico" after "aguanta"). */
 .word-panel-low-line {
   display: flex;
   flex: 1 1 100%;
   min-width: 0;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--gap-buttons, 8px);
 }
 .word-panel-low-line > .word-panel-low-row {

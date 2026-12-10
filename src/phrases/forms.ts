@@ -43,6 +43,7 @@
 import { onRemembered } from '../dictionary/definition-memory';
 import { formTable, formTableSettled, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
+import { readStored, writeStored } from '../storage';
 import type { DictionaryEntry } from '../types';
 
 export interface FormStore {
@@ -72,6 +73,13 @@ export interface FormStore {
   useLevels(rankOf: (language: string, word: string) => number | undefined): void;
   /** Whether the answers for the language are final: its table is in use, or none will come. Before that they come from lookups alone. */
   settled(language: string): boolean;
+  /**
+   * The reader reads this spelling as `form`: they gave `form` a level while the word panel showed its meaning for the
+   * spelling (src/app/context-word.ts). The spelling follows `form` from now on, before every rule below, a headword of
+   * its own too ("aguanta", a rare noun, read as aguantar: Ane, 10 Dec, saw her mark go as the panel moved on). Kept
+   * on this device.
+   */
+  readAs(language: string, word: string, form: string): void;
 }
 
 /** The table answers kept per language before the memo is emptied: the words of the books read, not the table. */
@@ -104,10 +112,12 @@ export function createFormStore({
   read = (language) => getLemmas(language),
   write = (language, lemmas) => putLemmas(language, lemmas),
   tables = null,
+  readings = storedReadings,
 }: {
   read?: (language: string) => Promise<Map<string, string | null>>;
   write?: (language: string, lemmas: Map<string, string | null>) => Promise<void>;
   tables?: FormTables | null;
+  readings?: Readings;
 } = {}): FormStore {
   const forms = new Map<string, Map<string, string>>();
   /** Per language: words a lookup said are their own dictionary form. */
@@ -117,6 +127,23 @@ export function createFormStore({
   let rankOf: (language: string, word: string) => number | undefined = () => undefined;
   /** Per language: each dictionary form's words, the reverse of `forms`. */
   const reverse = new Map<string, Map<string, Set<string>>>();
+  /** Per language: the spellings the reader reads as another word (readAs), read from where they are kept once. */
+  const readAsWords = new Map<string, Map<string, string>>();
+  const readAsOf = (language: string) => {
+    let map = readAsWords.get(language);
+    if (!map) {
+      readAsWords.set(language, (map = readings.read(language)));
+      for (const [word, form] of map) addReverse(language, word, form);
+    }
+    return map;
+  };
+  const addReverse = (language: string, word: string, form: string) => {
+    let back = reverse.get(language);
+    if (!back) reverse.set(language, (back = new Map()));
+    let words = back.get(form);
+    if (!words) back.set(form, (words = new Set()));
+    words.add(word);
+  };
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
@@ -175,6 +202,9 @@ export function createFormStore({
 
   /** One step of the order (b) to (d); without a table, the lookup's answer or the word. */
   function choose(language: string, word: string): string {
+    // How the reader reads this spelling comes first (readAs).
+    const read = readAsOf(language).get(word);
+    if (read !== undefined && read !== word) return read;
     const looked = forms.get(language)?.get(word);
     const answer = tableAnswer(language, word);
     if (!answer) return looked ?? word;
@@ -337,6 +367,15 @@ export function createFormStore({
       notify(language, [word]);
     },
 
+    readAs(language, word, form) {
+      const map = readAsOf(language);
+      if (form === word || map.get(word) === form) return;
+      map.set(word, form);
+      addReverse(language, word, form);
+      readings.write(language, map);
+      notify(language, [word]);
+    },
+
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -364,6 +403,31 @@ export function entryForms(word: string, entry: DictionaryEntry): string[] {
   }
   return offered;
 }
+
+/** Where the spellings the reader reads as another word are kept. */
+export interface Readings {
+  read(language: string): Map<string, string>;
+  write(language: string, readings: Map<string, string>): void;
+}
+
+const readingsKey = (language: string) => `hilight-read-as-${language}`;
+
+/** Kept in the browser's storage, a small list per language. */
+const storedReadings: Readings = {
+  read(language) {
+    try {
+      const raw = typeof window === 'undefined' ? null : readStored(readingsKey(language));
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      if (!parsed || typeof parsed !== 'object') return new Map();
+      return new Map(Object.entries(parsed as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
+    } catch {
+      return new Map();
+    }
+  },
+  write(language, readings) {
+    if (typeof window !== 'undefined') writeStored(readingsKey(language), JSON.stringify(Object.fromEntries(readings)));
+  },
+};
 
 export const forms: FormStore = createFormStore({ tables: registryTables });
 
