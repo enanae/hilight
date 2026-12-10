@@ -787,6 +787,13 @@
 .hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
   --top-row: 12px;
 }
+/* The same on a short screen (a phone held sideways, 375 px high): the empty row gives the definition its third line
+   (R17). A chapter's edge coming back takes its room from the body; the levels and ‹ Close › below stay put. */
+@media (max-height: 500px) {
+  .hl-popup.word-panel:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
+    --top-row: 12px;
+  }
+}
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
