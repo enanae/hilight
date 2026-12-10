@@ -17,6 +17,12 @@ import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { NoteEditor } from '../NoteField';
 import { withHidden } from './card-parts';
+import { forms } from '../../../phrases/forms';
+import { normalizeWord } from '../../../text/tokenizer';
+import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { standsFor } from '../../../vocab/stands-for';
+import { splitAtWord } from '../../sentence-help';
+import { showUndo } from '../../state';
 
 /** How a pick was made: whether the card shows answers to pick from, and whether the card still hides the word. */
 export interface DefinitionPicked {
@@ -174,6 +180,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                 </li>
               ))}
             </ul>
+            {!wordHidden && <OtherWords check={check} onDone={onClose} />}
             <div class="practice-sheet-actions">
               <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
                 Write your own
@@ -188,6 +195,45 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
         <button type="button" class="btn btn-secondary practice-sheet-close" onClick={onClose}>
           Close
         </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The other dictionary forms the word as printed in the card's sentence can belong to: "botas" was saved as the
+ * adjective boto, "blunt", and the sheet offered only boto's definitions, so the noun bota, boot, could not be picked
+ * (Ane, 10 Dec 2026). Picking one reads that spelling as it from now on and moves the word's level there, with Undo.
+ */
+function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void }): JSX.Element | null {
+  const { lang, word, sentence } = check;
+  const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null;
+  const printed = around ? normalizeWord(around.word, lang) : null;
+  const others = printed ? forms.candidates(lang, printed).filter((form) => form !== word && form !== printed) : [];
+  if (!printed || others.length === 0) return null;
+  const pick = async (other: string) => {
+    const level = vocabulary.level(lang, word);
+    const changed = vocabulary.changedAt(lang, word);
+    forms.readAs(lang, printed, other);
+    const previous = await vocabulary.set(lang, [{ word: other, level, ...(changed !== undefined && { changed }) }, { word, level: 0 }], { exact: true, dated: true });
+    const undo = undoSet(vocabulary, lang, previous);
+    showUndo(`“${printed}” is now saved as ${other}.`, async () => {
+      forms.readAs(lang, printed, word);
+      await undo();
+    }, { place: 'practice-card', key: word });
+    onDone();
+  };
+  return (
+    <div class="practice-sheet-others">
+      <p class="practice-sheet-others-title">
+        Or is <span lang={lang}>{printed}</span> another word?
+      </p>
+      <div class="practice-sheet-others-words">
+        {others.map((other) => (
+          <button key={other} type="button" class="btn btn-secondary book-lang" lang={lang} onClick={() => void pick(other)}>
+            {other}
+          </button>
+        ))}
       </div>
     </div>
   );

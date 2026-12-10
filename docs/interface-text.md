@@ -1675,6 +1675,20 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Job: Says which words moved to the noun, and offers to put them back.
 - Known problems: none.
 
+#### `undo.left-on-another-form`
+- Text: `“botas” is now saved as bota, not as boto.`; for more than one: `3 words are now saved as the word they usually are (“botas”, “caras”, “curas”).`
+- Where: `src/app/noun-readings.ts`, in the What changed card, with Undo.
+- When: Once per language: a word the reader looked up shows no level, because the table of forms now takes it for its usual word, while another of its dictionary forms kept the level it was saved under.
+- Job: Says the level moved to the usual word, and offers to put it back.
+- Known problems: none.
+
+#### `practice.other-words`
+- Text: `Or is botas another word?`, then a button for each other dictionary form (`bota`); after a press: `“botas” is now saved as bota.` with Undo.
+- Where: `src/app/components/practice/DefinitionsSheet.tsx`, under the definitions in the Practice definitions sheet, once the card shows the word.
+- When: The word as printed in the card's sentence can be a form of other dictionary forms than the saved word.
+- Job: Lets the reader say which word it is; the spelling is read as that word from then on, and the level moves there.
+- Known problems: none.
+
 #### `error.undo-failed`
 - Text: `Undo failed. Check the console for details.`
 - Where: `Toasts.tsx:10`; error toast.

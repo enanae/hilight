@@ -5,7 +5,7 @@
  * sentence the word was last looked up in (encounters.ts) tells where it stood; the word's stored dictionary entry
  * tells which noun it is a form of. The spelling is then read as that noun (forms.readAs), and the level goes with it.
  */
-import { formTable } from '../forms/registry';
+import { formTable, tableForm } from '../forms/registry';
 import { cachedEntry, sourceOf } from '../dictionary/definition-memory';
 import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
@@ -101,3 +101,55 @@ export async function moveNounsSavedAsVerbs(language: string): Promise<number> {
   showUndo(message, putBack, { place: 'what-changed', key: `${language}-nouns` });
   return moves.length;
 }
+
+/** localStorage: the languages whose levels left on another dictionary form have been moved, as NOUN_READINGS_KEY. */
+export const LEFT_ON_ANOTHER_KEY = 'hilight-left-on-another-form';
+
+function movedBefore(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(readStored(LEFT_ON_ANOTHER_KEY) ?? '{}');
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Once per language: a level left on another dictionary form of a word the reader looked up, now that the table of
+ * forms takes the word for its usual one. "botas" was saved as the adjective boto, "blunt", before the table put the
+ * noun bota first (Ane, 10 Dec 2026), and a word the reader gave a level wins among a spelling's forms, so botas kept
+ * following boto. The level moves to the word the table takes the spelling for, where no other word the reader looked up is a form of the old one.
+ */
+export async function moveLevelsLeftOnAnotherForm(language: string): Promise<number> {
+  if (!formTable(language) || movedBefore()[language]) return 0;
+  await vocabulary.load(language);
+  const met = Object.keys(allEncounters(language));
+  const moves: { spelling: string; from: string; to: string }[] = [];
+  for (const spelling of met) {
+    if (forms.readingOf(language, spelling) !== undefined) continue;
+    // The level it shows now: a candidate the reader gave a level wins over the table's first (forms.ts rule b).
+    const from = vocabulary.levelWord(language, spelling);
+    const to = tableForm(language, spelling);
+    if (!to || to === from || to === spelling || from === spelling || vocabulary.level(language, from) === 0) continue;
+    if (vocabulary.levelWord(language, to) !== to || vocabulary.level(language, to) !== 0) continue;
+    // Another word the reader looked up that is a form of the old one keeps it there.
+    if (met.some((other) => other !== spelling && vocabulary.levelWord(language, other) === from)) continue;
+    if (moves.some((m) => m.from === from || m.to === to)) continue;
+    moves.push({ spelling, from, to });
+  }
+  writeStored(LEFT_ON_ANOTHER_KEY, JSON.stringify({ ...movedBefore(), [language]: new Date().toISOString() }));
+  if (moves.length === 0) return 0;
+  const entries: DatedWordLevel[] = moves.flatMap(({ from, to }) => {
+    const changed = vocabulary.changedAt(language, from);
+    return [{ word: to, level: vocabulary.level(language, from), ...(changed !== undefined && { changed }) }, { word: from, level: 0 }];
+  });
+  const previous = await vocabulary.set(language, entries, { exact: true, dated: true });
+  const [first] = moves;
+  const message =
+    moves.length === 1 && first
+      ? `“${first.spelling}” is now saved as ${first.to}, not as ${first.from}.`
+      : `${moves.length} words are now saved as the word they usually are (${moves.slice(0, 3).map((m) => `“${m.spelling}”`).join(', ')}).`;
+  showUndo(message, undoSet(vocabulary, language, previous), { place: 'what-changed', key: `${language}-left-on-another` });
+  return moves.length;
+}
+

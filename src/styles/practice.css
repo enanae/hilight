@@ -1205,6 +1205,21 @@
 .practice-sheet-box {
   width: 100%;
 }
+/* Other words the printed form can be (DefinitionsSheet's OtherWords): a line, then the words as buttons. */
+.practice-sheet-others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.practice-sheet-others-title {
+  margin: 0;
+  color: var(--text-muted);
+}
+.practice-sheet-others-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .practice-sheet-note textarea {
   width: 100%;
   box-sizing: border-box;

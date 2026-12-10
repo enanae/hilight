@@ -48,6 +48,7 @@ abstraída abstraer
 abstraídas abstraer
 abstraído abstraer
 abstraídos abstraer
+abuelos abuelo
 abultado abultar
 abundado abundar
 aburguesada aburguesar
@@ -265,6 +266,7 @@ ajado ajar
 ajardinado ajardinar
 ajetreado ajetrear
 ajustado ajustar
+ajustes ajuste
 alabado alabar
 alabeado alabear
 alambrada alambrar
@@ -358,6 +360,7 @@ amasado amasar
 amenazado amenazar
 americana americano
 ameritado ameritar
+amigas amiga
 amilanado amilanar
 amo amar
 amoblado amoblar
@@ -455,6 +458,7 @@ apoltronada apoltronar
 apoltronadas apoltronar
 apoltronado apoltronar
 apoltronados apoltronar
+aportes aporte
 apresurado apresurar
 apretado apretar
 apretujado apretujar
@@ -482,6 +486,7 @@ arenadas arenar
 arenados arenar
 arfada arfar
 argentado argentar
+argentinos argentino
 armada armar
 armado armar
 arqueado arquear
@@ -605,6 +610,7 @@ automutilado automutilar
 automutilados automutilar
 automática automático
 autorizado autorizar
+avales aval
 avanzada avanzar
 avanzadas avanzar
 avanzado avanzar
@@ -619,6 +625,7 @@ avenido avenir
 aventado aventar
 aventajado aventajar
 aventurado aventurar
+aventuras aventura
 avergonzado avergonzar
 avezado avezar
 avinagrado avinagrar
@@ -629,6 +636,7 @@ avispado avispar
 avispados avispar
 avocado avocar
 avocados avocar
+ayudas ayuda
 azafranada azafranar
 azafranadas azafranar
 azafranado azafranar
@@ -676,6 +684,7 @@ batida batir
 batido batir
 bañado bañar
 bebido beber
+bebés bebé
 becada becar
 becadas becar
 becado becar
@@ -685,13 +694,17 @@ blanca blanco
 blasonado blasonar
 blindado blindar
 bobinado bobinar
+bolas bola
 boleada bolear
 bolsas bolsa
 bordado bordar
+bordes borde
 borrado borrar
+botas bota
 botones botón
 botánica botánico
 bronceado broncear
+brotes brote
 bruñido bruñir
 busca buscar
 cabalgada cabalgar
@@ -711,6 +724,7 @@ calcado calcar
 calificado calificar
 callado callar
 calmado calmar
+calumnias calumnia
 cambada cambar
 cambadas cambar
 cambado cambar
@@ -720,6 +734,7 @@ camuflado camuflar
 cancelado cancelar
 candado candar
 candados candar
+candidatas candidata
 cansada cansar
 cansadas cansar
 cansado cansar
@@ -728,9 +743,11 @@ canta cantar
 cantada cantar
 cantidades cantidad
 caracterizado caracterizar
+caras cara
 carbonados carbonar
 carcomido carcomer
 cargado cargar
+cargas carga
 carneada carnear
 carteada cartear
 carteadas cartear
@@ -752,8 +769,10 @@ centrado centrar
 centralizado centralizar
 cercado cercar
 cercanías cercanía
+cerdas cerda
 cerrado cerrar
 certificado certificar
+cerámicas cerámico
 ceñido ceñir
 chabeleada chabelear
 chabeleadas chabelear
@@ -813,6 +832,7 @@ cincelado cincelar
 cinchada cinchar
 circunstanciado circunstanciar
 citado citar
+citas cita
 civilizado civilizar
 clara claro
 clareado clarear
@@ -841,6 +861,7 @@ coitados coitar
 colada colar
 colado colar
 colapsado colapsar
+colecciones colección
 colegiada colegiar
 colegiadas colegiar
 colegiados colegiar
@@ -855,6 +876,7 @@ colorados colorar
 colorida colorir
 coloridas colorir
 coloridos colorir
+combates combate
 comedida comedir
 comedidas comedir
 comedido comedir
@@ -864,6 +886,7 @@ comicios comicio
 comido comer
 comparado comparar
 compartido compartir
+compañeras compañera
 complacido complacer
 completada completar
 completado completar
@@ -877,6 +900,7 @@ complotado complotar
 complotados complotar
 comporta comportar
 comprado comprar
+compras compra
 comprimido comprimir
 comprobado comprobar
 comprometida comprometer
@@ -887,6 +911,7 @@ compungida compungir
 compungidas compungir
 compungido compungir
 compungidos compungir
+computadoras computador
 concentrado concentrar
 concienciado concienciar
 concientizado concientizar
@@ -914,10 +939,12 @@ consentido consentir
 conserva conservar
 considerado considerar
 considerando considerar
+consignas consigna
 constelado constelar
 consternado consternar
 constipado constipar
 construido construir
+consultas consulta
 consumado consumar
 consumido consumir
 contado contar
@@ -961,14 +988,17 @@ criada criar
 criado criar
 cribado cribar
 cromado cromar
+cruces cruce
 crucificado crucificar
 cruda crudo
 crujido crujir
 cruzado cruzar
+crías cría
 cuadrada cuadrar
 cuadradas cuadrar
 cuadrado cuadrar
 cuadrados cuadrar
+cuadras cuadra
 cuadriculada cuadricular
 cuadriculadas cuadricular
 cuadriculado cuadricular
@@ -988,6 +1018,7 @@ cucadas cucar
 cuento contar
 cuernos cuerno
 cuesta costar
+cuestiones cuestión
 culeada culear
 culeado culear
 culiada culiar
@@ -996,9 +1027,11 @@ cultivado cultivar
 cumplido cumplir
 cuneado cunear
 curado curar
+curas cura
 cursado cursar
 curtido curtir
 curvado curvar
+curvas curva
 curveada curvear
 curveadas curvear
 curveado curvear
@@ -1061,6 +1094,7 @@ dentado dentar
 dentados dentar
 dentrada dentrar
 depauperado depauperar
+deportes deporte
 deportiva deportivo
 depravado depravar
 deprecada deprecar
@@ -1068,6 +1102,7 @@ deprecadas deprecar
 deprecados deprecar
 deprimido deprimir
 depurado depurar
+derechas derecha
 deriva derivar
 derivado derivar
 derramado derramar
@@ -1100,6 +1135,7 @@ desaforadas desaforar
 desaforado desaforar
 desaforados desaforar
 desagradecido desagradecer
+desagües desagüe
 desairado desairar
 desalentado desalentar
 desalineada desalinear
@@ -1266,6 +1302,7 @@ desestacionalizados desestacionalizar
 desestructurado desestructurar
 desfasado desfasar
 desfavorecido desfavorecer
+desfiles desfile
 desganada desganar
 desganadas desganar
 desganado desganar
@@ -1274,6 +1311,7 @@ desgraciada desgraciar
 desgraciadas desgraciar
 desgraciado desgraciar
 desgraciados desgraciar
+desgracias desgracia
 desguazado desguazar
 deshabitada deshabitar
 deshabitadas deshabitar
@@ -1452,7 +1490,9 @@ discada discar
 discapacitada discapacitar
 discapacitadas discapacitar
 disciplinado disciplinar
+disciplinas disciplina
 discográfica discográfico
+disculpas disculpa
 disecado disecar
 diseñado diseñar
 disfrazado disfrazar
@@ -1464,9 +1504,11 @@ disparatadas disparatar
 disparatado disparatar
 disparatados disparatar
 dispuesto disponer
+disputas disputa
 distendido distender
 distinguido distinguir
 distorsionado distorsionar
+distorsiones distorsión
 distraído distraer
 divertida divertir
 divertidas divertir
@@ -1474,6 +1516,7 @@ divertido divertir
 divertidos divertir
 divorciado divorciar
 doblado doblar
+dobles doble
 doctorados doctorar
 documentado documentar
 dolido doler
@@ -1493,6 +1536,7 @@ drapeados drapear
 drogado drogar
 duplicado duplicar
 décima décimo
+décimas décima
 educado educar
 edulcorado edulcorar
 egresado egresar
@@ -1502,12 +1546,14 @@ electrónica electrónico
 elegido elegir
 elevado elevar
 eliminado eliminar
+eliminatorias eliminatoria
 eléctrica eléctrico
 embaldosado embaldosar
 embarazada embarazar
 embarazadas embarazar
 embarazado embarazar
 embarazados embarazar
+embarques embarque
 embaucada embaucar
 embebecida embebecer
 embebecidas embebecer
@@ -1531,6 +1577,7 @@ embrujado embrujar
 embutido embutir
 emigrado emigrar
 emocionado emocionar
+emociones emoción
 empalizada empalizar
 empalizadas empalizar
 empalmado empalmar
@@ -1745,10 +1792,12 @@ era ser
 erguido erguir
 erizado erizar
 errado errar
+es ser
 escabiado escabiar
 escacharrado escacharrar
 escaldado escaldar
 escamado escamar
+escamas escama
 escaneado escanear
 escapado escapar
 escaqueada escaquear
@@ -1764,6 +1813,7 @@ esclerotizadas esclerotizar
 esclerotizado esclerotizar
 esclerotizados esclerotizar
 escogido escoger
+escoltas escolta
 escondida esconder
 escondido esconder
 escotado escotar
@@ -1817,6 +1867,7 @@ establecido establecer
 estacada estacar
 estacionado estacionar
 estada estar
+estadísticas estadística
 estampado estampar
 estancado estancar
 estandarizado estandarizar
@@ -1837,6 +1888,7 @@ estriado estriar
 estriados estriar
 estropeado estropear
 estructurado estructurar
+estructuras estructura
 estucado estucar
 estucados estucar
 estudiado estudiar
@@ -1870,6 +1922,7 @@ extendido extender
 extraviado extraviar
 extremado extremar
 exudado exudar
+facetas faceta
 fado far
 fajado fajar
 fallecido fallecer
@@ -1878,11 +1931,13 @@ fallidas fallir
 fallido fallir
 fallidos fallir
 falsificado falsificar
+faltas falta
 fanatizada fanatizar
 fanfarroneada fanfarronear
 fastidiado fastidiar
 favorecido favorecer
 fechado fechar
+fecho hecho
 feriados feriar
 festejada festejar
 festoneada festonear
@@ -1892,6 +1947,8 @@ festoneados festonear
 fiado fiar
 fichado fichar
 figurado figurar
+figuras figura
+filmes filme
 filtrado filtrar
 finado finar
 financiera financiero
@@ -1923,14 +1980,19 @@ frutada frutar
 frutadas frutar
 frutados frutar
 fría frío
+fueres ser
+fueses ser
 fulgida fulgir
 fulgidas fulgir
 fulgidos fulgir
 fumada fumar
 fumado fumar
+funciones función
 fundido fundir
+fusiones fusión
 futura futuro
 física físico
+gallinas gallina
 galvanizado galvanizar
 gana ganar
 ganada ganar
@@ -1949,7 +2011,9 @@ gateado gatear
 gañido gañir
 gemido gemir
 generado generar
+genes gen
 genética genético
+gestiones gestión
 gibada gibar
 glaseado glasear
 golpeado golpear
@@ -1960,6 +2024,7 @@ grabadas grabar
 grabado grabar
 grabados grabar
 gradado gradar
+gradas grada
 graduada graduar
 graduadas graduar
 graduado graduar
@@ -1977,9 +2042,11 @@ gruñido gruñir
 gráfica gráfico
 guarda guardar
 guardado guardar
+guardas guarda
 guarida guarir
 guaridas guarir
 guiado guiar
+guiones guión
 guisado guisar
 guiñada guiñar
 habilitado habilitar
@@ -2006,6 +2073,7 @@ heredado heredar
 herido herir
 hervido hervir
 hidrogenado hidrogenar
+hijas hija
 hilado hilar
 hinchado hinchar
 hipersexualizada hipersexualizar
@@ -2031,6 +2099,7 @@ huevadas huevar
 huevado huevar
 huevos huevo
 huido huir
+humanos humano
 humectada humectar
 humillado humillar
 identificado identificar
@@ -2040,6 +2109,7 @@ igualada igualar
 igualado igualar
 iluminado iluminar
 ilusionado ilusionar
+ilusiones ilusión
 ilustrado ilustrar
 imantado imantar
 imbricado imbricar
@@ -2065,6 +2135,7 @@ incomunicadas incomunicar
 incomunicado incomunicar
 incomunicados incomunicar
 incumplido incumplir
+incursiones incursión
 independizada independizar
 independizadas independizar
 independizados independizar
@@ -2079,6 +2150,7 @@ inflado inflar
 informado informar
 ingresos ingreso
 iniciado iniciar
+iniciales inicial
 inmunodeprimida inmunodeprimir
 inmunodeprimidas inmunodeprimir
 inmunodeprimido inmunodeprimir
@@ -2086,6 +2158,7 @@ inmunodeprimidos inmunodeprimir
 inobservada inobservar
 inobservadas inobservar
 inobservados inobservar
+inspecciones inspección
 inspirado inspirar
 instruido instruir
 insubordinada insubordinar
@@ -2142,6 +2215,7 @@ jubiladas jubilar
 jubilado jubilar
 judía judío
 jugado jugar
+jugadoras jugadora
 juntada juntar
 juramentada juramentar
 juramentadas juramentar
@@ -2163,6 +2237,7 @@ lanzada lanzar
 lanzado lanzar
 largada largar
 lastimado lastimar
+latas lata
 latido latir
 lavada lavar
 lazada lazar
@@ -2172,11 +2247,13 @@ legrado legrar
 legrados legrar
 legítima legítimo
 lengüeteada lengüetear
+lesiones lesión
 letras letra
 levada levar
 levantado levantar
 leído leer
 liberado liberar
+licencias licencia
 licuado licuar
 ligado ligar
 limitado limitar
@@ -2184,6 +2261,7 @@ limpia limpio
 lineado linear
 lingüística lingüístico
 lisiado lisiar
+listas lista
 llama llamar
 llamada llamar
 llamado llamar
@@ -2238,15 +2316,19 @@ mamada mamar
 mamado mamar
 manada manar
 manchado manchar
+manchas mancha
 manda mandar
 mandado mandar
 manida manir
 manidas manir
 manido manir
 manidos manir
+maniobras maniobra
 mantenido mantener
 manzanas manzana
+maravillas maravilla
 marcado marcar
+marcas marca
 mareado marear
 marginado marginar
 marinada marinar
@@ -2274,6 +2356,7 @@ mediana mediano
 medias medio
 medios medio
 mejorado mejorar
+mejoras mejora
 melada melar
 meladas melar
 melado melar
@@ -2286,6 +2369,7 @@ merecidas merecer
 merecido merecer
 mesada mesar
 metalizado metalizar
+metas meta
 metido meter
 mexicana mexicano
 mezclado mezclar
@@ -2306,6 +2390,7 @@ molidas moler
 molido moler
 molidos moler
 mona mono
+monjes monje
 montado montar
 moradas morar
 morado morar
@@ -2322,9 +2407,11 @@ moteado motear
 moteados motear
 motivado motivar
 motorizado motorizar
+muchachas muchacha
 muebles mueble
 muerto morir
 muestra mostrar
+muestras muestra
 mugido mugir
 mullido mullir
 multicopiado multicopiar
@@ -2351,12 +2438,14 @@ nimbadas nimbar
 nimbado nimbar
 nimbados nimbar
 niquelado niquelar
+niñas niña
 nombrado nombrar
 nominado nominar
 notariado notariar
 notariados notariar
 notas nota
 novelado novelar
+novelas novela
 novena noveno
 nublada nublar
 nubladas nublar
@@ -2385,11 +2474,14 @@ olvidado olvidar
 ondeado ondear
 ondulado ondular
 operado operar
+operadoras operadora
 oprimido oprimir
 opuesto oponer
 ordenada ordenar
 ordenado ordenar
 organizado organizar
+orillas orilla
+orquestas orquesta
 osado osar
 oscarizada oscarizar
 oscarizadas oscarizar
@@ -2407,11 +2499,14 @@ pandeada pandear
 papada papar
 papeada papear
 papeado papear
+papeleras papelera
 parado parar
 paralela paralelo
+parcelas parcela
 pareada parear
 pareado parear
 parecido parecer
+pares par
 parida parir
 parrandeada parrandear
 partes parte
@@ -2422,10 +2517,12 @@ pasadas pasar
 pasado pasar
 pasados pasar
 pase pasar
+pases pase
 pasmado pasmar
 pasteurizada pasteurizar
 patas pata
 patentado patentar
+patines patín
 patrocinado patrocinar
 pausado pausar
 pavimentado pavimentar
@@ -2439,6 +2536,7 @@ pegado pegar
 pelada pelar
 pelado pelar
 peleada pelear
+peleas pelea
 peluqueada peluquear
 peluqueadas peluquear
 penado penar
@@ -2459,6 +2557,7 @@ perjudicado perjudicar
 perlado perlar
 perpetua perpetuo
 perseguido perseguir
+persianas persiana
 persignado persignar
 personalizado personalizar
 perturbado perturbar
@@ -2507,6 +2606,7 @@ plena pleno
 plumas pluma
 poblada poblar
 ponchada ponchar
+ponches ponche
 ponderado ponderar
 pontificados pontificar
 porfiado porfiar
@@ -2514,6 +2614,7 @@ pormenorizada pormenorizar
 pormenorizado pormenorizar
 poseído poseer
 postrado postrar
+postres postre
 postulado postular
 preada prear
 prebendado prebendar
@@ -2539,6 +2640,7 @@ predestinado predestinar
 predeterminado predeterminar
 preestablecido preestablecer
 preferido preferir
+preguntas pregunta
 prejubilada prejubilar
 prejubiladas prejubilar
 prejubilado prejubilar
@@ -2553,6 +2655,7 @@ prendido prender
 preocupado preocupar
 prepagadas prepagar
 preparado preparar
+presas presa
 prescrito prescribir
 presentado presentar
 preservado preservar
@@ -2587,6 +2690,7 @@ privilegiado privilegiar
 probado probar
 probando probar
 producido producir
+productoras productora
 prohibido prohibir
 prolongado prolongar
 prometido prometer
@@ -2595,12 +2699,14 @@ proporcionada proporcionar
 proporcionadas proporcionar
 proporcionado proporcionar
 proporcionados proporcionar
+proporciones proporción
 protegido proteger
 protonada protonar
 protonadas protonar
 protonado protonar
 protonados protonar
 provocado provocar
+pruebas prueba
 puede poder
 puesto poner
 pulido pulir
@@ -2635,6 +2741,7 @@ quinta quinto
 quita quitar
 química químico
 rabiada rabiar
+raciones ración
 radiado radiar
 radicado radicar
 rallado rallar
@@ -2645,12 +2752,14 @@ rasgueado rasguear
 raspado raspar
 rastrillada rastrillar
 rasurado rasurar
+ratos rato
 rayado rayar
 rayos rayo
 razonado razonar
 realquilado realquilar
 rebanada rebanar
 rebanadas rebanar
+rebotes rebote
 rebozado rebozar
 rebrincada rebrincar
 rebrincadas rebrincar
@@ -2662,6 +2771,7 @@ recatadas recatar
 recatado recatar
 recatados recatar
 recaída recaer
+recetas receta
 rechinado rechinar
 reciclado reciclar
 recitado recitar
@@ -2673,6 +2783,7 @@ recorrida recorrer
 recorridos recorrer
 recortada recortar
 recortado recortar
+recortes recorte
 rectorado rectorar
 rectorados rectorar
 reducido reducir
@@ -2686,6 +2797,7 @@ reescalados reescalar
 reevaluada reevaluar
 refinado refinar
 reformado reformar
+reformas reforma
 reforzado reforzar
 refrito refreír
 refugiado refugiar
@@ -2695,6 +2807,7 @@ regida regir
 regocijado regocijar
 regulado regular
 rehecho rehacer
+reinas reina
 reiterado reiterar
 relacionado relacionar
 relajado relajar
@@ -2712,6 +2825,7 @@ remontados remontar
 rendido rendir
 renegado renegar
 renombrado renombrar
+rentas renta
 repantigada repantigar
 repantigadas repantigar
 repantigado repantigar
@@ -2721,6 +2835,7 @@ repantingadas repantingar
 repantingado repantingar
 repantingados repantingar
 repetido repetir
+reportes reporte
 reposado reposar
 represaliado represaliar
 reprimido reprimir
@@ -2730,6 +2845,7 @@ reputado reputar
 requerido requerir
 resabido resaber
 reservado reservar
+reservas reserva
 resfriada resfriar
 resfriadas resfriar
 resfriados resfriar
@@ -2792,6 +2908,7 @@ rusa ruso
 sabes saber
 sabido saber
 saca sacar
+sacas saca
 sacrificado sacrificar
 sacudida sacudir
 sacudido sacudir
@@ -2810,14 +2927,17 @@ salvequeados salvequear
 sancochado sancochar
 santa santo
 santificado santificar
+saques saque
 saturado saturar
 secuestrado secuestrar
 secundaria secundario
+sedes sede
 segmentado segmentar
 seguido seguir
 segunda segundo
 segurado segurar
 seleccionado seleccionar
+selecciones selección
 sellado sellar
 sembrada sembrar
 sembrado sembrar
@@ -2825,11 +2945,13 @@ sensado sensar
 sensados sensar
 sentada sentar
 sentado sentar
+sentencias sentencia
 separado separar
 seriado seriar
 seriados seriar
 serrado serrar
 sesgado sesgar
+sesiones sesión
 sexado sexar
 sexta sexto
 señalado señalar
@@ -2902,10 +3024,13 @@ son ser
 sonado sonar
 sonorizada sonorizar
 soplado soplar
+soportes soporte
 sorprendido sorprender
 sosegado sosegar
+sospechas sospecha
 sostenido sostener
 soñado soñar
+subastas subasta
 subentendida subentender
 subentendidas subentender
 subentendidos subentender
@@ -2926,6 +3051,7 @@ subvalorada subvalorar
 subvaloradas subvalorar
 subvalorado subvalorar
 subvalorados subvalorar
+subvenciones subvención
 subvertida subvertir
 subvertidas subvertir
 subvertidos subvertir
@@ -2956,6 +3082,7 @@ tangidos tangir
 tapada tapar
 tapado tapar
 tapizado tapizar
+tapones tapón
 tarada tarar
 taradas tarar
 tarado tarar
@@ -2982,6 +3109,7 @@ terciado terciar
 terminado terminar
 territorializadas territorializar
 teñido teñir
+tiendas tienda
 tirado tirar
 titulado titular
 tiznado tiznar
@@ -3005,6 +3133,7 @@ tosido toser
 tostada tostar
 tostado tostar
 trabado trabar
+trabas traba
 traducido traducir
 trajeada trajear
 trajeadas trajear
@@ -3016,10 +3145,12 @@ transfectadas transfectar
 transfectados transfectar
 transido transir
 transitado transitar
+transplante trasplante
 trasluchada trasluchar
 traslucida traslucir
 trasnochada trasnochar
 trasnochado trasnochar
+trasplantes trasplante
 trasquilado trasquilar
 trastornado trastornar
 trata tratar
@@ -3061,11 +3192,13 @@ ungido ungir
 unido unir
 unificado unificar
 uniformado uniformar
+uniformes uniforme
 urgencias urgencia
 usado usar
 va ir
 vacada vacar
 vacadas vacar
+vacunas vacuna
 vale valer
 valido valer
 vallado vallar
@@ -3099,6 +3232,7 @@ vertebrados vertebrar
 vestida vestir
 vestidas vestir
 vestidos vestir
+viajes viaje
 viciado viciar
 vidriado vidriar
 vieja viejo
@@ -3119,6 +3253,7 @@ vuelto volver
 vulgarizada vulgarizar
 vulgarizadas vulgarizar
 vulgarizados vulgarizar
+vételas ver
 zambullida zambullir
 zambullidas zambullir
 zapateado zapatear
