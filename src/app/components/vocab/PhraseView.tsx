@@ -20,11 +20,13 @@ import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-
 import { formatCount } from '../../format';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
+import { PhraseSimilar } from './PhraseSimilar';
 
-type PhraseTab = 'context' | 'words';
+type PhraseTab = 'context' | 'similar' | 'words';
 
 const TABS: readonly (readonly [PhraseTab, string])[] = [
   ['context', 'Context'],
+  ['similar', 'Similar'],
   ['words', 'Words'],
 ];
 
@@ -59,7 +61,13 @@ export function PhraseView(props: {
       backLabel={props.backLabel ?? 'Back to list'}
       onBack={props.onBack}
     >
-      {tab === 'context' ? <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} /> : <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />}
+      {tab === 'context' ? (
+        <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
+      ) : tab === 'similar' ? (
+        <PhraseSimilar row={row} form={props.form} book={props.book} />
+      ) : (
+        <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />
+      )}
     </SheetFrame>
   );
 }
