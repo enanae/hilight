@@ -390,7 +390,7 @@ export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
 export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   // Word panel round (WP4): a noun's article comes from its Wiktionary headword line, kept on the device.
   const kept = JSON.stringify({ 'es\ncasa': [{ partOfSpeech: 'Noun', genders: ['f'], plural: 'casas', hanja: null }] });
-  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-2', ${JSON.stringify(kept)});` });
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-3', ${JSON.stringify(kept)});` });
   await page.waitFor(() => /la\s*casa/.test(window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? ''), { message: 'la casa in the line' });
   const line = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low').textContent);
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
@@ -672,7 +672,7 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
   const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
   const shown = await page.evaluate(() => { const t = window.__e2e.popup().querySelector('.word-panel-low-times'); return { text: t.textContent, icon: t.querySelector('svg') !== null }; });
   const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
-  assert.deepEqual(shown, { text: String(n), icon: true }, 'an icon and the number');
+  assert.deepEqual(shown, { text: `×${n}`, icon: true }, 'the repeat sign and ×N (not a page number)');
   // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
   const inBook = await page.evaluate(() => {
     const w = window.__e2e.words();
