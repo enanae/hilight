@@ -204,11 +204,10 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
           const h = (sel) => Math.round((p.querySelector(sel)?.getBoundingClientRect().height ?? -1) * 10) / 10;
           return {
             label: window.__e2e.labelOf(p),
-            more: y('.word-panel-tabs'),
+            more: y('.word-panel-low-line'),
             close: y('.panel-nav-close'),
             levels: y('.level-band'),
-            // The page lists every sentence under the word's own view (WP7), so the body scrolls; that view is whole.
-            scrolls: (p.querySelector('.here-view')?.getBoundingClientRect().bottom ?? 0) > body.getBoundingClientRect().bottom + 1,
+            scrolls: body.scrollHeight > body.clientHeight + 1,
             parts: { popup: h(':scope'), style: p.style.height, head: h('.hl-popup-head'), controls: h('.hl-popup-controls'), state: h('.hl-popup-state'), body: h('.hl-popup-body') },
           };
         });
@@ -221,21 +220,17 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await page.settled({ atLeast: 300 });
       const after = await measure();
       await shot(page, `phone-02-sheet-loaded-short-${theme}`);
-      // Next word is on the low word panel: Back to the book (in Close's place, measured as `close`) takes the page
-      // low on the same word (WP9).
-      await page.clickButton('Back to the book', { within: '.hl-popup' });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'the low word panel' });
       await page.clickButton('Next word', { within: '.hl-popup' });
       await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
-      // The next word opens low (Ane, 4 Dec); its page is measured.
+      // The next word opens low too (Ane, 4 Dec).
       await page.settled({ atLeast: 300 });
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);
-      ctx.measure(`sheet | tabs top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
-      assert.ok(!next.scrolls, `the next word (${next.label}) has a long definition, and Here is still whole without scrolling`);
+      ctx.measure(`sheet | definition line top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
+      assert.ok(!next.scrolls, `the next word (${next.label}) has a long definition, and the low panel still does not scroll`);
       for (const [name, m] of [['loaded', after], ['next', next]]) {
-        assert.ok(Math.abs(m.more - first.more) < 0.5, `the tabs stay: ${first.more} at first paint, ${m.more} ${name} (${JSON.stringify(first.parts)} → ${JSON.stringify(m.parts)})`);
+        assert.ok(Math.abs(m.more - first.more) < 0.5, `the definition line stays: ${first.more} at first paint, ${m.more} ${name} (${JSON.stringify(first.parts)} → ${JSON.stringify(m.parts)})`);
         assert.ok(Math.abs(m.close - first.close) < 0.5, `close stays (${name})`);
         assert.ok(first.levels === null || Math.abs(m.levels - first.levels) < 0.5, `the level row stays (${name}: ${first.levels} → ${m.levels})`);
       }
@@ -398,9 +393,6 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.key('2');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: '2 makes it Learning' });
   await shot(page, 'desktop-05-phrase-saved-by-key');
-  // The Note tab from the keyboard, as for a word.
-  await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
 }
 
 // ─── 6. First-time tips (src/app/tips.ts) ─────────────────────────────
@@ -513,7 +505,7 @@ export async function arabicIsAlignedAndDirected(ctx) {
   // The popup's header.
   await press(page, 'الولد');
   const head = await page.evaluate(() => {
-    const word = window.__e2e.popup().querySelector('.hl-popup-head .hl-popup-word');
+    const word = window.__e2e.popup().querySelector('.word-panel-low-word');
     const main = word.parentElement.getBoundingClientRect();
     const range = document.createRange();
     range.selectNodeContents(word);
@@ -524,28 +516,18 @@ export async function arabicIsAlignedAndDirected(ctx) {
   // The header holds the word at its own width, before ▶ (the locked panel): the whole word shows.
   assert.ok(head.gapRight >= -0.5 && head.gapLeft >= -0.5, `the whole headword shows (${JSON.stringify(head)})`);
   await shot(page, 'phone-10-arabic-popup');
-  // (A tap between two words looks for left-to-right neighbours: the close button instead.) The page has no Close
-  // (WP7): Back to the book takes it low, where Close is.
-  await page.clickButton('Back to the book', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'the low word panel' });
+  // (A tap between two words looks for left-to-right neighbours: the close button instead.)
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
-  // The phrase panel's word lines, in its Words tab.
+  // The phrase on its low panel runs right to left too.
   await slide(page, 'كان', 3);
-  // A phone's phrase sheet opens low (Ane, 4 Dec): the Words tab is in the whole panel.
-  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-word-head'), { message: 'the word lines' });
-  const lines = await page.evaluate(() =>
-    [...window.__e2e.popup().querySelectorAll('.phrase-word-head')].map((h) => {
-      const range = document.createRange();
-      range.selectNodeContents(h);
-      const box = h.getBoundingClientRect();
-      return { dir: getComputedStyle(h).direction, right: box.right - range.getBoundingClientRect().right, text: h.textContent };
-    }),
-  );
-  assert.ok(lines.length > 0 && lines.every((l) => l.dir === 'rtl' && l.right < 4), `word lines run and align right to left (${JSON.stringify(lines)})`);
+  const phrase = await page.waitFor(() => {
+    const h = window.__e2e.popup()?.querySelector('.word-panel-low-word');
+    return h && getComputedStyle(h).direction;
+  }, { message: 'the phrase on its line' });
+  assert.equal(phrase, 'rtl', 'the phrase runs right to left');
   await shot(page, 'phone-10-arabic-phrase-sheet');
-  await page.clickButton('Close', { within: '.hl-popup .panel-nav' });
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // A practice card.
   const word = await page.wordRect('الولد', 0, { scroll: true });

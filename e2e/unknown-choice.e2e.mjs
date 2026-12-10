@@ -108,7 +108,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
 }
 
 export async function phoneUnknownSavesAPhraseToo(ctx) {
-  // Story R12 (Ane, 3 Dec): picking any level saves a phrase, Unknown included; it is forgotten from its Words tab.
+  // Story R12 (Ane, 3 Dec): picking any level saves a phrase, Unknown included; it is forgotten with Forget, beside its levels.
   const page = await openBook(ctx);
   await selectThree(page, 'Marta');
   assert.deepEqual(await row(page), { names: ROW, pressed: [] }, 'the panel before saving: no level picked');
@@ -119,23 +119,19 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
   await tapInRow(page, 'Unknown');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Unknown', { message: 'the phrase now Unknown' });
   assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'still saved, as Unknown');
-  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-  await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
   await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => /Phrase forgotten/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
   assert.deepEqual(await savedPhrases(page), []);
   await page.close();
 }
 
-/** A phrase forgotten from its Words tab stays forgotten when its sheet closes or Next moves on (Ane, 4 Dec). */
+/** A phrase forgotten with Forget stays forgotten when its sheet closes or Next moves on (Ane, 4 Dec). */
 export async function aForgottenPhraseIsNotKeptAgain(ctx) {
   for (const leave of ['Close', 'Next']) {
     const page = await openBook(ctx);
     await selectThree(page, 'Marta');
     await tapInRow(page, 'Learning');
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'the phrase saved' });
-    await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-    await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
     await page.clickButton('Forget this phrase', { within: '.hl-popup' });
     await page.waitFor(() => /Phrase forgotten/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });

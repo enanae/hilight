@@ -95,14 +95,16 @@ const chunks = (page) =>
 
 export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   const page = await openChapterThree(ctx);
+  // mostraba looked up first, so that its dictionary form is known (the phrase's Words tab once did this, story R12).
+  const own = await page.wordRect('mostraba', 0, { scroll: true });
+  await page.longPress(own.x, own.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-base')?.textContent.includes('mostrar'), { message: 'mostraba looked up as a form of mostrar' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   const words = await phraseWords(page, 'mostraba');
   assert.deepEqual(words.map((w) => w.text), ['no', 'mostraba', 'señales']);
   await select(page, words);
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: no mostraba señales');
-  // The line for mostraba, in the Words tab (story R12), shows its dictionary form once it is looked up.
-  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('mostrar'), { message: 'mostraba looked up as a form of mostrar' });
-  await page.clickButton('Context', { within: '.hl-popup .word-panel-tabs' });
   await choose(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the saved phrase drawn as a chunk' });
   await page.tapOutsidePopup();
@@ -131,23 +133,12 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   // The reader holds the restored place for 3 s while the page settles (reader.ts, holdPlace); the press waits for that.
   await new Promise((resolve) => setTimeout(resolve, 3200));
 
-  // A long press inside a chunk offers the phrase; its Words tab has the word on its own (story R12).
+  // A long press inside a chunk offers the phrase; Forget, in the level row, takes both chunks away.
   const inside = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(inside.x, inside.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
-  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => [...(window.__e2e.popup()?.querySelectorAll('.phrase-word-head') ?? [])].some((w) => w.textContent === 'mostraban'), { message: 'the word in Words' });
-  // Forgetting the phrase (at the foot of Words) takes both chunks away.
-  await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
   await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 0, { message: 'no chunks once the phrase is forgotten' });
-  const line = await page.evaluate(() => {
-    const head = [...window.__e2e.popup().querySelectorAll('.phrase-word-head')].find((w) => w.textContent === 'mostraban');
-    head.scrollIntoView({ block: 'nearest' });
-    return window.__e2e.rect(head);
-  });
-  await page.click(line.x, line.y);
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of mostraban', { message: 'the word’s own definition' });
 }
 
 export async function desktopWordModeStopsOnAChunkOnce(ctx) {

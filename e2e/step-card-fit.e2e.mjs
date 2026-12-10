@@ -38,7 +38,7 @@ export async function nextStaysPutWhenTheNextWordsCardNeedsMoreRoom(ctx) {
     const fit = await page.evaluate(() => {
       const popup = window.__e2e.popup();
       const body = popup.querySelector('.hl-popup-body');
-      return { hidden: body.scrollHeight - body.clientHeight, height: popup.getBoundingClientRect().height, none: popup.querySelector('.here-actions') !== null };
+      return { hidden: body.scrollHeight - body.clientHeight, height: popup.getBoundingClientRect().height, none: /No definition found/.test(popup.textContent) };
     });
     if (kept && fit.none) {
       checked++;

@@ -223,7 +223,7 @@ export async function dialogShowsToasts(ctx) {
   assert.ok(regions.some((text) => text.includes(message)), `a live region a screen reader hears says "${message}": ${JSON.stringify(regions)}`);
 }
 
-/** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the book's name reaches the footline, not the book's end; Enter on Note goes into the box. */
+/** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the book's name reaches the footline, not the book's end. (The Note tab's box went with the tall word panel, 10 Dec.) */
 export async function keyboardReachesTheDeskAndTheNoteBox(ctx) {
   const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
   await page.goto(ctx.appUrl);
@@ -253,15 +253,6 @@ export async function keyboardReachesTheDeskAndTheNoteBox(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#desk') !== null), 'the desk stays open');
   await page.key('Escape');
 
-  // Enter on the Note tab goes into the box.
-  await page.evaluate(() => document.activeElement?.blur());
-  await page.key('Tab');
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a word open' });
-  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].find((t) => t.textContent === 'Note').click());
-  await page.waitFor(() => window.__e2e.popup().querySelector('.note-tab-field'), { message: 'the note box' });
-  await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]').focus());
-  await page.key('Enter');
-  assert.ok((await focused()).cls.includes('note-tab-field'), `Enter on Note goes into the box (${(await focused()).cls})`);
   await page.close();
 }
 

@@ -457,8 +457,8 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
-  // Word panel round (WP3): the line ends with a button named Open in Vocabulary. Since the word panel tabs round
-  // (9 Dec) it opens the word's page in Vocabulary, as the laptop's card does; a tap on the line grows the full panel.
+  // Word panel round (WP3): the line ends with a button named Open in Vocabulary. It opens the word's page in
+  // Vocabulary, as the laptop's card does.
   const page = await openCasa(ctx);
   const open = await page.buttonCenter('Open in Vocabulary', { within: '.hl-popup' });
   assert.ok(open, 'Open in Vocabulary at the line\'s end');

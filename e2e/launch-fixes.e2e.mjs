@@ -93,7 +93,6 @@ export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
       previous: of(previous),
       next: of(next),
       level: of(popup.querySelector('.level-band button')),
-      tab: of(popup.querySelector('.word-panel-tabs button')),
       popup: of(popup),
       footline: of(document.querySelector('#footline .footline-row')),
       runningHead: of(document.querySelector('.running-head-title')),

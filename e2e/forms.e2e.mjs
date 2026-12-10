@@ -146,8 +146,6 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
  * is printed, as the Forms tab's old "Counts as" row did.
  */
 async function openFormTool(page, { every = true } = {}) {
-  // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
-  if (!(await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null))) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
