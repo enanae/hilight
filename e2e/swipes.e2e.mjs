@@ -61,7 +61,7 @@ export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('Sort 6 words');
+  await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   // On the card's sentence: a finger along the book's bar over it reads other places instead (R21 C, SortBar.tsx).
@@ -246,8 +246,8 @@ export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('Sort 6 words');
-  for (let i = 0; i < 6; i++) await page.clickButton('Know it');
+  await page.clickButton('Sort 5 words');
+  for (let i = 0; i < 5; i++) await page.clickButton('Know it');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Review before saving'), { message: 'the check' });
   await settle(page);
   const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#practice-column .sort')));

@@ -35,13 +35,13 @@ async function contentsNotes(page) {
 const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
 const onSort = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { timeout: 10_000, message }, words);
 
-/** A round of six words, every one Known, saved. */
-async function sortSixKnown(page) {
+/** A round of five words, every one Known, saved. */
+async function sortFiveKnown(page) {
   await onSort(page, ['Know it'], 'the first card');
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
     await page.clickButton('Know it');
-    if (i < 5) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
+    if (i < 4) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
   }
   await onSort(page, ['Review before saving'], 'the check');
   await page.clickButton('Save', { within: '.sort', partial: true });
@@ -112,14 +112,14 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.openPlace('Sort words');
   await onSort(page, ['Which words'], 'the Sort start');
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('6');
-  await page.clickButton('Sort 6 words');
-  await sortSixKnown(page);
-  await onSort(page, ['6 words sorted', 'Undo this round'], 'the first round end');
+  await page.clickButton('5');
+  await page.clickButton('Sort 5 words');
+  await sortFiveKnown(page);
+  await onSort(page, ['5 words sorted', 'Undo this round'], 'the first round end');
   assert.doesNotMatch(await sortText(page), /in this round/, 'one round: no round count');
-  await page.clickButton('Sort 6 more', { within: '.sort', partial: true });
-  await sortSixKnown(page);
-  await onSort(page, ['12 words sorted', '6 in this round', 'Undo this round'], 'the second round end');
+  await page.clickButton('Sort 5 more', { within: '.sort', partial: true });
+  await sortFiveKnown(page);
+  await onSort(page, ['10 words sorted', '5 in this round', 'Undo this round'], 'the second round end');
   await page.clickButton('Back to the book', { within: '.sort', partial: true }).catch(() => page.key('Escape'));
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
 

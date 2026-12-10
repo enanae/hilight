@@ -5,7 +5,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { bulkMarksOf, metIn } from '../diary/sittings';
-import { SESSION_SIZES, type SessionSize } from '../practice/settings';
+import { readSessionSize, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
@@ -29,9 +29,9 @@ import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
 const SORT_KEY = 'hilight-sort';
 const SIZE_KEY = 'hilight-sort-size';
 
-/** How many words a sort takes: 6 unless the reader chose otherwise (D2). */
+/** How many words a sort takes: 5, 12 or 20, as in Practice, 5 unless the reader chose otherwise (Ane, 10 Dec). */
 const storedSize = Number(readStored(SIZE_KEY));
-export const sortSize = signal<SessionSize>(SESSION_SIZES.includes(storedSize as SessionSize) ? (storedSize as SessionSize) : 6);
+export const sortSize = signal<SessionSize>(readSessionSize(storedSize));
 effect(() => void writeStored(SIZE_KEY, String(sortSize.value)));
 
 /** The sort under way, or the one closed half done; null when there is none. */
@@ -274,7 +274,7 @@ export function cardHeading(lang: string, word: string): string | undefined {
 
 /**
  * The items of a round read ahead, while the start screen is shown (surprise probe, 10 Dec): reading the whole book
- * for each word's sentences took 2 to 4 s on a slowed phone, with nothing on screen changing after "Sort 6 words" was
+ * for each word's sentences took 2 to 4 s on a slowed phone, with nothing on screen changing after "Sort 6 words" (now 5) was
  * pressed. The start screen asks for the round it offers (readAhead); the press takes it (itemsSoon), read by then or
  * on its way. Only the last round asked for is kept, and only for its book, language and words.
  */

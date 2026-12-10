@@ -336,7 +336,7 @@ export async function phoneSortsDimmedPageFadesOutWithIt(ctx) {
   // Once the sheet has risen: its choices move under the finger until then.
   await settle(page);
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('Sort 6 words');
+  await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   await settle(page);
   const dimmed = await page.evaluate(() => getComputedStyle(document.querySelector('.practice-content[open]'), '::backdrop').backgroundColor);
@@ -366,7 +366,7 @@ export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await settle(page);
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('Sort 6 words');
+  await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   await settle(page);
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);

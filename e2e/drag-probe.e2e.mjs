@@ -397,7 +397,7 @@ export async function phoneCards(ctx) {
   await sleep(600);
   await page.openPlace('Sort words');
   await page.clickButton('In the next pages', { partial: true });
-  await page.clickButton('Sort 6 words');
+  await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under)'), { message: 'a Sort card' });
   await sleep(600);
   const sortCard = await rect(page, '.sort-card:not(.under)');

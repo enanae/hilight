@@ -1,7 +1,7 @@
 // GP2 and R21 D: the How many row (5, 12, 20, All due) agrees with the start button when fewer words are waiting.
 import { describe, expect, it } from 'vitest';
 import { readPracticeSize, sizeCells, sizeCount, type PracticeSize } from '../src/practice/settings';
-import { sizeAfterTimeAway } from '../src/practice/settings';
+import { readSessionSize, SESSION_SIZES, sizeAfterTimeAway } from '../src/practice/settings';
 
 const faces = (available: number, size: PracticeSize) => {
   const { cells, chosen } = sizeCells(available, size);
@@ -70,5 +70,16 @@ describe('sizeAfterTimeAway (back-after-a-break round, 1A)', () => {
   it('gives the reader their own size once they pick one after the words fell due', () => {
     expect(sizeAfterTimeAway('all', now - 30 * day, now - 29 * day, now)).toBe('all');
     expect(sizeAfterTimeAway('all', now - 30 * day, now - 31 * day, now)).toBe(5);
+  });
+});
+
+describe('readSessionSize', () => {
+  it('gives Sort the same sizes as Practice, and reads the 6 Sort kept before as 5 (Ane, 10 Dec)', () => {
+    expect([...SESSION_SIZES]).toEqual([5, 12, 20]);
+    expect(readSessionSize('6')).toBe(5);
+    expect(readSessionSize(6)).toBe(5);
+    expect(readSessionSize('20')).toBe(20);
+    expect(readSessionSize('all')).toBe(5);
+    expect(readSessionSize(null)).toBe(5);
   });
 });

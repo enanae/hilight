@@ -23,24 +23,26 @@ export function readPhraseOrder(value: unknown): PhraseOrder | undefined {
 export const practicePhrases = signal<PhraseOrder>(readPhraseOrder(readStored(PRACTICE_PHRASES_KEY)) ?? 'mixed');
 effect(() => void writeStored(PRACTICE_PHRASES_KEY, practicePhrases.value));
 
-/** Sort's sizes (story P2's row, kept by Sort): 6, 12 or 20 words. */
-export const SESSION_SIZES = [6, 12, 20] as const;
-export type SessionSize = (typeof SESSION_SIZES)[number];
-
 /**
- * How many words a practice session takes (R21 D): 5, 12 or 20, or every word the chosen source has ("All due"). The
- * same row is offered for every source, the warm-up included, so a short break can take 5 anywhere.
+ * How many words a session takes, one list for Practice, the warm-up and Sort (Ane, 10 Dec): 5, 12 or 20. Practice
+ * also offers every word the chosen source has ("All due"). The same row for every source, so a short break can take
+ * 5 anywhere.
  */
-export const PRACTICE_SIZES = [5, 12, 20] as const;
-export type PracticeSize = (typeof PRACTICE_SIZES)[number] | 'all';
+export const SESSION_SIZES = [5, 12, 20] as const;
+export type SessionSize = (typeof SESSION_SIZES)[number];
+export type PracticeSize = SessionSize | 'all';
+
+/** A stored size of a session, as this version reads it: 6 (Sort's and Practice's smallest before) reads as 5. */
+export function readSessionSize(value: unknown): SessionSize {
+  const n = Number(value);
+  return SESSION_SIZES.includes(n as SessionSize) ? (n as SessionSize) : 5;
+}
 const SESSION_SIZE_KEY = 'hilight-practice-size';
 
 /** A stored size, as this version reads it: 6 (the smallest before R21) reads as 5, "all" as every word. */
 export function readPracticeSize(value: unknown): PracticeSize {
   if (value === 'all') return 'all';
-  const n = Number(value);
-  if (n === 6) return 5;
-  return PRACTICE_SIZES.includes(n as (typeof PRACTICE_SIZES)[number]) ? (n as PracticeSize) : 5;
+  return readSessionSize(value);
 }
 
 export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESSION_SIZE_KEY)));
@@ -97,7 +99,7 @@ export interface SizeCell {
 export function sizeCells(available: number, size: PracticeSize, due = available): { cells: SizeCell[]; chosen: PracticeSize; count: number } {
   const dueNow = Math.min(due, available);
   let covering = dueNow < available;
-  const cells: SizeCell[] = PRACTICE_SIZES.map((n) => {
+  const cells: SizeCell[] = SESSION_SIZES.map((n) => {
     if (n < available) return { size: n, dimmed: false };
     if (covering) {
       covering = false;

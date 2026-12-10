@@ -126,7 +126,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
     if (!before) return setStraight(false);
     void begin('before', before.words.slice(0, roundTake(before, sortSize.peek()))).finally(() => setStraight(false));
   }, [sources]);
-  // At the end, the pile is read again, for "Sort 6 more".
+  // At the end, the pile is read again, for "Sort 5 more".
   useEffect(() => {
     if (sorting && current?.step === 'end') refresh();
   }, [sorting, current?.step]);
@@ -145,7 +145,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
       sort.value = startSort(lang, bookIdOf(book), source, await itemsSoon(book, lang, words));
     }
     setSorting(true);
-    // "Sort 6 more" starts at the top, with the word and the first rows in view, not where the end page was scrolled.
+    // "Sort 5 more" starts at the top, with the word and the first rows in view, not where the end page was scrolled.
     for (let box = document.querySelector('.sort'), up = 0; box && up < 4; box = box.parentElement, up++) box.scrollTop = 0;
     for (const list of document.querySelectorAll('.sort-list, .sort-lap-card')) list.scrollTop = 0;
   }
@@ -244,7 +244,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
           const given = current.items.filter(({ word }) => current.saved[word] && !sameOutcome(current.saved[word]!, { level: current.before[word]?.level ?? 0 })).length;
           return <GiveLevelsDone given={given} total={current.items.length} onBack={closeSort} />;
         }
-        // A word this sort left Unknown still fits its source; "Sort 6 more" starts with other words.
+        // A word this sort left Unknown still fits its source; "Sort 5 more" starts with other words.
         const justSorted = new Set(current.items.map((i) => i.word));
         const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));
         const size = roundSize(current.source, sortSize.value);
