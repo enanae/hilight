@@ -1861,6 +1861,8 @@
   --low-word-size: calc(20px * var(--book-lang-scale, 1));
   /* At least Listen's height, so that Listen and the word share one line, with the same middle. */
   --low-word-line: max(36px, var(--low-word-size) * 1.2);
+  /* Listen, Show definition and the buttons under the line: one height. */
+  --low-control-h: 36px;
   display: flex;
   align-items: baseline;
   gap: var(--space-4);
@@ -1954,7 +1956,7 @@
 .word-panel-low-row > .word-panel-low-listen {
   flex: none;
   align-self: flex-start;
-  margin-block: calc((var(--low-word-line) - 36px) / 2) 0;
+  margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
   /* (0 at most sizes: the word's line is at least 36 px.) */
   width: 36px;
   height: 36px;
@@ -2131,6 +2133,18 @@
 .word-panel-low-show {
   flex: none;
   padding: 0 14px;
+}
+/* Show definition, Name and the line's other buttons are as tall as the line's 36 px, as Listen and the buttons under
+   it are: the line keeps its height whether the definition shows or not (LP2). */
+.word-panel-low-sheet .word-panel-low-line .panel-button {
+  min-height: 36px;
+  height: 36px;
+}
+/* Show definition in the definition's place stands on the word's line as Listen does, not on the word's baseline,
+   which put it 4 px lower and made the line 4 px taller while the definition was covered. */
+.word-panel-low-row > .word-panel-low-show {
+  align-self: flex-start;
+  margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
 }
 /* Name, All of it is a name, or Not a name at the line's right end (NM2, NM3, NM5): the row before it gives way, its
    definition cut shorter, and the line keeps its height. */

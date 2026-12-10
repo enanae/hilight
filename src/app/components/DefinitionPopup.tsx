@@ -1111,6 +1111,11 @@ function WordPanelBody(props: {
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   // On the page that grew from the low panel, the way to the same parts on its Family tab (root cause 5).
   const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
+  // The parts button comes once the family file has answered, after the page took its height: the page grows for it,
+  // as for anything else that arrives late (its body's height does not change, only what it holds).
+  useEffect(() => {
+    if (pageParts) onResize();
+  }, [pageParts]);
   if (low) {
     const sense = senses[here] ?? null;
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).

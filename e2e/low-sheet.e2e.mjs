@@ -106,7 +106,8 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   // Since the focus group of 9 Dec the panel is as tall as its content, and the line naming the level is at the end of
   // the button row instead of a row of its own under the levels.
   // 60 px more since the ergonomics round (9 Dec): ‹ and a wide Next word stand in a row of their own above Close.
-  assert.ok(Math.abs(low.height - 283) <= 6, `about 283 px high with three levels (${low.height}, key ${low.key})`);
+  // 10 px less since the spacing scale (Ane, 10 Dec, style guide part 4): a 16 px top row, a 36 px line, 8 px between rows.
+  assert.ok(Math.abs(low.height - 273) <= 6, `about 273 px high with three levels (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
