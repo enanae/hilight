@@ -16,7 +16,7 @@
  * Pure: the tables, the words and their definitions are passed in.
  */
 import type { Paradigm, ParadigmKind } from '../forms/paradigms';
-import { classKey, namesNoWord, nearlySame } from './word-class';
+import { classKey, namesNoWord, sharesMeaning } from './word-class';
 
 /** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
 export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
@@ -173,7 +173,7 @@ export function pickFair(answer: string, answerDefinition: string | null, candid
     if ([answer, ...picked].some((other) => other.toLowerCase() === word.toLowerCase() || lookAlike(other, word))) continue;
     const key = definition?.toLowerCase();
     // Never two words that mean nearly the same, and never a letter's name (the same rule as Recognise's, word-class.ts).
-    if (key && ([...definitions].some((known) => nearlySame(known, key)) || namesNoWord(key))) continue;
+    if (key && ([...definitions].some((known) => sharesMeaning(known, key)) || namesNoWord(key))) continue;
     if (key) definitions.add(key);
     picked.push(word);
     if (picked.length === 2) return picked;

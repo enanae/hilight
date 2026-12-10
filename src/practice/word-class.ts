@@ -84,14 +84,39 @@ export function nearlySame(a: string, b: string): boolean {
 }
 
 /**
+ * The separate meanings a definition lists: "to pass, to hand, to slip" is three, and "to slip (to give discreetly)"
+ * is "to slip" and "to give discreetly". Split at commas, semicolons, slashes and brackets.
+ */
+export function meaningsIn(gloss: string): string[] {
+  return gloss
+    .split(/[,;/()[\]]+/u)
+    .map((part) => part.trim())
+    .filter((part) => meaningWords(part).length > 0);
+}
+
+/**
+ * Two definitions a reader could both take as right (Ane, 10 Dec: "to pass, to hand, to slip" was a wrong option
+ * beside "to slip (to give discreetly)"): the whole of them nearly the same, or any meaning one lists nearly the same
+ * as any the other lists.
+ */
+export function sharesMeaning(a: string, b: string): boolean {
+  if (nearlySame(a, b)) return true;
+  const theirs = meaningsIn(b);
+  return meaningsIn(a).some((mine) => theirs.some((other) => nearlySame(mine, other)));
+}
+
+/**
  * The wrong options that may stand beside `answer`, a definition of class `wanted` (Recognise; Choose checks the words'
  * definitions the same way): only those of the same class, none that means nearly the same as the answer, and none
- * that names a letter, a symbol or an abbreviation. An option whose class is not known is left out when the answer's is
+ * that names a letter, a symbol or an abbreviation. `answer` may list the word's other senses too: none of them may share
+ * a meaning with an option. An option whose class is not known is left out when the answer's is
  * known, as fewer options are better than a mixed one; when the answer's class is not known either, the options whose
  * class is not known are all there is to go on, and they are kept.
  */
-export function ofClass(wanted: WordClass | null, options: readonly ClassedOption[], answer?: string): string[] {
+export function ofClass(wanted: WordClass | null, options: readonly ClassedOption[], answer?: string | readonly string[]): string[] {
+  // The answer, and the word's other senses when given: an option that shares a meaning with any of them is right too.
+  const senses = answer === undefined ? [] : typeof answer === 'string' ? [answer] : answer;
   return options
-    .filter((o) => o.wordClass === wanted && !namesNoWord(o.text) && (answer === undefined || !nearlySame(answer, o.text)))
+    .filter((o) => o.wordClass === wanted && !namesNoWord(o.text) && !senses.some((sense) => sharesMeaning(sense, o.text)))
     .map((o) => o.text);
 }

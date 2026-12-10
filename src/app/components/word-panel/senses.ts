@@ -184,8 +184,13 @@ export function wordClass(entry: DictionaryEntry | null, word: string, shown: Se
 export function shownLemma(entry: DictionaryEntry | null, word: string, shown: Sense | null = null): string | null {
   const found = lemmaOf(entry, word);
   // A meaning of the word itself, not a line saying what it is a form of ("plural of casa", where the dictionary does not flag it).
-  const own = shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && d.text === shown.text) && !(found && ` ${shown.text.toLowerCase()} `.includes(` of ${found.toLowerCase()} `));
+  const own = isOwnMeaning(entry, shown) && !(found && ` ${shown!.text.toLowerCase()} `.includes(` of ${found.toLowerCase()} `));
   return own ? null : found;
+}
+
+/** Whether the meaning shown is one of the word's own entry ("shrub" for mata), not one of the word it is a form of (matar's "to kill"). */
+export function isOwnMeaning(entry: DictionaryEntry | null, shown: Sense | null): boolean {
+  return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && d.text === shown.text);
 }
 
 /** The entry of a lookup that found one. */

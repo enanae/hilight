@@ -553,11 +553,15 @@ export function writeBooks(dir) {
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
+    // A spelling whose usual word is a verb, used as a noun (Ane, 10 Dec: "una mata", a shrub, went to matar).
+    spanishMata: oneChapterBook('es', 'Capítulo uno', 'Bajo una mata de pelo negro dormía el gato. No quería matar a nadie.'),
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).
     spanishPiel: oneChapterBook('es', 'Capítulo uno', 'Dudley permaneció con la nariz apretada contra el vidrio, contemplando el brillo de su piel. Luego se fue a la cocina.'),
+    // Four verbs, one of whose definitions lists another's meaning (Ane, 10 Dec: deslizar and "to pass, to hand, to slip").
+    spanishDeslizar: oneChapterBook('es', 'Capítulo uno', 'La serpiente se deslizaba ante él sin hacer ruido. Luego Tomás pasaba el pan a su hermana. Después subía la escalera despacio. Por la noche comía sopa caliente.'),
     // A word the book prints only with a capital, in mid-sentence (Ane, 10 Dec: el Apagador).
     spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),

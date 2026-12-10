@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Levels: van and iba follow ir; vino is its own word, not marked yet, and venir a word of its own. fuera is its own
-// word too, marked Almost (3), and ser is Known.
-const levels: Record<string, number> = { ir: 3, venir: 2, fuera: 3, ser: 2 };
-const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', fuera: 'fuera', ser: 'ser' };
+// Levels: van and iba follow ir; vino is its own word, not marked yet, and venir a word of its own. mata follows matar,
+// its usual word. fuera is its own word too, marked (3), and ser is Known.
+const levels: Record<string, number> = { ir: 3, venir: 2, matar: 3, fuera: 3, ser: 2 };
+const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
 vi.mock('../src/vocab/vocabulary', () => ({
   vocabulary: {
     levelWord: (_: string, word: string) => levelWords[word] ?? word,
@@ -56,6 +56,19 @@ describe('the word in focus follows the definition the panel shows for it here',
     const vino = span('vino');
     followHere('es', vino, 'van');
     expect(vino.dataset.follows).toBeUndefined();
+  });
+
+  it('follows its own word where the panel shows a meaning of its own ("una mata", a shrub, not a form of matar)', () => {
+    const mata = span('mata');
+    expect(mata.dataset.level).toBe('3');
+    followHere('es', mata, 'mata');
+    expect(mata.dataset.follows).toBe('mata');
+    expect(levelWordOf(mata)).toBe('mata');
+    // The shrub has no level of its own yet: matar's is not shown on it.
+    expect(mata.dataset.level).toBe('0');
+    expect(levelHere('es', 'mata')).toBe(0);
+    followHere('es', null, null);
+    expect(mata.dataset.level).toBe('3');
   });
 
   it('lets go of the earlier word when the panel moves to the next', () => {

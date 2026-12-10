@@ -77,7 +77,8 @@ export interface FormStore {
    * The reader reads this spelling as `form`: they gave `form` a level while the word panel showed its meaning for the
    * spelling (src/app/context-word.ts). The spelling follows `form` from now on, before every rule below, a headword of
    * its own too ("aguanta", a rare noun, read as aguantar: Ane, 10 Dec, saw her mark go as the panel moved on). Kept
-   * on this device.
+   * on this device. `form` may be the spelling itself: the reader reads it as its own word, not the usual word the
+   * table makes it a form of ("una mata", a shrub, not a form of matar: Ane, 10 Dec).
    */
   readAs(language: string, word: string, form: string): void;
   /** The word the reader reads this spelling as (readAs), if any. */
@@ -135,7 +136,7 @@ export function createFormStore({
     let map = readAsWords.get(language);
     if (!map) {
       readAsWords.set(language, (map = readings.read(language)));
-      for (const [word, form] of map) addReverse(language, word, form);
+      for (const [word, form] of map) if (form !== word) addReverse(language, word, form);
     }
     return map;
   };
@@ -206,7 +207,7 @@ export function createFormStore({
   function choose(language: string, word: string): string {
     // How the reader reads this spelling comes first (readAs).
     const read = readAsOf(language).get(word);
-    if (read !== undefined && read !== word) return read;
+    if (read !== undefined) return read;
     const looked = forms.get(language)?.get(word);
     const answer = tableAnswer(language, word);
     if (!answer) return looked ?? word;
@@ -373,9 +374,11 @@ export function createFormStore({
 
     readAs(language, word, form) {
       const map = readAsOf(language);
-      if (form === word || map.get(word) === form) return;
+      const earlier = map.get(word);
+      if (earlier === form) return;
+      if (earlier !== undefined) reverse.get(language)?.get(earlier)?.delete(word);
       map.set(word, form);
-      addReverse(language, word, form);
+      if (form !== word) addReverse(language, word, form);
       readings.write(language, map);
       notify(language, [word]);
     },
@@ -414,7 +417,7 @@ export interface Readings {
   write(language: string, readings: Map<string, string>): void;
 }
 
-/** Where the readings of every language are kept, as { language: { spelling: word } }; backed up as `readAs` (backup.ts). */
+/** Where the readings of every language are kept, as { language: { spelling: word } } (the spelling itself: its own word); backed up as `readAs` (backup.ts). */
 export const READ_AS_KEY = 'hilight-read-as';
 
 /** A stored map of readings, cleaned of anything else; undefined when nothing is left. */
@@ -423,7 +426,7 @@ export function cleanReadings(value: unknown): Record<string, Record<string, str
   const result: Record<string, Record<string, string>> = {};
   for (const [language, words] of Object.entries(value as Record<string, unknown>)) {
     if (typeof words !== 'object' || words === null || Array.isArray(words)) continue;
-    const kept = Object.entries(words as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '' && e[1] !== e[0]);
+    const kept = Object.entries(words as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '');
     if (kept.length > 0) result[language] = Object.fromEntries(kept);
   }
   return Object.keys(result).length > 0 ? result : undefined;
