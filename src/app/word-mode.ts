@@ -23,7 +23,7 @@ import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '
 import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
-import { defineWord, forgetMoveOn, nextOpenMovesOn, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { defineWord, forgetMoveOn, nextOpenMovesOn, nextOpenSteps, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, addNameRun, joinWords, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
@@ -239,6 +239,7 @@ export function stepLine(dir: 1 | -1): void {
 /** Open the stop a step reached. */
 function stepTo(span: HTMLElement, onScreen: boolean): void {
   movedBy('step');
+  nextOpenSteps();
   open(span, onScreen);
 }
 

@@ -1286,12 +1286,30 @@ export function nextOpenMovesOn(): void {
 /** A move-on that opened something else (a saved phrase's sheet): the next word opened is asked for again. */
 export function forgetMoveOn(): void {
   movedOnUntil = 0;
+  steppedUntil = 0;
 }
 
 function tookMoveOn(): boolean {
   const movedOn = performance.now() < movedOnUntil;
   movedOnUntil = 0;
   return movedOn;
+}
+
+/** Until when the next word opened is one the reader stepped to with Next or Previous, not one they opened themselves. */
+let steppedUntil = 0;
+
+/**
+ * The next word opened is reached by Next or Previous: it goes in the reading diary as looked up, as before, but the
+ * look-up rate counts it as the panel going on, not as a word the reader chose to look up (look-ups.ts).
+ */
+export function nextOpenSteps(): void {
+  steppedUntil = performance.now() + MOVE_ON_MS;
+}
+
+function tookStep(): boolean {
+  const stepped = performance.now() < steppedUntil;
+  steppedUntil = 0;
+  return stepped;
 }
 
 /** Put the word's previous lookup on the popup, then remember this one in its place. */
@@ -1304,8 +1322,10 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
+  const stepped = tookStep();
   if (tookMoveOn()) {
     popup.movedOn = true;
+    afterPaint(() => noteDiaryLookup(lang, word, 'move-on'));
     // Not a lookup, but where the word was met: kept when the word has no such sentence yet, as its practice card's
     // example (R23 nina-4: "mia", marked as the panel moved on to it, had no sentence on its card).
     if (!previous) noteFirstMet(span, word);
@@ -1314,7 +1334,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
-  afterPaint(() => noteDiaryLookup(lang, word));
+  afterPaint(() => noteDiaryLookup(lang, word, stepped ? 'step' : 'reader'));
 }
 
 /**

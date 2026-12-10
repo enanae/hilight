@@ -29,6 +29,7 @@ import {
   withBulk,
   withLevel,
   withLookup,
+  withOpened,
   withoutBulk,
   withoutBulkLevels,
   withoutMarks,
@@ -197,6 +198,8 @@ export function noteReading(now = Date.now()): Sitting | null {
     ...(at.chapter && { startChapter: at.chapter, endChapter: at.chapter }),
     ...(at.line && { firstLine: at.line, lastLine: at.line }),
     words: [],
+    lookUps: 0,
+    walked: 0,
   };
   currentSitting.value = sitting.id;
   closedByReader = false;
@@ -229,11 +232,24 @@ function onActivity(event?: Event): void {
   noteLater.soon();
 }
 
-/** A definition opened: the word goes on the sitting under way. */
-export function noteDiaryLookup(lang: string, word: string): void {
+/** The words already counted as opened in the sitting under way, by the reader and by the panel, each once. */
+let opened = { sitting: '', reader: new Set<string>(), panel: new Set<string>() };
+
+/**
+ * A word's definition opened. `by: 'reader'`, the reader opened it (a tap, a hold, a click): a look-up, and the word
+ * goes on the sitting as looked up. `by: 'step'`, the reader pressed Next or Previous: the word goes on the sitting as
+ * looked up, as History lists it, but it counts as the panel going on, not as a look-up. `by: 'move-on'`, the panel
+ * went on by itself after a mark: counted as the panel going on, and not noted as looked up (R18).
+ */
+export function noteDiaryLookup(lang: string, word: string, by: 'reader' | 'step' | 'move-on' = 'reader'): void {
   const sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
-  replace(withLookup(sitting, vocabulary.levelWord(lang, word)));
+  const key = vocabulary.levelWord(lang, word);
+  if (opened.sitting !== sitting.id) opened = { sitting: sitting.id, reader: new Set(), panel: new Set() };
+  const who = by === 'reader' ? 'reader' : 'panel';
+  const counted = opened[who].has(key) ? sitting : withOpened(sitting, who);
+  opened[who].add(key);
+  replace(by === 'move-on' ? counted : withLookup(counted, key));
 }
 
 /** Levels changed while a book is open: each word's change goes on the sitting under way. */

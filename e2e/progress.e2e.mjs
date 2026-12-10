@@ -50,6 +50,8 @@ function pastSittings(now = Date.now()) {
     startSection: 0,
     endSection: 0,
     read,
+    lookUps: looked,
+    walked: 0,
     words: Array.from({ length: looked }, (_, j) => ({ word: `palabra${i}x${j}`, looked: true })),
     passed: [{ word: 'sombrero', n: 2 }, { word: 'abrigo', n: 3 }],
   }));
