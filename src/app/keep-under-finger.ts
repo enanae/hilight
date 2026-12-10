@@ -71,6 +71,17 @@ function scrollTo(scroller: HTMLElement, top: number): void {
 
 /** The watch of the last press, ended when another press starts its own (a label's click also clicks its input). */
 let endWatch: (() => void) | null = null;
+/** The button the watch keeps in place, while it does. */
+let watched: Element | null = null;
+
+/**
+ * Whether a button just pressed inside `box` is being kept under the finger. Code that scrolls a panel to show
+ * something (scroll-within.ts) leaves the panel alone then: on a laptop, a Contents entry pressed grew a line for its
+ * progress and was scrolled 4 px up to show that line whole (surprise probe, 10 Dec).
+ */
+export function keptInPlaceWithin(box: Element): boolean {
+  return watched !== null && watched.isConnected && box.contains(watched);
+}
 
 /** Keep the button pressed by `event` where it was, while its change is laid out. */
 function keepInPlace(event: Event): void {
@@ -89,13 +100,17 @@ function keepInPlace(event: Event): void {
   let ended = false;
   const end = () => {
     ended = true;
-    if (endWatch === end) endWatch = null;
+    if (endWatch === end) {
+      endWatch = null;
+      watched = null;
+    }
     document.removeEventListener('pointerdown', end, true);
     document.removeEventListener('keydown', end, true);
     scroller.removeEventListener('wheel', end);
     scroller.removeEventListener('touchmove', end);
   };
   endWatch = end;
+  watched = target;
   // The next press starts its own watch.
   document.addEventListener('pointerdown', end, true);
   document.addEventListener('keydown', end, true);

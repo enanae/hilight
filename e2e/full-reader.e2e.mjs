@@ -377,6 +377,7 @@ export const timeouts = Object.fromEntries(
     'laptopOtherEdgesDragBothWays',
     'phonePlacesKeepTheBookWhereItWas',
     'laptopPlacesKeepTheBookWhereItWas',
+    'laptopAContentsEntryPressedStaysUnderThePointer',
   ].map((name) => [name, name === 'laptopScanEveryPlaceAtEverySize' ? 1_800_000 : 240_000]),
 );
 
@@ -418,4 +419,30 @@ export async function laptopARestoredWordKeepsItsOwnDate(ctx) {
   assert.ok(!/backup/i.test(seen.line), `no backup on the word: "${seen.line}"`);
   assert.match(seen.line, new RegExp(` since ${own}\\.$`), `${seen.word}: its own date (${own})`);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/restored-word-date.png`);
+}
+
+/**
+ * A chapter chosen in Contents on a laptop stays under the pointer (style guide 2.1): Contents stays open beside the
+ * page, Back to my place comes in above the list and the entry grows a line for its progress. The list was scrolled
+ * 4 px further to show that line whole (surprise probe, 10 Dec); a just-pressed entry's place now comes first.
+ */
+export async function laptopAContentsEntryPressedStaysUnderThePointer(ctx) {
+  const page = await openFullReader(ctx, LAPTOP);
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  const entry = () =>
+    page.evaluate(() => {
+      const link = document.querySelector('[data-e2e-entry]');
+      const r = link.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + 20, top: r.top };
+    });
+  // An entry low in the list, where a line more reaches past the list's foot.
+  await page.evaluate(() => {
+    const links = [...document.querySelectorAll('#toc-panel .toc-link')].filter((l) => l.getBoundingClientRect().bottom < innerHeight - 60);
+    links.at(-1).dataset.e2eEntry = '1';
+  });
+  const before = await entry();
+  await page.click(before.x, before.y);
+  await settle(page, 1200);
+  const after = await entry();
+  assert.ok(Math.abs(after.top - before.top) <= 1, `the entry pressed stays where it was (${before.top} -> ${after.top})`);
 }
