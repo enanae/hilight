@@ -27,6 +27,7 @@ import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
+import { READ_AS_KEY, cleanReadings, mergeReadings } from '../phrases/forms';
 import { isStoredLevel, type Level, type VocabRow, type WordLevel } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
@@ -355,6 +356,8 @@ const SETTINGS: Setting[] = [
     merge: (v) => mergeShown(v as string[]),
   },
   // The spelling each word was first met with, where its key leaves out vowel marks (Arabic): a word shown here keeps its own.
+  // Spellings the reader reads as another word (forms.readAs: "aguanta" as aguantar): a spelling read here keeps its reading.
+  { name: 'readAs', key: READ_AS_KEY, format: 'json', clean: cleanReadings, merge: (v) => mergeReadings(v as Record<string, Record<string, string>>) },
   { name: 'shownForms', key: SHOWN_FORMS_KEY, format: 'json', clean: cleanShownForms, merge: (v) => mergeShownForms(v as Record<string, Record<string, string>>) },
   { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
   // Words a tap marked, still waiting for their own level (QM4): per word, the newer note wins.
