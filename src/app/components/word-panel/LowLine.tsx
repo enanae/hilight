@@ -100,7 +100,10 @@ export function LowLine(props: {
     <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
       <div class="word-panel-low-line">
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
-        <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+        {/* A new row for each word (key): Safari kept the height a two-line definition had given the clamped definition
+            (display: -webkit-box) when the next word's fitted on one line beside the word, and the panel stayed tall with
+            an empty band under the line (Ane, 10 Dec, "la tía" then "el recibidor" on an iPhone). */}
+        <div key={word} class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           {/* It names the sheet, as the heading of the full panel does. */}
           {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
           {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
@@ -389,7 +392,8 @@ export function PhraseLowLine(props: {
           differs: no Fix, and Open in Vocabulary once it is saved. */}
       <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }}>
         <div class="word-panel-low-line">
-        <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+        {/* A new row for each phrase, as for each word (see LowLine). */}
+        <div key={text} class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
             {text}
           </span>

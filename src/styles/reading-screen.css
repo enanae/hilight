@@ -1881,7 +1881,9 @@
 /* The low word panel names no level: the level row's chosen button already shows it (Ane, 10 Dec: "redundant"). In
    every other phone sheet (a phrase's, and the page a panel grows into) the name has a line of its own above the
    levels, so that the levels stand where a word's low panel has them and stay under the finger as a panel grows. */
-.word-panel-low-sheet .level-band-chosen {
+/* Nor does the low panel as a card beside the text (a phone on its side, a laptop): no level name on it anywhere. */
+.word-panel-low-sheet .level-band-chosen,
+.word-panel-low-card .level-band-chosen {
   display: none;
 }
 .hl-popup-sheet .level-band-chosen {
