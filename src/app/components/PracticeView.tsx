@@ -40,9 +40,10 @@ import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { isRightToLeft } from '../../text/script';
-import { dismissUndo, language, languageName, levels, modal, practiceSource, sayInPlace, showWordUndo, vocabularyVersion } from '../state';
+import { language, languageName, levels, modal, practiceSource, sayInPlace, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
+import { PreviousCardAction } from './practice/PreviousCard';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
@@ -78,11 +79,9 @@ interface Run {
   before: Readiness | null;
 }
 
-/** A step of the session that Back can take back: the run before it, and the record its answer replaced. */
+/** A step of the session that Previous takes back: the run before it, and the record its answer replaced. */
 interface Undo {
   run: Run;
-  /** What the message line says about the answer ("leer: Knew it"), and the item's level for its mark. */
-  said: { message: string; level: Level };
   record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
 }
 
@@ -110,7 +109,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [run, setRun] = useState<Run | null>(null);
   // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
   const [paused, setPaused] = useState<PausedRun | null>(() => (request ? null : pausedRun(lang, now())));
-  // What Back takes back, the last answer or skip first.
+  // What Previous takes back, the last answer or skip first.
   const [undos, setUndos] = useState<readonly Undo[]>([]);
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
@@ -466,22 +465,15 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record, said: saidOf(item, correct ? 'Knew it' : 'Did not know') });
+    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record });
   }
 
   function skip(): void {
     if (!run || !session || item === undefined) return;
-    moveOn({ ...run, session: skipCard(session) }, { run, record: null, said: saidOf(item, 'Skipped') });
+    moveOn({ ...run, session: skipCard(session) }, { run, record: null });
   }
 
-  /** The message line's words about an answer to `item`: "leer: Knew it", with the item's level for its mark. */
-  function saidOf(item: string, outcome: string): Undo['said'] {
-    const id = phraseIdOf(item);
-    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : shownForm(lang, item);
-    return { message: `${text}: ${outcome}`, level: levelOfItem(item) };
-  }
-
-  /** Back: the session as it was before the last answer or skip, and the record that answer replaced. */
+  /** Previous: the card before, as it was before its answer or skip, and the record that answer replaced. */
   function back(): void {
     const last = undos.at(-1);
     if (!last) return;
@@ -570,19 +562,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
   }, [running]);
 
-  // The last answer's Undo sits in the message line above the answer band (SP1), never in the band beside Next: one
-  // Undo at a time, naming the word. Pressing it takes that answer back, and the line then offers the one before.
+  // Previous, at the start of the answer band (PreviousCard), goes back one card at a time and takes its answer back.
+  // No message line names each answer (Ane, 10 Dec): the session's dots show how each card went.
   const canGoBack = run !== null && undos.length > 0;
-  const backNow = useRef(back);
-  backNow.current = back;
-  const lastUndo = canGoBack ? undos.at(-1) : undefined;
-  useEffect(() => {
-    if (lastUndo) showWordUndo(lastUndo.said.message, async () => backNow.current(), lastUndo.said.level);
-    else dismissUndo();
-  }, [lastUndo]);
-  useEffect(() => dismissUndo, []);
 
-  // Backspace takes the last answer back, as the message line's Undo does.
+  // Backspace goes back to the previous card, as Previous does.
   useEffect(() => {
     if (!canGoBack) return;
     const onKey = (event: KeyboardEvent) => {
@@ -784,7 +768,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   return (
     <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
-        {body}
+        <PreviousCardAction.Provider value={canGoBack ? back : null}>{body}</PreviousCardAction.Provider>
       </div>
       <DefinitionsSheet />
     </PracticeFrame>
