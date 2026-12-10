@@ -28,7 +28,6 @@ import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useCoverageOf } from '../book-coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
-import type { Occurrence } from '../../vocab/occurrences';
 import { dayName, dayOf } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
 import { chapterNamer } from '../chapter-names';
@@ -46,7 +45,7 @@ import { FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
-import { openInBook } from './vocab/open-in-book';
+import { openInBook, type Place } from './vocab/open-in-book';
 import { useDayStacks } from './vocab/use-day-stacks';
 import { useShelfBook } from './vocab/use-shelf-book';
 import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
@@ -786,7 +785,7 @@ export function VocabPanel(): JSX.Element {
   }, [open, focused, showingEntry]);
 
   /** "Open in book" (vocab/open-in-book.ts). With no book open, the chapter is named from the book of the sentences. */
-  function readThere(occurrence: Occurrence): void {
+  function readThere(occurrence: Place): void {
     openInBook(occurrence, book, shelfRead, book ? chapterOf : wordChapterOf);
   }
 
@@ -1123,6 +1122,7 @@ export function VocabPanel(): JSX.Element {
             book={wordBook}
             chapterOf={wordChapterOf}
             backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to list'}
+            onReadThere={readThere}
           />
         </>
       )}

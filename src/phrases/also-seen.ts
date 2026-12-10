@@ -110,6 +110,9 @@ export interface PhrasePlace {
   /** Where the phrase is in the sentence, from its first word to its last, as printed. */
   start: number;
   end: number;
+  /** The phrase's first word's key there (wordKey), and how many words with that key come before it in its section: where Open in book goes, as for a word's sentence. */
+  word: string;
+  nth: number;
 }
 
 /** Places already found, per book: a phrase opened again shows its count and its sentences at once. */
@@ -151,13 +154,15 @@ export async function placesInBook(
   let slice = now();
   for (let i = 0; patterns && i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
+    // The words of each key met so far in the section, as a word's sentences count them (occurrences.ts).
+    const seen = new Map<string, number>();
     for (const block of blocks) {
       if (now() - slice > SLICE_MS) {
         await nextTask();
         slice = now();
       }
       if (signal?.aborted) return null;
-      places.push(...placesInBlock(block, language, patterns, i));
+      places.push(...placesInBlock(block, language, patterns, i, seen));
     }
   }
   if (!found.has(book)) found.set(book, new Map());
@@ -171,13 +176,18 @@ export async function timesInBook(book: Book, language: string, row: SavedPhrase
 }
 
 /** The places the patterns' phrase is found whole in one block of text. */
-function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number): PhrasePlace[] {
+function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, seen: Map<string, number>): PhrasePlace[] {
   const tokens = tokenizeBlock(block, language);
   const wordAt: number[] = [];
   tokens.forEach((token, i) => {
     if (token.isWord) wordAt.push(i);
   });
   const words = wordAt.map((i) => wordKey(tokens[i]!, language));
+  const nthOf = words.map((word) => {
+    const nth = seen.get(word) ?? 0;
+    seen.set(word, nth + 1);
+    return nth;
+  });
   // Most blocks hold none of the phrase's forms: they are passed over without looking for marks.
   const forms = words.map((word) => patterns.formOf(word));
   if (!forms.some((form) => patterns.byFirst.has(form))) return [];
@@ -198,6 +208,6 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
     const bound = sentences.find((b) => b.start <= from && to <= b.end) ?? { start: 0, end: block.length };
     const whole = block.slice(bound.start, bound.end);
     const lead = whole.length - whole.trimStart().length;
-    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead };
+    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: nthOf[start]! };
   });
 }
