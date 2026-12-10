@@ -55,6 +55,7 @@ import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense } from '../sense-fit';
 import { grammarWords } from '../../phrases/grammar-words';
 import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../sentence-help';
+import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../pronominal-senses';
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
@@ -1070,10 +1071,13 @@ function ignoredHere(word: string): boolean {
  */
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
-  const entry = entryOf(result);
+  const found = entryOf(result);
+  const translations = knownSentenceTranslations(around, lang);
+  // A pronoun of the verb's own person before it offers the pronominal verb's senses first ("me acuerdo": to remember).
+  const entry = found && entryWithPronominal(found, knownPronominal(around, lang, found), translations);
   const senses = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
-  const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
+  const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   if (fitted >= 0) return { senses, here: fitted };
   const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
   if (grammar >= 0) return { senses, here: grammar };
@@ -1122,6 +1126,7 @@ function WordPanelBody(props: {
   // The sentence, translated where this device can without asking, picks the sense and stands in for a missing entry.
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
+  usePronominalLookup(around, lang, entry);
   const { senses, here } = panelSenses(popup, result, around);
   // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts).
   const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, senses[here] ?? null) ?? popup.word) : null;
