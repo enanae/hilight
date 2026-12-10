@@ -698,10 +698,15 @@
   background: none;
   color: var(--text-muted);
 }
-/* The "N more" list scrolls inside the panel rather than growing it. */
+/* The "N more" list grows the box, so the page's own scroll shows all of it: never a scrolling box inside the
+   scrolling page (Ane, 10 Dec, pasaría's family). A long list shows FIRST_CHIPS words and "Show N more" (FamilyTree). */
 .vb-tpanel:has(.vb-chips) {
-  overflow-y: auto;
+  height: auto;
+  min-height: 248px;
   padding-bottom: var(--space-4);
+}
+.vb-tpanel .vb-show-chips {
+  margin-top: var(--space-4);
 }
 
 /* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own

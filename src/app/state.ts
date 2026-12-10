@@ -12,6 +12,7 @@ import type { JapaneseWordData, KoreanWordData } from '../text/analysers/index';
 import { onSavingRecovered, onStorageProblem, readStored, storageFull, unsavedThings, writeStored, type SavedThing, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
+import type { SavedPhrase } from '../phrases/db';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
 import { requestSettingsPlace, type SettingsPlace } from './settings-book';
 import { textSheetOpen } from './light-surfaces';
@@ -770,7 +771,8 @@ effect(() => {
  * sentence. A new object each time, so that pointing at the same word again finds it again.
  */
 /** `fromCard`: opened from the word panel while reading (WP12): the word's page goes "Back to the book" (button and Escape), closing Vocabulary. */
-export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; page?: boolean; fromCard?: boolean; cameFrom?: CameFrom } | null>(null);
+/** `phraseRow`: a phrase not saved yet, opened on its page from the phrase panel (Ane, 10 Dec); saved only when a level is picked. */
+export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; phraseRow?: SavedPhrase; page?: boolean; fromCard?: boolean; cameFrom?: CameFrom } | null>(null);
 
 /** A word next to the defined one in the same block of text. */
 export interface NeighbourWord {

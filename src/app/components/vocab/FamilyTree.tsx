@@ -645,13 +645,21 @@ function SharedCharacter({ family, data, language, centre }: { family: Family; d
   );
 }
 
-/** The relatives beyond the tree, each a tap away. */
+/**
+ * How many of the relatives beyond the tree show at first; the rest behind "Show N more". A list of up to
+ * FIRST_CHIPS + 3 shows whole, as a button for a few more would take nearly their room.
+ */
+const FIRST_CHIPS = 12;
+
+/** The relatives beyond the tree, each a tap away. They flow in the page's own scroll, never in a box of their own. */
 function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; rest: Relative[]; language: string; isMet: (word: string) => boolean; onLook: (word: string) => void }): JSX.Element {
+  const [all, setAll] = useState(rest.length <= FIRST_CHIPS + 3);
+  const shown = all ? rest : rest.slice(0, FIRST_CHIPS);
   return (
     <>
       <p class="vb-tp-label">{formatCount(rest.length)} more in the family. Tap one to look at it.</p>
       <ul class="vb-chips">
-        {rest.map((relative) => {
+        {shown.map((relative) => {
           const met = isMet(relative.word);
           return (
             <li key={relative.word}>
@@ -662,6 +670,11 @@ function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; r
           );
         })}
       </ul>
+      {!all && (
+        <button type="button" class="btn btn-secondary btn-small vb-show-chips" onClick={() => setAll(true)}>
+          Show {formatCount(rest.length - shown.length)} more
+        </button>
+      )}
     </>
   );
 }
