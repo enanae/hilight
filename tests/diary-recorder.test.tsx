@@ -54,6 +54,19 @@ describe('keeping the diary', () => {
     expect(localStorage.getItem('hilight-diary')).toBeNull();
   });
 
+  it('counts a word the reader opened apart from one the panel went on to, each word once (10 Dec)', async () => {
+    stop = startDiary(fakeReader(BOOK));
+    noteReading();
+    noteDiaryLookup('es', 'rozaba');
+    noteDiaryLookup('es', 'rozaba');
+    noteDiaryLookup('es', 'brinco', 'step');
+    noteDiaryLookup('es', 'ratón', 'move-on');
+    const kept = sittings.value.find((x) => x.id === currentSitting.value)!;
+    expect([kept.lookUps, kept.walked]).toEqual([1, 2]);
+    // A word reached by Next is listed as looked up in History, as before; one reached after a mark is not (R18).
+    expect(kept.words.map((w) => w.word)).toEqual(['rozaba', 'brinco']);
+  });
+
   it('notes nothing while no book is open', async () => {
     stop = startDiary(fakeReader(null));
     expect(noteReading()).toBeNull();

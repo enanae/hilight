@@ -99,6 +99,15 @@ export interface Sitting {
    * reached by a jump is not counted. Sittings kept before this was noted have none.
    */
   read?: number;
+  /**
+   * Words the reader opened themselves in the sitting, by a tap, a hold or a click, each word once (the look-up rate,
+   * look-ups.ts). Not the words the panel went on to by itself, by Next or Previous or after a mark: those are `walked`.
+   * Kept on sittings begun from 10 Dec 2026 on; the look-up rate leaves out sittings without it, as before then a
+   * word reached by Next counted as looked up and one reached after a mark did not.
+   */
+  lookUps?: number;
+  /** Words the panel went on to by itself in the sitting (Next, Previous, or after a mark), each word once. */
+  walked?: number;
 }
 
 // ─── Pure rules ──────────────────────────────────────────────────────
@@ -243,6 +252,15 @@ export function withRead(sitting: Sitting, count: number): Sitting {
   return count > 0 ? { ...sitting, read: (sitting.read ?? 0) + count } : sitting;
 }
 
+/**
+ * The sitting with one more word opened by the reader (`by: 'reader'`) or reached by the panel going on by itself
+ * (`by: 'panel'`). A sitting begun before these were kept is left as it is: half a sitting's count would be wrong.
+ */
+export function withOpened(sitting: Sitting, by: 'reader' | 'panel'): Sitting {
+  if (by === 'reader') return sitting.lookUps === undefined ? sitting : { ...sitting, lookUps: sitting.lookUps + 1 };
+  return sitting.walked === undefined ? sitting : { ...sitting, walked: sitting.walked + 1 };
+}
+
 /** Whether a sitting is worth keeping: it has words, or it lasted a minute. */
 export function worthKeeping(sitting: Sitting): boolean {
   return sitting.words.length > 0 || (sitting.passed?.length ?? 0) > 0 || (sitting.bulk?.length ?? 0) > 0 || sitting.end - sitting.start >= MIN_SITTING_MS;
@@ -340,7 +358,7 @@ export function cleanSitting(value: unknown): Sitting | undefined {
   if (phrases.length > 0) sitting.phrases = phrases;
   const bulk = cleanList(s.bulk, cleanBulk, MAX_BULK);
   if (bulk.length > 0) sitting.bulk = bulk;
-  if (Number.isInteger(s.read) && (s.read as number) >= 0) sitting.read = s.read as number;
+  for (const key of ['read', 'lookUps', 'walked'] as const) if (Number.isInteger(s[key]) && (s[key] as number) >= 0) sitting[key] = s[key] as number;
   return sitting;
 }
 

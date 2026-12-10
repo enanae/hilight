@@ -1,7 +1,8 @@
 /** Stories PG3, PG5, PG6 and PG7: the look-up rate, the levels at a book's first opening, and covers compared. */
 import { describe, expect, it } from 'vitest';
 import { BOOK_SPAN, bookRates, countOf, monthCounts, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
-import { cleanSitting, withRead, type Sitting } from '../src/diary/sittings';
+import { cleanSitting, withOpened, withRead, type Sitting } from '../src/diary/sittings';
+import { lookUpLine } from '../src/app/components/vocab/KnownNote';
 import { daysRead, daysReadSaid, levelsThen } from '../src/diary/then-levels';
 import { compareShares, comparisonSaid, shortTitle } from '../src/vocab/compare-books';
 import type { Level } from '../src/types';
@@ -21,6 +22,8 @@ function sitting(at: number, read: number | undefined, looked: number, extra: Pa
     endSection: 0,
     words: Array.from({ length: looked }, (_, i) => ({ word: `w${at}-${i}`, looked: true as const })),
     ...(read !== undefined && { read }),
+    lookUps: looked,
+    walked: 0,
     ...extra,
   };
 }
@@ -37,14 +40,14 @@ describe('the look-up rate (PG3)', () => {
 
   it('counts words read for each word looked up, sittings without a count of words read left out', () => {
     const count = countOf([sitting(START, 900, 10), sitting(START + DAY, undefined, 50), sitting(START + 2 * DAY, 900, 10)]);
-    expect(count).toEqual({ read: 1800, looked: 20 });
+    expect(count).toEqual({ read: 1800, looked: 20, walked: 0 });
     expect(wordsPerLookUp(count)).toBe(90);
   });
 
   it('says nothing under 1,000 words read, and how many words were read with no look-ups', () => {
-    expect(rateSaid({ read: 999, looked: 3 })).toBeNull();
-    expect(rateSaid({ read: 1000, looked: 40 })).toEqual({ every: 25 });
-    expect(rateSaid({ read: 2412, looked: 0 })).toEqual({ none: 'You read 2,400 words without looking any up.' });
+    expect(rateSaid({ read: 999, looked: 3, walked: 0 })).toBeNull();
+    expect(rateSaid({ read: 1000, looked: 40, walked: 0 })).toEqual({ every: 25 });
+    expect(rateSaid({ read: 2412, looked: 0, walked: 0 })).toEqual({ none: 'You read 2,400 words without looking any up.' });
   });
 
   it('adds words read to a sitting and keeps them through storage', () => {
@@ -52,6 +55,59 @@ describe('the look-up rate (PG3)', () => {
     expect(s.read).toBe(150);
     expect(cleanSitting(JSON.parse(JSON.stringify(s)))?.read).toBe(150);
     expect(cleanSitting({ ...s, read: -4 })?.read).toBeUndefined();
+  });
+});
+
+describe('only words the reader opened themselves are look-ups (10 Dec)', () => {
+  const words = (n: number) => Array.from({ length: n }, (_, i) => ({ word: `w${i}`, looked: true as const }));
+
+  it('leaves out sittings kept before look-ups and the panel going on were counted apart', () => {
+    // Before 10 Dec a word reached by Next was noted as looked up and one reached after a mark was not: such a
+    // sitting does not say how often the reader asked for help.
+    const old: Sitting = { ...sitting(START, 1600, 0), words: words(20), lookUps: undefined, walked: undefined };
+    const count = countOf([old, sitting(START + DAY, 1200, 12)]);
+    expect(count).toEqual({ read: 1200, looked: 12, walked: 0 });
+  });
+
+  it('says nothing over a span where the panel went on to more words than the reader opened', () => {
+    expect(rateSaid({ read: 2000, looked: 20, walked: 21 })).toBeNull();
+    expect(rateSaid({ read: 2000, looked: 20, walked: 20 })).toEqual({ every: 100 });
+    expect(rateSaid({ read: 2000, looked: 0, walked: 3 })).toBeNull();
+  });
+
+  it('counts a word opened by the reader and one gone on to by the panel apart, and keeps both through storage', () => {
+    const s = withOpened(withOpened(withOpened(sitting(START, 100, 0), 'reader'), 'panel'), 'panel');
+    expect([s.lookUps, s.walked]).toEqual([1, 2]);
+    const stored = cleanSitting(JSON.parse(JSON.stringify(s)));
+    expect([stored?.lookUps, stored?.walked]).toEqual([1, 2]);
+  });
+
+  it('does not start counting halfway through a sitting begun before the counts were kept', () => {
+    const old: Sitting = { ...sitting(START, 100, 0), lookUps: undefined, walked: undefined };
+    expect(withOpened(old, 'reader')).toBe(old);
+    expect(withOpened(old, 'panel')).toBe(old);
+  });
+
+  it('a book marked word by word at first and looked up by taps later shows no comparison (Ane, 10 Dec)', () => {
+    // Early on most words were reached by the panel going on after a mark; later the reader taps the words.
+    const all = [sitting(START, 2000, 25, { walked: 300 }), sitting(START + DAY, 2000, 220, { walked: 10 })];
+    const rates = bookRates(all, 'es', 'reloj')!;
+    expect(lookUpLine(rates.now, rates.began, rates.fromStart)).toBeNull();
+  });
+});
+
+describe('the look-up line on Vocabulary (PG4)', () => {
+  it('says "when you began it" only when the counted sittings start with the book', () => {
+    const counted = [sitting(START + DAY, 2000, 80), sitting(START + 2 * DAY, 2000, 20)];
+    const fromStart = bookRates(counted, 'es', 'reloj')!;
+    expect(lookUpLine(fromStart.now, fromStart.began, fromStart.fromStart)).toBe(
+      'In this book you look up about 1 word in every 100 you read. When you began it, 1 in every 25.',
+    );
+    const before: Sitting = { ...sitting(START, 1500, 0), lookUps: undefined, walked: undefined };
+    const later = bookRates([before, ...counted], 'es', 'reloj')!;
+    expect(lookUpLine(later.now, later.began, later.fromStart)).toBe(
+      'In this book you look up about 1 word in every 100 you read. Earlier in this book, 1 in every 25.',
+    );
   });
 });
 

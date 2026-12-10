@@ -16,11 +16,12 @@ import { language, levels } from '../../state';
 export function KnownNote({ book }: { book: Book }): JSX.Element | null {
   const lang = language.value;
   const rates = bookRates(sittings.value, lang, bookIdOf(book));
+  const line = rates && lookUpLine(rates.now, rates.began, rates.fromStart);
   // With no look-ups to tell, nothing at all: an empty note would leave a gap above the list (design guidelines 12).
-  if (!rates) return null;
+  if (!line) return null;
   return (
     <div class="vt-known-note">
-      <p class="vt-lookups">{lookUpLine(rates.now, rates.began)}</p>
+      <p class="vt-lookups">{line}</p>
     </div>
   );
 }
@@ -43,16 +44,20 @@ export function unknownMetIn(lang: string, book: string): Set<string> {
 
 /**
  * "In this book you look up about 1 word in every 90 you read. When you began it, 1 in every 25." A span with no
- * look-ups says how many words were read without any.
+ * look-ups says how many words were read without any. "Earlier in this book" in place of "When you began it" when the
+ * book was begun before its look-ups were counted (`fromStart` false). Null when either span's rate cannot be told
+ * (rateSaid): half a comparison, or one against a number that does not count the same thing, would mislead.
  */
-export function lookUpLine(now: ReadCount, began: ReadCount): string {
+export function lookUpLine(now: ReadCount, began: ReadCount, fromStart: boolean): string | null {
   const nowSaid = rateSaid(now);
   const beganSaid = rateSaid(began);
+  if (!nowSaid || !beganSaid) return null;
   const first =
-    nowSaid && 'every' in nowSaid
+    'every' in nowSaid
       ? `In this book you look up about 1 word in every ${formatCount(nowSaid.every)} you read.`
       : `Lately in this book you read ${formatCount(now.read)} words without looking any up.`;
+  const then = fromStart ? 'When you began it' : 'Earlier in this book';
   const second =
-    beganSaid && 'every' in beganSaid ? `When you began it, 1 in every ${formatCount(beganSaid.every)}.` : `When you began it, you read ${formatCount(began.read)} words without looking any up.`;
+    'every' in beganSaid ? `${then}, 1 in every ${formatCount(beganSaid.every)}.` : `${then}, you read ${formatCount(began.read)} words without looking any up.`;
   return `${first} ${second}`;
 }
