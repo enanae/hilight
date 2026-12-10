@@ -16,6 +16,8 @@ import {
   saveBook,
   saveBookPosition,
   saveBookStart,
+  saveBookWords,
+  bookWordsOf,
 } from '../src/vocab/db';
 import { createVocabulary, undoSet } from '../src/vocab/vocabulary';
 import type { DictionaryEntry } from '../src/types';
@@ -364,6 +366,20 @@ describe('the shelf of books', () => {
     expect(await shelfBooks()).toEqual([]);
     expect(await shelfBookFile('a')).toBeNull();
     expect(await loadBook()).toBeNull();
+  });
+
+  it("keeps each shelf book's word counts for its language, and forgets them with the book", async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    await saveBook({ ...entry('b'), file: new Blob(['b']) });
+    await saveBookWords('a', 'es', new Map([['que', 9], ['casa', 2]]));
+    await saveBookWords('b', 'es', new Map([['perro', 4]]));
+    const found = await bookWordsOf('es');
+    expect([...found.keys()].sort()).toEqual(['a', 'b']);
+    expect([...found.get('a')!]).toEqual([['que', 9], ['casa', 2]]);
+    expect((await bookWordsOf('fr')).size).toBe(0);
+    await removeShelfBook('a');
+    expect([...(await bookWordsOf('es')).keys()]).toEqual(['b']);
+    expect(await raw('words:a')).toBeUndefined();
   });
 
   it('keeps the bytes apart from the list, and does not rewrite them when the place changes', async () => {

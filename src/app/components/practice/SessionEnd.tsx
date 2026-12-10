@@ -14,7 +14,7 @@
 import type { JSX } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { missedText, type Step } from '../../../practice/steps';
+import type { Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { languageName, levels, showUndo, vocabularyVersion } from '../../state';
@@ -215,7 +215,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
         )}
         <ul class="practice-end-rows">
           {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
-              word keeps its row, which says where it went back to. */}
+              word keeps its row, which says the level it keeps. */}
           {rows.filter((row) => !row.correct || row.offer !== null || row.moved !== null).map((row) => {
             const pick = chosen.get(row.item) ?? row.moved ?? row.level;
             // The two levels of a move, the lower first, as on the level row.
@@ -235,7 +235,9 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                   {row.moved !== null ? (
                     <span class="practice-end-change">{movedUp(row) ? 'moved up a level' : 'moved down a level'}</span>
                   ) : (
-                    !row.correct && <span class="practice-end-change">{missedText(row.after)}</span>
+                    // A missed word whose level did not move says the level it keeps, not the practice step it went
+                    // back to (Ane, 10 Dec: "stays at Recognise" named a step, not a level).
+                    !row.correct && <span class="practice-end-change">still {name(pick)}</span>
                   )}
                 </div>
                 {row.moved !== null && (
