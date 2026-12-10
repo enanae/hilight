@@ -13,7 +13,8 @@ const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process
 const SAVED = ['agua', 'árbol', 'carta', 'jardín', 'puerta', 'sopa', 'viento'];
 const BY_BOOK = ['puerta', 'jardín', 'carta', 'árbol', 'viento', 'agua', 'sopa'];
 
-export async function newWordsComeMostFrequentFirst(ctx) {
+/** Open the Spanish book and save SAVED at Learning, then wait for the book's words to be counted. */
+async function saveTheWords(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -29,10 +30,11 @@ export async function newWordsComeMostFrequentFirst(ctx) {
   }
   // The book's words are counted a moment after it opens.
   await new Promise((resolve) => setTimeout(resolve, 2500));
-  await page.key('l').catch(() => {});
-  await page.evaluate(() => {
-    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
-  });
+  return page;
+}
+
+/** Start Words due today from Practice's start screen, answer each card, and return the words in the order they came. */
+async function practiseInOrder(page) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });
@@ -64,5 +66,30 @@ export async function newWordsComeMostFrequentFirst(ctx) {
     if (await page.evaluate(() => document.querySelector('.practice-end') !== null)) break;
   }
   console.log(`  new words in order: ${order.join(', ')}`);
+  return order;
+}
+
+export async function newWordsComeMostFrequentFirst(ctx) {
+  const page = await saveTheWords(ctx);
+  await page.key('l').catch(() => {});
+  await page.evaluate(() => {
+    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
+  });
+  const order = await practiseInOrder(page);
   assert.deepEqual(order.slice(0, 5), BY_BOOK.slice(0, 5), 'the first session takes the most frequent first');
+}
+
+/**
+ * From the start page, with no book open, the order still comes from the reader's books: the counts of each shelf book
+ * are kept once its words are read (Ane, 10 Dec: "i hardly think these are the most frequent words?").
+ */
+export async function withNoBookOpenTheOrderStillComesFromTheReadersBooks(ctx) {
+  const page = await saveTheWords(ctx);
+  await page.key('h');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.clickButton('Practice', { within: '.start-row', partial: true }).catch(() =>
+    page.evaluate(() => [...document.querySelectorAll('.start-row')].find((b) => b.textContent.includes('Practice'))?.click()),
+  );
+  const order = await practiseInOrder(page);
+  assert.deepEqual(order.slice(0, 5), BY_BOOK.slice(0, 5), 'the most frequent first, with no book open');
 }

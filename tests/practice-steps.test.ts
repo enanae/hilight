@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { bookOrder, chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, wholeMeaning, threeChoices } from '../src/practice/choices';
-import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, levelAfterAnswer, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
+import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, levelAfterAnswer, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
 
 const levels = (n: number): LevelConfig => [
@@ -52,8 +52,6 @@ describe('steps', () => {
     expect(stepAfter(CHOOSE, true)).toEqual({ step: PRODUCE, passed: false });
     expect(stepAfter(PRODUCE, false)).toEqual({ step: CHOOSE, passed: false });
     expect(stepAfter(PRODUCE, true)).toEqual({ step: PRODUCE, passed: true });
-    expect(missedText(REMEMBER)).toBe('back to Remember');
-    expect(missedText(RECOGNISE)).toBe('stays at Recognise');
   });
 
   it('goes from Remember straight to Produce, both ways, on a path without Choose', () => {

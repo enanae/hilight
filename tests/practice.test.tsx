@@ -576,8 +576,8 @@ describe('practice: three steps', () => {
     expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
     expect(practiceRoundDone).toHaveBeenCalledTimes(1);
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
-    // The words that went up are on the ladder; only the missed one keeps a row, saying where it stays (GP5).
-    expect(endRows()).toEqual(['a1stays at Recognise']);
+    // The words that went up are on the ladder; only the missed one keeps a row, saying the level it keeps (GP5).
+    expect(endRows()).toEqual(['a1still Learning']);
   });
 
   it('wraps the dots of twenty words and three misses rather than shrinking them', async () => {

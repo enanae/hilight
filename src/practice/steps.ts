@@ -107,11 +107,6 @@ export function stepAfter(step: Step, correct: boolean, path: readonly Step[] = 
   return { step: path[at + 1]!, passed: false };
 }
 
-/** How the end screen says what a missed answer did: "back to Remember", or "stays at Recognise". */
-export function missedText(after: Step): string {
-  return after === RECOGNISE ? 'stays at Recognise' : `back to ${STEP_NAMES[after]}`;
-}
-
 /** What the end screen offers for a word after a right answer: the next level up, Known, or nothing. */
 export type Suggestion = { to: Level } | null;
 

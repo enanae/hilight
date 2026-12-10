@@ -7,7 +7,7 @@ import { effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
 import { UNKNOWN, type Book } from '../types';
 import { indexOfRead, readBook } from '../vocab/book-scan';
-import { saveBookStart, type BookStart } from '../vocab/db';
+import { saveBookStart, saveBookWords, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { bookKnownShare } from './known-share';
@@ -65,13 +65,22 @@ function readOpenBook(): (() => void) | undefined {
     void readBook(book, lang, splitting)
       .then((sections) => indexOfRead(sections).words, () => new Map<string, number>())
       .then((words) => {
-        if (live) scan.value = { book, language: lang, splitting, words };
+        if (!live) return;
+        scan.value = { book, language: lang, splitting, words };
+        keepWordCounts(book, lang, words);
       });
   }, SCAN_DELAY_MS);
   return () => {
     live = false;
     clearTimeout(timer);
   };
+}
+
+/** A shelf book's word counts are kept, so that Practice can order the reader's words by their books with none open. */
+function keepWordCounts(book: Book, lang: string, words: ReadonlyMap<string, number>): void {
+  const kept = untracked(() => openOnShelf.value);
+  if (kept?.book !== book || words.size === 0) return;
+  void saveBookWords(kept.id, lang, words).catch(() => {});
 }
 
 /**

@@ -114,7 +114,7 @@ interface LegacyBook {
 interface LibrarySchema extends DBSchema {
   books: {
     key: string;
-    value: LegacyBook | ArrayBuffer | ShelfBook[] | string;
+    value: LegacyBook | ArrayBuffer | ShelfBook[] | string | KeptWordCounts;
   };
 }
 
@@ -124,6 +124,8 @@ const SHELF = 'shelf';
 const OPEN_BOOK = 'open';
 /** Where a shelf book's bytes are kept, apart from its place so that saving the place never rewrites them. */
 const bookData = (id: string): string => `data:${id}`;
+/** Where a shelf book's word counts are kept once its words were read, for Practice's order (bookWordsOf). */
+const bookWordCounts = (id: string): string => `words:${id}`;
 /** The one book kept by versions before the shelf: its place, and its bytes under LEGACY_DATA. */
 const LEGACY_BOOK = 'last';
 const LEGACY_DATA = 'last-data';
@@ -484,7 +486,10 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   const rest = all.filter((b) => b.id !== entry.id);
   const kept = [withHistory(entry, before), ...rest].slice(0, SHELF_MAX);
   if (!(await tx.store.getKey(bookData(entry.id)))) void tx.store.put(bytes, bookData(entry.id));
-  for (const dropped of rest.slice(SHELF_MAX - 1)) void tx.store.delete(bookData(dropped.id));
+  for (const dropped of rest.slice(SHELF_MAX - 1)) {
+    void tx.store.delete(bookData(dropped.id));
+    void tx.store.delete(bookWordCounts(dropped.id));
+  }
   void tx.store.put(kept, SHELF);
   void tx.store.put(entry.id, OPEN_BOOK);
   // The book is on the shelf now: the earlier version's copy is not needed.
@@ -514,6 +519,34 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
   if (kept) void tx.store.put(books.map((b) => (b.id === id ? { ...b, start } : b)), SHELF);
   await tx.done;
   return kept;
+}
+
+/** A shelf book's words with how often each occurs, as the read of it in `language` found them. */
+interface KeptWordCounts {
+  language: string;
+  words: [string, number][];
+}
+
+/** Keep how often each word of shelf book `id` occurs, so that Practice can put the reader's most frequent words first with no book open. */
+export async function saveBookWords(id: string, language: string, words: ReadonlyMap<string, number>): Promise<void> {
+  const kept: KeptWordCounts = { language, words: [...words] };
+  await (await library()).put('books', kept, bookWordCounts(id));
+}
+
+/**
+ * The words of each shelf book read in `language`, by the book's id, with how often each occurs there; books whose
+ * words were never read are left out.
+ */
+export async function bookWordsOf(language: string): Promise<Map<string, Map<string, number>>> {
+  const db = await library();
+  const shelf = await db.get('books', SHELF);
+  const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const found = new Map<string, Map<string, number>>();
+  for (const book of books.filter((b) => b.language === language)) {
+    const kept = (await db.get('books', bookWordCounts(book.id))) as KeptWordCounts | undefined;
+    if (kept?.language === language && Array.isArray(kept.words)) found.set(book.id, new Map(kept.words));
+  }
+  return found;
 }
 
 /** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
@@ -599,6 +632,7 @@ export async function removeShelfBook(id: string): Promise<void> {
   const shelf = await tx.store.get(SHELF);
   void tx.store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF);
   void tx.store.delete(bookData(id));
+  void tx.store.delete(bookWordCounts(id));
   if ((await tx.store.get(OPEN_BOOK)) === id) void tx.store.delete(OPEN_BOOK);
   await tx.done;
 }

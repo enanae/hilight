@@ -25,6 +25,8 @@ import { lookupWord } from '../../dictionary/lookup';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import { bookOrder, type Readiness } from '../../practice/ahead';
 import { openBookWords } from '../book-words';
+import { openOnShelf } from '../shelf';
+import { bookWordsOf } from '../../vocab/db';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
@@ -184,6 +186,15 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Produce's gap names the form it asks for from the form tables: fetched as Practice opens, so its first card has them.
   useEffect(() => void loadParadigms(lang), [lang]);
   useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);
+  // The word counts of the reader's other books, for the order of words never practised (bookCounts).
+  const [shelfWords, setShelfWords] = useState<Map<string, Map<string, number>> | null>(null);
+  useEffect(() => {
+    let live = true;
+    bookWordsOf(lang).then((found) => live && setShelfWords(found), () => {});
+    return () => {
+      live = false;
+    };
+  }, [lang]);
   useEffect(() => {
     practiceSource.value = null;
     if (request) return;
@@ -242,14 +253,24 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const phraseParts = dueParts(phrases, recordOf, now());
     return { due: inTurn(wordParts.due, phraseParts.due), fresh: inTurn(wordParts.fresh, phraseParts.fresh) };
   };
-  /** How often each saved word (under the word its level belongs to) comes up in the open book, in the order first met; empty with no book open. */
+  /**
+   * How often each word (under the word its level belongs to) comes up in the reader's books in this language: the open
+   * book as read now, and the other books on the shelf as their words were kept when they were read. So the order holds
+   * when Practice is opened from the start page with no book open, or before the open book's words are read (Ane, 10 Dec:
+   * "i hardly think these are the most frequent words?"). The open book's words come first among words as frequent.
+   */
   const bookWordsNow = openBookWords();
+  const openId = openOnShelf.value?.id ?? null;
   const bookCounts = (): Map<string, number> => {
     const counts = new Map<string, number>();
-    for (const [key, n] of bookWordsNow ?? []) {
-      const word = vocabulary.levelWord(lang, key);
-      counts.set(word, (counts.get(word) ?? 0) + n);
-    }
+    const add = (words: ReadonlyMap<string, number>) => {
+      for (const [key, n] of words) {
+        const word = vocabulary.levelWord(lang, key);
+        counts.set(word, (counts.get(word) ?? 0) + n);
+      }
+    };
+    if (bookWordsNow) add(bookWordsNow);
+    for (const [id, words] of shelfWords ?? []) if (!(bookWordsNow && id === openId)) add(words);
     return counts;
   };
   const anyItems = (): string[] => {
