@@ -22,6 +22,7 @@ import { lookupWord } from '../../dictionary/lookup';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
+import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, dueWords, isReturn, recordIn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
@@ -121,7 +122,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const findSentence: FindSentence = (word, language, signal) => sentenceFor(word, language, signal, warmUpTo.current);
   /** Words whose picked definition waits for their card to move on (pickDefinition). */
   const heldPicks = useRef(new Set<string>());
-  const pool = useRef<string[]>([]);
+  const pool = useRef<ClassedOption[]>([]);
   // Each word's Choose card once found (null: none is fair, the card goes to Produce), or 'looking'.
   const chooseCards = useRef(new Map<string, ChooseCard | null | 'looking'>());
   const chooseSearch = useRef(new AbortController());
@@ -305,12 +306,12 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     for (const word of others) {
       const entry = peekDefinition(lang, word);
       const meaning = entry && shortMeaning(entry);
-      if (meaning) pool.current.push(meaning);
+      if (meaning) pool.current.push({ text: meaning, wordClass: entryClass(entry) });
       else
         void cachedEntry(lang, word, dictionary)
           .then((cached) => {
             const found = cached && shortMeaning(cached);
-            if (found) pool.current.push(found);
+            if (found) pool.current.push({ text: found, wordClass: entryClass(cached) });
           })
           .catch(() => {});
     }
@@ -371,24 +372,33 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const session = run?.session;
   const item = session?.queue[0];
 
-  /** The meanings of the round's cards other than `own`: wrong choices only when nothing else is left (FS11). */
-  function roundMeaningsBesides(own: string): Set<string> {
-    const fromWords = [...lookups.current.entries()].flatMap(([word, result]) => (word !== own && result?.ok ? [shortMeaning(result.entry) ?? []].flat() : []));
-    const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target) => {
+  /** The meanings of the round's cards other than `own`, with their classes: wrong choices only when nothing else is left (FS11). */
+  function roundOptionsBesides(own: string): ClassedOption[] {
+    const fromWords = [...lookups.current.entries()].flatMap(([word, result]): ClassedOption[] => {
+      const meaning = word !== own && result?.ok ? shortMeaning(result.entry) : null;
+      return meaning && result?.ok ? [{ text: meaning, wordClass: entryClass(result.entry) }] : [];
+    });
+    const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target): ClassedOption[] => {
       const id = phraseIdOf(target);
       const translation = id !== null && target !== own ? definitionText(phraseStore.get(lang, id)) : null;
-      return translation ? [translation] : [];
+      return translation ? [{ text: translation, wordClass: PHRASE_CLASS }] : [];
     });
-    return new Set([...fromWords, ...fromPhrases]);
+    return [...fromWords, ...fromPhrases];
   }
 
-  /** Wrong meanings for an item: other saved words' meanings and the phrases' translations; the round's own come last. */
-  function meaningsBesides(own: string): string[] {
-    const fromPhrases = allPhrases.flatMap((p) => {
+  const roundMeaningsBesides = (own: string) => new Set(roundOptionsBesides(own).map((o) => o.text));
+
+  /**
+   * Wrong meanings for an item of class `wanted` whose meaning is `answer`: other saved words' meanings and the phrases'
+   * translations, the round's own last; only those of the item's own kind (a noun's beside a noun, a phrase's beside a
+   * phrase), none nearly the same as the answer, and none naming a letter or a symbol (Ane, 10 Dec).
+   */
+  function meaningsBesides(own: string, wanted: WordClass | null, answer: string): string[] {
+    const fromPhrases = allPhrases.flatMap((p): ClassedOption[] => {
       const definition = definitionText(p);
-      return definition && phraseItem(p.id) !== own ? [definition] : [];
+      return definition && phraseItem(p.id) !== own ? [{ text: definition, wordClass: PHRASE_CLASS }] : [];
     });
-    return [...pool.current, ...fromPhrases, ...roundMeaningsBesides(own)];
+    return ofClass(wanted, [...pool.current, ...fromPhrases, ...roundOptionsBesides(own)], answer);
   }
 
   /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
@@ -435,7 +445,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const result = id === null ? lookups.current.get(target) : undefined;
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
     if (step === RECOGNISE) {
-      const choices = meaning ? threeChoices(meaning, meaningsBesides(target), target, roundMeaningsBesides(target), shownBefore(target)) : null;
+      const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
+      const choices = meaning ? threeChoices(meaning, meaningsBesides(target, wanted, meaning), target, roundMeaningsBesides(target), shownBefore(target)) : null;
       if (choices) return { step, choices, right: meaning };
       // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
       // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).

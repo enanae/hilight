@@ -88,7 +88,9 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
 export function withHidden(text: string, hide: readonly string[]): JSX.Element | string {
   const words = hide.filter((w) => w.length > 0).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (words.length === 0) return text;
-  const parts = text.split(new RegExp(`(${words.join('|')})`, 'giu'));
+  // Only the word standing whole (Ane, 10 Dec: "moto" was blanked inside "motorcycle", leaving "___rcycle"): letters
+  // or digits on either side make it part of another word, which gives nothing away.
+  const parts = text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu'));
   return (
     <>
       {parts.map((part, i) =>
