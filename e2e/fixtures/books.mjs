@@ -556,6 +556,8 @@ export function writeBooks(dir) {
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
+    // A word the book prints only with a capital, in mid-sentence (Ane, 10 Dec: el Apagador).
+    spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };

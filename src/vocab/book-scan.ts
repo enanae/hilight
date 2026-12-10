@@ -225,11 +225,13 @@ export interface SectionExample {
 /**
  * The first example sentence (see findExamples) of each word in each section of the book, by word key, the sections
  * in reading order, read in one pass: a card takes the one from the pages the reader has read (card-sentence.ts). A
- * sentence where the word stands only in a name ("Nick Casi Decapitado") is no example of it. Stops early, with what it
+ * sentence where the word stands only in a name ("Nick Casi Decapitado") is no example of it: it goes into `inNames`
+ * instead, when given, for a word with no other sentence (Ane, 10 Dec: el Apagador, always with a capital, was said to
+ * be nowhere in the book). Stops early, with what it
  * found so far, when aborted. A section that can't be read is tried once more, then passed over and its index put in
  * `unread` (Ane, 10 Dec: a word met in other chapters was said to be nowhere in the book).
  */
-export async function examplesBySection(book: Book, language: string, signal?: AbortSignal, unread?: number[]): Promise<Map<string, SectionExample[]>> {
+export async function examplesBySection(book: Book, language: string, signal?: AbortSignal, unread?: number[], inNames?: Map<string, SectionExample[]>): Promise<Map<string, SectionExample[]>> {
   const examples = new Map<string, SectionExample[]>();
   for (let i = 0; i < book.sectionCount; i++) {
     if (signal?.aborted) break;
@@ -248,9 +250,10 @@ export async function examplesBySection(book: Book, language: string, signal?: A
         if (!isGoodExample(sentence, language)) continue;
         const example = tidyExample(sentence);
         for (const [word, use] of keysOfSentence(sentence, language)) {
-          if (use.onlyInNames) continue;
-          const found = examples.get(word);
-          if (!found) examples.set(word, [{ section: i, sentence: example }]);
+          const into = use.onlyInNames ? inNames : examples;
+          if (!into) continue;
+          const found = into.get(word);
+          if (!found) into.set(word, [{ section: i, sentence: example }]);
           else if (found.at(-1)!.section !== i) found.push({ section: i, sentence: example });
         }
       }
