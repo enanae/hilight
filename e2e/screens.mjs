@@ -539,7 +539,7 @@ const SCENES = [
         ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a panel in this chapter`);
         return null;
       };
-      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Define', () => window.__e2e.popup().querySelectorAll('.meanings-list li').length >= 2);
+      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Define', () => window.__e2e.popup().querySelectorAll('.meanings-list .meanings-pick').length >= 2);
       await closePopup(page);
       await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips, .forms-card') !== null);
       await closePopup(page);
