@@ -651,7 +651,7 @@ const SCENES = [
       await page.key('n');
       await page.waitFor(() => /End of this/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the chapter end line' });
       await page.key('n');
-      await page.waitFor(() => /last word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the end of the book line' });
+      await page.waitFor(() => /last word in this book|no more words to mark after this one/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the end of the book line' });
       await settle(page);
       await t.cap('', 'End of the book', 'N twice on the last word of the last chapter: "This is the last word in this book."');
     },

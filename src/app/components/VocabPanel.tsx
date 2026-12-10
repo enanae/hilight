@@ -802,12 +802,12 @@ export function VocabPanel(): JSX.Element {
     ...(showingPhrases || !book || unknownWords.size === 0
       ? []
       : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
-    { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
+    { label: 'Back up now', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const searchRow = (
     <div class="vt-search-row">
       <SearchField search={search} hint={searchHint} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
-      {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
+      {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Back up now. */}
       <ActionMenu name="More" actions={menuActions} class="vt-more" />
     </div>
   );

@@ -102,7 +102,7 @@ export async function phoneSetupPageOpensARound(ctx) {
   }
 
   // The end: the next page as it looks now, and the box saying the words are getting harder.
-  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
+  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of most of the last 6 words.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
   // How much of the book's text is Known now, with a notch where it was before the round (Ane, 8 Dec).

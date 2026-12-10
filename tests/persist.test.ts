@@ -52,7 +52,7 @@ describe('telling the reader when the browser did not promise to keep the data',
     countChanges(3, () => true, backUp);
     tellIfDataNotKept(false, backUp);
     expect(toast()?.message).toBe(NOT_KEPT);
-    expect(toast()?.label).toBe('Back up');
+    expect(toast()?.label).toBe('Back up now');
     answer(toast()!);
     expect(backUp).toHaveBeenCalledOnce();
     tellIfDataNotKept(false, backUp);

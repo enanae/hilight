@@ -1208,13 +1208,13 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
 
 /**
  * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
- * "When you started, you knew 12% of the words in this book. Today you know 41%." Only today's when the start is not
+ * "When you began, 12% of this book’s text was marked Known. Today, 41%." Only today's when the start is not
  * known or the same.
  */
 export function knownSaid(start: number | null, now: number): string {
   const percent = (share: number) => Math.floor(share * 100);
-  if (start === null || percent(start) === percent(now)) return `You know ${percent(now)}% of the words in this book.`;
-  return `When you started, you knew ${percent(start)}% of the words in this book. Today you know ${percent(now)}%.`;
+  if (start === null || percent(start) === percent(now)) return `You marked ${percent(now)}% of this book’s text Known.`;
+  return `When you began, ${percent(start)}% of this book’s text was marked Known. Today, ${percent(now)}%.`;
 }
 
 /**

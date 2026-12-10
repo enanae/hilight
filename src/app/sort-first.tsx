@@ -168,6 +168,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
   const sample = sampleWords();
   const [first, ...rest] = sample;
   const space = writtenWithoutSpaces(asked.lang) ? '' : ' ';
+  const later = laterInSettings(asked);
   const words = (underlined: (i: number) => boolean) =>
     sample.map((word, i) => (
       <span key={i}>
@@ -178,9 +179,9 @@ export function BeforeYouStartPage(): JSX.Element | null {
   return (
     <Modal
       title="Before you start"
-      // What a tap does is for every book; how much of a language the reader knows is for that language's books only
-      // (R23 nina-6: "For all books" over the Italian question read as changing the French and Norwegian books too).
-      subtitle={asked.asksTap ? 'For all books' : `For your ${name} books`}
+      // How much of a language the reader knows is for that language's books only (R23 nina-6: "For all books" over the
+      // Italian question read as changing the French and Norwegian books too); what a tap does says its own scope.
+      subtitle={`For your ${name} books`}
       class="before-page"
       openedByApp
       onClose={() => asked.answer(null)}
@@ -225,7 +226,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
       {asked.asksTap && (
         <>
           <h3 class="before-heading" id="before-tap">
-            A tap on a word
+            A tap on a word, in every book
           </h3>
           <div class="before-card">
             <PickOne
@@ -263,7 +264,8 @@ export function BeforeYouStartPage(): JSX.Element | null {
           </div>
         </>
       )}
-      <p class="before-note">You can change {['this', 'both', 'these'][Number(asked.asksTap) + Number(asked.asksHanja)]} later in Settings.</p>
+      {/* Only what Settings really holds: how much of a language the reader knows has no setting (B1, C-092). */}
+      {later !== null && <p class="before-note">{later}</p>}
     </Modal>
   );
 }
@@ -339,4 +341,10 @@ function TitlePage({ book, onRead }: { book: Book; onRead(): void }): JSX.Elemen
 export function firstBookIn(lang: string): boolean {
   // The open book may be on the shelf already: one there is still the first.
   return shelf.value.filter((b) => b.language === lang).length <= 1;
+}
+
+/** Which answers on Before you start can be changed later in Settings, said plainly; null when none of them can. */
+function laterInSettings(asked: Pick<BeforeYouStart, 'asksTap' | 'asksHanja'>): string | null {
+  const things = [asked.asksTap ? 'what a tap does' : null, asked.asksHanja ? 'whether hanja are shown' : null].filter((thing) => thing !== null);
+  return things.length === 0 ? null : `You can change ${things.join(' and ')} later in Settings.`;
 }

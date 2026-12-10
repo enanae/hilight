@@ -86,7 +86,7 @@ describe('a new reader', () => {
     render(<StartScreen hidden={false} onBrowse={browse} />);
     fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
     expect(browse).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
     // Without books there are no tiles, so the links are the way to saved words and practice.
@@ -152,7 +152,7 @@ describe('a returning reader', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /^Vocabulary/ })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
   });
 
   it('is still pointed to free books in their language', () => {

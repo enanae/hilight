@@ -410,7 +410,7 @@ describe('moving in the word-by-word mode', () => {
     const popup = open();
     press({ key: 'n', code: 'KeyN' });
     press({ key: 'n', code: 'KeyN' });
-    await vi.waitFor(() => expect(popup.textContent).toContain('This is the last word in this book.'));
+    await vi.waitFor(() => expect(popup.textContent).toContain('There are no more words to mark after this one in this book.'));
   });
 
   it('scrolls a next word that is not on screen into view by the least amount, and opens it at once without closing the definition (R9)', () => {
