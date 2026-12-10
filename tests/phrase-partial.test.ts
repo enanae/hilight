@@ -7,7 +7,7 @@ import { chunkBlock, chunkPatterns, findMarks, unwrapChunks, type ChunkPatterns 
 import { asideAfter, cleanAside, expressionOf } from '../src/phrases/aside';
 import { commonWords, grammarWords } from '../src/phrases/grammar-words';
 import { cleanPhrase, type SavedPhrase } from '../src/phrases/store';
-import { variantOf, withDeclined, withVariant } from '../src/phrases/variants';
+import { variantOf, withDeclined, withVariant, withoutVariant } from '../src/phrases/variants';
 import { highlightWords } from '../src/reader/highlighter';
 
 beforeAll(() => {
@@ -115,11 +115,12 @@ describe('variants (V.3)', () => {
     expect(marks('dio mucha cuenta', kept).chunks).toEqual([]);
   });
 
-  it('a variant replaces one with the same forms and clears a decline', () => {
+  it('a variant replaces one with the same forms, clears a decline, and can be taken back', () => {
     const declined = withDeclined(SAVED, 'dar cuenta');
     const kept = withVariant(withVariant(declined, variant), { ...variant, text: 'dieron cuenta' });
     expect(kept.variants!.map((v) => v.text)).toEqual(['dieron cuenta']);
     expect(kept.notSame).toBeUndefined();
+    expect(withoutVariant(kept, variant).variants).toBeUndefined();
   });
 
   it('is kept by cleanPhrase (stored rows and backups); a row from before still reads', () => {
