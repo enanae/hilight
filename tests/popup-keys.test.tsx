@@ -525,7 +525,8 @@ describe('the keys in help and in the popup', () => {
     rendered = false;
     pressed.dataset.name = '';
     const name = open();
-    expect(name.querySelector('.word-panel-levels')?.hasAttribute('inert')).toBe(true);
+    // The level buttons are out of reach; the line in their place (and its Stop ignoring) is not.
+    expect(name.querySelector('.word-panel-levels .level-band')?.closest('[inert]')).not.toBeNull();
   });
 });
 
