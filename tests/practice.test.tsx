@@ -415,36 +415,42 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all four steps$/);
   });
 
-  it('Back takes the last answer back: the card, its dot and its record are as they were', async () => {
+  it('Previous goes back to the card before: the card, its dot and its record are as they were (Ane, 10 Dec)', async () => {
     await save(['casa', 'perro']);
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     await open();
     await start();
-    const undoButtons = () => screen.queryAllByRole('button', { name: /^Undo/ });
-    // Nothing to take back on the first card: no Undo at all, not a greyed-out one (SP1).
-    expect(undoButtons()).toHaveLength(0);
+    const previous = () => screen.getByRole('button', { name: 'Previous card' }) as HTMLButtonElement;
+    // On the first card Previous is greyed out, keeping its room at the start of the band beside the main button.
+    expect(previous().disabled).toBe(true);
+    expect(previous().closest('.practice-actions')?.querySelector('.practice-show')).toBeTruthy();
     await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
     expect(records('es').casa?.step).toBe(2);
     expect(currentWord()).toBe('perro');
-    // The message line above the answers names the word; its Undo is the only one, and not in the answer band.
-    expect(document.querySelector('.message-line-text')?.textContent?.replace(/^Aa/, '')).toBe('casa: Knew it');
-    expect(undoButtons().map((b) => b.textContent)).toEqual(['Undo casa']);
-    expect(undoButtons()[0]!.closest('.practice-actions')).toBeNull();
-    await act(() => void fireEvent.click(undoButtons()[0]!));
+    // No message line names the answer, and no Undo is offered: the dots show how the card went.
+    expect(document.querySelector('.message-line')).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /^Undo/ })).toHaveLength(0);
+    expect(previous().disabled).toBe(false);
+    await act(() => void fireEvent.click(previous()));
     expect(currentWord()).toBe('casa');
     expect(records('es').casa).toEqual({ box: 1, due: NOW, step: 1, level: 1 });
     expect(dots()[0]).toBe('now:1');
-    expect(undoButtons()).toHaveLength(0);
+    expect(previous().disabled).toBe(true);
   });
 
-  it('Back from the end screen, and Backspace; a word never practised has no record again', async () => {
+  it('Previous from the end screen, and Backspace; a word never practised has no record again', async () => {
     await save(['casa']);
     await open();
     await start();
     await answer(true);
     expect(screen.getByText('Nothing more due today')).toBeTruthy();
     expect(records('es').casa).toBeDefined();
+    // The end keeps Previous at the band's start, where it was on every card.
+    expect(screen.getByRole('button', { name: 'Previous card' }).closest('.practice-end-actions')).toBeTruthy();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Previous card' })));
+    expect(currentWord()).toBe('casa');
+    await answer(true);
     await act(() => void fireEvent.keyDown(document.body, { key: 'Backspace' }));
     expect(currentWord()).toBe('casa');
     expect(records('es').casa).toBeUndefined();
@@ -601,7 +607,7 @@ describe('practice: the end screen', () => {
     expect(document.querySelector('.practice-end .practice-known .practice-ready-bar')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Practise again' })).toBeNull();
     // No second Close above the frame's last row (round E, CF9): the frame's Close ends it.
-    expect(document.querySelector('.practice-end-actions')).toBeNull();
+    expect(document.querySelector('.practice-end-actions .btn-primary')).toBeNull();
     await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.frame-last')!).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBeNull();
   });

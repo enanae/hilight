@@ -10,7 +10,7 @@
  * and what the session did to the steps is drawn as a ladder (story GT2).
  */
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { missedText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
@@ -27,6 +27,7 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
 import { StepLadder } from './StepLadder';
+import { PreviousCard, PreviousCardAction } from './PreviousCard';
 import { percentOf, percentText } from '../../percent';
 import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
@@ -111,6 +112,7 @@ function offersText(count: number): string | null {
 export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
+  const canGoBack = useContext(PreviousCardAction) !== null;
   const end = useRef<HTMLDivElement>(null);
   const moveAllButton = useRef<HTMLButtonElement>(null);
   // With no main action here, the frame's Close is the one way on: it wears the main look and takes the focus.
@@ -158,7 +160,6 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   return (
     <>
       <div ref={end} class="practice-end">
-        {/* The last answer's Undo is in the message line above the band (SP1), not beside the result. */}
         <div class="practice-end-head">
           <h3 class="practice-end-title">{title}</h3>
         </div>
@@ -252,12 +253,16 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </button>
         )}
       </div>
-      {/* The main action ("Read on", "Start chapter III") above the Close row; with none, no second Close (CF9). */}
-      {doneLabel !== null && (
+      {/* The main action ("Read on", "Start chapter III") above the Close row, and Previous back to the last card, where
+          the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
+      {(doneLabel !== null || canGoBack) && (
         <div class="practice-actions practice-end-actions">
-          <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
-            {doneLabel}
-          </button>
+          {doneLabel !== null && (
+            <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
+              {doneLabel}
+            </button>
+          )}
+          <PreviousCard />
         </div>
       )}
     </>
