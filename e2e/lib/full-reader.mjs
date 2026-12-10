@@ -31,9 +31,14 @@ export const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 /** The chapter the reader is in, as Contents and the bottom bar name it. */
 export const READER_CHAPTER = FULL_CHAPTERS[READER_PLACE.chapter].title;
 
-/** A new tab at `size` with the well-used reader restored and the full book open where they left it. */
+/**
+ * A new tab at `size` with the well-used reader restored and the full book open where they left it. `size.before`,
+ * when given, is called with the new page before the app first loads (to put in a script that watches it).
+ */
 export async function openFullReader(ctx, size) {
-  const page = await ctx.newPage(size);
+  const { before = null, ...options } = size;
+  const page = await ctx.newPage(options);
+  if (before) await before(page);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
   await page.setInputFiles('.start-back .backup-open-input', [ctx.books.fullProfile]);

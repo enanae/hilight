@@ -9,6 +9,9 @@
  *   4. The full-size book scan in screenshot mode: a well-used reader with a 17-chapter book, every place at laptop
  *      sizes from 1024 to 1920 px in light, sepia and dark, photographed at its top and scrolled
  *      (e2e/full-reader.e2e.mjs). Its checks, and the phone-size ones, also run in step 2 with the rest of the suite.
+ *   5. The surprise probe (e2e/surprise-probe.e2e.mjs): the frequent reader tasks on that book, phone and laptop, counted
+ *      for the seven kinds of surprise (a button moving under the finger, a lost place, a pause...). Its report goes
+ *      into surprise/; it is a measure, not a test, so it fails nothing.
  *
  * It then writes a report into <results>/<date>/: report.md for people, report.json for the next
  * night, the logs, the failure screenshots and the rough-edges shots. A failing test is called
@@ -150,7 +153,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const prList = (prs) => (prs.length === 0 ? 'none found' : prs.map((pr) => `#${pr.number} ${pr.title}`).join('; '));
 
 function markdownReport(report) {
-  const { commit, started, minutes, steps, counts, sorted, pullRequests, measurements } = report;
+  const { commit, started, minutes, steps, counts, sorted, pullRequests, measurements, surprise } = report;
   const lines = [
     `# Nightly test run ${started.slice(0, 10)}`,
     '',
@@ -175,6 +178,10 @@ function markdownReport(report) {
     lines.push('', '## Marked as defects but passing (remove the mark)', ...sorted.fixedButMarked.map((f) => `- ${f.id}`));
   }
   if (measurements.length > 0) lines.push('', '## Measurements', ...measurements.map((m) => `- ${m.name}: ${m.value}`));
+  if (surprise) {
+    const missed = (size) => Object.entries(size).filter(([key, n]) => key !== 'tasks' && key !== 'broken' && n > 0).map(([key, n]) => `${key} ${n}`).join(', ') || 'none';
+    lines.push('', '## Surprise probe (tasks missing a target; details in surprise/report.md)', ...Object.entries(surprise).map(([size, s]) => `- ${size}: ${missed(s)} (${s.tasks} tasks)`));
+  }
   return `${lines.join('\n')}\n`;
 }
 
@@ -185,6 +192,7 @@ async function main() {
   const out = join(RESULTS, startedAt.toISOString().slice(0, 10));
   mkdirSync(join(out, 'edge-shots'), { recursive: true });
   mkdirSync(join(out, 'full-book-shots'), { recursive: true });
+  mkdirSync(join(out, 'surprise'), { recursive: true });
 
   const steps = [];
   const step = async (name, log, command, args, env) => {
@@ -206,6 +214,10 @@ async function main() {
     HILIGHT_FULL_SHOTS: join(out, 'full-book-shots'),
   });
 
+  await step('Surprise probe', 'surprise.log', 'node', ['e2e/run.mjs', '--reuse', '--jobs=2', '--files=surprise-probe.e2e.mjs'], {
+    SURPRISE_OUT: join(out, 'surprise'),
+  });
+
   const suiteLog = readFileSync(join(out, 'e2e.log'), 'utf8');
   const results = parseResults(suiteLog);
   const screenshotFailures = ['edges.log', 'full-book.log'].flatMap((log) => parseResults(readFileSync(join(out, log), 'utf8')).filter((r) => r.status === 'FAIL'));
@@ -224,6 +236,7 @@ async function main() {
     sorted: classify(allResults, previous, pullRequests),
     pullRequests: pullRequests.map(({ number, title }) => ({ number, title })),
     measurements: parseMeasurements(suiteLog),
+    surprise: existsSync(join(out, 'surprise', 'summary.json')) ? JSON.parse(readFileSync(join(out, 'surprise', 'summary.json'), 'utf8')) : null,
   };
   report.sorted.newFailures.forEach((f) => {
     f.suspects.pullRequests = f.suspects.pullRequests.map(({ number, title }) => ({ number, title }));
