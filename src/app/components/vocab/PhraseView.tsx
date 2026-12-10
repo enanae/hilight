@@ -13,6 +13,7 @@ import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
+import { shownRow } from '../../../phrases/dictionary-form';
 import { LevelRow, SheetFrame } from './SheetFrame';
 import type { PhrasePlace } from '../../../phrases/also-seen';
 import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
@@ -29,6 +30,8 @@ const TABS: readonly (readonly [PhraseTab, string])[] = [
 
 export function PhraseView(props: {
   row: SavedPhrase;
+  /** The phrase's dictionary form (Ane, 10 Dec): its title. Context keeps the words as read. */
+  form: string;
   onChoose(level: Level): void;
   onOpenWord(word: string): void;
   onForget(): void;
@@ -44,10 +47,10 @@ export function PhraseView(props: {
   useEffect(() => setTab('context'), [row.id]);
   return (
     <SheetFrame
-      label={row.text}
+      label={props.form}
       openKey={row.id}
-      head={<PhraseHead row={row} />}
-      levels={<LevelRow label={`Level of ${row.text}`} level={row.level} onChoose={props.onChoose} />}
+      head={<PhraseHead row={shownRow(row, props.form)} />}
+      levels={<LevelRow label={`Level of ${props.form}`} level={row.level} onChoose={props.onChoose} />}
       tabs={TABS}
       tab={tab}
       onTab={(next) => setTab(next)}

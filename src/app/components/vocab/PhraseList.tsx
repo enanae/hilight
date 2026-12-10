@@ -5,6 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { definitionOf } from '../../../phrases/definition';
+import { shownRow } from '../../../phrases/dictionary-form';
 import type { SavedPhrase } from '../../../phrases/store';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
@@ -13,12 +14,15 @@ import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 /** `shown`: the phrase pointed at in the book (story W5), marked as the chosen row. */
 export function PhraseList({
   phrases,
+  formOf,
   language,
   onOpen,
   shown = null,
   missingView = false,
 }: {
   phrases: SavedPhrase[];
+  /** The phrase's dictionary form, shown in its row (Ane, 10 Dec), with the definition of that form. */
+  formOf(row: SavedPhrase): string;
   language: string;
   onOpen(row: SavedPhrase): void;
   shown?: string | null;
@@ -27,11 +31,12 @@ export function PhraseList({
 }): JSX.Element {
   return (
     <ul class="vb-list vb-phrases">
-      {phrases.map((row) => {
+      {phrases.map((saved) => {
+        const row = shownRow(saved, formOf(saved));
         const definition = definitionOf(row);
         return (
           <li key={row.id} class={'vb-row vb-item' + (row.id === shown ? ' shown kb' : '')} data-id={row.id}>
-            <button type="button" class="vb-row-btn vb-phrase-head" onClick={() => onOpen(row)}>
+            <button type="button" class="vb-row-btn vb-phrase-head" onClick={() => onOpen(saved)}>
               <span class="vb-row-line">
                 <LevelMark level={row.level} class="vb-row-word vb-phrase-text" lang={language}>
                   {row.text}
@@ -48,7 +53,7 @@ export function PhraseList({
                 <Icon name="chevron-right" size={18} class="vb-row-open" />
               </span>
             </button>
-            {missingView && <PhraseDefinitionLine row={row} addAlways class="vb-phrase-translation vt-phrase-missing" />}
+            {missingView && <PhraseDefinitionLine row={saved} addAlways class="vb-phrase-translation vt-phrase-missing" />}
           </li>
         );
       })}

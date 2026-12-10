@@ -60,6 +60,7 @@ import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet, type WordTab } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
+import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
@@ -360,6 +361,8 @@ export function VocabPanel(): JSX.Element {
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
   const { saved: savedPhrases, visible: visiblePhrases, query: phraseQuery, missingOnly } = phrases;
+  // Each saved phrase as a dictionary lists it (Ane, 10 Dec): "dejar caer" for "dejó caer".
+  const phraseForm = usePhraseForms(open, lang, savedPhrases);
   const showingPhrases = kind === 'phrases';
   // A search under Words also says how many saved phrases it finds, one press from them (R18 walkthrough).
   const phrasesFound = phrases.found;
@@ -1002,7 +1005,7 @@ export function VocabPanel(): JSX.Element {
             visiblePhrases.length === 0 ? (
               <div class="vb-empty" dir="ltr">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
-              <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
+              <PhraseList phrases={visiblePhrases} formOf={phraseForm} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
             // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
@@ -1107,6 +1110,7 @@ export function VocabPanel(): JSX.Element {
         <>
           <PhraseView
             row={openPhrase}
+            form={phraseForm(openPhrase)}
             onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
             onOpenWord={(word) => setEntries([word])}
             onForget={() => void forgetPhrase(openPhrase)}
