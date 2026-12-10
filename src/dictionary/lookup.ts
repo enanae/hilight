@@ -2,7 +2,7 @@ import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
-import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
@@ -24,8 +24,11 @@ const MAX_CONCURRENT = 5;
 const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
-/** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5', 'wiktionary:6', 'wiktionary:7', 'wiktionary:8'];
+/**
+ * Cache keys for Wiktionary entries too old to show; what is stored under them is deleted at the first lookup. The
+ * keys after them are still shown while a fresh copy is fetched (EARLIER_WIKTIONARY_SOURCES, definition-memory.ts).
+ */
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -52,6 +55,32 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
 }
 
 const cached = cachedEntry;
+
+/** Words waiting for a fresh copy of an entry read from an earlier cache key, one fetched at a time. */
+const refreshing = new Map<string, () => Promise<unknown>>();
+let refreshRunning = false;
+
+/**
+ * Look the word up again in the background when its entry was read from an earlier cache key (isEarlierShape): the
+ * reader sees the kept entry at once, and the next look finds the fresh one. One at a time, when the browser is idle,
+ * so that it never competes with a lookup the reader is waiting for.
+ */
+function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<unknown>): void {
+  if (!isEarlierShape(hit) || refreshing.has(key)) return;
+  refreshing.set(key, refresh);
+  if (!refreshRunning) void refreshNext();
+}
+
+async function refreshNext(): Promise<void> {
+  refreshRunning = true;
+  while (refreshing.size > 0) {
+    await new Promise<void>((resolve) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => resolve(), { timeout: CLEANUP_WAIT_MS }) : setTimeout(resolve, 200)));
+    const [key, refresh] = refreshing.entries().next().value!;
+    await refresh().catch(() => {});
+    refreshing.delete(key);
+  }
+  refreshRunning = false;
+}
 
 
 /**
@@ -429,7 +458,10 @@ async function find(
   const key = memoryKey(source, language, word);
   if (!fresh) {
     const hit = remembers(key) ?? (await cached(language, word, source));
-    if (hit) return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
+    if (hit) {
+      refreshLater(hit, key, () => lookupWord(language, word, { ...options, signal: undefined, onRequest: undefined, fresh: true, background: true }));
+      return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
+    }
   }
   const [lower, capital] = await Promise.all([findAs(language, word, null, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
@@ -463,7 +495,10 @@ async function findAs(
 
   if (!fresh) {
     const hit = remembers(key) ?? (await cached(language, word, source));
-    if (hit) return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
+    if (hit) {
+      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled }));
+      return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
+    }
   }
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);

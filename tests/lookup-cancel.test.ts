@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
-import { deleteDefinitionsFrom, getDefinition, putDefinition } from '../src/vocab/db';
+import { deleteDefinitionsFrom, getDefinition, getDefinitionFrom, putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
   getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
@@ -66,7 +67,7 @@ describe('the deletion of old cached definitions', () => {
     expect(deleteDefinitionsFrom).not.toHaveBeenCalled();
     // jsdom has no requestIdleCallback, so the timer stands in for it.
     vi.advanceTimersByTime(5000);
-    expect(deleteDefinitionsFrom).toHaveBeenCalledWith(['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5', 'wiktionary:6', 'wiktionary:7', 'wiktionary:8']);
+    expect(deleteDefinitionsFrom).toHaveBeenCalledWith(['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5']);
     vi.useRealTimers();
   });
 });
@@ -114,5 +115,20 @@ describe('a cancelled lookup', () => {
     controller.abort();
     expect(await pending).toEqual({ ok: false, reason: 'offline' });
     expect(putDefinition).not.toHaveBeenCalled();
+  });
+});
+
+describe('an entry kept under an earlier cache key', () => {
+  it('is shown without waiting on the network, and a fresh copy is fetched and stored afterwards', async () => {
+    const kept = { word: 'katt', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'cat (kept)' }] };
+    vi.mocked(getDefinitionFrom).mockImplementation(async (_l, word) => (word === 'katt' ? { entry: kept, source: 'wiktionary:8' } : null));
+    route({ katt: 'cat' });
+    const found = await lookupWord('nb', 'katt');
+    expect(found.ok && found.entry.definitions[0]?.text).toBe('cat (kept)');
+    expect(fetchMock).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(putDefinition).toHaveBeenCalledWith('nb', 'katt', expect.stringMatching(/^wiktionary:/), expect.objectContaining({ word: 'katt' })));
+    const again = await lookupWord('nb', 'katt');
+    expect(again.ok && again.entry.definitions[0]?.text).toBe('cat');
+    vi.mocked(getDefinitionFrom).mockReset().mockImplementation(async () => null);
   });
 });
