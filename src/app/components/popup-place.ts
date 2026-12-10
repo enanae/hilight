@@ -395,10 +395,14 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   if (lines >= most) return 0;
   const glossBox = gloss.getBoundingClientRect();
   const rowHeight = row.getBoundingClientRect().height;
-  // The definition grows down from where it starts, beside the word or under it; the row is a button's height at least.
+  // The definition grows down from where it starts; the row is a button's height at least. One beside the word goes to
+  // a line of its own under it once it needs more than one line (PR 740): its longest starts under the word's line.
   const parts = [...row.children].map((child) => child.getBoundingClientRect()).filter((r) => r.height > 0);
   const top = Math.min(...parts.map((r) => r.top));
-  const bottom = Math.max(...parts.map((r) => r.bottom), glossBox.top + (most * glossBox.height) / lines);
+  const before = parts.filter((r) => (r.right <= glossBox.left + 0.5 || r.left >= glossBox.right - 0.5) && r.bottom > glossBox.top + 0.5 && r.top < glossBox.bottom - 0.5);
+  const rowGap = parseFloat(getComputedStyle(row).rowGap) || 0;
+  const start = before.length > 0 ? Math.max(...before.map((r) => r.bottom)) + rowGap : glossBox.top;
+  const bottom = Math.max(...parts.map((r) => r.bottom), start + (most * glossBox.height) / lines);
   const full = Math.max(rowHeight, bottom - top);
   return Math.max(0, full - rowHeight);
 }
