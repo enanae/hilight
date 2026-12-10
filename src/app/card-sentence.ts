@@ -61,8 +61,14 @@ function encounterSentence(word: string, language: string, isWord: (key: string)
   return encounters.find((encounter) => isGoodExample(encounter.sentence, language) && !onlyInNames(encounter.sentence, language, isWord))?.sentence ?? null;
 }
 
-/** Per book and language: each word key's first example sentence in each section. */
-const bookExamples = new WeakMap<Book, Map<string, Promise<Map<string, SectionExample[]>>>>();
+/** A book's scan: each word key's first example sentence in each section, and whether every section could be read. */
+interface BookScan {
+  examples: Map<string, SectionExample[]>;
+  whole: boolean;
+}
+
+/** Per book and language, the scan; one with sections that could not be read is not kept, so the next card reads again. */
+const bookExamples = new WeakMap<Book, Map<string, Promise<BookScan>>>();
 
 /**
  * A sentence of the open book with the word or one of its forms, from the first of `limits` that has one: from that
@@ -71,7 +77,7 @@ const bookExamples = new WeakMap<Book, Map<string, Promise<Map<string, SectionEx
 async function bookSentence(word: string, language: string, signal: AbortSignal, limits: readonly number[]): Promise<string | null> {
   const book = reader.book.peek();
   if (!book) return null;
-  const examples = await examplesOf(book, language);
+  const { examples } = await examplesOf(book, language);
   if (signal.aborted) return null;
   for (const upTo of limits) {
     const found = sentenceUpTo(examples, word, language, upTo);
@@ -99,25 +105,32 @@ function lastUpTo(found: readonly SectionExample[], upTo: number): SectionExampl
   return null;
 }
 
-function examplesOf(book: Book, language: string): Promise<Map<string, SectionExample[]>> {
+function examplesOf(book: Book, language: string): Promise<BookScan> {
   let byLanguage = bookExamples.get(book);
   if (!byLanguage) bookExamples.set(book, (byLanguage = new Map()));
-  let examples = byLanguage.get(language);
-  if (!examples) byLanguage.set(language, (examples = examplesBySection(book, language)));
-  return examples;
+  const kept = byLanguage.get(language);
+  if (kept) return kept;
+  const unread: number[] = [];
+  const scan = examplesBySection(book, language, undefined, unread).then((examples) => {
+    if (unread.length > 0) byLanguage.delete(language);
+    return { examples, whole: unread.length === 0 };
+  });
+  byLanguage.set(language, scan);
+  return scan;
 }
 
 /** The words of the open book, as word keys spell them (lower case); none when no book is open. For Choose's options (story CH3). */
 export async function bookWords(language: string): Promise<string[]> {
   const book = reader.book.peek();
-  return book ? [...(await examplesOf(book, language)).keys()] : [];
+  return book ? [...(await examplesOf(book, language)).examples.keys()] : [];
 }
 
 /**
  * Why a card has no sentence, said under its word instead of nothing (Ane, 10 Dec):
  * - sorted: the reader marked the word in Sort, and the book has it only in chapters not read yet;
  * - ahead:  the book has it only in chapters not read yet (marked some other way);
- * - none:   the open book has no sentence with it at all, which is an error to say as one.
+ * - none:   the open book has no sentence with it at all (the word may come from another book), said calmly.
+ * Nothing is said when some of the book's chapters could not be read: the word may be in one of them.
  * `later` is the first sentence from the chapters ahead, for the reader to show if they want (it may give the story
  * away, so it is never shown on its own). Null when no book is open: there is nothing to say then.
  */
@@ -129,11 +142,11 @@ export interface MissingSentence {
 export async function missingSentence(word: string, language: string, signal: AbortSignal): Promise<MissingSentence | null> {
   const book = reader.book.peek();
   if (!book) return null;
-  const examples = await examplesOf(book, language);
+  const { examples, whole } = await examplesOf(book, language);
   if (signal.aborted) return null;
   const isWord = (key: string) => standsFor(key, word, language);
   const later = sentenceAfter(examples, word, language, reader.sectionIndex.peek());
-  if (later === null) return { why: 'none', later: null };
+  if (later === null) return whole ? { why: 'none', later: null } : null;
   const sorted = [...sortedIn(language)].some(isWord);
   return { why: sorted ? 'sorted' : 'ahead', later: clipAroundWord(later, language, isWord) };
 }

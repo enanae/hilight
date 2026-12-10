@@ -45,7 +45,8 @@ export function MissingSentenceLine({ word, lang, level, blank }: { word: string
   const missing = why?.word === word ? why.missing : null;
   if (!missing) return null;
   if (shown !== null && shown === missing.later) return <CardSentence text={shown} word={word} lang={lang} level={level} blank={blank} />;
-  if (missing.why === 'none') return <p class="practice-no-sentence practice-no-sentence-error">No sentence with this word was found in this book.</p>;
+  // Not an error: the word may have been saved from another book (Ane, 10 Dec: the red line read as something broken).
+  if (missing.why === 'none') return <p class="practice-no-sentence">This book has no sentence with this word.</p>;
   return (
     <div class="practice-no-sentence">
       <p>{missing.why === 'sorted' ? 'You marked this word in Sort. It is not in the chapters you have read yet.' : 'This word is not in the chapters you have read yet.'}</p>
@@ -128,6 +129,9 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   // Only the word standing whole (Ane, 10 Dec: "moto" was blanked inside "motorcycle", leaving "___rcycle"): letters
   // or digits on either side make it part of another word, which gives nothing away.
   const parts = text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu'));
+  // A definition that is only the word itself (rumor: "rumor", a word spelled alike in English) would be all gap, a
+  // card with nothing to go on (Ane, 10 Dec): it is shown whole.
+  if (!parts.some((part, i) => i % 2 === 0 && /\p{L}/u.test(part))) return text;
   return (
     <>
       {parts.map((part, i) =>

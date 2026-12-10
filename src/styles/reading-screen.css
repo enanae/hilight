@@ -2968,10 +2968,12 @@ body:has(.message-line) .vertical-foot {
   font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-2xl);
 }
-.forms-this {
-  padding: 0 var(--space-2);
+/* The form printed in the book: its own level's mark (never a colour of its own: Ane, 10 Dec), picked out by an ink
+   ring, as a pick is outlined in Practice. */
+.forms-this,
+.forms-card-form.forms-this > .forms-chip {
   border-radius: var(--radius-sm);
-  background: var(--learning-bg);
+  box-shadow: 0 0 0 1.5px var(--text);
 }
 .forms-arrow {
   color: var(--text-muted);
