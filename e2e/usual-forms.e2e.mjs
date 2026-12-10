@@ -338,3 +338,108 @@ export async function phoneANounSavedAsAVerbBeforeIsMovedToTheNoun(ctx) {
   assert.deepEqual(await first.evaluate(savedWords), [['pedido', 1]], 'the level moved from pedir to pedido');
   await first.waitFor(() => window.__e2e.levelsOf('pedidos')[0] === '1', { message: 'pedidos keeps its level, now on the noun' });
 }
+
+/** Open the "botas" book on a phone, once the Spanish table of forms is in use. */
+async function openBotas(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishBotas);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  return page;
+}
+
+/**
+ * Ane, 10 Dec: "botas con tacón alto" was read as boto, "blunt", and the definitions offered no bota to switch to. The
+ * table listed the adjective boto first; the usual-words list now puts the noun bota first, counted in real text, and
+ * the panel asks for all three words botas can be a form of.
+ */
+export async function phoneAPluralNounIsReadAsItsNounAndOffersTheOtherWords(ctx) {
+  const page = await openBotas(ctx);
+  const rect = await page.wordRect('botas', 0, { scroll: true });
+  assert.ok(rect, '"botas" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /boot/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "boot"', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-panel.png`);
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.settled({ atLeast: 500 });
+  assert.deepEqual(await page.evaluate(savedWords), [['bota', 1]], 'saved as the noun bota');
+}
+
+/** A word saved as boto before is moved to bota once, where the reader looked "botas" up; What's new says so. */
+export async function phoneALevelLeftOnAnotherFormMovesToTheUsualWord(ctx) {
+  const page = await openBotas(ctx);
+  const rect = await page.wordRect('botas', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /boot/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "boot"', timeout: 10_000 });
+  await page.escapeOut({ message: 'panel closed' });
+  await page.evaluate(() =>
+    new Promise((resolve) => {
+      localStorage.removeItem('hilight-left-on-another-form');
+      const open = indexedDB.open('hilight-vocab');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('words', 'readwrite');
+        tx.objectStore('words').put({ language: 'es', word: 'boto', level: 1, changed: Date.now() });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+    }),
+  );
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => /now saved as bota/.test(document.body.textContent ?? ''), { message: 'the message says botas moved', timeout: 15_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-moved.png`);
+  assert.deepEqual(await page.evaluate(savedWords), [['bota', 1]], 'the level moved from boto to bota');
+}
+
+/**
+ * In Practice the definitions sheet offers the other words the printed form can be: a word saved as boto from
+ * "botas" can be put right there as bota (Ane, 10 Dec: the sheet showed only boto's definitions).
+ */
+export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
+  const page = await openBotas(ctx);
+  const rect = await page.wordRect('botas', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /boot/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "boot"', timeout: 10_000 });
+  await page.escapeOut({ message: 'panel closed' });
+  // As saved before: boto Learning, due at Remember; the one-off move already done.
+  await page.evaluate(() =>
+    new Promise((resolve) => {
+      localStorage.setItem('hilight-left-on-another-form', JSON.stringify({ es: 'done' }));
+      localStorage.setItem('hilight-practice', JSON.stringify({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } }));
+      const open = indexedDB.open('hilight-vocab');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('words', 'readwrite');
+        tx.objectStore('words').put({ language: 'es', word: 'boto', level: 1, changed: Date.now() });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+    }),
+  );
+  await page.reload();
+  await page.waitForBook();
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with 1 word', { within: '.practice' });
+  // One word is a Remember card: its definition shows on Show.
+  await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { timeout: 15_000, message: 'the card' });
+  await page.evaluate(() => document.querySelector('.practice-show').click());
+  await page.clickButton('Check or fix the definition', { within: '.practice' });
+  await page.waitFor(() => /Or is botas another word\?/.test(document.querySelector('.practice-definitions-sheet')?.textContent ?? ''), { message: 'the other words offered' });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-practice-sheet.png`);
+  await page.clickButton('bota', { within: '.practice-sheet-others' });
+  await page.settled({ atLeast: 500 });
+  assert.deepEqual(await page.evaluate(savedWords), [['bota', 1]], 'moved from boto to bota');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-practice-moved.png`);
+}

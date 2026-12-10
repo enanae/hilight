@@ -733,6 +733,90 @@
           ]
         }
       ]
+    },
+    "botas": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bota#Spanish\" title=\"bota\">bota</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/boto#Spanish\" title=\"boto\">boto</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "second-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/botar#Spanish\" title=\"botar\">botar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bota": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "boot",
+              "examples": []
+            },
+            {
+              "definition": "wineskin",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "boto": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "blunt",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "botar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to bounce",
+              "examples": []
+            },
+            {
+              "definition": "to throw, throw away",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

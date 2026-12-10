@@ -113,8 +113,8 @@ function namedLemmas(entry: DictionaryEntry): string[] {
   return [...new Set(entry.definitions.flatMap((d) => (d.formOf && d.lemma && d.lemma !== entry.word ? [d.lemma] : [])))];
 }
 
-/** How many of a word's dictionary forms are asked for: the one it usually is, and one more. */
-const MAX_LEMMAS = 2;
+/** How many of a word's dictionary forms are asked for: the one it usually is, and up to two more (botas: bota, boto, botar). */
+const MAX_LEMMAS = 3;
 
 /**
  * The dictionary forms whose definitions the entry offers: the one the language's table of forms takes the word for
@@ -138,7 +138,8 @@ function lemmasToAdd(language: string, entry: DictionaryEntry): string[] {
  */
 export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
   if (lemmaToAdd(entry) === null) return false;
-  return entry.lemmaDefinitions === undefined || (entry.lemmasAsked === undefined && namedLemmas(entry).length > 1);
+  const named = namedLemmas(entry).length;
+  return entry.lemmaDefinitions === undefined || (entry.lemmasAsked === undefined ? named > 1 : entry.lemmasAsked.length < Math.min(MAX_LEMMAS, named));
 }
 
 /** The definitions of a dictionary form of the entry's word, marked as that form's. */

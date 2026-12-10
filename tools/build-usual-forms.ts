@@ -13,6 +13,13 @@
  * level, though the treebank's lemma for it is "el"). Another word wins only when it is at least MIN_COUNT tokens and
  * more than the spelling's own; otherwise the spelling stays out of the file and the table decides as before.
  *
+ * A spelling that is only other words' forms ("botas": the adjective boto, the verb botar, the noun bota) and that the
+ * treebanks hardly know as itself follows the word the treebanks use most in forms ending as it does, counted by
+ * lemma: bota before botar and boto. A verb is common, but seldom as a form ending in -as ("fundas", "vendas"): those
+ * are mostly nouns' plurals. A past participle is left to the rule below. The table's own order there says nothing about which is usual, and
+ * "botas con tacón" was read as boto, "blunt" (Ane, 10 Dec). That word wins only with at least MIN_LEMMA_COUNT tokens
+ * and more than twice the next one's.
+ *
  * A past participle follows its verb (Ane, 10 Dec: "pegado" stayed New after she marked "pegar"): pegado, pegada,
  * cansada, cubierta, also where the table lists the adjective first and the treebanks hardly know the spelling. Its
  * uses as an adjective count for the verb. Only where text uses it mostly as a noun of its own, at least
@@ -35,6 +42,8 @@ const IRREGULAR_PARTICIPLES: Readonly<Record<string, string>> = {
   abrir: 'abierto', cubrir: 'cubierto', decir: 'dicho', escribir: 'escrito', hacer: 'hecho', morir: 'muerto',
   poner: 'puesto', romper: 'roto', ver: 'visto', volver: 'vuelto', solver: 'suelto', imprimir: 'impreso', freír: 'frito',
 };
+/** Tokens a dictionary form needs, over all its forms, to be a spelling's usual word by lemma count alone. */
+const MIN_LEMMA_COUNT = 3;
 /** Word classes whose tokens count for the spelling itself, whatever their lemma. */
 const OWN_CLASSES = new Set(['DET', 'PRON']);
 
@@ -48,6 +57,10 @@ interface TokenCounts {
   nouns: Map<string, number>;
   /** Tokens of the spelling used as a verb or an adjective. */
   verbOrAdjective: Map<string, number>;
+  /** Tokens of each lemma, over all its forms, by the forms' last two letters ("bota as": botas). */
+  lemmas: Map<string, number>;
+  /** The same, of tokens used as nouns. */
+  nounLemmas: Map<string, number>;
 }
 
 const add = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -57,6 +70,8 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
   const other: Counts = new Map();
   const nouns = new Map<string, number>();
   const verbOrAdjective = new Map<string, number>();
+  const lemmaTokens = new Map<string, number>();
+  const nounLemmas = new Map<string, number>();
   for (const file of files) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       if (line === '' || line.startsWith('#')) continue;
@@ -64,6 +79,8 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       if (id.includes('-') || id.includes('.') || wordClass === 'PROPN') continue;
       const spelling = tableKey(language, form.toLowerCase());
       const lemmaKey = tableKey(language, lemma.toLowerCase());
+      add(lemmaTokens, `${lemmaKey} ${spelling.slice(-2)}`);
+      if (wordClass === 'NOUN') add(nounLemmas, `${lemmaKey} ${spelling.slice(-2)}`);
       if (wordClass === 'NOUN') add(nouns, spelling);
       if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
       if (lemmaKey === spelling || OWN_CLASSES.has(wordClass)) {
@@ -75,7 +92,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       lemmas.set(lemmaKey, (lemmas.get(lemmaKey) ?? 0) + 1);
     }
   }
-  return { own, other, nouns, verbOrAdjective };
+  return { own, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
@@ -89,6 +106,43 @@ function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> 
     if (best && best[1] >= MIN_COUNT && best[1] > (counts.own.get(spelling) ?? 0)) found.set(spelling, best[0]);
   }
   return found;
+}
+
+/**
+ * Spellings that are only other words' forms, one of them a noun, with that noun where the treebanks use it far more
+ * than the others in forms ending as the spelling does ("botas": the noun bota, not the adjective boto the table puts
+ * first, nor botar). Only a noun is moved first this way: the treebanks' lemmas of verbs are not always right (AnCora
+ * gives "crea" to creer), and a noun's plural is where the table's order went wrong (rocas, botas).
+ */
+function usualNounByLemma(table: FormTable, spellings: readonly string[], counts: TokenCounts): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const spelling of spellings) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates.length < 2 || candidates.includes(spelling) || KEEP_OWN.has(spelling)) continue;
+    if (candidates.some((lemma) => isVerb(lemma) && participlesOf(lemma).includes(spelling))) continue;
+    const ending = spelling.slice(-2);
+    const asNoun = (lemma: string) => counts.nounLemmas.get(`${lemma} ${ending}`) ?? 0;
+    const atAll = (lemma: string) => counts.lemmas.get(`${lemma} ${ending}`) ?? 0;
+    const noun = candidates.slice().sort((a, b) => asNoun(b) - asNoun(a))[0];
+    if (!noun || noun === candidates[0] || asNoun(noun) < MIN_LEMMA_COUNT) continue;
+    if (candidates.some((other) => other !== noun && 2 * atAll(other) >= asNoun(noun))) continue;
+    found.set(spelling, noun);
+  }
+  return found;
+}
+
+/** Every form the table lists (its lines' forms, spelled out from their edits). */
+function formsOf(text: string): string[] {
+  const forms: string[] = [];
+  for (const line of text.split('\n').slice(1)) {
+    const [lemma = '', ...edits] = line.split(' ');
+    for (const edit of edits) {
+      const shared = parseInt(edit[0] ?? '0', 36);
+      const rest = edit.slice(1).split('|')[0] ?? '';
+      forms.push(lemma.slice(0, shared) + rest);
+    }
+  }
+  return [...new Set(forms)];
 }
 
 /** The verb's past participles, masculine and feminine, singular and plural (pegar: pegado, pegada, pegados, pegadas). */
@@ -137,7 +191,7 @@ function main(): void {
   const table = parseFormTable(text);
   const counts = countTokens(language, treebanks);
   const verbs = language === 'es' ? lemmasOf(text).filter(isVerb) : [];
-  const usual = new Map([...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
+  const usual = new Map([...usualNounByLemma(table, formsOf(text), counts), ...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
   const pairs = [...usual].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const out = `src/forms/usual/${language}.txt`;
   writeFileSync(out, pairs.map(([spelling, lemma]) => `${spelling} ${lemma}\n`).join(''));
