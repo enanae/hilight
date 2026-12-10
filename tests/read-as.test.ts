@@ -39,3 +39,22 @@ describe('a spelling read as another word', () => {
     expect(store.relatedForms('es', 'aguantar')).toContain('aguanta');
   });
 });
+
+describe('readings in a backup', () => {
+  it('are saved in it, and restored on a device without them, where a spelling read here keeps its own', async () => {
+    const { makeBackup, restoreBackup } = await import('../src/app/backup');
+    const { forms, READ_AS_KEY } = await import('../src/phrases/forms');
+    localStorage.clear();
+    forms.readAs('es', 'aguanta', 'aguantar');
+    const made = JSON.parse(JSON.stringify(await makeBackup()));
+    expect(made.settings.readAs).toEqual({ es: { aguanta: 'aguantar' } });
+
+    // Another device, which reads "cuenta" as contar already.
+    forms.readAs('pt', 'cuenta', 'contar');
+    await restoreBackup({ ...made, settings: { readAs: { pt: { cuenta: 'cuento', vino: 'venir' }, it: { regge: 'reggere' } } } });
+    expect(forms.readingOf('pt', 'cuenta')).toBe('contar');
+    expect(forms.readingOf('pt', 'vino')).toBe('venir');
+    expect(forms.formOf('it', 'regge')).toBe('reggere');
+    expect(JSON.parse(localStorage.getItem(READ_AS_KEY) ?? '{}')).toMatchObject({ pt: { cuenta: 'contar', vino: 'venir' }, it: { regge: 'reggere' } });
+  });
+});
