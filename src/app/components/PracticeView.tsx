@@ -14,6 +14,7 @@
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
  */
+import { loadParadigms } from '../../forms/paradigms';
 import type { ComponentProps, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
@@ -124,6 +125,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [, setLooked] = useState(0);
 
   useEffect(() => void vocabulary.load(lang), [lang]);
+  // Produce's gap names the form it asks for from the form tables: fetched as Practice opens, so its first card has them.
+  useEffect(() => void loadParadigms(lang), [lang]);
   useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);
   useEffect(() => {
     practiceSource.value = null;
