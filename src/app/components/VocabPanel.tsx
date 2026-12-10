@@ -137,10 +137,16 @@ export function VocabPanel(): JSX.Element {
   const [cameBackOn, setCameBackOn] = useState<{ entries: readonly string[]; tab: WordTab } | null>(null);
   const entriesNow = useRef(entries);
   entriesNow.current = entries;
-  /** A word linked from the shown word's family or history: its page goes over this one, and Back comes here, on `tab`. */
-  const openLinked = (word: string, tab: WordTab) => {
+  /** The definition each linked word's page opened on (bajo "under", from debajo's history), by its place in `entries`. */
+  const linkedDefinitions = useRef<(string | undefined)[]>([]);
+  /**
+   * A word linked from the shown word's family or history: its page goes over this one, on the definition the link was
+   * drawn with, and Back comes here, on `tab`.
+   */
+  const openLinked = (word: string, tab: WordTab, definition?: string) => {
     const now = entriesNow.current;
     leftOn.current = [...leftOn.current.slice(0, now.length - 1), tab];
+    linkedDefinitions.current = [...Array.from({ length: now.length }, (_, i) => linkedDefinitions.current[i]), definition];
     setEntries([...now, word]);
   };
   /** One step back, to the word this one was opened from, on the tab it was left on; from the first word, to the list. */
@@ -1104,8 +1110,9 @@ export function VocabPanel(): JSX.Element {
             onReadThere={readThere}
             family={
               // A language without family data has no Family tab at all (story Q7).
-              hasFamilies(lang) && families ? (
+              hasFamilies(lang) && families ? (definition) => (
                 <FamilyTree
+                  definition={definition}
                   data={families}
                   word={entryGroup.key}
                   language={lang}
@@ -1115,7 +1122,7 @@ export function VocabPanel(): JSX.Element {
                   // A family file writes a word as Wiktionary does (German Haus); the reader's words are kept by key (haus).
                   isMet={(word) => isMet(wordKeyOf(word, lang))}
                   groupOf={(word) => groupOf(wordKeyOf(word, lang))}
-                  onOpenEntry={(word) => openLinked(wordKeyOf(word, lang), 'family')}
+                  onOpenEntry={(word, definition) => openLinked(wordKeyOf(word, lang), 'family', definition)}
                 />
               ) : null
             }
@@ -1127,7 +1134,8 @@ export function VocabPanel(): JSX.Element {
               if (entries.length === 1) setCameBackTo(entries[0]!);
               stepBack();
             }}
-            onOpenWord={(word) => openLinked(word, 'history')}
+            onOpenWord={(word, definition) => openLinked(word, 'history', definition)}
+            shownDefinition={entries.length > 1 ? linkedDefinitions.current[entries.length - 1] : undefined}
             startTab={cameBackOn?.entries === entries ? cameBackOn.tab : undefined}
           />
         </>

@@ -192,19 +192,11 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   );
   // The panel lists the book's words by dictionary form: each row found wears the note's mark.
   assert.ok(rows.length > 0 && rows.every((r) => r.note), `the search finds the word by its note (${JSON.stringify(rows)})`);
-  // A tap on the row opens the word (story VT4); its note is in its Note tab (R21 D).
+  // A tap on the row opens the word (story VT4) on Define, its first tab, with the note at its top (10 Dec).
   const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
   await page.click(row.x, row.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-tabs'), { message: 'the word page' });
-  await page.clickButton('Note', { within: '#vocab-panel .vt-tabs' });
-  await page.waitFor((t) => document.querySelector('#vocab-panel .note-tab-field')?.value === t, { message: 'the note in the word\'s Note tab' }, text);
-  // The field reaches down to the foot of the page, in thumb reach, with only its line under it (Ane, 10 Dec).
-  const reach = await page.evaluate(() => {
-    const pane = document.querySelector('#vocab-panel .vt-word-page').getBoundingClientRect();
-    const field = document.querySelector('#vocab-panel .note-tab-field').getBoundingClientRect();
-    return { gap: Math.round(pane.bottom - field.bottom), share: field.height / pane.height };
-  });
-  assert.ok(reach.gap < 60 && reach.share > 0.6, `the field fills the page (${JSON.stringify(reach)})`);
+  await page.waitFor((t) => document.querySelector('#vocab-panel .vt-define .note-tab-field')?.value === t, { message: 'the note at the top of Define' }, text);
   await shot(page, 'panel-word-note');
 }
 

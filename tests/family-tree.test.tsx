@@ -77,7 +77,8 @@ describe('a word\'s family tree', () => {
     // Its parts as the low word panel shows them, one split and one look everywhere (walkthrough, root cause 5).
     expect(panel().querySelector('.vb-tp-parts')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('des-reverse+hacerto do');
     fireEvent.click(screen.getByRole('button', { name: 'Open entry' }));
-    expect(onOpenEntry).toHaveBeenCalledWith('deshacer');
+    // Its page opens on the definition the family file gives it.
+    expect(onOpenEntry).toHaveBeenCalledWith('deshacer', 'to undo');
     fireEvent.click(circle('hacer'));
     expect(panel().textContent).toContain('What the family shares');
   });

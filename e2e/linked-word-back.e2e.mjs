@@ -82,14 +82,14 @@ export async function backGoesToTheWordStudiedOneLinkAtATime(ctx) {
   await shot(page, '1-casa-family');
   await openRelative(page, 'casita');
   await shot(page, '2-casita-back-to-casa');
-  assert.deepEqual(await shown(page), { word: 'casita', tab: 'Context', back: 'Back to casa' }, 'a linked word opens on Context, its Back names the word studied');
+  assert.deepEqual(await shown(page), { word: 'casita', tab: 'Define', back: 'Back to casa' }, 'a linked word opens on Define, its first tab (10 Dec), its Back names the word studied');
   await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
   const second = await page.evaluate(() =>
     [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((n) => n.textContent).find((w) => w !== 'casa' && w !== 'casita'),
   );
   assert.ok(second, 'another word in casita\'s family');
   await openRelative(page, second);
-  assert.deepEqual(await shown(page), { word: second, tab: 'Context', back: 'Back to casita' });
+  assert.deepEqual(await shown(page), { word: second, tab: 'Define', back: 'Back to casita' });
 
   // Back, one step at a time, each word on the tab it was left on.
   const backOnCasita = await back(page);
