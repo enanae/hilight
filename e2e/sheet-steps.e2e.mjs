@@ -53,16 +53,17 @@ async function openCasaPulledUp(ctx, options = {}) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
   await settle(page);
-  assert.ok((await sheet(page)).low, 'a word tapped opens low');
+  const low = await sheet(page);
+  assert.ok(low.low, 'a word tapped opens low');
   await page.wholeSheet();
   await settle(page);
   const up = await sheet(page);
   assert.equal(up.low, false, 'pulled up to the page');
-  return { page, up };
+  return { page, up, low };
 }
 
 export async function aLevelThatMovesOnKeepsThePagePulledUp(ctx) {
-  const { page, up } = await openCasaPulledUp(ctx);
+  const { page, up, low } = await openCasaPulledUp(ctx);
   await page.click(up.known.x, up.known.y);
   await page.waitFor((w) => window.__e2e.popupLabel() !== w, { message: 'the next word' }, up.word);
   await settle(page);
@@ -70,7 +71,9 @@ export async function aLevelThatMovesOnKeepsThePagePulledUp(ctx) {
   assert.equal(next.low, false, `the next word (${next.word}) is shown on the page, not low`);
   near(next.known.x, up.known.x, 'Known across');
   near(next.known.y, up.known.y, 'Known down');
-  near(next.top, up.top, 'the page top', 24);
+  // The page is as tall as the next word's tab holds (PR 649), so its top follows that word; it stays the page, well
+  // above where the low panel stood, and Known stays under the finger (above).
+  assert.ok(next.top < low.top - 48, `the page top (${next.top}) stays well above the low panel's (${low.top})`);
 
   // So do the next level pressed, and Next and Previous from the keyboard (the page has Back to the book in their row).
   await page.click(next.known.x, next.known.y);
