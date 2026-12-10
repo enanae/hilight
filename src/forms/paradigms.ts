@@ -132,6 +132,13 @@ export function languageParadigms(language: string, text: string): ParadigmTable
 }
 
 const loads = new Map<string, Promise<ParadigmTable | null>>();
+const loaded = new Map<string, ParadigmTable>();
+
+/** The language's tables if they have been fetched already, else null: for a line drawn at once, that cannot wait. */
+export function loadedParadigms(tag: string): ParadigmTable | null {
+  const language = paradigmLanguage(tag);
+  return language ? (loaded.get(language) ?? null) : null;
+}
 
 /** The language's tables, fetched once; null when it has none or the file could not be fetched (tried again next time). */
 export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetch(url)): Promise<ParadigmTable | null> {
@@ -145,6 +152,7 @@ export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetc
       .catch(() => null)
       .then((table) => {
         if (!table) loads.delete(language);
+        else loaded.set(language, table);
         return table;
       });
     loads.set(language, pending);
