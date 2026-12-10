@@ -47,7 +47,7 @@ export function useHeadFacts(language: string, page: string | null, partOfSpeech
     if (!facts || !page) return NONE;
     const code = language.split('-')[0] ?? language;
     return {
-      article: articleFor(language, page, facts.genders),
+      article: articleFor(language, page, facts.genders, facts.pluralNoun === true),
       plural: code === 'de' ? facts.plural : null,
       hanja: code === 'ko' ? facts.hanja : null,
       after: afterFor(code, facts),

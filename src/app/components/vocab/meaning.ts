@@ -31,7 +31,7 @@ function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolea
 /** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
   const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  return (inflected && entry.lemmaDefinitions) || entry.definitions;
+  return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
 /** Those of them that are meanings a reader meets: no letter names, and no "form of" lines. */
