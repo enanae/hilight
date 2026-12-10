@@ -357,6 +357,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
     await page.waitFor(() => document.querySelector('.practice-card .practice-phrase'), { message: 'a phrase card' });
     assert.ok(await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot.phrase').length === 2), 'a bar per phrase');
     if (i === 0) await shot(page, 'card-phrase');
+    const card = await page.evaluate(() => document.querySelector('.practice-card .practice-phrase').textContent);
     if (await page.evaluate(() => document.querySelector('.practice-choice') !== null)) {
       await page.key('1');
       await page.key('Enter');
@@ -364,6 +365,8 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
       await page.key(' ');
       await page.key('2');
     }
+    // The next card, or the end: keys typed while the answered card was still on screen went to it (flaky under load).
+    await page.waitFor((c) => document.querySelector('.practice-end') || document.querySelector('.practice-card .practice-phrase')?.textContent !== c, { message: 'the card answered' }, card);
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end screen' });
   await shot(page, 'practice-end');
