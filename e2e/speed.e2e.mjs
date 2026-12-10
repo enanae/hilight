@@ -210,7 +210,8 @@ export async function vocabularyOpensAndSearchesQuickly(ctx) {
 export async function sortOpensQuickly(ctx) {
   const page = await readingAWhile(ctx);
   await withMotion(page);
-  const opened = await pressPlace(page, 'Sort', () => document.querySelector('.sort-column[open] .sort button') !== null);
+  // The menu calls it Sort words since PR 613.
+  const opened = await pressPlace(page, 'Sort words', () => document.querySelector('.sort-column[open] .sort button') !== null);
   ctx.measure('CPU slowed 4×: Sort, press to the sheet with its first screen', opened.shown);
   ctx.measure('CPU slowed 4×: Sort, longest frame while it rises', opened.gapAfter);
   // Before the fix, in the cloud: 1,100 ms without a frame as it rose, the rise lost. After: under 20 ms.
