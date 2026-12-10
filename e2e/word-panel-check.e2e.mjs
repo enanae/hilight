@@ -104,7 +104,8 @@ export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx)
     });
   const before = await read();
   assert.ok(before.listenBeside, 'Listen beside the word');
-  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix']);
+  // Open in Vocabulary ends the row since 10 Dec (Ane), out of the word's line.
+  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Open in Vocabulary']);
   assert.equal(before.name, 'Unknown');
   assert.equal(before.purpose, 'New to you', 'what the level is for shows under its name');
   assert.ok(before.nameAbove && before.nameWhole, `the level's name, whole, right above the levels: ${JSON.stringify(before)}`);
@@ -212,4 +213,58 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   assert.equal(new Set([context.levels, forms.levels, define.levels]).size, 1, 'the levels stay in one place');
   const back = await tab('Context');
   assert.equal(back.top, context.top, 'Context goes back to the stop under the word');
+}
+
+/**
+ * The word's line in the low panel (Ane, 10 Dec, with "Tendrá"): the word, Listen and the definition share one line, and a
+ * definition of two lines wraps under itself without moving Listen off the word. Open in Vocabulary ends the row of
+ * buttons under the line, beside Translate the sentence and Fix (drawn as a marked word and a pencil), so the line keeps
+ * its width for the definition.
+ */
+export async function theWordsLineSharesOneMiddle(ctx) {
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    const page = await germanPhone(ctx, size);
+    // gerne: a definition of two lines; Schwester: one line.
+    for (const index of [6, 12]) {
+      await openWordAt(page, index);
+      const line = await page.evaluate(() => {
+        const p = window.__e2e.popup();
+        // Where a text's first line sits: a mark of no size at its start lies on its baseline.
+        const baseline = (el) => {
+          const mark = document.createElement('span');
+          mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+          el.prepend(mark);
+          const y = mark.getBoundingClientRect().top;
+          mark.remove();
+          return y;
+        };
+        const middle = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        const word = p.querySelector('.word-panel-low-word');
+        const gloss = p.querySelector('.word-panel-low-gloss');
+        const glossBox = gloss.getBoundingClientRect();
+        return {
+          word: word.textContent,
+          lines: Math.round(glossBox.height / parseFloat(getComputedStyle(gloss).lineHeight)),
+          beside: glossBox.top < word.getBoundingClientRect().bottom,
+          listenOff: Math.abs(middle(p.querySelector('.word-panel-low-listen')) - middle(word)),
+          baselineOff: Math.abs(baseline(gloss) - baseline(word)),
+          openInLine: p.querySelector('.word-panel-low-line .word-panel-low-open') !== null,
+          openInRow: p.querySelector('.word-panel-low-actions > .word-panel-low-open') !== null,
+          fixDrawn: p.querySelector('.word-panel-low-fix svg') !== null && p.querySelector('.word-panel-low-fix').textContent.trim() === '',
+        };
+      });
+      const at = `${line.word} at ${size.width} px`;
+      assert.ok(line.listenOff <= 1, `${at}: Listen's middle is the word's (${line.listenOff.toFixed(1)} px off)`);
+      if (line.beside) assert.ok(line.baselineOff <= 1, `${at}: the definition's first line stands on the word's baseline (${line.baselineOff.toFixed(1)} px off)`);
+      assert.ok(!line.openInLine && line.openInRow, `${at}: Open in Vocabulary ends the row of buttons, not the word's line`);
+      assert.ok(line.fixDrawn, `${at}: Fix is drawn, its name kept for screen readers`);
+      if (index === 6) assert.ok(line.lines >= 2 || size.width > 380, `${at}: a long definition (${line.lines} lines)`);
+      await page.key('Escape');
+      await settle(page);
+    }
+    await page.close();
+  }
 }
