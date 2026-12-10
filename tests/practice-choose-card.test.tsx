@@ -62,7 +62,7 @@ describe('the Choose card', () => {
     expect((screen.getByRole('button', { name: /^Next/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('drops the right word into the blank, wearing its level, with the tick; Enter goes on', async () => {
+  it('drops the right word into the blank, wearing its level, outlined with no tick; Enter goes on', async () => {
     const onAnswer = vi.fn();
     choose(onAnswer);
     await act(() => void fireEvent.keyDown(document.body, { key: '2' }));
@@ -70,7 +70,9 @@ describe('the Choose card', () => {
     expect(sentence().querySelector('.practice-mark')?.textContent).toBe('hablaba');
     expect(sentence().querySelector('[data-level="1"], .hl-word, [class*="level"]')).toBeTruthy();
     expect(choices()[1]!.classList.contains('right')).toBe(true);
-    expect(choices()[1]!.textContent).toContain('✓');
+    // The outline shows the right one, with no tick beside it (Ane, 10 Dec); a screen reader hears "right".
+    expect(choices()[1]!.textContent).not.toContain('✓');
+    expect(choices()[1]!.textContent).toContain('(right)');
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
     expect(onAnswer).toHaveBeenCalledWith(true);
   });

@@ -1040,6 +1040,10 @@
 .practice-meaning-row > :first-child {
   min-width: 0;
 }
+/* Not offered yet, its room kept (DefinitionCheckButton's later). */
+.practice-check-button.practice-check-later {
+  visibility: hidden;
+}
 .practice-check-button {
   display: inline-grid;
   flex: none;

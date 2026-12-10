@@ -185,7 +185,8 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
               onClick={() => pick(choice)}
             >
               <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
-              {picked !== null && choice === right && <span aria-label="right"> ✓</span>}
+              {/* The outline shows the right one; no tick beside it (Ane, 10 Dec). Said to a screen reader. */}
+              {picked !== null && choice === right && <span class="visually-hidden"> (right)</span>}
             </button>
           ))}
         </div>
@@ -337,14 +338,15 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // F presses the card's Check or fix the definition button, where the card shows one (PD1).
   useCardKeys((key) => {
     if (key !== 'f' && key !== 'F') return false;
-    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button');
+    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
     button?.click();
     return button !== null;
   });
   /** The button that opens the Definitions sheet for the card's definition, as the card shows it now (PD1, PD2). */
-  const checkButton = (wordHidden: boolean, answersShown: boolean) =>
+  const checkButton = (wordHidden: boolean, answersShown: boolean, later = false) =>
     result?.ok && (
       <DefinitionCheckButton
+        later={later}
         onOpen={() => openDefinitionCheck({ lang, word, entry: result.entry, sentence, wordHidden, answersShown, onPick: props.onPickDefinition })}
       />
     );
@@ -398,7 +400,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {label}
             <div class="practice-meaning-row">
               <Headword word={word} level={level} lang={lang} reading={reading} />
-              {picked && checkButton(false, true)}
+              {/* There before the pick, its room kept and nothing shown, so the card stays still when it comes. */}
+              {checkButton(false, true, !picked)}
             </div>
             {inSentence(false)}
           </>
