@@ -10,7 +10,6 @@
  * row is Back to list.
  */
 import { hasMeanings } from '../../../dictionary/meanings';
-import { bookText } from '../../../text/script';
 import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
@@ -33,7 +32,6 @@ import { showError, wordSplitting } from '../../state';
 import { readingOf } from '../../../text/word-reading';
 import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
-import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
@@ -43,6 +41,7 @@ import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
 import { SentenceText } from './SentenceText';
+import { ContextSentence } from './ContextSentence';
 import { useOccurrences } from './use-occurrences';
 import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
@@ -564,10 +563,7 @@ function countIn(shown: readonly Occurrence[], chapter: ChapterName, chapterOf: 
   return shown.filter((o) => chapterOf?.(o.sectionIndex) === chapter).length;
 }
 
-/**
- * One sentence: a tap opens or closes it. Open, it shows the sentence's translation (where this device can make one
- * without a download or a question) and Open in book. The marked word in it answers a mouse and a hold as in the book.
- */
+/** One sentence of the list: a tap opens or closes it (ContextSentence, shared with a phrase's page). */
 function SentenceRow(props: {
   index: number;
   occurrence: Occurrence;
@@ -577,35 +573,11 @@ function SentenceRow(props: {
   onToggle(): void;
   onReadThere(): void;
 }): JSX.Element {
-  const { occurrence, open, language } = props;
-  return (
-    <li class={'vt-sentence-row' + (open ? ' open' : '')} data-index={props.index}>
-      <button type="button" class="vt-sentence-toggle" aria-expanded={open} onClick={props.onToggle}>
-        <span class="vt-sentence book-lang" {...bookText(language)}>
-          <SentenceText text={occurrence.sentence} language={language} matches={props.matches} />
-        </span>
-      </button>
-      {open && <SentenceMore occurrence={occurrence} language={language} matches={props.matches} onReadThere={props.onReadThere} />}
-    </li>
-  );
-}
-
-function SentenceMore(props: { occurrence: Occurrence; language: string; matches(key: string): boolean; onReadThere(): void }): JSX.Element {
   const { occurrence, language } = props;
-  const around = useMemo(() => splitAtWord(occurrence.sentence, language, props.matches), [occurrence.sentence, language]);
-  const translation = useSentenceTranslations(around, language)?.whole ?? null;
   return (
-    <div class="vt-sentence-more">
-      {translation && (
-        <p class="vt-sentence-translation" dir="auto">
-          {translation}
-        </p>
-      )}
-      <button type="button" class="btn btn-secondary btn-small vt-read-there" onClick={props.onReadThere}>
-        Open in book
-        <Icon name="chevron-right" class="btn-arrow" />
-      </button>
-    </div>
+    <ContextSentence index={props.index} sentence={occurrence.sentence} open={props.open} language={language} onToggle={props.onToggle} onReadThere={props.onReadThere}>
+      <SentenceText text={occurrence.sentence} language={language} matches={props.matches} />
+    </ContextSentence>
   );
 }
 

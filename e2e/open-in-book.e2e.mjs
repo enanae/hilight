@@ -25,6 +25,8 @@ export async function openInBookKeepsTheSavedPlace(ctx) {
     row.querySelector('.vb-row-btn').click();
     return row.dataset.key;
   });
+  // The word page opens on Define since 10 Dec; the sentences are on Context.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vt-sentence-toggle').length > 20 || null, { timeout: 20_000, message: `every sentence with ${word}` });
   await settle(page, 600);
   // A sentence well into an earlier chapter: about a third of the way through the book's sentences with de.
