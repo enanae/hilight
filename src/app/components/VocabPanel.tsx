@@ -199,6 +199,8 @@ export function VocabPanel(): JSX.Element {
   const leftAt = useRef<{ book: typeof book; lang: string; kind: typeof kind; filter: Filter; order: ListOrder; narrowed: string; limit: number; top: number } | null>(null);
   /** The scroll top the list is going back to on opening, until its rows are there; null once there or let go of. */
   const returningTo = useRef<number | null>(null);
+  /** The seek was acted on as the panel opened: the opening's own clearing leaves what it set. */
+  const seekedOnOpening = useRef(false);
   const narrowed = `${markedFilter ?? ''}|${notesOnly}`;
   // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
   // word looked at last, with no word panel open (VT7).
@@ -208,12 +210,14 @@ export function VocabPanel(): JSX.Element {
     setSearch('');
     // Going back to where the reader left the list keeps the rows that were shown then.
     if (returningTo.current === null) setLimit(PAGE);
-    setFocused(null);
-    setEntries([]);
-    setShownPhrase(null);
     setOpenPhraseId(null);
     setChosen(null);
     setReviewing(false);
+    // Opened at a word or a phrase (the seek, acted on before this first paint): that stays as the seek set it.
+    if (seekedOnOpening.current) return void (seekedOnOpening.current = false);
+    setFocused(null);
+    setEntries([]);
+    setShownPhrase(null);
     // Opened again where the reader left the list (the layout effect below): no word to go to.
     if (returningTo.current !== null) return setGoingTo(null);
     // Only a saved word: one never marked sits behind the Unknown filter, so the list opens at its top (R19 Q2).
@@ -232,15 +236,23 @@ export function VocabPanel(): JSX.Element {
   }, [open, shownPhrase, kind]);
   /** The word's page was opened from a computer's word card (WP12), and has not been left since. */
   const openedFromCard = useRef(false);
-  // Back on the list, the next word opened is the list's.
+  // Back on the list, the next word opened is the list's. Not in the render the seek acted in, before the first paint:
+  // its page is not yet in that render's entries.
+  const justSought = useRef(false);
   useEffect(() => {
-    if (entries.length === 0) openedFromCard.current = false;
+    const seeking = justSought.current;
+    justSought.current = false;
+    if (entries.length === 0 && !seeking) openedFromCard.current = false;
   }, [entries.length]);
   // The seek last acted on: a seek set just before the panel opens (openVocabularyAt) is acted on once it is open.
+  // Before the first paint: a word's page asked for comes up as the page, never the list first and then the page
+  // (Open in Vocabulary, frame by frame, 10 Dec: the list rose, stood for a moment, then turned into the page).
   const sought = useRef<typeof seek>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || !seek || seek.language !== lang || sought.current === seek) return;
     sought.current = seek;
+    seekedOnOpening.current = !wasOpen.current;
+    justSought.current = true;
     setEntries([]);
     setFocused(null);
     if (seek.phraseId) {
@@ -378,8 +390,14 @@ export function VocabPanel(): JSX.Element {
   const placeSection = position?.sectionIndex ?? 0;
   const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
+  // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
+  // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
+  // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
+  const cardPageComing = open && seek !== null && seek.page === true && seek.fromCard === true && seek.language === lang && sought.current !== seek;
+  const pageOnly = cardPageComing || (entries.length > 0 && openedFromCard.current);
   const view = useMemo(
     () =>
+      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, collator: new Intl.Collator(lang) }) } :
       listView({
         rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
           (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
@@ -398,7 +416,7 @@ export function VocabPanel(): JSX.Element {
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
+    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
   );
   const groups = view.rows;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).

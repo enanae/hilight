@@ -5,6 +5,7 @@
  * session.
  */
 import assert from 'node:assert/strict';
+import { fitProblems } from './lib/fit.mjs';
 import { openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
@@ -55,11 +56,16 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   await settle(page, 600);
   const first = await endState(page);
   await shot(page, 'practice-end-more');
+  // The page scrolls, and the phone's scroll bar runs in its margin, over nothing (Ane, 10 Dec: "75% → 80%" under it).
+  assert.ok(await page.evaluate(() => { const end = document.querySelector('.practice-end'); return end.scrollHeight > end.clientHeight; }), 'the end page scrolls');
+  assert.deepEqual((await fitProblems(page, { within: '.practice-content' })).filter((p) => p.kind === 'underbar'), [], 'nothing under the scroll bar');
   assert.equal(first.title, 'Done for now', `words are still due (${JSON.stringify(first)})`);
   assert.match(first.main ?? '', /^Practise [1-5] more$/, `the end offers more (${JSON.stringify(first)})`);
   // Move all up a level: one press, and the message line's Undo names how many words it puts back.
   assert.match(first.moveAll ?? '', /^Move all \d+ up a level$/, `the end offers to move all (${JSON.stringify(first)})`);
   const offered = Number(first.moveAll.replace(/\D/g, ''));
+  // Above the words it moves (Ane, 10 Dec).
+  assert.ok(await page.evaluate(() => document.querySelector('.practice-move-all').getBoundingClientRect().bottom <= document.querySelector('.practice-end-rows > li').getBoundingClientRect().top), 'Move all is above the list');
   await page.evaluate(() => document.querySelector('.practice-move-all').scrollIntoView({ block: 'center' }));
   await page.clickButton(first.moveAll, { within: '.practice' });
   const undo = await page.waitFor(

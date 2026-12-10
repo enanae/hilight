@@ -19,7 +19,7 @@
 import { shownLevels } from './level-order';
 import { effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
-import { closePhrase, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
+import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
@@ -54,19 +54,19 @@ effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
 /**
- * What the popup says after a step: the end ('last') or start ('first') of the
- * chapter was reached and the same direction again goes on into the next or
- * previous one; or the book has no further word that way.
+ * What the popup says after a step back: the start ('first') of the chapter was reached and Previous again goes back
+ * into the previous one; or the book has no earlier word. A step forward has no note: at the chapter's end the panel
+ * closes and the chapter's end comes into view (finishChapter).
  */
-export type WordModeNote = 'last' | 'first' | 'book-end' | 'book-start';
+export type WordModeNote = 'first' | 'book-start';
 
 export const wordModeNote = signal<WordModeNote | null>(null);
 
-/** The direction a second press crosses the chapter's edge in, after a 'last' / 'first' note. */
-let crossing: 1 | -1 | null = null;
+/** Whether a second Previous crosses into the previous chapter, after a 'first' note. */
+let crossing = false;
 
 export function clearWordModeNote(): void {
-  crossing = null;
+  crossing = false;
   wordModeNote.value = null;
 }
 
@@ -147,8 +147,9 @@ export const onPhraseSheet = (): boolean => {
 };
 
 /**
- * The next (1) or previous (-1) word along the text; at the chapter's edge the
- * popup says so, and a second press goes on. Previous first walks back the
+ * The next (1) or previous (-1) word along the text. Past the chapter's last word the panel closes and the chapter's
+ * end comes into view (Ane, 10 Dec: Next went straight on into the next chapter, past its end). At the chapter's
+ * start the popup says so, and a second Previous goes back into the previous chapter. Previous first walks back the
  * steps that led here.
  */
 export function stepWord(dir: 1 | -1): void {
@@ -245,9 +246,9 @@ function stepTo(span: HTMLElement, onScreen: boolean): void {
 function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
   const from = stepFrom(dir);
   if (!from) return;
-  if (crossing === dir) {
+  if (crossing && dir === -1) {
     clearWordModeNote();
-    void cross(from, dir);
+    void crossBack(from);
     return;
   }
   clearWordModeNote();
@@ -261,25 +262,37 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
     stepTo(found.span, found.onScreen);
     return;
   }
-  crossing = dir;
-  wordModeNote.value = dir === 1 ? 'last' : 'first';
+  if (dir === 1) {
+    // A step down from the last line with words still after it on that line goes nowhere; past the last word, the end.
+    if (!reader.wordBeside(from, 1, stopAtKnown.value)) finishChapter(from);
+    return;
+  }
+  crossing = true;
+  wordModeNote.value = 'first';
 }
 
-/** On into the next or previous chapter, after the press that said so. */
-async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
+/**
+ * Past the chapter's last word (or a tale's, in a file of several): the panel closes, and the page scrolls on to the
+ * end that follows, which is part of the page, so the reader lands on it instead of stepping past it. The button just
+ * pressed goes with the panel, so nothing is left to press again in its place (style guide 2.1).
+ */
+function finishChapter(from: HTMLElement): void {
+  closePopup();
+  reader.scrollToEndAfter(from);
+}
+
+/** Back into the previous chapter, after the press that said its start was reached. */
+async function crossBack(from: HTMLElement): Promise<void> {
   const section = reader.sectionIndex.value;
-  const found = await reader.crossFrom(from, dir, stopAtKnown.value);
+  const found = await reader.crossFrom(from, -1, stopAtKnown.value);
   if (!found) {
-    // The popup's word is still on the page when the book has no further section; if it is not, the mode ends.
-    if ((definition.value || onPhraseSheet()) && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
+    // The popup's word is still on the page when the book has no earlier section; if it is not, the mode ends.
+    if ((definition.value || onPhraseSheet()) && from.isConnected) wordModeNote.value = 'book-start';
     else definition.value = null;
     return;
   }
-  if (reader.sectionIndex.value !== section || found.label) {
-    // Placeholder text, for the writer.
-    showNotice(found.label ? `Moved to “${found.label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} chapter`);
-  }
-  if (dir === 1) rememberStep(from, found.span);
+  // Placeholder text, for the writer.
+  if (reader.sectionIndex.value !== section || found.label) showNotice(found.label ? `Moved to “${found.label}”` : 'Moved to the previous chapter');
   stepTo(found.span, isOnScreen(found.span));
 }
 
@@ -409,12 +422,8 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
     keepSheetSizeOnce.next = true;
     open(found.span, found.onScreen);
   }
-  else {
-    // The last word of the chapter was a name: its definition stays, and the popup says there is no next word here.
-    defineWord(span);
-    crossing = 1;
-    wordModeNote.value = 'last';
-  }
+  // The last word of the chapter was a name: the chapter is over.
+  else finishChapter(span);
 }
 
 /**

@@ -47,6 +47,7 @@ import { useMoreBelow } from './word-panel/use-more-below';
 import { FormsView } from './word-panel/FormsView';
 import { NoteButton, NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
 import { fixStep, keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
@@ -59,7 +60,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
-import { leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
+import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
@@ -625,6 +626,24 @@ export function DefinitionPopup() {
   // Whatever grows the sheet (a sentence's translation, a longer definition arriving, a note), it is measured again
   // and the word kept clear above it: the word and its line stay in view while the panel is open (Ane, 10 Dec). Not
   // every growth renders this component (Translate the sentence grows the line inside it), so its size is watched.
+  /** The sheet's spring to a new height while it runs, and the placement it was going to. */
+  const running = useRef<{ animation: Animation; placed: string } | null>(null);
+  // Placed again while the spring runs (Fix opened: its list, once drawn, sizes the page anew), the spring goes on
+  // from where it has got to towards the new height. Before, it ran to the old height and the sheet then jumped by the
+  // difference (frame by frame, 10 Dec: Fix rose to 487 px, then dropped to 406 px).
+  useLayoutEffect(() => {
+    const run = running.current;
+    const el = element.current;
+    if (!run || !el || !placement?.sheet) return;
+    if (JSON.stringify(placement) === run.placed) return;
+    const box = el.getBoundingClientRect();
+    const shift = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42;
+    run.animation.onfinish = run.animation.oncancel = null;
+    run.animation.cancel();
+    running.current = null;
+    delete el.dataset.settling;
+    settleFrom.current = { height: box.height, shift, speed: 0 };
+  });
   // A change of height animated from where it started.
   useLayoutEffect(() => {
     const el = element.current;
@@ -646,7 +665,9 @@ export function DefinitionPopup() {
     // While it settles, what does not fit in it yet is hidden (reading-screen.css).
     el.dataset.settling = '';
     const settling = el.animate(frames, { duration });
+    running.current = { animation: settling, placed: JSON.stringify(placement) };
     settling.onfinish = settling.oncancel = () => {
+      if (running.current?.animation === settling) running.current = null;
       delete el.dataset.settling;
       latestMeasure.current();
     };
@@ -906,7 +927,8 @@ export function DefinitionPopup() {
         />
       ) : !popup ? (
         <PhraseSheet
-          corner={handle}
+          // Low, no handle, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel).
+          corner={lowShown ? null : handle}
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
@@ -1044,7 +1066,7 @@ function whyNoLevel(word: string): string | null {
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const senses = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
   if (fitted >= 0) return { senses, here: fitted };
@@ -1096,6 +1118,14 @@ function WordPanelBody(props: {
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
   const { senses, here } = panelSenses(popup, result, around);
+  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts).
+  const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, senses[here] ?? null) ?? popup.word) : null;
+  const vocabularyNow = vocabularyVersion.value;
+  useEffect(() => {
+    void vocabularyNow;
+    followHere(lang, span, chosen);
+  }, [lang, span, chosen, vocabularyNow]);
+  useEffect(() => () => followHere(lang, null, null), [lang]);
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   const machine = result !== null && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
@@ -1236,12 +1266,8 @@ function edgeText(note: WordModeNote): string {
   // A short label is a number ("II", "3"); a chapter's title is too long for the header's end.
   const which = label && label.length <= 6 ? `${noun} ${label}` : `this ${noun}`;
   switch (note) {
-    case 'last':
-      return `End of ${which}`;
     case 'first':
       return `Start of ${which}`;
-    case 'book-end':
-      return 'End of the book';
     case 'book-start':
       return 'Start of the book';
   }
@@ -1383,13 +1409,8 @@ function sameFields(a: object, b: object): boolean {
 function stepText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   switch (note) {
-    case 'last':
-      return `End of this ${noun}. Press Next again to go to the next ${noun}.`;
     case 'first':
       return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
-    case 'book-end':
-      // Next passes over Known words unless the reader asked it to stop at them, so this is the last one it stops at.
-      return stopAtKnown.value ? 'This is the last word in this book.' : 'There are no more words to mark after this one in this book.';
     case 'book-start':
       return stopAtKnown.value ? 'This is the first word in this book.' : 'There are no more words to mark before this one in this book.';
   }
@@ -1421,7 +1442,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
     // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,
     // as on the page, a practice card and the word list.
     <div class="hl-popup-word book-lang" lang={language.value} dir="auto">
-      <LevelMark level={vocabulary.level(language.value, popup.word)}>
+      <LevelMark level={levelHere(language.value, popup.word)}>
         <span id={POPUP_NAME_ID}>{shown}</span>
       </LevelMark>
       {hanja && popup.printed === undefined && <span class="word-panel-low-hanja">({hanja})</span>}
@@ -1444,7 +1465,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
 }
 
 /** The name the word panel's leaving copy is kept under (motion.ts). */
-const LEAVING_PANEL = 'word-panel';
+const LEAVING_PANEL = WORD_PANEL;
 
 /**
  * The phone's word panel, closed by any way but a drag (which already sends it off, settleSheet), sinks away down

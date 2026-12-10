@@ -70,10 +70,26 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 }
 
 /**
- * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
- * entry that the gloss leaves out (`more`, each on its own), then the dictionary's.
+ * Whether the entry's dictionary form's meanings come before the word's own. `follows`, where known, is the word
+ * whose level the word shows (vocabulary.levelWord): the panel offers first the meanings of that word, so that the
+ * colour on the page and the definition beside it are about the same word ("van": ir, though the dictionary lists the
+ * noun van first). Otherwise the dictionary's order decides: when its first line is the form ("era": first a form of
+ * ser, then the noun era), the form's meanings come first, as the word is most often that form.
  */
-export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: readonly string[] = []): Sense[] {
+function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
+  const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
+  const followed = follows?.toLowerCase();
+  if (lemma !== undefined && followed === lemma) return true;
+  if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
+  return entry.definitions[0]?.formOf ?? false;
+}
+
+/**
+ * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
+ * entry that the gloss leaves out (`more`, each on its own), then the dictionary's, the meanings of the word its
+ * level follows (`follows`) first (see lemmaFirst).
+ */
+export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: readonly string[] = [], follows?: string): Sense[] {
   const glossed = gloss ? glossSet(gloss) : new Set<string>();
   const extra = more.filter((text) => !glossed.has(plain(text)));
   const senses = [...glossSenses(gloss), ...extra.map((text) => ({ text, partOfSpeech: '' }))];
@@ -84,9 +100,7 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
     const lemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense) : [];
-    // In the dictionary's order: when its first line is the form ("era": first a form of ser, then the noun era), the
-    // form's meanings come first, as the word is most often that form.
-    if (entry.definitions[0]?.formOf) senses.push(...lemmas, ...own);
+    if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();

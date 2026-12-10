@@ -99,6 +99,9 @@ describe('device kind and file name (story KW8)', () => {
   it('names the device from the browser', () => {
     expect(deviceKindOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('iPhone');
     expect(deviceKindOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('iPad');
+    expect(deviceKindOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5, 744)).toBe('iPad');
+    // An iPhone asking for desktop sites calls itself a Mac too (Ane, 10 Dec: "Kept on this iPad" on her iPhone).
+    expect(deviceKindOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5, 402)).toBe('iPhone');
     expect(deviceKindOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe('Mac');
     expect(deviceKindOf('Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari')).toBe('Android phone');
     expect(deviceKindOf('Mozilla/5.0 (Linux; Android 14; SM-X710) Safari')).toBe('Android tablet');

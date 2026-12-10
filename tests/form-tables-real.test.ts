@@ -9,6 +9,7 @@ import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { lookUpForms } from '../src/forms/registry';
+import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import type { FormTable } from '../src/forms/table';
 import type { FormsManifest } from '../src/forms/download';
@@ -17,8 +18,17 @@ const DIR = new URL('../public/forms/', import.meta.url);
 const read = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, DIR)) as ArrayLike<number>);
 const manifest = JSON.parse(strFromU8(read('index.json'))) as FormsManifest;
 
+/** The language's usual words, as the app reads them (src/forms/usual.ts), where it has a file. */
+function usualOf(language: string): ReadonlyMap<string, string> {
+  try {
+    return parseUsualForms(readFileSync(new URL(`../src/forms/usual/${language}.txt`, import.meta.url), 'utf8') as string);
+  } catch {
+    return new Map();
+  }
+}
+
 function load(language: string): FormTable {
-  return joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path))))));
+  return withUsualFirst(joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))), usualOf(language));
 }
 
 function storeFor(tables: Record<string, FormTable>) {
@@ -56,6 +66,52 @@ describe('the real tables', { timeout: 20_000 }, () => {
       casas: 'casa',
       dio: 'dar',
     });
+  });
+
+  it('give a spelling that is also a rarer word of its own the word it usually is in text (Ane, 10 Dec: van and iba)', () => {
+    const es = answers('es', ['van', 'iba', 'va', 'vas', 'era', 'son', 've', 'flores', 'veces', 'gracias', 'la', 'una', 'los']);
+    console.log('es usual', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      van: 'ir',
+      iba: 'ir',
+      va: 'ir',
+      vas: 'ir',
+      era: 'ser',
+      son: 'ser',
+      ve: 'ver',
+      flores: 'flor',
+      veces: 'vez',
+      gracias: 'gracias',
+      la: 'la',
+      una: 'una',
+      los: 'los',
+    });
+  });
+
+  it('give a past participle its verb, unless text uses it mostly as a noun (Ane, 10 Dec: pegado and pegar)', () => {
+    const es = answers('es', ['pegado', 'pegadas', 'cansada', 'cubierta', 'dormido', 'estado', 'partido', 'helado', 'resultado']);
+    console.log('es participles', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      pegado: 'pegar',
+      pegadas: 'pegar',
+      cansada: 'cansar',
+      cubierta: 'cubrir',
+      dormido: 'dormir',
+      estado: 'estado',
+      partido: 'partido',
+      helado: 'helado',
+      resultado: 'resultado',
+    });
+  });
+
+  it('give "van" and "iba" one level: the one set on either', async () => {
+    const vocab = createVocabulary({ forms: storeFor({ es: load('es') }) });
+    await vocab.load('es');
+    await vocab.set('es', [{ word: 'iba', level: 3 }]);
+    expect(vocab.level('es', 'van')).toBe(3);
+    await vocab.set('es', [{ word: 'van', level: 1 }]);
+    expect(vocab.level('es', 'iba')).toBe(1);
+    expect(Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]))).toEqual({ ir: 1 });
   });
 
   it('give Norwegian words Wiktionary\'s first candidate where it knows them, else the word bank\'s', () => {

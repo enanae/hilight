@@ -114,3 +114,42 @@ export function tidyExample(sentence: string): string {
   }
   return text;
 }
+
+/** Languages that write every noun with a capital letter: there a capital in mid-sentence says nothing about a name. */
+const NOUNS_WITH_CAPITALS = new Set(['de', 'lb']);
+/** A word that starts with a capital letter. */
+const STARTS_UPPER = /^\p{Lu}/u;
+
+/**
+ * Whether a capital in mid-sentence marks a name in this language: not where every noun has one (German), and
+ * never in a script without capitals (the test then never matches).
+ */
+function capitalsMarkNames(language: string): boolean {
+  return !NOUNS_WITH_CAPITALS.has(language.toLowerCase().split('-')[0] ?? '');
+}
+
+/**
+ * The words of a sentence by key, each with whether it stands there only as part of a name: a stored name, or a word
+ * printed with a capital letter that is not the sentence's first word ("Nick Casi Decapitado": that sentence is no
+ * example of casi, Ane 10 Dec).
+ */
+export function keysOfSentence(sentence: string, language: string): Map<string, { onlyInNames: boolean }> {
+  const keys = new Map<string, { onlyInNames: boolean }>();
+  const capitals = capitalsMarkNames(language);
+  let first = true;
+  for (const token of tokenize(sentence, language)) {
+    if (!token.isWord) continue;
+    const atStart = first;
+    first = false;
+    const inName = token.isName === true || (capitals && !atStart && STARTS_UPPER.test(token.text));
+    const key = wordKey(token, language);
+    keys.set(key, { onlyInNames: inName && (keys.get(key)?.onlyInNames ?? true) });
+  }
+  return keys;
+}
+
+/** Whether the word (keys that `isWord` takes) stands in the sentence only as part of a name, so that it is no example of it. */
+export function onlyInNames(sentence: string, language: string, isWord: (key: string) => boolean): boolean {
+  const uses = [...keysOfSentence(sentence, language)].filter(([key]) => isWord(key));
+  return uses.length > 0 && uses.every(([, use]) => use.onlyInNames);
+}

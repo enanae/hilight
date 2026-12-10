@@ -1494,8 +1494,10 @@
    side was the worst place on the phone for a thumb, bent into the palm with the wrist bent too, many times a page.
    Next word is now a wide, named button in the middle of its row, as far from either thumb's base, so one place suits
    a right or a left hand. ‹ is at the end away from the holding thumb, wider than before; Close is under them, wide as
-   ever, 16 px apart so that a thumb that drops a little does not close the panel. */
-.hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical) {
+   ever, 16 px apart so that a thumb that drops a little does not close the panel. .panel-nav-sheet: the same row outside
+   the panel, on a phone (Give levels in Sort, whose Close is its frame's). */
+.hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical),
+.hl-popup-moves.panel-nav-words.panel-nav-sheet {
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
   grid-template-areas:
     'prev next ignore'
@@ -1504,12 +1506,14 @@
   column-gap: var(--gap-buttons);
   row-gap: var(--space-6);
 }
-.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next {
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next,
+.panel-nav-sheet .panel-nav-next {
   gap: var(--space-2);
   font-size: var(--text-lg);
   font-weight: 600;
 }
-.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next-label {
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next-label,
+.panel-nav-sheet .panel-nav-next-label {
   display: inline;
 }
 .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-vertical {
@@ -2049,6 +2053,11 @@
   width: 20px;
   height: 20px;
 }
+/* Without Fix (a phrase), Open in Vocabulary takes the room in front of it itself. */
+.word-panel-low-actions > .word-panel-low-translate + .word-panel-low-open,
+.word-panel-low-actions > .word-panel-low-open:first-child {
+  margin-inline-start: auto;
+}
 /* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
 .word-panel-low-actions > .word-panel-low-open {
   flex: none;
@@ -2208,25 +2217,15 @@
   flex: none;
   gap: 8px;
 }
-/* A phrase's low line: the phrase on its first line, its translation under it, each cut with an ellipsis. */
-.word-panel-low-phrase-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
+/* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
+.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .phrase-low-actions, .definition-box) {
+  margin-top: var(--space-4);
 }
-.word-panel-low-phrase-text > .word-panel-low-word {
-  flex: none;
+/* A phrase's low line is the word's (Ane, 10 Dec): a long phrase may take two lines of its own before Listen, rather
+   than push the definition off the panel. */
+.word-panel-low-phrase .word-panel-low-word {
+  flex: 0 1 auto;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.word-panel-low-phrase-text > .word-panel-low-show {
-  align-self: flex-start;
 }
 /* A tip over the low sheet's levels (a phrase's "Drag either end…") keeps the sheet's gutter (walk of 6 Dec: its drawing
    stood at the screen's edge). */
@@ -2535,27 +2534,12 @@
   vertical-align: 1px;
   white-space: nowrap;
 }
-/* The low line: the definition cut with an ellipsis, its label always whole after it. */
-.word-panel-low-definition {
-  display: flex;
-  align-items: baseline;
-  min-width: 0;
-}
-.word-panel-low-definition-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.word-panel-low-definition > .definition-source {
-  flex: none;
-}
 /* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
 .phrase-low-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-bottom: 8px;
+  gap: var(--gap-buttons);
+  padding-bottom: var(--space-4);
 }
 .phrase-low-actions > .btn-secondary {
   flex: none;

@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { WORD_PANEL, goesAtOnce } from '../motion';
 import { ordinaryWord } from './ordinary-word';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { SIDE_BY_SIDE } from './use-media';
@@ -1111,6 +1112,14 @@ effect(() => {
 /** The word whose card opened its Vocabulary word page on a computer (WP12): its card opens again when Vocabulary closes. */
 let openedFromCard: HTMLElement | null = null;
 
+/** Open in Vocabulary on a saved phrase's low panel: the panel goes and Vocabulary's Phrases opens on the phrase. */
+export function openPhraseInVocabulary(text: string, id: string): void {
+  goesAtOnce(WORD_PANEL);
+  closePhrase();
+  panel.value = 'vocab';
+  vocabularySeek.value = { language: language.value, word: text, phraseId: id };
+}
+
 /**
  * "Open in Vocabulary" on a computer's word card (WP12): the card closes and the word's Vocabulary word page opens in
  * the right-hand column, the book staying still. Closing Vocabulary (Esc) comes back to the same word, its card open.
@@ -1119,6 +1128,8 @@ export function openCardInVocabulary(): void {
   const span = pressedWordSpan();
   const word = definition.value?.word;
   if (!word) return;
+  // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
+  goesAtOnce(WORD_PANEL);
   closePopup();
   openedFromCard = span;
   openVocabularyAt(word, true);

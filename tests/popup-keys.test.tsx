@@ -40,6 +40,7 @@ vi.mock('../src/app/actions', async (importOriginal) => {
       wordBeside: vi.fn(),
       wordOnLine: vi.fn(),
       crossFrom: vi.fn(async () => null),
+      scrollToEndAfter: vi.fn(),
       firstStop: vi.fn(),
       finishMarking: vi.fn(),
     },
@@ -53,6 +54,7 @@ const mocked = reader as unknown as {
   wordBeside: ReturnType<typeof vi.fn>;
   wordOnLine: ReturnType<typeof vi.fn>;
   crossFrom: ReturnType<typeof vi.fn>;
+  scrollToEndAfter: ReturnType<typeof vi.fn>;
 };
 
 const entry = { word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] };
@@ -379,38 +381,44 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
   });
 
-  it('says so at the end of the chapter, and the same direction again goes on into the next one', async () => {
+  it('past the chapter\'s last word closes the panel and scrolls on to the chapter\'s end, without going into the next chapter', () => {
+    mocked.wordBeside.mockReturnValue(null);
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    expect(definition.value).toBeNull();
+    expect(mocked.scrollToEndAfter).toHaveBeenCalledWith(pressed);
+    expect(mocked.crossFrom).not.toHaveBeenCalled();
+  });
+
+  it('says so at the start of the chapter, and Previous again goes back into the previous one', async () => {
     mocked.wordBeside.mockReturnValue(null);
     const popup = open();
-    press({ key: 'n', code: 'KeyN' });
-    expect(popup.querySelector('.word-panel-state')?.textContent).toBe('End of this chapter');
+    press({ key: 'p', code: 'KeyP' });
+    expect(popup.querySelector('.word-panel-state')?.textContent).toBe('Start of this chapter');
     expect(mocked.crossFrom).not.toHaveBeenCalled();
-    expect(definition.value?.word).toBe('casa');
-    mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo dos' });
-    // Another key that goes forward is the same direction.
-    press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, 1, false);
+    mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo uno' });
+    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+    expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, -1, false);
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
   });
 
-  it('a press the other way, or a click, forgets the waiting crossing', () => {
+  it('a click forgets the waiting crossing', () => {
     mocked.wordBeside.mockReturnValue(null);
     const popup = open();
-    press({ key: 'n', code: 'KeyN' });
     press({ key: 'p', code: 'KeyP' });
     expect(popup.textContent).toContain('Start of this chapter');
     act(() => void fireEvent.click(popup));
     expect(popup.textContent).not.toContain('Start of this chapter');
-    press({ key: 'n', code: 'KeyN' });
+    press({ key: 'p', code: 'KeyP' });
     expect(mocked.crossFrom).not.toHaveBeenCalled();
   });
 
-  it('says when the book has no next word', async () => {
+  it('says when the book has no earlier word', async () => {
     mocked.wordBeside.mockReturnValue(null);
     const popup = open();
-    press({ key: 'n', code: 'KeyN' });
-    press({ key: 'n', code: 'KeyN' });
-    await vi.waitFor(() => expect(popup.textContent).toContain('There are no more words to mark after this one in this book.'));
+    press({ key: 'p', code: 'KeyP' });
+    press({ key: 'p', code: 'KeyP' });
+    await vi.waitFor(() => expect(popup.textContent).toContain('There are no more words to mark before this one in this book.'));
   });
 
   it('scrolls a next word that is not on screen into view by the least amount, and opens it at once without closing the definition (R9)', () => {

@@ -6,7 +6,7 @@ import type { LookupResult } from '../src/types';
 const lookupWord = vi.fn<(language: string, word: string) => Promise<LookupResult>>(async () => ({ ok: false, reason: 'not-found' }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word: string) => lookupWord(language, word) }));
 
-const { defineWord } = await import('../src/app/actions');
+const { defineWord, reader } = await import('../src/app/actions');
 const { corrections, joinWords, setDictionaryForm } = await import('../src/app/corrections');
 const { FixPage } = await import('../src/app/components/settings/FixPage');
 const { DefinitionPopup } = await import('../src/app/components/DefinitionPopup');
@@ -63,6 +63,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   document.body.innerHTML = '';
+  vi.restoreAllMocks();
 });
 
 describe('The Fix tab', () => {
@@ -178,7 +179,9 @@ describe('The Fix tab', () => {
 
   it('sets a word aside as a name with no message or Undo, keeps the word-by-word mode on, and offers Stop ignoring next time', async () => {
     language.value = 'en';
-    const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
+    const [albus, said] = page('<p><span class="hl-word" data-word="albus">Albus</span> <span class="hl-word" data-word="said">said</span></p>');
+    // Not the chapter's last word: past that, the panel closes (Ane, 10 Dec).
+    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
     const popup = await open(albus!);
     // Beside the levels (R18 Q7).
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
@@ -214,7 +217,8 @@ describe('The Fix tab', () => {
   it('offers Ignore beside the levels and on the Fix tab when a definition was found', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
-    const [hope] = page('<p><span class="hl-word" data-word="hope">Hope</span> said</p>');
+    const [hope, said] = page('<p><span class="hl-word" data-word="hope">Hope</span> <span class="hl-word" data-word="said">said</span></p>');
+    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
     render(<DefinitionPopup />);
     act(() => defineWord(hope!));
     const dialog = await screen.findByRole('dialog');

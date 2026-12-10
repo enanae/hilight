@@ -845,22 +845,7 @@ button.sort-list-row:focus-visible {
   bottom: 0;
   padding-top: var(--space-4);
 }
-/* Not now under the level row, as wide as it. */
-.give-not-now {
-  width: 100%;
-  min-height: var(--target-min, 44px);
-}
-.give-done {
-  text-align: center;
-}
-.give-done-line {
-  margin: 0 0 var(--space-4);
-  font: var(--text-xl) / 1.4 var(--font-book);
-  color: var(--text);
-}
-.give-done-back {
-  min-height: 48px;
-}
+/* Next word under the level row: the word panel's row (.panel-nav-words), where it stands in the panel. */
 
 /* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
 .sort-round-end .vt-share {
