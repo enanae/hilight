@@ -69,9 +69,22 @@ function cleanWords(value: unknown): Record<string, Was> {
 /** The words counted: those changed without a level before, and those listed. */
 const total = (tally: Pick<Tally, 'changed' | 'words'>): number => tally.changed + Object.keys(tally.words).length;
 
+/**
+ * The tally as last read, kept with the stored text it came from. A well-used reader's tally lists thousands of words,
+ * and each level set reads it several times (the count, the reminder, the line in Vocabulary): it is parsed again only
+ * when the stored text changed. Nothing changes a tally read; a change is written as a new one.
+ */
+let lastRead: { text: string | null; tally: Tally } | null = null;
+
 function read(): Tally {
+  const text = readStored(BACKUP_REMINDER_KEY);
+  if (lastRead?.text !== text) lastRead = { text, tally: parse(text) };
+  return lastRead.tally;
+}
+
+function parse(text: string | null): Tally {
   try {
-    const parsed = JSON.parse(readStored(BACKUP_REMINDER_KEY) ?? 'null') as Record<string, unknown> | null;
+    const parsed = JSON.parse(text ?? 'null') as Record<string, unknown> | null;
     const changed = count(parsed?.changed);
     const words = cleanWords(parsed?.words);
     return {
