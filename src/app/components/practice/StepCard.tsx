@@ -8,8 +8,9 @@
  * - Choose (story CH2): the meaning, the sentence with the word blanked, and
  *   three words in the same form to pick from; a pick drops the right word
  *   into the blank, and Next goes on.
- * - Produce: the meaning, and the sentence with the word blanked; a tap fills
- *   the blank.
+ * - Produce: the meaning, and the sentence with the word blanked, the blank
+ *   naming the form it asks for ("nosotros · present"); a tap fills the blank,
+ *   and the answer shows that form in its tense or grid.
  *
  * The card's main button sits at the bottom of the dialog on every card (Show
  * the definition, then Did not know and Knew it; or Next), so that it stays
@@ -50,6 +51,8 @@ import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
+import { useAskedForm } from './use-asked-form';
+import { FormCard } from '../word-panel/FormCard';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -330,6 +333,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // The reader's own note on the word comes with the answer (R23 nina-4, jiwoo-10: "nonna = grandmother" was written,
   // and the card said only "No definition found."): in place of a definition when there is none, else under it.
   const note = useWordNote(lang, word);
+  // At Produce the gap says which form it asks for, and the answer shows that form in its table (Ane, 10 Dec).
+  const askedForm = useAskedForm(lang, word, step === PRODUCE ? sentence : null, result?.ok ? result.entry : null);
   // F presses the card's Check or fix the definition button, where the card shows one (PD1).
   useCardKeys((key) => {
     if (key !== 'f' && key !== 'F') return false;
@@ -384,7 +389,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
     ) : (
       <p class="practice-note">No definition found.</p>
     );
-  const inSentence = (blank: boolean) => sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} />;
+  const inSentence = (blank: boolean) =>
+    sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />;
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (
@@ -467,6 +473,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
             {parts}
+            {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
+            {askedForm && (
+              <div class="practice-form-card">
+                <FormCard found={askedForm.found} printed={askedForm.printed} lang={lang} />
+              </div>
+            )}
           </>
         }
       />

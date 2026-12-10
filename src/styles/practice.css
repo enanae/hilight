@@ -1162,3 +1162,34 @@
 .practice-end-actions > .practice-prev:only-child {
   margin-inline-end: auto;
 }
+
+/* Produce's gap names the form it asks for (Ane, 10 Dec), as a worksheet prints it: small grey letters in the gap,
+   in the interface's type, so that they read as the question and never as part of the sentence. */
+.practice-blank-hinted {
+  min-width: 0;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font: 400 var(--text-sm) / 1.6 var(--font-ui);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.practice-blank-hint {
+  color: var(--text-muted);
+}
+/* With the answer, the tense or grid it came from, a step under the word's parts. */
+.practice-answer .practice-form-card {
+  margin-top: var(--space-4);
+  font-size: var(--text-base);
+}
+/* The card's column is narrow beside the book on a laptop: each form keeps its word whole ("hablábamos" never
+   breaks), the two columns as wide as their forms. */
+.practice-form-card .forms-card-paired {
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  column-gap: var(--space-5);
+}
+.practice-form-card .forms-card-form,
+.practice-form-card .forms-card-form.forms-this {
+  font-size: var(--text-base);
+  overflow-wrap: normal;
+}
