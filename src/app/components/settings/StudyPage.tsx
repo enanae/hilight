@@ -12,7 +12,7 @@ import type { JSX } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
-import { chosenStartSteps, practicePhrases } from '../../../practice/settings';
+import { chosenStartSteps, practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { readerLevels } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -25,7 +25,7 @@ import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
 import { PracticeStart, sampleLevel } from './PracticeStart';
 import { StepSample } from './StepSample';
-import { startSteps } from '../../../practice/steps';
+import { isStep, startSteps } from '../../../practice/steps';
 import { BookChoice, BookSection, TickRow } from './parts';
 import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
 import { readPastKnown } from '../../read-past';
@@ -288,11 +288,40 @@ export function PracticeSentence(): JSX.Element {
   return (
     <div class="practice-choices">
       <TickRow label="Include saved phrases in practice" checked={practicePhrases.value === 'mixed'} onChange={(on) => (practicePhrases.value = on ? 'mixed' : 'off')} />
+      <TickRow
+        label="Let Practice move words between levels"
+        hint="Up after right answers, down after misses."
+        sample={practiceMovesLevels.value && <MovesSample practisable={practisable} />}
+        checked={practiceMovesLevels.value}
+        onChange={(on) => (practiceMovesLevels.value = on)}
+      />
       {practisable.map((level) => (
         <PracticeStart key={level.id} level={level} />
       ))}
       <ChosenStepSample practisable={practisable.map((level) => level.id)} />
     </div>
+  );
+}
+
+/**
+ * What the tick box does, drawn: "Aa" in each practised level's mark and Known's, in path order, with a two-way arrow
+ * between them (style guide 2.11: a control shows what it does).
+ */
+function MovesSample({ practisable }: { practisable: readonly { id: Level; name: string }[] }): JSX.Element {
+  const shown = [...practisable.filter((level) => isStep(startSteps(levels.value, chosenStartSteps.value).get(level.id))), { id: KNOWN as Level, name: 'Known' }];
+  return (
+    <span class="moves-sample" aria-hidden="true">
+      {shown.map((level, i) => (
+        <span key={level.id} class="moves-sample-step">
+          {i > 0 && (
+            <svg class="moves-sample-arrow" viewBox="0 0 20 12" width="20" height="12">
+              <path d="M2 4h15m-3-3 3 3-3 3M18 8H3m3-3-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          )}
+          <LevelMark level={level.id}>Aa</LevelMark>
+        </span>
+      ))}
+    </span>
   );
 }
 

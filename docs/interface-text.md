@@ -2023,6 +2023,9 @@ With the default levels, the sentences that name a level read as they did after 
 | Sentence on cards; hint: A sentence from the open book, or where you last looked the word up. | Setting. |
 | Cards per session | Setting: 10, 20, 30 or 50. |
 | Answers change levels; hint: Knowing a word in the last box marks it known. | Setting. |
+| Let Practice move words between levels; hint: Up after right answers, down after misses. | Settings, Study, Practice (10 Dec, on by default): a right answer that reaches the next level's starting step moves the word up, three on-time passes of Produce make it Known, a miss below its level's starting step moves it one level down. A drawing of "Aa" in each practised level and Known, with two-way arrows, sits under it while ticked. |
+| {n} words moved up a level, {m} moved down. / One word moved up a level. / … moved down a level. | Practice end screen, when the setting moved words. |
+| moved up a level / moved down a level | Beside a moved word on the end screen, over a joined row of its old and new level (the new one chosen; the old one puts it back). |
 
 ### Toolbar, bottom bar, start screen and review after the functions were moved
 

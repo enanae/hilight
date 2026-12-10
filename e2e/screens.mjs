@@ -796,6 +796,78 @@ const SCENES = [
     },
   },
   {
+    name: 'practice-moves',
+    keys: ['practice-moves-end', 'practice-moves-setting'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      // Learning, Familiar and Known: Learning words start at Recognise, Familiar ones at Remember.
+      await setLevels(page, [
+        { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+        { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+        { id: 3, name: 'Familiar', color: 'teal', style: 'highlight' },
+        { id: 2, name: 'Known', color: 'green', style: 'none' },
+      ]);
+      await ctx.chapterTop();
+      const wanted = { casa: ['1', 'Learning'], hablaba: ['3', 'Familiar'], era: ['3', 'Familiar'] };
+      for (const [word, [level, name]] of Object.entries(wanted)) {
+        const rect = await page.wordRect(word, 0, { scroll: true });
+        if (!rect || rect.level === level) continue;
+        await page.click(rect.x, rect.y);
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('button'), { timeout: 3000, message: `"${word}" open` }).catch(() => {});
+        await page.clickButton(name, { within: '.hl-popup', partial: true }).catch(() => {});
+        await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] === l, { timeout: 3000, message: `"${word}" ${name}` }, word, level).catch(() => {});
+        await page.key('Escape');
+      }
+      // Only these three are due: casa (Learning, at Remember), hablar (Familiar, at Remember), era (Familiar, at
+      // Produce, passed on time twice before), in that order.
+      await page.evaluate(() => {
+        const now = Date.now();
+        const others = [...new Set(window.__e2e.words().filter((s) => ['1', '3'].includes(s.dataset.level)).map((s) => s.dataset.word))];
+        const later = now + 30 * 86_400_000;
+        const es = Object.fromEntries(others.map((w) => [w, { box: 3, due: later }]));
+        const hablar = { box: 1, due: now - 2000, step: 1, level: 3 };
+        Object.assign(es, { casa: { box: 1, due: now - 3000, step: 1, level: 1 }, hablaba: hablar, hablar, era: { box: 2, due: now - 1000, step: 2, level: 3, passes: 2 } });
+        localStorage.setItem('hilight-practice', JSON.stringify({ es }));
+      });
+      await page.openPlace('Practice');
+      await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
+      await page.clickButton('Words due today', { within: '.practice', partial: true });
+      await page.evaluate(() => document.querySelector('.practice-start').click());
+      // casa right, hablar missed (and right when it comes back), era right.
+      const answers = [true, false, true, true];
+      for (let i = 0; i < 6; i++) {
+        const kind = await page.waitFor(
+          () => {
+            if (document.querySelector('.practice-end')) return 'end';
+            if (document.querySelector('.practice-card .hl-placeholder')) return null;
+            return document.querySelector('.practice-show') ? 'card' : null;
+          },
+          { timeout: 30_000, message: 'a card or the end' },
+        );
+        if (kind === 'end') break;
+        await pause(page, 200);
+        await page.key(' ');
+        await page.waitFor(() => document.querySelector('.practice-answer'), { message: 'the answer shown' });
+        await page.key(answers[i] === false ? '1' : '2');
+        await page.waitFor(() => !document.querySelector('.practice-answer'), { message: 'the next card' });
+      }
+      await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
+      await pause(page, 1000);
+      await ctx.capture('practice-moves-end');
+      await page.evaluate(() => document.querySelector('.practice-end-rows li:last-child')?.scrollIntoView({ block: 'end' }));
+      await pause(page, 300);
+      await ctx.capture('practice-moves-end-2');
+      await page.key('Escape');
+      await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
+      await openSettingsAt(page, 'study');
+      await page.evaluate(() => document.querySelector('.practice-choices')?.scrollIntoView({ block: 'start' }));
+      await pause(page, 300);
+      await ctx.capture('practice-moves-setting');
+      await page.key('Escape');
+      await setLevels(page, null);
+    },
+  },
+  {
     name: 'settings',
     keys: ['settings'],
     async run(page, ctx) {
