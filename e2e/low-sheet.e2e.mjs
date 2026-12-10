@@ -672,7 +672,7 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
   const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
   const shown = await page.evaluate(() => { const t = window.__e2e.popup().querySelector('.word-panel-low-times'); return { text: t.textContent, icon: t.querySelector('svg') !== null }; });
   const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
-  assert.deepEqual(shown, { text: String(n), icon: true }, 'an icon and the number');
+  assert.deepEqual(shown, { text: `×${n}`, icon: true }, 'the repeat sign and ×N (not a page number)');
   // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
   const inBook = await page.evaluate(() => {
     const w = window.__e2e.words();
