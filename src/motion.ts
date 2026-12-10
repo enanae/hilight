@@ -123,6 +123,21 @@ export function leavingFrames(way: LeaveWay, from = '0 0'): Keyframe[] {
 /** The copies on their way out, with their backdrops, by the place they are of: one opened again takes them away (stopLeaving). */
 const leavingCopies = new Map<string, HTMLElement[]>();
 
+/** The name the phone's word panel leaves under (DefinitionPopup's SinksWhenClosed). */
+export const WORD_PANEL = 'word-panel';
+
+/** Places whose next leave is at once (goesAtOnce). */
+const atOnce = new Set<string>();
+
+/**
+ * The next time `place` goes, it goes at once instead of leaving: another place is coming in over it, and two sheets
+ * moving at once, one down and one up, read as a glitch (Open in Vocabulary from the word panel, Ane 10 Dec). Cleared
+ * when it goes, or when it is shown again (stopLeaving).
+ */
+export function goesAtOnce(place: string): void {
+  atOnce.add(place);
+}
+
 /**
  * Lets `element` be seen leaving `way` after the app has taken it away (a place that Preact removes on closing):
  * a copy of it, which nothing can press or read, stays where it was, scrolled as it was, and slides out, then goes.
@@ -130,6 +145,7 @@ const leavingCopies = new Map<string, HTMLElement[]>();
  * place's name for stopLeaving. Nothing happens with reduced motion, or when the element is not shown.
  */
 export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: string): void {
+  if (atOnce.delete(place)) return;
   if (!canAnimate(element) || !element.isConnected) return;
   const box = element.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return;
@@ -180,6 +196,7 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
 
 /** A place opened again while its copy is still leaving: the copy goes at once, so that only one of it shows. */
 export function stopLeaving(place: string): void {
+  atOnce.delete(place);
   leavingCopies.get(place)?.forEach((box) => box.remove());
   leavingCopies.delete(place);
 }
