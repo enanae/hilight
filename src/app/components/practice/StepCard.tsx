@@ -29,7 +29,7 @@ import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { shortMeaning } from '../../../practice/choices';
+import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
 import type { Level, LookupResult } from '../../../types';
@@ -425,7 +425,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
-    const meaning = <p class="practice-choose-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
+    const meaning = <p class="practice-choose-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>;
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
@@ -460,7 +460,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
+              <p class="practice-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>
               {checkButton(!shown, false)}
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}

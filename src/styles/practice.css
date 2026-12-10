@@ -487,6 +487,15 @@
   text-decoration-color: var(--unknown-line, var(--unknown));
   text-decoration-thickness: 2px;
 }
+/* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
+   choices stay in the band. */
+.practice-choices:not(.practice-choice-words) .practice-choice-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
 /* Choose: the three words in the language being learned, in the book's typeface (CH2). */
 .practice-choice.book-lang {
   font-family: var(--book-lang-family, var(--font-book));
