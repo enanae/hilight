@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
 import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
@@ -20,6 +20,7 @@ import {
   subpagesUrl,
 } from '../src/dictionary/wiktionary-page';
 import { getDefinition, putDefinition } from '../src/vocab/db';
+import { setFormTable } from '../src/forms/registry';
 
 vi.mock('../src/vocab/db', () => ({
   getDefinition: vi.fn(async () => null),
@@ -820,6 +821,59 @@ describe('lookupWord', () => {
     // Only "third-person plural future of desaparecer", with nothing it means: the look failed as the fetch did.
     expect(await lookupWord('es', 'desaparecerán')).toEqual({ ok: false, reason: 'offline' });
     expect(putDefinition).not.toHaveBeenCalled();
+  });
+
+  describe('a form of two dictionary forms ("una voz baja": the adjective bajo, and the verb bajar; 10 Dec 2026)', () => {
+    const formOf = (text: string, lemma: string) => `${text} <span class="form-of-definition-link"><a href="#">${lemma}</a></span>`;
+    const pages: Record<string, unknown> = {
+      baja: {
+        es: [
+          { partOfSpeech: 'Noun', definitions: [{ definition: 'casualty, loss' }] },
+          { partOfSpeech: 'Verb', definitions: [{ definition: formOf('third-person singular present indicative of', 'bajar') }] },
+          { partOfSpeech: 'Adjective', definitions: [{ definition: formOf('feminine singular of', 'bajo') }] },
+        ],
+      },
+      bajar: { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'to go down, come down' }] }] },
+      bajo: {
+        es: [
+          { partOfSpeech: 'Adjective', definitions: [{ definition: 'low' }, { definition: 'short' }] },
+          { partOfSpeech: 'Preposition', definitions: [{ definition: 'under' }] },
+        ],
+      },
+    };
+    const word = (url: unknown) => decodeURIComponent(String(url).split('/').pop() ?? '');
+    beforeEach(() => fetchMock.mockImplementation(async (url) => jsonResponse(pages[word(url)] ?? {})));
+    afterEach(() => setFormTable('es', null));
+
+    it('offers the meanings of both, each of its kind and marked as that word\'s', async () => {
+      const result = await lookupWord('es', 'baja');
+      expect(result.ok && result.entry.lemmaDefinitions?.map(({ partOfSpeech, text, of }) => ({ partOfSpeech, text, of }))).toEqual([
+        { partOfSpeech: 'Verb', text: 'to go down, come down', of: 'bajar' },
+        { partOfSpeech: 'Adjective', text: 'low', of: 'bajo' },
+        { partOfSpeech: 'Adjective', text: 'short', of: 'bajo' },
+      ]);
+      expect(result.ok && result.entry.lemmasAsked).toEqual(['bajar', 'bajo']);
+    });
+
+    it('asks first for the one the table of forms takes the word for', async () => {
+      setFormTable('es', { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'baja' ? ['bajo', 'baja', 'bajar'] : null) });
+      const result = await lookupWord('es', 'baja');
+      expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.of)).toEqual(['bajo', 'bajo', 'bajar']);
+    });
+
+    it('asks again for an entry stored when only one was asked for', async () => {
+      vi.mocked(getDefinition).mockResolvedValue({
+        word: 'baja',
+        phonetic: '',
+        definitions: [
+          { partOfSpeech: 'Verb', text: 'third-person singular present indicative of bajar', formOf: true, lemma: 'bajar' },
+          { partOfSpeech: 'Adjective', text: 'feminine singular of bajo', formOf: true, lemma: 'bajo' },
+        ],
+        lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go down, come down' }],
+      });
+      const result = await lookupWord('es', 'baja');
+      expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to go down, come down', 'low', 'short']);
+    });
   });
 
   describe('a stored entry whose dictionary form could not be fetched (manzanas "blocks"; 10 Dec 2026)', () => {

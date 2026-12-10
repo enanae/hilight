@@ -146,3 +146,32 @@ export async function phoneANounWhoseUsualWordIsAVerbKeepsItsOwnLevel(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('mata')[0] === '1', { message: 'and after a reload', timeout: 10_000 });
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('matar')[0]), '0');
 }
+
+/**
+ * Ane, 10 Dec: "una voz baja y sibilante" was read as the verb bajar, "to go down", and the definitions offered no
+ * adjective to switch to: the lookup asked only for bajar, the first form baja's page names. It now asks for both, the
+ * one the table takes baja for (bajo) first, and the panel names bajo.
+ */
+export async function phoneAFormOfTwoWordsOffersBothTheUsualOneFirst(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishBaja);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  const rect = await page.wordRect('baja', 0, { scroll: true });
+  assert.ok(rect, '"baja" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /bajo/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel names bajo', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/baja-panel.png`);
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.hl-popup')?.textContent ?? ''), /to go down/);
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('baja')[0]), '1');
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('bajar')[0]), '0', 'the verb bajar is not marked');
+}

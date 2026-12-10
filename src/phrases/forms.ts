@@ -228,9 +228,12 @@ export function createFormStore({
       }
     }
     if (best !== undefined) return best;
-    // (c) what a lookup of this word gave.
+    // (c) what a lookup of this word gave. A lookup's answer that the word is its own dictionary form gives way to a
+    // table that lists it as one but puts another first: the word it usually is, counted in real text (usual.ts).
+    // "baja" has a noun of its own, but in "una voz baja" and mostly it is bajo, "low" (Ane, 10 Dec).
     if (looked !== undefined) return looked;
-    if (itself.get(language)?.has(word)) return word;
+    const usuallyAnother = first !== undefined && answer.candidates.includes(answer.self);
+    if (itself.get(language)?.has(word) && !usuallyAnother) return word;
     // (d) the table's first candidate.
     return first ?? word;
   }

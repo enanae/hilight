@@ -107,17 +107,47 @@ function lemmaToAdd(entry: DictionaryEntry): string | null {
   return lemma && lemma !== entry.word ? lemma : null;
 }
 
+/** The dictionary forms the entry's form lines name, in their order ("baja": bajar, bajo). */
+function namedLemmas(entry: DictionaryEntry): string[] {
+  return [...new Set(entry.definitions.flatMap((d) => (d.formOf && d.lemma && d.lemma !== entry.word ? [d.lemma] : [])))];
+}
+
+/** How many of a word's dictionary forms are asked for: the one it usually is, and one more. */
+const MAX_LEMMAS = 2;
+
+/**
+ * The dictionary forms whose definitions the entry offers: the one the language's table of forms takes the word for
+ * first (the word whose level it shows), else lemmaToAdd's; then another its lines name. "una voz baja" is the adjective
+ * bajo, "low", though baja's page names the verb bajar first: with one form asked, the panel had only bajar's "to go
+ * down", and no adjective to switch to (Ane, 10 Dec 2026).
+ */
+function lemmasToAdd(language: string, entry: DictionaryEntry): string[] {
+  const first = lemmaToAdd(entry);
+  if (!first) return [];
+  const named = namedLemmas(entry);
+  const usual = tableForm(language, entry.word);
+  return [...new Set([...(usual && named.includes(usual) ? [usual] : []), first, ...named])].slice(0, MAX_LEMMAS);
+}
+
 /**
  * Whether the entry still lacks its dictionary form's definitions because their request failed: they are fetched
  * again when it is read back. Stored so before 10 Dec 2026, manzanas ("two blocks away") kept only its own two lines,
- * apple and butterfingers, and never offered manzana's "city block" (Ane, 10 Dec 2026).
+ * apple and butterfingers, and never offered manzana's "city block" (Ane, 10 Dec 2026). Likewise a form of two
+ * dictionary forms stored when only one was asked for (baja: bajar's, not bajo's).
  */
 export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
-  return entry.lemmaDefinitions === undefined && lemmaToAdd(entry) !== null;
+  if (lemmaToAdd(entry) === null) return false;
+  return entry.lemmaDefinitions === undefined || (entry.lemmasAsked === undefined && namedLemmas(entry).length > 1);
+}
+
+/** The definitions of a dictionary form of the entry's word, marked as that form's. */
+function definitionsOf(language: string, entry: DictionaryEntry, lemma: string, definitions: readonly Definition[]): Definition[] {
+  const marked = definitions.map((d) => ({ ...d, of: lemma }));
+  return reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind({ ...entry, lemma }, marked));
 }
 
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
-  const lemma = lemmaToAdd(entry);
+  const [lemma, ...others] = lemmasToAdd(language, entry);
   if (!lemma) return null;
   // For a reflexive use the page itself is read: it keeps the labels ("reflexive") that the definition endpoint may drop.
   const reflexive = joinedPronouns(language, entry.word)?.reflexive === true;
@@ -127,6 +157,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   // None to add: an empty list says that they were asked for, so that the entry is not taken for one that lacks them.
   if (!lemmaEntry) {
     entry.lemmaDefinitions = [];
+    entry.lemmasAsked = [lemma];
     return null;
   }
   // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
@@ -137,11 +168,21 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
     const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
     if (nextEntry?.definitions.some((d) => !d.formOf)) {
       entry.lemma = further;
-      entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, nextEntry.definitions));
+      entry.lemmaDefinitions = definitionsOf(language, entry, further, nextEntry.definitions);
+      entry.lemmasAsked = [further];
       return null;
     }
   }
-  entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions));
+  entry.lemmaDefinitions = definitionsOf(language, entry, lemma, lemmaEntry.definitions);
+  entry.lemmasAsked = [lemma];
+  // The other dictionary form its lines name, after the first; when it cannot be fetched now, the entry goes without.
+  for (const other of others) {
+    const more = await fetchWiktionary(language, other, { signal, limit });
+    const otherEntry = more.kind === 'found' ? entryFrom(more.sections, other, commonWords(language), language) : null;
+    if (more.kind === 'failed') continue;
+    entry.lemmasAsked.push(other);
+    if (otherEntry) entry.lemmaDefinitions.push(...definitionsOf(language, entry, other, otherEntry.definitions).filter((d) => !d.formOf));
+  }
   return null;
 }
 
