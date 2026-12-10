@@ -1,0 +1,1920 @@
+{
+ "lang": "tr",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Okumayı",
+   "key": "okumayı",
+   "sentence": "Okumayı seviyorum!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "seviyorum",
+   "key": "seviyorum",
+   "sentence": "Okumayı seviyorum!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "Seviye",
+   "key": "seviye",
+   "sentence": "Seviye 1"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 5,
+   "printed": "Kime",
+   "key": "kime",
+   "sentence": "Kime okuyabilirim?"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 6,
+   "printed": "okuyabilirim",
+   "key": "okuyabilirim",
+   "sentence": "Kime okuyabilirim?"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 7,
+   "printed": "Kız",
+   "key": "kız",
+   "sentence": "Kız kardeşim uyuyor."
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 8,
+   "printed": "kardeşim",
+   "key": "kardeşim",
+   "sentence": "Kız kardeşim uyuyor."
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 9,
+   "printed": "uyuyor",
+   "key": "uyuyor",
+   "sentence": "Kız kardeşim uyuyor."
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 12,
+   "printed": "Annem",
+   "key": "annem",
+   "sentence": "Annem ve büyükannem meşguller."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 13,
+   "printed": "ve",
+   "key": "ve",
+   "sentence": "Annem ve büyükannem meşguller."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 14,
+   "printed": "büyükannem",
+   "key": "büyükannem",
+   "sentence": "Annem ve büyükannem meşguller."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 15,
+   "printed": "meşguller",
+   "key": "meşguller",
+   "sentence": "Annem ve büyükannem meşguller."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 18,
+   "printed": "Babam",
+   "key": "babam",
+   "sentence": "Babam ve büyükbabam meşguller."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 20,
+   "printed": "büyükbabam",
+   "key": "büyükbabam",
+   "sentence": "Babam ve büyükbabam meşguller."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 24,
+   "printed": "Kendime",
+   "key": "kendime",
+   "sentence": "Kime okuyabilirim? Kendime okuyabilirim!"
+  },
+  {
+   "n": 16,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Hayvan",
+   "key": "hayvan",
+   "sentence": "Hayvan sayımı"
+  },
+  {
+   "n": 17,
+   "chapter": 1,
+   "index": 1,
+   "printed": "sayımı",
+   "key": "sayımı",
+   "sentence": "Hayvan sayımı"
+  },
+  {
+   "n": 18,
+   "chapter": 1,
+   "index": 3,
+   "printed": "Bir",
+   "key": "bir",
+   "sentence": "Bir fil su içecek."
+  },
+  {
+   "n": 19,
+   "chapter": 1,
+   "index": 4,
+   "printed": "fil",
+   "key": "fil",
+   "sentence": "Bir fil su içecek."
+  },
+  {
+   "n": 20,
+   "chapter": 1,
+   "index": 5,
+   "printed": "su",
+   "key": "su",
+   "sentence": "Bir fil su içecek."
+  },
+  {
+   "n": 21,
+   "chapter": 1,
+   "index": 6,
+   "printed": "içecek",
+   "key": "içecek",
+   "sentence": "Bir fil su içecek."
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 7,
+   "printed": "İki",
+   "key": "iki",
+   "sentence": "İki zürafa su içecek."
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 8,
+   "printed": "zürafa",
+   "key": "zürafa",
+   "sentence": "İki zürafa su içecek."
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 11,
+   "printed": "Üç",
+   "key": "üç",
+   "sentence": "Üç bizon ve dört kuş da su içecek."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 12,
+   "printed": "bizon",
+   "key": "bizon",
+   "sentence": "Üç bizon ve dört kuş da su içecek."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 14,
+   "printed": "dört",
+   "key": "dört",
+   "sentence": "Üç bizon ve dört kuş da su içecek."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 15,
+   "printed": "kuş",
+   "key": "kuş",
+   "sentence": "Üç bizon ve dört kuş da su içecek."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 16,
+   "printed": "da",
+   "key": "da",
+   "sentence": "Üç bizon ve dört kuş da su içecek."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 19,
+   "printed": "Beş",
+   "key": "beş",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 20,
+   "printed": "impala",
+   "key": "impala",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 22,
+   "printed": "altı",
+   "key": "altı",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 23,
+   "printed": "yaban",
+   "key": "yaban",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 24,
+   "printed": "domuzu",
+   "key": "domuzu",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 26,
+   "printed": "suya",
+   "key": "suya",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 27,
+   "printed": "doğru",
+   "key": "doğru",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 28,
+   "printed": "yürüyorlar",
+   "key": "yürüyorlar",
+   "sentence": "Beş impala ve altı yaban domuzu da suya doğru yürüyorlar."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 29,
+   "printed": "Yedi",
+   "key": "yedi",
+   "sentence": "Yedi zebra suya doğru koşuyor."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 30,
+   "printed": "zebra",
+   "key": "zebra",
+   "sentence": "Yedi zebra suya doğru koşuyor."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 33,
+   "printed": "koşuyor",
+   "key": "koşuyor",
+   "sentence": "Yedi zebra suya doğru koşuyor."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 34,
+   "printed": "Sekiz",
+   "key": "sekiz",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 35,
+   "printed": "kurbağa",
+   "key": "kurbağa",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 37,
+   "printed": "dokuz",
+   "key": "dokuz",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 38,
+   "printed": "balık",
+   "key": "balık",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 39,
+   "printed": "suda",
+   "key": "suda",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 40,
+   "printed": "yüzüyorlar",
+   "key": "yüzüyorlar",
+   "sentence": "Sekiz kurbağa ve dokuz balık suda yüzüyorlar."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 42,
+   "printed": "aslan",
+   "key": "aslan",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 43,
+   "printed": "kükrüyor",
+   "key": "kükrüyor",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 44,
+   "printed": "O",
+   "key": "o",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 47,
+   "printed": "içmek",
+   "key": "içmek",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 48,
+   "printed": "istiyor",
+   "key": "istiyor",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 49,
+   "printed": "Kim",
+   "key": "kim",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 50,
+   "printed": "korkuyor",
+   "key": "korkuyor",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 51,
+   "printed": "aslandan",
+   "key": "aslandan",
+   "sentence": "Bir aslan kükrüyor. O da su içmek istiyor. Kim korkuyor aslandan?"
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 54,
+   "printed": "aslanla",
+   "key": "aslanla",
+   "sentence": "Bir fil, aslanla beraber su içiyor."
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 55,
+   "printed": "beraber",
+   "key": "beraber",
+   "sentence": "Bir fil, aslanla beraber su içiyor."
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 57,
+   "printed": "içiyor",
+   "key": "içiyor",
+   "sentence": "Bir fil, aslanla beraber su içiyor."
+  },
+  {
+   "n": 57,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Ateş",
+   "key": "ateş",
+   "sentence": "Ateş"
+  },
+  {
+   "n": 58,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Bak",
+   "key": "bak",
+   "sentence": "Bak, ateş!"
+  },
+  {
+   "n": 59,
+   "chapter": 2,
+   "index": 5,
+   "printed": "yakar",
+   "key": "yakar",
+   "sentence": "Ateş yakar."
+  },
+  {
+   "n": 60,
+   "chapter": 2,
+   "index": 7,
+   "printed": "pişirir",
+   "key": "pişirir",
+   "sentence": "Ateş pişirir."
+  },
+  {
+   "n": 61,
+   "chapter": 2,
+   "index": 9,
+   "printed": "sıcaklık",
+   "key": "sıcaklık",
+   "sentence": "Ateş sıcaklık verir."
+  },
+  {
+   "n": 62,
+   "chapter": 2,
+   "index": 10,
+   "printed": "verir",
+   "key": "verir",
+   "sentence": "Ateş sıcaklık verir."
+  },
+  {
+   "n": 63,
+   "chapter": 2,
+   "index": 12,
+   "printed": "ışık",
+   "key": "ışık",
+   "sentence": "Ateş ışık verir."
+  },
+  {
+   "n": 64,
+   "chapter": 2,
+   "index": 17,
+   "printed": "harika",
+   "key": "harika",
+   "sentence": "Ateş harika bir şeydir."
+  },
+  {
+   "n": 65,
+   "chapter": 2,
+   "index": 19,
+   "printed": "şeydir",
+   "key": "şeydir",
+   "sentence": "Ateş harika bir şeydir."
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 22,
+   "printed": "güçlüdür",
+   "key": "güçlüdür",
+   "sentence": "Ve ateş güçlüdür."
+  },
+  {
+   "n": 67,
+   "chapter": 3,
+   "index": 0,
+   "printed": "Aç",
+   "key": "aç",
+   "sentence": "Aç timsah"
+  },
+  {
+   "n": 68,
+   "chapter": 3,
+   "index": 1,
+   "printed": "timsah",
+   "key": "timsah",
+   "sentence": "Aç timsah"
+  },
+  {
+   "n": 69,
+   "chapter": 3,
+   "index": 4,
+   "printed": "zamanlar",
+   "key": "zamanlar",
+   "sentence": "Bir zamanlar karnı çok aç bir timsah varmış."
+  },
+  {
+   "n": 70,
+   "chapter": 3,
+   "index": 5,
+   "printed": "karnı",
+   "key": "karnı",
+   "sentence": "Bir zamanlar karnı çok aç bir timsah varmış."
+  },
+  {
+   "n": 71,
+   "chapter": 3,
+   "index": 6,
+   "printed": "çok",
+   "key": "çok",
+   "sentence": "Bir zamanlar karnı çok aç bir timsah varmış."
+  },
+  {
+   "n": 72,
+   "chapter": 3,
+   "index": 10,
+   "printed": "varmış",
+   "key": "varmış",
+   "sentence": "Bir zamanlar karnı çok aç bir timsah varmış."
+  },
+  {
+   "n": 73,
+   "chapter": 3,
+   "index": 11,
+   "printed": "Sessizce",
+   "key": "sessizce",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 74,
+   "chapter": 3,
+   "index": 13,
+   "printed": "yavaşça",
+   "key": "yavaşça",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 75,
+   "chapter": 3,
+   "index": 14,
+   "printed": "yiyecek",
+   "key": "yiyecek",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 15,
+   "printed": "av",
+   "key": "av",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 16,
+   "printed": "aramış",
+   "key": "aramış",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 18,
+   "printed": "sonra",
+   "key": "sonra",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 19,
+   "printed": "aniden",
+   "key": "aniden",
+   "sentence": "Sessizce ve yavaşça yiyecek av aramış. Ve sonra aniden…"
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 20,
+   "printed": "Hooopp",
+   "key": "hooopp",
+   "sentence": "Hooopp!!! Timsah saldırısı!"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 22,
+   "printed": "saldırısı",
+   "key": "saldırısı",
+   "sentence": "Hooopp!!! Timsah saldırısı!"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 24,
+   "printed": "böylece",
+   "key": "böylece",
+   "sentence": "Ve böylece o artık aç değil ve çok mutlu."
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 26,
+   "printed": "artık",
+   "key": "artık",
+   "sentence": "Ve böylece o artık aç değil ve çok mutlu."
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 28,
+   "printed": "değil",
+   "key": "değil",
+   "sentence": "Ve böylece o artık aç değil ve çok mutlu."
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 31,
+   "printed": "mutlu",
+   "key": "mutlu",
+   "sentence": "Ve böylece o artık aç değil ve çok mutlu."
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 32,
+   "printed": "Tabii",
+   "key": "tabii",
+   "sentence": "Tabii karnı tekrar acıkana kadar."
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 34,
+   "printed": "tekrar",
+   "key": "tekrar",
+   "sentence": "Tabii karnı tekrar acıkana kadar."
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 35,
+   "printed": "acıkana",
+   "key": "acıkana",
+   "sentence": "Tabii karnı tekrar acıkana kadar."
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 36,
+   "printed": "kadar",
+   "key": "kadar",
+   "sentence": "Tabii karnı tekrar acıkana kadar."
+  },
+  {
+   "n": 90,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Ne",
+   "key": "ne",
+   "sentence": "Ne yapıyorsun?"
+  },
+  {
+   "n": 91,
+   "chapter": 4,
+   "index": 1,
+   "printed": "yapıyorsun",
+   "key": "yapıyorsun",
+   "sentence": "Ne yapıyorsun?"
+  },
+  {
+   "n": 92,
+   "chapter": 4,
+   "index": 3,
+   "printed": "Ben",
+   "key": "ben",
+   "sentence": "Ben şarkı söylüyorum."
+  },
+  {
+   "n": 93,
+   "chapter": 4,
+   "index": 4,
+   "printed": "şarkı",
+   "key": "şarkı",
+   "sentence": "Ben şarkı söylüyorum."
+  },
+  {
+   "n": 94,
+   "chapter": 4,
+   "index": 5,
+   "printed": "söylüyorum",
+   "key": "söylüyorum",
+   "sentence": "Ben şarkı söylüyorum."
+  },
+  {
+   "n": 95,
+   "chapter": 4,
+   "index": 7,
+   "printed": "sallanıyor",
+   "key": "sallanıyor",
+   "sentence": "O sallanıyor."
+  },
+  {
+   "n": 96,
+   "chapter": 4,
+   "index": 9,
+   "printed": "el",
+   "key": "el",
+   "sentence": "Ben el çırpıyorum."
+  },
+  {
+   "n": 97,
+   "chapter": 4,
+   "index": 10,
+   "printed": "çırpıyorum",
+   "key": "çırpıyorum",
+   "sentence": "Ben el çırpıyorum."
+  },
+  {
+   "n": 98,
+   "chapter": 4,
+   "index": 12,
+   "printed": "geriniyor",
+   "key": "geriniyor",
+   "sentence": "O geriniyor."
+  },
+  {
+   "n": 99,
+   "chapter": 4,
+   "index": 14,
+   "printed": "sesleniyor",
+   "key": "sesleniyor",
+   "sentence": "O sesleniyor."
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 16,
+   "printed": "karşılık",
+   "key": "karşılık",
+   "sentence": "Ben karşılık veriyorum."
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 17,
+   "printed": "veriyorum",
+   "key": "veriyorum",
+   "sentence": "Ben karşılık veriyorum."
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 19,
+   "printed": "dinliyor",
+   "key": "dinliyor",
+   "sentence": "O dinliyor."
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 20,
+   "printed": "Sen",
+   "key": "sen",
+   "sentence": "Sen ne yapıyorsun?"
+  },
+  {
+   "n": 104,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Neden",
+   "key": "neden",
+   "sentence": "Neden su aygırlarının tüyleri yok"
+  },
+  {
+   "n": 105,
+   "chapter": 5,
+   "index": 2,
+   "printed": "aygırlarının",
+   "key": "aygırlarının",
+   "sentence": "Neden su aygırlarının tüyleri yok"
+  },
+  {
+   "n": 106,
+   "chapter": 5,
+   "index": 3,
+   "printed": "tüyleri",
+   "key": "tüyleri",
+   "sentence": "Neden su aygırlarının tüyleri yok"
+  },
+  {
+   "n": 107,
+   "chapter": 5,
+   "index": 4,
+   "printed": "yok",
+   "key": "yok",
+   "sentence": "Neden su aygırlarının tüyleri yok"
+  },
+  {
+   "n": 108,
+   "chapter": 5,
+   "index": 7,
+   "printed": "gün",
+   "key": "gün",
+   "sentence": "Bir gün, Tavşan nehir kenarında yürüyordu."
+  },
+  {
+   "n": 109,
+   "chapter": 5,
+   "index": 8,
+   "printed": "Tavşan",
+   "key": "tavşan",
+   "sentence": "Bir gün, Tavşan nehir kenarında yürüyordu."
+  },
+  {
+   "n": 110,
+   "chapter": 5,
+   "index": 9,
+   "printed": "nehir",
+   "key": "nehir",
+   "sentence": "Bir gün, Tavşan nehir kenarında yürüyordu."
+  },
+  {
+   "n": 111,
+   "chapter": 5,
+   "index": 10,
+   "printed": "kenarında",
+   "key": "kenarında",
+   "sentence": "Bir gün, Tavşan nehir kenarında yürüyordu."
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 11,
+   "printed": "yürüyordu",
+   "key": "yürüyordu",
+   "sentence": "Bir gün, Tavşan nehir kenarında yürüyordu."
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 12,
+   "printed": "Gezip",
+   "key": "gezip",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 13,
+   "printed": "dolaşmak",
+   "key": "dolaşmak",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 15,
+   "printed": "güzel",
+   "key": "güzel",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 16,
+   "printed": "yeşil",
+   "key": "yeşil",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 17,
+   "printed": "otlardan",
+   "key": "otlardan",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 18,
+   "printed": "yemek",
+   "key": "yemek",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 19,
+   "printed": "için",
+   "key": "için",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 21,
+   "printed": "Aygırı",
+   "key": "aygırı",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 23,
+   "printed": "orada",
+   "key": "orada",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 24,
+   "printed": "idi",
+   "key": "idi",
+   "sentence": "Gezip dolaşmak ve güzel yeşil otlardan yemek için Su Aygırı da orada idi."
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 27,
+   "printed": "Tavşan’ın",
+   "key": "tavşan'ın",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 29,
+   "printed": "olduğunu",
+   "key": "olduğunu",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 30,
+   "printed": "görmedi",
+   "key": "görmedi",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 32,
+   "printed": "yanlışlıkla",
+   "key": "yanlışlıkla",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 34,
+   "printed": "ayağına",
+   "key": "ayağına",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 35,
+   "printed": "bastı",
+   "key": "bastı",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 38,
+   "printed": "Aygırına",
+   "key": "aygırına",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 39,
+   "printed": "bağırmaya",
+   "key": "bağırmaya",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 40,
+   "printed": "başladı",
+   "key": "başladı",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 44,
+   "printed": "Ayağıma",
+   "key": "ayağıma",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 45,
+   "printed": "bastığını",
+   "key": "bastığını",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 46,
+   "printed": "göremiyor",
+   "key": "göremiyor",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 47,
+   "printed": "musun",
+   "key": "musun",
+   "sentence": "Su Aygırı, Tavşan’ın orada olduğunu görmedi, ve yanlışlıkla Tavşan’ın ayağına bastı. Tavşan Su Aygırına bağırmaya başladı. “Sen, Su Aygırı! Ayağıma bastığını göremiyor musun?”"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 50,
+   "printed": "Tavşandan",
+   "key": "tavşandan",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 51,
+   "printed": "özür",
+   "key": "özür",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 52,
+   "printed": "diledi",
+   "key": "diledi",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 55,
+   "printed": "dilerim",
+   "key": "dilerim",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 56,
+   "printed": "Seni",
+   "key": "seni",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 57,
+   "printed": "görmedim",
+   "key": "görmedim",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 58,
+   "printed": "Lütfen",
+   "key": "lütfen",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 59,
+   "printed": "beni",
+   "key": "beni",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 60,
+   "printed": "affet",
+   "key": "affet",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 61,
+   "printed": "Ama",
+   "key": "ama",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 64,
+   "printed": "Aygırını",
+   "key": "aygırını",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 65,
+   "printed": "dinlemedi",
+   "key": "dinlemedi",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 68,
+   "printed": "Aygırının",
+   "key": "aygırının",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 69,
+   "printed": "yüzüne",
+   "key": "yüzüne",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 70,
+   "printed": "karşı",
+   "key": "karşı",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 72,
+   "printed": "devam",
+   "key": "devam",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 73,
+   "printed": "etti",
+   "key": "etti",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 75,
+   "printed": "bunu",
+   "key": "bunu",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 76,
+   "printed": "bilerek",
+   "key": "bilerek",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 77,
+   "printed": "yaptın",
+   "key": "yaptın",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 79,
+   "printed": "gelecek",
+   "key": "gelecek",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 80,
+   "printed": "göreceksin",
+   "key": "göreceksin",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 83,
+   "printed": "ödeyeceksin",
+   "key": "ödeyeceksin",
+   "sentence": "Su Aygırı, Tavşandan özür diledi, “Çok özür dilerim. Seni görmedim. Lütfen beni affet!” Ama Tavşan Su Aygırını dinlemedi ve Su Aygırının yüzüne karşı bağırmaya devam etti, “Sen bunu bilerek yaptın! Gü"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 85,
+   "printed": "Ateş’ı",
+   "key": "ateş'ı",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 86,
+   "printed": "bulmaya",
+   "key": "bulmaya",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 87,
+   "printed": "gitti",
+   "key": "gitti",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 89,
+   "printed": "dedi",
+   "key": "dedi",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 90,
+   "printed": "ki",
+   "key": "ki",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 91,
+   "printed": "Git",
+   "key": "git",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 93,
+   "printed": "ot",
+   "key": "ot",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 96,
+   "printed": "sudan",
+   "key": "sudan",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 97,
+   "printed": "çıktığında",
+   "key": "çıktığında",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 99,
+   "printed": "Aygırı’nı",
+   "key": "aygırı'nı",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 100,
+   "printed": "yak",
+   "key": "yak",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 102,
+   "printed": "benim",
+   "key": "benim",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 103,
+   "printed": "üzerime",
+   "key": "üzerime",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 106,
+   "printed": "cevapladı",
+   "key": "cevapladı",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 107,
+   "printed": "Problem",
+   "key": "problem",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 110,
+   "printed": "arkadaşım",
+   "key": "arkadaşım",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 113,
+   "printed": "istiyorsan",
+   "key": "istiyorsan",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 114,
+   "printed": "yapacağım",
+   "key": "yapacağım",
+   "sentence": "Tavşan Ateş’ı bulmaya gitti, ve dedi ki “Git, ve ot yemek için sudan çıktığında Su Aygırı’nı yak. O benim üzerime bastı”. Ateş cevapladı, “Problem değil Tavşan, arkadaşım benim. Ne istiyorsan yapacağı"
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 115,
+   "printed": "Ardından",
+   "key": "ardından",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 118,
+   "printed": "nehirden",
+   "key": "nehirden",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 119,
+   "printed": "uzakta",
+   "key": "uzakta",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 121,
+   "printed": "yediği",
+   "key": "yediği",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 123,
+   "printed": "zaman",
+   "key": "zaman",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 124,
+   "printed": "Harr",
+   "key": "harr",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 125,
+   "printed": "diye",
+   "key": "diye",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 127,
+   "printed": "birden",
+   "key": "birden",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 128,
+   "printed": "alev",
+   "key": "alev",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 129,
+   "printed": "aldı",
+   "key": "aldı",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 130,
+   "printed": "Alevler",
+   "key": "alevler",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 132,
+   "printed": "Aygırı’nın",
+   "key": "aygırı'nın",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 133,
+   "printed": "tüylerini",
+   "key": "tüylerini",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 134,
+   "printed": "yakmaya",
+   "key": "yakmaya",
+   "sentence": "Ardından, Su Aygırı nehirden uzakta ot yediği bir zaman “Harr” diye Ateş birden alev aldı. Alevler Su Aygırı’nın tüylerini yakmaya başladı."
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 138,
+   "printed": "ağlamaya",
+   "key": "ağlamaya",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 143,
+   "printed": "koştu",
+   "key": "koştu",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 144,
+   "printed": "Tüm",
+   "key": "tüm",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 194,
+   "chapter": 5,
+   "index": 147,
+   "printed": "tarafından",
+   "key": "tarafından",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 195,
+   "chapter": 5,
+   "index": 148,
+   "printed": "yanmıştı",
+   "key": "yanmıştı",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 196,
+   "chapter": 5,
+   "index": 154,
+   "printed": "Tüylerim",
+   "key": "tüylerim",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 197,
+   "chapter": 5,
+   "index": 155,
+   "printed": "ateşte",
+   "key": "ateşte",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 198,
+   "chapter": 5,
+   "index": 156,
+   "printed": "yandı",
+   "key": "yandı",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 199,
+   "chapter": 5,
+   "index": 157,
+   "printed": "Tüylerimin",
+   "key": "tüylerimin",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 200,
+   "chapter": 5,
+   "index": 158,
+   "printed": "hepsi",
+   "key": "hepsi",
+   "sentence": "Su Aygırı ağlamaya başladı ve suya doğru koştu. Tüm tüyleri ateş tarafından yanmıştı. Su aygırı ağlamaya devam etti, “Tüylerim ateşte yandı! Tüylerimin hepsi gitti! Benim güzel tüylerim!”"
+  },
+  {
+   "n": 201,
+   "chapter": 5,
+   "index": 167,
+   "printed": "yandığı",
+   "key": "yandığı",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 202,
+   "chapter": 5,
+   "index": 169,
+   "printed": "mutluydu",
+   "key": "mutluydu",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 203,
+   "chapter": 5,
+   "index": 171,
+   "printed": "bugün",
+   "key": "bugün",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 204,
+   "chapter": 5,
+   "index": 172,
+   "printed": "bile",
+   "key": "bile",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 205,
+   "chapter": 5,
+   "index": 175,
+   "printed": "ateşten",
+   "key": "ateşten",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 206,
+   "chapter": 5,
+   "index": 176,
+   "printed": "korkusu",
+   "key": "korkusu",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 207,
+   "chapter": 5,
+   "index": 177,
+   "printed": "yüzünden",
+   "key": "yüzünden",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 208,
+   "chapter": 5,
+   "index": 178,
+   "printed": "asla",
+   "key": "asla",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 209,
+   "chapter": 5,
+   "index": 180,
+   "printed": "kenarından",
+   "key": "kenarından",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 210,
+   "chapter": 5,
+   "index": 181,
+   "printed": "uzağa",
+   "key": "uzağa",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 211,
+   "chapter": 5,
+   "index": 182,
+   "printed": "gitmiyor",
+   "key": "gitmiyor",
+   "sentence": "Tavşan, Su aygırı’nın tüyleri yandığı için mutluydu. Ve bugün bile, su aygırı, ateşten korkusu yüzünden, asla su kenarından uzağa gitmiyor."
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Mum",
+   "key": "mum",
+   "sentence": "Mum çocuklar"
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 1,
+   "printed": "çocuklar",
+   "key": "çocuklar",
+   "sentence": "Mum çocuklar"
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 8,
+   "printed": "aile",
+   "key": "aile",
+   "sentence": "Bir zamanlar çok mutlu bir aile varmış."
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 11,
+   "printed": "hiç",
+   "key": "hiç",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 12,
+   "printed": "kavga",
+   "key": "kavga",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 13,
+   "printed": "etmezler",
+   "key": "etmezler",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 14,
+   "printed": "anne",
+   "key": "anne",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 15,
+   "printed": "babalarına",
+   "key": "babalarına",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 16,
+   "printed": "evde",
+   "key": "evde",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 18,
+   "printed": "tarlada",
+   "key": "tarlada",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 19,
+   "printed": "yardım",
+   "key": "yardım",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 20,
+   "printed": "ederlermiş",
+   "key": "ederlermiş",
+   "sentence": "Çocuklar hiç kavga etmezler anne babalarına evde ve tarlada yardım ederlermiş."
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 22,
+   "printed": "ateşe",
+   "key": "ateşe",
+   "sentence": "Ama ateşe yaklaşmaları yasakmış."
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 23,
+   "printed": "yaklaşmaları",
+   "key": "yaklaşmaları",
+   "sentence": "Ama ateşe yaklaşmaları yasakmış."
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 24,
+   "printed": "yasakmış",
+   "key": "yasakmış",
+   "sentence": "Ama ateşe yaklaşmaları yasakmış."
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 25,
+   "printed": "Bütün",
+   "key": "bütün",
+   "sentence": "Bütün işleri gece yapmak zorundaymışlar. Çünkü hepsi mumdan yapılmışmış."
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 26,
+   "printed": "işleri",
+   "key": "işleri",
+   "sentence": "Bütün işleri gece yapmak zorundaymışlar. Çünkü hepsi mumdan yapılmışmış."
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 27,
+   "printed": "gece",
+   "key": "gece",
+   "sentence": "Bütün işleri gece yapmak zorundaymışlar. Çünkü hepsi mumdan yapılmışmış."
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 28,
+   "printed": "yapmak",
+   "key": "yapmak",
+   "sentence": "Bütün işleri gece yapmak zorundaymışlar. Çünkü hepsi mumdan yapılmışmış."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": []
+}

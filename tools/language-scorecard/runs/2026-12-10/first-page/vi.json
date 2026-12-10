@@ -1,0 +1,1920 @@
+{
+ "lang": "vi",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Tôi",
+   "key": "tôi",
+   "sentence": "Tôi thích đọc!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "thích",
+   "key": "thích",
+   "sentence": "Tôi thích đọc!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "đọc",
+   "key": "đọc",
+   "sentence": "Tôi thích đọc!"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "Cấp độ",
+   "key": "cấp độ",
+   "sentence": "Cấp độ 1"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 8,
+   "printed": "có thể",
+   "key": "có thể",
+   "sentence": "Tôi có thể đọc cho ai nghe?"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 10,
+   "printed": "cho",
+   "key": "cho",
+   "sentence": "Tôi có thể đọc cho ai nghe?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 11,
+   "printed": "ai",
+   "key": "ai",
+   "sentence": "Tôi có thể đọc cho ai nghe?"
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 12,
+   "printed": "nghe",
+   "key": "nghe",
+   "sentence": "Tôi có thể đọc cho ai nghe?"
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 13,
+   "printed": "Em gái",
+   "key": "em gái",
+   "sentence": "Em gái tôi đang ngủ."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 15,
+   "printed": "đang",
+   "key": "đang",
+   "sentence": "Em gái tôi đang ngủ."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 16,
+   "printed": "ngủ",
+   "key": "ngủ",
+   "sentence": "Em gái tôi đang ngủ."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 23,
+   "printed": "Mẹ",
+   "key": "mẹ",
+   "sentence": "Mẹ và bà tôi đang bận."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 24,
+   "printed": "và",
+   "key": "và",
+   "sentence": "Mẹ và bà tôi đang bận."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 25,
+   "printed": "bà",
+   "key": "bà",
+   "sentence": "Mẹ và bà tôi đang bận."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 28,
+   "printed": "bận",
+   "key": "bận",
+   "sentence": "Mẹ và bà tôi đang bận."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 35,
+   "printed": "Ba",
+   "key": "ba",
+   "sentence": "Ba và ông tôi đang bận."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 37,
+   "printed": "ông",
+   "key": "ông",
+   "sentence": "Ba và ông tôi đang bận."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 51,
+   "printed": "chính",
+   "key": "chính",
+   "sentence": "Tôi có thể đọc cho ai nghe? Tôi có thể đọc cho chính mình nghe!"
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 52,
+   "printed": "mình",
+   "key": "mình",
+   "sentence": "Tôi có thể đọc cho ai nghe? Tôi có thể đọc cho chính mình nghe!"
+  },
+  {
+   "n": 20,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Đếm",
+   "key": "đếm",
+   "sentence": "Đếm thú"
+  },
+  {
+   "n": 21,
+   "chapter": 1,
+   "index": 1,
+   "printed": "thú",
+   "key": "thú",
+   "sentence": "Đếm thú"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 3,
+   "printed": "Có",
+   "key": "có",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 4,
+   "printed": "chú",
+   "key": "chú",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 5,
+   "printed": "voi",
+   "key": "voi",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 6,
+   "printed": "nọ",
+   "key": "nọ",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 8,
+   "printed": "chuẩn bị",
+   "key": "chuẩn bị",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 9,
+   "printed": "uống",
+   "key": "uống",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 10,
+   "printed": "nước",
+   "key": "nước",
+   "sentence": "Có chú voi nọ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 12,
+   "printed": "hai",
+   "key": "hai",
+   "sentence": "Có hai chú hươu coa cổ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 14,
+   "printed": "hươu",
+   "key": "hươu",
+   "sentence": "Có hai chú hươu coa cổ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 15,
+   "printed": "coa",
+   "key": "coa",
+   "sentence": "Có hai chú hươu coa cổ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 16,
+   "printed": "cổ",
+   "key": "cổ",
+   "sentence": "Có hai chú hươu coa cổ đang chuẩn bị uống nước."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 24,
+   "printed": "bò rừng",
+   "key": "bò rừng",
+   "sentence": "Có ba chú bò rừng và bốn chú chim cũng đang chuẩn bị uống nước."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 26,
+   "printed": "bốn",
+   "key": "bốn",
+   "sentence": "Có ba chú bò rừng và bốn chú chim cũng đang chuẩn bị uống nước."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 28,
+   "printed": "chim",
+   "key": "chim",
+   "sentence": "Có ba chú bò rừng và bốn chú chim cũng đang chuẩn bị uống nước."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 29,
+   "printed": "cũng",
+   "key": "cũng",
+   "sentence": "Có ba chú bò rừng và bốn chú chim cũng đang chuẩn bị uống nước."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 35,
+   "printed": "năm",
+   "key": "năm",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 37,
+   "printed": "linh dương",
+   "key": "linh dương",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 39,
+   "printed": "sáu",
+   "key": "sáu",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 40,
+   "printed": "con",
+   "key": "con",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 41,
+   "printed": "lợn rừng",
+   "key": "lợn rừng",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 43,
+   "printed": "đi",
+   "key": "đi",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 44,
+   "printed": "về",
+   "key": "về",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 45,
+   "printed": "phía",
+   "key": "phía",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 46,
+   "printed": "hồ",
+   "key": "hồ",
+   "sentence": "Có năm chú linh dương và sáu con lợn rừng đang đi về phía hồ."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 48,
+   "printed": "bảy",
+   "key": "bảy",
+   "sentence": "Có bảy con ngựa vằn đang chạy về phía nước."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 50,
+   "printed": "ngựa vằn",
+   "key": "ngựa vằn",
+   "sentence": "Có bảy con ngựa vằn đang chạy về phía nước."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 52,
+   "printed": "chạy",
+   "key": "chạy",
+   "sentence": "Có bảy con ngựa vằn đang chạy về phía nước."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 57,
+   "printed": "tám",
+   "key": "tám",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 59,
+   "printed": "ếch",
+   "key": "ếch",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 61,
+   "printed": "chín",
+   "key": "chín",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 63,
+   "printed": "cá",
+   "key": "cá",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 65,
+   "printed": "bơi",
+   "key": "bơi",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 66,
+   "printed": "trong",
+   "key": "trong",
+   "sentence": "Có tám con ếch và chín chú cá đang bơi trong nước."
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 68,
+   "printed": "Một",
+   "key": "một",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 70,
+   "printed": "sư tử",
+   "key": "sư tử",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 71,
+   "printed": "gầm",
+   "key": "gầm",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 72,
+   "printed": "to",
+   "key": "to",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 73,
+   "printed": "Anh",
+   "key": "anh",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 74,
+   "printed": "ta",
+   "key": "ta",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 61,
+   "chapter": 1,
+   "index": 76,
+   "printed": "muốn",
+   "key": "muốn",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 62,
+   "chapter": 1,
+   "index": 80,
+   "printed": "hoảng sợ",
+   "key": "hoảng sợ",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 63,
+   "chapter": 1,
+   "index": 81,
+   "printed": "bởi",
+   "key": "bởi",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 64,
+   "chapter": 1,
+   "index": 82,
+   "printed": "tiếng",
+   "key": "tiếng",
+   "sentence": "Một chú sư tử gầm to. Anh ta cũng muốn uống nước. Ai hoảng sợ bởi tiếng gầm?"
+  },
+  {
+   "n": 65,
+   "chapter": 1,
+   "index": 86,
+   "printed": "vui",
+   "key": "vui",
+   "sentence": "Một con vui đang uống nước chung với chú sư tử."
+  },
+  {
+   "n": 66,
+   "chapter": 1,
+   "index": 90,
+   "printed": "chung",
+   "key": "chung",
+   "sentence": "Một con vui đang uống nước chung với chú sư tử."
+  },
+  {
+   "n": 67,
+   "chapter": 1,
+   "index": 91,
+   "printed": "với",
+   "key": "với",
+   "sentence": "Một con vui đang uống nước chung với chú sư tử."
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Lửa",
+   "key": "lửa",
+   "sentence": "Lửa"
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Nhìn",
+   "key": "nhìn",
+   "sentence": "Nhìn kìa! Lửa!"
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 3,
+   "printed": "kìa",
+   "key": "kìa",
+   "sentence": "Nhìn kìa! Lửa!"
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 6,
+   "printed": "để",
+   "key": "để",
+   "sentence": "Lửa để đốt cháy."
+  },
+  {
+   "n": 72,
+   "chapter": 2,
+   "index": 7,
+   "printed": "đốt",
+   "key": "đốt",
+   "sentence": "Lửa để đốt cháy."
+  },
+  {
+   "n": 73,
+   "chapter": 2,
+   "index": 8,
+   "printed": "cháy",
+   "key": "cháy",
+   "sentence": "Lửa để đốt cháy."
+  },
+  {
+   "n": 74,
+   "chapter": 2,
+   "index": 11,
+   "printed": "nấu ăn",
+   "key": "nấu ăn",
+   "sentence": "Lửa để nấu ăn."
+  },
+  {
+   "n": 75,
+   "chapter": 2,
+   "index": 14,
+   "printed": "sự",
+   "key": "sự",
+   "sentence": "Lửa cho sự ấm áp."
+  },
+  {
+   "n": 76,
+   "chapter": 2,
+   "index": 15,
+   "printed": "ấm áp",
+   "key": "ấm áp",
+   "sentence": "Lửa cho sự ấm áp."
+  },
+  {
+   "n": 77,
+   "chapter": 2,
+   "index": 18,
+   "printed": "ánh sáng",
+   "key": "ánh sáng",
+   "sentence": "Lửa cho ánh sáng."
+  },
+  {
+   "n": 78,
+   "chapter": 2,
+   "index": 23,
+   "printed": "thì",
+   "key": "thì",
+   "sentence": "Lửa thì tuyệt vời."
+  },
+  {
+   "n": 79,
+   "chapter": 2,
+   "index": 24,
+   "printed": "tuyệt vời",
+   "key": "tuyệt vời",
+   "sentence": "Lửa thì tuyệt vời."
+  },
+  {
+   "n": 80,
+   "chapter": 2,
+   "index": 26,
+   "printed": "nó",
+   "key": "nó",
+   "sentence": "Và nó đầy sức mạnh."
+  },
+  {
+   "n": 81,
+   "chapter": 2,
+   "index": 27,
+   "printed": "đầy",
+   "key": "đầy",
+   "sentence": "Và nó đầy sức mạnh."
+  },
+  {
+   "n": 82,
+   "chapter": 2,
+   "index": 28,
+   "printed": "sức mạnh",
+   "key": "sức mạnh",
+   "sentence": "Và nó đầy sức mạnh."
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 1,
+   "printed": "cá sấu",
+   "key": "cá sấu",
+   "sentence": "Con cá sấu đói bụng"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 2,
+   "printed": "đói",
+   "key": "đói",
+   "sentence": "Con cá sấu đói bụng"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 3,
+   "printed": "bụng",
+   "key": "bụng",
+   "sentence": "Con cá sấu đói bụng"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 5,
+   "printed": "Ngày",
+   "key": "ngày",
+   "sentence": "Ngày xửa ngày xưa, có một con cá sấu đang rất đói bụng."
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 6,
+   "printed": "xửa",
+   "key": "xửa",
+   "sentence": "Ngày xửa ngày xưa, có một con cá sấu đang rất đói bụng."
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 7,
+   "printed": "ngày xưa",
+   "key": "ngày xưa",
+   "sentence": "Ngày xửa ngày xưa, có một con cá sấu đang rất đói bụng."
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 13,
+   "printed": "rất",
+   "key": "rất",
+   "sentence": "Ngày xửa ngày xưa, có một con cá sấu đang rất đói bụng."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 17,
+   "printed": "tìm",
+   "key": "tìm",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 18,
+   "printed": "thức ăn",
+   "key": "thức ăn",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 20,
+   "printed": "cách",
+   "key": "cách",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 21,
+   "printed": "chậm rãi",
+   "key": "chậm rãi",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 23,
+   "printed": "im lặng",
+   "key": "im lặng",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 95,
+   "chapter": 3,
+   "index": 25,
+   "printed": "sau",
+   "key": "sau",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 96,
+   "chapter": 3,
+   "index": 26,
+   "printed": "đó",
+   "key": "đó",
+   "sentence": "Nó tìm thức ăn một cách chậm rãi và im lặng. Và sau đó…"
+  },
+  {
+   "n": 97,
+   "chapter": 3,
+   "index": 27,
+   "printed": "Pow",
+   "key": "pow",
+   "sentence": "Pow!!! Cá sấu tấn công!"
+  },
+  {
+   "n": 98,
+   "chapter": 3,
+   "index": 29,
+   "printed": "tấn công",
+   "key": "tấn công",
+   "sentence": "Pow!!! Cá sấu tấn công!"
+  },
+  {
+   "n": 99,
+   "chapter": 3,
+   "index": 33,
+   "printed": "không",
+   "key": "không",
+   "sentence": "Sau đó, nó không còn đói bụng nữa, và nó thấy vui vẻ."
+  },
+  {
+   "n": 100,
+   "chapter": 3,
+   "index": 34,
+   "printed": "còn",
+   "key": "còn",
+   "sentence": "Sau đó, nó không còn đói bụng nữa, và nó thấy vui vẻ."
+  },
+  {
+   "n": 101,
+   "chapter": 3,
+   "index": 37,
+   "printed": "nữa",
+   "key": "nữa",
+   "sentence": "Sau đó, nó không còn đói bụng nữa, và nó thấy vui vẻ."
+  },
+  {
+   "n": 102,
+   "chapter": 3,
+   "index": 40,
+   "printed": "thấy",
+   "key": "thấy",
+   "sentence": "Sau đó, nó không còn đói bụng nữa, và nó thấy vui vẻ."
+  },
+  {
+   "n": 103,
+   "chapter": 3,
+   "index": 41,
+   "printed": "vui vẻ",
+   "key": "vui vẻ",
+   "sentence": "Sau đó, nó không còn đói bụng nữa, và nó thấy vui vẻ."
+  },
+  {
+   "n": 104,
+   "chapter": 3,
+   "index": 43,
+   "printed": "đến",
+   "key": "đến",
+   "sentence": "Cho đến khi nó đói bụng nữa."
+  },
+  {
+   "n": 105,
+   "chapter": 3,
+   "index": 44,
+   "printed": "khi",
+   "key": "khi",
+   "sentence": "Cho đến khi nó đói bụng nữa."
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Bạn",
+   "key": "bạn",
+   "sentence": "Bạn đang làm gì đó?"
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 2,
+   "printed": "làm",
+   "key": "làm",
+   "sentence": "Bạn đang làm gì đó?"
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 3,
+   "printed": "gì",
+   "key": "gì",
+   "sentence": "Bạn đang làm gì đó?"
+  },
+  {
+   "n": 109,
+   "chapter": 4,
+   "index": 8,
+   "printed": "hát",
+   "key": "hát",
+   "sentence": "Tôi đang hát."
+  },
+  {
+   "n": 110,
+   "chapter": 4,
+   "index": 9,
+   "printed": "Cô",
+   "key": "cô",
+   "sentence": "Cô ấy đang vẫy tay."
+  },
+  {
+   "n": 111,
+   "chapter": 4,
+   "index": 10,
+   "printed": "ấy",
+   "key": "ấy",
+   "sentence": "Cô ấy đang vẫy tay."
+  },
+  {
+   "n": 112,
+   "chapter": 4,
+   "index": 12,
+   "printed": "vẫy",
+   "key": "vẫy",
+   "sentence": "Cô ấy đang vẫy tay."
+  },
+  {
+   "n": 113,
+   "chapter": 4,
+   "index": 13,
+   "printed": "tay",
+   "key": "tay",
+   "sentence": "Cô ấy đang vẫy tay."
+  },
+  {
+   "n": 114,
+   "chapter": 4,
+   "index": 16,
+   "printed": "vỗ tay",
+   "key": "vỗ tay",
+   "sentence": "Tôi đang vỗ tay."
+  },
+  {
+   "n": 115,
+   "chapter": 4,
+   "index": 20,
+   "printed": "kéo",
+   "key": "kéo",
+   "sentence": "Cô ấy đang kéo cơ."
+  },
+  {
+   "n": 116,
+   "chapter": 4,
+   "index": 21,
+   "printed": "cơ",
+   "key": "cơ",
+   "sentence": "Cô ấy đang kéo cơ."
+  },
+  {
+   "n": 117,
+   "chapter": 4,
+   "index": 25,
+   "printed": "kêu",
+   "key": "kêu",
+   "sentence": "Anh ta đang kêu tôi."
+  },
+  {
+   "n": 118,
+   "chapter": 4,
+   "index": 29,
+   "printed": "trả lời",
+   "key": "trả lời",
+   "sentence": "Tôi đang trả lời."
+  },
+  {
+   "n": 119,
+   "chapter": 4,
+   "index": 30,
+   "printed": "Cô ta",
+   "key": "cô ta",
+   "sentence": "Cô ta đang lắng nghe."
+  },
+  {
+   "n": 120,
+   "chapter": 4,
+   "index": 32,
+   "printed": "lắng nghe",
+   "key": "lắng nghe",
+   "sentence": "Cô ta đang lắng nghe."
+  },
+  {
+   "n": 121,
+   "chapter": 4,
+   "index": 33,
+   "printed": "Thế",
+   "key": "thế",
+   "sentence": "Thế bạn đang làm gì?"
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Vì sao",
+   "key": "vì sao",
+   "sentence": "Vì sao hà mã không có lông"
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 1,
+   "printed": "hà mã",
+   "key": "hà mã",
+   "sentence": "Vì sao hà mã không có lông"
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 4,
+   "printed": "lông",
+   "key": "lông",
+   "sentence": "Vì sao hà mã không có lông"
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 9,
+   "printed": "Thỏ",
+   "key": "thỏ",
+   "sentence": "Một ngày nọ, Thỏ đi dọc bờ sông."
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 11,
+   "printed": "dọc",
+   "key": "dọc",
+   "sentence": "Một ngày nọ, Thỏ đi dọc bờ sông."
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 12,
+   "printed": "bờ",
+   "key": "bờ",
+   "sentence": "Một ngày nọ, Thỏ đi dọc bờ sông."
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 13,
+   "printed": "sông",
+   "key": "sông",
+   "sentence": "Một ngày nọ, Thỏ đi dọc bờ sông."
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 16,
+   "printed": "ở",
+   "key": "ở",
+   "sentence": "Hà mã cũng ở đó đi dạo và ăn cỏ xanh."
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 18,
+   "printed": "đi dạo",
+   "key": "đi dạo",
+   "sentence": "Hà mã cũng ở đó đi dạo và ăn cỏ xanh."
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 20,
+   "printed": "ăn cỏ",
+   "key": "ăn cỏ",
+   "sentence": "Hà mã cũng ở đó đi dạo và ăn cỏ xanh."
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 21,
+   "printed": "xanh",
+   "key": "xanh",
+   "sentence": "Hà mã cũng ở đó đi dạo và ăn cỏ xanh."
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 29,
+   "printed": "vô tình",
+   "key": "vô tình",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 30,
+   "printed": "đạp",
+   "key": "đạp",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 31,
+   "printed": "lên",
+   "key": "lên",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 32,
+   "printed": "chân",
+   "key": "chân",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 35,
+   "printed": "bắt đầu",
+   "key": "bắt đầu",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 36,
+   "printed": "quát",
+   "key": "quát",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 38,
+   "printed": "Cái",
+   "key": "cái",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 41,
+   "printed": "kia",
+   "key": "kia",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 45,
+   "printed": "là",
+   "key": "là",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 47,
+   "printed": "đã",
+   "key": "đã",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 52,
+   "printed": "sao",
+   "key": "sao",
+   "sentence": "Hà mã không thấy Thỏ ở đó và vô tình đạp lên chân Thỏ. Thỏ bắt đầu quát Hà mã: “Cái bạn Hà mã kia! Bạn không thấy là bạn đã đạp lên chân tôi sao?”"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 54,
+   "printed": "xin lỗi",
+   "key": "xin lỗi",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 57,
+   "printed": "thành thật",
+   "key": "thành thật",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 63,
+   "printed": "Hãy",
+   "key": "hãy",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 64,
+   "printed": "tha",
+   "key": "tha",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 65,
+   "printed": "lỗi",
+   "key": "lỗi",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 68,
+   "printed": "nhé",
+   "key": "nhé",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 69,
+   "printed": "Nhưng",
+   "key": "nhưng",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 73,
+   "printed": "lời",
+   "key": "lời",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 79,
+   "printed": "rằng",
+   "key": "rằng",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 81,
+   "printed": "cố ý",
+   "key": "cố ý",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 83,
+   "printed": "như",
+   "key": "như",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 86,
+   "printed": "đợi",
+   "key": "đợi",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 87,
+   "printed": "đấy",
+   "key": "đấy",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 90,
+   "printed": "nào",
+   "key": "nào",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 93,
+   "printed": "sẽ",
+   "key": "sẽ",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 94,
+   "printed": "trả giá",
+   "key": "trả giá",
+   "sentence": "Hà mã xin lỗi Thỏ: “Mình thành thật xin lỗi. Mình không thấy bạn. Hãy tha lỗi cho mình nhé!” Nhưng Thỏ không nghe lời Hà mã và còn quát Hà mã rằng: “Bạn cố ý làm như thế! Hãy đợi đấy! Một ngày nào đó "
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 96,
+   "printed": "bèn",
+   "key": "bèn",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 101,
+   "printed": "nói",
+   "key": "nói",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 102,
+   "printed": "Hay",
+   "key": "hay",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 118,
+   "printed": "thành",
+   "key": "thành",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 119,
+   "printed": "vấn đề",
+   "key": "vấn đề",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 122,
+   "printed": "của",
+   "key": "của",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 124,
+   "printed": "ơi",
+   "key": "ơi",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 130,
+   "printed": "bảo",
+   "key": "bảo",
+   "sentence": "Thỏ bèn đi tìm Lửa và nói: “Hay đi đốt Hà mã khi nó lên bờ ăn cỏ. Nó đã đạp lên mình đấy!” “Không thành vấn đề, bạn Thỏ của tôi ơi. Tôi sẽ làm như bạn bảo.”"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 136,
+   "printed": "xa",
+   "key": "xa",
+   "sentence": "Sau đó, Hà mã đang ăn cỏ xa bờ sông thì đột nhiên lửa cháy ngùn ngụt. Đám cháy ngùn ngụt này làm cháy lông của Hà mã."
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 140,
+   "printed": "đột nhiên",
+   "key": "đột nhiên",
+   "sentence": "Sau đó, Hà mã đang ăn cỏ xa bờ sông thì đột nhiên lửa cháy ngùn ngụt. Đám cháy ngùn ngụt này làm cháy lông của Hà mã."
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 143,
+   "printed": "ngùn ngụt",
+   "key": "ngùn ngụt",
+   "sentence": "Sau đó, Hà mã đang ăn cỏ xa bờ sông thì đột nhiên lửa cháy ngùn ngụt. Đám cháy ngùn ngụt này làm cháy lông của Hà mã."
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 144,
+   "printed": "Đám",
+   "key": "đám",
+   "sentence": "Sau đó, Hà mã đang ăn cỏ xa bờ sông thì đột nhiên lửa cháy ngùn ngụt. Đám cháy ngùn ngụt này làm cháy lông của Hà mã."
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 147,
+   "printed": "này",
+   "key": "này",
+   "sentence": "Sau đó, Hà mã đang ăn cỏ xa bờ sông thì đột nhiên lửa cháy ngùn ngụt. Đám cháy ngùn ngụt này làm cháy lông của Hà mã."
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 155,
+   "printed": "khóc",
+   "key": "khóc",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 166,
+   "printed": "bị",
+   "key": "bị",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 169,
+   "printed": "hết",
+   "key": "hết",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 171,
+   "printed": "cứ",
+   "key": "cứ",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 178,
+   "printed": "rồi",
+   "key": "rồi",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 186,
+   "printed": "đẹp",
+   "key": "đẹp",
+   "sentence": "Hà mã bắt đầu khóc và chạy đi tìm nước. Lông của bạn ấy đã bị lửa đốt hết. Hà mã cứ khóc: “Lông tôi đã cháy hết rồi! Lông tôi không còn nữa rồi! Lông đẹp của tôi!”"
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 190,
+   "printed": "hạnh phúc",
+   "key": "hạnh phúc",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 200,
+   "printed": "bây giờ",
+   "key": "bây giờ",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 201,
+   "printed": "vì",
+   "key": "vì",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 202,
+   "printed": "sợ",
+   "key": "sợ",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 204,
+   "printed": "mà",
+   "key": "mà",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 207,
+   "printed": "bao giờ",
+   "key": "bao giờ",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 211,
+   "printed": "cả",
+   "key": "cả",
+   "sentence": "Thỏ hạnh phúc là lông Hà mã bị cháy hết. Và cho đến bây giờ, vì sợ lửa mà hà mã không bao giờ đi xa nước cả."
+  },
+  {
+   "n": 186,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Những",
+   "key": "những",
+   "sentence": "Những đứa trẻ bằng sáp"
+  },
+  {
+   "n": 187,
+   "chapter": 6,
+   "index": 1,
+   "printed": "đứa",
+   "key": "đứa",
+   "sentence": "Những đứa trẻ bằng sáp"
+  },
+  {
+   "n": 188,
+   "chapter": 6,
+   "index": 2,
+   "printed": "trẻ",
+   "key": "trẻ",
+   "sentence": "Những đứa trẻ bằng sáp"
+  },
+  {
+   "n": 189,
+   "chapter": 6,
+   "index": 3,
+   "printed": "bằng",
+   "key": "bằng",
+   "sentence": "Những đứa trẻ bằng sáp"
+  },
+  {
+   "n": 190,
+   "chapter": 6,
+   "index": 4,
+   "printed": "sáp",
+   "key": "sáp",
+   "sentence": "Những đứa trẻ bằng sáp"
+  },
+  {
+   "n": 191,
+   "chapter": 6,
+   "index": 11,
+   "printed": "gia đình",
+   "key": "gia đình",
+   "sentence": "Ngày xửa ngày xưa, có một gia đình hạnh phúc."
+  },
+  {
+   "n": 192,
+   "chapter": 6,
+   "index": 13,
+   "printed": "Họ",
+   "key": "họ",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 193,
+   "chapter": 6,
+   "index": 14,
+   "printed": "chưa",
+   "key": "chưa",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 194,
+   "chapter": 6,
+   "index": 16,
+   "printed": "cãi",
+   "key": "cãi",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 195,
+   "chapter": 6,
+   "index": 17,
+   "printed": "nhau",
+   "key": "nhau",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 196,
+   "chapter": 6,
+   "index": 22,
+   "printed": "nhà",
+   "key": "nhà",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 197,
+   "chapter": 6,
+   "index": 23,
+   "printed": "luôn",
+   "key": "luôn",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 198,
+   "chapter": 6,
+   "index": 24,
+   "printed": "giúp đỡ",
+   "key": "giúp đỡ",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 199,
+   "chapter": 6,
+   "index": 25,
+   "printed": "bố mẹ",
+   "key": "bố mẹ",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 200,
+   "chapter": 6,
+   "index": 27,
+   "printed": "dân",
+   "key": "dân",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 201,
+   "chapter": 6,
+   "index": 28,
+   "printed": "làng",
+   "key": "làng",
+   "sentence": "Họ chưa bao giờ cãi nhau. Những đứa trẻ trong nhà luôn giúp đỡ bố mẹ và dân làng."
+  },
+  {
+   "n": 202,
+   "chapter": 6,
+   "index": 35,
+   "printed": "được",
+   "key": "được",
+   "sentence": "Nhưng những đứa trẻ chưa bao giờ được cho phép lại gần lửa."
+  },
+  {
+   "n": 203,
+   "chapter": 6,
+   "index": 36,
+   "printed": "cho phép",
+   "key": "cho phép",
+   "sentence": "Nhưng những đứa trẻ chưa bao giờ được cho phép lại gần lửa."
+  },
+  {
+   "n": 204,
+   "chapter": 6,
+   "index": 37,
+   "printed": "lại",
+   "key": "lại",
+   "sentence": "Nhưng những đứa trẻ chưa bao giờ được cho phép lại gần lửa."
+  },
+  {
+   "n": 205,
+   "chapter": 6,
+   "index": 38,
+   "printed": "gần",
+   "key": "gần",
+   "sentence": "Nhưng những đứa trẻ chưa bao giờ được cho phép lại gần lửa."
+  },
+  {
+   "n": 206,
+   "chapter": 6,
+   "index": 40,
+   "printed": "Chúng",
+   "key": "chúng",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 207,
+   "chapter": 6,
+   "index": 41,
+   "printed": "phải",
+   "key": "phải",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 208,
+   "chapter": 6,
+   "index": 43,
+   "printed": "mọi",
+   "key": "mọi",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 44,
+   "printed": "việc",
+   "key": "việc",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 45,
+   "printed": "vào",
+   "key": "vào",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 46,
+   "printed": "ban đêm",
+   "key": "ban đêm",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 51,
+   "printed": "từ",
+   "key": "từ",
+   "sentence": "Chúng phải làm mọi việc vào ban đêm. Vì chúng được làm từ sáp."
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 56,
+   "printed": "số",
+   "key": "số",
+   "sentence": "Nhưng một trong số đám trẻ muốn được chơi đùa với mặt trời một lần trong đời."
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 61,
+   "printed": "chơi đùa",
+   "key": "chơi đùa",
+   "sentence": "Nhưng một trong số đám trẻ muốn được chơi đùa với mặt trời một lần trong đời."
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 63,
+   "printed": "mặt trời",
+   "key": "mặt trời",
+   "sentence": "Nhưng một trong số đám trẻ muốn được chơi đùa với mặt trời một lần trong đời."
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 65,
+   "printed": "lần",
+   "key": "lần",
+   "sentence": "Nhưng một trong số đám trẻ muốn được chơi đùa với mặt trời một lần trong đời."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 67,
+   "printed": "đời",
+   "key": "đời",
+   "sentence": "Nhưng một trong số đám trẻ muốn được chơi đùa với mặt trời một lần trong đời."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 71,
+   "printed": "bé",
+   "key": "bé",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 72,
+   "printed": "không thể",
+   "key": "không thể",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 73,
+   "printed": "chịu",
+   "key": "chịu",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 76,
+   "printed": "Anh trai",
+   "key": "anh trai",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 77,
+   "printed": "cậu",
+   "key": "cậu",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 78,
+   "printed": "ráng",
+   "key": "ráng",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 79,
+   "printed": "ngăn cản",
+   "key": "ngăn cản",
+   "sentence": "Ngày nọ, chú bé không thể chịu được nữa. Anh trai cậu ráng ngăn cản."
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 82,
+   "printed": "quá",
+   "key": "quá",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 83,
+   "printed": "trễ",
+   "key": "trễ",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 84,
+   "printed": "Cậu bé",
+   "key": "cậu bé",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 85,
+   "printed": "tan",
+   "key": "tan",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 86,
+   "printed": "chảy",
+   "key": "chảy",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 87,
+   "printed": "dưới",
+   "key": "dưới",
+   "sentence": "Nhưng đã quá trễ! Cậu bé tan chảy dưới ánh mặt trời."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": []
+}
