@@ -17,6 +17,8 @@ import type { DictionaryEntry, LookupResult } from '../src/types';
 const route = vi.hoisted(() => ({
   translationSupport: vi.fn(async (): Promise<unknown> => 'ready'),
   translate: vi.fn(async (text: string) => `[${text}]`),
+  // The engine's word alignment, which a phrase's translation is read off in its sentence: none here.
+  translateWord: vi.fn(async () => null),
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
   knownTranslation: () => null,
@@ -279,7 +281,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
     expect(document.querySelector('.panel-message-line')).toBeNull();
-    expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true'));
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());

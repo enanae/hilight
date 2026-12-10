@@ -44,6 +44,11 @@ export interface SavedPhrase {
    * page when that form differs from the words as read ("poder soportar" for "podía soportar"); absent when none.
    */
   formTranslation?: { form: string; text: string };
+  /**
+   * Whether its translation was read off its sentence's (translate-phrase.ts), or that was tried: phrases saved before
+   * 10 Dec were translated alone, word by word ("Remove from the middle"), and are translated again once (fill-in.ts).
+   */
+  inSentence?: boolean;
 }
 
 /** A phrase's definition that is not a machine translation: the dictionary's entry for it, or the reader's own. */

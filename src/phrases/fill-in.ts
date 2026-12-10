@@ -6,7 +6,8 @@
  * one. A phrase for which nothing at all was found is not tried again until the app starts again (or a download makes
  * a translation possible); one that could not reach the dictionary is tried when the device is back online.
  */
-import { targetLanguage, translate } from '../translate/translator';
+import { targetLanguage } from '../translate/translator';
+import { phraseInSentence, translatePhrase } from './translate-phrase';
 import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
@@ -36,8 +37,11 @@ async function fillInNow(language: string): Promise<number> {
   if (!online()) return 0;
   await phraseStore.load(language);
   const waiting = phraseStore.list(language).filter((row) => lacksDefinition(row) && !triedInVain.has(keyOf(language, row.id)));
-  if (waiting.length === 0) return 0;
   const canTranslate = (await translationState(language)) === 'ready';
+  if (waiting.length === 0) {
+    if (canTranslate) await translateAgainInSentence(language);
+    return 0;
+  }
   let filled = 0;
   let next = 0;
   let stop = false;
@@ -49,7 +53,7 @@ async function fillInNow(language: string): Promise<number> {
         stop = true;
         return;
       }
-      const translation = canTranslate ? await translate(row.text, language, targetLanguage(language)).catch(() => null) : null;
+      const translation = canTranslate ? await translatePhrase(row.text, row.sentence, language, targetLanguage(language)).catch(() => null) : null;
       const now = phraseStore.get(language, row.id);
       if (!now) continue;
       const after = withFound(now, { definition: entry.kind === 'found' ? entry.definition : null, translation });
@@ -60,7 +64,25 @@ async function fillInNow(language: string): Promise<number> {
     }
   };
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, waiting.length) }, work));
+  if (canTranslate) await translateAgainInSentence(language);
   return filled;
+}
+
+/**
+ * Phrases translated alone before 10 Dec get the translation read off their sentence, once (Ane: "Quita de en medio"
+ * was "Remove from the middle"; its sentence says "Get out of the way"). Only a machine translation is replaced, never
+ * a dictionary entry or the reader's own.
+ */
+async function translateAgainInSentence(language: string): Promise<void> {
+  const to = targetLanguage(language);
+  const waiting = phraseStore.list(language).filter((row) => row.translation && !row.inSentence && row.sentence);
+  for (const row of waiting) {
+    const read = await phraseInSentence(row.text, row.sentence, language, to).catch(() => null);
+    const now = phraseStore.get(language, row.id);
+    if (!now || now.inSentence) continue;
+    const translation = read === null ? now.translation : /^\p{Lu}/u.test(now.translation ?? '') ? read.charAt(0).toUpperCase() + read.slice(1) : read;
+    await phraseStore.put({ ...now, translation, inSentence: true });
+  }
 }
 
 /**
