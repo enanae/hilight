@@ -1,7 +1,7 @@
 /**
  * A word opened from Vocabulary's list (stories VT6, VT9, VT12, VT15, VT16; Context tab option C, picked 8 Dec): a sheet
  * over the list. Its top bar, on the desk tone, holds only the word in its mark, its definition and, under it, the
- * word's last practice answers as dots (R21 D: green for right, a larger hollow ring for missed, as a session draws
+ * word's last practice answers as dots (R21 D: an ink dot for right, an empty ink ring for missed, as a session draws
  * them), so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Define
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
@@ -49,6 +49,7 @@ import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
+import { PracticeDot } from '../practice/PracticeDot';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -243,8 +244,8 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
 }
 
 /**
- * The word's last practice answers, oldest first, as a session's dots draw them (R21 D, M3): green for right, a larger
- * hollow ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
+ * The word's last practice answers, oldest first, as a session's dots draw them (R21 D, M3; PracticeDot): an ink dot
+ * for right, an empty ink ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
  */
 export function PracticeDots({ word, language }: { word: string; language: string }): JSX.Element | null {
   const record = records(language)[vocabulary.levelWord(language, word)];
@@ -254,7 +255,7 @@ export function PracticeDots({ word, language }: { word: string; language: strin
   return (
     <p class="vt-word-dots practice-dots">
       {answers.map((a, i) => (
-        <i key={i} class={`practice-dot ${a === 'm' ? 'missed' : 'done'}`} aria-hidden="true" />
+        <PracticeDot key={i} state={a === 'm' ? 'missed' : 'done'} />
       ))}
       <span class="visually-hidden">
         Last {answers.length === 1 ? 'practice' : `${formatCount(answers.length)} practices`}: {formatCount(answers.length - missed)} right, {formatCount(missed)} missed

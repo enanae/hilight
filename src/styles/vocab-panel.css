@@ -1999,15 +1999,14 @@
   color: var(--text);
 }
 
-/* The word's last practice answers under its definition (R21 D, M3): a session's dots, a miss a larger ring. */
-.vt-word-dots {
-  gap: 8px;
+/* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), each in a slot
+   of its own size, on one line. */
+.vt-word-dots.practice-dots {
+  gap: 6px;
   margin: 0 0 8px;
 }
-.vt-word-dots > .practice-dot.missed {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
+.vt-word-dots.practice-dots > .practice-dot {
+  width: var(--dot-w);
 }
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {

@@ -23,6 +23,7 @@ import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
+import { PracticeDot } from './PracticeDot';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases';
 
@@ -124,9 +125,9 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                   detail: (
                     <>
                       <span class="practice-source-dots" aria-hidden="true">
-                        <i class="practice-dot missed" />
-                        <i class="practice-dot missed" />
-                        <i class="practice-dot missed" />
+                        <PracticeDot state="missed" />
+                        <PracticeDot state="missed" />
+                        <PracticeDot state="missed" />
                       </span>
                     </>
                   ),
