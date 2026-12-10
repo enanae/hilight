@@ -12,6 +12,7 @@ import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { fontSize, languageName } from '../../state';
+import { formatCount } from '../../format';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
@@ -226,7 +227,7 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabulary: (() => void) | null }) {
+function ActionRow({ actions, onVocabulary, times = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null }) {
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
@@ -266,6 +267,13 @@ function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabular
               <span class={busy ? undefined : 'word-panel-low-translate-off'}>Translating...</span>
             </span>
           </button>
+        )}
+        {/* A phrase's count in the book, worded as Vocabulary's list words a word's (Ane, 10 Dec). It fades in once
+            counted, in the room the row has free, so nothing moves under the finger. */}
+        {times !== null && (
+          <span class="word-panel-low-times hl-arrived">
+            {times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}
+          </span>
         )}
         {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
         {onFix && (
@@ -357,8 +365,10 @@ export function PhraseLowLine(props: {
   /** Opens a saved phrase in Vocabulary's Phrases; null while the phrase is not saved. */
   onVocabulary: (() => void) | null;
   onResize(): void;
+  /** How many times the phrase is in the book; null until counted, or for none. */
+  times?: number | null;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn, sentence, onVocabulary, onResize } = props;
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn, sentence, onVocabulary, onResize, times = null } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -443,8 +453,8 @@ export function PhraseLowLine(props: {
       )}
       {/* What a missing definition needs comes first, right under the line; then the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
-      {((sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary) && (
-        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize }} onVocabulary={onVocabulary} />
+      {((sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
+        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize }} onVocabulary={onVocabulary} times={times} />
       )}
     </>
   );

@@ -658,3 +658,22 @@ export async function thePagePullsOnUpToTheWholeScreenAndBackStepsDown(ctx) {
   const down = await sheet(page);
   assert.ok(Math.abs(down.height - under.height) < 2 && !down.low, `pulled down from the whole page, the stop under the word (${down.height})`);
 }
+
+export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
+  // Ane, 10 Dec: "see the count in the phrase panel while reading so i can decide whether it's worth saving it".
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'La', 2);
+  const label = await page.evaluate(() => window.__e2e.popupLabel());
+  assert.equal(label, 'Phrase: La casa');
+  const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.textContent ?? null, { message: 'the count' });
+  // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
+  const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
+  const inBook = await page.evaluate(() => {
+    const w = window.__e2e.words();
+    return w.filter((s, i) => s.textContent.toLowerCase() === 'la' && w[i + 1]?.textContent.toLowerCase() === 'casa').length;
+  });
+  assert.ok(n >= 2 && n >= inBook, `${counted} (${inBook} in this chapter)`);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band button[aria-pressed="true"]')), null, 'nothing saved');
+}

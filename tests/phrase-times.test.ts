@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { countedBefore, timesInBook } from '../src/phrases/also-seen';
+import type { SavedPhrase } from '../src/phrases/db';
+import type { Book } from '../src/types';
+
+/** A book of the given sections, each a list of blocks of text. */
+function bookOf(sections: string[][]): Book {
+  return { title: 'T', author: 'A', language: 'es', toc: [], sectionCount: sections.length, section: async () => ({ html: '' }), textBlocks: async (i: number) => sections[i] ?? [], resolve: () => null, close: () => undefined } as unknown as Book;
+}
+
+const row = (words: string[]): SavedPhrase => ({ language: 'es', id: words.join(' '), text: words.join(' '), words, translation: null, sentence: null, book: null, level: 1, saved: '' });
+
+/** A small form table: lleno and llena are one word. */
+const formOf = (word: string) => (word === 'llena' || word === 'llenas' || word === 'llenos' ? 'lleno' : word);
+
+describe('how many times a phrase is in the book (Ane, 10 Dec)', () => {
+  it('counts every place, in every section, in any form', async () => {
+    const book = bookOf([['La casa estaba llena de flores.', 'Un vaso lleno de agua.'], ['Nada.', 'Las cajas llenas de libros, y otra llena de ropa.']]);
+    expect(await timesInBook(book, 'es', row(['llena', 'de']), formOf)).toBe(4);
+  });
+
+  it('does not count the words apart', async () => {
+    const book = bookOf([['La llena luna de agosto.']]);
+    expect(await timesInBook(book, 'es', row(['llena', 'de']), formOf)).toBe(0);
+  });
+
+  it('keeps the count, so that the phrase opened again shows it at once', async () => {
+    const book = bookOf([['Sin embargo, no.', 'Y sin embargo sí.']]);
+    const phrase = row(['sin', 'embargo']);
+    expect(countedBefore(book, 'es', phrase)).toBeNull();
+    expect(await timesInBook(book, 'es', phrase, (w) => w)).toBe(2);
+    expect(countedBefore(book, 'es', phrase)).toBe(2);
+  });
+
+  it('stops when the panel closes', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    expect(await timesInBook(bookOf([['sin embargo']]), 'es', row(['sin', 'embargo']), (w) => w, controller.signal)).toBeNull();
+  });
+});
