@@ -201,6 +201,35 @@ export async function desktopAClickKeepsItsRule(ctx) {
   await page.close();
 }
 
+/** Give levels steps on with the word panel's own Next word (Ane, 10 Dec: it was "Not now"): same name, size and place across. */
+export async function phoneGiveLevelsHasTheWordPanelsNextWord(ctx) {
+  const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
+  for (const word of ['casa', 'río']) await tapTo(page, word, '1');
+  // The word panel's Next word, on a word opened from the keyboard.
+  await page.key('Tab');
+  await page.waitFor(() => document.querySelector('.panel-nav-next'), { message: 'the word panel' });
+  await page.settled({ atLeast: 300 });
+  const inPanel = await page.evaluate(() => window.__e2e.rect(document.querySelector('.panel-nav-next')));
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await page.openPlace('Sort words');
+  await page.clickButton('Sort 2 words', { partial: true });
+  await page.waitFor(() => document.querySelector('.give-levels .panel-nav-next'), { message: 'Give levels' });
+  await page.settled({ atLeast: 300 });
+  const inSort = await page.evaluate(() => {
+    const b = document.querySelector('.give-levels .panel-nav-next');
+    return { ...window.__e2e.rect(b), text: b.innerText.trim(), notNow: document.querySelector('.give-not-now') !== null };
+  });
+  assert.equal(inSort.text, 'Next word');
+  assert.equal(inSort.notNow, false, 'no Not now');
+  assert.ok(Math.abs(inSort.left - inPanel.left) <= 1 && Math.abs(inSort.width - inPanel.width) <= 1 && Math.abs(inSort.height - inPanel.height) <= 1, `as in the word panel (${JSON.stringify([inSort.left, inSort.width, inSort.height])} vs ${JSON.stringify([inPanel.left, inPanel.width, inPanel.height])})`);
+  // Next word leaves casa as it is and goes on to río.
+  await page.click(inSort.x, inSort.y);
+  await page.waitFor(() => document.querySelector('.give-count')?.textContent === '2 of 2', { message: 'the second card' });
+  assert.equal(await levelOf(page, 'casa'), '1');
+  await page.close();
+}
+
 export async function keysGiveLevelsInSort(ctx) {
   // The cards take the number keys and N (a keyboard on a tablet, or a computer).
   const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
