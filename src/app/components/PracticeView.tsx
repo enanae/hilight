@@ -56,7 +56,7 @@ import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { stripOf } from '../chapter-strip';
 import { StartChoice, type Source } from './practice/StartChoice';
-import { PhraseCard, WordCard } from './practice/StepCard';
+import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './practice/StepCard';
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { NothingSaved } from './practice/NothingSaved';
 import { definitionOf, definitionText } from '../../phrases/definition';
@@ -96,6 +96,8 @@ interface Undo {
   record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
   /** The level the answer moved the item from, to put back. */
   level?: Level;
+  /** How the card was answered, shown again when Previous goes back to it; none after a skip. */
+  given?: GivenAnswer;
 }
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
@@ -131,6 +133,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [paused, setPaused] = useState<PausedRun | null>(() => (request ? null : pausedRun(lang, now())));
   // What Previous takes back, the last answer or skip first.
   const [undos, setUndos] = useState<readonly Undo[]>([]);
+  // The answer of the card Previous went back to, shown on it until it is answered again (Ane, 10 Dec).
+  const [given, setGiven] = useState<GivenAnswer | null>(null);
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
   const lookups = useRef(new Map<string, LookupResult | null>());
@@ -569,7 +573,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   const card = item !== undefined ? cardOf(item) : null;
 
-  function grade(correct: boolean): void {
+  function grade(correct: boolean, picked?: string): void {
     if (!run || !session || item === undefined) return;
     const shownStep = card?.step ?? RECOGNISE;
     const firstSteps = new Map(run.firstSteps);
@@ -602,7 +606,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps, moved }, { run, record, ...(levelBefore !== undefined && { level: levelBefore }) });
+    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps, moved }, { run, record, given: { knew: correct, ...(picked !== undefined && { picked }) }, ...(levelBefore !== undefined && { level: levelBefore }) });
   }
 
   function skip(): void {
@@ -617,6 +621,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function toStart(): void {
     setRun(null);
     setUndos([]);
+    setGiven(null);
     setPaused(pausedRun(lang, now()));
   }
 
@@ -628,7 +633,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return id !== null ? (phraseStore.get(lang, id)?.text ?? null) : shownForm(lang, item);
   }
 
-  /** Previous: the card before, as it was before its answer or skip, and the record that answer replaced. */
+  /**
+   * Previous: the card before, with the record its answer replaced put back, shown as it was answered (Ane, 10 Dec:
+   * "what i picked should be marked"): Next gives that answer again, so nothing is counted twice.
+   */
   function back(): void {
     const last = undos.at(-1);
     if (!last) return;
@@ -639,6 +647,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const item = last.run.session.queue[0];
     if (last.level !== undefined && item !== undefined) void storeLevel(item, last.level);
     setUndos(undos.slice(0, -1));
+    setGiven(last.given ?? null);
     setRun(last.run);
   }
 
@@ -678,6 +687,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     for (const word of heldPicks.current) usePick(word);
     heldPicks.current.clear();
     setUndos([...undos, undo]);
+    setGiven(null);
     setRun(after);
     if (after.session.queue.length === 0 && after.session.answered.length > 0) practiceRoundDone();
   }
@@ -943,7 +953,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close} back={run && item !== undefined ? { label: 'Practice', onBack: toStart } : null}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>
-          <PreviousCardName.Provider value={previousName()}>{body}</PreviousCardName.Provider>
+          <PreviousCardName.Provider value={previousName()}>
+            <GivenAnswerContext.Provider value={given}>{body}</GivenAnswerContext.Provider>
+          </PreviousCardName.Provider>
         </PreviousCardAction.Provider>
       </div>
       <DefinitionsSheet />

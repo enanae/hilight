@@ -1,10 +1,12 @@
 /**
  * Previous in Practice (Ane, 10 Dec): no message line or Undo after an answer; instead a short ‹ at the start of the
  * answer band, a quarter of its width as the word panel's ‹ beside Next word, takes the reader back to the card before
- * with its answer taken back. Greyed out on the first card, it keeps its room, so the main button beside it stands in
+ * shown as it was answered: the pick outlined, the right answer filled, or the button pressed marked (Ane, 10 Dec: "what
+ * i picked should be marked"), and Next gives that answer again, so nothing counts twice. Greyed out on the first card, it keeps its room, so the main button beside it stands in
  * the same place on every card (design rule 5).
  */
 import assert from 'node:assert/strict';
+import { settle } from './lib/full-reader.mjs';
 
 /** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
 export const startsWithOldSettings = true;
@@ -39,7 +41,7 @@ async function startPractice(page, ctx) {
 
 /** The card's main button once it is there (its choices' Next, or Show), with Previous and the band beside it. */
 async function bandOfTheCard(page) {
-  await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled), .practice-show'), { message: "the card's answers" });
+  await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled), .practice-show, .practice-knew'), { message: "the card's answers" });
   return { main: await box(page, '.practice-actions .btn-primary'), previous: await box(page, '.practice-actions .practice-prev'), band: await box(page, '.practice-actions') };
 }
 
@@ -82,6 +84,7 @@ async function previousGoesBack(page) {
 
   const dotsBefore = await page.evaluate(() => [...document.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className));
   await answer(page);
+  const dotsAfter = await page.evaluate(() => [...document.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className));
   const second = await bandOfTheCard(page);
   assert.equal(await page.evaluate(() => document.querySelector('.message-line')), null, 'no message line after an answer');
   assert.equal(second.previous.disabled, false, 'Previous can go back after an answer');
@@ -96,6 +99,24 @@ async function previousGoesBack(page) {
   );
   const again = await bandOfTheCard(page);
   assert.equal(again.previous.disabled, true, 'Previous greyed out again on the first card');
+  // The card shows how it was answered (the first choice picked, or Knew it), and Next is there to go on.
+  const shown = await page.evaluate(() => {
+    const choices = [...document.querySelectorAll('.practice-choice')];
+    if (choices.length === 3) {
+      return { kind: 'pick', picked: choices.findIndex((c) => c.getAttribute('aria-pressed') === 'true'), right: choices.some((c) => c.classList.contains('right')), next: document.querySelector('.practice-next')?.disabled === false };
+    }
+    return { kind: 'recall', knew: !!document.querySelector('.practice-knew.practice-given[aria-pressed="true"]'), missed: !!document.querySelector('.practice-missed.practice-given'), answer: !!document.querySelector('.practice-answer') };
+  });
+  if (shown.kind === 'pick') assert.deepEqual(shown, { kind: 'pick', picked: 0, right: true, next: true }, 'the pick is marked and Next can go on');
+  else assert.deepEqual(shown, { kind: 'recall', knew: true, missed: false, answer: true }, 'the answer shows and Knew it is marked');
+  // Going on gives the same answer once: the dots are as they were after the first answer.
+  if (shown.kind === 'pick') await page.key('Enter');
+  else await page.clickButton('Knew it', { within: '.practice', partial: true });
+  await page.waitFor(
+    (after) => JSON.stringify([...document.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className)) === JSON.stringify(after),
+    { message: 'the dots as after the first answer' },
+    dotsAfter,
+  );
 }
 
 export async function phonePreviousGoesBackToTheCardBefore(ctx) {
@@ -194,4 +215,69 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   // On the start page Close leaves Practice.
   await page.clickButton('Close', { within: '.practice-content .frame-last' });
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Practice closed' });
+}
+
+const MORE_NOUNS = {
+  perro: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'dog', examples: [] }] }] },
+  ventana: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'window', examples: [] }] }] },
+};
+
+/**
+ * Back on a Recognise card with Previous, the card came back blank, "Pick a definition first" and Next greyed out (Ane,
+ * 10 Dec: "what i picked should be marked don't you think?"). It now comes back as it was answered: the pick outlined,
+ * the right definition filled, Next ready to go on. New nouns with canned definitions start at Recognise
+ * (practice-still.e2e.mjs).
+ */
+export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
+  const saved = Object.keys(MORE_NOUNS).map((w) => ctx.fixtures.definitions[w]);
+  Object.assign(ctx.fixtures.definitions, MORE_NOUNS);
+  try {
+    const page = await ctx.newPage({ newReaderDefaults: true, gestures: 'ring' });
+    await page.goto(ctx.appUrl);
+    if (process.env.E2E_SHOTS) {
+      await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+      await page.reload();
+    }
+    await page.openBook(ctx.books.spanish);
+    for (const word of ['casa', 'perro', 'ventana']) {
+      const rect = await page.wordRect(word, 0, { scroll: true });
+      await page.click(rect.x, rect.y);
+      await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
+    }
+    await page.escapeOut();
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+    await page.openPlace('Practice');
+    await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+    await page.clickButton('Words due today', { within: '.practice', partial: true });
+    await page.clickButton('Start with', { within: '.practice', partial: true });
+    await page.waitFor(() => document.querySelectorAll('.practice-choice:not(:disabled)').length === 3, { message: 'a Recognise card' });
+    // The first choice picked, right or wrong.
+    const texts = await page.evaluate(() => [...document.querySelectorAll('.practice-choice .practice-choice-text')].map((t) => t.textContent));
+    await page.key('1');
+    await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'picked' });
+    const answered = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].map((c) => c.className.replace('practice-choice', '').trim()));
+    await shot(page, 'recognise-answered');
+    await page.key('Enter');
+    await page.waitFor((before) => JSON.stringify([...document.querySelectorAll('.practice-choice .practice-choice-text')].map((t) => t.textContent)) !== JSON.stringify(before) || !document.querySelector('.practice-choice'), { message: 'the next card' }, texts);
+    await page.clickButton('Previous card', { within: '.practice' });
+    await page.waitFor((t) => JSON.stringify([...document.querySelectorAll('.practice-choice .practice-choice-text')].map((x) => x.textContent)) === JSON.stringify(t), { message: 'the Recognise card again' }, texts);
+    await settle(page);
+    await shot(page, 'recognise-after-previous');
+    const back = await page.evaluate(() => ({
+      classes: [...document.querySelectorAll('.practice-choice')].map((c) => c.className.replace('practice-choice', '').trim()),
+      pressed: [...document.querySelectorAll('.practice-choice')].map((c) => c.getAttribute('aria-pressed')),
+      reason: document.querySelector('.reason-line')?.textContent.trim() ?? '',
+      next: document.querySelector('.practice-next')?.disabled,
+    }));
+    assert.deepEqual(back.classes, answered, 'the pick and the right answer are marked as they were');
+    assert.equal(back.pressed[0], 'true', 'the first choice shows as picked');
+    assert.equal(back.reason, '', 'no "Pick a definition first"');
+    assert.equal(back.next, false, 'Next can go on');
+  } finally {
+    Object.keys(MORE_NOUNS).forEach((w, i) => {
+      if (saved[i] === undefined) delete ctx.fixtures.definitions[w];
+      else ctx.fixtures.definitions[w] = saved[i];
+    });
+  }
 }

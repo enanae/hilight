@@ -3,7 +3,7 @@
 // drops the right word into the blank with the tick, strikes a wrong pick, and the book beside is blurred meanwhile.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WordCard } from '../src/app/components/practice/StepCard';
+import { GivenAnswerContext, WordCard } from '../src/app/components/practice/StepCard';
 import { practiceAnswerHidden } from '../src/app/state';
 import { CHOOSE, PRODUCE, type Step } from '../src/practice/steps';
 import type { LookupResult } from '../src/types';
@@ -17,8 +17,9 @@ afterEach(() => {
 const found: LookupResult = { ok: true, entry: { word: 'hablar', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to speak' }] } };
 const CARD: ChooseCard = { sentence: 'Su hermano Tomás hablaba poco.', answer: 'hablaba', others: ['vivía', 'miraba'] };
 
-function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCard | null = CARD, step: Step = CHOOSE) {
+function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCard | null = CARD, step: Step = CHOOSE, given: { knew: boolean; picked?: string } | null = null) {
   render(
+    <GivenAnswerContext.Provider value={given}>
     <WordCard
       lang="es"
       word="hablar"
@@ -36,7 +37,8 @@ function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCar
       onSkip={() => {}}
       onRetry={() => {}}
         onPickDefinition={() => {}}
-    />,
+    />
+    </GivenAnswerContext.Provider>,
   );
 }
 
@@ -74,7 +76,20 @@ describe('the Choose card', () => {
     expect(choices()[1]!.textContent).not.toContain('✓');
     expect(choices()[1]!.textContent).toContain('(right)');
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
-    expect(onAnswer).toHaveBeenCalledWith(true);
+    expect(onAnswer).toHaveBeenCalledWith(true, 'hablaba');
+  });
+
+  it('back on the card with Previous, shows the pick made before and the right word, and Next gives the same answer (Ane, 10 Dec)', async () => {
+    const onAnswer = vi.fn();
+    choose(onAnswer, CARD, CHOOSE, { knew: false, picked: 'vivía' });
+    expect(choices()[0]!.classList.contains('wrong')).toBe(true);
+    expect(choices()[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(choices()[1]!.classList.contains('right')).toBe(true);
+    expect(sentence().querySelector('.practice-mark')?.textContent).toBe('hablaba');
+    // The pick stays: another choice is greyed out, not picked.
+    expect(choices()[2]!.disabled).toBe(true);
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
+    expect(onAnswer).toHaveBeenCalledWith(false, 'vivía');
   });
 
   it('strikes a wrong pick through, still shows the right one, and grades it wrong (F3)', async () => {
@@ -86,7 +101,7 @@ describe('the Choose card', () => {
     expect(choices()[1]!.classList.contains('right')).toBe(true);
     expect(sentence().querySelector('.practice-mark')?.textContent).toBe('hablaba');
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
-    expect(onAnswer).toHaveBeenCalledWith(false);
+    expect(onAnswer).toHaveBeenCalledWith(false, 'vivía');
   });
 
   it('blurs the book beside Practice until a word is picked (F1)', async () => {
