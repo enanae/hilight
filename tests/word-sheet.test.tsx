@@ -167,8 +167,8 @@ describe('the last row', () => {
   it('holds Back to list alone: no stepping to the words before and after it in the list', () => {
     const onBack = vi.fn();
     sheet({ book: null, onBack });
-    // The line under the "Aa" samples names the level and says whose it is (iPhone-native round, Row 3).
-    expect(document.querySelector('.level-band-chosen')?.textContent).toBe('Unknown · your level for this word');
+    // No line under the "Aa" samples: the chosen cell shows the level (Ane, 10 Dec, as on the low panel).
+    expect(document.querySelector('.level-band-chosen')).toBeNull();
     expect(screen.queryByRole('button', { name: /^(Previous|Next) word/ })).toBeNull();
     expect([...document.querySelectorAll('.vt-word-nav button')].map((b) => b.textContent)).toEqual(['Back to list']);
     fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));

@@ -88,14 +88,17 @@ export function LevelRow({
   label,
   level,
   onChoose,
-  caption,
+  named = false,
   keys = false,
 }: {
   label: string;
   level: Level | null;
   onChoose(level: Level): void;
-  /** Said after the chosen level's name: "your level for this word". */
-  caption?: string;
+  /**
+   * A line under the row names the chosen level: only where nothing else shows it (choosing for several words). On a
+   * word's or a phrase's page the chosen cell shows it, so the line is left out (Ane, 10 Dec, as on the low panel).
+   */
+  named?: boolean;
   /** The digit keys set the level here (a word's page in Vocabulary): each cell shows its digit, as in the word panel. */
   keys?: boolean;
 }): JSX.Element {
@@ -123,10 +126,11 @@ export function LevelRow({
           </button>
         ))}
       </div>
-      <p class="level-band-chosen" aria-hidden="true">
-        {chosen ? <b>{chosen.name}</b> : '\u00a0'}
-        {chosen && caption && ` · ${caption}`}
-      </p>
+      {named && (
+        <p class="level-band-chosen" aria-hidden="true">
+          {chosen ? <b>{chosen.name}</b> : '\u00a0'}
+        </p>
+      )}
     </div>
   );
 }
