@@ -47,6 +47,7 @@ import { useMoreBelow } from './word-panel/use-more-below';
 import { FormsView } from './word-panel/FormsView';
 import { NoteButton, NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
 import { fixStep, keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
@@ -1018,7 +1019,7 @@ function whyNoLevel(word: string): string | null {
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const senses = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
   if (fitted >= 0) return { senses, here: fitted };
@@ -1070,6 +1071,14 @@ function WordPanelBody(props: {
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
   const { senses, here } = panelSenses(popup, result, around);
+  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts).
+  const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, senses[here] ?? null) ?? popup.word) : null;
+  const vocabularyNow = vocabularyVersion.value;
+  useEffect(() => {
+    void vocabularyNow;
+    followHere(lang, span, chosen);
+  }, [lang, span, chosen, vocabularyNow]);
+  useEffect(() => () => followHere(lang, null, null), [lang]);
   const machine = result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
@@ -1389,7 +1398,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
     // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,
     // as on the page, a practice card and the word list.
     <div class="hl-popup-word book-lang" lang={language.value} dir="auto">
-      <LevelMark level={vocabulary.level(language.value, popup.word)}>
+      <LevelMark level={levelHere(language.value, popup.word)}>
         <span id={POPUP_NAME_ID}>{shown}</span>
       </LevelMark>
       {hanja && popup.printed === undefined && <span class="word-panel-low-hanja">({hanja})</span>}

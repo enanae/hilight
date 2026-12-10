@@ -121,6 +121,8 @@ export function createLevelPainter(options: {
       const levelsByWord = new Map(changed.filter((word) => spansByWord.has(word)).map((word) => [word, String(levelOf(word))]));
       const targets: HTMLElement[] = [];
       const add = (span: HTMLElement) => {
+        // The word in focus follows another word here (src/app/context-word.ts), which paints it.
+        if (span.dataset.follows !== undefined) return;
         const level = levelsByWord.get(span.dataset.word ?? '');
         if (level !== undefined && span.dataset.level !== level) targets.push(span);
       };
