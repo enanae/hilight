@@ -11,6 +11,7 @@ import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinition, getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
+import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
@@ -82,8 +83,9 @@ export async function cachedEntry(language: string, word: string, source: string
     const stored = await storedEntry(language, word, source);
     if (!stored || namesPhraseAsLemma(stored.entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
-    // letter names go last and lines that only point to the words go, in entries kept before they did.
-    const read = withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry)));
+    // letter names go last and lines that only point to the words go, in entries kept before they did; the dictionary
+    // form the table of forms takes the word for is its lemma (usual-lemma.ts: rocas, kept as a form of roco).
+    const read = withUsualLemma(language, withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry))));
     if (stored.earlier) earlierShape.add(read);
     return read;
   } catch {

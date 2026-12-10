@@ -14,6 +14,7 @@ import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
+import { withUsualLemma } from './usual-lemma';
 import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
@@ -262,7 +263,7 @@ function formLookup(
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
     const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
-    return entry ? { ok: true, entry: await chineseInCommonReadingOrder(language, entry) } : { ok: false, reason: 'not-found' };
+    return entry ? { ok: true, entry: await chineseInCommonReadingOrder(language, withUsualLemma(language, entry)) } : { ok: false, reason: 'not-found' };
   };
 }
 
@@ -406,7 +407,7 @@ async function searchLookup(language: string, word: string, limit: Limit, signal
   const answer = await fetchBySearch(language, word, { signal, limit });
   if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
   const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language), language) : null;
-  return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
+  return entry ? { ok: true, entry: { ...withUsualLemma(language, entry), via: 'search' } } : { ok: false, reason: 'not-found' };
 }
 
 /** Whether a line of the entry is a verb's: its own meaning or a form of one. */
