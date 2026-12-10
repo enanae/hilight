@@ -429,6 +429,10 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
+  // A Produce card still looked up waits as a Produce card: the definition's place held, the sentence with its gap, and
+  // Show the word where it will be. It fell through to Remember's card, which showed the word it asks for and then
+  // turned into Produce under the reader's eyes (Ane, 10 Dec).
+  if (step === PRODUCE && result === null) return <ProduceWaiting sentence={inSentence(true)}>{label}</ProduceWaiting>;
   if (step === PRODUCE && result?.ok) {
     // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
@@ -497,6 +501,30 @@ function useWordNote(lang: string, word: string): string | null {
  * A Choose card while its sentence and words are looked for: a grey sentence with the gap already in it, and the
  * meaning under it once known; the book beside it already blurred.
  */
+/** A Produce card whose definition is on its way: nothing of the word it asks for shows, and Show the word waits. */
+function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; children: ComponentChildren }): JSX.Element {
+  useHidesAnswer(true);
+  return (
+    <>
+      <div class="practice-card">
+        {children}
+        <div class="practice-meaning-row">
+          <p class="practice-meaning hl-placeholder">
+            <span class="visually-hidden">Looking up…</span>
+            <span class="hl-ph-line" aria-hidden="true" style={{ width: '60%' }} />
+          </p>
+        </div>
+        {sentence}
+      </div>
+      <div class="practice-actions">
+        <button type="button" class="btn-primary practice-show" disabled>
+          Show the word
+        </button>
+      </div>
+    </>
+  );
+}
+
 function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
   return (
