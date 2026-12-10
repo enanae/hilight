@@ -242,6 +242,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
       assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
       assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
       assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+      // Closed before the next word: a definition under its word makes the panel taller, over the next word on a small phone.
+      await page.clickButton('Close', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
     }
   }
 }
