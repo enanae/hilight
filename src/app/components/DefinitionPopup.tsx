@@ -35,7 +35,7 @@ import { useViewportChange } from './word-panel/use-viewport-change';
 import { focusedElement, usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { useMoreBelow } from './word-panel/use-more-below';
-import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { entryOf, hereIndex, isOwnMeaning, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
 import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
@@ -914,8 +914,10 @@ function WordPanelBody(props: {
   const translations = useSentenceTranslations(around, lang);
   usePronominalLookup(around, lang, entry);
   const { senses, here } = panelSenses(popup, result, around);
-  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts).
-  const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, senses[here] ?? null) ?? popup.word) : null;
+  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
+  // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar).
+  const shown = senses[here] ?? null;
+  const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, shown) ?? (isOwnMeaning(entry, shown) ? popup.word : null)) : null;
   const vocabularyNow = vocabularyVersion.value;
   useEffect(() => {
     void vocabularyNow;
