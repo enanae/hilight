@@ -396,6 +396,34 @@ export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
 }
 
+export async function aNounHasItsArticleFromTheFirstFrame(ctx) {
+  // Ane, 10 Dec: "for nouns there's a lag before the article is added". The form tables on the device know a noun's
+  // gender, so its article stands before it from the first frame the word is drawn, and the word never moves.
+  const page = await ctx.newPage({ formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => performance.getEntriesByType('resource').some((r) => r.name.includes('paradigms.es')), { message: 'the Spanish tables are fetched ahead', timeout: 15000 });
+  await wait(page, 1500);
+  await page.evaluate(() => {
+    window.__frames = [];
+    const look = () => {
+      const word = window.__e2e.popup()?.querySelector('.word-panel-low-word');
+      if (word) {
+        const article = window.__e2e.popup().querySelector('.word-panel-low-article');
+        window.__frames.push({ left: Math.round(word.getBoundingClientRect().left), article: article?.textContent ?? null });
+      }
+      if (window.__frames.length < 90) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await tapWord(page, 'casa', 0);
+  await wait(page, 1200);
+  const frames = await page.evaluate(() => window.__frames);
+  assert.ok(frames.length > 10, `the line was drawn (${frames.length} frames)`);
+  assert.deepEqual([...new Set(frames.map((f) => f.article))], ['la'], 'la before casa in every frame');
+  assert.equal(new Set(frames.map((f) => f.left)).size, 1, `the word never moves (${[...new Set(frames.map((f) => f.left))].join(', ')})`);
+}
+
 export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx) {
   // Word panel round (WP9): back low from the page, the panel stays until the reader reads on; then it closes and a
   // thin ring stays on the word until the next tap.

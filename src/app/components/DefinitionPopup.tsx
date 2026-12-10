@@ -1144,7 +1144,9 @@ function WordPanelBody(props: {
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
   const lowSense = low ? (senses[here] ?? null) : null;
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
-  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null);
+  // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
+  const lowGuess = low && !result?.ok ? (lowBase ?? popup.lookup ?? popup.word) : null;
+  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
   const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
