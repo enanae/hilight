@@ -25,10 +25,9 @@ const sheet = (page) =>
       top: r.top,
       height: r.height,
       bottom: r.bottom,
-      // The line that names the chosen level (Ane, 6 Dec, Row 3: it took the key's place): at the end of the button row
-      // in a word's low sheet since the focus group of 9 Dec, under the level row elsewhere.
+      // A line naming the chosen level: none since 10 Dec (Ane), the level row shows it.
       key: (() => {
-        const named = [...popup.querySelectorAll('.word-panel-low-level, .level-band-chosen')].find((el) => el.getClientRects().length > 0);
+        const named = [...popup.querySelectorAll('.level-band-chosen')].find((el) => el.getClientRects().length > 0);
         return named ? named.getBoundingClientRect().height : 0;
       })(),
       low: popup.querySelector('.word-panel-low') !== null,
@@ -37,24 +36,20 @@ const sheet = (page) =>
       lineBox: rect(popup.querySelector('.word-panel-low-word') ?? popup.querySelector('.word-panel-low')),
       tabs: popup.querySelector('[role="tablist"]') !== null,
       show: rect(popup.querySelector('.word-panel-low-show')),
-      // Where a finger takes the sheet: its handle, or the top of the low sheet, which has none (Ane, 10 Dec).
-      handle: rect(popup.querySelector('.hl-popup-handle')) ?? { x: r.left + r.width / 2, y: r.top + 10, width: 0, height: 0 },
+      // Where a finger takes the sheet: its top edge (no handle since 10 Dec).
+      handle: { x: r.left + r.width / 2, y: r.top + 10, width: 0, height: 0 },
       // The row of level buttons: the line naming the chosen level moves around it (focus group, 9 Dec).
       levels: rect(popup.querySelector('.level-band-row')),
       back: rect(popup.querySelector('[aria-label="Previous word"]')),
       next: rect(popup.querySelector('[aria-label="Next word"]')),
       close: rect(popup.querySelector('.panel-nav-close')),
-      toBook: rect(popup.querySelector('.panel-nav-to-book')),
       word: popup.querySelector('#popup-name, .word-panel-low-word, .hl-popup-word')?.textContent ?? null,
       state: popup.querySelector('.panel-message-line')?.textContent ?? null,
     };
   });
 
 /** A finger down at (x, y), moved by `dy` in steps, and lifted. */
-/**
- * A slow pull up from the low panel that passes the middle between it and the page, where the sheet settles at the page.
- * 260 px since the focus group of 9 Dec, when the low panel became as tall as its content (223 px for casa, 278 before).
- */
+/** A slow pull up, as far as the middle of the screen. */
 const PAST_THE_MIDDLE = 260;
 
 async function drag(page, x, y, dy, steps = 16) {
@@ -113,55 +108,57 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
 
-export async function theLevelsAndCloseSitWhereTheyDoInTheWholePanel(ctx) {
-  // Word panel round (WP7): the low panel grows into the page; the levels stay put and Back to the book takes Close's place.
+export async function aTapOnTheLineOpensNothing(ctx) {
+  // Ane, 10 Dec: the low panel is the only word panel. A tap on its line keeps it as it is; Open in Vocabulary is the
+  // way to the rest.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await page.click(low.lineBox.x, low.lineBox.y);
   await wait(page, 700);
-  const full = await sheet(page);
-  assert.equal(full.low, false, 'a tap on the line opens the page');
-  assert.ok(full.tabs, 'with its tabs');
-  assert.ok(full.height > low.height + 100, `taller (${low.height} → ${full.height})`);
-  samePlace(low.levels, full.levels, 'the levels');
-  assert.ok(full.toBook, 'Back to the book');
-  assert.ok(Math.abs(full.toBook.y - low.close.y) <= 1, `Back to the book where Close was (${low.close.y} → ${full.toBook.y})`);
-  // Since the ergonomics round (9 Dec) the page keeps ‹ and Next word above Back to the book, where the low panel has them.
-  samePlace(low.back, full.back, '‹');
-  samePlace(low.next, full.next, 'Next word');
+  const after = await sheet(page);
+  assert.ok(after.low, 'still low');
+  assert.equal(after.tabs, false, 'no tabs');
+  near(after.height, low.height, 'the same height');
+  samePlace(low.levels, after.levels, 'the levels');
 }
 
-export async function aDragUpGivesThePageAndDownGoesBackLowThenCloses(ctx) {
-  // Word panel round (WP7): a drag up grows the low panel into the page; down goes low again, then closes.
+/** Fix is a step of its own (Ane, 10 Dec): "‹ Back" and Close where ‹ and Close were, and Back goes back low. */
+export async function fixIsAStepThatGoesBackToTheLowPanel(ctx) {
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') != null, { message: 'the Fix step' });
+  await wait(page, 700);
+  const fix = await sheet(page);
+  assert.equal(fix.low, false, 'the Fix step in the low line\'s place');
+  assert.equal(fix.levels, null, 'no levels in the Fix step');
+  samePlace(low.close, fix.close, 'Close');
+  await page.clickButton('Back to the word', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'back low' });
+  await wait(page, 500);
+  const back = await sheet(page);
+  samePlace(low.levels, back.levels, 'the levels back where they were');
+  near(back.height, low.height, 'the same height as before');
+}
+
+export async function aDragUpStaysLowAndADragDownCloses(ctx) {
+  // Ane, 10 Dec: the low panel cannot be pulled up; it has no handle (an iPhone sheet of one size has none). Pulled
+  // down it closes.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  const full = await sheet(page);
-  assert.equal(full.low, false, 'dragged up, the page');
-  samePlace(low.levels, full.levels, 'the levels after the drag');
-  await drag(page, full.handle.x, full.handle.y, full.height - low.height);
-  const back = await sheet(page);
-  assert.ok(back.low, 'dragged down from the page, low again');
-  samePlace(low.levels, back.levels, 'the levels back low');
-  await drag(page, back.handle.x, back.handle.y, back.height * 0.8);
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'dragged down from low, the sheet closes' });
+  const up = await sheet(page);
+  assert.ok(up.low, 'dragged up: still low');
+  near(up.height, low.height, 'the same height');
+  samePlace(low.levels, up.levels, 'the levels after the drag');
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle')), null, 'no handle');
+  await drag(page, up.handle.x, up.handle.y, up.height * 0.8);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'dragged down, the sheet closes' });
 }
 
 export async function eachWordOpensLow(ctx) {
-  // Ane, 4 Dec: Next takes the panel back low. Since the word panel round (WP9), Back to the book shrinks the page back
-  // to the low panel on the same word, and the next word opens low from there.
   const page = await openCasa(ctx);
   const low = await sheet(page);
-  await page.click(low.lineBox.x, low.lineBox.y);
-  await wait(page, 700);
-  const full = await sheet(page);
-  assert.equal(full.low, false, 'a tap on the line opens the page');
-  await page.click(full.toBook.x, full.toBook.y);
-  await wait(page, 700);
-  const back = await sheet(page);
-  assert.ok(back.low, 'Back to the book: low again');
-  assert.equal(back.line, low.line, 'on the same word');
-  near(back.levels.y, low.levels.y, 'the levels are where they were');
   await page.click(low.next.x, low.next.y);
   await wait(page, 500);
   const next = await sheet(page);
@@ -245,7 +242,8 @@ export async function theLeftHandSwapsTheArrows(ctx) {
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-reading-hand')), 'left', 'kept');
 }
 
-export async function theDesktopCardIsUnchanged(ctx) {
+export async function theDesktopCardShowsTheLowPanel(ctx) {
+  // Ane, 10 Dec ("Yes, same panel everywhere"): the laptop's card beside the word holds the low panel too.
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -253,14 +251,14 @@ export async function theDesktopCardIsUnchanged(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card' });
   const s = await sheet(page);
-  assert.equal(s.low, false, 'no low line on a desktop card');
-  assert.ok(s.tabs, 'its tabs');
+  assert.ok(s.low, 'the low line on a desktop card');
+  assert.equal(s.tabs, false, 'no tabs');
+  assert.match(s.line, /casa/);
 }
 
-/** A quick flick up from the line or the handle settles at the whole panel, never stuck between (Ane, 4 Dec). */
-export async function aQuickFlickUpSettlesAtTheWholePanel(ctx) {
+export async function aQuickFlickUpKeepsThePanelLow(ctx) {
+  // A quick flick up from the line or the top edge leaves the panel as it was, never stuck between (Ane, 4 Dec).
   for (const from of ['lineBox', 'handle']) {
-    // 'handle': the top of the low sheet, where a handle was until 10 Dec.
     const page = await openCasa(ctx);
     const low = await sheet(page);
     const start = low[from];
@@ -274,9 +272,8 @@ export async function aQuickFlickUpSettlesAtTheWholePanel(ctx) {
     const after = await sheet(page);
     const dragged = await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-dragged'));
     assert.equal(dragged, false, `from the ${from}: the drag has ended`);
-    assert.ok(after.tabs, `from the ${from}: the whole panel`);
-    const head = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-head')));
-    assert.ok(head.y - head.height / 2 >= after.top + 20, `from the ${from}: the heading is below the handle, not cut (${head.y}, ${after.top})`);
+    assert.ok(after.low, `from the ${from}: still low`);
+    near(after.height, low.height, `from the ${from}: the same height`);
     samePlace(low.levels, after.levels, `from the ${from}: the levels`);
     await page.close();
   }
@@ -310,7 +307,7 @@ async function selectPhrase(page, from, count, nth = 0) {
 }
 
 export async function aPhraseOpensLowToo(ctx) {
-  // Ane, 4 Dec: the low panel, its pull up and its quick flick are for phrases as for words.
+  // Ane, 4 Dec: the low panel is for phrases as for words; since 10 Dec it is the phrase's only panel.
   const page = await openCasa(ctx);
   const word = await sheet(page);
   await page.click(word.close.x, word.close.y);
@@ -325,26 +322,8 @@ export async function aPhraseOpensLowToo(ctx) {
   samePlace(word.close, low.close, 'Close where a word has it');
   await page.click(low.lineBox.x, low.lineBox.y);
   await wait(page, 700);
-  const full = await sheet(page);
-  assert.ok(full.tabs && !full.low, 'a tap on the line opens the whole phrase panel');
-  samePlace(low.levels, full.levels, 'the levels in the whole panel');
-  // A quick flick up from the line of another phrase: the whole panel, not stuck partway.
-  await page.click(full.close.x, full.close.y);
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
-  await selectPhrase(page, 'Marta', 3, 1);
-  const second = await sheet(page);
-  assert.ok(second.low, 'a new phrase opens low again');
-  const start = second.lineBox;
-  await page.touch('touchStart', [{ x: start.x, y: start.y }]);
-  for (let i = 1; i <= 4; i++) {
-    await page.touch('touchMove', [{ x: start.x, y: start.y - 60 * i }]);
-    await wait(page, 8);
-  }
-  await page.touch('touchEnd', []);
-  await wait(page, 900);
-  const flicked = await sheet(page);
-  assert.ok(flicked.tabs, 'flicked up: the whole phrase panel');
-  assert.equal(await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-dragged')), false, 'the drag has ended');
+  const tapped = await sheet(page);
+  assert.ok(tapped.low && !tapped.tabs, 'a tap on the line keeps it low');
 }
 
 export async function aPhraseMarkedLowStaysLow(ctx) {
@@ -371,19 +350,15 @@ export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
   await page.evaluate(() => (window.__e2e.popup().querySelector('.word-panel-low').__pressed = true));
   await page.touch('touchStart', [{ x: low.lineBox.x, y: low.lineBox.y }]);
   for (let i = 1; i <= 10; i++) {
-    await page.touch('touchMove', [{ x: low.lineBox.x, y: low.lineBox.y - (PAST_THE_MIDDLE / 10) * i }]);
+    await page.touch('touchMove', [{ x: low.lineBox.x, y: low.lineBox.y + 8 * i }]);
     await wait(page, 16);
   }
-  const during = await page.evaluate(() => {
-    const p = window.__e2e.popup();
-    return { same: p.querySelector('.word-panel-low')?.__pressed === true, height: p.getBoundingClientRect().height };
-  });
-  assert.ok(during.same, 'the line the finger went down on is still there');
-  assert.ok(during.height > low.height + 100, `the sheet follows the finger (${low.height} → ${during.height})`);
+  const during = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low')?.__pressed === true);
+  assert.ok(during, 'the line the finger went down on is still there');
   await page.touch('touchEnd', []);
   await wait(page, 900);
   const after = await sheet(page);
-  assert.ok(after.tabs && !after.low, 'let go: the whole panel');
+  assert.ok(after.low, 'let go after a short pull: low again');
   samePlace(low.levels, after.levels, 'the levels');
 }
 
@@ -396,50 +371,9 @@ export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
 }
 
-export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx) {
-  // Word panel round (WP9): back low from the page, the panel stays until the reader reads on; then it closes and a
-  // thin ring stays on the word until the next tap.
+export async function openInVocabularyOpensTheWordPageWithItsFamily(ctx) {
+  // Ane, 10 Dec: everything the old pulled-up panel held is on the word's page in Vocabulary.
   const page = await openCasa(ctx);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  const full = await sheet(page);
-  assert.equal(full.low, false, 'dragged up, the page');
-  await page.click(full.toBook.x, full.toBook.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'Back to the book, low again' });
-  await wait(page, 500);
-  assert.equal(await page.evaluate(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') ?? null), null, 'no ring while the panel is open');
-  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, innerHeight));
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'reading on past the word closes the panel' });
-  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') != null, { message: 'the word keeps a ring' });
-  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, -innerHeight));
-  await wait(page, 300);
-  const word = await page.wordRect('casa', 0);
-  await page.click(word.x + 200, word.y + 200);
-  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') == null, { message: 'the next tap takes the ring away' });
-}
-
-export async function theFullPanelHasTheTabsUsedWhileReading(ctx) {
-  // Word panel tabs round (9 Dec): the full panel's tabs are what a reader uses while reading, Context, Define and
-  // Forms; Context ends with Translate the sentence and Add a note, and nothing in it is cut off. Every sentence with the
-  // word and its family are on the word's page in Vocabulary, which the head's Open in Vocabulary opens.
-  const page = await openCasa(ctx);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sentence-actions') != null, { message: 'Context with its buttons' });
-  const seen = await page.evaluate(() => {
-    const popup = window.__e2e.popup();
-    const body = popup.querySelector('.hl-popup-body');
-    return {
-      tabs: [...popup.querySelectorAll('[role="tab"]')].map((t) => t.dataset.label),
-      buttons: [...popup.querySelectorAll('.here-sentence-actions > button')].map((b) => b.textContent.trim()),
-      sentences: popup.querySelector('.word-page-sentences') !== null,
-      cut: body.scrollHeight - body.clientHeight,
-    };
-  });
-  assert.deepEqual(seen.tabs, ['Context', 'Define', 'Forms']);
-  assert.deepEqual(seen.buttons, ['Translate the sentence', 'Add a note']);
-  assert.equal(seen.sentences, false, 'no list of every sentence in the panel');
-  assert.ok(seen.cut <= 1, `Context shows whole: ${seen.cut} px cut`);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary, with its family' });
 }
@@ -481,8 +415,8 @@ export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
 }
 
 export async function theFamilyTabStartsWithTheWordsParts(ctx) {
-  // Word parts round (WP3, combined check W1): the parts sit at the top of the Family tab as a pick-one row; choosing
-  // one grows the family below from it, and the word itself is left out of that family.
+  // Word parts round (WP3, combined check W1): the parts sit at the top of the word page's Family tab as a pick-one row;
+  // choosing one grows the family below from it, and the word itself is left out of that family.
   const page = await ctx.newPage();
   page.answerWith('/hilight/families/es.json.gz', {
     format: 1,
@@ -504,88 +438,22 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa', 0);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  // The parts button at the end of Context opens the family, which starts on those parts (no Family tab since 9 Dec).
-  await page.clickButton('The parts of casa', { within: '.hl-popup', partial: true, reveal: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the parts above the tree' });
-  const relatives = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
+  // The family is on the word's page in Vocabulary (Ane, 10 Dec: the panel has no Family since 9 Dec, nor a page of its own).
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel [role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page' });
+  await page.clickButton('Family', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts') != null, { message: 'the parts above the tree' });
+  const relatives = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
   assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
   const sa = await page.evaluate(() => {
-    const cell = [...window.__e2e.popup().querySelectorAll('.vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
+    const cell = [...document.querySelectorAll('#vocab-panel .vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
     cell.scrollIntoView({ block: 'center' });
     const box = cell.getBoundingClientRect();
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   });
   await page.click(sa.x, sa.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
   assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
-}
-
-export async function contextPointsToTheWordsPartsOnFamily(ctx) {
-  // Root cause 5 of the parts walkthrough (Ane, 9 Dec: the page keeps opening on Context): Context starts with one
-  // button showing the parts, which opens the Family tab on them.
-  const page = await ctx.newPage();
-  page.answerWith('/hilight/families/es.json.gz', {
-    format: 1,
-    kind: 'roots',
-    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
-    families: { casa: ['casar'] },
-    roots: { casar: 'casa' },
-    stems: {},
-    affixes: {},
-  });
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await tapWord(page, 'casa', 0);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
-  if (process.env.SHOT_DIR) await page.screenshot(`${process.env.SHOT_DIR}/family-pointer.png`);
-  const pointer = await page.evaluate(() => {
-    const button = window.__e2e.popup().querySelector('.family-pointer');
-    const box = button.getBoundingClientRect();
-    return { text: button.textContent, x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  });
-  assert.equal(pointer.text, 'ca + sa');
-  await page.click(pointer.x, pointer.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the Family tab with the parts' });
-}
-
-export async function aRelativeOpenedFromTheWordPanelGoesBackToTheWord(ctx) {
-  // Ane, 10 Dec: a word opened from the family of the word studied in the word panel goes back to that word, on its
-  // Family tab, before it goes back to the book.
-  const page = await ctx.newPage();
-  page.answerWith('/hilight/families/es.json.gz', {
-    format: 1,
-    kind: 'roots',
-    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
-    families: { casa: ['casar'] },
-    roots: { casar: 'casa' },
-    stems: {},
-    affixes: {},
-  });
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await tapWord(page, 'casa', 0);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
-  await page.evaluate(() => window.__e2e.popup().querySelector('.family-pointer').click());
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tree-relatives .vb-node') != null, { message: 'the family tree' });
-  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node')].find((n) => n.textContent.includes('casar')).click());
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tp-open') != null, { message: 'Open entry' });
-  await page.evaluate(() => window.__e2e.popup().querySelector('.vb-tp-open').click());
-  const shown = () =>
-    page.evaluate(() => {
-      const sheet = document.querySelector('.vocab-panel .vt-word');
-      return sheet && { word: sheet.getAttribute('aria-label'), tab: sheet.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim(), back: sheet.querySelector('.vt-word-back')?.textContent.trim() };
-    });
-  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casar', { message: "casar's page in Vocabulary" });
-  assert.equal((await shown()).back, 'Back to casa', 'Back names the word studied');
-  await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').click());
-  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
-  assert.deepEqual(await shown(), { word: 'casa', tab: 'Family', back: 'Back to the book' }, 'back on casa, on its Family tab');
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
@@ -619,44 +487,6 @@ export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), before, 'the book stays still');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popupLabel?.() === 'Definition of casa' || window.__e2e.popup()?.textContent.includes('house'), { message: 'back on casa, its card open' });
-}
-
-export async function thePagePullsOnUpToTheWholeScreenAndBackStepsDown(ctx) {
-  // Ane, 8 Dec: "the word pane cannot be pulled up to fill the whole screen". The page stops first under the word's
-  // line; a further pull takes it up to the whole room between the bars, and the back gesture or a pull down comes
-  // back one stop at a time.
-  const page = await ctx.newPage();
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await tapWord(page, 'casa', 4);
-  const low = await sheet(page);
-  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  const under = await sheet(page);
-  assert.equal(under.low, false, 'dragged up, the page');
-  const word = await page.wordRect('casa', 4);
-  assert.ok(word.y < under.top, `the page stops under the word's line (word ${word.y}, page top ${under.top})`);
-  await drag(page, under.handle.x, under.handle.y, -400);
-  const whole = await sheet(page);
-  assert.ok(whole.height > under.height + 40, `pulled on, the page grows past the word (${under.height} -> ${whole.height})`);
-  // The book's name keeps its bar (as Vocabulary's own page does on a phone); the page takes everything under it.
-  assert.ok(whole.top <= 48, `the page takes the whole room below the book's name (top ${whole.top})`);
-  assert.ok(await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-sheet-full')), 'the whole page is marked as such');
-  samePlace(under.levels, whole.levels, 'the levels stay put at the whole page');
-  await page.evaluate(() => history.back());
-  await wait(page, 700);
-  const stepped = await sheet(page);
-  assert.equal(stepped.low, false, 'one step back: still the page');
-  assert.ok(Math.abs(stepped.height - under.height) < 2, `one step back: the stop under the word's line (${stepped.height} vs ${under.height})`);
-  await page.evaluate(() => history.back());
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'a second step back: low' });
-  // A pull down from the whole page comes back to the stop under the word.
-  const again = await sheet(page);
-  await drag(page, again.handle.x, again.handle.y, -1200);
-  const top = await sheet(page);
-  assert.ok(top.height > under.height + 40, `a long pull from low goes on to the whole page (${top.height})`);
-  await drag(page, top.handle.x, top.handle.y, (top.height - under.height) * 0.9);
-  const down = await sheet(page);
-  assert.ok(Math.abs(down.height - under.height) < 2 && !down.low, `pulled down from the whole page, the stop under the word (${down.height})`);
 }
 
 export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {

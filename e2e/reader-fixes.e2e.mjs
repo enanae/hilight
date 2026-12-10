@@ -85,7 +85,6 @@ async function press(page, text, nth = 0) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-tabs, .word-panel-low, .phrase-text'), { message: `the popup of ${text}` });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
   return rect;
 }
 
@@ -231,7 +230,6 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
       // The next word opens low (Ane, 4 Dec); its page is measured.
-      await page.wholeSheet();
       await page.settled({ atLeast: 300 });
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);
@@ -403,7 +401,7 @@ export async function savePhraseWithNumberKeys(ctx) {
   await shot(page, 'desktop-05-phrase-saved-by-key');
   // The Note tab from the keyboard, as for a word.
   await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
 }
 
 // ─── 6. First-time tips (src/app/tips.ts) ─────────────────────────────
@@ -536,7 +534,6 @@ export async function arabicIsAlignedAndDirected(ctx) {
   // The phrase panel's word lines, in its Words tab.
   await slide(page, 'كان', 3);
   // A phone's phrase sheet opens low (Ane, 4 Dec): the Words tab is in the whole panel.
-  await page.wholeSheet();
   await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-word-head'), { message: 'the word lines' });
   const lines = await page.evaluate(() =>

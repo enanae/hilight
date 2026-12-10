@@ -72,26 +72,21 @@ async function mouseDrag(page, points, { shift = false } = {}) {
   await sleep(80);
 }
 
-/** The panel's name and its word lines (its Words tab), once it shows a phrase. */
+/** The panel's name and the phrase's words, tinted on the page in reading order, once it shows a phrase. */
 async function phraseSheet(page, message = 'the phrase sheet') {
-  // A phone's phrase sheet opens low (Ane, 4 Dec): the word lines are in the whole panel.
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message });
-  await page.wholeSheet();
   return page.waitFor(
     () => {
       const popup = window.__e2e.popup();
       const label = window.__e2e.labelOf(popup) ?? '';
       if (!label.startsWith('Phrase: ')) return null;
-      // The word lines are in the Words tab (story R12).
-      if (!popup.querySelector('.phrase-word')) {
-        popup.querySelectorAll('.word-panel-tabs button')[1]?.click();
-        return null;
-      }
       const r = popup.getBoundingClientRect();
+      const tinted = [...window.__e2e.root().querySelectorAll('.hl-word.hl-phrase:not([data-cont])')].map((s) => s.textContent);
       return {
         label,
-        lines: [...popup.querySelectorAll('.phrase-word')].map((b) => b.querySelector('.level-mark')?.textContent ?? ''),
-        tinted: [...window.__e2e.root().querySelectorAll('.hl-word.hl-phrase')].map((s) => s.textContent),
+        // The phrase's words (its Words tab until 10 Dec; its page in Vocabulary lists them now).
+        lines: tinted,
+        tinted,
         inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
       };
     },
@@ -284,8 +279,8 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
 
 /**
  * In iOS Safari (a shorter visible height than 812 px) the scrolling part of the phrase sheet ended in the middle of
- * "Download and translate". With no browser translator, the whole sentence's sheet asks before the one-time download;
- * at its default height the question, its button and "No thanks" are whole above the level row.
+ * "Download and translate". With no browser translator, the whole sentence's panel asks before the one-time download
+ * once Download is pressed; the question, its button and "No thanks" are whole above the level row.
  */
 export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
   for (const height of [812, 640, 560]) {
@@ -301,10 +296,10 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
     // S opens the whole sentence as a phrase (the panel's own "Translate the sentence" translates in place).
     await page.key('s');
-    // The sentence's sheet opens low on a phone (Ane, 4 Dec): the question is in the whole panel.
+    // The sentence's low panel says a download is needed; its Download button asks the question in the panel.
     await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the sentence sheet' });
-    await page.wholeSheet();
-    await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
+    await page.clickButton('Download', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('.hl-popup .question-main'), { message: 'the download question' });
     await page.settled({ atLeast: 400 });
     const seen = await page.evaluate(() => {
       const popup = window.__e2e.popup();

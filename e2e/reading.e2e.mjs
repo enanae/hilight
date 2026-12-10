@@ -359,7 +359,6 @@ export async function nameIsSetAside(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup' });
   // The low sheet says "No definition found"; pulled up, the whole panel offers the ways out (story LP2).
-  await page.wholeSheet();
   // "This is a name" is in the popup itself under "No definition found", or in its "⋯" menu.
   const direct = await page.buttonCenter('Ignore', { within: '.hl-popup' });
   if (!direct) await page.clickButton('More', { within: '.hl-popup' });
@@ -479,7 +478,6 @@ export async function thePageShowsTheWholeDefinition(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
   // A phone's sheet opens low (story LP1); a tap on its line opens the page.
-  await page.wholeSheet();
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the page' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sense'), { message: 'the definition' });
   const clamp = () => page.evaluate(() => ['.here-sense', '.here-context'].map((sel) => getComputedStyle(window.__e2e.popup().querySelector(sel)).webkitLineClamp));
@@ -494,7 +492,6 @@ export async function thePageShowsTheWholeDefinition(ctx) {
   await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
   await page.key('ArrowDown');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'low again' });
-  await page.wholeSheet();
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true' && window.__e2e.popup().querySelector('.here-sense'), { message: 'the page again' });
   assert.deepEqual(await clamp(), ['none', 'none'], 'on the page again, no cut');
   await page.close();

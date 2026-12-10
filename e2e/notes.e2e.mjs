@@ -67,7 +67,6 @@ async function define(page, text, nth = 0) {
   );
   await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 /** Type text one key at a time, as a keyboard does: each key goes through the app's key handling. */
@@ -105,7 +104,7 @@ async function pressNote(page) {
 /** Open the Note tab and tap its field. */
 async function openNoteTab(page) {
   await pressNote(page);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
   await tapInBody(page, '.note-tab-field');
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
 }
@@ -113,7 +112,7 @@ async function openNoteTab(page) {
 /** The note kept for the word shown, as the Note tab shows it. */
 async function noteShown(page) {
   await pressNote(page);
-  return page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null, { message: 'the note in the Note tab' });
+  return page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value ?? null, { message: 'the note in the Note tab' });
 }
 
 /** Scroll the popup's body to a control under the definition, then tap it. */
@@ -267,13 +266,12 @@ export async function noteOnASavedPhrase(ctx) {
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
   // A phone's phrase sheet opens low (Ane, 4 Dec): the Note tab is in the whole panel.
-  await page.wholeSheet();
   // The note is the panel's Note tab (story R12), as for a word.
   await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   const text = 'where she lived 2';
   await page.evaluate((t) => {
-    const field = window.__e2e.popup().querySelector('.note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = t;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }, text);
@@ -418,7 +416,7 @@ export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
   });
   await define(page, 'mostraba');
   await pressNote(page);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
   const sheetBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
   await tapInBody(page, '.note-tab-field');
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });

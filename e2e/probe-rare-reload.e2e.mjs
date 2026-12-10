@@ -18,9 +18,8 @@ export async function noteTypedThenReloadAtOnce(ctx) {
     const word = await page.evaluate(() => window.__e2e.words().find((s) => s.textContent.length > 4 && window.__e2e.inView(s))?.textContent);
     await define(page, word);
     await settle(page, 300);
-    await page.wholeSheet();
     await openNote(page);
-    const f = await page.waitFor(() => { const el = window.__e2e.popup()?.querySelector('.note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
+    const f = await page.waitFor(() => { const el = document.querySelector('#vocab-panel .note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
     await page.click(f.x, f.y);
     await typeText(page, `nota ${wait}`);
     await sleep(wait);
@@ -29,9 +28,8 @@ export async function noteTypedThenReloadAtOnce(ctx) {
     await settle(page, 600);
     await define(page, word);
     await settle(page, 300);
-    await page.wholeSheet();
     await openNote(page);
-    const kept = await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null, { message: 'note' }).catch(() => '(none)');
+    const kept = await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value ?? null, { message: 'note' }).catch(() => '(none)');
     log('note typed then reload after', wait, 'ms on', word, '-> kept:', JSON.stringify(kept));
     await page.key('Escape'); await page.key('Escape');
     await settle(page, 300);

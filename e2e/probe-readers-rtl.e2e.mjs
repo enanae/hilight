@@ -79,7 +79,6 @@ export async function phoneArabicTour(ctx) {
   await page.clickButton('Learning', { within: '.hl-popup', partial: true }).catch((e) => log('no Learning', e.message));
   await page.settled({ atLeast: 400 });
   await shot(page, 'p03-marked');
-  await page.wholeSheet();
   await shot(page, 'p04-whole');
   await page.key('Escape');
   await page.settled({ atLeast: 300 });

@@ -62,7 +62,6 @@ async function selectThree(page, from) {
   await page.touch('touchEnd', []);
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
-  await page.wholeSheet();
 }
 
 const savedPhrases = (page) =>

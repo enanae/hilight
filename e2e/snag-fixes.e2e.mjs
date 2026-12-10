@@ -130,10 +130,8 @@ export async function laptopPracticeEndScrolls(ctx) {
   assert.equal(boxes.filter((box) => box.down > 0).length, 1, `one box scrolls down: ${JSON.stringify(boxes)}`);
 }
 
-/** The word's note in its panel: on a phone's full panel, "Add a note" beside Translate the sentence (word panel tabs
- * round, 9 Dec); the low panel is pulled up first. */
+/** The word's note: on its page in Vocabulary, opened from the word panel (Ane, 10 Dec). */
 async function openNoteTab(page) {
-  if (!(await page.evaluate(() => document.querySelector('.hl-popup [role="tab"]')))) await page.wholeSheet();
   await openNote(page);
 }
 
@@ -144,19 +142,19 @@ export async function phoneNoteKeepsTheFirstTyping(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel', timeout: 10_000 });
   await openNoteTab(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   // Straight away, as a reader does: a tap into the field and the keys.
-  await page.evaluate(() => document.querySelector('.hl-popup .note-tab-field').focus());
+  await page.evaluate(() => document.querySelector('#vocab-panel .note-tab-field').focus());
   for (const key of 'hogar') await page.session.send('Input.insertText', { text: key });
   await page.settled({ atLeast: 800 });
-  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .note-tab-field').value), 'hogar', 'every letter typed is in the field');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .note-tab-field').value), 'hogar', 'every letter typed is in the field');
   await page.key('Escape');
   await page.settled({ atLeast: 400 });
   const again = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(again.x, again.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel again', timeout: 10_000 });
   await openNoteTab(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value === 'hogar', { message: 'the note kept' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value === 'hogar', { message: 'the note kept' });
   await page.close();
 }
 
@@ -169,9 +167,9 @@ export async function phoneLongEntryStaysInsideVocabulary(ctx) {
   await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-label="Learning"]').click());
   await page.settled({ atLeast: 400 });
   await openNoteTab(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
-    const field = document.querySelector('.hl-popup .note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = 'https://example.org/a-very-long-address-without-any-spaces-at-all-that-goes-on-and-on-and-on-forever ' + 'Donaudampfschifffahrtsgesellschaftskapitänswitwe'.repeat(2);
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -265,9 +263,9 @@ export async function phoneVocabularyListsTheWordsWithNotes(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel', timeout: 10_000 });
   await openNoteTab(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
-    const field = document.querySelector('.hl-popup .note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = 'home, too';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });

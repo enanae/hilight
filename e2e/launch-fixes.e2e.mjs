@@ -38,7 +38,6 @@ async function define(page, text, nth = 0) {
   await page.longPress(rect.x, rect.y);
   await waitForWord(page, text);
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 async function waitForWord(page, text) {
@@ -70,7 +69,7 @@ export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
   await define(page, word);
   const before = await page.evaluate(() => window.__e2e.counts());
   await openNote(page);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
   // As on iOS, where the field may not get focus: the keys arrive at the page.
   await page.evaluate(() => document.activeElement?.blur());
   for (const key of ['2', 'n', 's', 'k', ' ', 'ArrowRight']) await page.key(key);
@@ -79,7 +78,7 @@ export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
   assert.equal(await shownWord(page), word, 'the popup stayed on its word');
   assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('note-tab-field')), 'a typed key moved focus into the note field');
   await page.key('h');
-  assert.ok((await page.evaluate(() => window.__e2e.popup().querySelector('.note-tab-field').value)).endsWith('h'), 'what follows is written in the field');
+  assert.ok((await page.evaluate(() => document.querySelector('#vocab-panel .note-tab-field').value)).endsWith('h'), 'what follows is written in the field');
 }
 
 export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {

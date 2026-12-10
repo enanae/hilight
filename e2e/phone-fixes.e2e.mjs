@@ -124,7 +124,6 @@ async function define(page, text, nth = 0) {
   );
   await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 /**
@@ -182,7 +181,6 @@ async function select(page, words) {
   }
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
-  await page.wholeSheet();
   await page.settled({ atLeast: 400 });
 }
 
@@ -269,7 +267,6 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
     await page.waitFor((b) => window.__e2e.popupLabel() !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
     // The next word opens low (Ane, 4 Dec); its page starts at the top.
-    await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
 
     // A tap on another word, from Context: Define rises over the book to show its long list whole (full word panel
@@ -281,7 +278,6 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     const casa = await page.wordRect('casa', 0, { scroll: true });
     await page.click(casa.x, casa.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
-    await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
 
     // Marking the word keeps its place.

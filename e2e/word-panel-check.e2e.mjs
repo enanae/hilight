@@ -162,7 +162,6 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
 export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   const page = await germanPhone(ctx);
   await openWordAt(page, 12);
-  await page.wholeSheet();
   await settle(page, 1500);
   const read = () =>
     page.evaluate(() => {

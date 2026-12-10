@@ -55,7 +55,6 @@ async function openCasaPulledUp(ctx, options = {}) {
   await settle(page);
   const low = await sheet(page);
   assert.ok(low.low, 'a word tapped opens low');
-  await page.wholeSheet();
   await settle(page);
   const up = await sheet(page);
   assert.equal(up.low, false, 'pulled up to the page');

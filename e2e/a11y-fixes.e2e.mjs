@@ -52,7 +52,6 @@ async function define(page, text) {
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading') && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: `the definition of ${text}`, timeout: 10_000 });
   await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 async function openSettings(page, at = 'contents', tab = null) {
@@ -216,9 +215,9 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   const page = await withBook(ctx);
   await define(page, 'casa');
   await openNote(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
-    const field = document.querySelector('.hl-popup .note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = 'Feminine. Also "home", where one lives; compare hogar for the warmer word, and casero.';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -227,7 +226,7 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   await page.settled({ atLeast: 400 });
   await define(page, 'casa');
   await openNote(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
   await page.settled({ atLeast: 300 });
   const seen = await page.evaluate(() => {
     const body = window.__e2e.popup().querySelector('.hl-popup-body');

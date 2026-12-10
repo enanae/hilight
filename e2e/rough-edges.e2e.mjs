@@ -202,7 +202,6 @@ export async function everySurfaceWhole(ctx) {
       await page.longPress(word.x, word.y);
       await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-controls'), { message: 'the word panel', timeout: 8000 });
       await settle(page, 500);
-      if (size.mobile !== false) await page.wholeSheet();
       await settle(page, 400);
       // A phone's full panel has Context, Define and Forms (word panel tabs round, 9 Dec); Fix is the low panel's button.
       for (const tab of size.mobile !== false ? ['Context', 'Define', 'Forms'] : ['Context', 'Define', 'Forms', 'Note', 'Fix']) {

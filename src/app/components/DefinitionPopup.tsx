@@ -674,7 +674,7 @@ export function DefinitionPopup() {
     : wordTab.value === 'fix'
       ? { label: 'Back', name: 'Back to the word', onBack: () => settleSheet('low') }
       : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
-  // From the definitions or the note Fix opened, the back gesture goes back to the Fix list first.
+  // From the definitions Fix opened, the back gesture goes back to the Fix list first.
   useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
   // Each tab's sheet fits its own content (Ane, 6 Dec: a height grown on one tab stayed on the others). The tabs, the
   // levels and Close sit at the sheet's foot on the bottom of the screen, so they stay under the finger either way.

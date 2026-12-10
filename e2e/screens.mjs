@@ -37,7 +37,6 @@
  * A state that cannot be reached is skipped and listed with the reason in index.md.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { openNote } from './lib/open-note.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -408,9 +407,8 @@ async function mixStatuses(page) {
   return plan;
 }
 
-/** Long-press a word (scrolled to the middle of the screen) and wait for its looked-up popup. */
-/** Open a word's panel; on a phone, its whole panel unless `low` (a phone's sheet opens low, story LP1). */
-async function openPopup(page, text, { nth = 0, low = false } = {}) {
+/** Long-press a word (scrolled to the middle of the screen) and wait for its looked-up panel, the low panel (Ane, 10 Dec). */
+async function openPopup(page, text, { nth = 0 } = {}) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   if (!rect) return null;
   await pause(page, 200);
@@ -418,7 +416,6 @@ async function openPopup(page, text, { nth = 0, low = false } = {}) {
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${text}"` });
   await waitForLookup(page);
-  if (!low) await page.wholeSheet();
   return fresh;
 }
 
@@ -522,9 +519,9 @@ const SCENES = [
     keys: ['popup-senses', 'popup-inflected', 'popup-name', 'popup-fix'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      // A few candidates each, tried in order; a candidate counts when the popup shows what the state is about.
-      // A candidate counts when, after its lookup and on the given tab of the word panel, the panel shows what the state is about.
-      const tries = async (key, candidates, tab, check) => {
+      // A few candidates each, tried in order; a candidate counts when, after its lookup and the steps `open` takes (the
+      // Fix step's Definition list), the panel shows what the state is about.
+      const tries = async (key, candidates, open, check) => {
         let tried = 0;
         for (const word of candidates) {
           if (tried >= 3) break;
@@ -532,7 +529,7 @@ const SCENES = [
           tried++;
           await openPopup(page, word);
           await waitForLookup(page);
-          if (tab) await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
+          if (open) await open();
           await settle(page);
           if (await page.evaluate(check)) {
             await ctx.capture(key, { note: `"${word}"` });
@@ -543,28 +540,32 @@ const SCENES = [
         ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a panel in this chapter`);
         return null;
       };
-      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Define', () => window.__e2e.popup().querySelectorAll('.meanings-list .meanings-pick').length >= 2);
+      // The definitions to pick from are one step in: Fix, then Definition (Ane, 10 Dec: the low panel is the only panel).
+      const definitions = async () => {
+        await page.clickButton('Fix', { within: '.hl-popup' });
+        await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+      };
+      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], definitions, () => window.__e2e.popup().querySelectorAll('.meanings-list .meanings-pick').length >= 2);
       await closePopup(page);
-      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips, .forms-card') !== null);
+      // A form of another word: the low line says whose ("plural of casa").
+      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], null, () => window.__e2e.popup().querySelector('.word-panel-low-base') !== null);
       await closePopup(page);
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are on the Fix tab.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
-        // The fixes have their own page (PR 201), opened by the low panel's Fix button (WP7: the pulled-up panel has no
-        // Fix tab). The button must be on screen and pressable, as a reader would press it.
+        // The fixes are a step of their own, opened by the low panel's Fix button. The button must be on screen and
+        // pressable, as a reader would press it.
         await closePopup(page);
-        await openPopup(page, name, { low: true });
+        await openPopup(page, name);
         const fix = await page.waitFor(() => {
-          // On a laptop the card has no low panel: its Fix tab opens the same page (style guide 11, the card's tab row).
-          const popup = window.__e2e.popup();
-          const button = popup?.querySelector('.word-panel-low-fix') ?? [...(popup?.querySelectorAll('[role="tab"]') ?? [])].find((tab) => tab.dataset.label === 'Fix' || tab.textContent.trim() === 'Fix');
+          const button = window.__e2e.popup()?.querySelector('.word-panel-low-fix');
           if (!button) return null;
           const r = button.getBoundingClientRect();
           const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
           return r.width > 0 && r.bottom <= innerHeight && hit !== null && button.contains(hit) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-        }, { message: "the low panel's Fix button (on a laptop, the card's Fix tab), on screen and uncovered" });
+        }, { message: "the low panel's Fix button, on screen and uncovered" });
         await page.click(fix.x, fix.y);
-        await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
         await settle(page);
         const inside = await page.evaluate(() => {
           const r = window.__e2e.popup().getBoundingClientRect();
@@ -576,9 +577,10 @@ const SCENES = [
     },
   },
   {
-    // The word panel (stories R5 to R8, Q11): each tab, and the top row's message after a level change (MA1).
+    // The word panel: the low panel, the only one since 10 Dec (Ane), on a phone and a laptop alike; marked; its Fix
+    // step's definitions; and a Learning word met again (story R7).
     name: 'word-panel',
-    keys: ['panel-low', 'panel-low-marked', 'panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
+    keys: ['panel-low', 'panel-low-marked', 'panel-meanings', 'panel-recall', 'panel-recall-shown'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche']);
@@ -588,8 +590,8 @@ const SCENES = [
       }
       // A panel left open by the book's opening would take the press.
       await closePopup(page);
-      if (page.mobile) {
-        await openPopup(page, word, { low: true });
+      {
+        await openPopup(page, word);
         await settle(page);
         await ctx.capture('panel-low', { note: `"${word}"` });
         await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
@@ -598,28 +600,21 @@ const SCENES = [
         await ctx.capture('panel-low-marked', { note: `"${word}" marked Learning, the panel moved on` });
         // Back to Unknown for the scenes after this one (a level has no Undo since 9 Dec).
         await closePopup(page);
-        await openPopup(page, word, { low: true });
+        await openPopup(page, word);
         await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.getAttribute('aria-label') === 'Unknown')?.click());
         await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '0'), { message: 'the word back to Unknown' }, word);
         await closePopup(page);
-      } else ctx.skip('panel-low-marked', 'the low panel is on a phone only');
-      await openPopup(page, word);
-      await settle(page);
-      await ctx.capture('panel-here', { note: `"${word}"` });
-      for (const [tab, key] of [['Define', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
-        // A phone's full panel opens the note from Context's "Add a note" (word panel tabs round, 9 Dec).
-        if (tab === 'Note') {
-          await page.clickButton('Context', { within: '.hl-popup' });
-          await openNote(page);
-        } else await page.clickButton(tab, { within: '.hl-popup' });
-        await settle(page);
-        await ctx.capture(key, { note: `"${word}"` });
       }
-      await page.clickButton('Context', { within: '.hl-popup' });
+      // The definitions to pick from: Fix, then Definition.
+      await openPopup(page, word);
+      await page.clickButton('Fix', { within: '.hl-popup' });
+      await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+      await settle(page);
+      await ctx.capture('panel-meanings', { note: `"${word}", Fix › Definition` });
+      await closePopup(page);
+      await openPopup(page, word);
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
       await page.waitFor((w) => window.__e2e.levelsOf(w).includes('1'), { message: 'the word marked Learning' }, word);
-      await settle(page);
-      await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);
       // Story R7: the word, now Learning, met again in another sentence opens on Recall; Show uncovers it.
       if (await page.evaluate((w) => window.__e2e.words(w).length > 1, word)) {
@@ -638,9 +633,9 @@ const SCENES = [
   },
   {
     // The popup while its lookup runs (sprint 23): grey bars in the room of a typical entry. The dictionary's answers are
-    // held back in the page, so the popup stays waiting; on a phone also at the sheet's large height.
+    // held back in the page, so the popup stays waiting.
     name: 'popup-loading',
-    keys: ['popup-loading', 'popup-loading-large'],
+    keys: ['popup-loading'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await page.evaluate(() => {
@@ -656,11 +651,6 @@ const SCENES = [
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-placeholder') !== null || window.__e2e.popup()?.textContent.includes('Looking up'), { message: 'the lookup waiting' });
       await pause(page, 600);
       await ctx.capture('popup-loading', { note: `"${word}" (rect ${Math.round(rect.y)})` });
-      if (await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null)) {
-        await page.wholeSheet();
-        await pause(page, 500);
-        await ctx.capture('popup-loading-large', { note: `"${word}", the sheet's large height` });
-      } else ctx.skip('popup-loading-large', 'the card has one height');
       await closePopup(page);
     },
   },
@@ -1205,9 +1195,9 @@ const SCENES = [
   },
   {
     // Phrase selection, sprint A: three words selected by a finger sliding along the line (a mouse drag on a desktop),
-    // their sheet, and one word's definition opened from it.
+    // their low panel (the phrase's only panel since 10 Dec).
     name: 'phrases',
-    keys: ['phrase-sheet', 'phrase-word'],
+    keys: ['phrase-sheet'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -1226,7 +1216,6 @@ const SCENES = [
       });
       if (!run) {
         ctx.skip('phrase-sheet', 'no three words on one line on screen');
-        ctx.skip('phrase-word', 'no phrase');
         return;
       }
       const [a, , c] = run;
@@ -1251,23 +1240,11 @@ const SCENES = [
       // The lines' lookups and the translation (or its link) settle.
       await page.waitFor(() => {
         const p = window.__e2e.popup();
-        return p && !p.querySelector('.phrase-word .hl-placeholder') && !/Translating/.test(p.textContent);
-      }, { timeout: 30_000, message: 'the lines looked up' });
+        return p && !/Translating|Looking up/.test(p.textContent);
+      }, { timeout: 30_000, message: 'the translation' });
       await pause(page, 300);
       const label = await page.evaluate(() => window.__e2e.popupLabel());
       await ctx.capture('phrase-sheet', { note: label });
-      // The phrase's words are in its Words tab (story R12).
-      // On a phone the phrase opens in the low panel: its tabs are on the whole panel.
-      if (ctx.size === 'phone' || SIZES[ctx.size]?.like === 'phone') await page.wholeSheet().catch(() => {});
-      await page.clickButton('Words', { within: '.hl-popup' });
-      const line = await page.waitFor(() => {
-        const head = window.__e2e.popup()?.querySelectorAll('.phrase-word-head')[1];
-        return head ? window.__e2e.rect(head) : null;
-      }, { message: "the phrase's second word" });
-      await page.click(line.x, line.y);
-      await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
-      await waitForLookup(page);
-      await ctx.capture('phrase-word', { note: 'the second word, with the way back to the phrase' });
       await closePopup(page);
     },
   },

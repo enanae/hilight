@@ -43,7 +43,6 @@ async function define(page, text, nth = 0) {
   );
   await new Promise((resolve) => setTimeout(resolve, 300));
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 const panel = (page) =>
