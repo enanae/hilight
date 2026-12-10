@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
-import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { fetchLemmas, forgetCompounds, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
@@ -1384,5 +1384,39 @@ describe('labels, headings and references are not definitions (first-page check,
       'The most common adverb of negation, typically translating as not',
       'there',
     ]);
+  });
+});
+
+describe('a reflexive use of a verb (poniéndose rojo, acordarse; 10 Dec 2026)', () => {
+  // poner's line on its page, cut down: two senses on one line, each with its label.
+  const label = (text: string) =>
+    `<span class="usage-label-sense"><span class="ib-brac label-brac">(</span><span class="ib-content label-content"><a href="/wiki/Appendix:Glossary#${text}">${text}</a></span><span class="ib-brac label-brac">)</span></span>`;
+  const poner = `${label('transitive')} to <a href="/wiki/put">put</a> <span class="mention-gloss-paren">(</span><span class="mention-gloss">cause to assume a specified state</span><span class="mention-gloss-paren">)</span>, ${label('reflexive')} to <a href="/wiki/become">become</a>, to <a href="/wiki/get">get</a>, to <a href="/wiki/put">put</a> oneself in a specified state`;
+
+  it('reads a line with a second label as two senses, each with its label', () => {
+    expect(splitAtLaterLabels(poner)).toHaveLength(2);
+    const entry = entryFrom([{ partOfSpeech: 'Verb', definitions: [`to <a href="/wiki/put">put</a>, to place`, poner] }], 'poner', undefined, 'es');
+    expect(entry?.definitions.map((d) => [d.text, d.labels])).toEqual([
+      ['to put, to place', undefined],
+      ['to put (cause to assume a specified state)', ['transitive']],
+      ['to become, to get, to put oneself in a specified state', ['reflexive']],
+    ]);
+  });
+
+  it('leaves a line whose only label comes first, or that has senses nested in it, whole', () => {
+    expect(splitAtLaterLabels(`${label('transitive')} to put`)).toHaveLength(1);
+    expect(splitAtLaterLabels(`to put, ${label('reflexive')} to become<ol><li>x</li></ol>`)).toHaveLength(1);
+  });
+
+  it("puts the dictionary form's reflexive senses first for a word whose pronoun makes the verb reflexive", () => {
+    const senses = [
+      { partOfSpeech: 'Verb', text: 'to put (cause to assume a specified state)', labels: ['transitive'] },
+      { partOfSpeech: 'Verb', text: 'to become, to get', labels: ['reflexive'] },
+    ];
+    expect(reflexiveFirst('es', 'poniéndose', senses).map((d) => d.text)).toEqual(['to become, to get', 'to put (cause to assume a specified state)']);
+    expect(reflexiveFirst('es', 'acordarse', [{ partOfSpeech: 'Verb', text: 'to agree' }, { partOfSpeech: 'Verb', text: 'to remember, recall', labels: ['reflexive, also with de'] }])[0]?.text).toBe('to remember, recall');
+    // Not reflexive: poniéndolo ("putting it"), and a verb with no pronoun.
+    expect(reflexiveFirst('es', 'poniéndolo', senses)).toBe(senses);
+    expect(reflexiveFirst('es', 'poner', senses)).toBe(senses);
   });
 });

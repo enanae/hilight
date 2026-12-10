@@ -208,6 +208,42 @@ function takeLabels(body: HTMLElement): string[] {
 }
 
 /**
+ * A definition line cut before each label that follows words of its own and a comma or semicolon: "(transitive) to put (cause to assume a
+ * specified state), (reflexive) to become, to get" is two lines, each with its label. A line with senses nested in it
+ * is left whole.
+ */
+export function splitAtLaterLabels(html: string): string[] {
+  if (!html.includes('usage-label-sense')) return [html];
+  const { body } = parseHtml(html);
+  if (body.querySelector('li')) return [html];
+  const cuts = [...body.querySelectorAll('.usage-label-sense')].filter((label) => {
+    const range = body.ownerDocument.createRange();
+    range.setStart(body, 0);
+    range.setEndBefore(label);
+    const before = range.cloneContents();
+    for (const el of before.querySelectorAll(`${LABELS}, .ib-brac, .qualifier-brac, .label-brac`)) el.remove();
+    // Words, then a comma or semicolon: the label starts a sense of its own ("【止まる】 (of a bird) to perch" is one).
+    return /\p{L}.*[,;]\s*$/su.test(before.textContent ?? '');
+  });
+  if (cuts.length === 0) return [html];
+  const parts: string[] = [];
+  let from: Node | null = null;
+  for (const cut of [...cuts, null]) {
+    const range = body.ownerDocument.createRange();
+    if (from) range.setStartBefore(from);
+    else range.setStart(body, 0);
+    if (cut) range.setEndBefore(cut);
+    else range.setEnd(body, body.childNodes.length);
+    const holder = body.ownerDocument.createElement('div');
+    holder.append(range.cloneContents());
+    // The comma or semicolon that joined the two parts belongs to neither.
+    parts.push(holder.innerHTML.replace(/[\s,;]+$/u, ''));
+    from = cut;
+  }
+  return parts;
+}
+
+/**
  * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
  * elements in definitions; their CSS is not text.
  */
@@ -368,31 +404,35 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
     const group = sections.indexOf(section);
     const read = section.readings ? { readings: section.readings } : {};
     for (let i = 0; i < section.definitions.length; i++) {
-      const line = readDefinition(section.definitions[i] ?? '');
-      if (line.lemma && line.nested > 0) i += line.nested;
-      // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
-      // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
-      if (!/\p{L}/u.test(line.text)) continue;
-      const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
-      if (line.gloss) {
-        // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
-        // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
-        const after = pointer && ANALYSED.has(language);
-        definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
-        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
-      } else if (line.formOf) {
-        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
-      } else {
-        definitions.push({
-          partOfSpeech,
-          text: line.text,
-          group,
-          ...read,
-          ...(line.labels.length > 0 && { labels: line.labels }),
-          ...(line.qualified && { qualified: true as const }),
-          ...(line.describes && { describes: true as const }),
-        });
+      // A line with a second label is two senses: poner's "(transitive) to put (cause to assume a specified state),
+      // (reflexive) to become, to get" (Ane, 10 Dec 2026: poniéndose rojo showed "to put").
+      for (const part of splitAtLaterLabels(section.definitions[i] ?? '')) {
+        const line = readDefinition(part);
+        if (line.lemma && line.nested > 0) i += line.nested;
+        // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
+        // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
+        if (!/\p{L}/u.test(line.text)) continue;
+        const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
+        if (line.gloss) {
+          // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
+          // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
+          // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
+          const after = pointer && ANALYSED.has(language);
+          definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
+          formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
+        } else if (line.formOf) {
+          definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
+        } else {
+          definitions.push({
+            partOfSpeech,
+            text: line.text,
+            group,
+            ...read,
+            ...(line.labels.length > 0 && { labels: line.labels }),
+            ...(line.qualified && { qualified: true as const }),
+            ...(line.describes && { describes: true as const }),
+          });
+        }
       }
     }
   }
