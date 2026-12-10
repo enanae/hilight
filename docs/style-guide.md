@@ -282,6 +282,7 @@ The placement register in the design synthesis has the full list, including what
 - **‹ Close › stays in this order.** Arrows mirror for left-handed readers (a setting).
 - **Fix is a tab. Ignore is one button.** Name is offered in the line only when a word looks like a name. Hidden inside the Forms tab, readers could not find them. Beside the level row, Name sat where the thumb lands and Ane said no (4-6 Dec).
 - **Dictionary forms go on a row under the low line** ("Looked up as"). At the end of the line they cut the definition to "hi…" (7 Dec).
+- **The low panel's buttons row:** Translate the sentence first, then Fix and Open in Vocabulary together at the end, 8 px apart (Ane, 10 Dec: the two small round buttons belong together). Its spacing follows part 4, "Spacing".
 
 ### Places (Vocabulary, Practice, Sort, Diary, Settings, Help, Contents)
 - **On a phone, a place is a full page.**
@@ -358,6 +359,29 @@ The placement register in the design synthesis has the full list, including what
 - Boxes that appear where nothing was.
 - Empty boxes.
 
+### Spacing
+
+**Rule:** a few steps, each with one job. The tokens are in `theme-tokens.css`.
+
+| Step | Token | Used for |
+|---|---|---|
+| 4 px | `--space-2` | parts of one thing: an icon and its label, a line and its second line |
+| 8 px | `--space-4`, `--gap-buttons` | between buttons side by side or stacked, and between rows of one group |
+| 16 px | `--space-6` | a panel's or a page's edges (left, right, top), and between groups |
+| 24 px | `--space-8` | between the sections of a long page |
+
+- **Space between things uses only these steps.** Between groups is twice the space inside a group (design guideline 12), so the eye sees the groups without lines.
+- **A surface edge counts as half the step.** Where a tray or card starts, 8 px before its edge and 8 px after it make the 16 between groups.
+- **The in-between steps** (2, 6, 12 and 20 px: `--space-1`, `--space-3`, `--space-5`, `--space-7`) are for the inside of a control only, such as a button's padding, and never for the space between two things.
+- **The bottom of a sheet** is its last row, at the same height on every sheet (part 7, Close), with the home bar's room under it.
+- **The low word panel follows it exactly:** 16 px from the top edge to the word, 8 px between the word's line, its buttons, the levels and the ‹ Next word row, 16 px above Close, 16 px at the sides, and 8 px between buttons. Translate the sentence starts the button row, and the two small round buttons, Fix and Open in Vocabulary, stand together at its end.
+
+**Why:** Ane (10 Dec): "there's like 6 different spacings going on on the low panel right now", and "shouldn't there be a set of standards?". The low panel had 4, 6, 8, 10, 12 and 16 px between its parts, and its 44 px word line looked like more air above and below the word than the buttons had.
+
+**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a padding, margin or gap in px that is off the steps (each file keeps the ones it had on 10 Dec, and the count may only fall). `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
+
+**(gap)** About 160 paddings, margins and gaps in px are still off the steps, most of them in Vocabulary, the Settings book, Sort and the start screen (counted per file in the test).
+
 ---
 
 ## 5. Colour
@@ -418,7 +442,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **Laptop sizes, five only:** 12, 14, 16, 18, 24.
 - **No other sizes.**
 - **Weights:** 400 and 600. Filled buttons are 600.
-- **Book face per script:** see `design.md`.
+- **Book face per script:** see `design.md`. The book's face follows the text, wherever it is: a title, chapter name or word in the book's language on any screen (a cover, Vocabulary, Sort, a message) is drawn in its script's book face, never in a face of the device's. `--font-book` does this by itself: an element with `lang` sets it to its script's list (`book-lang-faces.css`), and without one it tries Literata, then each script's book face (font check, 10 Dec).
 
 **Why:**
 - 16 sizes were in use (brand round inspector), and readers felt the clash on the word page (iPhone round).
@@ -678,5 +702,4 @@ Still to do, each a settled rule that some screens break:
 | Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
 | Undo | One look everywhere (part 7): the shared components build. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
-| Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |

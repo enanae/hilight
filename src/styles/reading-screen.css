@@ -1500,8 +1500,9 @@
   grid-template-areas:
     'prev next ignore'
     'close close close';
-  column-gap: 12px;
-  row-gap: 16px;
+  /* 8 px between buttons side by side, as everywhere (--gap-buttons); Close is a group of its own, 16 px under. */
+  column-gap: var(--gap-buttons);
+  row-gap: var(--space-6);
 }
 .hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next {
   gap: var(--space-2);
@@ -1789,18 +1790,19 @@
 /* === The low word sheet on a phone (stories LP1 to LP5, study A of "Stepping through words with less on screen") ===
    The grab handle, one line about the word, a state line while there is something to undo, then the bottom band in
    the same place as in the whole panel (the levels and ‹ Close ›), without the tabs. About 197 px with three levels. */
-/* The low sheet's top row holds only the handle's bar (and the chapter's edge beside it): 24 px, the bar 10 px from the
-   top, so that the word sits close under it (Ane, 7 Dec: the gaps around the line were too big). */
+/* The low panel's spacing (Ane, 10 Dec: "like 6 different spacings"), one rule, style guide 2.4 "Spacing": its edges
+   16 px (top, left and right; the bottom is every sheet's last row), 8 px between buttons and between rows. The top row
+   has no handle since 10 Dec: 16 px from the panel's top edge to the word's line. */
 .hl-popup-sheet.word-panel.word-panel-low-sheet {
-  --top-row: 24px;
+  --top-row: var(--space-6);
 }
 .word-panel-low-sheet .hl-popup-handle::before {
   top: 10px;
 }
-/* Under the line, 8 px to the levels rather than the whole panel's 16: the levels and ‹ Close › stay where they are, the
-   sheet only loses height at its top. */
+/* 8 px above the tray's edge (the buttons row's own foot) and 8 px under it to the levels: the tray marks the group, so
+   the two 8s make the 16 between groups. */
 .hl-popup-sheet.word-panel.word-panel-low-sheet .word-panel-band:has(> .panel-nav) {
-  padding-top: 8px;
+  padding-top: var(--space-4);
 }
 .word-panel-low-sheet > .hl-popup-body {
   gap: 0;
@@ -1861,7 +1863,7 @@
   --low-word-line: max(36px, var(--low-word-size) * 1.2);
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: var(--space-4);
   min-width: 0;
 }
 .word-panel-low-word {
@@ -1916,8 +1918,9 @@
 .word-panel-low-sheet .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
-  /* As tall as a button, so that Show definition fits without the line growing (LP2). */
-  min-height: var(--target-min);
+  /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
+     above it and the 8 px under it are what the eye sees: a 44 px line left 4 px of air on each side (Ane, 10 Dec). */
+  min-height: 36px;
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
@@ -1969,7 +1972,7 @@
 .word-panel-low-parts {
   flex: 1 0 100%;
   margin: 0;
-  padding: 4px 0 0;
+  padding: 0;
   display: flex;
   align-items: baseline;
   column-gap: 6px;
@@ -1999,6 +2002,7 @@
 .word-panel-low:has(.word-panel-low-actions-wrap),
 .word-panel-low:has(.word-panel-low-parts) {
   flex-wrap: wrap;
+  row-gap: var(--gap-buttons);
 }
 .word-panel-low-actions-wrap {
   flex: 1 1 100%;
@@ -2011,8 +2015,8 @@
 .word-panel-low-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 0 4px;
+  gap: var(--gap-buttons);
+  padding: 0 0 var(--space-4);
 }
 /* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
    leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
@@ -2029,12 +2033,15 @@
 .word-panel-low-actions > .panel-button:not(.word-panel-low-fix) {
   white-space: normal;
 }
+/* The two small round buttons, Fix and Open in Vocabulary, stand together at the row's end (Ane, 10 Dec): Fix takes the
+   room left in front of it, Open follows 8 px after. */
 .word-panel-low-actions > .word-panel-low-fix {
   flex: none;
   width: 44px;
   max-width: none;
   padding: 0;
   justify-content: center;
+  margin-inline-start: auto;
 }
 .word-panel-low-actions > .word-panel-low-fix svg {
   width: 20px;
@@ -2047,7 +2054,6 @@
   max-width: none;
   padding: 0;
   justify-content: center;
-  margin-inline-start: auto;
 }
 /* The chosen level's name at the end of the word's row on the page the low panel grows into (focus group, 9 Dec), and
    under it in muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT). */
@@ -2113,10 +2119,6 @@
 .word-panel-low-translate-words > .word-panel-low-translate-off {
   visibility: hidden;
 }
-/* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
-.word-panel-low-actions > .word-panel-low-fix {
-  margin-inline-start: 4px;
-}
 @media (max-width: 340px) {
   .word-panel-low-actions > .panel-button {
     padding: 0 10px;
@@ -2124,7 +2126,7 @@
   }
 }
 .word-panel-low-translation {
-  padding: 2px 0 6px;
+  padding: 0 0 var(--space-4);
 }
 .word-panel-low-show {
   flex: none;

@@ -53,8 +53,8 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });
 
-  // Nothing to take back on the first card: no Undo at all, not a greyed-out one (SP1).
-  assert.equal(await page.evaluate(() => document.querySelector('.undo-button')), null, 'no Undo with nothing to take back');
+  // Nothing to go back to on the first card: Previous is greyed out, an ordinary button keeping its room (Ane, 10 Dec).
+  assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.practice-prev'); return b && { disabled: b.disabled, main: b.classList.contains('btn-primary') }; }), { disabled: true, main: false }, 'Previous greyed out on the first card');
 
   if (kind === 'recognise') {
     assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), 'Pick a definition first', 'the reason line says why Next waits');
@@ -94,10 +94,10 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 
-  // The end: Close is the main button, Undo the small ordinary one; Close took the focus after a tap, with no ring.
+  // The end: Close is the main button, Previous an ordinary one at the band's start; Close took the focus after a tap, with no ring.
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Close'], 'Close is the one main button at the end');
-  assert.equal((await page.evaluate(looks, '.undo-button')).primary, false, 'Undo is not a main button at the end');
-  assert.equal(await page.evaluate(() => document.querySelector('.undo-button').closest('.practice-actions, .frame-last')), null, 'Undo is never in the band beside Close');
+  assert.equal((await page.evaluate(looks, '.practice-prev')).primary, false, 'Previous is not a main button at the end');
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-button, .message-line')), null, 'no Undo or message line after the answers');
   const ring = () => {
     const el = document.activeElement;
     const s = getComputedStyle(el);

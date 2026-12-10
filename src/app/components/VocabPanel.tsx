@@ -58,7 +58,7 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
-import { WordSheet } from './vocab/WordSheet';
+import { WordSheet, type WordTab } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
@@ -131,6 +131,26 @@ export function VocabPanel(): JSX.Element {
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
+  /** The tab each word under the one shown was left on when a word linked from its family or history was tapped. */
+  const leftOn = useRef<WordTab[]>([]);
+  /** The word come back to, by the entries that show it, and the tab it was left on: it opens on that tab again. */
+  const [cameBackOn, setCameBackOn] = useState<{ entries: readonly string[]; tab: WordTab } | null>(null);
+  const entriesNow = useRef(entries);
+  entriesNow.current = entries;
+  /** A word linked from the shown word's family or history: its page goes over this one, and Back comes here, on `tab`. */
+  const openLinked = (word: string, tab: WordTab) => {
+    const now = entriesNow.current;
+    leftOn.current = [...leftOn.current.slice(0, now.length - 1), tab];
+    setEntries([...now, word]);
+  };
+  /** One step back, to the word this one was opened from, on the tab it was left on; from the first word, to the list. */
+  const stepBack = () => {
+    const next = entriesNow.current.slice(0, -1);
+    const tab = next.length > 0 ? leftOn.current[next.length - 1] : undefined;
+    leftOn.current = leftOn.current.slice(0, Math.max(0, next.length - 1));
+    setCameBackOn(tab ? { entries: next, tab } : null);
+    setEntries(next);
+  };
   /**
    * The row of the word whose page the reader just came back from: it keeps a soft fill until the reader scrolls the
    * list, presses in it or uses a key, so the eye finds its place again (motion round 5, study 2B). Only the reader's
@@ -156,11 +176,14 @@ export function VocabPanel(): JSX.Element {
   const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
   // Words with notes only (R16 V3), from the ⋯ menu.
   const [notesOnly, setNotesOnly] = useState(false);
+  // The ignored words' list under the word list, and how often ⋯'s "Ignored words" asked for it (each time it is brought into view).
+  const [ignoredOpen, setIgnoredOpen] = useState(false);
+  const [ignoredAsked, setIgnoredAsked] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
   useBackCloses(open && openPhraseId !== null, () => setOpenPhraseId(null));
-  useBackCloses(open && entries.length > 0, () => setEntries((now) => now.slice(0, -1)));
+  useBackCloses(open && entries.length > 0, stepBack);
 
   const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
@@ -236,7 +259,11 @@ export function VocabPanel(): JSX.Element {
     returningTo.current = null;
     setGoingTo(seek.word);
     // A tap on a word outside the book opens its page too (R18 Q5).
-    if (seek.page) setEntry(seek.word);
+    if (seek.page && seek.cameFrom) {
+      // A word linked from the family or history of the word studied in the word panel: Back goes to that word first.
+      leftOn.current = [seek.cameFrom.tab];
+      setEntries([seek.cameFrom.word, seek.word]);
+    } else if (seek.page) setEntry(seek.word);
     openedFromCard.current = seek.fromCard === true;
   }, [seek, open]);
 
@@ -678,7 +705,7 @@ export function VocabPanel(): JSX.Element {
           if (openPhrase !== null) setOpenPhraseId(null);
           // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
           else if (entries.length === 1 && openedFromCard.current) panel.value = null;
-          else setEntries(entries.slice(0, -1));
+          else stepBack();
           break;
         case 'close-peek':
         case 'close':
@@ -815,6 +842,10 @@ export function VocabPanel(): JSX.Element {
     ...(showingPhrases || !book || unknownWords.size === 0
       ? []
       : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
+    // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
+    ...(showingPhrases || ignoredCount(lang, names) === 0
+      ? []
+      : [{ label: 'Ignored words', icon: 'name' as const, run: () => (setIgnoredOpen(true), setIgnoredAsked((n) => n + 1)) }]),
     { label: 'Back up now', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const searchRow = (
@@ -984,7 +1015,7 @@ export function VocabPanel(): JSX.Element {
             <FindNames book={book} lang={lang} />
           </div>
         )}
-        {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
+        {!showingPhrases && <IgnoredRow lang={lang} names={names} open={ignoredOpen} asked={ignoredAsked} onToggle={() => setIgnoredOpen(!ignoredOpen)} />}
       </div>
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>
@@ -1066,7 +1097,7 @@ export function VocabPanel(): JSX.Element {
                   // A family file writes a word as Wiktionary does (German Haus); the reader's words are kept by key (haus).
                   isMet={(word) => isMet(wordKeyOf(word, lang))}
                   groupOf={(word) => groupOf(wordKeyOf(word, lang))}
-                  onOpenEntry={(word) => setEntries([...entries, wordKeyOf(word, lang)])}
+                  onOpenEntry={(word) => openLinked(wordKeyOf(word, lang), 'family')}
                 />
               ) : null
             }
@@ -1076,9 +1107,10 @@ export function VocabPanel(): JSX.Element {
             onBack={() => {
               if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);
-              setEntries(entries.slice(0, -1));
+              stepBack();
             }}
-            onOpenWord={(word) => setEntries([...entries, word])}
+            onOpenWord={(word) => openLinked(word, 'history')}
+            startTab={cameBackOn?.entries === entries ? cameBackOn.tab : undefined}
           />
         </>
       )}
@@ -1210,19 +1242,24 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
  * → Word corrections, which the result opens. Without the Chinese word data
  * the search cannot run, and the button opens Settings, which says why.
  */
+/** How many words are ignored: kept as names, or ignored in a sort. */
+function ignoredCount(lang: string, names: readonly string[]): number {
+  void notForMeVersion.value;
+  return names.length + notForMe(lang).size;
+}
+
 /**
  * Every ignored word in one list (one Ignore, Ane 6 Dec): those ignored from the reading panel, kept as names with
- * their capitals, and those ignored in a sort (story SP11). "3 words ignored" opens the list; Stop ignoring takes a
- * word back to the levels as unknown.
+ * their capitals, and those ignored in a sort (story SP11). "3 words ignored", or "Ignored words" in ⋯, opens the
+ * list; Stop ignoring takes a word back to the levels as unknown.
  */
-function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] }): JSX.Element | null {
+function IgnoredRow({ lang, names, open, asked, onToggle }: { lang: string; names: readonly string[]; open: boolean; asked: number; onToggle(): void }): JSX.Element | null {
   void notForMeVersion.value;
-  const [open, setOpen] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Opened, the list is brought into view: it sits under the word list, at the panel's foot.
   useEffect(() => {
     if (open) list.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [open]);
+  }, [open, asked]);
   const words: { text: string; stop(): void }[] = [
     ...names.map((name) => ({ text: name, stop: () => removeName(lang, name, name) })),
     ...[...notForMe(lang)].map((word) => ({ text: word, stop: () => setNotForMe(lang, [word], false) })),
@@ -1230,7 +1267,7 @@ function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] })
   if (words.length === 0) return null;
   return (
     <div class="vocab-names-row vocab-aside">
-      <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={onToggle}>
         {formatCount(words.length)} {words.length === 1 ? 'word' : 'words'} ignored
       </button>
       {open && (

@@ -1,5 +1,6 @@
 @import './theme-tokens.css';
 @import './joined-row.css';
+@import './book-lang-faces.css';
 @import './ink-pill.css';
 @import './native-touch.css';
 @import './message-line.css';
@@ -701,42 +702,20 @@ input[type='range'] {
 
 /* === Book-language strings in panels ===
    The contents entries and the vocabulary words are the book's text: the
-   book's face for their language (lang on the list or the word) and, for
-   Arabic, the book's larger size. */
+   book's face for their language (lang on the list or the word, which sets
+   --font-book: book-lang-faces.css) and, for Arabic, the book's larger size. */
 .book-lang {
   --book-lang-family: var(--font-book);
   --book-lang-scale: 1;
 }
-.book-lang:lang(ja),
-.book-lang :lang(ja) {
-  --book-lang-family: var(--font-book-ja);
-}
-.book-lang:lang(zh),
-.book-lang :lang(zh) {
-  --book-lang-family: var(--font-book-zh);
-}
-.book-lang:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
-.book-lang :is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
-  --book-lang-family: var(--font-book-zh-hant);
-}
 .book-lang:lang(ko),
 .book-lang :lang(ko) {
-  --book-lang-family: var(--font-book-ko);
   /* Korean breaks lines between words, not inside one (Sort's cards and the word panel as on the page). */
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.book-lang:lang(hi),
-.book-lang :lang(hi) {
-  --book-lang-family: var(--font-book-hi);
-}
-.book-lang:lang(th),
-.book-lang :lang(th) {
-  --book-lang-family: var(--font-book-th);
-}
 .book-lang:lang(ar),
 .book-lang :lang(ar) {
-  --book-lang-family: var(--font-book-ar);
   --book-lang-scale: var(--book-scale-ar);
 }
 

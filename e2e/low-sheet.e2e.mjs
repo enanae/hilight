@@ -550,6 +550,42 @@ export async function contextPointsToTheWordsPartsOnFamily(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the Family tab with the parts' });
 }
 
+export async function aRelativeOpenedFromTheWordPanelGoesBackToTheWord(ctx) {
+  // Ane, 10 Dec: a word opened from the family of the word studied in the word panel goes back to that word, on its
+  // Family tab, before it goes back to the book.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
+    families: { casa: ['casar'] },
+    roots: { casar: 'casa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.family-pointer').click());
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tree-relatives .vb-node') != null, { message: 'the family tree' });
+  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node')].find((n) => n.textContent.includes('casar')).click());
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-tp-open') != null, { message: 'Open entry' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.vb-tp-open').click());
+  const shown = () =>
+    page.evaluate(() => {
+      const sheet = document.querySelector('.vocab-panel .vt-word');
+      return sheet && { word: sheet.getAttribute('aria-label'), tab: sheet.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim(), back: sheet.querySelector('.vt-word-back')?.textContent.trim() };
+    });
+  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casar', { message: "casar's page in Vocabulary" });
+  assert.equal((await shown()).back, 'Back to casa', 'Back names the word studied');
+  await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').click());
+  await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
+  assert.deepEqual(await shown(), { word: 'casa', tab: 'Family', back: 'Back to the book' }, 'back on casa, on its Family tab');
+}
+
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   // Word panel round (WP3): the line ends with a button named Open in Vocabulary. Since the word panel tabs round
   // (9 Dec) it opens the word's page in Vocabulary, as the laptop's card does; a tap on the line grows the full panel.

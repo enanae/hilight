@@ -19,6 +19,7 @@
  * 1 did not know, 2 knew it.
  */
 import { PlacedMessage } from '../PlacedMessage';
+import { PreviousCard } from './PreviousCard';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
@@ -87,6 +88,7 @@ export function useCardKeys(handle: (key: string) => boolean): void {
 function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
   return (
     <div class="practice-actions">
+      <PreviousCard />
       <button type="button" class="btn-secondary practice-missed" onClick={() => onAnswer(false)}>
         Did not know <kbd>1</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
@@ -111,6 +113,7 @@ function AnswerRoom({ shown, children }: { shown: boolean; children: ComponentCh
 function ShowButton({ hint, onShow }: { hint: string; onShow(): void }): JSX.Element {
   return (
     <div class="practice-actions">
+      <PreviousCard />
       <button type="button" class="btn-primary practice-show" onClick={onShow}>
         {hint}
       </button>
@@ -183,7 +186,8 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
             </button>
           ))}
         </div>
-          <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
+        <PreviousCard />
+        <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
@@ -214,6 +218,7 @@ function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.El
         <span class="visually-hidden" role="status">
           Looking up…
         </span>
+        <PreviousCard />
         <button type="button" class="btn-primary practice-next" disabled>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
@@ -346,7 +351,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <p class="practice-note">Could not reach the dictionary.</p>
         </div>
         <div class="practice-actions">
-              <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
+          <PreviousCard />
+          <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
             Try again
           </button>
           <button type="button" class="btn-primary practice-skip" onClick={props.onSkip}>
@@ -517,6 +523,7 @@ function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; c
         {sentence}
       </div>
       <div class="practice-actions">
+        <PreviousCard />
         <button type="button" class="btn-primary practice-show" disabled>
           Show the word
         </button>

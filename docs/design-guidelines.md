@@ -275,7 +275,7 @@ Most of the principles above aim at instant reading. That is wrong in a few plac
 **Why it matters in HiLight:** a place such as Vocabulary or Settings has several kinds of things on it (tools, a summary, the list itself). If they sit at even distances, the reader cannot see where the tools end and the content begins.
 
 **Do:**
-- Use the spacing tokens (`--space-*` in `theme-tokens.css`): small steps inside a group, a clearly bigger step between groups.
+- Use the spacing steps (style guide part 4, "Spacing"): 8 px between buttons and between rows of one group, 16 px between groups and at a panel's edges, 4 px inside one thing, 24 px between a long page's sections.
 - Put a group on one rounded card when space alone is not enough (common region), as Settings and the start page do (style guide part 4).
 - Let content start where the eye expects it: the first word of a list or the first line of a page should not be pushed below the middle of the screen by tools.
 

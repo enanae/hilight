@@ -204,6 +204,48 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
  * buttons under the line, beside Translate the sentence and Fix (drawn as a marked word and a pencil), so the line keeps
  * its width for the definition.
  */
+export async function theLowPanelKeepsOneSpacingRule(ctx) {
+  // Ane, 10 Dec ("like 6 different spacings going on on the low panel"): one rule, style guide part 4 "Spacing". The
+  // edges 16 px (top, left, right), 8 px between buttons side by side and between rows, 16 px above Close (a group of
+  // its own); Fix and Open in Vocabulary, the two small buttons, together at the row's end.
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    const page = await germanPhone(ctx, size);
+    for (const index of [6, 12]) {
+      await openWordAt(page, index);
+      const m = await page.evaluate(() => {
+        const p = window.__e2e.popup();
+        const box = (s) => p.querySelector(s).getBoundingClientRect();
+        const panel = p.getBoundingClientRect();
+        const line = box('.word-panel-low-line');
+        const buttons = [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => ({ name: b.getAttribute('aria-label'), ...b.getBoundingClientRect().toJSON() }));
+        const band = box('.word-panel-band');
+        const levels = box('.word-panel-levels');
+        const moves = [...p.querySelectorAll('.panel-nav > button:not(.panel-nav-close)')].map((b) => b.getBoundingClientRect().toJSON());
+        const close = box('.panel-nav-close');
+        const r = (n) => Math.round(n);
+        const lastRow = buttons.filter((b) => r(b.top) === r(buttons.at(-1).top));
+        return {
+          edges: [line, buttons[0], levels, moves[0], close].map((b) => r(b.left - panel.left)),
+          ends: [line, buttons.at(-1), levels, moves.at(-1), close].map((b) => r(panel.right - b.right)),
+          top: r(line.top - panel.top - p.clientTop),
+          rows: [r(buttons[0].top - line.bottom), r(band.top - Math.max(...buttons.map((b) => b.bottom))), r(levels.top - band.top), r(moves[0].top - levels.bottom), r(close.top - moves[0].bottom)],
+          between: [...lastRow.slice(1).map((b, i) => r(b.left - lastRow[i].right)), ...moves.slice(1).map((b, i) => r(b.left - moves[i].right))],
+          order: buttons.map((b) => b.name),
+          smallTogether: r(buttons.at(-1).left - buttons.at(-2).right),
+        };
+      });
+      const where = `${size.width} px, word ${index}`;
+      assert.deepEqual(m.edges, [16, 16, 16, 16, 16], `${where}: every row starts 16 px in`);
+      assert.deepEqual(m.ends, [16, 16, 16, 16, 16], `${where}: every row ends 16 px in`);
+      assert.equal(m.top, 16, `${where}: 16 px above the word's line`);
+      assert.deepEqual(m.rows, [8, 8, 8, 8, 16], `${where}: 8 px between rows, 16 above Close`);
+      assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
+      assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
+      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+    }
+  }
+}
+
 export async function theWordsLineSharesOneMiddle(ctx) {
   for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     const page = await germanPhone(ctx, size);

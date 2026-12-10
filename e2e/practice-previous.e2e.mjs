@@ -1,0 +1,117 @@
+/**
+ * Previous in Practice (Ane, 10 Dec): no message line or Undo after an answer; instead a short ‹ at the start of the
+ * answer band, a quarter of its width as the word panel's ‹ beside Next word, takes the reader back to the card before
+ * with its answer taken back. Greyed out on the first card, it keeps its room, so the main button beside it stands in
+ * the same place on every card (design rule 5).
+ */
+import assert from 'node:assert/strict';
+
+/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
+export const startsWithOldSettings = true;
+
+export const knownDefects = {};
+
+const box = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), disabled: el.disabled === true };
+  }, selector);
+
+async function startPractice(page, ctx) {
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
+  }
+  await page.escapeOut();
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+}
+
+/** The card's main button once it is there (its choices' Next, or Show), with Previous and the band beside it. */
+async function bandOfTheCard(page) {
+  await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled), .practice-show'), { message: "the card's answers" });
+  return { main: await box(page, '.practice-actions .btn-primary'), previous: await box(page, '.practice-actions .practice-prev'), band: await box(page, '.practice-actions') };
+}
+
+/** Answers the card shown with the right choice or Knew it, and returns the word it was on. */
+async function answer(page) {
+  const word = await page.evaluate(() => document.querySelector('.practice-card .practice-word')?.textContent ?? null);
+  if (await page.evaluate(() => document.querySelectorAll('.practice-choice').length === 3)) {
+    await page.key('1');
+    await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'picked' });
+    await page.key('Enter');
+  } else {
+    if (await page.evaluate(() => !document.querySelector('.practice-knew'))) await page.clickButton('Show the', { within: '.practice', partial: true });
+    await page.clickButton('Knew it', { within: '.practice', partial: true });
+  }
+  return word;
+}
+
+async function previousGoesBack(page) {
+  const first = await bandOfTheCard(page);
+  assert.ok(first.previous, 'Previous is in the band');
+  assert.equal(first.previous.disabled, true, 'Previous is greyed out on the first card');
+  assert.ok(first.previous.left < first.main.left, 'Previous is before the main button');
+  assert.ok(first.main.left - first.previous.right >= 8, `at least 8 px between Previous and the main button: ${JSON.stringify(first)}`);
+  assert.ok(first.previous.width * 2 < first.main.width, `Previous is shorter than the main button: ${JSON.stringify(first)}`);
+  assert.ok(first.previous.width >= 44, 'Previous is a finger wide');
+  // Did not know and Knew it share the rest of the band equally, each on one line.
+  await page.evaluate(() => document.querySelector('.practice-show')?.click());
+  const pair = await page.evaluate(() => ['.practice-missed', '.practice-knew'].map((s) => document.querySelector(s)).filter(Boolean).map((b) => ({ width: Math.round(b.getBoundingClientRect().width), fits: (() => {
+    // The words' own box inside the button's (its scrollWidth also counts the finger's wider hit area, ::after).
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    const words = range.getBoundingClientRect();
+    const own = b.getBoundingClientRect();
+    return words.left >= own.left - 0.5 && words.right <= own.right + 0.5;
+  })() })));
+  if (pair.length === 2) {
+    assert.ok(Math.abs(pair[0].width - pair[1].width) <= 1, `Did not know and Knew it are as wide as each other: ${JSON.stringify(pair)}`);
+    assert.ok(pair.every((p) => p.fits), `their words fit: ${JSON.stringify(pair)}`);
+  }
+
+  const dotsBefore = await page.evaluate(() => [...document.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className));
+  await answer(page);
+  const second = await bandOfTheCard(page);
+  assert.equal(await page.evaluate(() => document.querySelector('.message-line')), null, 'no message line after an answer');
+  assert.equal(second.previous.disabled, false, 'Previous can go back after an answer');
+  assert.deepEqual({ left: second.main.left, bottom: second.main.bottom }, { left: first.main.left, bottom: first.main.bottom }, 'the main button stays in its place');
+  assert.deepEqual(second.previous, { ...first.previous, disabled: false }, 'Previous stays in its place');
+
+  await page.clickButton('Previous card', { within: '.practice' });
+  await page.waitFor(
+    (before) => JSON.stringify([...document.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className)) === JSON.stringify(before),
+    { message: 'the first card again, its dot as it was' },
+    dotsBefore,
+  );
+  const again = await bandOfTheCard(page);
+  assert.equal(again.previous.disabled, true, 'Previous greyed out again on the first card');
+}
+
+export async function phonePreviousGoesBackToTheCardBefore(ctx) {
+  const page = await ctx.newPage({ newReaderDefaults: true, gestures: 'ring' });
+  await startPractice(page, ctx);
+  await previousGoesBack(page);
+}
+
+export async function smallPhonePreviousGoesBackToTheCardBefore(ctx) {
+  const page = await ctx.newPage({ width: 320, height: 568, newReaderDefaults: true, gestures: 'ring' });
+  await startPractice(page, ctx);
+  await previousGoesBack(page);
+}
+
+export async function laptopPreviousGoesBackToTheCardBefore(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, newReaderDefaults: true });
+  await startPractice(page, ctx);
+  await previousGoesBack(page);
+}

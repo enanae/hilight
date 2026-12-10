@@ -447,12 +447,13 @@ export function toggleName(): void {
     nameWholeRun(guess.text);
     return;
   }
-  ignoreAndGoOn(() => addName(lang, context.printed, popup.word));
+  ignoreAndGoOn(() => addName(lang, context.printed, popup.word, { quiet: true }));
 }
 
 /**
  * Ignore the word in focus with `change`, then open the next word on its first tab: the Fix tab Ignore was pressed
- * in has nothing to fix on the next word (R18).
+ * in has nothing to fix on the next word (R18). No message and no Undo (Ane, 10 Dec): the word's underline goes, the
+ * panel moves on, and Vocabulary's "Ignored words" (in ⋯) puts it back.
  */
 function ignoreAndGoOn(change: () => unknown): void {
   if (wordTab.value === 'fix') wordTab.value = 'here';
@@ -467,34 +468,28 @@ function stopIgnoring(language: string, key: string, printed: string): void {
 
 /** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
 export function nameWholeRun(text: string): void {
-  ignoreAndGoOn(() => addNameRun(language.value, text));
+  ignoreAndGoOn(() => addNameRun(language.value, text, { quiet: true }));
 }
 
 /**
  * Name on a phrase's line (NM4): the phrase becomes one word that is a name, and is not saved as a phrase. The sheet
- * closes, and the word after the phrase opens with the undo in its state line.
+ * closes, and the word after the phrase opens; as for a word, no message or Undo (Ane, 10 Dec).
  */
 export function namePhrase(): void {
   const shown = shownPhrase();
   const last = shown?.words.at(-1);
   if (!shown || !last) return;
   const place = placeOf(last);
-  undoInPopup(
-    () => {
-      closePhrase();
-      addNameRun(language.value, shown.text);
-      reader.finishMarking();
-      const span = place ? spanAt(place) : null;
-      if (!span) return;
-      const found = reader.wordBeside(span, 1, stopAtKnown.value);
-      if (found) {
-        nextOpenMovesOn();
-        open(found.span, found.onScreen);
-      }
-      else defineWord(span);
-    },
-    (undo) => async () => keepWordAfter(() => void undo()),
-  );
+  closePhrase();
+  addNameRun(language.value, shown.text, { quiet: true });
+  reader.finishMarking();
+  const span = place ? spanAt(place) : null;
+  if (!span) return;
+  const found = reader.wordBeside(span, 1, stopAtKnown.value);
+  if (found) {
+    nextOpenMovesOn();
+    open(found.span, found.onScreen);
+  } else defineWord(span);
 }
 
 /** What may stand between the words of a phrase made one word (story FX6): a space, a hyphen or an apostrophe. */
