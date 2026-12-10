@@ -14,7 +14,7 @@ import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
-import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
+import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 
@@ -107,26 +107,80 @@ function lemmaToAdd(entry: DictionaryEntry): string | null {
   return lemma && lemma !== entry.word ? lemma : null;
 }
 
+/** The dictionary forms the entry's form lines name, in their order ("baja": bajar, bajo). */
+function namedLemmas(entry: DictionaryEntry): string[] {
+  return [...new Set(entry.definitions.flatMap((d) => (d.formOf && d.lemma && d.lemma !== entry.word ? [d.lemma] : [])))];
+}
+
+/** How many of a word's dictionary forms are asked for: the one it usually is, and one more. */
+const MAX_LEMMAS = 2;
+
+/**
+ * The dictionary forms whose definitions the entry offers: the one the language's table of forms takes the word for
+ * first (the word whose level it shows), else lemmaToAdd's; then another its lines name. "una voz baja" is the adjective
+ * bajo, "low", though baja's page names the verb bajar first: with one form asked, the panel had only bajar's "to go
+ * down", and no adjective to switch to (Ane, 10 Dec 2026).
+ */
+function lemmasToAdd(language: string, entry: DictionaryEntry): string[] {
+  const first = lemmaToAdd(entry);
+  if (!first) return [];
+  const named = namedLemmas(entry);
+  const usual = tableForm(language, entry.word);
+  return [...new Set([...(usual && named.includes(usual) ? [usual] : []), first, ...named])].slice(0, MAX_LEMMAS);
+}
+
 /**
  * Whether the entry still lacks its dictionary form's definitions because their request failed: they are fetched
  * again when it is read back. Stored so before 10 Dec 2026, manzanas ("two blocks away") kept only its own two lines,
- * apple and butterfingers, and never offered manzana's "city block" (Ane, 10 Dec 2026).
+ * apple and butterfingers, and never offered manzana's "city block" (Ane, 10 Dec 2026). Likewise a form of two
+ * dictionary forms stored when only one was asked for (baja: bajar's, not bajo's).
  */
 export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
-  return entry.lemmaDefinitions === undefined && lemmaToAdd(entry) !== null;
+  if (lemmaToAdd(entry) === null) return false;
+  return entry.lemmaDefinitions === undefined || (entry.lemmasAsked === undefined && namedLemmas(entry).length > 1);
 }
 
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
-  const lemma = lemmaToAdd(entry);
+/** The definitions of a dictionary form of the entry's word, marked as that form's. */
+function definitionsOf(language: string, entry: DictionaryEntry, lemma: string, definitions: readonly Definition[]): Definition[] {
+  const marked = definitions.map((d) => ({ ...d, of: lemma }));
+  return reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind({ ...entry, lemma }, marked));
+}
+
+/** Answers asked for before they were needed: a dictionary form fetched while the word itself is (startLemmaEarly). */
+type EarlyAnswers = Map<string, Promise<WiktionaryAnswer>>;
+
+/**
+ * Start fetching the word's dictionary form while the word itself is fetched, when the language's table of forms
+ * knows it (lese: lesen, casas: casa). A word and its dictionary form were fetched one after the other, each a round
+ * trip of its own, so an inflected word waited twice as long for its definition (thread "Find what made the app
+ * slower today", 10 Dec 2026). The answer waits in `early` for addLemmaDefinitions; unused, it costs one request.
+ */
+function startLemmaEarly(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): EarlyAnswers {
+  const early: EarlyAnswers = new Map();
+  const usual = tableForm(language, word);
+  if (!usual || usual === word || joinedPronouns(language, word)?.reflexive === true) return early;
+  const answer = fetchWiktionary(language, usual, { signal, limit });
+  answer.catch(() => {});
+  early.set(usual, answer);
+  return early;
+}
+
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined, early: EarlyAnswers = new Map()): Promise<'offline' | 'timeout' | null> {
+  const [lemma, ...others] = lemmasToAdd(language, entry);
   if (!lemma) return null;
   // For a reflexive use the page itself is read: it keeps the labels ("reflexive") that the definition endpoint may drop.
   const reflexive = joinedPronouns(language, entry.word)?.reflexive === true;
-  const answer = await fetchWiktionary(language, lemma, { signal, limit, ...(reflexive && { headwords: true }) });
+  const fetchLemma = (form: string) => early.get(form) ?? fetchWiktionary(language, form, { signal, limit });
+  // The other dictionary forms are asked for at once too, not after the first has come.
+  const otherAnswers = others.map((other) => fetchLemma(other));
+  for (const answer of otherAnswers) answer.catch(() => {});
+  const answer = await (reflexive ? fetchWiktionary(language, lemma, { signal, limit, headwords: true }) : fetchLemma(lemma));
   if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
   const lemmaEntry = answer.kind === 'found' ? entryFrom(answer.sections, lemma, commonWords(language), language) : null;
   // None to add: an empty list says that they were asked for, so that the entry is not taken for one that lacks them.
   if (!lemmaEntry) {
     entry.lemmaDefinitions = [];
+    entry.lemmasAsked = [lemma];
     return null;
   }
   // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
@@ -137,11 +191,21 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
     const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
     if (nextEntry?.definitions.some((d) => !d.formOf)) {
       entry.lemma = further;
-      entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, nextEntry.definitions));
+      entry.lemmaDefinitions = definitionsOf(language, entry, further, nextEntry.definitions);
+      entry.lemmasAsked = [further];
       return null;
     }
   }
-  entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions));
+  entry.lemmaDefinitions = definitionsOf(language, entry, lemma, lemmaEntry.definitions);
+  entry.lemmasAsked = [lemma];
+  // The other dictionary form its lines name, after the first; when it cannot be fetched now, the entry goes without.
+  for (const [i, other] of others.entries()) {
+    const more = await otherAnswers[i]!;
+    const otherEntry = more.kind === 'found' ? entryFrom(more.sections, other, commonWords(language), language) : null;
+    if (more.kind === 'failed') continue;
+    entry.lemmasAsked.push(other);
+    if (otherEntry) entry.lemmaDefinitions.push(...definitionsOf(language, entry, other, otherEntry.definitions).filter((d) => !d.formOf));
+  }
   return null;
 }
 
@@ -502,6 +566,7 @@ async function findAs(
   }
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
+  const early = exact || vowelled ? new Map() : startLemmaEarly(language, word, limit, signal);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   const firstForms = withStraightApostrophes(first ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
@@ -546,7 +611,7 @@ async function findAs(
   }
   if (signal?.aborted) return CANCELLED;
   if (!result.ok) return result;
-  const missed = await addLemmaDefinitions(language, result.entry, limit, signal);
+  const missed = await addLemmaDefinitions(language, result.entry, limit, signal, early);
   if (signal?.aborted) return CANCELLED;
   // Without its dictionary form's definitions the entry is not kept, so that the next look fetches them: kept, a form
   // such as acordarse ("verb form of acordar") said "No definition found" for good (Ane, 10 Dec 2026). With nothing

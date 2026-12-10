@@ -505,6 +505,62 @@
           ]
         }
       ]
+    },
+    "baja": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "casualty, loss",
+              "examples": []
+            },
+            {
+              "definition": "drop, fall, reduction",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bajar#Spanish\" title=\"bajar\">bajar</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine singular of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bajo#Spanish\" title=\"bajo\">bajo</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bajar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to go down, come down",
+              "examples": []
+            },
+            {
+              "definition": "to lower",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

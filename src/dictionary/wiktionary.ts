@@ -492,11 +492,20 @@ export function lemmaOf(sections: Section[], word: string, language = ''): strin
  * All of them when those lines name no kind or none of the definitions is of it.
  */
 export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitions: readonly Definition[]): Definition[] {
+  // The meanings of each dictionary form the word is a form of are narrowed by the lines that name that one ("baja":
+  // the adjective lines of bajo, the verb lines of bajar).
+  const forms = [...new Set(lemmaDefinitions.map((d) => d.of))];
+  if (forms.length > 1 || forms[0] !== undefined) return forms.flatMap((form) => ofItsKind(entry, form ?? entry.lemma, lemmaDefinitions.filter((d) => d.of === form)));
+  return ofItsKind(entry, entry.lemma, lemmaDefinitions);
+}
+
+/** The definitions of one dictionary form of the entry's word that are of the kind of the lines naming it (see above). */
+function ofItsKind(entry: DictionaryEntry, lemma: string | undefined, lemmaDefinitions: readonly Definition[]): Definition[] {
   const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
-  const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
+  const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !lemma || d.lemma === lemma) && kind(d)).map(kind));
   const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
   // Only meanings count: im, a contraction of in, would keep just in's own "contraction of in + den" line, and show none.
-  return lettersLast(fitting.some((d) => !d.formOf) ? fitting : lemmaDefinitions);
+  return lettersLast(fitting.some((d) => !d.formOf) ? fitting : [...lemmaDefinitions]);
 }
 
 /** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */

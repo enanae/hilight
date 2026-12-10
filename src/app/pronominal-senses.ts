@@ -82,6 +82,8 @@ export function entryWithPronominal(entry: DictionaryEntry, pronominal: Pronomin
     const fit = translations ? fittingSense([...pronominal.senses, ...rest], translations) : -1;
     if (fit < 0 || fit >= pronominal.senses.length) return entry;
   }
+  // The verb's own entry (Practice asks deslizar itself): its own senses, the pronominal verb's first.
+  if (!entry.definitions.some((d) => d.formOf)) return { ...entry, definitions: [...pronominal.senses, ...others(entry.definitions)] };
   return { ...entry, lemmaDefinitions: [...pronominal.senses, ...others(entry.lemmaDefinitions)] };
 }
 
