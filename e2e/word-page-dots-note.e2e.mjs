@@ -48,3 +48,43 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
   await shot(page, 'word-page-note-tab');
   await page.close?.();
 }
+
+/**
+ * A word's history is drawn as its steps back in time, oldest at the top, each word with its language under it and a
+ * word in another script with its reading beside it (Ane, 10 Dec: azabache's history showed as one paragraph). The
+ * history is kept on the device as the page's reading of it, so the drawing is checked without Wiktionary.
+ */
+export async function aWordPageDrawsItsHistoryAsSteps(ctx) {
+  const page = await openFullReader(ctx, { ...PHONE, mobile: true });
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row-btn') || null, { timeout: 15_000, message: 'the list' });
+  const word = await page.evaluate(() => {
+    const row = document.querySelector('#vocab-panel .vb-row');
+    const key = row.dataset.key;
+    const steps = [
+      { language: 'Proto-Indo-European', word: '*kʷséps' },
+      { language: 'Middle Persian', word: "špk'", reading: '/šabag/' },
+      { language: 'Arabic', word: 'سَبَج', reading: 'sabaj' },
+      { language: 'Andalusian Arabic', word: 'سبج', reading: 'sabáj' },
+    ];
+    const history = { first: 'Borrowed from Andalusian Arabic سبج (sabáj), from Arabic سَبَج (sabaj), ….', more: false, steps, parts: [] };
+    localStorage.setItem('hilight-word-histories-4', JSON.stringify({ [`es\n${key}`]: [{ history, partsOfSpeech: [] }] }));
+    row.querySelector('.vb-row-btn').click();
+    return key;
+  });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top') || null, { message: `the page of ${word}` });
+  await page.clickButton('History', { within: '#vocab-panel .vt-tabs' });
+  const drawn = await page.waitFor(
+    () => {
+      const steps = [...document.querySelectorAll('#vocab-panel .vt-history-step')];
+      return steps.length > 0 ? steps.map((s) => [s.querySelector('.vt-history-word')?.textContent, s.querySelector('.vt-history-reading')?.textContent ?? '', s.querySelector('.vt-history-language')?.textContent]) : null;
+    },
+    { message: 'the history drawn' },
+  );
+  assert.deepEqual(drawn.slice(0, 4).map(([w]) => w), ['*kʷséps', "špk'", 'سَبَج', 'سبج'], 'oldest at the top');
+  assert.equal(drawn[3][1], 'sabáj', 'the reading beside a word in another script');
+  assert.equal(drawn.at(-1)[0], word, 'the word itself last');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-history-line')), null, 'no paragraph under the drawing');
+  await shot(page, 'word-page-history');
+  await page.close?.();
+}
