@@ -108,9 +108,11 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s5-card-${size.width}.png`);
     const shown = await page.evaluate((fn) => {
       const whole = new Function(`return (${fn})`)();
-      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .word-panel-low-word') };
+      // No level is named on the low panel, as a card beside the text either: the level row shows it (Ane, 10 Dec).
+      const named = [...document.querySelectorAll('.hl-popup .level-band-chosen')].some((el) => el.getClientRects().length > 0);
+      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .word-panel-low-word'), named };
     }, wholeShown.toString());
-    assert.deepEqual(shown, { levels: true, close: true, word: true }, `${size.name}: the word, its levels and the close button show without scrolling`);
+    assert.deepEqual(shown, { levels: true, close: true, word: true, named: false }, `${size.name}: the word, its levels and the close button show without scrolling, and no level name`);
     await page.clickButton('Close');
 
     await page.openPlace('Contents');

@@ -83,6 +83,12 @@ export async function steppingWordToWordKeepsTheButtonsAndHoldsNoEmptyBand(ctx) 
       seen.push(await read());
       if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
+    // And back again with ‹, past gerne's longer definition (Ane, 10 Dec: "going back or next").
+    for (let i = 0; i < 5; i++) {
+      await page.clickButton('Previous word', { within: '.hl-popup' });
+      await settle(page, 700);
+      seen.push(await read());
+    }
     assert.equal(new Set(seen.map((s) => s.next)).size, 1, `Next word stays put at ${size.width} px: ${JSON.stringify(seen)}`);
     assert.ok(seen.every((s) => s.band <= 2), `no empty band under the word's line at ${size.width} px: ${JSON.stringify(seen)}`);
   }
