@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
+import { openNote } from './lib/open-note.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -127,11 +128,11 @@ export async function laptopPracticeEndScrolls(ctx) {
   assert.equal(boxes.filter((box) => box.down > 0).length, 1, `one box scrolls down: ${JSON.stringify(boxes)}`);
 }
 
-/** The word panel's Note tab (an icon tab; the low panel shows the tabs once pulled up). */
+/** The word's note in its panel: on a phone's full panel, "Add a note" beside Translate the sentence (word panel tabs
+ * round, 9 Dec); the low panel is pulled up first. */
 async function openNoteTab(page) {
   if (!(await page.evaluate(() => document.querySelector('.hl-popup [role="tab"]')))) await page.wholeSheet();
-  await page.waitFor(() => document.querySelector('.hl-popup [role="tab"][data-label^="Note"]'), { message: 'the Note tab' });
-  await page.evaluate(() => document.querySelector('.hl-popup [role="tab"][data-label^="Note"]').click());
+  await openNote(page);
 }
 
 /** R17 S11: the first letters typed into a word's Note tab are kept, typed as soon as the field shows. */
