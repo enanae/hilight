@@ -46,7 +46,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
-import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PhraseSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
@@ -319,7 +319,7 @@ export interface WordCardProps extends Answers {
 
 export function WordCard(props: WordCardProps): JSX.Element {
   const { lang, word, level, step } = props;
-  const sentence = useCardSentence(word, lang, props.findSentence);
+  const { text: sentence, searched } = useCardSentenceSearch(word, lang, props.findSentence);
   // The sense that fits the sentence comes first already (PracticeView); the translation stands in when the dictionary has nothing.
   const translations = useSentenceTranslations(sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null, lang);
   const result = props.result;
@@ -390,7 +390,11 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <p class="practice-note">No definition found.</p>
     );
   const inSentence = (blank: boolean) =>
-    sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />;
+    sentence ? (
+      <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />
+    ) : (
+      searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
+    );
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (

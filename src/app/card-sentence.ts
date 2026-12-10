@@ -26,6 +26,7 @@ import { standsFor } from '../vocab/stands-for';
 import { reader } from './actions';
 import { lastEncounter } from './encounters';
 import { exampleAround } from './sentence';
+import { sortedIn } from './sort';
 
 /**
  * The sentence for a card: found at once when it can be, else by reading the open book up to the section open now,
@@ -110,4 +111,42 @@ function examplesOf(book: Book, language: string): Promise<Map<string, SectionEx
 export async function bookWords(language: string): Promise<string[]> {
   const book = reader.book.peek();
   return book ? [...(await examplesOf(book, language)).keys()] : [];
+}
+
+/**
+ * Why a card has no sentence, said under its word instead of nothing (Ane, 10 Dec):
+ * - sorted: the reader marked the word in Sort, and the book has it only in chapters not read yet;
+ * - ahead:  the book has it only in chapters not read yet (marked some other way);
+ * - none:   the open book has no sentence with it at all, which is an error to say as one.
+ * `later` is the first sentence from the chapters ahead, for the reader to show if they want (it may give the story
+ * away, so it is never shown on its own). Null when no book is open: there is nothing to say then.
+ */
+export interface MissingSentence {
+  why: 'sorted' | 'ahead' | 'none';
+  later: string | null;
+}
+
+export async function missingSentence(word: string, language: string, signal: AbortSignal): Promise<MissingSentence | null> {
+  const book = reader.book.peek();
+  if (!book) return null;
+  const examples = await examplesOf(book, language);
+  if (signal.aborted) return null;
+  const isWord = (key: string) => standsFor(key, word, language);
+  const later = sentenceAfter(examples, word, language, reader.sectionIndex.peek());
+  if (later === null) return { why: 'none', later: null };
+  const sorted = [...sortedIn(language)].some(isWord);
+  return { why: sorted ? 'sorted' : 'ahead', later: clipAroundWord(later, language, isWord) };
+}
+
+/** The word's first sentence (or a form's) after section `after`, the nearest first; its own before a form's. */
+function sentenceAfter(examples: Map<string, SectionExample[]>, word: string, language: string, after: number): string | null {
+  const own = (examples.get(word) ?? []).find((example) => example.section > after);
+  if (own) return own.sentence;
+  let nearest: SectionExample | null = null;
+  for (const [key, found] of examples) {
+    if (!standsFor(key, word, language)) continue;
+    const example = found.find((e) => e.section > after);
+    if (example && (!nearest || example.section < nearest.section)) nearest = example;
+  }
+  return nearest?.sentence ?? null;
 }

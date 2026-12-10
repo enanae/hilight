@@ -1218,3 +1218,22 @@
   font-size: var(--text-base);
   overflow-wrap: normal;
 }
+
+/* A card with no sentence from the chapters read says why where the sentence would be (Ane, 10 Dec), in the card's
+   small type, with a button that shows one from later in the book; with no sentence in the book at all, as an error. */
+.practice-no-sentence {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.modal-body .practice-no-sentence > p,
+.modal-body p.practice-no-sentence {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.modal-body p.practice-no-sentence-error {
+  color: var(--danger);
+}
