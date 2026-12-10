@@ -390,8 +390,14 @@ export function VocabPanel(): JSX.Element {
   const placeSection = position?.sectionIndex ?? 0;
   const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
+  // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
+  // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
+  // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
+  const cardPageComing = open && seek !== null && seek.page === true && seek.fromCard === true && seek.language === lang && sought.current !== seek;
+  const pageOnly = cardPageComing || (entries.length > 0 && openedFromCard.current);
   const view = useMemo(
     () =>
+      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, collator: new Intl.Collator(lang) }) } :
       listView({
         rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
           (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
@@ -410,7 +416,7 @@ export function VocabPanel(): JSX.Element {
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
+    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
   );
   const groups = view.rows;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
