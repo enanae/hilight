@@ -1,3 +1,4 @@
+import { lettersLast } from './letter-names';
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
 
@@ -461,9 +462,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
-  const kept: Definition[] = ownMeanings
+  const kept: Definition[] = lettersLast(ownMeanings
     ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }) }))]
-    : definitions.map(({ pointer: _, ...d }) => d);
+    : definitions.map(({ pointer: _, ...d }) => d));
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
   // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".
@@ -492,7 +493,7 @@ export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitio
   const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
   const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
   // Only meanings count: im, a contraction of in, would keep just in's own "contraction of in + den" line, and show none.
-  return fitting.some((d) => !d.formOf) ? fitting : [...lemmaDefinitions];
+  return lettersLast(fitting.some((d) => !d.formOf) ? fitting : lemmaDefinitions);
 }
 
 /** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */

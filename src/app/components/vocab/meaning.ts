@@ -4,6 +4,7 @@
  * background a few at a time (every row has its meaning, as in the locked
  * mockup); and the entry's full definition, looked up when the entry opens.
  */
+import { isLetterName } from '../../../dictionary/letter-names';
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
@@ -22,11 +23,9 @@ const GLOSS_MAX = 32;
  */
 const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
 
-/** A letter's name filed as a noun: Spanish "de" is "The name of the Latin-script letter D/d." under Noun. */
-const LETTER_NAME = /^(?:the )?name of the\b.*\bletter\b/i;
 
 function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolean {
-  return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || LETTER_NAME.test(definition.text.trim());
+  return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || isLetterName(definition.text);
 }
 
 /** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
