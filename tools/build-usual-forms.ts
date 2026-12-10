@@ -12,6 +12,11 @@
  * counted. A token that is an article or a pronoun counts for the spelling itself (the article "la" keeps its own
  * level, though the treebank's lemma for it is "el"). Another word wins only when it is at least MIN_COUNT tokens and
  * more than the spelling's own; otherwise the spelling stays out of the file and the table decides as before.
+ *
+ * A past participle follows its verb (Ane, 10 Dec: "pegado" stayed New after she marked "pegar"): pegado, pegada,
+ * cansada, cubierta, also where the table lists the adjective first and the treebanks hardly know the spelling. Its
+ * uses as an adjective count for the verb. Only where text uses it mostly as a noun of its own, at least
+ * MIN_NOUN_COUNT times (estado "state", partido "party", helado "ice cream", resultado), does it keep its own word.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -23,15 +28,35 @@ const MIN_COUNT = 5;
  * gracia ("gracias a"), but a reader meets it as "thank you", the meaning its own entry gives.
  */
 const KEEP_OWN = new Set(['gracias']);
+/** A participle used as a noun this often in the treebanks, and more than as the verb, keeps its own word. */
+const MIN_NOUN_COUNT = 2;
+/** Participles that are not the verb's stem + -ado or -ido, by the verb's ending (descubrir: descubierto). */
+const IRREGULAR_PARTICIPLES: Readonly<Record<string, string>> = {
+  abrir: 'abierto', cubrir: 'cubierto', decir: 'dicho', escribir: 'escrito', hacer: 'hecho', morir: 'muerto',
+  poner: 'puesto', romper: 'roto', ver: 'visto', volver: 'vuelto', solver: 'suelto', imprimir: 'impreso', freír: 'frito',
+};
 /** Word classes whose tokens count for the spelling itself, whatever their lemma. */
 const OWN_CLASSES = new Set(['DET', 'PRON']);
 
 type Counts = Map<string, Map<string, number>>;
 
 /** Per spelling (as the table keys it), how many tokens each lemma had, for the classes that count. */
-function countTokens(language: string, files: readonly string[]): { own: Map<string, number>; other: Counts } {
+interface TokenCounts {
+  own: Map<string, number>;
+  other: Counts;
+  /** Tokens of the spelling used as a noun (lemma the spelling itself or another of its forms). */
+  nouns: Map<string, number>;
+  /** Tokens of the spelling used as a verb or an adjective. */
+  verbOrAdjective: Map<string, number>;
+}
+
+const add = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+
+function countTokens(language: string, files: readonly string[]): TokenCounts {
   const own = new Map<string, number>();
   const other: Counts = new Map();
+  const nouns = new Map<string, number>();
+  const verbOrAdjective = new Map<string, number>();
   for (const file of files) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       if (line === '' || line.startsWith('#')) continue;
@@ -39,6 +64,8 @@ function countTokens(language: string, files: readonly string[]): { own: Map<str
       if (id.includes('-') || id.includes('.') || wordClass === 'PROPN') continue;
       const spelling = tableKey(language, form.toLowerCase());
       const lemmaKey = tableKey(language, lemma.toLowerCase());
+      if (wordClass === 'NOUN') add(nouns, spelling);
+      if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
       if (lemmaKey === spelling || OWN_CLASSES.has(wordClass)) {
         own.set(spelling, (own.get(spelling) ?? 0) + 1);
         continue;
@@ -48,27 +75,70 @@ function countTokens(language: string, files: readonly string[]): { own: Map<str
       lemmas.set(lemmaKey, (lemmas.get(lemmaKey) ?? 0) + 1);
     }
   }
-  return { own, other };
+  return { own, other, nouns, verbOrAdjective };
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
-function usualForms(table: FormTable, counts: ReturnType<typeof countTokens>): [string, string][] {
-  const found: [string, string][] = [];
+function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> {
+  const found = new Map<string, string>();
   for (const [spelling, lemmas] of counts.other) {
     const candidates = table.candidates(spelling);
     if (!candidates || candidates[0] !== spelling || KEEP_OWN.has(spelling)) continue;
     const ranked = [...lemmas].filter(([lemma]) => candidates.includes(lemma)).sort((a, b) => b[1] - a[1]);
     const best = ranked[0];
-    if (best && best[1] >= MIN_COUNT && best[1] > (counts.own.get(spelling) ?? 0)) found.push([spelling, best[0]]);
+    if (best && best[1] >= MIN_COUNT && best[1] > (counts.own.get(spelling) ?? 0)) found.set(spelling, best[0]);
   }
-  return found.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return found;
+}
+
+/** The verb's past participles, masculine and feminine, singular and plural (pegar: pegado, pegada, pegados, pegadas). */
+function participlesOf(verb: string): string[] {
+  const irregular = Object.keys(IRREGULAR_PARTICIPLES).find((ending) => verb.endsWith(ending));
+  const ending = verb.slice(-2);
+  const stem = verb.slice(0, -2);
+  const masculine = irregular
+    ? verb.slice(0, -irregular.length) + IRREGULAR_PARTICIPLES[irregular]
+    : ending === 'ar'
+      ? `${stem}ado`
+      : ending === 'er' || ending === 'ir' || ending === 'ír'
+        ? `${stem}${/[aeo]$/u.test(stem) ? 'í' : 'i'}do`
+        : null;
+  if (!masculine) return [];
+  const base = masculine.slice(0, -1);
+  return [masculine, `${base}a`, `${base}os`, `${base}as`];
+}
+
+const isVerb = (word: string) => /(?:ar|er|ir|ír)$/u.test(word);
+
+/** Each participle whose table puts another word first, with its verb, unless text uses it mostly as a noun. */
+function participleVerbs(table: FormTable, verbs: readonly string[], counts: TokenCounts): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const verb of verbs) {
+    for (const participle of participlesOf(verb)) {
+      const candidates = table.candidates(participle);
+      if (!candidates || !candidates.includes(verb) || isVerb(candidates[0] ?? verb) || KEEP_OWN.has(participle)) continue;
+      const noun = counts.nouns.get(participle) ?? 0;
+      if (noun >= MIN_NOUN_COUNT && noun > (counts.verbOrAdjective.get(participle) ?? 0)) continue;
+      found.set(participle, verb);
+    }
+  }
+  return found;
+}
+
+/** The dictionary forms a table file lists, one a line after its header. */
+function lemmasOf(text: string): string[] {
+  return text.split('\n').slice(1).map((line) => line.slice(0, line.indexOf(' ') < 0 ? line.length : line.indexOf(' '))).filter(Boolean);
 }
 
 function main(): void {
   const [language, tablePath, ...treebanks] = process.argv.slice(2);
   if (!language || !tablePath || treebanks.length === 0) throw new Error('usage: build-usual-forms <lang> <forms table .txt.gz> <.conllu files...>');
-  const table = parseFormTable(gunzipSync(readFileSync(tablePath)).toString('utf8'));
-  const pairs = usualForms(table, countTokens(language, treebanks));
+  const text = gunzipSync(readFileSync(tablePath)).toString('utf8');
+  const table = parseFormTable(text);
+  const counts = countTokens(language, treebanks);
+  const verbs = language === 'es' ? lemmasOf(text).filter(isVerb) : [];
+  const usual = new Map([...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
+  const pairs = [...usual].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const out = `src/forms/usual/${language}.txt`;
   writeFileSync(out, pairs.map(([spelling, lemma]) => `${spelling} ${lemma}\n`).join(''));
   console.log(`${out}: ${pairs.length} spellings`);
