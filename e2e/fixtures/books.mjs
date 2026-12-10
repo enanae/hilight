@@ -553,6 +553,8 @@ export function writeBooks(dir) {
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
+    // A spelling whose usual word is a verb, used as a noun (Ane, 10 Dec: "una mata", a shrub, went to matar).
+    spanishMata: oneChapterBook('es', 'Capítulo uno', 'Bajo una mata de pelo negro dormía el gato. No quería matar a nadie.'),
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),

@@ -463,6 +463,48 @@
           ]
         }
       ]
+    },
+    "mata": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "shrub",
+              "examples": []
+            },
+            {
+              "definition": "sprig",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/matar#Spanish\" title=\"matar\">matar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "matar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to kill, slay",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

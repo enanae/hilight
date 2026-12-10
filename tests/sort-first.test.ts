@@ -19,7 +19,9 @@ describe('Before you read on Ratón Pérez (SF1)', () => {
     const words = wordsOf('before', { counts, looked: () => 0, level: () => UNKNOWN, outside: (w) => names.has(w), marked: [] }).map((c) => c.word);
 
     const used = (w: string) => counts.get(w)!.met + counts.get(w)!.ahead;
-    const top = [...counts.keys()].filter((w) => !names.has(w)).sort((a, b) => used(b) - used(a) || (a < b ? -1 : 1));
+    // Ties in the order the words are first met in the book (Ane, 10 Dec), not in the order of the alphabet: the counts
+    // keep the book's words in reading order, and the sort keeps that order among equals.
+    const top = [...counts.keys()].filter((w) => !names.has(w)).sort((a, b) => used(b) - used(a));
     expect(words.slice(0, 60)).toEqual(top.slice(0, 60));
     expect(words).not.toContain('pérez');
     // Never a word used less than one after it.
