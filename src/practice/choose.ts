@@ -16,6 +16,7 @@
  * Pure: the tables, the words and their definitions are passed in.
  */
 import type { Paradigm, ParadigmKind } from '../forms/paradigms';
+import { classKey, namesNoWord, nearlySame } from './word-class';
 
 /** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
 export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
@@ -36,6 +37,19 @@ export interface ChooseSources {
   book: readonly string[];
   /** A word's definition, when it is known on this device; null when not. */
   definitionOf(word: string): string | null;
+  /** A dictionary word's main word class as its dictionary entry names it first ("Verb", "Numeral"); null when not known. */
+  classOf?(word: string): string | null;
+}
+
+/**
+ * The kind of form table a word class fills: 'other' for a class with no table of its own (a numeral, an adverb, a
+ * name), null for none given. A Spanish numeral or infinitive also has a noun's table ("un diez", "el andar"), so a
+ * table alone does not tell what kind of word it is (Ane, 10 Dec: "diez" was offered beside "andar" and "poder").
+ */
+export function kindOfClass(label: string | null | undefined): ParadigmKind | 'other' | null {
+  const key = classKey(label);
+  if (key === null) return null;
+  return key === 'verb' ? 'verb' : key === 'noun' ? 'noun' : key === 'adjective' ? 'adj' : 'other';
 }
 
 /** For a language with form tables: a word's tables, and the dictionary form a printed word's level follows. */
@@ -44,7 +58,12 @@ export interface FormTables {
   formOf(printed: string): string;
   /** Whether the language's nouns have a gender that the sentence can give away (not English or Finnish). */
   gendered: boolean;
+  /** Whether an infinitive is also listed as a noun ("el andar", "le pouvoir"): a verb's noun table is then not a noun. */
+  infinitiveNouns?: boolean;
 }
+
+/** Languages whose infinitives also have noun tables (es "el andar", fr "le pouvoir", it "il dovere", pt "o poder"). */
+export const INFINITIVE_NOUNS: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt']);
 
 /** Languages whose nouns have no gender: any noun can stand in for another. */
 export const GENDERLESS: ReadonlySet<string> = new Set(['en', 'fi']);
@@ -63,19 +82,27 @@ interface AnswerForm {
  * varies which of the reader's words are taken from one word to the next.
  */
 export function formOptions(answer: string, word: string, tables: FormTables, sources: ChooseSources, seed: string, kind?: ParadigmKind): string[] | null {
+  // The answer's own kind: its dictionary entry's, else (when its entry is not known) what its tables say.
+  if (kind === undefined) {
+    const own = kindsOfWord(word, tables, sources);
+    if (own.size === 1 && own.has('other')) return null;
+    if (own.size === 1) kind = [...own][0] as ParadigmKind;
+  }
   const printed = answer.toLowerCase();
   const lemmas = unique([word, tables.formOf(printed)]);
   const form = lemmas.map((lemma) => answerForm(printed, tables.of(lemma), kind)).find((found) => found !== null);
   if (!form) return null;
+  // Only words of the answer's own kind: never a verb's or a numeral's noun table standing in for a noun.
+  const sameKind = (lemma: string) => kindsOfWord(lemma, tables, sources).has(form.kind);
   const own = inSeedOrder(sources.own, seed).flatMap((saved): Candidate[] => {
     // A saved word is its dictionary form where levels follow those, else the word as printed (French "parlait").
     const lemma = tables.formOf(saved);
-    const option = lemmas.includes(lemma) ? null : formIn(tables.of(lemma), form, tables.gendered);
+    const option = lemmas.includes(lemma) || !sameKind(lemma) ? null : formIn(tables.of(lemma), form, tables.gendered);
     return option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
   });
   const book = inSeedOrder(sources.book, seed).flatMap((option): Candidate[] => {
     const lemma = tables.formOf(option);
-    return !lemmas.includes(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
+    return !lemmas.includes(lemma) && sameKind(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
   });
   const others = pickFair(printed, sources.definitionOf(word), [...own, ...book]);
   return others && others.map((option) => matchCase(option, answer));
@@ -86,15 +113,26 @@ export function formOptions(answer: string, word: string, tables: FormTables, so
  * book's, of the same word class (`classOf`), and in Chinese of the same length; null when fewer than two.
  */
 export function unchangingOptions(answer: string, language: string, sources: ChooseSources, seed: string, classOf: (word: string) => string | null): string[] | null {
-  const wanted = classOf(answer);
+  const wanted = classKey(classOf(answer));
   if (!wanted) return null;
   const chinese = language.toLowerCase().startsWith('zh');
   const length = [...answer].length;
-  const fits = (candidate: string) => candidate !== answer && classOf(candidate) === wanted && (!chinese || [...candidate].length === length);
+  const fits = (candidate: string) => candidate !== answer && classKey(classOf(candidate)) === wanted && (!chinese || [...candidate].length === length);
   const candidates = unique([...inSeedOrder(sources.own, seed), ...inSeedOrder(sources.book, seed)])
     .filter(fits)
     .map((w) => ({ word: w, definition: sources.definitionOf(w) }));
   return pickFair(answer, sources.definitionOf(answer), candidates);
+}
+
+/**
+ * The kinds of word a dictionary word can be: its dictionary entry's main class where known; else the kinds its
+ * tables have, where, in a language whose infinitives double as nouns, a verb's table wins (andar: "el andar").
+ */
+function kindsOfWord(lemma: string, tables: FormTables, sources: ChooseSources): ReadonlySet<ParadigmKind | 'other'> {
+  const named = kindOfClass(sources.classOf?.(lemma));
+  if (named !== null) return new Set([named]);
+  const kinds = new Set<ParadigmKind | 'other'>(tables.of(lemma).map((p) => p.kind).filter((kind) => kind !== 'pron' && kind !== 'art'));
+  return tables.infinitiveNouns && kinds.has('verb') ? new Set(['verb']) : kinds;
 }
 
 /** A word that could be an option, and its definition when known. */
@@ -126,7 +164,7 @@ function formIn(paradigms: readonly Paradigm[], form: AnswerForm, gendered: bool
 
 /**
  * The first two of `candidates` that are fair beside `answer` and each other: not the same word, not a look-alike,
- * and not sharing a known definition. Null when fewer than two.
+ * not meaning nearly the same as another's known definition, and not a letter's name. Null when fewer than two.
  */
 export function pickFair(answer: string, answerDefinition: string | null, candidates: readonly Candidate[]): string[] | null {
   const picked: string[] = [];
@@ -134,7 +172,8 @@ export function pickFair(answer: string, answerDefinition: string | null, candid
   for (const { word, definition } of candidates) {
     if ([answer, ...picked].some((other) => other.toLowerCase() === word.toLowerCase() || lookAlike(other, word))) continue;
     const key = definition?.toLowerCase();
-    if (key && definitions.has(key)) continue;
+    // Never two words that mean nearly the same, and never a letter's name (the same rule as Recognise's, word-class.ts).
+    if (key && ([...definitions].some((known) => nearlySame(known, key)) || namesNoWord(key))) continue;
     if (key) definitions.add(key);
     picked.push(word);
     if (picked.length === 2) return picked;

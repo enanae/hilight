@@ -48,3 +48,12 @@ HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz 
 
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.
+
+Usual words of Spanish spellings (src/forms/usual/es.txt)
+   Which word a spelling such as "van" (the noun van, or a form of ir) usually is was counted in two Universal
+   Dependencies treebanks (https://universaldependencies.org): UD_Spanish-AnCora (licence: Creative Commons
+   Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/) and UD_Spanish-GSD (licence:
+   Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the counts of each spelling's dictionary forms were used, to list the spellings that are more often
+   a form of another word than a word of their own, with that word (tools/build-usual-forms.ts). The list is shared
+   under CC BY-SA 4.0.

@@ -55,10 +55,20 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
 
   // Nothing to go back to on the first card: Previous is greyed out, an ordinary button keeping its room (Ane, 10 Dec).
   assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.practice-prev'); return b && { disabled: b.disabled, main: b.classList.contains('btn-primary') }; }), { disabled: true, main: false }, 'Previous greyed out on the first card');
+  // Greyed out, it keeps a faint outline that shows its place (Ane, 10 Dec).
+  assert.equal(await page.evaluate(() => /inset/.test(getComputedStyle(document.querySelector('.practice-prev')).boxShadow)), true, 'a greyed-out button keeps a faint outline');
 
   if (kind === 'recognise') {
     assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), 'Pick a definition first', 'the reason line says why Next waits');
     assert.equal((await page.evaluate(looks, '.practice-next')).dimmed, true, 'Next is greyed out until a pick');
+    // Greyed out, Previous and Next keep a faint outline that shows their places (Ane, 10 Dec), and the reason line is
+    // drawn over the band's fade, not dimmed by it.
+    assert.deepEqual(await page.evaluate(() => ['.practice-prev', '.practice-next'].map((s) => /inset/.test(getComputedStyle(document.querySelector(s)).boxShadow))), [true, true], 'greyed-out buttons keep a faint outline');
+    assert.equal(await page.evaluate(() => {
+      const line = document.querySelector('.reason-line');
+      const r = line.getBoundingClientRect();
+      return line.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }), true, 'nothing lies over the reason line');
     const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
     await tap(page, '.practice-choice');
     await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right definition shown' });

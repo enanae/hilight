@@ -54,6 +54,9 @@ afterEach(() => {
 });
 
 describe("the popup's status control", () => {
+  // A lone word is a chapter's last: moving on after a mark would close the panel (Ane, 10 Dec).
+  beforeEach(() => void (moveAfterMark.value = false));
+  afterEach(() => void (moveAfterMark.value = true));
   it("shows the word's status between the definition and Fix this word, and sets another without closing", async () => {
     const popup = open();
     const group = within(popup).getByRole('group', { name: 'Word level' });

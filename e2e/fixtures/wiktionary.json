@@ -100,7 +100,13 @@
     "fangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to catch", "examples": []}]}]},
     "anfangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to begin, to start", "examples": []}]}]},
     "wartet": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/warten#German\" title=\"warten\">warten</a></i></span></span>"}]}]},
-    "warten": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to wait", "examples": []}]}]}
+    "warten": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to wait", "examples": []}]}]},
+    "debajo": {"es": [{"partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{"definition": "underneath", "examples": []}, {"definition": "(loosely) below", "examples": []}]}]},
+    "bajo": {"es": [
+      {"partOfSpeech": "Adjective", "language": "Spanish", "definitions": [{"definition": "short (of little height)", "examples": []}, {"definition": "low, ground (situated close to the ground)", "examples": []}]},
+      {"partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{"definition": "low", "examples": []}, {"definition": "down (location)", "examples": []}]},
+      {"partOfSpeech": "Preposition", "language": "Spanish", "definitions": [{"definition": "under (in both literal and figurative senses)", "examples": []}]}
+    ]}
   },
   "notFound": {
     "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",

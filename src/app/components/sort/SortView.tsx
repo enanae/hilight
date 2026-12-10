@@ -19,7 +19,6 @@ import {
   saveCheck,
   startSort,
   startLevelCards,
-  sameOutcome,
   unsure,
   replaceItem,
   undo,
@@ -36,13 +35,13 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, levelsFromEnd, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
+import { beforeOf, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
 import { footersMoved } from '../Toasts';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
 import { SortList } from './SortList';
 import { SortCard } from './SortCard';
-import { GiveLevelCard, GiveLevelsDone } from './GiveLevelCard';
+import { GiveLevelCard } from './GiveLevelCard';
 import { pressFor } from './sort-keys';
 import { SortCheck } from './SortCheck';
 import { SortEnd } from './SortEnd';
@@ -60,7 +59,7 @@ export function SortView(): JSX.Element | null {
   const [sources, setSources] = useState<Sources | null>(null);
   const refresh = () => void readPile().then((found) => setSources(found ?? []), () => setSources([]));
   useEffect(refresh, []);
-  if (sources === null && levelsFromEnd.peek() === null) return null;
+  if (sources === null) return null;
   return <SortPlace sources={sources} refresh={refresh} />;
 }
 
@@ -107,15 +106,10 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   useEffect(() => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });
   });
-  // Opened from a chapter's end for the words a tap marked there (QM5): straight to their cards.
-  const [fromEnd] = useState(levelsFromEnd.peek());
-  useEffect(() => {
-    if (fromEnd) void begin('tapped', fromEnd.map((word) => ({ word, met: 0, ahead: 0, looked: 0 })));
-  }, []);
   // "Give levels" while the cards of words a tap marked are shown (QM5, QM6).
   const giving = sorting && current?.source === 'tapped' && current.step !== 'end';
   useEffect(() => {
-    sortTitle.value = giving || (fromEnd !== null && current?.step === 'end') ? 'Give levels' : 'Sort words';
+    sortTitle.value = giving ? 'Give levels' : 'Sort words';
   });
   useEffect(() => () => void (sortTitle.value = 'Sort words'), []);
   // Opened straight into a round of "Before you read" (SF4, SF5): it starts as soon as the words are read.
@@ -151,7 +145,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   }
 
   if (!sorting || !current) {
-    if (!sources || straight || fromEnd) return null;
+    if (!sources || straight) return null;
     const source = sources.find((s) => s.id === chosen)?.id ?? sources[0]?.id ?? null;
     return (
       <SortStart
@@ -222,8 +216,8 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
             <GiveLevelCard
               sort={current}
               onLevel={(level) => giveCard({ level }, true)}
-              // Not now leaves the word as it is: still at the level the tap gave, still waiting (QM5).
-              onNotNow={() => giveCard({ level: vocabulary.level(lang, word) }, false)}
+              // Next word leaves the word as it is: still at the level the tap gave, still waiting (QM5).
+              onNext={() => giveCard({ level: vocabulary.level(lang, word) }, false)}
             />
           );
         }
@@ -240,10 +234,6 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
           />
         );
       case 'end': {
-        if (fromEnd) {
-          const given = current.items.filter(({ word }) => current.saved[word] && !sameOutcome(current.saved[word]!, { level: current.before[word]?.level ?? 0 })).length;
-          return <GiveLevelsDone given={given} total={current.items.length} onBack={closeSort} />;
-        }
         // A word this sort left Unknown still fits its source; "Sort 5 more" starts with other words.
         const justSorted = new Set(current.items.map((i) => i.word));
         const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));

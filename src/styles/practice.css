@@ -767,6 +767,21 @@
   min-height: 0;
   overflow-y: auto;
 }
+/* A Practice page that scrolls keeps the page's side margin inside itself, so the phone's thin scroll bar runs in the
+   margin and never over its content ("75% → 80%" and the bar under it; Ane, 10 Dec). It reaches out into the body's
+   padding by as much, so nothing moves. */
+.practice-end,
+.practice > .practice-card {
+  margin-inline: calc(-1 * var(--practice-pad));
+  padding-inline: var(--practice-pad);
+}
+/* The swipe's labels (sort.css) stay at the content's edges, inside that margin. */
+.practice > .practice-card.practice-swipe .sort-swipe-yes {
+  left: var(--practice-pad);
+}
+.practice > .practice-card.practice-swipe .sort-swipe-no {
+  right: var(--practice-pad);
+}
 .modal-body .practice-end-title {
   margin: 0;
   font-family: var(--font-book);
@@ -822,6 +837,10 @@
 }
 .practice-end-actions > .btn-primary {
   flex: 1 1 0;
+}
+/* After a warm-up, another round: a whole row of its own over the main button (the band wraps; Ane, 10 Dec). */
+.practice-end-actions > .practice-more {
+  flex: 1 1 100%;
 }
 
 /* The buttons at the bottom sit in a band of their own under a line, across the dialog's width. */
@@ -1025,7 +1044,8 @@
   font-size: var(--text-base);
 }
 
-/* "Move all 3 up a level" (R21 D): a small soft button under the words offered a new level, its arrow before the words. */
+/* "Move all 3 up a level" (R21 D): a small soft button above the words offered a new level (Ane, 10 Dec), its arrow
+   before the words. */
 .practice-end > .practice-move-all {
   align-self: flex-start;
   gap: var(--space-2);
@@ -1211,4 +1231,23 @@
 .practice-form-card .forms-card-form.forms-this {
   font-size: var(--text-base);
   overflow-wrap: normal;
+}
+
+/* A card with no sentence from the chapters read says why where the sentence would be (Ane, 10 Dec), in the card's
+   small type, with a button that shows one from later in the book; with no sentence in the book at all, as an error. */
+.practice-no-sentence {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.modal-body .practice-no-sentence > p,
+.modal-body p.practice-no-sentence {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.modal-body p.practice-no-sentence-error {
+  color: var(--danger);
 }

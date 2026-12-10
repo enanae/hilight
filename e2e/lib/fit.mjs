@@ -11,6 +11,9 @@
  * - empty:     a sheet or card is much taller than what is in it, so a band of nothing sits under its content.
  * - shifted:   a box that hides what is past its edge has been scrolled anyway (scrollIntoView, focus, find in page),
  *              so its content stands out of place: half a page with nothing under it. Such a box wants overflow: clip.
+ * - underbar:  text, a control or a bar reaches the edge of a box that scrolls down, where the phone draws its thin
+ *              scroll bar over the content (iOS: about 3 px wide, 3 px in from the edge; Ane, 10 Dec). The scroller
+ *              should keep the page's side margin inside itself, so the bar runs in the margin.
  *
  * A cut that is on purpose (a definition kept to two lines, a long title on one line) is still listed, marked
  * `onPurpose`, so the report can tell the reader's question "is all of it there?" from a layout mistake. An ellipsis
@@ -31,13 +34,17 @@ export const FIT_KINDS = {
   cramped: 'Content scrolling in a small box while the sheet has room to grow',
   empty: 'A sheet much taller than its content',
   shifted: 'A box that should not scroll, scrolled by the browser (its content moved out of place)',
+  underbar: 'Content under the scroll bar, at the edge of a box that scrolls',
 };
 
+/** The strip at a scroller's edge where an overlay scroll bar is drawn (iOS: about 3 px wide, 3 px in from the edge). */
+export const SCROLL_BAR_ROOM = 6;
+
 /** Measure the page as it stands. `within`: only look inside these elements (a CSS selector). */
-export const fitProblems = (page, { within = null } = {}) => page.evaluate(probe, { within });
+export const fitProblems = (page, { within = null } = {}) => page.evaluate(probe, { within, ROOM: SCROLL_BAR_ROOM, ANY: Boolean(process.env.FIT_ANY_SCROLLER) });
 
 /** Runs in the page. Kept to one function so page.evaluate can send it whole. */
-function probe({ within }) {
+function probe({ within, ROOM, ANY }) {
   const found = [];
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -234,6 +241,55 @@ function probe({ within }) {
     if (scrolls(s, 'x') || scrolls(s, 'y')) continue;
     if ((s.overflowX === 'hidden' || s.overflowY === 'hidden') && (el.scrollTop > 1 || Math.abs(el.scrollLeft) > 1))
       add('shifted', el, el.textContent ?? '', `scrolled ${Math.round(el.scrollLeft)} px across and ${Math.round(el.scrollTop)} px down`);
+  }
+
+  // ── 3b. Content under an overlay scroll bar ──
+  const BAR = ROOM;
+  for (const el of elements) {
+    if (inBook(el) || !shown(el) || hiddenUp(el) || el.closest?.('.epub-scroller')) continue;
+    const s = css(el);
+    // Also a box that would scroll with more in it (a longer list, a larger text size): its edge is the same.
+    if (!scrolls(s, 'y') || (!ANY && el.scrollHeight <= el.clientHeight + 8)) continue;
+    // A row that scrolls sideways (the shelf) has no bar down its side.
+    if (el.scrollWidth > el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) continue;
+    const r = el.getBoundingClientRect();
+    const rtl = s.direction === 'rtl';
+    // The bar's strip, on the screen; the edge of the screen itself has no room past it either.
+    const stripFrom = rtl ? r.left : r.right - BAR;
+    const stripTo = rtl ? r.left + BAR : r.right;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      let b;
+      let text;
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.textContent.trim() || hiddenUp(node.parentElement) || inBook(node.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        b = range.getBoundingClientRect();
+        text = node.textContent;
+      } else {
+        const ns = css(node);
+        const control = node.matches('button, input, select, textarea, [role="button"], [role="progressbar"], meter, progress');
+        const bar = drawsBox(ns) && node.getBoundingClientRect().height <= 40;
+        if ((!control && !bar) || !shown(node) || hiddenUp(node) || inBook(node)) continue;
+        // A scroller further in keeps its own edge.
+        if (node !== el && (scrolls(ns, 'x') || scrolls(ns, 'y'))) continue;
+        b = node.getBoundingClientRect();
+        // A row or band from edge to edge (a menu's rows, a sticky heading) runs under the bar as a list's rows do on
+        // the phone; only its text, checked on its own, must keep clear.
+        if (b.left <= r.left + 1 && b.right >= r.right - 1) continue;
+        text = node.textContent || node.getAttribute('aria-label') || `<${node.tagName.toLowerCase()}>`;
+      }
+      if (b.width === 0 || b.height === 0 || b.bottom <= r.top || b.top >= r.bottom) continue;
+      // Inside a scroller further in (a row of chips), it is that box's edge that counts.
+      let inner = false;
+      for (let up = node.parentElement; up && up !== el; up = parentOf(up)) if (scrolls(css(up), 'x') || scrolls(css(up), 'y')) inner = true;
+      if (inner) continue;
+      if (b.right > stripFrom + 0.5 && b.left < stripTo - 0.5) {
+        add('underbar', el, text, `${where(node.nodeType === Node.TEXT_NODE ? node.parentElement : node)} ${rtl ? `starts ${Math.round(b.left - r.left)}` : `ends ${Math.round(r.right - b.right)}`} px from the edge of a scrolling ${Math.round(r.width)}×${Math.round(r.height)} box; the scroll bar takes ${BAR} px`);
+        break;
+      }
+    }
   }
 
   // ── 4. Sheets: content scrolling in a small box, or much taller than their content ──

@@ -1,7 +1,7 @@
 /**
  * Sort first (stories SF1 to SF6): a reader with few words in a language is asked, above page one, to sort first;
  * that opens a round of "Before you read" straight away, which ends with the reader's next page as it looks now.
- * At the chapter ends of the first book in a language, "Sort the most used first" sorts that chapter's words.
+ * At a chapter end, "Sort them now" sorts that chapter's words still unknown.
  */
 import assert from 'node:assert/strict';
 import { answerSetup, setupButton, setupText, startFromTitlePage, titlePage, waitForSetup } from './lib/before-reading.mjs';
@@ -235,8 +235,8 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   await page.close();
 }
 
-/** At a chapter end of the first book in a language: Sort the most used first, then back to the end (SF5). */
-export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
+/** At a chapter end: Sort them now beside Mark them Known (Ane, 10 Dec, in place of SF5's numbered Sort the most used first). */
+export async function phoneChapterEndSortsThemNow(ctx) {
   const page = await openRaton(ctx);
   await startReading(page, { knowsSome: true });
   // A reader's own scroll (a wheel here) ends the hold on the place that opening the book keeps.
@@ -245,11 +245,11 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort the most used first' });
-  const inBook = () => window.__e2e.root().querySelector('.hl-mark-rest')?.textContent ?? '';
-  assert.match(await page.evaluate(inBook), /Know most of them\?/);
-  // The order is in the buttons' numbers, not in a sentence (grey-text rule 2.12).
-  assert.deepEqual(await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-mark-rest .hl-step-number')].map((n) => n.textContent)), ['1', '2']);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort them now' });
+  // One under the other, 8 px or more apart, Mark them Known first.
+  const pair = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-mark-rest .hl-end-stack button')].map((b) => ({ text: b.textContent.trim(), ...b.getBoundingClientRect().toJSON() })));
+  assert.deepEqual(pair.map((b) => b.text), ['Mark them Known', 'Sort them now']);
+  assert.ok(pair[1].top - pair[0].bottom >= 8, 'one under the other, 8 px apart');
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
   // One main button at the chapter end (round B, S1): Go on to … under it (R18, Q4); Sort and Warm up are ordinary buttons.
   // At the book's end, Choose your next book in the band takes Go on's place (SP5).
@@ -258,7 +258,7 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   const goOnLooksMain = () => {
     // At the book's end the band's Choose your next book stands in Go on's place (SP5).
     const go = window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden]), .hl-end-next-book');
-    return getComputedStyle(go).backgroundColor !== getComputedStyle(window.__e2e.root().querySelector('.hl-sort-first-btn')).backgroundColor;
+    return getComputedStyle(go).backgroundColor !== getComputedStyle(window.__e2e.root().querySelector('.hl-mark-rest-sort')).backgroundColor;
   };
   assert.ok(await page.evaluate(goOnLooksMain), 'Go on looks like the main button');
   // While Mark them Known asks, its answer is the one main button.
@@ -266,9 +266,9 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark them Known asks' });
   assert.equal((await page.evaluate(mains)).length, 1, 'one main button while Mark them Known asks');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-keep').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort offered again' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort offered again' });
   await shot(page, 'sf5-chapter-end');
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-sort-first-btn').click());
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort').click());
   await onScreen(page, ['Know it'], 'the round, straight away');
   for (let i = 0; i < 3; i++) {
     const word = await cardWord(page);
@@ -294,8 +294,8 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort the most used first' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-sort-first-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort them now' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort').click());
   await onScreen(page, ['Know it'], 'the round');
   for (let i = 0; i < 20; i++) {
     const word = await cardWord(page);

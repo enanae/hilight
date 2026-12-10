@@ -1,6 +1,7 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
@@ -12,8 +13,8 @@ import { PanelWord } from '../vocab/PanelWord';
 /** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
 export type FindSentence = (word: string, lang: string, signal: AbortSignal, warmUpTo?: number) => string | null | Promise<string | null>;
 
-/** The example sentence for the card's word, once found; null while looking, or when none is found. */
-export function useCardSentence(word: string, lang: string, find: FindSentence): string | null {
+/** The card's sentence and whether the search for it is over (so that a card with none can say why). */
+export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): { text: string | null; searched: boolean } {
   const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -23,7 +24,43 @@ export function useCardSentence(word: string, lang: string, find: FindSentence):
     else show(result);
     return () => controller.abort();
   }, [word, lang, find]);
-  return found?.word === word ? found.text : null;
+  return found?.word === word ? { text: found.text, searched: true } : { text: null, searched: false };
+}
+
+/**
+ * Where a card's sentence would be, when none was found in the chapters read (Ane, 10 Dec): why, in one line, and,
+ * when the book has the word further on, a button that shows a sentence from there. It may give the story away, so
+ * it shows only when asked. The line says the word came from Sort only when it did; with no sentence anywhere in the
+ * book, the line says so as an error.
+ */
+export function MissingSentenceLine({ word, lang, level, blank }: { word: string; lang: string; level: Level; blank: boolean }): JSX.Element | null {
+  const [why, setWhy] = useState<{ word: string; missing: MissingSentence | null } | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    setShown(null);
+    void missingSentence(word, lang, controller.signal).then((missing) => controller.signal.aborted || setWhy({ word, missing }));
+    return () => controller.abort();
+  }, [word, lang]);
+  const missing = why?.word === word ? why.missing : null;
+  if (!missing) return null;
+  if (shown !== null && shown === missing.later) return <CardSentence text={shown} word={word} lang={lang} level={level} blank={blank} />;
+  if (missing.why === 'none') return <p class="practice-no-sentence practice-no-sentence-error">No sentence with this word was found in this book.</p>;
+  return (
+    <div class="practice-no-sentence">
+      <p>{missing.why === 'sorted' ? 'You marked this word in Sort. It is not in the chapters you have read yet.' : 'This word is not in the chapters you have read yet.'}</p>
+      <button
+        type="button"
+        class="btn-secondary btn-small practice-later-sentence"
+        onClick={(event) => {
+          event.stopPropagation();
+          setShown(missing.later);
+        }}
+      >
+        Show a sentence from later in the book
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -88,7 +125,9 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
 export function withHidden(text: string, hide: readonly string[]): JSX.Element | string {
   const words = hide.filter((w) => w.length > 0).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (words.length === 0) return text;
-  const parts = text.split(new RegExp(`(${words.join('|')})`, 'giu'));
+  // Only the word standing whole (Ane, 10 Dec: "moto" was blanked inside "motorcycle", leaving "___rcycle"): letters
+  // or digits on either side make it part of another word, which gives nothing away.
+  const parts = text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu'));
   return (
     <>
       {parts.map((part, i) =>

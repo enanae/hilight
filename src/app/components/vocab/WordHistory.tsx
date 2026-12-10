@@ -21,8 +21,9 @@ import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
 import { characterFacts } from '../../../families/families';
+import type { DictionaryEntry } from '../../../types';
 import { useFamilies } from './FamilyTree';
-import { shortGloss, useLookup } from './meaning';
+import { fittingGloss, useLookup } from './meaning';
 
 /** Languages whose words are drawn as their characters, when the page names no steps or parts. */
 const CHARACTER_LANGUAGES = /^(ja|zh)/;
@@ -80,8 +81,8 @@ export function WordHistory(props: { history: History; language: string; word: s
   const families = useFamilies(CHARACTER_LANGUAGES.test(language) ? language : '');
   const characters = history.parts.length === 0 && history.steps.length === 0 && CHARACTER_LANGUAGES.test(language) ? charactersOf(word, families) : [];
   let picture: JSX.Element | null = null;
-  if (history.parts.length >= 2) picture = <Parts parts={history.parts} language={language} onOpenWord={props.onOpenWord} />;
-  else if (characters.length >= 2) picture = <Parts parts={characters} language={language} onOpenWord={props.onOpenWord} />;
+  if (history.parts.length >= 2) picture = <Parts parts={history.parts} whole={word} language={language} onOpenWord={props.onOpenWord} />;
+  else if (characters.length >= 2) picture = <Parts parts={characters} whole={word} language={language} onOpenWord={props.onOpenWord} />;
   else if (history.steps.length > 0) picture = <Steps history={history} word={word} language={language} />;
   return (
     <section class="vt-history" aria-label="Word history">
@@ -128,8 +129,10 @@ function Steps({ history, word, language }: { history: History; word: string; la
   );
 }
 
-/** The parts a word is built from, or its characters, joined by "+": each opens its own page. */
-function Parts({ parts, language, onOpenWord }: { parts: DrawnPart[]; language: string; onOpenWord(word: string): void }): JSX.Element {
+/** The parts a word (`whole`) is built from, or its characters, joined by "+": each opens its own page. */
+function Parts({ parts, whole, language, onOpenWord }: { parts: DrawnPart[]; whole: string; language: string; onOpenWord(word: string): void }): JSX.Element {
+  const wholeFound = useLookup(language, whole, 0);
+  const wholeEntry = wholeFound?.ok ? wholeFound.entry : null;
   return (
     <ul class="vt-history-parts">
       {parts.map((part, i) => (
@@ -139,7 +142,7 @@ function Parts({ parts, language, onOpenWord }: { parts: DrawnPart[]; language: 
               +
             </span>
           )}
-          <Part part={part} language={language} onOpen={() => onOpenWord(part.word)} />
+          <Part part={part} whole={wholeEntry} language={language} onOpen={() => onOpenWord(part.word)} />
         </li>
       ))}
     </ul>
@@ -147,13 +150,14 @@ function Parts({ parts, language, onOpenWord }: { parts: DrawnPart[]; language: 
 }
 
 /** One part. A part whose meaning the family file settled is drawn as it is; any other is looked up first. */
-function Part({ part, language, onOpen }: { part: DrawnPart; language: string; onOpen(): void }): JSX.Element {
-  return part.settled ? <PartButton part={part} gloss={part.gloss ?? ''} language={language} onOpen={onOpen} /> : <LookedUpPart part={part} language={language} onOpen={onOpen} />;
+function Part({ part, whole, language, onOpen }: { part: DrawnPart; whole: DictionaryEntry | null; language: string; onOpen(): void }): JSX.Element {
+  return part.settled ? <PartButton part={part} gloss={part.gloss ?? ''} language={language} onOpen={onOpen} /> : <LookedUpPart part={part} whole={whole} language={language} onOpen={onOpen} />;
 }
 
-function LookedUpPart({ part, language, onOpen }: { part: DrawnPart; language: string; onOpen(): void }): JSX.Element {
+/** A part the page gives no gloss for: the definition of it that fits the whole word (debajo: bajo "under", not "short"). */
+function LookedUpPart({ part, whole, language, onOpen }: { part: DrawnPart; whole: DictionaryEntry | null; language: string; onOpen(): void }): JSX.Element {
   const found = useLookup(language, part.word, 0);
-  return <PartButton part={part} gloss={part.gloss ?? (found?.ok ? shortGloss(found.entry) : '')} language={language} onOpen={onOpen} />;
+  return <PartButton part={part} gloss={part.gloss ?? (found?.ok ? fittingGloss(found.entry, whole) : '')} language={language} onOpen={onOpen} />;
 }
 
 /** The word in the book's typeface, a character's reading over it, its short definition under it. */

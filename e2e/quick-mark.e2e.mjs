@@ -141,66 +141,13 @@ export async function phoneWithFiveLevelsTheTapMarksWaitForTheirLevels(ctx) {
   const casaSentence = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-quick-marks')))[0][0].sentence);
   assert.ok(!casaSentence.startsWith('Capítulo') && casaSentence.includes('casa'), `a sentence of the text: ${casaSentence}`);
 
-  // The chapter end: Mark the rest, then the card, then the warm-up.
+  // The chapter end has no card of its own for them (Ane, 10 Dec: "Give them levels" meant nothing there): Sort lists them.
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-give-levels') !== null, { message: 'the card' });
-  const card = await page.evaluate(() => {
-    const end = window.__e2e.root().querySelector('.hl-chapter-end');
-    return { text: end.querySelector('.hl-give-levels').innerText, order: [...end.querySelectorAll('.hl-end-card')].map((c) => c.className) };
-  });
-  assert.match(card.text, /You marked 2 words New in this chapter\./);
-  assert.match(card.text, /Give them levels/);
-  assert.match(card.text, /Or later, from Sort\./);
-  const at = card.order.findIndex((c) => c.includes('hl-give-levels'));
-  assert.ok(card.order[at - 1]?.includes('hl-mark-rest'), `after Mark the rest: ${card.order}`);
-  await shot(page, 'qm5-chapter-end');
-
-  // Give them levels: one word at a time, its sentence, the levels and Not now, Close.
-  const give = await page.evaluate(() => window.__e2e.rect([...window.__e2e.root().querySelectorAll('.hl-give-levels button')][0]));
-  await page.click(give.x, give.y);
-  await page.waitFor(() => document.querySelector('.give-levels') !== null, { message: 'the first word' });
-  const first = await page.evaluate(() => ({
-    title: document.querySelector('.modal-header h2, .practice-column-header h2')?.textContent,
-    count: document.querySelector('.give-count')?.textContent,
-    word: document.querySelector('.give-word b')?.textContent,
-    sentence: document.querySelector('.give-card .sort-sentence')?.textContent ?? '',
-    cells: [...document.querySelectorAll('.give-levels .level-band-row button')].map((b) => b.getAttribute('aria-label')),
-    notNow: document.querySelector('.give-not-now')?.textContent.replace(/N$/, '').trim(),
-    closes: [...document.querySelectorAll('.sort button')].filter((b) => /^Close/.test(b.textContent.trim())).length,
-  }));
-  assert.equal(first.title, 'Give levels');
-  assert.equal(first.count, '1 of 2');
-  assert.equal(first.word, 'casa');
-  assert.match(first.sentence, /casa/);
-  // The word panel's level row, then Not now; the frame's one Close (Ane, 6 Dec: this screen had a grid and two).
-  assert.deepEqual(first.cells, ['Unknown', 'New', 'Seen', 'Almost', 'Known']);
-  assert.equal(first.notNow, 'Not now');
-  assert.ok(first.closes <= 1, `one Close at most in the screen (${first.closes})`);
-  await shot(page, 'qm5-give-levels');
-
-  // Seen: saved, the next word at once, the cells where they were.
-  const seen = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels .level-band-row button')][2]));
-  await page.click(seen.x, seen.y);
-  await page.waitFor(() => document.querySelector('.give-count')?.textContent === '2 of 2', { message: 'the second word' });
-  const seenAgain = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels .level-band-row button')][2]));
-  assert.ok(Math.abs(seenAgain.y - seen.y) <= 1 && Math.abs(seenAgain.x - seen.x) <= 1, 'the levels stay under the finger');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-quick-marks')).es?.length ?? 0), 1, 'casa no longer waits');
-
-  // Not now: río stays New and still waits.
-  const notNow = await page.evaluate(() => window.__e2e.rect(document.querySelector('.give-not-now')));
-  await page.click(notNow.x, notNow.y);
-  await page.waitFor(() => document.querySelector('.give-done-line') !== null, { message: 'the end' });
-  assert.equal(await page.evaluate(() => document.querySelector('.give-done-line').textContent), '1 of 2 have a level.');
-  const back = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-done button')][0]));
-  assert.ok(back.top <= notNow.y && back.bottom >= notNow.y - 30, `Back to the chapter end where the last pressed button was (${back.top}-${back.bottom}, ${notNow.y})`);
-  await shot(page, 'qm5-done');
-  await page.click(back.x, back.y);
-  await page.waitFor(() => document.querySelector('.sort') === null, { message: 'back to the chapter end' });
-  assert.equal(await levelOf(page, 'río'), '1');
-  await page.waitFor(() => /You marked 1 word New/.test(window.__e2e.root().querySelector('.hl-give-levels')?.innerText ?? ''), { message: 'the card counts what is left' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-mark-rest') !== null, { message: 'the chapter end' });
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-give-levels')), null);
   await page.close();
 }
 
@@ -254,6 +201,35 @@ export async function desktopAClickKeepsItsRule(ctx) {
   await page.close();
 }
 
+/** Give levels steps on with the word panel's own Next word (Ane, 10 Dec: it was "Not now"): same name, size and place across. */
+export async function phoneGiveLevelsHasTheWordPanelsNextWord(ctx) {
+  const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
+  for (const word of ['casa', 'río']) await tapTo(page, word, '1');
+  // The word panel's Next word, on a word opened from the keyboard.
+  await page.key('Tab');
+  await page.waitFor(() => document.querySelector('.panel-nav-next'), { message: 'the word panel' });
+  await page.settled({ atLeast: 300 });
+  const inPanel = await page.evaluate(() => window.__e2e.rect(document.querySelector('.panel-nav-next')));
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await page.openPlace('Sort words');
+  await page.clickButton('Sort 2 words', { partial: true });
+  await page.waitFor(() => document.querySelector('.give-levels .panel-nav-next'), { message: 'Give levels' });
+  await page.settled({ atLeast: 300 });
+  const inSort = await page.evaluate(() => {
+    const b = document.querySelector('.give-levels .panel-nav-next');
+    return { ...window.__e2e.rect(b), text: b.innerText.trim(), notNow: document.querySelector('.give-not-now') !== null };
+  });
+  assert.equal(inSort.text, 'Next word');
+  assert.equal(inSort.notNow, false, 'no Not now');
+  assert.ok(Math.abs(inSort.left - inPanel.left) <= 1 && Math.abs(inSort.width - inPanel.width) <= 1 && Math.abs(inSort.height - inPanel.height) <= 1, `as in the word panel (${JSON.stringify([inSort.left, inSort.width, inSort.height])} vs ${JSON.stringify([inPanel.left, inPanel.width, inPanel.height])})`);
+  // Next word leaves casa as it is and goes on to río.
+  await page.click(inSort.x, inSort.y);
+  await page.waitFor(() => document.querySelector('.give-count')?.textContent === '2 of 2', { message: 'the second card' });
+  assert.equal(await levelOf(page, 'casa'), '1');
+  await page.close();
+}
+
 export async function keysGiveLevelsInSort(ctx) {
   // The cards take the number keys and N (a keyboard on a tablet, or a computer).
   const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
@@ -273,7 +249,7 @@ export async function keysGiveLevelsInSort(ctx) {
 
 /**
  * Only with E2E_SHOTS: the screens of the mockup check (QM8) at phone and desktop size, in the theme E2E_THEME names:
- * the setup page with its question, Settings → Taps, the chapter end's card, a card of Give levels and its end, Sort's list.
+ * the setup page with its question, Settings → Taps, the chapter end, Sort's list.
  */
 export async function screensForTheMockupCheck(ctx) {
   if (!process.env.E2E_SHOTS) return;
@@ -301,21 +277,8 @@ export async function screensForTheMockupCheck(ctx) {
       const s = window.__e2e.scroller();
       s.scrollTop = s.scrollHeight;
     });
-    await page.waitFor(() => window.__e2e.root().querySelector('.hl-give-levels') !== null, { message: 'the card' });
-    await page.evaluate(() => window.__e2e.root().querySelector('.hl-give-levels').scrollIntoView({ block: 'center' }));
     await page.settled({ atLeast: 300 });
     await shot(page, `${name}-3-chapter-end`);
-    await page.evaluate(() => window.__e2e.root().querySelector('.hl-give-levels button').click());
-    await page.waitFor(() => document.querySelector('.give-levels') !== null, { message: 'the first word' });
-    await page.settled({ atLeast: 600 });
-    await shot(page, `${name}-4-give-levels`);
-    for (let i = 0; i < 4; i++) {
-      await page.evaluate(() => document.querySelectorAll('.give-levels button')[2].click());
-      await page.settled({ atLeast: 150 });
-    }
-    await page.waitFor(() => document.querySelector('.give-done-line') !== null, { message: 'the end' });
-    await shot(page, `${name}-5-give-done`);
-    await page.evaluate(() => document.querySelector('.give-done button').click());
     await page.close();
 
     const sortPage = await openSpanish(ctx, { size, gestures: 'ring', levels: FIVE });
