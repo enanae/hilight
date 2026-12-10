@@ -8,17 +8,26 @@
  */
 import type { DictionaryEntry } from '../types';
 
-/** The longest meaning a choice shows; a longer one is cut at a word. */
-export const MEANING_MAX = 80;
+/** The sense a card shows a word by: its first (or its dictionary form's), never a "plural of" line; undefined without one. */
+function firstSense(entry: DictionaryEntry) {
+  return entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf);
+}
 
-/** A short meaning from an entry: its first sense (or its dictionary form's), up to the first semicolon; null when it has none. */
+/**
+ * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon; null when it has
+ * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice.css).
+ */
 export function shortMeaning(entry: DictionaryEntry): string | null {
-  const sense = entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf);
-  if (!sense) return null;
-  const first = firstGloss(sense.text);
-  if (first.length <= MEANING_MAX) return first || null;
-  const cut = first.slice(0, MEANING_MAX);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), MEANING_MAX / 2)).trim()}…`;
+  const sense = firstSense(entry);
+  return (sense && firstGloss(sense.text)) || null;
+}
+
+/**
+ * The whole first sense, for a card that shows the definition as its question or under its sentence (Choose,
+ * Produce): there is room for all of it there, so nothing is cut (Ane, 10 Dec). Null when it has none.
+ */
+export function wholeMeaning(entry: DictionaryEntry): string | null {
+  return firstSense(entry)?.text.trim() || null;
 }
 
 /**
