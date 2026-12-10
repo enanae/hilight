@@ -143,11 +143,14 @@ export async function phonePagesAreFullPages(ctx) {
       }
       // Every place on a phone opens with its handle: a swipe down from it closes the place (full pages open pulled up, PR 414).
       // Not Vocabulary: only its Close closes it, as a pull down there was meant as a scroll up (Ane, 10 Dec).
-      if (name === 'Vocabulary' ? s.handleShown : !s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle with no swipe' : 'no handle'}`);
+      // Nor Practice, a whole place closed with its own buttons (Ane, 10 Dec).
+      const noHandle = name === 'Vocabulary' || name === 'Practice';
+      if (noHandle ? s.handleShown : !s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle with no swipe' : 'no handle'}`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
       // Layer look A: the body is the paper sheet, and Close's row is the same sheet (Vocabulary too, vocab-panel.css).
       if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
-      if (s.last && s.last !== s.paper) problems.push(`${name}: Close row ${s.last}, not ${s.paper}`);
+      // Practice's buttons sit on the desk, apart from its paper page (Ane, 10 Dec).
+      if (s.last && s.last !== s.paper && name !== 'Practice') problems.push(`${name}: Close row ${s.last}, not ${s.paper}`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
       await closeAll(page);
     }

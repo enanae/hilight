@@ -149,3 +149,49 @@ export async function phoneLonePreviousAtTheEndNamesItsCard(ctx) {
 }
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
+
+/**
+ * Close in a running session took the reader out of Practice, when they wanted to go on practising (Ane, 10 Dec). While
+ * a card is shown, the row where Close was says "‹ Practice" and goes back to Practice's start, which offers to go on
+ * with the session; Escape takes the same step. On the start page Close leaves Practice, as before.
+ */
+export async function phonePracticeStepsBackToItsStart(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
+  }
+  await page.escapeOut();
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
+  const closeOnStart = await box(page, '.practice-content .frame-last .frame-close');
+  assert.ok(closeOnStart, 'Close on the start page');
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  await answer(page);
+  await bandOfTheCard(page);
+  const row = await page.evaluate(() => [...document.querySelectorAll('.practice-content .frame-last button')].map((b) => b.textContent.trim()));
+  assert.deepEqual(row, ['Practice'], `the last row is ‹ Practice alone: ${row}`);
+  const back = await box(page, '.practice-content .frame-last .frame-back');
+  assert.deepEqual({ left: back.left, right: back.right, top: back.top }, { left: closeOnStart.left, right: closeOnStart.right, top: closeOnStart.top }, 'it is where Close was');
+  await shot(page, 'session-back-to-practice');
+  await page.clickButton('Practice', { within: '.practice-content .frame-last' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'back at the start' });
+  assert.ok(await page.evaluate(() => document.querySelector('.practice-content .practice-resume') !== null), 'the start offers to go on where you stopped');
+  await shot(page, 'session-back-at-start');
+  // Escape from a card takes the same step.
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session again' });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'Escape back at the start' });
+  // On the start page Close leaves Practice.
+  await page.clickButton('Close', { within: '.practice-content .frame-last' });
+  await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Practice closed' });
+}

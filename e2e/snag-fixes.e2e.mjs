@@ -73,7 +73,8 @@ export async function phoneMoreBooksOpensTheStartPageAtItsTop(ctx) {
  * reaching the outer one when the inner one has nothing to scroll. One scroller per panel now: the panel's.
  */
 export async function laptopPracticeEndScrolls(ctx) {
-  const page = await ctx.newPage({ width: 1280, height: 480, mobile: false });
+  // 440 px tall: Practice lost its sheet handle on 10 Dec, so at 480 the end list just fit and nothing scrolled.
+  const page = await ctx.newPage({ width: 1280, height: 440, mobile: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   for (const word of ['casa', 'hablaba', 'río', 'tardes', 'taller', 'relojes', 'vecinos', 'pueblo']) {
@@ -214,6 +215,11 @@ async function answerOneCard(page) {
 }
 
 async function closePractice(page) {
+  // Mid-session the row where Close was steps back to Practice's start first (Ane, 10 Dec).
+  if (await page.evaluate(() => document.querySelector('.practice-content .frame-last-back-only') !== null)) {
+    await page.clickButton('Practice', { within: '.practice-content .frame-last' });
+    await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: "Practice's start" });
+  }
   await page.clickButton('Close', { within: '.practice-content' });
   await page.waitFor(() => !document.querySelector('.practice-content[open], .practice-column'), { message: 'practice closed' });
 }

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { opensInColumn } from '../frame/frame-place';
 import { LevelRing } from '../LevelRing';
+import type { FrameBack } from '../frame/FrameParts';
 import { Modal } from '../Modal';
 
 /**
@@ -30,9 +31,14 @@ interface Props {
    * a small action before Close (Sort, GR2 and GR3); else a page from under the book's name.
    */
   low?: boolean;
+  /**
+   * While a session runs: back to Practice's start, to go on practising (Ane, 10 Dec). On a phone it takes the Close
+   * row, "‹ Practice", where Close was; Escape and the phone's back take the same step.
+   */
+  back?: FrameBack | null;
 }
 
-export function PracticeFrame({ title, onClose, children, columnClass, low = false }: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass, low = false, back = null }: Props): JSX.Element {
   // The same choice Modal makes when it opens.
   const [column] = useState(practiceInColumn);
   useEffect(() => {
@@ -49,6 +55,10 @@ export function PracticeFrame({ title, onClose, children, columnClass, low = fal
       columnId="practice-column"
       place={columnClass ? 'sort' : 'practice'}
       slots={low && !column}
+      back={back}
+      backOnly
+      // Practice is a whole place, closed with its own buttons (Ane, 10 Dec); Sort's low sheet keeps its handle.
+      swipeCloses={low}
       onClose={onClose}
     >
       {children}
