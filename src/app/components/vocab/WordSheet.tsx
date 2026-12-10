@@ -635,9 +635,11 @@ function likelyWord(words: readonly string[], language: string, key: string, lik
 const UNCHANGING_KINDS = new Set(['preposition', 'adverb', 'conjunction', 'interjection', 'particle', 'postposition']);
 
 /** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
+/** A table's kind as the dictionary names a word type. */
+const KIND_NAMES = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun', art: 'article' } as const;
+
 function kindsOf(table: ParadigmTable, word: string): string {
-  const names = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun', art: 'article' } as const;
-  const kinds = [...new Set(table.of(word).map((p) => names[p.kind]))];
+  const kinds = [...new Set(table.of(word).map((p) => KIND_NAMES[p.kind]))];
   return kinds.join(' and ');
 }
 
@@ -686,7 +688,12 @@ function FormsTab({
         ))}
       </div>
     ) : null;
-  const tables = (paradigms && shownWord ? paradigms.of(shownWord) : [])
+  // The definition chosen on Define sets which tables show (Ane, 10 Dec: decir "saying", a noun, showed the verb's
+  // tenses too): only the tables of its word type, where the word has one of that type. A word picked in the row
+  // above is shown whole, as is a word with no table of the chosen type (a preposition: see `unchanging`).
+  const all = paradigms && shownWord ? paradigms.of(shownWord) : [];
+  const ofKind = chosen === null && chosenKind ? all.filter((p) => KIND_NAMES[p.kind] === chosenKind) : [];
+  const tables = (ofKind.length > 0 ? ofKind : all)
     .map((p) => layParadigm(language, p, timesOf))
     .filter((t): t is LaidTable => t !== null);
   // An adjective that is also a noun (chico) shows the noun as one line under its grid: "As a noun: el chico, los chicos".

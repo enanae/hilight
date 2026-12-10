@@ -11,7 +11,25 @@ import { notes } from '../src/notes/notes';
 import { saveRecord } from '../src/practice/store';
 import type { Book } from '../src/types';
 
-vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
+// Only decir has an entry here: a verb ("to say") and a noun ("saying").
+vi.mock('../src/dictionary/lookup', () => ({
+  lookupWord: vi.fn(async (_language: string, word: string) =>
+    word === 'decir'
+      ? {
+          ok: true,
+          entry: {
+            word: 'decir',
+            phonetic: '',
+            definitions: [
+              { partOfSpeech: 'Verb', text: 'to say' },
+              { partOfSpeech: 'Noun', text: 'saying' },
+            ],
+          },
+        }
+      : { ok: false, reason: 'not-found' },
+  ),
+  fetchLemmas: vi.fn(async () => new Map()),
+}));
 // Only hacer has a history here.
 vi.mock('../src/dictionary/word-history', () => ({
   keptHistory: () => undefined,
@@ -26,11 +44,13 @@ vi.mock('../src/forms/paradigms', async () => {
     '#hilight-paradigms 1 es',
     '@verb ind.pres.1s ind.pres.2s ind.pres.3s ind.pres.1p ind.pres.2p ind.pres.3p sub.pres.1s inf',
     'cantar\tverb\t4o 4as 4a 4amos 4áis 4an 4e =',
+    'decir\tverb\t1igo 1ices 1ice 3imos 3ís 1icen 1iga =',
     '@noun sg pl f.sg f.pl',
     '@adj m.sg f.sg m.pl f.pl',
     'chico\tadj\t= 4a 5s 4as',
     'chico\tnoun\t= 5s 4a 4as\tm',
     'canto\tnoun\t= 5s - -\tm',
+    'decir\tnoun\t= 5es - -\tm',
   ].join('\n');
   return { ...actual, loadParadigms: vi.fn(async () => actual.parseParadigms(text)) };
 });
@@ -146,6 +166,22 @@ describe('Other forms of a noun or adjective (VT17)', () => {
     ]);
     expect(document.querySelector('.vt-tense-head')).toBeNull();
     expect(document.querySelector('.vt-noun-line')?.textContent).toBe('As a noun: el chico, los chicos, la chica, las chicas.');
+  });
+});
+
+describe('Forms follows the definition chosen on Define', () => {
+  it('a noun definition shows the noun\'s forms only, a verb definition the verb\'s (Ane, 10 Dec: decir "saying")', async () => {
+    const group = { key: 'decir', words: [{ word: 'decir', level: 1 as const }] };
+    sheet({ group, book: bookOf(['Es un decir.']) });
+    fireEvent.click(await screen.findByRole('button', { name: 'saying' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
+    await waitFor(() => expect(document.querySelector('.vt-forms')?.textContent).toContain('decires'));
+    expect(document.querySelector('.vt-forms')?.textContent).not.toContain('digo');
+    fireEvent.click(screen.getByRole('tab', { name: 'Define' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to say' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
+    await waitFor(() => expect(document.querySelector('.vt-forms')?.textContent).toContain('digo'));
+    expect(document.querySelector('.vt-forms')?.textContent).not.toContain('decires');
   });
 });
 
