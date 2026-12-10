@@ -26,7 +26,7 @@ export function tappedDetail(firstLevel: string): string {
   return `Words you tapped as ${firstLevel} that don’t have a level yet`;
 }
 
-/** A sort from "Before you read" takes this many words, whatever the reader's 6, 12 or 20 (SF2). */
+/** A sort from "Before you read" takes this many words, whatever the reader's 5, 12 or 20 (SF2). */
 export const BEFORE_ROUND = 20;
 
 /** Met at least this many times in the pages read, a word "came back". */
