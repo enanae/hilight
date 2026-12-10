@@ -69,6 +69,10 @@ export function cleanPhrase(value: unknown): SavedPhrase | null {
   if (note) clean.note = note;
   const definition = cleanDefinition(row.definition);
   if (definition) clean.definition = definition;
+  const made = row.formTranslation as Record<string, unknown> | undefined;
+  if (made && typeof made === 'object' && typeof made.form === 'string' && typeof made.text === 'string' && made.form.trim() && made.text.trim()) {
+    clean.formTranslation = { form: made.form, text: made.text };
+  }
   return clean;
 }
 
