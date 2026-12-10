@@ -218,17 +218,29 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await stays('the popup stays on era after following ser');
-  // ser becomes Known; Undo on the top row takes back that last step (round A, MA1), and the popup stays.
+  // Fix is a step of its own, without the levels (Ane, 10 Dec): back on the word's low panel, ser becomes Known; Undo
+  // on the top row takes back that last step (round A, MA1), and the popup stays on era.
+  const backToTheWord = async () => {
+    if (await page.evaluate(() => window.__e2e.button('Back to the Fix list', '.hl-popup') !== null)) await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+    await page.clickButton('Back to the word', { within: '.hl-popup' });
+    await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel' });
+  };
+  const staysOnTheWord = async (why) => {
+    await page.settled({ atLeast: 400 });
+    assert.equal(await page.evaluate(() => window.__e2e.popupLabel() ?? null), 'Definition of era', why);
+    assert.ok(await eraAboveTheSheet(), `${why}: era stays in view above the panel`);
+  };
+  await backToTheWord();
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known' });
-  await stays('the popup stays on era after marking it Known');
+  await staysOnTheWord('the popup stays on era after marking it Known');
   await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '0'), { message: 'the mark undone' });
-  await stays('the popup stays on era after the undo');
+  await staysOnTheWord('the popup stays on era after the undo');
   // Known again; then era is its own word again, and following ser, now Known, keeps the popup too.
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known again' });
-  // Still on Fix's list (the page has no Fix tab to press since WP7).
+  await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('era', { within: '.fix-choices', reveal: true });

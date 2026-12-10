@@ -49,7 +49,7 @@ import { NoteButton, NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
-import { keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
+import { fixStep, keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense } from '../sense-fit';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -729,8 +729,26 @@ export function DefinitionPopup() {
   // the grow share, then they scroll). Not to the large height: that left an empty band above the tabs (Ane, 6 Dec).
   const fixPicked = wordTab.value === 'fix';
   useEffect(() => {
-    if (fixPicked && popup && placement?.sheet && sheetHeight === 'low') settleSheet('large');
+    if (!fixPicked || !popup || !placement?.sheet || sheetHeight !== 'low') return;
+    fixStep.value = true;
+    settleSheet('large');
   }, [fixPicked]);
+  // Fix from the low panel is a step of its own (Ane, 10 Dec): no tabs or levels, "‹ Back" to the word's low panel,
+  // and from the definitions its "does not fit" row opens, "‹ Fix" back to the list. The sheet back at its low
+  // height (Back, the back gesture, a pull down) ends the step: the panel shows the word again.
+  const fixStepShown = fixStep.value && placement?.sheet === true && (wordTab.value === 'fix' || wordTab.value === 'meanings' || wordTab.value === 'note');
+  useEffect(() => {
+    if (sheetHeight !== 'low' || !fixStep.peek()) return;
+    fixStep.value = false;
+    wordTab.value = 'here';
+  }, [sheetHeight]);
+  const panelStep = !fixStepShown
+    ? null
+    : wordTab.value === 'fix'
+      ? { label: 'Back', name: 'Back to the word', onBack: () => settleSheet('low') }
+      : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
+  // From the definitions or the note Fix opened, the back gesture goes back to the Fix list first.
+  useBackCloses(fixStepShown && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
   // Each tab's sheet fits its own content (Ane, 6 Dec: a height grown on one tab stayed on the others). The tabs, the
   // levels and Close sit at the sheet's foot on the bottom of the screen, so they stay under the finger either way.
   const floorTab = useRef(wordTab.value);
@@ -892,6 +910,7 @@ export function DefinitionPopup() {
                 if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet('large');
               },
               onFix: () => {
+                fixStep.value = true;
                 wordTab.value = 'fix';
                 settleSheet('large');
               },
@@ -926,6 +945,7 @@ export function DefinitionPopup() {
               noLevel={whyNoLevel(popup.word)}
               firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'}
               onBackToBook={placement?.sheet && lowFits ? () => settleSheet('low') : undefined}
+              step={panelStep}
               page={placement?.sheet && lowFits ? { family: extras.families !== null, history: extras.history !== null } : null}
             />
           }
