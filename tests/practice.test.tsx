@@ -446,9 +446,11 @@ describe('practice: three steps', () => {
     await answer(true);
     expect(screen.getByText('Nothing more due today')).toBeTruthy();
     expect(records('es').casa).toBeDefined();
-    // The end keeps Previous at the band's start, where it was on every card.
-    expect(screen.getByRole('button', { name: 'Previous card' }).closest('.practice-end-actions')).toBeTruthy();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Previous card' })));
+    // The end keeps Previous at the band's start, where it was on every card; alone there, it names its card.
+    const previous = screen.getByRole('button', { name: 'Back to casa, the card before' });
+    expect(previous.closest('.practice-end-actions')).toBeTruthy();
+    expect(previous.textContent).toBe('Back to casa');
+    await act(() => void fireEvent.click(previous));
     expect(currentWord()).toBe('casa');
     await answer(true);
     await act(() => void fireEvent.keyDown(document.body, { key: 'Backspace' }));

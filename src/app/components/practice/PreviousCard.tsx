@@ -14,19 +14,29 @@ import { Icon } from '../Icon';
 /** What Previous does in this session, or null where there is no card before (the first card). */
 export const PreviousCardAction = createContext<(() => void) | null>(null);
 
-export function PreviousCard(): JSX.Element {
+/** The word or phrase of the card Previous goes back to, as the reader sees it ("hablar"), or null. */
+export const PreviousCardName = createContext<string | null>(null);
+
+/**
+ * `named`: where Previous stands alone (a session's end with nothing to go on to), a lone ‹ said nothing to a beginner
+ * (walkthrough, 10 Dec): it names the card it goes back to, "‹ Back to hablar", from the same place.
+ */
+export function PreviousCard({ named = false }: { named?: boolean }): JSX.Element {
   const onPrevious = useContext(PreviousCardAction);
+  const name = useContext(PreviousCardName);
+  const label = named && name !== null && onPrevious !== null ? `Back to ${name}` : null;
   return (
     <button
       type="button"
-      class="btn-secondary practice-prev"
-      aria-label="Previous card"
+      class={'btn-secondary practice-prev' + (label ? ' practice-prev-named' : '')}
+      aria-label={label ? `${label}, the card before` : 'Previous card'}
       title="Previous card (Backspace)"
       aria-keyshortcuts="Backspace"
       disabled={onPrevious === null}
       onClick={() => onPrevious?.()}
     >
       <Icon name="chevron-left" size={20} />
+      {label && <span>{label}</span>}
     </button>
   );
 }

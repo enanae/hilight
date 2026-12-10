@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
-import { fetchLemmas, forgetCompounds, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
+import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
@@ -820,6 +820,49 @@ describe('lookupWord', () => {
     // Only "third-person plural future of desaparecer", with nothing it means: the look failed as the fetch did.
     expect(await lookupWord('es', 'desaparecerán')).toEqual({ ok: false, reason: 'offline' });
     expect(putDefinition).not.toHaveBeenCalled();
+  });
+
+  describe('a stored entry whose dictionary form could not be fetched (manzanas "blocks"; 10 Dec 2026)', () => {
+    const pluralOf = (gloss: string) =>
+      `plural of <span class="form-of-definition-link"><a href="#">manzana</a></span> (“${gloss}”)`;
+    const stored: DictionaryEntry = {
+      word: 'manzanas',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'apple' },
+        { partOfSpeech: 'Noun', text: 'butterfingers' },
+        { partOfSpeech: 'Noun', text: 'plural of manzana (“apple”)', formOf: true, lemma: 'manzana' },
+      ],
+    };
+    const manzana = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'apple' }, { definition: 'city block' }] }] };
+
+    it('fetches the dictionary form\'s definitions when it is read back, and stores them', async () => {
+      vi.mocked(getDefinition).mockResolvedValue(structuredClone(stored));
+      fetchMock.mockResolvedValue(jsonResponse(manzana));
+      const result = await lookupWord('es', 'manzanas');
+      expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
+      expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/manzana$/);
+      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', 'wiktionary:8', expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
+    });
+
+    it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
+      vi.mocked(getDefinition).mockResolvedValue(structuredClone(stored));
+      fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(jsonResponse(manzana));
+      expect(await lookupWord('es', 'manzanas')).toMatchObject({ ok: true, entry: { definitions: stored.definitions } });
+      expect(putDefinition).not.toHaveBeenCalled();
+      expect(await lookupWord('es', 'manzanas')).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
+    });
+
+    it('marks a dictionary form the dictionary has no entry for, so that it is not asked for at every look', async () => {
+      fetchMock.mockImplementation(async (url) =>
+        String(url).endsWith('manzanas')
+          ? jsonResponse({ es: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'butterfingers' }, { definition: pluralOf('apple') }] }] })
+          : jsonResponse({ fr: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'a word of another language' }] }] }),
+      );
+      const result = await lookupWord('es', 'manzanas');
+      expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [] } });
+      expect(result.ok && lacksLemmaDefinitions(result.entry)).toBe(false);
+    });
   });
 
   it('uses the custom URL and caches under its source', async () => {

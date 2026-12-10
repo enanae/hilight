@@ -284,8 +284,10 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
             superscript counts. It fades in once counted, in room the row keeps free, so nothing moves under the finger. */}
         {times !== null && (
           <span class="word-panel-low-times hl-arrived" role="img" aria-label={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`} title={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}>
-            <Icon name="open-book" />
-            <span aria-hidden="true">{formatCount(times)}</span>
+            {/* A repeat sign and "×4" (walkthrough, 10 Dec: two readers took the book's icon and "4" for a page number;
+                four simulated readers all read this as "comes 4 times"). */}
+            <Icon name="repeat" />
+            <span aria-hidden="true">×{formatCount(times)}</span>
           </span>
         )}
         {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}

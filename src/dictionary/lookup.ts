@@ -69,18 +69,38 @@ export function reflexiveFirst(language: string, word: string, senses: Definitio
  * Adds the definitions of the entry's dictionary form. Returns why they could not be fetched (the dictionary was
  * unreachable, slow or busy), or null when they were, or when there is none to fetch or the dictionary has none.
  */
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
-  // The entry's dictionary form; else the word another line names it a form of ("era": a noun, and a form of ser), so
-  // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
+/**
+ * The word whose definitions the entry also offers: its dictionary form; else the word another line names it a form of
+ * ("era": a noun, and a form of ser), so that the panel can offer that word's definitions too (F1: "era" in "el tono
+ * era serio" is "was"). Null when there is none other than the word.
+ */
+function lemmaToAdd(entry: DictionaryEntry): string | null {
   const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
-  if (!lemma || lemma === entry.word) return null;
+  return lemma && lemma !== entry.word ? lemma : null;
+}
+
+/**
+ * Whether the entry still lacks its dictionary form's definitions because their request failed: they are fetched
+ * again when it is read back. Stored so before 10 Dec 2026, manzanas ("two blocks away") kept only its own two lines,
+ * apple and butterfingers, and never offered manzana's "city block" (Ane, 10 Dec 2026).
+ */
+export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
+  return entry.lemmaDefinitions === undefined && lemmaToAdd(entry) !== null;
+}
+
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
+  const lemma = lemmaToAdd(entry);
+  if (!lemma) return null;
   // For a reflexive use the page itself is read: it keeps the labels ("reflexive") that the definition endpoint may drop.
   const reflexive = joinedPronouns(language, entry.word)?.reflexive === true;
   const answer = await fetchWiktionary(language, lemma, { signal, limit, ...(reflexive && { headwords: true }) });
   if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
-  if (answer.kind !== 'found') return null;
-  const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language), language);
-  if (!lemmaEntry) return null;
+  const lemmaEntry = answer.kind === 'found' ? entryFrom(answer.sections, lemma, commonWords(language), language) : null;
+  // None to add: an empty list says that they were asked for, so that the entry is not taken for one that lacks them.
+  if (!lemmaEntry) {
+    entry.lemmaDefinitions = [];
+    return null;
+  }
   // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
   // of reír. The entry follows on to reír, so that the panel names it and shows its definitions.
   const further = lemmaEntry.lemma;
@@ -97,6 +117,31 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   return null;
 }
 
+
+/**
+ * A stored entry, with its dictionary form's definitions fetched now if their request failed when it was stored (see
+ * lacksLemmaDefinitions), and kept in memory. When they still cannot be fetched (offline, or the dictionary is busy), the
+ * entry as stored, not kept in memory, so that the next look tries again.
+ */
+async function completed(
+  language: string,
+  word: string,
+  source: string,
+  hit: DictionaryEntry,
+  { onRequest, signal }: { onRequest?: (() => void) | undefined; signal?: AbortSignal | undefined },
+): Promise<DictionaryEntry> {
+  const key = memoryKey(source, language, word);
+  if (!lacksLemmaDefinitions(hit)) {
+    remember(key, hit);
+    return hit;
+  }
+  const entry = { ...hit };
+  const missed = await addLemmaDefinitions(language, entry, counted(limiter(MAX_CONCURRENT), onRequest), signal);
+  if (missed || signal?.aborted) return hit;
+  remember(key, entry);
+  putDefinition(language, word, source, entry).catch(() => {});
+  return entry;
+}
 
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
@@ -174,12 +219,12 @@ interface Lookup {
 async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promise<DictionaryEntry | null | undefined> {
   const { language, template, source, limit } = lookup;
   const hit = lookup.fresh ? null : await cached(language, form, source);
-  if (hit) return hit;
+  if (hit && !lacksLemmaDefinitions(hit)) return hit;
   const result = await formLookup(language, form, template, limit)(signal);
-  if (!result.ok) return result.reason === 'not-found' ? null : undefined;
-  await addLemmaDefinitions(language, result.entry, limit, signal);
+  if (!result.ok) return result.reason === 'not-found' ? null : (hit ?? undefined);
+  const missed = await addLemmaDefinitions(language, result.entry, limit, signal);
   if (signal.aborted) return undefined;
-  putDefinition(language, form, source, result.entry).catch(() => {});
+  if (!missed) putDefinition(language, form, source, result.entry).catch(() => {});
   return result.entry;
 }
 
@@ -380,15 +425,12 @@ async function find(
   const casing = lookupCasing(language, word, options.printed, options.opening);
   if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, options);
   // At the start of a sentence a capitalised German word may be either word (see casing.ts): both are looked up.
-  const { fresh = false, signal } = options;
+  const { fresh = false, signal, onRequest } = options;
   const source = casingSource(sourceOf(language).source, 'either');
   const key = memoryKey(source, language, word);
   if (!fresh) {
     const hit = remembers(key) ?? (await cached(language, word, source));
-    if (hit) {
-      remember(key, hit);
-      return { ok: true, entry: hit };
-    }
+    if (hit) return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
   }
   const [lower, capital] = await Promise.all([findAs(language, word, null, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
@@ -422,10 +464,7 @@ async function findAs(
 
   if (!fresh) {
     const hit = remembers(key) ?? (await cached(language, word, source));
-    if (hit) {
-      remember(key, hit);
-      return { ok: true, entry: hit };
-    }
+    if (hit) return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
   }
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);

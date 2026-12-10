@@ -120,6 +120,8 @@ const SHAPES = {
   note: <path d="M4.93 2.75h9.25L19.07 7.65v13.6H4.93zM14.18 2.75V7.65H19.07M8.19 12.54h7.62M8.19 16.35h5.44" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />,
   refresh: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 1.8M19.5 4v4.5H15" />,
+  // Two arrows chasing each other, as a music player's repeat: how many times a phrase comes again in the book.
+  repeat: <path d="M17 3l3 3-3 3M4 12v-1a5 5 0 0 1 5-5h11M7 21l-3-3 3-3M20 12v1a5 5 0 0 1-5 5H4" />,
   // A card with a tick, and one behind it: practice with cards.
   practice: <path d="M5 7h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7zM7.5 4H19a1.5 1.5 0 0 1 1.5 1.5V16M7 13.5l2 2 4-4" />,
   // A calendar page: the reading diary, sittings by day.
