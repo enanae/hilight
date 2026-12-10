@@ -21,7 +21,7 @@ const book = { sectionCount: sections.length, textBlocks: async (index: number) 
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
 vi.mock('../src/app/actions', () => ({ reader: shown }));
 
-const { cardSentence } = await import('../src/app/card-sentence');
+const { cardSentence, missingSentence } = await import('../src/app/card-sentence');
 const { keysOfSentence, onlyInNames } = await import('../src/text/examples');
 
 const aborted = () => new AbortController().signal;
@@ -52,6 +52,29 @@ describe("a practice card's sentence from the book", () => {
   it('is never one where the word is only part of a name', async () => {
     shown.sectionIndex.value = 2;
     expect(await cardSentence('casi', 'es', aborted(), 2)).not.toContain('Nick');
+  });
+});
+
+describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)", () => {
+  it('names Sort only when the word was marked there, and offers the first sentence from further on', async () => {
+    shown.sectionIndex.value = 0;
+    expect(await missingSentence('casi', 'es', aborted())).toEqual({ why: 'ahead', later: 'El perro casi se cae del muro.' });
+    localStorage.setItem('hilight-sorted', JSON.stringify({ es: ['casi'] }));
+    expect(await missingSentence('casi', 'es', aborted())).toEqual({ why: 'sorted', later: 'El perro casi se cae del muro.' });
+  });
+
+  it('is an error when the book has no sentence with the word anywhere', async () => {
+    shown.sectionIndex.value = 0;
+    expect(await missingSentence('ventana', 'es', aborted())).toEqual({ why: 'none', later: null });
+  });
+
+  it('says nothing with no book open', async () => {
+    shown.book.value = null;
+    try {
+      expect(await missingSentence('casi', 'es', aborted())).toBe(null);
+    } finally {
+      shown.book.value = book;
+    }
   });
 });
 
