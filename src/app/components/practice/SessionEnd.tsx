@@ -271,7 +271,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
               {doneLabel}
             </button>
           )}
-          <PreviousCard />
+          <PreviousCard named={doneLabel === null} />
         </div>
       )}
     </>

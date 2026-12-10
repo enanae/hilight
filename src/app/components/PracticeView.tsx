@@ -45,7 +45,7 @@ import { isRightToLeft } from '../../text/script';
 import { language, languageName, levels, modal, practiceSource, sayInPlace, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
-import { PreviousCardAction } from './practice/PreviousCard';
+import { PreviousCardAction, PreviousCardName } from './practice/PreviousCard';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
@@ -493,6 +493,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     moveOn({ ...run, session: skipCard(session) }, { run, record: null });
   }
 
+  /** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
+  function previousName(): string | null {
+    const item = undos.at(-1)?.run.session.queue[0];
+    if (item === undefined) return null;
+    const id = phraseIdOf(item);
+    return id !== null ? (phraseStore.get(lang, id)?.text ?? null) : shownForm(lang, item);
+  }
+
   /** Previous: the card before, as it was before its answer or skip, and the record that answer replaced. */
   function back(): void {
     const last = undos.at(-1);
@@ -798,7 +806,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   return (
     <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
-        <PreviousCardAction.Provider value={canGoBack ? back : null}>{body}</PreviousCardAction.Provider>
+        <PreviousCardAction.Provider value={canGoBack ? back : null}>
+          <PreviousCardName.Provider value={previousName()}>{body}</PreviousCardName.Provider>
+        </PreviousCardAction.Provider>
       </div>
       <DefinitionsSheet />
     </PracticeFrame>
