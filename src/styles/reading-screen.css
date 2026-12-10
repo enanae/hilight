@@ -1604,6 +1604,16 @@
 .hl-popup-sheet.word-panel.word-panel-low-sheet {
   --top-row: var(--space-6);
 }
+/* The same 16 px on the low panel as a card beside the text on a phone on its side: messages sit in the line above the
+   panel, so its top row holds nothing, and the word's line starts 16 px under the card's edge (10 Dec). */
+@media (max-height: 500px) {
+  .hl-popup.word-panel.word-panel-low-card:not(.hl-popup-sheet) {
+    --top-row: var(--space-6);
+  }
+  .word-panel-low-card > .hl-popup-body {
+    padding-top: 0;
+  }
+}
 /* 8 px above the tray's edge (the buttons row's own foot) and 8 px under it to the levels: the tray marks the group, so
    the two 8s make the 16 between groups. */
 .hl-popup-sheet.word-panel.word-panel-low-sheet .word-panel-band:has(> .panel-nav) {

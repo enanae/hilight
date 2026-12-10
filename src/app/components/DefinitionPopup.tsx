@@ -226,7 +226,9 @@ export function DefinitionPopup() {
       const pin = pinnedCard(room, area, readingHand.value);
       const side = readingHand.value;
       if (cardBeside.value?.side !== side || cardBeside.value.width !== pin.width + 2 * GAP) cardBeside.value = { side, width: pin.width + 2 * GAP };
-      return setPlacement({ left: pin.left, width: pin.width, top: pin.top, maxHeight: pin.height, minHeight: pin.height, sheet, cramped: pin.height < fixed });
+      // As tall as what it holds, up to the room's height, standing on the room's foot: the levels and ‹ Close › stay
+      // under the thumb from word to word, and no empty band opens between the buttons and the levels (10 Dec).
+      return setPlacement({ left: pin.left, width: pin.width, bottom: pin.top + pin.height, maxHeight: pin.height, sheet, cramped: pin.height < fixed });
     }
     if (cardBeside.value) cardBeside.value = null;
     const keep = keptCard.current;

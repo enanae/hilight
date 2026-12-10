@@ -113,6 +113,12 @@ export async function landscapeShowsLevelsAndRows(ctx) {
       return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .word-panel-low-word'), named };
     }, wholeShown.toString());
     assert.deepEqual(shown, { levels: true, close: true, word: true, named: false }, `${size.name}: the word, its levels and the close button show without scrolling, and no level name`);
+    // As tall as what it holds (10 Dec): no empty band between the buttons under the word's line and the levels.
+    const band = await page.evaluate(() => {
+      const p = window.__e2e.popup();
+      return Math.round(p.querySelector('.hl-popup-controls').getBoundingClientRect().top - p.querySelector('.word-panel-low-actions').getBoundingClientRect().bottom);
+    });
+    assert.ok(band <= 16, `${size.name}: the levels follow the buttons above them (${band} px between)`);
     await page.clickButton('Close');
 
     await page.openPlace('Contents');
