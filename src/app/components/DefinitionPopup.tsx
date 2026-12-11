@@ -57,6 +57,7 @@ import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
+import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
 import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
@@ -937,6 +938,8 @@ function WordPanelBody(props: {
   // The sentence, translated where this device can without asking, picks the sense and stands in for a missing entry.
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
+  // Without the translation on this device, the next chapter end offers it once (translation-invite.ts).
+  useEffect(() => void wordLookedUp(lang), [lang, popup.word]);
   usePronominalLookup(around, lang, entry);
   const expression = popup.printed === undefined ? expressionHere(span, lang) : null;
   const { senses, here } = panelSenses(popup, result, around, expression);

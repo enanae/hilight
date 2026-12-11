@@ -1,0 +1,104 @@
+/**
+ * The offer of the sentence translation for better definitions (Ane, 11 Dec). With the translation on this device, the
+ * word panel picks the definition that fits the sentence ("går" in "Én elefant går for å drikke vann" is gå, to walk,
+ * not "yesterday"; sentence-help.ts). A reader who has not downloaded it never gets that help and does not know it
+ * exists.
+ *
+ * So the first time a word is looked up in a language whose translation needs a download, the next chapter end asks
+ * once, as every request does (requests.ts, story MA6): "Download the Norwegian translation?", with Download and Not
+ * now. Download fetches it at the card and says there when it is done. Answered either way, it never asks again for
+ * that language. If the reader downloads it another way first (Translate the sentence), the ask is taken back.
+ */
+import { fillInAfterDownload } from '../phrases/fill-in';
+import { readStored, writeStored } from '../storage';
+import { TranslationDownloadError, targetLanguage, translate, translationSupport, type TranslationSupport } from '../translate/translator';
+import { percentText } from './percent';
+import { ask, isWaiting, withdraw, type RequestAnswerAt } from './requests';
+import { languageName, sayErrorInPlace, sayInPlace } from './state';
+
+export const TRANSLATION_INVITE_KEY = 'hilight-translation-invite';
+const ID = 'translation';
+
+/** The languages already asked about on this device (answered or put away): never asked again. */
+function askedLanguages(): string[] {
+  try {
+    const stored = JSON.parse(readStored(TRANSLATION_INVITE_KEY) ?? '[]') as unknown;
+    return Array.isArray(stored) ? stored.filter((code): code is string => typeof code === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function markAsked(language: string): void {
+  const asked = askedLanguages();
+  if (!asked.includes(language)) writeStored(TRANSLATION_INVITE_KEY, JSON.stringify([...asked, language]));
+}
+
+/** Whether the translation for this language is one a download away: the on-device files, or the browser's own. */
+function needsDownload(support: TranslationSupport): support is 'download' | { kind: 'ask'; downloadMb: number; memoryMb: number } {
+  return support === 'download' || typeof support === 'object';
+}
+
+/** Placeholder text, for the writer. */
+export function inviteMessage(language: string): string {
+  return `Download the ${languageName(language)} translation?`;
+}
+
+/** Placeholder text, for the writer. */
+export function inviteDetail(support: 'download' | { downloadMb: number }): string {
+  const size = typeof support === 'object' ? ` It is ${support.downloadMb} MB and works offline.` : '';
+  return `Words then get the definition that fits their sentence.${size}`;
+}
+
+/**
+ * A word of `language` was looked up: ask at the next chapter end when its translation needs a download and this
+ * language was never asked about; take the ask back when the translation is on this device now.
+ */
+export async function wordLookedUp(language: string): Promise<void> {
+  const waiting = isWaiting(ID);
+  if (!waiting && askedLanguages().includes(language)) return;
+  const support = await translationSupport(language, targetLanguage(language)).catch((): TranslationSupport => 'none');
+  if (!needsDownload(support)) {
+    if (waiting) withdraw(ID);
+    return;
+  }
+  if (waiting || askedLanguages().includes(language)) return;
+  ask({
+    id: ID,
+    message: inviteMessage(language),
+    detail: inviteDetail(support),
+    label: 'Download',
+    run: (at) => {
+      markAsked(language);
+      void download(language, at);
+    },
+    dismissed: () => markAsked(language),
+    atRisk: false,
+  });
+}
+
+/** Fetch the translation, saying at the card how far it got and when it is done. */
+async function download(language: string, at?: RequestAnswerAt): Promise<void> {
+  const name = languageName(language);
+  const say = (message: string) => at && sayInPlace(at.place, at.key, message);
+  say(`Downloading the ${name} translation...`);
+  let shown = -1;
+  try {
+    // Translating one short text fetches the files; the browser's own translator downloads its pair the same way.
+    await translate('1', language, targetLanguage(language), (progress) => {
+      const quarter = Math.floor(progress * 4);
+      if (progress < 1 && quarter > shown) {
+        shown = quarter;
+        say(`Downloading the ${name} translation: ${percentText(progress)}`);
+      }
+    });
+    say(`The ${name} translation is downloaded. Words now get the definition that fits their sentence.`);
+    // Saved phrases waiting for a translation get one too, as after a download from a phrase's sheet (PD5).
+    void fillInAfterDownload(language).catch(() => {});
+  } catch (error) {
+    console.error('[hilight] translation download failed:', error);
+    const message =
+      error instanceof TranslationDownloadError ? error.message : `Could not download the ${name} translation. Press Translate the sentence on the word panel to try again.`;
+    if (at) sayErrorInPlace(at.place, at.key, message);
+  }
+}
