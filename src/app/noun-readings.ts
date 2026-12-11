@@ -92,7 +92,7 @@ export async function moveNounsSavedAsVerbs(language: string): Promise<number> {
   const message =
     moves.length === 1 && first
       ? `“${first.spelling}” is now saved as the noun ${first.noun}, not as ${first.saved}: an article comes before it.`
-      : `${moves.length} words are now saved as nouns (${moves.slice(0, 3).map((m) => `“${m.spelling}”`).join(', ')}): an article comes before them.`;
+      : `${savedAsList(moves.map((m) => [m.spelling, m.noun]), 'the noun ')}: an article comes before them.`;
   const undo = undoSet(vocabulary, language, previous);
   const putBack = async () => {
     for (const { spelling, saved } of moves) forms.readAs(language, spelling, saved);
@@ -148,8 +148,21 @@ export async function moveLevelsLeftOnAnotherForm(language: string): Promise<num
   const message =
     moves.length === 1 && first
       ? `“${first.spelling}” is now saved as ${first.to}, not as ${first.from}.`
-      : `${moves.length} words are now saved as the word they usually are (${moves.slice(0, 3).map((m) => `“${m.spelling}”`).join(', ')}).`;
+      : `${savedAsList(moves.map((m) => [m.spelling, m.to]))}.`;
   showUndo(message, undoSet(vocabulary, language, previous), { place: 'what-changed', key: `${language}-left-on-another` });
   return moves.length;
 }
 
+/** The most moved words a message names one by one. */
+const NAMED_MOVES = 3;
+
+/**
+ * Which word each printed word is now saved as, in one sentence (Ane, 11 Dec, found "saved as the word they usually
+ * are" weird): "“pobladas” is now saved as poblado and “quejó” as quejar", with the rest counted after three.
+ */
+export function savedAsList(moves: readonly (readonly [string, string])[], kind = ''): string {
+  const named = moves.slice(0, NAMED_MOVES).map(([spelling, to], i) => (i === 0 ? `“${spelling}” is now saved as ${kind}${to}` : `“${spelling}” as ${to}`));
+  const more = moves.length - named.length;
+  if (more > 0) return `${named.join(', ')}, and ${more} more ${more === 1 ? 'word was' : 'words were'} moved too`;
+  return named.length === 1 ? named[0]! : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
+}
