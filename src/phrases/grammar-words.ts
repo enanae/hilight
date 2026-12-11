@@ -14,7 +14,14 @@
  * as one too. A language without a list takes every word of one or two
  * letters as a grammar word, Chinese, Japanese and Korean excepted (their
  * words are often one or two characters long).
+ *
+ * Since 11 Dec 2026 every language also has lists counted in real text
+ * (src/text/grammar-lists.ts: its closed-class words, commonest adverbs and
+ * commonest dictionary forms), so that what the hand-written lists did for a
+ * few languages holds in all. The hand-written lists stay as additions: they
+ * hold words the counted text lacks (Nynorsk forms, literary words).
  */
+import { grammarLists } from '../text/grammar-lists';
 
 const words = (text: string): ReadonlySet<string> => new Set(text.trim().toLowerCase().split(/\s+/));
 
@@ -166,16 +173,19 @@ const SHORT_WORDS = new Set(['zh', 'ja', 'ko']);
 /** Whether a word, or the dictionary form it follows, is a grammar word of the language. */
 export function grammarWords(language: string): (word: string, form?: string) => boolean {
   const code = primary(language);
-  const list = GRAMMAR[code];
-  if (list) return (word, form) => [...word].length === 1 || list.has(word.toLowerCase()) || (form !== undefined && list.has(form.toLowerCase()));
   if (SHORT_WORDS.has(code)) return () => false;
-  return (word) => [...word].length <= 2;
+  const typed = GRAMMAR[code];
+  const counted = grammarLists(code);
+  const listed = (word: string) => typed?.has(word) === true || counted.has('grammar', word);
+  if (!typed && !counted.any('grammar')) return (word) => [...word].length <= 2;
+  return (word, form) => [...word].length === 1 || listed(word.toLowerCase()) || (form !== undefined && listed(form.toLowerCase()));
 }
 
 /** Whether a dictionary form is among the language's commonest words (or a grammar word). */
 export function commonWords(language: string): (form: string) => boolean {
   const code = primary(language);
   const list = COMMON[code];
+  const counted = grammarLists(code);
   const grammar = grammarWords(language);
-  return (form) => grammar(form) || (list?.has(form) ?? false) || (list?.has(form.toLowerCase()) ?? false);
+  return (form) => grammar(form) || (list?.has(form) ?? false) || (list?.has(form.toLowerCase()) ?? false) || counted.has('common', form.toLowerCase());
 }

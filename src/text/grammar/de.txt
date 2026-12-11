@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: ein eine einen einem eines
+articles-or-pronouns: 
+before-noun: 
+degree: sehr
+infinitive-before: 
+between: 
+joined: am=an+dem im=in+dem zum=zu+dem zur=zu+der vom=von+dem beim=bei+dem ins=in+das ans=an+das
+grammar: 
+personal: 
+common: 

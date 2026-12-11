@@ -46,6 +46,7 @@ import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
+import { loadGrammarLists } from '../text/grammar-lists';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -520,7 +521,7 @@ export async function changeLanguage(code: string): Promise<void> {
     // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
     refreshShelf();
   } else learningLanguage.value = code;
-  await switchLanguage(code);
+  await Promise.all([switchLanguage(code), loadGrammarLists(code)]);
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
@@ -916,7 +917,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   // Started first so that the book's first page is most often split with it already.
   const wordList = loadWordList(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text))]);
+  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text)), loadGrammarLists(language.value)]);
   panel.value = null;
   definition.value = null;
   lastLooked.value = null;

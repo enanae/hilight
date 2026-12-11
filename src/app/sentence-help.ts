@@ -52,7 +52,7 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .join('');
   const { text: word } = tokens[at]!;
   const before = text(0, at);
-  const wordClass = tokens[at]!.wordClass ?? classFromWordBefore(before, lang, grammarWords(lang)(word.toLowerCase()));
+  const wordClass = tokens[at]!.wordClass ?? classFromWordBefore(before, lang, grammarWords(lang)(word.toLowerCase()), word.toLowerCase());
   return { sentence, before, word, after: text(at + 1), ...(wordClass && { wordClass }) };
 }
 
