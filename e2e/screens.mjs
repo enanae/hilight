@@ -655,18 +655,19 @@ const SCENES = [
     },
   },
   {
-    // The word-by-word mode's keys (popup-keys.ts): N at the last word of a chapter says so before going on.
+    // The word-by-word mode's keys (popup-keys.ts): P at the first word of a chapter says so before going back. (Past a
+    // chapter's last word N closes the panel and shows the chapter's end instead, PR 697: no line to show there.)
     name: 'popup-keys',
     keys: ['popup-keys'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      await ctx.chapterTop();
-      const last = await lastWordOfChapter(page);
+      await ctx.nextChapterTop();
+      const first = await firstWordOfChapter(page);
       await waitForLookup(page);
-      await page.key('n');
-      await page.waitFor(() => window.__e2e.popup()?.textContent.includes('End of this') || null, { message: 'the line about the end of the chapter' });
+      await page.key('p');
+      await page.waitFor(() => window.__e2e.popup()?.textContent.includes('Start of') || null, { message: 'the line about the start of the chapter' });
       await settle(page);
-      await ctx.capture('popup-keys', { note: `"${last.text}", then N` });
+      await ctx.capture('popup-keys', { note: `"${first.text}", then P` });
       await closePopup(page);
     },
   },
@@ -950,16 +951,21 @@ const SCENES = [
       await ctx.capture('toast-error');
       await page.escapeOut({ message: 'Backups closed' });
 
-      // The word-by-word mode past the end of the chapter: the step into the next one is said by a notice.
-      await lastWordOfChapter(page);
-      await page.key('n');
-      await page.key('n');
+      // The word-by-word mode back past the start of a chapter: the step into the previous one is said by a notice.
+      // (Forward it no longer crosses: past the last word the chapter's end shows, PR 697.)
+      await ctx.nextChapterTop();
+      await firstWordOfChapter(page);
+      await waitForLookup(page);
+      await page.key('p');
+      await page.key('p');
       const crossed = await page.waitFor(() => document.querySelector('.notice-toast') !== null, { timeout: 5000, message: 'the notice' }).catch(() => false);
       if (!crossed) {
-        ctx.skip('toast-notice', 'the word-by-word mode did not reach the next chapter');
+        ctx.skip('toast-notice', 'the word-by-word mode did not go back into the previous chapter');
       } else {
-        await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter shown' });
-        await ctx.capture('toast-notice', { note: await page.evaluate(() => `"${document.querySelector('.notice-toast').textContent}"`) });
+        await page.waitFor(() => !window.__e2e.busy(), { message: 'the previous chapter shown' });
+        const notice = await page.evaluate(() => document.querySelector('.notice-toast')?.textContent ?? null);
+        if (notice === null) ctx.skip('toast-notice', 'the notice went away as soon as the previous chapter was shown');
+        else await ctx.capture('toast-notice', { note: `"${notice}"` });
       }
       await closePopup(page);
     },
@@ -1723,13 +1729,23 @@ async function reviewCapture(page, ctx, key) {
 }
 
 /** Long press the last word of the shown chapter that the word-by-word mode stops at, and wait for its definition. */
+async function firstWordOfChapter(page) {
+  return wordOfChapter(page, 0);
+}
+
 async function lastWordOfChapter(page) {
-  const last = await page.evaluate(() => {
+  return wordOfChapter(page, -1);
+}
+
+/** Open the chapter's first word (at 0), or its last that is not a name, a grammar word or Known (at -1). */
+async function wordOfChapter(page, at) {
+  const last = await page.evaluate((at) => {
     const words = window.__e2e.words();
-    const span = words.filter((s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2').at(-1);
+    // The very first word (P from it has no earlier word to go to); the last one that a step can land on.
+    const span = at === 0 ? words[0] : words.filter((s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2').at(at);
     span.scrollIntoView({ block: 'center' });
     return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
-  });
+  }, at);
   await pause(page, 300);
   const rect = await page.wordRect(last.text, last.nth);
   await page.longPress(rect.x, rect.y);
@@ -1983,6 +1999,12 @@ async function main() {
               console.log(`  ${size}: ${plan.known.length} words set known, ${plan.learning.length} learning (${plan.visible} unknown on screen before)`);
               state.mixed[lang] = true;
             }
+          },
+          /** At the top of the chapter after the chosen one. */
+          async nextChapterTop() {
+            await calm(page);
+            const labels = await contentsLabels(page);
+            await chooseEntry(page, Math.min(labels.indexOf(state.chapter) + 1, labels.length - 1));
           },
           /** Back at the top of the chosen chapter. */
           async chapterTop() {
