@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sourceOf } from '../../../dictionary/definition-memory';
-import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
+import { partOfSpeechLabel, wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
@@ -44,11 +44,36 @@ export interface DefinitionCheck {
   onPick(text: string, picked: DefinitionPicked): void;
 }
 
-/** The senses the card can ask, in the order the card uses them: the word's own, then its dictionary form's. */
+/**
+ * The senses the card can ask, in the order the card uses them: the word's own, then its dictionary form's. A line
+ * that only points to another word ("alternative form of fôr") is left out while there is a definition: it is no
+ * meaning to practise (Ane, 11 Dec 2026, Norwegian "for").
+ */
 export function sensesOf(entry: DictionaryEntry): Definition[] {
   const own = entry.definitions.filter((d) => !d.formOf);
   const lemma = (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && !own.some((o) => o.text === d.text));
-  return [...own, ...lemma];
+  const all = [...own, ...lemma];
+  const meanings = all.filter((d) => !ONLY_ANOTHER_SPELLING.test(d.text));
+  return meanings.length > 0 ? meanings : all;
+}
+
+/** A line that only names another spelling of the word ("alternative form of fôr", "obsolete spelling of hvad"). */
+const ONLY_ANOTHER_SPELLING = /^(?:[\p{L}-]+ ){1,2}(?:form|spelling) of \S+\.?$/iu;
+
+/**
+ * Each sense's label in the sheet, as the word panel's list gives it (MeaningsView): its word class where they differ,
+ * and the word it belongs to where they come from more than one ("verb · fare" under Norwegian "for", whose own senses
+ * are "preposition", "adverb"...: without it, fare's "go; travel" read as a meaning of for). A word the card still
+ * hides is not named.
+ */
+export function senseLabels(senses: readonly Definition[], word: string, hide: readonly string[]): string[] {
+  const kinds = senses.map((sense) => partOfSpeechLabel(sense.partOfSpeech));
+  const mixed = new Set(kinds).size > 1;
+  const ofSeveral = new Set(senses.map((sense) => sense.of ?? word)).size > 1;
+  return senses.map((sense, i) => {
+    const of = sense.of ?? word;
+    return [mixed ? kinds[i] : '', ofSeveral && !hide.includes(of) ? of : ''].filter(Boolean).join(' · ');
+  });
 }
 
 /** The round button after the definition that opens the sheet (PD1). */
@@ -123,6 +148,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
   useSheetCloses(sheet, writing ? () => ((discard.current = true), setWriting(false)) : onClose);
   const senses = sensesOf(entry);
   const hide = wordHidden ? [word] : [];
+  const labels = senseLabels(senses, word, hide);
   const wiktionary = !sourceOf(lang).template;
   const pick = (sense: Definition, at: number) => {
     if (at > 0) check.onPick(sense.text, { answersShown: check.answersShown, wordHidden });
@@ -175,7 +201,10 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                         {sense.readings[0]}
                       </span>
                     )}
-                    <span class="practice-sense-text">{withHidden(sense.text, hide)}</span>
+                    <span class="practice-sense-text">
+                      {labels[at] && <em class="practice-sense-label">{labels[at]} </em>}
+                      {withHidden(sense.text, hide)}
+                    </span>
                   </button>
                 </li>
               ))}

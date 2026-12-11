@@ -5,12 +5,18 @@
  * there: Practice asked "través" in "a través del vidrio" as "bend, turn", its own rare entry (Ane, 10 Dec).
  *
  * A word joined with an article is read as its two words ("del" is de + el), so "a través del vidrio" holds "a través
- * de". Only the expression as printed is found: a verb's expression in another form ("dando vueltas") is not.
+ * de". In Norwegian a verb's expression is found in any form of its first word, read through the table of forms:
+ * "slår til" is "slå til", strike (Ane, 11 Dec 2026: the panel knew the phrase, but the page did not outline it), "ba
+ * om" is "be om". Its verbs with a particle (slå til, stå opp, ta med) mean the expression in any form. Not in Spanish:
+ * there a verb and the word after it are mostly their own words ("se fue de su casa" is not "ir de", to be about;
+ * "se dio cuenta de" not "dar cuenta de", to finish off; "pasaba el tiempo", time went by, not "to hang out"); only
+ * the expression as printed is found there.
  */
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
+import { forms } from './forms';
 
 /** What may stand between the words of an expression: spaces only. */
 export const ONLY_SPACES = /^[\s\u00a0]*$/u;
@@ -22,8 +28,12 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   it: async () => (await import('./expressions/expressions-it.txt?raw')).default,
   pt: async () => (await import('./expressions/expressions-pt.txt?raw')).default,
   de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
+  nb: async () => (await import('./expressions/expressions-nb.txt?raw')).default,
 };
 
+
+/** Languages whose expressions are found with their first word in any form (see above). */
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb']);
 
 /** The most words an expression has. */
 const MAX_WORDS = 4;
@@ -83,8 +93,15 @@ export interface ExpressionAt {
  * in order), or null. A joined word counts as its two words, and the expression may take either of them ("a través
  * del": the "de" of del).
  */
-export function expressionAt(words: readonly string[], index: number, language: string, expressions: ReadonlyMap<string, string>): ExpressionAt | null {
+export function expressionAt(
+  words: readonly string[],
+  index: number,
+  language: string,
+  expressions: ReadonlyMap<string, string>,
+  formOf: (word: string) => string = (word) => forms.formOf(language, word),
+): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
+  const anyForm = ANY_FORM_OF_FIRST_WORD.has(primary(language));
   // The words read one by one, each with the printed word it comes from.
   const parts: { word: string; from: number }[] = [];
   words.forEach((printed, from) => {
@@ -98,7 +115,12 @@ export function expressionAt(words: readonly string[], index: number, language: 
       const first = taken[0]!.from;
       const last = taken.at(-1)!.from;
       if (first > index || last < index) continue;
-      const text = taken.map((part) => part.word).join(' ');
+      const printed = taken.map((part) => part.word);
+      const asPrinted = printed.join(' ');
+      // The first word in its dictionary form, where the expression is not found as printed ("slår til": slå til).
+      const lemma = anyForm ? formOf(printed[0]!) : printed[0]!;
+      const asLemma = lemma !== printed[0] ? [lemma, ...printed.slice(1)].join(' ') : null;
+      const text = expressions.has(asPrinted) || asLemma === null ? asPrinted : asLemma;
       const definition = expressions.get(text);
       if (definition && (!best || length > best.text.split(' ').length)) best = { text, definition, first, last };
     }

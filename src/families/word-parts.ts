@@ -14,7 +14,7 @@
  * A Sino-Korean word gets the syllable it shares with another word, with that word's definition (미술관: 관, as in
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
-import { characterFacts, familyOf, hanCharacters, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -212,7 +212,8 @@ function bareOf(part: string): string {
 /**
  * A part as the Family tab offers it (story WP3, combined check W1): the part, a line under it (its meaning; for a
  * Korean syllable, its hanja for a reader who reads them and a word that shares it), and the family it grows when
- * chosen. `family` is null for a part no other word shares (most prefixes and endings): it shows, but cannot be chosen.
+ * chosen: a prefix or an ending grows the family of the words built with it. `family` is null for a part no other
+ * word shares: it shows, but cannot be chosen.
  */
 export interface PartChoice {
   text: string;
@@ -241,9 +242,12 @@ export function familyParts(data: FamilyData, word: string, showHanja: boolean, 
   if (!parts) return null;
   return parts.map((part) => {
     const bare = bareOf(part.text);
-    const family = /^-|-$/u.test(part.text) ? null : familyOf(data, bare);
+    // A prefix or an ending grows the family of the words built with it (-løs: håpløs, lydløs).
+    const affix = isAffix(part.text);
+    const family = affix ? familyOf(data, word, part.text) : familyOf(data, bare);
     const others = family?.relatives.some((relative) => relative.word !== word && relative.word !== capitalised(word));
-    return { text: part.text, under: part.meaning, family: family && others ? { key: family.key, word: family.centre.word } : null };
+    if (!family || !others) return { text: part.text, under: part.meaning, family: null };
+    return { text: part.text, under: part.meaning, family: affix ? { key: family.key, word: family.centre.word, syllable: part.text } : { key: family.key, word: family.centre.word } };
   });
 }
 

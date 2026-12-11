@@ -1172,6 +1172,11 @@
   flex: 1;
   min-width: 0;
 }
+/* The word class and word a sense belongs to, as in the word panel's list (.meanings-pick em). */
+.practice-sense-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
 .practice-sense[aria-current='true'] {
   background: var(--selected);
 }

@@ -47,3 +47,23 @@ describe('Practice\'s definition for a word inside an expression', () => {
     expect(entry.definitions[1]?.text).toBe('(uncommon) bend, turn');
   });
 });
+
+describe('Norwegian expressions in any form of their first word (Ane, 11 Dec 2026: "slår til" was not outlined)', () => {
+  const norwegian = new Map([
+    ['slå til', 'to slam, strike'],
+    ['be om', 'to ask for'],
+    ['ikke lenger', 'no longer, not anymore'],
+  ]);
+  const formOf = (word: string) => ({ slår: 'slå', ba: 'be', fikk: 'få' })[word] ?? word;
+
+  it('finds a verb expression with its verb in another form', () => {
+    expect(expressionAt(['Løven', 'slår', 'til'], 1, 'nb', norwegian, formOf)?.text).toBe('slå til');
+    expect(expressionAt(['Flodhest', 'ba', 'om', 'unnskyldning'], 2, 'nb', norwegian, formOf)?.text).toBe('be om');
+    expect(expressionAt(['han', 'ikke', 'lenger', 'fikk', 'plass'], 2, 'nb', norwegian, formOf)?.definition).toBe('no longer, not anymore');
+  });
+
+  it('does not in Spanish, where a verb and the word after it are mostly their own words', () => {
+    const spanish = new Map([['ir de', 'to be about']]);
+    expect(expressionAt(['se', 'fue', 'de', 'su', 'casa'], 1, 'es', spanish, () => 'ir')).toBeNull();
+  });
+});

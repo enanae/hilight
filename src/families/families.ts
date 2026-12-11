@@ -198,7 +198,50 @@ export function forgetFamilies(): void {
 export function familyOf(data: FamilyData, word: string, syllable?: string): Family | null {
   if (data.kind === 'letters') return lettersFamily(data, word);
   if (data.kind === 'characters') return characterFamily(data, word, syllable);
-  return data.kind === 'roots' ? rootFamily(data, word) : syllableFamily(data, word, syllable);
+  if (data.kind === 'roots') return syllable && isAffix(syllable) ? affixFamily(data, word, syllable) : rootFamily(data, word);
+  return syllableFamily(data, word, syllable);
+}
+
+/** Whether a part is a prefix ("u-") or an ending ("-løs"), as the file writes them. */
+export const isAffix = (part: string): boolean => /^-[^-]|[^-]-$/u.test(part);
+
+/** Per file: each prefix and ending, with the words the file builds with it, in the file's order. */
+const affixIndex = new WeakMap<RootsData, Map<string, string[]>>();
+
+function wordsWithAffix(data: RootsData, affix: string): string[] {
+  let index = affixIndex.get(data);
+  if (!index) {
+    index = new Map();
+    for (const [word, facts] of Object.entries(data.words)) {
+      for (const part of facts.p ?? []) {
+        if (!isAffix(part)) continue;
+        const words = index.get(part);
+        if (words) words.push(word);
+        else index.set(part, [word]);
+      }
+    }
+    affixIndex.set(data, index);
+  }
+  return index.get(affix) ?? [];
+}
+
+/**
+ * The words built with a prefix or an ending (Norwegian -løs: håpløs, lydløs, arbeidsløs), a family of its own: the
+ * Family tab offered "-løs, without" greyed out under lydløst, though the file has 57 words made with it (Ane, 11 Dec
+ * 2026). Null when no other word has it.
+ */
+function affixFamily(data: RootsData, asked: string, affix: string): Family | null {
+  const word = spellingIn(data, asked);
+  const members = wordsWithAffix(data, affix).filter((w) => w !== word);
+  if (members.length === 0) return null;
+  return {
+    kind: 'roots',
+    key: affix,
+    centre: relative(data, word),
+    relatives: members.map((w) => relative(data, w)),
+    shared: affix.replace(/^-|-$/gu, ''),
+    about: { root: affix },
+  };
 }
 
 /**
