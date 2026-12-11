@@ -596,6 +596,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 
 - **Word marks** take no room and differ in shape, not only colour: a line, a tint, nothing, dots. Details are in `design.md`.
 - **Any word wearing its level highlight responds to tap and hold the same way everywhere,** including inside panels and form rows. A tap means one thing (Ane's rule, PR 253).
+- **Holding a level button shows its name, and the name follows the finger** as it slides along the row, as on an iPhone's keyboard: letting go on a level picks it, letting go off the row picks nothing (Ane, 11 Dec: she could read only the first name she held). Every level row works this way (`level-row-slide.ts`).
 - **Selection** (a word in focus, or a phrase being chosen):
   - one soft ink shape hugging the words
   - round-dot handles

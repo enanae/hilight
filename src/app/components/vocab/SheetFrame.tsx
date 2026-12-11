@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { shownLevels } from '../../level-order';
 import { LevelMark } from '../LevelMark';
+import { useFollowFinger } from '../../level-row-slide';
 import { TAB_ICONS, TabFace } from '../PlaceTabs';
 
 export function SheetFrame<T extends string>(props: {
@@ -106,9 +107,11 @@ export function LevelRow({
   keys?: boolean;
 }): JSX.Element {
   const chosen = shownLevels.value.find((option) => option.id === level) ?? null;
+  const row = useRef<HTMLDivElement>(null);
+  useFollowFinger(row);
   return (
     <div class="level-band-samples vt-level-samples">
-      <div class="joined-row icon-cells vt-word-levels level-band-row" role="group" aria-label={label}>
+      <div ref={row} class="joined-row icon-cells vt-word-levels level-band-row" role="group" aria-label={label}>
         {shownLevels.value.map((option, i) => (
           <button
             key={option.id}
