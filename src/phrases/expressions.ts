@@ -16,6 +16,7 @@ import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
+import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
 
 /** What may stand between the words of an expression: spaces only. */
@@ -35,8 +36,17 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 /** Languages whose expressions are found with their first word in any form (see above). */
 const ANY_FORM_OF_FIRST_WORD = new Set(['nb']);
 
-/** The most words an expression has. */
-const MAX_WORDS = 4;
+/** The most words an expression has, its own and those that stand for any words ("be * om"). */
+const MAX_WORDS = 6;
+/** The most words that may stand between two of an expression's words: "så seg ikke for", "vil ikke bare gi seg". */
+const MAX_INSERTED = 2;
+/** The most words a "*" in an expression stands for: "be * om" in "ba den gamle mannen om hjelp". */
+const MAX_ANY = 3;
+/** In an expression, the reflexive in any person ("være lei seg", found in "er lei meg"), and any words. */
+const REFLEXIVE = 'seg';
+const ANY = '*';
+/** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
+const NO_OBJECT = '#';
 
 /** Each language's expressions, once read: expression to its definition. */
 const loaded = new Map<string, ReadonlyMap<string, string>>();
@@ -82,50 +92,148 @@ export function knownExpressions(language: string): ReadonlyMap<string, string> 
 /** An expression a word is read inside: its text and definition, and the first and last of the words it takes. */
 export interface ExpressionAt {
   text: string;
+  /** Its definition; with "(not)" before it when a word for "not" stands inside it ("så seg ikke for"). */
   definition: string;
   /** Indexes of the printed words it starts and ends in. */
   first: number;
   last: number;
 }
 
+/** The expressions by their first word, for finding those that start at a word. Built once per file. */
+const byFirstWord = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly string[]>>();
+
+function indexed(expressions: ReadonlyMap<string, string>): ReadonlyMap<string, readonly string[]> {
+  let index = byFirstWord.get(expressions);
+  if (!index) {
+    const built = new Map<string, string[]>();
+    for (const text of expressions.keys()) {
+      const first = text.slice(0, text.indexOf(' ') < 0 ? text.length : text.indexOf(' '));
+      const list = built.get(first);
+      if (list) list.push(text);
+      else built.set(first, [text]);
+    }
+    byFirstWord.set(expressions, (index = built));
+  }
+  return index;
+}
+
+/** A word read one by one: the word (lower case), the printed word it comes from, and its dictionary form. */
+interface Part {
+  word: string;
+  from: number;
+  /** The dictionary forms it may be a form of ("så": så, se, så the verb "sow"). */
+  forms: readonly string[];
+}
+
+/** How an expression's words were found: the parts that are its own words (or the reflexive), and whether "not" stood inside. */
+interface Found {
+  own: number[];
+  end: number;
+  negated: boolean;
+}
+
 /**
- * The longest expression that holds the printed word at `index` among `words` (a sentence's or a paragraph's words,
- * in order), or null. A joined word counts as its two words, and the expression may take either of them ("a través
- * del": the "de" of del).
+ * Whether `pattern` (an expression's words) is found in `parts` from `at`: each word as printed or (`anyForm`) as the
+ * dictionary form of the printed word, "seg" as the reflexive in any person, "*" as one to MAX_ANY words; up to
+ * MAX_INSERTED short adverbs, a "not" or an object pronoun may stand before any but the first word.
+ */
+function match(pattern: readonly string[], parts: readonly Part[], at: number, anyForm: boolean, language: string, i = 0, own: number[] = [], negated = false): Found | null {
+  if (i === pattern.length) return { own, end: at - 1, negated };
+  const lists = grammarLists(language);
+  const word = pattern[i]!;
+  if (word === NO_OBJECT) return at >= parts.length || !startsNounPhrase(parts[at]!.word, lists) ? { own, end: at - 1, negated } : null;
+  // An object after the expression: one word at least, not taken into it.
+  if (word === ANY && i === pattern.length - 1) return at < parts.length ? { own, end: at - 1, negated } : null;
+  if (word === ANY) {
+    for (let length = 1; length <= MAX_ANY && at + length <= parts.length; length++) {
+      const found = match(pattern, parts, at + length, anyForm, language, i + 1, own, negated);
+      if (found) return found;
+    }
+    return null;
+  }
+  const fits = (part: Part, where: number) =>
+    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || (i === 0 && anyForm && part.forms.includes(word));
+  for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
+    const part = parts[at + skipped]!;
+    if (fits(part, at + skipped)) {
+      const inserted = parts.slice(at, at + skipped);
+      const not = negated || inserted.some((p) => lists.has('negation', p.word));
+      return match(pattern, parts, at + skipped + 1, anyForm, language, i + 1, [...own, at + skipped], not);
+    }
+    const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || lists.has('reflexive', part.word);
+    if (!insertable || lists.has('infinitive-before', part.word)) return null;
+  }
+  return null;
+}
+
+/**
+ * Whether `word` at `where` stands for an expression's "seg": the reflexive itself, or a pronoun of another person
+ * whose subject is in the clause before it ("jeg er lei meg"), or in an order with the verb first ("Skynd deg!").
+ * "Hun ga meg" is not "gi seg" (to give up).
+ */
+function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists): boolean {
+  if (!lists.has('reflexive', word)) return false;
+  const subject = lists.subjectOf(word);
+  if (subject === undefined) return true;
+  return verbAt === 0 || parts.slice(0, where).some((part) => part.word === subject);
+}
+
+/** Whether a word after a preposition starts its object: any word but a short adverb, a "not" or a conjunction-like grammar word. */
+function startsNounPhrase(word: string, lists: GrammarLists): boolean {
+  if (lists.has('between', word) || lists.has('negation', word)) return false;
+  if (!lists.has('grammar', word)) return true;
+  return lists.has('articles', word) || lists.has('articles-or-pronouns', word) || lists.has('personal', word) || lists.has('prepositions', word) || lists.has('reflexive', word);
+}
+
+/** An expression as a reader sees it: "*" for any words as "…", and none for the object after it ("be om *": be om). */
+function shown(text: string): string {
+  return text.replace(/ [*#]$/u, '').replaceAll(' * ', ' … ');
+}
+
+/**
+ * The expression that holds the printed word at `index` among `words` (a sentence's or a paragraph's words, in order)
+ * as one of its own words, or null: of several, the one with the most own words, then the one that starts first. A
+ * joined word counts as its two words, and the expression may take either of them ("a través del": the "de" of del).
  */
 export function expressionAt(
   words: readonly string[],
   index: number,
   language: string,
   expressions: ReadonlyMap<string, string>,
-  formOf: (word: string) => string = (word) => forms.formOf(language, word),
+  formsOf: (word: string) => string | readonly string[] = (word) => forms.candidates(language, word),
 ): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
   const anyForm = ANY_FORM_OF_FIRST_WORD.has(primary(language));
-  // The words read one by one, each with the printed word it comes from.
-  const parts: { word: string; from: number }[] = [];
+  const parts: Part[] = [];
   words.forEach((printed, from) => {
     const word = printed.toLocaleLowerCase(language);
-    for (const part of partsOf(word, language)) parts.push({ word: part, from });
+    for (const part of partsOf(word, language)) {
+      const found = anyForm ? formsOf(part) : [];
+      parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found });
+    }
   });
-  let best: ExpressionAt | null = null;
-  for (let start = 0; start < parts.length; start++) {
-    for (let length = 2; length <= MAX_WORDS && start + length <= parts.length; length++) {
-      const taken = parts.slice(start, start + length);
-      const first = taken[0]!.from;
-      const last = taken.at(-1)!.from;
-      if (first > index || last < index) continue;
-      const printed = taken.map((part) => part.word);
-      const asPrinted = printed.join(' ');
-      // The first word in its dictionary form, where the expression is not found as printed ("slår til": slå til).
-      const lemma = anyForm ? formOf(printed[0]!) : printed[0]!;
-      const asLemma = lemma !== printed[0] ? [lemma, ...printed.slice(1)].join(' ') : null;
-      const text = expressions.has(asPrinted) || asLemma === null ? asPrinted : asLemma;
-      const definition = expressions.get(text);
-      if (definition && (!best || length > best.text.split(' ').length)) best = { text, definition, first, last };
+  const byFirst = indexed(expressions);
+  let best: (ExpressionAt & { own: number }) | null = null;
+  for (let start = 0; start < parts.length && parts[start]!.from <= index; start++) {
+    const part = parts[start]!;
+    const candidates = new Set([part.word, ...part.forms].flatMap((form) => byFirst.get(form) ?? []));
+    for (const text of candidates) {
+      const pattern = text.split(' ');
+      if (pattern.length > MAX_WORDS) continue;
+      const found = match(pattern, parts, start, anyForm, language);
+      if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
+      // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
+      const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
+      if (ownWords.length === 2 && part.word !== pattern[0] && grammarLists(language).has('personal', ownWords[1]!)) continue;
+      const own = found.own.length;
+      if (best && own <= best.own) continue;
+      const definition = expressions.get(text)!;
+      best = { text: shown(text), definition: found.negated ? `(not) ${definition}` : definition, first: part.from, last: parts[found.end]!.from, own };
     }
   }
-  return best;
+  if (!best) return null;
+  const { own: _, ...expression } = best;
+  return expression;
 }
 
 /** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */

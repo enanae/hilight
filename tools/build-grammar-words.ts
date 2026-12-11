@@ -17,6 +17,11 @@
  * - grammar: the closed-class words (prepositions, articles, pronouns, conjunctions, auxiliaries, particles) and the
  *   commonest adverbs, for phrase matching (src/phrases/grammar-words.ts) and expressions (tools/build-expressions.mjs).
  * - personal: articles, possessives and personal pronouns.
+ * - reflexive: the reflexive pronoun as a dictionary writes it in an expression ("seg", "se", "sich"), then the
+ *   pronouns that stand in its place in the first and second person, each with its subject ("meg=jeg", "deg=du"):
+ *   "være lei seg" is found in "jeg er lei meg", but "gi seg" (give up) not in "hun ga meg" (she gave me)
+ *   (src/phrases/expressions.ts).
+ * - negation: the words that say "not" ("ikke", "no", "nicht"), which may stand inside an expression ("så seg ikke for").
  * - common: the commonest nouns, verbs and adjectives, by dictionary form.
  *
  *   TOOL=build-grammar-words npx rolldown -c tools/rolldown-tool.config.mjs
@@ -89,6 +94,8 @@ const CONTENT = new Set(['NOUN', 'VERB', 'ADJ']);
 const isPersonalPronoun = (token: Token) => token.upos === 'PRON' && /PronType=Prs/u.test(token.feats);
 const isArticle = (token: Token) => token.upos === 'DET' && /PronType=Art|Definite=Ind/u.test(token.feats);
 const isPersonal = (token: Token) => (token.upos === 'PRON' && /PronType=Prs/u.test(token.feats)) || (token.upos === 'DET' && /PronType=Art|Poss=Yes/u.test(token.feats));
+/** A pronoun's person and number, from its features: "Number=Sing|Person=1". */
+const personNumber = (feats: string) => [/Number=\w+/u.exec(feats)?.[0] ?? '', /Person=\d/u.exec(feats)?.[0] ?? ''].join('|');
 const isInfinitive = (token: Token) => (token.upos === 'VERB' || token.upos === 'AUX') && /VerbForm=Inf/u.test(token.feats);
 
 /**
@@ -125,6 +132,12 @@ function build(language: string, files: readonly string[]): Lists {
   const amidForeign = new Map<string, number>();
   const between = new Map<string, number>();
   const lemmas = new Map<string, number>();
+  const reflexive = new Map<string, number>();
+  const otherPersons = new Map<string, number>();
+  const negation = new Map<string, number>();
+  /** Each first- or second-person object pronoun's person and number ("Number=Sing|Person=1"), and the subject pronouns by theirs. */
+  const personOf = new Map<string, string>();
+  const subjects = new Map<string, Map<string, number>>();
   /** Adjectives right after an article: how often, and how often a noun follows ("en gammel mann"). */
   const afterArticle = new Map<string, number>();
   const afterArticleNoun = new Map<string, number>();
@@ -139,6 +152,18 @@ function build(language: string, files: readonly string[]): Lists {
       if (isArticle(token)) add(asArticle, form);
       if (isPersonal(token)) add(asPersonal, form);
       if (isPersonalPronoun(token)) add(personalPronoun, form);
+      if (token.upos === 'PRON' && /Reflex=Yes/u.test(token.feats)) add(reflexive, form);
+      else if (isPersonalPronoun(token) && /Case=[^|]*(?:Acc|Dat)/u.test(token.feats) && /Person=[12]/u.test(token.feats)) {
+        add(otherPersons, form);
+        personOf.set(form, personNumber(token.feats));
+      }
+      if (isPersonalPronoun(token) && /Case=Nom/u.test(token.feats) && /Person=[12]/u.test(token.feats)) {
+        const key = personNumber(token.feats);
+        let forms = subjects.get(key);
+        if (!forms) subjects.set(key, (forms = new Map()));
+        add(forms, form);
+      }
+      if (/Polarity=Neg/u.test(token.feats) && (token.upos === 'PART' || token.upos === 'ADV')) add(negation, form);
       if (sentence[i - 1]?.foreign && sentence[i + 1]?.foreign) add(amidForeign, form);
       if (CONTENT.has(token.upos) && !/^\d/u.test(token.lemma)) add(lemmas, token.lemma);
       const next = sentence[i + 1];
@@ -207,6 +232,9 @@ function build(language: string, files: readonly string[]): Lists {
   const adverbs = forms.filter((form) => classShare(form, 'ADV') >= 0.6).slice(0, 40);
   const grammar = [...new Set([...forms.filter((form) => classShare(form, ...CLOSED) >= 0.6), ...adverbs])];
   const personal = forms.filter((form) => share(asPersonal, form) >= 0.5);
+  const reflexiveForms = [...reflexive].filter(([form, n]) => n >= MIN && share(reflexive, form) >= 0.5).sort((a, b) => b[1] - a[1]).map(([form]) => form);
+  const personForms = [...otherPersons].filter(([form, n]) => n >= MIN && share(otherPersons, form) >= 0.25).map(([form]) => form);
+  const negationForms = [...negation].filter(([form, n]) => n >= MIN && share(negation, form) >= 0.5).map(([form]) => form);
   const common = [...lemmas].filter(([, n]) => n >= MIN).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([lemma]) => lemma);
   return {
     prepositions,
@@ -220,6 +248,15 @@ function build(language: string, files: readonly string[]): Lists {
     grammar,
     personal,
     common,
+    // The other persons with their subject pronoun: "meg=jeg" stands for "seg" only in a clause whose subject is "jeg".
+    reflexive: [
+      ...reflexiveForms,
+      ...personForms.filter((form) => !reflexiveForms.includes(form)).map((form) => {
+        const subject = [...(subjects.get(personOf.get(form) ?? '') ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0];
+        return subject ? `${form}=${subject}` : form;
+      }),
+    ],
+    negation: negationForms,
   };
 }
 

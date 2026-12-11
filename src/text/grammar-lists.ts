@@ -20,12 +20,16 @@ export type GrammarList =
   | 'joined'
   | 'grammar'
   | 'personal'
-  | 'common';
+  | 'common'
+  | 'reflexive'
+  | 'negation';
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;
   /** The words a joined word stands for ("del": de, el), or undefined. */
   joined(word: string): readonly string[] | undefined;
+  /** The subject pronoun a reflexive of the first or second person goes with ("meg": jeg), or undefined. */
+  subjectOf(word: string): string | undefined;
   /** Whether the language has any word in the list. */
   any(list: GrammarList): boolean;
 }
@@ -55,7 +59,7 @@ const primary = (language: string) => {
   return SAME_AS[code] ?? code;
 };
 
-const EMPTY: GrammarLists = { has: () => false, joined: () => undefined, any: () => false };
+const EMPTY: GrammarLists = { has: () => false, joined: () => undefined, subjectOf: () => undefined, any: () => false };
 const loaded = new Map<string, GrammarLists>();
 const loading = new Map<string, Promise<GrammarLists>>();
 
@@ -63,6 +67,7 @@ const loading = new Map<string, Promise<GrammarLists>>();
 export function parseGrammarLists(text: string): GrammarLists {
   const lists = new Map<string, ReadonlySet<string>>();
   const joined = new Map<string, readonly string[]>();
+  const subjects = new Map<string, string>();
   for (const line of text.split('\n')) {
     const colon = line.indexOf(':');
     if (colon < 0 || line.startsWith('#')) continue;
@@ -74,11 +79,18 @@ export function parseGrammarLists(text: string): GrammarLists {
         if (word && parts) joined.set(word, parts.split('+'));
       }
     }
-    lists.set(name, new Set(name === 'joined' ? words.map((entry) => entry.split('=')[0]!) : words));
+    if (name === 'reflexive') {
+      for (const entry of words) {
+        const [word, subject] = entry.split('=');
+        if (word && subject) subjects.set(word, subject);
+      }
+    }
+    lists.set(name, new Set(name === 'joined' || name === 'reflexive' ? words.map((entry) => entry.split('=')[0]!) : words));
   }
   return {
     has: (list, word) => lists.get(list)?.has(word) ?? false,
     joined: (word) => joined.get(word),
+    subjectOf: (word) => subjects.get(word),
     any: (list) => (lists.get(list)?.size ?? 0) > 0,
   };
 }

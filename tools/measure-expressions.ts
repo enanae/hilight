@@ -1,0 +1,75 @@
+/**
+ * Counts the fixed expressions the app finds in a language's text (src/phrases/expressions.ts): how many words are
+ * read inside one, and which expressions, most found first. Text files hold one paragraph a line; a line "Nivå 3" or
+ * "Level 3" starts a part counted on its own (the Norwegian starter's stories, by level). A sentence is read as the
+ * app reads a clause: words with nothing but spaces between them.
+ *
+ *   TOOL=measure-expressions npx rolldown -c tools/rolldown-tool.config.mjs
+ *   node /tmp/measure-expressions.mjs nb <text files...> [--examples 40]
+ */
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { lookUpForms } from '../src/forms/registry';
+import { joinTables, parseFormTable } from '../src/forms/table';
+import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { expressionAt, parseExpressions } from '../src/phrases/expressions';
+import { useGrammarLists } from '../src/text/grammar-lists';
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const examples = args.includes('--examples') ? Number(args[args.indexOf('--examples') + 1]) : 30;
+  const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--examples');
+  if (!language || files.length === 0) throw new Error('usage: measure-expressions <lang> <text files...>');
+  // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
+  useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
+  const expressions = parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
+  const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
+  const tables = (index.languages[language]?.files ?? []).map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8')));
+  let usual: ReadonlyMap<string, string> = new Map();
+  try {
+    usual = parseUsualForms(readFileSync(`src/forms/usual/${language}.txt`, 'utf8'));
+  } catch {
+    // No usual words for the language.
+  }
+  const table = tables.length ? withUsualFirst(joinTables(tables), usual) : null;
+  // As the app's forms.candidates: the table's dictionary forms, the word itself when it has none.
+  const formOf = (word: string) => {
+    const found = table && lookUpForms(table, language, word);
+    return found && found.candidates.length > 0 ? found.candidates : [word];
+  };
+  const parts = new Map<string, { words: number; inside: number; found: Map<string, number>; seen: string[] }>();
+  let part = 'all';
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const level = /^(?:Nivå|Level)\s+(\d)/u.exec(line.trim());
+      if (level) {
+        part = `level ${level[1]}`;
+        continue;
+      }
+      const counts = parts.get(part) ?? { words: 0, inside: 0, found: new Map(), seen: [] };
+      parts.set(part, counts);
+      for (const clause of line.split(/[^\p{L}\p{M}'’\s-]+/u)) {
+        const words = clause.split(/\s+/u).filter((word) => /\p{L}/u.test(word));
+        let covered = -1;
+        words.forEach((_, i) => {
+          counts.words++;
+          const found = expressionAt(words, i, language, expressions, formOf);
+          if (!found) return;
+          counts.inside++;
+          if (found.first > covered) {
+            counts.found.set(found.text, (counts.found.get(found.text) ?? 0) + 1);
+            if (counts.seen.length < examples) counts.seen.push(`${words.slice(found.first, found.last + 1).join(' ')}  =  ${found.text}: ${found.definition}`);
+            covered = found.last;
+          }
+        });
+      }
+    }
+  }
+  for (const [name, counts] of parts) {
+    const top = [...counts.found].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([text, n]) => `${text} ${n}`).join(', ');
+    console.log(`${name}: ${counts.words} words, ${counts.inside} inside an expression (${((100 * counts.inside) / Math.max(counts.words, 1)).toFixed(1)}%), ${counts.found.size} expressions. Most: ${top}`);
+    for (const example of counts.seen) console.log(`    ${example}`);
+  }
+}
+
+void main();
