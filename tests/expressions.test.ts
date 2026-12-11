@@ -62,6 +62,26 @@ describe('Norwegian expressions in any form of their first word (Ane, 11 Dec 202
     expect(expressionAt(['han', 'ikke', 'lenger', 'fikk', 'plass'], 2, 'nb', norwegian, formOf)?.definition).toBe('no longer, not anymore');
   });
 
+  it('finds the reflexive in any person, "not" and short adverbs inside, and any words for "*" (Ane, 11 Dec 2026)', () => {
+    const more = new Map([
+      ['se seg for', 'watch out'],
+      ['være lei seg', 'be sorry'],
+      ['be * om', 'ask someone for'],
+      ['ikke * lenger', 'no longer'],
+    ]);
+    const forms = (word: string) => ({ så: 'se', er: 'være', ba: 'be' })[word] ?? word;
+    const seg = expressionAt(['Han', 'så', 'seg', 'ikke', 'for'], 1, 'nb', more, forms);
+    expect(seg?.text).toBe('se seg for');
+    expect(seg?.definition).toBe('(not) watch out');
+    expect([seg?.first, seg?.last]).toEqual([1, 4]);
+    expect(expressionAt(['Jeg', 'er', 'lei', 'meg'], 2, 'nb', more, forms)?.text).toBe('være lei seg');
+    expect(expressionAt(['Hun', 'ba', 'den', 'gamle', 'mannen', 'om', 'hjelp'], 5, 'nb', more, forms)?.text).toBe('be … om');
+    expect(expressionAt(['han', 'er', 'ikke', 'sulten', 'lenger'], 4, 'nb', more, forms)?.text).toBe('ikke … lenger');
+    // Not a word that only stands inside it, nor across a word that is no adverb.
+    expect(expressionAt(['Han', 'så', 'seg', 'ikke', 'for'], 3, 'nb', more, forms)).toBeNull();
+    expect(expressionAt(['Han', 'så', 'seg', 'rundt', 'for', 'sikkerhets', 'skyld'], 4, 'nb', more, forms)).toBeNull();
+  });
+
   it('does not in Spanish, where a verb and the word after it are mostly their own words', () => {
     const spanish = new Map([['ir de', 'to be about']]);
     expect(expressionAt(['se', 'fue', 'de', 'su', 'casa'], 1, 'es', spanish, () => 'ir')).toBeNull();

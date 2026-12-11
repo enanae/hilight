@@ -14,9 +14,11 @@
  * adjectives without a grammar word in them (see below).
  */
 import { createInterface } from 'node:readline';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const language = process.argv[2];
+/** `--more <file.json>`: expressions from another dictionary, { "se seg for": ["look where one is going"] } (see below). */
+const moreFile = process.argv.includes('--more') ? process.argv[process.argv.indexOf('--more') + 1] : null;
 if (!language) throw new Error('Give the language code, e.g. es');
 
 /** Grammar words of each language: an expression of these alone is left out (see above). */
@@ -70,7 +72,9 @@ const EXAMPLE_EXPRESSIONS = new Set(['nb']);
  * unnskyldning" showed om as "around"). Written here, not taken from Wiktionary.
  */
 const OUR_OWN = {
-  nb: { 'ikke lenger': 'no longer, not anymore', 'be om': 'to ask for', 'redd for': 'afraid of' },
+  // "ikke * lenger": any words may stand between, "ikke sulten lenger" (not hungry anymore).
+  // "være lei seg" is the commonest expression of the Norwegian starter (9 times), and in neither dictionary.
+  nb: { 'være lei seg': 'to be sorry, to be sad', 'ikke lenger': 'no longer, not anymore', 'ikke * lenger': 'no longer, not anymore', 'be om': 'to ask for', 'redd for': 'afraid of' },
 };
 const WORD = /^[\p{Ll}\p{M}'’-]+$/u;
 /** Word classes of expressions that work as one word whatever their words: kept even without a grammar word in them. */
@@ -157,7 +161,69 @@ for await (const line of lines) {
   if (definition && !found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 }
 for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
+for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) found.set(expression, definition);
+
+/**
+ * Expressions from another dictionary, given with --more as JSON, each with its definitions in English: for Norwegian,
+ * Bokmålsordboka's (tools/ordbok-expressions.mjs, translated by tools/translate-glosses.mjs), which has about 9,000
+ * where English Wiktionary has 800. They are written as that dictionary writes them, and read here into the forms the
+ * app matches (src/phrases/expressions.ts):
+ * - alternatives in brackets give one expression each: "[glatt|sleip] som en ål" is "glatt som en ål" and "sleip som
+ *   en ål";
+ * - "noe", "noen" and "ens" stand for any words (something, someone, someone's), written "*": "være glad i noen" is
+ *   "være glad i *", found in "var så glad i ham". One at the start is left off; one at the end means the expression
+ *   takes an object; any words inside need three words of the expression's own around them; one ending in a
+ *   preposition with nothing after it takes no object there, written "#" at its end;
+ * - "seg" stands for the reflexive in any person, as the app reads it ("være lei seg" in "er lei meg").
+ * Kept as the Wiktionary ones are (see above): two to six words, at least two of them the expression's own, and a
+ * grammar word or "seg" among them, unless the expression is in a word class that works as one word.
+ */
+function* moreExpressions() {
+  if (!moreFile) return;
+  const PLACEHOLDER = new Set(['noe', 'noen', 'ens']);
+  const prepositions = grammarListOf('prepositions');
+  for (const [written, glosses] of Object.entries(JSON.parse(readFileSync(moreFile, 'utf8')))) {
+    const definition = glosses.slice(0, MAX_DEFINITIONS).join('; ');
+    const shown = definition.length <= MAX_DEFINITION ? definition : glosses[0];
+    if (!shown || shown.length > MAX_DEFINITION) continue;
+    for (const variant of alternatives(written)) {
+      const words = variant.split(' ').map((word) => (PLACEHOLDER.has(word) ? '*' : word));
+      while (words[0] === '*') words.shift();
+      // One "*" at the end says that the expression takes an object ("be noen om noe": be om *): it is found only with
+      // a word after it, so "ba om unnskyldning" is "be om", but not "Hun ba om." with nothing asked for.
+      while (words.at(-1) === '*' && words.at(-2) === '*') words.pop();
+      const own = words.filter((word) => word !== '*');
+      if (own.length < 2 || words.length > 6 || !own.every((word) => WORD.test(word))) continue;
+      // Any words inside, with only two words of its own, finds far more than the expression: "være noe i" (be right
+      // to a degree) matched "var vanskelig å klatre i", "ha noe på" matched "hadde stått og sett på".
+      if (own.length < 3 && words.slice(0, -1).includes('*')) continue;
+      // Written with nothing after a preposition at its end, the expression takes no object there ("være på", be awake
+      // and engaged; "gå på", get started): "#" says so, and it is not found before one ("var på stranden").
+      if (words.at(-1) !== '*' && prepositions.has(words.at(-1))) words.push('#');
+      if (own.every((word) => grammar.has(word)) || leftOut.has(words.join(' '))) continue;
+      if (!own.some((word) => grammar.has(word) || word === 'seg') && !words.includes('*')) continue;
+      yield [words.join(' '), shown];
+    }
+  }
+}
+
+/** A list of the language's counted grammar words (src/text/grammar/<lang>.txt), empty when it has none. */
+function grammarListOf(name) {
+  try {
+    const line = readFileSync(`src/text/grammar/${language}.txt`, 'utf8').split('\n').find((l) => l.startsWith(`${name}:`)) ?? '';
+    return new Set(line.slice(name.length + 1).trim().split(' ').filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
+/** The expressions a written one with alternatives in brackets stands for ("[få|lage] i stand": få i stand, lage i stand). */
+function alternatives(written) {
+  const match = /\[([^\]]+)\]/u.exec(written);
+  if (!match) return [written.replace(/\s+/gu, ' ').trim()];
+  return match[1].split('|').flatMap((choice) => alternatives(written.slice(0, match.index) + choice + written.slice(match.index + match[0].length)));
+}
 
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });

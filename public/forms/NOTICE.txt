@@ -84,3 +84,10 @@ Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, i
    is shortened to its first definition (tools/build-expressions.mjs). For Norwegian Bokmål, short expressions given as
    a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has
    no entry for ("ikke lenger", "be om", "redd for") were written for HiLight. The lists are shared under CC BY-SA 4.0.
+   Norwegian Bokmål also has about 6,000 fixed expressions (such as "se seg for" and "slå til") from Bokmålsordboka
+   (https://ord.uib.no, Språkrådet and the University of Bergen), through its open data files. Licence: Creative
+   Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/. Changes: the Norwegian
+   explanations were machine-translated into English on this computer with the Bergamot nb-en model
+   (tools/ordbok-expressions.mjs, tools/translate-glosses.mjs), and words like "noen" and "ens" became places where any
+   words may stand. Where Wiktionary has the same expression, its definition is used instead. "være lei seg" was
+   written for HiLight.
