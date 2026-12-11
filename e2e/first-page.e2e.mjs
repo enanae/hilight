@@ -11,7 +11,8 @@
  *     [FIRST_PAGE_FETCH=1] [FIRST_PAGE_WORDS=200] node e2e/run.mjs --files=first-page.e2e.mjs
  *
  * FIRST_PAGE_FETCH=1 sends answers not yet recorded to Wiktionary and records them (only where Wiktionary
- * answers, e.g. not from the cloud). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
+ * answers, e.g. not from the cloud). FIRST_PAGE_FETCH=render reads them from Wiktionary's rendered pages instead,
+ * which the cloud can reach (see RecordedDictionary). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
  * FIRST_PAGE_TRANSLATE=1 also presses "Translate the sentence" in each panel and records what Context shows after
  * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
  */
@@ -319,7 +320,7 @@ export async function firstPageCheck(ctx) {
   if (!langs) return;
   const dir = process.env.FIRST_PAGE_OUT ?? '/tmp/first-page';
   mkdirSync(dir, { recursive: true });
-  const dictionary = new RecordedDictionary(process.env.FIRST_PAGE_CACHE ?? join(dir, 'wiktionary.json.gz'), { fetchMissing: process.env.FIRST_PAGE_FETCH === '1' });
+  const dictionary = new RecordedDictionary(process.env.FIRST_PAGE_CACHE ?? join(dir, 'wiktionary.json.gz'), { fetchMissing: process.env.FIRST_PAGE_FETCH === '1', fromRenderedPages: process.env.FIRST_PAGE_FETCH === 'render' });
   const phrases = process.env.FIRST_PAGE_PHRASES && existsSync(process.env.FIRST_PAGE_PHRASES) ? JSON.parse(readFileSync(process.env.FIRST_PAGE_PHRASES, 'utf8')) : {};
   for (const lang of langs.split(',')) {
     await checkLanguage(ctx, lang, dictionary, { dir, phrases: phrases[lang] });

@@ -5,6 +5,11 @@
  * sent to Wiktionary, one at a time and spaced out, and its answer recorded; without it, a request not
  * recorded is answered "not found" and listed in `missing`, so the run says which answers it lacked.
  *
+ * With `fromRenderedPages` (for the cloud, where Wiktionary refuses its APIs but still serves pages), a request not
+ * recorded yet is answered from the page as Wiktionary renders it (index.php?action=render): the definition
+ * endpoint answers 404, so the app reads the page itself, and the page's section list and each section's HTML are
+ * cut from the rendered page. The answers are recorded like fetched ones.
+ *
  * The file is gzipped JSON: { "<url>": [status, body] }.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,12 +19,30 @@ const SPACING_MS = 250;
 const RETRY_WAITS_MS = [5_000, 15_000, 45_000, 90_000];
 const USER_AGENT = 'HiLight-first-page-check/1.0 (https://github.com/enanae/hilight/issues)';
 
+/** A request's answer from Wiktionary; null when it refused (429) or failed. */
+async function fetchAnswer(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } }).catch(() => null);
+  if (!res || res.status === 429 || res.status >= 500) return null;
+  return [res.status, await res.text()];
+}
+
+/** The headings of a rendered page in order, as the parse API numbers its sections: level, text, id and where each starts. */
+function headingsOf(html) {
+  const found = [];
+  for (const m of html.matchAll(/<div class="mw-heading mw-heading(\d)"[^>]*><h\d id="([^"]*)"[^>]*>(.*?)<\/h\d>/g)) {
+    found.push({ level: Number(m[1]), id: m[2], line: m[3].replace(/<[^>]*>/g, ''), at: m.index });
+  }
+  return found;
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class RecordedDictionary {
-  constructor(path, { fetchMissing = false } = {}) {
+  constructor(path, { fetchMissing = false, fromRenderedPages = false } = {}) {
     this.path = path;
-    this.fetchMissing = fetchMissing;
+    this.fetchMissing = fetchMissing || fromRenderedPages;
+    this.fromRenderedPages = fromRenderedPages;
+    this.renderedPages = new Map();
     this.answers = existsSync(path) ? JSON.parse(gunzipSync(readFileSync(path)).toString('utf8')) : {};
     this.missing = new Set();
     this.fetched = 0;
@@ -58,9 +81,8 @@ export class RecordedDictionary {
       if (this.answers[url]) return this.answers[url];
       for (const wait of [0, ...RETRY_WAITS_MS]) {
         if (wait) await sleep(wait);
-        const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } }).catch(() => null);
-        if (!res || res.status === 429 || res.status >= 500) continue;
-        const answer = [res.status, await res.text()];
+        const answer = this.fromRenderedPages ? await this.fromRenderedPage(url) : await fetchAnswer(url);
+        if (!answer) continue;
         this.answers[url] = answer;
         this.fetched++;
         this.changed = true;
@@ -72,6 +94,39 @@ export class RecordedDictionary {
       await sleep(SPACING_MS);
       release();
     }
+  }
+
+  /** An answer cut from the rendered page the request is about; null when Wiktionary did not answer. */
+  async fromRenderedPage(url) {
+    const href = new URL(url);
+    if (href.pathname.startsWith('/api/rest_v1/')) return [404, JSON.stringify({ title: 'Not found (read from the page)' })];
+    const params = href.searchParams;
+    if (params.get('action') !== 'parse') return [200, JSON.stringify({ batchcomplete: '', query: { allpages: [] } })];
+    const title = params.get('page') ?? '';
+    const html = await this.renderedPage(title);
+    if (html === null) return null;
+    if (html === '') return [200, JSON.stringify({ error: { code: 'missingtitle', info: "The page you specified doesn't exist." } })];
+    const headings = headingsOf(html);
+    if (params.get('prop') === 'sections') {
+      const sections = headings.map((h, i) => ({ toclevel: h.level - 1, level: String(h.level), line: h.line, anchor: h.id, index: String(i + 1) }));
+      return [200, JSON.stringify({ parse: { title, sections } })];
+    }
+    const i = Number(params.get('section')) - 1;
+    const heading = headings[i];
+    if (!heading) return [200, JSON.stringify({ error: { code: 'nosuchsection' } })];
+    const next = headings.slice(i + 1).find((h) => h.level <= heading.level);
+    const text = `<div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr">${html.slice(heading.at, next ? next.at : undefined)}</div>`;
+    return [200, JSON.stringify({ parse: { title, text: { '*': text } } })];
+  }
+
+  /** A page's rendered HTML, '' when it does not exist, null when Wiktionary did not answer. */
+  async renderedPage(title) {
+    if (this.renderedPages.has(title)) return this.renderedPages.get(title);
+    const res = await fetch(`https://en.wiktionary.org/w/index.php?${new URLSearchParams({ title, action: 'render' })}`, { headers: { 'User-Agent': USER_AGENT } }).catch(() => null);
+    if (!res || res.status === 429 || res.status >= 500) return null;
+    const html = res.status === 404 ? '' : await res.text();
+    this.renderedPages.set(title, html);
+    return html;
   }
 
   /** Wait until no request has been open for `quietMs`. */
