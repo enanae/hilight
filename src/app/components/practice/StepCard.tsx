@@ -214,7 +214,7 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
             >
               <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
               {/* The outline shows the right one; no tick beside it (Ane, 10 Dec). Said to a screen reader. */}
-              {picked !== null && choice === right && <span class="visually-hidden"> (right)</span>}
+              {picked !== null && choice === right && <span class="visually-hidden"> (the right answer)</span>}
             </button>
           ))}
         </div>
