@@ -129,7 +129,7 @@ export async function aPhrasesSimilarTabAsksAboutItsOtherForms(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
-  await page.clickButton('Similar', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
+  await page.clickButton('Forms', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
   const rows = await page.waitFor(() => {
     const found = [...document.querySelectorAll('#vocab-panel .vt-similar-row')];
     return found.length > 0 ? found.map((r) => ({ key: r.dataset.key, shape: r.querySelector('.vt-similar-shape')?.textContent ?? null })) : null;
@@ -148,7 +148,7 @@ export async function aPhrasesSimilarTabAsksAboutItsOtherForms(ctx) {
   await page.clickButton('Context', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vt-phrase-place .vt-sentence-word')].some((m) => m.textContent === 'dio cuenta'), { message: 'Context takes it in' });
   // Not the same, then Undo: asked again.
-  await page.clickButton('Similar', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
+  await page.clickButton('Forms', { within: '#vocab-panel .vt-sheet-phrase', partial: true });
   const other = await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vt-similar-row')].find((r) => r.querySelector('.vt-similar-shape'))?.dataset.key ?? null, { message: 'another form', timeout: 5_000 }).catch(() => null);
   if (other) {
     await page.clickButton('Not the same', { within: row(other) });
