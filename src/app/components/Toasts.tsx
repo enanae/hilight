@@ -387,7 +387,8 @@ const READ_ON_SHARE = 0.5;
 /** Where the book was when the newest message came, measured from the first scroll after it. */
 let readFrom: { at: number; top: number; left: number } | null = null;
 
-/** How long after the reader's own scrolling input the book's scrolling is still theirs (a wheel's smooth scroll). */
+/** How long after the reader's own scrolling input (a wheel turned or a finger moved on the book, a scroll key) the
+ * book's scrolling is still theirs: a wheel's smooth scroll. A tap or long press moves nothing and opens no window. */
 const OWN_SCROLL_MS = 600;
 /** A scroll this soon after the last of the reader's is still theirs: a flick's glide after the finger leaves. */
 const MOMENTUM_MS = 150;
@@ -407,11 +408,28 @@ function ownInput(event: Event): void {
 function ownKey(event: KeyboardEvent): void {
   if (!event.defaultPrevented && SCROLL_KEYS.has(event.key)) ownInput(event);
 }
+/** Whether the event happened on the book's scrolling box (or inside it, through the book's shadow root). */
+function onBook(event: Event): boolean {
+  return event.composedPath().some((node) => node instanceof HTMLElement && node.classList.contains('epub-scroller'));
+}
+/** A finger on the book, not yet moving it: a tap or a long press is not scrolling (11 Dec: a press on a word, then
+ * the app's own jump within the next moment, still counted as reading on). */
+let fingerOnBook = false;
+function touchStart(event: TouchEvent): void {
+  fingerOnBook = event.touches.length === 1 && onBook(event);
+}
+function touchMove(): void {
+  if (fingerOnBook) holding = true;
+}
 function hold(event: Event): void {
-  // A finger on the page, or the pointer on the book's own scroll bar (the scroller itself, not a word in it).
-  if (event.type === 'touchstart' || (event.target instanceof HTMLElement && event.target.classList.contains('epub-scroller'))) holding = true;
+  // The pointer on the book's own scroll bar (the scroller itself, not a word in it).
+  if (event.target instanceof HTMLElement && event.target.classList.contains('epub-scroller')) holding = true;
+}
+function wheel(event: WheelEvent): void {
+  if (onBook(event)) ownInput(event);
 }
 function letGo(event: Event): void {
+  fingerOnBook = false;
   if (!holding) return;
   holding = false;
   ownInput(event);
@@ -448,8 +466,9 @@ function scrolled(event: Event): void {
 if (typeof window !== 'undefined') {
   document.addEventListener('scroll', scrolled, { capture: true, passive: true });
   // Only the reader's own scrolling is reading on: their wheel, finger, scroll bar or keys.
-  window.addEventListener('wheel', ownInput, { capture: true, passive: true });
-  window.addEventListener('touchstart', hold, { capture: true, passive: true });
+  window.addEventListener('wheel', wheel, { capture: true, passive: true });
+  window.addEventListener('touchstart', touchStart, { capture: true, passive: true });
+  window.addEventListener('touchmove', touchMove, { capture: true, passive: true });
   window.addEventListener('pointerdown', hold, { capture: true, passive: true });
   for (const end of ['touchend', 'touchcancel', 'pointerup', 'pointercancel']) window.addEventListener(end, letGo, { capture: true, passive: true });
   window.addEventListener('keydown', ownKey);
