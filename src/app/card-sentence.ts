@@ -6,7 +6,12 @@
  *
  * 1. the sentences where the word or one of its forms was last looked up
  *    (src/app/encounters.ts), the newest first: the sentence where the reader
- *    met and marked the word wins (R22, Ruth);
+ *    met and marked the word wins (R22, Ruth). One from the open book counts
+ *    only when it is in the section open now or before it: a word looked up
+ *    further on, before going back, would give the story away (Ane, 11 Dec: a
+ *    warm-up after story 2 showed a sentence from story 6). One kept before its
+ *    section was (11 Dec) is not taken from the open book, whose read pages
+ *    give a sentence anyway;
  * 2. the section of the book open now;
  * 3. the book open now, read once per book and language, up to the section
  *    open now, the nearest first; only when the word is not there, a warm-up's
@@ -27,7 +32,7 @@ import { examplesBySection, type SectionExample } from '../vocab/book-scan';
 import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
 import { reader } from './actions';
-import { lastEncounter } from './encounters';
+import { lastEncounter, type Encounter } from './encounters';
 import { exampleAround } from './sentence';
 import { sortedIn } from './sort';
 import { tokenize, wordKey } from '../text/tokenizer';
@@ -60,14 +65,24 @@ function sectionSentence(word: string, language: string, isWord: (key: string) =
   return null;
 }
 
-/** The newest sentence where the word or one of its forms was looked up, or null. */
+/** The newest sentence on pages read where the word or one of its forms was looked up, or null. */
 function encounterSentence(word: string, language: string, isWord: (key: string) => boolean, inName = false): string | null {
   const encounters = [word, ...levelForms.formsOf(language, word)]
     .map((form) => lastEncounter(language, form))
-    .filter((encounter) => encounter !== null);
+    .filter((encounter): encounter is Encounter => encounter !== null && onPagesRead(encounter));
   encounters.sort((a, b) => b.at - a.at);
   // One saved before R22 may be a page of the book's glossary, taken then as one sentence.
   return encounters.find((encounter) => isGoodExample(encounter.sentence, language) && (inName || !onlyInNames(encounter.sentence, language, isWord)))?.sentence ?? null;
+}
+
+/**
+ * Whether a lookup's sentence is on pages the reader has read: one from another book is (it was read to be looked up);
+ * one from the open book only when its section is the one open now or before it, and known.
+ */
+function onPagesRead(encounter: Encounter): boolean {
+  const book = reader.book.peek();
+  if (!book?.title || encounter.book !== book.title) return true;
+  return encounter.section !== undefined && encounter.section <= reader.sectionIndex.peek();
 }
 
 /**
@@ -199,7 +214,7 @@ export async function formsMet(word: string, language: string, warmUpTo?: number
       const example = lastUpTo(found, upTo);
       if (!example) continue;
       const encounter = lastEncounter(language, form);
-      const looked = encounter && isGoodExample(encounter.sentence, language) && formIn(encounter.sentence, word, language) === form ? encounter.sentence : null;
+      const looked = encounter && onPagesRead(encounter) && isGoodExample(encounter.sentence, language) && formIn(encounter.sentence, word, language) === form ? encounter.sentence : null;
       const sentence = looked ?? example.sentence;
       // The card asks for the sentence's first form of the word (use-asked-form.ts): it must be this one.
       if (formIn(sentence, word, language) !== form) continue;
