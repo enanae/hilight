@@ -19,6 +19,9 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 const app = value('--app', 'http://localhost:4173/hilight/');
 const engine = value('--engine', 'webkit');
 const out = value('--out', '/tmp');
+// CSS laid into the book's shadow root before the end is measured, to try a fix (--css '<rules>' --label <name>).
+const css = value('--css', '');
+const label = value('--label', 'as-is');
 const book = resolve('public/starters/nb.epub');
 
 const browser = await playwright[engine].launch();
@@ -45,12 +48,19 @@ for (const [size, viewport, mobile] of [
   await sleep(600);
   await page.locator('#toc-panel .toc-link', { hasText: 'telle dyr' }).first().click();
   await sleep(2000);
+  if (css) {
+    await page.evaluate((rules) => {
+      const style = document.createElement('style');
+      style.textContent = rules;
+      window.__e2e.root().append(style);
+    }, css);
+  }
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
   await sleep(1500);
-  await page.screenshot({ path: `${out}/chapter-end-${engine}-${size}.png` });
+  await page.screenshot({ path: `${out}/chapter-end-${engine}-${label}-${size}.png` });
   const facts = await page.evaluate(() => {
     const root = window.__e2e.root();
     const box = (el) => {
@@ -66,7 +76,7 @@ for (const [size, viewport, mobile] of [
     const s = window.__e2e.scroller();
     return { chain, host: box(host), hostDisplay: host && getComputedStyle(host).display, kids: [...root.children].map(box), go: box(root.querySelector('.hl-end-banner')), scroller: { h: s.clientHeight, sh: s.scrollHeight, top: s.scrollTop } };
   });
-  console.log(JSON.stringify({ engine, size, ...facts }, null, 1));
+  console.log(JSON.stringify({ engine, label, size, ...facts }, null, 1));
   await context.close();
 }
 await browser.close();
