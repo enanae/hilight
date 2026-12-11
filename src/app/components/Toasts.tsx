@@ -53,8 +53,9 @@ function pinnedFooters(): Element[] {
   for (const host of document.querySelectorAll('[data-chapter-rows]')) found.push(...(host.shadowRoot?.querySelectorAll(PINNED_IN_BOOK) ?? []));
   return found;
 }
-/** The space kept between a toast and the footer it sits above. */
-const FOOTER_GAP = 0;
+/** The space kept between a toast and the footer it sits above: the line's rounded corners stand clear of the band
+ * (8 px, --space-4, as above the bottom bar and the word panel; Ane, 11 Dec). */
+const FOOTER_GAP = 8;
 
 /**
  * Footers whose buttons are pressed again and again, card after card: Practice's answers (the three definitions, Knew
