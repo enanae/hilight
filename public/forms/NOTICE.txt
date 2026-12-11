@@ -64,13 +64,15 @@ Word types of Spanish spellings (src/dictionary/word-types/es.txt)
    Changes: only the counts of each spelling's word classes, and the words it is a form of, were used, to rank them
    (tools/build-word-types.ts). The list is shared under CC BY-SA 4.0.
 
-Usual words and word types of Norwegian Bokmål spellings (src/forms/usual/nb.txt, src/dictionary/word-types/nb.txt)
+Usual words, word types and grammar words of Norwegian Bokmål (src/forms/usual/nb.txt, src/dictionary/word-types/nb.txt,
+src/text/grammar/nb.txt)
    Which word a spelling such as "går" (gå, to go, far more often than "i går", yesterday) usually is, and which word
    types a spelling is used as, were counted in the Universal Dependencies treebank UD_Norwegian-Bokmaal
    (https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal; licence: Creative Commons Attribution-ShareAlike
    4.0 International, https://creativecommons.org/licenses/by-sa/4.0/), converted from the Norwegian Dependency
    Treebank of the National Library of Norway. Changes: only the counts of each spelling's dictionary forms and word
-   classes were used (tools/build-usual-forms.ts, tools/build-word-types.ts). The lists are shared under CC BY-SA 4.0.
+   classes, and of the words before and after each word, were used (tools/build-usual-forms.ts,
+   tools/build-word-types.ts, tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
 
 Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de and nb)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
