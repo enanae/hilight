@@ -35,6 +35,11 @@ function headingsOf(html) {
   return found;
 }
 
+/** Headings written in HTML on the page, which the parse API lists without a section number. */
+function htmlHeadingsOf(html) {
+  return [...html.matchAll(/<h(\d) id="([^"]*)" class="[^"]*mw-html-heading[^"]*">(.*?)<\/h\d>/g)].map((m) => ({ level: Number(m[1]), id: m[2], line: m[3].replace(/<[^>]*>/g, '') }));
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class RecordedDictionary {
@@ -101,14 +106,17 @@ export class RecordedDictionary {
     const href = new URL(url);
     if (href.pathname.startsWith('/api/rest_v1/')) return [404, JSON.stringify({ title: 'Not found (read from the page)' })];
     const params = href.searchParams;
-    if (params.get('action') !== 'parse') return [200, JSON.stringify({ batchcomplete: '', query: { allpages: [] } })];
+    if (params.get('list') === 'allpages') return this.subpagesFromRenderedPage(params.get('apprefix') ?? '');
+    if (params.get('action') !== 'parse') return [200, JSON.stringify({ batchcomplete: '', query: { search: [], allpages: [] } })];
     const title = params.get('page') ?? '';
     const html = await this.renderedPage(title);
     if (html === null) return null;
     if (html === '') return [200, JSON.stringify({ error: { code: 'missingtitle', info: "The page you specified doesn't exist." } })];
     const headings = headingsOf(html);
     if (params.get('prop') === 'sections') {
-      const sections = headings.map((h, i) => ({ toclevel: h.level - 1, level: String(h.level), line: h.line, anchor: h.id, index: String(i + 1) }));
+      const sections = headings.map((h, i) => ({ toclevel: h.level - 1, level: String(h.level), line: h.line, anchor: h.id, index: h.fromHtml ? '' : String(i + 1) }));
+      // A heading written in HTML (a split page's "More languages") has no section number, as in the parse API.
+      for (const h of htmlHeadingsOf(html)) sections.push({ toclevel: h.level - 1, level: String(h.level), line: h.line, anchor: h.id, index: '' });
       return [200, JSON.stringify({ parse: { title, sections } })];
     }
     const i = Number(params.get('section')) - 1;
@@ -117,6 +125,21 @@ export class RecordedDictionary {
     const next = headings.slice(i + 1).find((h) => h.level <= heading.level);
     const text = `<div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr">${html.slice(heading.at, next ? next.at : undefined)}</div>`;
     return [200, JSON.stringify({ parse: { title, text: { '*': text } } })];
+  }
+
+  /** The subpages a split page links to ("i/languages M to Z"), as the allpages list answers them. */
+  async subpagesFromRenderedPage(prefix) {
+    const word = prefix.replace(/\/languages $/, '');
+    const html = await this.renderedPage(word);
+    if (html === null) return null;
+    const titles = new Set();
+    const link = new RegExp(`href="//en\\.wiktionary\\.org/wiki/([^"#]*/languages_[^"#]*)`, 'g');
+    for (const m of html.matchAll(link)) {
+      const title = decodeURIComponent(m[1]).replaceAll('_', ' ');
+      if (title.startsWith(prefix)) titles.add(title);
+    }
+    const allpages = [...titles].map((title) => ({ ns: 0, title }));
+    return [200, JSON.stringify({ batchcomplete: '', query: { allpages } })];
   }
 
   /** A page's rendered HTML, '' when it does not exist, null when Wiktionary did not answer. */
