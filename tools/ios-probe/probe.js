@@ -44,8 +44,10 @@
       endText: root?.querySelector('.hl-chapter-end')?.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 400),
     };
   };
+  // The simulator on a hosted Mac draws seconds behind the page: the picture waits for it.
   const report = async (step) => {
     await post('/probe/report', measure(step));
+    await sleep(6000);
     await shot(step);
   };
   const toBottom = async () => {
