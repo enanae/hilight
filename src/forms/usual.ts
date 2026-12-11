@@ -10,6 +10,7 @@ import type { FormTable } from './table';
 /** The languages with a file of usual words, each loaded only when its table is (a few kilobytes). */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   es: async () => (await import('./usual/es.txt?raw')).default,
+  nb: async () => (await import('./usual/nb.txt?raw')).default,
 };
 
 /** The pairs of a file: spelling to the word it usually is. */

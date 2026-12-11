@@ -257,6 +257,12 @@ export function createFormStore({
     return [...found];
   }
 
+  /** Whether the table lists the word as a dictionary form of its own (whatever it puts first). */
+  function isHeadword(language: string, word: string): boolean {
+    const answer = tableAnswer(language, word);
+    return answer !== null && !answer.genitive && answer.candidates.includes(word);
+  }
+
   function formOf(language: string, word: string): string {
     let current = word;
     const seen = [word];
@@ -266,6 +272,10 @@ export function createFormStore({
       // spelling pedido alone is usually the verb pedir's participle (Ane, 10 Dec 2026).
       const read = readAsOf(language).get(current);
       if (read !== undefined) return read;
+      // A dictionary form reached from another spelling is that word: which word its own spelling usually is
+      // (usual.ts) says nothing about the form that led to it. "døra", the door, is a form of dør; "dør" printed
+      // alone is mostly "dies" (dø), but døra is not; nor is "spilleren" (the player) a form of spille (to play).
+      if (step > 0 && isHeadword(language, current)) break;
       const next = choose(language, current);
       if (next === current || seen.includes(next)) break;
       seen.push(next);
