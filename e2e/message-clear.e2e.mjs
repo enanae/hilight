@@ -5,6 +5,7 @@
  * reads on.
  */
 import assert from 'node:assert/strict';
+import { openFullReader } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 
@@ -134,16 +135,47 @@ export async function sidewaysPhoneMessageGivesWayWhenTheReaderReadsOn(ctx) {
   // Mark known (the K key) says "… and N more: Known" on the page's line.
   await page.key('k');
   await page.waitFor(() => document.querySelector('.slip-area')?.children.length > 0, { message: 'a message on the line' });
-  await page.evaluate(() => {
-    const s = document.querySelector('.epub-scroller');
-    s.scrollBy(0, 20);
-  });
+  // The reader's own wheel: a move the app makes is not reading on (11 Dec).
+  const mid = await page.evaluate(() => window.__e2e.rect(document.querySelector('.epub-scroller')));
+  const wheel = (dy) => page.session.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: mid.x, y: mid.y, deltaX: 0, deltaY: dy });
+  await wheel(20);
   await settle(page, 200);
   assert.ok(await page.evaluate(() => document.querySelector('.slip-area').children.length > 0), 'a small scroll is reading: the message stays');
-  await page.evaluate(() => {
-    const s = document.querySelector('.epub-scroller');
-    s.scrollBy(0, s.clientHeight * 0.6);
-  });
+  for (let i = 0; i < 4; i++) {
+    await wheel(80);
+    await settle(page, 60);
+  }
   await page.waitFor(() => document.querySelector('.slip-area').children.length === 0, { message: 'reading on by half a screen puts the message away' });
+  await page.close();
+}
+
+/**
+ * A move the app makes itself is not reading on (11 Dec): word by word back into the previous chapter, the book jumps
+ * to that chapter's last word, and the "Moved to …" notice went within a quarter second. It stays now.
+ */
+export async function aStepIntoThePreviousChapterKeepsItsNotice(ctx) {
+  // The full-size book: the chapter before is long, so the jump to its last word is many screens.
+  const page = await openFullReader(ctx, { width: 375, height: 812, mobile: true });
+  await page.setReducedMotion(false);
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await settle(page, 500);
+  // The chapter's first word, then word by word back over the chapter's start.
+  const first = await page.evaluate(() => {
+    const span = window.__e2e.words().find((w) => w.dataset.name === undefined && w.dataset.grammar === undefined);
+    span.scrollIntoView({ block: 'center' });
+    return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
+  });
+  await settle(page, 300);
+  const at = await page.wordRect(first.text, first.nth);
+  await page.longPress(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the first word open' });
+  await settle(page, 300);
+  for (let i = 0; i < 4 && !(await page.evaluate(() => document.querySelector('.notice-toast') !== null)); i++) {
+    await page.key('p');
+    await settle(page, 300);
+  }
+  await page.waitFor(() => /Moved to/.test(document.querySelector('.notice-toast')?.textContent ?? ''), { timeout: 5000, message: 'the "Moved to" notice' });
+  await settle(page, 1500);
+  assert.match(await page.evaluate(() => document.querySelector('.notice-toast')?.textContent ?? '(gone)'), /Moved to/, 'the notice is still there after the jump');
   await page.close();
 }
