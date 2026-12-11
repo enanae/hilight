@@ -169,13 +169,15 @@ export async function aStepIntoThePreviousChapterKeepsItsNotice(ctx) {
   const at = await page.wordRect(first.text, first.nth);
   await page.longPress(at.x, at.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the first word open' });
-  await settle(page, 300);
-  for (let i = 0; i < 4 && !(await page.evaluate(() => document.querySelector('.notice-toast') !== null)); i++) {
-    await page.key('p');
-    await settle(page, 300);
-  }
+  // At once, as a reader does: the long press just ended, and a press is not scrolling (11 Dec, second report: within
+  // the moment after a finger left the screen, the app's jump still counted as the reader's).
+  await page.key('p');
+  await page.key('p');
   await page.waitFor(() => /Moved to/.test(document.querySelector('.notice-toast')?.textContent ?? ''), { timeout: 5000, message: 'the "Moved to" notice' });
-  await settle(page, 1500);
-  assert.match(await page.evaluate(() => document.querySelector('.notice-toast')?.textContent ?? '(gone)'), /Moved to/, 'the notice is still there after the jump');
+  // Sampled through the jump and the scroll that brings the word into view after it.
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 150)));
+    assert.match(await page.evaluate(() => document.querySelector('.notice-toast')?.textContent ?? '(gone)'), /Moved to/, `the notice is still there ${(i + 1) * 150} ms after it came`);
+  }
   await page.close();
 }
