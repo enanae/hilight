@@ -387,9 +387,40 @@ const READ_ON_SHARE = 0.5;
 /** Where the book was when the newest message came, measured from the first scroll after it. */
 let readFrom: { at: number; top: number; left: number } | null = null;
 
+/** How long after the reader's own scrolling input the book's scrolling is still theirs (a wheel's smooth scroll). */
+const OWN_SCROLL_MS = 600;
+/** A scroll this soon after the last of the reader's is still theirs: a flick's glide after the finger leaves. */
+const MOMENTUM_MS = 150;
+/** Keys the browser scrolls the book with, when nothing in the app takes them. */
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+/** Until when a scroll is the reader's own; and whether a finger (or the scroll bar) holds the book now. */
+let readerScrolledUntil = 0;
+let holding = false;
+
+function readerScrolls(at: number): boolean {
+  return holding || at <= readerScrolledUntil;
+}
+function ownInput(event: Event): void {
+  readerScrolledUntil = Math.max(readerScrolledUntil, event.timeStamp + OWN_SCROLL_MS);
+}
+/** A key the app did not take for itself (word by word takes the arrows), seen once every handler had it. */
+function ownKey(event: KeyboardEvent): void {
+  if (!event.defaultPrevented && SCROLL_KEYS.has(event.key)) ownInput(event);
+}
+function hold(event: Event): void {
+  // A finger on the page, or the pointer on the book's own scroll bar (the scroller itself, not a word in it).
+  if (event.type === 'touchstart' || (event.target instanceof HTMLElement && event.target.classList.contains('epub-scroller'))) holding = true;
+}
+function letGo(event: Event): void {
+  if (!holding) return;
+  holding = false;
+  ownInput(event);
+}
+
 /**
  * Reading on (motion round 9): a scroll is reading, not a step, so a message stays through small scrolls; once the
- * book has scrolled by half a screen since the message came, it gives way (readOn). On a short screen, as a phone
+ * reader has scrolled the book by half a screen since the message came, it gives way (readOn). Only the reader's own
+ * scrolling counts, not the app's moves. On a short screen, as a phone
  * held sideways, the line no longer covers the lines being read for as long as the reader reads; and an offer waiting
  * behind word messages ("Reload to update") gets its turn while the reader reads on.
  */
@@ -399,7 +430,15 @@ function scrolled(event: Event): void {
   const newest = [...toasts.peek()].reverse().find((toast) => toast.kind !== 'error');
   if (!newest) return void (readFrom = null);
   const from = readFrom;
-  if (from?.at !== newest.at) return void (readFrom = { at: newest.at, top: scroller.scrollTop, left: scroller.scrollLeft });
+  const here = { at: newest.at, top: scroller.scrollTop, left: scroller.scrollLeft };
+  if (from?.at !== newest.at) return void (readFrom = here);
+  // A move the app makes itself (word by word into the previous chapter, a word brought into view) is not reading:
+  // the count starts again from where it took the book (overnight 11 Dec: "Moved to …" went at once).
+  if (!readerScrolls(event.timeStamp)) {
+    readerScrolledUntil = 0;
+    return void (readFrom = here);
+  }
+  readerScrolledUntil = Math.max(readerScrolledUntil, event.timeStamp + MOMENTUM_MS);
   const down = Math.abs(scroller.scrollTop - from.top) / Math.max(1, scroller.clientHeight);
   const across = Math.abs(scroller.scrollLeft - from.left) / Math.max(1, scroller.clientWidth);
   if (Math.max(down, across) < READ_ON_SHARE) return;
@@ -408,6 +447,12 @@ function scrolled(event: Event): void {
 }
 if (typeof window !== 'undefined') {
   document.addEventListener('scroll', scrolled, { capture: true, passive: true });
+  // Only the reader's own scrolling is reading on: their wheel, finger, scroll bar or keys.
+  window.addEventListener('wheel', ownInput, { capture: true, passive: true });
+  window.addEventListener('touchstart', hold, { capture: true, passive: true });
+  window.addEventListener('pointerdown', hold, { capture: true, passive: true });
+  for (const end of ['touchend', 'touchcancel', 'pointerup', 'pointercancel']) window.addEventListener(end, letGo, { capture: true, passive: true });
+  window.addEventListener('keydown', ownKey);
   window.addEventListener('pointerdown', (event) => void (pressStartedAt = event.timeStamp), true);
   window.addEventListener('click', stepOutside, true);
   window.addEventListener('keydown', stepOutside, true);
