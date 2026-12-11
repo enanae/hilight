@@ -26,3 +26,13 @@ describe('nouns saved as verbs (Ane, 10 Dec: "los pedidos" practised as pedir)',
     expect(afterArticle('pedidos', 'Han pedidos.', 'es', pedidos)).toBe(false);
   });
 });
+
+describe('savedAsList', () => {
+  it('names the word each printed word moved to', async () => {
+    const { savedAsList } = await import('../src/app/noun-readings');
+    expect(savedAsList([['pobladas', 'poblado']])).toBe('“pobladas” is now saved as poblado');
+    expect(savedAsList([['pobladas', 'poblado'], ['quejó', 'quejar']])).toBe('“pobladas” is now saved as poblado and “quejó” as quejar');
+    expect(savedAsList([['a', 'A'], ['b', 'B'], ['c', 'C']], 'the noun ')).toBe('“a” is now saved as the noun A, “b” as B and “c” as C');
+    expect(savedAsList([['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E']])).toBe('“a” is now saved as A, “b” as B, “c” as C, and 2 more words were moved too');
+  });
+});

@@ -1669,14 +1669,14 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Known problems: none.
 
 #### `undo.nouns-saved-as-nouns`
-- Text: `“pedidos” is now saved as the noun pedido, not as pedir: an article comes before it.`; for more than one: `3 words are now saved as nouns (“pedidos”, “cartas”, “tazas”): an article comes before them.`
+- Text: `“pedidos” is now saved as the noun pedido, not as pedir: an article comes before it.`; for more than one: `“pedidos” is now saved as the noun pedido and “cartas” as carta: an article comes before them.`; past three: `“a” is now saved as A, “b” as B, “c” as C, and 2 more words were moved too`
 - Where: `src/app/noun-readings.ts`, in the What changed card, with Undo.
 - When: Once per language, when its table of forms comes into use: a saved word whose last lookup stood right after an article, and whose dictionary entry makes it a form of a noun other than the word its level was saved under.
 - Job: Says which words moved to the noun, and offers to put them back.
 - Known problems: none.
 
 #### `undo.left-on-another-form`
-- Text: `“botas” is now saved as bota, not as boto.`; for more than one: `3 words are now saved as the word they usually are (“botas”, “caras”, “curas”).`
+- Text: `“botas” is now saved as bota, not as boto.`; for more than one: `“pobladas” is now saved as poblado and “quejó” as quejar.` (each word with the word it moved to; Ane found a count with a list of the printed words alone weird, 11 Dec)
 - Where: `src/app/noun-readings.ts`, in the What changed card, with Undo.
 - When: Once per language: a word the reader looked up shows no level, because the table of forms now takes it for its usual word, while another of its dictionary forms kept the level it was saved under.
 - Job: Says the level moved to the usual word, and offers to put it back.
