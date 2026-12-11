@@ -28,10 +28,11 @@ const browser = await playwright[engine].launch();
 for (const [size, viewport, mobile] of [
   ['phone', { width: 393, height: 852 }, true],
   ['phone-320', { width: 320, height: 640 }, true],
+  ['phone-tall', { width: 393, height: 1150 }, true],
 ]) {
   const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile && engine === 'chromium', deviceScaleFactor: 2 });
   await context.addInitScript(PAGE_HELPERS);
-  await context.addInitScript(`try { localStorage.setItem('hilight-chapter-end-seen', 'elsewhere'); localStorage.setItem('hilight-theme', 'dark'); localStorage.setItem('hilight-title-page', 'off'); localStorage.setItem('hilight-first-hint', 'seen'); } catch {}`);
+  await context.addInitScript(`try { localStorage.setItem('hilight-chapter-end-seen', 'elsewhere'); localStorage.setItem('hilight-theme', 'dark'); localStorage.setItem('hilight-text-size', '16'); localStorage.setItem('hilight-title-page', 'off'); localStorage.setItem('hilight-first-hint', 'seen'); } catch {}`);
   const page = await context.newPage();
   await page.goto(app);
   await page.setInputFiles('input[type="file"][accept*=".epub"]', book);
