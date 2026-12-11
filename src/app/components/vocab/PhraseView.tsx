@@ -31,7 +31,7 @@ type PhraseTab = 'context' | 'similar' | 'words';
 
 const TABS: readonly (readonly [PhraseTab, string])[] = [
   ['context', 'Context'],
-  ['similar', 'Similar'],
+  ['similar', 'Forms'],
   ['words', 'Words'],
 ];
 
