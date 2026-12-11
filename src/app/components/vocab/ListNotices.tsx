@@ -57,7 +57,7 @@ export function ListNotices(props: Props): JSX.Element {
           {/* Choose them all: every word shown, chosen at once, to give them another level or ignore them (VT8's review). */}
           {props.onMoveAll && (
             <button type="button" class="btn btn-secondary btn-small" onClick={props.onMoveAll}>
-              Choose them all
+              Select them all
             </button>
           )}
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllMarked}>

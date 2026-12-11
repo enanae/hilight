@@ -74,7 +74,7 @@ describe('the Choose card', () => {
     expect(choices()[1]!.classList.contains('right')).toBe(true);
     // The outline shows the right one, with no tick beside it (Ane, 10 Dec); a screen reader hears "right".
     expect(choices()[1]!.textContent).not.toContain('✓');
-    expect(choices()[1]!.textContent).toContain('(right)');
+    expect(choices()[1]!.textContent).toContain('(the right answer)');
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
     expect(onAnswer).toHaveBeenCalledWith(true, 'hablaba');
   });
