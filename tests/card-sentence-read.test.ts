@@ -21,7 +21,8 @@ const book = { sectionCount: sections.length, textBlocks: async (index: number) 
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
 vi.mock('../src/app/actions', () => ({ reader: shown }));
 
-const { cardSentence, missingSentence } = await import('../src/app/card-sentence');
+const { cardSentence, formsMet, missingSentence } = await import('../src/app/card-sentence');
+const { recordEncounter } = await import('../src/app/encounters');
 const { keysOfSentence, onlyInNames } = await import('../src/text/examples');
 
 const aborted = () => new AbortController().signal;
@@ -53,6 +54,60 @@ describe("a practice card's sentence from the book", () => {
     shown.sectionIndex.value = 2;
     expect(await cardSentence('casi', 'es', aborted(), 2)).not.toContain('Nick');
   });
+});
+
+describe('a sentence where the word was looked up (Ane, 11 Dec: a warm-up after story 2 showed one from story 6)', () => {
+  const titled = { ...book, title: 'Cuentos' } as Book;
+  const later = { sentence: 'Ya casi era de noche en el pueblo.', book: 'Cuentos', at: 5 };
+
+  function withTitledBook(test: () => Promise<void>): () => Promise<void> {
+    return async () => {
+      shown.book.value = titled;
+      try {
+        await test();
+      } finally {
+        shown.book.value = book;
+      }
+    };
+  }
+
+  it(
+    'is not taken from further on in the open book, even for a warm-up: the pages read give the sentence',
+    withTitledBook(async () => {
+      recordEncounter('es', 'casi', { ...later, section: 3 });
+      shown.sectionIndex.value = 1;
+      expect(await cardSentence('casi', 'es', aborted())).toBe('El perro casi se cae del muro.');
+      expect(await cardSentence('casi', 'es', aborted(), 2)).toBe('El perro casi se cae del muro.');
+      expect((await formsMet('casi', 'es')).map((met) => met.sentence)).toEqual(['El perro casi se cae del muro.']);
+    }),
+  );
+
+  it(
+    'is taken from the section open now or before it in the open book',
+    withTitledBook(async () => {
+      recordEncounter('es', 'casi', { ...later, section: 3 });
+      shown.sectionIndex.value = 3;
+      expect(await cardSentence('casi', 'es', aborted())).toBe('Ya casi era de noche en el pueblo.');
+    }),
+  );
+
+  it(
+    'is not taken from the open book when it was kept before its section was',
+    withTitledBook(async () => {
+      recordEncounter('es', 'casi', later);
+      shown.sectionIndex.value = 1;
+      expect(await cardSentence('casi', 'es', aborted())).toBe('El perro casi se cae del muro.');
+    }),
+  );
+
+  it(
+    'is taken from another book the reader looked it up in',
+    withTitledBook(async () => {
+      recordEncounter('es', 'casi', { sentence: 'La niña casi llora de risa.', book: 'Otro libro', at: 6, section: 9 });
+      shown.sectionIndex.value = 1;
+      expect(await cardSentence('casi', 'es', aborted())).toBe('La niña casi llora de risa.');
+    }),
+  );
 });
 
 describe('a word the book prints only with a capital, as part of a name (Ane, 10 Dec: el Apagador)', () => {

@@ -1334,7 +1334,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
     return;
   }
   const chapter = reader.partLabel.value;
-  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
   afterPaint(() => noteDiaryLookup(lang, word, stepped ? 'step' : 'reader'));
 }
@@ -1350,7 +1350,7 @@ function noteFirstMet(span: HTMLElement, word: string): void {
   const whole = exampleAround(span, lang);
   const sentence = whole === null ? null : clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   const chapter = reader.partLabel.value;
-  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
 }
 
 /** Run `work` just after the next frame is drawn (at once where no frames come: a hidden page, jsdom without them). */

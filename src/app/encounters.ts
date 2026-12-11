@@ -18,6 +18,8 @@ export interface Encounter {
   at: number;
   /** The chapter it was in, as the footline names it ("Capítulo uno"), when known. */
   chapter?: string;
+  /** The section of the book it was in; absent for a lookup kept before 11 Dec. */
+  section?: number;
 }
 
 type Stored = Record<string, Record<string, Encounter>>;
