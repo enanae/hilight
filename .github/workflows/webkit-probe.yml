@@ -22,8 +22,7 @@ jobs:
           (npx vite preview --port 4173 > preview.log 2>&1 &)
           sleep 6
           node tools/chapter-end-webkit.mjs --engine webkit --out probe-out | tee probe-out/as-is.json
-          node tools/chapter-end-webkit.mjs --engine webkit --out probe-out --label column --css '.hl-end-band { grid-template-columns: minmax(0, 1fr); }' | tee probe-out/column.json
-          node tools/chapter-end-webkit.mjs --engine webkit --out probe-out --label auto-width --css '.hl-end-band > .hl-end-button { width: auto; }' | tee probe-out/auto-width.json
+          node tools/chapter-end-webkit.mjs --engine webkit --out probe-out --label column --css '.hl-end-band { grid-template-columns: minmax(0, 1fr); } .hl-end-band > .hl-end-button { width: auto; }' | tee probe-out/column.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:

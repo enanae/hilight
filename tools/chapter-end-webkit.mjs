@@ -28,7 +28,6 @@ const browser = await playwright[engine].launch();
 for (const [size, viewport, mobile] of [
   ['phone', { width: 393, height: 852 }, true],
   ['phone-320', { width: 320, height: 640 }, true],
-  ['laptop', { width: 1280, height: 800 }, false],
 ]) {
   const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile && engine === 'chromium', deviceScaleFactor: 2 });
   await context.addInitScript(PAGE_HELPERS);
@@ -61,22 +60,54 @@ for (const [size, viewport, mobile] of [
   });
   await sleep(1500);
   await page.screenshot({ path: `${out}/chapter-end-${engine}-${label}-${size}.png` });
-  const facts = await page.evaluate(() => {
-    const root = window.__e2e.root();
-    const box = (el) => {
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      const cs = getComputedStyle(el);
-      return { cls: el.className, top: Math.round(r.top), h: Math.round(r.height), display: cs.display, minH: cs.minHeight, height: cs.height, flex: cs.flex, alignSelf: cs.alignSelf };
-    };
-    const toggle = root.querySelector('.hl-end-toggle');
-    const chain = [];
-    for (let el = toggle; el; el = el.parentElement) chain.push(box(el));
-    const host = window.__e2e.host();
-    const s = window.__e2e.scroller();
-    return { chain, host: box(host), hostDisplay: host && getComputedStyle(host).display, kids: [...root.children].map(box), go: box(root.querySelector('.hl-end-banner')), scroller: { h: s.clientHeight, sh: s.scrollHeight, top: s.scrollTop } };
+  const measure = (step) =>
+    page.evaluate((step) => {
+      const root = window.__e2e.root();
+      const h = (sel) => {
+        const el = root.querySelector(sel);
+        return el ? Math.round(el.getBoundingClientRect().height) : null;
+      };
+      const s = window.__e2e.scroller();
+      const go = root.querySelector('.hl-end-banner');
+      return {
+        step,
+        toggle: h('.hl-end-toggle'),
+        text: root.querySelector('.hl-end-toggle')?.textContent,
+        band: h('.hl-end-band'),
+        end: h('.hl-chapter-end'),
+        row: h('.hl-chapter-end-row'),
+        host: Math.round(window.__e2e.host().getBoundingClientRect().height),
+        belowGo: go ? Math.round(window.__e2e.host().getBoundingClientRect().bottom - go.getBoundingClientRect().bottom) : null,
+        scroller: { h: s.clientHeight, sh: s.scrollHeight, top: Math.round(s.scrollTop) },
+      };
+    }, step);
+  const report = async (step) => {
+    const facts = await measure(step);
+    console.log(JSON.stringify({ engine, label, size, ...facts }));
+    await page.screenshot({ path: `${out}/chapter-end-${engine}-${label}-${size}-${step}.png` });
+  };
+  await report('closed');
+  const toggle = () =>
+    page.evaluate(() => {
+      const t = window.__e2e.root().querySelector('.hl-end-toggle');
+      t.scrollIntoView({ block: 'center' });
+      t.click();
+    });
+  await toggle();
+  await sleep(1200);
+  await report('opened');
+  await toggle();
+  await sleep(1200);
+  await report('hidden-again');
+  // The row laid out at no width (as while a section loads or a panel narrows the column), then at its own again.
+  await page.evaluate(() => {
+    const row = window.__e2e.root().querySelector('.hl-chapter-end-row');
+    row.style.width = '1px';
+    void row.offsetHeight;
+    row.style.width = '';
   });
-  console.log(JSON.stringify({ engine, label, size, ...facts }, null, 1));
+  await sleep(800);
+  await report('after-narrow');
   await context.close();
 }
 await browser.close();
