@@ -34,6 +34,9 @@ const ARTICLES: Record<string, ReadonlySet<string>> = {
   pt: new Set(['um', 'uma', 'uns', 'umas']),
   de: new Set(['ein', 'eine', 'einen', 'einem', 'eines']),
   nl: new Set(['een']),
+  // Norwegian Bokmål (en, ei, et; én and ett as the number one) and the Nynorsk ein, eit: "en dør" is a door, not
+  // "dies" (dø), which "dør" alone usually is.
+  nb: new Set(['en', 'ei', 'et', 'én', 'ett', 'ein', 'eit']),
 };
 
 /**
@@ -45,6 +48,7 @@ const BEFORE_NOUN: Record<string, ReadonlySet<string>> = {
   fr: new Set(['grand', 'grande', 'petit', 'petite', 'bon', 'bonne', 'beau', 'belle', 'nouveau', 'nouvelle', 'vieux', 'vieille', 'autre', 'même', 'premier', 'première', 'jeune', 'gros', 'grosse', 'mauvais', 'mauvaise']),
   it: new Set(['gran', 'grande', 'bel', 'bella', 'buon', 'buona', 'piccolo', 'piccola', 'nuovo', 'nuova', 'vecchio', 'vecchia', 'primo', 'prima', 'altro', 'altra', 'stesso', 'stessa']),
   pt: new Set(['grande', 'bom', 'boa', 'mau', 'má', 'pequeno', 'pequena', 'novo', 'nova', 'velho', 'velha', 'primeiro', 'primeira', 'outro', 'outra', 'mesmo', 'mesma']),
+  nb: new Set(['liten', 'lita', 'lite', 'stor', 'stort', 'gammel', 'gammelt', 'ny', 'nytt', 'god', 'godt', 'fin', 'fint', 'annen', 'annet', 'ung', 'ungt', 'eneste']),
 };
 
 /**
@@ -69,6 +73,32 @@ export function afterArticleOrPronoun(before: string, lang: string): boolean {
 /** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_ARTICLE = 'noun';
 
+/** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
+export const BEFORE_INFINITIVE = 'verb';
+
+/**
+ * Words after which comes a verb in the infinitive: the infinitive marker and the modal verbs. "Han vil også drikke"
+ * (he wants to drink, too) is the verb drikke, not the noun "et drikke", a drink, that Wiktionary lists first (Ane, 11
+ * Dec 2026); so is "for å drikke". Only languages whose infinitive marker is no other word (Swedish att and Danish at
+ * are also "that").
+ */
+const INFINITIVE_BEFORE: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['å', 'vil', 'ville', 'skal', 'skulle', 'kan', 'kunne', 'må', 'måtte', 'bør', 'burde', 'tør', 'torde']),
+};
+
+/** Short adverbs that may stand between a modal verb and its infinitive ("vil også drikke", "kan ikke se"). */
+const BETWEEN_MODAL_AND_VERB: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['også', 'ikke', 'aldri', 'bare', 'gjerne', 'alltid', 'nok', 'jo', 'vel', 'heller', 'kanskje', 'virkelig', 'ennå', 'likevel', 'snart']),
+};
+
+/** Whether the words before (the last two) put an infinitive next: a modal verb or å, perhaps with a short adverb after. */
+function beforeInfinitive(last: string, second: string | undefined, lang: string): boolean {
+  const markers = INFINITIVE_BEFORE[lang];
+  if (!markers) return false;
+  if (markers.has(last)) return true;
+  return second !== undefined && markers.has(second) && second !== 'å' && (BETWEEN_MODAL_AND_VERB[lang]?.has(last) ?? false);
+}
+
 /**
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
@@ -80,6 +110,7 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
   if (last && DEGREE_WORDS[lang]?.has(last)) return AFTER_DEGREE_WORD;
+  if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
   const articles = ARTICLES[lang];
   if (!articles || !last || grammarWord) return undefined;
   if (articles.has(last)) return AFTER_ARTICLE;

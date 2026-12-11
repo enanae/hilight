@@ -9,6 +9,17 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun');
     expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
+    expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Det var en gammel ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Han ', 'nb')).toBeUndefined();
+  });
+
+  it('reads the word after å or a modal verb as a verb in Norwegian', () => {
+    expect(classFromWordBefore('Én løve brøler. Han vil også ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Én elefant går for å ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Hun kan ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Han vil, ', 'nb')).toBeUndefined();
+    expect(classFromWordBefore('Hun kan ', 'nb', true)).toBeUndefined();
   });
 
   it('not after an article that is also a pronoun, nor after al/del, nor across a noun, nor for a grammar word', () => {

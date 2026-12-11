@@ -296,7 +296,9 @@ export async function phoneAPluralNounAfterAnArticleIsSavedAsTheNounNotTheVerb(c
   const rect = await page.wordRect('pedidos', 0, { scroll: true });
   assert.ok(rect, '"pedidos" is on the page');
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.words('pedidos')[0]?.dataset.follows === 'pedido', { message: 'pedidos follows the noun pedido in focus', timeout: 10_000 });
+  // Since 11 Dec 2026 pedidos is the noun pedido without the panel's help: a dictionary form reached from another
+  // spelling (pedido) is not walked on to the word its own spelling usually is (pedir).
+  await page.waitFor(() => /order/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "order"', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/pedidos-panel.png`);
   const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
   await page.click(learning.x, learning.y);
@@ -442,4 +444,52 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
   await page.settled({ atLeast: 500 });
   assert.deepEqual(await page.evaluate(savedWords), [['bota', 1]], 'moved from boto to bota');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-practice-moved.png`);
+}
+
+const NORWEGIAN = new URL('../public/starters/nb.epub', import.meta.url).pathname;
+
+/**
+ * Ane, 11 Dec 2026: "Your saved word å is now listed under its dictionary form, åe." One-letter words were put after
+ * the table's other words, as if they were names of letters, so "å" (to, before a verb) was read as the rare verb åe.
+ * The word reads as itself again, and the level an earlier version moved to åe comes back to å, with a message.
+ */
+export async function phoneAWordWronglyJoinedUnderAnotherGetsItsLevelBack(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  // As left by the wrong join: å's Learning saved on åe, and the join kept under Recent changes.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const at = Date.now() - 60_000;
+        const vocab = indexedDB.open('hilight-vocab');
+        vocab.onsuccess = () => {
+          const tx = vocab.result.transaction('words', 'readwrite');
+          tx.objectStore('words').put({ language: 'nb', word: 'åe', level: 1, changed: at });
+          tx.oncomplete = () => {
+            vocab.result.close();
+            const changes = indexedDB.open('hilight-changes', 1);
+            changes.onupgradeneeded = () => changes.result.createObjectStore('changes', { keyPath: 'id' });
+            changes.onsuccess = () => {
+              const put = changes.result.transaction('changes', 'readwrite');
+              put.objectStore('changes').put({ id: 'joined-1', at, language: 'nb', cause: { kind: 'joined', example: { from: 'å', to: 'åe' } }, words: [{ word: 'å', before: 1, after: 0 }] });
+              put.oncomplete = () => {
+                changes.result.close();
+                resolve();
+              };
+            };
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(NORWEGIAN, { timeout: 60_000 });
+  await page.waitFor(() => performance.getEntriesByName('hilight forms nb', 'measure').length > 0, { timeout: 60_000, message: 'the Norwegian tables in use' });
+  await page.waitFor(() => /“å” is a word of its own again/.test(document.body.textContent ?? ''), { message: 'the message says å is back', timeout: 15_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/a-back.png`);
+  assert.deepEqual(await page.evaluate(savedWords), [['å', 1]], 'the level moved back from åe to å');
 }

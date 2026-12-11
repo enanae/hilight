@@ -57,6 +57,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
+import { giveBackWronglyJoined } from './joined-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
 import { joinSameWords } from './join-words';
 import { ask } from './requests';
@@ -964,6 +965,7 @@ async function useThaiWords(code: string): Promise<void> {
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
+  await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
