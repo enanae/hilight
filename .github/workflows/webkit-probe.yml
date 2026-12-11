@@ -1,5 +1,6 @@
-# Temporary: draws a short chapter's end in WebKit (Safari's engine), which the cloud sessions cannot download.
-name: WebKit chapter-end probe
+# Temporary (thread "Fix the chapter end in short chapters"): a short chapter's end in the iPhone simulator's Safari,
+# which the cloud sessions cannot run. Screenshots go into the log as base64, between SHOT markers.
+name: iPhone chapter-end probe
 on:
   push:
     branches: [claude/project-thread-dw84hh]
@@ -8,6 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -16,15 +18,32 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build
-      - run: npm install --no-save playwright && npx playwright install webkit
-      - run: |
-          mkdir -p probe-out
-          (npx vite preview --port 4173 > preview.log 2>&1 &)
-          sleep 6
-          node tools/chapter-end-webkit.mjs --engine webkit --out probe-out | tee probe-out/as-is.json
-          node tools/chapter-end-webkit.mjs --engine webkit --out probe-out --label column --css '.hl-end-band { grid-template-columns: minmax(0, 1fr); } .hl-end-band > .hl-end-button { width: auto; }' | tee probe-out/column.json
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: probe-out
-          path: probe-out
+      - name: Boot an iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))); const pick=all.filter(x=>/^iPhone \d+( Pro)?$/.test(x.name)).sort((a,b)=>b.rt.localeCompare(a.rt))[0]||all.find(x=>x.name.startsWith("iPhone")); console.log(pick.udid); console.error(pick.name, pick.rt)')
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Walk to the chapter end in Safari
+        run: |
+          mkdir -p ios-probe-out
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out > ios-probe-out/server.log 2>&1 &)
+          sleep 3
+          xcrun simctl openurl "$UDID" http://localhost:4173/hilight/
+          for i in $(seq 1 120); do
+            if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
+            sleep 5
+          done
+          xcrun simctl io "$UDID" screenshot ios-probe-out/final.png || true
+          cat ios-probe-out/server.log
+      - name: Screenshots into the log
+        if: always()
+        run: |
+          cd ios-probe-out
+          for f in *.png; do
+            sips -Z 900 "$f" --out "small-$f" > /dev/null
+            echo "SHOT-BEGIN $f"
+            base64 -i "small-$f" | tr -d '\n'
+            echo
+            echo "SHOT-END $f"
+          done

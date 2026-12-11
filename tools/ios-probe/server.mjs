@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+/**
+ * A short chapter's end in the iPhone's own Safari, on a Mac with Xcode (thread "Fix the chapter end in short chapters",
+ * 11 Dec 2026). Serves the built app (dist/) with probe.js added to its page; probe.js walks the reader to the end of
+ * "Å telle dyr" in the Norwegian starter book, marks words with the word panel, opens and hides the chapter end, and
+ * posts what it measures here. Each step's screenshot is taken from the booted simulator (xcrun simctl).
+ *
+ *   npx vite build && node tools/ios-probe/server.mjs [--port 4173] [--out ios-probe-out]
+ *   xcrun simctl openurl booted http://localhost:4173/hilight/
+ */
+import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, normalize, resolve } from 'node:path';
+import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
+
+const args = process.argv.slice(2);
+const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const port = Number(value('--port', '4173'));
+const out = resolve(value('--out', 'ios-probe-out'));
+const dist = resolve('dist');
+mkdirSync(out, { recursive: true });
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
+const probe = readFileSync(new URL('./probe.js', import.meta.url), 'utf8');
+
+function body(request) {
+  return new Promise((done) => {
+    let text = '';
+    request.on('data', (chunk) => (text += chunk));
+    request.on('end', () => done(text));
+  });
+}
+
+createServer(async (request, response) => {
+  const url = new URL(request.url, 'http://x');
+  if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
+  if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
+  if (url.pathname === '/probe/report') {
+    const text = await body(request);
+    console.log(`REPORT ${text}`);
+    appendFileSync(join(out, 'report.jsonl'), `${text}\n`);
+    return response.writeHead(204).end();
+  }
+  if (url.pathname === '/probe/shot') {
+    const name = (url.searchParams.get('name') ?? 'shot').replace(/[^\w-]/g, '');
+    try {
+      execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', join(out, `${name}.png`)]);
+    } catch (error) {
+      console.log(`SHOT FAILED ${name}: ${error.message}`);
+    }
+    return response.writeHead(204).end();
+  }
+  if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
+  let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
+  if (!path.startsWith(dist)) return response.writeHead(403).end();
+  if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
+  let data = readFileSync(path);
+  if (path.endsWith('index.html')) {
+    data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
+  }
+  response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
+}).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
