@@ -72,11 +72,13 @@ Usual words and word types of Norwegian Bokmål spellings (src/forms/usual/nb.tx
    Treebank of the National Library of Norway. Changes: only the counts of each spelling's dictionary forms and word
    classes were used (tools/build-usual-forms.ts, tools/build-word-types.ts). The lists are shared under CC BY-SA 4.0.
 
-Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt and de)
+Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de and nb)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
    taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
    Structured Data", LREC 2022). Licence: Creative Commons Attribution-ShareAlike 4.0 International,
    https://creativecommons.org/licenses/by-sa/4.0/. Changes: only expressions in lower case with a definition of their
    own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
-   is shortened to its first definition (tools/build-expressions.mjs). The lists are shared under CC BY-SA 4.0.
+   is shortened to its first definition (tools/build-expressions.mjs). For Norwegian Bokmål, short expressions given as
+   a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has
+   no entry for ("ikke lenger", "be om", "redd for") were written for HiLight. The lists are shared under CC BY-SA 4.0.

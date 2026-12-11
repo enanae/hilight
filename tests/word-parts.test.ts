@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RootsData, SyllablesData } from '../src/families/families';
+import { familyOf, type RootsData, type SyllablesData } from '../src/families/families';
 import { familyHanja, familyParts, plainMeaning, sharedSyllable, wordParts } from '../src/families/word-parts';
 
 // Real entries of the family files (8 Dec), the ones the walkthrough's readers met.
@@ -143,5 +143,40 @@ describe("a Sino-Korean word's shared syllable", () => {
   });
   it('offers only the syllables written in Hanja of a word written partly in Hanja', () => {
     expect(familyParts(korean, '미술관답다', false, 'ko')?.map((part) => part.text)).toEqual(['미', '술', '관']);
+  });
+});
+
+describe('an ending grows the family of the words made with it (Ane, 11 Dec 2026: -løs under lydløst was greyed out)', () => {
+  const data: RootsData = {
+    format: 1,
+    kind: 'roots',
+    words: {
+      lydløs: { g: 'noiseless, silent, soundless', p: ['lyd', '-løs'] },
+      håpløs: { g: 'hopeless', p: ['håp', '-løs'] },
+      arbeidsløs: { g: 'unemployed', p: ['arbeid', '-s-', '-løs'] },
+      lyd: { g: 'sound' },
+      lydbånd: { g: 'an audio tape', p: ['lyd', 'bånd'] },
+      bånd: { g: 'band' },
+      håp: { g: 'hope' },
+    },
+    families: { lyd: ['lydløs', 'lydbånd'] },
+    roots: { lydløs: 'lyd', lydbånd: 'lyd' },
+    stems: {},
+    affixes: { '-løs': 'Used to form adjectives from nouns…' },
+  };
+
+  it('offers -løs as a part that can be chosen', () => {
+    const parts = familyParts(data, 'lydløs', false, 'nb');
+    expect(parts?.map((part) => [part.text, part.family?.key ?? null])).toEqual([
+      ['lyd', 'lyd'],
+      ['-løs', '-løs'],
+    ]);
+  });
+
+  it('gives the words made with -løs', () => {
+    const family = familyOf(data, 'lydløs', '-løs');
+    expect(family?.key).toBe('-løs');
+    expect(family?.shared).toBe('løs');
+    expect(family?.relatives.map((r) => r.word)).toEqual(['håpløs', 'arbeidsløs']);
   });
 });
