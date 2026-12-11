@@ -326,14 +326,23 @@ function showTopOf(element: HTMLElement): void {
   const scroller = scrollerOf(element);
   if (!scroller) return;
   const above = scroller.getBoundingClientRect().top + TOP_ROOM - element.getBoundingClientRect().top;
-  if (above > 0) scroller.scrollTop -= above;
+  if (above > 0) scrollTo(scroller, scroller.scrollTop - above);
 }
 
 /** Scroll the book so that the element is back where its top was (press in place). */
 function keepAt(element: HTMLElement, top: number): void {
   const scroller = scrollerOf(element);
   if (!scroller) return;
-  scroller.scrollTop += element.getBoundingClientRect().top - top;
+  scrollTo(scroller, scroller.scrollTop + element.getBoundingClientRect().top - top);
+}
+
+/**
+ * Scroll to a place, never past either end. Safari on the iPhone takes a scroll past the end, where other browsers stop
+ * at it: the end's opened part hidden, the button kept under the finger asked for a place the page no longer reached,
+ * and the screen showed the space after the book (scroll-range.ts).
+ */
+function scrollTo(scroller: HTMLElement, top: number): void {
+  scroller.scrollTop = Math.min(Math.max(0, top), Math.max(0, scroller.scrollHeight - scroller.clientHeight));
 }
 
 /**

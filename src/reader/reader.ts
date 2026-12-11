@@ -3,6 +3,7 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
+import { keepScrollInRange } from './scroll-range';
 import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
 import { forms } from '../phrases/forms';
 import { capitalisesNouns } from '../text/word-key';
@@ -1524,9 +1525,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();
       });
+      const stopRange = keepScrollInRange(scroller, host, () => vertical.value);
       render();
 
       return () => {
+        stopRange();
         if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset() };
         stopWatching();
         pages?.stop();
