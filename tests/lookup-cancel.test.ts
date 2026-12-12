@@ -20,7 +20,8 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 /** The word a request asks for: the definition endpoint's path or the page parameter. */
 function wordOf(input: unknown): string {
-  const url = new URL(String(input));
+  // The app's own files (public/forms/compounds.nb.txt.gz) are asked for by a path on the site.
+  const url = new URL(String(input), 'https://hilight.test/');
   const rest = '/api/rest_v1/page/definition/';
   return url.pathname.startsWith(rest) ? decodeURIComponent(url.pathname.slice(rest.length)) : (url.searchParams.get('page') ?? '');
 }
@@ -29,6 +30,7 @@ function wordOf(input: unknown): string {
 function route(known: Record<string, string>, hang: (word: string) => boolean = () => false): void {
   fetchMock.mockReset().mockImplementation((input, init) => {
     const word = wordOf(input);
+    if (word === '') return Promise.resolve(new Response('', { status: 404 }));
     if (hang(word)) {
       return new Promise((_, reject) => {
         const fail = () => reject(new DOMException('aborted', 'AbortError'));
@@ -74,7 +76,7 @@ describe('the deletion of old cached definitions', () => {
 
 describe('a cancelled lookup', () => {
   /** The word and its own forms answer at once; the compound's parts wait. */
-  const isPart = (word: string) => !word.startsWith('krigsakadem');
+  const isPart = (word: string) => word !== '' && !word.startsWith('krigsakadem');
 
   it('cancels the part lookups of a compound and remembers nothing', async () => {
     route({}, isPart);

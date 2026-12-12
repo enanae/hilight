@@ -3,7 +3,8 @@ import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
-import { tableForm, tableHeadForm } from '../forms/registry';
+import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
+import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
@@ -325,8 +326,9 @@ async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promi
 
 /**
  * The entries of the two parts of a compound without an entry of its own
- * (krigsakademiet: krig, akademi), or null. A split whose two parts the
- * language's table of forms knows comes first, with the parts' dictionary
+ * (krigsakademiet: krig, akademi), or null. The split a dictionary records
+ * comes first (recordedSplit: landsvei is land + s + vei, never land + svei);
+ * then a split whose two parts the language's table of forms knows, with the parts' dictionary
  * forms (militærledelsen: militær, ledelse); then the splits are tried likeliest
  * first (see compounds.ts) and the first whose two parts both have an entry
  * wins; a part that is itself a compound without an entry (lerretsryggsekk)
@@ -359,21 +361,28 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
     }
     return entry;
   };
-  // A split whose parts the language's table of forms knows is looked up first.
+  const recorded = await untilAborted(recordedSplit(lookup.language, word), signal);
+  if (signal?.aborted) return undefined;
+  // A split whose parts the language's table of forms knows is looked up next.
   const fromTable = tableSplit(
     lookup.language,
     word,
-    (part) => tableForm(lookup.language, part),
+    (part) => tableForm(lookup.language, part, true),
     (part) => tableHeadForm(lookup.language, part),
   );
   const splits = [
-    ...(fromTable ? [{ first: start(fromTable.first), heads: [start(fromTable.head)] }] : []),
-    ...compoundSplits(lookup.language, word).map(({ first, heads }) => ({ first: start(first), heads: heads.map(start) })),
-  ];
+    ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
+    ...(fromTable ? [{ firsts: [fromTable.first], heads: [fromTable.head] }] : []),
+    ...compoundSplits(lookup.language, word).map(({ first, heads }) => ({ firsts: [first], heads })),
+  ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(heads)].map(start) }));
   let parts: DictionaryEntry[] | null = null;
   try {
     for (const split of splits) {
-      const first = await split.first;
+      let first: DictionaryEntry | null = null;
+      for (const pending of split.firsts) {
+        first = await pending;
+        if (first) break;
+      }
       if (!first) continue;
       for (const pending of split.heads) {
         const head = await pending;
@@ -393,6 +402,30 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   if (signal?.aborted || (!parts && failed)) return undefined;
   compounds.set(key, parts);
   return parts;
+}
+
+/** The promise's answer, or null as soon as `signal` aborts. */
+function untilAborted<T>(promise: Promise<T | null>, signal: AbortSignal | undefined): Promise<T | null> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.resolve(null);
+  return Promise.race([promise, new Promise<null>((resolve) => signal.addEventListener('abort', () => resolve(null), { once: true }))]);
+}
+
+/**
+ * The split a dictionary records for the word (compound-list.ts), looked up under the word and under each dictionary
+ * form the table of forms gives it (landsveien: landsvei). Null when the language has no list or the list lacks it.
+ */
+async function recordedSplit(language: string, word: string): Promise<KnownSplit | null> {
+  const list = await loadCompoundList(language);
+  if (!list) return null;
+  const lower = word.toLocaleLowerCase();
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, lower);
+  for (const form of [lower, ...(answer?.candidates ?? [])]) {
+    const split = knownSplit(list, form);
+    if (split) return split;
+  }
+  return null;
 }
 
 /** Compounds looked into in this session: their parts, or null when no split had both. The key is source, language and word. */
