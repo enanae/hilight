@@ -4,7 +4,7 @@ import { tokenizeBlock } from '../text/book-text';
 import { isListLike, isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 import type { SectionWords } from '../pile/scan';
-import { browserYield } from '../reader/slices';
+import { slicePauses } from '../reader/slices';
 import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
@@ -21,6 +21,8 @@ export async function scanBookWords(
   onProgress?: (fraction: number) => void,
 ): Promise<Map<string, number>> {
   const words = new Map<string, number>();
+  // Read while the reader reads: a few milliseconds at a time (a whole book in one go held a phone for seconds).
+  const pause = slicePauses();
   for (let i = 0; i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
@@ -29,6 +31,7 @@ export async function scanBookWords(
         const word = wordKey(token, language);
         words.set(word, (words.get(word) ?? 0) + 1);
       }
+      await pause();
     }
     onProgress?.((i + 1) / book.sectionCount);
   }
@@ -65,12 +68,26 @@ export interface SectionRead extends SectionWords {
 
 /** Read one section's blocks of text. What is not the book's text (another language, initials) is left out by tokenizeBlock. */
 export function readSection(blocks: readonly string[], language: string): SectionRead {
-  const read: SectionRead = { keys: [], ends: [], length: 0, counts: new Map(), sentences: [] };
+  const read = emptyRead();
+  for (const block of blocks) readBlockInto(block, language, read);
+  return read;
+}
+
+/** As readSection, giving the browser a turn whenever `pause` says (see slicePauses): a long chapter is not read in one go. */
+async function readSectionInSlices(blocks: readonly string[], language: string, pause: () => Promise<void> | void): Promise<SectionRead> {
+  const read = emptyRead();
   for (const block of blocks) {
-    readBlock(block, language, read);
-    read.length += block.length;
+    readBlockInto(block, language, read);
+    await pause();
   }
   return read;
+}
+
+const emptyRead = (): SectionRead => ({ keys: [], ends: [], length: 0, counts: new Map(), sentences: [] });
+
+function readBlockInto(block: string, language: string, read: SectionRead): void {
+  readBlock(block, language, read);
+  read.length += block.length;
 }
 
 /** Add a block's words and sentences to the section read so far. */
@@ -110,8 +127,8 @@ const reads = new WeakMap<Book, { key: string; read: BookRead }>();
 /**
  * The book's sections as one read gives them, read once per book, language and word splitting and shared: the
  * footline's counts (book-words.ts), Vocabulary and Sort all use the same read, so the book is read through once,
- * not once for each (edge paths, situations finding 4). The browser gets the main thread back after each section,
- * so that a read never holds a frame for longer than one section takes. Sections that fail to load are left empty.
+ * not once for each (edge paths, situations finding 4). The browser gets the main thread back every few milliseconds
+ * (slicePauses), so that a read never holds a frame for long, even in a long chapter. Sections that fail to load are left empty.
  */
 export function readBook(book: Book, language: string, splitting: number, onProgress?: (fraction: number) => void): Promise<SectionRead[]> {
   const key = `${language}\n${splitting}`;
@@ -120,11 +137,11 @@ export function readBook(book: Book, language: string, splitting: number, onProg
     const made: BookRead = { sections: Promise.resolve([]), done: null, progress: 0, listeners: new Set() };
     made.sections = (async () => {
       const sections: SectionRead[] = [];
+      const pause = slicePauses();
       for (let i = 0; i < book.sectionCount; i++) {
-        sections.push(readSection(await book.textBlocks(i).catch(() => []), language));
+        sections.push(await readSectionInSlices(await book.textBlocks(i).catch(() => []), language, pause));
         made.progress = (i + 1) / book.sectionCount;
         for (const listener of made.listeners) listener(made.progress);
-        if (i + 1 < book.sectionCount) await browserYield();
       }
       made.done = sections;
       made.listeners.clear();

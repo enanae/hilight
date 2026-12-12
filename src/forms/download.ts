@@ -155,7 +155,13 @@ async function fetchChecked(storage: FormsStorage, file: TableFile): Promise<Uin
  * and may not or cannot be downloaded. A failed download throws and stores
  * nothing.
  */
-export async function loadTableTexts(storage: FormsStorage, files: TableFile[], { download }: { download: boolean }): Promise<string[] | null> {
+export async function loadTableTexts(storage: FormsStorage, files: TableFile[], options: { download: boolean }): Promise<string[] | null> {
+  const all = await loadTableBytes(storage, files, options);
+  return all && Promise.all(all.map((bytes) => storage.gunzip(bytes)));
+}
+
+/** As loadTableTexts, but the files' bytes as stored (gzip), for reading them in a worker (index-aside.ts). */
+export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download }: { download: boolean }): Promise<Uint8Array[] | null> {
   const cache = await storage.open();
   const stored = await Promise.all(
     files.map(async (file) => {
@@ -167,28 +173,25 @@ export async function loadTableTexts(storage: FormsStorage, files: TableFile[], 
       }
     }),
   );
-  let all: (Uint8Array | null)[] = stored;
-  if (stored.some((bytes) => bytes === null)) {
-    if (!download) return null;
-    const fetched = await Promise.all(files.map((file, i) => stored[i] ?? fetchChecked(storage, file)));
-    if (cache) {
-      const put: string[] = [];
-      try {
-        for (const [i, file] of files.entries()) {
-          if (stored[i]) continue;
-          const url = fileUrl(storage, file);
-          await cache.put(url, new Response(fetched[i] as BodyInit, { headers: { 'Content-Type': 'application/gzip' } }));
-          put.push(url);
-        }
-      } catch {
-        // Not stored (no space, no permission): nothing half-stored is left; the table works this time.
-        for (const url of put) await cache.delete(url).catch(() => false);
+  if (stored.every((bytes) => bytes !== null)) return stored as Uint8Array[];
+  if (!download) return null;
+  const fetched = await Promise.all(files.map((file, i) => stored[i] ?? fetchChecked(storage, file)));
+  if (cache) {
+    const put: string[] = [];
+    try {
+      for (const [i, file] of files.entries()) {
+        if (stored[i]) continue;
+        const url = fileUrl(storage, file);
+        await cache.put(url, new Response(fetched[i] as BodyInit, { headers: { 'Content-Type': 'application/gzip' } }));
+        put.push(url);
       }
-      await pruneOldVersions(storage, files);
+    } catch {
+      // Not stored (no space, no permission): nothing half-stored is left; the table works this time.
+      for (const url of put) await cache.delete(url).catch(() => false);
     }
-    all = fetched;
+    await pruneOldVersions(storage, files);
   }
-  return Promise.all(all.map((bytes) => storage.gunzip(bytes!)));
+  return fetched;
 }
 
 /** Delete stored versions of these files other than the listed ones. */

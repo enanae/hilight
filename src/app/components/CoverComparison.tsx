@@ -11,7 +11,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { comparisonSaid, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
+import { comparisonSaid, comparisonsWanted, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
 import { LONG_PRESS_MS } from '../../reader/long-press';
 import { percentDrawn, percentText } from '../percent';
@@ -31,8 +31,9 @@ export interface Compared {
 export function useComparison(id: string, load: () => Promise<Book | null>, wanted = true): Compared | null {
   const lang = language.value;
   vocabularyVersion.value;
+  if (!wanted || !comparisonsWanted.value) return null;
   const current = currentBookOf(shelf.value, lang);
-  if (!wanted || !current) return null;
+  if (!current) return null;
   const currentCounts = currentWords(current);
   const counts = wordsOf(id, lang, load);
   if (!currentCounts || !counts || currentCounts.size === 0 || counts.size === 0) return null;

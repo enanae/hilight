@@ -4,6 +4,8 @@ import { frameStep, runSliced, type SliceOptions, type SlicedJob } from './slice
 
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
 const PAINT_AT_ONCE = 2000;
+/** A change to at most this many words has their levels worked out at once; more, in slices. */
+const FIND_AT_ONCE = 300;
 /** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
 const PAINT_STEP = 1000;
 
@@ -104,11 +106,19 @@ export function createLevelPainter(options: {
 }): LevelPainter {
   const { spansOf, levelOf, painted, slices } = options;
   let job: SlicedJob | null = null;
+  /** While a large change's spans are being found (job): what paints them once they are. */
+  let afterFinding: (() => void) | null = null;
   const finish = (): boolean => {
-    const earlier = job;
-    if (!earlier) return false;
-    job = null;
-    earlier.finish();
+    if (!job) return false;
+    while (job) {
+      const earlier = job;
+      job = null;
+      earlier.finish();
+      // Found at once now: painted at once too (which may start a sliced paint, finished in turn).
+      const paint = afterFinding;
+      afterFinding = null;
+      paint?.();
+    }
     return true;
   };
   return {
@@ -119,42 +129,64 @@ export function createLevelPainter(options: {
     cancel() {
       job?.cancel();
       job = null;
+      afterFinding = null;
     },
     repaint(changed, draw = false) {
       // The writes of an earlier change come first, so that a later change to the same word wins.
       finish();
       const spansByWord = spansOf();
       // Only words with spans on the page: a change names every form of a word a table knows (a verb has a hundred), most not printed here.
-      const levelsByWord = new Map(changed.filter((word) => spansByWord.has(word)).map((word) => [word, String(levelOf(word))]));
+      const words = [...new Set(changed.filter((word) => spansByWord.has(word)))];
+      const levelsByWord = new Map<string, string>();
       const targets: HTMLElement[] = [];
-      const add = (span: HTMLElement) => {
-        // The word in focus follows another word here (src/app/context-word.ts), which paints it.
-        if (span.dataset.follows !== undefined) return;
-        const level = levelsByWord.get(span.dataset.word ?? '');
-        if (level !== undefined && span.dataset.level !== level) targets.push(span);
+      const find = (word: string) => {
+        const level = String(levelOf(word));
+        levelsByWord.set(word, level);
+        for (const span of spansByWord.get(word) ?? []) {
+          // The word in focus follows another word here (src/app/context-word.ts), which paints it.
+          if (span.dataset.follows !== undefined) continue;
+          if (span.dataset.level !== level) targets.push(span);
+        }
       };
-      for (const word of levelsByWord.keys()) spansByWord.get(word)?.forEach(add);
       const paint = (span: HTMLElement) => {
         const level = levelsByWord.get(span.dataset.word ?? '');
         if (level !== undefined) span.dataset.level = level;
       };
-      if (targets.length <= PAINT_AT_ONCE) {
-        targets.forEach(paint);
-        // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
-        if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
-        painted();
+      const paintFound = () => {
+        if (targets.length <= PAINT_AT_ONCE) {
+          targets.forEach(paint);
+          // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
+          if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
+          painted();
+          return;
+        }
+        const sliced = runSliced(Math.ceil(targets.length / PAINT_STEP), (i) => targets.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
+          budgetMs: 0,
+          yieldTo: slices?.yieldTo ?? frameStep,
+          now: slices?.now,
+        });
+        job = sliced;
+        void sliced.done.then((completed) => {
+          if (job !== sliced) return;
+          job = null;
+          if (completed) painted();
+        });
+      };
+      if (words.length <= FIND_AT_ONCE) {
+        words.forEach(find);
+        paintFound();
         return;
       }
-      const sliced = runSliced(Math.ceil(targets.length / PAINT_STEP), (i) => targets.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
-        budgetMs: 0,
-        yieldTo: slices?.yieldTo ?? frameStep,
-        now: slices?.now,
-      });
-      job = sliced;
-      void sliced.done.then((completed) => {
-        if (job !== sliced) return;
+      // Every word of a chapter (a table of forms came): each word's level is worked out a few milliseconds at a
+      // time, as working them all out at once held a phone for a third of a second (12 Dec).
+      const finding = runSliced(words.length, (i) => find(words[i]!), { yieldTo: slices?.yieldTo, now: slices?.now });
+      job = finding;
+      afterFinding = paintFound;
+      void finding.done.then((completed) => {
+        if (job !== finding) return;
         job = null;
-        if (completed) painted();
+        afterFinding = null;
+        if (completed) paintFound();
       });
     },
   };

@@ -13,7 +13,7 @@ import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, she
 import { ChapterStrip } from './ChapterStrip';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
-import { currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
+import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
@@ -55,6 +55,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!hidden && area.current) area.current.scrollTop = 0;
+    comparisonsWanted.value = !hidden;
   }, [hidden]);
 
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).

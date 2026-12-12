@@ -47,6 +47,14 @@ const SCAN_DELAY_MS = 1500;
  * when this module loads: the reader it watches is made by actions.ts, which loads this module on the way.
  */
 let watching = false;
+/**
+ * Start reading every book opened (reading-part.ts): its words are read and its start kept at its first opening
+ * whatever screen asks first. Before 12 Dec the hidden start page's comparisons asked, and nothing else did.
+ */
+export function watchOpenBook(): void {
+  watch();
+}
+
 function watch(): void {
   if (watching) return;
   watching = true;

@@ -24,6 +24,7 @@ import { afterOpening } from './opening';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
+import { watchOpenBook } from './book-words';
 
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };
@@ -37,6 +38,8 @@ export function startReading(): void {
   startDiary(reader);
   watchStoryEdges();
   watchReading();
+  // The open book's words, for its counts and its start (what the reader knew when they began).
+  watchOpenBook();
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();
   // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
