@@ -443,6 +443,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **No other sizes.**
 - **Weights:** 400 and 600. Filled buttons are 600.
 - **Book face per script:** see `design.md`. The book's face follows the text, wherever it is: a title, chapter name or word in the book's language on any screen (a cover, Vocabulary, Sort, a message) is drawn in its script's book face, never in a face of the device's. `--font-book` does this by itself: an element with `lang` sets it to its script's list (`book-lang-faces.css`), and without one it tries Literata, then each script's book face (font check, 10 Dec).
+- **Book words inside a line of English:** a word of the book's language inside the app's own text (a compound's parts, "voks wax + barn child"; the part or expression a definition belongs to, "krig: war"; the word a form is of, "the yo form of bajar"; "Now looked up as casa") is drawn in the book's face, and the English around it in the interface's face, so the reader can tell the two languages apart. One rule does it: anything marked `.book-lang` takes the book's face (`style.css`), and `BookPieces` (`src/app/components/BookPieces.tsx`, logic in `src/app/book-pieces.ts`) marks the book's words in such a line. Use it for any new line that names a book word (Ane, 11 Dec, on "Voksbarna").
 
 **Why:**
 - 16 sizes were in use (brand round inspector), and readers felt the clash on the word page (iPhone round).

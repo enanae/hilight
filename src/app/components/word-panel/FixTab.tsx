@@ -23,6 +23,7 @@ import { language, type DefinitionPopup, type NeighbourWord } from '../../state'
 import { keepWordAfter } from '../../word-mode';
 import { formChoices } from './form-choices';
 import { PickOne } from '../PickOne';
+import { BookWord, NamingText } from '../BookPieces';
 import { Icon, type IconName } from '../Icon';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
@@ -120,13 +121,18 @@ function FixList({ popup, onOpen }: { popup: DefinitionPopup; onOpen(view: View)
 }
 
 /** One of Fix's rows: an icon, a few words, and › for the step it opens. */
-export function Row({ icon, title, line, onClick }: { icon: IconName; title: string; line?: string; onClick(): void }) {
+/** `lineWords`: the book's words the line names ("Now looked up as casa"), drawn in the book's face. */
+export function Row({ icon, title, line, lineWords = [], onClick }: { icon: IconName; title: string; line?: string; lineWords?: readonly string[]; onClick(): void }) {
   return (
     <button type="button" class="fix-row" onClick={onClick} title={line}>
       <Icon name={icon} size={24} class="fix-row-icon" />
       <span class="fix-row-text">
         <span class="fix-row-title">{title}</span>
-        {line && <span class="fix-row-line">{line}</span>}
+        {line && (
+          <span class="fix-row-line">
+            <NamingText text={line} words={lineWords} lang={language.value} />
+          </span>
+        )}
       </span>
       <span class="fix-row-chevron" aria-hidden="true">
         ›
@@ -272,7 +278,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
               value: 'every' as const,
               label: (
                 <>
-                  Every “<span lang={lang}>{printed}</span>”
+                  Every “<BookWord word={printed} lang={lang} />”
                 </>
               ),
             },

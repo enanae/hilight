@@ -11,6 +11,7 @@ import { pickSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
 import { LookupFailed } from './LookupFailed';
+import { DefinitionText, NamingText } from '../BookPieces';
 
 export function MeaningsView(props: {
   word: string;
@@ -20,7 +21,8 @@ export function MeaningsView(props: {
   senses: readonly Sense[];
   here: number;
   glossSource?: string;
-  note?: string;
+  /** A line above the list; it may name the word in the book's face. */
+  note?: ComponentChildren;
   /** Under the list: Fix's way on when no definition fits (look it up as another word). */
   after?: ComponentChildren;
 }) {
@@ -48,8 +50,13 @@ export function MeaningsView(props: {
       <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
           <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
-            {label(sense) && <em>{label(sense)} </em>}
-            {sense.text}
+            {/* The dictionary word it belongs to and the word's own words in the book's face (style guide 6). */}
+            {label(sense) && (
+              <em>
+                <NamingText text={label(sense)} words={ofSeveral ? [sense.of ?? word] : []} lang={lang} />{' '}
+              </em>
+            )}
+            <DefinitionText text={sense.text} word={word} lang={lang} />
             {i === here && <span class="visually-hidden"> (on this page)</span>}
           </button>
         ))}

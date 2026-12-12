@@ -14,6 +14,7 @@ import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
 import { lastInput } from '../../input-modality';
 import { languageName } from '../../state';
+import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { NoteEditor } from '../NoteField';
 import { withHidden } from './card-parts';
@@ -202,8 +203,13 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                       </span>
                     )}
                     <span class="practice-sense-text">
-                      {labels[at] && <em class="practice-sense-label">{labels[at]} </em>}
-                      {withHidden(sense.text, hide)}
+                      {/* The word it belongs to, and the book's words in a definition, in the book's face (style guide 6). */}
+                      {labels[at] && (
+                        <em class="practice-sense-label">
+                          <NamingText text={labels[at]} words={[sense.of ?? word]} lang={lang} />{' '}
+                        </em>
+                      )}
+                      {hide.length > 0 ? withHidden(sense.text, hide) : <DefinitionText text={sense.text} word={word} lang={lang} />}
                     </span>
                   </button>
                 </li>

@@ -17,6 +17,7 @@ import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phras
 import { popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { FixTab, Row as FixRow } from './word-panel/FixTab';
+import { BookWord } from './BookPieces';
 import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
@@ -1019,7 +1020,13 @@ function WordPanelBody(props: {
           senses={senses}
           here={here}
           glossSource={popup.glossSource}
-          note={!entry && popup.partEntries?.length ? `No dictionary entry for “${printed}” as a whole. Here are its parts:` : undefined}
+          note={
+            !entry && popup.partEntries?.length ? (
+              <>
+                No dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
+              </>
+            ) : undefined
+          }
           after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
         />
       );
@@ -1201,6 +1208,7 @@ function LookUpAnother({ lemma }: { lemma: string }) {
       icon="search"
       title="None fit? Look it up as another word"
       line={`Now looked up as ${lemma}`}
+      lineWords={[lemma]}
       onClick={() => {
         fixOpensOn.value = 'form';
         wordTab.value = 'fix';

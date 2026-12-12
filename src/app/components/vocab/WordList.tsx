@@ -14,6 +14,7 @@ import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
+import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import { useRowGloss } from './meaning';
@@ -91,7 +92,7 @@ function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFoc
             )}
             {/* A definition, in the reader's own language: its own direction in a right-to-left book's list (R23 youssef-14). */}
             <span class="vb-row-gloss" dir="auto">
-              {gloss}
+              {gloss && <DefinitionText text={gloss} word={group.key} lang={language} />}
             </span>
             {times !== undefined && <span class="vb-row-times" dir="ltr">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
             {!chosen && <Icon name="chevron-right" size={18} class="vb-row-open" />}

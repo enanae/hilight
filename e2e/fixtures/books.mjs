@@ -579,6 +579,8 @@ export function writeBooks(dir) {
     // A word the book prints only with a capital, in mid-sentence (Ane, 10 Dec: el Apagador).
     spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
+    // A compound with no entry of its own, shown as its parts (Ane, 11 Dec: "voks wax + barn child" in one face).
+    norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};
