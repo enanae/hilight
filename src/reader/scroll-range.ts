@@ -9,7 +9,12 @@ import { scrollAxis } from './axis';
 
 export function keepScrollInRange(scroller: HTMLElement, page: HTMLElement, vertical: () => boolean): () => void {
   if (typeof ResizeObserver === 'undefined') return () => {};
-  const observer = new ResizeObserver(() => pullBackInside(scroller, vertical()));
+  const observer = new ResizeObserver(() => {
+    pullBackInside(scroller, vertical());
+    // Safari on the iPhone scrolls in another process, which can hand its old place back a moment later: once more
+    // after the next frame.
+    requestAnimationFrame(() => pullBackInside(scroller, vertical()));
+  });
   observer.observe(page);
   return () => observer.disconnect();
 }

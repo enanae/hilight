@@ -295,6 +295,9 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
             aria-expanded={shown}
             onClick={() => {
               before.current = toggle.current?.getBoundingClientRect().top ?? null;
+              // Hiding: the page is scrolled to where it will end up before what opened goes, so that it is never past
+              // the page's new end, where Safari on the iPhone would stay and show an empty screen (scroll-range.ts).
+              if (shown && opened.current) scrollAheadOfShrink(opened.current);
               setOpen(!shown);
             }}
           >
@@ -327,6 +330,18 @@ function showTopOf(element: HTMLElement): void {
   if (!scroller) return;
   const above = scroller.getBoundingClientRect().top + TOP_ROOM - element.getBoundingClientRect().top;
   if (above > 0) scrollTo(scroller, scroller.scrollTop - above);
+}
+
+/**
+ * Before the element is taken away: scroll up by its height (what is below it moves up by as much, so the button under
+ * the finger stays put), but no further down than the page's end will be without it.
+ */
+function scrollAheadOfShrink(element: HTMLElement): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  const height = element.getBoundingClientRect().height;
+  const newEnd = Math.max(0, scroller.scrollHeight - height - scroller.clientHeight);
+  scroller.scrollTop = Math.min(Math.max(0, scroller.scrollTop - height), newEnd);
 }
 
 /** Scroll the book so that the element is back where its top was (press in place). */
