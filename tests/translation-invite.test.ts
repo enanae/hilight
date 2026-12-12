@@ -31,7 +31,7 @@ beforeEach(() => {
 describe('the offer of the translation for better definitions', () => {
   it('asks at the next chapter end once a word is looked up, naming the language and the size', async () => {
     await wordLookedUp('nb');
-    expect(shown()).toMatchObject({ message: 'Download the Norwegian translation?', label: 'Download', atRisk: false });
+    expect(shown()).toMatchObject({ message: 'Download offline translation for Norwegian?', label: 'Download', atRisk: false });
     expect(shown()!.detail).toBe('Words then get the definition that fits their sentence. It is 17 MB and works offline.');
   });
 
@@ -63,7 +63,7 @@ describe('the offer of the translation for better definitions', () => {
     await wordLookedUp('nb');
     expect(shown()).toBeNull();
     await wordLookedUp('es');
-    expect(shown()?.message).toBe('Download the Spanish translation?');
+    expect(shown()?.message).toBe('Download offline translation for Spanish?');
   });
 
   it('Download fetches the translation, says so at the card, and never asks again', async () => {
