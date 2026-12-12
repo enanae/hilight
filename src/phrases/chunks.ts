@@ -38,6 +38,7 @@ import { expressionOf } from './aside';
 import { commonWords, grammarWords } from './grammar-words';
 import { partsOf as joinedPartsOf } from '../text/joined-words';
 import { holdsStop } from '../text/sentence-stops';
+import { isPatternWord, knownPatterns, patternsIn, patternWords, type GrammarPattern, type PatternWord } from './grammar-patterns';
 
 /** The most grammar words in a row that may stand between two words of an expression. */
 export const MAX_GAP = 3;
@@ -89,6 +90,8 @@ export interface ChunkPatterns {
   isCommon(form: string): boolean;
   /** The words a printed word stands for: its two words when it is two joined ("del": de, el), else itself. */
   partsOf(word: string): readonly string[];
+  /** The language's grammar patterns (grammar-patterns.ts) and those saved, by name; absent when none is saved. */
+  grammar?: { patterns: readonly GrammarPattern[]; saved: ReadonlyMap<string, PhrasePattern> };
 }
 
 /** The key of a run of dictionary forms, as kept in a phrase's variants and declined pairs. */
@@ -142,8 +145,16 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     else byFirst.set(pattern.forms[0]!, [pattern]);
   };
   const oldestFirst = [...phrases].sort((a, b) => (a.saved < b.saved ? -1 : a.saved > b.saved ? 1 : 0));
+  const grammarPatterns = oldestFirst.some(isSavedPattern) ? knownPatterns(language) : null;
+  const savedPatterns = new Map<string, PhrasePattern>();
   oldestFirst.forEach((phrase, order) => {
     const base = { id: phrase.id, level: phrase.level, order, ...(holdsStop(phrase.text) && { crossesStops: true }) };
+    // A grammar pattern is found by its own rules (chunkBlock), never by its saved words.
+    if (isSavedPattern(phrase)) {
+      const pattern = grammarPatterns?.find((p) => patternWords(p).join(' ') === phrase.id);
+      if (pattern) savedPatterns.set(pattern.shown, { ...base, words: phrase.words, forms: phrase.words });
+      return;
+    }
     phrase.words.forEach((word) => words.add(word));
     // The expression: the words saved, or those not set aside.
     const saved = expressionOf(phrase);
@@ -167,7 +178,13 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     });
   });
   for (const list of byFirst.values()) list.sort((a, b) => b.forms.length - a.forms.length || a.order - b.order);
-  return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf };
+  const drawnPatterns = grammarPatterns && savedPatterns.size > 0 ? { grammar: { patterns: grammarPatterns, saved: savedPatterns } } : {};
+  return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf, ...drawnPatterns };
+}
+
+/** Whether a saved phrase is a grammar pattern (its words are a pattern's, grammar-patterns.ts patternWords). */
+export function isSavedPattern(phrase: Pick<SavedPhrase, 'words'>): boolean {
+  return phrase.words.some(isPatternWord);
 }
 
 export interface ChunkMatch {
@@ -500,8 +517,19 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
   const lastPieceOf = (end: number) => pieces[(firsts[end + 1] ?? pieces.length) - 1]!;
   const stops = firsts.map((_, k) => k < firsts.length - 1 && holdsStop(textBetween(lastPieceOf(k), pieces[firsts[k + 1]!]!)));
   const chunks = findChunks(words, patterns, grammar, forms, stops);
-  for (const { start, end, pattern } of chunks) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
-  return chunks.length;
+  // A saved grammar pattern is drawn as a phrase is, from its first word to its last, where no phrase is drawn.
+  const read = (k: number): PatternWord => ({
+    printed: pieces.slice(firsts[k], firsts[k + 1] ?? pieces.length).map((piece) => piece.textContent ?? '').join(''),
+    forms: [words[k]!, forms[k]!],
+    before: k === 0 ? '' : textBetween(lastPieceOf(k - 1), pieces[firsts[k]!]!),
+  });
+  const saved = patterns.grammar;
+  const found = saved ? patternsIn(firsts.map((_, k) => read(k)), saved.patterns).flatMap((at) => {
+    const pattern = saved.saved.get(at.pattern.shown);
+    return pattern && !chunks.some((c) => c.start <= at.last && at.first <= c.end) ? [{ start: at.first, end: at.last, pattern }] : [];
+  }) : [];
+  for (const { start, end, pattern } of [...chunks, ...found]) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
+  return chunks.length + found.length;
 }
 
 /** The text from the end of one word piece to the start of a later one. */

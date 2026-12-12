@@ -23,10 +23,21 @@ async function openWithAnalyser(ctx, book, language) {
   return page;
 }
 
+async function closePanel(page) {
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed', timeout: 5_000 });
+}
+
 const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
 
 export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(ctx) {
   const page = await openWithAnalyser(ctx, ctx.books.japanesePattern, 'ja');
+  // The verb the pattern is built around keeps its own meaning.
+  const verb = await page.wordRect('行かなければ', 0, { scroll: true });
+  await page.click(verb.x, verb.y);
+  await page.waitFor(() => (window.__e2e.popup()?.textContent ?? '').length > 0, { message: 'the verb panel', timeout: 10_000 });
+  assert.doesNotMatch(await panelText(page), /〜なければならない/, 'the verb shows its own word, not the pattern');
+  await closePanel(page);
   const rect = await page.wordRect('ならない', 0, { scroll: true });
   assert.ok(rect, 'ならない is a word of its own, after 行かなければ');
   await page.click(rect.x, rect.y);
@@ -58,17 +69,15 @@ export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(
   }
   assert.deepEqual(rows, [['〜なければならない', '〜なければ なる']], 'saved once, under the pattern');
   // Its other form in the next sentence is the same phrase, with the level just picked.
-  await page.tapOutsidePopup();
+  await closePanel(page);
   const second = await page.wordRect('なりませんでした', 0, { scroll: true });
   assert.ok(second, 'なりませんでした is a word of its own');
   await page.click(second.x, second.y);
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the other form names the pattern', timeout: 10_000 });
-  // The verb the pattern is built around keeps its own meaning.
-  await page.tapOutsidePopup();
-  const verb = await page.wordRect('行かなければ', 0, { scroll: true });
-  await page.click(verb.x, verb.y);
-  await page.waitFor(() => (window.__e2e.popup()?.textContent ?? '').length > 0, { message: 'the verb panel', timeout: 10_000 });
-  assert.doesNotMatch(await panelText(page), /〜なければならない/, 'the verb shows its own word, not the pattern');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-drawn.png`);
+  // Saved, it is drawn on the page as a phrase is, with its level, in both of its forms.
+  const drawn = await page.evaluate(() => [...window.__e2e.words('ならない'), ...window.__e2e.words('なりませんでした')].map((w) => w.closest('.hl-chunk')?.dataset.level ?? null));
+  assert.deepEqual(drawn, ['0', '0'], 'both forms are drawn with the level picked');
 }
 
 export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {

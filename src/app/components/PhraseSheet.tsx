@@ -32,6 +32,7 @@ import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
 import { patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
+import { isSavedPattern } from '../../phrases/chunks';
 
 /** What the panel says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -283,9 +284,14 @@ function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {
   return { language: lang, id: phraseId(words), text: phraseText(phrase.words), words, translation: null, sentence: null, book: null, level: 0, saved: '' };
 }
 
-/** The grammar pattern a phrase of the page is the words of (grammar-patterns.ts), once its language's patterns have arrived. */
+/**
+ * The grammar pattern a phrase of the page is the words of (grammar-patterns.ts), once its language's patterns have
+ * arrived: the one asked for, or the one saved that a chunk on the page shows (chunks.ts).
+ */
 function grammarOf(phrase: Phrase, lang: string): GrammarPattern | null {
-  return phrase.grammar ? patternNamed(lang, phrase.grammar) : null;
+  if (phrase.grammar) return patternNamed(lang, phrase.grammar);
+  const saved = phrase.saved ?? (phrase.savedId ? phraseStore.get(lang, phrase.savedId) : undefined);
+  return saved && isSavedPattern(saved) ? patternNamed(lang, saved.text) : null;
 }
 
 /** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
