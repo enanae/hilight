@@ -1,0 +1,25 @@
+# Spanish grammar patterns: verb phrases with an infinitive or a gerund (perífrasis verbales), see
+# src/phrases/grammar-patterns.ts. The list follows English Wiktionary's entries (ir a, tener que, acabar de, volver a,
+# dejar de, estar a punto de; CC BY-SA 4.0) and the common ones of beginner textbooks, in plain English.
+# @INF is an infinitive, with the pronouns it may take (decírselo); @GER a gerund (diciéndolo).
+@INF	-ar|-arse|-arme|-arte|-arlo|-arla|-arle|-arlos|-arlas|-arles|-arnos|-aros|-árselo|-ársela|-árselos|-árselas|-ármelo|-ármela|-ártelo|-ártela|-árnoslo|-er|-erse|-erme|-erte|-erlo|-erla|-erle|-erlos|-erlas|-erles|-ernos|-eros|-érselo|-érsela|-érselos|-érselas|-érmelo|-érmela|-értelo|-értela|-érnoslo|-ir|-irse|-irme|-irte|-irlo|-irla|-irle|-irlos|-irlas|-irles|-irnos|-iros|-írselo|-írsela|-írselos|-írselas|-írmelo|-írmela|-írtelo|-írtela|-írnoslo|-ír|ir|irse
+@GER	-ando|-ándose|-ándome|-ándote|-ándolo|-ándola|-ándole|-ándolos|-ándolas|-ándoles|-ándonos|-ándoos|-ándoselo|-ándosela|-ándoselos|-ándoselas|-ándomelo|-ándomela|-ándotelo|-ándotela|-ándonoslo|-iendo|-iéndose|-iéndome|-iéndote|-iéndolo|-iéndola|-iéndole|-iéndolos|-iéndolas|-iéndoles|-iéndonos|-iéndoos|-iéndoselo|-iéndosela|-iéndoselos|-iéndoselas|-iéndomelo|-iéndomela|-iéndotelo|-iéndotela|-iéndonoslo|-yendo|-yéndose|-yéndome|-yéndote|-yéndolo|-yéndola|-yéndole|-yéndolos|-yéndolas|-yéndoles|-yéndonos|-yéndoos|-yéndoselo|-yéndosela|-yéndoselos|-yéndoselas|-yéndomelo|-yéndomela|-yéndotelo|-yéndotela|-yéndonoslo
+estar a punto de + infinitive	be about to	=estar a punto de @INF
+ir a + infinitive	be going to	voy|vas|va|vamos|vais|van|iba|ibas|íbamos|ibais|iban|vaya|vayas|vayamos|vayáis|vayan|ir|yendo a @INF
+tener que + infinitive	have to, must	=tener que @INF
+hay que + infinitive	one has to, it is necessary to	=haber que @INF
+acabar de + infinitive	have just (done)	=acabar de @INF
+volver a + infinitive	(do) again	=volver a @INF
+dejar de + infinitive	stop (doing)	=dejar de @INF
+empezar a + infinitive	start to, begin to	=empezar|=comenzar a @INF
+ponerse a + infinitive	start to, set about	se|me|te|nos|os =poner a @INF
+echar a + infinitive	suddenly start to	=echar a @INF
+llegar a + infinitive	manage to, get to, come to	=llegar a @INF
+tratar de + infinitive	try to	=tratar de @INF
+deber de + infinitive	must (be), probably	=deber de @INF
+haber de + infinitive	have to, be to	=haber de @INF
+soler + infinitive	usually (do), tend to	=soler @INF
+estar + gerund	be (doing)	=estar @GER
+seguir + gerund	keep (doing), still (be doing)	=seguir|=continuar @GER
+ir + gerund	gradually (do), go on (doing)	=ir @GER
+llevar + time + gerund	have been (doing) for	=llevar …3 @GER
