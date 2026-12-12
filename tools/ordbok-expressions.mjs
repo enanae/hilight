@@ -62,5 +62,46 @@ const walk = (node) => {
   }
 };
 for (const article of Object.values(articles)) walk(article.body ?? {});
+const fixed = Object.keys(expressions).length;
+
+/**
+ * Constructions: a definition's short examples that show what the word takes, with "noe" or "noen" for what may stand
+ * there ("lengte etter noe", "få lov til noe", "gi noen lov til å gjøre noe"). The dictionary gives them as examples,
+ * not as expressions, yet they are how the word is used with its preposition (Ane, 11 Dec: "fikk ikke lov til å gå"
+ * read lov as "law", "lengtet etter" had no outline). Each is explained by its definition's explanations, and
+ * tools/translate-glosses.mjs --expressions translates the construction itself where it can.
+ */
+const PLACEHOLDER = /(?:^|\s)(?:noe|noen|ens)(?:\s|$)/u;
+const MOST_WORDS = 6;
+/** Norwegian prepositions, as counted in real text (src/text/grammar/nb.txt). */
+const PREPOSITIONS = new Set((readFileSync('src/text/grammar/nb.txt', 'utf8').split('\n').find((line) => line.startsWith('prepositions:')) ?? '').slice('prepositions:'.length).trim().split(' '));
+let constructions = 0;
+for (const article of Object.values(articles)) {
+  for (const definition of allDefinitions(article.body?.definitions ?? [])) {
+    const said = explanations({ elements: (definition.elements ?? []).filter((element) => element.type_ === 'explanation') });
+    if (said.length === 0) continue;
+    for (const element of definition.elements ?? []) {
+      if (element.type_ !== 'example' || !element.quote) continue;
+      const text = filled(element.quote);
+      const words = text.split(' ');
+      if (!PLACEHOLDER.test(text) || words.length < 2 || words.length > MOST_WORDS || !/^[\p{Ll} ]+$/u.test(text)) continue;
+      // What the word takes, not a free example ("kjøpe noe til lav pris"): a preposition, and besides prepositions,
+      // seg and the placeholders at most two words ("få lov til noe").
+      const own = words.filter((word) => !PLACEHOLDER.test(word));
+      if (!own.some((word) => PREPOSITIONS.has(word))) continue;
+      if (own.filter((word) => !PREPOSITIONS.has(word) && word !== 'seg' && word !== 'å').length > 2) continue;
+      if (!(text in expressions)) {
+        expressions[text] = said;
+        constructions++;
+      }
+    }
+  }
+}
+
+/** Every definition of an article, those inside others too. */
+function allDefinitions(definitions) {
+  return definitions.flatMap((definition) => [definition, ...allDefinitions((definition.elements ?? []).filter((element) => element.type_ === 'definition'))]);
+}
+
 process.stdout.write(JSON.stringify(expressions));
-console.error(`${Object.keys(expressions).length} expressions`);
+console.error(`${fixed} expressions, ${constructions} constructions`);

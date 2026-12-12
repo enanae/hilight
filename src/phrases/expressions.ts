@@ -97,7 +97,18 @@ export interface ExpressionAt {
   /** Indexes of the printed words it starts and ends in. */
   first: number;
   last: number;
+  /** The printed words it takes, from first to last, as they stand ("fikk ikke lov til å gå"). */
+  printed: string;
+  /**
+   * Set when the definition is a machine translation of another dictionary's explanation (Bokmålsordboka's, written
+   * "~ " before it in the file): the expression's own part of its sentence's translation is better where there is one
+   * (expression-meaning.ts).
+   */
+  machine?: true;
 }
+
+/** How a machine-translated definition starts in an expressions file. */
+export const MACHINE = '~ ';
 
 /** The expressions by their first word, for finding those that start at a word. Built once per file. */
 const byFirstWord = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly string[]>>();
@@ -227,8 +238,19 @@ export function expressionAt(
       if (ownWords.length === 2 && part.word !== pattern[0] && grammarLists(language).has('personal', ownWords[1]!)) continue;
       const own = found.own.length;
       if (best && own <= best.own) continue;
-      const definition = expressions.get(text)!;
-      best = { text: shown(text), definition: found.negated ? `(not) ${definition}` : definition, first: part.from, last: parts[found.end]!.from, own };
+      const written = expressions.get(text)!;
+      const machine = written.startsWith(MACHINE);
+      const definition = machine ? written.slice(MACHINE.length) : written;
+      const last = parts[found.end]!.from;
+      best = {
+        text: shown(text),
+        definition: found.negated ? `(not) ${definition}` : definition,
+        first: part.from,
+        last,
+        printed: words.slice(part.from, last + 1).join(' '),
+        ...(machine ? { machine: true as const } : {}),
+        own,
+      };
     }
   }
   if (!best) return null;

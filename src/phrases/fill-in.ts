@@ -7,7 +7,7 @@
  * a translation possible); one that could not reach the dictionary is tried when the device is back online.
  */
 import { targetLanguage, translate } from '../translate/translator';
-import { cutShort, phraseInSentence, translatePhrase } from './translate-phrase';
+import { cutShort, partOf, phraseInSentence, translatePhrase } from './translate-phrase';
 import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
@@ -77,10 +77,14 @@ async function translateAgainInSentence(language: string): Promise<void> {
   const to = targetLanguage(language);
   // A translation read off its sentence but cut short ("Snagged his" for "negó con la cabeza", Ane 10 Dec 2026) is
   // translated alone again, as it was before.
-  for (const row of phraseStore.list(language).filter((r) => r.inSentence && r.translation && cutShort(r.translation, to))) {
+  // So is one that says only part of what the phrase alone says ("out" for "kommer ut", Ane 11 Dec 2026).
+  // Only a translation of fewer words than the phrase can be such a part, so only those are translated again.
+  const fewer = (row: { text: string; translation?: string | null }) => (row.translation ?? '').split(/\s+/u).length < row.text.split(/\s+/u).length;
+  for (const row of phraseStore.list(language).filter((r) => r.inSentence && r.translation && (cutShort(r.translation, to) || fewer(r)))) {
     const alone = await translate(row.text, language, to).catch(() => null);
     const now = phraseStore.get(language, row.id);
     if (!alone || !now || now.translation !== row.translation || cutShort(alone, to)) continue;
+    if (!cutShort(row.translation!, to) && !partOf(row.translation!, alone)) continue;
     await phraseStore.put({ ...now, translation: alone });
   }
   const waiting = phraseStore.list(language).filter((row) => row.translation && !row.inSentence && row.sentence);

@@ -29,6 +29,7 @@ import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phr
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
+import { expressionForSentence } from './expression-meaning';
 
 /** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */
 export interface WordInSentence {
@@ -111,20 +112,36 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
   if (!around) return entry;
+  // Inside a fixed expression the word means the expression's meaning ("a través del vidrio": a través de, across).
+  // Found before the translation is waited for: a card waits only so long for that (Practice's FIT_WAIT_MS), and the
+  // expression was lost whenever the translation came later (Ane, 11 Dec: "lette etter" asked "after").
+  await loadExpressions(lang);
+  const expression = expressionInSentence(sentence!, around.word, lang, matches);
+  if (expression) return withExpressionFirst(entry, await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expression));
   const [translations, pronominal] = await Promise.all([
     translateAround(around, lang).catch(() => null),
     printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
-    loadExpressions(lang),
   ]);
-  // Inside a fixed expression the word means the expression's meaning ("a través del vidrio": a través de, across).
-  const expression = sentence ? expressionInSentence(sentence, around.word, lang, matches) : null;
-  if (expression) return withExpressionFirst(entry, expression);
   return entryFittingSentence(entryWithPronominal(entry, pronominal, translations), translations, classAfterPronoun(around, lang, entry));
 }
 
+/**
+ * How long a card waits for its sentence's translation to say what a machine-defined expression means there, before
+ * it takes the expression's own definition: less than Practice waits for the whole fit (FIT_WAIT_MS), so that the
+ * expression is never lost to that wait.
+ */
+const EXPRESSION_WAIT_MS = 900;
+
+/** The promise's value, or `otherwise` once `ms` have passed. */
+function within<T>(ms: number, promise: Promise<T>, otherwise: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => (timer = setTimeout(() => resolve(otherwise), ms)));
+  return Promise.race([promise.catch(() => otherwise), late]).finally(() => clearTimeout(timer));
+}
+
 /** The entry with the expression's meaning first among the word's own, named with the expression: "a través de: across". */
-function withExpressionFirst(entry: DictionaryEntry, expression: ExpressionAt): DictionaryEntry {
-  return { ...entry, definitions: [{ partOfSpeech: '', text: `${expression.text}: ${expression.definition}` }, ...entry.definitions] };
+export function withExpressionFirst(entry: DictionaryEntry, expression: ExpressionAt): DictionaryEntry {
+  return { ...entry, definitions: [{ partOfSpeech: '', text: `${expression.text}: ${expression.definition}`, expression: expression.text }, ...entry.definitions] };
 }
 
 /**
@@ -225,7 +242,9 @@ function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEn
  * the word panel's Here does. The entry itself when no pick is kept or the pick is none of its senses.
  */
 export function entryWithPick(entry: DictionaryEntry, picked: string | null): DictionaryEntry {
-  if (picked === null) return entry;
+  // A sense picked for the word alone says nothing about it inside an expression: "om" picked as "about" is still
+  // "be om: to ask for" in "det du ba meg om" (Ane, 11 Dec).
+  if (picked === null || entry.definitions[0]?.expression !== undefined) return entry;
   const senses = [...entry.definitions.filter((d) => !d.formOf), ...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf)];
   const first = senses.find((d) => d.text === picked);
   return first && first !== senses[0] ? withSenseFirst(entry, first) : entry;
