@@ -24,7 +24,7 @@ function tablesOf(language: string): Promise<ParadigmTable | null> {
 const tables: Record<string, ParadigmTable> = {};
 
 beforeAll(async () => {
-  for (const language of ['es', 'fr', 'de']) tables[language] = (await tablesOf(language))!;
+  for (const language of ['es', 'fr', 'de', 'nb']) tables[language] = (await tablesOf(language))!;
 });
 
 afterEach(() => {
@@ -52,6 +52,12 @@ describe('the form a gap asks for', () => {
     expect(hint('es', 'tener', 'teniendo')).toBe('gerund');
     expect(hint('es', 'bueno', 'buenas')).toBe('feminine plural');
     expect(hint('es', 'casa', 'casas')).toBe('plural');
+  });
+
+  it('names a form listed by name as the form, not as a person (Norwegian: past, comparative)', () => {
+    expect(hint('nb', 'gå', 'gikk')).toBe('past');
+    expect(hint('nb', 'stor', 'større')).toBe('comparative');
+    expect(hint('nb', 'hus', 'husene')).toBe('plural definite');
   });
 });
 

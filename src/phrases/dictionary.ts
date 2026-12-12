@@ -11,6 +11,7 @@ import { lookupExact } from '../dictionary/lookup';
 import type { DictionaryEntry } from '../types';
 import type { PhraseDefinition } from './db';
 import { forms } from './forms';
+import { expressionAt, loadExpressions } from './expressions';
 
 /**
  * What a language's phrases are listed under in a dictionary: a verb in its dictionary form, without the subject
@@ -274,13 +275,39 @@ async function find(language: string, printed: string, words: readonly string[])
     (word) => [...new Set([forms.formOf(language, word), ...forms.candidates(language, word)])],
   );
   const result = await lookupExact(language, candidates).catch(() => null);
-  if (!result) return { kind: 'offline' };
-  if (!result.ok) return result.reason === 'not-found' ? { kind: 'missing' } : { kind: 'offline' };
-  const text = firstDefinition(result.entry);
-  if (!text) return { kind: 'missing' };
+  const text = result?.ok ? firstDefinition(result.entry) : null;
+  if (!result?.ok || !text) {
+    // Wiktionary lacks most fixed expressions in a form of their own ("gikk seg vill"); the language's list of them
+    // has their definition ("gå seg vill": get lost), and is on this device, so it answers offline too.
+    const expression = await wholeExpression(language, printed, words);
+    if (expression) return { kind: 'found', definition: expression };
+    if (!result || (!result.ok && result.reason !== 'not-found')) return { kind: 'offline' };
+    return { kind: 'missing' };
+  }
   // Headed by the entry's form only when it is not the phrase as printed ("echar de menos" for "echo de menos").
   const head = result.entry.word.toLocaleLowerCase(language) === candidates[0] ? null : result.entry.word;
   return { kind: 'found', definition: { text, from: 'dictionary', ...(head && { head }) } };
+}
+
+/**
+ * The fixed expression the phrase is, in any of its forms (expressions.ts: "gikk seg vill" is "gå seg vill"), as a
+ * dictionary definition headed by the expression; null unless one expression takes every word of the phrase. A
+ * machine-translated definition is not a dictionary's, so it does not count.
+ */
+async function wholeExpression(language: string, printed: string, saved: readonly string[]): Promise<PhraseDefinition | null> {
+  const expressions = await loadExpressions(language);
+  if (expressions.size === 0) return null;
+  const words = printed.split(/\s+/u).filter(Boolean);
+  // Each printed word's dictionary forms, with the form it was saved under (gikk: gå).
+  const savedAs = new Map(words.map((word, i) => [word.toLocaleLowerCase(language), saved[i]]));
+  const formsOf = (word: string) => {
+    const as = savedAs.get(word);
+    return [...new Set([...forms.candidates(language, word), ...(as ? [as] : [])])];
+  };
+  const found = expressionAt(words, 0, language, expressions, formsOf);
+  if (!found || found.machine || found.first !== 0 || found.last !== words.length - 1) return null;
+  const same = found.text.toLocaleLowerCase(language) === printed.toLocaleLowerCase(language);
+  return { text: found.definition, from: 'dictionary', ...(!same && { head: found.text }) };
 }
 
 /** Forget this session's answers, for tests. */

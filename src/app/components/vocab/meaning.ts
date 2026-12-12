@@ -9,6 +9,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
+import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickedSense } from '../../sense-picks';
@@ -198,7 +199,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
         // A panel closed meanwhile is inert: its rows are no longer read, whatever the observer last said.
         if (stale || !visible || row.current?.closest('[inert]') || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
         rowLookupsSpent++;
-        const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
+        const looked = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
+        const found = looked && withCompoundEntry(word, looked);
         if (stale || !found) return;
         seen?.disconnect();
         if (found.ok) setGloss(shortGloss(found.entry, picked, rank));
@@ -242,7 +244,7 @@ export function useLookup(language: string, word: string, attempt: number): Look
   useEffect(() => {
     const controller = new AbortController();
     if (attempt > 0) setResult(null);
-    void lookupWord(language, word, { fresh: attempt > 0, signal: controller.signal }).then((found) => controller.signal.aborted || setResult(found));
+    void lookupWord(language, word, { fresh: attempt > 0, signal: controller.signal }).then((found) => controller.signal.aborted || setResult(withCompoundEntry(word, found)));
     return () => controller.abort();
   }, [language, word, attempt]);
   return result;
