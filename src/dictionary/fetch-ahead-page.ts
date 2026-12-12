@@ -14,7 +14,7 @@ import { forms } from '../phrases/forms';
 import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, onForegroundLookups } from './definition-memory';
-import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
+import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAheadConditions, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
 import { isLookupCached, peekLookup } from './cached-lookup';
 import type { DictionaryEntry } from '../types';
@@ -128,8 +128,35 @@ export function textBefore(element: Node, chars = 8): string {
   return text;
 }
 
+/** What the setting, the connection and the tab say about looking words up before they are asked for. */
+function deviceConditions(): Omit<FetchAheadConditions, 'foreground'> {
+  const info = connection();
+  const browserOnline = navigator.onLine !== false;
+  return {
+    // The site can turn fetch-ahead off for everyone (remote-switches.ts).
+    allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),
+    saveData: info?.saveData === true,
+    // A failed request says offline even where the browser says online; after a while one try is allowed again.
+    online: isOnline() || (browserOnline && Date.now() - lastConnectionFailure() >= PROBE_AFTER_MS),
+    hidden: document.visibilityState === 'hidden',
+  };
+}
+
+/** Whether words may be looked up before the reader asks for them now: the setting allows it on this connection, data saver is off, the device is online and the tab is shown. */
+export function mayLookAhead(): boolean {
+  const c = deviceConditions();
+  return c.allowed && !c.saveData && c.online && !c.hidden;
+}
+
+/** How the page prints a word span, for its lookup (as the panel asks for it): nothing for a span with a lookup form of its own. */
+export function printedAt(span: HTMLElement): PrintedWord | null {
+  if (span.dataset.lookup) return null;
+  return { text: span.textContent ?? '', opening: opensSentence(textBefore(span)) };
+}
+
 /** A word together with its language, as the scheduler's key. */
-const keyOf = (language: string, word: string) => `${language}\n${word}`;
+export const fetchAheadKey = (language: string, word: string) => `${language}\n${word}`;
+const keyOf = fetchAheadKey;
 const split = (key: string) => {
   const at = key.indexOf('\n');
   return { language: key.slice(0, at), word: key.slice(at + 1) };
@@ -179,19 +206,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       rememberMissed(key);
       return 'missing';
     },
-    conditions: () => {
-      const info = connection();
-      const browserOnline = navigator.onLine !== false;
-      return {
-        // The site can turn fetch-ahead off for everyone (remote-switches.ts).
-        allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),
-        saveData: info?.saveData === true,
-        // A failed request says offline even where the browser says online; after a while one try is allowed again.
-        online: isOnline() || (browserOnline && Date.now() - lastConnectionFailure() >= PROBE_AFTER_MS),
-        hidden: document.visibilityState === 'hidden',
-        foreground: foregroundLookups() > 0,
-      };
-    },
+    conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 }),
   });
 
   const moved = () => {

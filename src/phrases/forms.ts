@@ -40,7 +40,8 @@
  * stored on a word's dictionary form, and formsOf() names the printed forms
  * that show it.
  */
-import { onRemembered } from '../dictionary/definition-memory';
+import { foregroundLookups, onRemembered } from '../dictionary/definition-memory';
+import { whenReaderPauses } from '../reader-pause';
 import { formTable, formTableSettled, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
@@ -491,5 +492,9 @@ export function mergeReadings(restored: Record<string, Record<string, string>>):
 
 onRemembered((language, word, entry) => {
   // An inflected form's lemma is kept (the lemma cache holds the same answer, see lemmaOf in wiktionary.ts).
-  forms.learn(language, word, entryForm(word, entry), entry.lemma !== undefined && entry.word === word);
+  const learn = () => forms.learn(language, word, entryForm(word, entry), entry.lemma !== undefined && entry.word === word);
+  // An answer nobody is waiting for (a word looked up ahead) is learnt in a pause between the reader's presses: it
+  // may show many words of the page at a new level, and a press then would wait for it (see reader-pause.ts).
+  if (foregroundLookups() > 0) learn();
+  else whenReaderPauses(learn);
 });

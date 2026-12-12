@@ -37,6 +37,7 @@ import { placeOf, spanAt } from './word-place';
 import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
 import { canAnimate, motionMs } from '../motion';
+import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -90,6 +91,25 @@ window.addEventListener(
   },
   true,
 );
+
+/** How long after the definition shows the next words are looked up: the panel's drawing goes first. */
+const NEXT_WORDS_AFTER_MS = 150;
+// Once the word in the panel has its definition, the next words are looked up while it is read (next-words-ahead.ts):
+// after it, so that they never hold up its own lookup, and once the panel is drawn.
+effect(() => {
+  const shown = definition.value;
+  if (!shown) {
+    forgetNextWords();
+    return;
+  }
+  if (!shown.result) return;
+  const lang = language.peek();
+  const includeKnown = stopAtKnown.peek();
+  setTimeout(() => {
+    const from = definition.peek() === shown ? focusedWord() : null;
+    if (from) lookUpNextWords(from, lang, includeKnown);
+  }, NEXT_WORDS_AFTER_MS);
+});
 
 /** The level given last in this session, for Space ("the same again"). */
 let lastLevel: Level | null = null;
