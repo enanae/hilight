@@ -43,6 +43,7 @@ import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab,
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
 import { expressionHere } from '../expression-here';
+import { useExpressionForSentence } from '../expression-meaning';
 import { isPreposition, prepositionRange } from '../preposition-senses';
 import type { ExpressionAt } from '../../phrases/expressions';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -891,7 +892,9 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
   const senses = [...phrase, ...own];
   const picked = pickedSense(lang, popup.word);
-  if (phrase.length > 0 && (picked === null || picked === phrase[0]!.text)) return { senses, here: 0, chosen: true };
+  // Inside an expression the expression's meaning comes first, whatever sense was picked for the word alone (Ane, 11
+  // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
+  if (phrase.length > 0) return { senses, here: 0, chosen: true };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   if (fitted >= 0) return { senses, here: fitted, chosen: true };
   const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
@@ -944,7 +947,8 @@ function WordPanelBody(props: {
   // Without the translation on this device, the next chapter end offers it once (translation-invite.ts).
   useEffect(() => void wordLookedUp(lang), [lang, popup.word]);
   usePronominalLookup(around, lang, entry);
-  const expression = popup.printed === undefined ? expressionHere(span, lang) : null;
+  // A machine-translated expression definition gives way to how the sentence's translation reads the expression.
+  const expression = useExpressionForSentence(popup.printed === undefined ? expressionHere(span, lang) : null, around?.sentence ?? null, lang);
   const { senses, here, chosen: senseChosen } = panelSenses(popup, result, around, expression);
   // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
   // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning

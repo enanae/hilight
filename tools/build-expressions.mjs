@@ -17,8 +17,16 @@ import { createInterface } from 'node:readline';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const language = process.argv[2];
-/** `--more <file.json>`: expressions from another dictionary, { "se seg for": ["look where one is going"] } (see below). */
-const moreFile = process.argv.includes('--more') ? process.argv[process.argv.indexOf('--more') + 1] : null;
+/**
+ * `--more <file.json>`, as often as wanted: expressions from other sources, { "se seg for": ["look where one is going"] }
+ * (see below). Where two give the same expression, the one given first wins.
+ */
+const moreFiles = process.argv.flatMap((arg, i) => (process.argv[i - 1] === '--more' ? [{ file: arg, machine: false }] : process.argv[i - 1] === '--machine' ? [{ file: arg, machine: true }] : []));
+/**
+ * `--machine <file.json>` is as `--more`, for definitions a machine translated (tools/translate-glosses.mjs): they are
+ * written with "~ " before them, so that the app prefers the expression's part of its sentence's translation where it
+ * has one (src/app/expression-meaning.ts).
+ */
 if (!language) throw new Error('Give the language code, e.g. es');
 
 /** Grammar words of each language: an expression of these alone is left out (see above). */
@@ -180,13 +188,17 @@ for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) 
  * grammar word or "seg" among them, unless the expression is in a word class that works as one word.
  */
 function* moreExpressions() {
-  if (!moreFile) return;
   const PLACEHOLDER = new Set(['noe', 'noen', 'ens']);
   const prepositions = grammarListOf('prepositions');
-  for (const [written, glosses] of Object.entries(JSON.parse(readFileSync(moreFile, 'utf8')))) {
-    const definition = glosses.slice(0, MAX_DEFINITIONS).join('; ');
-    const shown = definition.length <= MAX_DEFINITION ? definition : glosses[0];
-    if (!shown || shown.length > MAX_DEFINITION) continue;
+  const entries = moreFiles.flatMap(({ file, machine }) => Object.entries(JSON.parse(readFileSync(file, 'utf8'))).map(([written, glosses]) => [written, glosses, machine]));
+  for (const [written, glosses, machine] of entries) {
+    // What a construction takes is said by its "*", not again in its definition: "få lov til noe" is "be allowed to",
+    // not "be allowed to something".
+    const takes = /\s(?:noe|noen)$/u.test(written);
+    const definition = glosses.slice(0, MAX_DEFINITIONS).map((gloss) => (takes ? gloss.replace(/\s+(?:something|someone|somebody|anything|anyone)$/u, '') : gloss)).join('; ');
+    const short = definition.length <= MAX_DEFINITION ? definition : glosses[0];
+    if (!short || short.length > MAX_DEFINITION) continue;
+    const shown = machine ? `~ ${short}` : short;
     for (const variant of alternatives(written)) {
       const words = variant.split(' ').map((word) => (PLACEHOLDER.has(word) ? '*' : word));
       while (words[0] === '*') words.shift();
@@ -204,6 +216,9 @@ function* moreExpressions() {
       if (own.every((word) => grammar.has(word)) || leftOut.has(words.join(' '))) continue;
       if (!own.some((word) => grammar.has(word) || word === 'seg') && !words.includes('*')) continue;
       yield [words.join(' '), shown];
+      // What a preposition takes may stand before it, the preposition last in its clause: "det hun lengtet etter",
+      // "det du ba meg om". So "lengte etter *" is also "lengte etter #".
+      if (words.at(-1) === '*' && prepositions.has(words.at(-2)) && own.length >= 2) yield [[...words.slice(0, -1), '#'].join(' '), shown];
     }
   }
 }

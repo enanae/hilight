@@ -90,4 +90,9 @@ Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, i
    explanations were machine-translated into English on this computer with the Bergamot nb-en model
    (tools/ordbok-expressions.mjs, tools/translate-glosses.mjs), and words like "noen" and "ens" became places where any
    words may stand. Where Wiktionary has the same expression, its definition is used instead. "være lei seg" was
-   written for HiLight.
+   written for HiLight. Bokmålsordboka's short examples of what a word takes ("lengte etter noe", "få lov til noe")
+   are kept as expressions too. A machine-translated definition is marked in the file with "~ ".
+   Verbs and adjectives with the preposition they take ("lete etter", look for) come from English Wiktionary's senses
+   that name it ("to look (etter / for)", CC BY-SA 4.0, as above) and from counts in the Norwegian Universal
+   Dependencies treebank (UD_Norwegian-Bokmaal, CC BY-SA 4.0), machine-translated as above
+   (tools/verb-prepositions.mjs).

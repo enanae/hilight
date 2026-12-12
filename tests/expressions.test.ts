@@ -7,7 +7,7 @@ const spanish = parseExpressions('a través de\tacross\nsin embargo\thowever\nde
 describe('the expression a word is read inside', () => {
   it('is the longest that holds it, a word joined with an article counting as its two words', () => {
     const words = ['murmuró', 'Harry', 'a', 'través', 'del', 'vidrio'];
-    expect(expressionAt(words, 3, 'es', spanish)).toEqual({ text: 'a través de', definition: 'across', first: 2, last: 4 });
+    expect(expressionAt(words, 3, 'es', spanish)).toEqual({ text: 'a través de', definition: 'across', first: 2, last: 4, printed: 'a través del' });
     expect(expressionAt(words, 4, 'es', spanish)?.text).toBe('a través de');
     expect(expressionAt(words, 5, 'es', spanish)).toBeNull();
   });
@@ -85,5 +85,13 @@ describe('Norwegian expressions in any form of their first word (Ane, 11 Dec 202
   it('does not in Spanish, where a verb and the word after it are mostly their own words', () => {
     const spanish = new Map([['ir de', 'to be about']]);
     expect(expressionAt(['se', 'fue', 'de', 'su', 'casa'], 1, 'es', spanish, () => 'ir')).toBeNull();
+  });
+
+  it('says when its definition is a machine translation, and which printed words it takes', () => {
+    const norwegian = parseExpressions('få lov til *\t~ be allowed to\nlete etter #\t~ look for\n');
+    const allowed = expressionAt(['Men', 'de', 'fikk', 'ikke', 'lov', 'til', 'å', 'gå'], 4, 'nb', norwegian, (word) => (word === 'fikk' ? ['få'] : [word]));
+    expect(allowed).toMatchObject({ text: 'få lov til', definition: '(not) be allowed to', machine: true, printed: 'fikk ikke lov til' });
+    const lookedFor = expressionAt(['det', 'hun', 'lette', 'etter'], 3, 'nb', norwegian, (word) => (word === 'lette' ? ['lette', 'lete'] : [word]));
+    expect(lookedFor?.definition).toBe('look for');
   });
 });

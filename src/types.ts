@@ -161,6 +161,11 @@ export interface Definition {
    * of the adjective bajo, "low", and of the verb bajar, "to go down"). Absent in entries stored before 10 Dec 2026.
    */
   of?: string;
+  /**
+   * Set on the line a sentence's fixed expression gives the word there ("ba meg om": be om, to ask for): the expression.
+   * Only in entries fitted to a sentence, never stored.
+   */
+  expression?: string;
 }
 
 export interface DictionaryEntry {
