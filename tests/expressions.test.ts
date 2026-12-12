@@ -17,7 +17,7 @@ describe('the expression a word is read inside', () => {
     const { loadGrammarLists } = await import('../src/text/grammar-lists');
     await Promise.all(['es', 'fr', 'de'].map(loadGrammarLists));
     const es = parseExpressions('al principio\tat first\nal menos\tat least\n');
-    expect(expressionAt(['Al', 'principio', 'fueron'], 1, 'es', es)).toEqual({ text: 'al principio', definition: 'at first', first: 0, last: 1 });
+    expect(expressionAt(['Al', 'principio', 'fueron'], 1, 'es', es)).toEqual({ text: 'al principio', printed: 'Al principio', definition: 'at first', first: 0, last: 1 });
     expect(expressionAt(['Al', 'principio', 'fueron'], 0, 'es', es)?.text).toBe('al principio');
     expect(expressionAt(['el', 'principio'], 1, 'es', es)).toBeNull();
     expect(expressionAt(['au', 'moins'], 1, 'fr', parseExpressions('au moins\tat least\n'))?.text).toBe('au moins');
