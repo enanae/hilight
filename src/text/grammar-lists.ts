@@ -22,7 +22,10 @@ export type GrammarList =
   | 'personal'
   | 'common'
   | 'reflexive'
-  | 'negation';
+  | 'negation'
+  | 'bare-infinitive'
+  | 'subject'
+  | 'conjunctions';
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;

@@ -15,7 +15,7 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
     expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');
-    expect(classFromWordBefore('Han ', 'nb')).toBeUndefined();
+    expect(classFromWordBefore('Han ', 'nb')).toBe('verb');
   });
 
   it('after an article and a word the tables of forms give as an adjective (Norwegian, from counted text)', async () => {
@@ -57,5 +57,13 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     const translations = { whole: 'Ten years earlier, there were a lot of portraits of what looked like a big pink ball.', own: ['lot'], to: 'en' };
     expect(fittingSense(senses, translations)).toBe(4);
     expect(fittingSense(senses, translations, 'noun')).toBe(0);
+  });
+});
+
+describe('a word after a subject pronoun that starts its clause is a verb (Norwegian walk, 11 Dec)', () => {
+  it('at the sentence start, after punctuation or a conjunction, not after the verb', () => {
+    expect(classFromWordBefore('Hun ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Det regner, og jeg ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('«Nei», sa han ', 'nb')).toBeUndefined();
   });
 });

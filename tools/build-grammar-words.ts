@@ -23,6 +23,12 @@
  *   (src/phrases/expressions.ts).
  * - negation: the words that say "not" ("ikke", "no", "nicht"), which may stand inside an expression ("så seg ikke for").
  * - common: the commonest nouns, verbs and adjectives, by dictionary form.
+ * - subject: personal pronouns used as a subject at least 60% of the time ("jeg", "hun"): at a clause's start, the
+ *   word after one is a verb ("Hun lytter", she listens, not "a listener") (src/text/degree-words.ts).
+ * - conjunctions: words that join clauses ("og", "men", "fordi"), after which a clause starts.
+ * - bare-infinitive: verbs, by dictionary form, that most often have an infinitive after them with no infinitive
+ *   marker ("la", let: "la meg gå"). A spelling that is a form of such a verb and of another ("la": la, or the past of
+ *   legge) is read as that verb only with an infinitive after it ("de la en plan" is legge) (src/app/frame-lemma.ts).
  *
  *   TOOL=build-grammar-words npx rolldown -c tools/rolldown-tool.config.mjs
  *   node tools/ud-fetch.mjs | while read -r line; do node /tmp/build-grammar-words.mjs $line; done
@@ -109,6 +115,8 @@ const ADD: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>
 
 /** Minimum uses of a word for any list. */
 const MIN = 5;
+/** Uses a verb needs before what follows it says anything. */
+const MIN_VERB_USES = 10;
 /** Minimum uses for a rule word (articles, degree words, infinitive markers): a rule should rest on many cases. */
 const MIN_RULE = 20;
 
@@ -135,6 +143,11 @@ function build(language: string, files: readonly string[]): Lists {
   const reflexive = new Map<string, number>();
   const otherPersons = new Map<string, number>();
   const negation = new Map<string, number>();
+  /** Verbs by dictionary form: how often, and how often a bare infinitive follows ("la meg gå", let me go). */
+  const verbUses = new Map<string, number>();
+  /** Personal pronouns as a subject ("jeg", "hun"): how often. */
+  const subjectPronoun = new Map<string, number>();
+  const bareInfinitive = new Map<string, number>();
   /** Each first- or second-person object pronoun's person and number ("Number=Sing|Person=1"), and the subject pronouns by theirs. */
   const personOf = new Map<string, string>();
   const subjects = new Map<string, Map<string, number>>();
@@ -164,6 +177,18 @@ function build(language: string, files: readonly string[]): Lists {
         add(forms, form);
       }
       if (/Polarity=Neg/u.test(token.feats) && (token.upos === 'PART' || token.upos === 'ADV')) add(negation, form);
+      if (isPersonalPronoun(token) && /Case=Nom/u.test(token.feats)) add(subjectPronoun, form);
+      if (token.upos === 'VERB' && !token.foreign) {
+        add(verbUses, token.lemma);
+        // An infinitive within the next three words, with no infinitive marker, punctuation or conjunction before it.
+        for (const later of sentence.slice(i + 1, i + 4)) {
+          if (later.upos === 'PUNCT' || later.upos === 'SCONJ' || later.upos === 'CCONJ' || later.upos === 'PART') break;
+          if ((later.upos === 'VERB' || later.upos === 'AUX') && /VerbForm=Inf/u.test(later.feats)) {
+            add(bareInfinitive, token.lemma);
+            break;
+          }
+        }
+      }
       if (sentence[i - 1]?.foreign && sentence[i + 1]?.foreign) add(amidForeign, form);
       if (CONTENT.has(token.upos) && !/^\d/u.test(token.lemma)) add(lemmas, token.lemma);
       const next = sentence[i + 1];
@@ -235,6 +260,9 @@ function build(language: string, files: readonly string[]): Lists {
   const reflexiveForms = [...reflexive].filter(([form, n]) => n >= MIN && share(reflexive, form) >= 0.5).sort((a, b) => b[1] - a[1]).map(([form]) => form);
   const personForms = [...otherPersons].filter(([form, n]) => n >= MIN && share(otherPersons, form) >= 0.25).map(([form]) => form);
   const negationForms = [...negation].filter(([form, n]) => n >= MIN && share(negation, form) >= 0.5).map(([form]) => form);
+  const subjectForms = [...subjectPronoun].filter(([form, n]) => n >= MIN && n / (count.get(form) ?? n) >= 0.6).map(([form]) => form);
+  const conjunctions = forms.filter((form) => classShare(form, 'SCONJ', 'CCONJ') >= 0.6);
+  const bareInfinitiveVerbs = [...verbUses].filter(([lemma, n]) => n >= MIN_VERB_USES && (bareInfinitive.get(lemma) ?? 0) / n >= 0.4).map(([lemma]) => lemma);
   const common = [...lemmas].filter(([, n]) => n >= MIN).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([lemma]) => lemma);
   return {
     prepositions,
@@ -257,6 +285,9 @@ function build(language: string, files: readonly string[]): Lists {
       }),
     ],
     negation: negationForms,
+    'bare-infinitive': bareInfinitiveVerbs,
+    subject: subjectForms,
+    conjunctions,
   };
 }
 
