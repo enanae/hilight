@@ -1316,6 +1316,33 @@
     display: block;
   }
 }
+/* A finger slid along the row (level-row-slide.ts): the bubble and the press tint follow it to the cell under it
+   (.held). The cell it came down on stays :active to the browser, so while sliding only the held cell shows either.
+   The row keeps a sideways move for itself instead of letting the browser start a pan. */
+.level-band-samples .level-band-row {
+  touch-action: pan-y;
+}
+.level-band-samples .level-band-row.sliding > button:active:not(.held)::after {
+  display: none;
+}
+.level-band-samples .level-band-row > button.held:not(:disabled)::after {
+  display: block;
+}
+.level-band-samples .level-band-row.sliding > button:active:not(.held) {
+  background-image: none !important;
+}
+/* Its divider comes back while the tint is gone (the rule for dividers above). */
+.level-band-samples .level-band-row.sliding:not(.joined-column) > :is(button, .level-band-gap) + button:active:not(.held, [aria-pressed='true']):not([aria-pressed='true'] + *) {
+  background-image: linear-gradient(var(--separator), var(--separator)) !important;
+  background-position: left center !important;
+  background-size: 1px 50% !important;
+  background-repeat: no-repeat !important;
+}
+.level-band-samples .level-band-row.sliding > button.held:not(:disabled, [aria-pressed='true']) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong)) !important;
+  background-position: 0 0 !important;
+  background-size: 100% 100% !important;
+}
 .level-band-chosen {
   margin: var(--space-3) 0 0;
   color: var(--text-muted);

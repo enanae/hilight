@@ -23,7 +23,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { characterFacts, familyOf, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { characterFacts, familyOf, isAffix, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
@@ -481,9 +481,21 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
       {reading && <span class={'vb-node-reading' + ([...reading].length > 5 ? ' long' : '')}>{reading}</span>}
-      <span class="vb-node-gloss">{circleGloss(relative.g)}</span>
+      <span class="vb-node-gloss">{circleGloss(relative.g) || partsGloss(data, relative)}</span>
     </button>
   );
+}
+
+/**
+ * For a word the file has no definition of, the meanings of its parts, where each has one: "lydskrift" (phonetic
+ * writing) is "sound + writing" (Ane, 11 Dec 2026: its circle showed the word alone). Empty otherwise.
+ */
+function partsGloss(data: FamilyData, relative: Relative): string {
+  if (data.kind !== 'roots') return '';
+  const parts = (relative.p ?? []).filter((part) => !/^-.*-$/u.test(part));
+  if (parts.length < 2) return '';
+  const meanings = parts.map((part) => (isAffix(part) ? '' : circleGloss(data.words[part]?.g)));
+  return meanings.every(Boolean) ? meanings.join(' + ') : '';
 }
 
 interface MarkedWordProps {
@@ -588,6 +600,17 @@ function SharedLook({ family, data, language, centre }: { family: Family; data: 
     );
   }
   const root = family.about.root ?? family.key;
+  if (isAffix(root)) {
+    return (
+      <>
+        <p class="vb-tp-label">What the family shares</p>
+        <p class="vb-tp-shared book-lang">{root}</p>
+        <p class="vb-tp-note">
+          Words made with <b class="book-lang">{root}</b>.
+        </p>
+      </>
+    );
+  }
   return (
     <>
       <p class="vb-tp-label">What the family shares</p>

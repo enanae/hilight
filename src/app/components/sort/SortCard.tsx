@@ -16,7 +16,9 @@ import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../../sentence-help';
+import { entryFittingSentence, splitAtWord, useSentenceTranslations, withExpressionFirst, wordFromSentence, type WordInSentence } from '../../sentence-help';
+import { expressionInSentence } from '../../../phrases/expressions';
+import { useExpressionForSentence } from '../../expression-meaning';
 import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
 import type { SentenceTranslations } from '../../sense-fit';
 import { FromSentence } from '../FromSentence';
@@ -108,6 +110,8 @@ function Definition(props: { word: string; heading: string; lang: string; transl
   const [result, setResult] = useState<LookupResult | null>(null);
   const found = result?.ok ? result.entry : null;
   usePronominalLookup(around, lang, found);
+  // Inside a fixed expression the word means the expression's meaning there, first ("lette etter mat": lete etter).
+  const expression = useExpressionForSentence(around ? expressionInSentence(around.sentence, around.word, lang, (key) => standsFor(key, word, lang)) : null, around?.sentence ?? null, lang);
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
   const arrived = useArrivesAfterWait(result === null);
   const [tries, setTries] = useState(0);
@@ -124,7 +128,12 @@ function Definition(props: { word: string; heading: string; lang: string; transl
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok && hasMeanings(result.entry) ? (
-        <CardDefinitions lang={lang} entry={entryFittingSentence(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), translations, classAfterPronoun(around, lang, result.entry))} hide={[]} heading={heading} />
+        <CardDefinitions
+          lang={lang}
+          entry={expression ? withExpressionFirst(result.entry, expression) : entryFittingSentence(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), translations, classAfterPronoun(around, lang, result.entry))}
+          hide={[]}
+          heading={heading}
+        />
       ) : result.ok || result.reason === 'not-found' || wordFromSentence(translations) ? (
         <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (

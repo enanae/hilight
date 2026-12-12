@@ -23,6 +23,8 @@ import { language, levels } from '../../state';
 import { reader } from '../../actions';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
+import { useRef } from 'preact/hooks';
+import { useFollowFinger } from '../../level-row-slide';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
 /** More levels than this and the band takes two rows of three. */
@@ -97,9 +99,11 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
+  const rowRef = useRef<HTMLDivElement>(null);
+  useFollowFinger(rowRef);
   return (
     <div class="level-band level-band-samples" role="group" aria-label={label} data-mark-side={vertical ? markSide(lang) : undefined}>
-      <div class="level-band-row">
+      <div ref={rowRef} class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.
           if (level === null) return <IgnoreButton key="ignore" ignore={ignore!} keys={keys} disabled={disabled} />;

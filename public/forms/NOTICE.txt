@@ -64,11 +64,35 @@ Word types of Spanish spellings (src/dictionary/word-types/es.txt)
    Changes: only the counts of each spelling's word classes, and the words it is a form of, were used, to rank them
    (tools/build-word-types.ts). The list is shared under CC BY-SA 4.0.
 
-Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt and de)
+Usual words, word types and grammar words of Norwegian Bokmål (src/forms/usual/nb.txt, src/dictionary/word-types/nb.txt,
+src/text/grammar/nb.txt)
+   Which word a spelling such as "går" (gå, to go, far more often than "i går", yesterday) usually is, and which word
+   types a spelling is used as, were counted in the Universal Dependencies treebank UD_Norwegian-Bokmaal
+   (https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal; licence: Creative Commons Attribution-ShareAlike
+   4.0 International, https://creativecommons.org/licenses/by-sa/4.0/), converted from the Norwegian Dependency
+   Treebank of the National Library of Norway. Changes: only the counts of each spelling's dictionary forms and word
+   classes, and of the words before and after each word, were used (tools/build-usual-forms.ts,
+   tools/build-word-types.ts, tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
+
+Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de and nb)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
    taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
    Structured Data", LREC 2022). Licence: Creative Commons Attribution-ShareAlike 4.0 International,
    https://creativecommons.org/licenses/by-sa/4.0/. Changes: only expressions in lower case with a definition of their
    own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
-   is shortened to its first definition (tools/build-expressions.mjs). The lists are shared under CC BY-SA 4.0.
+   is shortened to its first definition (tools/build-expressions.mjs). For Norwegian Bokmål, short expressions given as
+   a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has
+   no entry for ("ikke lenger", "be om", "redd for") were written for HiLight. The lists are shared under CC BY-SA 4.0.
+   Norwegian Bokmål also has about 6,000 fixed expressions (such as "se seg for" and "slå til") from Bokmålsordboka
+   (https://ord.uib.no, Språkrådet and the University of Bergen), through its open data files. Licence: Creative
+   Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/. Changes: the Norwegian
+   explanations were machine-translated into English on this computer with the Bergamot nb-en model
+   (tools/ordbok-expressions.mjs, tools/translate-glosses.mjs), and words like "noen" and "ens" became places where any
+   words may stand. Where Wiktionary has the same expression, its definition is used instead. "være lei seg" was
+   written for HiLight. Bokmålsordboka's short examples of what a word takes ("lengte etter noe", "få lov til noe")
+   are kept as expressions too. A machine-translated definition is marked in the file with "~ ".
+   Verbs and adjectives with the preposition they take ("lete etter", look for) come from English Wiktionary's senses
+   that name it ("to look (etter / for)", CC BY-SA 4.0, as above) and from counts in the Norwegian Universal
+   Dependencies treebank (UD_Norwegian-Bokmaal, CC BY-SA 4.0), machine-translated as above
+   (tools/verb-prepositions.mjs).

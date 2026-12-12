@@ -131,6 +131,31 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('give Norwegian words the word real text usually means, keep one-letter words as themselves, and stop at a dictionary form reached from another spelling', () => {
+    const nb = answers('nb', ['å', 'i', 'ble', 'går', 'kan', 'håret', 'tankene', 'døra', 'spilleren', 'arbeiderne', 'helt', 'videre', 'sukker']);
+    console.log('nb usual', nb);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      // "for å drikke": the infinitive marker, not a form of the rare verb åe (Ane, 11 Dec 2026).
+      å: 'å',
+      i: 'i',
+      ble: 'bli',
+      // "Én elefant går": gå, not "i går", yesterday (Ane, 11 Dec 2026).
+      går: 'gå',
+      kan: 'kunne',
+      håret: 'hår',
+      tankene: 'tanke',
+      // døra is a form of dør (door); "dør" printed alone usually means "dies", which døra never does.
+      døra: 'dør',
+      spilleren: 'spiller',
+      arbeiderne: 'arbeider',
+      helt: 'helt',
+      videre: 'videre',
+      sukker: 'sukker',
+    });
+    // The same in Spanish: "cuentos" (stories) is cuento, though the spelling cuento alone is usually contar.
+    expect(store.formOf('es', 'cuentos')).toBe('cuento');
+  });
+
   it('leave saved words that are dictionary forms in their own right where they are at the first move', async () => {
     await putWords(
       [

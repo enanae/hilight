@@ -443,6 +443,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **No other sizes.**
 - **Weights:** 400 and 600. Filled buttons are 600.
 - **Book face per script:** see `design.md`. The book's face follows the text, wherever it is: a title, chapter name or word in the book's language on any screen (a cover, Vocabulary, Sort, a message) is drawn in its script's book face, never in a face of the device's. `--font-book` does this by itself: an element with `lang` sets it to its script's list (`book-lang-faces.css`), and without one it tries Literata, then each script's book face (font check, 10 Dec).
+- **Book words inside a line of English:** a word of the book's language inside the app's own text (a compound's parts, "voks wax + barn child"; the part or expression a definition belongs to, "krig: war"; the word a form is of, "the yo form of bajar"; "Now looked up as casa") is drawn in the book's face, and the English around it in the interface's face, so the reader can tell the two languages apart. One rule does it: anything marked `.book-lang` takes the book's face (`style.css`), and `BookPieces` (`src/app/components/BookPieces.tsx`, logic in `src/app/book-pieces.ts`) marks the book's words in such a line. Use it for any new line that names a book word (Ane, 11 Dec, on "Voksbarna").
 
 **Why:**
 - 16 sizes were in use (brand round inspector), and readers felt the clash on the word page (iPhone round).
@@ -596,6 +597,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 
 - **Word marks** take no room and differ in shape, not only colour: a line, a tint, nothing, dots. Details are in `design.md`.
 - **Any word wearing its level highlight responds to tap and hold the same way everywhere,** including inside panels and form rows. A tap means one thing (Ane's rule, PR 253).
+- **Holding a level button shows its name, and the name follows the finger** as it slides along the row, as on an iPhone's keyboard: letting go on a level picks it, letting go off the row picks nothing (Ane, 11 Dec: she could read only the first name she held). Every level row works this way (`level-row-slide.ts`).
 - **Selection** (a word in focus, or a phrase being chosen):
   - one soft ink shape hugging the words
   - round-dot handles
@@ -623,6 +625,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
   - When there is no message, nothing is drawn.
   - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end. On the phone's word panel a "word: level" message that has an Undo (a phrase taking over a saved one) is instead one wide Undo across the line's middle that names what it takes back, with × at its end: at the thumb end of a line just above the panel, Undo sat where the thumb bends into the palm (ergonomics round 3, 9 Dec, 16 of 17 readers). A level set on one word or phrase has no message at all (part 7).
   - Why above and not inside: inside the bottom line, Undo took the exact spot of ⋯, so reaching for the menu would undo 164 marks; inside the panel it pushed out the level's name (synthesis check, 7 Dec).
+  - **Its shape:** rounded like every other surface (`--radius-lg`, 12 px), with the one float shadow (`--shadow-toast`), standing 8 px in from the screen's or panel's sides and 8 px above the bar or panel it belongs to. A square band across the full width looked unfinished, and its corners met the panel's rounded ones (Ane, 11 Dec).
   - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
 **From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today. The clearance above answer bands: R22 (Hana tapped Knew it twice and undid it, PR 598) and R23 (Sam on a shaking bus, Leif's left thumb, PR 625).

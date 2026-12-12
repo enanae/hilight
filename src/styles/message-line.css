@@ -13,6 +13,10 @@
   width: 100%;
   min-height: 44px;
   padding: 6px 12px;
+  /* Rounded like every other surface (--radius-lg), on every screen (Ane, 11 Dec: a square-cornered band looked
+     unfinished). Where it would run edge to edge, its place keeps it a small margin in from the sides. */
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-toast);
   background: var(--paper);
   color: var(--text);
   font-family: var(--font-ui);
@@ -196,11 +200,12 @@
   text-overflow: ellipsis;
 }
 
-/* The page's line: full width just above the bottom bar (Toasts.tsx lifts it above a pinned footer). */
+/* The page's line: across the page, a small margin in from each side so its rounded corners stand clear of the screen's
+   edges, just above the bottom bar (Toasts.tsx lifts it above a pinned footer). */
 .toast-area.slip-area {
-  left: 0;
-  right: 0;
-  bottom: max(var(--bar-height, 0px), var(--footer-lift, 0px));
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: max(calc(var(--bar-height, 0px) + var(--space-4)), var(--footer-lift, 0px));
   gap: 0;
 }
 
@@ -214,19 +219,20 @@
   background: var(--surface);
 }
 
-/* The word panel's line: just above the panel's top edge, across its width; the panel's rows never move for it. */
+/* The word panel's line: just above the panel's top edge, across its width less a small margin each side (so its
+   rounded corners never meet the panel's); the panel's rows never move for it. */
 .panel-message-line {
   position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
+  bottom: calc(100% + var(--space-4));
+  left: var(--space-4);
+  right: var(--space-4);
 }
 
 /* Beside a word on a wider screen the card has a border: the line sits clear of it. */
 .hl-popup:not(.hl-popup-sheet) > .panel-message-line {
   bottom: calc(100% + 4px);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-popup);
+  left: 0;
+  right: 0;
 }
 
 /* A card under its word: the line stands under the card, so it never lies over the word's line (Ane, 7 Dec). */

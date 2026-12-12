@@ -1,0 +1,26 @@
+{
+  "about": "Universal Dependencies treebanks (https://universaldependencies.org) the language data tools read, per language. Only treebanks under licences without a non-commercial clause. Fetch them with: node tools/ud-fetch.mjs [dir] (default /tmp/ud). A treebank's train and dev files build the data; its test file is kept apart for measuring (tools/measure-lemmas.ts).",
+  "languages": {
+    "ar": [{ "repo": "UD_Arabic-PUD", "licence": "CC BY-SA 3.0" }],
+    "da": [{ "repo": "UD_Danish-DDT", "licence": "CC BY-SA 4.0" }],
+    "de": [{ "repo": "UD_German-GSD", "licence": "CC BY-SA 4.0" }],
+    "en": [{ "repo": "UD_English-EWT", "licence": "CC BY-SA 4.0" }],
+    "es": [{ "repo": "UD_Spanish-AnCora", "licence": "CC BY 4.0" }, { "repo": "UD_Spanish-GSD", "licence": "CC BY-SA 4.0" }],
+    "fi": [{ "repo": "UD_Finnish-TDT", "licence": "CC BY-SA 4.0" }],
+    "fr": [{ "repo": "UD_French-GSD", "licence": "CC BY-SA 4.0" }],
+    "hi": [{ "repo": "UD_Hindi-PUD", "licence": "CC BY-SA 3.0" }],
+    "it": [{ "repo": "UD_Italian-MarkIT", "licence": "CC BY 4.0" }, { "repo": "UD_Italian-ParlaMint", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Italian-PUD", "licence": "CC BY-SA 3.0" }],
+    "ja": [{ "repo": "UD_Japanese-GSD", "licence": "CC BY-SA 4.0" }],
+    "ko": [{ "repo": "UD_Korean-Kaist", "licence": "CC BY-SA 4.0" }],
+    "nb": [{ "repo": "UD_Norwegian-Bokmaal", "licence": "CC BY-SA 4.0" }],
+    "nl": [{ "repo": "UD_Dutch-Alpino", "licence": "CC BY-SA 4.0" }],
+    "pl": [{ "repo": "UD_Polish-PUD", "licence": "CC BY-SA 4.0" }],
+    "pt": [{ "repo": "UD_Portuguese-Bosque", "licence": "CC BY-SA 4.0" }],
+    "ru": [{ "repo": "UD_Russian-GSD", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Russian-Taiga", "licence": "CC BY-SA 4.0" }],
+    "sv": [{ "repo": "UD_Swedish-Talbanken", "licence": "CC BY-SA 4.0" }],
+    "th": [{ "repo": "UD_Thai-PUD", "licence": "CC BY-SA 3.0" }],
+    "tr": [{ "repo": "UD_Turkish-BOUN", "licence": "CC BY-SA 4.0" }],
+    "vi": [{ "repo": "UD_Vietnamese-VTB", "licence": "CC BY-SA 4.0" }],
+    "zh": [{ "repo": "UD_Chinese-GSDSimp", "licence": "CC BY-SA 4.0" }]
+  }
+}

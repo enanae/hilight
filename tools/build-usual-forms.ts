@@ -6,9 +6,14 @@
  *
  *   TOOL=build-usual-forms npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/build-usual-forms.mjs es public/forms/forms.es.txt.gz <treebank .conllu files...>
+ *   node /tmp/build-usual-forms.mjs nb public/forms/forms.nb.wiktionary.txt.gz public/forms/forms.nb.ordbank.txt.gz <.conllu...>
+ *
+ * A language with several tables (Norwegian) gives them in the order of public/forms/index.json: they are read
+ * together, as the app reads them.
  *
  * Counts come from Universal Dependencies treebanks (https://universaldependencies.org), each token's form and lemma:
- * for Spanish, UD_Spanish-AnCora and UD_Spanish-GSD (credited in public/forms/NOTICE.txt). A token of a name is not
+ * for Spanish, UD_Spanish-AnCora and UD_Spanish-GSD; for Norwegian Bokmål, UD_Norwegian-Bokmaal (credited in
+ * public/forms/NOTICE.txt). A token of a name is not
  * counted. A token that is an article or a pronoun counts for the spelling itself (the article "la" keeps its own
  * level, though the treebank's lemma for it is "el"). Another word wins only when it is at least MIN_COUNT tokens and
  * more than the spelling's own; otherwise the spelling stays out of the file and the table decides as before.
@@ -27,14 +32,20 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { parseFormTable, tableKey, type FormTable } from '../src/forms/table';
+import { joinTables, parseFormTable, tableKey, type FormTable } from '../src/forms/table';
 
 const MIN_COUNT = 5;
 /**
  * Spellings left as their own word, though the treebanks give them to another: "gracias" is tagged as the plural of
  * gracia ("gracias a"), but a reader meets it as "thank you", the meaning its own entry gives.
  */
-const KEEP_OWN = new Set(['gracias']);
+const KEEP_OWN_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = {
+  es: ['gracias'],
+  // Nouns the Norwegian treebank (news and blogs) hardly has, though stories have them often: sukker "sugar" is
+  // only the verb sukke there, lærer "teacher" mostly the verb lære.
+  nb: ['sukker', 'lærer'],
+};
+let KEEP_OWN: ReadonlySet<string> = new Set();
 /** A participle used as a noun this often in the treebanks, and more than as the verb, keeps its own word. */
 const MIN_NOUN_COUNT = 2;
 /** Participles that are not the verb's stem + -ado or -ido, by the verb's ending (descubrir: descubierto). */
@@ -44,8 +55,14 @@ const IRREGULAR_PARTICIPLES: Readonly<Record<string, string>> = {
 };
 /** Tokens a dictionary form needs, over all its forms, to be a spelling's usual word by lemma count alone. */
 const MIN_LEMMA_COUNT = 3;
-/** Word classes whose tokens count for the spelling itself, whatever their lemma. */
-const OWN_CLASSES = new Set(['DET', 'PRON']);
+/**
+ * Word classes whose tokens count for the spelling itself, whatever their lemma. In Norwegian also adjectives: the
+ * Norwegian treebank gives an adverb made from an adjective the adjective's lemma ("helt alene", completely alone:
+ * hel, "whole"; videre, snart, godt, tidligere), and a comparative its positive (bedre: god), where the dictionary
+ * has an entry for the spelling itself with the meaning a reader needs.
+ */
+const OWN_CLASSES_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = { nb: ['DET', 'PRON', 'ADJ'] };
+const OWN_CLASSES_ANYWHERE = ['DET', 'PRON'];
 
 type Counts = Map<string, Map<string, number>>;
 
@@ -66,6 +83,7 @@ interface TokenCounts {
 const add = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
 
 function countTokens(language: string, files: readonly string[]): TokenCounts {
+  const ownClasses = new Set(OWN_CLASSES_BY_LANGUAGE[language] ?? OWN_CLASSES_ANYWHERE);
   const own = new Map<string, number>();
   const other: Counts = new Map();
   const nouns = new Map<string, number>();
@@ -83,7 +101,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       if (wordClass === 'NOUN') add(nounLemmas, `${lemmaKey} ${spelling.slice(-2)}`);
       if (wordClass === 'NOUN') add(nouns, spelling);
       if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
-      if (lemmaKey === spelling || OWN_CLASSES.has(wordClass)) {
+      if (lemmaKey === spelling || ownClasses.has(wordClass)) {
         own.set(spelling, (own.get(spelling) ?? 0) + 1);
         continue;
       }
@@ -185,13 +203,16 @@ function lemmasOf(text: string): string[] {
 }
 
 function main(): void {
-  const [language, tablePath, ...treebanks] = process.argv.slice(2);
-  if (!language || !tablePath || treebanks.length === 0) throw new Error('usage: build-usual-forms <lang> <forms table .txt.gz> <.conllu files...>');
-  const text = gunzipSync(readFileSync(tablePath)).toString('utf8');
-  const table = parseFormTable(text);
+  const [language, ...files] = process.argv.slice(2);
+  const tablePaths = files.filter((file) => file.endsWith('.txt.gz'));
+  const treebanks = files.filter((file) => file.endsWith('.conllu'));
+  if (!language || tablePaths.length === 0 || treebanks.length === 0) throw new Error('usage: build-usual-forms <lang> <forms tables .txt.gz...> <.conllu files...>');
+  KEEP_OWN = new Set(KEEP_OWN_BY_LANGUAGE[language] ?? []);
+  const texts = tablePaths.map((path) => gunzipSync(readFileSync(path)).toString('utf8'));
+  const table = joinTables(texts.map(parseFormTable));
   const counts = countTokens(language, treebanks);
-  const verbs = language === 'es' ? lemmasOf(text).filter(isVerb) : [];
-  const usual = new Map([...usualNounByLemma(table, formsOf(text), counts), ...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
+  const verbs = language === 'es' ? texts.flatMap(lemmasOf).filter(isVerb) : [];
+  const usual = new Map([...usualNounByLemma(table, [...new Set(texts.flatMap(formsOf))], counts), ...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
   const pairs = [...usual].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const out = `src/forms/usual/${language}.txt`;
   writeFileSync(out, pairs.map(([spelling, lemma]) => `${spelling} ${lemma}\n`).join(''));

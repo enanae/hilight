@@ -1,4 +1,9 @@
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { readFileSync } from 'node:fs';
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { loadParadigms } from '../src/forms/paradigms';
 import { classFromWordBefore } from '../src/text/degree-words';
 import { fittingSense } from '../src/app/sense-fit';
 
@@ -9,6 +14,27 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun');
     expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
+    expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Han ', 'nb')).toBe('verb');
+  });
+
+  it('after an article and a word the tables of forms give as an adjective (Norwegian, from counted text)', async () => {
+    expect(classFromWordBefore('Det var en stor ', 'nb')).toBe('noun');
+    const file = readFileSync('public/forms/paradigms.nb.txt.gz');
+    const found = await loadParadigms('nb', async () => new Response(gunzipSync(file).toString('utf8')));
+    expect(found).not.toBeNull();
+    expect(classFromWordBefore('Det var en gammel ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Det var en løper ', 'nb')).toBeUndefined();
+  });
+
+  it('reads the word after å or a modal verb as a verb in Norwegian', () => {
+    expect(classFromWordBefore('Hun kunne ikke ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('De burde ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Én løve brøler. Han vil også ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Én elefant går for å ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Hun kan ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Han vil, ', 'nb')).toBeUndefined();
+    expect(classFromWordBefore('Hun kan ', 'nb', true)).toBeUndefined();
   });
 
   it('not after an article that is also a pronoun, nor after al/del, nor across a noun, nor for a grammar word', () => {
@@ -31,5 +57,13 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     const translations = { whole: 'Ten years earlier, there were a lot of portraits of what looked like a big pink ball.', own: ['lot'], to: 'en' };
     expect(fittingSense(senses, translations)).toBe(4);
     expect(fittingSense(senses, translations, 'noun')).toBe(0);
+  });
+});
+
+describe('a word after a subject pronoun that starts its clause is a verb (Norwegian walk, 11 Dec)', () => {
+  it('at the sentence start, after punctuation or a conjunction, not after the verb', () => {
+    expect(classFromWordBefore('Hun ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('Det regner, og jeg ', 'nb')).toBe('verb');
+    expect(classFromWordBefore('«Nei», sa han ', 'nb')).toBeUndefined();
   });
 });

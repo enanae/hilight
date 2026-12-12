@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: un una unos unas el
+articles-or-pronouns: la las los al del
+before-noun: gran buen buena mal mala mejor peor primer primera tercer último última mismo misma pequeño pequeña nuevo nueva viejo vieja enorme verdadero verdadera
+degree: muy tan
+infinitive-before: 
+between: 
+joined: del=de+el al=a+el
+grammar: 
+personal: 
+common: 

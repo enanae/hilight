@@ -17,6 +17,7 @@ export type WordTypes = ReadonlyMap<string, readonly string[]>;
 /** The languages with a file, each loaded only when a word page or a row asks (about 15 kB). */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   es: async () => (await import('./word-types/es.txt?raw')).default,
+  nb: async () => (await import('./word-types/nb.txt?raw')).default,
 };
 
 export function parseWordTypes(text: string): WordTypes {
@@ -32,7 +33,7 @@ const primary = (language: string) => language.toLowerCase().split('-')[0] ?? ''
 const loaded = new Map<string, WordTypes>();
 const loading = new Map<string, Promise<WordTypes>>();
 
-/** Whether the language has a file of word types (Spanish so far: other languages need a treebank counted). */
+/** Whether the language has a file of word types (Spanish and Norwegian Bokmål so far: other languages need a treebank counted). */
 export function hasWordTypes(language: string): boolean {
   return primary(language) in FILES;
 }

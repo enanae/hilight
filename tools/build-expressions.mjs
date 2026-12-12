@@ -5,6 +5,7 @@
  * del vidrio" as "bend, turn"; the expression means "through").
  *
  *   curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | node tools/build-expressions.mjs es
+ *   curl -s 'https://kaikki.org/dictionary/Norwegian%20Bokm%C3%A5l/kaikki.org-dictionary-NorwegianBokm%C3%A5l.jsonl' | node tools/build-expressions.mjs nb
  *
  * The entries come from the Wiktextract export of English Wiktionary (https://kaikki.org), credited in
  * public/forms/NOTICE.txt. Kept: entries of two to four words, written in lower case (a name is not an expression),
@@ -13,9 +14,19 @@
  * adjectives without a grammar word in them (see below).
  */
 import { createInterface } from 'node:readline';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const language = process.argv[2];
+/**
+ * `--more <file.json>`, as often as wanted: expressions from other sources, { "se seg for": ["look where one is going"] }
+ * (see below). Where two give the same expression, the one given first wins.
+ */
+const moreFiles = process.argv.flatMap((arg, i) => (process.argv[i - 1] === '--more' ? [{ file: arg, machine: false }] : process.argv[i - 1] === '--machine' ? [{ file: arg, machine: true }] : []));
+/**
+ * `--machine <file.json>` is as `--more`, for definitions a machine translated (tools/translate-glosses.mjs): they are
+ * written with "~ " before them, so that the app prefers the expression's part of its sentence's translation where it
+ * has one (src/app/expression-meaning.ts).
+ */
 if (!language) throw new Error('Give the language code, e.g. es');
 
 /** Grammar words of each language: an expression of these alone is left out (see above). */
@@ -25,6 +36,7 @@ const GRAMMAR = {
   it: 'a ad al alla alle agli ai allo che chi ci con da dal dalla dei del della delle di e è ed gli i il in la le lo ma mi ne nel nella non o per se si su sul sulla ti tra fra tu un una uno vi',
   pt: 'a à ao aos as às com da das de do dos e é em ela ele eles elas me na nas no nos o os ou para pela pelo por que se sem seu sua te um uma',
   de: 'am an auf aus bei das dem den der des die du ein eine einem einen einer es für im in ist mit nach nicht oder sich sie so um und von vor zu zum zur',
+  nb: 'av bare de den denne der deres det dette du ei eller en et etter for fra han hans har hun i ikke jeg kan med meg men min mitt mot ned noe noen når og om opp over på seg sin sitt skal som til ut ved vi å',
 };
 const grammar = new Set((GRAMMAR[language] ?? '').split(' '));
 
@@ -35,20 +47,43 @@ const PERSONAL = {
   it: 'il lo la i gli le un una mio mia miei mie tuo tua suo sua suoi sue mi ti si ci vi lui lei loro io tu',
   pt: 'o a os as um uma meu minha teu tua seu sua me te se lhe nos vos ele ela eles elas eu tu',
   de: 'der die das den dem des ein eine einen einem einer mein dein sein ihr unser euer ich du er sie es wir',
+  nb: 'den det de en ei et min mi mitt mine din di ditt dine sin si sitt sine hans hennes jeg du han hun vi dere meg deg ham henne oss',
 };
 const personal = new Set((PERSONAL[language] ?? '').split(' '));
 
 /**
  * Expressions met often in books whose first definitions are not what the words usually mean there, found by reading
- * the starter books through the list (10 Dec 2026): "de la casa" is "of the house" far more often than "house
+ * the starter books through the list (10 and 11 Dec 2026): "de la casa" is "of the house" far more often than "house
  * (offered as a speciality)", and "il y a" "there is" more often than "ago".
  */
 const LEFT_OUT = {
   es: ['de la casa', 'detrás de la puerta', 'de hierro', 'de la mano'],
   fr: ['à pleurer', 'à table', 'il y a', 'à terre'],
   it: ['a lei', 'alla fine', 'era ora', 'di fianco'],
+  // Read in the Norwegian starter book (11 Dec 2026): "Kaka var til bryllupet" (for the wedding), "Da Ørn kom igjen
+  // dagen etter" (came again), not "to exist" and "come on!".
+  nb: ['være til', 'kom igjen'],
 };
 const leftOut = new Set(LEFT_OUT[language] ?? []);
+
+/**
+ * Languages whose entries also give expressions as short bold examples under a word's sense, with their translation:
+ * Norwegian å has "for å — in order to", lenge "for lenge siden — a long time ago". Such an example of two to four
+ * words, in lower case and with no sentence mark, not a quotation and not a phrase that shows one word in bold ("en
+ * lys idé"), is kept as an expression with that translation.
+ */
+const EXAMPLE_EXPRESSIONS = new Set(['nb']);
+
+/**
+ * Expressions English Wiktionary has no entry or example for, though readers meet them on the first pages of the
+ * starter books and their words alone mislead (Ane, 11 Dec 2026: "ikke … lenger" showed "langt: far", "ba om
+ * unnskyldning" showed om as "around"). Written here, not taken from Wiktionary.
+ */
+const OUR_OWN = {
+  // "ikke * lenger": any words may stand between, "ikke sulten lenger" (not hungry anymore).
+  // "være lei seg" is the commonest expression of the Norwegian starter (9 times), and in neither dictionary.
+  nb: { 'være lei seg': 'to be sorry, to be sad', 'ikke lenger': 'no longer, not anymore', 'ikke * lenger': 'no longer, not anymore', 'be om': 'to ask for', 'redd for': 'afraid of' },
+};
 const WORD = /^[\p{Ll}\p{M}'’-]+$/u;
 /** Word classes of expressions that work as one word whatever their words: kept even without a grammar word in them. */
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
@@ -80,6 +115,27 @@ function definitionOf(entry) {
 }
 
 const found = new Map();
+/** Expressions given as a sense's short example (EXAMPLE_EXPRESSIONS), with the example's translation. */
+const examples = new Map();
+
+/** The entry's short bold examples that are expressions (see EXAMPLE_EXPRESSIONS). */
+function exampleExpressions(entry) {
+  const kept = [];
+  for (const sense of entry.senses ?? []) {
+    for (const example of sense.examples ?? []) {
+      const text = example.text?.trim() ?? '';
+      const english = (example.english ?? example.translation ?? '').trim().replace(/\s+/g, ' ');
+      const words = text.split(' ');
+      if (!english || english.length > MAX_DEFINITION || words.length < 2 || words.length > 4 || !words.every((word) => WORD.test(word))) continue;
+      if (!words.includes(entry.word) || example.ref || example.type === 'quotation') continue;
+      // A word shown in a phrase ("en lys idé", lys in bold) is an example of that word, not an expression.
+      const bold = example.bold_text_offsets;
+      if (bold && !(bold.length === 1 && bold[0][0] === 0 && bold[0][1] === text.length)) continue;
+      kept.push([words.join(' '), english.split(';')[0].trim()]);
+    }
+  }
+  return kept;
+}
 /** Expressions one of whose entries gives the words' plain use: left out, whatever another entry of them says. */
 const plain = new Set();
 const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
@@ -92,6 +148,7 @@ for await (const line of lines) {
     continue;
   }
   if (entry.lang_code !== language || entry.pos === 'name' || entry.pos === 'proverb') continue;
+  if (EXAMPLE_EXPRESSIONS.has(language)) for (const [expression, english] of exampleExpressions(entry)) if (!examples.has(expression)) examples.set(expression, english);
   // German writes its nouns with a capital ("zum Beispiel"): only the first word must be in lower case there.
   const words = (entry.word ?? '').split(' ').map((word, i) => (language === 'de' && i > 0 ? word.toLowerCase() : word));
   if (words.length < 2 || words.length > 4 || !words.every((word) => WORD.test(word))) continue;
@@ -110,6 +167,77 @@ for await (const line of lines) {
     found.delete(expression);
   }
   if (definition && !found.has(expression) && !plain.has(expression)) found.set(expression, definition);
+}
+for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
+for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
+for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) found.set(expression, definition);
+
+/**
+ * Expressions from another dictionary, given with --more as JSON, each with its definitions in English: for Norwegian,
+ * Bokmålsordboka's (tools/ordbok-expressions.mjs, translated by tools/translate-glosses.mjs), which has about 9,000
+ * where English Wiktionary has 800. They are written as that dictionary writes them, and read here into the forms the
+ * app matches (src/phrases/expressions.ts):
+ * - alternatives in brackets give one expression each: "[glatt|sleip] som en ål" is "glatt som en ål" and "sleip som
+ *   en ål";
+ * - "noe", "noen" and "ens" stand for any words (something, someone, someone's), written "*": "være glad i noen" is
+ *   "være glad i *", found in "var så glad i ham". One at the start is left off; one at the end means the expression
+ *   takes an object; any words inside need three words of the expression's own around them; one ending in a
+ *   preposition with nothing after it takes no object there, written "#" at its end;
+ * - "seg" stands for the reflexive in any person, as the app reads it ("være lei seg" in "er lei meg").
+ * Kept as the Wiktionary ones are (see above): two to six words, at least two of them the expression's own, and a
+ * grammar word or "seg" among them, unless the expression is in a word class that works as one word.
+ */
+function* moreExpressions() {
+  const PLACEHOLDER = new Set(['noe', 'noen', 'ens']);
+  const prepositions = grammarListOf('prepositions');
+  const entries = moreFiles.flatMap(({ file, machine }) => Object.entries(JSON.parse(readFileSync(file, 'utf8'))).map(([written, glosses]) => [written, glosses, machine]));
+  for (const [written, glosses, machine] of entries) {
+    // What a construction takes is said by its "*", not again in its definition: "få lov til noe" is "be allowed to",
+    // not "be allowed to something".
+    const takes = /\s(?:noe|noen)$/u.test(written);
+    const definition = glosses.slice(0, MAX_DEFINITIONS).map((gloss) => (takes ? gloss.replace(/\s+(?:something|someone|somebody|anything|anyone)$/u, '') : gloss)).join('; ');
+    const short = definition.length <= MAX_DEFINITION ? definition : glosses[0];
+    if (!short || short.length > MAX_DEFINITION) continue;
+    const shown = machine ? `~ ${short}` : short;
+    for (const variant of alternatives(written)) {
+      const words = variant.split(' ').map((word) => (PLACEHOLDER.has(word) ? '*' : word));
+      while (words[0] === '*') words.shift();
+      // One "*" at the end says that the expression takes an object ("be noen om noe": be om *): it is found only with
+      // a word after it, so "ba om unnskyldning" is "be om", but not "Hun ba om." with nothing asked for.
+      while (words.at(-1) === '*' && words.at(-2) === '*') words.pop();
+      const own = words.filter((word) => word !== '*');
+      if (own.length < 2 || words.length > 6 || !own.every((word) => WORD.test(word))) continue;
+      // Any words inside, with only two words of its own, finds far more than the expression: "være noe i" (be right
+      // to a degree) matched "var vanskelig å klatre i", "ha noe på" matched "hadde stått og sett på".
+      if (own.length < 3 && words.slice(0, -1).includes('*')) continue;
+      // Written with nothing after a preposition at its end, the expression takes no object there ("være på", be awake
+      // and engaged; "gå på", get started): "#" says so, and it is not found before one ("var på stranden").
+      if (words.at(-1) !== '*' && prepositions.has(words.at(-1))) words.push('#');
+      if (own.every((word) => grammar.has(word)) || leftOut.has(words.join(' '))) continue;
+      if (!own.some((word) => grammar.has(word) || word === 'seg') && !words.includes('*')) continue;
+      yield [words.join(' '), shown];
+      // What a preposition takes may stand before it, the preposition last in its clause: "det hun lengtet etter",
+      // "det du ba meg om". So "lengte etter *" is also "lengte etter #".
+      if (words.at(-1) === '*' && prepositions.has(words.at(-2)) && own.length >= 2) yield [[...words.slice(0, -1), '#'].join(' '), shown];
+    }
+  }
+}
+
+/** A list of the language's counted grammar words (src/text/grammar/<lang>.txt), empty when it has none. */
+function grammarListOf(name) {
+  try {
+    const line = readFileSync(`src/text/grammar/${language}.txt`, 'utf8').split('\n').find((l) => l.startsWith(`${name}:`)) ?? '';
+    return new Set(line.slice(name.length + 1).trim().split(' ').filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
+/** The expressions a written one with alternatives in brackets stands for ("[få|lage] i stand": få i stand, lage i stand). */
+function alternatives(written) {
+  const match = /\[([^\]]+)\]/u.exec(written);
+  if (!match) return [written.replace(/\s+/gu, ' ').trim()];
+  return match[1].split('|').flatMap((choice) => alternatives(written.slice(0, match.index) + choice + written.slice(match.index + match[0].length)));
 }
 
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));

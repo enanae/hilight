@@ -73,11 +73,15 @@ const isLetter = (form: string) => [...form].length === 1;
 /**
  * The candidates with the names of letters after the other words. A letter's plural is seldom what a text means by a
  * form that is also another word's form: Spanish "es" is the plural of the letter "e" in the table, listed first,
- * though the text almost always means "is" (ser).
+ * though the text almost always means "is" (ser). A one-letter word that is the spelling itself stays where the table
+ * puts it: it is a word of its own, not a letter's form. Norwegian "å" ("for å drikke", to drink) is first in its
+ * tables; moved last, it was taken for a form of the rare verb åe, and the reader's saved "å" was moved there (Ane,
+ * 11 Dec 2026). Likewise "i" (in), Spanish "y", "a", "o".
  */
-function lettersLast(candidates: string[]): string[] {
-  if (!candidates.some(isLetter) || candidates.every(isLetter)) return candidates;
-  return [...candidates.filter((form) => !isLetter(form)), ...candidates.filter(isLetter)];
+function lettersLast(candidates: string[], self: string): string[] {
+  const letter = (form: string) => isLetter(form) && form !== self;
+  if (!candidates.some(letter) || candidates.every(letter)) return candidates;
+  return [...candidates.filter((form) => !letter(form)), ...candidates.filter(letter)];
 }
 
 /**
@@ -89,7 +93,7 @@ export function lookUpForms(table: FormTable, language: string, word: string): T
   const key = tableKey(language, word);
   if (!key) return null;
   const found = table.candidates(key);
-  if (found !== null) return { self: key, candidates: lettersLast(found) };
+  if (found !== null) return { self: key, candidates: lettersLast(found, key) };
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);

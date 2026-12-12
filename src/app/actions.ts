@@ -46,6 +46,7 @@ import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
+import { loadGrammarLists } from '../text/grammar-lists';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -57,6 +58,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
+import { giveBackWronglyJoined } from './joined-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
 import { joinSameWords } from './join-words';
 import { ask } from './requests';
@@ -519,7 +521,7 @@ export async function changeLanguage(code: string): Promise<void> {
     // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
     refreshShelf();
   } else learningLanguage.value = code;
-  await switchLanguage(code);
+  await Promise.all([switchLanguage(code), loadGrammarLists(code)]);
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
@@ -915,7 +917,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   // Started first so that the book's first page is most often split with it already.
   const wordList = loadWordList(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text))]);
+  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text)), loadGrammarLists(language.value)]);
   panel.value = null;
   definition.value = null;
   lastLooked.value = null;
@@ -964,6 +966,7 @@ async function useThaiWords(code: string): Promise<void> {
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
+  await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
@@ -1332,7 +1335,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
     return;
   }
   const chapter = reader.partLabel.value;
-  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
   afterPaint(() => noteDiaryLookup(lang, word, stepped ? 'step' : 'reader'));
 }
@@ -1348,7 +1351,7 @@ function noteFirstMet(span: HTMLElement, word: string): void {
   const whole = exampleAround(span, lang);
   const sentence = whole === null ? null : clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   const chapter = reader.partLabel.value;
-  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
 }
 
 /** Run `work` just after the next frame is drawn (at once where no frames come: a hidden page, jsdom without them). */

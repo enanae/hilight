@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: un une des du au aux
+articles-or-pronouns: le la les
+before-noun: grand grande petit petite bon bonne beau belle nouveau nouvelle vieux vieille autre même premier première jeune gros grosse mauvais mauvaise
+degree: très
+infinitive-before: 
+between: 
+joined: du=de+le des=de+les au=à+le aux=à+les
+grammar: 
+personal: 
+common: 

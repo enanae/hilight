@@ -1,87 +1,87 @@
 /**
  * The class of a word read off the word before it, for languages whose words no analyser classes (Token.wordClass).
  *
- * Words that only ever come before an adjective or an adverb ("very", "so"): the word after one is read as an adjective
- * or adverb, in languages whose words no analyser classes (Token.wordClass). "Harry había sido siempre flaco y muy
- * bajo" is "short", not the preposition "under" (Ane's word panel, 10 Dec 2026). Only words that never come before a
- * noun or verb are listed: Spanish más ("más agua"), Italian molto ("molto tempo") and Portuguese muito ("muito tempo")
- * are not.
+ * The words that say it are counted in real text for every language (src/text/grammar-lists.ts, built by
+ * tools/build-grammar-words.ts), not typed per language: before 11 Dec 2026 these rules held in Spanish and a few
+ * other languages only.
+ *
+ * - After a word that only ever comes before an adjective or an adverb ("muy", "very", "veldig"), the word is an
+ *   adjective or adverb: "Harry había sido siempre flaco y muy bajo" is "short", not the preposition "under" (Ane's
+ *   word panel, 10 Dec 2026).
+ * - After an article ("una", "en", "ein"), or an article and a short adjective that stands before nouns ("una gran"),
+ *   it is a noun: "una gran cantidad de retratos" is "amount", not the slang adverb "a hell of a lot" (10 Dec 2026).
+ *   An article that is also a pronoun before a verb ("la vi", I saw her) makes it a noun only when it cannot be a verb.
+ * - After an infinitive marker or a modal verb ("å", "vil", "can", "puede"), perhaps with a short adverb between, it
+ *   is a verb: "Han vil også drikke" is the verb drikke, not the noun "a drink" (11 Dec 2026).
  */
-const DEGREE_WORDS: Record<string, ReadonlySet<string>> = {
-  en: new Set(['very']),
-  es: new Set(['muy', 'tan']),
-  fr: new Set(['très']),
-  de: new Set(['sehr']),
-  nl: new Set(['zeer']),
-  nb: new Set(['veldig']),
-  sv: new Set(['väldigt']),
-};
+import { loadedParadigms } from '../forms/paradigms';
+import { grammarLists } from './grammar-lists';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
-
-/**
- * Articles that only ever come before a noun (or an adjective before one): the word after one is read as a noun. "Una
- * gran cantidad de retratos" is "amount", not the slang adverb "a hell of a lot" that the translation's "a lot" matched
- * (Ane's Practice card, 10 Dec 2026). Articles that are also pronouns before a verb are not listed: Spanish la, lo, los,
- * las ("la vi", I saw her), and al and del, which also come before a verb ("al ver"); French le, la, les, Italian lo, la, le, gli, Portuguese o, a, os, as, Dutch het.
- */
-const ARTICLES: Record<string, ReadonlySet<string>> = {
-  en: new Set(['a', 'an', 'the']),
-  es: new Set(['un', 'una', 'unos', 'unas', 'el']),
-  fr: new Set(['un', 'une', 'des', 'du', 'au', 'aux']),
-  it: new Set(['un', 'uno', 'una', 'il', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'al', 'allo', 'alla', 'ai', 'agli', 'alle']),
-  pt: new Set(['um', 'uma', 'uns', 'umas']),
-  de: new Set(['ein', 'eine', 'einen', 'einem', 'eines']),
-  nl: new Set(['een']),
-};
-
-/**
- * Adjectives that usually stand between an article and its noun ("una gran cantidad", "un bon moment"): the word after
- * article and adjective is read as a noun too. Only short, common ones, which do not end a noun phrase on their own.
- */
-const BEFORE_NOUN: Record<string, ReadonlySet<string>> = {
-  es: new Set(['gran', 'buen', 'buena', 'mal', 'mala', 'mejor', 'peor', 'primer', 'primera', 'tercer', 'último', 'última', 'mismo', 'misma', 'pequeño', 'pequeña', 'nuevo', 'nueva', 'viejo', 'vieja', 'enorme', 'verdadero', 'verdadera']),
-  fr: new Set(['grand', 'grande', 'petit', 'petite', 'bon', 'bonne', 'beau', 'belle', 'nouveau', 'nouvelle', 'vieux', 'vieille', 'autre', 'même', 'premier', 'première', 'jeune', 'gros', 'grosse', 'mauvais', 'mauvaise']),
-  it: new Set(['gran', 'grande', 'bel', 'bella', 'buon', 'buona', 'piccolo', 'piccola', 'nuovo', 'nuova', 'vecchio', 'vecchia', 'primo', 'prima', 'altro', 'altra', 'stesso', 'stessa']),
-  pt: new Set(['grande', 'bom', 'boa', 'mau', 'má', 'pequeno', 'pequena', 'novo', 'nova', 'velho', 'velha', 'primeiro', 'primeira', 'outro', 'outra', 'mesmo', 'mesma']),
-};
-
-/**
- * Articles that are also pronouns before a verb (see ARTICLES): the word after one is a noun unless it can be a verb
- * ("los pedidos", the orders; "los pidió", he asked for them). The caller knows whether the word can be one.
- */
-const ARTICLES_OR_PRONOUNS: Record<string, ReadonlySet<string>> = {
-  es: new Set(['la', 'las', 'los', 'al', 'del']),
-  fr: new Set(['le', 'la', 'les']),
-  it: new Set(['lo', 'la', 'le', 'gli']),
-  pt: new Set(['o', 'a', 'os', 'as']),
-  nl: new Set(['het']),
-};
 
 /** Whether the word right before (the sentence's text before the word) is an article that may also be a pronoun. */
 export function afterArticleOrPronoun(before: string, lang: string): boolean {
   if (!/\p{L}\s+$/u.test(before)) return false;
   const last = before.toLowerCase().match(/\p{L}+/gu)?.at(-1);
-  return last !== undefined && (ARTICLES_OR_PRONOUNS[lang.split('-')[0] ?? '']?.has(last) ?? false);
+  return last !== undefined && grammarLists(lang).has('articles-or-pronouns', last);
 }
 
 /** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_ARTICLE = 'noun';
 
+/** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
+export const BEFORE_INFINITIVE = 'verb';
+
+/** Whether the words before (the last two) put an infinitive next: a modal verb or å, perhaps with a short adverb after. */
+function beforeInfinitive(last: string, second: string | undefined, lang: string): boolean {
+  const lists = grammarLists(lang);
+  if (lists.has('infinitive-before', last)) return true;
+  return second !== undefined && lists.has('infinitive-before', second) && lists.has('between', last);
+}
+
+/**
+ * Whether the last word before is a subject pronoun that starts its clause ("Hun lytter", "og jeg vet"): the word
+ * after one is its verb (the Norwegian walk, 11 Dec: "Hun lytter" read lytter as "a listener"). Not after another word
+ * of the clause ("sa han glad"), where the pronoun follows its verb.
+ */
+function afterSubjectAtClauseStart(before: string, last: string, lang: string): boolean {
+  const lists = grammarLists(lang);
+  if (!lists.has('subject', last)) return false;
+  const earlier = before.replace(/\p{L}+\s+$/u, '').trimEnd();
+  if (earlier === '' || /[^\p{L}\p{M}\p{N}'’-]$/u.test(earlier)) return true;
+  const previous = earlier.toLowerCase().match(/\p{L}+$/u)?.[0];
+  return previous !== undefined && lists.has('conjunctions', previous);
+}
+
 /**
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
- * de, whose dictionary lists the letter D as a noun).
+ * de, whose dictionary lists the letter D as a noun). `word`, when given, is the word itself: after an article, one the
+ * tables of forms give only as an adjective is not made a noun ("en ny bil": ny stays "new").
  */
-export function classFromWordBefore(before: string, lang: string, grammarWord = false): string | undefined {
+export function classFromWordBefore(before: string, lang: string, grammarWord = false, word?: string): string | undefined {
   const words = (before.toLowerCase().match(/\p{L}+/gu) ?? []).slice(-2);
   if (!/\p{L}\s+$/u.test(before)) return undefined;
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
-  if (last && DEGREE_WORDS[lang]?.has(last)) return AFTER_DEGREE_WORD;
-  const articles = ARTICLES[lang];
-  if (!articles || !last || grammarWord) return undefined;
-  if (articles.has(last)) return AFTER_ARTICLE;
-  return second && articles.has(second) && BEFORE_NOUN[lang]?.has(last) ? AFTER_ARTICLE : undefined;
+  const lists = grammarLists(lang);
+  if (last && lists.has('degree', last)) return AFTER_DEGREE_WORD;
+  if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
+  if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
+  if (!last || grammarWord) return undefined;
+  if (word !== undefined && isAdjectiveForm(word, lang)) return undefined;
+  if (lists.has('articles', last)) return AFTER_ARTICLE;
+  return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
+}
+
+/**
+ * Whether the language's tables of forms (once the word panel has fetched them) give the word as a form of an
+ * adjective only: "en gammel mann", whose "gammel" the counted text has too seldom after an article.
+ */
+function isAdjectiveForm(word: string, lang: string): boolean {
+  const tables = loadedParadigms(lang);
+  if (!tables) return false;
+  const kinds = [...new Set([word, ...tables.lemmasOf(word)])].flatMap((lemma) => tables.of(lemma).filter((table) => [...table.cells.values()].includes(word) || table.word === word).map((table) => table.kind));
+  return kinds.length > 0 && kinds.every((kind) => kind === 'adj');
 }

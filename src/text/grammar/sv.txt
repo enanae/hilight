@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: 
+articles-or-pronouns: 
+before-noun: 
+degree: väldigt
+infinitive-before: 
+between: 
+joined: 
+grammar: 
+personal: 
+common: 

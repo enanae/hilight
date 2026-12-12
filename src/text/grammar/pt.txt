@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: um uma uns umas
+articles-or-pronouns: o a os as
+before-noun: grande bom boa mau má pequeno pequena novo nova velho velha primeiro primeira outro outra mesmo mesma
+degree: 
+infinitive-before: 
+between: 
+joined: do=de+o da=de+a dos=de+os das=de+as no=em+o na=em+a nos=em+os nas=em+as ao=a+o aos=a+os à=a+a às=a+as pelo=por+o pela=por+a pelos=por+os pelas=por+as
+grammar: 
+personal: 
+common: 

@@ -703,10 +703,15 @@ input[type='range'] {
 /* === Book-language strings in panels ===
    The contents entries and the vocabulary words are the book's text: the
    book's face for their language (lang on the list or the word, which sets
-   --font-book: book-lang-faces.css) and, for Arabic, the book's larger size. */
+   --font-book: book-lang-faces.css) and, for Arabic, the book's larger size.
+   One rule for the whole app (style guide 6): whatever is marked .book-lang is
+   drawn in the book's face, also a single word inside a line of English
+   ("voks wax + barn child", "the yo form of bajar": BookPieces), so the two
+   languages never share one face. Places with their own size keep their rules. */
 .book-lang {
   --book-lang-family: var(--font-book);
   --book-lang-scale: 1;
+  font-family: var(--book-lang-family);
 }
 .book-lang:lang(ko),
 .book-lang :lang(ko) {

@@ -1,0 +1,12 @@
+# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
+prepositions: 
+articles: un uno una il del dello della dei degli delle al allo alla ai agli alle
+articles-or-pronouns: lo la le gli
+before-noun: gran grande bel bella buon buona piccolo piccola nuovo nuova vecchio vecchia primo prima altro altra stesso stessa
+degree: 
+infinitive-before: 
+between: 
+joined: del=di+il dello=di+lo della=di+la dei=di+i degli=di+gli delle=di+le al=a+il allo=a+lo alla=a+la ai=a+i agli=a+gli alle=a+le nel=in+il nello=in+lo nella=in+la nei=in+i negli=in+gli nelle=in+le dal=da+il dallo=da+lo dalla=da+la dai=da+i dagli=da+gli dalle=da+le sul=su+il sullo=su+lo sulla=su+la sui=su+i sugli=su+gli sulle=su+le
+grammar: 
+personal: 
+common: 

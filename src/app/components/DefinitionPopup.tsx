@@ -17,6 +17,7 @@ import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phras
 import { popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { FixTab, Row as FixRow } from './word-panel/FixTab';
+import { BookWord } from './BookPieces';
 import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
@@ -42,6 +43,9 @@ import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab,
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
 import { expressionHere } from '../expression-here';
+import { useExpressionForSentence } from '../expression-meaning';
+import { lemmaByFrame } from '../frame-lemma';
+import { isPreposition, prepositionRange } from '../preposition-senses';
 import type { ExpressionAt } from '../../phrases/expressions';
 import { grammarWords } from '../../phrases/grammar-words';
 import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../sentence-help';
@@ -57,6 +61,7 @@ import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
+import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
 import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
@@ -877,7 +882,7 @@ function ignoredHere(word: string): boolean {
  * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
  * (sense-fit.ts); else the dictionary's first.
  */
-function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null, expression: ExpressionAt | null = null): { senses: Sense[]; here: number } {
+function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null, expression: ExpressionAt | null = null): { senses: Sense[]; here: number; chosen: boolean } {
   const lang = language.value;
   const found = entryOf(result);
   const translations = knownSentenceTranslations(around, lang);
@@ -888,12 +893,19 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
   const senses = [...phrase, ...own];
   const picked = pickedSense(lang, popup.word);
-  if (phrase.length > 0 && (picked === null || picked === phrase[0]!.text)) return { senses, here: 0 };
+  // Inside an expression the expression's meaning comes first, whatever sense was picked for the word alone (Ane, 11
+  // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
+  if (phrase.length > 0) return { senses, here: 0, chosen: true };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
-  if (fitted >= 0) return { senses, here: fitted };
+  if (fitted >= 0) return { senses, here: fitted, chosen: true };
+  // Which of the spelling's dictionary words it is, by what follows it ("de la en plan": legge, not la).
+  const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;
+  const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
+  if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
   const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
-  if (grammar >= 0) return { senses, here: grammar };
-  return { senses, here: hereIndex(senses, picked) };
+  if (grammar >= 0) return { senses, here: grammar, chosen: true };
+  // Only the reader's own pick says which sense is meant; the dictionary's first is a guess.
+  return { senses, here: hereIndex(senses, picked), chosen: picked !== null };
 }
 
 /**
@@ -937,9 +949,12 @@ function WordPanelBody(props: {
   // The sentence, translated where this device can without asking, picks the sense and stands in for a missing entry.
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
+  // Without the translation on this device, the next chapter end offers it once (translation-invite.ts).
+  useEffect(() => void wordLookedUp(lang), [lang, popup.word]);
   usePronominalLookup(around, lang, entry);
-  const expression = popup.printed === undefined ? expressionHere(span, lang) : null;
-  const { senses, here } = panelSenses(popup, result, around, expression);
+  // A machine-translated expression definition gives way to how the sentence's translation reads the expression.
+  const expression = useExpressionForSentence(popup.printed === undefined ? expressionHere(span, lang) : null, around?.sentence ?? null, lang);
+  const { senses, here, chosen: senseChosen } = panelSenses(popup, result, around, expression);
   // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
   // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning
   // leaves it its usual word's: an expression's level is a phrase's, kept when it is saved as one.
@@ -961,7 +976,12 @@ function WordPanelBody(props: {
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
-  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])]) && translationFitsNoSense(senses, translations);
+  // A preposition outside an expression means what the words around it make it mean ("venter på": waiting for), so
+  // the translation's word for it stands in whenever it fits none of its senses, and with no translation to choose,
+  // its usual senses show side by side instead of one as if it were certain (preposition-senses.ts).
+  const preposition = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && isPreposition(lang, popup.word, senses);
+  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && (preposition || onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
+  const range = preposition && !senseChosen ? prepositionRange(senses) : null;
   const machine = result !== null && (senses.length === 0 || fitsNone) ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low ? result : null, senses.length > 0);
@@ -978,7 +998,7 @@ function WordPanelBody(props: {
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
-    const sense = senses[here] ?? null;
+    const sense = range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
     return (
@@ -1009,7 +1029,13 @@ function WordPanelBody(props: {
           senses={senses}
           here={here}
           glossSource={popup.glossSource}
-          note={!entry && popup.partEntries?.length ? `No dictionary entry for “${printed}” as a whole. Here are its parts:` : undefined}
+          note={
+            !entry && popup.partEntries?.length ? (
+              <>
+                No dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
+              </>
+            ) : undefined
+          }
           after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
         />
       );
@@ -1191,6 +1217,7 @@ function LookUpAnother({ lemma }: { lemma: string }) {
       icon="search"
       title="None fit? Look it up as another word"
       line={`Now looked up as ${lemma}`}
+      lineWords={[lemma]}
       onClick={() => {
         fixOpensOn.value = 'form';
         wordTab.value = 'fix';

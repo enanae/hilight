@@ -45,6 +45,7 @@ import { ContextSentence } from './ContextSentence';
 import { useOccurrences } from './use-occurrences';
 import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
+import { DefinitionText } from '../BookPieces';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
@@ -238,7 +239,7 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
             <span class="vb-quiet">Looking up the definition…</span>
           ) : definition ? (
             <>
-              {definition[0]}
+              <DefinitionText text={definition[0] ?? ''} word={group.key} lang={language} />
               {definition[1] && <span class="vt-word-pos"> · {definition[1]}</span>}
             </>
           ) : fromSentence ? (

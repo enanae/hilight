@@ -36,11 +36,24 @@ export async function phraseInSentence(text: string, sentence: string | null, fr
   if (!marked || marked.words.length === 0) return null;
   const whole = await translate(sentence, from, to);
   if (!same(marked.sentence, whole)) return null;
-  if (wordsOf(whole).includes(wordsOf(await translate(text, from, to)))) return null;
+  const alone = await translate(text, from, to);
+  if (wordsOf(whole).includes(wordsOf(alone))) return null;
   const phraseWords = phrase.split(/\s+/).filter(Boolean).length;
   if (marked.words.length > MOST_WORDS_EACH * phraseWords) return null;
   const read = marked.words.join(' ');
-  return cutShort(read, to) ? null : read;
+  return cutShort(read, to) || partOf(read, alone) ? null : read;
+}
+
+/**
+ * Whether a translation read off the sentence says only part of what the phrase alone says: the engine's mark wrapped
+ * only some of the phrase's words. "kommer ut" in "når hun kommer ut av vannet" came out "out", where the phrase alone
+ * is "comes out" (Ane, 11 Dec 2026); Practice then asked "out" as the phrase's definition.
+ */
+export function partOf(read: string, alone: string): boolean {
+  const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+  const inRead = words(read);
+  const inAlone = new Set(words(alone));
+  return inRead.length > 0 && inRead.length < inAlone.size && inRead.every((word) => inAlone.has(word));
 }
 
 /**

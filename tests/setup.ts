@@ -40,3 +40,12 @@ if (typeof window !== 'undefined') {
   const { configure } = await import('@testing-library/preact');
   configure({ defaultIgnore: 'script, style, .visually-hidden[aria-live]' });
 }
+
+// Every language's grammar lists (src/text/grammar-lists.ts), as a book in it would have loaded them: rules that read a
+// word through the word before it hold from the first call.
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { readdirSync, readFileSync } from 'node:fs';
+import { useGrammarLists } from '../src/text/grammar-lists';
+for (const file of readdirSync('src/text/grammar')) {
+  if (file.endsWith('.txt')) useGrammarLists(file.slice(0, -4), readFileSync(`src/text/grammar/${file}`, 'utf8'));
+}

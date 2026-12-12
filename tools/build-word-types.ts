@@ -17,6 +17,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { tableKey } from '../src/forms/table';
 
 const MIN_COUNT = 2;
+/**
+ * Languages whose treebank tags an adverb made from an adjective as that adjective, with the relation advmod
+ * (Norwegian "helt", "godt", "videre"): such a use counts as an adverb of the spelling itself.
+ */
+const ADVERBIAL_ADJECTIVES = new Set(['nb']);
 
 /** Universal Dependencies word classes, by the word type Wiktionary's headings name. */
 const TYPES: Readonly<Record<string, string>> = {
@@ -39,12 +44,15 @@ function countTypes(language: string, files: readonly string[]): Map<string, Map
   for (const file of files) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       if (line === '' || line.startsWith('#')) continue;
-      const [id = '', form = '', lemma = '', wordClass = ''] = line.split('\t');
-      const type = TYPES[wordClass];
+      const [id = '', form = '', lemma = '', wordClass = '', , , , relation = ''] = line.split('\t');
+      const adverbial = ADVERBIAL_ADJECTIVES.has(language) && wordClass === 'ADJ' && relation === 'advmod';
+      const type = adverbial ? 'adverb' : TYPES[wordClass];
       if (id.includes('-') || id.includes('.') || !type) continue;
       const spelling = tableKey(language, form.toLowerCase());
       const lemmaKey = tableKey(language, lemma.toLowerCase());
-      const key = lemmaKey === spelling ? type : `${type}@${lemmaKey}`;
+      // An adjective used as an adverb is the adverb the dictionary lists under the spelling itself: Norwegian "helt
+      // alene" (completely alone) is tagged as the adjective hel, "whole", which the reader does not need there.
+      const key = lemmaKey === spelling || adverbial ? type : `${type}@${lemmaKey}`;
       let types = counts.get(spelling);
       if (!types) counts.set(spelling, (types = new Map()));
       types.set(key, (types.get(key) ?? 0) + 1);
