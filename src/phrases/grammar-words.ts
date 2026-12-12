@@ -13,7 +13,8 @@
  * auxiliaries and the most frequent adverbs; any word of one letter counts
  * as one too. A language without a list takes every word of one or two
  * letters as a grammar word, Chinese, Japanese and Korean excepted (their
- * words are often one or two characters long).
+ * words are often one or two characters long): those take only their counted
+ * list (12 Dec 2026, from Universal Dependencies treebanks).
  *
  * Since 11 Dec 2026 every language also has lists counted in real text
  * (src/text/grammar-lists.ts: its closed-class words, commonest adverbs and
@@ -173,9 +174,10 @@ const SHORT_WORDS = new Set(['zh', 'ja', 'ko']);
 /** Whether a word, or the dictionary form it follows, is a grammar word of the language. */
 export function grammarWords(language: string): (word: string, form?: string) => boolean {
   const code = primary(language);
-  if (SHORT_WORDS.has(code)) return () => false;
-  const typed = GRAMMAR[code];
   const counted = grammarLists(code);
+  // No length rule: a one-character word is as often a content word (人, 水) as a grammar word (的, 了).
+  if (SHORT_WORDS.has(code)) return (word, form) => counted.has('grammar', word) || (form !== undefined && counted.has('grammar', form));
+  const typed = GRAMMAR[code];
   const listed = (word: string) => typed?.has(word) === true || counted.has('grammar', word);
   if (!typed && !counted.any('grammar')) return (word) => [...word].length <= 2;
   return (word, form) => [...word].length === 1 || listed(word.toLowerCase()) || (form !== undefined && listed(form.toLowerCase()));

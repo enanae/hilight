@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { chunkBlock, chunkPatterns, findMarks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
 import { asideAfter, cleanAside, expressionOf } from '../src/phrases/aside';
 import { commonWords, grammarWords } from '../src/phrases/grammar-words';
+import { loadGrammarLists } from '../src/text/grammar-lists';
 import { cleanPhrase, type SavedPhrase } from '../src/phrases/store';
 import { variantOf, withDeclined, withVariant, withoutVariant } from '../src/phrases/variants';
 import { highlightWords } from '../src/reader/highlighter';
@@ -39,10 +40,20 @@ describe('grammar words', () => {
     expect(['dio', 'cuenta', 'darse', 'casa', 'va'].some((w) => grammar(w))).toBe(false);
   });
 
-  it('a language without a list takes words of one or two letters; Japanese and Chinese none', () => {
+  it('a language without a list takes words of one or two letters; Chinese, Japanese and Korean only their counted list', async () => {
     expect(grammarWords('fi')('on')).toBe(true);
     expect(grammarWords('fi')('talo')).toBe(false);
-    expect(grammarWords('ja')('は')).toBe(false);
+    await Promise.all(['zh', 'ja', 'ko'].map((language) => loadGrammarLists(language)));
+    expect(grammarWords('ja')('は')).toBe(true);
+    expect(grammarWords('ja')('猫')).toBe(false);
+    expect(grammarWords('zh')('的')).toBe(true);
+    expect(grammarWords('zh')('這')).toBe(true);
+    expect(grammarWords('zh')('人')).toBe(false);
+    // An affix the splitter keeps inside its word (家 in 科学家) is not a grammar word met alone ("home").
+    expect(grammarWords('zh')('家')).toBe(false);
+    expect(grammarWords('ko')('그리고')).toBe(true);
+    // A noun with a joining ending is its noun's class, not a conjunction.
+    expect(grammarWords('ko')('한국과')).toBe(false);
   });
 
   it('the commonest words include the grammar words', () => {

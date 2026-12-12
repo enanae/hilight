@@ -21,6 +21,6 @@
     "th": [{ "repo": "UD_Thai-PUD", "licence": "CC BY-SA 3.0" }],
     "tr": [{ "repo": "UD_Turkish-BOUN", "licence": "CC BY-SA 4.0" }],
     "vi": [{ "repo": "UD_Vietnamese-VTB", "licence": "CC BY-SA 4.0" }],
-    "zh": [{ "repo": "UD_Chinese-GSDSimp", "licence": "CC BY-SA 4.0" }]
+    "zh": [{ "repo": "UD_Chinese-GSDSimp", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Chinese-GSD", "licence": "CC BY-SA 4.0" }]
   }
 }

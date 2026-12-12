@@ -43,14 +43,17 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   es: async () => (await import('./grammar/es.txt?raw')).default,
   fr: async () => (await import('./grammar/fr.txt?raw')).default,
   it: async () => (await import('./grammar/it.txt?raw')).default,
+  ja: async () => (await import('./grammar/ja.txt?raw')).default,
+  ko: async () => (await import('./grammar/ko.txt?raw')).default,
   nb: async () => (await import('./grammar/nb.txt?raw')).default,
   nl: async () => (await import('./grammar/nl.txt?raw')).default,
   pt: async () => (await import('./grammar/pt.txt?raw')).default,
   sv: async () => (await import('./grammar/sv.txt?raw')).default,
+  zh: async () => (await import('./grammar/zh.txt?raw')).default,
 };
 
 /**
- * Norwegian's lists are counted (tools/build-grammar-words.ts); the others are still the lists typed by hand before
+ * The Norwegian, Chinese, Japanese and Korean lists are counted (tools/build-grammar-words.ts); the others are still the lists typed by hand before
  * 11 Dec 2026, in the same format, until their counted ones have been checked (Ane, 11 Dec: Norwegian first).
  */
 
