@@ -17,7 +17,8 @@ function HistoryTab(props: { language: string; word: string; shownPartOfSpeech: 
 }
 
 const answers = new Map<string, HistoryAnswer>();
-vi.mock('../src/dictionary/word-history', () => ({
+vi.mock('../src/dictionary/word-history', async (actual) => ({
+  drawnAsCharacters: (await actual<typeof import('../src/dictionary/word-history')>()).drawnAsCharacters,
   keptHistory: () => undefined,
   fetchWordHistory: async (_language: string, word: string) => answers.get(word) ?? { kind: 'none' },
 }));
@@ -67,6 +68,19 @@ describe("a word's history in its History tab (WH3, Context tab option C)", () =
     await screen.findByRole('button', { name: '勉' });
     expect(screen.getByRole('button', { name: '強' })).toBeTruthy();
     expect(document.querySelector('.vt-history-line')?.textContent).toBe('From Chinese 勉強.');
+  });
+
+  it('draws a compound whose page tells no history as its characters alone, with no sentence and no link', async () => {
+    render(<HistoryTab language="ja" word="学校" shownPartOfSpeech="noun" onOpenWord={() => {}} />);
+    await waitFor(() => expect(screen.getByRole('button', { name: /学/ }).textContent).toBe('がっ学learning'));
+    expect(document.querySelector('.vt-history-line')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Read more on Wiktionary' })).toBeNull();
+  });
+
+  it('shows nothing for a word of one character whose page tells no history', async () => {
+    render(<HistoryTab language="zh" word="些" shownPartOfSpeech="noun" onOpenWord={() => {}} />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(document.querySelector('.vt-history')).toBeNull();
   });
 
   it("gives each character its reading in the word and only a meaning that fits its words, from the family file", async () => {

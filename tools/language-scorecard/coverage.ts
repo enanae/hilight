@@ -7,7 +7,7 @@
  *    which.
  *  - defined: the share with a definition of their own, or one of their dictionary form's ("form of" lines followed
  *    two steps), trying the forms the app's fallback rules give when the word itself has none (fallback-forms.ts). This is an upper bound for "a fitting definition": a definition found may still be the wrong sense.
- *  - history: the share whose entry, or whose dictionary form's entry, has a word history.
+ *  - history: the share whose entry, or whose dictionary form's entry, has a word history, or that the History tab draws as its characters (a Chinese or Japanese compound).
  *  - phrases: of the phrases picked on the first page (tools/first-page-check/phrases.json), the share whose own
  *    dictionary entry is found under one of the forms the app looks a phrase up under (phraseCandidates).
  *
@@ -22,6 +22,7 @@ import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
 import { fallbackForms, fallbackLimit } from '../../src/dictionary/fallback-forms';
+import { drawnAsCharacters } from '../../src/dictionary/word-history';
 import { phraseCandidates } from '../../src/phrases/dictionary';
 import { wordKeyOf } from '../../src/text/word-key';
 
@@ -105,7 +106,8 @@ async function measure(spansDir: string, digestDir: string, language: string, ph
     const { own, all: keys } = keysOf(key, printed);
     const isKnown = own.some((k) => dictionary.entries.has(k) || dictionary.forms.has(k));
     const isDefined = keys.some((k) => reaches(dictionary, k, (e) => e.defined));
-    const hasHistory = keys.some((k) => reaches(dictionary, k, (e) => e.history));
+    // As the History tab shows it: the page's history, or a Chinese or Japanese compound's characters.
+    const hasHistory = keys.some((k) => reaches(dictionary, k, (e) => e.history)) || drawnAsCharacters(language, key);
     if (isKnown) known++; else misses.known.push(printed);
     if (isDefined) defined++; else misses.defined.push(printed);
     if (hasHistory) history++; else misses.history.push(printed);

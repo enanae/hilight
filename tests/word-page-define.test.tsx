@@ -44,7 +44,8 @@ vi.mock('../src/dictionary/lookup', () => ({
   fetchLemmas: vi.fn(async () => new Map()),
 }));
 // bajo's own history is the adjective's (Latin bassus); bajar's is its own (Old Spanish baxar).
-vi.mock('../src/dictionary/word-history', () => ({
+vi.mock('../src/dictionary/word-history', async (actual) => ({
+  drawnAsCharacters: (await actual<typeof import('../src/dictionary/word-history')>()).drawnAsCharacters,
   keptHistory: () => undefined,
   fetchWordHistory: async (_language: string, word: string) =>
     word === 'bajo'
