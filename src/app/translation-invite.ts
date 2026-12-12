@@ -41,7 +41,7 @@ function needsDownload(support: TranslationSupport): support is 'download' | { k
 
 /** Placeholder text, for the writer. */
 export function inviteMessage(language: string): string {
-  return `Download the ${languageName(language)} translation?`;
+  return `Download offline translation for ${languageName(language)}?`;
 }
 
 /** Placeholder text, for the writer. */
@@ -81,7 +81,7 @@ export async function wordLookedUp(language: string): Promise<void> {
 async function download(language: string, at?: RequestAnswerAt): Promise<void> {
   const name = languageName(language);
   const say = (message: string) => at && sayInPlace(at.place, at.key, message);
-  say(`Downloading the ${name} translation…`);
+  say(`Downloading offline translation for ${name}…`);
   let shown = -1;
   try {
     // Translating one short text fetches the files; the browser's own translator downloads its pair the same way.
@@ -89,16 +89,16 @@ async function download(language: string, at?: RequestAnswerAt): Promise<void> {
       const quarter = Math.floor(progress * 4);
       if (progress < 1 && quarter > shown) {
         shown = quarter;
-        say(`Downloading the ${name} translation: ${percentText(progress)}`);
+        say(`Downloading offline translation for ${name}: ${percentText(progress)}`);
       }
     });
-    say(`The ${name} translation is downloaded. Words now get the definition that fits their sentence.`);
+    say(`Offline translation for ${name} is downloaded. Words now get the definition that fits their sentence.`);
     // Saved phrases waiting for a translation get one too, as after a download from a phrase's sheet (PD5).
     void fillInAfterDownload(language).catch(() => {});
   } catch (error) {
     console.error('[hilight] translation download failed:', error);
     const message =
-      error instanceof TranslationDownloadError ? error.message : `Could not download the ${name} translation. Press “Translate the sentence” on the word panel to try again.`;
+      error instanceof TranslationDownloadError ? error.message : `Could not download offline translation for ${name}. Press “Translate the sentence” on the word panel to try again.`;
     if (at) sayErrorInPlace(at.place, at.key, message);
   }
 }

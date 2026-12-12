@@ -1,6 +1,6 @@
 /**
  * The offer of the sentence translation for better definitions (Ane, 11 Dec 2026). A reader whose translation needs a
- * download looks a word up; the next chapter end asks once "Download the Spanish translation?", and Download fetches
+ * download looks a word up; the next chapter end asks once "Download offline translation for Spanish?", and Download fetches
  * it there and says so in the card. With a stand-in for the browser's own translator that needs a download first.
  * SHOT_DIR=<dir> saves the card asking and answered; E2E_THEME=dark takes them in dark.
  */
@@ -55,7 +55,7 @@ export async function phoneChapterEndOffersTheTranslationOnceAfterALookUp(ctx) {
   });
   await page.settled({ atLeast: 300 });
   const asked = await page.waitFor(() => window.__e2e.root().querySelector('.hl-request')?.textContent ?? null, { message: 'the offer at the chapter end' });
-  assert.match(asked, /Download the Spanish translation\?/);
+  assert.match(asked, /Download offline translation for Spanish\?/);
   assert.match(asked, /Words then get the definition that fits their sentence\./);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-request').scrollIntoView({ block: 'center' }));
   await page.settled({ atLeast: 300 });
@@ -73,7 +73,7 @@ export async function phoneChapterEndOffersTheTranslationOnceAfterALookUp(ctx) {
     },
     { message: 'the card says the translation is downloaded', timeout: 8000 },
   );
-  assert.match(said, /The Spanish translation is downloaded\./);
+  assert.match(said, /Offline translation for Spanish is downloaded\./);
   await page.settled({ atLeast: 300 });
   await shot(page, 'chapter-end-downloaded');
   const stored = await page.evaluate(() => localStorage.getItem('hilight-translation-invite'));
