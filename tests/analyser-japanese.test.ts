@@ -59,6 +59,19 @@ describe('japanese analyser', () => {
     expect(summary('行けば')).toEqual([['行けば', '行く']]);
   });
 
+  it('joins a noun with the suffix that makes a new noun of it, keeping the pieces as parts (引取り手, 受取り人)', () => {
+    const word = (text: string) => words(text).map((t) => [t.text, t.lemma, t.parts]);
+    expect(word('引取り手のない')[0]).toEqual(['引取り手', '引取り手', ['引', '取り', '手']]);
+    expect(word('受取り人')).toEqual([['受取り人', '受取り人', ['受取り', '人']]]);
+    expect(summary('見張り番')).toEqual([['見張り番', '見張り番']]);
+    // Plural and polite endings are the noun itself, not a new word.
+    expect(summary('子供たちが')).toEqual([['子供', '子供'], ['たち', 'たち'], ['が', 'が']]);
+  });
+
+  it('reads 或る as one adnominal, not 或 and a classical る', () => {
+    expect(summary('或る日')).toEqual([['或る', '或る'], ['日', '日']]);
+  });
+
   it('starts a new word at a second dependent verb', () => {
     expect(summary('持って行ってあげてしまいたくなかった')).toEqual([
       ['持って行って', '持つ'],
