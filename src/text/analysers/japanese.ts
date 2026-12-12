@@ -134,6 +134,16 @@ function isGrammarPiece(piece: LinderaPiece): boolean {
   return pos === '名詞' && field(piece, 1) === '非自立' && GRAMMAR_NOUNS.has(field(piece, 6) ?? '');
 }
 
+/**
+ * Whether a run ends in the conditional ば (行けば, 行かなければ): what follows it is the next clause, not an ending of
+ * the verb. 行かなければならない is 行かなければ + ならない, the grammar pattern 〜なければならない ("must") around 行く,
+ * as 行かなきゃ + ならない already was (grammar-patterns.ts).
+ */
+function endsCondition(run: readonly Placed[]): boolean {
+  const last = run.at(-1)!.piece;
+  return field(last, 0) === '助詞' && field(last, 1) === '接続助詞' && last.surface === 'ば';
+}
+
 function isDependentVerb(piece: LinderaPiece): boolean {
   return field(piece, 0) === '動詞' && field(piece, 1) === '非自立';
 }
@@ -278,7 +288,7 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
     const compound = run.length === 1 && contiguous && joinsCompound(head!, piece);
     const nounOnly = (run.length === 1 && field(head!, 0) === '名詞') || (run.length > 0 && isNumeral(head!));
     const joins =
-      compound || (run.length > 0 && !nounOnly && contiguous && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1)) ||
+      compound || (run.length > 0 && !nounOnly && contiguous && !endsCondition(run) && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1)) ||
       (run.length > 0 && contiguous && countsWith(run, piece));
     if (joins) {
       run.push(placed);

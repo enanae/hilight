@@ -47,6 +47,18 @@ describe('japanese analyser', () => {
     for (const [text, lemma] of cases) expect(summary(`${text}。`)).toEqual([[text, lemma]]);
   });
 
+  it('ends a word at the conditional ば: what follows is the grammar pattern around it (〜なければならない)', () => {
+    expect(summary('行かなければならない。')).toEqual([
+      ['行かなければ', '行く'],
+      ['ならない', 'なる'],
+    ]);
+    expect(summary('しなければいけない')).toEqual([
+      ['しなければ', 'する'],
+      ['いけない', 'いける'],
+    ]);
+    expect(summary('行けば')).toEqual([['行けば', '行く']]);
+  });
+
   it('starts a new word at a second dependent verb', () => {
     expect(summary('持って行ってあげてしまいたくなかった')).toEqual([
       ['持って行って', '持つ'],

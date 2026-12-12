@@ -31,6 +31,7 @@ import { namePhrase } from '../word-mode';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
+import { patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
 
 /** What the panel says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -64,9 +65,11 @@ export function PhraseSheet({
   const single = !phrase.saved && phrase.words.length < 2;
   const id = statusId(phrase, lang);
   const row = phraseStore.get(lang, id) ?? phrase.saved ?? null;
+  // A grammar pattern is named as the dictionary writes it (〜なければならない), whatever its words on the page.
+  const pattern = grammarOf(phrase, lang);
   // Named as printed where it was opened: a saved phrase met again in another wording ("no mostraban señales" for a
   // saved "no mostraba señales") shows the words on the page. Opened from the word list, it has none: its saved words.
-  const text = phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
+  const text = pattern ? pattern.shown : phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
   const savedWords = phrase.words.length > 0 ? phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean) : (row?.words ?? []);
   const foundFor = useRef(id);
   if (foundFor.current !== id) {
@@ -74,7 +77,7 @@ export function PhraseSheet({
     found.current = NOTHING_FOUND;
   }
   // The phrase's own dictionary entry comes first (PD2); a saved phrase without one gets it when one is found.
-  const dictionary = useDictionaryEntry(lang, text, savedWords, ready && !single && !phrase.sentence && !row?.definition);
+  const dictionary = useDictionaryEntry(lang, text, savedWords, ready && !single && !phrase.sentence && !row?.definition && !pattern);
   useEffect(() => {
     if (dictionary === null || dictionary === 'looking') return;
     found.current = { ...found.current, definition: found.current.definition ?? dictionary };
@@ -83,7 +86,15 @@ export function PhraseSheet({
   // The reader's own definition, written before the phrase is saved: kept with it when a level is picked (PD4).
   const [draft, setDraft] = useState<{ id: string; definition: PhraseDefinition } | null>(null);
   const own = draft?.id === id ? draft.definition : null;
-  const shownDefinition = row ? definitionOf(row) : own ? shownOf(own) : dictionary && dictionary !== 'looking' ? shownOf(dictionary) : null;
+  const shownDefinition = row
+    ? definitionOf(row)
+    : own
+      ? shownOf(own)
+      : pattern
+        ? shownOf(patternDefinition(pattern))
+        : dictionary && dictionary !== 'looking'
+          ? shownOf(dictionary)
+          : null;
   /** Keep the reader's own definition: on the saved phrase, or until a level is picked. */
   const keepOwn = (written: string) => {
     const definition = ownDefinition(written);
@@ -136,9 +147,10 @@ export function PhraseSheet({
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
-  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence;
+  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence && !pattern;
   // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole.
-  const times = useTimesInBook(phrase.sentence || single ? null : (row ?? pageRow(phrase, lang)), lang, true);
+  // Not for a grammar pattern either: its places are found by its own rules, not by its saved words.
+  const times = useTimesInBook(phrase.sentence || single || pattern ? null : (row ?? pageRow(phrase, lang)), lang, true);
   return (
     <PopupLayout
       head={null}
@@ -207,16 +219,18 @@ function keepFound(lang: string, id: string, found: Found): void {
 /** The saved row for a phrase of the page: its words' saved forms, what was found for it, the sentence and the book. */
 export function rowFor(phrase: Phrase, found: Found, level: Level): SavedPhrase | null {
   const lang = language.value;
-  const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
+  const pattern = grammarOf(phrase, lang);
+  const words = pattern ? patternWords(pattern) : phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
   const book = reader.book.value?.title ?? null;
+  const definition = pattern ? patternDefinition(pattern) : found.definition;
   return {
     language: lang,
     id: phraseId(words),
-    text: phrase.text,
+    text: pattern ? pattern.shown : phrase.text,
     words,
     translation: found.translation,
-    ...(found.definition && { definition: found.definition }),
+    ...(definition && { definition }),
     sentence: phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : null,
     book: book || null,
     level,
@@ -230,6 +244,8 @@ export function rowFor(phrase: Phrase, found: Found, level: Level): SavedPhrase 
  * forgotten, the level is the page's words' own.
  */
 export function statusId(phrase: Phrase, lang: string): string {
+  const pattern = grammarOf(phrase, lang);
+  if (pattern) return phraseId(patternWords(pattern));
   const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
   return phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
 }
@@ -265,4 +281,14 @@ function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
   return { language: lang, id: phraseId(words), text: phraseText(phrase.words), words, translation: null, sentence: null, book: null, level: 0, saved: '' };
+}
+
+/** The grammar pattern a phrase of the page is the words of (grammar-patterns.ts), once its language's patterns have arrived. */
+function grammarOf(phrase: Phrase, lang: string): GrammarPattern | null {
+  return phrase.grammar ? patternNamed(lang, phrase.grammar) : null;
+}
+
+/** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
+function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
+  return { text: pattern.definition, from: 'dictionary' };
 }

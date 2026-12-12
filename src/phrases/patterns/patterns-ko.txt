@@ -1,0 +1,30 @@
+# Korean grammar patterns (see src/phrases/grammar-patterns.ts for how a line is read). The list and definitions follow
+# English Wiktionary (CC BY-SA 4.0) where it has the pattern (-어야 하다, -을 수 있다, -을 것 같다, -어도 되다,
+# -어서는 안 되다, -고는 하다), written in plain English; the rest are the common patterns of beginner textbooks.
+# Words are split at spaces (src/text/analysers/korean-kiwi.ts): 가야 + 한다, 먹고 + 싶어요. "-ㄹ" is a last sound ㄹ: 갈, 먹을.
+-아야 하다	must, have to	-야 =하다|=되다
+-고 싶다	want to	-고 =싶다
+-을 수 있다	can, be able to	-ㄹ 수 =있다
+-을 수 없다	cannot	-ㄹ 수 =없다
+-을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
+-을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|겁니다|거다|것이었다|거였다
+-고 있다	be (doing)	-고 =있다|=계시다
+-아도 되다	may, it's all right to	-도 =되다|=괜찮다|=좋다
+-으면 안 되다	must not	-면 안 =되다
+-아서는 안 되다	should not, must not	-서는|-선 안 =되다
+-기로 하다	decide to	-기로 =하다
+-으려고 하다	intend to, be about to	-려고 =하다
+-은 적이 있다	have (done) before	-ㄴ =적 =있다
+-은 적이 없다	have never (done)	-ㄴ =적 =없다
+-게 되다	come to (do), end up (doing)	-게 =되다
+-아 보다	try (doing)	-아|-어|-여|-해|-워|-와 =보다
+-아 주다	(do) for someone	-아|-어|-여|-해|-워|-와 =주다|=드리다
+-지 않다	not (do)	-지 =않다
+-지 말다	don't (do)	-지 =말다
+-고는 하다	usually (does), would (do)	-고는|-곤 =하다
+-고 나서	after (doing)	-고 나서|나서는|나서야
+-기 때문에	because	-기 =때문
+-기 전에	before (doing)	-기 전에|전
+-은 후에	after (doing)	-ㄴ 후에|후|후로|다음에|뒤에
+-는 동안	while	-ㄴ =동안
+-으면 좋겠다	I wish, I hope	-면 =좋다

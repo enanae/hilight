@@ -6,6 +6,7 @@
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
+import { isPatternWord } from '../../../phrases/grammar-patterns';
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -269,7 +270,8 @@ export function MarkedSentence({ sentence, phrase, level, language }: { sentence
 function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWord(word: string): void; onForget: (() => void) | null }): JSX.Element {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  const words = row.words.filter((word, i) => word && row.words.indexOf(word) === i);
+  // A grammar pattern's ending (〜なければ) and its "any words" (…) are no words to open.
+  const words = row.words.filter((word, i) => word && !isPatternWord(word) && row.words.indexOf(word) === i);
   return (
     <div class="vt-phrase-words">
       <ul class="vb-list">
