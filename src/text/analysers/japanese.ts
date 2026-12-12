@@ -92,7 +92,27 @@ const KANA_START = /^[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 function startsRun(piece: LinderaPiece): boolean {
   const pos = field(piece, 0);
-  return (!piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece) || isNumeral(piece) || pos === '連体詞')) || takesSuffix(piece);
+  return (!piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece) || isNumeral(piece) || pos === '連体詞')) || takesSuffix(piece) || isHonorificPrefix(piece);
+}
+
+/**
+ * A prefix before a noun (IPADIC's 接頭詞-名詞接続) is one word with it, as a dictionary has it: the polite お and ご
+ * (お婆ちゃん, お姉さん, ご案内, お元気), and 不, 再, 小, 真っ (不機嫌, 再確認, 小枝, 真っ二つ). IPADIC has the
+ * common ones whole (お母さん, お茶, ご飯) and splits the rest (お + 婆ちゃん), so a reader met a lone お. A person's
+ * suffix after the prefixed noun belongs to it too (お + 爺 + ちゃん, お + 客 + さん); 田中さん, with no prefix, stays
+ * two words. Such a word keeps its pieces as parts, to look up when the dictionary has no entry for the whole.
+ */
+function isHonorificPrefix(piece: LinderaPiece): boolean {
+  return !piece.is_unknown && field(piece, 0) === '接頭詞' && field(piece, 1) === '名詞接続';
+}
+
+const PREFIXED_NOUN = new Set(['一般', 'サ変接続', '形容動詞語幹']);
+
+/** Whether `piece` continues a run that a prefix started: its noun, then a person's suffix (ちゃん, さん). */
+function continuesPrefixed(run: readonly Placed[], piece: LinderaPiece): boolean {
+  if (run.length === 0 || !isHonorificPrefix(run[0]!.piece) || piece.is_unknown || field(piece, 0) !== '名詞') return false;
+  if (run.length === 1) return PREFIXED_NOUN.has(field(piece, 1) ?? '');
+  return run.length === 2 && field(piece, 1) === '接尾' && field(piece, 2) === '人名';
 }
 
 /** An adnominal with its kana ending, which IPADIC reads as the classical り: 或る (或 + る), 然る. */
@@ -286,7 +306,8 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   // A number with its counter (一人) is saved as printed.
   const counted = pieces.length > 1 && isNumeral(head);
   // A noun with a suffix (引取り手) is saved as printed, with its pieces as parts.
-  const suffixed = !compound && (isSuffixed(pieces) || (pieces.length === 2 && field(head, 0) === '連体詞'));
+  const prefixed = pieces.length > 1 && isHonorificPrefix(head);
+  const suffixed = !compound && (isSuffixed(pieces) || (pieces.length === 2 && field(head, 0) === '連体詞') || prefixed);
   const lemma = compound ? head.surface + secondForm : counted || suffixed ? text : (!head.is_unknown && field(head, 6) !== '*' && field(head, 6)) || text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ja') };
   const reading = counted ? numberReading(pieces, text) : readingOf(pieces, text);
@@ -295,7 +316,9 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   // 二三人 and 四五日 have no entry of their own: the panel then shows each number and the counter.
   if (counted || suffixed) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
-  const wordClass = counted || head.is_unknown ? undefined : japaneseWordClass(field(head, 0), field(head, 1));
+  // A prefixed word is of its noun's class.
+  const classed = prefixed ? pieces[1]! : head;
+  const wordClass = counted || classed.is_unknown ? undefined : japaneseWordClass(field(classed, 0), field(classed, 1));
   if (wordClass) token.wordClass = wordClass;
   return token;
 }
@@ -325,10 +348,11 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
     const head = run[0]?.piece;
     // The second half of a compound verb is not a dependent; a noun takes nothing else.
     const compound = run.length === 1 && contiguous && joinsCompound(head!, piece);
-    const nounOnly = (run.length === 1 && field(head!, 0) === '名詞') || (run.length > 0 && isNumeral(head!));
+    const nounOnly = (run.length === 1 && field(head!, 0) === '名詞') || (run.length > 0 && isNumeral(head!)) || (run.length > 0 && isHonorificPrefix(head!));
     const suffixed = run.length > 0 && contiguous && isNounSuffix(piece) && run.every((p, k) => (k === 0 ? suffixHead(p.piece) : isNounSuffix(p.piece)));
     const joins =
       suffixed ||
+      (contiguous && continuesPrefixed(run, piece)) ||
       (contiguous && endsAdnominal(run, piece)) ||
       compound || (run.length > 0 && !nounOnly && contiguous && !endsCondition(run) && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1)) ||
       (run.length > 0 && contiguous && countsWith(run, piece));
@@ -356,11 +380,75 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
   return tokens;
 }
 
+const HIRAGANA_ONLY = /^\p{Script=Hiragana}+$/u;
+/** A noun IPADIC knows, put before text that follows an unknown word, to read it as it stands in the sentence. */
+const STAND_IN = '猫';
+const CLINGS = /^[ぁぃぅぇぉっゃゅょゎんー]$/u;
+const bytesOf = (text: string) => new TextEncoder().encode(text).length;
+
+/** A piece for part of another's text, `from` bytes in: IPADIC's columns for a word it does not know. */
+const unknownPiece = (surface: string, byteStart: number, like: LinderaPiece): LinderaPiece => ({
+  surface,
+  details: like.is_unknown ? like.details : ['名詞', '一般', '*', '*', '*', '*', '*'],
+  byte_start: byteStart,
+  byte_end: byteStart + bytesOf(surface),
+  is_unknown: true,
+});
+
+/**
+ * The grammar a word IPADIC does not know took into it, split off: IPADIC reads a run of hiragana it does not know as
+ * one unknown word, particles and endings included (はらぺこのワニ: ぺこの; ぺこじゃありません). The shortest head of
+ * two kana or more whose rest IPADIC reads as known pieces starting with a particle or an auxiliary is the word.
+ */
+function splitGrammarTail(piece: LinderaPiece, tokenize: (text: string) => LinderaPiece[]): LinderaPiece[] {
+  if (!piece.is_unknown || !HIRAGANA_ONLY.test(piece.surface)) return [piece];
+  const kana = [...piece.surface];
+  for (let k = 2; k < kana.length; k++) {
+    // A small kana or ん belongs to the sound before it: ざあっと is one word, not ざあ + っと.
+    if (CLINGS.test(kana[k]!)) continue;
+    const head = kana.slice(0, k).join('');
+    // Read after a noun, as the rest stands after the unknown word: alone, じゃありません starts with the conjunction じゃ.
+    const tail = tokenize(STAND_IN + kana.slice(k).join('')).slice(1);
+    const first = tail[0];
+    if (!first || tail.some((p) => p.is_unknown) || (field(first, 0) !== '助詞' && field(first, 0) !== '助動詞')) continue;
+    const at = piece.byte_start + bytesOf(head) - bytesOf(STAND_IN);
+    return [unknownPiece(head, piece.byte_start, piece), ...tail.map((p) => ({ ...p, byte_start: p.byte_start + at, byte_end: p.byte_end + at }))];
+  }
+  return [piece];
+}
+
+/**
+ * A verb in its 未然形 needs an ending after it (ない, れる, う). One in hiragana followed straight away by a word
+ * IPADIC does not know is a misreading of one unknown word: はらぺこ is not はる + ぺこ. The two are joined.
+ */
+function joinsUnknown(piece: LinderaPiece, next: LinderaPiece | undefined): boolean {
+  return (
+    next !== undefined && next.is_unknown && HIRAGANA_ONLY.test(next.surface) && next.byte_start === piece.byte_end &&
+    !piece.is_unknown && HIRAGANA_ONLY.test(piece.surface) && field(piece, 0) === '動詞' && field(piece, 5) === '未然形'
+  );
+}
+
+/** lindera's pieces with what it misread around a word in hiragana that IPADIC does not know mended (see above). */
+export function mendUnknownKana(pieces: readonly LinderaPiece[], tokenize: (text: string) => LinderaPiece[]): LinderaPiece[] {
+  const split = pieces.flatMap((piece) => splitGrammarTail(piece, tokenize));
+  const mended: LinderaPiece[] = [];
+  for (let i = 0; i < split.length; i++) {
+    const piece = split[i]!;
+    const next = split[i + 1];
+    if (joinsUnknown(piece, next)) {
+      mended.push(unknownPiece(piece.surface + next!.surface, piece.byte_start, next!));
+      i++;
+    } else mended.push(piece);
+  }
+  return mended;
+}
+
 /** An analyser over a lindera tokenizer. Each call frees lindera's token objects once read. */
 export function japaneseAnalyser(tokenizer: LinderaTokenizer): Analyser {
+  const tokenize = (text: string) => readPieces(tokenizer, text);
   return {
     tokenize(text) {
-      return japaneseTokens(text, readPieces(tokenizer, withDrawnDashes(text)));
+      return japaneseTokens(text, mendUnknownKana(tokenize(withDrawnDashes(text)), tokenize));
     },
   };
 }
