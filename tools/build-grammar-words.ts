@@ -52,6 +52,41 @@ interface Token {
   feats: string;
 }
 
+/**
+ * The class a reader would give the word, where the treebank's tag says something else.
+ *
+ * - Chinese GSD tags affixes as particles (家 in 科学家, 大 in 大学; XPOS SFN, PFA). The app's splitter keeps those
+ *   inside their word, so they are not words to a reader at all: left out, as foreign words are (X).
+ * - Korean Kaist tags a whole word (eojeol) by its ending, so a verb or noun with a joining ending is a conjunction
+ *   ("있고", "보면", "한국과"). Its XPOS names the stem first: p... a verb or adjective stem (px a helping verb),
+ *   n... a noun. Such a word is its stem's class; one with no stem before the ending ("그리고", maj) stays.
+ */
+function readerClass(upos: string, xpos: string): string {
+  if (/^[SP]F[NAV]$/u.test(xpos)) return 'X';
+  if ((upos === 'CCONJ' || upos === 'SCONJ') && xpos.includes('+')) {
+    if (xpos.startsWith('px')) return 'AUX';
+    if (xpos.startsWith('p')) return 'VERB';
+    if (xpos.startsWith('n')) return 'NOUN';
+  }
+  return upos;
+}
+
+/**
+ * The dictionary form as the app's analysers give it.
+ *
+ * - Japanese GSD's lemma is UniDic's spelling (居る, 為る); its MISC keeps the usual one (PrevUDLemma=いる), which is
+ *   what the app's analyser gives.
+ * - Korean Kaist's lemma is the word's parts joined with "+" ("있+는", "그+는"); the dictionary form is the stem,
+ *   with 다 after a verb's or adjective's stem (XPOS p...): 있다, 그.
+ */
+function usualLemma(lemma: string, xpos: string, misc: string): string {
+  const usual = /(?:^|\|)PrevUDLemma=([^|]+)/u.exec(misc)?.[1];
+  if (usual) return usual;
+  if (!lemma.includes('+')) return lemma;
+  const stem = lemma.split('+')[0]!;
+  return /^p/u.test(xpos) ? `${stem}다` : stem;
+}
+
 /** The treebank's sentences, each its tokens (words, not the multiword tokens), and the multiword tokens' parts. */
 function readTreebanks(language: string, files: readonly string[]): { sentences: Token[][]; joined: Map<string, Map<string, number>> } {
   const sentences: Token[][] = [];
@@ -66,10 +101,11 @@ function readTreebanks(language: string, files: readonly string[]): { sentences:
         sentence = [];
         continue;
       }
-      const [id = '', form = '', lemma = '', tag = '', , feats = '', , relation = ''] = line.split('\t');
+      const [id = '', form = '', given = '', tag = '', xpos = '', feats = '', , relation = '', , misc = ''] = line.split('\t');
       // An adjective that modifies an adjective or verb is an adverb to a reader: Norwegian tags "veldig" (very) and
       // "svært" as adjectives with the relation advmod.
-      const upos = tag === 'ADJ' && relation === 'advmod' ? 'ADV' : tag;
+      const upos = readerClass(tag === 'ADJ' && relation === 'advmod' ? 'ADV' : tag, xpos);
+      const lemma = usualLemma(given, xpos, misc);
       if (id.includes('.')) continue;
       if (id.includes('-')) {
         range = { form: tableKey(language, form.toLowerCase()), end: Number(id.split('-')[1]), parts: [] };

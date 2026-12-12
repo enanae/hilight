@@ -89,6 +89,16 @@ src/text/grammar/nb.txt)
    classes, and of the words before and after each word, were used (tools/build-usual-forms.ts,
    tools/build-word-types.ts, tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
 
+Grammar words of Chinese, Japanese and Korean (src/text/grammar/zh.txt, ja.txt, ko.txt)
+   Which words are grammar words (particles, pronouns, conjunctions, words like 在 and 把) and the commonest words were
+   counted in the Universal Dependencies treebanks UD_Chinese-GSDSimp and UD_Chinese-GSD
+   (https://github.com/UniversalDependencies/UD_Chinese-GSD), UD_Japanese-GSD
+   (https://github.com/UniversalDependencies/UD_Japanese-GSD) and UD_Korean-Kaist
+   (https://github.com/UniversalDependencies/UD_Korean-Kaist). Licence of each: Creative Commons
+   Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/. Changes: only the counts
+   of each spelling's word classes and dictionary forms, and of the words after each word, were used
+   (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
+
 Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de and nb)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
    taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
