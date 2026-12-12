@@ -597,6 +597,7 @@ export function writeBooks(dir) {
     // Compounds joined by a linking s whose head could also start with s (12 Dec): landsveien is land + vei, not land + svei.
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),
+    norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
     norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Årstallet sto hogd inn i steinen.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
