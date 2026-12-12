@@ -24,7 +24,12 @@ export function expressionHere(span: HTMLElement | null, language: string): Expr
   const block = blockWordsAt(span.firstChild);
   const index = block?.words.findIndex((word) => word.spans.includes(span)) ?? -1;
   if (!block || index < 0) return null;
-  return fixedExpressionHere(block, index, language) ?? patternHere(block, index, language);
+  const expression = fixedExpressionHere(block, index, language);
+  const pattern = patternHere(block, index, language);
+  // The one that takes more of the words: "holder på å lese" is "holde på å" (be doing), not "holde på" (keep at).
+  if (!pattern) return expression;
+  if (!expression) return pattern.at;
+  return pattern.own > expression.last - expression.first + 1 ? pattern.at : expression;
 }
 
 type Block = { text: string; words: BlockWord[] };
@@ -45,8 +50,8 @@ function fixedExpressionHere(block: Block, index: number, language: string): Exp
   return firstSpan && lastSpan ? { ...found, firstSpan, lastSpan } : null;
 }
 
-/** The grammar pattern the word at `index` is one of the own words of, within its sentence; null for none. */
-function patternHere(block: Block, index: number, language: string): ExpressionOnPage | null {
+/** The grammar pattern the word at `index` is one of the own words of, within its sentence, and how many own words it has; null for none. */
+function patternHere(block: Block, index: number, language: string): { at: ExpressionOnPage; own: number } | null {
   const patterns = knownPatterns(language);
   if (!patterns || patterns.length === 0) return null;
   const between = (k: number) => (k === 0 ? '' : block.text.slice(block.words[k - 1]!.end, block.words[k]!.start));
@@ -62,7 +67,7 @@ function patternHere(block: Block, index: number, language: string): ExpressionO
   const lastSpan = words[found.last]!.spans.at(-1);
   if (!firstSpan || !lastSpan) return null;
   const { shown, definition } = found.pattern;
-  return { text: shown, definition, first: found.first, last: found.last, printed: found.printed, pattern: shown, firstSpan, lastSpan };
+  return { at: { text: shown, definition, first: found.first, last: found.last, printed: found.printed, pattern: shown, firstSpan, lastSpan }, own: found.own.length };
 }
 
 /** A word's dictionary forms: the one it is saved under, and those the language's tables give for it as printed. */

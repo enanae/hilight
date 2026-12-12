@@ -10,7 +10,7 @@
  *     shown <TAB> definition <TAB> steps
  *
  * The steps, separated by spaces, are what the pattern's words must be, in order. Each step lists the shapes it takes,
- * separated by "|"; a step written with "?" after it may be left out.
+ * separated by "|" (of any of the first three kinds below); a step written with "?" after it may be left out.
  *
  * - "-なければ": the end of a word that begins with something else. That word is the one the pattern is built around
  *   (行かなければ, 가야, "comer"), not one of the pattern's own words. In Korean a lone consonant stands for a
@@ -19,6 +19,9 @@
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
  *   run across a comma unless written "…,4".
+ *
+ * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
+ * with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
  * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind: without one it would
@@ -33,12 +36,18 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   ja: async () => (await import('./patterns/patterns-ja.txt?raw')).default,
   ko: async () => (await import('./patterns/patterns-ko.txt?raw')).default,
   zh: async () => (await import('./patterns/patterns-zh.txt?raw')).default,
+  es: async () => (await import('./patterns/patterns-es.txt?raw')).default,
+  nb: async () => (await import('./patterns/patterns-nb.txt?raw')).default,
 };
 
 /** One step of a pattern; see above. */
-export type PatternStep =
-  | { kind: 'end' | 'word' | 'form'; shapes: readonly string[]; optional: boolean }
-  | { kind: 'gap'; most: number; acrossCommas: boolean };
+export type PatternStep = { kind: 'words'; shapes: readonly Shape[]; optional: boolean } | { kind: 'gap'; most: number; acrossCommas: boolean };
+
+/** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
+export interface Shape {
+  kind: 'end' | 'word' | 'form';
+  text: string;
+}
 
 export interface GrammarPattern {
   /** As the reader sees it, and the id it is saved under: "〜なければならない", "-고 싶다", "要……了". */
@@ -105,12 +114,18 @@ export function knownPatterns(language: string): readonly GrammarPattern[] | nul
 /** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
 export function parsePatterns(text: string): GrammarPattern[] {
   const patterns: GrammarPattern[] = [];
+  const named = new Map<string, string>();
   for (const line of text.split('\n')) {
     if (line.startsWith('#')) continue;
-    const [shown, definition, steps] = line.split('\t').map((field) => field.trim());
+    const fields = line.split('\t').map((field) => field.trim());
+    if (fields[0]?.startsWith('@') && fields[1]) {
+      named.set(fields[0], fields[1]);
+      continue;
+    }
+    const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
-    const parsed = steps.split(/\s+/u).map(parseStep);
-    if (parsed.some((step) => step.kind === 'gap' || step.kind === 'end')) patterns.push({ shown, definition, steps: parsed });
+    const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
+    if (parsed.some((step) => step.kind === 'gap' || step.shapes.some((shape) => shape.kind === 'end'))) patterns.push({ shown, definition, steps: parsed });
   }
   return patterns;
 }
@@ -119,9 +134,14 @@ function parseStep(written: string): PatternStep {
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
-  const shapes = (optional ? written.slice(0, -1) : written).split('|');
-  const kind = shapes[0]!.startsWith('-') ? 'end' : shapes[0]!.startsWith('=') ? 'form' : 'word';
-  return { kind, shapes: kind === 'word' ? shapes : shapes.map((shape) => shape.slice(1)), optional };
+  const shapes = (optional ? written.slice(0, -1) : written).split('|').map(parseShape);
+  return { kind: 'words', shapes, optional };
+}
+
+function parseShape(written: string): Shape {
+  if (written.length > 1 && written.startsWith('-')) return { kind: 'end', text: written.slice(1) };
+  if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
+  return { kind: 'word', text: written };
 }
 
 /**
@@ -131,7 +151,11 @@ function parseStep(written: string): PatternStep {
  */
 export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
-  return pattern.steps.flatMap((step) => (step.kind === 'gap' ? ['…'] : step.optional ? [] : step.kind === 'end' ? [mark + step.shapes[0]] : [step.shapes[0]!]));
+  return pattern.steps.flatMap((step) => {
+    if (step.kind === 'gap') return ['…'];
+    const first = step.shapes[0]!;
+    return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
+  });
 }
 
 /** Whether a phrase's saved words are a pattern's (see patternWords). */
@@ -195,8 +219,9 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     }
     return null;
   }
-  if (at < words.length && joined(at) && fits(step, words[at]!)) {
-    const own = step.kind === 'end' ? taken : [...taken, at];
+  const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
+  if (shape) {
+    const own = shape.kind === 'end' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at);
     if (found) return found;
   }
@@ -209,15 +234,20 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
   return acrossCommas || !COMMA.test(before);
 }
 
-function fits(step: Extract<PatternStep, { shapes: readonly string[] }>, word: PatternWord): boolean {
+/** The first of a step's shapes that the word takes; null for none. */
+function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
   const printed = word.printed.toLowerCase();
-  switch (step.kind) {
+  return step.shapes.find((shape) => fits(shape, printed, word.forms)) ?? null;
+}
+
+function fits(shape: Shape, printed: string, forms: readonly string[]): boolean {
+  switch (shape.kind) {
     case 'word':
-      return step.shapes.includes(printed);
+      return shape.text === printed;
     case 'form':
-      return step.shapes.some((shape) => shape === printed || word.forms.includes(shape));
+      return shape.text === printed || forms.includes(shape.text);
     case 'end':
-      return step.shapes.some((shape) => endsWith(printed, shape));
+      return endsWith(printed, shape.text);
   }
 }
 

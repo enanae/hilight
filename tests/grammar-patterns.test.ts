@@ -68,6 +68,26 @@ describe('a grammar pattern on the page', () => {
   });
 });
 
+describe('the Spanish and Norwegian patterns', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('find "ir a" + infinitive in its present forms, not "fue a" (went to)', () => {
+    const es = file('es');
+    expect(patternAt(spaced(['Vas', 'ir'], ['a', 'a'], ['estar', 'estar']), 0, es)?.pattern.shown).toBe('ir a + infinitive');
+    expect(patternAt(spaced(['voy', 'ir'], ['a', 'a'], ['decírselo', 'decir']), 1, es)?.printed).toBe('voy a decírselo');
+    expect(patternAt(spaced(['fue', 'ir'], ['a', 'a'], ['vivir', 'vivir']), 0, es)).toBeNull();
+    expect(patternAt(spaced(['tenía', 'tener'], ['que', 'que'], ['hacer', 'hacer']), 1, es)?.pattern.shown).toBe('tener que + infinitive');
+    expect(patternAt(spaced(['estaba', 'estar'], ['arañando', 'arañar']), 0, es)?.pattern.shown).toBe('estar + gerund');
+  });
+
+  it('find a Norwegian verb with å and the verb after it, in any form', () => {
+    const nb = file('nb');
+    const page = spaced(['Han', 'han'], ['holdt', 'holde'], ['på', 'på'], ['å', 'å'], ['lese', 'lese']);
+    expect(patternAt(page, 1, nb)).toMatchObject({ first: 1, last: 4, own: [1, 2, 3] });
+    expect(patternAt(spaced(['huset', 'hus'], ['sitt', 'sitte'], ['og', 'og'], ['bodde', 'bo']), 1, nb)).toBeNull();
+  });
+});
+
 describe('a saved grammar pattern', () => {
   it('is kept under words no page holds, so it is never drawn as an ordinary phrase', () => {
     expect(patternWords(japanese[0]!)).toEqual(['〜なければ', 'なる']);
@@ -79,10 +99,10 @@ describe('a saved grammar pattern', () => {
 });
 
 describe('the files of patterns', () => {
-  for (const language of ['ja', 'ko', 'zh']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
-      const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#'));
+      const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
       const patterns = parsePatterns(text);
       expect(patterns.length).toBe(lines.length);
       expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
