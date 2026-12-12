@@ -14,41 +14,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { allDefinitions, explanations, filled } from './ordbok-text.mjs';
 
 const [file] = process.argv.slice(2);
 if (!file) throw new Error('usage: ordbok-expressions <article.json.gz>');
 const articles = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'));
-
-const SHORT_FORMS = { e_l: 'e.l.', f_eks: 'f.eks.', bl_a: 'bl.a.', o_l: 'o.l.', jf: 'jf.', osv: 'osv.' };
-/** An explanation that only points elsewhere: "jf. X", "forkortet X", "fork. X", "se X". */
-const POINTER = /^(?:jf|fork|forkortet|se|sml|motsatt)\b/u;
-
-/** An explanation's text: its "$" marks filled with the words or references they stand for. */
-function filled(element) {
-  let text = element.content ?? '';
-  for (const item of element.items ?? []) {
-    const word = item.text ?? item.lemmas?.[0]?.lemma ?? item.id ?? '';
-    text = text.replace('$', SHORT_FORMS[word] ?? word);
-  }
-  return text.replace(/\b(e_l|f_eks|bl_a|o_l)\b/gu, (short) => SHORT_FORMS[short]).replace(/\s+/gu, ' ').trim();
-}
-
-/** The explanations in a sub-article's body, not its examples. */
-function explanations(body) {
-  const found = [];
-  const walk = (node) => {
-    if (Array.isArray(node)) node.forEach(walk);
-    else if (node && typeof node === 'object') {
-      if (node.type_ === 'explanation') {
-        const text = filled(node);
-        if (text && !POINTER.test(text)) found.push(text);
-      }
-      for (const [key, value] of Object.entries(node)) if (key !== 'quote' && key !== 'items') walk(value);
-    }
-  };
-  walk(body);
-  return [...new Set(found)];
-}
 
 const expressions = {};
 const walk = (node) => {
@@ -96,11 +66,6 @@ for (const article of Object.values(articles)) {
       }
     }
   }
-}
-
-/** Every definition of an article, those inside others too. */
-function allDefinitions(definitions) {
-  return definitions.flatMap((definition) => [definition, ...allDefinitions((definition.elements ?? []).filter((element) => element.type_ === 'definition'))]);
 }
 
 process.stdout.write(JSON.stringify(expressions));

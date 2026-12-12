@@ -205,6 +205,11 @@ function Credits(): JSX.Element {
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the popup; each popup links to the full entry.
       </li>
       <li>
+        Definitions of about 3,000 common Norwegian words Wiktionary has no entry for (such as "nødt" and "dit"): written for HiLight in English from the
+        explanations in Bokmålsordboka (Språkrådet and the University of Bergen), from its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </li>
+      <li>
         Word histories (on a word's page in Vocabulary): the Etymology section of the word's page on{' '}
         <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows its first sentence or draws it; "Read more on Wiktionary" opens the
