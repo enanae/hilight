@@ -573,6 +573,9 @@ export function writeBooks(dir) {
     // A word read inside a fixed expression (Ane, 10 Dec: "través" alone is "bend, turn").
     spanishTraves: oneChapterBook('es', 'Capítulo uno', 'Lo sé, murmuró Harry a través del vidrio. La serpiente lo miraba.'),
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
+    // Grammar patterns (Ane, 12 Dec): 〜なければならない and 要……了 are one phrase each, in any form, around any verb.
+    japanesePattern: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。'),
+    chinesePattern: oneChapterBook('zh', '第一章', '天要下雨了。我们快要走了。'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).

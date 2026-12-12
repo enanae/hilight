@@ -1,0 +1,26 @@
+# Japanese grammar patterns (see src/phrases/grammar-patterns.ts for how a line is read). Definitions written for
+# HiLight in plain English, following English Wiktionary (CC BY-SA 4.0) where it has the pattern (ずにはいられない).
+# The steps follow how the app splits Japanese (src/text/analysers/japanese.ts): 行かなければ + ならない, 帰って + も + いい.
+〜なくてもいい	don't have to, it's all right not to	-なくて も =いい|=よい|=構う|=大丈夫|=結構
+〜なければならない	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =なる|=いける|=だめ|=駄目
+〜てもいい	may, it's all right to	-て|-で も =いい|=よい|=構う|=大丈夫|=結構
+〜てはいけない	must not	-て|-で は =いける|=なる|=だめ|=駄目
+〜ばいい	should, it would be good to	-ば|-たら|-だら =いい|=よい
+〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? =ある
+〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
+〜ことがある	sometimes (does), there are times when	… こと|事 が|も? =ある
+〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
+〜ことにする	decide to	… こと|事 に =する
+〜ことになる	it has been decided that, end up (doing)	… こと|事 に =なる
+〜ようになる	come to (do), start to (be able to)	… よう|様 に =なる
+〜ようにする	make sure to, try to	… よう|様 に =する
+〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
+〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
+〜に違いない	must be, surely	… に 違い|ちがい =ない
+〜わけにはいかない	cannot very well, cannot afford to	… わけ|訳 に は =いく|=行く
+〜しかない	have no choice but to, can only	… しか =ない
+〜ずにはいられない	can't help (doing), feel compelled to	-ず に は =いる|=居る
+〜てから	after (doing)	-て|-で から
+〜ために	in order to, for the sake of, because of	… ため|為 に
+〜かどうか	whether or not	… か どう か
+〜と思う	think that, I think	… と =思う|=おもう

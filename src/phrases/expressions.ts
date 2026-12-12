@@ -105,6 +105,8 @@ export interface ExpressionAt {
    * (expression-meaning.ts).
    */
   machine?: true;
+  /** Set when it is a grammar pattern (grammar-patterns.ts): the pattern's id, which it is saved under as one phrase. */
+  pattern?: string;
 }
 
 /** How a machine-translated definition starts in an expressions file. */

@@ -40,6 +40,8 @@ export interface Phrase {
   stop?: boolean;
   /** A whole sentence taken at once ("Whole sentence"): not cut at MAX_PHRASE_WORDS, and possibly of one word. */
   sentence?: boolean;
+  /** A grammar pattern's words (grammar-patterns.ts): the pattern's id, which the phrase is saved under whatever its words. */
+  grammar?: string;
 }
 
 /** The phrase whose sheet is open, or null. */
@@ -213,7 +215,7 @@ export function openSentence(spans: HTMLElement[], text: string): Phrase | null 
  * that was open closes. Returns the phrase, or null when it is a single word
  * (nothing is shown then, and an open phrase closes).
  */
-export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'stop' | 'savedId'> = {}): Phrase | null {
+export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'stop' | 'savedId' | 'grammar'> = {}): Phrase | null {
   showStop(null);
   const next = { ...makePhrase(from, to), ...extra };
   if (next.words.length < 2) {

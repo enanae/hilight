@@ -1,0 +1,81 @@
+/**
+ * Grammar patterns (src/phrases/grammar-patterns.ts). Ane, 12 Dec 2026: a pattern such as 〜なければならない ("must")
+ * is one phrase in any of its forms, with the word it is built around tappable on its own. With E2E_SHOTS=<dir>, it
+ * leaves pictures of the panel and the phrase's sheet, for a before-and-after.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+async function openWithAnalyser(ctx, book, language) {
+  const page = await ctx.newPage({ newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate((lang) => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+    localStorage.setItem('hilight-analysers', JSON.stringify({ [lang]: 'yes' }));
+  }, language);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(book, { timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the language pack ready' });
+  await page.waitForBook();
+  return page;
+}
+
+const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
+
+export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(ctx) {
+  const page = await openWithAnalyser(ctx, ctx.books.japanesePattern, 'ja');
+  const rect = await page.wordRect('ならない', 0, { scroll: true });
+  assert.ok(rect, 'ならない is a word of its own, after 行かなければ');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the pattern', timeout: 10_000 });
+  assert.match(await panelText(page), /must, have to/, 'with its definition');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-panel.png`);
+  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
+  await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? '') && !!window.__e2e.button('Unknown', '.hl-popup'), { message: 'the sheet for the pattern', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-sheet.png`);
+  await page.clickButton('Unknown', { within: '.hl-popup' });
+  const saved = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open('hilight-phrases');
+          open.onsuccess = () => {
+            const db = open.result;
+            const store = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]);
+            const all = store.getAll();
+            all.onsuccess = () => resolve(all.result.map((row) => [row.text, row.id]));
+          };
+          open.onerror = () => resolve([]);
+        }),
+    );
+  let rows = [];
+  for (let tries = 0; tries < 20 && rows.length === 0; tries++) {
+    rows = await saved();
+    if (rows.length === 0) await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.deepEqual(rows, [['〜なければならない', '〜なければ なる']], 'saved once, under the pattern');
+  // Its other form in the next sentence is the same phrase, with the level just picked.
+  await page.tapOutsidePopup();
+  const second = await page.wordRect('なりませんでした', 0, { scroll: true });
+  assert.ok(second, 'なりませんでした is a word of its own');
+  await page.click(second.x, second.y);
+  await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the other form names the pattern', timeout: 10_000 });
+  // The verb the pattern is built around keeps its own meaning.
+  await page.tapOutsidePopup();
+  const verb = await page.wordRect('行かなければ', 0, { scroll: true });
+  await page.click(verb.x, verb.y);
+  await page.waitFor(() => (window.__e2e.popup()?.textContent ?? '').length > 0, { message: 'the verb panel', timeout: 10_000 });
+  assert.doesNotMatch(await panelText(page), /〜なければならない/, 'the verb shows its own word, not the pattern');
+}
+
+export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {
+  const page = await openWithAnalyser(ctx, ctx.books.chinesePattern, 'zh');
+  const rect = await page.wordRect('了', 0, { scroll: true });
+  assert.ok(rect, '了 is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /要……了/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names 要……了', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-pattern-panel.png`);
+}

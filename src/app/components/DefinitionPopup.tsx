@@ -953,7 +953,9 @@ function WordPanelBody(props: {
   useEffect(() => void wordLookedUp(lang), [lang, popup.word]);
   usePronominalLookup(around, lang, entry);
   // A machine-translated expression definition gives way to how the sentence's translation reads the expression.
-  const expression = useExpressionForSentence(popup.printed === undefined ? expressionHere(span, lang) : null, around?.sentence ?? null, lang);
+  // Also for a word printed in another form than it is saved under (ならない, saved as なる): a grammar pattern's own
+  // words are often such forms.
+  const expression = useExpressionForSentence(expressionHere(span, lang), around?.sentence ?? null, lang);
   const { senses, here, chosen: senseChosen } = panelSenses(popup, result, around, expression);
   // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
   // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning
@@ -1009,7 +1011,7 @@ function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         machine={machine}
-        expression={inExpression ? { text: expression.text, onShow: () => openPhrase(expression.firstSpan, expression.lastSpan) } : null}
+        expression={inExpression ? { text: expression.text, onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
@@ -1049,6 +1051,8 @@ function WordPanelBody(props: {
  * the dictionary form when it is not the word as printed (Spanish vivía: vivir), with that form's reading.
  */
 function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sense: Sense | null): LowFacts {
+  // Inside an expression or grammar pattern, the line names what its meaning is of: 〜なければならない, not なる.
+  if (sense?.expression && sense.of) return { reading: popup.reading || undefined, base: sense.of };
   const inflected = popup.printed !== undefined;
   const base = inflected ? popup.word : shownLemma(entryOf(result), popup.lookup ?? popup.word, sense);
   return { reading: popup.reading || undefined, base: base || undefined, baseReading: (inflected && popup.wordReading) || undefined };

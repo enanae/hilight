@@ -1,0 +1,32 @@
+# Chinese grammar patterns (see src/phrases/grammar-patterns.ts for how a line is read). The list and definitions follow
+# English Wiktionary's Mandarin entries written with …… (CC BY-SA 4.0): 一……就……, 越……越……, 連……都……, 除了……以外 and
+# others, in plain English; 要……了, 太……了 and the paired conjunctions are the common ones of beginner textbooks.
+# Each word is given in both scripts: the app keeps some Chinese words under their traditional form.
+要……了	about to, going to (soon)	=要|=快要|=就要 …4 =了
+太……了	too …, so … (!)	=太 …2 =了
+一……就……	as soon as, no sooner … than	=一 …3 =就 …
+一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …4 =一邊|=一边
+邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
+一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …4 =一面
+越……越……	the more … the more …	=越 …3 =越
+愈……愈……	the more … the more …	=愈 …3 =愈
+既……又……	both … and …	=既 …3 =又
+既……也……	both … and also …	=既 …3 =也
+又……又……	both … and …	=又 …3 =又
+連……都……	even …	=連|=连 …4 =都|=也
+一……也……	(not) … at all	=一 …2 =也 …
+不是……而是……	not … but …	=不是 …,6 =而是
+不是……就是……	either … or …	=不是 …,6 =就是
+不但……而且……	not only … but also …	=不但|=不僅|=不仅 …,8 =而且|=還|=还|=也
+因為……所以……	because … (so) …	=因為|=因为 …,8 =所以
+雖然……但是……	although … (still) …	=雖然|=虽然 …,8 =但是|=可是|=但|=卻|=却
+如果……就……	if … then …	=如果|=要是|=假如 …,8 =就
+只要……就……	as long as … (then) …	=只要 …,8 =就
+只有……才……	only if … (then) …	=只有 …,8 =才
+非……不可	must, have to	=非 …3 =不可
+除了……以外	apart from …, except …	=除了 …4 =以外|=之外
+從……起	from … on	=從|=从 …3 =起
+對……來說	for …, as far as … is concerned	=對|=对 …3 =來說|=来说
+到……為止	until …, up to …	=到 …3 =為止|=为止
+跟……一樣	the same as …, as … as	=跟|=和|=像 …3 =一樣|=一样
+就是……也……	even if … (still) …	=就是 …,6 =也
