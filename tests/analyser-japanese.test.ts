@@ -68,6 +68,23 @@ describe('japanese analyser', () => {
     expect(summary('子供たちが')).toEqual([['子供', '子供'], ['たち', 'たち'], ['が', 'が']]);
   });
 
+  it('joins a prefix with its noun, and a person’s suffix after a prefixed noun', () => {
+    expect(summary('お婆ちゃんは忙しそう。').slice(0, 1)).toEqual([['お婆ちゃん', 'お婆ちゃん']]);
+    expect(words('お爺ちゃんも来た。')[0]).toMatchObject({ text: 'お爺ちゃん', parts: ['お', '爺', 'ちゃん'] });
+    expect(summary('お姉さんが言った。')[0]).toEqual(['お姉さん', 'お姉さん']);
+    expect(summary('不機嫌な顔')[0]).toEqual(['不機嫌', '不機嫌']);
+    // No prefix: the name and its suffix stay apart; the prefixed noun takes no copula.
+    expect(summary('田中さんが来た。').slice(0, 2)).toEqual([['田中', '田中'], ['さん', 'さん']]);
+    expect(summary('お金だ。')).toEqual([['お金', 'お金'], ['だ', 'だ']]);
+  });
+
+  it('reads a word in hiragana IPADIC does not know as one word, without the particles after it', () => {
+    expect(summary('はらぺこのワニ')).toEqual([['はらぺこ', 'はらぺこ'], ['の', 'の'], ['ワニ', 'ワニ']]);
+    expect(summary('ワニははらぺこじゃありません。').map(([text]) => text)).toEqual(['ワニ', 'は', 'はらぺこ', 'じゃ', 'ありません']);
+    // A small kana stays with the sound before it.
+    expect(summary('ざあっと').map(([text]) => text)).not.toContain('っと');
+  });
+
   it('reads 或る as one adnominal, not 或 and a classical る', () => {
     expect(summary('或る日')).toEqual([['或る', '或る'], ['日', '日']]);
   });
@@ -139,7 +156,7 @@ describe('japanese analyser', () => {
 
   it('keeps a continuative or a noun apart from a following verb in kanji that IPADIC tags 自立', () => {
     expect(summary('休み取った')).toEqual([['休み', '休み'], ['取った', '取る']]);
-    expect(summary('お祭り行こうよ')).toEqual([['お', 'お'], ['祭り', '祭り'], ['行こう', '行く'], ['よ', 'よ']]);
+    expect(summary('お祭り行こうよ')).toEqual([['お祭り', 'お祭り'], ['行こう', '行く'], ['よ', 'よ']]);
     expect(summary('答え言った')).toEqual([['答え', '答え'], ['言った', '言う']]);
     expect(summary('仕事終わり飲みに行く')).toEqual([['仕事', '仕事'], ['終わり', '終わる'], ['飲み', '飲む'], ['に', 'に'], ['行く', '行く']]);
     expect(summary('手を振り走り出した')).toEqual([['手', '手'], ['を', 'を'], ['振り', '振る'], ['走り出した', '走り出す']]);
