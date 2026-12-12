@@ -5,6 +5,7 @@
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
 import { primary, tableKey, type FormTable } from './table';
+import { verbUnderPronouns } from './enclitics';
 
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
@@ -65,6 +66,8 @@ export interface TableAnswer {
   candidates: string[];
   /** Found as a genitive: `self` is the stem. */
   genitive?: true;
+  /** Found as a verb with pronouns joined to it ("devolviéndosela"): the candidates are the verb's. */
+  pronouns?: true;
 }
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
@@ -86,7 +89,8 @@ function lettersLast(candidates: string[], self: string): string[] {
 
 /**
  * What the language's table says about a word: its dictionary forms, or for
- * a genitive -s of a word in the table, that word's. Null when there is no
+ * a genitive -s of a word in the table, that word's, or for a verb with
+ * pronouns joined to it, the verb's (enclitics.ts). Null when there is no
  * table or the table does not have the word.
  */
 export function lookUpForms(table: FormTable, language: string, word: string): TableAnswer | null {
@@ -99,7 +103,8 @@ export function lookUpForms(table: FormTable, language: string, word: string): T
     const stemFound = table.candidates(stem);
     if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
   }
-  return null;
+  const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
+  return verbs ? { self: key, candidates: verbs, pronouns: true } : null;
 }
 
 /**

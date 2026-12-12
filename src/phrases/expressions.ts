@@ -132,6 +132,8 @@ function indexed(expressions: ReadonlyMap<string, string>): ReadonlyMap<string, 
 interface Part {
   word: string;
   from: number;
+  /** The printed word (lower case) when this part begins one joined from two ("al": a + el), whose expressions are listed under it. */
+  joined?: string;
   /** The dictionary forms it may be a form of ("så": så, se, så the verb "sow"). */
   forms: readonly string[];
 }
@@ -196,6 +198,11 @@ function startsNounPhrase(word: string, lists: GrammarLists): boolean {
   return lists.has('articles', word) || lists.has('articles-or-pronouns', word) || lists.has('personal', word) || lists.has('prepositions', word) || lists.has('reflexive', word);
 }
 
+/** An expression's words, with a word joined from two read as its two ("al principio": a, el, principio), as the page's words are. */
+function readThroughJoined(text: string, language: string): string[] {
+  return text.split(' ').flatMap((word) => (word === ANY || word === NO_OBJECT || word === REFLEXIVE ? [word] : partsOf(word, language)));
+}
+
 /** An expression as a reader sees it: "*" for any words as "…", and none for the object after it ("be om *": be om). */
 function shown(text: string): string {
   return text.replace(/ [*#]$/u, '').replaceAll(' * ', ' … ');
@@ -218,18 +225,20 @@ export function expressionAt(
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     const word = printed.toLocaleLowerCase(language);
-    for (const part of partsOf(word, language)) {
+    partsOf(word, language).forEach((part, k, all) => {
       const found = anyForm ? formsOf(part) : [];
-      parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found });
-    }
+      parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });
+    });
   });
   const byFirst = indexed(expressions);
   let best: (ExpressionAt & { own: number }) | null = null;
   for (let start = 0; start < parts.length && parts[start]!.from <= index; start++) {
     const part = parts[start]!;
-    const candidates = new Set([part.word, ...part.forms].flatMap((form) => byFirst.get(form) ?? []));
+    // An expression that starts with a joined word is listed under it ("al principio"), and read through it as the
+    // page is: "Al principio" never matched (Ane, 12 Dec), nor did "al menos", "au moins" or "zum Beispiel".
+    const candidates = new Set([part.word, ...part.forms, ...(part.joined ? [part.joined] : [])].flatMap((form) => byFirst.get(form) ?? []));
     for (const text of candidates) {
-      const pattern = text.split(' ');
+      const pattern = readThroughJoined(text, language);
       if (pattern.length > MAX_WORDS) continue;
       const found = match(pattern, parts, start, anyForm, language);
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;

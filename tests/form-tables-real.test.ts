@@ -104,6 +104,32 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('give a gerund or a plural the table also lists as a rare word of its own its verb or noun (Ane, 12 Dec: examinando, alfileres)', () => {
+    const es = answers('es', ['examinando', 'alfileres', 'sumando', 'casa', 'gracias']);
+    console.log('es rare own words', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      examinando: 'examinar',
+      alfileres: 'alfiler',
+      sumando: 'sumar',
+      casa: 'casa',
+      gracias: 'gracias',
+    });
+  });
+
+  it('give a verb with pronouns joined to it the verb (Ane, 12 Dec: devolviéndosela)', () => {
+    const es = answers('es', ['devolviéndosela', 'dígaselo', 'entregárselo', 'dándoselas', 'pásamelo', 'mirándola', 'pamela']);
+    console.log('es pronouns joined', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      devolviéndosela: 'devolver',
+      dígaselo: 'decir',
+      entregárselo: 'entregar',
+      dándoselas: 'dar',
+      pásamelo: 'pasar',
+      mirándola: 'mirar',
+      pamela: 'pamela',
+    });
+  });
+
   it('give "van" and "iba" one level: the one set on either', async () => {
     const vocab = createVocabulary({ forms: storeFor({ es: load('es') }) });
     await vocab.load('es');

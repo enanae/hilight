@@ -200,6 +200,9 @@ export function createFormStore({
       if (answers.size >= MEMO_LIMIT) answers.clear();
       answer = tables.answer(language, word);
       answers.set(word, answer);
+      // The table lists no verb with two pronouns joined ("devolviéndosela"): the verb's forms do not name it, so it is
+      // linked here, to be painted again when the verb's level changes.
+      if (answer?.pronouns) for (const verb of answer.candidates) addReverse(language, word, verb);
     }
     return answer;
   }

@@ -6,6 +6,7 @@
  */
 import { tokenizeBlock } from '../text/book-text';
 import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
+import { stopsAfterWords } from '../text/sentence-stops';
 import type { Book } from '../types';
 import { chunkPatterns, findMarks, formsKey } from './chunks';
 import type { SavedPhrase } from './db';
@@ -73,7 +74,7 @@ function shapesInBlock(block: string, language: string, patterns: NonNullable<Re
   const words = wordAt.map((i) => wordKey(tokens[i]!, language));
   const forms = words.map((word) => patterns.formOf(word));
   const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
-  const { partials } = findMarks(words, patterns, grammar, forms);
+  const { partials } = findMarks(words, patterns, grammar, forms, true, stopsAfterWords(tokens));
   return partials.map(({ start, end, matched, key }) => {
     const from = starts[wordAt[start]!]!;
     const last: Token = tokens[wordAt[end]!]!;
@@ -188,11 +189,13 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
     seen.set(word, nth + 1);
     return nth;
   });
-  // Most blocks hold none of the phrase's forms: they are passed over without looking for marks.
+  // Most blocks hold none of the phrase's forms: they are passed over without looking for marks. A phrase may start in
+  // a joined word ("Al principio" is read a + el + principio: it was counted 0 times, Ane, 12 Dec).
   const forms = words.map((word) => patterns.formOf(word));
-  if (!forms.some((form) => patterns.byFirst.has(form))) return [];
+  const mayStart = (form: string, word: string) => patterns.byFirst.has(form) || patterns.partsOf(word).some((part) => patterns.byFirst.has(part));
+  if (!forms.some((form, k) => mayStart(form, words[k]!))) return [];
   const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
-  const { chunks } = findMarks(words, patterns, grammar, forms);
+  const { chunks } = findMarks(words, patterns, grammar, forms, true, stopsAfterWords(tokens));
   if (chunks.length === 0) return [];
   // Where each token starts in the block: the tokens cover the text exactly.
   const starts: number[] = [];
