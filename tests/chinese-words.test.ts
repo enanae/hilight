@@ -17,8 +17,8 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
   afterAll(() => setChineseWords(null));
 
   it('loads the counts from public/words/zh.txt.gz', async () => {
-    const file = readFileSync('public/words/zh.txt.gz');
-    expect(await loadChineseWords(async () => new Response(new Blob([file as Uint8Array<ArrayBuffer>])))).toBe(true);
+    const fetchFile = async (url: string) => new Response(new Blob([readFileSync(`public/words/${url.split('/').pop()}`) as Uint8Array<ArrayBuffer>]));
+    expect(await loadChineseWords(fetchFile)).toBe(true);
     expect(chineseWords()?.counts.has(keyOf('河馬'))).toBe(true);
   });
 
@@ -42,6 +42,28 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     expect(split('河馬在河邊閒逛')).toContain('閒逛');
     const stroll = analyser.tokenize('河馬在河邊閒逛').find((t) => t.text === '閒逛');
     expect(stroll?.gloss).toMatch(/stroll/);
+  });
+
+  it('keeps whole the common words lindera\'s old dictionary lacks, with the current CC-CEDICT\'s entry (看到, 只有, 一個)', () => {
+    expect(split('兔子看到了火')).toEqual(['兔子', '看到', '了', '火']);
+    expect(split('他只有一個朋友')).toEqual(['他', '只有', '一個', '朋友']);
+    const see = analyser.tokenize('兔子看到了火').find((t) => t.text === '看到');
+    expect(see?.gloss).toBe('to see');
+    expect(see?.reading).toBe('kàndào');
+    // Before, 只 alone was read as the classifier for birds.
+    const only = analyser.tokenize('他只有一個朋友').find((t) => t.text === '只有');
+    expect(only?.gloss).toMatch(/^only have/);
+  });
+
+  it('keeps an ordinal\'s number with 第 (第一 | 個, not 第 | 一個)', () => {
+    expect(split('她第一個開始縫')).toEqual(['她', '第一', '個', '開始', '縫']);
+  });
+
+  it('keeps a foreign name spelled in characters whole (尼亞·坎亞達, 亨茨維爾)', () => {
+    expect(split('孩子們和尼亞·坎亞達一起去')).toEqual(['孩子們', '和', '尼亞', '坎亞達', '一起', '去']);
+    expect(split('它在位於亨茨維爾的空間系統中心')).toContain('亨茨維爾');
+    // A row of everyday words is no name.
+    expect(split('他特別喜歡吃米飯')).toEqual(['他', '特別', '喜歡', '吃', '米飯']);
   });
 
   it('files a Traditional word under its Simplified spelling, through a variant (麼 to 麽 to 么)', () => {

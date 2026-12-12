@@ -71,6 +71,15 @@ describe('kiwiTokens', () => {
     expect(words('생각했습니다', morphemes)).toEqual([['생각했습니다', '생각하다']]);
   });
 
+  it('gives back a ㄹ verb that Kiwi read as another word (아는 사람, 아세요, 어는 점), and leaves the cry 아 alone', () => {
+    expect(words('아는', word(0, ['아', 'NNG'], ['는', 'JX']))).toEqual([['아는', '알다']]);
+    expect(words('아세요', word(0, ['아', 'IC'], ['세요', 'EF']))).toEqual([['아세요', '알다']]);
+    expect(words('어는', word(0, ['어', 'IC'], ['는', 'EC']))).toEqual([['어는', '얼다']]);
+    expect(words('아', word(0, ['아', 'IC']))).toEqual([['아', '아']]);
+    // A noun with the particle 는 stays a noun unless it is one of the three always read as the verb.
+    expect(words('나는', word(0, ['나', 'NP'], ['는', 'JX']))).toEqual([['나는', '나']]);
+  });
+
   it('is not a word without a letter', () => {
     expect(words('60', word(0, ['60', 'SN']))).toEqual([]);
   });

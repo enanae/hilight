@@ -86,3 +86,39 @@ export function bookNames(texts: readonly string[], tokenizer: LinderaTokenizer,
   }
   return names;
 }
+
+/**
+ * Characters Chinese spells foreign names with (Xinhua's transliteration table for names and places, in Simplified
+ * spelling): 亨茨维尔 "Huntsville", 安德里亚 "Andrea". Few of them are used as words of their own, so a row of them that
+ * no dictionary word covers is a spelled name. The ones readers meet as words alone every day (加 "add", 可 "can",
+ * 多 "many", 里 "inside", 西 "west", 米 "rice", 不, 和, 的) are left out.
+ */
+const SPELLING = new Set(
+  Array.from(
+    '阿埃艾爱安昂奥巴拜班邦鲍贝本比彼宾波伯勃博布查达戴丹道德登迪蒂丁杜敦多厄恩尔法范菲斐芬费丰夫福弗盖甘冈戈哥格根贡古瓜圭哈海汉豪赫亨洪胡华霍基吉贾杰捷金津卡凯坎康柯科克肯库夸奎昆拉莱赖兰朗劳勒雷蕾黎李利莉林琳隆卢鲁路伦罗洛玛迈麦曼芒梅门蒙密明姆莫墨默穆纳娜奈南内尼妮宁纽努诺欧帕潘佩彭皮珀普奇齐恰乔琴丘屈萨塞赛桑瑟森沙莎尚舍什施史斯松苏索塔泰坦汤唐特滕提汀托图瓦旺威韦维温沃乌伍希锡夏谢辛休徐雅亚扬耶伊因英尤约泽扎詹兹茨珊薇娅黛璐琪丽',
+  ),
+);
+
+/** The marks that part a foreign name's names (安德里亚·皮萨诺). */
+export const NAME_DOTS = /[·‧•・]/u;
+
+/** The shortest row of spelling characters taken for a name, and the shortest next to a name dot. */
+const SHORTEST = 3;
+const SHORTEST_BY_DOT = 2;
+
+/**
+ * Where a row of single characters spells a foreign name (see SPELLING): the [from, to) ranges, over `single` (each
+ * character's key, or null where it is part of a longer word). A row needs three characters, or two when a name dot
+ * stands before or after it.
+ */
+export function spelledNames(single: readonly (string | null)[], dotBefore: boolean, dotAfter: boolean): [number, number][] {
+  const out: [number, number][] = [];
+  for (let from = 0; from < single.length; ) {
+    let to = from;
+    while (to < single.length && single[to] !== null && SPELLING.has(single[to]!)) to++;
+    const byDot = (from === 0 && dotBefore) || (to === single.length && dotAfter);
+    if (to - from >= (byDot ? SHORTEST_BY_DOT : SHORTEST)) out.push([from, to]);
+    from = Math.max(to, from + 1);
+  }
+  return out;
+}
