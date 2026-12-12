@@ -81,7 +81,7 @@ export async function wordLookedUp(language: string): Promise<void> {
 async function download(language: string, at?: RequestAnswerAt): Promise<void> {
   const name = languageName(language);
   const say = (message: string) => at && sayInPlace(at.place, at.key, message);
-  say(`Downloading the ${name} translation...`);
+  say(`Downloading the ${name} translation…`);
   let shown = -1;
   try {
     // Translating one short text fetches the files; the browser's own translator downloads its pair the same way.
@@ -98,7 +98,7 @@ async function download(language: string, at?: RequestAnswerAt): Promise<void> {
   } catch (error) {
     console.error('[hilight] translation download failed:', error);
     const message =
-      error instanceof TranslationDownloadError ? error.message : `Could not download the ${name} translation. Press Translate the sentence on the word panel to try again.`;
+      error instanceof TranslationDownloadError ? error.message : `Could not download the ${name} translation. Press “Translate the sentence” on the word panel to try again.`;
     if (at) sayErrorInPlace(at.place, at.key, message);
   }
 }
