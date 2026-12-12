@@ -12,6 +12,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { lookupWord } from '../../../dictionary/lookup';
+import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
@@ -118,7 +119,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
   useEffect(() => {
     let live = true;
     setResult(null);
-    void lookupWord(lang, word).then((found) => live && setResult(found));
+    void lookupWord(lang, word).then((found) => live && setResult(withCompoundEntry(word, found)));
     return () => {
       live = false;
     };

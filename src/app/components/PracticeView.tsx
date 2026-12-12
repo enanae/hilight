@@ -22,6 +22,7 @@ import type { ComponentProps, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
+import { withCompoundEntry } from '../../dictionary/compound-entry';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import { bookOrder, type Readiness } from '../../practice/ahead';
 import { openBookWords } from '../book-words';
@@ -475,6 +476,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.set(word, null);
     setLooked((n) => n + 1);
     void lookupWord(lang, word, { fresh, background })
+      // A compound without an entry of its own is practised by its parts' meanings ("country + road").
+      .then((result) => withCompoundEntry(word, result))
       // The reader's own pick (from the word panel, or this card's Definitions sheet) goes before the sentence's fit.
       .then(async (result) => (result.ok ? { ...result, entry: entryWithPick(await fittedToCardSentence(word, result.entry), pickedSense(lang, word)) } : result))
       .then((result) => {

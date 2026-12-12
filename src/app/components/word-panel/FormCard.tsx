@@ -48,7 +48,7 @@ function placeOf(card: LaidCard, same: (form: string) => boolean): string {
 }
 
 /** Card titles that only name the kind of word ("Noun"): a hint says the place in them without the title. */
-const KIND_TITLES: ReadonlySet<string> = new Set(['noun', 'adjective', 'article', 'pronoun', 'cases', 'plural', 'with particles', 'other forms']);
+const KIND_TITLES: ReadonlySet<string> = new Set(['noun', 'verb', 'adjective', 'article', 'pronoun', 'cases', 'plural', 'with particles', 'other forms']);
 
 /** The form a gap asks for, in parts: the persons it stands for, each shown as a chip ("yo", "él"), and the rest in words
  * ("imperfect", "feminine plural", "gerund"). */
@@ -74,7 +74,10 @@ export function formHintParts(found: FoundCard, printed: string, lang: string): 
   // A form with a name of its own ("gerund"): the name, no person.
   const named = cells.find((cell) => title.includes(cell.label.toLowerCase()));
   if (named) return { persons: [], text: named.label };
-  return { persons, text: KIND_TITLES.has(title) ? '' : title };
+  // A card titled only by the kind of word (a Norwegian verb's "Verb", an adjective's) lists forms by name, not by
+  // person: "past", "comparative" are the form, in words, not chips that read as persons.
+  if (KIND_TITLES.has(title)) return { persons: [], text: persons.join(', ') };
+  return { persons, text: title };
 }
 
 /** The hint as one line, for a screen reader and for tests: "yo, él · imperfect". */
