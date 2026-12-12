@@ -17,8 +17,11 @@
  *   syllable's last sound: "-ㄹ" is the end of 할 and 갈.
  * - "も": a word printed so (in lower case).
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
+ * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
+ *   built around like a gap's: in 一……就…… the word after 一 is a verb (一看就懂), never a measure word (一隻狗就跑了
+ *   is "a dog then ran"). All of a step's shapes are of this kind, or none.
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
- *   run across a comma unless written "…,4".
+ *   run across a comma unless written "…,4". "…4?" may also be no word at all.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
  * with the pronouns it may take ("@INF").
@@ -41,11 +44,11 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 };
 
 /** One step of a pattern; see above. */
-export type PatternStep = { kind: 'words'; shapes: readonly Shape[]; optional: boolean } | { kind: 'gap'; most: number; acrossCommas: boolean };
+export type PatternStep = { kind: 'words'; shapes: readonly Shape[]; optional: boolean } | { kind: 'gap'; least: number; most: number; acrossCommas: boolean };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
-  kind: 'end' | 'word' | 'form';
+  kind: 'end' | 'word' | 'form' | 'not';
   text: string;
 }
 
@@ -78,7 +81,7 @@ export interface PatternAt {
 }
 
 const COMMA = /[,，、،]/u;
-const GAP = /^…(,)?(\d+)?$/u;
+const GAP = /^…(,)?(\d+)?(\?)?$/u;
 
 /** Each language's patterns, once read. */
 const loaded = new Map<string, readonly GrammarPattern[]>();
@@ -132,7 +135,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
 
 function parseStep(written: string): PatternStep {
   const gap = GAP.exec(written);
-  if (gap) return { kind: 'gap', most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
+  if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
   const shapes = (optional ? written.slice(0, -1) : written).split('|').map(parseShape);
   return { kind: 'words', shapes, optional };
@@ -141,6 +144,7 @@ function parseStep(written: string): PatternStep {
 function parseShape(written: string): Shape {
   if (written.length > 1 && written.startsWith('-')) return { kind: 'end', text: written.slice(1) };
   if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
+  if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
   return { kind: 'word', text: written };
 }
 
@@ -152,8 +156,9 @@ function parseShape(written: string): Shape {
 export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'gap') return ['…'];
+    if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
+    if (first.kind === 'not') return ['…'];
     return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
   });
 }
@@ -210,7 +215,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
   const joined = (where: number) => i === 0 || !/\S/u.test(words[where]!.before) || (afterCommas && gapMayFollow(words[where]!.before, true));
   if (step.kind === 'gap') {
-    for (let length = 1; length <= step.most && at + length <= words.length; length++) {
+    for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
       const crossed = run.some((word, k) => (k > 0 || i > 0) && !gapMayFollow(word.before, step.acrossCommas));
       if (crossed) break;
@@ -221,7 +226,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   }
   const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
   if (shape) {
-    const own = shape.kind === 'end' ? taken : [...taken, at];
+    const own = shape.kind === 'end' || shape.kind === 'not' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at);
     if (found) return found;
   }
@@ -237,6 +242,7 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 /** The first of a step's shapes that the word takes; null for none. */
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
   const printed = word.printed.toLowerCase();
+  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
   return step.shapes.find((shape) => fits(shape, printed, word.forms)) ?? null;
 }
 
@@ -248,6 +254,8 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
       return shape.text === printed || forms.includes(shape.text);
     case 'end':
       return endsWith(printed, shape.text);
+    case 'not':
+      return !fits({ ...shape, kind: 'form' }, printed, forms);
   }
 }
 

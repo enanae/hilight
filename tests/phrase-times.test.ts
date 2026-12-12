@@ -32,6 +32,15 @@ describe('how many times a phrase is in the book (Ane, 10 Dec)', () => {
     expect(countedBefore(book, 'es', phrase)).toBe(2);
   });
 
+  it('counts a saved grammar pattern in any of its forms, around any word (it was counted 0 times)', async () => {
+    const { loadPatterns, patternWords } = await import('../src/phrases/grammar-patterns');
+    const pattern = (await loadPatterns('es')).find((p) => p.shown === 'ir a + infinitive')!;
+    const words = patternWords(pattern);
+    const saved: SavedPhrase = { ...row(words), text: pattern.shown };
+    const book = bookOf([['Voy a comer pan.', 'Iban a decir algo.'], ['Va a la playa.']]);
+    expect(await timesInBook(book, 'es', saved, (w) => w)).toBe(2);
+  });
+
   it('stops when the panel closes', async () => {
     const controller = new AbortController();
     controller.abort();

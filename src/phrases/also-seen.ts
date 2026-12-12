@@ -8,7 +8,8 @@ import { tokenizeBlock } from '../text/book-text';
 import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
 import { stopsAfterWords } from '../text/sentence-stops';
 import type { Book } from '../types';
-import { chunkPatterns, findMarks, formsKey } from './chunks';
+import { chunkPatterns, findMarks, formsKey, isSavedPattern } from './chunks';
+import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
 
 /** One shape of the phrase met in the book. */
@@ -150,6 +151,8 @@ export async function placesInBook(
 ): Promise<readonly PhrasePlace[] | null> {
   const before = placesBefore(book, language, row);
   if (before !== null) return before;
+  // A saved grammar pattern is found by its language's rules, once they have arrived (grammar-patterns.ts).
+  if (isSavedPattern(row)) await loadPatterns(language);
   const patterns = chunkPatterns([row], formOf, language);
   const places: PhrasePlace[] = [];
   let slice = now();
@@ -176,6 +179,17 @@ export async function timesInBook(book: Book, language: string, row: SavedPhrase
   return (await placesInBook(book, language, row, formOf, signal))?.length ?? null;
 }
 
+/**
+ * Where a saved grammar pattern is in a block's words, as the page draws it (chunks.ts chunkBlock): its first and last
+ * word. A pattern's saved words are never words of a page, so it is not found as other phrases are (it was counted 0
+ * times in every book).
+ */
+function grammarPlaces(page: readonly PatternWord[], grammar: NonNullable<NonNullable<ReturnType<typeof chunkPatterns>>['grammar']>): { start: number; end: number }[] {
+  return patternsIn(page, grammar.patterns)
+    .filter((at) => grammar.saved.has(at.pattern.shown))
+    .map((at) => ({ start: at.first, end: at.last }));
+}
+
 /** The places the patterns' phrase is found whole in one block of text. */
 function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, seen: Map<string, number>): PhrasePlace[] {
   const tokens = tokenizeBlock(block, language);
@@ -193,9 +207,18 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
   // a joined word ("Al principio" is read a + el + principio: it was counted 0 times, Ane, 12 Dec).
   const forms = words.map((word) => patterns.formOf(word));
   const mayStart = (form: string, word: string) => patterns.byFirst.has(form) || patterns.partsOf(word).some((part) => patterns.byFirst.has(part));
-  if (!forms.some((form, k) => mayStart(form, words[k]!))) return [];
-  const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
-  const { chunks } = findMarks(words, patterns, grammar, forms, true, stopsAfterWords(tokens));
+  // The words as the page reads them for a pattern (chunks.ts chunkBlock): printed, key and form, and the text before.
+  const page = (): PatternWord[] =>
+    wordAt.map((i, k) => ({
+      printed: tokens[i]!.text,
+      forms: [words[k]!, forms[k]!],
+      before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join(''),
+    }));
+  const chunks = patterns.grammar ? grammarPlaces(page(), patterns.grammar) : [];
+  if (forms.some((form, k) => mayStart(form, words[k]!))) {
+    const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
+    chunks.push(...findMarks(words, patterns, grammar, forms, true, stopsAfterWords(tokens)).chunks);
+  }
   if (chunks.length === 0) return [];
   // Where each token starts in the block: the tokens cover the text exactly.
   const starts: number[] = [];
