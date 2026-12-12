@@ -157,6 +157,28 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('read older Norwegian spellings as their modern words (gaa, efter, Gaden, kjøbte, mig), and leave modern words alone', () => {
+    const nb = answers('nb', ['gaar', 'efter', 'hvad', 'mig', 'gaden', 'kjøbte', 'gik', 'havde', 'kjærlighed', 'øieblik', 'paa', 'kvinde', 'hund', 'kald', 'bade', 'thomas']);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      gaar: 'gå',
+      efter: 'etter',
+      hvad: 'hva',
+      mig: 'meg',
+      gaden: 'gate',
+      kjøbte: 'kjøpe',
+      gik: 'gå',
+      havde: 'ha',
+      kjærlighed: 'kjærlighet',
+      øieblik: 'øyeblikk',
+      paa: 'på',
+      kvinde: 'kvinne',
+      hund: 'hund',
+      kald: 'kald',
+      bade: 'bade',
+      thomas: 'thomas',
+    });
+  });
+
   it('give Norwegian words the word real text usually means, keep one-letter words as themselves, and stop at a dictionary form reached from another spelling', () => {
     const nb = answers('nb', ['å', 'i', 'ble', 'går', 'kan', 'håret', 'tankene', 'døra', 'spilleren', 'arbeiderne', 'helt', 'videre', 'sukker']);
     console.log('nb usual', nb);
