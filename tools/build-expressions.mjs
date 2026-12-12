@@ -1,5 +1,6 @@
 /**
- * Norwegian is built with `--reviewed tools/expressions-nb-reviewed.json` (see below).
+ * Norwegian is built with `--reviewed tools/expressions-nb-reviewed.json` (see below), and both languages with
+ * `--usage tools/expression-usage-<lang>.json`.
  *
  * Writes src/phrases/expressions/expressions-<lang>.txt: the fixed expressions of several words that English Wiktionary has an
  * entry for ("a través de", "sin embargo", "de repente"), each with its first definitions, one "expression<TAB>definition"
@@ -17,6 +18,7 @@
  */
 import { createInterface } from 'node:readline';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { shownExpression, withUsage } from './expression-usage.mjs';
 
 const language = process.argv[2];
 /**
@@ -252,6 +254,15 @@ if (reviewedFile) {
   for (const [expression, [gloss]] of Object.entries(JSON.parse(readFileSync(reviewedFile, 'utf8')))) {
     if (found.has(expression) && gloss) found.set(expression, gloss);
   }
+}
+/**
+ * `--usage <file.json>`: how often each expression's words are meant as the expression in real text, and better first
+ * definitions (tools/expression-usage.mjs, tools/expression-usage-<lang>.json). Applied last, over reviewed ones.
+ */
+const usageFile = process.argv.find((_, i) => process.argv[i - 1] === '--usage');
+if (usageFile) {
+  const usage = JSON.parse(readFileSync(usageFile, 'utf8'));
+  for (const [expression, definition] of found) found.set(expression, withUsage(definition, usage[shownExpression(expression)]));
 }
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });

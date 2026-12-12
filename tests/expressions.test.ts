@@ -28,6 +28,20 @@ describe('the expression a word is read inside', () => {
     expect(expressionAt(['Sin', 'embargo', 'vino'], 0, 'es', spanish)?.definition).toBe('however');
   });
 
+  it('is found only standing alone where its words are mostly meant one by one', async () => {
+    // "es más" is "is more" far more often than "what's more" (tools/expression-usage-es.json, 12 Dec).
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('nb');
+    const es = parseExpressions('es más\t^ furthermore, what\'s more\nsin embargo\thowever\n');
+    expect(expressionAt(['Es', 'más'], 0, 'es', es)).toEqual({ text: 'es más', printed: 'Es más', definition: "furthermore, what's more", first: 0, last: 1 });
+    expect(expressionAt(['que', 'es', 'más', 'feliz'], 1, 'es', es)).toBeNull();
+    expect(expressionAt(['es', 'más'], 1, 'es', es)?.text).toBe('es más');
+    // After "and" or "but" it still stands alone; a machine definition keeps its mark after ALONE.
+    const nb = parseExpressions('på ny\t^ ~ again; anew\n');
+    expect(expressionAt(['og', 'på', 'ny'], 2, 'nb', nb)).toMatchObject({ text: 'på ny', definition: 'again; anew', machine: true });
+    expect(expressionAt(['kjøpte', 'på', 'ny', 'bil'], 1, 'nb', nb)).toBeNull();
+  });
+
   it('is none for a word outside every one', () => {
     expect(expressionAt(['el', 'través', 'del', 'barco'], 1, 'es', spanish)).toBeNull();
   });
