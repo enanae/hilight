@@ -283,14 +283,23 @@ export function joinTables(tables: FormTable[]): FormTable {
     size: tables.reduce((sum, t) => ({ pairs: sum.pairs + t.size.pairs, lemmas: sum.lemmas + t.size.lemmas }), { pairs: 0, lemmas: 0 }),
     candidates(key) {
       let result: string[] | null = null;
+      // A table that only lists the spelling as a dictionary form of its own, with nothing to say about what else
+      // it is, does not put it before the readings another table gives in order: the Nynorsk table (read first)
+      // has "var", "gjorde", "sto" as rare words of their own, and Bokmål's "var" (være), "gjorde" (gjøre) and
+      // "sto" (stå) were read as those (story N7). A table that names the spelling itself among others keeps its place.
+      let ownOnly = false;
       for (const table of tables) {
         const found = table.candidates(key);
         if (found === null) continue;
         if (result === null) result = [];
+        if (found.length === 0) {
+          ownOnly = true;
+          continue;
+        }
         // Listed as a dictionary form in one table and as a form of others in another: it is both.
-        const own = found.length === 0 ? [key] : found;
-        for (const lemma of own) if (!result.includes(lemma)) result.push(lemma);
+        for (const lemma of found) if (!result.includes(lemma)) result.push(lemma);
       }
+      if (result && ownOnly && !result.includes(key)) result.push(key);
       if (result && result.length === 1 && result[0] === key) return [];
       return result;
     },

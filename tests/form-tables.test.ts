@@ -61,6 +61,14 @@ describe('a table file', () => {
     expect(nb.family('drage')).toBe(3);
     expect(nb.size.lemmas).toBe(8);
   });
+
+  it('puts a table\'s "only its own word" after the readings another table gives (Nynorsk "var" after være)', () => {
+    const lone = (rows: Record<string, string[]>): FormTable => ({ candidates: (key) => rows[key] ?? null, family: () => 0, formsOf: () => [], size: { pairs: 0, lemmas: 0 } });
+    const nb = joinTables([lone({ var: [], gjorde: [], og: [] }), lone({ var: ['være', 'var'], gjorde: ['gjøre'] })]);
+    expect(nb.candidates('var')).toEqual(['være', 'var']);
+    expect(nb.candidates('gjorde')).toEqual(['gjøre', 'gjorde']);
+    expect(nb.candidates('og')).toEqual([]);
+  });
 });
 
 describe('the table key', () => {

@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { joinTables, parseFormTable } from '../src/forms/table';
-import { lookUpForms } from '../src/forms/registry';
+import { lookUpForms, setOlderSpelling } from '../src/forms/registry';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import type { FormTable } from '../src/forms/table';
@@ -157,7 +157,8 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
-  it('read older Norwegian spellings as their modern words (gaa, efter, Gaden, kjøbte, mig), and leave modern words alone', () => {
+  it('read older Norwegian spellings as their modern words (gaa, efter, Gaden, kjøbte, mig) in a book in older spelling, and leave modern words alone', () => {
+    setOlderSpelling('nb', true);
     const nb = answers('nb', ['gaar', 'efter', 'hvad', 'mig', 'gaden', 'kjøbte', 'gik', 'havde', 'kjærlighed', 'øieblik', 'paa', 'kvinde', 'hund', 'kald', 'bade', 'thomas']);
     expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
       gaar: 'gå',
@@ -176,6 +177,18 @@ describe('the real tables', { timeout: 20_000 }, () => {
       kald: 'kald',
       bade: 'bade',
       thomas: 'thomas',
+    });
+    setOlderSpelling('nb', false);
+  });
+
+  it('in a book in today\'s spelling, read only the listed older words (efter, mig), not names or English words by the reforms\' changes', () => {
+    const nb = answers('nb', ['efter', 'mig', 'rakel', 'the', 'groth']);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      efter: 'etter',
+      mig: 'meg',
+      rakel: 'rakel',
+      the: 'the',
+      groth: 'groth',
     });
   });
 

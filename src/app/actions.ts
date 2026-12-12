@@ -57,6 +57,7 @@ import { characterParts } from '../text/character-parts';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
+import { noteBookSpelling } from '../forms/book-spelling';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
@@ -936,6 +937,8 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
   void useFormTable(language.value);
+  // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
+  void noteBookSpelling(book, language.value);
   void useThaiWords(language.value);
   void wordList.then((changed) => {
     if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
