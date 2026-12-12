@@ -8,7 +8,7 @@
  * - Built from parts (un- + glauben + -lich): each part a button with its short definition under it; a press opens
  *   the part's own page, as a relative in the family tree does.
  * - Chinese and Japanese words of several characters: each character a button with its reading in this word and its
- *   meaning, then the page's first sentence. Both come from the family file (WF6), whose meaning is one that fits the
+ *   meaning, then the page's first sentence. A word whose page tells no history is drawn so too, with no sentence. Both come from the family file (WF6), whose meaning is one that fits the
  *   character's words; a character the file has no fitting meaning for shows none, rather than the dictionary's first
  *   (館 "hotel" in 図書館). A character the file lacks is looked up as before.
  * - Anything else: the first sentence, in words.
@@ -19,7 +19,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
-import { fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
+import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
 import { characterFacts } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
 import { useFamilies } from './FamilyTree';
@@ -49,7 +49,9 @@ export function useWordHistory(language: string, word: string | null, shownPartO
     const found = groups ? historyFor(groups, heading) : null;
     return found ? { ...found, of } : null;
   };
-  const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null)));
+  // A Chinese or Japanese compound whose page tells no history is drawn as its characters alone.
+  const characters = (): ShownHistory | null => (word !== null && drawnAsCharacters(language, word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
+  const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters()));
   const [history, setHistory] = useState<ShownHistory | null>(known);
   useEffect(() => {
     // No word: nothing is asked for (the word panel asks only once its page is open).
@@ -63,7 +65,7 @@ export function useWordHistory(language: string, word: string | null, shownPartO
     void (async () => {
       const own = await ask(word);
       const shown = own ?? (lemma && lemma !== word && !controller.signal.aborted ? await ask(lemma) : null);
-      if (!controller.signal.aborted) setHistory(shown);
+      if (!controller.signal.aborted) setHistory(shown ?? characters());
     })();
     return () => controller.abort();
   }, [language, word, shownPartOfSpeech, lemma]);
@@ -87,7 +89,7 @@ export function WordHistory(props: { history: History; language: string; word: s
   return (
     <section class="vt-history" aria-label="Word history">
       {picture}
-      {(!picture || characters.length >= 2) && <p class="vt-history-line">{history.first}</p>}
+      {(!picture || characters.length >= 2) && history.first && <p class="vt-history-line">{history.first}</p>}
       {history.more && (
         <a class="btn btn-secondary vt-history-more" href={`${wiktionaryPageUrl(word, language).split('#')[0]}#Etymology`} target="_blank" rel="noopener noreferrer">
           Read more on Wiktionary

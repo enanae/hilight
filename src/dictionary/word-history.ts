@@ -12,6 +12,16 @@ import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-histor
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
 import { seeTarget } from './wiktionary-see';
 
+/**
+ * Whether a Chinese or Japanese word with no history on its page is still drawn as the characters it is written with
+ * (喜歡: 喜 "happy" + 歡 "joyful"), each with its reading and meaning: two Han characters or more. Wiktionary gives
+ * few compounds of everyday Chinese an etymology (媽媽, 喜歡, 動物: half the starter's first page, 10 Dec 2026), yet
+ * its characters are the word's story a reader can use.
+ */
+export function drawnAsCharacters(language: string, word: string): boolean {
+  return /^(ja|zh)/.test(language) && [...word].filter((c) => /\p{Script=Han}/u.test(c)).length >= 2;
+}
+
 export type HistoryAnswer =
   | { kind: 'found'; groups: HistoryGroup[] }
   /** The page or the language's section has no history (or no page at all). */

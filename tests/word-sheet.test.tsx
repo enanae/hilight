@@ -31,7 +31,8 @@ vi.mock('../src/dictionary/lookup', () => ({
   fetchLemmas: vi.fn(async () => new Map()),
 }));
 // Only hacer has a history here.
-vi.mock('../src/dictionary/word-history', () => ({
+vi.mock('../src/dictionary/word-history', async (actual) => ({
+  drawnAsCharacters: (await actual<typeof import('../src/dictionary/word-history')>()).drawnAsCharacters,
   keptHistory: () => undefined,
   fetchWordHistory: async (_language: string, word: string) =>
     word === 'hacer'

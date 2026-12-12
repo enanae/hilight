@@ -150,3 +150,18 @@ export async function aLaptopShowsAChineseFamilyInTheReadersScript(ctx) {
   assert.ok(tab.inside, 'every circle inside the panel');
   await shot(page, 'zh-laptop-family');
 }
+
+export async function aChineseCompoundWithNoHistoryOnItsPageShowsItsCharactersInTheHistoryTab(ctx) {
+  // Wiktionary tells no history for most everyday Chinese compounds (媽媽, 喜歡): the History tab draws the characters.
+  const page = await openBook(ctx, ctx.books.chinese, 'zh');
+  await openFamily(page, '老人');
+  await page.clickButton('History');
+  await page.waitFor(() => document.querySelector('.vt-history .vb-parts > button, .vt-history button') != null, { message: 'the characters in the History tab' });
+  const drawn = await page.evaluate(() => ({
+    characters: [...document.querySelectorAll('.vt-history button')].map((button) => button.textContent),
+    line: document.querySelector('.vt-history-line')?.textContent ?? null,
+  }));
+  assert.deepEqual(drawn.characters.map((text) => [...text].find((c) => /\p{Script=Han}/u.test(c))), ['老', '人'], `the characters: ${drawn.characters}`);
+  assert.equal(drawn.line, null, 'no sentence where the page tells none');
+  if (process.env.CHARACTER_FAMILY_SHOTS) await page.screenshot(`${process.env.CHARACTER_FAMILY_SHOTS}/zh-phone-history.png`);
+}
