@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { glossEntry, hasWordGlosses, parseGlosses } from '../src/dictionary/word-glosses';
+
+describe('the app\'s own definitions of words Wiktionary lacks', () => {
+  it('reads one article a line, most useful first, an article\'s definitions after its part of speech', () => {
+    const glosses = parseGlosses('km\tSymbol\tkilometre (symbol)\nkm\tNoun\tdistrict championship\ndit\tAdverb\tthere (to that place)\twhere (to which)\n\n');
+    expect(glosses.get('km')).toEqual([
+      { partOfSpeech: 'Symbol', text: 'kilometre (symbol)' },
+      { partOfSpeech: 'Noun', text: 'district championship' },
+    ]);
+    expect(glosses.get('dit')?.map((d) => d.text)).toEqual(['there (to that place)', 'where (to which)']);
+  });
+
+  it('has Norwegian words such as nødt, dit and tvert, and finds a form by its dictionary form', async () => {
+    expect(hasWordGlosses('nb')).toBe(true);
+    expect(hasWordGlosses('es')).toBe(false);
+    expect((await glossEntry('nb', 'nødt'))?.definitions[0]?.text).toMatch(/oblig|forced/u);
+    expect((await glossEntry('nb', 'Dit'))?.word).toBe('Dit');
+    const formOf = await glossEntry('nb', 'avgiftene', ['avgift']);
+    expect(formOf?.word).toBe('avgift');
+    expect(formOf?.definitions[0]?.partOfSpeech).toBe('Noun');
+    expect(await glossEntry('nb', 'hus')).toBeNull();
+    expect(await glossEntry('es', 'casa')).toBeNull();
+  });
+});

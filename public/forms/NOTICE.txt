@@ -111,3 +111,6 @@ Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, i
    that name it ("to look (etter / for)", CC BY-SA 4.0, as above) and from counts in the Norwegian Universal
    Dependencies treebank (UD_Norwegian-Bokmaal, CC BY-SA 4.0), machine-translated as above
    (tools/verb-prepositions.mjs).
+   About 3,000 common Norwegian words English Wiktionary has no entry for (such as "nødt", "dit" and "tvert") have
+   English definitions written for HiLight from Bokmålsordboka's explanations (open data, CC BY 4.0, as above;
+   tools/ordbok-words.mjs, tools/words-nb-reviewed.json, src/dictionary/glosses/glosses-nb.txt).

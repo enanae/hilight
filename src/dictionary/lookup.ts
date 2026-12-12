@@ -20,6 +20,7 @@ import { withUsualLemma } from './usual-lemma';
 import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
+import { glossEntry, hasWordGlosses } from './word-glosses';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -648,6 +649,11 @@ async function findAsAlone(
     // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
   }
+  if (!result.ok && !template && !exact && !signal?.aborted && hasWordGlosses(language)) {
+    // The app's own definitions of words Wiktionary lacks (nødt, dit, tvert): kept with the app, so offline too.
+    const own = await ownGlosses(language, word);
+    if (own) result = own;
+  }
   if (notFound(result) && !template && !exact) {
     result = await joinedLookup(language, word, limit, signal);
   }
@@ -671,6 +677,14 @@ async function findAsAlone(
   remember(key, result.entry);
   putDefinition(language, word, source, result.entry).catch(() => {});
   return result;
+}
+
+/** The word's entry from the app's own definitions (word-glosses.ts), found by itself or its dictionary forms. */
+async function ownGlosses(language: string, word: string): Promise<LookupResult | null> {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word);
+  const entry = await glossEntry(language, word, answer ? [...answer.candidates, answer.self] : []);
+  return entry ? { ok: true, entry } : null;
 }
 
 /**
