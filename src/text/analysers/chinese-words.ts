@@ -11,10 +11,16 @@
  * list holds only words lindera's dictionary also has, so each word made has an entry; lindera's own words
  * stay possible, scored as rare words. A Traditional word is scored by its Simplified spelling, which the
  * corpus counts far more often.
+ *
+ * Lindera's CC-CEDICT is an old edition that lacks thousands of common words (看到 "to see", 只有 "only", 一个
+ * "one", 真的 "really"): split by it, each came out as its characters, which then had the wrong sense (只 as the
+ * classifier for birds). The list also holds the words the current CC-CEDICT has, and their entries come in a
+ * file of their own (public/words/zh-entries.txt.gz, see tools/build-chinese-words.mjs).
  */
 import { gunzipText } from '../../forms/download';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
+import { NAME_DOTS, spelledNames } from './chinese-names';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 /** The longest word the list holds, in characters. */
@@ -33,6 +39,8 @@ const OWN_WORD = 1;
 const NAME = 100;
 
 const HAN_ONLY = /^\p{Script=Han}+$/u;
+/** The numerals an ordinal is made with (第一, 第二十). */
+const NUMERALS = /^[一二三四五六七八九十百千萬万兩两零〇]$/u;
 
 /**
  * A word's key in the list: its Simplified spelling, taken twice, since the character table maps some
@@ -51,6 +59,34 @@ export function setBookNames(found: Iterable<string>): void {
 }
 let loading: Promise<boolean> | null = null;
 
+/** An entry of the current CC-CEDICT for a word lindera's dictionary lacks. */
+interface NewEntry {
+  traditional: string;
+  simplified: string;
+  /** With tone numbers, as lindera gives it: "kan4 dao4". */
+  pinyin: string;
+  /** Separated by "/", as in lindera's entries. */
+  senses: string;
+}
+
+/** The entries of the words lindera's dictionary lacks, by key (see above). */
+let newEntries: ReadonlyMap<string, NewEntry> = new Map();
+
+/** Read the new words' entries file: Simplified, Traditional, pinyin and senses, tab-separated, one a line. */
+export function parseNewEntries(text: string): Map<string, NewEntry> {
+  const entries = new Map<string, NewEntry>();
+  for (const line of text.split('\n')) {
+    const [simplified, traditional, pinyin, senses] = line.split('\t');
+    if (simplified && traditional && pinyin && senses) entries.set(simplified, { traditional, simplified, pinyin, senses });
+  }
+  return entries;
+}
+
+/** Use these entries for the words lindera lacks from now on. */
+export function setNewEntries(entries: ReadonlyMap<string, NewEntry>): void {
+  newEntries = entries;
+}
+
 /** Use these counts for Chinese from now on; null goes back to lindera's own split. */
 export function setChineseWords(list: WordCounts | null): void {
   words = list && { ...list, perWord: PER_WORD };
@@ -60,6 +96,24 @@ export function setChineseWords(list: WordCounts | null): void {
 /** The counts in use, or null before they are loaded. */
 export function chineseWords(): WordCounts | null {
   return words;
+}
+
+/** Fetch the counts and the new words' entries, and use them; false when the counts cannot be fetched. */
+async function loadFiles(fetchFile: (url: string) => Promise<Response>): Promise<boolean> {
+  const text = async (name: string) => {
+    const response = await fetchFile(`${base()}${name}`);
+    return response.ok ? gunzipText(new Uint8Array(await response.arrayBuffer())) : null;
+  };
+  try {
+    // Without the new words' entries, a new word is cut as lindera cuts it, as before they were added.
+    const [counts, entries] = await Promise.all([text('zh.txt.gz'), text('zh-entries.txt.gz').catch(() => null)]);
+    if (counts === null) return false;
+    if (entries !== null) setNewEntries(parseNewEntries(entries));
+    setChineseWords(parseWordCounts(counts));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** The folder of the word lists, ending in "/". */
@@ -74,17 +128,10 @@ function base(): string {
  */
 export function loadChineseWords(fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<boolean> {
   if (words) return Promise.resolve(true);
-  loading ??= fetchFile(`${base()}zh.txt.gz`)
-    .then(async (response) => {
-      if (!response.ok) return false;
-      setChineseWords(parseWordCounts(await gunzipText(new Uint8Array(await response.arrayBuffer()))));
-      return true;
-    })
-    .catch(() => false)
-    .then((done) => {
-      if (!done) loading = null;
-      return done;
-    });
+  loading ??= loadFiles(fetchFile).then((done) => {
+    if (!done) loading = null;
+    return done;
+  });
   return loading;
 }
 
@@ -126,7 +173,10 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
     get: (key: string) => list.counts.get(key) ?? (names.has(key) ? NAME : own.has(key) ? OWN_WORD : undefined),
     has: (key: string) => list.counts.has(key) || names.has(key) || own.has(key),
   };
-  const sizes = bestSplit(characters.length, MAX_CHARACTERS, (from, to) => keyOf(characters.slice(from, to).join('')), { ...list, counts });
+  // An ordinal's number stays with 第 (第一 | 個, never 第 | 一個): no longer word may begin with that number.
+  const afterOrdinal = (from: number) => characters[from - 1] === '第' && NUMERALS.test(characters[from]!);
+  const key = (from: number, to: number) => (to - from > 1 && afterOrdinal(from) ? '' : keyOf(characters.slice(from, to).join('')));
+  const sizes = bestSplit(characters.length, MAX_CHARACTERS, key, { ...list, counts });
   const out: Placed[] = [];
   let at = start;
   let character = 0;
@@ -137,6 +187,26 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
     at += word.length;
     character += size;
   }
+  return withSpelledNames(text, out, tokenizer);
+}
+
+/** The pieces of a run with each foreign name spelled in single characters made one piece (chinese-names.ts). */
+function withSpelledNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
+  const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
+  const start = pieces[0]?.start ?? 0;
+  const end = pieces[pieces.length - 1]?.end ?? 0;
+  const found = spelledNames(single, NAME_DOTS.test(text[start - 1] ?? ''), NAME_DOTS.test(text[end] ?? ''));
+  if (found.length === 0) return pieces;
+  const out: Placed[] = [];
+  let next = 0;
+  for (const [from, to] of found) {
+    out.push(...pieces.slice(next, from));
+    const name = { start: pieces[from]!.start, end: pieces[to - 1]!.end };
+    const word = text.slice(name.start, name.end);
+    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word)) });
+    next = to;
+  }
+  out.push(...pieces.slice(next));
   return out;
 }
 
@@ -149,9 +219,17 @@ function placedAs(word: string, at: { start: number; end: number }, run: readonl
   if (same) return [same];
   const pieces: LinderaPiece[] = readPieces(tokenizer, word);
   if (pieces.length > 1 && names.has(keyOf(word))) return [{ ...at, piece: namePiece(word, pieces) }];
-  const simplified = pieces.length > 1 ? sameWordSimplified(word, tokenizer) : null;
+  const simplified = pieces.length > 1 ? sameWordSimplified(word, tokenizer) ?? newWordPiece(word) : null;
   if (simplified) return [{ ...at, piece: simplified }];
   return place(word, pieces).map((item) => ({ ...item, start: item.start + at.start, end: item.end + at.start }));
+}
+
+/** A word lindera's dictionary lacks, as one piece with its entry from the current CC-CEDICT (see above); null when there is none. */
+function newWordPiece(word: string): LinderaPiece | null {
+  const entry = newEntries.get(keyOf(word));
+  if (!entry) return null;
+  const details = ['*', '*', '*', '*', entry.pinyin, entry.traditional, entry.simplified, entry.senses];
+  return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
 /** A name as one piece, read as its characters are; it has no definition of its own. */
