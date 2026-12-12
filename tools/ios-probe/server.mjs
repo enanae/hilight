@@ -7,6 +7,8 @@
  *
  *   npx vite build && node tools/ios-probe/server.mjs [--port 4173] [--out ios-probe-out]
  *   xcrun simctl openurl booted http://localhost:4173/hilight/
+ *
+ * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
