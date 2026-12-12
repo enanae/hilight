@@ -92,7 +92,44 @@ const KANA_START = /^[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 function startsRun(piece: LinderaPiece): boolean {
   const pos = field(piece, 0);
-  return !piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece) || isNumeral(piece));
+  return (!piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece) || isNumeral(piece) || pos === '連体詞')) || takesSuffix(piece);
+}
+
+/** An adnominal with its kana ending, which IPADIC reads as the classical り: 或る (或 + る), 然る. */
+function endsAdnominal(run: readonly Placed[], piece: LinderaPiece): boolean {
+  return run.length === 1 && field(run[0]!.piece, 0) === '連体詞' && !piece.is_unknown && field(piece, 0) === '助動詞' && field(piece, 6) === 'り';
+}
+
+/**
+ * Suffixes that make a new noun of the noun before them, and are one word with it as a dictionary has it: 引取り手
+ * (IPADIC: 引 + 取り + 手), 見張り番, 受取り人, 申込み書. IPADIC tags them 名詞-接尾-一般. Not the plural and
+ * polite endings (子供たち, 田中さん), which are the noun itself, nor names' and places' suffixes (tagged otherwise).
+ * A word so joined keeps its pieces as parts, to look up when the dictionary has no entry for the whole.
+ */
+const NOT_NOUN_SUFFIX = new Set(['たち', '達', 'ら', '等', 'ども', '共', 'がた', '方', 'さん', '様', 'さま', '君', 'くん', 'ちゃん', '氏']);
+
+function isNounSuffix(piece: LinderaPiece): boolean {
+  return !piece.is_unknown && field(piece, 0) === '名詞' && field(piece, 1) === '接尾' && field(piece, 2) === '一般' && !NOT_NOUN_SUFFIX.has(piece.surface);
+}
+
+/**
+ * A noun that a suffix may follow (see isNounSuffix): a common noun, also one IPADIC does not know (the 引 of 引取り手),
+ * not a pronoun, a number or a grammar noun.
+ */
+function takesSuffix(piece: LinderaPiece): boolean {
+  const sub = field(piece, 1);
+  return field(piece, 0) === '名詞' && (sub === '一般' || sub === 'サ変接続') && !isContinuativeNoun(piece) && /\p{L}/u.test(piece.surface);
+}
+
+/** A first piece a suffix may join: a noun, or a verb in its continuative form (受取り + 人, 申込み + 書). */
+function suffixHead(piece: LinderaPiece): boolean {
+  if (field(piece, 0) === '名詞') return !isNumeral(piece);
+  return field(piece, 0) === '動詞' && field(piece, 1) === '自立' && field(piece, 5) === '連用形';
+}
+
+/** Whether every piece of a run after its first is a suffix that a noun took: 引 + 取り + 手. */
+function isSuffixed(pieces: readonly LinderaPiece[]): boolean {
+  return pieces.length > 1 && suffixHead(pieces[0]!) && pieces.slice(1).every(isNounSuffix);
 }
 
 /** A number written in kanji (一, 二, 三十): IPADIC's 名詞-数. */
@@ -248,13 +285,15 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const secondForm = second && (field(second, 6) ?? second.surface);
   // A number with its counter (一人) is saved as printed.
   const counted = pieces.length > 1 && isNumeral(head);
-  const lemma = compound ? head.surface + secondForm : counted ? text : (!head.is_unknown && field(head, 6)) || text;
+  // A noun with a suffix (引取り手) is saved as printed, with its pieces as parts.
+  const suffixed = !compound && (isSuffixed(pieces) || (pieces.length === 2 && field(head, 0) === '連体詞'));
+  const lemma = compound ? head.surface + secondForm : counted || suffixed ? text : (!head.is_unknown && field(head, 6) !== '*' && field(head, 6)) || text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ja') };
   const reading = counted ? numberReading(pieces, text) : readingOf(pieces, text);
   if (reading) token.reading = reading;
   if (compound) token.parts = [field(head, 6) ?? head.surface, secondForm!];
   // 二三人 and 四五日 have no entry of their own: the panel then shows each number and the counter.
-  if (counted) token.parts = pieces.map((piece) => piece.surface);
+  if (counted || suffixed) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
   const wordClass = counted || head.is_unknown ? undefined : japaneseWordClass(field(head, 0), field(head, 1));
   if (wordClass) token.wordClass = wordClass;
@@ -287,7 +326,10 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
     // The second half of a compound verb is not a dependent; a noun takes nothing else.
     const compound = run.length === 1 && contiguous && joinsCompound(head!, piece);
     const nounOnly = (run.length === 1 && field(head!, 0) === '名詞') || (run.length > 0 && isNumeral(head!));
+    const suffixed = run.length > 0 && contiguous && isNounSuffix(piece) && run.every((p, k) => (k === 0 ? suffixHead(p.piece) : isNounSuffix(p.piece)));
     const joins =
+      suffixed ||
+      (contiguous && endsAdnominal(run, piece)) ||
       compound || (run.length > 0 && !nounOnly && contiguous && !endsCondition(run) && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1)) ||
       (run.length > 0 && contiguous && countsWith(run, piece));
     if (joins) {
