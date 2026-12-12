@@ -936,14 +936,17 @@ function PlainForms(props: {
   const others = [group.key, ...group.words.map((w) => w.word), ...registryTables.formsOf(language, group.key)].filter(
     (form, i, all) => !metSet.has(form) && all.indexOf(form) === i,
   );
+  // The key's sample tells a seen form from one not seen yet. With one form in the list it only repeats that form, and
+  // the word reads as listed twice (Ane, 12 Dec: "devolviéndosela" twice on its Forms tab).
+  const several = met.length + others.length > 1;
   return (
     <div class="vt-forms">
       {props.known ? (
         <FormsKey
           seen={met.length}
           total={met.length + others.length}
-          seenSample={met[0] ?? null}
-          unseenSample={others[0] ?? null}
+          seenSample={several ? (met[0] ?? null) : null}
+          unseenSample={several ? (others[0] ?? null) : null}
           language={language}
           onPickForm={props.onPickForm}
         />

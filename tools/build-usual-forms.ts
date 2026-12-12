@@ -29,6 +29,12 @@
  * cansada, cubierta, also where the table lists the adjective first and the treebanks hardly know the spelling. Its
  * uses as an adjective count for the verb. Only where text uses it mostly as a noun of its own, at least
  * MIN_NOUN_COUNT times (estado "state", partido "party", helado "ice cream", resultado), does it keep its own word.
+ *
+ * A spelling the table lists first as a word of its own, but that the treebanks hardly know as that word, follows the
+ * word it is a regular form of: a verb's gerund or a noun's plural (Ane, 12 Dec 2026: "examinando", which Wiktionary
+ * also has as a noun, "exam candidate", and "alfileres", also a plant, lost the level of examinar and alfiler as soon
+ * as the word panel moved on). The panel offers the verb's or the noun's meaning for them first, and their level is
+ * now that word's on the page too. Real text decides wherever it knows the spelling (MIN_COUNT tokens as itself).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -197,6 +203,37 @@ function participleVerbs(table: FormTable, verbs: readonly string[], counts: Tok
   return found;
 }
 
+/** Endings that make a regular form of a word: a verb's gerund, a noun's plural (the noun "examinando", the gerund of examinar). */
+const REGULAR_FORMS: Readonly<Record<string, (spelling: string, word: string) => boolean>> = {
+  es: (spelling, word) =>
+    (isVerb(word) && gerundsOf(word).includes(spelling)) || [`${word}s`, `${word}es`, `${word.replace(/z$/u, 'c')}es`].includes(spelling),
+};
+
+/** A Spanish verb's gerunds, with and without the accent a pronoun after it adds (examinar: examinando). */
+function gerundsOf(verb: string): string[] {
+  const stem = verb.slice(0, -2);
+  if (verb.endsWith('ar')) return [`${stem}ando`];
+  return [`${stem}iendo`, `${stem}yendo`];
+}
+
+/**
+ * Spellings the table lists first as words of their own that the treebanks hardly know as such (fewer than MIN_COUNT
+ * tokens), with the one word they are a regular form of (REGULAR_FORMS).
+ */
+function rareOwnWords(language: string, table: FormTable, spellings: readonly string[], counts: TokenCounts): Map<string, string> {
+  const regular = REGULAR_FORMS[language];
+  const found = new Map<string, string>();
+  if (!regular) return found;
+  for (const spelling of spellings) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates[0] !== spelling || KEEP_OWN.has(spelling)) continue;
+    if ((counts.own.get(spelling) ?? 0) >= MIN_COUNT) continue;
+    const words = candidates.filter((word) => word !== spelling && regular(spelling, word));
+    if (words.length === 1) found.set(spelling, words[0]!);
+  }
+  return found;
+}
+
 /** The dictionary forms a table file lists, one a line after its header. */
 function lemmasOf(text: string): string[] {
   return text.split('\n').slice(1).map((line) => line.slice(0, line.indexOf(' ') < 0 ? line.length : line.indexOf(' '))).filter(Boolean);
@@ -212,7 +249,13 @@ function main(): void {
   const table = joinTables(texts.map(parseFormTable));
   const counts = countTokens(language, treebanks);
   const verbs = language === 'es' ? texts.flatMap(lemmasOf).filter(isVerb) : [];
-  const usual = new Map([...usualNounByLemma(table, [...new Set(texts.flatMap(formsOf))], counts), ...usualForms(table, counts), ...participleVerbs(table, verbs, counts)]);
+  const spellings = [...new Set(texts.flatMap(formsOf))];
+  const usual = new Map([
+    ...rareOwnWords(language, table, spellings, counts),
+    ...usualNounByLemma(table, spellings, counts),
+    ...usualForms(table, counts),
+    ...participleVerbs(table, verbs, counts),
+  ]);
   const pairs = [...usual].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const out = `src/forms/usual/${language}.txt`;
   writeFileSync(out, pairs.map(([spelling, lemma]) => `${spelling} ${lemma}\n`).join(''));

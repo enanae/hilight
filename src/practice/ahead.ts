@@ -20,6 +20,7 @@
  */
 import { findChunks, type ChunkPatterns } from '../phrases/chunks';
 import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
+import { stopsAfterWords } from '../text/sentence-stops';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { PracticeRecord } from './schedule';
 
@@ -88,14 +89,15 @@ export function scanAhead(blocks: readonly string[], language: string, patterns:
   const words = new Map<string, number>();
   const phrases = new Map<string, number>();
   for (const block of blocks) {
-    const tokens = tokenize(block, language).filter((t) => t.isWord);
+    const all = tokenize(block, language);
+    const tokens = all.filter((t) => t.isWord);
     for (const token of tokens) {
       if (!isVocabulary(token)) continue;
       const key = wordKey(token, language);
       words.set(key, (words.get(key) ?? 0) + 1);
     }
     if (!patterns) continue;
-    for (const match of findChunks(tokens.map((t) => wordKey(t, language)), patterns)) {
+    for (const match of findChunks(tokens.map((t) => wordKey(t, language)), patterns, undefined, undefined, stopsAfterWords(all))) {
       phrases.set(match.pattern.id, (phrases.get(match.pattern.id) ?? 0) + 1);
     }
   }

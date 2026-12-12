@@ -28,11 +28,16 @@
  *   (Ane, 10 Dec). None when every word matched is among the commonest
  *   words, nor for a pair the reader said is "Not the same". A chunk always
  *   wins over it.
+ *
+ * Neither runs across the end of a sentence, a dash that sets off speech, a
+ * quote or a bracket (sentence-stops.ts): "irnos. Hay" is no phrase (Ane,
+ * 12 Dec). A phrase saved with such a stop inside it ("Sr. Dursley") may.
  */
 import type { SavedPhrase } from './db';
 import { expressionOf } from './aside';
 import { commonWords, grammarWords } from './grammar-words';
 import { partsOf as joinedPartsOf } from '../text/joined-words';
+import { holdsStop } from '../text/sentence-stops';
 
 /** The most grammar words in a row that may stand between two words of an expression. */
 export const MAX_GAP = 3;
@@ -52,6 +57,8 @@ export interface PhrasePattern {
    * of any kind may stand in for set-aside words. Absent: the words are adjacent.
    */
   gaps?: readonly number[];
+  /** Whether it was saved with a stop between its words ("Sr. Dursley"), so that it may be found across one. */
+  crossesStops?: boolean;
 }
 
 /** A saved phrase's content words, for partial matches. */
@@ -136,7 +143,7 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
   };
   const oldestFirst = [...phrases].sort((a, b) => (a.saved < b.saved ? -1 : a.saved > b.saved ? 1 : 0));
   oldestFirst.forEach((phrase, order) => {
-    const base = { id: phrase.id, level: phrase.level, order };
+    const base = { id: phrase.id, level: phrase.level, order, ...(holdsStop(phrase.text) && { crossesStops: true }) };
     phrase.words.forEach((word) => words.add(word));
     // The expression: the words saved, or those not set aside.
     const saved = expressionOf(phrase);
@@ -151,7 +158,7 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     // Its content words, for partial matches.
     const content = expression.words.flatMap((word, i) => (isGrammar(word, expressionForms[i]!) ? [] : [expressionForms[i]!]));
     if (content.length < 2) return;
-    const source: PartialSource = { ...base, forms: content, declined: new Set(phrase.notSame ?? []) };
+    const source: PartialSource = { id: base.id, level: base.level, order, forms: content, declined: new Set(phrase.notSame ?? []) };
     content.forEach((form, at) => {
       forms.add(form);
       const list = partial.get(form);
@@ -182,7 +189,15 @@ export interface PartialMatch {
 }
 
 /** Whether a pattern occurs from `start`: the index of its last word, and whether the printed words are the saved ones; null when it does not. */
-function matchFrom(pattern: PhrasePattern, start: number, words: readonly string[], forms: readonly string[], grammar: readonly boolean[]): { end: number; exact: boolean } | null {
+function matchFrom(pattern: PhrasePattern, start: number, read: ReadWords): { end: number; exact: boolean } | null {
+  const found = wordsFrom(pattern, start, read);
+  if (!found || pattern.crossesStops) return found;
+  for (let i = start; i < found.end; i++) if (read.stops[i]) return null;
+  return found;
+}
+
+/** Whether the pattern's words occur from `start`, whatever stands between them (matchFrom). */
+function wordsFrom(pattern: PhrasePattern, start: number, { words, forms, grammar }: ReadWords): { end: number; exact: boolean } | null {
   const n = pattern.forms.length;
   const { gaps } = pattern;
   if (!gaps) {
@@ -219,21 +234,25 @@ function matchFrom(pattern: PhrasePattern, start: number, words: readonly string
  * order: no two overlap (see the file's comment for which one wins).
  * `grammar`: which of the words are grammar words (none when absent).
  */
-export function findChunks(words: readonly string[], patterns: ChunkPatterns, grammarGiven?: readonly boolean[], formsGiven?: readonly string[]): ChunkMatch[] {
-  return findMarks(words, patterns, grammarGiven, formsGiven, false).chunks;
+export function findChunks(words: readonly string[], patterns: ChunkPatterns, grammarGiven?: readonly boolean[], formsGiven?: readonly string[], stops: readonly boolean[] = []): ChunkMatch[] {
+  return findMarks(words, patterns, grammarGiven, formsGiven, false, stops).chunks;
 }
 
-/** A block's words read word by word (see readThroughJoined): for each, the printed word it is in and whether it begins it. */
+/**
+ * A block's words read word by word (see readThroughJoined): for each, the printed word it is in, whether it begins
+ * it, and whether a stop (sentence-stops.ts) follows it.
+ */
 interface ReadWords {
   words: readonly string[];
   forms: readonly string[];
   grammar: readonly boolean[];
   from: readonly number[];
   begins: readonly boolean[];
+  stops: readonly boolean[];
 }
 
-function readBlock(words: readonly string[], forms: readonly string[], grammar: readonly boolean[], patterns: ChunkPatterns): ReadWords {
-  const out = { words: [] as string[], forms: [] as string[], grammar: [] as boolean[], from: [] as number[], begins: [] as boolean[] };
+function readBlock(words: readonly string[], forms: readonly string[], grammar: readonly boolean[], stops: readonly boolean[], patterns: ChunkPatterns): ReadWords {
+  const out = { words: [] as string[], forms: [] as string[], grammar: [] as boolean[], from: [] as number[], begins: [] as boolean[], stops: [] as boolean[] };
   words.forEach((word, i) => {
     const parts = patterns.partsOf(word);
     if (parts.length === 1) {
@@ -242,6 +261,7 @@ function readBlock(words: readonly string[], forms: readonly string[], grammar: 
       out.grammar.push(grammar[i]!);
       out.from.push(i);
       out.begins.push(true);
+      out.stops.push(stops[i] === true);
       return;
     }
     parts.forEach((part, k) => {
@@ -250,6 +270,7 @@ function readBlock(words: readonly string[], forms: readonly string[], grammar: 
       out.grammar.push(patterns.isGrammar(part, part));
       out.from.push(i);
       out.begins.push(k === 0);
+      out.stops.push(k === parts.length - 1 && stops[i] === true);
     });
   });
   return out;
@@ -262,10 +283,12 @@ export function findMarks(
   grammarGiven?: readonly boolean[],
   formsGiven?: readonly string[],
   withPartials = true,
+  /** For each word, whether a stop follows it (sentence-stops.ts); none when absent. */
+  stops: readonly boolean[] = [],
 ): { chunks: ChunkMatch[]; partials: PartialMatch[] } {
   const printedForms = formsGiven ?? words.map((word) => patterns.formOf(word));
   const printedGrammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, printedForms[i]!));
-  const read = readBlock(words, printedForms, printedGrammar, patterns);
+  const read = readBlock(words, printedForms, printedGrammar, stops, patterns);
   const { chunks, taken } = chunksAmong(read, patterns);
   // A printed word taken in part (the "de" of "del") is taken whole.
   const takenWords = new Set(read.from.filter((_, i) => taken[i]));
@@ -273,7 +296,7 @@ export function findMarks(
     if (takenWords.has(word)) taken[i] = 1;
   });
   const toPrinted = (i: number) => read.from[i]!;
-  const partials = withPartials && patterns.partial.size > 0 ? findPartials(read.forms, read.grammar, taken, patterns) : [];
+  const partials = withPartials && patterns.partial.size > 0 ? findPartials(read, taken, patterns) : [];
   return {
     chunks: chunks.map((chunk) => ({ ...chunk, start: toPrinted(chunk.start), end: toPrinted(chunk.end) })),
     partials: partials.map((partial) => ({
@@ -287,14 +310,14 @@ export function findMarks(
 
 /** The chunks among a block's words (read word by word), and which of them they take. A chunk begins where a printed word does. */
 function chunksAmong(read: ReadWords, patterns: ChunkPatterns): { chunks: ChunkMatch[]; taken: Uint8Array } {
-  const { words, forms, grammar, begins } = read;
+  const { words, forms, begins } = read;
   const found: (ChunkMatch & { exact: boolean })[] = [];
   for (let start = 0; start < forms.length; start++) {
     if (!begins[start]) continue;
     const candidates = patterns.byFirst.get(forms[start]!);
     if (!candidates) continue;
     for (const pattern of candidates) {
-      const match = matchFrom(pattern, start, words, forms, grammar);
+      const match = matchFrom(pattern, start, read);
       if (match) found.push({ start, end: match.end, pattern, exact: match.exact });
     }
   }
@@ -327,7 +350,7 @@ export function enoughOf(contentWords: number): number {
   return Math.max(2, contentWords <= 3 ? contentWords : contentWords - 1);
 }
 
-function findPartials(forms: readonly string[], grammar: readonly boolean[], taken: Uint8Array, patterns: ChunkPatterns): PartialMatch[] {
+function findPartials({ forms, grammar, stops }: ReadWords, taken: Uint8Array, patterns: ChunkPatterns): PartialMatch[] {
   const found: PartialMatch[] = [];
   for (let i = 0; i < forms.length; i++) {
     if (taken[i] || grammar[i]) continue;
@@ -338,7 +361,7 @@ function findPartials(forms: readonly string[], grammar: readonly boolean[], tak
       const matched = [i];
       let last = at;
       let between = 0;
-      for (let j = i + 1; j < forms.length && !taken[j]; j++) {
+      for (let j = i + 1; j < forms.length && !taken[j] && !stops[j - 1]; j++) {
         if (grammar[j]) {
           if (++between > MAX_GAP) break;
           continue;
@@ -474,10 +497,19 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
   const words = firsts.map((i) => pieces[i]!.dataset.word ?? '');
   const forms = words.map((word) => patterns.formOf(word));
   const grammar = firsts.map((i, k) => pieces[i]!.dataset.grammar !== undefined || patterns.isGrammar(words[k]!, forms[k]!));
-  const chunks = findChunks(words, patterns, grammar, forms);
   const lastPieceOf = (end: number) => pieces[(firsts[end + 1] ?? pieces.length) - 1]!;
+  const stops = firsts.map((_, k) => k < firsts.length - 1 && holdsStop(textBetween(lastPieceOf(k), pieces[firsts[k + 1]!]!)));
+  const chunks = findChunks(words, patterns, grammar, forms, stops);
   for (const { start, end, pattern } of chunks) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
   return chunks.length;
+}
+
+/** The text from the end of one word piece to the start of a later one. */
+function textBetween(before: Node, after: Node): string {
+  const range = before.ownerDocument!.createRange();
+  range.setStartAfter(outerOf(before as Element));
+  range.setEndBefore(outerOf(after as Element));
+  return range.toString();
 }
 
 /** The first pieces of the words of the drawn element (all its pieces) a span is in, in order. */

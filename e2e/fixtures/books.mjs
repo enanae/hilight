@@ -553,6 +553,9 @@ export function writeBooks(dir) {
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
+    // Ane, 12 Dec: a gerund and a plural the table also lists as rare words of their own, a verb with two pronouns
+    // joined, and an expression that starts with a joined word.
+    spanishSaturday: oneChapterBook('es', 'Capítulo uno', 'Tenía que examinar las piedras. Estaba examinando piedras. Buscó un alfiler. Le ponía alfileres. Quiso devolver la carta, devolviéndosela a Harry. Al principio fueron rápidamente.'),
     // A spelling whose usual word is a verb, used as a noun (Ane, 10 Dec: "una mata", a shrub, went to matar).
     spanishMata: oneChapterBook('es', 'Capítulo uno', 'Bajo una mata de pelo negro dormía el gato. No quería matar a nadie.'),
     // A form of two dictionary forms: baja is the adjective bajo here, and a form of bajar elsewhere (Ane, 10 Dec).

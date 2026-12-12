@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { chunkBlock, chunkPatterns, chunkWordsAround, findChunks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
+import { chunkBlock, chunkPatterns, chunkWordsAround, findChunks, findMarks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
 import { createFormStore } from '../src/phrases/forms';
 import { lineFragments, outlineShapes, roundedPath } from '../src/phrases/outline';
 import { createChunkSource } from '../src/phrases/recognise';
@@ -75,6 +75,28 @@ describe('findChunks', () => {
     expect(findChunks(keys('im moment'), de).map((m) => [m.start, m.end])).toEqual([[0, 1]]);
   });
 
+  it('never runs across the end of a sentence, a dash, a quote or a bracket, unless the phrase was saved across one', () => {
+    // Ane, 12 Dec: "Tenemos que irnos. Hay mucho que comprar" drew a saved phrase over "irnos. Hay".
+    const patterns = chunkPatterns([row(['irnos', 'hay'])], lemma, 'es')!;
+    const words = keys('tenemos que irnos hay mucho');
+    expect(findChunks(words, patterns)).toHaveLength(1);
+    expect(findChunks(words, patterns, undefined, undefined, [false, false, true, false, false])).toEqual([]);
+    // A comma is no stop: "Sí, señor" is a phrase.
+    const yes = chunkPatterns([row(['sí', 'señor'])], lemma, 'es')!;
+    expect(findChunks(keys('sí señor'), yes, undefined, undefined, [false, false])).toHaveLength(1);
+    // Saved across a full stop: found across one.
+    const title = chunkPatterns([{ ...row(['sr', 'dursley']), text: 'Sr. Dursley' }], lemma, 'es')!;
+    expect(findChunks(keys('el sr dursley'), title, undefined, undefined, [false, true, false])).toHaveLength(1);
+  });
+
+  it('finds no partial match across a stop either', () => {
+    const patterns = chunkPatterns([row(['mostraba', 'señales', 'claras'])], lemma, 'es')!;
+    const words = keys('mostraban señales claras');
+    expect(findMarks(words, patterns).partials.length + findMarks(words, patterns).chunks.length).toBeGreaterThan(0);
+    const stopped = findMarks(keys('mostraban señales y claras'), patterns, undefined, undefined, true, [true, false, false, false]);
+    expect(stopped.partials).toEqual([]);
+  });
+
   it('has no patterns without saved phrases', () => {
     expect(chunkPatterns([], lemma)).toBeNull();
   });
@@ -101,6 +123,12 @@ describe('chunks on the page', () => {
     }
     return [...byChunk.values()].map((pieces) => pieces.join(''));
   };
+
+  it('draws no chunk across a full stop on the page (Ane, 12 Dec: "irnos. Hay")', () => {
+    const root = page('<p>—Tenemos que irnos. Hay mucho que comprar. Hay que irnos hay.</p>');
+    chunkAll(root, chunkPatterns([row(['irnos', 'hay'])], lemma, 'es')!);
+    expect(drawn(root)).toEqual(['irnos hay']);
+  });
 
   it('wraps the words and the spaces between them in one element with the phrase’s level; the words keep theirs', () => {
     const root = page('<p>Las paredes no mostraban señales de vida.</p>');
