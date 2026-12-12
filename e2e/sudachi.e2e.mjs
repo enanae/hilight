@@ -15,7 +15,7 @@ export const startsWithOldSettings = true;
 
 export const knownDefects = {};
 
-const STARTER = new URL('../public/starters/ja.epub', import.meta.url).pathname;
+const STARTER = new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname;
 
 async function openWithPack(ctx, pack) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });

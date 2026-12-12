@@ -88,6 +88,22 @@ export const LANGUAGES = {
       'Her hikâyenin bir Creative Commons lisansı var: onu yazanların ve çevirenlerin adı verildiği sürece herkes onu paylaşabilir ve değiştirebilir.',
     ],
   },
+  ja: {
+    site: 'storybooks-japan/stories/ja/',
+    // In Japanese, like the rest of the book, so that no English words are read as unknown Japanese ones.
+    title: 'アフリカのお話',
+    author: 'アフリカの絵本',
+    contents: '目次',
+    level: 'レベル',
+    about: 'この本について',
+    written: (name) => `作者：${name}`,
+    folkTales: ['ズールー族の民話', 'アフリカ南部の民話', 'ガーナの民話'],
+    credit: (s, origin) => `${origin}、翻訳：${s.translator}。出所：${s.source}。ライセンス：${s.licence}（${s.licenceUrl}）。`,
+    intro: (site) => [
+      `このお話は African Storybook（https://africanstorybook.org/）のもので、Global Storybooks（${site}）のために日本語に翻訳されました。ここには文章だけがあり、絵はありません。`,
+      'どのお話にもクリエイティブ・コモンズのライセンスがあり、書いた人と翻訳した人の名前を示せば、だれでも共有したり変えたりすることができます。',
+    ],
+  },
   vi: {
     site: 'storybooks-danmark/stories/vi/',
     title: 'Truyện từ Global Storybooks',

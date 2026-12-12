@@ -8,10 +8,9 @@ The French reader's file is labelled English (its preface is in English); the ap
 |---|---|---|---|
 | en.epub | A Collection of Beatrix Potter Stories | Beatrix Potter (1943) | [582](https://www.gutenberg.org/ebooks/582.epub3.images) |
 | fr.epub | Contes et légendes. 1re Partie | H. A. Guerber (1929) | [18873](https://www.gutenberg.org/ebooks/18873.epub3.images) |
-| ja.epub | 羅生門 | 芥川龍之介 (1927) | [1982](https://www.gutenberg.org/ebooks/1982.epub3.images) |
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
 
-Japanese keeps a short classic: Gutenberg has no easier book in it whose rights are clear. Finnish keeps its 1917 translation, whose spelling is a little dated: Global Storybooks has no Finnish stories.
+Finnish keeps its 1917 translation, whose spelling is a little dated: Global Storybooks has no Finnish stories.
 
 ## Norwegian
 
@@ -57,5 +56,9 @@ These languages had no starter book until December 2026. Each is now built by Hi
 | ru.epub | Истории из Африки | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/ru/) (17 stories, levels 1 to 5: the site has 27 Russian stories, ten of them under CC BY-NC) |
 | tr.epub | Global Storybooks'tan Hikâyeler | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/tr/) |
 | vi.epub | Truyện từ Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/vi/) |
+
+## Japanese
+
+Until December 2026 the Japanese starter was 芥川龍之介's *羅生門* (1915, Gutenberg 1982): a short classic, but in the literary style of its time and far too hard for a learner. Now ja.epub is built by HiLight in the same way (`node tools/starters/storybooks-book.mjs ja <folder>`) from the 29 CC BY stories of [Storybooks Japan](https://global-asp.github.io/storybooks-japan/stories/ja/), in modern Japanese, ordered by level from 1 to 5; the eleven stories under CC BY-NC are left out. The credits are in Japanese on the last page. *羅生門* is kept in `tests/fixtures/rashomon.epub` for the tests that need it.
 
 Only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 17 in Russian; the ones under CC BY-NC 3.0 are left out), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. The Arabic, Hindi and Russian books give their title and African Storybook's name on the title page in their own script, as the Chinese book does, so that no English words are read as unknown ones. The Arabic book's pages are marked right to left (`dir="rtl"`, and the spine's `page-progression-direction="rtl"`). The text is the sites' own, typing slips included.

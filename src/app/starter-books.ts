@@ -28,7 +28,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub' },
   { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub' },
   { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub' },
-  { language: 'ja', title: '羅生門', author: '芥川龍之介', file: 'ja.epub' },
+  { language: 'ja', title: 'アフリカのお話', author: 'アフリカの絵本', file: 'ja.epub' },
   { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub' },
   { language: 'ar', title: 'قصص من أفريقيا', author: 'كتب القصص الأفريقية', file: 'ar.epub' },
   { language: 'ru', title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub' },
