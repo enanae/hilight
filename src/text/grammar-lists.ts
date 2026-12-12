@@ -55,7 +55,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 };
 
 /**
- * The Norwegian, Chinese, Japanese and Korean lists are counted (tools/build-grammar-words.ts); the others are still the lists typed by hand before
+ * The Norwegian, Spanish (12 Dec, with the hand-typed words kept), Chinese, Japanese and Korean lists are counted (tools/build-grammar-words.ts); the others are still the lists typed by hand before
  * 11 Dec 2026, in the same format, until their counted ones have been checked (Ane, 11 Dec: Norwegian first).
  */
 

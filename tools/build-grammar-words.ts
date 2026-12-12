@@ -312,9 +312,12 @@ function build(language: string, files: readonly string[]): Lists {
   const nounOrVerbAfter = (form: string) => (nextNoun.get(form) ?? 0) + (nextVerbHere.get(form) ?? 0);
   const classAfter = (map: Map<string, number>) =>
     ruleForms.filter((form) => nounOrVerbAfter(form) >= MIN_RULE && (map.get(form) ?? 0) / nounOrVerbAfter(form) >= CLASS_AFTER);
-  const nounAfter = classAfter(nextNoun);
+  // An article that is also a pronoun ("la", "los": "los pide", asks for them) and a joined word ("al", "del": "al
+  // llegar") say nothing by themselves: their own rules read the word after them.
+  const ownRule = new Set([...articlesOrPronouns, ...joinedWords.map((entry) => entry.split('=')[0]!)]);
+  const nounAfter = classAfter(nextNoun).filter((form) => !ownRule.has(form));
   // Subject pronouns are left to their own rule, which reads where they stand ("Hun lytter", but "sa han glad").
-  const verbAfter = classAfter(nextVerbHere).filter((form) => !subjectForms.includes(form));
+  const verbAfter = classAfter(nextVerbHere).filter((form) => !subjectForms.includes(form) && !ownRule.has(form));
   const common = [...lemmas].filter(([, n]) => n >= MIN).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([lemma]) => lemma);
   return {
     prepositions,
