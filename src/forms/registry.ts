@@ -4,6 +4,7 @@
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
+import { modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 
@@ -64,11 +65,17 @@ export interface TableAnswer {
   self: string;
   /** The dictionary forms the table gives for it, in the table's order (may include `self`). */
   candidates: string[];
-  /** Found as a genitive: `self` is the stem. */
+  /**
+   * Found as a genitive (`self` is the stem), or as an older spelling (`self` is the modern spelling: "gaa" is "gå").
+   * Either way `self` is the word the answer is about, not the printed spelling.
+   */
   genitive?: true;
   /** Found as a verb with pronouns joined to it ("devolviéndosela"): the candidates are the verb's. */
   pronouns?: true;
 }
+
+/** Languages whose older spellings are read in their modern spelling (older-spellings.ts). */
+const OLDER_SPELLINGS = new Set(['nb']);
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
 const isLetter = (form: string) => [...form].length === 1;
@@ -96,6 +103,11 @@ function lettersLast(candidates: string[], self: string): string[] {
 export function lookUpForms(table: FormTable, language: string, word: string): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
+  const older = OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null) : null;
+  if (older !== null) {
+    const modern = table.candidates(older) ?? [];
+    return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
+  }
   const found = table.candidates(key);
   if (found !== null) return { self: key, candidates: lettersLast(found, key) };
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {

@@ -586,6 +586,8 @@ export function writeBooks(dir) {
     // Forms the old tables missed (12 Dec): a second spelling (sengen, not senga), a past tense with two spellings (lagde),
     // a compound with no row of its own (eselbarnet) and a genitive (bestemors).
     norwegianForms: oneChapterBook('nb', 'Kapittel en', 'Bestemors seng sto ved vinduet. Sengen var gammel. Eselbarnet lagde mat til alle, og så dro det hjem.'),
+    // A book in the spelling of before 1938 (12 Dec): gik, efter, Gaden, Hvad, kjøbte, paa, Øieblik.
+    norwegianOlder: oneChapterBook('nb', 'Første Kapitel', 'Han gik efter hende ned ad Gaden. Hvad vilde hun? Hun kjøbte Brød og saa paa ham et Øieblik.'),
     norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
