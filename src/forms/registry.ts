@@ -49,6 +49,26 @@ export function settleFormTable(language: string): void {
   tell(key);
 }
 
+/** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
+export function hasOlderSpellings(language: string): boolean {
+  return OLDER_SPELLINGS.has(primary(language));
+}
+
+/** Languages whose book shown is in an older spelling (older-spellings.ts inOlderSpelling): the reforms' changes are tried. */
+const olderBooks = new Set<string>();
+
+/**
+ * Whether the book shown in a language is in an older spelling: its words the table lacks are then tried in the
+ * reforms' changes, not only the listed older words (OLDER_FIRST). Listeners hear of a change, as of a new table.
+ */
+export function setOlderSpelling(language: string, older: boolean): void {
+  const key = primary(language);
+  if (olderBooks.has(key) === older) return;
+  if (older) olderBooks.add(key);
+  else olderBooks.delete(key);
+  tell(key);
+}
+
 /** Hear when a language's table is added or removed. */
 export function onFormTable(listener: (language: string) => void): () => void {
   listeners.add(listener);
@@ -105,7 +125,7 @@ function lettersLast(candidates: string[], self: string): string[] {
 export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null) : null;
+  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primary(language))) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };

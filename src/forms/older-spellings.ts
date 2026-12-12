@@ -101,17 +101,34 @@ export const OLDER_FIRST: Readonly<Record<string, string>> = {
   ikkun: 'kun',
 };
 
+/**
+ * Words only an older spelling has, common in any book written in it (saa, sig, nu, blev, efter, hvad, mig): how a
+ * book shows it is in older spelling. "stod" and "kunde" are left out: modern books use them too.
+ */
+const HALLMARKS = new Set(['saa', 'sig', 'nu', 'blev', 'skulde', 'vilde', 'gik', 'fik', 'efter', 'hvad', 'mig', 'dig', 'faa', 'gaa', 'naar', 'maatte', 'hendes', 'andet', 'ogsaa', 'op', 'af', 'ud', 'mand', 'havde', 'sagde']);
+/** Hallmarks per 1,000 words from which a book is in older spelling: about 50 in Hamsun's Markens grøde, under 1 in modern novels. */
+const HALLMARKS_PER_1000 = 5;
+
+/** Whether a book's words (lower case) are in an older spelling: enough of them are words only it has. */
+export function inOlderSpelling(words: readonly string[]): boolean {
+  if (words.length === 0) return false;
+  const found = words.filter((word) => HALLMARKS.has(word)).length;
+  return (1000 * found) / words.length >= HALLMARKS_PER_1000;
+}
+
 const MAX_CHANGES = 3;
 const MAX_LENGTH = 24;
 
 /**
  * The modern spelling of an older one, by the reforms' changes: the first spelling `known` accepts, with the fewest
- * changes; null when none is known (or the word is known as it is).
+ * changes; null when none is known (or the word is known as it is). `rules` false: only the words of OLDER_FIRST,
+ * for a book in today's spelling (see inOlderSpelling), where the changes read English words and names as Norwegian
+ * ("the" as te, "Rakel" as rakkel) far more often than they find an older spelling.
  */
-export function modernSpelling(word: string, known: (spelling: string) => boolean): string | null {
+export function modernSpelling(word: string, known: (spelling: string) => boolean, rules = true): string | null {
   const first = OLDER_FIRST[word];
   if (first && known(first)) return first;
-  if (word.length > MAX_LENGTH || known(word)) return null;
+  if (!rules || word.length > MAX_LENGTH || known(word)) return null;
   let level = [word];
   const seen = new Set(level);
   for (let n = 0; n < MAX_CHANGES; n++) {

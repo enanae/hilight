@@ -75,6 +75,8 @@ type Counts = Map<string, Map<string, number>>;
 /** Per spelling (as the table keys it), how many tokens each lemma had, for the classes that count. */
 interface TokenCounts {
   own: Map<string, number>;
+  /** Tokens whose lemma is the spelling itself (the possessive "hans"), whatever their class. */
+  self: Map<string, number>;
   other: Counts;
   /** Tokens of the spelling used as a noun (lemma the spelling itself or another of its forms). */
   nouns: Map<string, number>;
@@ -91,6 +93,7 @@ const add = (counts: Map<string, number>, key: string) => counts.set(key, (count
 function countTokens(language: string, files: readonly string[]): TokenCounts {
   const ownClasses = new Set(OWN_CLASSES_BY_LANGUAGE[language] ?? OWN_CLASSES_ANYWHERE);
   const own = new Map<string, number>();
+  const self = new Map<string, number>();
   const other: Counts = new Map();
   const nouns = new Map<string, number>();
   const verbOrAdjective = new Map<string, number>();
@@ -107,6 +110,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       if (wordClass === 'NOUN') add(nounLemmas, `${lemmaKey} ${spelling.slice(-2)}`);
       if (wordClass === 'NOUN') add(nouns, spelling);
       if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
+      if (lemmaKey === spelling) add(self, spelling);
       if (lemmaKey === spelling || ownClasses.has(wordClass)) {
         own.set(spelling, (own.get(spelling) ?? 0) + 1);
         continue;
@@ -116,7 +120,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       lemmas.set(lemmaKey, (lemmas.get(lemmaKey) ?? 0) + 1);
     }
   }
-  return { own, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
+  return { own, self, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
@@ -128,6 +132,16 @@ function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> 
     const ranked = [...lemmas].filter(([lemma]) => candidates.includes(lemma)).sort((a, b) => b[1] - a[1]);
     const best = ranked[0];
     if (best && best[1] >= MIN_COUNT && best[1] > (counts.own.get(spelling) ?? 0)) found.set(spelling, best[0]);
+  }
+  // The other way round: a spelling the treebanks mostly give itself as its lemma (the possessive "hans"), where the
+  // tables put another word first ("han"): itself, so that it keeps its own level (story N7). Only tokens whose lemma
+  // is the spelling count here, not the classes that count for it above ("gule" is still gul), and they must be more
+  // than twice the tokens of any other word.
+  for (const [spelling, own] of counts.self) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates.length === 0 || candidates[0] === spelling || !candidates.includes(spelling) || own < MIN_COUNT) continue;
+    const other = Math.max(0, ...[...(counts.other.get(spelling) ?? new Map<string, number>()).values()]);
+    if (own > 2 * other) found.set(spelling, spelling);
   }
   return found;
 }
