@@ -27,6 +27,16 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
     expect(classFromWordBefore('Det var en løper ', 'nb')).toBeUndefined();
   });
 
+  it('reads a Norwegian noun-or-verb spelling by the word before, as counted in real text (frykter, 12 Dec 2026)', () => {
+    // After a preposition, a possessive or an adjective: the noun ("i frykt", "sine møter", "store møter").
+    expect(classFromWordBefore('De levde i ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Han holdt sine ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Det ble holdt store ', 'nb')).toBe('noun');
+    // After a word a verb follows in real text ("regjeringen frykter"): the verb.
+    expect(classFromWordBefore('I dag ', 'nb')).not.toBe('noun');
+    expect(classFromWordBefore('Regjeringen ', 'nb')).toBe('verb');
+  });
+
   it('reads the word after å or a modal verb as a verb in Norwegian', () => {
     expect(classFromWordBefore('Hun kunne ikke ', 'nb')).toBe('verb');
     expect(classFromWordBefore('De burde ', 'nb')).toBe('verb');
