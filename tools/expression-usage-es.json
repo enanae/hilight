@@ -1,0 +1,3276 @@
+{
+ "a base de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "based on, made from; by means of"
+ },
+ "a bordo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a caballo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a cada momento": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a cambio de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in exchange for, in return for"
+ },
+ "a cargo": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "in charge; in one's care (dependent)"
+ },
+ "a cargo de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in charge of; carried out by, paid by; in the care of"
+ },
+ "a casa": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a causa de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a cero": {
+  "uses": 4,
+  "meant": 0
+ },
+ "a ciegas": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a cien": {
+  "uses": 4,
+  "meant": 0
+ },
+ "a comienzos": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the beginning of, early in (a period)"
+ },
+ "a consecuencia de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a continuación": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a corto plazo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a costa de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a cuenta de": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "at the expense of; on account of; over, because of"
+ },
+ "a cuestas": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a diario": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a diestro y siniestro": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a diferencia de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a disposición": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "available, at (someone's) disposal"
+ },
+ "a distancia": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a domicilio": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to someone's home, home delivery; (sports) away from home"
+ },
+ "a día de hoy": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a dúo": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "as a duet; together, jointly"
+ },
+ "a estas alturas": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a excepción de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a falta de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "with ... to go, with ... left; for lack of"
+ },
+ "a favor": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a favor de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a fin de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a fin de que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a finales de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the end of, late in (a period)"
+ },
+ "a fines de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the end of, late in (a period)"
+ },
+ "a fondo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a fuerza de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a full": {
+  "uses": 4,
+  "meant": 0
+ },
+ "a golpe de": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "by dint of, through lots of"
+ },
+ "a granel": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a gritos": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a guisa de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a gusto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a instancias de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a juzgar por": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a la altura": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "up to the task, up to standard; at the level of, near (a place)"
+ },
+ "a la cabeza": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "at the head, leading; at the front"
+ },
+ "a la deriva": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a la final": {
+  "uses": 5,
+  "meant": 0
+ },
+ "a la fuerza": {
+  "uses": 6,
+  "meant": 0
+ },
+ "a la hora de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a la larga": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a la luz de": {
+  "uses": 6,
+  "meant": 3
+ },
+ "a la mano": {
+  "uses": 3,
+  "meant": 1
+ },
+ "a la par": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a la perfección": {
+  "uses": 6,
+  "meant": 5
+ },
+ "a la postre": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a la redonda": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a la sombra": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the shade; in the shadow of, under the wing of"
+ },
+ "a la vez": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the same time; at once"
+ },
+ "a la vista de": {
+  "uses": 6,
+  "meant": 5
+ },
+ "a la última": {
+  "uses": 3,
+  "meant": 0
+ },
+ "a largo plazo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a lo largo": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "along, throughout (a lo largo de); lengthwise"
+ },
+ "a lo largo de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "along; throughout, during"
+ },
+ "a lo lejos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a lo mejor": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a lo sumo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a lomos de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a mano": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "by hand; at hand, handy"
+ },
+ "a matar": {
+  "uses": 6,
+  "meant": 0
+ },
+ "a mediados": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the middle of, around the middle of (a period)"
+ },
+ "a medias": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "halfway, partly, not fully; (go) halves"
+ },
+ "a medida que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a medio camino": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a medio plazo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a menudo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a merced de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a modo de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a muerte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a mí qué": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a partir de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a pesar de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a pie": {
+  "uses": 6,
+  "meant": 4
+ },
+ "a pique": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to the bottom (sinking); almost, about to"
+ },
+ "a poco": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "shortly after (a poco de); really? (expressing surprise, Mexico)"
+ },
+ "a primera hora": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "early (in the morning or afternoon); first thing"
+ },
+ "a primera vista": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a primeros": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a principios": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the beginning of, early in (a period)"
+ },
+ "a priori": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "a priori; in principle, on the face of it; beforehand"
+ },
+ "a propósito": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "on purpose; by the way"
+ },
+ "a puerta cerrada": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a punto": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "ready; about to (a punto de)"
+ },
+ "a punto de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a ratos": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a raíz de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a saber": {
+  "uses": 6,
+  "meant": 1
+ },
+ "a sabiendas": {
+  "uses": 3,
+  "meant": 3
+ },
+ "a salvo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a secas": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "plain, simply, just (and nothing more)"
+ },
+ "a simple vista": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a solas": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a su vez": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a tiempo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a tiempo completo": {
+  "uses": 2,
+  "meant": 2
+ },
+ "a tiempo parcial": {
+  "uses": 5,
+  "meant": 5
+ },
+ "a tiro": {
+  "uses": 4,
+  "meant": 2
+ },
+ "a toda costa": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a través de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a un paso": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "a step away (from), very close (to)"
+ },
+ "a veces": {
+  "uses": 6,
+  "meant": 6
+ },
+ "a ver": {
+  "uses": 6,
+  "meant": 1
+ },
+ "a ver si": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "let's see if; I hope; I wonder if"
+ },
+ "a última hora": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "late (in the day); at the last minute"
+ },
+ "abajo de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "abrir la puerta": {
+  "uses": 3,
+  "meant": 3
+ },
+ "abusar de": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to abuse, overuse; to take advantage of"
+ },
+ "acerca de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "acto seguido": {
+  "uses": 5,
+  "meant": 5
+ },
+ "ad hoc": {
+  "uses": 4,
+  "meant": 4
+ },
+ "además de": {
+  "uses": 6,
+  "meant": 5
+ },
+ "ahora bien": {
+  "uses": 1,
+  "meant": 1
+ },
+ "ahora mismo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ahora que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al abrigo de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "al aire": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "into the air; on the air (broadcast); exposed, uncovered"
+ },
+ "al aire libre": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al azar": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "at random, randomly"
+ },
+ "al borde de": {
+  "uses": 6,
+  "meant": 4
+ },
+ "al cabo": {
+  "uses": 6,
+  "meant": 5
+ },
+ "al cabo de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al cien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al contrario": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al costado": {
+  "uses": 3,
+  "meant": 2
+ },
+ "al descubierto": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "exposed; out in the open; uncovered"
+ },
+ "al día": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "a day, per day; up to date"
+ },
+ "al exterior": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al filo de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "al fin": {
+  "uses": 6,
+  "meant": 5
+ },
+ "al final": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the end; at the end (of)"
+ },
+ "al frente": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the head of, in charge of; in front; forward"
+ },
+ "al hilo de": {
+  "uses": 4,
+  "meant": 3,
+  "definition": "in connection with, following on from"
+ },
+ "al hombro": {
+  "uses": 4,
+  "meant": 3
+ },
+ "al igual que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al inicio": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "at the start (of); at first"
+ },
+ "al instante": {
+  "uses": 3,
+  "meant": 3
+ },
+ "al lado": {
+  "uses": 6,
+  "meant": 3
+ },
+ "al lado de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al margen": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "on the sidelines, left out; outside of; apart from (al margen de)"
+ },
+ "al menos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al mismo tiempo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al momento": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "immediately, at once, on the spot"
+ },
+ "al oído": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al parecer": {
+  "uses": 6,
+  "meant": 5
+ },
+ "al paso": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "at a walking pace; as (something) passes"
+ },
+ "al pie": {
+  "uses": 6,
+  "meant": 5
+ },
+ "al poco rato": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al principio": {
+  "uses": 6,
+  "meant": 6
+ },
+ "al propio": {
+  "uses": 6,
+  "meant": 0
+ },
+ "al punto": {
+  "uses": 6,
+  "meant": 4
+ },
+ "al rato": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "a little while later, shortly after"
+ },
+ "al revés": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "the other way round; upside down, backwards, inside out"
+ },
+ "al tiempo": {
+  "uses": 6,
+  "meant": 5
+ },
+ "al uso": {
+  "uses": 4,
+  "meant": 1,
+  "definition": "customary, conventional, usual"
+ },
+ "al vacío": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "into the void (falling from a height); vacuum-packed"
+ },
+ "al vuelo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "algo así": {
+  "uses": 6,
+  "meant": 6
+ },
+ "algo así como": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "something like; kind of"
+ },
+ "alguna cosa": {
+  "uses": 3,
+  "meant": 3
+ },
+ "alguna vez": {
+  "uses": 6,
+  "meant": 6
+ },
+ "algunas veces": {
+  "uses": 6,
+  "meant": 6
+ },
+ "algún día": {
+  "uses": 6,
+  "meant": 6
+ },
+ "alrededor de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "about, approximately; around"
+ },
+ "ante todo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "aparte de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "apenas si": {
+  "uses": 6,
+  "meant": 6
+ },
+ "asunto de": {
+  "uses": 6,
+  "meant": 0
+ },
+ "así como": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "as well as; just as"
+ },
+ "así como así": {
+  "uses": 2,
+  "meant": 2
+ },
+ "así es": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "that's right; that's how it is"
+ },
+ "así pues": {
+  "uses": 5,
+  "meant": 5
+ },
+ "así que": {
+  "uses": 6,
+  "meant": 5
+ },
+ "así sea": {
+  "uses": 3,
+  "meant": 0
+ },
+ "atrás de": {
+  "uses": 3,
+  "meant": 0
+ },
+ "aun así": {
+  "uses": 5,
+  "meant": 5
+ },
+ "aun cuando": {
+  "uses": 4,
+  "meant": 4
+ },
+ "aunque más": {
+  "uses": 5,
+  "meant": 0
+ },
+ "bien como": {
+  "uses": 3,
+  "meant": 0
+ },
+ "bien hecho": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "well done; well made"
+ },
+ "bien que": {
+  "uses": 6,
+  "meant": 2
+ },
+ "buen día": {
+  "uses": 4,
+  "meant": 1
+ },
+ "buena suerte": {
+  "uses": 3,
+  "meant": 3
+ },
+ "cada cual": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cada uno": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cada vez": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cada vez más": {
+  "uses": 6,
+  "meant": 6
+ },
+ "camino de": {
+  "uses": 6,
+  "meant": 0
+ },
+ "cara a": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "with a view to, ahead of; facing"
+ },
+ "cara a cara": {
+  "uses": 6,
+  "meant": 6
+ },
+ "caso de": {
+  "uses": 6,
+  "meant": 0
+ },
+ "caso que": {
+  "uses": 5,
+  "meant": 1
+ },
+ "cerca de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cien por cien": {
+  "uses": 4,
+  "meant": 4
+ },
+ "claro está": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "of course, obviously"
+ },
+ "como mucho": {
+  "uses": 3,
+  "meant": 2
+ },
+ "como máximo": {
+  "uses": 5,
+  "meant": 4
+ },
+ "como mínimo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "como para": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "(enough, too ...) to; as if to"
+ },
+ "como quieras": {
+  "uses": 1,
+  "meant": 1
+ },
+ "como resultado": {
+  "uses": 6,
+  "meant": 6
+ },
+ "como resultado de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "como sea": {
+  "uses": 5,
+  "meant": 4
+ },
+ "como si nada": {
+  "uses": 5,
+  "meant": 3,
+  "definition": "as if nothing had happened; casually, effortlessly"
+ },
+ "como tal": {
+  "uses": 6,
+  "meant": 6
+ },
+ "con creces": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "amply, by far, more than enough; with interest"
+ },
+ "con el tiempo": {
+  "uses": 6,
+  "meant": 5
+ },
+ "con ganas": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "keen, eager (con ganas de: eager to); with gusto"
+ },
+ "con miras a": {
+  "uses": 3,
+  "meant": 3
+ },
+ "con mucho": {
+  "uses": 6,
+  "meant": 1
+ },
+ "con mucho gusto": {
+  "uses": 1,
+  "meant": 1
+ },
+ "con objeto de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "con respecto a": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "with respect to, regarding; compared with"
+ },
+ "con tal de": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "just to, in order to; as long as, provided that"
+ },
+ "con todo": {
+  "uses": 6,
+  "meant": 1
+ },
+ "con vida": {
+  "uses": 6,
+  "meant": 6
+ },
+ "con vistas a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "conforme a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cosa de": {
+  "uses": 6,
+  "meant": 0
+ },
+ "cuando menos": {
+  "uses": 1,
+  "meant": 1
+ },
+ "cuando no": {
+  "uses": 6,
+  "meant": 0
+ },
+ "cuanto antes": {
+  "uses": 6,
+  "meant": 6
+ },
+ "cuarenta y cinco": {
+  "uses": 5,
+  "meant": 5
+ },
+ "cómo no": {
+  "uses": 6,
+  "meant": 2
+ },
+ "dado que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dar la cara": {
+  "uses": 3,
+  "meant": 3
+ },
+ "dar una vuelta": {
+  "uses": 3,
+  "meant": 3
+ },
+ "darse a conocer": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de abajo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de acero": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de acuerdo": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "agreed, in agreement; according to (de acuerdo a/con)"
+ },
+ "de acuerdo con": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "according to; in agreement with"
+ },
+ "de ahí": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de ahí que": {
+  "uses": 5,
+  "meant": 5
+ },
+ "de ajuste": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de alambre": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de alguna manera": {
+  "uses": 4,
+  "meant": 4
+ },
+ "de alquiler": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de altura": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de antemano": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de antes": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "from before, former; of old"
+ },
+ "de arriba": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "above, upper, upstairs; from above; from on high"
+ },
+ "de autor": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "auteur, signature (as in auteur film or a chef's own cuisine)"
+ },
+ "de bandera": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de barrio": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de base": {
+  "uses": 6,
+  "meant": 2
+ },
+ "de boca": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de bolsillo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "de buena voluntad": {
+  "uses": 4,
+  "meant": 1,
+  "definition": "willingly, in good faith; of goodwill"
+ },
+ "de cabeza": {
+  "uses": 6,
+  "meant": 1,
+  "definition": "with a header (football); headfirst; by heart"
+ },
+ "de calidad": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "high-quality, good-quality"
+ },
+ "de calle": {
+  "uses": 6,
+  "meant": 1,
+  "definition": "easily, hands down (win); casual (clothes)"
+ },
+ "de campeonato": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de canto": {
+  "uses": 5,
+  "meant": 0
+ },
+ "de cara": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "facing; face to face; in one's favour (tener de cara)"
+ },
+ "de cara a": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "with a view to; regarding; facing"
+ },
+ "de carne y hueso": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de categoría": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de cerca": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "closely, up close"
+ },
+ "de choque": {
+  "uses": 3,
+  "meant": 2,
+  "definition": "shock; emergency (plan de choque: emergency plan)"
+ },
+ "de ciencia ficción": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "science-fiction (film, story); far-fetched"
+ },
+ "de cierto": {
+  "uses": 5,
+  "meant": 1
+ },
+ "de color": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in colour (de color verde: green in colour); coloured"
+ },
+ "de confianza": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de consumo": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "consumer (as in consumer goods or consumer society)"
+ },
+ "de corazón": {
+  "uses": 4,
+  "meant": 2
+ },
+ "de costado": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de costumbre": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "usual; as usual (como de costumbre); than usual"
+ },
+ "de cualquier forma": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "in any case, anyway; in any way, any old how"
+ },
+ "de cualquier manera": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "anyway, in any case; any old how"
+ },
+ "de cuidado": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de derecha": {
+  "uses": 6,
+  "meant": 3
+ },
+ "de derechas": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "right-wing"
+ },
+ "de día": {
+  "uses": 6,
+  "meant": 4
+ },
+ "de días": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de emergencia": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de entendimiento": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de entrada": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de espaldas": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "with one's back turned; on one's back; turning one's back on (de espaldas a)"
+ },
+ "de espanto": {
+  "uses": 4,
+  "meant": 1
+ },
+ "de esperar": {
+  "uses": 5,
+  "meant": 2
+ },
+ "de excepción": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de facto": {
+  "uses": 4,
+  "meant": 4
+ },
+ "de feria": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de fondo": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "in-depth, substantive; long-distance (race); background"
+ },
+ "de forma que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de frente": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "from the front, head-on; face to face; straight ahead"
+ },
+ "de fuera": {
+  "uses": 5,
+  "meant": 3
+ },
+ "de golpe": {
+  "uses": 6,
+  "meant": 5
+ },
+ "de gracia": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de guardia": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de hecho": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de huevos": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de igual modo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de industria": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de inmediato": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de la misma manera": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the same way, likewise; by the same token"
+ },
+ "de la tierra": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de lado": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "aside (dejar de lado: leave aside); sideways; on one's side"
+ },
+ "de lejos": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "from afar, from a distance; by far"
+ },
+ "de ley": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de lleno": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de lo contrario": {
+  "uses": 5,
+  "meant": 5
+ },
+ "de lo más": {
+  "uses": 6,
+  "meant": 4
+ },
+ "de locura": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de lujo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de luto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de madre": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de manera que": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "so that; so, therefore"
+ },
+ "de marca": {
+  "uses": 5,
+  "meant": 0
+ },
+ "de mañana": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de memoria": {
+  "uses": 6,
+  "meant": 2
+ },
+ "de mi vida": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de miedo": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de miranda": {
+  "uses": 5,
+  "meant": 0
+ },
+ "de moda": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "in fashion; trendy"
+ },
+ "de modo que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de momento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de muerte": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de más": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de nacimiento": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de nada": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de noche": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de nuevo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de oficio": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "by trade; ex officio, on its own initiative; court-appointed"
+ },
+ "de onda": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de ordinario": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de otro modo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "de pago": {
+  "uses": 6,
+  "meant": 3
+ },
+ "de parte de": {
+  "uses": 6,
+  "meant": 3
+ },
+ "de pasada": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de paso": {
+  "uses": 6,
+  "meant": 3
+ },
+ "de perros": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de peso": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de pie": {
+  "uses": 6,
+  "meant": 5
+ },
+ "de plantilla": {
+  "uses": 4,
+  "meant": 1,
+  "definition": "on the staff, permanent (staff)"
+ },
+ "de pleno": {
+  "uses": 5,
+  "meant": 1,
+  "definition": "fully; squarely, right on target"
+ },
+ "de por medio": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "involved; in between, in the way"
+ },
+ "de por vida": {
+  "uses": 5,
+  "meant": 5
+ },
+ "de precisión": {
+  "uses": 3,
+  "meant": 2
+ },
+ "de primer orden": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de primera": {
+  "uses": 6,
+  "meant": 1
+ },
+ "de primera necesidad": {
+  "uses": 4,
+  "meant": 4
+ },
+ "de prisa": {
+  "uses": 3,
+  "meant": 2,
+  "definition": "quickly, in a hurry"
+ },
+ "de pronto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de prueba": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "test; trial (periodo de prueba: trial period)"
+ },
+ "de punta": {
+  "uses": 4,
+  "meant": 2
+ },
+ "de punto": {
+  "uses": 4,
+  "meant": 0
+ },
+ "de público": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de raza": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de rechazo": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de renombre": {
+  "uses": 4,
+  "meant": 3
+ },
+ "de reojo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "de repente": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "suddenly, all of a sudden"
+ },
+ "de rodillas": {
+  "uses": 3,
+  "meant": 2
+ },
+ "de segunda": {
+  "uses": 6,
+  "meant": 2
+ },
+ "de seguro": {
+  "uses": 6,
+  "meant": 3
+ },
+ "de servicio": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de sobra": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "more than enough, plenty; perfectly well"
+ },
+ "de temporada": {
+  "uses": 6,
+  "meant": 2
+ },
+ "de tercera": {
+  "uses": 5,
+  "meant": 0
+ },
+ "de toda la vida": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "lifelong, long-standing; traditional, the usual kind"
+ },
+ "de todas formas": {
+  "uses": 5,
+  "meant": 5
+ },
+ "de todas maneras": {
+  "uses": 2,
+  "meant": 2
+ },
+ "de todo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "de todos modos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de tránsito": {
+  "uses": 5,
+  "meant": 2
+ },
+ "de turno": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de un golpe": {
+  "uses": 4,
+  "meant": 1
+ },
+ "de una vez": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "once and for all; at once, in one go"
+ },
+ "de valor": {
+  "uses": 4,
+  "meant": 1
+ },
+ "de veras": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de verdad": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "really, truly; real, genuine"
+ },
+ "de vez en cuando": {
+  "uses": 6,
+  "meant": 6
+ },
+ "de vicio": {
+  "uses": 3,
+  "meant": 1
+ },
+ "de voluntad": {
+  "uses": 3,
+  "meant": 0
+ },
+ "de vuelta": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "back (returning); return (trip or match); again"
+ },
+ "de última hora": {
+  "uses": 6,
+  "meant": 6
+ },
+ "debajo de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "debido a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dejar de lado": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to put aside, leave aside; to neglect"
+ },
+ "del alma": {
+  "uses": 6,
+  "meant": 0
+ },
+ "del brazo": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "by the arm; arm in arm"
+ },
+ "del mismo": {
+  "uses": 6,
+  "meant": 5
+ },
+ "del orden de": {
+  "uses": 5,
+  "meant": 4
+ },
+ "del palo": {
+  "uses": 3,
+  "meant": 0
+ },
+ "del tiempo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "del todo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "delante de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dentro de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "desde luego": {
+  "uses": 6,
+  "meant": 6
+ },
+ "después de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "detrás de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "día a día": {
+  "uses": 6,
+  "meant": 6
+ },
+ "día y noche": {
+  "uses": 3,
+  "meant": 3
+ },
+ "dónde está": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "where is ...?; where are you? (formal)"
+ },
+ "dónde estás": {
+  "uses": 2,
+  "meant": 2
+ },
+ "el cual": {
+  "uses": 6,
+  "meant": 6
+ },
+ "el día de hoy": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "today; (until) this day"
+ },
+ "el otro día": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en absoluto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en activo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en adelante": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en alto": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en aras de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en balde": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en batería": {
+  "uses": 3,
+  "meant": 1
+ },
+ "en blanco y negro": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en brazos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en breve": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en buena parte": {
+  "uses": 4,
+  "meant": 3
+ },
+ "en cabeza": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en cadena": {
+  "uses": 5,
+  "meant": 4,
+  "definition": "chain (reaction); one after another; assembly-line (work)"
+ },
+ "en caja": {
+  "uses": 3,
+  "meant": 0
+ },
+ "en calidad de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en camino": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en cantidad": {
+  "uses": 3,
+  "meant": 0
+ },
+ "en casa": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at home; home"
+ },
+ "en caso de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en cierto modo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en circulación": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en clave": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "in a ... key or tone (en clave de humor: humorously); in terms of"
+ },
+ "en color": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en común": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en concepto de": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "as payment for; by way of; under the heading of"
+ },
+ "en concreto": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "specifically, in particular; concretely"
+ },
+ "en condiciones": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "in a position to; fit; in good condition"
+ },
+ "en conjunto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en consecuencia": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en consonancia con": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en cualquier caso": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en cualquier momento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en cuanto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en cuanto a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en cuestión": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en curso": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en definitiva": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en detrimento de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en dirección a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en directo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en donde": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en dos": {
+  "uses": 6,
+  "meant": 0
+ },
+ "en efectivo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en efecto": {
+  "uses": 4,
+  "meant": 3
+ },
+ "en el acto": {
+  "uses": 6,
+  "meant": 1
+ },
+ "en el día": {
+  "uses": 6,
+  "meant": 3
+ },
+ "en el fondo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "en el trabajo": {
+  "uses": 6,
+  "meant": 4
+ },
+ "en el último momento": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en especial": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en estado": {
+  "uses": 6,
+  "meant": 0
+ },
+ "en exceso": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en falso": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en familia": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "with the family; as a family; in private"
+ },
+ "en favor": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en fin": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en forma": {
+  "uses": 6,
+  "meant": 2
+ },
+ "en funciones": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en función de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en general": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en gran parte": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en grupo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en grupos": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en guardia": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "on guard; on the alert"
+ },
+ "en juego": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en la cama": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in bed"
+ },
+ "en la noche": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en la práctica": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en llamas": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en lugar de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en línea": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "online; in line with"
+ },
+ "en marcha": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en masa": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en materia de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en medio": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the middle (of); amid; in the way"
+ },
+ "en nada": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "in no way; not at all; in no time"
+ },
+ "en nombre de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in the name of; on behalf of"
+ },
+ "en obras": {
+  "uses": 6,
+  "meant": 2
+ },
+ "en ocasiones": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en orden": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en otras palabras": {
+  "uses": 2,
+  "meant": 2
+ },
+ "en paralelo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en parejas": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en paro": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en parte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en particular": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en paz": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en peligro": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en picado": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "sharply, steeply (caer en picado: to plummet)"
+ },
+ "en plan": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en pocas palabras": {
+  "uses": 2,
+  "meant": 2
+ },
+ "en poco": {
+  "uses": 6,
+  "meant": 0
+ },
+ "en pos de": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en previsión de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en primer lugar": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en primer término": {
+  "uses": 2,
+  "meant": 2
+ },
+ "en primera instancia": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "at first; initially; in the first instance"
+ },
+ "en principio": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in principle; initially, at first"
+ },
+ "en privado": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en pro de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en profundidad": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en publicidad": {
+  "uses": 3,
+  "meant": 0
+ },
+ "en punto": {
+  "uses": 3,
+  "meant": 2
+ },
+ "en público": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en razón de": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "because of, by reason of; regarding"
+ },
+ "en realidad": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en rebeldía": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en relación con": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in relation to, regarding; compared with"
+ },
+ "en resumen": {
+  "uses": 2,
+  "meant": 2
+ },
+ "en ridículo": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "(made to look) foolish, ridiculous"
+ },
+ "en rigor": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "strictly speaking; in fact"
+ },
+ "en seco": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "dry, without water; abruptly, suddenly"
+ },
+ "en secreto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en serie": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in series; mass (production); serial (killer)"
+ },
+ "en serio": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en silencio": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en solitario": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en su mayoría": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en su momento": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at the time; back then; in due course"
+ },
+ "en su punto": {
+  "uses": 4,
+  "meant": 2
+ },
+ "en su vida": {
+  "uses": 6,
+  "meant": 2
+ },
+ "en sueños": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en tanto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en tanto que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en teoría": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en tiempos": {
+  "uses": 6,
+  "meant": 0
+ },
+ "en tierra": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "on land; on the ground; left behind (quedarse en tierra)"
+ },
+ "en todo caso": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en todo momento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en torno a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en torno de": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en total": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en un principio": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en vano": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en venta": {
+  "uses": 6,
+  "meant": 5
+ },
+ "en verdad": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en vez de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en vida": {
+  "uses": 4,
+  "meant": 3
+ },
+ "en vigor": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en vilo": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "in suspense, on tenterhooks; lifted off the ground"
+ },
+ "en virtud de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en vista de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "en vivo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en voz alta": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "aloud, out loud"
+ },
+ "en voz baja": {
+  "uses": 5,
+  "meant": 5
+ },
+ "en vías de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en última instancia": {
+  "uses": 4,
+  "meant": 4
+ },
+ "encima de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "enfrente de": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "opposite, across from; in front of"
+ },
+ "entre nosotros": {
+  "uses": 5,
+  "meant": 0
+ },
+ "es más": {
+  "uses": 6,
+  "meant": 0
+ },
+ "este último": {
+  "uses": 6,
+  "meant": 6
+ },
+ "está bien": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "okay, all right; it's fine; he or she is well"
+ },
+ "extra de": {
+  "uses": 3,
+  "meant": 0
+ },
+ "favor de": {
+  "uses": 3,
+  "meant": 0
+ },
+ "frente a": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "against; facing, opposite; compared with"
+ },
+ "fuera de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "outside (of); away from; apart from"
+ },
+ "fuera de combate": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "knocked out; out of action"
+ },
+ "fuera de control": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fuera de sí": {
+  "uses": 3,
+  "meant": 3
+ },
+ "gracias a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hacer de": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "to make (something) into; to act as, play the role of"
+ },
+ "hacia abajo": {
+  "uses": 5,
+  "meant": 5
+ },
+ "hacia arriba": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hacia atrás": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hasta ahora": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hasta después": {
+  "uses": 5,
+  "meant": 0
+ },
+ "hasta el momento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hasta la fecha": {
+  "uses": 6,
+  "meant": 5
+ },
+ "hasta mañana": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "until tomorrow; see you tomorrow"
+ },
+ "he aquí": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "here is, here are; behold"
+ },
+ "hoy día": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "nowadays, these days, today"
+ },
+ "hoy en día": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hoy por hoy": {
+  "uses": 4,
+  "meant": 4
+ },
+ "igual a": {
+  "uses": 3,
+  "meant": 3
+ },
+ "igual que": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "just like, the same as"
+ },
+ "in extremis": {
+  "uses": 3,
+  "meant": 3
+ },
+ "independientemente de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "junto a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "junto con": {
+  "uses": 6,
+  "meant": 6
+ },
+ "la mar": {
+  "uses": 5,
+  "meant": 3
+ },
+ "la verdad": {
+  "uses": 6,
+  "meant": 3
+ },
+ "las mil": {
+  "uses": 5,
+  "meant": 0
+ },
+ "lejos de": {
+  "uses": 6,
+  "meant": 5
+ },
+ "llamar la atención": {
+  "uses": 5,
+  "meant": 5
+ },
+ "llegar a ser": {
+  "uses": 6,
+  "meant": 6
+ },
+ "llevar a cabo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "lo antes posible": {
+  "uses": 3,
+  "meant": 3
+ },
+ "lo cual": {
+  "uses": 6,
+  "meant": 6
+ },
+ "lo más mínimo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "los más": {
+  "uses": 6,
+  "meant": 0
+ },
+ "luego de": {
+  "uses": 6,
+  "meant": 5
+ },
+ "luego que": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "after; as soon as"
+ },
+ "madre mía": {
+  "uses": 4,
+  "meant": 4
+ },
+ "mal que": {
+  "uses": 5,
+  "meant": 0
+ },
+ "mala suerte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "marcha atrás": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "reverse (gear); turning back, backing down"
+ },
+ "matar el tiempo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "menos mal": {
+  "uses": 5,
+  "meant": 5
+ },
+ "merced a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "mientras que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "mientras tanto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "muy bien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "más adelante": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "later on; further on, further ahead"
+ },
+ "más allá": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "beyond; farther, further; over there"
+ },
+ "más bien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "más o menos": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "more or less, roughly; to a greater or lesser degree; so-so"
+ },
+ "más que": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "more than; (after no) only, nothing but; except"
+ },
+ "más tarde": {
+  "uses": 6,
+  "meant": 6
+ },
+ "más y más": {
+  "uses": 3,
+  "meant": 2
+ },
+ "nada de eso": {
+  "uses": 1,
+  "meant": 1
+ },
+ "nada del otro mundo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "nada menos": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "no less; none other than"
+ },
+ "nada más": {
+  "uses": 6,
+  "meant": 5
+ },
+ "nada que ver": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "(have) nothing to do with"
+ },
+ "ni idea": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ni mucho menos": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ni siquiera": {
+  "uses": 6,
+  "meant": 6
+ },
+ "no bien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "no entiendo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "no es nada": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "it's nothing; it's no big deal"
+ },
+ "no faltaba más": {
+  "uses": 5,
+  "meant": 4,
+  "definition": "of course; by all means; don't mention it"
+ },
+ "no importa": {
+  "uses": 6,
+  "meant": 6
+ },
+ "no obstante": {
+  "uses": 6,
+  "meant": 6
+ },
+ "no pasa nada": {
+  "uses": 6,
+  "meant": 4,
+  "definition": "it's okay, never mind; nothing's wrong"
+ },
+ "no puede ser": {
+  "uses": 6,
+  "meant": 1
+ },
+ "no sé": {
+  "uses": 6,
+  "meant": 6
+ },
+ "nunca más": {
+  "uses": 5,
+  "meant": 5
+ },
+ "o bien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "palabra de honor": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "word of honour"
+ },
+ "para el año": {
+  "uses": 6,
+  "meant": 0
+ },
+ "para empezar": {
+  "uses": 6,
+  "meant": 2
+ },
+ "para llevar": {
+  "uses": 6,
+  "meant": 2
+ },
+ "para luego": {
+  "uses": 6,
+  "meant": 0
+ },
+ "para más": {
+  "uses": 6,
+  "meant": 0
+ },
+ "para nada": {
+  "uses": 6,
+  "meant": 4
+ },
+ "para siempre": {
+  "uses": 6,
+  "meant": 6
+ },
+ "pasado de moda": {
+  "uses": 3,
+  "meant": 3
+ },
+ "pase lo que pase": {
+  "uses": 3,
+  "meant": 3
+ },
+ "pese a": {
+  "uses": 6,
+  "meant": 6
+ },
+ "poco a poco": {
+  "uses": 6,
+  "meant": 6
+ },
+ "poco o nada": {
+  "uses": 3,
+  "meant": 3
+ },
+ "poner en marcha": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por accidente": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por ahora": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por ahí": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por algo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "por allí": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por aquel entonces": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por casualidad": {
+  "uses": 4,
+  "meant": 4
+ },
+ "por ciento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por cierto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por completo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por consiguiente": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por cuenta de": {
+  "uses": 4,
+  "meant": 4
+ },
+ "por cumplir": {
+  "uses": 4,
+  "meant": 0
+ },
+ "por debajo de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por delante": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por dentro": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por desgracia": {
+  "uses": 5,
+  "meant": 5
+ },
+ "por detrás": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "behind; from behind"
+ },
+ "por ejemplo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por el estilo": {
+  "uses": 3,
+  "meant": 2
+ },
+ "por el momento": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por el suelo": {
+  "uses": 4,
+  "meant": 0
+ },
+ "por encargo": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "commissioned (by), on behalf of; to order"
+ },
+ "por encima": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por encima de todo": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "above all, first and foremost"
+ },
+ "por ende": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por escrito": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por excelencia": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por exceso": {
+  "uses": 3,
+  "meant": 0
+ },
+ "por favor": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por fin": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por fortuna": {
+  "uses": 4,
+  "meant": 4
+ },
+ "por hora": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por igual": {
+  "uses": 4,
+  "meant": 3
+ },
+ "por la noche": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por lo cual": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por lo demás": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por lo general": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por lo menos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por lo mismo": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por lo tanto": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "therefore; so; consequently"
+ },
+ "por medio de": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por mi parte": {
+  "uses": 5,
+  "meant": 5
+ },
+ "por mucho": {
+  "uses": 3,
+  "meant": 1
+ },
+ "por más que": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por mí": {
+  "uses": 6,
+  "meant": 0
+ },
+ "por nada": {
+  "uses": 4,
+  "meant": 2
+ },
+ "por otra parte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por otro lado": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por parte de": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "by, on the part of; from"
+ },
+ "por separado": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por si acaso": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por su cuenta": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por suerte": {
+  "uses": 3,
+  "meant": 3
+ },
+ "por supuesto": {
+  "uses": 6,
+  "meant": 5
+ },
+ "por sí mismo": {
+  "uses": 6,
+  "meant": 5
+ },
+ "por tanto": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por todas partes": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por todo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "por un lado": {
+  "uses": 6,
+  "meant": 5
+ },
+ "por unanimidad": {
+  "uses": 6,
+  "meant": 6
+ },
+ "por último": {
+  "uses": 6,
+  "meant": 5
+ },
+ "puede que": {
+  "uses": 6,
+  "meant": 6
+ },
+ "pues bien": {
+  "uses": 1,
+  "meant": 1
+ },
+ "pues ya": {
+  "uses": 6,
+  "meant": 0
+ },
+ "puesto que": {
+  "uses": 6,
+  "meant": 5
+ },
+ "que sepa": {
+  "uses": 5,
+  "meant": 1
+ },
+ "quiero decir": {
+  "uses": 6,
+  "meant": 5
+ },
+ "quién sabe": {
+  "uses": 6,
+  "meant": 6
+ },
+ "qué diablos": {
+  "uses": 3,
+  "meant": 3
+ },
+ "qué hay": {
+  "uses": 6,
+  "meant": 1
+ },
+ "qué más da": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "what does it matter?; who cares?; so what?"
+ },
+ "qué pasó": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "what happened?; what's up?"
+ },
+ "rara vez": {
+  "uses": 5,
+  "meant": 5
+ },
+ "referente a": {
+  "uses": 4,
+  "meant": 3
+ },
+ "según y conforme": {
+  "uses": 2,
+  "meant": 2
+ },
+ "ser como": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ser de": {
+  "uses": 6,
+  "meant": 0
+ },
+ "si bien": {
+  "uses": 6,
+  "meant": 6
+ },
+ "si cabe": {
+  "uses": 4,
+  "meant": 4
+ },
+ "siempre que": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "provided that, as long as; whenever"
+ },
+ "sin cesar": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sin duda": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sin embargo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sin lugar a dudas": {
+  "uses": 4,
+  "meant": 4
+ },
+ "sin más": {
+  "uses": 6,
+  "meant": 1
+ },
+ "sin querer": {
+  "uses": 6,
+  "meant": 1
+ },
+ "sobre el papel": {
+  "uses": 4,
+  "meant": 1
+ },
+ "sobre el terreno": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "on the ground, on the spot, in situ"
+ },
+ "sobre la marcha": {
+  "uses": 6,
+  "meant": 5
+ },
+ "sobre todo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sí mismo": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tal como": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "just as, exactly as; such as"
+ },
+ "tal cual": {
+  "uses": 5,
+  "meant": 5
+ },
+ "tal que": {
+  "uses": 4,
+  "meant": 0
+ },
+ "tal vez": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tan pronto": {
+  "uses": 4,
+  "meant": 3,
+  "definition": "as soon as; no sooner"
+ },
+ "tan pronto como": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tarde o temprano": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tela de": {
+  "uses": 5,
+  "meant": 0
+ },
+ "tener en cuenta": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tiempo atrás": {
+  "uses": 4,
+  "meant": 4
+ },
+ "toda la vida": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "all one's life; for life, forever"
+ },
+ "todo el día": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "all day, the whole day; all the time"
+ },
+ "todo lo contrario": {
+  "uses": 6,
+  "meant": 6
+ },
+ "un montón": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "a lot (of), loads (of)"
+ },
+ "un poco": {
+  "uses": 6,
+  "meant": 6
+ },
+ "un tanto": {
+  "uses": 6,
+  "meant": 3
+ },
+ "una vez": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "once, as soon as; one time; once (in the past)"
+ },
+ "una vez más": {
+  "uses": 6,
+  "meant": 6
+ },
+ "uno mismo": {
+  "uses": 4,
+  "meant": 4
+ },
+ "unos cuantos": {
+  "uses": 6,
+  "meant": 6
+ },
+ "unos pocos": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "a few; some"
+ },
+ "vamos a ver": {
+  "uses": 5,
+  "meant": 5
+ },
+ "visto que": {
+  "uses": 6,
+  "meant": 0
+ },
+ "y bien": {
+  "uses": 6,
+  "meant": 0
+ },
+ "y medio": {
+  "uses": 6,
+  "meant": 4
+ },
+ "y punto": {
+  "uses": 3,
+  "meant": 1
+ },
+ "y tanto": {
+  "uses": 6,
+  "meant": 0
+ },
+ "y todo": {
+  "uses": 6,
+  "meant": 0
+ },
+ "ya está": {
+  "uses": 6,
+  "meant": 1
+ },
+ "ya veremos": {
+  "uses": 5,
+  "meant": 5
+ }
+}

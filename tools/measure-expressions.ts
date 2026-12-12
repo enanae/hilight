@@ -7,7 +7,7 @@
  *   TOOL=measure-expressions npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/measure-expressions.mjs nb <text files...> [--examples 40]
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
@@ -18,7 +18,11 @@ import { grammarLists, useGrammarLists } from '../src/text/grammar-lists';
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const examples = args.includes('--examples') ? Number(args[args.indexOf('--examples') + 1]) : 30;
-  const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--examples');
+  // --dump file: every expression found, a line each: expression, the words as printed, how the first word was read
+  // (as printed, or "via <dictionary form>" and whether that is its usual one), the clause. For reading through.
+  const dumpTo = args.includes('--dump') ? args[args.indexOf('--dump') + 1] : undefined;
+  const dumped: string[] = [];
+  const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--examples' && args[i - 1] !== '--dump');
   if (!language || files.length === 0) throw new Error('usage: measure-expressions <lang> <text files...>');
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
   useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
@@ -63,12 +67,19 @@ async function main(): Promise<void> {
           if (found.first > covered) {
             counts.found.set(found.text, (counts.found.get(found.text) ?? 0) + 1);
             if (counts.seen.length < examples) counts.seen.push(`${words.slice(found.first, found.last + 1).join(' ')}  =  ${found.text}: ${found.definition}`);
+            if (dumpTo) {
+              const first = words[found.first]!.toLocaleLowerCase(language);
+              const head = found.text.split(' ')[0]!;
+              const via = first === head ? 'printed' : formOf(first)[0] === head ? `usual ${head}` : `other ${head} (usual ${formOf(first)[0]})`;
+              dumped.push([found.text, words.slice(found.first, found.last + 1).join(' '), via, found.definition, clause.trim()].join('\t'));
+            }
             covered = found.last;
           }
         });
       }
     }
   }
+  if (dumpTo) writeFileSync(dumpTo, `${dumped.join('\n')}\n`);
   for (const [name, counts] of parts) {
     const top = [...counts.found].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([text, n]) => `${text} ${n}`).join(', ');
     console.log(`${name}: ${counts.words} words, ${counts.inside} inside an expression (${((100 * counts.inside) / Math.max(counts.words, 1)).toFixed(1)}%), ${counts.found.size} expressions; prepositions ${counts.prepositionsInside} of ${counts.prepositions} inside one. Most: ${top}`);
