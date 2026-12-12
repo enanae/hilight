@@ -7,6 +7,10 @@
 import { gunzipText } from './download';
 import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
+import { slicePauses } from '../reader/slices';
+
+/** Lines read between two chances to give the page a turn (parseParadigmsInSlices). */
+const LINES_A_STEP = 500;
 
 /** A personal pronoun's table ('pron', 9 Dec): its subject, object and possessive forms, or its cases; an article's ('art'). */
 export type ParadigmKind = 'verb' | 'noun' | 'adj' | 'pron' | 'art';
@@ -59,12 +63,38 @@ export interface ParadigmTable {
 
 /** Read a table file (the format is described in tools/build-paradigms.py). Lines are decoded when asked for. */
 export function parseParadigms(text: string): ParadigmTable {
+  const steps = readParadigms(text);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** As parseParadigms, giving the browser a turn every few milliseconds (a Spanish file held a phone for 0.4 s, 12 Dec). */
+export async function parseParadigmsInSlices(text: string): Promise<ParadigmTable> {
+  const steps = readParadigms(text);
+  const pause = slicePauses();
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+    await pause();
+  }
+}
+
+/** The reading, stopping every LINES_A_STEP lines so that a caller can give the page a turn. */
+function* readParadigms(text: string): Generator<void, ParadigmTable, void> {
   const cellsOf = new Map<string, string[]>();
   const lines = new Map<string, string[]>();
   // Words the file spells with a capital, by their lower case (German Haus).
   const capitalised = new Map<string, string>();
   let unsplit: Set<string> | null = null;
-  for (const line of text.split('\n')) {
+  let count = 0;
+  for (let start = 0; start < text.length; ) {
+    let end = text.indexOf('\n', start);
+    if (end < 0) end = text.length;
+    const line = text.slice(start, end);
+    start = end + 1;
+    if (++count % LINES_A_STEP === 0) yield;
     if (line.startsWith('!unsplit ')) {
       unsplit ??= new Set();
       for (const word of line.slice('!unsplit '.length).split(' ')) if (word) unsplit.add(word);
@@ -187,6 +217,11 @@ export function languageParadigms(language: string, text: string): ParadigmTable
   return withCompoundHeads(language, withLastVerbs(language, parseParadigms(text)));
 }
 
+/** As languageParadigms, read in slices: for the app, which reads a file while the reader reads. */
+async function languageParadigmsInSlices(language: string, text: string): Promise<ParadigmTable> {
+  return withCompoundHeads(language, withLastVerbs(language, await parseParadigmsInSlices(text)));
+}
+
 const loads = new Map<string, Promise<ParadigmTable | null>>();
 const loaded = new Map<string, ParadigmTable>();
 
@@ -204,7 +239,7 @@ export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetc
   if (!pending) {
     const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
     pending = fetcher(`${base}forms/paradigms.${language}.txt.gz`)
-      .then(async (response) => (response.ok ? languageParadigms(language, await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
+      .then(async (response) => (response.ok ? languageParadigmsInSlices(language, await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
       .catch(() => null)
       .then((table) => {
         if (!table) loads.delete(language);

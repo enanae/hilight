@@ -383,6 +383,8 @@ const PUT_BACK_CHARS = 15_000;
 const LAY_OUT_CHARS = 8_000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
 const COLLECT_STEP = 2000;
+/** How many blocks, from the first on screen, rechunk draws again at once: a phone screen holds a few paragraphs. */
+const RECHUNK_AT_ONCE = 12;
 
 /** Every configured level at 0. */
 function noCounts(levels: LevelConfig): WordCounts {
@@ -464,6 +466,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let partIndex = 0;
   /** The marking of the shown section's words that is still running. */
   let markJob: SlicedJob | null = null;
+  /** The saved phrases being drawn again, block by block (rechunk). */
+  let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
@@ -900,6 +904,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function stopMarking(): void {
     markJob?.cancel();
     markJob = null;
+    chunkJob?.cancel();
+    chunkJob = null;
     painter.cancel();
     spansByWord = new Map();
     words = { spans: [], parts: [] };
@@ -997,6 +1003,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       marked();
     }
     if (painter.finish()) countWords();
+    chunkJob?.finish();
   }
 
   /** The index of the first run inside a held block (they all come after the shown ones), or runs.length. */
@@ -1027,30 +1034,45 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /**
    * Draw the saved phrases of the shown section anew (they or the dictionary
-   * forms changed): every chunk is taken away, and the words marked so far are
-   * matched again, block by block; words still to be marked are matched when
-   * they are. Nothing is touched when there were no chunks and are no phrases.
+   * forms changed), block by block: each block's chunks are taken away and its
+   * marked words matched again. The blocks on screen go first, at once; the
+   * rest in slices, so that a long chapter never holds the page (12 Dec: half a
+   * second at a phone's speed, each time the app opened and the table of forms
+   * arrived). Words still to be marked are matched when they are. A block done
+   * twice comes out the same, so marking beside it does no harm.
    */
   function rechunk(): void {
+    chunkJob?.cancel();
+    chunkJob = null;
     if (!mounted || !chunks) return;
     const { content } = mounted.view;
     const patterns = chunks.patterns(language);
-    const had = content.querySelector(DRAWN_SELECTOR) !== null;
-    if (!patterns && !had) return;
-    if (had) unwrapChunks(content);
-    if (!patterns) return;
-    let block: Element | null = null;
-    let pieces: HTMLElement[] = [];
+    if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
+    const blocks: Element[] = [];
+    let firstOnScreen = 0;
+    const onScreen = firstVisibleWord();
     for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
       const own = blockOf(span, content);
-      if (own !== block) {
-        if (pieces.length > 1) chunkBlock(pieces, patterns);
-        block = own;
-        pieces = [];
-      }
-      pieces.push(span);
+      if (own !== blocks[blocks.length - 1]) blocks.push(own);
+      if (span === onScreen) firstOnScreen = blocks.length - 1;
     }
-    if (pieces.length > 1) chunkBlock(pieces, patterns);
+    const shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
+    const redraw = (block: Element) => {
+      if (!block.isConnected) return;
+      if (block.querySelector(DRAWN_SELECTOR)) unwrapChunks(block);
+      if (!patterns) return;
+      const pieces = [...block.querySelectorAll<HTMLElement>('.hl-word')].filter((span) => blockOf(span, content) === block);
+      if (pieces.length > 1) chunkBlock(pieces, patterns);
+    };
+    const atOnce = Math.min(shownFirst.length, RECHUNK_AT_ONCE);
+    for (let i = 0; i < atOnce; i++) redraw(shownFirst[i]!);
+    const rest = shownFirst.slice(atOnce);
+    if (rest.length === 0) return;
+    const job = runSliced(rest.length, (i) => redraw(rest[i]!), slices);
+    chunkJob = job;
+    void job.done.then(() => {
+      if (chunkJob === job) chunkJob = null;
+    });
   }
 
   /** Resolves when the shown section is marked and painted. */

@@ -1,0 +1,59 @@
+/**
+ * Reopening the app with a long book and months of saved words, on a phone (12 Dec 2026, Ane: "a big lagging moment
+ * when I reopened the updated app", and the reading stayed laggy for a while). Each time the app opens, a lot happens
+ * behind the book: the table of word forms is read and every saved word joined to its dictionary form, the page's
+ * levels and saved phrases are drawn again with it, the book is read through for its counts, the tables of forms for
+ * Practice are read. Each of these once ran in one piece on the page, from 0.3 to 0.6 s at a phone's speed, while the
+ * reader was already scrolling. They now run beside the page (a worker) or a few milliseconds at a time.
+ *
+ * The rule kept here: once the book's words are on screen, no piece of script holds the page for longer than
+ * LIMIT_MS, at phone size with the processor slowed four times and the real tables of forms. The first drawing of the
+ * chapter itself (before its words show) is not counted.
+ */
+import assert from 'node:assert/strict';
+import { openFullReader, PHONE } from './lib/full-reader.mjs';
+
+export const knownDefects = {};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const SLOWER = 4;
+/** On 12 Dec the longest after the words showed was about 100 ms; before the fix, 390 to 610 ms. */
+const LIMIT_MS = 250;
+/** How long after the book shows the page is watched: by then everything an opening starts is done. */
+const WATCH_MS = 12_000;
+
+/** Put in every page before its scripts: the long frames' scripts, and when the book's words first showed. */
+const WATCH = `(() => {
+  const w = { scripts: [], wordsAt: null };
+  window.__reopen = w;
+  new PerformanceObserver((list) => {
+    for (const frame of list.getEntries())
+      for (const s of frame.scripts ?? []) w.scripts.push({ start: Math.round(s.startTime), ms: Math.round(s.duration), what: s.invoker + ' ' + (s.sourceURL || '').split('/').pop() + ':' + s.sourceCharPosition });
+  }).observe({ type: 'long-animation-frame', buffered: true });
+  const look = (t) => {
+    if (w.wordsAt === null && window.__e2e?.words?.().some((span) => window.__e2e.inView(span))) w.wordsAt = Math.round(t);
+    if (w.wordsAt === null) requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+})();`;
+
+export async function reopeningWithALongBookNeverHoldsThePage(ctx) {
+  const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
+  // Let the first opening store the tables and the book, as a reader's earlier visits did.
+  await sleep(4000);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  try {
+    await page.reload({ timeout: 60_000 });
+    await page.waitFor(() => window.__reopen?.wordsAt !== null && window.__reopen?.wordsAt !== undefined, { timeout: 60_000, message: 'the book’s words on screen after reopening' });
+    await sleep(WATCH_MS);
+    const { scripts, wordsAt } = await page.evaluate(() => window.__reopen);
+    const after = scripts.filter((s) => s.start >= wordsAt).sort((a, b) => b.ms - a.ms);
+    ctx.measure('reopen: longest script after the words showed', after[0]?.ms ?? 0, 'ms');
+    ctx.measure('reopen: words on screen', wordsAt, 'ms');
+    const over = after.filter((s) => s.ms > LIMIT_MS);
+    assert.deepEqual(over, [], `after the book showed (${wordsAt} ms), these held the page for over ${LIMIT_MS} ms at ${SLOWER}x slower`);
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+}

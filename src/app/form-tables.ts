@@ -11,9 +11,10 @@
  * opened in the language; offline with no table nothing is said.
  */
 import { signal } from '@preact/signals';
-import { defaultStorage, filesFor, loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
+import { defaultStorage, filesFor, loadTableBytes, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
 import { formTable, setFormTable, settleFormTable } from '../forms/registry';
-import { joinTables, parseFormTableInSlices, primary } from '../forms/table';
+import { readTablesAside } from '../forms/index-aside';
+import { joinTables, parseFormTableInSlices, primary, type FormTable } from '../forms/table';
 import { loadUsualForms, withUsualFirst } from '../forms/usual';
 import { readStored, writeStored } from '../storage';
 
@@ -95,14 +96,12 @@ async function loadFormTable(language: string): Promise<void> {
   const started = performance.now();
   setLoad(language, 'loading');
   try {
-    const texts = await loadTableTexts(store(), files, { download: true });
-    if (!texts || !formTablesEnabled(language)) {
+    const bytes = await loadTableBytes(store(), files, { download: true });
+    if (!bytes || !formTablesEnabled(language)) {
       setLoad(language, null);
       return;
     }
-    // Indexed in slices: the page stays responsive while a book's first section is being marked.
-    const parts = [];
-    for (const text of texts) parts.push(await parseFormTableInSlices(text));
+    const parts = (await readTablesAside(bytes)) ?? (await readTablesHere(bytes));
     if (!formTablesEnabled(language)) {
       setLoad(language, null);
       return;
@@ -122,6 +121,16 @@ async function loadFormTable(language: string): Promise<void> {
     setLoad(language, 'failed');
   }
   await refreshFormTableBytes(language, files);
+}
+
+/**
+ * Where no worker could read the tables: unpacked and indexed in the page, in slices, so that it stays responsive
+ * while a book's first section is being marked (though over a second of a phone's time goes to it).
+ */
+async function readTablesHere(bytes: Uint8Array[]): Promise<FormTable[]> {
+  const parts = [];
+  for (const file of bytes) parts.push(await parseFormTableInSlices(await store().gunzip(file)));
+  return parts;
 }
 
 async function refreshFormTableBytes(language: string, files: TableFile[]): Promise<void> {

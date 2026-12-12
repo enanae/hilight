@@ -64,13 +64,31 @@ function hashOf(word: string): number {
   return h;
 }
 
-/** Read a table file at once; throws on a file that is not one. Indexing the 8 MB Spanish table takes about 0.1 s on a laptop. */
-export function parseFormTable(text: string): FormTable {
+/**
+ * A table's index, apart from its text: what indexing a file gives, and what a worker hands back to the page
+ * (index-aside.ts): two typed arrays travel without a copy, so the page gets a table without indexing it.
+ */
+export interface TableIndex {
+  lines: Uint32Array;
+  slots: Uint32Array;
+  /** Edits in the file: pairs of a form and a dictionary form. */
+  pairs: number;
+  /** Lines: dictionary forms. */
+  lemmas: number;
+}
+
+/** Index a table file at once; throws on a file that is not one. Indexing the 8 MB Spanish table takes about 0.1 s on a laptop, over 1 s on a phone. */
+export function indexFormTable(text: string): TableIndex {
   const steps = indexTable(text);
   for (;;) {
     const step = steps.next();
     if (step.done) return step.value;
   }
+}
+
+/** Read a table file at once; throws on a file that is not one. */
+export function parseFormTable(text: string): FormTable {
+  return tableFromIndex(text, indexFormTable(text));
 }
 
 /** Give the browser a turn: scheduler.yield where there is one, else a task. */
@@ -85,7 +103,7 @@ export async function parseFormTableInSlices(text: string, sliceMs = 8): Promise
   let started = performance.now();
   for (;;) {
     const step = steps.next();
-    if (step.done) return step.value;
+    if (step.done) return tableFromIndex(text, step.value);
     if (performance.now() - started >= sliceMs) {
       await pause();
       started = performance.now();
@@ -94,7 +112,7 @@ export async function parseFormTableInSlices(text: string, sliceMs = 8): Promise
 }
 
 /** The indexing, stopping at every few thousand lines (and every 256 K characters of the first pass) so a caller can give the page a turn. */
-function* indexTable(text: string): Generator<void, FormTable, void> {
+function* indexTable(text: string): Generator<void, TableIndex, void> {
   if (!text.startsWith(HEADER)) throw new Error('Not a forms table');
   const end = text.length;
 
@@ -147,7 +165,12 @@ function* indexTable(text: string): Generator<void, FormTable, void> {
   }
   // One past the last line's newline (or past the end when the file has none), so that line n ends at lines[n + 1] - 1.
   lines[line] = pos;
-  const lineTotal = line;
+  return { lines, slots, pairs: spaceCount, lemmas: line };
+}
+
+/** The table a file and its index make (the index from indexFormTable, here or in a worker). */
+export function tableFromIndex(text: string, { lines, slots, pairs, lemmas: lineTotal }: TableIndex): FormTable {
+  const mask = slots.length - 1;
 
   /** The line holding text offset `offset`. */
   function lineAt(offset: number): number {
@@ -227,7 +250,7 @@ function* indexTable(text: string): Generator<void, FormTable, void> {
   const lemmaOf = (n: number) => text.slice(lines[n]!, lemmaEndOf(n));
 
   return {
-    size: { pairs: spaceCount, lemmas: lineTotal },
+    size: { pairs, lemmas: lineTotal },
 
     candidates(key) {
       const found: { rank: number; lemma: string }[] = [];

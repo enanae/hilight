@@ -24,6 +24,12 @@ export function notStarted(book: ShelfBook): boolean {
   return !shelfFinished(book) && shelfProgress(book) === 0;
 }
 
+/**
+ * Whether the start page is on screen. Its comparisons are worked out only then: hidden under an open book, it went on
+ * reading other books through and counting them again after every mark (12 Dec, a phone kept busy while reading).
+ */
+export const comparisonsWanted = signal(false);
+
 /** Each book's words by key with their counts, by an id ("shelf:<id>" or "starter:<file>"), once read. */
 const words = signal<ReadonlyMap<string, ReadonlyMap<string, number>>>(new Map());
 

@@ -39,6 +39,7 @@ import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 import { putBack } from './put-back';
+import { slicePauses } from '../reader/slices';
 
 export { putBack };
 
@@ -148,6 +149,9 @@ function isStoredElsewhere(data: unknown): data is StoredElsewhere {
   const told = data as Record<string, unknown>;
   return typeof told.language === 'string' && Array.isArray(told.words) && told.words.every((word) => typeof word === 'string');
 }
+
+/** From this many saved words in a language, the dictionary forms of all of them are worked out in slices (formsChangedAll). */
+const WORK_OUT_IN_SLICES_FROM = 300;
 
 /** localStorage key prefix (one per language) of the rows kept before levels moved to dictionary forms. */
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
@@ -467,8 +471,29 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged, joined: true }) });
     };
     const pending = reading.get(language);
-    if (pending) void pending.then(run, () => {});
-    else run();
+    if (pending) void pending.then(() => runAfterWorkingOut(language, run), () => {});
+    else runAfterWorkingOut(language, run);
+  }
+
+  /**
+   * A large vocabulary's dictionary forms are worked out a few milliseconds at a time before `run` joins them, so that
+   * the join itself only reads answers already known (the forms keep them, see phrases/forms.ts). Asked all at once,
+   * 4,000 saved words held a phone for half a second each time the app opened, as the table of forms arrived (12 Dec).
+   */
+  function runAfterWorkingOut(language: string, run: () => void): void {
+    const words = loaded.get(language);
+    if (!forms || !words || words.size < WORK_OUT_IN_SLICES_FROM) {
+      run();
+      return;
+    }
+    void (async () => {
+      const pause = slicePauses();
+      for (const word of [...words.keys()]) {
+        keyOf(language, word);
+        await pause();
+      }
+      run();
+    })();
   }
 
   /** Dictionary forms became known: levels of those printed forms move, and the forms on the page take their word's level. */
