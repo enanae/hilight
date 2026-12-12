@@ -598,6 +598,7 @@ export function writeBooks(dir) {
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),
     norwegianOwnGlosses: oneChapterBook('nb', 'Kapittel 1', 'Hun var nødt til å gå dit, men han sa tvert nei. Det var tross alt hans samvittighet det gjaldt.'),
+    norwegianNounOrVerb: oneChapterBook('nb', 'Kapittel 1', 'Regjeringen frykter krig. Folket levde lenge i frykt.'),
     norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
     norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Årstallet sto hogd inn i steinen.'),
   };

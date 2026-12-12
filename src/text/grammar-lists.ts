@@ -25,7 +25,9 @@ export type GrammarList =
   | 'negation'
   | 'bare-infinitive'
   | 'subject'
-  | 'conjunctions';
+  | 'conjunctions'
+  | 'noun-after'
+  | 'verb-after';
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;

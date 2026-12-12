@@ -26,6 +26,10 @@
  * - subject: personal pronouns used as a subject at least 60% of the time ("jeg", "hun"): at a clause's start, the
  *   word after one is a verb ("Hun lytter", she listens, not "a listener") (src/text/degree-words.ts).
  * - conjunctions: words that join clauses ("og", "men", "fordi"), after which a clause starts.
+ * - noun-after: words after which a word is a noun far more often than a verb ("i", "til", "sin", "store"): a spelling
+ *   that may be either (frykter: the noun frykt's plural, or "fears") is read as the noun after one.
+ * - verb-after: words after which a word is a verb far more often than a noun ("har", "ble"): such a spelling is read
+ *   as the verb ("har landet", has landed; not "the country").
  * - bare-infinitive: verbs, by dictionary form, that most often have an infinitive after them with no infinitive
  *   marker ("la", let: "la meg gå"). A spelling that is a form of such a verb and of another ("la": la, or the past of
  *   legge) is read as that verb only with an infinitive after it ("de la en plan" is legge) (src/app/frame-lemma.ts).
@@ -119,6 +123,8 @@ const MIN = 5;
 const MIN_VERB_USES = 10;
 /** Minimum uses for a rule word (articles, degree words, infinitive markers): a rule should rest on many cases. */
 const MIN_RULE = 20;
+/** For noun-after and verb-after: how many of the words after one, among nouns and verbs, must be of the class. */
+const CLASS_AFTER = 0.95;
 
 interface Lists {
   [name: string]: string[];
@@ -132,6 +138,8 @@ function build(language: string, files: readonly string[]): Lists {
   const nextVerb = new Map<string, number>();
   const nextAdjOrAdv = new Map<string, number>();
   const nextNoun = new Map<string, number>();
+  /** The next word a verb, right after (nextVerb counts one after short adverbs too). */
+  const nextVerbHere = new Map<string, number>();
   const asArticle = new Map<string, number>();
   const asPersonal = new Map<string, number>();
   const infinitiveNext = new Map<string, number>();
@@ -202,6 +210,7 @@ function build(language: string, files: readonly string[]): Lists {
         if (next.upos === 'VERB' || next.upos === 'AUX') add(nextVerb, form);
         if (next.upos === 'ADJ' || next.upos === 'ADV') add(nextAdjOrAdv, form);
         if (next.upos === 'NOUN') add(nextNoun, form);
+        if (next.upos === 'VERB' || next.upos === 'AUX') add(nextVerbHere, form);
         // An infinitive next, or after one or two short adverbs or a negation ("vil også drikke", "kan ikke se").
         const skip = (t: Token | undefined) => t !== undefined && (t.upos === 'ADV' || t.upos === 'PART');
         const at = skip(next) ? (skip(sentence[i + 2]) ? i + 3 : i + 2) : i + 1;
@@ -263,6 +272,13 @@ function build(language: string, files: readonly string[]): Lists {
   const subjectForms = [...subjectPronoun].filter(([form, n]) => n >= MIN && n / (count.get(form) ?? n) >= 0.6).map(([form]) => form);
   const conjunctions = forms.filter((form) => classShare(form, 'SCONJ', 'CCONJ') >= 0.6);
   const bareInfinitiveVerbs = [...verbUses].filter(([lemma, n]) => n >= MIN_VERB_USES && (bareInfinitive.get(lemma) ?? 0) / n >= 0.4).map(([lemma]) => lemma);
+  // Words after which a noun or a verb comes, and nearly always the one: what tells a spelling that may be either.
+  const nounOrVerbAfter = (form: string) => (nextNoun.get(form) ?? 0) + (nextVerbHere.get(form) ?? 0);
+  const classAfter = (map: Map<string, number>) =>
+    ruleForms.filter((form) => nounOrVerbAfter(form) >= MIN_RULE && (map.get(form) ?? 0) / nounOrVerbAfter(form) >= CLASS_AFTER);
+  const nounAfter = classAfter(nextNoun);
+  // Subject pronouns are left to their own rule, which reads where they stand ("Hun lytter", but "sa han glad").
+  const verbAfter = classAfter(nextVerbHere).filter((form) => !subjectForms.includes(form));
   const common = [...lemmas].filter(([, n]) => n >= MIN).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([lemma]) => lemma);
   return {
     prepositions,
@@ -288,6 +304,8 @@ function build(language: string, files: readonly string[]): Lists {
     'bare-infinitive': bareInfinitiveVerbs,
     subject: subjectForms,
     conjunctions,
+    'noun-after': nounAfter,
+    'verb-after': verbAfter,
   };
 }
 

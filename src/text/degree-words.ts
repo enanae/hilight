@@ -72,6 +72,9 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!last || grammarWord) return undefined;
   if (word !== undefined && isAdjectiveForm(word, lang)) return undefined;
   if (lists.has('articles', last)) return AFTER_ARTICLE;
+  // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
+  if (lists.has('noun-after', last)) return AFTER_ARTICLE;
+  if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
 }
 
