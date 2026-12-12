@@ -5,7 +5,7 @@
  * grammar books print it. Each cell says whether its form is
  * met in the book, so that met forms can wear their highlight and open their sentences.
  */
-import type { Paradigm } from './paradigms';
+import { asMet, type Paradigm } from './paradigms';
 import { articleGrid, gridCard, personRows, type CardSpec, type GridSpec, type GroupSpec, type KindGrids, type KindLayouts } from './layout-spec';
 import { MORE_GRIDS, MORE_LAYOUTS } from './more-layouts';
 
@@ -310,8 +310,13 @@ const LAYOUTS: Record<string, KindLayouts> = {
   },
 };
 
-/** The table laid out for the language, or null when the language has no layout for this kind of word. */
-export function layParadigm(tag: string, paradigm: Paradigm, metCount: (form: string) => number): LaidTable | null {
+/**
+ * The table laid out for the language, or null when the language has no layout for this kind of word. A cell with
+ * several spellings shows the one the book printed (`printed`) or the reader met, else the most used one.
+ */
+export function layParadigm(tag: string, table: Paradigm, metCount: (form: string) => number, printed?: string): LaidTable | null {
+  const shown = printed?.toLowerCase();
+  const paradigm = asMet(table, (form) => form.toLowerCase() === shown || metCount(form) > 0);
   const language = tag.toLowerCase().split(/[-_]/)[0] ?? '';
   const grid = GRIDS[language]?.[paradigm.kind];
   const layout = grid ? [{ name: 'Forms', cards: [grid(paradigm)] }] : LAYOUTS[language]?.[paradigm.kind];

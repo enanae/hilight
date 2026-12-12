@@ -6,14 +6,14 @@
  * every other word stays as read, so a phrase with no verb to change ("por supuesto", "por la que") stays as it is.
  * A participle stays too: it is often an adjective ("cansado"), not a verb.
  */
-import type { ParadigmTable } from '../forms/paradigms';
+import { spellingsOf, type ParadigmTable } from '../forms/paradigms';
 import type { SavedPhrase } from './db';
 
 /** Whether `word` is a form of the verb `lemma` in its table, a participle aside. */
 export function verbFormIn(table: ParadigmTable | null): (word: string, lemma: string) => boolean {
   if (!table) return () => false;
   return (word, lemma) =>
-    table.of(lemma).some((paradigm) => paradigm.kind === 'verb' && [...paradigm.cells].some(([cell, form]) => !cell.startsWith('part') && form.toLowerCase() === word));
+    table.of(lemma).some((paradigm) => paradigm.kind === 'verb' && [...paradigm.cells.keys()].some((cell) => !cell.startsWith('part') && spellingsOf(paradigm, cell).some((form) => form.toLowerCase() === word)));
 }
 
 /** The phrase's dictionary form; the phrase as read when nothing in it changes. */

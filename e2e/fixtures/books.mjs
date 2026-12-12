@@ -580,6 +580,9 @@ export function writeBooks(dir) {
     spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
     // A compound with no entry of its own, shown as its parts (Ane, 11 Dec: "voks wax + barn child" in one face).
+    // Forms the old tables missed (12 Dec): a second spelling (sengen, not senga), a past tense with two spellings (lagde),
+    // a compound with no row of its own (eselbarnet) and a genitive (bestemors).
+    norwegianForms: oneChapterBook('nb', 'Kapittel en', 'Bestemors seng sto ved vinduet. Sengen var gammel. Eselbarnet lagde mat til alle, og så dro det hjem.'),
     norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };

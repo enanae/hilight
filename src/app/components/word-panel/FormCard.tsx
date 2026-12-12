@@ -107,7 +107,7 @@ export function tablesFor(paradigms: ParadigmTable, lemma: string, printed: stri
   for (const word of words) {
     const tables = paradigms
       .of(word)
-      .map((paradigm) => layParadigm(lang, paradigm, () => 0))
+      .map((paradigm) => layParadigm(lang, paradigm, () => 0, printed))
       .filter((table): table is LaidTable => table !== null);
     if (tables.length > 0) return { word, tables };
   }

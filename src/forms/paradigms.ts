@@ -5,6 +5,7 @@
  * after that, as it keeps the rest of the site.
  */
 import { gunzipText } from './download';
+import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
 
 /** A personal pronoun's table ('pron', 9 Dec): its subject, object and possessive forms, or its cases; an article's ('art'). */
@@ -23,6 +24,11 @@ export interface Paradigm {
   word: string;
   kind: ParadigmKind;
   cells: ReadonlyMap<string, string>;
+  /**
+   * A cell's other spellings, where the language allows several (Bokmål senga and sengen, dro and drog): the cell's
+   * form in `cells` is the most used one. Absent when no cell has another.
+   */
+  others?: ReadonlyMap<string, readonly string[]>;
   /** A noun's gender, where the file gives it. */
   gender?: NounGender;
 }
@@ -44,6 +50,11 @@ export interface ParadigmTable {
   of(word: string): Paradigm[];
   /** The dictionary words whose tables hold `form` in some cell, in lower case or as spelled (index built on first use). */
   lemmasOf(form: string): string[];
+  /**
+   * Words that end in a noun but are no compound of it (kanskje, alltid), where the file lists them: the file's
+   * compounds are then found from their last noun (compound-heads.ts).
+   */
+  unsplit?: ReadonlySet<string>;
 }
 
 /** Read a table file (the format is described in tools/build-paradigms.py). Lines are decoded when asked for. */
@@ -52,7 +63,13 @@ export function parseParadigms(text: string): ParadigmTable {
   const lines = new Map<string, string[]>();
   // Words the file spells with a capital, by their lower case (German Haus).
   const capitalised = new Map<string, string>();
+  let unsplit: Set<string> | null = null;
   for (const line of text.split('\n')) {
+    if (line.startsWith('!unsplit ')) {
+      unsplit ??= new Set();
+      for (const word of line.slice('!unsplit '.length).split(' ')) if (word) unsplit.add(word);
+      continue;
+    }
     if (line === '' || line.startsWith('#')) continue;
     if (line.startsWith('@')) {
       const [kind, ...cells] = line.slice(1).split(' ');
@@ -77,18 +94,23 @@ export function parseParadigms(text: string): ParadigmTable {
         const names = kind ? cellsOf.get(kind) : undefined;
         if (!names || !forms || !isKind(kind)) return [];
         const cells = new Map<string, string>();
+        const others = new Map<string, string[]>();
         forms.split(' ').forEach((code, i) => {
-          const form = decode(code, spelled);
           const name = names[i];
-          if (form !== null && name) cells.set(name, form);
+          const [form = null, ...rest] = code.split('/').map((one) => decode(one, spelled));
+          if (form === null || !name) return;
+          cells.set(name, form);
+          const more = rest.filter((other): other is string => other !== null);
+          if (more.length > 0) others.set(name, more);
         });
-        return [{ word: spelled, kind, cells, ...(isGender(gender) && { gender }) }];
+        return [{ word: spelled, kind, cells, ...(others.size > 0 && { others }), ...(isGender(gender) && { gender }) }];
       });
     },
     lemmasOf(form) {
       lemmas ??= indexForms(lines.keys(), table);
       return lemmas.get(form.toLowerCase()) ?? [];
     },
+    ...(unsplit && { unsplit }),
   };
   return table;
 }
@@ -98,7 +120,7 @@ function indexForms(words: Iterable<string>, table: ParadigmTable): Map<string, 
   const index = new Map<string, string[]>();
   for (const word of words) {
     for (const paradigm of table.of(word)) {
-      for (const form of new Set(paradigm.cells.values())) {
+      for (const form of everyForm(paradigm)) {
         const key = form.toLowerCase();
         const list = index.get(key);
         if (!list) index.set(key, [word]);
@@ -109,6 +131,37 @@ function indexForms(words: Iterable<string>, table: ParadigmTable): Map<string, 
   return index;
 }
 
+/** Every spelling in a table's cells, the other spellings included. */
+export function everyForm(paradigm: Paradigm): Set<string> {
+  const forms = new Set(paradigm.cells.values());
+  for (const more of paradigm.others?.values() ?? []) for (const form of more) forms.add(form);
+  return forms;
+}
+
+/** A cell's spellings, the most used first; empty when the cell has no form. */
+export function spellingsOf(paradigm: Paradigm, cell: string): string[] {
+  const form = paradigm.cells.get(cell);
+  return form === undefined ? [] : [form, ...(paradigm.others?.get(cell) ?? [])];
+}
+
+/**
+ * The table as a reader who met `met` (or a form met more often) should see it: a cell whose other spelling was met shows
+ * that spelling instead of the most used one (a book that prints sengen shows sengen, not senga).
+ */
+export function asMet(paradigm: Paradigm, met: (form: string) => boolean): Paradigm {
+  if (!paradigm.others) return paradigm;
+  let cells: Map<string, string> | null = null;
+  for (const [cell, more] of paradigm.others) {
+    const form = paradigm.cells.get(cell);
+    if (form === undefined || met(form)) continue;
+    const other = more.find(met);
+    if (other === undefined) continue;
+    cells ??= new Map(paradigm.cells);
+    cells.set(cell, other);
+  }
+  return cells ? { ...paradigm, cells } : paradigm;
+}
+
 function isGender(gender: string | undefined): gender is NounGender {
   return gender !== undefined && GENDERS.has(gender);
 }
@@ -117,7 +170,7 @@ function isKind(kind: string | undefined): kind is ParadigmKind {
   return kind === 'verb' || kind === 'noun' || kind === 'adj' || kind === 'pron' || kind === 'art';
 }
 
-/** "-" none, "=" the word itself, else the number of the word's letters kept and the rest ("3go" from tener). */
+/** One spelling's code ("4a/4en" is two: senga and sengen). "-" none, "=" the word itself, else the number of the word's letters kept and the rest ("3go" from tener). */
 function decode(code: string, word: string): string | null {
   if (code === '-' || code === '') return null;
   if (code === '=') return word;
@@ -126,9 +179,12 @@ function decode(code: string, word: string): string | null {
   return word.slice(0, Number(match[1])) + match[2];
 }
 
-/** A language's table file as the app reads it: Korean and Japanese verbs the file has no row for take their last verb's forms. */
+/**
+ * A language's table file as the app reads it: Korean and Japanese verbs the file has no row for take their last verb's
+ * forms; Norwegian compound nouns take their last noun's, and a genitive is its noun's form.
+ */
 export function languageParadigms(language: string, text: string): ParadigmTable {
-  return withLastVerbs(language, parseParadigms(text));
+  return withCompoundHeads(language, withLastVerbs(language, parseParadigms(text)));
 }
 
 const loads = new Map<string, Promise<ParadigmTable | null>>();

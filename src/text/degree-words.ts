@@ -14,7 +14,7 @@
  * - After an infinitive marker or a modal verb ("å", "vil", "can", "puede"), perhaps with a short adverb between, it
  *   is a verb: "Han vil også drikke" is the verb drikke, not the noun "a drink" (11 Dec 2026).
  */
-import { loadedParadigms } from '../forms/paradigms';
+import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
@@ -82,6 +82,6 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
 function isAdjectiveForm(word: string, lang: string): boolean {
   const tables = loadedParadigms(lang);
   if (!tables) return false;
-  const kinds = [...new Set([word, ...tables.lemmasOf(word)])].flatMap((lemma) => tables.of(lemma).filter((table) => [...table.cells.values()].includes(word) || table.word === word).map((table) => table.kind));
+  const kinds = [...new Set([word, ...tables.lemmasOf(word)])].flatMap((lemma) => tables.of(lemma).filter((table) => everyForm(table).has(word) || table.word === word).map((table) => table.kind));
   return kinds.length > 0 && kinds.every((kind) => kind === 'adj');
 }
