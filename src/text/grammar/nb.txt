@@ -11,3 +11,6 @@ personal: det en de jeg den han et vi seg hun dette du sin man meg oss dem sine 
 common: ha si bli få mange komme gjøre være ta gå stor år se god dag ny norsk gi mye land gang stå tid mene legge tro verden vise kirke første viktig barn liten ligge folk prosent bruke del vite skrive
 reflexive: seg oss=vi meg=jeg deg=du dere=dere
 negation: ikke
+bare-infinitive: la late
+subject: han vi jeg man hun du dere
+conjunctions: og som at men eller når både hvis fordi mens dersom enten samt hverken verken ettersom hvorvidt idet

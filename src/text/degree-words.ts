@@ -41,6 +41,20 @@ function beforeInfinitive(last: string, second: string | undefined, lang: string
 }
 
 /**
+ * Whether the last word before is a subject pronoun that starts its clause ("Hun lytter", "og jeg vet"): the word
+ * after one is its verb (the Norwegian walk, 11 Dec: "Hun lytter" read lytter as "a listener"). Not after another word
+ * of the clause ("sa han glad"), where the pronoun follows its verb.
+ */
+function afterSubjectAtClauseStart(before: string, last: string, lang: string): boolean {
+  const lists = grammarLists(lang);
+  if (!lists.has('subject', last)) return false;
+  const earlier = before.replace(/\p{L}+\s+$/u, '').trimEnd();
+  if (earlier === '' || /[^\p{L}\p{M}\p{N}'’-]$/u.test(earlier)) return true;
+  const previous = earlier.toLowerCase().match(/\p{L}+$/u)?.[0];
+  return previous !== undefined && lists.has('conjunctions', previous);
+}
+
+/**
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
  * de, whose dictionary lists the letter D as a noun). `word`, when given, is the word itself: after an article, one the
@@ -54,6 +68,7 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   const lists = grammarLists(lang);
   if (last && lists.has('degree', last)) return AFTER_DEGREE_WORD;
   if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
+  if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
   if (!last || grammarWord) return undefined;
   if (word !== undefined && isAdjectiveForm(word, lang)) return undefined;
   if (lists.has('articles', last)) return AFTER_ARTICLE;

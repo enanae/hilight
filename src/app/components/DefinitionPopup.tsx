@@ -44,6 +44,7 @@ import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
 import { expressionHere } from '../expression-here';
 import { useExpressionForSentence } from '../expression-meaning';
+import { lemmaByFrame } from '../frame-lemma';
 import { isPreposition, prepositionRange } from '../preposition-senses';
 import type { ExpressionAt } from '../../phrases/expressions';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -897,6 +898,10 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   if (phrase.length > 0) return { senses, here: 0, chosen: true };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   if (fitted >= 0) return { senses, here: fitted, chosen: true };
+  // Which of the spelling's dictionary words it is, by what follows it ("de la en plan": legge, not la).
+  const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;
+  const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
+  if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
   const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
   if (grammar >= 0) return { senses, here: grammar, chosen: true };
   // Only the reader's own pick says which sense is meant; the dictionary's first is a guess.
