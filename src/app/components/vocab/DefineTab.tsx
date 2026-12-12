@@ -17,6 +17,7 @@ import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { offerUndo } from '../../popup-undo';
 import { cardHolding, placeWords, tablesFor } from '../word-panel/FormCard';
+import { DefinitionText, NamingText } from '../BookPieces';
 import { LookupFailed } from '../word-panel/LookupFailed';
 import { NoteBox } from '../word-panel/NoteTab';
 import { formLines } from '../word-panel/senses';
@@ -70,7 +71,7 @@ export function DefineTab(props: {
                   const here = chosen?.sense === sense;
                   return (
                     <button key={sense.text} type="button" class={here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={here} onClick={() => onChoose(sense.text)}>
-                      {sense.text}
+                      <DefinitionText text={sense.text} word={word} lang={language} />
                     </button>
                   );
                 })}
@@ -124,7 +125,8 @@ function FormOfLine({ word, other, entry, language }: { word: string; other: str
       <span class="book-lang" lang={language}>
         {word}
       </span>
-      {/^(the|an?) /i.test(said) ? ` is ${said}` : /^\p{Ll}/u.test(said) ? ` is the ${said}` : `: ${said}`}
+      {/* The other word inside the English, in the book's face ("the yo form of bajar"). */}
+      <NamingText text={/^(the|an?) /i.test(said) ? ` is ${said}` : /^\p{Ll}/u.test(said) ? ` is the ${said}` : `: ${said}`} words={[other]} lang={language} />
     </p>
   );
 }

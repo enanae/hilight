@@ -16,6 +16,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelBand } from '../word-panel/LevelBand';
 import { NextWordButton } from '../word-panel/PanelControls';
 import { asSheet } from '../popup-place';
+import { DefinitionText } from '../BookPieces';
 import { reader } from '../../actions';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { useSteadyHeight } from './use-steady-height';
@@ -62,5 +63,9 @@ export function GiveLevelCard({ sort, onLevel, onNext }: Props): JSX.Element {
 function Gloss({ word, lang }: { word: string; lang: string }): JSX.Element {
   const result = useLookup(lang, word, 0);
   const text = result === null ? '' : result.ok ? shortGloss(result.entry) : 'No definition found';
-  return <span class="give-gloss">{text}</span>;
+  return (
+    <span class="give-gloss">
+      <DefinitionText text={text} word={word} lang={lang} />
+    </span>
+  );
 }

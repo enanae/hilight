@@ -57,6 +57,7 @@ import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { percentOf } from './percent';
 import { shelf } from './shelf';
+import { DefinitionText } from './components/BookPieces';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
@@ -501,7 +502,7 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
         {word}
       </PanelWord>
       <span class="hl-end-row-gloss" dir="auto">
-        {gloss}
+        {gloss && <DefinitionText text={gloss} word={word} lang={lang} />}
       </span>
     </li>
   );

@@ -13,6 +13,7 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { fontSize, languageName } from '../../state';
 import { formatCount } from '../../format';
+import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
@@ -169,7 +170,7 @@ export function LowLine(props: {
           ) : (
             // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
             <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
-              {lineText(result, sense, machine)}
+              {lineText(result, sense, machine, word, lang)}
             </span>
           )}
           {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
@@ -343,8 +344,9 @@ function NameButton({ name }: { name: LowName }) {
 }
 
 /** The definition, or what stands in its place. Placeholder text, for the writer. */
-function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string | JSX.Element {
-  if (sense) return meaningParts(sense.text).gloss;
+function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null, word: string, lang: string): string | JSX.Element {
+  // A compound's parts or an expression's name in the book's face, the English in the line's ("voks wax + barn child").
+  if (sense) return <DefinitionText text={meaningParts(sense.text).gloss} word={word} lang={lang} />;
   if (!result) return 'Looking up…';
   // Read off the sentence translation: one line has room for its icon only, which says where it came from.
   if (machine) return <FromSentence text={machine} short />;
