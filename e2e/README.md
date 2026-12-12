@@ -26,6 +26,10 @@ The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS ap
 
 `node e2e/run.mjs --files=mark-probe.e2e.mjs` marks words with the low word panel on a phone with motion on, in a short chapter and in the 30,000-word one, and prints for each mark the gaps between frames in the 600 ms after the press, the long frames and what ran in them, and, frame by frame, how far the word's strike and its drawn mark had got. `PROBE_SLOWER=4` slows the processor (the default; 1 for none), `PROBE_PROFILE=1` adds the busiest functions, `PROBE_READS=1` lists the reads of the layout that took over a millisecond, with where they came from. `mark-motion.e2e.mjs` is the test that keeps the mark drawn at once and the stroke and strike together.
 
+## Measuring Next word
+
+`node e2e/run.mjs --files=step-probe.e2e.mjs` taps the first word of a chapter and presses Next word again and again, reading each definition for a moment, with every dictionary answer held back as on a phone on a mobile network, and prints how long each press waited for its definition and a `PROBE` line with the median, the worst and how many showed at once. `PROBE_LATENCY` (ms per request, default 400), `PROBE_SERVER_MS` (up to this many ms more per answer, spread evenly), `PROBE_READ_MS` (how long each definition is read, default 1500), `PROBE_CHAPTER` (a Contents entry of the German starter) and `PROBE_EVERY_WORD=1` (every word has an entry, for chapters the recorded dictionary does not cover). The run behind the next words looked up ahead (src/app/next-words-ahead.ts): `PROBE_SERVER_MS=1500 PROBE_READ_MS=800 PROBE_CHAPTER="Tingi und die Kühe" PROBE_EVERY_WORD=1`.
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

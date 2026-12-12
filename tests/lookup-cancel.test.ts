@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds, lookupWord, sharedLookupsRunning } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { deleteDefinitionsFrom, getDefinition, getDefinitionFrom, putDefinition } from '../src/vocab/db';
@@ -83,8 +83,9 @@ describe('a cancelled lookup', () => {
     await vi.waitFor(() => expect(fetchMock.mock.calls.some(([input]) => isPart(wordOf(input)))).toBe(true));
     controller.abort();
     expect(await pending).toEqual({ ok: false, reason: 'offline' });
+    // The requests stop once nobody has asked for the word for a moment (see shared-lookups.ts).
     const parts = fetchMock.mock.calls.filter(([input]) => isPart(wordOf(input)));
-    expect(parts.every(([, init]) => init?.signal?.aborted)).toBe(true);
+    await vi.waitFor(() => expect(parts.every(([, init]) => init?.signal?.aborted)).toBe(true), { timeout: 2000 });
 
     // Neither the compound nor its parts were remembered as missing.
     route({ krig: 'war', akademi: 'academy' });
@@ -98,6 +99,8 @@ describe('a cancelled lookup', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     controller.abort();
     expect(await pending).toEqual({ ok: false, reason: 'offline' });
+    // Asked again within a moment, the word would join the lookup on its way (see shared-lookups.ts); after it, it starts again.
+    await vi.waitFor(() => expect(sharedLookupsRunning()).toBe(0), { timeout: 2000 });
     route({ hund: 'dog' });
     expect((await lookupWord('nb', 'hund')).ok).toBe(true);
     expect(putDefinition).toHaveBeenCalledTimes(1);

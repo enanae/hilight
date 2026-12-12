@@ -11,6 +11,7 @@ import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from '.
 import { printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
 import { fetchJson } from './fetch-json';
+import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
@@ -538,22 +539,37 @@ async function find(
   return { ok: true, entry };
 }
 
+type FindOptions = { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean; vowelled?: string | null };
+
+/** How long a lookup nobody waits for any more keeps going, for a caller about to ask for the same word (see shared-lookups.ts). */
+const SHARE_GRACE_MS = 500;
+const sharing = createSharing<LookupResult>(CANCELLED, SHARE_GRACE_MS);
+
 /**
- * The lookup of one form of the word. `first`: a form asked for before the word itself (a German word printed with a
+ * The lookup of one form of the word, shared with every other caller asking for the same form while it runs (see
+ * shared-lookups.ts): a tap on a word that is being looked up ahead joins that lookup. A fresh lookup (Try again) is
+ * never shared.
+ */
+function findAs(language: string, word: string, first: { first: string; source: Casing } | null, options: FindOptions): Promise<LookupResult> {
+  if (options.fresh) return findAsAlone(language, word, first, options);
+  const { exact = false, vowelled = null } = options;
+  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? ''].join('\n');
+  return sharing.share(key, options.signal, (signal) => findAsAlone(language, word, first, { ...options, signal }));
+}
+
+/** Lookups running now that callers share, for tests. */
+export const sharedLookupsRunning = (): number => sharing.running();
+
+/**
+ * The lookup of one form of the word, on its own. `first`: a form asked for before the word itself (a German word printed with a
  * capital inside a sentence, Haar for haar), whose answers are cached apart (see casing.ts). `exact`: the form only,
  * as given, without other forms, search or compound parts, and not remembered under another key.
  */
-async function findAs(
+async function findAsAlone(
   language: string,
   word: string,
   first: { first: string; source: Casing } | null,
-  {
-    fresh = false,
-    signal,
-    onRequest,
-    exact = false,
-    vowelled = null,
-  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean; vowelled?: string | null },
+  { fresh = false, signal, onRequest, exact = false, vowelled = null }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
   const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled);
