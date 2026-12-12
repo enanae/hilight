@@ -4,7 +4,7 @@ import type { FormTable } from '../src/forms/table';
 
 const table: FormTable = {
   size: { pairs: 3, lemmas: 3 },
-  candidates: (key) => ({ van: ['van', 'ir'], como: ['como', 'comer'], iba: ['ir'] })[key] ?? null,
+  candidates: (key) => ({ van: ['van', 'ir'], como: ['como', 'comer'], iba: ['ir'], eso: ['esto', 'ése'] })[key] ?? null,
   family: () => 0,
   formsOf: () => [],
 };
@@ -24,6 +24,11 @@ describe('the word a spelling usually is', () => {
     expect(usual.candidates('como')).toEqual(['como', 'comer']);
     expect(usual.candidates('iba')).toEqual(['ir']);
     expect(usual.candidates('casa')).toBeNull();
+  });
+
+  it('puts the spelling itself first where it is usually a word of its own, though the table lists it only in other words\' rows', () => {
+    const usual = withUsualFirst(table, new Map([['eso', 'eso']]));
+    expect(usual.candidates('eso')).toEqual(['eso', 'esto', 'ése']);
   });
 
   it('leaves the table as it is when there are none', () => {

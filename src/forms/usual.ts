@@ -34,7 +34,12 @@ export async function loadUsualForms(language: string): Promise<ReadonlyMap<stri
   }
 }
 
-/** The table with each spelling's usual word moved to the front of its dictionary forms, where the table lists it. */
+/**
+ * The table with each spelling's usual word moved to the front of its dictionary forms, where the table lists it. A
+ * spelling whose usual word is itself comes first even where the table lists it only as other words' forms: Spanish
+ * "eso", which the table has only in the rows of esto, ése and aquél (Wiktionary prints the whole set of "this",
+ * "that" and "that over there" with each of them), is the word "that" of its own.
+ */
 export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, string>): FormTable {
   if (usual.size === 0) return table;
   return {
@@ -44,7 +49,8 @@ export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, stri
     candidates(key) {
       const found = table.candidates(key);
       const word = usual.get(key);
-      if (!found || word === undefined || found[0] === word || !found.includes(word)) return found;
+      if (!found || word === undefined || found[0] === word) return found;
+      if (!found.includes(word) && word !== key) return found;
       return [word, ...found.filter((form) => form !== word)];
     },
   };

@@ -37,6 +37,8 @@ setFormTable(language!, withUsualFirst(joinTables(files0.map((file) => parseForm
 const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: registryTables, readings: { read: () => new Map(), write: () => {} } as never });
 await store.load(language!);
 
+const policy = args.includes('--policy');
+const OWN_CLASSES: Record<string, string[]> = { nb: ['DET', 'PRON', 'ADJ'] };
 const SKIP = new Set(['PUNCT', 'NUM', 'SYM', 'PROPN', 'X']);
 const pairs = new Map<string, Map<string, number>>();
 let words = 0;
@@ -46,7 +48,11 @@ for (const file of files) {
     const cols = line.split('\t');
     if (cols.length < 4 || cols[0]!.includes('-') || cols[0]!.includes('.') || SKIP.has(cols[3]!)) continue;
     const form = cols[1]!.toLocaleLowerCase(language);
-    const lemma = cols[2]!.toLocaleLowerCase(language);
+    let lemma = cols[2]!.toLocaleLowerCase(language);
+    // --policy: the app's own rules count as right (an article or pronoun keeps its own level; in Norwegian an
+    // adjective's comparative or adverb too); an accent the old spelling rules wrote (éste, sólo) is the same word.
+    if (policy && (OWN_CLASSES[language!] ?? ['DET', 'PRON']).includes(cols[3]!) && store.formOf(language!, form) === form) lemma = form;
+    if (policy) lemma = lemma.normalize('NFD').replace(/\u0301/gu, '').normalize('NFC') === form.normalize('NFD').replace(/\u0301/gu, '').normalize('NFC') ? form : lemma;
     if (!/^\p{L}+$/u.test(form)) continue;
     words++;
     let seen = pairs.get(form);
