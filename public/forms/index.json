@@ -40,6 +40,19 @@
     "nb": {
       "files": [
         {
+          "path": "forms.nb.nynorsk.txt.gz",
+          "bytes": 105327,
+          "sha256": "15c6676b5846bd43",
+          "forms": 34553,
+          "pairs": 39965,
+          "lemmas": 14686,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        },
+        {
           "path": "forms.nb.wiktionary.txt.gz",
           "bytes": 133071,
           "sha256": "e162179bc5073b17",

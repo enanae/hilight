@@ -1,7 +1,9 @@
-HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz and forms.nb.ordbank.txt.gz)
+HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz and
+forms.nb.ordbank.txt.gz)
 
 1. Wiktionary data
-   The word-form pairs in forms.nb.wiktionary.txt.gz, forms.es.txt.gz and forms.ar.txt.gz are derived from
+   The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
+   forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz and forms.ar.txt.gz are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
    Machine-Readable Structured Data", LREC 2022), export of 2026-10.
