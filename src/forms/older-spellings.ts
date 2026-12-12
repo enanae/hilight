@@ -85,6 +85,7 @@ export const OLDER_FIRST: Readonly<Record<string, string>> = {
   grøn: 'grønn',
   blev: 'ble',
   sagde: 'sa',
+  havde: 'hadde',
   nu: 'nå',
   laa: 'lå',
   saa: 'så',

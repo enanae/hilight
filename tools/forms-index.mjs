@@ -55,7 +55,10 @@ const SOURCES = {
 const LANGUAGES = {
   es: [['forms.es.txt.gz', 'wiktionary']],
   ar: [['forms.ar.txt.gz', 'wiktionary']],
+  // Nynorsk forms Bokmål lacks, or knows only as rare words (kjem, gjekk): first, so that such a form is first read
+  // as the Nynorsk word (tools/build-nynorsk-forms.py). It holds no form the Bokmål tables read otherwise.
   nb: [
+    ['forms.nb.nynorsk.txt.gz', 'wiktionary'],
     ['forms.nb.wiktionary.txt.gz', 'wiktionary'],
     ['forms.nb.ordbank.txt.gz', 'ordbank'],
   ],

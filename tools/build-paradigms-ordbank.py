@@ -3,7 +3,11 @@
 Builds Norwegian Bokmål's form tables (public/forms/paradigms.nb.txt.gz) from Norsk ordbank, the word bank behind
 Bokmålsordboka (Språkbanken, Nasjonalbiblioteket, CC BY 4.0), in the format tools/build-paradigms.py describes.
 
-    python3 tools/build-paradigms-ordbank.py <fullformsliste.txt> <ranks.txt> [<old paradigms.nb.txt.gz>]
+    python3 tools/build-paradigms-ordbank.py <fullformsliste.txt> <ranks.txt> [<old paradigms.nb.txt.gz>] [<nynorsk.txt.gz>]
+
+<nynorsk.txt.gz>: tables of Nynorsk words, made by tools/build-paradigms.py nb from the Norwegian Nynorsk export of
+kaikki.org (copy the file it writes aside first). A Nynorsk word Bokmål has no table for (kome, vere, ete) keeps its
+row, so that a Nynorsk book's words have their tables too (kjem: kome).
 
 Only words with a form among the RANKED (default 100,000) most used are kept, and words the old file has (English
 Wiktionary has a page for them): the whole ordbank is ~1 MB compressed, mostly rare compounds. A word of the old file
@@ -143,7 +147,8 @@ def add_compound_rows(lines, entries, ordered, rank, far):
         if split:
             front, head = split
             made = [[front + f for f in forms] for forms in nouns[head]]
-            if [set(m) for m in made] == [set(r) for r in real]: continue  # the head's order of spellings is kept
+            # The head's order of spellings is kept, and its Nynorsk spellings may come along.
+            if all(set(r) <= set(m) and bool(r) == bool(m) for m, r in zip(made, real)): continue
         codes = ['/'.join(encode(f, word) for f in forms) if forms else '-' for forms in real]
         gender = gender_of(gender_set)
         lines[(word, kind)] = f'{word}\tnoun\t' + ' '.join(codes) + (f'\t{gender}' if gender else '')
@@ -161,8 +166,31 @@ def drop_made_compounds(lines, old):
         front, head = split
         made = [[front + f for f in forms] for forms in nouns[head]]
         gender = lines[(word, 'noun')].split('\t')[3:]
-        if made == cells and gender == lines[(head, 'noun')].split('\t')[3:]: drop.append(word)
+        same = all(m[:1] == c[:1] and set(c) <= set(m) for m, c in zip(made, cells))
+        if same and gender == lines[(head, 'noun')].split('\t')[3:]: drop.append(word)
     for word in drop: del lines[(word, 'noun')]
+
+
+def add_nynorsk(lines, path, rank, far, ranked, bokmal):
+    """Nynorsk spellings in the tables: a word both have gets Nynorsk's spellings after Bokmål's in each cell (gå: gjekk
+    after gikk), shown where the book printed them; a Nynorsk word with a form among the RANKED most used gets its own
+    row (kome, vere), unless Bokmål has the word as another word (her, "here", is no Nynorsk "army")."""
+    with gzip.open(path, 'rt', encoding='utf-8') as fh:
+        rows = [line.rstrip('\n').split('\t') for line in fh if not line.startswith(('#', '@'))]
+    words = {word for word, _ in lines}
+    for parts in rows:
+        if len(parts) < 3 or parts[1] not in ('verb', 'noun', 'adj'): continue
+        word, kind = parts[0], parts[1]
+        theirs = [decode(code, word) for code in parts[2].split(' ')]
+        key = (word, kind)
+        if key in lines:
+            mine = lines[key].split('\t')
+            cells = [decode(code, word) for code in mine[2].split(' ')]
+            merged = [ours + [f for f in other if f not in ours] if ours else ours for ours, other in zip(cells, theirs)]
+            mine[2] = ' '.join('/'.join(encode(f, word) for f in forms) if forms else '-' for forms in merged)
+            lines[key] = '\t'.join(mine)
+        elif word not in words and word not in bokmal and any(rank.get(f, far) < ranked for forms in theirs for f in forms):
+            lines[key] = '\t'.join(parts)
 
 
 def rows_all(forms_file):
@@ -174,6 +202,21 @@ def rows_all(forms_file):
             if len(parts) > 3: yield parts[2].lower(), parts[3].startswith('subst')
 
 
+def nynorsk_words(path='public/forms/forms.nb.nynorsk.txt.gz'):
+    """Every form and dictionary form of the Nynorsk forms table (tools/build-nynorsk-forms.py), if built."""
+    words = set()
+    if not os.path.exists(path): return words
+    with gzip.open(path, 'rt', encoding='utf-8') as fh:
+        next(fh)
+        for line in fh:
+            lemma, *edits = line.rstrip('\n').split(' ')
+            words.add(lemma)
+            for edit in edits:
+                bar = edit.find('|')
+                words.add(lemma[:int(edit[0], 36)] + (edit[1:bar] if bar >= 0 else edit[1:]))
+    return words
+
+
 def unsplit_words(lines, forms, rank):
     """Words of the ordbank, among those wordfreq lists, that are no noun and have no row but end in a noun's form (kanskje),
     or are a noun's form with -s (ellers): the app must not read them as a compound or a genitive."""
@@ -183,10 +226,13 @@ def unsplit_words(lines, forms, rank):
             for form in decode(code, word):
                 in_table.add(form)
                 if kind == 'noun': noun_forms.add(form)
-    candidates, nouny = set(), set()
+    candidates, nouny, ordbank = set(), set(), set()
     for form, is_noun in forms:
+        ordbank.add(form)
         if is_noun: nouny.add(form)
         elif form in rank and form not in in_table and usable(form): candidates.add(form)
+    # Nynorsk words the ordbank does not have (korleis, not a genitive of korlei), from the app's Nynorsk forms table.
+    candidates |= {form for form in nynorsk_words() if form in rank and form not in ordbank and form not in in_table and usable(form)}
 
     def splits(form):
         return any(form[start:] in noun_forms and first_part(form[:start]) for start in range(FIRST, len(form) - LAST + 1))
@@ -201,6 +247,7 @@ def unsplit_words(lines, forms, rank):
 def main():
     forms_file, ranks_file = sys.argv[1], sys.argv[2]
     old_file = sys.argv[3] if len(sys.argv) > 3 else None
+    nynorsk_file = sys.argv[4] if len(sys.argv) > 4 else None
     rank = {}
     with open(ranks_file, encoding='utf-8') as fh:
         for i, line in enumerate(fh): rank.setdefault(line.strip(), i)
@@ -270,6 +317,7 @@ def main():
         lines[(word, kind)] = f'{word}\t{kind}\t' + ' '.join(codes) + (f'\t{gender}' if gender else '')
     for key, line in old.items():
         if len(key[0]) > 1 and (key[1] == 'pron' or key not in entries): lines[key] = line
+    if nynorsk_file: add_nynorsk(lines, nynorsk_file, rank, far, ranked, {form for form, _ in rows_all(forms_file)})
     fill_words(lines)
     add_compound_rows(lines, entries, ordered, rank, far)
     drop_made_compounds(lines, old)
