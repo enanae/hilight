@@ -13,7 +13,10 @@
 [lang]:lang(zh) {
   --font-book: var(--font-book-zh);
 }
-[lang]:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
+[lang]:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
+/* Saved Chinese words are shown in the script the reader chose (Settings), so they take its face: Traditional by
+   default. A Simplified tag (zh-Hans, zh-CN) keeps the Simplified face. */
+:root[data-chinese-script='traditional'] [lang]:lang(zh):not(:lang(zh-Hans), :lang(zh-CN)) {
   --font-book: var(--font-book-zh-hant);
 }
 [lang]:lang(ko) {

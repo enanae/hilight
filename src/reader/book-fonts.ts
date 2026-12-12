@@ -7,6 +7,7 @@ import { effect } from '@preact/signals';
 import { language } from '../app/state';
 import { opening } from '../app/opening';
 import { readStored } from '../storage';
+import { shownLanguageTag } from '../text/chinese-script';
 
 const FACES: Record<string, () => Promise<unknown>> = {
   ko: () => import('../styles/book-fonts/ko.css'),
@@ -65,8 +66,9 @@ const SAMPLE_CHARS = 4_000;
  */
 export async function bookFontReady(lang: string, text = '', ms = BOOK_FONT_WAIT_MS): Promise<void> {
   const script = lang.split('-')[0]!.toLowerCase();
-  // Taiwan Mandarin reads in the Traditional face (zh.css holds both).
-  const face = lang.toLowerCase() === 'zh-tw' ? { family: 'Noto Serif TC', sample: '中' } : FACE_SAMPLES[script];
+  // Taiwan Mandarin, and any book printed in Traditional characters, reads in the Traditional face (zh.css holds both).
+  const traditional = lang.toLowerCase() === 'zh-tw' || shownLanguageTag(lang, text) === 'zh-Hant';
+  const face = traditional ? { family: 'Noto Serif TC', sample: '中' } : FACE_SAMPLES[script];
   const rules = loadBookFont(lang);
   if (!face || !rules || typeof document === 'undefined' || !document.fonts) return;
   const ready = rules.then(() => document.fonts.load(`1em "${face.family}"`, face.sample + text.slice(0, SAMPLE_CHARS))).catch(() => undefined);

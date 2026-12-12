@@ -41,6 +41,7 @@ import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs } from '../motion';
 import { notePageTurn } from './page-turns';
+import { shownLanguageTag } from '../text/chinese-script';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -769,7 +770,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       applyLayout();
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
-      view.content.lang = language;
+      // A Traditional Chinese book is tagged zh-Hant, so that it is drawn in the Traditional face (chinese-script.ts).
+      view.content.lang = shownLanguageTag(language, shown.section.html);
       setDefaultDirection(view.content, language);
       stopLayingOutAhead();
       if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
@@ -1607,7 +1609,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       lastTapped = null;
       stopMarking();
       const { content } = mounted.view;
-      content.lang = language;
+      content.lang = shownLanguageTag(language, shown.section.html);
       setDefaultDirection(content, language);
       const first = content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';

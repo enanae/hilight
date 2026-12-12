@@ -319,6 +319,8 @@ async function convertSavedWords(language: string): Promise<void> {
 /** Chinese words follow the reader's choice of script: when it changes, saved words move to the new script and the text is split again. */
 effect(() => {
   setChineseScript(chineseVariant.value === 'tw' ? 'traditional' : 'simplified');
+  // Saved Chinese words are shown in this script, so drawn in its face (book-lang-faces.css).
+  if (typeof document !== 'undefined') document.documentElement.dataset.chineseScript = chineseVariant.value === 'tw' ? 'traditional' : 'simplified';
   if (isAnalyserLoaded('zh')) void convertSavedWords('zh').then(() => splittingChanged('zh'));
 });
 
