@@ -1,4 +1,6 @@
 /**
+ * Norwegian is built with `--reviewed tools/expressions-nb-reviewed.json` (see below).
+ *
  * Writes src/phrases/expressions/expressions-<lang>.txt: the fixed expressions of several words that English Wiktionary has an
  * entry for ("a través de", "sin embargo", "de repente"), each with its first definitions, one "expression<TAB>definition"
  * a line. A word read inside one is that expression's word there (Ane, 10 Dec: Practice asked "través" in "a través
@@ -240,6 +242,17 @@ function alternatives(written) {
   return match[1].split('|').flatMap((choice) => alternatives(written.slice(0, match.index) + choice + written.slice(match.index + match[0].length)));
 }
 
+/**
+ * `--reviewed <file.json>`: definitions written by hand over machine ones, by the expression as the file writes it
+ * ({ "akke seg": ["to moan; to complain"] }). Norwegian: tools/expressions-nb-reviewed.json, the 8,289 machine
+ * translations of Bokmålsordboka's explanations rewritten in plain English from the Norwegian (12 Dec 2026).
+ */
+const reviewedFile = process.argv.find((_, i) => process.argv[i - 1] === '--reviewed');
+if (reviewedFile) {
+  for (const [expression, [gloss]] of Object.entries(JSON.parse(readFileSync(reviewedFile, 'utf8')))) {
+    if (found.has(expression) && gloss) found.set(expression, gloss);
+  }
+}
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });
 writeFileSync(`src/phrases/expressions/expressions-${language}.txt`, sorted.map(([expression, definition]) => `${expression}\t${definition}`).join('\n') + '\n');
