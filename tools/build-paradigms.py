@@ -14,7 +14,9 @@ The format (read by src/forms/paradigms.ts):
     <word>\t<kind>\t<form> <form> ...   one form per cell; "-" for none, "=" for the word itself, else the number of
                                          letters kept from the word followed by the rest ("4go" from tener is "tengo");
                                          a noun may add \t<gender>: m, f, n, c (common), mf, or mn
-A cell with two forms keeps the first. Forms with a space or a hyphen are left out, and so are forms Wiktionary marks
+A cell may hold several spellings separated by "/", the most used first ("4a/4en" from seng is senga, then sengen):
+Norwegian Bokmål's file is built that way, from Norsk ordbank (tools/build-paradigms-ordbank.py). This tool keeps the
+first spelling of a cell with two. Forms with a space or a hyphen are left out, and so are forms Wiktionary marks
 as rare, dated, archaic, dialectal or nonstandard. Nothing is made up: a cell Wiktionary does not fill stays empty,
 apart from an adjective that is the same for both genders, whose feminine singular is the word itself.
 
