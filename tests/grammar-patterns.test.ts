@@ -98,6 +98,21 @@ describe('a saved grammar pattern', () => {
   });
 });
 
+describe('a step of words a pattern must not have (一……就……)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const soonAs = file.filter((pattern) => pattern.shown === '一……就……');
+
+  it('is found with a verb after 一, and not with a measure word', () => {
+    expect(patternsIn(words(['他'], ['一'], ['看'], ['就'], ['懂']), soonAs)).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['到'], ['家'], ['就'], ['睡']), soonAs)).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['隻'], ['狗'], ['就'], ['跑']), soonAs)).toHaveLength(0);
+  });
+
+  it('keeps the words a saved 一……就…… is kept under', () => {
+    expect(patternWords(soonAs[0]!)).toEqual(['一', '…', '就', '…']);
+  });
+});
+
 describe('the files of patterns', () => {
   for (const language of ['ja', 'ko', 'zh', 'es', 'nb']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {

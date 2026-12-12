@@ -31,6 +31,10 @@
  *   adverb (가끔 + 가끔 → 가끔가끔), an adverb before 하다, 되다 or 나다
  *   (못하다, 잘나다, 두근두근하다; not 안, which negates the verb after it),
  *   아니 before 하다 (아니하다), and a noun before 없이 (두말없이).
+ * - A verb whose stem ends in ㄹ drops it before some endings (알다: 아는, 아세요), and Kiwi then sometimes reads the
+ *   stem left as another word: 아는 as 아 "a (the letter)" + the particle 는, 아세요 as the cry 아 + an ending. An
+ *   ending can only follow a verb, and 아는 before a noun is always "who knows", so both are read as the verb
+ *   (see rieulVerbs).
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -78,6 +82,29 @@ function readable(morphemes: readonly KiwiMorpheme[]): Morpheme[] {
   const firstHangul = plain.findIndex((m) => HANGUL.test(m.surface));
   if (firstHangul < 0) return plain;
   return plain.filter((m, i) => i <= firstHangul || !(m.tag === 'SH' && HANJA_ONLY.test(m.surface)));
+}
+
+/** Stems of common verbs ending in ㄹ, by the syllable left when the ㄹ drops (알다: 아는, 아세요). */
+const RIEUL_STEMS: Record<string, string> = { 아: '알', 어: '얼', 여: '열', 우: '울', 노: '놀', 사: '살', 파: '팔', 부: '불', 드: '들', 무: '물' };
+/** Tags of the words Kiwi takes such a syllable for instead: the cry 아, the noun 아, the old pronoun 여. */
+const MISREAD_AS = new Set(['IC', 'NNG', 'NP']);
+/** Ending tags, which only ever follow a verb's stem. */
+const isEnding = (tag: string) => tag === 'EP' || tag === 'EF' || tag === 'EC' || tag === 'ETM' || tag === 'ETN';
+/** Words Kiwi reads as a noun with the particle 는 that are always a ㄹ verb before a noun (아는 사람 "a person who knows"). */
+const RIEUL_BEFORE_NOUN = new Set(['아', '어', '여']);
+
+/**
+ * A ㄹ verb that Kiwi read as another word (see the list at the top of this file): its stem given back, with the
+ * ending 는 that makes it describe a noun.
+ */
+function rieulVerbs(morphemes: readonly Morpheme[]): Morpheme[] {
+  const [first, second] = morphemes;
+  if (!first || !second || !MISREAD_AS.has(first.tag)) return [...morphemes];
+  const stem = RIEUL_STEMS[first.surface];
+  if (!stem) return [...morphemes];
+  if (isEnding(second.tag)) return [{ surface: stem, tag: 'VV' }, ...morphemes.slice(1)];
+  if (morphemes.length === 2 && second.surface === '는' && RIEUL_BEFORE_NOUN.has(first.surface)) return [{ surface: stem, tag: 'VV' }, { surface: '는', tag: 'ETM' }];
+  return [...morphemes];
 }
 
 /** Join what Kiwi cut finer than a dictionary's headword (see the list at the top of this file), other than noun compounds. */
@@ -141,7 +168,7 @@ function joinCompounds(morphemes: readonly Morpheme[]): { joined: Morpheme[]; pa
 
 function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
   if (!/\p{L}/u.test(text)) return { text, isWord: false };
-  const { joined, parts } = joinCompounds(joinHeadwords(readable(morphemes)));
+  const { joined, parts } = joinCompounds(joinHeadwords(rieulVerbs(readable(morphemes))));
   const lemma = koreanLemma(joined) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   const head = koreanHead(joined);

@@ -111,6 +111,14 @@ export interface ExpressionAt {
 
 /** How a machine-translated definition starts in an expressions file. */
 export const MACHINE = '~ ';
+/**
+ * How the definition of an expression whose words are mostly meant one by one starts in an expressions file (before
+ * MACHINE, where both are there): "más que" is far more often "more than" than "except", "es más" "is more" than
+ * "what's more", "var i" "was in" than "lasted". Counted by reading its uses in real text (tools/expression-usage.mjs).
+ * Such an expression is found only where it stands alone between punctuation, maybe after "and" or "but" ("Es más,",
+ * "¡A ver!", "Pues bien."), where it is the expression; a reader who selects its words still gets it.
+ */
+export const ALONE = '^ ';
 
 /** The expressions by their first word, for finding those that start at a word. Built once per file. */
 const byFirstWord = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly string[]>>();
@@ -249,10 +257,13 @@ export function expressionAt(
       if (ownWords.length === 2 && part.word !== pattern[0] && grammarLists(language).has('personal', ownWords[1]!)) continue;
       const own = found.own.length;
       if (best && own <= best.own) continue;
-      const written = expressions.get(text)!;
+      const stored = expressions.get(text)!;
+      const last = parts[found.end]!.from;
+      const alone = stored.startsWith(ALONE);
+      if (alone && !standsAlone(words, part.from, last, language)) continue;
+      const written = alone ? stored.slice(ALONE.length) : stored;
       const machine = written.startsWith(MACHINE);
       const definition = machine ? written.slice(MACHINE.length) : written;
-      const last = parts[found.end]!.from;
       best = {
         text: shown(text),
         definition: found.negated ? `(not) ${definition}` : definition,
@@ -267,6 +278,12 @@ export function expressionAt(
   if (!best) return null;
   const { own: _, ...expression } = best;
   return expression;
+}
+
+/** Whether the printed words from `first` to `last` are the whole clause `words`, but for an "and" or "but" before them. */
+function standsAlone(words: readonly string[], first: number, last: number, language: string): boolean {
+  if (last !== words.length - 1) return false;
+  return first === 0 || (first === 1 && grammarLists(language).has('conjunctions', words[0]!.toLocaleLowerCase(language)));
 }
 
 /** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */

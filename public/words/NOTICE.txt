@@ -17,5 +17,14 @@ HiLight word lists (files <lang>.txt.gz)
    master, fetched 2026-12-08), how often each word was found in jieba's corpus.
    Licence: MIT License, Copyright (c) 2013 Sun Junyi (https://github.com/fxsjy/jieba/blob/master/LICENSE).
    Changes: entries were filed under their Simplified spelling with their counts added up; words of two or
-   more characters were kept only when lindera's CC-CEDICT dictionary also has them; counts were rounded to
-   two significant figures; sorted and gzipped (tools/build-chinese-words.mjs).
+   more characters were kept only when lindera's CC-CEDICT dictionary or the current CC-CEDICT (see 3) also
+   has them; counts were rounded to two significant figures; sorted and gzipped (tools/build-chinese-words.mjs).
+
+3. Chinese entries (zh-entries.txt.gz)
+   Entries from CC-CEDICT (https://cc-cedict.org/wiki/, published by MDBG, edition of 2026-12-11, taken from
+   the copy at https://github.com/rhcarvalho/cedict) for the words of zh.txt.gz that lindera's older CC-CEDICT
+   lacks. Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   (https://creativecommons.org/licenses/by-sa/4.0/). CEDICT - Copyright (C) 1997, 1998 Paul Andrew Denisowski.
+   Changes: only words of two to six Chinese characters; senses that only point to another entry ("variant
+   of", "see") left out; one entry per Simplified spelling; reformatted as Simplified, Traditional, pinyin
+   and senses, tab-separated; sorted and gzipped (tools/build-chinese-words.mjs). This file is under CC BY-SA 4.0.

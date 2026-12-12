@@ -1,0 +1,2759 @@
+{
+ "advare mot": {
+  "uses": 6,
+  "meant": 6
+ },
+ "akkreditere til": {
+  "uses": 2,
+  "meant": 2
+ },
+ "akkurat nå": {
+  "uses": 6,
+  "meant": 6
+ },
+ "aldeles ikke": {
+  "uses": 3,
+  "meant": 3
+ },
+ "aller mest": {
+  "uses": 6,
+  "meant": 6
+ },
+ "alt i alt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "anføre av": {
+  "uses": 4,
+  "meant": 0
+ },
+ "angre på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ansatt i": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "employed by; employed at; employees of"
+ },
+ "ansvarlig for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ape med": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to mock; to trifle with"
+ },
+ "arbeide i": {
+  "uses": 6,
+  "meant": 5
+ },
+ "argumentere for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "arve fra": {
+  "uses": 5,
+  "meant": 5
+ },
+ "av gårde": {
+  "uses": 6,
+  "meant": 6
+ },
+ "av og til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "av seg selv": {
+  "uses": 6,
+  "meant": 0
+ },
+ "avhenge av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "avhengig av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "avløse av": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bak lås og slå": {
+  "uses": 4,
+  "meant": 4
+ },
+ "basere på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "be om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "befinne i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "belønne med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "benytte seg av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "beskylde for": {
+  "uses": 5,
+  "meant": 5
+ },
+ "beskylde … for å være": {
+  "uses": 3,
+  "meant": 3
+ },
+ "bestemme seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bestå av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bevege seg": {
+  "uses": 5,
+  "meant": 5
+ },
+ "bidra til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "blande seg": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to interfere, meddle (with inn/bort i); to mix, blend"
+ },
+ "blant andre": {
+  "uses": 6,
+  "meant": 6
+ },
+ "blant annet": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bli til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bli å": {
+  "uses": 4,
+  "meant": 4
+ },
+ "blåse opp": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bo i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bo sammen med": {
+  "uses": 5,
+  "meant": 5
+ },
+ "bortsett fra": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bosatt i": {
+  "uses": 5,
+  "meant": 5
+ },
+ "bre seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "bruke opp": {
+  "uses": 3,
+  "meant": 3
+ },
+ "bry om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "bryte seg inn": {
+  "uses": 3,
+  "meant": 3
+ },
+ "bryte ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "by på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bygge opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bygge ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bytte ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "bære preg av": {
+  "uses": 5,
+  "meant": 5
+ },
+ "bæsje foran": {
+  "uses": 3,
+  "meant": 3
+ },
+ "de fleste": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dekke til": {
+  "uses": 3,
+  "meant": 3
+ },
+ "dele ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "delta i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "demme ned": {
+  "uses": 3,
+  "meant": 0
+ },
+ "demme opp": {
+  "uses": 5,
+  "meant": 2
+ },
+ "den dag i dag": {
+  "uses": 3,
+  "meant": 3
+ },
+ "den enkelte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "den gang": {
+  "uses": 6,
+  "meant": 6
+ },
+ "den katolske kirken": {
+  "uses": 3,
+  "meant": 3
+ },
+ "den slags": {
+  "uses": 4,
+  "meant": 4
+ },
+ "der borte": {
+  "uses": 3,
+  "meant": 3
+ },
+ "der og da": {
+  "uses": 3,
+  "meant": 3
+ },
+ "det finnes": {
+  "uses": 6,
+  "meant": 6
+ },
+ "det hele": {
+  "uses": 6,
+  "meant": 4
+ },
+ "det vil si": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "that is to say; in other words; (what) it means"
+ },
+ "dra til": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "to launch into; to hit hard; to tighten"
+ },
+ "dra ut": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to go out; to set off; to drag out"
+ },
+ "dreie om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dreie seg om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "drive med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "drømme om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "dukke opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "egne til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ei heller": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ekskludere fra": {
+  "uses": 3,
+  "meant": 3
+ },
+ "eksponere for": {
+  "uses": 3,
+  "meant": 3
+ },
+ "en annen": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en del": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "some; a number of; quite a lot"
+ },
+ "en eller annen": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en gang": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en god del": {
+  "uses": 6,
+  "meant": 6
+ },
+ "en rekke": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ende opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "endre seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "engasjere i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "enig i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ensbetydende med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "et annet": {
+  "uses": 6,
+  "meant": 6
+ },
+ "et stykke på vei": {
+  "uses": 3,
+  "meant": 3
+ },
+ "etter all sannsynlighet": {
+  "uses": 3,
+  "meant": 3
+ },
+ "etter hvert": {
+  "uses": 6,
+  "meant": 6
+ },
+ "falle i søvn": {
+  "uses": 3,
+  "meant": 3
+ },
+ "falle ut": {
+  "uses": 5,
+  "meant": 5
+ },
+ "fascinere av": {
+  "uses": 5,
+  "meant": 4
+ },
+ "fatte av": {
+  "uses": 4,
+  "meant": 0
+ },
+ "finne på": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "to come up with; to think of doing; to make up"
+ },
+ "finne ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "finne ut av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "flytte seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "flytte til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "fokusere på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "for all del": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for det meste": {
+  "uses": 6,
+  "meant": 6
+ },
+ "for eksempel": {
+  "uses": 6,
+  "meant": 6
+ },
+ "for lenge": {
+  "uses": 2,
+  "meant": 2,
+  "definition": "too long; for long"
+ },
+ "for seg selv": {
+  "uses": 6,
+  "meant": 2
+ },
+ "for så vidt": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "in a way; as far as that goes; insofar as"
+ },
+ "for tiden": {
+  "uses": 6,
+  "meant": 6
+ },
+ "for å": {
+  "uses": 6,
+  "meant": 6
+ },
+ "for øvrig": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "incidentally, by the way; otherwise, in general; besides"
+ },
+ "for øyeblikket": {
+  "uses": 5,
+  "meant": 5
+ },
+ "for … år siden": {
+  "uses": 6,
+  "meant": 6
+ },
+ "forankre i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "forberede seg": {
+  "uses": 5,
+  "meant": 5
+ },
+ "forbinde med": {
+  "uses": 5,
+  "meant": 5
+ },
+ "forbudt i": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fordele på": {
+  "uses": 6,
+  "meant": 5
+ },
+ "foregå i": {
+  "uses": 6,
+  "meant": 5
+ },
+ "forhandle med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "forholde seg": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to deal with, relate to (with til); to behave; to be the case"
+ },
+ "forholde seg til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "forholde til": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "to relate to; to deal with; to compare to"
+ },
+ "forme av": {
+  "uses": 6,
+  "meant": 0
+ },
+ "fornye seg": {
+  "uses": 2,
+  "meant": 2
+ },
+ "fornøyd med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "forsikre seg om": {
+  "uses": 5,
+  "meant": 5
+ },
+ "forske på": {
+  "uses": 4,
+  "meant": 4
+ },
+ "fortrolig med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fra før": {
+  "uses": 6,
+  "meant": 6
+ },
+ "frem og tilbake": {
+  "uses": 5,
+  "meant": 5
+ },
+ "fremfor alt": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fremgå av": {
+  "uses": 4,
+  "meant": 4
+ },
+ "fullt og helt": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fullt ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "fylle opp": {
+  "uses": 5,
+  "meant": 5
+ },
+ "fyre opp": {
+  "uses": 4,
+  "meant": 4
+ },
+ "få beskjed om": {
+  "uses": 5,
+  "meant": 5
+ },
+ "få lov til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "få sitt": {
+  "uses": 5,
+  "meant": 0
+ },
+ "få til": {
+  "uses": 6,
+  "meant": 3
+ },
+ "føde i": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to be born in; to give birth in"
+ },
+ "følge med": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to come with, be included; to pay attention; to keep up with"
+ },
+ "følge opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "før eller senere": {
+  "uses": 3,
+  "meant": 3
+ },
+ "føre med seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "føre til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "først og fremst": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gi opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gi seg": {
+  "uses": 5,
+  "meant": 3
+ },
+ "gi ut": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to publish; to give out"
+ },
+ "gifte med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gifte seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "gjemme i": {
+  "uses": 2,
+  "meant": 2
+ },
+ "gjenforene med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "gjøre det godt": {
+  "uses": 3,
+  "meant": 2
+ },
+ "gjøre seg": {
+  "uses": 5,
+  "meant": 4,
+  "definition": "to make oneself (liked, understood etc.); to look good"
+ },
+ "gjøre sitt": {
+  "uses": 3,
+  "meant": 1
+ },
+ "glede seg": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to be glad; to enjoy; to look forward to"
+ },
+ "grave i": {
+  "uses": 4,
+  "meant": 1
+ },
+ "grense til": {
+  "uses": 4,
+  "meant": 4
+ },
+ "gå av": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to resign; to step down; to go off"
+ },
+ "gå for langt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gå forbi": {
+  "uses": 5,
+  "meant": 5
+ },
+ "gå fra": {
+  "uses": 5,
+  "meant": 1
+ },
+ "gå hardt ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "gå konkurs": {
+  "uses": 5,
+  "meant": 5
+ },
+ "gå med": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to wear; to go along; to be used up; to die"
+ },
+ "gå ned": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gå om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "gå opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "gå over": {
+  "uses": 3,
+  "meant": 3
+ },
+ "gå sammen om": {
+  "uses": 4,
+  "meant": 4
+ },
+ "gå til": {
+  "uses": 3,
+  "meant": 2
+ },
+ "gå ut": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to go out; to go public (with); to expire"
+ },
+ "gå ut med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "gå ut på": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ha ansvar for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ha det": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "to be doing (well, badly); to have (fun); bye (ha det!)"
+ },
+ "ha det godt": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ha krav på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ha lyst på": {
+  "uses": 2,
+  "meant": 2
+ },
+ "ha respekt for": {
+  "uses": 5,
+  "meant": 5
+ },
+ "ha til hensikt": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ha vondt av": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to suffer from (doing); to feel sorry for"
+ },
+ "ha … for seg": {
+  "uses": 5,
+  "meant": 2
+ },
+ "ha … på plass": {
+  "uses": 5,
+  "meant": 3
+ },
+ "ha … å si": {
+  "uses": 6,
+  "meant": 2
+ },
+ "hamre løs på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "handle om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "havne i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "helle til": {
+  "uses": 3,
+  "meant": 0
+ },
+ "helt sikkert": {
+  "uses": 6,
+  "meant": 6
+ },
+ "henge over": {
+  "uses": 4,
+  "meant": 4
+ },
+ "henvise til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "her og der": {
+  "uses": 3,
+  "meant": 3
+ },
+ "her til lands": {
+  "uses": 3,
+  "meant": 3
+ },
+ "hevde seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hilse fra": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hilse på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "hist og her": {
+  "uses": 5,
+  "meant": 5
+ },
+ "holde liv i": {
+  "uses": 4,
+  "meant": 4
+ },
+ "holde med": {
+  "uses": 3,
+  "meant": 1
+ },
+ "holde på": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to almost (do something); to be busy doing; to hold on to"
+ },
+ "holde på med": {
+  "uses": 5,
+  "meant": 5
+ },
+ "holde ut": {
+  "uses": 5,
+  "meant": 4
+ },
+ "hoppe på": {
+  "uses": 3,
+  "meant": 1
+ },
+ "hva skjer": {
+  "uses": 3,
+  "meant": 1,
+  "definition": "what happens; what's going on; what's up"
+ },
+ "hver eneste dag": {
+  "uses": 6,
+  "meant": 6
+ },
+ "hver for seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "hvordan det": {
+  "uses": 6,
+  "meant": 0
+ },
+ "høre om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i alle fall": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "at least; in any case, anyway"
+ },
+ "i alt": {
+  "uses": 6,
+  "meant": 3
+ },
+ "i beste fall": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i bevegelse": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i dag": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i den retning": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i det hele tatt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i det minste": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i det siste": {
+  "uses": 6,
+  "meant": 4
+ },
+ "i etterkant": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i ettertid": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i fjor": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i forhold til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i forrige uke": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i forveien": {
+  "uses": 2,
+  "meant": 2
+ },
+ "i framtiden": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i første omgang": {
+  "uses": 6,
+  "meant": 3
+ },
+ "i første rekke": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i gamle dager": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i gang": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i gjennomsnitt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i går": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i går kveld": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i hus": {
+  "uses": 3,
+  "meant": 2
+ },
+ "i hvert fall": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i høy grad": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i kveld": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i land": {
+  "uses": 6,
+  "meant": 1
+ },
+ "i likhet med": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "like; just as; in common with"
+ },
+ "i live": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i mellomtiden": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i mindretall": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i morgen": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i motsetning til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i natt": {
+  "uses": 5,
+  "meant": 5
+ },
+ "i orden": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i praksis": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i prinsippet": {
+  "uses": 4,
+  "meant": 4
+ },
+ "i realiteten": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i retning av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i sammenheng med": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "in connection with; in conjunction with"
+ },
+ "i seg selv": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i sin helhet": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i sin tid": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i sommer": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i stand til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i stedet": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i stedet for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i strekk": {
+  "uses": 3,
+  "meant": 3
+ },
+ "i så fall": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i så måte": {
+  "uses": 5,
+  "meant": 5
+ },
+ "i tilfelle": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i tillegg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i tillegg til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i utgangspunktet": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i vei": {
+  "uses": 5,
+  "meant": 5
+ },
+ "i veien": {
+  "uses": 6,
+  "meant": 5
+ },
+ "i verste fall": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i vinter": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i virkeligheten": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i vår": {
+  "uses": 6,
+  "meant": 3
+ },
+ "i år": {
+  "uses": 6,
+  "meant": 6
+ },
+ "i øyeblikket": {
+  "uses": 4,
+  "meant": 3
+ },
+ "identisk med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "igangsette i": {
+  "uses": 3,
+  "meant": 0
+ },
+ "igjen og igjen": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ikke lenger": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ikke noe problem": {
+  "uses": 5,
+  "meant": 5
+ },
+ "ikke sant": {
+  "uses": 4,
+  "meant": 1
+ },
+ "ikke … lenger": {
+  "uses": 6,
+  "meant": 5
+ },
+ "inn i": {
+  "uses": 6,
+  "meant": 5
+ },
+ "inn på": {
+  "uses": 6,
+  "meant": 2
+ },
+ "inngå i": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "to enter into (cooperation, a coalition); to be part of"
+ },
+ "innlegge på": {
+  "uses": 5,
+  "meant": 4
+ },
+ "insistere på": {
+  "uses": 4,
+  "meant": 4
+ },
+ "interessere i": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "(be) interested in; to interest in"
+ },
+ "intervjue i": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to interview in (a newspaper); to interview on"
+ },
+ "investere i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "invitere til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "involvere i": {
+  "uses": 5,
+  "meant": 5
+ },
+ "kaste seg": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to throw oneself (into, at, over something); to toss and turn"
+ },
+ "kjempe mot": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kjent med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kjøpe opp": {
+  "uses": 4,
+  "meant": 4
+ },
+ "kjøre opp": {
+  "uses": 3,
+  "meant": 0
+ },
+ "klage på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "klare seg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "knytte til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kombinere med": {
+  "uses": 5,
+  "meant": 5
+ },
+ "komme av": {
+  "uses": 4,
+  "meant": 4
+ },
+ "komme i gang": {
+  "uses": 3,
+  "meant": 3
+ },
+ "komme seg": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to get (somewhere); to get away; to recover"
+ },
+ "komme til å": {
+  "uses": 6,
+  "meant": 6
+ },
+ "komme ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "komme ut av skapet": {
+  "uses": 5,
+  "meant": 5
+ },
+ "kommer til å": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kompensere for": {
+  "uses": 3,
+  "meant": 3
+ },
+ "konfrontere med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "konkurrere med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "konkurrere på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "konsentrere om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kontakte av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "kunne tenke seg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "kåre til": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to name as; to vote (the best)"
+ },
+ "la være": {
+  "uses": 6,
+  "meant": 6
+ },
+ "lande i": {
+  "uses": 6,
+  "meant": 0
+ },
+ "lande på": {
+  "uses": 6,
+  "meant": 4
+ },
+ "langt på vei": {
+  "uses": 5,
+  "meant": 5
+ },
+ "laste ned": {
+  "uses": 6,
+  "meant": 6
+ },
+ "lede med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "legge for dagen": {
+  "uses": 3,
+  "meant": 3
+ },
+ "legge merke til": {
+  "uses": 4,
+  "meant": 4
+ },
+ "legge ned": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to close down; to put down; to put in (work, effort); to give up"
+ },
+ "legge opp": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to plan; to organise; to retire (from sport)"
+ },
+ "legge opp til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "legge seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "legge skjul på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "legge til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "legge til grunn": {
+  "uses": 6,
+  "meant": 6
+ },
+ "legge til rette": {
+  "uses": 6,
+  "meant": 6
+ },
+ "legge ut": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to post (online); to put out; to pay in advance"
+ },
+ "leite etter": {
+  "uses": 6,
+  "meant": 6
+ },
+ "leke med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "lenge etter": {
+  "uses": 5,
+  "meant": 5
+ },
+ "lete etter": {
+  "uses": 6,
+  "meant": 6
+ },
+ "leve i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "leve med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "leve opp": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to live up to (leve opp til); to reach adulthood"
+ },
+ "leve på": {
+  "uses": 4,
+  "meant": 1
+ },
+ "ligge for døden": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ligge i": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "to lie in; to consist in; to be implied in"
+ },
+ "ligge til grunn": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ligne på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "likestille med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "lure på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "med andre ord": {
+  "uses": 6,
+  "meant": 6
+ },
+ "med det første": {
+  "uses": 6,
+  "meant": 6
+ },
+ "med det samme": {
+  "uses": 6,
+  "meant": 4
+ },
+ "med en gang": {
+  "uses": 6,
+  "meant": 6
+ },
+ "med ett": {
+  "uses": 6,
+  "meant": 2
+ },
+ "med flere": {
+  "uses": 6,
+  "meant": 1
+ },
+ "med hensyn til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "med mer": {
+  "uses": 4,
+  "meant": 0
+ },
+ "med mindre": {
+  "uses": 4,
+  "meant": 3
+ },
+ "med rette": {
+  "uses": 6,
+  "meant": 5
+ },
+ "med sikte på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "med tiden": {
+  "uses": 3,
+  "meant": 2
+ },
+ "med vilje": {
+  "uses": 3,
+  "meant": 3
+ },
+ "meg selv": {
+  "uses": 6,
+  "meant": 5
+ },
+ "melde på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "melde seg": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to sign up; to come forward; to volunteer"
+ },
+ "melde ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "mene på": {
+  "uses": 6,
+  "meant": 0
+ },
+ "mer eller mindre": {
+  "uses": 6,
+  "meant": 5
+ },
+ "mer og mer": {
+  "uses": 6,
+  "meant": 6
+ },
+ "merke seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "minne om": {
+  "uses": 6,
+  "meant": 5
+ },
+ "møte opp": {
+  "uses": 5,
+  "meant": 5
+ },
+ "nedfelle i": {
+  "uses": 3,
+  "meant": 3
+ },
+ "noen ganger": {
+  "uses": 6,
+  "meant": 6
+ },
+ "nyte av": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to benefit from (nyte godt av); to enjoy"
+ },
+ "nå og da": {
+  "uses": 6,
+  "meant": 6
+ },
+ "nå om dagen": {
+  "uses": 4,
+  "meant": 4
+ },
+ "når som helst": {
+  "uses": 3,
+  "meant": 3
+ },
+ "og annet": {
+  "uses": 5,
+  "meant": 5
+ },
+ "og flere": {
+  "uses": 6,
+  "meant": 0
+ },
+ "om bord": {
+  "uses": 6,
+  "meant": 6
+ },
+ "om enn": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "albeit; though; even if"
+ },
+ "om hverandre": {
+  "uses": 3,
+  "meant": 1,
+  "definition": "alternately; mixed up"
+ },
+ "om kvelden": {
+  "uses": 6,
+  "meant": 6
+ },
+ "om lag": {
+  "uses": 5,
+  "meant": 5
+ },
+ "om å gjøre": {
+  "uses": 3,
+  "meant": 1
+ },
+ "ombestemme seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "omkomme i": {
+  "uses": 4,
+  "meant": 4
+ },
+ "operere i": {
+  "uses": 4,
+  "meant": 4
+ },
+ "operere med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "oppgi i": {
+  "uses": 3,
+  "meant": 3
+ },
+ "oppmerksom på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "oppsøke av": {
+  "uses": 4,
+  "meant": 4
+ },
+ "opptatt av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "overføre til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "overlate til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "pakke i": {
+  "uses": 4,
+  "meant": 3
+ },
+ "parkere i": {
+  "uses": 6,
+  "meant": 4
+ },
+ "passe på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "peke på": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to point out; to point to"
+ },
+ "peke ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "plage av": {
+  "uses": 4,
+  "meant": 4
+ },
+ "plassere i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "plukke opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "prate om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "prege av": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to be marked by; to characterize"
+ },
+ "presentere seg": {
+  "uses": 2,
+  "meant": 2
+ },
+ "produsere i": {
+  "uses": 5,
+  "meant": 5
+ },
+ "prøve på": {
+  "uses": 3,
+  "meant": 1,
+  "definition": "to try; to attempt; to try on (clothing)"
+ },
+ "pusse opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "pynte i": {
+  "uses": 4,
+  "meant": 4
+ },
+ "på banen": {
+  "uses": 6,
+  "meant": 2
+ },
+ "på byen": {
+  "uses": 3,
+  "meant": 3
+ },
+ "på egen hånd": {
+  "uses": 4,
+  "meant": 4
+ },
+ "på en gang": {
+  "uses": 4,
+  "meant": 4
+ },
+ "på en måte": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på ferde": {
+  "uses": 3,
+  "meant": 3
+ },
+ "på forhånd": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på grunn av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på grunnlag av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på gulvet": {
+  "uses": 6,
+  "meant": 0
+ },
+ "på ingen måte": {
+  "uses": 3,
+  "meant": 3
+ },
+ "på jakt etter": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på kort sikt": {
+  "uses": 4,
+  "meant": 4
+ },
+ "på land": {
+  "uses": 6,
+  "meant": 5
+ },
+ "på lang sikt": {
+  "uses": 5,
+  "meant": 5
+ },
+ "på langt nær": {
+  "uses": 2,
+  "meant": 2
+ },
+ "på linje med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "på ny": {
+  "uses": 4,
+  "meant": 0
+ },
+ "på nytt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på rad": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på sikt": {
+  "uses": 5,
+  "meant": 5
+ },
+ "på skift": {
+  "uses": 2,
+  "meant": 2
+ },
+ "på tide": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på to": {
+  "uses": 6,
+  "meant": 0
+ },
+ "på toppen": {
+  "uses": 6,
+  "meant": 3
+ },
+ "på tross av": {
+  "uses": 5,
+  "meant": 5
+ },
+ "på tvers": {
+  "uses": 5,
+  "meant": 5
+ },
+ "på vegne av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på vei": {
+  "uses": 6,
+  "meant": 6
+ },
+ "på vippen": {
+  "uses": 4,
+  "meant": 4
+ },
+ "pågripe i": {
+  "uses": 6,
+  "meant": 0
+ },
+ "påvirke av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "re opp": {
+  "uses": 5,
+  "meant": 5
+ },
+ "reagere på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "redd for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "referere til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "reflektere over": {
+  "uses": 5,
+  "meant": 5
+ },
+ "regne med": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to expect; to count on; to include"
+ },
+ "regulere i": {
+  "uses": 4,
+  "meant": 2
+ },
+ "reise seg": {
+  "uses": 2,
+  "meant": 2
+ },
+ "relatere til": {
+  "uses": 3,
+  "meant": 3
+ },
+ "resultere i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "rett og slett": {
+  "uses": 6,
+  "meant": 6
+ },
+ "rette mot": {
+  "uses": 6,
+  "meant": 6
+ },
+ "riste på hodet": {
+  "uses": 5,
+  "meant": 5
+ },
+ "rope på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ruste opp": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to upgrade; to strengthen; to rearm"
+ },
+ "rykke ut": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to turn out (police, fire service); to be relegated"
+ },
+ "råde i": {
+  "uses": 3,
+  "meant": 1
+ },
+ "samarbeide med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "samarbeide om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "samle seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "sammenligne med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sammenlikne med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "satse på": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to focus on; to invest in; to go for; to bet on"
+ },
+ "se bort fra": {
+  "uses": 4,
+  "meant": 4
+ },
+ "se for seg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "se ned på": {
+  "uses": 4,
+  "meant": 1
+ },
+ "se opp": {
+  "uses": 3,
+  "meant": 1
+ },
+ "se på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "se ut": {
+  "uses": 6,
+  "meant": 5
+ },
+ "se ut som": {
+  "uses": 6,
+  "meant": 6
+ },
+ "se ut til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "se … i øynene": {
+  "uses": 4,
+  "meant": 3,
+  "definition": "to look (someone) in the eye; to face up to"
+ },
+ "seg imellom": {
+  "uses": 3,
+  "meant": 3
+ },
+ "selge ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "selv om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sende til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "sette av": {
+  "uses": 3,
+  "meant": 1
+ },
+ "sette i": {
+  "uses": 6,
+  "meant": 3
+ },
+ "sette i verk": {
+  "uses": 4,
+  "meant": 4
+ },
+ "sette ned": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to sit down (sette seg ned); to reduce, lower; to appoint"
+ },
+ "sette opp": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "to set up; to put up; to stage"
+ },
+ "sette pris på": {
+  "uses": 5,
+  "meant": 5
+ },
+ "sette seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "sette ut": {
+  "uses": 4,
+  "meant": 2
+ },
+ "si opp": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to lay off, dismiss; to cancel, terminate; to resign"
+ },
+ "side om side": {
+  "uses": 4,
+  "meant": 4
+ },
+ "skeptisk til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "skille fra": {
+  "uses": 6,
+  "meant": 6
+ },
+ "skille mellom": {
+  "uses": 6,
+  "meant": 2
+ },
+ "skjelle ut": {
+  "uses": 3,
+  "meant": 3
+ },
+ "skrive av": {
+  "uses": 6,
+  "meant": 0
+ },
+ "skrive om": {
+  "uses": 2,
+  "meant": 2,
+  "definition": "to write about; to rewrite"
+ },
+ "skrive på": {
+  "uses": 4,
+  "meant": 0
+ },
+ "skrive ut": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to prescribe; to print out; to discharge (from hospital); to levy (a tax)"
+ },
+ "skryte av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "skulle til": {
+  "uses": 6,
+  "meant": 4
+ },
+ "slappe av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "slette fra": {
+  "uses": 3,
+  "meant": 3
+ },
+ "slik som": {
+  "uses": 6,
+  "meant": 6
+ },
+ "slite med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "slå ned": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to suppress, put down; to knock down; to crack down (on, with på)"
+ },
+ "slå ned på": {
+  "uses": 2,
+  "meant": 2
+ },
+ "slå til": {
+  "uses": 3,
+  "meant": 3
+ },
+ "slå ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "snakke om": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to talk about; speaking of"
+ },
+ "snakke til": {
+  "uses": 2,
+  "meant": 2
+ },
+ "som før": {
+  "uses": 6,
+  "meant": 4
+ },
+ "som går": {
+  "uses": 6,
+  "meant": 1
+ },
+ "som helhet": {
+  "uses": 4,
+  "meant": 4
+ },
+ "som helst": {
+  "uses": 6,
+  "meant": 6
+ },
+ "som kjent": {
+  "uses": 6,
+  "meant": 6
+ },
+ "som oftest": {
+  "uses": 3,
+  "meant": 3
+ },
+ "som regel": {
+  "uses": 6,
+  "meant": 6
+ },
+ "som sagt": {
+  "uses": 6,
+  "meant": 4
+ },
+ "som så": {
+  "uses": 6,
+  "meant": 0
+ },
+ "sovne med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "spille en rolle": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to play a part; to matter"
+ },
+ "spille på": {
+  "uses": 6,
+  "meant": 5
+ },
+ "spise opp": {
+  "uses": 3,
+  "meant": 3
+ },
+ "spørre om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "starte opp": {
+  "uses": 3,
+  "meant": 3
+ },
+ "stemme for": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to vote for; to be in favour of"
+ },
+ "stemme mot": {
+  "uses": 3,
+  "meant": 2,
+  "definition": "to vote against"
+ },
+ "stenge i": {
+  "uses": 3,
+  "meant": 0
+ },
+ "stikke av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "stille seg": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to place oneself; to take a stand; to ask oneself"
+ },
+ "stimulere til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "stirre på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "stole på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "strekke seg": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to make an effort; to reach for; to extend; to stretch"
+ },
+ "stå for": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to stand for; to be in charge of; to be responsible for"
+ },
+ "stå fram som": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to come out as; to appear as; to come across as"
+ },
+ "stå i": {
+  "uses": 6,
+  "meant": 0
+ },
+ "stå opp": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to get up (out of bed); to rise; to stand up for (with for)"
+ },
+ "stå på": {
+  "uses": 6,
+  "meant": 3,
+  "definition": "to be on (written or listed); to keep at it; to go on"
+ },
+ "stå på spill": {
+  "uses": 4,
+  "meant": 4
+ },
+ "stå til å": {
+  "uses": 3,
+  "meant": 3
+ },
+ "supplere med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "sveve over": {
+  "uses": 4,
+  "meant": 4
+ },
+ "så godt som": {
+  "uses": 3,
+  "meant": 1
+ },
+ "så langt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "så mye som": {
+  "uses": 4,
+  "meant": 2,
+  "definition": "as much as; even, so much as"
+ },
+ "så snart som": {
+  "uses": 3,
+  "meant": 3
+ },
+ "så snart som mulig": {
+  "uses": 3,
+  "meant": 3
+ },
+ "så som": {
+  "uses": 4,
+  "meant": 2
+ },
+ "så vel som": {
+  "uses": 4,
+  "meant": 4
+ },
+ "så å si": {
+  "uses": 3,
+  "meant": 3
+ },
+ "sørge for": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to make sure; to see to it; to provide; to take care of"
+ },
+ "ta av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta av seg": {
+  "uses": 6,
+  "meant": 5,
+  "definition": "to take off (clothes, a ring); to undress"
+ },
+ "ta for seg": {
+  "uses": 2,
+  "meant": 2,
+  "definition": "to deal with; to cover; to help oneself"
+ },
+ "ta hensyn til": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ta høyde for": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ta i": {
+  "uses": 6,
+  "meant": 2,
+  "definition": "to overdo it, go overboard; to make an effort"
+ },
+ "ta i bruk": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta kontakt med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ta livet av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta med": {
+  "uses": 6,
+  "meant": 5
+ },
+ "ta opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta på": {
+  "uses": 4,
+  "meant": 2,
+  "definition": "to touch; to put on; to take its toll on"
+ },
+ "ta på alvor": {
+  "uses": 3,
+  "meant": 3
+ },
+ "ta på seg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta seg": {
+  "uses": 5,
+  "meant": 0
+ },
+ "ta seg inn": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta slutt": {
+  "uses": 2,
+  "meant": 2
+ },
+ "ta stilling til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta ut": {
+  "uses": 6,
+  "meant": 6
+ },
+ "ta vare på": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to take care of, look after; to keep, preserve"
+ },
+ "takke for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "takke for seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "takket være": {
+  "uses": 4,
+  "meant": 4
+ },
+ "tale for": {
+  "uses": 3,
+  "meant": 3
+ },
+ "telle opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tenke over": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tenke seg om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "til bords": {
+  "uses": 5,
+  "meant": 5
+ },
+ "til dels": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til døde": {
+  "uses": 3,
+  "meant": 3
+ },
+ "til enhver tid": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til fordel for": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "in favour of; for the benefit of"
+ },
+ "til fots": {
+  "uses": 2,
+  "meant": 2
+ },
+ "til fulle": {
+  "uses": 3,
+  "meant": 3
+ },
+ "til gjengjeld": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til høyre": {
+  "uses": 4,
+  "meant": 4
+ },
+ "til nå": {
+  "uses": 6,
+  "meant": 5
+ },
+ "til nød": {
+  "uses": 4,
+  "meant": 4
+ },
+ "til randen": {
+  "uses": 2,
+  "meant": 2
+ },
+ "til salgs": {
+  "uses": 5,
+  "meant": 5
+ },
+ "til sammen": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til slutt": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til stede": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til tider": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til topps": {
+  "uses": 5,
+  "meant": 5
+ },
+ "til tross": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "despite (as in 'X til tross'); nevertheless"
+ },
+ "til tross for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "til vanlig": {
+  "uses": 3,
+  "meant": 2
+ },
+ "tillate seg": {
+  "uses": 5,
+  "meant": 5,
+  "definition": "to allow oneself; to afford to; to take the liberty of"
+ },
+ "tilpasse seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "tiltale for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "tjene på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "tjene som": {
+  "uses": 4,
+  "meant": 4
+ },
+ "tre i": {
+  "uses": 4,
+  "meant": 0
+ },
+ "trekke på skuldrene": {
+  "uses": 3,
+  "meant": 3
+ },
+ "trekke seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "trekke ut": {
+  "uses": 3,
+  "meant": 0
+ },
+ "trykke på": {
+  "uses": 3,
+  "meant": 2,
+  "definition": "to press (a button); to make itself felt"
+ },
+ "trå på": {
+  "uses": 6,
+  "meant": 0
+ },
+ "tråkke på": {
+  "uses": 4,
+  "meant": 4
+ },
+ "tvert om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "tviholde på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "tvile på": {
+  "uses": 5,
+  "meant": 4
+ },
+ "ty til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "uavhengig av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "uheldig for": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "unfortunate for; bad for; unlucky for"
+ },
+ "under forutsetning av": {
+  "uses": 3,
+  "meant": 3
+ },
+ "utfolde seg": {
+  "uses": 3,
+  "meant": 3
+ },
+ "utforme på": {
+  "uses": 3,
+  "meant": 0
+ },
+ "utkomme i": {
+  "uses": 2,
+  "meant": 2
+ },
+ "utnevne til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "utsette for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "utstyre med": {
+  "uses": 5,
+  "meant": 5
+ },
+ "uttale seg": {
+  "uses": 6,
+  "meant": 6
+ },
+ "uttrykke seg": {
+  "uses": 4,
+  "meant": 4
+ },
+ "utvikle seg": {
+  "uses": 5,
+  "meant": 5
+ },
+ "vant til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "vare i": {
+  "uses": 6,
+  "meant": 0
+ },
+ "veksle mellom": {
+  "uses": 3,
+  "meant": 3
+ },
+ "vel og bra": {
+  "uses": 3,
+  "meant": 3
+ },
+ "vel vitende om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "vente på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "verne om": {
+  "uses": 5,
+  "meant": 5
+ },
+ "vise seg": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to turn out; to appear; to show off"
+ },
+ "vise til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "vitne om": {
+  "uses": 3,
+  "meant": 3
+ },
+ "vokse opp": {
+  "uses": 6,
+  "meant": 6
+ },
+ "våkne i": {
+  "uses": 3,
+  "meant": 3
+ },
+ "vær så snill": {
+  "uses": 5,
+  "meant": 5
+ },
+ "være ansvarlig for": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være avhengig av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være det samme": {
+  "uses": 3,
+  "meant": 1
+ },
+ "være enig i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være forsiktig med": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være glad i": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være i kontakt med": {
+  "uses": 4,
+  "meant": 4
+ },
+ "være i stand til": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være inne på": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være interessert i": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være klar over": {
+  "uses": 5,
+  "meant": 5
+ },
+ "være lei av": {
+  "uses": 5,
+  "meant": 5
+ },
+ "være lei for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "være med": {
+  "uses": 6,
+  "meant": 6,
+  "definition": "to take part; to be included; to come along"
+ },
+ "være med på": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være mot": {
+  "uses": 4,
+  "meant": 2
+ },
+ "være opptatt av": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være på": {
+  "uses": 6,
+  "meant": 1
+ },
+ "være redd for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være sammen med": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være seg bevisst": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være seg selv": {
+  "uses": 3,
+  "meant": 3
+ },
+ "være snakk om": {
+  "uses": 6,
+  "meant": 6
+ },
+ "være til": {
+  "uses": 6,
+  "meant": 1
+ },
+ "være ute etter": {
+  "uses": 3,
+  "meant": 3
+ },
+ "å gå på": {
+  "uses": 5,
+  "meant": 3
+ },
+ "åpne for": {
+  "uses": 6,
+  "meant": 6
+ },
+ "åpne seg": {
+  "uses": 3,
+  "meant": 3
+ }
+}

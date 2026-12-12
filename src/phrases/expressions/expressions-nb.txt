@@ -63,8 +63,8 @@ alt og ingenting	all sorts of things
 alt som kan krype og gå	every living soul
 alt til faget henhørende	everything one needs for the job
 ane fred og ingen fare	to be completely unsuspecting
-anføre av #	to cite from; to quote from
-anføre av *	to cite from; to quote from
+anføre av #	^ to cite from; to quote from
+anføre av *	^ to cite from; to quote from
 angi verdien av #	to state the value of
 angi verdien av *	to state the value of
 angre på #	to regret
@@ -77,8 +77,8 @@ anlegge sak mot #	to take legal action against; to sue
 anmasse seg	to assume; to force oneself on
 anmelde * for ærekrenkelse	to report someone for defamation
 anmelde * til politiet	to report someone to the police
-ansatt i #	employed by; employed at
-ansatt i *	employed by; employed at
+ansatt i #	employed by; employed at; employees of
+ansatt i *	employed by; employed at; employees of
 anse * for passende	to consider something appropriate
 ansikt til ansikt	face to face
 anskaffe seg	to acquire; to buy oneself
@@ -88,8 +88,8 @@ anstrenge seg	to make an effort; to try hard
 anstå seg	to befit; to be fitting
 ansvarlig for #	responsible for
 ansvarlig for *	responsible for
-ape med #	to ape; to mimic
-ape med *	to ape; to mimic
+ape med #	to mock; to trifle with
+ape med *	to mock; to trifle with
 appellere til #	to appeal to
 appellere til *	to appeal to
 arbeid i linje	line work; production work
@@ -131,7 +131,7 @@ av og til	now and then
 av prinsipp	on principle
 av rang	of distinction; among the very best
 av samme ulla	of the same dubious kind; tarred with the same brush
-av seg selv	by itself; on its own
+av seg selv	^ by itself; on its own
 av skade blir en klok	once bitten, twice shy
 av syne	out of sight
 av verste skuffe	of the worst kind; utterly bad
@@ -349,7 +349,7 @@ bla i #	to leaf through
 bla i *	to leaf through
 bla opp	to fork out; to pay up
 blakk som en kirkerotte	as poor as a church mouse
-blande seg	to mix; to blend
+blande seg	to interfere, meddle (with inn/bort i); to mix, blend
 blande seg bort i #	to meddle in; to interfere in
 blande seg borti	to meddle; to interfere
 blande seg inn	to interfere; to get involved
@@ -723,8 +723,8 @@ delje til #	to hit hard; to wallop
 delje til *	to hit hard; to wallop
 delta i #	to take part in
 delta i *	to take part in
-demme ned	to flood an area by damming
-demme opp	to dam up; to hold back; to check
+demme ned	^ to flood an area by damming
+demme opp	^ to dam up; to hold back; to check
 dempe seg	to tone it down; to calm down
 den anglikanske kirke	the Anglican Church; the Church of England
 den apostoliske trosbekjennelse	the Apostles' Creed
@@ -861,7 +861,7 @@ det tapte paradis	paradise lost
 det tredje rike	the Third Reich
 det var saker	that was something special
 det vegetative nervesystemet	the autonomic nervous system
-det vil si	that is to say; in other words
+det vil si	that is to say; in other words; (what) it means
 det våte element	water; the sea
 det være seg	whether
 det ytre øret	the outer ear
@@ -913,11 +913,11 @@ dra seg til #	to come to a head; to build up
 dra sin kos	to go on one's way
 dra sitt siste sukk	to breathe one's last
 dra stigen opp etter seg	to pull up the ladder behind one
-dra til #	to tighten; to hit
-dra til *	to tighten; to hit
+dra til #	^ to launch into; to hit hard; to tighten
+dra til *	^ to launch into; to hit hard; to tighten
 dra til helvete	go to hell!
 dra til sjøs	to go to sea
-dra ut	to drag out; to take a long time
+dra ut	to go out; to set off; to drag out
 dra ut tiden	to play for time; to drag things out
 dra veksler på #	to draw on; to rely on
 dreie hodet rundt på en	to turn someone's head
@@ -1067,7 +1067,7 @@ en bløt berøring	a soft touch
 en bløt vits	a "wet" joke
 en bred vifte av #	a wide range of
 en bred vifte av *	a wide range of
-en del	quite a lot; a fair amount
+en del	^ some; a number of; quite a lot
 en del av kaka	a piece of the pie; a share of the profits
 en drakt pryl	a beating; a thrashing
 en dråpe i havet	a drop in the ocean
@@ -1336,8 +1336,8 @@ fase ut	to phase out
 fast i fisken	steady; firm under pressure
 fast telefon	fixed phone
 fat med olje	barrel of oil
-fatte av #	to understand; to grasp
-fatte av *	to understand; to grasp
+fatte av #	^ to understand; to grasp
+fatte av *	^ to understand; to grasp
 fatte godhet for #	to take a liking to
 fatte godhet for *	to take a liking to
 fatte om #	to grasp; to cling to
@@ -1391,8 +1391,8 @@ finne hugnad i #	to take pleasure in
 finne hugnad i *	to take pleasure in
 finne nåde for noens øyne	to find favour in someone's eyes
 finne opp	to invent, devise
-finne på	to do; to spend time doing; to come up with, make up, conceive, dream up
-finne på #	to come up with; to make up
+finne på	to come up with; to think of doing; to make up
+finne på #	to come up with; to think of doing; to make up
 finne seg i	to put up with
 finne seg i #	to put up with
 finne seg i * uten innvendinger	to accept without objection
@@ -1501,7 +1501,7 @@ for hånden	at hand; available
 for inngående	inbound; on the way in
 for kuriositetens skyld	for curiosity's sake
 for langt bak	too far back / behind
-for lenge	for long, too long
+for lenge	too long; for long
 for lenge siden	a long time ago
 for lukkede dører	behind closed doors
 for mye av det gode	too much of a good thing
@@ -1513,14 +1513,14 @@ for nylig	recently
 for nærværende	at present
 for og akter	fore and aft
 for ordens skyld	for the record; for form's sake
-for seg selv	alone; on one's own; apart
+for seg selv	^ alone; on one's own; apart
 for sikkerhets skyld	to be on the safe side
 for sin part	for one's part
 for sitt bare liv	for dear life
 for skams skyld	for appearance's sake
 for størstedelen	for the most part; mostly
 for syns skyld	for the sake of appearances; for show
-for så vidt	insofar as, to the extent that
+for så vidt	in a way; as far as that goes; insofar as
 for takkel og tau	under bare poles
 for tid og evighet	for all eternity
 for tiden	at present; these days
@@ -1530,7 +1530,7 @@ for å si det med #	to quote
 for åpen mikrofon	in front of a live microphone
 for åpen scene	in full view; with the curtain up
 for åpne dører	open to the public
-for øvrig	besides, for that matter, incidentally, furthermore, moreover, in addition, otherwise
+for øvrig	incidentally, by the way; otherwise, in general; besides
 for øyeblikket	at the moment
 forandre seg	to change
 forankre i #	to be rooted in; to anchor in
@@ -1587,10 +1587,10 @@ forhandle med #	to negotiate with
 forhandle med *	to negotiate with
 forhaste seg	to act rashly; to be too hasty
 forherde seg	to harden one's heart
-forholde seg	to behave; to be the case
+forholde seg	to deal with, relate to (with til); to behave; to be the case
 forholde seg til #	to deal with; to relate to
-forholde til #	to compare to
-forholde til *	to compare to
+forholde til #	^ to relate to; to deal with; to compare to
+forholde til *	^ to relate to; to deal with; to compare to
 forhyre seg	to sign on as a sailor
 forhør av tredje grad	the third degree
 forhøre seg	to inquire; to ask around
@@ -1611,8 +1611,8 @@ forløfte seg	to strain oneself lifting; to take on too much
 forløpe seg	to get carried away; to go too far
 formaste seg	to presume; to dare
 forme * i voks	to mould in wax
-forme av #	to shape out of
-forme av *	to shape out of
+forme av #	^ to shape out of
+forme av *	^ to shape out of
 forme om #	to reshape; to transform
 forme seg	to take shape
 formere seg	to reproduce; to multiply
@@ -1910,7 +1910,7 @@ få ry på seg	to get a reputation
 få ræva i gir	to get one's arse in gear
 få seg et nyp	to get laid
 få sin bekomst	to get one's comeuppance
-få sitt	to get what one deserves
+få sitt	^ to get what one deserves
 få sitt pass påskrevet	to get a real dressing-down
 få skikk på #	to sort out; to get into shape
 få skikk på *	to sort out; to get into shape
@@ -1956,8 +1956,8 @@ fæle for #	to be afraid of
 fæle for *	to be afraid of
 fôre opp	to raise; to rear
 fø opp	to raise; to bring up
-føde i #	to give birth in
-føde i *	to give birth in
+føde i #	to be born in; to give birth in
+føde i *	to be born in; to give birth in
 føkk deg	fuck you
 føkke opp	to fuck up, mess up, ruin
 føle * på pulsen	to sound someone out
@@ -2011,7 +2011,7 @@ følge * til graven	to attend someone's funeral
 følge av seg selv	to go without saying
 følge en til graven	to attend someone's funeral
 følge i noens fotspor	to follow in someone's footsteps
-følge med #	to keep up with; to pay attention to
+følge med #	to come with, be included; to pay attention; to keep up with
 følge med i tiden	to keep up with the times
 følge opp	to follow up
 følge på #	to follow; to keep going
@@ -2146,7 +2146,7 @@ gi stemme til #	to give a voice to; to voice
 gi støtet til #	to trigger; to prompt
 gi søtten i #	to not care about
 gi til kjenne	to make known
-gi ut	to give out; to publish
+gi ut	to publish; to give out
 gid fanden hadde ham	may the Devil take him
 gift med jobben	married to the job
 gifte med #	to marry
@@ -2295,8 +2295,8 @@ gjøre regning med #	to count on; to expect
 gjøre rett og skjell	to pull one's weight; to do one's job
 gjøre reverens for #	to bow to; to pay homage to
 gjøre reverens for *	to bow to; to pay homage to
-gjøre seg	to look good; to come into its own
-gjøre seg *	to hurt oneself
+gjøre seg	to make oneself (liked, understood etc.); to look good
+gjøre seg *	to make oneself (liked, understood etc.); to look good
 gjøre seg bort	to make a fool of oneself; to do badly
 gjøre seg flid med #	to take great pains with
 gjøre seg fore med #	to take pains with
@@ -2321,7 +2321,7 @@ gjøre seg til latter	to make a laughing stock of oneself
 gjøre seg umake med #	to take trouble over; to make an effort
 gjøre seg umulig	to make oneself impossible; to ruin one's reputation
 gjøre sin borgerplikt	to do one's civic duty; to vote
-gjøre sitt	to do one's bit
+gjøre sitt	^ to do one's bit
 gjøre sitt fornødne	to relieve oneself
 gjøre skam på #	to shame; to disgrace; to prove wrong
 gjøre skjell for seg	to pull one's weight
@@ -2348,7 +2348,7 @@ glad som en lerke	as happy as a lark
 glatt som en barnerumpe	as smooth as a baby's bottom
 glatt som en ål	as slippery as an eel
 glatte over #	to smooth over; to play down
-glede seg	to look forward to; to be glad
+glede seg	to be glad; to enjoy; to look forward to
 glede seg for tidlig	to count one's chickens before they're hatched
 glede seg stort til #	to look forward very much to
 glede seg stort til *	to look forward very much to
@@ -2397,8 +2397,8 @@ gratulere med *	to congratulate on
 gratulerer med dagen	happy birthday; a greeting wishing someone well on their birthday
 grave djupt i lomma	to dig deep into one's pocket; to pay a lot
 grave dypt i pungen	to dig deep into one's pocket; to pay a lot
-grave i #	to dig into; to probe
-grave i *	to dig into; to probe
+grave i #	^ to dig into; to probe
+grave i *	^ to dig into; to probe
 grave ned	to bury
 grave opp	to dig up
 grave seg ned	to dig oneself in; to bury oneself in something
@@ -2478,7 +2478,7 @@ gå * i blodet	to get into someone's blood
 gå * i næringen	to compete with someone
 gå * på klingen	to press someone hard
 gå * til hånde	to help someone
-gå av #	to go off; to break; to retire; to resign
+gå av #	to resign; to step down; to go off
 gå av bruk	to fall out of use
 gå av hengslene	to go to pieces; to come unhinged
 gå av med seieren	to win; to come out on top
@@ -2502,7 +2502,7 @@ gå for seg	to happen; to go on
 gå for vidt	to go too far
 gå forbi #	to pass; to pass over
 gå forbi *	to pass; to pass over
-gå fra #	to depart from; to abandon
+gå fra #	^ to depart from; to abandon
 gå fra borde	to go ashore; to step down
 gå fra dør til dør	to go from door to door
 gå fra forstanden	to go out of one's mind
@@ -2587,7 +2587,7 @@ gå klar av #	to steer clear of
 gå konkurs	go bankrupt
 gå løs på #	to attack; to tackle; to set about
 gå mann av huse	to turn out to a man
-gå med #	to be used up; to die
+gå med #	to wear; to go along; to be used up; to die
 gå med barn	to be pregnant
 gå med i dragsuget	to get dragged into; to be swept along
 gå med nesa i en klut	to be heartbroken or ashamed; to have a streaming cold
@@ -2718,7 +2718,7 @@ gå tretten på dusinet av #	to be quite ordinary; to be run of the mill
 gå trill rundt for #	to be completely confused; to lose one's head
 gå troll i ord	to come true
 gå under navn av #	to go by the name of
-gå ut	to expire; to go out
+gå ut	to go out; to go public (with); to expire
 gå ut av sitt gode skinn	to lose one's temper; to fly off the handle
 gå ut av tiden	to die
 gå ut fra #	to assume; to take as a starting point
@@ -2730,7 +2730,7 @@ gå ut på #	to be about; to amount to
 gå ut på dato	to pass its sell-by date; to become outdated
 gård og grunn	house and home; everything one owns
 gønne på #	to give it everything; to go all out
-ha * for seg	to make sense; to have something going for it
+ha * for seg	^ to make sense; to have something going for it
 ha * for seg selv	to have to oneself; to keep apart
 ha * i beredskap	to have ready; to have in reserve
 ha * i forvaring	to keep in safekeeping
@@ -2755,7 +2755,7 @@ ha * å henge fingrene i #	to have something to keep one's hands busy
 ha * å leve av #	to have something to live on
 ha * å leve for #	to have something to live for
 ha * å rusle med #	to have something to potter about with
-ha * å si	to matter; to make a difference
+ha * å si	^ to matter; to make a difference
 ha * å sjefe over #	to have someone to boss around
 ha * å stille opp med #	to have something to offer
 ha adresse til #	to be aimed at
@@ -2772,7 +2772,7 @@ ha avsmak på *	to have a distaste for
 ha beina på jorda	to have both feet on the ground
 ha bolle i ovnen	to be pregnant
 ha bruk for #	to need; to have use for
-ha det	goodbye; bye
+ha det	to be doing (well, badly); to have (fun); bye (ha det!)
 ha det fint	to have a good time, enjoy oneself; to be comfortable or experience pleasant circumstances
 ha det godt	to be well, be doing well; to be comfortable or in pleasant circumstances
 ha det i kjeften	to be all talk
@@ -2956,7 +2956,7 @@ ha tillit til #	to trust; to have confidence in
 ha tillit til *	to trust; to have confidence in
 ha tungt for det	to be slow to learn
 ha utspilt sin rolle	to have had its day; to have played its part
-ha vondt av #	to feel sorry for
+ha vondt av #	to suffer from (doing); to feel sorry for
 ha vondt for #	to have trouble with
 ha vært ute en vinterdag før	to have been around; to know a thing or two
 ha vært ute en vinternatt før	to have been around; to know a thing or two
@@ -3032,7 +3032,7 @@ helle malurt i begeret	to spoil someone's pleasure
 helle mot #	to lean towards; to tend towards
 helle olje på ilden	to add fuel to the fire
 helle olje på opprørt hav	to pour oil on troubled waters
-helle til #	to lean towards; to tend towards
+helle til #	^ to lean towards; to tend towards
 helse av jern	an iron constitution
 helt og holdent	completely; entirely
 helt på jordet	completely lost; quite clueless
@@ -3199,12 +3199,12 @@ holde liv i #	to keep alive
 holde liv i *	to keep alive
 holde løyer med #	to make fun of
 holde løyer med *	to make fun of
-holde med #	to side with; to support; to agree with
-holde med *	to side with; to support; to agree with
+holde med #	^ to side with; to support; to agree with
+holde med *	^ to side with; to support; to agree with
 holde opp	to stop
 holde oppgjør med #	to settle accounts with
 holde oppgjør med *	to settle accounts with
-holde på #	to keep at; to be about to; to hold on to
+holde på #	to almost (do something); to be busy doing; to hold on to
 holde på avstand	to keep at a distance
 holde på med #	to be busy with; to be working on
 holde på pinebenken	to keep on the rack
@@ -3252,7 +3252,7 @@ hoppe i taket	to jump for joy
 hoppe inn i #	to step in; to take over
 hoppe ned fra gjerdet	to come down off the fence
 hoppe over #	to skip; to leave out
-hoppe på #	to jump at
+hoppe på #	^ to jump at
 hornet på veggen	the old guard; the voice of the old ways
 hoste opp	to come up with; to cough up
 hovmod står for fall	pride goes before a fall
@@ -3274,7 +3274,7 @@ huske * fra skoletiden	to remember someone from school
 hute seg	to clear off
 hutle seg	to struggle along
 hva i granskauen	what on earth
-hva skjer	what's up
+hva skjer	^ what happens; what's going on; what's up
 hvem som helst	anyone; anybody
 hver en	each one; everyone
 hver eneste dag	every single day
@@ -3299,7 +3299,7 @@ hviske og tiske	to whisper behind someone's back
 hvit som et laken	white as a sheet
 hvor i granskauen	where on earth
 hvor som helst	anywhere
-hvordan det	why; asked after a question to enquire about the intention of the question
+hvordan det	^ why; asked after a question to enquire about the intention of the question
 hvordan i granskauen	how on earth
 hygge for #	to look after; to make things nice for
 hygge for *	to look after; to make things nice for
@@ -3356,7 +3356,7 @@ i all vennskapelighet	in all friendliness; with the best of intentions
 i all verdens rike	on earth; in the world
 i alle dager	good heavens; well I never
 i alle deler	in every respect
-i alle fall	in any case, at any rate, anyhow, at least
+i alle fall	at least; in any case, anyway
 i alle himmelretninger	in all directions; everywhere
 i alle måter	in every way
 i alle retninger	in all directions
@@ -3552,7 +3552,7 @@ i kraft av #	by virtue of; on the authority of
 i kristen tid	in Christian times
 i kulissene	behind the scenes
 i kveld	this evening; tonight (before midnight)
-i land	ashore
+i land	^ ashore
 i landsmålestokk	on a national scale
 i landssammenheng	nationally; on a national scale
 i lange baner	in great quantities
@@ -3564,8 +3564,8 @@ i lengre tid	for quite some time
 i lengste laget	rather too long
 i levende live	alive; in real life
 i like måte	the same to you; likewise
-i likhet med	in common with
-i likhet med #	like; just as
+i likhet med	like; just as; in common with
+i likhet med #	like; just as; in common with
 i live	alive; active
 i lodd	vertical; plumb
 i lovlig ærend	on official business; with honest intentions
@@ -3660,7 +3660,7 @@ i samme rennet	at the same time
 i samme slengen	at the same time
 i samme åndedrag	in the same breath
 i samme øyeblikk	at the same moment
-i sammenheng med	in conjunction with
+i sammenheng med	in connection with; in conjunction with
 i sammenligning med #	compared with; in comparison with
 i samråd med #	in consultation with
 i seg selv	in itself; as such
@@ -3792,8 +3792,8 @@ i øst og vest	in all directions; everywhere
 i øyeblikket	at the moment; right now
 identisk med #	identical to
 identisk med *	identical to
-igangsette i #	to start; to set going
-igangsette i *	to start; to set going
+igangsette i #	^ to start; to set going
+igangsette i *	^ to start; to set going
 igjen og igjen	again and again
 ikke * for øyet	not much to look at
 ikke * lenger	no longer, not anymore
@@ -3907,7 +3907,7 @@ ikke rar	not much good; poor
 ikke rekke til knærne	to be nowhere near as good as
 ikke rett navla	not quite right in the head
 ikke ri den dagen en saler	to be slow on the uptake
-ikke sant	right?, isn't it so?
+ikke sant	^ right?, isn't it so?
 ikke se hånden foran seg	to not see one's hand in front of one's face
 ikke se lenger enn nesa rekker	to not see further than one's nose
 ikke se skogen for bare trær	to not see the wood for the trees
@@ -3990,7 +3990,7 @@ inn i folden	into the fold
 inn i granskauen	into the middle of nowhere; to hell
 inn i hampen	utterly; to the extreme
 inn i varmen	into the warmth; into the fold
-inn på #	towards; up to
+inn på #	^ towards; up to
 inn til #	close to; right up to
 innbille seg	to imagine; to fancy
 inne i landet	inland
@@ -4003,8 +4003,8 @@ inngå ektepakt	to make a written prenuptial agreement
 inngå ekteskap	to marry
 inngå forbund med #	to form an alliance with
 inngå forbund med *	to form an alliance with
-inngå i #	to be part of; to be included in
-inngå i *	to be part of; to be included in
+inngå i #	to enter into (cooperation, a coalition); to be part of
+inngå i *	to enter into (cooperation, a coalition); to be part of
 inngå kompaniskap med #	to go into partnership with
 inngå kompaniskap med *	to go into partnership with
 inngå med	to submit
@@ -4042,13 +4042,13 @@ innta i *	to enter in; to include in
 inntatt i #	taken with; in love with
 insistere på #	to insist on
 insistere på *	to insist on
-interessere i #	to interest in
-interessere i *	to interest in
+interessere i #	(be) interested in; to interest in
+interessere i *	(be) interested in; to interest in
 interessere seg for #	to be interested in
 intersubjektiv enighet om #	shared agreement about
 intersubjektiv enighet om *	shared agreement about
-intervjue i #	to interview on
-intervjue i *	to interview on
+intervjue i #	to interview in (a newspaper); to interview on
+intervjue i *	to interview in (a newspaper); to interview on
 intet problem	no problem
 investere i #	to invest in
 investere i *	to invest in
@@ -4141,7 +4141,7 @@ kaste på dør	to throw out; to kick out
 kaste på sjøen	to throw away; to reject
 kaste på skraphaugen	to throw on the scrap heap
 kaste på stikka	to play pitch and toss
-kaste seg	to toss and turn; to throw oneself
+kaste seg	to throw oneself (into, at, over something); to toss and turn
 kaste seg bort	to throw oneself away on the wrong person
 kaste seg for noens føtter	to throw oneself at someone's feet
 kaste seg i armene på #	to throw oneself into the arms of
@@ -4244,7 +4244,7 @@ kjøre i seg	to wolf down; to put away
 kjøre karusell med #	to run rings around
 kjøre kniven i #	to stab; to knife
 kjøre kniven i *	to stab; to knife
-kjøre opp	to clear a road; to plough; to take one's driving test
+kjøre opp	^ to clear a road; to plough; to take one's driving test
 kjøre over #	to run over; to steamroller
 kjøre seg fast	to get stuck; to get bogged down
 kjøre sitt eget løp	to go one's own way; to do one's own thing
@@ -4457,7 +4457,7 @@ komme på tapetet	to come up for discussion
 komme på tiggerstien	to be reduced to begging
 komme på vingene	to take wing; to fly
 komme rekende på en fjøl	to turn up out of nowhere
-komme seg	to recover; to get better
+komme seg	to get (somewhere); to get away; to recover
 komme seg fra #	to get out of; to wriggle out of
 komme seg i klærne	to get up and dressed
 komme seg klar av #	to get clear of; to get away from
@@ -4610,8 +4610,8 @@ kyte av #	to brag about; to boast of
 kyte av *	to brag about; to boast of
 kåre i #	to select in; to vote in
 kåre i *	to select in; to vote in
-kåre til #	to elect as; to vote
-kåre til *	to elect as; to vote
+kåre til #	to name as; to vote (the best)
+kåre til *	to name as; to vote (the best)
 kåte opp	to arouse sexually
 kåte seg	to be frisky and play around
 kåte seg opp	to become sexually aroused
@@ -4661,8 +4661,8 @@ lage vei i vellinga	to get things moving
 lakke og li	to go by steadily
 land i sikte	land in sight
 land og strand	far and wide; all over the country
-lande i #	to end up in
-lande i *	to end up in
+lande i #	^ to end up in
+lande i *	^ to end up in
 lande på #	to land on; to settle on
 lande på *	to land on; to settle on
 lange til #	to hit; to lash out at
@@ -4749,12 +4749,12 @@ legge inn et godt ord for #	to put in a good word for
 legge kortene på bordet	to put one's cards on the table; to come clean
 legge lokk på #	to put a lid on; to hush up
 legge merke til #	to notice
-legge ned	to put down; to close down; to give up; to preserve (food)
+legge ned	to close down; to put down; to put in (work, effort); to give up
 legge ned vandringsstaven	to die
 legge ned våpnene	to lay down one's arms
 legge om #	to change; to reorganize
 legge om kursen	to change course
-legge opp	to retire (from sport); to cast on (in knitting)
+legge opp	to plan; to organise; to retire (from sport)
 legge opp til #	to plan for; to pave the way for
 legge ordene i munnen på #	to put words in someone's mouth
 legge ordene i munnen på *	to put words in someone's mouth
@@ -4801,7 +4801,7 @@ legge til grunn	to take as a basis
 legge til rette	to facilitate; to arrange
 legge til side	to put aside; to save
 legge under seg	to conquer; to take control of
-legge ut	to set out; to pay for; to put out; to make available
+legge ut	to post (online); to put out; to pay in advance
 legge ut om #	to hold forth about; to explain at length
 legge ved #	to enclose; to attach
 legge veien om #	to stop off at; to go by way of
@@ -4869,9 +4869,9 @@ leve i synd	to live in sin
 leve med #	to live with; to put up with
 leve med i #	to be involved in; to share in
 leve og ånde for #	to live and breathe
-leve opp	to reach adulthood
-leve på #	to live off
-leve på *	to live off
+leve opp	to live up to (leve opp til); to reach adulthood
+leve på #	^ to live off
+leve på *	^ to live off
 leve på en vulkan	to live on the edge of a volcano
 leve på feltfot	to live as if camping; to live rough
 leve på luft og kjærlighet	to live on love alone
@@ -4888,8 +4888,8 @@ ligge for #	to come naturally to; to suit
 ligge for anker	to lie at anchor
 ligge for døden	to be dying; to be on one's deathbed
 ligge for fefot	to lie fallow; to be neglected
-ligge i #	to be implied in; to mean
-ligge i *	to be implied in; to mean
+ligge i #	to lie in; to consist in; to be implied in
+ligge i *	to lie in; to consist in; to be implied in
 ligge i kortene	to be on the cards; to be expected
 ligge i lufta	to be in the air
 ligge i ryggmargen	to be second nature
@@ -5108,10 +5108,10 @@ med et nødrop	only just; by the skin of one's teeth
 med et nødskrik	only just; by the skin of one's teeth
 med et pennestrøk	with a stroke of the pen
 med et trylleslag	as if by magic
-med ett	suddenly; all at once
+med ett	^ suddenly; all at once
 med ett bein i hver leir	with a foot in each camp
 med ett slag	suddenly; at a stroke
-med flere	and others
+med flere	^ and others
 med forbehold om #	subject to; on condition of
 med fordel	with advantage; profitably
 med forsett	intentionally; deliberately
@@ -5150,7 +5150,7 @@ med lupe	with a fine-tooth comb; very carefully
 med lut og lunnende	with everything that belongs to the property
 med lut og lunner	with everything that belongs to the property
 med løftet hode	with one's head held high
-med mer	and so on; etc.
+med mer	^ and so on; etc.
 med mindre	unless
 med mitt vitende	to my knowledge
 med nebb og klør	tooth and nail
@@ -5204,11 +5204,11 @@ meisle ut	to chisel out; to work out; to shape
 melde fra #	to report; to give notice; to let someone know
 melde opp	to enter for an exam
 melde på #	to sign up; to enrol
-melde seg	to come forward; to volunteer; to appear
+melde seg	to sign up; to come forward; to volunteer
 melde ut	to resign one's membership; to leave
 mele sin egen kake	to feather one's own nest
 mellom barken og veden	between the bark and the wood; between a rock and a hard place
-mene på #	to intend; to mean
+mene på #	^ to intend; to mean
 menge med #	to mingle, mix with
 menge med *	to mingle, mix with
 menge seg	to mix with; to associate with
@@ -5354,8 +5354,8 @@ notere seg bak øret	to make a mental note of
 null og niks	nothing at all; zilch
 nulle ut	to reset to zero
 nye opp	to renovate; to freshen up; to renew
-nyte av #	to enjoy
-nyte av *	to enjoy
+nyte av #	to benefit from (nyte godt av); to enjoy
+nyte av *	to benefit from (nyte godt av); to enjoy
 nyte godt av #	to benefit from
 nytt og bedre menneske	a new and better person
 nytte seg av #	to make use of; to use
@@ -5388,7 +5388,7 @@ offentliggjøre i *	to publish in
 ofre seg for #	to devote oneself to; to sacrifice oneself for
 og allting	and even; on top of that
 og annet	and other things
-og flere	and others
+og flere	^ and others
 og greier	and stuff; and all that
 og lignende	and the like
 og så frametter	and so on
@@ -5399,11 +5399,11 @@ olme seg	to get worked up
 om * få strakser	in a moment
 om bord	on board (on a ship or aircraft)
 om en halvtime	in half an hour
-om enn	even if
-om enn #	albeit; even if
+om enn	albeit; though; even if
+om enn #	albeit; though; even if
 om et par strakser	in a moment
 om gangen	at a time
-om hverandre	mixed up; higgledy-piggledy
+om hverandre	^ alternately; mixed up
 om kapp	in competition; racing each other
 om kull	over; upside down; in disarray
 om kvelden	in the evening
@@ -5413,7 +5413,7 @@ om så bare	if only; even if only
 om så er	if that is the case
 om to strakser	in a jiffy
 om våren	during the spring, in the springtime
-om å gjøre	important; a close call
+om å gjøre	^ important; a close call
 ombestemme seg	to change one's mind
 omdanne til #	to convert, transform, remodel to
 omdanne til *	to convert, transform, remodel to
@@ -5543,8 +5543,8 @@ passe seg for #	to beware of; to watch out for
 passere * på yttersiden	to pass someone on the outside
 peise på #	to keep at; to work away at
 peke nese av #	to thumb one's nose at
-peke på #	to point to; to point out
-peke på *	to point to; to point out
+peke på #	to point out; to point to
+peke på *	to point out; to point to
 peke seg ut	to stand out; to be singled out
 peke ut	to select; to single out
 pelle * fra hverandre	to pick apart; to take apart
@@ -5614,8 +5614,8 @@ praktisk talt	practically, virtually
 prate om #	to chat about
 prate om *	to chat about
 prate som en foss	to talk nineteen to the dozen
-prege av #	to mark; to characterize
-prege av *	to mark; to characterize
+prege av #	to be marked by; to characterize
+prege av *	to be marked by; to characterize
 preke moral for #	to moralize to; to preach at
 preke moral for *	to moralize to; to preach at
 prelle av #	to bounce off; to have no effect on
@@ -5641,7 +5641,7 @@ produsere i *	to produce in
 prosedere på #	to argue on the basis of; to plead
 prostituere seg	to prostitute oneself; to sell oneself
 prunke med #	to show off; to flaunt
-prøve på	to try on (clothing)
+prøve på	^ to try; to attempt; to try on (clothing)
 prøve seg fram	to use trial and error
 prøve seg på #	to try one's hand at; to make a pass at
 prøve seg på *	to try one's hand at; to make a pass at
@@ -5689,7 +5689,7 @@ på anstand	on approval
 på autopilot	on autopilot
 på avveier	astray; gone missing
 på bakrommet	behind closed doors
-på banen	on the scene; involved
+på banen	^ on the scene; involved
 på bar bakke	penniless; with nothing; clueless
 på bar kvist	before the leaves come out
 på beddingen	in the pipeline; in the works
@@ -5756,7 +5756,7 @@ på grunn av	because of (on account of, by reason of, for the purpose of); due t
 på grunn av #	because of; due to
 på grunnlag av	on the basis of
 på gråten	on the verge of tears
-på gulvet	on the shop floor
+på gulvet	^ on the shop floor
 på gyngende grunn	on shaky ground
 på halv tolv	at half-mast; half-closed
 på halv åtte	at half-mast; sagging
@@ -5830,7 +5830,7 @@ på noens bekostning	at someone's expense
 på noens vegne	on someone's behalf
 på null komma niks	in no time at all
 på null komma svisj	in a flash; in no time
-på ny	again; anew
+på ny	^ again; anew
 på ny frisk	afresh; with renewed strength
 på nytt	afresh, again, anew
 på nåde og unåde	unconditionally; at someone's mercy
@@ -5909,7 +5909,7 @@ på termin	on a forward basis
 på tide	about time; just in time
 på timen	immediately; within the hour
 på tjukken	pregnant; in the family way
-på to	on its hind legs
+på to	^ on its hind legs
 på tohånd	in private; just the two of them
 på tok	crazy; wrong; out of hand
 på tom mage	on an empty stomach
@@ -5965,8 +5965,8 @@ på øverste hylle	top-notch; first-rate
 på øyeblikket	at once; right away
 påberope seg	to invoke; to cite as an excuse
 pådra seg	to incur; to catch (an illness)
-pågripe i #	to catch someone in the act
-pågripe i *	to catch someone in the act
+pågripe i #	^ to catch someone in the act
+pågripe i *	^ to catch someone in the act
 påpeke * med fynd	to point out forcefully
 påta seg	to take on; to undertake
 påvirke av #	to be influenced by
@@ -6023,7 +6023,7 @@ registrere seg	to register; to sign up
 regjere med #	to rule with
 regjere med *	to rule with
 regne i hodet	to do mental arithmetic
-regne med #	to count on; to expect; to include
+regne med #	to expect; to count on; to include
 regne opp	to list; to enumerate
 regne over #	to check one's sums; to recalculate
 regne på #	to work out; to calculate
@@ -6166,7 +6166,7 @@ rusk og rask	rubbish; odds and ends
 ruske opp i #	to sort out; to shake up
 ruste fast	to become stuck or seize because of rust
 ruste ned	to disarm
-ruste opp	to rust away
+ruste opp	to upgrade; to strengthen; to rearm
 ruste seg	to prepare or equip oneself
 ruste ut	to outfit or equip
 rustet til tennene	armed to the teeth
@@ -6190,7 +6190,7 @@ rykke opp	to be promoted; to advance
 rykke opp med rota	to uproot; to eradicate
 rykke til #	to start; to flinch
 rykke tilbake til start	to go back to square one
-rykke ut	to turn out; to come out with
+rykke ut	to turn out (police, fire service); to be relegated
 rykke ut med #	to come out with; to reveal
 rynke på nesa	to turn up one's nose
 rå bot på #	to remedy; to put right
@@ -6202,8 +6202,8 @@ rå over #	to rule over
 rå seg selv	to be one's own master
 rå til #	to advise; to recommend
 råd for uråd	a way out; a solution
-råde i #	to prevail in
-råde i *	to prevail in
+råde i #	^ to prevail in
+råde i *	^ to prevail in
 rådføre seg med #	to consult
 rådlegge om #	to deliberate; to discuss
 rådlegge om *	to deliberate; to discuss
@@ -6263,14 +6263,14 @@ satirisere over #	to satirize
 satirisere over *	to satirize
 satse alt på ett kort	to put all one's eggs in one basket
 satse for fullt	to go all out
-satse på #	to bet on; to go for
-satse på *	to bet on; to go for
+satse på #	to focus on; to invest in; to go for; to bet on
+satse på *	to focus on; to invest in; to go for; to bet on
 satse på feil hest	to back the wrong horse
 satt alder	mature age
 sause til #	to mess up
 se * i hvitøyet	to look someone in the whites of the eyes
 se * i retrospektiv	to look back on
-se * i øynene	to face up to
+se * i øynene	to look (someone) in the eye; to face up to
 se * innenfor vinduet	to see from the inside
 se * på strøket	to see on the street
 se alvorlig på #	to take seriously
@@ -6299,11 +6299,11 @@ se medfølende på #	to look sympathetically at
 se medfølende på *	to look sympathetically at
 se mistenksomt på #	to look suspiciously at
 se mistenksomt på *	to look suspiciously at
-se ned på #	to look down on
-se ned på *	to look down on
+se ned på #	^ to look down on
+se ned på *	^ to look down on
 se nærmere på #	to take a closer look at
 se nærmere på *	to take a closer look at
-se opp	to look out; to watch out
+se opp	^ to look out; to watch out
 se opp til #	to look up to; to admire
 se over #	to look over; to check
 se på #	to look at; to consider
@@ -6416,7 +6416,7 @@ sette * under debatt	to put up for debate
 sette alle kluter til #	to pull out all the stops
 sette alle seil til #	to go full steam ahead; to do one's utmost
 sette alt på ett terningkast	to stake everything on one throw of the dice
-sette av #	to set aside; to save
+sette av #	^ to set aside; to save
 sette ballen i buret	to score a goal
 sette barn på #	to get pregnant
 sette barn til verden	to give birth; to have children
@@ -6462,9 +6462,9 @@ sette makt bak *	to back up with force
 sette merker etter seg	to leave one's mark
 sette munnkurv på #	to muzzle; to gag
 sette munnkurv på *	to muzzle; to gag
-sette ned	to reduce; to appoint
+sette ned	to sit down (sette seg ned); to reduce, lower; to appoint
 sette ned foten	to put one's foot down
-sette opp	to put up; to raise; to stage
+sette opp	to set up; to put up; to stage
 sette oppnavn på #	to give a nickname to
 sette oppnavn på *	to give a nickname to
 sette over #	to put on to boil; to put through
@@ -6536,7 +6536,7 @@ si fra #	to let know; to tell; to report
 si fra seg	to give up; to renounce
 si ja og amen	to agree to everything; to say amen to
 si ja og ha	to hum and haw
-si opp	to resign; to fire; to cancel
+si opp	to lay off, dismiss; to cancel, terminate; to resign
 si på #	to find fault with
 si seg lei for #	to say one is sorry for
 si seg selv	go without saying; usually expressed in 3rd person singular form
@@ -6673,8 +6673,8 @@ skildre i *	to portray in
 skille fra #	to differ from
 skille fra *	to differ from
 skille klinten fra hveten	to separate the wheat from the chaff
-skille mellom #	to distinguish between
-skille mellom *	to distinguish between
+skille mellom #	^ to distinguish between
+skille mellom *	^ to distinguish between
 skille seg	to separate; to split up; to divorce
 skille seg av med #	to get rid of; to part with
 skille seg av med *	to get rid of; to part with
@@ -6749,16 +6749,16 @@ skritte opp	to pace out
 skritte på #	to step up the pace
 skritte ut	to stride out
 skrive * på noens konto	to blame someone for
-skrive av #	to copy; to write off
-skrive av *	to copy; to write off
+skrive av #	^ to copy; to write off
+skrive av *	^ to copy; to write off
 skrive for skrivebordsskuffen	to write for the drawer
 skrive fra seg	to sign away
 skrive med sitt hjerteblod	to write with one's heart's blood
 skrive navnet sitt med gullskrift	to go down in history
 skrive ned	to write down; to write off
-skrive om #	to rewrite; to write about
+skrive om #	to write about; to rewrite
 skrive opp	to write down; to note down; to revalue
-skrive på #	to put on someone's tab; to sign
+skrive på #	^ to put on someone's tab; to sign
 skrive på for #	to sign up for
 skrive på kontoen for #	to put down to; to blame on
 skrive regning med gaffel	to overcharge; to rip off
@@ -6770,7 +6770,7 @@ skrive seg inn	to enrol; to sign up
 skrive seg inn med gullskrift	to go down in history
 skrive til #	to write to
 skrive under på #	to sign; to vouch for
-skrive ut	to print out; to prescribe; to discharge
+skrive ut	to prescribe; to print out; to discharge (from hospital); to levy (a tax)
 skru av #	to turn off; to switch off
 skru ned	to turn down
 skru opp	to turn up; to raise
@@ -6913,7 +6913,7 @@ slå knockout på #	to knock out; to beat
 slå krøll på seg	to be difficult; to make trouble
 slå lag med #	to team up with
 slå mynt på #	to cash in on; to profit from
-slå ned	to abate, to knock down
+slå ned	to suppress, put down; to knock down; to crack down (on, with på)
 slå ned i støvlene	to thrash; to beat soundly
 slå ned på #	to crack down on
 slå ned som et lyn	to come like a bolt from the blue
@@ -7005,8 +7005,8 @@ snakke foraktelig om *	to speak with contempt about
 snakke frampå om #	to hint at; to start talking about
 snakke fransk flytende	speak French fluently
 snakke innpå om #	to hint at; to mention
-snakke om #	speaking of; talking of
-snakke om *	speaking of; talking of
+snakke om #	to talk about; speaking of
+snakke om *	to talk about; speaking of
 snakke om vær og vind	to talk about this and that
 snakke over seg	to talk deliriously; to rave
 snakke pent om #	to speak well of
@@ -7120,7 +7120,7 @@ som fjetret	spellbound; transfixed
 som fot i hose	easily; straightforwardly
 som følge av #	as a result of
 som før	as before; unchanged
-som går	as they come; of the usual kind
+som går	^ as they come; of the usual kind
 som hakka møkk	loads of; in huge amounts
 som har vaska seg	first-rate; of good quality
 som helhet	as a whole
@@ -7156,7 +7156,7 @@ som skutt ut av en kanon	like a shot out of a cannon
 som sluppet ut av en sekk	suddenly and violently
 som snarest	briefly; in passing
 som snytt ut av nesa på #	the spitting image of
-som så	so big; this big
+som så	^ so big; this big
 som sådan	per se, in and of itself
 som troll av eske	like a jack-in-the-box; out of nowhere
 som verst	at its worst; at its height
@@ -7216,7 +7216,7 @@ spill for galleriet	playing to the gallery
 spille * et puss	to play a trick on
 spille * ut over sidelinja	to sideline; to put out of action
 spille ballen over til #	to leave the next move to
-spille en rolle	to matter; to play a part
+spille en rolle	to play a part; to matter
 spille et høyt spill	to play for high stakes
 spille for galleriet	to play to the gallery
 spille med #	to play a part in; to be involved in
@@ -7346,19 +7346,19 @@ stekke vingene på #	to clip someone's wings
 stelle det til #	to make a mess of things; to cause trouble
 stelle i stand	to arrange; to get ready
 stelle seg	to arrange things; to settle
-stemme for #	for; in favour of
-stemme for *	for; in favour of
+stemme for #	to vote for; to be in favour of
+stemme for *	to vote for; to be in favour of
 stemme føttene mot #	to brace one's feet against
 stemme føttene mot *	to brace one's feet against
 stemme i #	to join in; to strike up
 stemme med føttene	to vote with one's feet
-stemme mot #	against; in opposition to
-stemme mot *	against; in opposition to
+stemme mot #	to vote against
+stemme mot *	to vote against
 stemme ut	to vote out
 stemple ut	to clock out; to retire
 stenge av #	to shut off; to cordon off
-stenge i #	to shut in; to lock up
-stenge i *	to shut in; to lock up
+stenge i #	^ to shut in; to lock up
+stenge i *	^ to shut in; to lock up
 stenge ned	to shut down
 sterk kuling	fresh gale (force 8)
 sterk som en bjørn	as strong as an ox
@@ -7395,7 +7395,7 @@ stille * i skammekroken	to put in the corner; to shame
 stille klokka etter #	to set one's watch by
 stille klokka etter *	to set one's watch by
 stille saken på hodet	to stand the matter on its head
-stille seg	to tiptoe; to creep
+stille seg	to place oneself; to take a stand; to ask oneself
 stille seg avvisende til #	to reject; to be unwilling to
 stille seg avvisende til *	to reject; to be unwilling to
 stille seg kritisk til #	to be critical of
@@ -7464,7 +7464,7 @@ streke over #	to cross out
 streker for langt	to go too far
 strekke kjølen til #	to lay the keel of; to start something new
 strekke kjølen til *	to lay the keel of; to start something new
-strekke seg	to stretch
+strekke seg	to make an effort; to reach for; to extend; to stretch
 strekke seg i lengden	to grow taller
 strekke til #	to be enough
 strekke ut	to stretch out; to drag on
@@ -7515,7 +7515,7 @@ styrte om #	to fall over; to collapse
 stå det over #	to pull through; to survive
 stå distansen ut	to go the distance
 stå fadder for #	to be godparent to; to help bring about
-stå for #	to be in charge of; to stand by
+stå for #	to stand for; to be in charge of; to be responsible for
 stå for alteret	to get married in church
 stå for døra	to be just around the corner
 stå for en støyt	to be able to take a knock
@@ -7523,11 +7523,11 @@ stå for fall	to be on the way out
 stå for fornedrelse av #	to be humiliated by
 stå for fornedrelse av *	to be humiliated by
 stå for tur	to be next in line
-stå fram som	to come across as; to appear as
+stå fram som	to come out as; to appear as; to come across as
 stå fritt til #	to be free to
 stå høyt i kurs	to be highly valued; to be popular
-stå i #	to be busy with; to have a lot on one's plate
-stå i *	to be busy with; to have a lot on one's plate
+stå i #	^ to be busy with; to have a lot on one's plate
+stå i *	^ to be busy with; to have a lot on one's plate
 stå i avhengighetsforhold til #	to be dependent on
 stå i avhengighetsforhold til *	to be dependent on
 stå i begrep med #	to be about to
@@ -7558,10 +7558,10 @@ stå med palmer i hendene	to be the victor; to triumph
 stå og falle med #	to stand or fall by
 stå og vente	stand and wait
 stå om livet	to be a matter of life and death
-stå opp	to wake up; to get up (out of bed)
+stå opp	to get up (out of bed); to rise; to stand up for (with for)
 stå over #	to sit out; to skip
-stå på	to be placed; to take place (over the course of), last (an amount of time)
-stå på #	to happen; to work hard; to keep at it
+stå på	to be on (written or listed); to keep at it; to go on
+stå på #	to be on (written or listed); to keep at it; to go on
 stå på bar bakke	to be left penniless
 stå på barrikadene	to man the barricades; to fight for
 stå på dagsordenen	to be on the agenda
@@ -7719,11 +7719,11 @@ så der	so-so; not great
 så det synger	with a bang; so hard it rings
 så det så	and that's that
 så gikk vi da	off we go then
-så godt som	as good as; practically
+så godt som	^ as good as; practically
 så langt	so far; så langt (som) - as far as
 så langt som mulig	as far as possible
 så mye mer som	all the more so as
-så mye som	so much as; even
+så mye som	as much as; even, so much as
 så nær som	except for; apart from
 så snart som	as soon as
 så snart som mulig	as soon as possible (ASAP)
@@ -7749,8 +7749,8 @@ søke seg til #	to apply to; to gravitate towards
 søkke * på dypet	to sink to the bottom
 sømme seg	to be fitting; to be proper
 sønder og sammen	smashed to pieces
-sørge for #	to take care of; to see to it
-sørge for *	to take care of; to see to it
+sørge for #	to make sure; to see to it; to provide; to take care of
+sørge for *	to make sure; to see to it; to provide; to take care of
 sørge over #	to grieve over; to mourn
 sørge over *	to grieve over; to mourn
 ta * for spøk	to take as a joke
@@ -7776,7 +7776,7 @@ ta anstøt av #	to take offence at
 ta av #	to take off; to take away from; to lose weight; to put aside
 ta av dage	kill
 ta av plakaten	to take off; to end its run
-ta av seg	to take off one's clothes; to undress
+ta av seg	to take off (clothes, a ring); to undress
 ta avstand fra #	to distance oneself from
 ta beina på nakken	to take to one's heels
 ta bladet fra munnen	to speak one's mind; to speak plainly
@@ -7794,7 +7794,7 @@ ta farvel med	to say goodbye to
 ta farvel med #	to say goodbye to
 ta fatt på #	to set about; to start on
 ta for god fisk	to swallow; to take at face value
-ta for seg	to take to task; to help oneself; to deal with
+ta for seg	to deal with; to cover; to help oneself
 ta form av #	to take the form of
 ta fortrydelig opp	to take offence
 ta fra * eksistensgrunnlaget	to destroy someone's livelihood
@@ -7805,8 +7805,8 @@ ta hull på #	to open; to broach
 ta hånd i hanke med #	to take in hand; to take action
 ta hånd om #	to take care of
 ta høyde for #	to allow for
-ta i	make an effort; gather all one's (physical) strengths
-ta i #	to make an effort; to put one's back into it
+ta i	^ to overdo it, go overboard; to make an effort
+ta i #	^ to overdo it, go overboard; to make an effort
 ta i akt	to take into account, consider or allow for
 ta i besittelse	to take over
 ta i betraktning	to take into account
@@ -7878,7 +7878,7 @@ ta patent på *	to patent; to have a monopoly on
 ta pipen fra #	to silence
 ta pipen fra *	to silence
 ta pulsen på #	to take the pulse of
-ta på #	to take its toll on
+ta på #	to touch; to put on; to take its toll on
 ta på alvor	to take (something, someone) seriously
 ta på hælen	to improvise; to do off the cuff
 ta på kornet	to aim at; to hit the nail on the head
@@ -7897,7 +7897,7 @@ ta rev i seilene	to take in a reef; to tread carefully
 ta risken på #	to risk
 ta risken på *	to risk
 ta rotta på #	to finish off; to get the better of
-ta seg	to become pregnant
+ta seg	^ to become pregnant
 ta seg ad notam	to take note of; to bear in mind
 ta seg av #	to take care of; to deal with
 ta seg den frihet	to take the liberty
@@ -7966,8 +7966,8 @@ ta til vettet	to come to one's senses
 ta tilflukt til #	to take refuge in
 ta tyren ved hornene	to take the bull by the horns
 ta ut	to take out; to select
-ta vare på	to attend to, look after, take care of
-ta vare på #	to take care of; to keep
+ta vare på	to take care of, look after; to keep, preserve
+ta vare på #	to take care of, look after; to keep, preserve
 ta varsel av #	to take as a warning
 ta ved nesa	to lead by the nose; to fool
 ta ved vingebeinet	to take firmly in hand
@@ -8090,7 +8090,7 @@ til endes	to the end
 til enhver tid	at all times; always
 til evig tid	forever
 til fingerspissene	to the fingertips; through and through
-til fordel for	in favour of
+til fordel for	in favour of; for the benefit of
 til fordel for #	in favour of; for the benefit of
 til forskjell fra #	unlike; in contrast to
 til forveksling lik	confusingly alike; identical
@@ -8152,7 +8152,7 @@ til stede	present (being available in a determined place and time)
 til støls	to the mountain summer farm
 til tider	at times
 til topps	to the top
-til tross	nevertheless; even so
+til tross	despite (as in 'X til tross'); nevertheless
 til tross for	despite, in spite of, even though
 til tross for #	in spite of; despite
 til tusen	completely; enormously
@@ -8179,7 +8179,7 @@ tilegne seg	to acquire; to learn
 tilegne til #	to dedicate to
 tilegne til *	to dedicate to
 tilkjempe seg	to win by fighting; to fight one's way to
-tillate seg	to take the liberty of; to dare to
+tillate seg	to allow oneself; to afford to; to take the liberty of
 tilnærme seg	to approach; to come closer
 tilpasse seg	to adapt; to fit in
 tilrane seg	to seize; to usurp
@@ -8235,8 +8235,8 @@ trave forbi #	to trot past
 trave forbi *	to trot past
 tre av #	to fall out; to break ranks
 tre av på naturens vegne	to answer the call of nature
-tre i #	to step in; to join in
-tre i *	to step in; to join in
+tre i #	^ to step in; to join in
+tre i *	^ to step in; to join in
 tre i funksjon	to come into operation
 tre i kraft	to come into force
 tre inn i de voksnes rekker	to come of age; to become an adult
@@ -8280,7 +8280,7 @@ trekke seg tilbake fra verden	to withdraw from the world
 trekke snuten til seg	to back off; to withdraw
 trekke stigen opp etter seg	to pull up the ladder behind one
 trekke strå om #	to draw straws for
-trekke ut	to drag on; to run over time
+trekke ut	^ to drag on; to run over time
 trekke veksler på #	to draw on; to make use of
 trenge seg innpå *	to be pushy; to intrude on
 trevle opp	to unravel; to fray
@@ -8308,14 +8308,14 @@ troppe på #	to go on duty
 true * med kniv	to threaten someone with a knife
 true på livet	to threaten to kill
 trykke * i petit	to print in small type
-trykke på #	to make itself felt
-trykke på *	to make itself felt
+trykke på #	to press (a button); to make itself felt
+trykke på *	to press (a button); to make itself felt
 trykke på de riktige knappene	to push the right buttons
 trykke til #	to make a big effort
 trykke til sitt bryst	to embrace wholeheartedly
 trå i kraft	to come into force
-trå på #	to tread, step, set foot on
-trå på *	to tread, step, set foot on
+trå på #	^ to tread, step, set foot on
+trå på *	^ to tread, step, set foot on
 trå til #	to pitch in; to do one's utmost
 tråkke * på liktåa	to touch a sore spot
 tråkke * på tærne	to tread on someone's toes
@@ -8416,8 +8416,8 @@ uff da	an expression of alarm, dismay, concern, sympathy, or regret
 uff ja	an expression of resigned sympathy, sadness, or regret
 uffe seg	to moan; to complain
 ugler i mosen	something fishy
-uheldig for #	unlucky for
-uheldig for *	unlucky for
+uheldig for #	unfortunate for; bad for; unlucky for
+uheldig for *	unfortunate for; bad for; unlucky for
 ukrutt forgår ikke så lett	weeds never die; a bad penny always turns up
 ulv i fåreklær	a wolf in sheep's clothing
 umake seg med #	to take trouble with; to take pains over
@@ -8468,8 +8468,8 @@ utenfor rekkevidde	out of reach
 utenom det vanlige	out of the ordinary
 utfolde seg	to express oneself freely; to let oneself go
 utfordre * til duell	to challenge to a duel
-utforme på #	to design for
-utforme på *	to design for
+utforme på #	^ to design for
+utforme på *	^ to design for
 utgi seg for #	to pass oneself off as; to pretend to be
 utgyte seg	to pour one's heart out
 utgyte seg om #	to pour one's heart out about
@@ -8525,8 +8525,8 @@ vant til #	accustomed, used to
 vant til *	accustomed, used to
 var det likt seg	not likely; certainly not
 var på gang	something was going on
-vare i #	to last for
-vare i *	to last for
+vare i #	^ to last for
+vare i *	^ to last for
 vare og rekke	to last a long time
 vare seg	to beware; to be careful
 vare ved #	to continue; to persist
@@ -8670,7 +8670,7 @@ vise medlidenhet med #	to show pity for
 vise medlidenhet med *	to show pity for
 vise omhu for #	to show care for
 vise omhu for *	to show care for
-vise seg	to appear; to turn out; to show off
+vise seg	to turn out; to appear; to show off
 vise sitt sanne ansikt	to show one's true colours
 vise takt overfor #	to show tact towards
 vise takt overfor *	to show tact towards
@@ -8763,7 +8763,7 @@ være brennsikker på #	to be dead certain of
 være brennsikker på *	to be dead certain of
 være budd på	to be prepared for, be ready for
 være dags for #	to be time for
-være det samme	to make no difference; to be all the same
+være det samme	^ to make no difference; to be all the same
 være eller ikke være	to be or not to be
 være en tro kopi av #	to be an exact copy of
 være enig i #	to agree with
@@ -8882,7 +8882,7 @@ være luft for #	to be ignored by; to be invisible to
 være luft for *	to be ignored by; to be invisible to
 være mann for #	to be up to; to be able to handle
 være mann for sin hatt	to be able to stand up for oneself
-være med	to come along
+være med	to take part; to be included; to come along
 være med barn	to be pregnant
 være med på	to participate in
 være med på #	to take part in; to go along with
@@ -8930,7 +8930,7 @@ være overfølsom overfor *	to be oversensitive to
 være pigg på #	to be keen on; to be eager for
 være predestinert til #	to be predestined for
 være predestinert til *	to be predestined for
-være på #	to be alert and engaged
+være på #	^ to be alert and engaged
 være på alles lepper	to be on everyone's lips
 være på ballen	to be on the ball; to be involved
 være på bærtur	to be on the wrong track; to be way off
@@ -9040,8 +9040,8 @@ være synd på #	to feel sorry for
 være så sin sak	to be risky; to be no easy matter
 være tale om #	to be a question of; to be about
 være tenkt til #	to be intended for
-være til	to exist
-være til #	to exist; to be there
+være til	^ to exist
+være til #	^ to exist; to be there
 være til besvær for #	to be a nuisance to
 være til besvær for *	to be a nuisance to
 være til bry for #	to be a bother to

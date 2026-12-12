@@ -41,6 +41,8 @@ import { gunzipSync } from 'node:zlib';
 import { joinTables, parseFormTable, tableKey, type FormTable } from '../src/forms/table';
 
 const MIN_COUNT = 5;
+/** How many times more tokens the usual word needs than the next, where the table does not list the spelling as a word of its own. */
+const DIRECT_MARGIN = 3;
 /**
  * Spellings left as their own word, though the treebanks give them to another: "gracias" is tagged as the plural of
  * gracia ("gracias a"), but a reader meets it as "thank you", the meaning its own entry gives.
@@ -49,7 +51,8 @@ const KEEP_OWN_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = {
   es: ['gracias'],
   // Nouns the Norwegian treebank (news and blogs) hardly has, though stories have them often: sukker "sugar" is
   // only the verb sukke there, lærer "teacher" mostly the verb lære.
-  nb: ['sukker', 'lærer'],
+  // "ett" is the article "a" (en) as often as the number "one" (én): the news treebank tags it as the number.
+  nb: ['sukker', 'lærer', 'ett'],
 };
 let KEEP_OWN: ReadonlySet<string> = new Set();
 /** A participle used as a noun this often in the treebanks, and more than as the verb, keeps its own word. */
@@ -78,6 +81,10 @@ interface TokenCounts {
   /** Tokens whose lemma is the spelling itself (the possessive "hans"), whatever their class. */
   self: Map<string, number>;
   other: Counts;
+  /** Tokens of the spelling used as a determiner or pronoun, in every language. */
+  ownClass: Map<string, number>;
+  /** The treebanks' dictionary forms of those tokens, per spelling (esta: este; eso: ese). */
+  ownClassLemmas: Counts;
   /** Tokens of the spelling used as a noun (lemma the spelling itself or another of its forms). */
   nouns: Map<string, number>;
   /** Tokens of the spelling used as a verb or an adjective. */
@@ -93,6 +100,8 @@ const add = (counts: Map<string, number>, key: string) => counts.set(key, (count
 function countTokens(language: string, files: readonly string[]): TokenCounts {
   const ownClasses = new Set(OWN_CLASSES_BY_LANGUAGE[language] ?? OWN_CLASSES_ANYWHERE);
   const own = new Map<string, number>();
+  const ownClass = new Map<string, number>();
+  const ownClassLemmas: Counts = new Map();
   const self = new Map<string, number>();
   const other: Counts = new Map();
   const nouns = new Map<string, number>();
@@ -111,6 +120,11 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       if (wordClass === 'NOUN') add(nouns, spelling);
       if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
       if (lemmaKey === spelling) add(self, spelling);
+      if (OWN_CLASSES_ANYWHERE.includes(wordClass)) {
+        add(ownClass, spelling);
+        if (!ownClassLemmas.has(spelling)) ownClassLemmas.set(spelling, new Map());
+        add(ownClassLemmas.get(spelling)!, lemmaKey);
+      }
       if (lemmaKey === spelling || ownClasses.has(wordClass)) {
         own.set(spelling, (own.get(spelling) ?? 0) + 1);
         continue;
@@ -120,7 +134,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       lemmas.set(lemmaKey, (lemmas.get(lemmaKey) ?? 0) + 1);
     }
   }
-  return { own, self, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
+  return { own, ownClass, ownClassLemmas, self, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
@@ -142,6 +156,47 @@ function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> 
     if (!candidates || candidates.length === 0 || candidates[0] === spelling || !candidates.includes(spelling) || own < MIN_COUNT) continue;
     const other = Math.max(0, ...[...(counts.other.get(spelling) ?? new Map<string, number>()).values()]);
     if (own > 2 * other) found.set(spelling, spelling);
+  }
+  return found;
+}
+
+/**
+ * Spellings the table lists only as other words' forms, that the treebanks use as one of those words far more than
+ * any other: creo, cree, crea (creer "believe", not crear "create"), vive and viven (vivir, not the rare vivar),
+ * suele (soler, not solar), fueron (ser, not ir). The table's order there is the order of its source, not of use (story
+ * "Polish Norwegian and Spanish further", 12 Dec 2026). The word needs MIN_COUNT tokens and more than
+ * DIRECT_MARGIN times any other dictionary form's.
+ *
+ * Also a determiner or pronoun the table lists only in other words' rows: "eso" is in the rows of esto, ése and
+ * aquél (Wiktionary prints the whole set of "this", "that" and "that over there" with each), "os" in that of
+ * vosotros. Where the treebanks mostly use the spelling as a determiner or pronoun, it is its own word, as articles
+ * and pronouns are everywhere else (withUsualFirst puts it first though the table does not list it).
+ */
+function usualByDirectCount(table: FormTable, counts: TokenCounts): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const [spelling, lemmas] of counts.other) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates.length < 2 || candidates.includes(spelling) || KEEP_OWN.has(spelling)) continue;
+    const ranked = candidates.map((lemma) => [lemma, lemmas.get(lemma) ?? 0] as const).sort((a, b) => b[1] - a[1]);
+    const [best, next] = ranked;
+    if (!best || best[0] === candidates[0] || best[1] < MIN_COUNT || best[1] <= DIRECT_MARGIN * (next?.[1] ?? 0)) continue;
+    if ((counts.ownClass.get(spelling) ?? 0) * DIRECT_MARGIN >= best[1]) continue;
+    // A past participle follows its verb (participleVerbs) unless text uses it mostly as a noun (estados, impuestos).
+    const participle = candidates.some((lemma) => isVerb(lemma) && participlesOf(lemma).includes(spelling));
+    const noun = counts.nouns.get(spelling) ?? 0;
+    if (participle && !isVerb(best[0]) && (noun < MIN_NOUN_COUNT || noun <= (counts.verbOrAdjective.get(spelling) ?? 0))) continue;
+    found.set(spelling, best[0]);
+  }
+  for (const [spelling, own] of counts.ownClass) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates.length === 0 || candidates.includes(spelling) || own < MIN_COUNT || KEEP_OWN.has(spelling)) continue;
+    const other = [...(counts.other.get(spelling) ?? new Map<string, number>()).values()].reduce((a, b) => a + b, 0);
+    if (own <= 2 * other) continue;
+    // Where the table's first word is the one the treebanks give it ("esta": este, "otra": otro), it stays: the
+    // spelling shares that word's level, as a noun's plural does.
+    const lemmas = [...(counts.ownClassLemmas.get(spelling) ?? new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+    if (lemmas[0] && withoutAccents(lemmas[0][0]) === withoutAccents(candidates[0]!)) continue;
+    found.set(spelling, spelling);
   }
   return found;
 }
@@ -200,6 +255,8 @@ function participlesOf(verb: string): string[] {
   return [masculine, `${base}a`, `${base}os`, `${base}as`];
 }
 
+const withoutAccents = (word: string) => word.normalize('NFD').replace(/\u0301/gu, '').normalize('NFC');
+
 const isVerb = (word: string) => /(?:ar|er|ir|ír)$/u.test(word);
 
 /** Each participle whose table puts another word first, with its verb, unless text uses it mostly as a noun. */
@@ -217,10 +274,14 @@ function participleVerbs(table: FormTable, verbs: readonly string[], counts: Tok
   return found;
 }
 
-/** Endings that make a regular form of a word: a verb's gerund, a noun's plural (the noun "examinando", the gerund of examinar). */
+/**
+ * Endings that make a regular form of a word: a verb's gerund, a noun's plural (the noun "examinando", the gerund of
+ * examinar).
+ */
 const REGULAR_FORMS: Readonly<Record<string, (spelling: string, word: string) => boolean>> = {
   es: (spelling, word) =>
-    (isVerb(word) && gerundsOf(word).includes(spelling)) || [`${word}s`, `${word}es`, `${word.replace(/z$/u, 'c')}es`].includes(spelling),
+    (isVerb(word) && gerundsOf(word).includes(spelling)) ||
+    [`${word}s`, `${word}es`, `${word.replace(/z$/u, 'c')}es`].includes(spelling),
 };
 
 /** A Spanish verb's gerunds, with and without the accent a pronoun after it adds (examinar: examinando). */
@@ -265,6 +326,7 @@ function main(): void {
   const verbs = language === 'es' ? texts.flatMap(lemmasOf).filter(isVerb) : [];
   const spellings = [...new Set(texts.flatMap(formsOf))];
   const usual = new Map([
+    ...usualByDirectCount(table, counts),
     ...rareOwnWords(language, table, spellings, counts),
     ...usualNounByLemma(table, spellings, counts),
     ...usualForms(table, counts),

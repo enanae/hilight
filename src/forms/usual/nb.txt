@@ -1,4 +1,5 @@
 adoptivforeldre adoptivforelder
+alles alles
 andre andre
 arbeider arbeide
 avgifter avgift
@@ -19,6 +20,7 @@ bygd bygge
 bygger bygge
 bærer bære
 danser danse
+di di
 dør dø
 eier eie
 elsker elske
@@ -34,6 +36,7 @@ formidlet formidle
 forpliktende forpliktende
 forteller fortelle
 fremtredende fremtredende
+frykter frykte
 fryktet frykte
 får få
 født føde
@@ -47,6 +50,7 @@ gråt gråte
 går gå
 hans hans
 hatt ha
+havner havne
 helgen helg
 helst helst
 hendene hånd
@@ -60,6 +64,7 @@ hoppene hopp
 hytta hytte
 håret hår
 innlegg innlegg
+intervjuet intervjue
 jorda jord
 jorden jord
 kan kunne
@@ -70,6 +75,7 @@ kjemper kjempe
 kjøper kjøpe
 klokka klokke
 klokken klokke
+koster koste
 kulturmidlene kulturmiddel
 lager lage
 legger legge
@@ -79,11 +85,13 @@ lever leve
 lo le
 lokalene lokale
 lommen lomme
+lot late
 lukker lukke
 lytter lytte
 løper løpe
 løpet løp
 løst løse
+makter makte
 merket merke
 natta natt
 nedlagt nedlegge
@@ -93,10 +101,12 @@ nyhetene nyhet
 nyheter nyhet
 ofre offer
 oppleves oppleves
+passet passe
 pengene penge
 penger penge
 planlagt planlegge
 pleier pleie
+preget prege
 priser pris
 pyntet pynte
 renn renn
@@ -105,8 +115,10 @@ rørende rørende
 saken sak
 sakene sak
 saker sak
+samarbeider samarbeide
 samler samle
 sanger sang
+satser satse
 satt sette
 sees sees
 seiler seile
@@ -116,6 +128,7 @@ sentret senter
 sett se
 setter sette
 sider side
+sjekker sjekke
 skadde skade
 skadede skade
 skadet skade
@@ -128,13 +141,18 @@ slikt slikt
 sluttet slutte
 slått slå
 snakkes snakke
+snakket snakke
 snittet snitt
 sosialkomiteen sosialkomité
+sparket sparke
 spiller spille
 starter starte
 stedde stede
 steder sted
+stenger stenge
 stikk stikk
+stoppet stoppe
+strømmer strømme
 studier studium
 sånt sånt
 søker søke
@@ -153,6 +171,7 @@ tjener tjene
 truet true
 trykker trykke
 trøst trøst
+tør tørre
 ulike ulike
 underlagt underlegge
 utenrikskomiteen utenrikskomité

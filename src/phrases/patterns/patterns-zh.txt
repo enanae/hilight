@@ -4,7 +4,9 @@
 # Each word is given in both scripts: the app keeps some Chinese words under their traditional form.
 要……了	about to, going to (soon)	=要|=快要|=就要 …4 =了
 太……了	too …, so … (!)	=太 …2 =了
-一……就……	as soon as, no sooner … than	=一 …3 =就 …
+# The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
+@NOT_MEASURE	!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
+一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …2? =就 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …4 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
 一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …4 =一面

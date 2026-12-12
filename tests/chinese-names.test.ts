@@ -27,8 +27,7 @@ const STORY = [
 
 describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
   beforeAll(async () => {
-    const file = readFileSync('public/words/zh.txt.gz');
-    await loadChineseWords(async () => new Response(new Blob([file as Uint8Array<ArrayBuffer>])));
+    await loadChineseWords(async (url) => new Response(new Blob([readFileSync(`public/words/${url.split('/').pop()}`) as Uint8Array<ArrayBuffer>])));
   });
   afterAll(() => {
     setBookNames([]);
@@ -44,8 +43,15 @@ describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
   });
 
   it('keeps a found name whole, read as its characters are', () => {
-    expect(split('辛波薇亞說')).toEqual(['辛', '波', '薇', '亞', '說']);
-    setBookNames(['辛波薇亞']);
+    // 駱聞舟 is no foreign name spelled in characters (chinese-names.ts SPELLING), so only the book's names keep it whole.
+    expect(split('駱聞舟說')).toEqual(['駱', '聞', '舟', '說']);
+    setBookNames(['駱聞舟']);
+    expect(split('駱聞舟說')).toEqual(['駱聞舟', '說']);
+    expect(analyser.tokenize('駱聞舟說').find((t) => t.text === '駱聞舟')?.reading).toMatch(/^luò ?wén ?zhōu$/);
+  });
+
+  it('keeps a foreign name spelled in characters whole without the book\'s names, read as its characters are', () => {
+    setBookNames([]);
     expect(split('辛波薇亞說')).toEqual(['辛波薇亞', '說']);
     expect(analyser.tokenize('辛波薇亞說').find((t) => t.text === '辛波薇亞')?.reading).toMatch(/^xīn ?bō ?wēi ?yà$/);
   });
