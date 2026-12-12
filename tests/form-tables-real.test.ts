@@ -60,7 +60,8 @@ describe('the real tables', { timeout: 20_000 }, () => {
       para: 'para',
       entre: 'entre',
       vino: 'vino',
-      fue: 'ir',
+      // Text uses "fue" as ser ("was") twenty times as often as ir ("went"): the usual-words list puts ser first.
+      fue: 'ser',
       podía: 'poder',
       cuenta: 'cuenta',
       casas: 'casa',
@@ -234,7 +235,7 @@ describe('the real tables', { timeout: 20_000 }, () => {
     const rows = Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]));
     console.log('es rows after the first move', rows);
     // casa and casas disagree: they join at once, at the one further along (Ane, 10 Dec).
-    expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ir: 1, poder: 1 });
+    expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ser: 1, poder: 1 });
   });
 
   it('keep a headword of its own as itself whatever level another candidate has; other forms follow the candidate with a level', () => {
