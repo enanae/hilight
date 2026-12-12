@@ -9,6 +9,7 @@
  */
 import { signal } from '@preact/signals';
 import { chunkPatterns, type ChunkPatterns } from './chunks';
+import { loadPatterns } from './grammar-patterns';
 import type { FormStore } from './forms';
 import type { PhraseStore } from './store';
 
@@ -65,7 +66,8 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
   function load(language: string): void {
     if (loading.has(language)) return;
     loading.add(language);
-    void Promise.all([store.load(language), forms.load(language)]).then(() => {
+    // The language's grammar patterns too, so that a saved one is drawn (chunks.ts).
+    void Promise.all([store.load(language), forms.load(language), loadPatterns(language)]).then(() => {
       ready.add(language);
       if (store.list(language).length > 0) announce(language);
     });
