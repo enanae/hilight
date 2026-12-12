@@ -18,7 +18,6 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 const OPENS_ON: Record<string, string> = {
   'en.epub': 'ONCE upon a time there were four little Rabbits',
   'fr.epub': 'Il y avait une fois un, deux, trois ours',
-  'ja.epub': '或日の暮方の事である。',
   'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
 };
 
@@ -174,6 +173,13 @@ describe('a book that is not from Gutenberg', () => {
 });
 
 describe('each starter book from Gutenberg', () => {
+  it('a Gutenberg classic opens on its own first sentence (羅生門, kept for the tests)', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/rashomon.epub')).buffer);
+    const start = await storyStart(book, 'ja');
+    const text = textFrom((await book.section(start!.sectionIndex)).html, start!.textOffset);
+    expect(text.startsWith('或日の暮方の事である。')).toBe(true);
+  }, 20_000);
+
   it.each(STARTER_BOOKS.filter((book) => book.file in OPENS_ON).map((book) => [book.file, book] as const))('%s opens on its own first sentence', async (file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${file}`)).buffer);
     const start = await storyStart(book, starter.language);

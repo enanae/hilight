@@ -43,16 +43,26 @@ const decode = (html) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').rep
 
 /** The colophon's headings as the sites write them: in English, in Danish on Børnebøger for Danmark, or in Arabic on Storybooks Arabic. */
 const HEADINGS = {
-  'Written by': 'Written by|Skrevet af|كُتِب بواسطة',
-  'Translated by': 'Translated by|Oversat af|بترجمة',
-  Level: 'Level|Niveau|مستوى',
-  Source: 'Source|Kilde|المصدر',
+  'Written by': 'Written by|Skrevet af|كُتِب بواسطة|作者',
+  'Translated by': 'Translated by|Oversat af|بترجمة|翻訳',
+  Level: 'Level|Niveau|مستوى|レベル',
+  Source: 'Source|Kilde|المصدر|出所',
 };
 
 /** The text after a colophon heading such as "Written by:", or ''. */
 function colophon(html, heading) {
   const line = html.match(new RegExp(`colophon-heading">(?:${HEADINGS[heading]}):</span>([\\s\\S]*?)</h5>`));
   return line ? decode(line[1]) : '';
+}
+
+/**
+ * The link to the story at its source. Most sites link it first; the Japanese one links African Storybook's home page
+ * first and the story after it ("アフリカの絵本より「Goat, Dog and Cow」").
+ */
+function storySource(html) {
+  const line = html.match(new RegExp(`colophon-heading">(?:${HEADINGS.Source}):</span>([\\s\\S]*?)</h5>`))?.[1] ?? '';
+  const links = [...line.matchAll(/<a href="([^"]*)"/g)].map((match) => match[1]);
+  return links.find((link) => link.includes('reader.php')) ?? links[0] ?? '';
 }
 
 /** A story's title, level, credits, licence and pages, read from its web page. */
@@ -67,7 +77,7 @@ export function readStory(id, html) {
     level: colophon(html, 'Level').replace(/\D/g, ''),
     writer: colophon(html, 'Written by'),
     translator: colophon(html, 'Translated by'),
-    source: html.match(new RegExp(`colophon-heading">(?:${HEADINGS.Source}):</span> <a href="([^"]*)"`))?.[1] ?? '',
+    source: storySource(html),
     licence,
     licenceUrl,
     pages: [...html.matchAll(/-txt def"><h3>([\s\S]*?)<\/h3>/g)].map((match) => decode(match[1])).filter(Boolean),

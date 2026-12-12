@@ -8,7 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { openApp, PHONE, define } from './edge-lib.mjs';
 
 const log = (...a) => console.log('PROBE', ...a);
-const STARTER = new URL('../public/starters/ja.epub', import.meta.url).pathname;
+const STARTER = new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname;
 const seen = (page) =>
   page.evaluate(() => ({
     msgs: [...document.querySelectorAll('.error-toast, .app > .toast-area > *, [role="alert"], .language-pack-progress, .open-failure')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean),
