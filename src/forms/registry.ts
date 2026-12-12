@@ -98,12 +98,14 @@ function lettersLast(candidates: string[], self: string): string[] {
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with
  * pronouns joined to it, the verb's (enclitics.ts). Null when there is no
- * table or the table does not have the word.
+ * table or the table does not have the word. `piece` is a part of a longer word (a compound's first part or head):
+ * an older spelling is a way a whole word was printed, never a piece of one, so a piece is not read as one. Read as
+ * one, every few letters were some modern word (utvikle was utv = ut + ikle, nettverk net = nett + tverka).
  */
-export function lookUpForms(table: FormTable, language: string, word: string): TableAnswer | null {
+export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null) : null;
+  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
@@ -133,7 +135,7 @@ const NOUN_ENDINGS: Readonly<Record<string, readonly string[]>> = {
 /** The dictionary form of a compound's head (its last part): as tableForm, but a noun the head is a form of first. */
 export function tableHeadForm(language: string, head: string): string | null {
   const table = formTable(language);
-  const answer = table && lookUpForms(table, language, head);
+  const answer = table && lookUpForms(table, language, head, true);
   if (!answer) return null;
   const endings = NOUN_ENDINGS[primary(language)] ?? [];
   // A head that is a dictionary form itself (selger, which is also a form of selge) is one of its own candidates.
@@ -142,10 +144,13 @@ export function tableHeadForm(language: string, head: string): string | null {
   return noun ?? answer.candidates[0] ?? answer.self;
 }
 
-/** The dictionary form to look up for a word the table knows (directly or as a genitive): the table's first, else the word; null when the table lacks it. */
-export function tableForm(language: string, word: string): string | null {
+/**
+ * The dictionary form to look up for a word the table knows (directly or as a genitive): the table's first, else the
+ * word; null when the table lacks it. `piece`: the word is part of a longer word (see lookUpForms).
+ */
+export function tableForm(language: string, word: string, piece = false): string | null {
   const table = formTable(language);
-  const answer = table && lookUpForms(table, language, word);
+  const answer = table && lookUpForms(table, language, word, piece);
   if (!answer) return null;
   return answer.candidates[0] ?? answer.self;
 }

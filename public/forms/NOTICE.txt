@@ -26,6 +26,11 @@ forms.nb.ordbank.txt.gz)
    100,000 most used, or with a Wiktionary table, were kept; compound nouns the app can build from their last noun
    were left out, and a list of words that only look like such compounds was added; a few pronoun rows and words the
    ordbank lacks were kept from the Wiktionary tables described in section 3 (tools/build-paradigms-ordbank.py).
+   The list of compound splits, compounds.nb.txt.gz, is derived from the same ordbank's leddanalyse.txt (the
+   analysis of each compound into its first part, linking letter and last part), under the same licence: only
+   compounds written as one word of letters were kept, and of those only the ones the app's own guess would split
+   differently; each split was re-encoded as the length of the first part and the linking letters
+   (tools/build-compound-splits.ts).
 
 3. Labelled form tables (paradigms.<lang>.txt.gz)
    The tables of Other forms (a word's forms by tense, person, number, case and gender) in paradigms.es.txt.gz,
