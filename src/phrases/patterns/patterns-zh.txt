@@ -2,7 +2,9 @@
 # English Wiktionary's Mandarin entries written with …… (CC BY-SA 4.0): 一……就……, 越……越……, 連……都……, 除了……以外 and
 # others, in plain English; 要……了, 太……了 and the paired conjunctions are the common ones of beginner textbooks.
 # Each word is given in both scripts: the app keeps some Chinese words under their traditional form.
-要……了	about to, going to (soon)	=要|=快要|=就要 …4 =了
+要……了	about to, going to (soon)	=要 …4 =了
+快要……了	about to, going to (soon)	=快要 …4 =了
+就要……了	about to, going to (very soon)	=就要 …4 =了
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
 @NOT_MEASURE	!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
@@ -19,10 +21,13 @@
 一……也……	(not) … at all	=一 …2 =也 …
 不是……而是……	not … but …	=不是 …,6 =而是
 不是……就是……	either … or …	=不是 …,6 =就是
-不但……而且……	not only … but also …	=不但|=不僅|=不仅 …,8 =而且|=還|=还|=也
+不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
+不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,8 =所以
 雖然……但是……	although … (still) …	=雖然|=虽然 …,8 =但是|=可是|=但|=卻|=却
-如果……就……	if … then …	=如果|=要是|=假如 …,8 =就
+如果……就……	if … then …	=如果 …,8 =就
+要是……就……	if … then …	=要是 …,8 =就
+假如……就……	if … then …	=假如 …,8 =就
 只要……就……	as long as … (then) …	=只要 …,8 =就
 只有……才……	only if … (then) …	=只有 …,8 =才
 非……不可	must, have to	=非 …3 =不可
@@ -30,5 +35,16 @@
 從……起	from … on	=從|=从 …3 =起
 對……來說	for …, as far as … is concerned	=對|=对 …3 =來說|=来说
 到……為止	until …, up to …	=到 …3 =為止|=为止
-跟……一樣	the same as …, as … as	=跟|=和|=像 …3 =一樣|=一样
+跟……一樣	the same as …, as … as	=跟 …3 =一樣|=一样
+和……一樣	the same as …, as … as	=和 …3 =一樣|=一样
+像……一樣	like …, as … as	=像 …3 =一樣|=一样
 就是……也……	even if … (still) …	=就是 …,6 =也
+即使……也……	even if … (still) …	=即使 …,8 =也
+就算……也……	even if … (still) …	=就算 …,8 =也
+不管……都……	no matter … , (always) …	=不管 …,8 =都|=也
+無論……都……	no matter … , (always) …	=無論|=无论 …,8 =都|=也
+一旦……就……	once … , (then) …	=一旦 …,8 =就
+既然……就……	since … , (then) …	=既然 …,8 =就
+先……再……	first … , then …	=先 …4 =再
+在……上	on …, in terms of …	=在 …4 =上
+在……中	in …, among …, during …	=在 …4 =中

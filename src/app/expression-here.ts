@@ -70,6 +70,25 @@ function patternHere(block: Block, index: number, language: string): { at: Expre
   return { at: { text: shown, definition, first: found.first, last: found.last, printed: found.printed, pattern: shown, firstSpan, lastSpan }, own: found.own.length };
 }
 
+/**
+ * The grammar pattern a phrase the reader picked by hand is the words of: one with an own word among the picked words,
+ * whose words take in every picked word. Ane, 13 Dec 2026: "vuelto a perder", picked by a drag, was a phrase of its
+ * own ("lost again") and not volver a + infinitive; the pattern's words are then the phrase, "he" of "he vuelto a
+ * perder" too. Null when the picked words are no pattern's, or run past one ("he vuelto a perder mi sapo").
+ */
+export function patternPicked(from: HTMLElement, to: HTMLElement, language: string): ExpressionOnPage | null {
+  const block = blockWordsAt(from.firstChild);
+  if (!block) return null;
+  const at = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
+  const [first, last] = [at(from), at(to)].sort((a, b) => a - b) as [number, number];
+  if (first < 0) return null;
+  for (let index = first; index <= last; index++) {
+    const found = patternHere(block, index, language)?.at;
+    if (found && at(found.firstSpan) <= first && last <= at(found.lastSpan)) return found;
+  }
+  return null;
+}
+
 /** A word's dictionary forms: the one it is saved under, and those the language's tables give for it as printed. */
 function formsOf(word: BlockWord, language: string): string[] {
   const key = word.spans[0]?.dataset.word;
@@ -86,6 +105,19 @@ export function patternSlotWords(words: readonly HTMLElement[], pattern: Grammar
   const found = patternsIn(read, [pattern])[0];
   if (!found) return [];
   return words.filter((span, k) => k >= found.first && k <= found.last && !found.own.includes(k) && hasOwnDefinition(span));
+}
+
+/**
+ * The words a grammar pattern found on the page is built around, by the dictionary form each is saved under: "empujar"
+ * when "comenzó" of "comenzó a empujar" is tapped. None for a fixed expression, or a word without a definition of its own.
+ */
+export function slotWordsHere(at: ExpressionOnPage, language: string): string[] {
+  const pattern = at.pattern ? knownPatterns(language)?.find((known) => known.shown === at.pattern) : undefined;
+  const block = pattern ? blockWordsAt(at.firstSpan.firstChild) : null;
+  if (!pattern || !block) return [];
+  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
+  const spans = block.words.slice(index(at.firstSpan), index(at.lastSpan) + 1).map((word) => word.spans[0]!);
+  return [...new Set(patternSlotWords(spans, pattern, language).map((span) => span.dataset.word!))];
 }
 
 const hasOwnDefinition = (span: HTMLElement): boolean => !!span.dataset.word && span.dataset.name === undefined && span.dataset.grammar === undefined;

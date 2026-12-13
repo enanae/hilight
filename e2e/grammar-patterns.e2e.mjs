@@ -114,3 +114,44 @@ async function slotWordDefined(ctx, device) {
   assert.match(await panelText(page), /try to/, 'under the pattern and its definition');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-${device}.png`);
 }
+
+export async function phoneAWordOfAPatternGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {
+  // Ane, 13 Dec: "comenzó" in "comenzó a empujar" was named "empezar a + infinitive", and "empujar" was not defined.
+  const page = await openWithAnalyser(ctx, ctx.books.spanishVolverA, 'es', { formTables: 'real' });
+  const rect = await page.wordRect('comenzó', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /comenzar a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the verb read', timeout: 10_000 });
+  await page.waitFor(() => !/Looking up/.test(document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? 'Looking up'), { message: 'the word it is built around, looked up', timeout: 10_000 });
+  const slot = await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? '');
+  assert.match(slot, /^pasar/, 'the word the pattern is built around, by its dictionary form');
+  assert.match(slot, /pass/, 'with its own definition');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-word-phone.png`);
+}
+
+export async function laptopWordsPickedInsideAPatternAreThePatternWithAllItsWords(ctx) {
+  // Ane, 13 Dec: "vuelto a perder", picked by a drag, was a phrase of its own ("lost again"), and "he" was left out.
+  const page = await openWithAnalyser(ctx, ctx.books.spanishVolverA, 'es', { formTables: 'real', width: 1280, height: 800, mobile: false });
+  // A word looked up first, so that the book's form tables have arrived, as they have long before a reader's drag.
+  const tapped = await page.wordRect('comenzó', 0, { scroll: true });
+  await page.longPress(tapped.x, tapped.y);
+  await page.waitFor(() => /comenzar a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the card names the pattern', timeout: 10_000 });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed', timeout: 5_000 });
+  const from = await page.wordRect('vuelto', 0, { scroll: true });
+  const to = await page.wordRect('perder', 0);
+  await page.mouse('mouseMoved', from.x, from.y);
+  await page.mouse('mousePressed', from.x, from.y, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let k = 1; k <= 12; k++) {
+    await new Promise((done) => setTimeout(done, 16));
+    await page.mouse('mouseMoved', from.x + ((to.x - from.x) * k) / 12, from.y + ((to.y - from.y) * k) / 12, { button: 'left', buttons: 1 });
+  }
+  await page.mouse('mouseReleased', to.x, to.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.waitFor(() => /volver a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet names the pattern', timeout: 10_000 });
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: volver a + infinitive');
+  const picked = await page.evaluate(() => {
+    const roots = [document, ...[...document.querySelectorAll('*')].map((element) => element.shadowRoot).filter(Boolean)];
+    return roots.flatMap((root) => [...root.querySelectorAll('.hl-phrase')].map((span) => span.textContent)).join(' ');
+  });
+  assert.equal(picked, 'he vuelto a perder', 'all of the pattern\'s words, haber of the compound tense too');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-picked-laptop.png`);
+}

@@ -42,7 +42,7 @@ import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
 import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
-import { expressionHere } from '../expression-here';
+import { expressionHere, slotWordsHere } from '../expression-here';
 import { useExpressionForSentence } from '../expression-meaning';
 import { lemmaByFrame } from '../frame-lemma';
 import { isPreposition, prepositionRange } from '../preposition-senses';
@@ -1013,7 +1013,7 @@ function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         machine={machine}
-        expression={inExpression ? { text: expression.text, onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
+        expression={inExpression ? { text: expression.text, slots: slotWordsHere(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}

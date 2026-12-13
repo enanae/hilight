@@ -581,6 +581,8 @@ export function writeBooks(dir) {
     chinesePattern: oneChapterBook('zh', '第一章', '天要下雨了。我们快要走了。'),
     // A grammar pattern around a word with a definition of its own (Ane, 13 Dec: tratando de mantener).
     spanishTratarDe: oneChapterBook('es', 'Capítulo uno', 'Seguía tratando de pasar la tarde aquí. Luego se fue a casa.'),
+    // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).
+    spanishVolverA: oneChapterBook('es', 'Capítulo uno', 'Abuelita, he vuelto a perder mi sapo. Luego comenzó a pasar la tarde aquí.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).

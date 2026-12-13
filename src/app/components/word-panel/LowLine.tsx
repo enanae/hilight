@@ -95,7 +95,7 @@ export function LowLine(props: {
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
   /** The fixed expression the word is read inside here, whose meaning the line shows, and the way to its phrase sheet. */
-  expression?: { text: string; onShow(): void } | null;
+  expression?: { text: string; onShow(): void; slots?: readonly string[] } | null;
 }) {
   const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
@@ -197,6 +197,9 @@ export function LowLine(props: {
       </div>
       {/* A single word's Ignore and Stop ignoring are beside the levels (R18 Q7); the line keeps the whole name's Ignore. */}
       {name?.kind === 'run' && <NameButton name={name} />}
+      {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
+          meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
+      {!covered && !name && expression?.slots?.map((word) => <SlotWordLine key={word} word={word} lang={lang} />)}
       {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
       {!name && expression && (
         <button

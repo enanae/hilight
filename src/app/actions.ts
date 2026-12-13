@@ -46,6 +46,8 @@ import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
+import { patternPicked } from './expression-here';
+import { loadPatterns } from '../phrases/grammar-patterns';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
@@ -158,10 +160,14 @@ export const reader = createReader({
   coveredAtEnd: (scroller) => slipCover(scroller),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => {
+    picks++;
     if (!done) return previewPhrase(from, to);
-    openPhrase(from, to);
+    openPicked(from, to);
   },
-  onSelectCancel: () => closePhrase(),
+  onSelectCancel: () => {
+    picks++;
+    closePhrase();
+  },
   onExtend: (span) => extendSelection(span),
   // A book made in vertical text is shown that way unless the reader chose Across for it (story V4).
   verticalFor: (book) => directionOf({ title: book.title, author: book.author, vertical: true }) === 'down',
@@ -1235,6 +1241,25 @@ export function scrollerOf(span: HTMLElement): HTMLElement | null {
   const root = span.getRootNode();
   const start = root instanceof ShadowRoot ? root.host : span;
   return start.closest<HTMLElement>('.epub-scroller');
+}
+
+/** Drags that ended or moved on: a pick whose patterns arrive after the next one began is let go. */
+let picks = 0;
+
+/**
+ * Open the sheet of the words a drag picked. Words picked inside a grammar pattern are the pattern, with all of its
+ * words, saved as it is (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"). The language's
+ * patterns are read first: at once once they have arrived.
+ */
+function openPicked(from: HTMLElement, to: HTMLElement): void {
+  const pick = picks;
+  const lang = language.value;
+  void loadPatterns(lang).then(() => {
+    if (pick !== picks || lang !== language.value) return;
+    const pattern = patternPicked(from, to, lang);
+    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { grammar: pattern.pattern });
+    else openPhrase(from, to);
+  });
 }
 
 /**

@@ -1,10 +1,18 @@
 # Japanese grammar patterns (see src/phrases/grammar-patterns.ts for how a line is read). Definitions written for
 # HiLight in plain English, following English Wiktionary (CC BY-SA 4.0) where it has the pattern (ずにはいられない).
 # The steps follow how the app splits Japanese (src/text/analysers/japanese.ts): 行かなければ + ならない, 帰って + も + いい.
-〜なくてもいい	don't have to, it's all right not to	-なくて も =いい|=よい|=構う|=大丈夫|=結構
-〜なければならない	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =なる|=いける|=だめ|=駄目
-〜てもいい	may, it's all right to	-て|-で も =いい|=よい|=構う|=大丈夫|=結構
-〜てはいけない	must not	-て|-で は =いける|=なる|=だめ|=駄目
+〜なくてもいい	don't have to, it's all right not to	-なくて も =いい|=よい
+〜なくてもかまわない	don't have to, it's all right not to	-なくて も =構う|=かまう
+〜なくても大丈夫	don't have to, it's fine not to	-なくて も =大丈夫
+〜なければならない	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =なる
+〜なければいけない	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =いける
+〜なければだめ	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =だめ|=駄目
+〜てもいい	may, it's all right to	-て|-で も =いい|=よい
+〜てもかまわない	may, it's all right to	-て|-で も =構う|=かまう
+〜ても大丈夫	it's fine to, it's all right to	-て|-で も =大丈夫
+〜てはいけない	must not	-て|-で は =いける
+〜てはならない	must not	-て|-で は =なる
+〜てはだめ	must not	-て|-で は =だめ|=駄目
 〜ばいい	should, it would be good to	-ば|-たら|-だら =いい|=よい
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? =ある
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
