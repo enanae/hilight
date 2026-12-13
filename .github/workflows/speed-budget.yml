@@ -53,7 +53,7 @@ jobs:
           npx playwright install --with-deps webkit
       - name: Build this change and its base
         env:
-          BASE: ${{ inputs.base || github.event.pull_request.base.sha || 'origin/main' }}
+          BASE: 3d3386d # TEMPORARY: measure this morning's fix against tonight's main
         run: |
           npx vite build --outDir /tmp/dist-head
           git worktree add /tmp/base "$BASE"
