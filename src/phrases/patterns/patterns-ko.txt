@@ -2,14 +2,17 @@
 # English Wiktionary (CC BY-SA 4.0) where it has the pattern (-어야 하다, -을 수 있다, -을 것 같다, -어도 되다,
 # -어서는 안 되다, -고는 하다), written in plain English; the rest are the common patterns of beginner textbooks.
 # Words are split at spaces (src/text/analysers/korean-kiwi.ts): 가야 + 한다, 먹고 + 싶어요. "-ㄹ" is a last sound ㄹ: 갈, 먹을.
--아야 하다	must, have to	-야 =하다|=되다
+-아야 하다	must, have to	-야 =하다
+-아야 되다	must, have to	-야 =되다
 -고 싶다	want to	-고 =싶다
 -을 수 있다	can, be able to	-ㄹ 수 =있다
 -을 수 없다	cannot	-ㄹ 수 =없다
 -을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
 -을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|겁니다|거다|것이었다|거였다
 -고 있다	be (doing)	-고 =있다|=계시다
--아도 되다	may, it's all right to	-도 =되다|=괜찮다|=좋다
+-아도 되다	may, it's all right to	-도 =되다
+-아도 괜찮다	it's all right to, it's fine to	-도 =괜찮다
+-아도 좋다	may, it's fine to	-도 =좋다
 -으면 안 되다	must not	-면 안 =되다
 -아서는 안 되다	should not, must not	-서는|-선 안 =되다
 -기로 하다	decide to	-기로 =하다
@@ -28,3 +31,13 @@
 -은 후에	after (doing)	-ㄴ 후에|후|후로|다음에|뒤에
 -는 동안	while	-ㄴ =동안
 -으면 좋겠다	I wish, I hope	-면 =좋다
+-아 있다	be (done), be in a state of (doing)	-아|-어|-여|-해|-워|-와 =있다
+-지 못하다	cannot, fail to	-지 =못하다
+-게 하다	make (someone) do, let (someone) do	-게 =하다
+-아 오다	have been (doing), (do) up to now	-아|-어|-여|-해|-워|-와 =오다
+-아 가다	go on (doing), keep (doing)	-아|-어|-여|-해|-워|-와 =가다
+-아 버리다	(do) completely, end up (doing)	-아|-어|-여|-해|-워|-와 =버리다
+-고 말다	end up (doing)	-고 =말다
+-아 놓다	(do) and leave it so, (do) in advance	-아|-어|-여|-해|-워|-와 =놓다
+-아 두다	(do) and leave it so, (do) in advance	-아|-어|-여|-해|-워|-와 =두다
+-고자 하다	intend to, wish to	-고자 =하다

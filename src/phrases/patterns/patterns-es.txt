@@ -1,25 +1,41 @@
 # Spanish grammar patterns: verb phrases with an infinitive or a gerund (perífrasis verbales), see
 # src/phrases/grammar-patterns.ts. The list follows English Wiktionary's entries (ir a, tener que, acabar de, volver a,
 # dejar de, estar a punto de; CC BY-SA 4.0) and the common ones of beginner textbooks, in plain English.
+# @HABER is a form of haber that may come first, for the compound tenses: "he vuelto a perder" is volver a + infinitive.
+@HABER	he|has|ha|hemos|habéis|han|había|habías|habíamos|habíais|habían|hube|hubiste|hubo|hubimos|hubieron|habré|habrás|habrá|habremos|habréis|habrán|habría|habrías|habríamos|habríais|habrían|haya|hayas|hayamos|hayáis|hayan|hubiera|hubieras|hubiéramos|hubierais|hubieran|hubiese|hubieses|hubiésemos|hubiesen|haber|habiendo?
 # @INF is an infinitive, with the pronouns it may take (decírselo); @GER a gerund (diciéndolo).
 @INF	-ar|-arse|-arme|-arte|-arlo|-arla|-arle|-arlos|-arlas|-arles|-arnos|-aros|-árselo|-ársela|-árselos|-árselas|-ármelo|-ármela|-ártelo|-ártela|-árnoslo|-er|-erse|-erme|-erte|-erlo|-erla|-erle|-erlos|-erlas|-erles|-ernos|-eros|-érselo|-érsela|-érselos|-érselas|-érmelo|-érmela|-értelo|-értela|-érnoslo|-ir|-irse|-irme|-irte|-irlo|-irla|-irle|-irlos|-irlas|-irles|-irnos|-iros|-írselo|-írsela|-írselos|-írselas|-írmelo|-írmela|-írtelo|-írtela|-írnoslo|-ír|ir|irse
 @GER	-ando|-ándose|-ándome|-ándote|-ándolo|-ándola|-ándole|-ándolos|-ándolas|-ándoles|-ándonos|-ándoos|-ándoselo|-ándosela|-ándoselos|-ándoselas|-ándomelo|-ándomela|-ándotelo|-ándotela|-ándonoslo|-iendo|-iéndose|-iéndome|-iéndote|-iéndolo|-iéndola|-iéndole|-iéndolos|-iéndolas|-iéndoles|-iéndonos|-iéndoos|-iéndoselo|-iéndosela|-iéndoselos|-iéndoselas|-iéndomelo|-iéndomela|-iéndotelo|-iéndotela|-iéndonoslo|-yendo|-yéndose|-yéndome|-yéndote|-yéndolo|-yéndola|-yéndole|-yéndolos|-yéndolas|-yéndoles|-yéndonos|-yéndoos|-yéndoselo|-yéndosela|-yéndoselos|-yéndoselas|-yéndomelo|-yéndomela|-yéndotelo|-yéndotela|-yéndonoslo
-estar a punto de + infinitive	be about to	=estar a punto de @INF
+estar a punto de + infinitive	be about to	@HABER =estar a punto de @INF
 ir a + infinitive	be going to	voy|vas|va|vamos|vais|van|iba|ibas|íbamos|ibais|iban|vaya|vayas|vayamos|vayáis|vayan|ir|yendo a @INF
-tener que + infinitive	have to, must	=tener que @INF
+tener que + infinitive	have to, must	@HABER =tener que @INF
 hay que + infinitive	one has to, it is necessary to	=haber que @INF
-acabar de + infinitive	have just (done)	=acabar de @INF
-volver a + infinitive	(do) again	=volver a @INF
-dejar de + infinitive	stop (doing)	=dejar de @INF
-empezar a + infinitive	start to, begin to	=empezar|=comenzar a @INF
-ponerse a + infinitive	start to, set about	se|me|te|nos|os =poner a @INF
-echar a + infinitive	suddenly start to	=echar a @INF
-llegar a + infinitive	manage to, get to, come to	=llegar a @INF
-tratar de + infinitive	try to	=tratar de @INF
+acabar de + infinitive	have just (done)	@HABER =acabar de @INF
+volver a + infinitive	(do) again	@HABER =volver a @INF
+dejar de + infinitive	stop (doing)	@HABER =dejar de @INF
+empezar a + infinitive	start to, begin to	@HABER =empezar a @INF
+comenzar a + infinitive	start to, begin to	@HABER =comenzar a @INF
+ponerse a + infinitive	start to, set about	se|me|te|nos|os @HABER =poner a @INF
+echar a + infinitive	suddenly start to	@HABER =echar a @INF
+llegar a + infinitive	manage to, get to, come to	@HABER =llegar a @INF
+tratar de + infinitive	try to	@HABER =tratar de @INF
 deber de + infinitive	must (be), probably	=deber de @INF
 haber de + infinitive	have to, be to	=haber de @INF
-soler + infinitive	usually (do), tend to	=soler @INF
-estar + gerund	be (doing)	=estar @GER
-seguir + gerund	keep (doing), still (be doing)	=seguir|=continuar @GER
+soler + infinitive	usually (do), tend to	@HABER =soler @INF
+estar + gerund	be (doing)	@HABER =estar @GER
+seguir + gerund	keep (doing), still (be doing)	@HABER =seguir @GER
+continuar + gerund	keep (doing), go on (doing)	@HABER =continuar @GER
 ir + gerund	gradually (do), go on (doing)	=ir @GER
-llevar + time + gerund	have been (doing) for	=llevar …3 @GER
+llevar + time + gerund	have been (doing) for	@HABER =llevar …3 @GER
+pasar a + infinitive	go on to, move on to	@HABER =pasar a @INF
+venir a + infinitive	come to, end up (doing)	@HABER =venir a @INF
+tornar a + infinitive	(do) again	@HABER =tornar a @INF
+alcanzar a + infinitive	manage to	@HABER =alcanzar a @INF
+disponerse a + infinitive	get ready to, be about to	se|me|te|nos|os @HABER =disponer a @INF
+acabar por + infinitive	end up (doing)	@HABER =acabar por @INF
+terminar por + infinitive	end up (doing)	@HABER =terminar por @INF
+acabar + gerund	end up (doing)	@HABER =acabar @GER
+terminar + gerund	end up (doing)	@HABER =terminar @GER
+venir + gerund	have been (doing), come (doing)	@HABER =venir @GER
+andar + gerund	go around (doing), be (doing)	@HABER =andar @GER
+quedarse + gerund	stay (doing), be left (doing)	se|me|te|nos|os? @HABER =quedar @GER

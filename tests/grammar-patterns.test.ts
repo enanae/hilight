@@ -80,6 +80,24 @@ describe('the Spanish and Norwegian patterns', () => {
     expect(patternAt(spaced(['estaba', 'estar'], ['arañando', 'arañar']), 0, es)?.pattern.shown).toBe('estar + gerund');
   });
 
+  it('take haber of a compound tense in, and name the verb that was read (Ane, 13 Dec)', () => {
+    const es = file('es');
+    const page = spaced(['he', 'haber'], ['vuelto', 'volver'], ['a', 'a'], ['perder', 'perder']);
+    expect(patternAt(page, 1, es)).toMatchObject({ first: 0, last: 3, own: [0, 1, 2], pattern: { shown: 'volver a + infinitive' } });
+    expect(patternAt(spaced(['comenzó', 'comenzar'], ['a', 'a'], ['empujar', 'empujar']), 0, es)?.pattern.shown).toBe('comenzar a + infinitive');
+    expect(patternAt(spaced(['se', 'se'], ['ha', 'haber'], ['puesto', 'poner'], ['a', 'a'], ['llorar', 'llorar']), 2, es)?.printed).toBe('se ha puesto a llorar');
+    expect(patternAt(spaced(['ha', 'haber'], ['ido', 'ir'], ['a', 'a'], ['comprar', 'comprar']), 1, es)).toBeNull();
+  });
+
+  it('give each verb its own pattern, so the one read is the one named (comenzó a: comenzar a, not empezar a)', () => {
+    for (const language of ['es', 'nb']) {
+      for (const pattern of file(language)) {
+        for (const step of pattern.steps) if (step.kind === 'words') expect([pattern.shown, step.shapes.filter((shape) => shape.kind === 'form').length <= 1]).toEqual([pattern.shown, true]);
+      }
+    }
+    expect(patternAt(spaced(['fortsatte', 'fortsette'], ['å', 'å'], ['lese', 'lese']), 0, file('nb'))?.pattern.shown).toBe('fortsette å + verb');
+  });
+
   it('find a Norwegian verb with å and the verb after it, in any form', () => {
     const nb = file('nb');
     const page = spaced(['Han', 'han'], ['holdt', 'holde'], ['på', 'på'], ['å', 'å'], ['lese', 'lese']);
