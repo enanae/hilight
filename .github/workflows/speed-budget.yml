@@ -5,6 +5,8 @@
 #      against fixed budgets.
 #   2. WebKit (Safari's engine), phone size: tools/speed-budget-webkit.mjs measures the pull request's build and its
 #      base's build on this same machine, in turns, and fails a step that got clearly slower.
+#   3. An update: tools/update-probe.mjs opens the base build with a reader's data, then the pull request's build
+#      takes over, as on a reader's phone; its first open must stay within a budget (Chrome, 4x slower).
 # By hand, for any two commits: gh api -X POST repos/enanae/hilight/actions/workflows/speed-budget.yml/dispatches
 #   -f ref=<branch> -f inputs[base]=<commit>
 name: Speed budget
@@ -48,10 +50,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: WebKit
+      - name: WebKit and Playwright's Chrome
         run: |
           npm install --no-save playwright@1.57.0
-          npx playwright install --with-deps webkit
+          npx playwright install --with-deps webkit chromium
       - name: Build this change and its base
         env:
           BASE: ${{ inputs.base || github.event.pull_request.base.sha || 'origin/main' }}
@@ -78,3 +80,11 @@ jobs:
           node tools/speed-budget-webkit.mjs --join /tmp/head.json /tmp/head-1.json /tmp/head-2.json
       - name: Compare
         run: node tools/speed-budget-webkit.mjs --compare /tmp/base.json /tmp/head.json
+      # Ane, 13 Dec: the lag came right after an update. The base version keeps a reader's data, the site switches to
+      # this change, the app is opened again: its first open, with its one-time work, against the budget.
+      - name: First open after an update, Chrome 4x slower, against the budget
+        if: always()
+        run: node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --budget
+      - name: First open after an update, WebKit (reported)
+        if: always()
+        run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head

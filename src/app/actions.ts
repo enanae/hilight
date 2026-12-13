@@ -486,9 +486,9 @@ analyserBookText.blocks = async () => {
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
 effect(() => {
-  const changed = wordSplitting.value.language;
+  const { language: changed, texts } = wordSplitting.value;
   untracked(() => {
-    if (changed !== null && changed === language.value) keepOpenWordThrough(() => reader.setLanguage(changed));
+    if (changed !== null && changed === language.value) keepOpenWordThrough(() => (texts ? reader.setLanguage(changed, texts) : reader.setLanguage(changed)));
   });
 });
 
@@ -499,10 +499,16 @@ effect(() => {
  */
 function keepOpenWordThrough(split: () => void): void {
   const open = definition.value && pressed ? placeOf(pressed.span) : null;
+  const before = open ? pressed!.span : null;
   split();
   if (!open) return;
-  reader.finishMarking();
-  const span = spanAt(open);
+  // The open word is near the screen, so its block is split again at once; only a word whose block is still waiting
+  // has the rest of the section split now, in one go.
+  let span = spanAt(open);
+  if (!span || span === before) {
+    reader.finishMarking();
+    span = spanAt(open);
+  }
   if (!span) return;
   if (span.dataset.word === definition.value?.word) markPressed({ span, pieces: wordPieces(span) });
   else defineWord(span);

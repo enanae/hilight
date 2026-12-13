@@ -27,7 +27,18 @@ It runs in two browsers, because Safari and Chrome are slow at different things:
 | `e2e/speed-budget.e2e.mjs` | Chrome, processor slowed 4x, Long Animation Frames | each step against a fixed budget (`BUDGETS` in the file) |
 | `tools/speed-budget-webkit.mjs` | WebKit (Safari's engine), gaps between frames | the pull request's build against its base's build, measured in turns on the same machine; a step may be at most 1.5x + 60 ms slower (frame) and 1.5x + 120 ms (blocked) |
 
-Both run in `.github/workflows/speed-budget.yml` on every pull request that touches `src/`, `public/` or the build.
+| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET` |
+
+All three run in `.github/workflows/speed-budget.yml` on every pull request that touches `src/`, `public/` or the build.
+
+## One-time work after an update
+
+A change that adds work to run once on the reader's existing data (giving levels back, moving words, splitting
+names) runs it on the first open after the update, while the reader is reading. That work must go in small pieces
+(`slicePauses`, `runSliced`) or touch only what it changes; it must never split, mark or scan the whole chapter or
+the whole vocabulary in one go. The update check above catches it. To try one by hand:
+`npx vite build --outDir /tmp/old` on the old commit, the same for the new one, then
+`node tools/update-probe.mjs --old /tmp/old --new /tmp/new --detail` (or `--profile p.cpuprofile`).
 
 ## Every thread that changes the app
 
@@ -44,6 +55,14 @@ Both run in `.github/workflows/speed-budget.yml` on every pull request that touc
 Find the cause and fix it; the failure message names the step and the script that held the page longest. If a change
 really must make a step slower (a new feature that costs time), say so in the pull request and raise that step's budget
 in `BUDGETS` in the same pull request, with the reason in a comment beside it.
+
+## Found and fixed
+
+- 13 Dec 2026: a touch or key on a page that had not moved laid out the whole chapter (read-past.ts).
+- 13 Dec 2026: the first open after the update that gave back names glued to ordinary words split the whole chapter
+  into words again in one go: 2.3 s at 4x slower. A correction now splits again only the paragraphs that hold its
+  text (reader.ts `splitAgainWhere`), and an analyser that loads splits the chapter again a paragraph at a time, the
+  screen first (`freshBlock`).
 
 ## Known costs inside the budgets (13 Dec 2026)
 
