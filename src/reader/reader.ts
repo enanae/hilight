@@ -150,6 +150,12 @@ export interface ReadingPlace {
   sectionIndex: number;
   scrollFraction: number;
   textOffset?: number;
+  /**
+   * How far the first word's line sat from the top of the page, in lines (a share of its line height; negative when
+   * it was partly above). Restored with the word, so the page opens exactly as it was left, not with that line snapped
+   * to the top (six-week plan C2: a reopened tablet moved the place by 0.9 of a line).
+   */
+  lineShift?: number;
 }
 
 /**
@@ -355,7 +361,7 @@ export interface Reader {
  * Where to scroll once a section is shown. `keep`: the chapter button just pressed back where it
  * was on screen (`line`, see linePosition), so that it can be pressed again without moving.
  */
-type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
+type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number; lineShift?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
@@ -493,7 +499,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(textOffset?: number): void {
+  function holdPlace(textOffset?: number, lineShift = 0): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
@@ -507,7 +513,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // The words on screen are marked between the scroll to the place and this hold. Without scroll anchoring (Safari)
     // that can move the place down by several lines (place:reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring,
     // 786 px at 22 px text), so the place is put back at the top before its line is taken.
-    if (restored) scrollToText(textOffset);
+    if (restored) scrollToText(textOffset, lineShift);
     // A place at the section's first character is its start, with the row above the text: the page stays at its top
     // as the section is drawn. It is not its end, though a section not drawn yet is at both (a starter book opened on
     // its first story went to the story's end once the chapter's end card was drawn below it, Mac run of 6 Dec).
@@ -530,7 +536,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const short = restored && atSectionEnd();
     const keep = () => {
       const a = axis();
-      if ((short || waiting) && placeBox()) return scrollToText(textOffset!);
+      if ((short || waiting) && placeBox()) return scrollToText(textOffset!, lineShift);
       if (waiting) return;
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
@@ -800,7 +806,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(typeof arrival === 'object' && 'fraction' in arrival ? arrival.textOffset : undefined);
+        holdPlace(typeof arrival === 'object' && 'fraction' in arrival ? arrival.textOffset : undefined, typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
       }
       // The new section's pages, from where it was opened.
       pages?.measure();
@@ -1254,7 +1260,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Show a kept place, and mark its line in the margin when it is inside a section (motion round 3, place-mark.ts). */
   async function showPlace(place: ReadingPlace): Promise<void> {
-    const shownHere = await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset });
+    const shownHere = await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset, lineShift: place.lineShift });
     if (shownHere && mounted && place.textOffset !== undefined && place.textOffset > 0) markPlace(mounted.view.content, mounted.scroller, place.textOffset);
   }
 
@@ -1272,7 +1278,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     } else if ('fraction' in arrival) {
       layOutBefore(arrival.textOffset === undefined ? null : (textPointAt(view.content, arrival.textOffset)?.node ?? null));
       a.setOffset(scroller, arrival.fraction * a.range(scroller));
-      if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset);
+      if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset, arrival.lineShift);
     }
     else {
       const target = view.content.querySelector(`#${CSS.escape(arrival.fragment)}`);
@@ -1366,15 +1372,36 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * start of the screen (its top, or its right edge in vertical text). Does
    * nothing when the section's text is shorter or not laid out.
    */
-  function scrollToText(offset: number): void {
+  /** Bring the text at `offset` to the top of the page, or `lineShift` of its lines below (above, when negative) the top. */
+  function scrollToText(offset: number, lineShift = 0): void {
     if (!mounted) return;
     const { scroller, view } = mounted;
-    layOutBefore(textPointAt(view.content, offset)?.node ?? null);
+    const point = textPointAt(view.content, offset);
+    layOutBefore(point?.node ?? null);
     const box = textBoxAt(view.content, offset);
     if (!box) return;
     const screen = scroller.getBoundingClientRect();
     const a = axis();
-    a.setOffset(scroller, a.offset(scroller) + (vertical.value ? screen.right - box.right : box.top - screen.top));
+    const shift = lineShift === 0 ? 0 : lineShift * lineHeightAt(point?.node ?? null, box);
+    a.setOffset(scroller, a.offset(scroller) + (vertical.value ? screen.right - box.right : box.top - screen.top) - shift);
+  }
+
+  /** The line height of the text around `node` (its box's height when none is set). */
+  function lineHeightAt(node: Node | null, box: DOMRect): number {
+    const element = node instanceof Element ? node : (node?.parentElement ?? null);
+    const line = element ? parseFloat(getComputedStyle(element).lineHeight) : NaN;
+    return Number.isFinite(line) && line > 0 ? line : vertical.value ? box.width : box.height;
+  }
+
+  /** How far the first word on screen sits from the top of the page, in its lines (see ReadingPlace.lineShift). */
+  function firstWordShift(): number | undefined {
+    if (!mounted || atSectionStart() || atSectionEnd()) return undefined;
+    const word = firstVisibleWord();
+    if (!word) return undefined;
+    const box = word.getBoundingClientRect();
+    const screen = mounted.scroller.getBoundingClientRect();
+    const px = vertical.value ? screen.right - box.right : box.top - screen.top;
+    return Math.round((px / lineHeightAt(word, box)) * 100) / 100;
   }
 
   /** Whether the page is scrolled to the end of the section, with the row of chapter buttons on screen. */
@@ -1554,7 +1581,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
       return () => {
         stopRange();
-        if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset() };
+        if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset(), lineShift: firstWordShift() };
         stopWatching();
         pages?.stop();
         pages = null;
@@ -1749,6 +1776,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Read from the page only once the section on screen is the one counted.
       const textOffset = shown && mounted && !busy.value ? firstWordOffset() : shown && typeof shown.arrival === 'object' && 'fraction' in shown.arrival ? shown.arrival.textOffset : undefined;
       if (textOffset !== undefined) place.textOffset = textOffset;
+      const lineShift = textOffset !== undefined && shown && mounted && !busy.value ? firstWordShift() : shown && typeof shown.arrival === 'object' && 'fraction' in shown.arrival ? shown.arrival.lineShift : undefined;
+      if (textOffset !== undefined && lineShift !== undefined && lineShift !== 0) place.lineShift = lineShift;
       return place;
     },
 
@@ -1988,7 +2017,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     effect(() => {
       void layout.value;
       if (first) first = false;
-      else untracked(holdPlace);
+      // Held by its place in the text, not by its word on screen: the words may be drawn again in the new layout,
+      // and a word let go of then left the top line half hidden (place-events, smaller text on a phone).
+      else untracked(() => holdPlace(firstWordOffset(), firstWordShift() ?? 0));
     });
   }
   return reader;

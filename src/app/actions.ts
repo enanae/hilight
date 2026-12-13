@@ -898,9 +898,11 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset, lineShift } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
+  // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
+  const shift = lineShift === undefined ? {} : { lineShift };
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined);
 }
 
 /** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
