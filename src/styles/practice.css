@@ -1455,3 +1455,11 @@
 .practice-make-list .practice-source-detail {
   margin-inline-start: var(--space-2);
 }
+/* "Your list" in the interface's own face beside the list's name, as on the start screen. */
+.practice-make-list .practice-source-detail {
+  font-family: var(--font-ui);
+}
+/* Take first's three choices on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
+.practice-make-first > button {
+  padding-inline: var(--space-2);
+}

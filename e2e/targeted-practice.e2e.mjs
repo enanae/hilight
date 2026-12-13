@@ -61,6 +61,10 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
   for (const width of [375, 320]) {
     const page = await ctx.newPage({ width, height: width === 320 ? 568 : 812 });
     await page.goto(ctx.appUrl);
+    if (process.env.E2E_THEME) {
+      await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
+      await page.reload();
+    }
     await page.openBook(ctx.books.spanish);
     await openWord(page, 'casa');
     // A round button with no word, between Fix and Open in Vocabulary (Ane, 13 Dec), inside the panel at this width.
@@ -89,6 +93,7 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
     await newList(page, 'Market words');
     await newList(page, 'Trip');
     assert.deepEqual(await listsHolding(page, 'casa'), ['Market words', 'Trip'], 'a new list holds the word at once');
+    if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/${process.env.E2E_THEME ?? 'light'}-${width}-lists-picker.png`);
     // A tick saves at once, with no Done button.
     await page.evaluate(() => [...document.querySelectorAll('.hl-popup .lists-picker-row')].find((b) => b.textContent.includes('Trip')).click());
     assert.deepEqual(await listsHolding(page, 'casa'), ['Market words']);
