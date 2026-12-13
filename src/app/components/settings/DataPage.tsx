@@ -51,13 +51,13 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
                 <ArrowSmall />
                 <GlobeSmall />
               </span>
-              {`Words you look up go to ${dictionary}`}
+              {`Words from your book go to ${dictionary}`}
             </span>
             <span class="data-goes-line data-goes-stays">
               <span class="data-goes-pic" aria-hidden="true">
                 <DeviceSmall />
               </span>
-              {`Nothing else leaves this ${deviceNoun()}`}
+              {`Your books, words and notes stay on this ${deviceNoun()}`}
             </span>
           </span>
           <Icon name="chevron-right" class="row-go" />

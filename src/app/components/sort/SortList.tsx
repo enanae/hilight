@@ -12,6 +12,7 @@ import { LevelMark } from '../LevelMark';
 import { AnswerMark } from './SortCheck';
 import { checkAnswerName, outcomeName } from './sort-parts';
 import { isRightToLeft } from '../../../text/script';
+import { scrollWithin } from '../../scroll-within';
 
 interface Props {
   sort: Sort;
@@ -34,8 +35,12 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
   }, [sort.step]);
   const current = sort.step === 'pass' ? sort.at : sort.step === 'cards' ? sort.items.indexOf(cards[sort.card]!) : -1;
   const list = useRef<HTMLUListElement>(null);
-  // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
-  useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
+  // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus). Only the list scrolls:
+  // scrollIntoView also scrolled the column around it, which moved the answers under the pointer by 2 to 16 px.
+  useEffect(() => {
+    const row = list.current?.querySelector('li.now');
+    if (list.current && row) scrollWithin(list.current, row);
+  }, [current]);
   return (
     // A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15).
     <ul ref={list} class="sort-list" aria-label="Words to sort" dir={isRightToLeft(sort.language) ? 'rtl' : undefined}>

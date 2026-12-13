@@ -1,5 +1,7 @@
 # Launch plan
 
+**Part 3 of this page is out of date.** The checklist that is true today is [`launch-checklist.md`](launch-checklist.md) (13 December 2026). Parts 1 and 2 still say what launch means.
+
 Written 2026-12-01, at commit `abcf291` on `main`. Agreed with the owner the same day: no new features until launch; polish first.
 
 This page has three parts. Part 1 says what "launch" means. Part 2 is the order of work. Part 3 is one checklist of everything that stands between today and launch, collected from `real-book-test-report.md`, `test-round-3.md`, `design-trends/README.md`, `interface-text.md`, `elements-design/` and a look at the code.

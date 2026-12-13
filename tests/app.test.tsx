@@ -219,7 +219,7 @@ describe('App', () => {
     act(() => void (modal.value = 'settings'));
     const again = await findDialog('Settings');
     fireEvent.click(within(again).getByRole('tab', { name: 'Data' }));
-    fireEvent.click(within(again).getByRole('button', { name: /^Words you look up go to your dictionary/ }));
+    fireEvent.click(within(again).getByRole('button', { name: /^Words from your book go to your dictionary/ }));
     expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary link: Change dictionary' })).toBeTruthy();
     act(() => void (modal.value = null));
   });

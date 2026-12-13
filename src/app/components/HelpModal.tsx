@@ -421,7 +421,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
         </h3>
         <WhereDataGoes />
         <div class="card-section-card">
-          <p class="help-card-text">Only the words you look up go to Wiktionary. Once a day, HiLight also counts that the app was opened.</p>
+          <p class="help-card-text">Words from your book go to Wiktionary to get their definitions. Once a day, HiLight also counts that the app was opened.</p>
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>
