@@ -60,6 +60,7 @@ import { offerFormTable } from './form-tables';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
+import { giveBackWordsInNames } from './names-given-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
 import { joinSameWords } from './join-words';
 import { ask } from './requests';
@@ -986,6 +987,11 @@ async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
+  try {
+    giveBackWordsInNames(code);
+  } catch (error) {
+    console.error('[hilight] could not give back words ignored with a name:', error);
+  }
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
