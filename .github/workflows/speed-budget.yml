@@ -63,7 +63,8 @@ jobs:
           npx vite build --outDir /tmp/dist-base
       - name: Measure both, in turns, in WebKit
         run: |
-          (npx vite preview --outDir /tmp/dist-base --port 4173 --strictPort > /tmp/preview-base.log 2>&1 &)
+          # Each from its own checkout: Vite runs one preview per project.
+          (cd /tmp/base && npx vite preview --outDir /tmp/dist-base --port 4173 --strictPort > /tmp/preview-base.log 2>&1 &)
           (npx vite preview --outDir /tmp/dist-head --port 4174 --strictPort > /tmp/preview-head.log 2>&1 &)
           for port in 4173 4174; do
             for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/hilight/" && break; sleep 1; done
