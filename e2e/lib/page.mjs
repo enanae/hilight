@@ -527,6 +527,21 @@ export class Page {
       await this.click(last.x, last.y, options);
       return;
     }
+    // A message line sliding in can lie over the button for a moment: wait until the button is what a finger at its
+    // middle would touch, as a reader waits for it (at most 2 s, then press anyway).
+    await this.waitFor(
+      (x, y, n, w, p) => {
+        const b = window.__e2e.button(n, w ?? document, p);
+        const hit = b?.getRootNode().elementFromPoint?.(x, y) ?? document.elementFromPoint(x, y);
+        return !b || !hit || b === hit || b.contains(hit) || hit.contains(b);
+      },
+      { timeout: 2000, message: `nothing over the button named "${name}"` },
+      rect.x,
+      rect.y,
+      name,
+      options.within ?? null,
+      options.partial ?? false,
+    ).catch(() => {});
     await this.click(rect.x, rect.y, options);
   }
 

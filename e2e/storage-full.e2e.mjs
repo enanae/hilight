@@ -124,14 +124,24 @@ async function writeNote(page) {
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
   for (const char of NOTE) await page.key(char);
   await page.key('Enter');
-  // The note that could not be saved is said at once, where the reader is: the line above the word's sheet names notes
-  // too, with Back up now (R22 mats-1: the note stayed on screen and looked saved).
+  // The note that could not be saved is said at once, where the reader is: a line that names notes too ("other
+  // changes"), with Back up now, in view over the note (R22 mats-1: the note stayed on screen and looked saved). The
+  // note is written in Vocabulary now (R21 D), so the line is the page's, above it, or the word sheet's.
   const said = await page.waitFor(() => {
-    const line = document.querySelector('.panel-message-line.unsaved-line');
+    const line = [...document.querySelectorAll('.unsaved-line')].find((l) => {
+      const r = l.getBoundingClientRect();
+      const hit = r.height > 0 ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null;
+      return hit !== null && l.contains(hit);
+    });
     return line && /other changes/.test(line.textContent) && line.querySelector('.message-line-act')?.textContent.trim() === 'Back up now' ? line.textContent : null;
-  }, { message: 'the reader is told the note was not saved, above the sheet' });
+  }, { message: 'the reader is told the note was not saved, in view over the note' });
   await page.settled({ atLeast: 300 });
-  await closePopup(page);
+  // Back to the book from the word's page in Vocabulary.
+  for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null || window.__e2e.popup() !== null)); i++) {
+    await page.key('Escape');
+    await sleep(300);
+  }
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open') && window.__e2e.popup() === null, { message: 'back to the book' });
   return said;
 }
 
