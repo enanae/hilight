@@ -1876,36 +1876,50 @@
   text-align: center;
   white-space: nowrap;
 }
-.word-panel-low-actions > .panel-button:not(.word-panel-low-fix) {
+/* Translate the sentence never breaks its words: where it does not fit beside the round buttons on one line (the
+   smallest phones, the phone's own larger text), the round buttons go on the next line at its end instead (coordinator's rule:
+   a label that wraps is a rough edge). */
+.word-panel-low-actions > .word-panel-low-translate {
+  /* Its one line is the size the row lays it out at, so the round buttons go on the next line rather than squeeze it.
+     Only a label longer than the whole row (the phone's text at 200 %) breaks, as nothing else could hold it. */
+  flex: 0 1 max-content;
+  min-width: min-content;
   white-space: normal;
 }
-/* The two small round buttons, Fix and Open in Vocabulary, stand together at the row's end (Ane, 10 Dec): Fix takes the
-   room left in front of it, Open follows 8 px after. */
-.word-panel-low-actions > .word-panel-low-fix {
+/* The round buttons under the line (Fix, Lists, Open in Vocabulary, and a phrase's count) stand together as one group at
+   the row's end (Ane, 10 Dec). Where Translate the sentence does not fit beside the group on one line, the whole group goes
+   on the next line, at its end, rather than one button at a time. Each is drawn 40 px wide, so that Translate the sentence
+   keeps one line beside three of them on a 375 px phone (343 px of row: 3 x 40 + 3 x 8 gaps leaves 199 px for its 194),
+   and still takes the finger over 44 x 44 px, reaching 2 px into the 8 px gaps on either side. */
+.word-panel-low-round {
   flex: none;
-  width: 44px;
-  max-width: none;
-  padding: 0;
-  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
   margin-inline-start: auto;
 }
-.word-panel-low-actions > .word-panel-low-fix svg {
+.word-panel-low-round > .panel-button {
+  position: relative;
+  flex: none;
+  width: 40px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-round > .panel-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+.word-panel-low-round > :is(.word-panel-low-fix, .word-panel-low-lists) svg {
   width: 20px;
   height: 20px;
 }
-/* Without Fix (a phrase), Open in Vocabulary takes the room in front of it itself. */
-.word-panel-low-actions > :not(.word-panel-low-fix) + .word-panel-low-open,
-.word-panel-low-actions > .word-panel-low-open:first-child {
-  margin-inline-start: auto;
-}
-/* A phrase's count in the book: the book's icon and the number, in muted text, at the row's end. */
+/* A phrase's count in the book: the book's icon and the number, in muted text, first in the group. */
 .word-panel-low-times {
-  flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin-inline-start: auto;
-  align-self: center;
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -1914,18 +1928,6 @@
 .word-panel-low-times svg {
   width: 18px;
   height: 18px;
-}
-/* Open in Vocabulary follows the count, 8 px after it: the count already took the room in front. */
-.word-panel-low-actions > .word-panel-low-times + .word-panel-low-open {
-  margin-inline-start: 0;
-}
-/* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
-.word-panel-low-actions > .word-panel-low-open {
-  flex: none;
-  width: 44px;
-  max-width: none;
-  padding: 0;
-  justify-content: center;
 }
 /* The low word panel names no level: the level row's chosen button already shows it (Ane, 10 Dec: "redundant"). In
    every other phone sheet (a phrase's, and the page a panel grows into) the name has a line of its own above the
@@ -2779,25 +2781,6 @@ body:has(.message-line) .vertical-foot {
   }
 }
 
-/* Lists (TP2): a third round button between Fix and Open in Vocabulary, icon only like them (Ane, 13 Dec). */
-.word-panel-low-actions > .word-panel-low-lists {
-  flex: none;
-  width: 44px;
-  max-width: none;
-  padding: 0;
-  justify-content: center;
-}
-.word-panel-low-actions > .word-panel-low-lists svg {
-  width: 20px;
-  height: 20px;
-}
-/* Without Fix, Lists takes the room in front of the round buttons. */
-.word-panel-low-actions > :not(.word-panel-low-fix) + .word-panel-low-lists {
-  margin-inline-start: auto;
-}
-.word-panel-low-actions > .word-panel-low-lists + .word-panel-low-open {
-  margin-inline-start: 0;
-}
 .word-panel-low-actions-wrap > .lists-picker {
   padding: 0 0 var(--space-4);
 }

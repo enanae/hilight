@@ -289,41 +289,45 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
             </span>
           </button>
         )}
-        {/* A phrase's count in the book: the book's icon and a number, at the row's end beside Open in Vocabulary (Ane,
-            10 Dec: words beside Translate the sentence read as "translate it once"). On the line, not raised: no
-            superscript counts. It fades in once counted, in room the row keeps free, so nothing moves under the finger. */}
-        {times !== null && (
-          <span class="word-panel-low-times hl-arrived" role="img" aria-label={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`} title={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}>
-            {/* A repeat sign and "×4" (walkthrough, 10 Dec: two readers took the book's icon and "4" for a page number;
-                four simulated readers all read this as "comes 4 times"). */}
-            <Icon name="repeat" />
-            <span aria-hidden="true">×{formatCount(times)}</span>
-          </span>
-        )}
-        {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
-        {onFix && (
-          <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
-            <Icon name="tab-fix" />
-          </button>
-        )}
-        {/* Lists (TP2): lines with a plus, a round button with no word, as Fix and Open in Vocabulary are (Ane, 13 Dec). */}
-        {lists && (
-          <button
-            type="button"
-            class="panel-button word-panel-low-lists"
-            aria-label="Add to your lists"
-            title="Add to your lists"
-            aria-pressed={picking}
-            onClick={() => {
-              if (!picking) onHold?.();
-              setPicking(!picking);
-              setTranslating(false);
-            }}
-          >
-            <Icon name="lists" />
-          </button>
-        )}
-        {onVocabulary && <OpenInVocabulary onPress={onVocabulary} />}
+        {/* The round buttons, one group at the row's end: where Translate the sentence leaves no room beside them, they
+            go on the next line together. */}
+        <span class="word-panel-low-round">
+          {/* A phrase's count in the book: the book's icon and a number, at the row's end beside Open in Vocabulary (Ane,
+              10 Dec: words beside Translate the sentence read as "translate it once"). On the line, not raised: no
+              superscript counts. It fades in once counted, in room the row keeps free, so nothing moves under the finger. */}
+          {times !== null && (
+            <span class="word-panel-low-times hl-arrived" role="img" aria-label={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`} title={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}>
+              {/* A repeat sign and "×4" (walkthrough, 10 Dec: two readers took the book's icon and "4" for a page number;
+                  four simulated readers all read this as "comes 4 times"). */}
+              <Icon name="repeat" />
+              <span aria-hidden="true">×{formatCount(times)}</span>
+            </span>
+          )}
+          {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
+          {onFix && (
+            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
+              <Icon name="tab-fix" />
+            </button>
+          )}
+          {/* Lists (TP2): lines with a plus, a round button with no word, as Fix and Open in Vocabulary are (Ane, 13 Dec). */}
+          {lists && (
+            <button
+              type="button"
+              class="panel-button word-panel-low-lists"
+              aria-label="Add to your lists"
+              title="Add to your lists"
+              aria-pressed={picking}
+              onClick={() => {
+                if (!picking) onHold?.();
+                setPicking(!picking);
+                setTranslating(false);
+              }}
+            >
+              <Icon name="lists" />
+            </button>
+          )}
+          {onVocabulary && <OpenInVocabulary onPress={onVocabulary} />}
+        </span>
       </div>
     </div>
   );
