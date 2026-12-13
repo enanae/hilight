@@ -65,7 +65,10 @@ jobs:
         run: |
           (npx vite preview --outDir /tmp/dist-base --port 4173 --strictPort > /tmp/preview-base.log 2>&1 &)
           (npx vite preview --outDir /tmp/dist-head --port 4174 --strictPort > /tmp/preview-head.log 2>&1 &)
-          sleep 5
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/hilight/" && break; sleep 1; done
+          done
+          cat /tmp/preview-base.log /tmp/preview-head.log
           for turn in 1 2; do
             node tools/speed-budget-webkit.mjs --app http://127.0.0.1:4173/hilight/ --label base --rounds 2 --out /tmp/base-$turn.json
             node tools/speed-budget-webkit.mjs --app http://127.0.0.1:4174/hilight/ --label "this change" --rounds 2 --out /tmp/head-$turn.json
