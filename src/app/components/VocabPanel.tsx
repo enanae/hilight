@@ -66,6 +66,8 @@ import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '..
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { ListEditLine, ListFilter } from './vocab/ListFilter';
+import { deleteList, listsVersion, renameList, wordLists } from '../../vocab/word-lists';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
 import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
@@ -182,6 +184,14 @@ export function VocabPanel(): JSX.Element {
   const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
   // Words with notes only (R16 V3), from the ⋯ menu.
   const [notesOnly, setNotesOnly] = useState(false);
+  // One of the reader's lists (TP3), from the Lists button beside the level row: its id, or null for every word.
+  const [listShown, setListShown] = useState<string | null>(null);
+  // Renaming or deleting the list shown, from ⋯ (TP1).
+  const [listEdit, setListEdit] = useState<'rename' | 'delete' | null>(null);
+  void listsVersion.value;
+  const readerLists = wordLists(lang);
+  const shownList = listShown === null ? null : (readerLists.find((list) => list.id === listShown) ?? null);
+  const onShownList = shownList ? new Set(shownList.items) : null;
   // The ignored words' list under the word list, and how often ⋯'s "Ignored words" asked for it (each time it is brought into view).
   const [ignoredOpen, setIgnoredOpen] = useState(false);
   const [ignoredAsked, setIgnoredAsked] = useState(0);
@@ -207,7 +217,7 @@ export function VocabPanel(): JSX.Element {
   const returningTo = useRef<number | null>(null);
   /** The seek was acted on as the panel opened: the opening's own clearing leaves what it set. */
   const seekedOnOpening = useRef(false);
-  const narrowed = `${markedFilter ?? ''}|${notesOnly}`;
+  const narrowed = `${markedFilter ?? ''}|${notesOnly}|${shownList?.id ?? ''}`;
   // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
   // word looked at last, with no word panel open (VT7).
   useEffect(() => {
@@ -427,7 +437,9 @@ export function VocabPanel(): JSX.Element {
       pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, collator: new Intl.Collator(lang) }) } :
       listView({
         rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
-          (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
+          (group) =>
+            (!notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null)) &&
+            (!onShownList || onShownList.has(vocabulary.levelWord(lang, group.key))),
         ),
         levelOf: levelOfGroup,
         matchesText: (group) => matchesText(rowSearch, group),
@@ -438,12 +450,12 @@ export function VocabPanel(): JSX.Element {
         dateOf: shown.dateOf,
         countFrom,
         pinned: isPinned,
-        hideUnmarked: bookMode && ((!query && !noteQuery) || jumping) && !notesOnly,
+        hideUnmarked: bookMode && ((!query && !noteQuery) || jumping) && !notesOnly && !onShownList,
         neverMarked: shown.neverMarked,
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
+    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
   );
   const groups = view.rows;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
@@ -850,13 +862,13 @@ export function VocabPanel(): JSX.Element {
   // Words at no level (a note kept on a word set back to Unknown) are listed but are not the reader's saved words.
   // With nothing typed and no filter on, the reader's own list says the one count of their words (savedWordCount, rule 8),
   // the number Forget, Practice and a backup say; a search or a filter says the rows it finds.
-  const searchedOrFiltered = search.trim() !== '' || markedFilter !== null || notesOnly;
+  const searchedOrFiltered = search.trim() !== '' || markedFilter !== null || notesOnly || shownList !== null;
   const listed =
     !showingPhrases && !bookMode && !searchedOrFiltered
       ? wordCount.total
       : [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
-  const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
+  const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly && shownList === null;
   // The language is named with the count, as Practice names it ("240 Norwegian words are due"): a reader of several
   // languages sees which list this is (R23 nina-2). The book's own words are that book's.
   const tongue = languageName(lang);
@@ -895,6 +907,13 @@ export function VocabPanel(): JSX.Element {
     ...(showingPhrases || ignoredCount(lang, names) === 0
       ? []
       : [{ label: 'Ignored words', icon: 'name' as const, run: () => (setIgnoredOpen(true), setIgnoredAsked((n) => n + 1)) }]),
+    // The list shown (TP1): renamed or deleted here, where its words are in view.
+    ...(showingPhrases || !shownList
+      ? []
+      : [
+          { label: 'Rename this list', icon: 'tab-fix' as const, run: () => setListEdit('rename') },
+          { label: 'Delete this list', icon: 'lists' as const, run: () => setListEdit('delete') },
+        ]),
     { label: 'Back up now', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const searchRow = (
@@ -973,9 +992,21 @@ export function VocabPanel(): JSX.Element {
           onMoveAll={groups.length > 0 && chosen === null ? () => setChosen(new Set(groups.map((group) => group.key))) : null}
           onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}
+          listName={showingPhrases ? null : (shownList?.name ?? null)}
+          onShowAllList={() => refilter(() => (setListShown(null), setListEdit(null)))}
           onShowAllLevels={() => refilter(() => setFilter('all'))}
           onShowPhrases={() => refilter(() => setKind('phrases'))}
         />
+        {shownList && listEdit && !showingPhrases && (
+          <ListEditLine
+            key={`${shownList.id}-${listEdit}`}
+            list={shownList}
+            edit={listEdit}
+            onRename={(name) => (renameList(lang, shownList.id, name), setListEdit(null))}
+            onDelete={() => refilter(() => (deleteList(lang, shownList.id), setListShown(null), setListEdit(null)))}
+            onCancel={() => setListEdit(null)}
+          />
+        )}
       </div>
     </>
   );
@@ -1092,6 +1123,7 @@ export function VocabPanel(): JSX.Element {
             filter={filter}
             onFilter={(value) => refilter(() => setFilter(value))}
             knownLeftOut={!showingPhrases && order === 'frequent'}
+            lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={(id) => refilter(() => (setListShown(id), setListEdit(null)))} />}
           />
           </>
           )}

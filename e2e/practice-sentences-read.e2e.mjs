@@ -26,7 +26,7 @@ export async function practiceSentencesComeFromThePagesRead(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Practice', '.practice-content[open]');
   await page.clickButton('Words due today', { within: '.practice', partial: true });
-  await page.clickButton('All due', { within: '.practice' });
+  await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
   const seen = [];

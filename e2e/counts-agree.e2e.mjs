@@ -108,15 +108,19 @@ async function backupCount(page) {
   return Number(said.replace(/,/g, ''));
 }
 
-/** Practice from the start page: the line that says how many are due, and what Start says with All due chosen. */
+/**
+ * Practice from the start page: what Start says with 5 chosen (the due words and those never practised, up to 5) and
+ * with All chosen (the due ones only). The start screen shows no count of the words due since TP7.
+ */
 async function practiceDue(page) {
   await page.clickButton('Practice', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'Practice' });
-  const line = await page.waitFor(() => document.querySelector('.practice-due')?.textContent ?? null, { message: 'how many are due' });
-  await page.clickButton('All due', { within: '.practice-size' });
+  await page.clickButton('5', { within: '.practice-size' });
+  const five = await page.evaluate(() => document.querySelector('.practice-start')?.textContent.trim() ?? '');
+  await page.clickButton('All', { within: '.practice-size' });
   const start = await page.evaluate(() => document.querySelector('.practice-start')?.textContent.trim() ?? '');
   await page.escapeOut();
-  return { line, start };
+  return { five, start };
 }
 
 export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
@@ -161,7 +165,8 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   agree('before the book', before, await backupCount(page));
   assert.equal(before.listed, 7, 'seven words before the forms are known');
   const duesBefore = await practiceDue(page);
-  assert.equal(duesBefore.line, '1 Spanish word is due. 2 more you have not practised yet.');
+  // 1 due and 2 never practised.
+  assert.equal(duesBefore.five, 'Start with 3 words');
   assert.equal(duesBefore.start, 'Start with 1 word');
 
   // The book opens, the table comes into use, and the two forms of preguntar are joined, which is said.
@@ -189,7 +194,8 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   assert.deepEqual(after.totals, { Learning: 2, Known: 3 });
   assert.ok(after.found.includes('preguntar'), `a search for preguntó finds preguntar (${after.found})`);
   const duesAfter = await practiceDue(page);
-  assert.equal(duesAfter.line, '1 Spanish word is due. 1 more you have not practised yet.');
+  // 1 due and 1 never practised: the two forms of preguntar are one word now.
+  assert.equal(duesAfter.five, 'Start with 2 words');
   assert.deepEqual(problems, [], 'every screen counts the same words');
   await page.close();
 }

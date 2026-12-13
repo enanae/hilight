@@ -14,7 +14,7 @@ export interface MenuAction {
   run(): void;
 }
 
-export function ActionMenu({ name, actions, class: extra }: { name: string; actions: readonly MenuAction[]; class?: string }): JSX.Element {
+export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed = false }: { name: string; actions: readonly MenuAction[]; class?: string; icon?: IconName; pressed?: boolean }): JSX.Element {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -60,9 +60,10 @@ export function ActionMenu({ name, actions, class: extra }: { name: string; acti
         title={name}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-pressed={pressed || undefined}
         onClick={() => (openPill.value = open ? null : id)}
       >
-        <Icon name="more" size={20} />
+        <Icon name={icon} size={20} />
       </button>
       {open && (
         <div ref={menu} class="ink-menu action-menu" role="menu" aria-label={name} onKeyDown={onMenuKey}>

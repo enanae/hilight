@@ -83,7 +83,7 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('true');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
-    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All']);
     expect((screen.getByRole('button', { name: 'Warm up with 3 words' }) as HTMLButtonElement).disabled).toBe(false);
   });
 

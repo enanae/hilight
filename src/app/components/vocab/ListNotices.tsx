@@ -19,6 +19,8 @@ interface Props {
   /** Who marked the words shown, said as in "Showing only words …", when the list shows only those. */
   markedSaid: string | null;
   notesOnly: boolean;
+  /** The name of the reader's list shown (TP3), when the list shows only its words. */
+  listName?: string | null;
   /** The one level shown, if any. */
   level: Level | null;
   /** The level's total in the language; asked only when it is shown. */
@@ -36,6 +38,7 @@ interface Props {
   onMoveAll: (() => void) | null;
   onShowAllMarked(): void;
   onShowAllNotes(): void;
+  onShowAllList?(): void;
   onShowAllLevels(): void;
   onShowPhrases(): void;
 }
@@ -71,6 +74,16 @@ export function ListNotices(props: Props): JSX.Element {
             Showing only words <b>with notes</b> · {formatCount(shown)} {wordsOf(shown)}
           </span>
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllNotes}>
+            Show all
+          </button>
+        </p>
+      )}
+      {words && props.listName && (
+        <p class="vt-showing">
+          <span>
+            Showing only words on your list <b>{props.listName}</b> · {formatCount(shown)} {wordsOf(shown)}
+          </span>
+          <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllList}>
             Show all
           </button>
         </p>

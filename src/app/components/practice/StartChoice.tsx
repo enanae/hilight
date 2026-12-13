@@ -14,7 +14,7 @@
  */
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { AWAY_MS, pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
@@ -25,7 +25,14 @@ import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
 import { PracticeDot } from './PracticeDot';
 
-export type Source = 'ahead' | 'any' | 'missed' | 'phrases';
+export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
+
+/** One of the reader's own rows under the thin line (TP4): a session (built in or kept) or one of their lists. */
+export interface OwnRow {
+  value: Source;
+  label: ComponentChildren;
+  detail?: ComponentChildren;
+}
 
 interface Props {
   lang: string;
@@ -50,13 +57,19 @@ interface Props {
   languageName?: string;
   /** When the longest-waiting due word fell due: said when that was weeks ago, after time away (R22 hana-4). */
   oldestDue?: number | null;
+  /** The reader's own rows under the thin line: the sessions, the built-in one first, then each list (TP4). */
+  own?: readonly OwnRow[];
+  /** Make a session (TP6): opens its page. */
+  onMake?(): void;
+  /** Take the chosen session off the start screen; null when the chosen row is not a kept session. */
+  onRemove?: (() => void) | null;
   onStart(): void;
   /** A session left halfway, to go on with (R16 P1): how many of its items were answered, out of how many. */
   paused?: { done: number; total: number; source: Source } | null;
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, languageName = '', oldestDue = null, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -83,17 +96,6 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         value={any ? 'any' : source}
         onChange={onSource}
         options={[
-          {
-            value: 'any' as const,
-            class: 'practice-source',
-            labelClass: 'practice-source-name',
-            label: 'Words due today',
-            detail: (
-              <>
-                <span class="practice-source-detail">Most overdue first</span>
-              </>
-            ),
-          },
           ...(ahead
             ? [
                 {
@@ -114,6 +116,17 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                 },
               ]
             : []),
+          {
+            value: 'any' as const,
+            class: 'practice-source',
+            labelClass: 'practice-source-name',
+            label: 'Words due today',
+            detail: (
+              <>
+                <span class="practice-source-detail">Most overdue first</span>
+              </>
+            ),
+          },
           ...(missed
             ? [
                 {
@@ -134,8 +147,30 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                 },
               ]
             : []),
+          // The reader's own sessions and lists, under a thin line (TP4).
+          ...own.map((row, i) => ({
+            value: row.value,
+            class: i === 0 ? 'practice-source practice-source-own practice-source-own-first' : 'practice-source practice-source-own',
+            labelClass: 'practice-source-name',
+            label: row.label,
+            detail: row.detail,
+          })),
         ]}
       />
+      {(onMake || onRemove) && (
+        <div class="practice-own-actions">
+          {onMake && (
+            <button type="button" class="btn-secondary practice-make" onClick={onMake}>
+              + Make a session
+            </button>
+          )}
+          {onRemove && (
+            <button type="button" class="btn-secondary practice-remove" onClick={onRemove}>
+              Remove this session
+            </button>
+          )}
+        </div>
+      )}
       {any && (available > 0 || phrases.saved > 0) && (
         <PickOne
           label="Session"
@@ -151,7 +186,6 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         />
       )}
       {source === 'phrases' && phrases.saved > 0 && available > 0 && <p class="practice-note">{phrasesText(phrases.saved, available, languageName, phrases.knewToday ?? 0)}</p>}
-      {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due, languageName, oldestDue)}</p>}
       {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
@@ -186,7 +220,7 @@ function SizeRow({ unit, available, due, size }: { unit: 'words' | 'phrases'; av
         labelledBy="practice-size-label"
         value={chosen}
         onChange={(n) => pickSize(n)}
-        options={cells.map((cell) => ({ value: cell.size, label: cell.size === 'all' ? 'All due' : cell.size, disabled: cell.dimmed }))}
+        options={cells.map((cell) => ({ value: cell.size, label: cell.size === 'all' ? 'All' : cell.size, disabled: cell.dimmed }))}
       />
       {/* Why some numbers are greyed out (R23 margit-9: "5, 12, 20" were taken for missing, with no reason given). */}
       {/* For phrases, the line above the row already says how many can be practised, and why (nina-12). */}
@@ -246,6 +280,8 @@ function waitedSince(due: number, oldestDue: number | null, now: number): string
 function emptyReason(source: Source, phrases: string | null): string {
   if (source === 'phrases') return phrases ?? 'No phrases to practise right now.';
   if (source === 'missed') return 'No words you often miss right now.';
+  if (source.startsWith('list:')) return 'No words on this list to practise right now.';
+  if (source.startsWith('session:')) return 'No words for this session right now.';
   return 'Nothing to practise right now.';
 }
 

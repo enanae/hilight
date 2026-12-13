@@ -20,7 +20,7 @@ async function startSession(ctx, size) {
   await openPlace(page, 'Practice', '.practice-content[open]');
   // The most the start offers, so that the row holds as many cards as a session can.
   const most = await page.evaluate(() => {
-    const options = [...document.querySelectorAll('.practice-content button')].filter((b) => /^(\d+|All due)$/.test(b.textContent.trim()));
+    const options = [...document.querySelectorAll('.practice-content button')].filter((b) => /^(\d+|All)$/.test(b.textContent.trim()));
     const last = options.at(-1);
     last?.click();
     return last?.textContent.trim() ?? null;

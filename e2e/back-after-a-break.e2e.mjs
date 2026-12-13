@@ -38,9 +38,8 @@ export async function phoneTheFirstPracticeAfterTimeAwayIsFive(ctx) {
   const away = await practiceStart(page);
   assert.equal(away.chosen?.replace(/\W/g, ''), '5', `5 is chosen after two months away (${JSON.stringify(away)})`);
   assert.equal(away.button, 'Start with 5 words');
-  assert.ok(await page.evaluate(() => /waited since/.test(document.querySelector('dialog.modal[open] .practice-due')?.textContent ?? '')), 'the due line says how long the words waited');
-  // The reader picks All due: theirs from now on, also after the page opens again.
-  await page.clickButton('All due', { within: 'dialog.modal[open] .practice-size' });
+  // The reader picks All: theirs from now on, also after the page opens again.
+  await page.clickButton('All', { within: 'dialog.modal[open] .practice-size' });
   await settle(page);
   const picked = await practiceStart(page);
   assert.match(picked.button, /^Start with [\d,]+ words$/);
