@@ -4,7 +4,7 @@
  * and the measures it takes of the drawn popup.
  */
 import { pointsWithMouse } from '../input-modality';
-import { wordTab } from '../panel-state';
+import { definitionsFromFix, wordTab } from '../panel-state';
 import { PHONE_MAX_WIDTH } from '../../screen-size';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
@@ -263,6 +263,9 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
 /** The tabs a word's card grows for: Fix (its list and tools), and Forms (the tense that holds the form, 9 Dec). */
 const GROWING_TABS: readonly string[] = ['fix', 'forms'];
 
+/** Whether the card grows for what it shows: a growing tab, or the definitions Fix opened, which are one of its steps. */
+const growsForTab = (): boolean => GROWING_TABS.includes(wordTab.value ?? '') || (wordTab.value === 'meanings' && definitionsFromFix.value);
+
 /**
  * How much taller a word's card grows while its Fix or Forms tab is open, so that what the tab holds shows whole
  * rather than scroll in a card held at Here's height. Only upwards: its bottom, with the tabs, the levels and
@@ -271,7 +274,7 @@ const GROWING_TABS: readonly string[] = ['fix', 'forms'];
  * height (75 % for Forms).
  */
 export function fixGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box, left?: number, width?: number): number {
-  if (!GROWING_TABS.includes(wordTab.value ?? '')) return 0;
+  if (!growsForTab()) return 0;
   const beside = left !== undefined && width !== undefined && (left >= word.right || left + width <= word.left);
   if (top + held > word.top && !beside) return 0;
   // Forms grows as far as a card ever does (CARD_MOST_SHARE), so that a six-person tense shows whole on a laptop.
