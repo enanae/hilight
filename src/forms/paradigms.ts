@@ -11,6 +11,8 @@ import { slicePauses } from '../reader/slices';
 
 /** Lines read between two chances to give the page a turn (parseParadigmsInSlices). */
 const LINES_A_STEP = 500;
+/** Words indexed between two chances to give the page a turn (the index of every form, lemmasOf). */
+const WORDS_A_STEP = 100;
 
 /** A personal pronoun's table ('pron', 9 Dec): its subject, object and possessive forms, or its cases; an article's ('art'). */
 export type ParadigmKind = 'verb' | 'noun' | 'adj' | 'pron' | 'art';
@@ -66,23 +68,39 @@ export function parseParadigms(text: string): ParadigmTable {
   const steps = readParadigms(text);
   for (;;) {
     const step = steps.next();
-    if (step.done) return step.value;
+    if (step.done) return step.value.table;
   }
 }
 
-/** As parseParadigms, giving the browser a turn every few milliseconds (a Spanish file held a phone for 0.4 s, 12 Dec). */
+/**
+ * As parseParadigms, giving the browser a turn every few milliseconds, with the index of every form (lemmasOf) made
+ * too, so that no word panel has to make it while the reader waits: made on first use, the Spanish one held a phone
+ * for 3 s at the first Next word after opening, and Ane's iPhone for longer (13 Dec).
+ */
 export async function parseParadigmsInSlices(text: string): Promise<ParadigmTable> {
   const steps = readParadigms(text);
   const pause = slicePauses();
+  let read: Read | null = null;
   for (;;) {
     const step = steps.next();
-    if (step.done) return step.value;
+    if (step.done) {
+      read = step.value;
+      break;
+    }
     await pause();
   }
+  for (const index = read.indexSteps(); !index.next().done; ) await pause();
+  return read.table;
+}
+
+interface Read {
+  table: ParadigmTable;
+  /** Makes the index of every form, stopping every few words; lemmasOf makes it in one go if asked first. */
+  indexSteps(): Generator<void, void, void>;
 }
 
 /** The reading, stopping every LINES_A_STEP lines so that a caller can give the page a turn. */
-function* readParadigms(text: string): Generator<void, ParadigmTable, void> {
+function* readParadigms(text: string): Generator<void, Read, void> {
   const cellsOf = new Map<string, string[]>();
   const lines = new Map<string, string[]>();
   // Words the file spells with a capital, by their lower case (German Haus).
@@ -117,6 +135,34 @@ function* readParadigms(text: string): Generator<void, ParadigmTable, void> {
   }
   const linesOf = (word: string) => lines.get(word) ?? lines.get(capitalised.get(word) ?? '') ?? [];
   let lemmas: Map<string, string[]> | null = null;
+  /** Every form of every word, in lower case, to the dictionary words that have it, read from the lines themselves. */
+  function* indexSteps(): Generator<void, void, void> {
+    if (lemmas) return;
+    const index = new Map<string, string[]>();
+    let words = 0;
+    for (const [word, wordLines] of lines) {
+      if (++words % WORDS_A_STEP === 0) yield;
+      for (const line of wordLines) {
+        const [spelled = word, kind, forms] = line.split('\t');
+        const names = kind ? cellsOf.get(kind) : undefined;
+        if (!names || !forms || !isKind(kind)) continue;
+        forms.split(' ').forEach((code, i) => {
+          if (!names[i]) return;
+          const spellings = code.split('/').map((one) => decode(one, spelled));
+          // A cell whose first spelling is empty has no form, and its others are not listed either (as in `of`).
+          if (spellings[0] === null) return;
+          for (const form of spellings) {
+            if (form === null) continue;
+            const key = form.toLowerCase();
+            const list = index.get(key);
+            if (!list) index.set(key, [word]);
+            else if (!list.includes(word)) list.push(word);
+          }
+        });
+      }
+    }
+    lemmas ??= index;
+  }
   const table: ParadigmTable = {
     of(word) {
       return linesOf(word).flatMap((line) => {
@@ -137,28 +183,12 @@ function* readParadigms(text: string): Generator<void, ParadigmTable, void> {
       });
     },
     lemmasOf(form) {
-      lemmas ??= indexForms(lines.keys(), table);
-      return lemmas.get(form.toLowerCase()) ?? [];
+      if (!lemmas) for (const steps = indexSteps(); !steps.next().done; );
+      return lemmas!.get(form.toLowerCase()) ?? [];
     },
     ...(unsplit && { unsplit }),
   };
-  return table;
-}
-
-/** Every form of every word, in lower case, to the dictionary words that have it. */
-function indexForms(words: Iterable<string>, table: ParadigmTable): Map<string, string[]> {
-  const index = new Map<string, string[]>();
-  for (const word of words) {
-    for (const paradigm of table.of(word)) {
-      for (const form of everyForm(paradigm)) {
-        const key = form.toLowerCase();
-        const list = index.get(key);
-        if (!list) index.set(key, [word]);
-        else if (!list.includes(word)) list.push(word);
-      }
-    }
-  }
-  return index;
+  return { table, indexSteps };
 }
 
 /** Every spelling in a table's cells, the other spellings included. */
