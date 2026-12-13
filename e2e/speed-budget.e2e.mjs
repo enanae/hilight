@@ -1,0 +1,176 @@
+/**
+ * The speed budget (13 Dec 2026, Ane: "page got laggy again with those updates ... keep track of these things so it
+ * doesn't keep happening AFTER the update goes out"). Each PR that changes the app runs this before it merges.
+ *
+ * One reader's minute, on a phone with the processor slowed four times, with the full-size book, the well-used
+ * reader's 4,000 saved words and the real tables of word forms (the case of Ane's Spanish Harry Potter):
+ *   reopen the app on the book, tap a word, press Next word a few times, press a level, close the panel, scroll the
+ *   page with the finger, tap another word, open Vocabulary from it.
+ * The browser's own record of long frames (Long Animation Frames) is kept for each step. A step fails when one frame
+ * holds the page longer than its budget, or when the page is blocked for longer than its budget in all (the time each
+ * long frame went past 50 ms, added up: what the reader feels as lag).
+ *
+ * The budgets sit about half again above what main measured on 13 Dec 2026 in the cloud, so ordinary noise passes and
+ * a real slowdown fails. If a change must make a step slower, say so in its PR and raise the budget here, with the
+ * reason, in the same PR. See docs/speed-budget.md.
+ *
+ *   node e2e/run.mjs --files=speed-budget.e2e.mjs
+ * SPEED_ROUNDS=3 runs the minute three times and judges each step by its median.
+ */
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { closeAll, openFullReader, PHONE } from './lib/full-reader.mjs';
+
+export const knownDefects = {};
+export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000 };
+
+const SLOWER = 4;
+const ROUNDS = Number(process.env.SPEED_ROUNDS ?? 1);
+
+/**
+ * Per step: the longest frame (ms) and the time blocked in all (ms), at 4x slower. See the table this test prints for
+ * what main measures; the budgets are set from those numbers (docs/speed-budget.md).
+ */
+export const BUDGETS = {
+  'reopen, after the words show': { frame: 300, blocked: 2500 },
+  'tap a word': { frame: 300, blocked: 400 },
+  'Next word': { frame: 250, blocked: 400 },
+  'press a level': { frame: 300, blocked: 500 },
+  'close the panel': { frame: 250, blocked: 300 },
+  'scroll the page': { frame: 150, blocked: 300 },
+  'open Vocabulary': { frame: 900, blocked: 1500 },
+};
+
+/** Put in the page before its scripts: every long frame, with the step it fell in and its longest script. */
+const WATCH = `(() => {
+  const w = { step: 'reopen, before the words show', frames: [] };
+  window.__speed = w;
+  new PerformanceObserver((list) => {
+    for (const f of list.getEntries()) {
+      const top = [...(f.scripts ?? [])].sort((a, b) => b.duration - a.duration)[0];
+      w.frames.push({ step: w.step, ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration ?? Math.max(0, f.duration - 50)),
+        what: top ? top.invoker + ' ' + (top.sourceFunctionName || '') + ' ' + (top.sourceURL || '').split('/').pop() + ':' + top.sourceCharPosition : '',
+        scripts: (f.scripts ?? []).map((s) => ({ ms: Math.round(s.duration), layout: Math.round(s.forcedStyleAndLayoutDuration), what: s.invoker + ' ' + (s.sourceFunctionName || '') + ' ' + (s.sourceURL || '').split('/').pop() + ':' + s.sourceCharPosition })) });
+    }
+  }).observe({ type: 'long-animation-frame', buffered: true });
+  const look = () => {
+    if (window.__e2e?.words?.().some((span) => window.__e2e.inView(span))) w.step = 'reopen, after the words show';
+    else requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+})();`;
+
+const step = (page, name) => page.evaluate((name) => (window.__speed.step = name), name);
+
+/** A word in the middle of the screen, away from the bars and the panel; `k` picks another one each time. */
+const wordOnScreen = (page, k) =>
+  page.evaluate((k) => {
+    const spans = window.__e2e.words().filter((s) => window.__e2e.inView(s) && s.dataset.word && s.getBoundingClientRect().top > 140 && s.getBoundingClientRect().top < 320 && s.textContent.length > 3);
+    const span = spans[(k * 7) % spans.length];
+    return span ? window.__e2e.rect(span) : null;
+  }, k);
+
+const panelWord = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
+
+async function tapAWord(page, k) {
+  const word = await wordOnScreen(page, k);
+  assert.ok(word, 'a word on screen to tap');
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-word'), { timeout: 60_000, message: 'the word panel' });
+}
+
+async function swipeUp(page, distance) {
+  const at = { x: 187, y: 560 };
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  for (let i = 1; i <= 12; i++) {
+    await page.touch('touchMove', [{ x: at.x, y: at.y - (i * distance) / 12 }]);
+    await sleep(16);
+  }
+  await page.touch('touchEnd', []);
+}
+
+/** One reader's minute; returns the long frames of each step. */
+async function aReadersMinute(page, k) {
+  await page.reload({ timeout: 60_000 });
+  await page.waitFor(() => window.__speed?.step === 'reopen, after the words show', { timeout: 60_000, message: 'the book’s words on screen after reopening' });
+  await sleep(4000);
+
+  await step(page, 'tap a word');
+  await tapAWord(page, k);
+  await sleep(1200);
+
+  await step(page, 'Next word');
+  for (let i = 0; i < 4; i++) {
+    const before = await panelWord(page);
+    await page.clickButton('Next word', { partial: true });
+    await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+    await sleep(600);
+  }
+
+  await step(page, 'press a level');
+  const level = await page.evaluate(() => {
+    const b = [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.getAttribute('aria-pressed') !== 'true');
+    return b ? window.__e2e.rect(b) : null;
+  });
+  assert.ok(level, 'a level button in the word panel');
+  await page.click(level.x, level.y);
+  await sleep(1500);
+
+  await step(page, 'close the panel');
+  await closeAll(page);
+  await sleep(1000);
+
+  await step(page, 'scroll the page');
+  for (let i = 0; i < 3; i++) {
+    await swipeUp(page, 300);
+    await sleep(900);
+  }
+  await sleep(1200);
+
+  await step(page, 'open Vocabulary');
+  await tapAWord(page, k + 1);
+  await sleep(800);
+  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word'), { timeout: 60_000, message: 'the word’s page in Vocabulary' });
+  await sleep(1500);
+
+  await step(page, 'done');
+  return page.evaluate(() => window.__speed.frames);
+}
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+};
+
+export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
+  const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
+  // Let the first opening store the tables and the book, as a reader's earlier visits did.
+  await sleep(4000);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  const rounds = [];
+  try {
+    for (let k = 0; k < ROUNDS; k++) rounds.push(await aReadersMinute(page, k));
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+
+  if (process.env.SPEED_DETAIL) {
+    for (const f of rounds.flat().filter((f) => f.step === process.env.SPEED_DETAIL || process.env.SPEED_DETAIL === 'all')) console.log(`  ${f.step}: ${f.ms} ms`, JSON.stringify(f.scripts));
+  }
+  const over = [];
+  console.log(`\n  Speed budget, phone at ${SLOWER}x slower (${ROUNDS} round${ROUNDS === 1 ? '' : 's'}): longest frame / blocked in all, against the budget`);
+  for (const [name, budget] of Object.entries(BUDGETS)) {
+    const frames = rounds.map((round) => round.filter((f) => f.step === name));
+    const frame = median(frames.map((fs) => Math.max(0, ...fs.map((f) => f.ms))));
+    const blocked = median(frames.map((fs) => fs.reduce((sum, f) => sum + f.blocked, 0)));
+    const worst = frames.flat().sort((a, b) => b.ms - a.ms)[0];
+    const bad = frame > budget.frame || blocked > budget.blocked;
+    console.log(`  ${bad ? 'OVER' : 'ok  '} ${name.padEnd(30)} ${String(frame).padStart(5)} / ${String(blocked).padStart(5)} ms   (budget ${budget.frame} / ${budget.blocked})${worst ? '   longest: ' + worst.what : ''}`);
+    ctx.measure(`speed: ${name}, longest frame`, frame, 'ms');
+    ctx.measure(`speed: ${name}, blocked`, blocked, 'ms');
+    if (bad) over.push(`${name}: longest frame ${frame} ms (budget ${budget.frame}), blocked ${blocked} ms (budget ${budget.blocked}); longest script: ${worst?.what ?? '?'}`);
+  }
+  assert.deepEqual(over, [], `over the speed budget at ${SLOWER}x slower (see docs/speed-budget.md)`);
+}
