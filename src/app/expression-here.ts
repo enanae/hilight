@@ -6,7 +6,7 @@
  * (虽然……，但是……).
  */
 import { expressionAt, knownExpressions, ONLY_SPACES, type ExpressionAt } from '../phrases/expressions';
-import { knownPatterns, patternAt, type PatternWord } from '../phrases/grammar-patterns';
+import { knownPatterns, patternAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
 import { forms } from '../phrases/forms';
 import { blockWordsAt, type BlockWord } from './actions';
@@ -74,4 +74,23 @@ function patternHere(block: Block, index: number, language: string): { at: Expre
 function formsOf(word: BlockWord, language: string): string[] {
   const key = word.spans[0]?.dataset.word;
   return [...(key ? [key] : []), ...forms.candidates(language, word.printed.toLocaleLowerCase(language))];
+}
+
+/**
+ * The words a grammar pattern is built around, among the words of a phrase that is that pattern on the page: "mantener"
+ * in "tratando de mantener" (tratar de + infinitive), 行かなければ in 行かなければならない. Only words with a dictionary
+ * form of their own, so not names or grammar words; none when the pattern is not found in the words.
+ */
+export function patternSlotWords(words: readonly HTMLElement[], pattern: GrammarPattern, language: string): HTMLElement[] {
+  const read: PatternWord[] = words.map((span, k) => ({ printed: span.textContent ?? '', forms: formsOfSpan(span, language), before: k === 0 ? '' : ' ' }));
+  const found = patternsIn(read, [pattern])[0];
+  if (!found) return [];
+  return words.filter((span, k) => k >= found.first && k <= found.last && !found.own.includes(k) && hasOwnDefinition(span));
+}
+
+const hasOwnDefinition = (span: HTMLElement): boolean => !!span.dataset.word && span.dataset.name === undefined && span.dataset.grammar === undefined;
+
+function formsOfSpan(span: HTMLElement, language: string): string[] {
+  const key = span.dataset.word;
+  return [...(key ? [key] : []), ...forms.candidates(language, (span.textContent ?? '').toLocaleLowerCase(language))];
 }

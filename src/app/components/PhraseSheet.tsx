@@ -33,6 +33,7 @@ import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
 import { patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
 import { isSavedPattern } from '../../phrases/chunks';
+import { patternSlotWords } from '../expression-here';
 
 /** What the panel says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -68,6 +69,9 @@ export function PhraseSheet({
   const row = phraseStore.get(lang, id) ?? phrase.saved ?? null;
   // A grammar pattern is named as the dictionary writes it (〜なければならない), whatever its words on the page.
   const pattern = grammarOf(phrase, lang);
+  // The words the pattern is built around, with their own definitions under the pattern's (Ane, 13 Dec: "tratar de +
+  // infinitive, try to" did not say what "mantener" in "tratando de mantener" means).
+  const slots = pattern ? patternSlotWords(phrase.words, pattern, lang).map((span) => span.dataset.word!) : [];
   // Named as printed where it was opened: a saved phrase met again in another wording ("no mostraban señales" for a
   // saved "no mostraba señales") shows the words on the page. Opened from the word list, it has none: its saved words.
   const text = pattern ? pattern.shown : phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
@@ -171,6 +175,7 @@ export function PhraseSheet({
         text={text}
         lang={lang}
         definition={shownDefinition}
+        slots={slots}
         looking={dictionary === 'looking' || !ready}
         saved={row !== null}
         covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}

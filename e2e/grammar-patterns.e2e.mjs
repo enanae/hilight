@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-async function openWithAnalyser(ctx, book, language) {
-  const page = await ctx.newPage({ newReaderDefaults: true });
+async function openWithAnalyser(ctx, book, language, options = {}) {
+  const page = await ctx.newPage({ newReaderDefaults: true, ...options });
   await page.goto(ctx.appUrl);
   await page.evaluate((lang) => {
     localStorage.setItem('hilight-fetch-ahead', 'off');
@@ -87,4 +87,30 @@ export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /要……了/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names 要……了', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-pattern-panel.png`);
+}
+
+export async function phoneAPatternsSheetGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {
+  await slotWordDefined(ctx, 'phone');
+}
+
+export async function laptopAPatternsCardGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {
+  await slotWordDefined(ctx, 'laptop');
+}
+
+async function slotWordDefined(ctx, device) {
+  // Ane, 13 Dec: "tratar de + infinitive, try to" did not say what "mantener" in "tratando de mantener" means.
+  const page = await openWithAnalyser(ctx, ctx.books.spanishTratarDe, 'es', { formTables: 'real', ...(device === 'laptop' && { width: 1280, height: 800, mobile: false }) });
+  const rect = await page.wordRect('tratando', 0, { scroll: true });
+  // A laptop click marks the word; a long press opens its card, as a tap opens the phone's panel.
+  if (device === 'laptop') await page.longPress(rect.x, rect.y);
+  else await page.click(rect.x, rect.y);
+  await page.waitFor(() => /tratar de \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the pattern', timeout: 10_000 });
+  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
+  await page.waitFor(() => !!document.querySelector('.hl-popup .word-panel-low-slot'), { message: 'the sheet for the pattern, with its word', timeout: 10_000 });
+  await page.waitFor(() => !/Looking up/.test(document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? 'Looking up'), { message: 'the word looked up', timeout: 10_000 });
+  const slot = await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? '');
+  assert.match(slot, /^pasar/, 'the word the pattern is built around, by its dictionary form');
+  assert.match(slot, /pass/, 'with its own definition');
+  assert.match(await panelText(page), /try to/, 'under the pattern and its definition');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-${device}.png`);
 }
