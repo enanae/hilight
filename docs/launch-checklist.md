@@ -14,7 +14,7 @@ Every item was checked against the code and the tests on `main`, not against old
 |---|---|---|---|---|
 | Musts (39) | 18 | 7 | 12 | 2 |
 
-The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and a few launch pieces (credits review, privacy wording, release housekeeping).
+The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and a few launch pieces (the credits review, naming the Listen voices on the privacy page, and release housekeeping).
 
 ## 1. Words are never lost
 
