@@ -55,6 +55,39 @@ describe('nameRun (NM3)', () => {
     expect(found && runText(words, found.start, found.end)).toBe('Tomás Ruiz');
   });
 
+  it('does not glue an ordinary word onto a name the language does not have (Ane, 13 Dec)', () => {
+    // The book left out the full stop after Ginny.
+    const text = '—No tienes edad suficiente, Ginny Ahora estáte quieta. Y el Tío Vernon dijo.';
+    const words = wordsOf(text);
+    const ordinary = new Set(['no', 'tienes', 'edad', 'suficiente', 'ahora', 'estáte', 'quieta', 'y', 'el', 'tío', 'dijo']);
+    const isWord = (i: number) => ordinary.has(words[i]!.printed.toLowerCase());
+    const at = (word: string) => {
+      const found = nameRun(words, index(words, word), 'es', isWord);
+      return found ? runText(words, found.start, found.end) : null;
+    };
+    expect(at('Ginny')).toBe('Ginny');
+    expect(at('Ahora')).toBe('Ahora');
+    expect(at('Vernon')).toBe('Vernon');
+  });
+
+  it('keeps an ordinary word and a name together across a linking word', () => {
+    const words = wordsOf('Soy Rubeus Hagrid, Guardián de las Llaves y Terrenos de Hogwarts.');
+    const isWord = (i: number) => ['Soy', 'Guardián', 'de', 'las', 'Llaves', 'y', 'Terrenos'].includes(words[i]!.printed);
+    const found = nameRun(words, index(words, 'Terrenos'), 'es', isWord);
+    expect(found && runText(words, found.start, found.end)).toBe('Terrenos de Hogwarts');
+  });
+
+  it('keeps a name made only of ordinary words together', () => {
+    const words = wordsOf('Harry Potter y la Piedra Filosofal');
+    const isWord = (i: number) => ['y', 'la', 'Piedra', 'Filosofal'].includes(words[i]!.printed);
+    const at = (word: string) => {
+      const found = nameRun(words, index(words, word), 'es', isWord);
+      return found ? runText(words, found.start, found.end) : null;
+    };
+    expect(at('Filosofal')).toBe('Piedra Filosofal');
+    expect(at('Harry')).toBe('Harry Potter');
+  });
+
   it('takes a word at the start of a sentence that is not in the dictionary', () => {
     expect(run('Marta vivía en una casa pequeña.', 'Marta')).toBe('Marta');
   });

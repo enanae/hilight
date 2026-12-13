@@ -8,6 +8,12 @@
  * such words, with the language's linking words inside it (Villanueva del Río), is one name. Linking words never start
  * or end a run, and a run never crosses punctuation: only spaces may stand between its words. The caller gives the
  * words of one block, so a run never crosses a paragraph either.
+ *
+ * Two words side by side, with no linking word between them, join only when both are ordinary words of the language
+ * or neither is: "suficiente, Ginny Ahora estáte quieta" (a book that left out the full stop after Ginny) gives the
+ * name Ginny, not "Ginny Ahora", so that ignoring Ginny doesn't take "ahora" with it (Ane, 13 Dec 2026). Names made of
+ * ordinary words (Piedra Filosofal), of words the language doesn't have (Harry Potter), or of both with a linking
+ * word between (Terrenos de Hogwarts, Villanueva del Río) are still one run each.
  */
 
 /** A word of a block of text, in order. */
@@ -65,8 +71,8 @@ export function startsSentence(words: readonly TextWord[], index: number): boole
 /**
  * The run of words that look like one name, around the word at `index`: the first and last word's index, or null when
  * that word does not look like a name by its capital. `isWord(i)` says whether word i is an ordinary word of the
- * language (in the dictionary or among its common words); it decides only for words that start a sentence or are
- * written in capitals throughout.
+ * language (in the dictionary or among its common words); it decides whether a word that starts a sentence or is
+ * written in capitals throughout looks like a name, and which neighbours are of the same kind as the word in focus.
  */
 export function nameRun(words: readonly TextWord[], index: number, language: string, isWord: (index: number) => boolean): { start: number; end: number } | null {
   if (!capitalsShowNames(language)) return null;
@@ -81,15 +87,17 @@ export function nameRun(words: readonly TextWord[], index: number, language: str
   };
   const linked = (a: number, b: number) => a >= 0 && b < words.length && spaced(words[a]!.after);
   if (!looks(index)) return null;
+  // A word right beside the run's end joins it when it looks like a name and is of the same kind (see above).
+  const joins = (inside: number, beside: number) => looks(beside) && isWord(beside) === isWord(inside);
   let start = index;
   let end = index;
   for (;;) {
-    if (linked(start - 1, start) && looks(start - 1)) start -= 1;
+    if (linked(start - 1, start) && joins(start, start - 1)) start -= 1;
     else if (linked(start - 1, start) && linked(start - 2, start - 1) && isLinking(start - 1) && looks(start - 2)) start -= 2;
     else break;
   }
   for (;;) {
-    if (linked(end, end + 1) && looks(end + 1)) end += 1;
+    if (linked(end, end + 1) && joins(end, end + 1)) end += 1;
     else if (linked(end, end + 1) && linked(end + 1, end + 2) && isLinking(end + 1) && looks(end + 2)) end += 2;
     else break;
   }

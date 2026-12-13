@@ -25,7 +25,7 @@ export function guessName(span: HTMLElement | null, language: string, hasDefinit
   const noDefinition: NameGuess = hasDefinition === false ? { kind: 'word' } : null;
   if (!block || index < 0) return noDefinition;
   const words: TextWord[] = block.words.map((word, i) => ({ printed: word.printed, after: block.text.slice(word.end, block.words[i + 1]?.start ?? word.end) }));
-  const run = suggestedRun(words, index, suggestedNames(language)) ?? nameRun(words, index, language, (i) => (i === index ? hasDefinition !== false : ordinaryWord(language, words[i]!.printed)));
+  const run = suggestedRun(words, index, suggestedNames(language)) ?? nameRun(words, index, language, (i) => (i === index && hasDefinition !== null ? hasDefinition : ordinaryWord(language, words[i]!.printed)));
   if (!run) return noDefinition;
   if (run.start === run.end) return { kind: 'word' };
   return { kind: 'run', text: runText(words, run.start, run.end), first: block.words[run.start]!.spans[0]!, last: block.words[run.end]!.spans.at(-1)! };

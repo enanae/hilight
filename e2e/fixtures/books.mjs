@@ -563,6 +563,8 @@ export function writeBooks(dir) {
     spanishRocas: oneChapterBook('es', 'Capítulo uno', '¿Por qué el mar chocaría con tanta fuerza contra las rocas? Nadie lo sabía.'),
     // A plural noun that is also a verb's participle (Ane, 10 Dec: "los pedidos" practised as pedir).
     spanishPedidos: oneChapterBook('es', 'Capítulo uno', 'No pensó más que en los pedidos de taladros. Luego se fue a casa.'),
+    // A name the book left without a full stop after it (Ane, 13 Dec: ignoring Ginny ignored "Ahora" too).
+    spanishGinny: oneChapterBook('es', 'Capítulo uno', '—No tienes edad suficiente, Ginny Ahora estáte quieta. Muy bien, Percy, tú primero.'),
     // A common noun with a capital inside a title (Ane, 10 Dec: "Terrenos de Hogwarts" showed only "a name?").
     spanishTerrenos: oneChapterBook('es', 'Capítulo uno', 'Soy Rubeus Hagrid, Guardián de las Llaves y Terrenos de Hogwarts. Me alegro de verte.'),
     // A plural noun the table listed first as a rare adjective's form (Ane, 10 Dec: "botas" read as boto, "blunt").

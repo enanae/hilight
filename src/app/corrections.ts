@@ -500,3 +500,43 @@ export function correctionBehind(language: string, context: WordContext): Correc
   }
   return null;
 }
+
+/**
+ * Names of several words that hold both ordinary words of the language and words it doesn't have ("Ginny Ahora", from
+ * a book that left out a full stop) go back to their words: the ordinary words are words again, and each other word
+ * stays ignored as a name of its own. The names an earlier version guessed glued ordinary words onto names (Ane,
+ * 13 Dec 2026; see nameRun in text/name-guess.ts). A name with one of the language's `linking` words inside (Terrenos
+ * de Hogwarts) is left as it is: there, both kinds may stand in one name. Returns the ordinary words given back, as stored, with an Undo for all of it.
+ */
+export function splitMixedNames(language: string, isOrdinary: (word: string) => boolean, linking: ReadonlySet<string>): string[] {
+  const current = correctionList(language);
+  const removed: Correction[] = [];
+  const added: Correction[] = [];
+  const givenBack: string[] = [];
+  const kept: string[] = [];
+  for (const name of correctionsOf(language).names) {
+    const words = name.split(/\s+/u).filter((word) => word !== '');
+    if (words.length < 2 || words.some((word) => linking.has(word.toLowerCase()))) continue;
+    const ordinary = words.filter(isOrdinary);
+    if (ordinary.length === 0 || ordinary.length === words.length) continue;
+    const joined = normalizeWord(name, language);
+    removed.push({ kind: 'name', text: name }, ...current.filter((c) => c.kind === 'join' && c.text === joined));
+    for (const word of words.filter((word) => !isOrdinary(word))) {
+      if (!added.some((c) => c.kind === 'name' && c.text === word)) added.push({ kind: 'name', text: word });
+      kept.push(word);
+    }
+    givenBack.push(...ordinary);
+  }
+  if (givenBack.length === 0) return [];
+  change(language, { removed, added }, givenBackMessage(givenBack, kept), false, { place: 'what-changed', key: `${language}-names-split` });
+  return givenBack;
+}
+
+const quoted = (words: readonly string[]) => words.slice(0, 3).map((word) => `“${word}”`).join(', ');
+
+function givenBackMessage(givenBack: readonly string[], kept: readonly string[]): string {
+  if (givenBack.length === 1 && kept.length === 1) {
+    return `Ignoring “${kept[0]}” had also ignored “${givenBack[0]}”. “${givenBack[0]}” is back, and “${kept[0]}” is still ignored.`;
+  }
+  return `Ignoring names had also ignored ${givenBack.length} ordinary words (${quoted(givenBack)}). They are back, and the names are still ignored.`;
+}

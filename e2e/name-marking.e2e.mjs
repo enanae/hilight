@@ -271,3 +271,17 @@ export async function aCapitalisedWordWithADefinitionShowsItInsideAGuessedName(c
   assert.equal(terrenos.button, 'Ignore all of it', 'the whole name can still be ignored');
   assert.ok(terrenos.outline, 'its dashed outline stays');
 }
+
+/** A name the book left without a full stop after it: Ignore takes the name and not the ordinary word after it (Ane, 13 Dec). */
+export async function ignoringANameLeavesTheOrdinaryWordBesideIt(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishGinny);
+  const ginny = await openWord(page, 'Ginny');
+  assert.notEqual(ginny.button, 'Ignore all of it', 'Ginny alone is the name');
+  assert.ok(ginny.ignore, `Ignore beside the levels (${ginny.text})`);
+  await press(page, ginny.ignore);
+  assert.equal(await isNamed(page, 'Ginny'), true, 'Ginny wears the dots');
+  assert.equal(await isNamed(page, 'Ahora'), false, 'Ahora is still a word to read');
+}
