@@ -1,0 +1,80 @@
+# The speed budget (13 Dec 2026, Ane: "page got laggy again with those updates ... keep track of these things so it
+# doesn't keep happening AFTER the update goes out"). Runs on every pull request that changes the app, and fails it when
+# the app got slower. Two checks, see docs/speed-budget.md:
+#   1. Chrome, phone size, processor 4x slower: e2e/speed-budget.e2e.mjs, every step's longest frame and time blocked
+#      against fixed budgets.
+#   2. WebKit (Safari's engine), phone size: tools/speed-budget-webkit.mjs measures the pull request's build and its
+#      base's build on this same machine, in turns, and fails a step that got clearly slower.
+# By hand, for any two commits: gh api -X POST repos/enanae/hilight/actions/workflows/speed-budget.yml/dispatches
+#   -f ref=<branch> -f inputs[base]=<commit>
+name: Speed budget
+on:
+  pull_request:
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', '.github/workflows/speed-budget.yml']
+  workflow_dispatch:
+    inputs:
+      base:
+        description: The commit to compare against (default origin/main)
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: speed-budget-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: A reader's minute in Chrome, 4x slower, against the budgets
+        run: node e2e/run.mjs --files=speed-budget.e2e.mjs
+
+  webkit:
+    # Playwright's WebKit is built for Ubuntu 24.04, not for the newer ubuntu-latest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: WebKit
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps webkit
+      - name: Build this change and its base
+        env:
+          BASE: ${{ inputs.base || github.event.pull_request.base.sha || 'origin/main' }}
+        run: |
+          npx vite build --outDir /tmp/dist-head
+          git worktree add /tmp/base "$BASE"
+          cd /tmp/base
+          if cmp -s package-lock.json "$GITHUB_WORKSPACE/package-lock.json"; then ln -s "$GITHUB_WORKSPACE/node_modules" node_modules; else npm ci; fi
+          npx vite build --outDir /tmp/dist-base
+      - name: Measure both, in turns, in WebKit
+        run: |
+          # Each from its own checkout: Vite runs one preview per project.
+          (cd /tmp/base && npx vite preview --outDir /tmp/dist-base --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview-base.log 2>&1 &)
+          (npx vite preview --outDir /tmp/dist-head --host 127.0.0.1 --port 4174 --strictPort > /tmp/preview-head.log 2>&1 &)
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/hilight/" && break; sleep 1; done
+          done
+          cat /tmp/preview-base.log /tmp/preview-head.log
+          for turn in 1 2; do
+            node tools/speed-budget-webkit.mjs --app http://127.0.0.1:4173/hilight/ --label base --rounds 2 --out /tmp/base-$turn.json
+            node tools/speed-budget-webkit.mjs --app http://127.0.0.1:4174/hilight/ --label "this change" --rounds 2 --out /tmp/head-$turn.json
+          done
+          node tools/speed-budget-webkit.mjs --join /tmp/base.json /tmp/base-1.json /tmp/base-2.json
+          node tools/speed-budget-webkit.mjs --join /tmp/head.json /tmp/head-1.json /tmp/head-2.json
+      - name: Compare
+        run: node tools/speed-budget-webkit.mjs --compare /tmp/base.json /tmp/head.json

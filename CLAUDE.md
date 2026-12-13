@@ -16,3 +16,10 @@ There is one shared library of current screenshots: `/mnt/project-files/current-
 - To check your own change, take only the screens it touched: `node tools/screen-library.mjs --only <scene or state,...> --by "<thread title>"` (the names are the scenes and states of `e2e/screens.mjs`). This replaces those pictures in the library and leaves the rest as they are.
 - Take the whole app again (`--all`) only after a change that reaches every screen, such as shared colours, type or spacing.
 - Walkthroughs and audits start from the library and walk by hand only the screens or steps that changed since their pictures were taken.
+
+## Speed
+
+Every pull request that changes the app must pass the **Speed budget** checks before it merges (Ane, 13 Dec 2026: the
+page got laggy after a day of merges and nothing caught it). See [`docs/speed-budget.md`](docs/speed-budget.md). Run
+`node e2e/run.mjs --files=speed-budget.e2e.mjs` yourself for any change to reading, the word panel, opening a book,
+or anything that runs in the background while reading.
