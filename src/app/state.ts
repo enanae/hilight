@@ -453,6 +453,8 @@ export interface ReadingPosition {
   scrollFraction: number;
   /** The first word on screen, as the characters of the section's text before it (see reader/text-place.ts); restores the place exactly. */
   textOffset?: number;
+  /** How far that word's line sat from the top of the page, in lines (reader.ts ReadingPlace.lineShift). */
+  lineShift?: number;
 }
 
 export interface BookPosition extends ReadingPosition {
@@ -484,6 +486,7 @@ export function isBookPosition(value: unknown): value is BookPosition {
     e.scrollFraction >= 0 &&
     e.scrollFraction <= 1 &&
     (e.textOffset === undefined || (Number.isSafeInteger(e.textOffset) && (e.textOffset as number) >= 0)) &&
+    (e.lineShift === undefined || (typeof e.lineShift === 'number' && Math.abs(e.lineShift) <= 3)) &&
     (e.edition === undefined || typeof e.edition === 'string') &&
     (e.sentence === undefined || typeof e.sentence === 'string') &&
     (e.chapter === undefined || typeof e.chapter === 'string')
@@ -507,8 +510,9 @@ function storedBookPositions(): BookPosition[] {
 export function rememberedPosition(key: string, edition?: string): ReadingPosition | null {
   const entry = storedBookPositions().find((e) => e.book === key && e.edition === edition);
   if (!entry) return null;
-  const { sectionIndex, scrollFraction, textOffset } = entry;
-  return textOffset === undefined ? { sectionIndex, scrollFraction } : { sectionIndex, scrollFraction, textOffset };
+  const { sectionIndex, scrollFraction, textOffset, lineShift } = entry;
+  if (textOffset === undefined) return { sectionIndex, scrollFraction };
+  return lineShift === undefined ? { sectionIndex, scrollFraction, textOffset } : { sectionIndex, scrollFraction, textOffset, lineShift };
 }
 
 /** Every place kept for a book's key, in every edition, most recently read first. */
@@ -521,7 +525,7 @@ export function positionsOf(key: string): BookPosition[] {
  * read longest ago beyond 200 are dropped. A place given without its text keeps the text kept for it, when it is the
  * same place (a look that left the place as it was, R21 graham-7).
  */
-export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset }: ReadingPosition, anchor: PlaceAnchor = {}): void {
+export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset, lineShift }: ReadingPosition, anchor: PlaceAnchor = {}): void {
   const stored = storedBookPositions();
   const edition = anchor.edition;
   const before = stored.find((e) => e.book === key && e.edition === edition);
@@ -529,6 +533,7 @@ export function rememberPosition(key: string, { sectionIndex, scrollFraction, te
   // Clamped here, as a stored fraction outside 0 to 1 is dropped when read.
   const entry: BookPosition = { book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) };
   if (textOffset !== undefined) entry.textOffset = textOffset;
+  if (textOffset !== undefined && lineShift !== undefined && lineShift !== 0) entry.lineShift = lineShift;
   if (edition !== undefined) entry.edition = edition;
   const samePlace = before !== undefined && before.sectionIndex === sectionIndex && before.textOffset === textOffset;
   const sentence = anchor.sentence ?? (samePlace ? before.sentence : undefined);
