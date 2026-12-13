@@ -4,6 +4,8 @@
  *   them first as rare words of their own (a noun "exam candidate", a plant), which real text hardly uses;
  * - "devolviéndosela" was a word of its own, with no table of forms: the table lists no verb with two pronouns joined;
  * - "Al principio" showed "el principio", principle: an expression starting with a joined word was never found.
+ * 13 Dec (Ane's screen recording): "redonda" in "chico de cara redonda" wore redondo's level while the panel was on it,
+ * and lost it the moment Previous moved on: the table lists it first as a noun of its own (a whole note).
  * With E2E_SHOTS=<dir>, it leaves pictures for a before-and-after.
  */
 import assert from 'node:assert/strict';
@@ -41,6 +43,16 @@ export async function phoneAGerundAndAPluralFollowTheirVerbAndNoun(ctx) {
   await tap(page, 'alfiler');
   await page.waitFor(() => window.__e2e.levelsOf('alfileres')[0] === '1', { message: 'alfileres follows alfiler' });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/examinando-alfileres.png`);
+}
+
+export async function phoneAnAdjectivesFeminineKeepsTheAdjectivesLevelOffThePanel(ctx) {
+  const page = await openSaturday(ctx);
+  await tap(page, 'redondo');
+  await page.waitFor(() => window.__e2e.levelsOf('redondo')[0] === '1', { message: 'redondo learning' });
+  // Every "redonda" on the page, none of them in the panel's focus.
+  await page.waitFor(() => window.__e2e.levelsOf('redonda').length === 3 && window.__e2e.levelsOf('redonda').every((level) => level === '1'), {
+    message: 'each redonda follows redondo with no panel on it',
+  });
 }
 
 export async function phoneAVerbWithTwoPronounsJoinedFollowsTheVerb(ctx) {

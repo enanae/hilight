@@ -970,7 +970,9 @@ function WordPanelBody(props: {
     return clearGuessOutline;
   }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
   const vocabularyNow = vocabularyVersion.value;
-  useEffect(() => {
+  // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
+  // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
+  useLayoutEffect(() => {
     void vocabularyNow;
     followHere(lang, span, chosen);
   }, [lang, span, chosen, vocabularyNow]);
