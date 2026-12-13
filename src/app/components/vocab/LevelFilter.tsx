@@ -5,7 +5,7 @@
  * count is in the search field). Holding or pointing at a sample shows its name. In Most frequent, Known is greyed
  * out.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { displayLevel, levelOf, type LevelConfig } from '../../../levels/config';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
@@ -22,11 +22,13 @@ interface Props {
   onFilter: (filter: Level | 'all') => void;
   /** Known words are left out of the list (Most frequent). */
   knownLeftOut?: boolean;
+  /** The Lists button (TP3), beside the row, 8 px from it: one of the reader's lists as a filter. */
+  lists?: ComponentChildren;
 }
 
-export function LevelFilter({ config, what, counts, inBook = false, filter, onFilter, knownLeftOut = false }: Props): JSX.Element {
+export function LevelFilter({ config, what, counts, inBook = false, filter, onFilter, knownLeftOut = false, lists }: Props): JSX.Element {
   return (
-    <div class="vt-levels">
+    <div class={lists ? 'vt-levels vt-levels-with-lists' : 'vt-levels'}>
       <div class="joined-row icon-cells vt-level-row" role="group" aria-label={`Show ${what} at level`}>
         <button type="button" class="vt-level-all" aria-pressed={filter === 'all'} aria-label={knownLeftOut ? 'All but Known' : 'All'} onClick={() => onFilter('all')}>
           All
@@ -53,6 +55,7 @@ export function LevelFilter({ config, what, counts, inBook = false, filter, onFi
           );
         })}
       </div>
+      {lists}
     </div>
   );
 }

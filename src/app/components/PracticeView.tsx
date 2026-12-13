@@ -32,7 +32,7 @@ import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, dueWords, isReturn, recordIn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
+import { pickSize, practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelAfterAnswer, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -58,7 +58,13 @@ import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { stripOf } from '../chapter-strip';
-import { StartChoice, type Source } from './practice/StartChoice';
+import { StartChoice, type OwnRow, type Source } from './practice/StartChoice';
+import { MakeSession, type MadeSession } from './practice/MakeSession';
+import { SessionName } from './practice/SessionName';
+import { BUILT_IN_ID, builtInSession, keepSession, keptSessions, lastChoice, rememberChoice, removeSession, sessionsVersion, type FirstOrder, type KeptSession } from '../../practice/sessions';
+import { orderedFirst, sessionName } from '../../practice/session-words';
+import { listsVersion, wordList, wordLists } from '../../vocab/word-lists';
+import { LevelMark } from './LevelMark';
 import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './practice/StepCard';
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
@@ -131,7 +137,16 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
-  const [source, setSource] = useState<Source>(request ? 'ahead' : (asked ?? 'any'));
+  // The last choice made here is chosen again (TP4); a first-time reader starts on the warm-up when there is one.
+  const [remembered] = useState(() => lastChoice(lang) as Source | null);
+  const [source, setChosenSource] = useState<Source>(request ? 'ahead' : (asked ?? remembered ?? 'any'));
+  /** The reader picks a row: chosen, and remembered for the next time Practice opens (TP4). */
+  const setSource = (chosen: Source) => {
+    setChosenSource(chosen);
+    rememberChoice(lang, chosen);
+  };
+  // Make a session (TP6): its page, over the start screen.
+  const [making, setMaking] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
   const [paused, setPaused] = useState<PausedRun | null>(() => (request ? null : pausedRun(lang, now())));
@@ -205,7 +220,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       setAhead(found);
       // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
       // reader who marked three words was offered "Warm up with 1 word" first (first-hour walk, 9 Dec).
-      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setSource((current) => (current === 'any' ? 'ahead' : current));
+      if (remembered === null && warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setChosenSource((current) => (current === 'any' ? 'ahead' : current));
     });
     return () => {
       live = false;
@@ -295,7 +310,49 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return inTurn(oftenMissed(words, wordRecords), oftenMissed(phrases, phraseRecords).map(phraseItem));
   };
 
+  // Targeted sessions (TP4 to TP6): the reader's practised levels, their lists, the built-in session and those they kept.
+  listsVersion.value;
+  sessionsVersion.value;
+  const practisedLevels = config.filter((level) => isPractised(starts, level.id)).map((level) => level.id);
+  const builtIn = practisedLevels.length > 0 ? builtInSession(practisedLevels[0]!) : null;
+  const lists = wordLists(lang);
+  const kept = keptSessions(lang).filter((one) => (one.words.list === undefined ? practisedLevels.includes(one.words.level) : lists.some((list) => list.id === one.words.list)));
+  const sessionOf = (id: string): KeptSession | null => (id === BUILT_IN_ID ? builtIn : (kept.find((one) => one.id === id) ?? null));
+  const orderFacts = () => ({
+    counts: bookCounts(),
+    keyOf: (item: string) => vocabulary.levelWord(lang, item),
+    recordOf,
+    markedAt: (item: string) => (phraseIdOf(item) === null ? vocabulary.changedAt(lang, vocabulary.levelWord(lang, item)) : undefined),
+  });
+  /** The words at one level that are due or never practised (TP5), each once under the word its level belongs to. */
+  const wordsAtLevel = (level: Level): string[] => {
+    const words = [...new Set(saved.filter((s) => displayLevel(config, s.level) === level).map((s) => vocabulary.levelWord(lang, s.word)))];
+    const { due, fresh } = dueParts(words, recordOf, now());
+    return [...due, ...fresh];
+  };
+  /** The words and phrases on a list that are saved at a practised level and were not known today. */
+  const wordsOnList = (id: string): string[] => {
+    const list = wordList(lang, id);
+    if (!list) return [];
+    return list.items.filter((item) => {
+      const phrase = phraseIdOf(item);
+      const level = phrase === null ? displayLevel(config, vocabulary.level(lang, item)) : displayLevel(config, phraseStore.get(lang, phrase)?.level ?? 0);
+      if (phrase !== null && !phraseStore.get(lang, phrase)) return false;
+      return isPractised(starts, level) && !knownToday(recordOf(item), now());
+    });
+  };
+  /** A session's words, the ones it takes first at the front. */
+  const sessionItems = (session: Pick<KeptSession, 'words' | 'first'>): string[] =>
+    orderedFirst(session.words.list === undefined ? wordsAtLevel(session.words.level) : wordsOnList(session.words.list), session.first, orderFacts());
+  /** A list's own row: its words, the longest waiting first, so that a word due comes before one practised yesterday. */
+  const listOrder: FirstOrder = 'waiting';
+
   function itemsOf(chosen: Source): string[] {
+    if (chosen.startsWith('session:')) {
+      const session = sessionOf(chosen.slice('session:'.length));
+      return session ? sessionItems(session) : [];
+    }
+    if (chosen.startsWith('list:')) return sessionItems({ words: { list: chosen.slice('list:'.length) }, first: listOrder });
     if (chosen === 'phrases') return myPhraseItems();
     if (chosen === 'missed') return missedItems();
     if (chosen === 'ahead') return ahead ? warmUpItems(ahead, config, withPhrases, now()) : [];
@@ -725,7 +782,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUpOffered = !run && ahead !== null && itemsOf('ahead').length > 0;
   const missedOffered = !run && missedItems().length > 0;
-  const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) ? 'any' : source;
+  const ownGone = (source.startsWith('session:') && sessionOf(source.slice('session:'.length)) === null) || (source.startsWith('list:') && !lists.some((list) => `list:${list.id}` === source));
+  const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) || ownGone ? 'any' : source;
   const shownItems = run ? [] : itemsOf(shownSource);
   const available = shownItems.length;
   // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
@@ -776,7 +834,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   const close = () => (modal.value = null);
   let body: JSX.Element;
-  if (!run || !session) {
+  if (making && !run) {
+    body = <MakeSession config={config} levels={practisedLevels} lists={lists} lang={lang} available={(made) => sessionItems(made).length} onStart={startMade} />;
+  } else if (!run || !session) {
     body =
       saved.length + allPhrases.length === 0 ? (
         <NothingSaved lang={lang} onClose={close} />
@@ -793,6 +853,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           due={dueShown}
           languageName={languageName(lang)}
           oldestDue={shownSource === 'any' ? oldestDueOf(shownItems) : null}
+          own={ownRows()}
+          onMake={practisedLevels.length > 0 ? () => setMaking(true) : undefined}
+          onRemove={shownSource.startsWith('session:') && shownSource !== `session:${BUILT_IN_ID}` ? () => removeKept(shownSource.slice('session:'.length)) : null}
           onStart={() => start(shownSource, startSize(shownSource))}
           paused={paused && { ...progressOf(paused), source: paused.source as Source }}
           onResume={() => paused && resume(paused)}
@@ -807,6 +870,49 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         {cardFor(item, run)}
       </>
     );
+  }
+
+  /** The reader's own rows on the start screen (TP4): the built-in session with its first words, those they kept, then each list. */
+  function ownRows(): OwnRow[] {
+    const rows: OwnRow[] = [];
+    if (builtIn) {
+      const first = itemsOf(`session:${BUILT_IN_ID}`).filter((item) => phraseIdOf(item) === null);
+      rows.push({
+        value: `session:${BUILT_IN_ID}`,
+        label: <SessionName pieces={sessionName(builtIn.words, builtIn.first)} config={config} lang={lang} />,
+        // Its first four words in their highlight, so the reader sees what it will give (TP5).
+        detail:
+          first.length > 0 ? (
+            <span class="practice-source-samples book-lang" lang={lang} aria-hidden="true">
+              {first.slice(0, 4).map((word) => (
+                <LevelMark key={word} level={levelOfWord(word)}>
+                  {shownForm(lang, word)}
+                </LevelMark>
+              ))}
+              {first.length > 4 && <span class="practice-source-more">…</span>}
+            </span>
+          ) : undefined,
+      });
+    }
+    for (const one of kept) rows.push({ value: `session:${one.id}`, label: <SessionName pieces={sessionName(one.words, one.first)} config={config} lang={lang} /> });
+    for (const list of lists) rows.push({ value: `list:${list.id}`, label: list.name, detail: <span class="practice-source-detail">Your list</span> });
+    return rows;
+  }
+
+  /** Take a kept session off the start screen (TP6); the start screen goes back to the words due. */
+  function removeKept(id: string): void {
+    removeSession(lang, id);
+    setSource('any');
+  }
+
+  /** Start and keep this session (TP6): kept on the start screen, chosen there, and its size kept as the next one. */
+  function startMade(made: MadeSession): void {
+    const session = keepSession(lang, made, builtIn);
+    const chosen: Source = `session:${session.id}`;
+    pickSize(made.size);
+    setSource(chosen);
+    setMaking(false);
+    start(chosen, made.size, 'menu', sessionItems(session));
   }
 
   /** Why My phrases has nothing to practise (FS4): none saved, all known today, or none at a practised level. */
@@ -978,7 +1084,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   return (
-    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close} back={run && run.from === 'menu' && item !== undefined ? { label: 'Practice', onBack: toStart } : null}>
+    <PracticeFrame
+      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : 'Practice'}
+      onClose={close}
+      back={run && run.from === 'menu' && item !== undefined ? { label: 'Practice', onBack: toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
+    >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>
           <PreviousCardName.Provider value={previousName()}>

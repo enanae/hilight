@@ -85,7 +85,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
-  // How many is a pick-one row since PR 516 (5, 12, 20, All due): whatever it starts with.
+  // How many is a pick-one row since PR 516 (5, 12, 20, All): whatever it starts with.
   await page.clickButton('Start with', { within: '.practice', partial: true });
   for (let i = 0; i < 40; i++) {
     const state = await page.waitFor(

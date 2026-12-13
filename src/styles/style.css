@@ -3021,4 +3021,70 @@ kbd,
   line-height: 1.4;
   color: var(--text-muted);
   text-align: center;
+  /* Only words, never pressed: on a start screen long enough to scroll, the empty line passed over the pinned band and
+     took the press meant for Start (targeted Practice, 13 Dec). */
+  pointer-events: none;
+}
+
+/* Add to your lists (TP2, TP3): a heading, a row per list with the app's tick box at its end, and + New list. */
+.lists-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.lists-picker-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.lists-picker-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background-color: var(--fill);
+}
+.lists-picker-rows > li + li {
+  box-shadow: inset 0 1px 0 var(--separator);
+}
+.lists-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.lists-picker-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lists-picker-new-button {
+  align-self: flex-start;
+}
+.lists-picker-new {
+  display: flex;
+  gap: var(--space-3);
+}
+.lists-picker-field {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border-control);
+  border-radius: 10px;
+  background: var(--paper, var(--surface-raised));
+  color: var(--text);
+  font: inherit;
 }

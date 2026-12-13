@@ -53,6 +53,8 @@ import { backupMade } from './backup-reminder';
 import { backupNotes, backupTimes } from './backup-settings';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
+import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-lists';
+import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice/sessions';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { refreshShelf } from './shelf';
@@ -309,6 +311,7 @@ function readJson(key: string): unknown {
  *   hilight-use-record                  the record of this device's use, which is about the device (use-record.ts)
  *   hilight-words-before-forms:<lang>   the safety copy of words kept before levels moved to dictionary forms
  *   hilight-book-reading-kept           whether this device gave its books read before story RK1 their old ticks
+ *   hilight-practice-last               the row Practice's start screen opens on in each language, on this device (TP4)
  * (The saved book, the definition cache and the downloaded data are in IndexedDB and the Cache API, not here.)
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
@@ -362,6 +365,10 @@ const SETTINGS: Setting[] = [
   { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
   // Words a tap marked, still waiting for their own level (QM4): per word, the newer note wins.
   { name: 'quickMarks', key: QUICK_MARKS_KEY, format: 'json', clean: cleanQuickMarks, merge: (v) => mergeQuickMarks(v as Parameters<typeof mergeQuickMarks>[0]) },
+  // The reader's word lists (TP1): a list on both keeps this device's name and holds the words of both.
+  { name: 'wordLists', key: WORD_LISTS_KEY, format: 'json', clean: cleanWordLists, merge: (v) => mergeWordLists(v as Parameters<typeof mergeWordLists>[0]) },
+  // Practice sessions the reader made and kept (TP6): those this device lacks are added.
+  { name: 'practiceSessions', key: PRACTICE_SESSIONS_KEY, format: 'json', clean: cleanSessions, merge: (v) => mergeSessions(v as Parameters<typeof mergeSessions>[0]) },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.

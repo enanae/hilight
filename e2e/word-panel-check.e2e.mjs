@@ -116,7 +116,7 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
   const before = await read();
   assert.ok(before.listenBeside, 'Listen beside the word');
   // Open in Vocabulary ends the row since 10 Dec (Ane), out of the word's line.
-  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Open in Vocabulary']);
+  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Add to your lists', 'Open in Vocabulary']);
   assert.equal(before.named, false, 'no words name the chosen level');
 }
 
@@ -230,9 +230,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
       assert.deepEqual(m.ends, [16, 16, 16, 16, 16], `${where}: every row ends 16 px in`);
       assert.equal(m.top, 16, `${where}: 16 px above the word's line`);
       assert.deepEqual(m.rows, [8, 8, 8, 8, 16], `${where}: 8 px between rows, 16 above Close`);
-      assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
-      assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
-      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+      assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Add to your lists', 'Open in Vocabulary'], where);
+      assert.equal(m.smallTogether, 8, `${where}: Lists and Open in Vocabulary side by side, 8 px apart`);
+      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 4 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
       // Closed before the next word: a definition under its word makes the panel taller, over the next word on a small phone.
       await page.clickButton('Close', { within: '.hl-popup' });
       await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });

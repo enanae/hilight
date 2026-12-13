@@ -1016,7 +1016,7 @@ function WordPanelBody(props: {
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
         name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold }}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
         parts={parts}
       />
     );

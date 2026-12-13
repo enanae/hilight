@@ -2778,3 +2778,26 @@ body:has(.message-line) .vertical-foot {
     padding-inline: var(--space-4);
   }
 }
+
+/* Lists (TP2): a third round button between Fix and Open in Vocabulary, icon only like them (Ane, 13 Dec). */
+.word-panel-low-actions > .word-panel-low-lists {
+  flex: none;
+  width: 44px;
+  max-width: none;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-actions > .word-panel-low-lists svg {
+  width: 20px;
+  height: 20px;
+}
+/* Without Fix, Lists takes the room in front of the round buttons. */
+.word-panel-low-actions > :not(.word-panel-low-fix) + .word-panel-low-lists {
+  margin-inline-start: auto;
+}
+.word-panel-low-actions > .word-panel-low-lists + .word-panel-low-open {
+  margin-inline-start: 0;
+}
+.word-panel-low-actions-wrap > .lists-picker {
+  padding: 0 0 var(--space-4);
+}

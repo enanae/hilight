@@ -1013,7 +1013,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
         {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
         {cells.map(({ size: n, dimmed }) => (
           <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => pickSize(n)}>
-            <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
+            <span class="cell-label">{n === 'all' ? 'All' : n}</span>
           </button>
         ))}
       </div>

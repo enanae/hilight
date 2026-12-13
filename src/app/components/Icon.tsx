@@ -210,6 +210,8 @@ const SHAPES = {
       <path d="M15.68 11v4.75a2 2 0 0 1-2 2H5.25M8.25 14.75l-3 3 3 3" />
     </>
   ),
+  // Lists: lines of a list and a plus, to put the word on one of the reader's lists (TP2).
+  lists: <path d="M3.5 6h13M3.5 11h13M3.5 16h7.5M17.5 13.5v7M14 17h7" />,
   // Fix: a highlighted word and the pencil.
   'tab-fix': (
     <>

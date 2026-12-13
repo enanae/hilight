@@ -159,7 +159,7 @@ describe('practice: the start', () => {
     expect(await findDialog('Practice')).toBeTruthy();
   });
 
-  it('offers the words due today without a book, 5, 12, 20 or All due, and names on Start the number it gives (story M8, R21 D)', async () => {
+  it('offers the words due today without a book, 5, 12, 20 or All, and names on Start the number it gives (story M8, R21 D)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
@@ -167,19 +167,20 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
-    // Three are waiting, never practised: none is due, so All due is greyed out and 5 takes all three; 12 and 20
+    // Three are waiting, never practised: none is due, so All is greyed out and 5 takes all three; 12 and 20
     // would give no more, so they are greyed out (GP2). How many are due is said before Start (R22 lucia-1).
     const cells = [...sizes.querySelectorAll('button')];
-    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All']);
     expect(cells.map((b) => b.disabled)).toEqual([false, true, true, true]);
     expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
-    expect(document.querySelector('.practice-due')?.textContent).toBe('No Spanish words are due. 3 you have not practised yet.');
+    // No count of the words due on the start screen (TP7): Start says how many the session gives.
+    expect(document.querySelector('.practice-due')).toBeNull();
     // No sentence explains the row: it agrees with the button (GP2).
     expect(screen.queryByText(/This session is shorter/)).toBeNull();
   });
 
-  it('counts as due only the words whose practice has come, says how many before Start, and All due takes just those (R22 lucia-1, graham-4)', async () => {
+  it('counts as due only the words whose practice has come, says how many before Start, and All takes just those (R22 lucia-1, graham-4)', async () => {
     await save(['casa', 'perro', 'gato', 'mesa', 'silla']);
     // casa and perro are due again, gato not yet; mesa and silla were never practised.
     saveRecord('es', 'casa', { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
@@ -194,9 +195,9 @@ describe('practice: the start', () => {
     } finally {
       vi.useRealTimers();
     }
-    expect(document.querySelector('.practice-due')?.textContent).toBe('2 Spanish words are due. 2 more you have not practised yet.');
+    expect(document.querySelector('.practice-due')).toBeNull();
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
-    // 5 takes all four waiting; All due the two due.
+    // 5 takes all four waiting; All the two due.
     expect(cells.map((b) => b.disabled)).toEqual([false, true, true, false]);
     expect(cells[3]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 2 words' })).toBeTruthy();
@@ -215,7 +216,7 @@ describe('practice: the start', () => {
     await act(() => void fireEvent.click(row));
     expect(row.getAttribute('aria-pressed')).toBe('true');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
-    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All']);
     await start();
     expect(currentWord()).toBe('perro');
     expect(dots()).toHaveLength(1);

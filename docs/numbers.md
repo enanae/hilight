@@ -52,8 +52,9 @@ changes meaning.
    lowers a level: forms at different levels stay apart until the reader matches them at a chapter's end.
 9. **Due** (R22): a word is due when it was practised before and its time has come, or it was missed. A word never
    practised is not due; it comes after the due ones. Code: `isDueAgain` and `dueParts` in `src/practice/schedule.ts`,
-   read by Practice's due line, "All due" and "Practise 5 more" (due ones only). Each saved word is one item, under
-   the word its level belongs to.
+   read by Words due today's "All" and "Practise 5 more" (due ones only). Since targeted Practice (TP7, 13 Dec) the
+   start screen shows no count of the words due: the reader picks a session and a size, and the Start button says how
+   many it gives. Each saved word is one item, under the word its level belongs to.
 10. **A page** is one of the reader's screens at their text size, everywhere a reader sees "page" or "pages" (product
    owner, 10 Dec). Where the screen is not measured yet, a page is about 1,500 characters (`CHARS_PER_PAGE`, defined
    once in `src/app/contents.ts`). A count of pages is rounded one way, up, by `roundPagesUp` in `src/app/contents.ts`
@@ -99,7 +100,8 @@ changes meaning.
 | Book end, under "How the words were marked" | "8 words marked while you read it, and 793 with Mark the rest known" | Words of this book given a level since the first opening, one by one and all at once. |
 | Practice, start (Warm up) | "El reloj · next 4 pages" | The pages the warm-up takes in the chapter being read, in the reader's pages (rule 10): the next pages (`nextPages` in `src/practice/ahead.ts`), at most 4, fewer at a chapter's end. Sort's "In the next pages" takes the very same span. |
 | Practice, start | "Capítulo III: you know 64% of its text." | As the warm-up. At a chapter's end, and on the next chapter's first page, the very same count of the next chapter as the chapter end, worked out once (`nextChapter` in `src/app/warm-up.ts`; R21 B). |
-| Practice, start (Words due today) | "101 words are due. 450 more you have not practised yet." | Rule 9: the practised words and phrases due now, then those never practised. "All due" takes the due ones; 5, 12 and 20 take the due ones first, then the others. With none due, "All due" is greyed out. |
+| Practice, start (Words due today) | "Start with 20 words" | Rule 9: the practised words and phrases due now, then those never practised. "All" takes the due ones; 5, 12 and 20 take the due ones first, then the others. With none due, "All" is greyed out. No count of the words due is shown (TP7): a big number read as a debt. |
+| Practice, start (a session or a list) | "Start with 12 words" | The session's words (TP5, TP6): at a level, those due and those never practised; on a list, every practised word on it not known today. "All" takes them all. No list shows how many of its words wait to be practised (TP3). |
 | Vocabulary, search field | "Search 855 Spanish words"; with a level chosen "Search Learning Spanish words"; with a book open "Search the book’s words" or "Search the book’s Learning words", with no number | With nothing typed and no filter, rule 8 (`savedWordCount`), the number Forget and Practice say. A word typed in full also finds the word it is a form of ("skolen" finds skole). |
 | History, a reading session | "leer, comer … and 12 more, and 793 marked all at once" | The session's words looked up or marked one by one (at most 300), then the words its bulk marks gave a level (`sittingMarks`). |
 | History, Undo the marks from this session | "Set leer, comer, beber, 3 more and the 793 words marked all at once back to the levels they had before?", then "796 words set back to their earlier levels." | The same words, each once under the word whose level it shows; the words marked all at once go back to Unknown. Words changed since are skipped, so the result can be smaller. |

@@ -214,8 +214,8 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
   assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
-  // Fewer words than 5 are waiting: every number is greyed out and All due shows chosen, as the button agrees (GP2).
-  assert.deepEqual(card.sizes, ['5:false', '12:false', '20:false', 'All due:true']);
+  // Fewer words than 5 are waiting: every number is greyed out and All shows chosen, as the button agrees (GP2).
+  assert.deepEqual(card.sizes, ['5:false', '12:false', '20:false', 'All:true']);
   assert.equal(await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-sizes button:disabled')].length), 3);
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 2);

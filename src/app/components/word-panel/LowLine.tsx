@@ -25,6 +25,7 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
+import { ListsPicker } from '../ListsPicker';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -59,6 +60,8 @@ export interface LowActions {
   onResize(): void;
   /** Just before the translation opens: a laptop card keeps its box, so that it grows upwards and the button stays under the pointer. */
   onHold?: (() => void) | undefined;
+  /** Lists (TP2): what goes on the reader's lists from here, a word's key, in the book's language. */
+  lists?: { lang: string; item: string } | undefined;
 }
 
 /**
@@ -238,14 +241,17 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
  */
 function ActionRow({ actions, onVocabulary, times = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null }) {
   const [translating, setTranslating] = useState(false);
+  // Add to your lists (TP2), open above the row as the translation is, so the buttons stay under the finger.
+  const [picking, setPicking] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
-  const { say, sentence, onFix, onResize, onHold } = actions;
+  const { say, sentence, onFix, onResize, onHold, lists } = actions;
   useEffect(() => {
     setTranslating(false);
+    setPicking(false);
     setWorking(null);
-  }, [say, sentence]);
-  useEffect(onResize, [translating]);
+  }, [say, sentence, lists?.item]);
+  useEffect(onResize, [translating, picking]);
   const busy = translating && working !== null;
   return (
     <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
@@ -255,6 +261,7 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
           <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact onWorking={setWorking} />
         </div>
       )}
+      {picking && lists && <ListsPicker lang={lists.lang} item={lists.item} onResize={onResize} onClose={() => setPicking(false)} />}
       <div class="word-panel-low-actions">
         {sentence !== null && (
           <button
@@ -267,6 +274,7 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
             onClick={() => {
               if (!translating) onHold?.();
               setTranslating(!translating);
+              setPicking(false);
             }}
           >
             {/* Its progress fills the button from its start, so that no line comes and goes above it and the button keeps its
@@ -295,6 +303,23 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
         {onFix && (
           <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
             <Icon name="tab-fix" />
+          </button>
+        )}
+        {/* Lists (TP2): lines with a plus, a round button with no word, as Fix and Open in Vocabulary are (Ane, 13 Dec). */}
+        {lists && (
+          <button
+            type="button"
+            class="panel-button word-panel-low-lists"
+            aria-label="Add to your lists"
+            title="Add to your lists"
+            aria-pressed={picking}
+            onClick={() => {
+              if (!picking) onHold?.();
+              setPicking(!picking);
+              setTranslating(false);
+            }}
+          >
+            <Icon name="lists" />
           </button>
         )}
         {onVocabulary && <OpenInVocabulary onPress={onVocabulary} />}

@@ -96,7 +96,7 @@ async function answer(page, n) {
 
 async function startAllDue(page) {
   await page.clickButton('Words due today', { within: '.practice', partial: true });
-  await page.clickButton('All due', { within: '.practice' });
+  await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
 }

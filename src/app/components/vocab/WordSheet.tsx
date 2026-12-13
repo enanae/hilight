@@ -9,6 +9,9 @@
  * highlight), Family (the tree) and History (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { ListsPicker } from '../ListsPicker';
+import { Icon } from '../Icon';
+import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
@@ -262,6 +265,26 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
       )}
       <PracticeDots word={group.key} language={language} />
       {marked && <p class="vt-word-marked-by">{marked}</p>}
+      <WordListsLine key={group.key} word={vocabulary.levelWord(language, group.key)} language={language} />
+    </div>
+  );
+}
+
+/**
+ * The reader's lists the word is on (TP3), on one button that opens Add to your lists under it: the lists' names, or
+ * "Add to a list" when it is on none. Nothing until the reader has a list or opens the picker to make one.
+ */
+function WordListsLine({ word, language }: { word: string; language: string }): JSX.Element {
+  void listsVersion.value;
+  const [open, setOpen] = useState(false);
+  const on = wordLists(language).filter((list) => list.items.includes(word));
+  return (
+    <div class="vt-word-lists">
+      <button type="button" class="btn btn-secondary btn-small vt-word-lists-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="lists" size={18} />
+        <span>{on.length > 0 ? on.map((list) => list.name).join(', ') : 'Add to a list'}</span>
+      </button>
+      {open && <ListsPicker lang={language} item={word} onClose={() => setOpen(false)} />}
     </div>
   );
 }
