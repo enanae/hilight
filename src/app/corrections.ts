@@ -78,8 +78,26 @@ function storedCorrections(): Record<string, Corrections> {
 /** Each language's corrections; a language not listed has none. */
 export const corrections = signal<Readonly<Record<string, Corrections>>>(byLanguage());
 
-function splittingChanged(language: string): void {
-  wordSplitting.value = { count: wordSplitting.value.count + 1, language };
+function splittingChanged(language: string, texts?: readonly string[]): void {
+  wordSplitting.value = texts ? { count: wordSplitting.value.count + 1, language, texts } : { count: wordSplitting.value.count + 1, language };
+}
+
+/** The printed texts a language's corrections are about. */
+function correctedTexts(corrections: Corrections | undefined): Set<string> {
+  if (!corrections) return new Set();
+  return new Set([...corrections.joins, ...corrections.splits.map((split) => split.text), ...corrections.forms.map((form) => form.printed), ...corrections.names]);
+}
+
+/** The texts whose corrections differ between two versions: only blocks that hold them are split again. */
+function changedTexts(before: Corrections | undefined, after: Corrections | undefined): string[] {
+  const a = correctedTexts(before);
+  const b = correctedTexts(after);
+  const changed = [...a].filter((text) => !b.has(text) || JSON.stringify(entryOf(before!, text)) !== JSON.stringify(entryOf(after!, text)));
+  return [...changed, ...[...b].filter((text) => !a.has(text))];
+}
+
+function entryOf(corrections: Corrections, text: string): unknown {
+  return [corrections.joins.includes(text), corrections.splits.find((split) => split.text === text), corrections.forms.filter((form) => form.printed === text), corrections.names.includes(text)];
 }
 
 /** Show these corrections: each language that changed is handed to the tokenizer and its text split again. */
@@ -89,7 +107,7 @@ function follow(all: Record<string, Corrections>): void {
   for (const language of new Set([...Object.keys(before), ...Object.keys(all)])) {
     if (JSON.stringify(before[language]) === JSON.stringify(all[language])) continue;
     setCorrections(language, all[language] ?? null);
-    splittingChanged(language);
+    splittingChanged(language, changedTexts(before[language], all[language]));
   }
 }
 

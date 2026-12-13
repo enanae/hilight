@@ -19,7 +19,7 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
-import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
+import { freshBlock, isVocabularySpan, markedRuns, markRun, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
@@ -232,7 +232,11 @@ export interface Reader {
   /** Close the book (book.close()). */
   close(): void;
   /** Re-highlight the shown section in another language. */
-  setLanguage(language: string): void;
+  /**
+   * Split the shown section's words again for this language. `texts`: only these printed texts are split differently
+   * (the reader's corrections), so only the blocks that hold them are split again, at once.
+   */
+  setLanguage(language: string, texts?: readonly string[]): void;
   /** The reader's setting: show books that ask for vertical text that way. Keeps the reading position. */
   setVerticalText(on: boolean): void;
   goTo(location: BookLocation): Promise<void>;
@@ -907,6 +911,52 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** Drop the marking and the repaint in progress, and what was found from the spans. */
+  /**
+   * Split again only the blocks of the shown, marked section that hold one of `texts` (a correction made or undone:
+   * "Ginny Ahora" given back as Ginny and ahora). Splitting the whole section again for it froze the page for seconds
+   * at a phone's speed (13 Dec 2026, the first opening after an update that gave names back).
+   */
+  function splitAgainWhere(texts: readonly string[]): void {
+    if (!mounted) return;
+    const content = mounted.view.content;
+    const wanted = texts.map(folded).filter((text) => text !== '');
+    const runs = markedRuns(content).filter((run) => {
+      const text = folded(run.text);
+      return wanted.some((one) => text.includes(one));
+    });
+    if (runs.length === 0) return;
+    lastTapped = null;
+    const lang = language;
+    const levelOf = (word: string) => vocabulary.level(lang, word);
+    const patterns = chunks?.patterns(lang) ?? null;
+    for (const run of runs) {
+      const fresh = freshBlock(run, content, WRAPPERS);
+      if (!fresh) continue;
+      const made: HTMLElement[] = [];
+      markRun(fresh.run, lang, levelOf, (span) => made.push(span));
+      if (patterns) chunkBlock(made, patterns);
+      fresh.commit();
+    }
+    // The words found anew: every span by its word, then the section's words, parts and counts.
+    spansByWord = new Map();
+    for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
+      const word = span.getAttribute('data-word') ?? '';
+      const list = spansByWord.get(word);
+      if (list) list.push(span);
+      else spansByWord.set(word, [span]);
+    }
+    marked();
+    countWords();
+  }
+
+  /** What marking puts around the book's text: word spans and drawn phrases. */
+  const WRAPPERS = `.hl-word, ${DRAWN_SELECTOR}`;
+
+  /** Text compared without case, accents or spaces: a correction's text against a block's. */
+  function folded(text: string): string {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
+  }
+
   function stopMarking(): void {
     markJob?.cancel();
     markJob = null;
@@ -928,9 +978,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * the others in slices after it, those after the screen first. A page that is not laid out,
    * and a section of ordinary length, is marked at once. The words and parts are found (divide) when all are marked.
    */
-  function markWords(): void {
+  function markWords({ again = false } = {}): void {
     if (!mounted) return;
-    const runs = wordRuns(mounted.view.content);
+    const content = mounted.view.content;
+    // Split again (another analyser, the reader's corrections): each block's old marking is taken off just before it
+    // is marked anew, the screen's blocks first, so no step goes through the whole section at once.
+    const runs = again ? markedRuns(content) : wordRuns(content);
     const lang = language;
     const levelOf = (word: string) => vocabulary.level(lang, word);
     const index = spansByWord;
@@ -940,7 +993,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       else index.set(word, [span]);
     };
     // Each block's saved phrases are drawn as soon as its words are marked, with the patterns of the moment.
-    const mark = (run: TextRun) => {
+    const markOne = (run: TextRun) => {
       const patterns = chunks?.patterns(lang) ?? null;
       if (!patterns) {
         markRun(run, lang, levelOf, remember);
@@ -953,7 +1006,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       chunkBlock(made, patterns);
     };
-    const [from, near] = runsOnScreen(runs);
+    const mark = (run: TextRun) => {
+      if (!again) return markOne(run);
+      const fresh = freshBlock(run, content, WRAPPERS);
+      if (!fresh) return;
+      markOne(fresh.run);
+      fresh.commit();
+    };
+    // Split again, even a section of ordinary length goes in slices: it is on the page already, and the reader reading.
+    const [from, near] = again && mounted && laidOut() ? runsNearScreen({ scroller: mounted.scroller, content, vertical: vertical.value }, runs) : runsOnScreen(runs);
     // Runs in held blocks have no place on the page yet: they are marked with the rest.
     const to = Math.min(near, firstHeld(runs));
     for (let i = from; i < to; i++) mark(runs[i]!);
@@ -1650,10 +1711,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
     },
 
-    setLanguage(newLanguage) {
+    setLanguage(newLanguage, texts) {
+      const same = newLanguage === language;
       language = newLanguage;
       search.forget();
       if (!mounted || !shown) return;
+      if (same && texts && !marking.value && !busy.value) return splitAgainWhere(texts);
       // The spans are replaced, so a remembered tap would point at nothing.
       lastTapped = null;
       stopMarking();
@@ -1662,9 +1725,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       setDefaultDirection(content, language);
       const first = content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
-      unwrapChunks(content);
-      unwrapWords(content);
-      markWords();
+      markWords({ again: true });
       void showBanners();
     },
 

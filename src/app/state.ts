@@ -1134,7 +1134,12 @@ export const analyserQuestion = signal<string | null>(null);
  * Changes whenever an analyser is loaded or unloaded; `language` is the one
  * that changed. Anything that keeps words split from text depends on it.
  */
-export const wordSplitting = signal<{ count: number; language: string | null }>({ count: 0, language: null });
+/**
+ * Bumped when a language's words are split differently: an analyser loaded, or the reader's corrections changed.
+ * `texts`: when only these printed texts are split differently (a correction), only the blocks that hold them are
+ * split again; without it, the whole section.
+ */
+export const wordSplitting = signal<{ count: number; language: string | null; texts?: readonly string[] }>({ count: 0, language: null });
 
 // ─── Vocabulary, made reactive ───────────────────────────────────────
 

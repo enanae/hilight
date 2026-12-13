@@ -3,7 +3,7 @@
  * normalised form and its level. The stylesheet colours a span by its
  * data-level attribute alone.
  */
-import { NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
+import { blockOf, BLOCKS, NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
 import { tokenizeBlock } from '../text/book-text';
 import { wordKey } from '../text/tokenizer';
 import type { Level, WordLevel } from '../types';
@@ -93,6 +93,72 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
   run.nodes.forEach((node, i) => {
     if (pieces[i]!.some((piece) => typeof piece !== 'string')) node.replaceWith(...pieces[i]!);
   });
+}
+
+/** A block's text with its marking taken off, ready to be marked anew; `commit` puts it on the page. */
+export interface FreshBlock {
+  run: TextRun;
+  commit: () => void;
+}
+
+/**
+ * One block's run of text as it reads with its marking taken off (the elements matching `wrappers`: word spans,
+ * drawn phrases), so that a section can be split into words again a block at a time, the screen first, instead of
+ * all in one go (13 Dec 2026: splitting a long chapter again at once froze the page for over 2 s at a phone's speed).
+ * The block's content is copied into another document, unwrapped and marked there, and put back in one change:
+ * unwrapping thousands of spans on the page itself cost more than the marking. A block with other blocks inside is unwrapped in
+ * place. Null when the run's text no longer stands in any element.
+ */
+export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlock | null {
+  const first = run.nodes.find((node) => node.parentElement);
+  if (!first) return null;
+  const block = blockOf(first.parentElement!, root);
+  if (!block.querySelector(wrappers)) return { run, commit: () => {} };
+  const nested = [...BLOCKS].some((name) => block.getElementsByTagName(name).length > 0);
+  if (nested) {
+    const around = new Set<Element>();
+    for (const node of run.nodes) {
+      for (let element = node.parentElement; element && element !== block; element = element.parentElement) if (element.matches(wrappers)) around.add(element);
+    }
+    for (const element of around) element.replaceWith(...element.childNodes);
+    for (const parent of new Set(run.nodes.map((node) => node.parentNode))) if (parent) mergeTextChildren(parent);
+    const fresh = textRuns(block, SKIPPED).find((candidate) => candidate.text === run.text);
+    return fresh ? { run: fresh, commit: () => {} } : null;
+  }
+  // In a document of its own: each text node merged in the page's document costs the browser a pass over the page's
+  // live ranges, which made merging the text nodes cost seconds at a phone's speed.
+  const copy = scratchDocument().importNode(block, true);
+  for (const element of copy.querySelectorAll(wrappers)) element.replaceWith(...element.childNodes);
+  copy.normalize();
+  const fresh = textRuns(copy, SKIPPED).find((candidate) => candidate.text === run.text);
+  if (!fresh) return null;
+  return { run: fresh, commit: () => block.replaceChildren(...[...copy.childNodes].map((node) => block.ownerDocument.adoptNode(node))) };
+}
+
+let scratch: Document | null = null;
+/** A document off the page, for work on copies of its blocks. */
+function scratchDocument(): Document {
+  scratch ??= document.implementation.createHTMLDocument('');
+  return scratch;
+}
+
+/** The runs of text under root, its marked words' text included: what unwrappedRun takes, a block at a time. */
+export function markedRuns(root: ParentNode): TextRun[] {
+  return textRuns(root as Node, NOT_TEXT);
+}
+
+/** Merge neighbouring text nodes among a node's own children (Node.normalize goes through the whole tree under it). */
+function mergeTextChildren(parent: Node): void {
+  let node = parent.firstChild;
+  while (node) {
+    const next = node.nextSibling;
+    if (node instanceof Text && next instanceof Text) {
+      node.appendData(next.data);
+      next.remove();
+      continue;
+    }
+    node = next;
+  }
 }
 
 /** Undo highlightWords: unwrap the spans and merge the text nodes. */

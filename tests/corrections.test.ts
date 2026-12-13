@@ -216,7 +216,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻');
     joinWords('zh', '骆闻舟');
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
-    expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh' });
+    expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh', texts: ['骆闻', '骆闻舟'] });
     expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now one word');
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] } });
     expect((await load()).corrections.value.zh?.joins).toEqual(['骆闻舟']);
@@ -278,7 +278,7 @@ describe('stored corrections', () => {
     localStorage.setItem('hilight-corrections', JSON.stringify({ en: { joins: ['ice cream'], splits: [], forms: [] } }));
     window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-corrections', storageArea: localStorage }));
     expect(corrections.value.en?.joins).toEqual(['ice cream']);
-    expect(wordSplitting.value).toEqual({ count: count + 1, language: 'en' });
+    expect(wordSplitting.value).toEqual({ count: count + 1, language: 'en', texts: ['ice cream'] });
     expect(words('ice cream', 'en')).toEqual(['ice cream']);
   });
 
