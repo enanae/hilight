@@ -109,7 +109,7 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
       return {
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
         // By their names: Translate the sentence also holds its hidden "Translating..." label, to keep its width (PR 625).
-        buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
+        buttons: [...p.querySelectorAll('.word-panel-low-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
         named: shown('.level-band-chosen'),
       };
     });
@@ -208,7 +208,7 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
         const box = (s) => p.querySelector(s).getBoundingClientRect();
         const panel = p.getBoundingClientRect();
         const line = box('.word-panel-low-line');
-        const buttons = [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => ({ name: b.getAttribute('aria-label'), ...b.getBoundingClientRect().toJSON() }));
+        const buttons = [...p.querySelectorAll('.word-panel-low-actions button')].map((b) => ({ name: b.getAttribute('aria-label'), ...b.getBoundingClientRect().toJSON() }));
         const band = box('.word-panel-band');
         const levels = box('.word-panel-levels');
         const moves = [...p.querySelectorAll('.panel-nav > button:not(.panel-nav-close)')].map((b) => b.getBoundingClientRect().toJSON());
@@ -271,7 +271,7 @@ export async function theWordsLineSharesOneMiddle(ctx) {
           listenOff: Math.abs(middle(p.querySelector('.word-panel-low-listen')) - middle(word)),
           baselineOff: Math.abs(baseline(gloss) - baseline(word)),
           openInLine: p.querySelector('.word-panel-low-line .word-panel-low-open') !== null,
-          openInRow: p.querySelector('.word-panel-low-actions > .word-panel-low-open') !== null,
+          openInRow: p.querySelector('.word-panel-low-actions .word-panel-low-open') !== null,
           fixDrawn: p.querySelector('.word-panel-low-fix svg') !== null && p.querySelector('.word-panel-low-fix').textContent.trim() === '',
         };
       });

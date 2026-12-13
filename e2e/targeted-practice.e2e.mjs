@@ -58,7 +58,7 @@ async function openPractice(page) {
 const rowNames = (page) => page.evaluate(() => [...document.querySelectorAll('.practice-sources .practice-source-name')].map((el) => el.textContent));
 
 export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
-  for (const width of [375, 320]) {
+  for (const width of [390, 375, 320]) {
     const page = await ctx.newPage({ width, height: width === 320 ? 568 : 812 });
     await page.goto(ctx.appUrl);
     if (process.env.E2E_THEME) {
@@ -71,10 +71,18 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
     const row = await page.evaluate(() => {
       const popup = window.__e2e.popup();
       const box = popup.getBoundingClientRect();
-      const buttons = [...popup.querySelectorAll('.word-panel-low-actions > button')];
+      const buttons = [...popup.querySelectorAll('.word-panel-low-actions button')];
       return {
         order: buttons.map((b) => [...b.classList].find((c) => c.startsWith('word-panel-low-') && c !== 'word-panel-low-working')),
         listsText: popup.querySelector('.word-panel-low-lists').textContent.trim(),
+        // Translate the sentence on one line: its words never wrap (a label that wraps is a rough edge).
+        translateLines: (() => {
+          const span = popup.querySelector('.word-panel-low-translate-words > span');
+          const range = document.createRange();
+          range.selectNodeContents(span);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        })(),
+        oneRow: new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size === 1,
         inside: buttons.every((b) => {
           const r = b.getBoundingClientRect();
           return r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
@@ -84,6 +92,8 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
     assert.deepEqual(row.order.slice(-3), ['word-panel-low-fix', 'word-panel-low-lists', 'word-panel-low-open'], `${width} px: Fix, Lists, Open in Vocabulary`);
     assert.equal(row.listsText, '', `${width} px: Lists has no word label`);
     assert.ok(row.inside, `${width} px: the row fits in the panel`);
+    assert.equal(row.translateLines, 1, `${width} px: Translate the sentence on one line`);
+    if (width >= 375) assert.ok(row.oneRow, `${width} px: Translate the sentence and the three round buttons share one row`);
     const before = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-lists')));
     await page.click(before.x, before.y);
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.lists-picker'), { message: 'Add to your lists' });
