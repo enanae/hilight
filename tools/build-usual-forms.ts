@@ -276,13 +276,38 @@ function participleVerbs(table: FormTable, verbs: readonly string[], counts: Tok
 
 /**
  * Endings that make a regular form of a word: a verb's gerund, a noun's plural (the noun "examinando", the gerund of
- * examinar).
+ * examinar), an adjective's feminine and plural forms (the noun "redonda", a whole note in music, and redondo's
+ * feminine: Ane, 13 Dec 2026, "chico de cara redonda" wore redondo's level only while the panel was on it).
  */
 const REGULAR_FORMS: Readonly<Record<string, (spelling: string, word: string) => boolean>> = {
   es: (spelling, word) =>
     (isVerb(word) && gerundsOf(word).includes(spelling)) ||
     [`${word}s`, `${word}es`, `${word.replace(/z$/u, 'c')}es`].includes(spelling),
 };
+
+/**
+ * An adjective's other forms (REGULAR_FORMS' kin), which need some use in the treebanks as that word, more than as
+ * the spelling itself: many are nouns of their own that the treebanks simply never met (lavadora, a washing machine,
+ * is not lavador's feminine to a reader; pata, a paw, is not pato's).
+ */
+const ADJECTIVE_FORMS: Readonly<Record<string, (spelling: string, word: string) => boolean>> = {
+  es: (spelling, word) => genderFormsOf(word).includes(spelling),
+};
+/** Tokens of the adjective a gender form needs in the treebanks (redonda: 3 as redondo, 2 as the noun). */
+const MIN_ADJECTIVE_COUNT = 2;
+
+/** Endings of a Spanish adjective's masculine form, each with its feminine (redondo: redonda; trabajador: trabajadora). */
+const FEMININE_ENDINGS: readonly (readonly [string, string])[] = [
+  ['o', 'a'], ['or', 'ora'], ['ón', 'ona'], ['án', 'ana'], ['ín', 'ina'], ['és', 'esa'], ['ote', 'ota'],
+];
+
+/** A Spanish adjective's feminine forms and masculine plural, from its masculine (redondo: redonda, redondas, redondos). */
+function genderFormsOf(word: string): string[] {
+  const found = FEMININE_ENDINGS.find(([masculine]) => word.endsWith(masculine));
+  if (!found) return [];
+  const feminine = word.slice(0, -found[0].length) + found[1];
+  return word.endsWith('o') ? [feminine, `${feminine}s`, `${word}s`] : [feminine, `${feminine}s`];
+}
 
 /** A Spanish verb's gerunds, with and without the accent a pronoun after it adds (examinar: examinando). */
 function gerundsOf(verb: string): string[] {
@@ -309,6 +334,26 @@ function rareOwnWords(language: string, table: FormTable, spellings: readonly st
   return found;
 }
 
+/**
+ * Spellings the table lists first as words of their own that the treebanks use more often as an adjective they are a
+ * form of, though too seldom for usualForms (fewer than MIN_COUNT tokens): "redonda", a whole note, and redondo's
+ * feminine, "cara redonda" (Ane, 13 Dec 2026).
+ */
+function rareOwnAdjectiveForms(language: string, table: FormTable, spellings: readonly string[], counts: TokenCounts): Map<string, string> {
+  const adjective = ADJECTIVE_FORMS[language];
+  const found = new Map<string, string>();
+  if (!adjective) return found;
+  for (const spelling of spellings) {
+    const candidates = table.candidates(spelling);
+    if (!candidates || candidates[0] !== spelling || KEEP_OWN.has(spelling)) continue;
+    const own = counts.own.get(spelling) ?? 0;
+    const words = candidates.filter((word) => word !== spelling && adjective(spelling, word));
+    const uses = (word: string) => counts.other.get(spelling)?.get(word) ?? 0;
+    if (words.length === 1 && uses(words[0]!) >= MIN_ADJECTIVE_COUNT && uses(words[0]!) > own) found.set(spelling, words[0]!);
+  }
+  return found;
+}
+
 /** The dictionary forms a table file lists, one a line after its header. */
 function lemmasOf(text: string): string[] {
   return text.split('\n').slice(1).map((line) => line.slice(0, line.indexOf(' ') < 0 ? line.length : line.indexOf(' '))).filter(Boolean);
@@ -328,6 +373,7 @@ function main(): void {
   const usual = new Map([
     ...usualByDirectCount(table, counts),
     ...rareOwnWords(language, table, spellings, counts),
+    ...rareOwnAdjectiveForms(language, table, spellings, counts),
     ...usualNounByLemma(table, spellings, counts),
     ...usualForms(table, counts),
     ...participleVerbs(table, verbs, counts),
