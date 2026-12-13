@@ -65,13 +65,13 @@ export function sendsCopies(kind: DeviceKind = thisDevice()): boolean {
 }
 
 /**
- * Where a downloaded file lands, as the reader finds it (R16 D3): the Files app's Downloads on an iPhone or iPad, the
- * Downloads folder elsewhere. A browser set to ask where to save puts it where the reader chose.
+ * Where a downloaded file goes, as the reader finds it (R16 D3), said without claiming the save: the page cannot know
+ * whether the reader tapped Download in Safari's question, or where a browser set to ask put it (B3, 13 Dec).
  */
 export function downloadsHere(kind: DeviceKind = thisDevice()): string {
-  if (kind === 'iPhone' || kind === 'iPad') return 'Saved in the Files app, in Downloads.';
-  if (kind === 'Android phone' || kind === 'Android tablet') return 'Saved in Downloads.';
-  return 'Saved in your Downloads folder.';
+  if (kind === 'iPhone' || kind === 'iPad') return 'If Safari asks, tap Download. The file goes to the Files app, in Downloads.';
+  if (kind === 'Android phone' || kind === 'Android tablet') return 'The file goes to Downloads.';
+  return 'The file goes to your Downloads folder, unless your browser asks where to save it.';
 }
 
 /**

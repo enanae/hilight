@@ -510,11 +510,13 @@ describe('phrases in a backup', () => {
     expect(await saved('es')).toEqual({ mostraba: 2 });
   });
 
-  it('merge: other saved phrases stay, a restored one replaces the same phrase', async () => {
-    await phraseStore.put({ ...PHRASE, level: 1 });
+  it('merge: other saved phrases stay, and a phrase saved here keeps its own level (B3: a restore never undoes a newer mark)', async () => {
+    await phraseStore.put({ ...PHRASE, level: 1, translation: null });
     await phraseStore.put({ ...PHRASE, id: 'casa blanca', text: 'casa blanca', words: ['casa', 'blanca'] });
-    const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], phrases: [{ ...PHRASE, level: 2 }], settings: {} });
-    expect(phraseStore.get('es', PHRASE.id)?.level).toBe(2);
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], phrases: [{ ...PHRASE, level: 2, translation: 'white house' }], settings: {} });
+    expect(phraseStore.get('es', PHRASE.id)?.level).toBe(1);
+    // What the phrase here lacks is filled in from the file.
+    expect(phraseStore.get('es', PHRASE.id)?.translation).toBe('white house');
     expect(phraseStore.get('es', 'casa blanca')).toBeDefined();
     // The phrase was saved here already: the restore's message does not count it as added (edge paths, situations 6).
     expect(summary.phrases).toBe(0);
@@ -639,5 +641,18 @@ describe('a sealed backup (counts and a hash)', () => {
     await freshProfile();
     await restoreBackupFile(asFile(JSON.stringify(data)));
     expect(await saved('es')).toEqual({ casa: 1, perro: 2, gato: 3 });
+  });
+});
+
+describe('Replace (B3, D-028)', () => {
+  it('changes one language\'s words and leaves this device\'s settings as they are', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    const before = fontSize.value;
+    await restoreBackup(
+      { app: 'hilight', backup: 1, created: '2026-12-01T00:00:00Z', words: [{ language: 'es', word: 'perro', level: 2, changed: Date.parse('2026-12-01') }], settings: { language: 'es', fontSize: before + 4 } },
+      { kind: 'replace', language: 'es' },
+    );
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+    expect(fontSize.value).toBe(before);
   });
 });

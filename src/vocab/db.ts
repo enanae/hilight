@@ -6,7 +6,7 @@
  * vocabulary survives the rewrite.
  */
 import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
-import { readStored, writeStored } from '../storage';
+import { isQuotaError, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 
 interface LemmaRow {
@@ -422,19 +422,22 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
  */
-export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<string> {
+export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<{ id: string; removed: string[] }> {
   const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
   const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
+  // The titles of the books taken off the shelf to make room, so that the reader is told (B3: they went silently).
+  const removed: string[] = [];
   for (;;) {
     try {
       await putBook({ ...entry, openedAt: Date.now() }, bytes);
-      return entry.id;
+      return { id: entry.id, removed };
     } catch (error) {
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
       const oldest = others.at(-1);
       if (!isQuotaError(error) || !oldest) throw error;
       await removeShelfBook(oldest.id);
+      removed.push(oldest.title || oldest.name);
     }
   }
 }
@@ -574,9 +577,6 @@ export async function setShelfLanguages(languages: ReadonlyMap<string, string>):
   return changed;
 }
 
-function isQuotaError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'QuotaExceededError';
-}
 
 /**
  * Put books from a backup on the shelf, after the books already there, with

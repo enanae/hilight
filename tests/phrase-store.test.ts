@@ -68,7 +68,7 @@ describe('saved phrases', () => {
     db.close();
   });
 
-  it('import skips malformed rows and replaces a phrase with the same words', async () => {
+  it('import skips malformed rows and keeps a phrase saved here as it is', async () => {
     const store = createPhraseStore();
     await store.put(row(['casa', 'blanca'], 1));
     const stored = await store.importRows([
@@ -79,10 +79,10 @@ describe('saved phrases', () => {
       { language: 'es', words: ['c', 'd'], text: 'c d', level: 0 },
       'nonsense',
     ]);
-    // Counted: the phrases new here (c d), not casa blanca, which was saved already and is replaced.
+    // Counted: the phrases new here (c d), not casa blanca, which was saved already and keeps its own level.
     expect(stored).toBe(1);
     expect(store.get('es', 'c d')?.level).toBe(0);
-    expect(store.get('es', 'casa blanca')?.level).toBe(2);
+    expect(store.get('es', 'casa blanca')?.level).toBe(1);
     await expect(store.importRows({})).rejects.toThrow();
   });
 

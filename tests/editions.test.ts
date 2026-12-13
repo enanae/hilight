@@ -100,7 +100,7 @@ describe('finding a place by its text', () => {
 
 describe('opening another edition of a book read before', () => {
   async function keep(id: string, name: string, place: Partial<ShelfBook>): Promise<string> {
-    return saveBook({ id, name, title: 'La casa de los relojes', author: 'Graham', language: 'es', sectionIndex: 0, scrollFraction: 0, ...place, file: new Blob([name]) });
+    return (await saveBook({ id, name, title: 'La casa de los relojes', author: 'Graham', language: 'es', sectionIndex: 0, scrollFraction: 0, ...place, file: new Blob([name]) })).id;
   }
 
   it('carries the old place over by its text, and the old copy keeps its own place (a place kept before editions were told apart)', async () => {

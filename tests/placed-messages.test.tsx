@@ -57,6 +57,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],
+      'app/components/settings/MarksTab.tsx': ["{ place: 'level-list', key: 'reset' }"],
       'app/components/sort/RoundMarkRest.tsx': ['place: "mark-rest"'],
     } as const;
     const sources = import.meta.glob<string>('../src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });

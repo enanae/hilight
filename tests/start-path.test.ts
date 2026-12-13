@@ -20,7 +20,7 @@ vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOrigina
 vi.mock('../src/vocab/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/vocab/db')>()),
   loadBook: vi.fn(),
-  saveBook: vi.fn(async () => {}),
+  saveBook: vi.fn(async () => ({ id: 'x', removed: [] })),
   clearBook: vi.fn(async () => {}),
 }));
 const { seen } = vi.hoisted(() => ({ seen: { opening: [] as unknown[] } }));

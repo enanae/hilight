@@ -8,6 +8,7 @@
  * bottom bar instead, until it is answered or put away (overdueRequest).
  */
 import { computed, signal } from '@preact/signals';
+import { readStored, writeStored } from '../storage';
 import type { MessagePlace } from './state';
 
 export type RequestId = 'storage' | 'backup' | 'kept-here' | 'home-screen' | 'translation';
@@ -42,8 +43,17 @@ export const waitingRequests = signal<readonly Request[]>([]);
 /** How long a request about words at risk waits for a chapter end, in time spent reading. */
 export const READING_CAP_MS = 30 * 60 * 1000;
 
-/** Reading time since a chapter end was last reached (or since the first request at risk came), in ms. */
-const readSinceEnd = signal(0);
+/**
+ * Reading time since a chapter end was last reached (or since a request at risk was last answered or put away), in ms.
+ * Kept across visits (B3): counted per visit, a reader of 20 minutes a day who never reached a chapter end was never
+ * told that Safari may delete their words.
+ */
+const READ_SINCE_END_KEY = 'hilight-read-since-end';
+const readSinceEnd = signal(Math.max(0, Number(readStored(READ_SINCE_END_KEY)) || 0));
+function setReadSinceEnd(ms: number): void {
+  readSinceEnd.value = ms;
+  writeStored(READ_SINCE_END_KEY, String(ms));
+}
 
 /** The request about words at risk that waited too long: it shows above the bottom bar (Toasts.tsx). */
 export const overdueRequest = computed(() => (readSinceEnd.value >= READING_CAP_MS ? (waitingRequests.value.find((r) => r.atRisk) ?? null) : null));
@@ -54,7 +64,6 @@ export const requestForChapterEnd = computed(() => waitingRequests.value[0] ?? n
 /** Ask, at the next chapter end; a request with the same id waiting already is replaced. */
 export function ask(request: Request): void {
   const others = waitingRequests.peek().filter((r) => r.id !== request.id);
-  if (request.atRisk && !others.some((r) => r.atRisk)) readSinceEnd.value = 0;
   waitingRequests.value = [...others, request].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 }
 
@@ -70,23 +79,25 @@ export function isWaiting(id: RequestId): boolean {
 /** The reader pressed the request's button; what came of it is said `at` the card, when given. */
 export function answer(request: Request, at?: RequestAnswerAt): void {
   withdraw(request.id);
+  if (request.atRisk) setReadSinceEnd(0);
   request.run(at);
 }
 
 /** The reader put the request away (Not now or ×). */
 export function putAway(request: Request): void {
   withdraw(request.id);
+  if (request.atRisk) setReadSinceEnd(0);
   request.dismissed?.();
 }
 
 /** A chapter end came into view: the wait for one starts again. */
 export function chapterEndReached(): void {
-  readSinceEnd.value = 0;
+  setReadSinceEnd(0);
 }
 
 /** `ms` more of reading (a book open and the page in view, see watchReadingTime). */
 export function addReadingTime(ms: number): void {
-  if (waitingRequests.peek().some((r) => r.atRisk)) readSinceEnd.value += ms;
+  if (waitingRequests.peek().some((r) => r.atRisk)) setReadSinceEnd(readSinceEnd.peek() + ms);
 }
 
 /** How often reading time is counted. */

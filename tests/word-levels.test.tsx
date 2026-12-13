@@ -209,7 +209,7 @@ describe('the interface with the reader\'s levels', () => {
       render(<MarksTab />);
       fireEvent.keyDown(screen.getByRole('button', { name: /^Move Learning/ }), { key: 'ArrowDown' });
       expect(levels.value.map((l) => l.id)).toEqual([0, 3, 1, 2]);
-      fireEvent.click(screen.getByRole('button', { name: 'Reset word levels to default' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Reset levels to the defaults' }));
       expect(levels.value).toBe(DEFAULT_LEVELS);
     });
 
