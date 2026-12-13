@@ -11,8 +11,8 @@ export function privacyPage({ icon, contactFoot }) {
     `<div class="service${onlyIfAsked ? ' maybe' : ''}"><h3>${name} <span>· ${what}</span></h3><p>${line}</p></div>`;
 
   return {
-    title: 'Privacy: no account, no cookies, no tracking | HiLight',
-    description: 'HiLight stores your books and words on your device. No account, cookies, ads or tracking. Which services it connects to, and what they receive.',
+    title: 'Privacy: no account, no cookies, no ads | HiLight',
+    description: 'HiLight stores your books and words on your device. No account, cookies or ads. Which services it connects to, and what they receive.',
     body: `
 <h1>Privacy</h1>
 <p class="lead">HiLight runs in your browser. Your books and words are stored on your device, and you don’t need an account.</p>
@@ -20,12 +20,12 @@ export function privacyPage({ icon, contactFoot }) {
 <section class="device" aria-label="Stored on your device">
   <p class="device-head">${icon('check')}<b>Stored only on your device</b></p>
   <ul>${kept.map(([ic, what]) => `<li>${ic}${what}</li>`).join('')}</ul>
-  <p class="stays">${icon('close', 20)}No account, no cookies, no ads and no tracking.</p>
+  <p class="stays">${icon('close', 20)}No account, no cookies and no ads. The only count is that the app was opened, once a day, and you can turn it off.</p>
 </section>
 
 <h2>Services HiLight connects to</h2>
 <div class="services">
-  ${service('Wiktionary', 'dictionary', 'When you look up a word, HiLight sends that word to Wiktionary to get its definition. You can choose a different dictionary in Settings.')}
+  ${service('Wiktionary', 'dictionary', 'HiLight sends words from your book to Wiktionary to get their definitions: each word you look up, and, if “Download definitions ahead” is on in Settings, a few of the new words on your page. You can choose a different dictionary in Settings.')}
   ${service('GoatCounter', 'visitor count', 'Once a day, HiLight tells GoatCounter that it was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to “Do Not Track”.')}
   ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs and its translation files from there, like any website.')}
   ${service('Google Translate', 'only if you ask', 'Only if you tap “Open in Google Translate”: the sentence is then opened on Google’s website.', true)}
