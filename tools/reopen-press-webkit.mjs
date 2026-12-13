@@ -43,11 +43,11 @@ const root = () => document.querySelector('.epub-scroller > div')?.shadowRoot;
 
 await page.goto(app);
 await page.locator('.start-back .backup-open-input').setInputFiles(files.fullProfile);
-await page.getByRole('button', { name: 'Add from this backup' }).first().click({ timeout: 15_000 });
+await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 15_000 });
 await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 30_000 });
 await page.keyboard.press('Escape');
 await sleep(500);
-await page.getByRole('button', { name: 'Continue reading' }).first().click({ timeout: 10_000 });
+await page.getByRole('button', { name: 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
 await page.waitForFunction(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-word'), null, { timeout: 30_000 });
 await sleep(8000);
 
