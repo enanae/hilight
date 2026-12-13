@@ -96,6 +96,12 @@ const tracker = new ReadPast();
 let pending: HTMLElement[] = [];
 /** Whether the reader moved the page on themselves (a page turn, a scroll of their own) since the last mark. */
 let turned = false;
+/**
+ * Whether the page may show other words than at the last look: it scrolled, or another chapter or book came. A press
+ * on a page that has not moved since needs no look, and a look then made the browser lay out the page at once, in the
+ * press's own frame (speed budget, 13 Dec 2026: 100-280 ms at each touch or key on a slowed phone).
+ */
+let movedSinceLook = true;
 
 /** A finger that moves this far on the page is scrolling it, not tapping a word. */
 const DRAG_PX = 10;
@@ -106,6 +112,7 @@ const MOVING_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 
 function look(): void {
   // While a long chapter is still being marked, the places of its words are not final.
   if (!reader.book.peek() || reader.marking.peek()) return;
+  movedSinceLook = false;
   pending.push(...tracker.move(reader.sectionIndex.peek(), reader.wordsOnScreen()));
 }
 
@@ -153,6 +160,7 @@ export function watchReadPast(): () => void {
     tracker.reset(-1);
     pending = [];
     turned = false;
+    movedSinceLook = true;
   });
   // Next page, Previous page, a tap on the page's edge, a key, a swipe across pages.
   let turns = pageTurns.peek();
@@ -172,6 +180,7 @@ export function watchReadPast(): () => void {
   // Scroll events do not bubble; the reader's scroller is reached in the capture phase.
   // The screen is looked at as a move starts (the page as it was read) and once it rests.
   const onScroll = () => {
+    movedSinceLook = true;
     if (timer === undefined) look();
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -188,7 +197,7 @@ export function watchReadPast(): () => void {
   const beforeMove = (event: Event) => {
     // A key typed in a field (Vocabulary's search, a note) moves nothing: the screen is not read at each key.
     if (event.type === 'keydown' && isTextField(event.target)) return;
-    if (timer === undefined) look();
+    if (timer === undefined && movedSinceLook) look();
     // A wheel or a scrolling key moves the page on; a tap or a click on a word does not.
     if (event.type === 'wheel' || (event.type === 'keydown' && MOVING_KEYS.has((event as KeyboardEvent).key))) turned = true;
   };
@@ -216,6 +225,7 @@ export function watchReadPast(): () => void {
   // And once a chapter is shown and its words marked: the first screen, before any move.
   const stopShown = effect(() => {
     void reader.sectionIndex.value;
+    movedSinceLook = true;
     if (reader.marking.value || !reader.book.value) return;
     requestAnimationFrame(() => look());
   });

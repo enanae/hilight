@@ -10,12 +10,12 @@
  * holds the page longer than its budget, or when the page is blocked for longer than its budget in all (the time each
  * long frame went past 50 ms, added up: what the reader feels as lag).
  *
- * The budgets sit about half again above what main measured on 13 Dec 2026 in the cloud, so ordinary noise passes and
- * a real slowdown fails. If a change must make a step slower, say so in its PR and raise the budget here, with the
+ * The budgets sit about a third above the worst median main measured on 13 Dec 2026 (cloud and GitHub's machines,
+ * three rounds each), so ordinary noise passes and a real slowdown fails. If a change must make a step slower, say so in its PR and raise the budget here, with the
  * reason, in the same PR. See docs/speed-budget.md.
  *
  *   node e2e/run.mjs --files=speed-budget.e2e.mjs
- * SPEED_ROUNDS=3 runs the minute three times and judges each step by its median.
+ * The minute runs three times (SPEED_ROUNDS to change it) and each step is judged by its median.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -25,20 +25,21 @@ export const knownDefects = {};
 export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000 };
 
 const SLOWER = 4;
-const ROUNDS = Number(process.env.SPEED_ROUNDS ?? 1);
+const ROUNDS = Number(process.env.SPEED_ROUNDS ?? 3);
 
 /**
  * Per step: the longest frame (ms) and the time blocked in all (ms), at 4x slower. See the table this test prints for
  * what main measures; the budgets are set from those numbers (docs/speed-budget.md).
  */
 export const BUDGETS = {
-  'reopen, after the words show': { frame: 300, blocked: 2500 },
-  'tap a word': { frame: 300, blocked: 400 },
-  'Next word': { frame: 250, blocked: 400 },
-  'press a level': { frame: 300, blocked: 500 },
-  'close the panel': { frame: 250, blocked: 300 },
-  'scroll the page': { frame: 150, blocked: 300 },
-  'open Vocabulary': { frame: 900, blocked: 1500 },
+  'reopen, after the words show': { frame: 350, blocked: 1000 },
+  'tap a word': { frame: 350, blocked: 400 },
+  // The word family file is read once the browser is idle after reopening, and that often falls here (~400 ms).
+  'Next word': { frame: 550, blocked: 1000 },
+  'press a level': { frame: 300, blocked: 350 },
+  'close the panel': { frame: 500, blocked: 550 },
+  'scroll the page': { frame: 200, blocked: 250 },
+  'open Vocabulary': { frame: 850, blocked: 1200 },
 };
 
 /** Put in the page before its scripts: every long frame, with the step it fell in and its longest script. */
