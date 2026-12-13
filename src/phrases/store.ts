@@ -252,12 +252,16 @@ export function createPhraseStore(): PhraseStore {
       }
       let newHere = 0;
       for (const [language, group] of byLanguage) {
-        // A note on a phrase that has one here is joined to it: both texts are kept when they differ.
+        // A phrase already here keeps what it has (its level, definition, translation, sentence): the file only fills
+        // in what it lacks, as phrases carry no date to say which is newer (B3: a restore replaced them whole). A note
+        // on a phrase that has one here is joined to it: both texts are kept when they differ.
         const here = await phrasesOf(language);
         const merged = group.map((row): SavedPhrase => {
-          const note = here.get(row.id)?.note;
-          if (!note) return row;
-          return { ...row, note: row.note ? joinNotes(note, row.note) : note };
+          const own = here.get(row.id);
+          if (!own) return row;
+          const filled = Object.fromEntries(Object.entries(own).filter(([, value]) => value !== null && value !== undefined));
+          const note = own.note && row.note ? joinNotes(own.note, row.note) : (own.note ?? row.note);
+          return { ...row, ...filled, ...(note ? { note } : {}) } as SavedPhrase;
         });
         newHere += group.filter((row) => !here.has(row.id)).length;
         await change(language, merged.map((row) => [row.id, row]));

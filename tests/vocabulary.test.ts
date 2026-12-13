@@ -305,9 +305,9 @@ describe('the shelf of books', () => {
   });
 
   it('keeps two different files with the same title as two books, and finds each again when it is reopened (story M5)', async () => {
-    expect(await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).toBe('Untitled');
-    expect(await saveBook({ ...entry('Untitled'), file: new Blob(['second']) })).toBe('Untitled\n2');
-    expect(await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).toBe('Untitled');
+    expect((await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).id).toBe('Untitled');
+    expect((await saveBook({ ...entry('Untitled'), file: new Blob(['second']) })).id).toBe('Untitled\n2');
+    expect((await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).id).toBe('Untitled');
     expect((await shelfBooks()).map((b) => b.id)).toEqual(['Untitled', 'Untitled\n2']);
     expect(await (await shelfBookFile('Untitled'))!.text()).toBe('first');
     expect(await (await shelfBookFile('Untitled\n2'))!.text()).toBe('second');

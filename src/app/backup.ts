@@ -797,7 +797,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     dictionariesSkipped: false,
   };
   if (summary.books) refreshShelf();
-  for (const setting of SETTINGS) {
+  // Replace changes one language's words, and its question promises no more: this device's settings stay (B3, D-028).
+  for (const setting of answer?.kind === 'replace' ? [] : SETTINGS) {
     const value = setting.clean(given[setting.name]);
     if (value === undefined) continue;
     if (setting.backupOnly) {
@@ -972,7 +973,9 @@ function download(file: File): void {
   link.href = url;
   link.download = file.name;
   link.click();
-  URL.revokeObjectURL(url);
+  // Withdrawn a minute later, not at once: some browsers read the file only after the click has returned, and Safari
+  // only once the reader has tapped Download in its question.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /**
@@ -1226,7 +1229,8 @@ async function levelsBefore(data: unknown): Promise<SavedLevels> {
  * Put every word of those languages back to its level and date in `before`
  * (putBack): a word the restore added is forgotten again, a level it replaced
  * comes back with its own date. Phrases, notes, practice records and books it
- * added stay; they are merged, so nothing of the reader's was lost to them.
+ * added stay; they are merged (a phrase already here keeps its own level and definition), so nothing of the reader's
+ * was lost to them.
  */
 async function putLevelsBack(before: SavedLevels): Promise<void> {
   for (const { language, previous } of levelsChangedSince(before)) await putBack(vocabulary, language, previous);

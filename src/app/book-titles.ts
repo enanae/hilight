@@ -39,7 +39,8 @@ export function titleOf(book: Pick<Book, 'title' | 'author'>): string {
 export function nameBook(book: Pick<Book, 'title' | 'author'>, title: string): void {
   const key = bookKey(book);
   if (key === null) return;
-  const { [key]: _, ...rest } = titles.peek();
+  // Read again first: another tab may have named another book since this one read the list (B3).
+  const { [key]: _, ...rest } = storedTitles();
   const named = title.replace(/\s+/gu, ' ').trim();
   titles.value = named && named !== book.title ? { ...rest, [key]: named } : rest;
   writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));

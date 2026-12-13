@@ -31,13 +31,14 @@ export function pickedSense(language: string, word: string): string | null {
 
 /** Remember the meaning picked for the word. */
 export function pickSense(language: string, word: string, sense: string): void {
-  picks.value = { ...picks.value, [keyOf(language, word)]: sense };
+  // Read again first: another tab may have picked a meaning for another word since this one read the list (B3).
+  picks.value = { ...read(), [keyOf(language, word)]: sense };
   writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
 }
 
 /** Forget the meaning picked for the word: the dictionary's order, fitted to the sentence, holds again. */
 export function forgetPick(language: string, word: string): void {
-  const { [keyOf(language, word)]: _, ...rest } = picks.value;
+  const { [keyOf(language, word)]: _, ...rest } = read();
   picks.value = rest;
   writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
 }

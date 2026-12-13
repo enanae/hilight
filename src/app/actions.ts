@@ -45,7 +45,7 @@ import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
-import { onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
+import { isQuotaError, onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
@@ -736,19 +736,33 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     ...place,
     file,
   }).then(
-    (id) => {
+    ({ id, removed }) => {
       openOnShelf.value = { book, id };
       refreshShelf();
+      if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
       return true;
     },
     (error: unknown) => {
-      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+      if (isQuotaError(error)) {
         if (onFull) onFull();
         else reportStorageProblem('book-not-kept');
       }
       return false;
     },
   );
+}
+
+/**
+ * Placeholder text, for the writer: the browser had no room for the book opened, so the books opened longest ago were
+ * taken off Recent books (B3: this happened without a word). Their words and places in other books stay.
+ */
+export function roomMadeMessage(removed: string[]): string {
+  const named = removed.length === 1 ? removed[0] : `${removed.slice(0, -1).join(', ')} and ${removed.at(-1)}`;
+  return `The browser was short of space, so ${named} ${removed.length === 1 ? 'was' : 'were'} taken off Recent books to keep this book.`;
+}
+/** Placeholder text, for the writer: what the reader keeps and how to get those books back. */
+export function roomMadeDetail(count: number): string {
+  return count === 1 ? 'Your words are kept. To read that book again, open its file.' : 'Your words are kept. To read those books again, open their files.';
 }
 
 /** Placeholder text, for the writer: a book on the start screen whose stored copy is gone. */

@@ -46,3 +46,17 @@ describe('requests', () => {
     expect(overdueRequest.value).toBeNull();
   });
 });
+
+describe('the wait for a chapter end, across visits (B3)', () => {
+  it('keeps the reading time counted in an earlier visit', async () => {
+    localStorage.setItem('hilight-read-since-end', String(READING_CAP_MS - 1000));
+    vi.resetModules();
+    const fresh = await import('../src/app/requests');
+    fresh.ask({ id: 'storage', message: 'Back up now and then', label: 'Back up now', run: () => {}, atRisk: true });
+    expect(fresh.overdueRequest.value).toBeNull();
+    fresh.addReadingTime(1000);
+    expect(fresh.overdueRequest.value?.id).toBe('storage');
+    fresh.chapterEndReached();
+    expect(localStorage.getItem('hilight-read-since-end')).toBe('0');
+  });
+});
