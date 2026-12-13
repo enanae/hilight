@@ -29,7 +29,7 @@ export function featuresPage({ icon, feature, contactFoot }) {
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
     { ic: 'language', title: 'Supported languages', line: 'These languages are fully tested. More languages are coming.', vis: `<div class="chips">${LANGUAGES.map((l) => `<span class="chip book">${l}</span>`).join('')}</div>`, size: 'full' },
-    { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Only the words you look up are sent to Wiktionary. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
+    { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
 
   const roadmap = [
