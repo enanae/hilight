@@ -25,6 +25,7 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
+import { shortGloss, useLookup } from '../vocab/meaning';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -366,6 +367,8 @@ export function PhraseLowLine(props: {
   lang: string;
   /** The definition to show: saved, written by the reader, or found in the dictionary; null when none. */
   definition: ShownDefinition | null;
+  /** A grammar pattern's words it is built around on the page, by dictionary form ("mantener"): each with its own definition under the line. */
+  slots?: readonly string[];
   /** The dictionary is still being asked. */
   looking: boolean;
   /** The phrase is saved: the line adds what happens next (PD3). */
@@ -386,7 +389,7 @@ export function PhraseLowLine(props: {
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
+  const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -443,6 +446,7 @@ export function PhraseLowLine(props: {
         </div>
         </div>
       </div>
+      {!covered && slots.map((word) => <SlotWordLine key={word} word={word} lang={lang} />)}
       {!covered && fetching && missing ? (
         <div class="word-panel-low-translation phrase-low-download">
           <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
@@ -485,5 +489,26 @@ export function PhraseLowLine(props: {
         <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} />
       )}
     </>
+  );
+}
+
+/**
+ * A word a grammar pattern is built around, under the pattern's line: its dictionary form in the book's face and its
+ * definition, as the word's own panel gives it ("mantener  to keep, to maintain"), so the phrase as read can be put together.
+ */
+function SlotWordLine({ word, lang }: { word: string; lang: string }) {
+  const result = useLookup(lang, word, 0);
+  const gloss = result === null ? 'Looking up…' : result.ok ? shortGloss(result.entry) || 'No definition found' : 'No definition found';
+  return (
+    <div class="word-panel-low word-panel-low-slot" style={{ '--panel-book-size': `${fontSize.value}px` }}>
+      <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+        <span class="word-panel-low-word word-panel-low-slot-word book-lang" lang={lang} dir="auto">
+          {word}
+        </span>
+        <span class={`word-panel-low-gloss ${result?.ok ? 'word-panel-low-definition' : 'word-panel-low-fact'}`} dir="auto">
+          {gloss}
+        </span>
+      </div>
+    </div>
   );
 }
