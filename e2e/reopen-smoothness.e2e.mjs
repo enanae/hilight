@@ -57,3 +57,44 @@ export async function reopeningWithALongBookNeverHoldsThePage(ctx) {
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   }
 }
+
+/**
+ * 13 Dec (Ane, "still insanely laggy"): soon after reopening, the first Next word froze the page for 3 s at phone
+ * speed, because the word panel built the list of every form of every word in the tables on the spot. That list is
+ * now made in pieces while the tables load. The rule: a tap and the Next word presses after it, a few seconds after
+ * reopening, never hold the page longer than STEP_LIMIT_MS (before the fix: 3,075 ms; after: about 200-400 ms).
+ */
+const STEP_LIMIT_MS = 800;
+const STEPS = 4;
+
+export async function steppingSoonAfterReopeningNeverFreezes(ctx) {
+  const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
+  await sleep(4000);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.__frames = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__frames.push({ t: e.startTime, d: e.duration }); }).observe({ type: 'long-animation-frame', buffered: true });`,
+  });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  try {
+    await page.reload({ timeout: 60_000 });
+    await page.waitFor(() => window.__e2e?.words?.().some((s) => window.__e2e.inView(s)), { timeout: 60_000, message: 'words on screen after reopening' });
+    await sleep(3000);
+    const word = await page.evaluate(() => {
+      const span = window.__e2e.words().find((s) => window.__e2e.inView(s) && s.getBoundingClientRect().top > 150 && s.getBoundingClientRect().top < 300 && s.dataset.word?.length > 3);
+      return window.__e2e.rect(span);
+    });
+    const from = await page.evaluate(() => performance.now());
+    await page.click(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-word'), { timeout: 60_000, message: 'the word panel' });
+    for (let i = 0; i < STEPS; i++) {
+      await sleep(600);
+      const before = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
+      await page.clickButton('Next word', { partial: true });
+      await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+    }
+    const longest = await page.evaluate((t) => Math.max(0, ...window.__frames.filter((e) => e.t + e.d >= t).map((e) => e.d)), from);
+    ctx.measure('reopen: longest frame while stepping', Math.round(longest), 'ms');
+    assert.ok(longest <= STEP_LIMIT_MS, `a frame of ${Math.round(longest)} ms while tapping and pressing Next word soon after reopening (limit ${STEP_LIMIT_MS} ms at ${SLOWER}x slower)`);
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+}
