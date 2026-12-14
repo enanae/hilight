@@ -122,6 +122,26 @@ describe('Norwegian expressions in any form of their first word (Ane, 11 Dec 202
   });
 });
 
+describe('German expressions written with the verb last (14 Dec)', () => {
+  const de = parseExpressions('zur verfügung stellen\tto make available\nan sein\tto be on\ndas letzte sein\tto be the last straw\nsorgen für\tto take care of\n');
+  const formOf = (word: string) => ({ stellt: ['stellen'], gestellt: ['stellen'], seinem: ['sein'], ist: ['sein'], sorgte: ['sorgen'] })[word] ?? [word];
+
+  it('are found with the verb first and words between, or the rest first and the verb in any form', () => {
+    expect(expressionAt(['Er', 'stellt', 'ihm', 'das', 'Geld', 'zur', 'Verfügung'], 1, 'de', de, formOf)).toMatchObject({ text: 'zur verfügung stellen', printed: 'stellt ihm das Geld zur Verfügung' });
+    expect(expressionAt(['Er', 'stellt', 'zur', 'Verfügung'], 3, 'de', de, formOf)?.text).toBe('zur verfügung stellen');
+    expect(expressionAt(['wurde', 'zur', 'Verfügung', 'gestellt'], 3, 'de', de, formOf)?.text).toBe('zur verfügung stellen');
+  });
+
+  it('are found from a verb and one grammar word in any form ("sorgte für")', () => {
+    expect(expressionAt(['Das', 'sorgte', 'für', 'Ärger'], 1, 'de', de, formOf)?.text).toBe('sorgen für');
+  });
+
+  it('are not found from a possessive read as a verb ("an seinem"), nor from "sein" with one word of its own', () => {
+    expect(expressionAt(['an', 'seinem', 'Hang'], 0, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['Das', 'ist', 'das', 'letzte', 'Gebiet'], 1, 'de', de, formOf)).toBeNull();
+  });
+});
+
 describe('expressions in a book in older spelling', () => {
   // Hamsun's Sult (14 Dec): "satte sig ned", "søgte efter" were never found; the lists hold today's spelling.
   it('are found with each printed word read in today\'s spelling', async () => {
@@ -135,6 +155,26 @@ describe('expressions in a book in older spelling', () => {
       setOlderSpelling('nb', true);
       expect(expressionAt(['han', 'satte', 'sig', 'ned'], 2, 'nb', nb, formOf)).toMatchObject({ text: 'sette seg ned', printed: 'satte sig ned' });
       expect(expressionAt(['jeg', 'søgte', 'efter'], 2, 'nb', nb, formOf)?.text).toBe('søke etter');
+    } finally {
+      setOlderSpelling('nb', false);
+      setFormTable('nb', null);
+    }
+  });
+
+  // Markens grøde (14 Dec): "idag", "istand", "bære sig ad" were one word then, or "ad" for today's "at".
+  it('reads a word written as one then as today\'s two ("istand": i stand)', async () => {
+    const { setFormTable, setOlderSpelling } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    setFormTable('nb', parseFormTable(['#hilight-forms 1 lemma-edits', 'i 0', 'stand 0', 'dag 0', 'at 0', 'seg 0'].join('\n') + '\n'));
+    const nb = parseExpressions('i dag\ttoday\nvære i stand til\table to\nbære seg at\tto behave\n');
+    const formOf = (word: string) => ({ er: 'være', bar: 'bære' })[word] ?? word;
+    setOlderSpelling('nb', true);
+    try {
+      expect(expressionAt(['han', 'kom', 'idag'], 2, 'nb', nb, formOf)).toMatchObject({ text: 'i dag', printed: 'idag' });
+      expect(expressionAt(['han', 'er', 'istand', 'til', 'det'], 1, 'nb', nb, formOf)?.text).toBe('være i stand til');
+      expect(expressionAt(['hvordan', 'bære', 'sig', 'ad'], 1, 'nb', nb, formOf)?.text).toBe('bære seg at');
+      // Never half of such a word: "bragt istand" is no bringe i (to bring into).
+      expect(expressionAt(['var', 'bragt', 'istand'], 1, 'nb', parseExpressions('bringe i\tto bring into\n'), (word) => ({ bragt: 'bringe' })[word] ?? word)).toBeNull();
     } finally {
       setOlderSpelling('nb', false);
       setFormTable('nb', null);
