@@ -414,22 +414,35 @@ function nativeFamily(data: SyllablesData, word: string): Family | null {
 export function syllablesOf(data: FamilyData, word: string): string[] {
   if (data.kind === 'characters') return charactersOf(data, word);
   if (data.kind !== 'syllables') return [];
-  const base = data.words[word]?.h ? word : sinoKoreanStem(data, word);
-  const hanja = base ? data.words[base]?.h : undefined;
-  if (!base || !hanja) return [];
-  const sounds = [...base];
-  return [...hanja].map((char, i) => `${sounds[i] ?? ''}${char}`).filter((key) => data.syllables[key] !== undefined);
+  const hanja = koreanHanja(data, word);
+  if (!hanja) return [];
+  const sounds = [...word];
+  return [...hanja].map((char, i) => `${sounds[i] ?? ''}${char}`).filter((key) => HAN_CHARACTER.test([...key][1] ?? '') && data.syllables[key] !== undefined);
 }
+
+const HAN_CHARACTER = /^\p{Script=Han}$/u;
 
 /** Verb and adjective endings that turn a Sino-Korean noun into a verb: 정직 → 정직하다, 시작 → 시작되다. */
 const VERB_ENDINGS = ['하다', '되다', '시키다', '스럽다'];
 
-/** The Sino-Korean noun a verb is built on ("정직하다" → "정직"), where the file knows its Hanja; else undefined. */
-function sinoKoreanStem(data: SyllablesData, word: string): string | undefined {
+/**
+ * A Korean word as written with Hanja, syllable by syllable, the Hangul left where a syllable has none: 기초 "基礎",
+ * 정직하다 "正直하다". The file's own spelling, else one made from a Sino-Korean noun it is built on:
+ * - with 적 (的) "-ic, -al": 기초적 "basic" is 基礎的, 과학적 "scientific" 科學的. The Learners' Dictionary writes about
+ *   1,300 such words so, and books make many more (Ane, 14 Dec 2026: 기초적 had no family);
+ * - with a verb ending: 정직하다 is 正直하다.
+ */
+export function koreanHanja(data: SyllablesData, word: string): string | undefined {
+  const own = data.words[word]?.h;
+  if (own) return own;
+  if (word.endsWith('적') && data.syllables['적的']) {
+    const stem = data.words[word.slice(0, -1)]?.h;
+    if (stem && /^\p{Script=Han}+$/u.test(stem)) return `${stem}的`;
+  }
   for (const ending of VERB_ENDINGS) {
     if (!word.endsWith(ending)) continue;
-    const stem = word.slice(0, -ending.length);
-    if (data.words[stem]?.h) return stem;
+    const stem = data.words[word.slice(0, -ending.length)]?.h;
+    if (stem) return `${stem}${ending}`;
   }
   return undefined;
 }

@@ -4,7 +4,7 @@
  * in them. The tree has a fixed size, so that a family of three and a family
  * of twenty take the same room and nothing below it moves.
  */
-import { characterFacts, hanCharacters, type FamilyData, type Relative } from './families';
+import { characterFacts, hanCharacters, koreanHanja, type FamilyData, type Relative } from './families';
 
 /** The tree's box, in CSS pixels at full size. */
 export const TREE_WIDTH = 328;
@@ -90,7 +90,7 @@ const HAN = /^\p{Script=Han}$/u;
 export function howBuilt(data: FamilyData, word: string): BuildPart[] {
   const facts = data.words[word];
   if (data.kind === 'syllables') {
-    const hanja = facts?.h;
+    const hanja = koreanHanja(data, word);
     if (!hanja) return [];
     // A word written partly in Hanja (經驗하다): the Hangul after the Hanja is one part ("경 經 + 험 驗 + 하다").
     const sounds = [...word];
