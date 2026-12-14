@@ -15,6 +15,8 @@ import { copyNote, openOnShelf, readShareText, shelf, shelfFinished, shelfOfLang
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
+import { BookStrip } from './BookStrip';
+import { topStrip } from '../top-strip';
 import { HiMark } from './HiMark';
 import { titleOf } from '../book-titles';
 import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
@@ -26,6 +28,8 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const book = reader.book.value;
   const title = frameTitle(book && titleOf(book), opening.value) ?? '';
   const starter = starterOnShelf(shelf.value, language.value);
+  // The whole book's words in their levels above the name (top-strip.ts); not while another book opens over this one.
+  const strip = topStrip.value === 'show' && book !== null && opening.value === null;
 
   useEffect(() => () => void (shelfOpen.value = false), []);
   // The page moves down by the shelf's height while it is open (reading-screen.css, --shelf-h), so the books never
@@ -64,7 +68,9 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   }, [open]);
 
   return (
-    <div ref={root} class={open ? 'running-head shelf-open' : 'running-head'}>
+    <div ref={root} class={['running-head', open && 'shelf-open', strip && 'with-strip'].filter(Boolean).join(' ')}>
+      {/* Keyed by the book, so that a new book's strip fills at once rather than growing from the last one's. */}
+      {strip && <BookStrip key={bookKey(book) ?? title} />}
       {/* With no book and none opening (a file that did not open, over the start), there is no name to show: the head
           keeps its place, so that nothing below it moves, but shows no lone caret. */}
       <button

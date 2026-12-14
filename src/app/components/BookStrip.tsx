@@ -1,0 +1,63 @@
+/**
+ * The top strip (Ane, 14 Dec): the whole book's text in its levels, as a thin bar above the book's name. Known from
+ * the side the book starts on, then each middle level nearest Known first, over the Unknown tint, drawn as the chapter
+ * end's bar (known-share.css). Counted by occurrence, from the one tally (book-coverage.ts), so it agrees with "64%
+ * known" and Vocabulary. A mark grows its level's part gently (motion rule: shows what changed); the first fill is at
+ * once, so opening a book does not look like progress. It lies inside the running head, which keeps its height.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { displayLevel } from '../../levels/config';
+import { UNKNOWN, type Level } from '../../types';
+import type { Coverage } from '../../vocab/coverage';
+import { reader } from '../actions';
+import { openBookCoverage } from '../book-coverage';
+import { offPath } from '../level-order';
+import { percentText } from '../percent';
+import { levels } from '../state';
+import { levelName } from './LevelMark';
+
+export function BookStrip(): JSX.Element | null {
+  const coverage = openBookCoverage();
+  // Grows only once it has been drawn: the first fill comes at once.
+  const [drawn, setDrawn] = useState(false);
+  const counted = coverage !== null && coverage.total > 0;
+  useEffect(() => {
+    if (!counted || drawn) return;
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, [counted, drawn]);
+  if (!counted) return null;
+  const parts = stripParts(coverage);
+  // In vertical text and right-to-left books it fills from the right, the way the book goes (as the bottom bar's, story V2).
+  const fromRight = reader.vertical?.value === true || reader.rtl.value;
+  return (
+    <span class={drawn ? 'book-strip known-share-bar growing' : 'book-strip known-share-bar'} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'}>
+      {parts.map(({ level, share }) => (
+        <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />
+      ))}
+    </span>
+  );
+}
+
+interface Part {
+  level: Level;
+  share: number;
+}
+
+/** Each level but Unknown with its share of the book's text, Known first; Unknown is the bar's own tint. */
+export function stripParts(coverage: Coverage): Part[] {
+  const config = levels.value;
+  const aside = offPath.value;
+  const order = [...new Set([...config].reverse().map((level) => displayLevel(config, level.id)))];
+  return order
+    .filter((level) => level !== UNKNOWN && !aside.has(level))
+    .map((level) => ({ level, share: coverage.total === 0 ? 0 : (coverage.shares.find((share) => share.level === level)?.words ?? 0) / coverage.total }));
+}
+
+/** For screen readers: "This book's text: 31% Known, 4% Learning". */
+function stripSaid(parts: Part[]): string {
+  const config = levels.value;
+  const said = parts.filter((part) => part.share > 0).map((part) => `${percentText(part.share)} ${levelName(config, part.level)}`);
+  return said.length > 0 ? `This book’s text: ${said.join(', ')}` : 'This book’s text: no words marked yet';
+}

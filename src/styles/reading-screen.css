@@ -62,6 +62,38 @@
   white-space: nowrap;
 }
 
+/* The top strip (BookStrip.tsx): the whole book's text in its levels, thin, above the book's name and inside the
+   head's own height (Ane: the head must not grow), as wide as a short line so it does not read as a page-loading bar.
+   Drawn as the chapter end's bar (known-share.css): Known in ink, each middle level bright, over the Unknown tint. */
+.book-strip.known-share-bar {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  z-index: 1;
+  width: min(20rem, 100% - 2 * var(--space-6));
+  height: 4px;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--text);
+  pointer-events: none;
+}
+.book-strip.known-share-bar i[data-level='2'] {
+  background-color: currentColor;
+}
+/* A mark grows its level's part (motion rule: it shows what changed), gently, once the strip has been drawn. */
+.book-strip.growing i {
+  transition: width var(--dur-trail) var(--ease-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-strip.growing i {
+    transition: none;
+  }
+}
+/* The name moves down by the strip's room and the head keeps its height. */
+.running-head.with-strip .running-head-title {
+  padding-top: 8px;
+}
+
 /* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
    it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
 .shelf {
