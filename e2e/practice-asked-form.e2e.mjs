@@ -42,6 +42,9 @@ async function oneProduceCard(page, ctx, { record = { box: 1, due: 0, step: 2, l
     await page.reload();
   }
   await page.openBook(ctx.books.spanish);
+  // The table of forms is indexed in a worker since PR 834 and can come after the first tap: wait until it is in use
+  // (the app measures its load as "hilight forms es"), so that hablaba is saved under hablar, where its record is.
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
   const rect = await page.wordRect('hablaba', 0, { scroll: true });
   assert.ok(rect, '"hablaba" is in the chapter');
   await page.click(rect.x, rect.y);
