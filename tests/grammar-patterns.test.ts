@@ -123,6 +123,22 @@ describe('a saved grammar pattern', () => {
   });
 });
 
+describe('Korean patterns that look alike but say the opposite', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-ko.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(words(...tokens), file).map((at) => at.pattern.shown);
+
+  it('reads -ㄹ 수밖에 없다 as "have no choice but to", not -을 수 없다', () => {
+    expect(found(['갈', '가다'], ['수밖에', '수'], ['없었다', '없다'])).toEqual(['-을 수밖에 없다']);
+    expect(found(['갈', '가다'], ['수', '수'], ['없었다', '없다'])).toEqual(['-을 수 없다']);
+  });
+
+  it('reads 뿐만 아니라 as "not only … but also", not -을 뿐이다', () => {
+    expect(found(['할', '하다'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['-을 뿐만 아니라']);
+    expect(found(['그것', '그것'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['뿐만 아니라']);
+    expect(found(['할', '하다'], ['뿐이다', '뿐'])).toEqual(['-을 뿐이다']);
+  });
+});
+
 describe('Chinese patterns found where the word list splits a word, or only where they mean what they say', () => {
   const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
   const named = (shown: string) => file.filter((pattern) => pattern.shown === shown);
@@ -134,6 +150,14 @@ describe('Chinese patterns found where the word list splits a word, or only wher
   it('finds 一……也…… "(not) at all" only before a no', () => {
     expect(patternsIn(words(['一'], ['顆'], ['糖'], ['也'], ['沒有']), named('一……也……'))).toHaveLength(1);
     expect(patternsIn(words(['一'], ['年'], ['也'], ['考']), named('一……也……'))).toHaveLength(0);
+  });
+
+  it('finds 要……了 "about to" where 了 ends its clause, and not where 要 is "want" or "if"', () => {
+    expect(patternsIn(words(['要'], ['下雨'], ['了'], ['他', undefined, '，']), named('要……了'))).toHaveLength(1);
+    expect(patternsIn(words(['要'], ['到'], ['了'], ['吗']), named('要……了'))).toHaveLength(1);
+    expect(patternsIn(words(['要'], ['杀'], ['了'], ['她']), named('要……了'))).toHaveLength(0);
+    expect(patternsIn(words(['要'], ['真是'], ['离家'], ['出走'], ['了']), named('要……了'))).toHaveLength(0);
+    expect(patternWords(named('要……了')[0]!)).toEqual(['要', '…', '了']);
   });
 });
 
