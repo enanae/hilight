@@ -11,8 +11,9 @@ import type { DictionaryEntry } from '../types';
  * The table's choice is taken when the entry's form lines name it, and also when they do not but the table knows the
  * word as a form of the one they name too: the page then lacks the usual reading. Italian "piccole" was "plural of
  * piccola" alone, "a small glass of beer", where the table has it first as a form of piccolo, "small"; Polish "długa"
- * was only dług, "debt" (held-out check, 14 Dec 2026). Not a capitalised form for a word in lower case. The entry as
- * it is when the table knows neither, or is not loaded.
+ * was only dług, "debt" (held-out check, 14 Dec 2026). Not a capitalised form for a word in lower case, and not one sharing
+ * fewer first letters with the word than the page's. The entry as it is when the table knows neither, or is not
+ * loaded.
  */
 export function withUsualLemma(language: string, entry: DictionaryEntry): DictionaryEntry {
   if (entry.lemma === undefined) return entry;
@@ -25,6 +26,18 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   // A word in lower case is not a form of one written with a capital: German "spiele" in "wenn ich spiele" is spielen,
   // though the table puts the noun Spiel first.
   const sameCase = usual.toLocaleLowerCase() === usual || entry.word.toLocaleLowerCase() !== entry.word;
-  const knownAsBoth = sameCase && answer.candidates.includes(entry.lemma);
+  // Nor one that explains less of the word than the page's: Turkish "kazanı" (the pot, accusative) is kazan, though the
+  // table also lists it under the commoner kaza, "accident" (round 7 check, 14 Dec 2026).
+  const asLong = sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
+  const knownAsBoth = sameCase && asLong && answer.candidates.includes(entry.lemma);
   return named || knownAsBoth ? { ...entry, lemma: usual } : entry;
+}
+
+/** How many letters two words share at their start, case ignored. */
+function sharedStart(a: string, b: string): number {
+  const x = [...a.toLocaleLowerCase()];
+  const y = [...b.toLocaleLowerCase()];
+  let i = 0;
+  while (i < x.length && i < y.length && x[i] === y[i]) i++;
+  return i;
 }

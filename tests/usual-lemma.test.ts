@@ -46,4 +46,11 @@ describe('withUsualLemma', () => {
     expect(withUsualLemma('de', spiele).lemma).toBe('spielen');
     setFormTable('de', null);
   });
+
+  it('never takes a form that explains less of the word than the page\'s: Turkish kazanı is kazan, not kaza', () => {
+    const kazani: DictionaryEntry = { word: 'kazanı', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'definite accusative singular of kazan', formOf: true, lemma: 'kazan' }], lemma: 'kazan' };
+    setFormTable('tr', parseFormTable('#hilight-forms 1 lemma-edits\nkaza 4nı|0\nkazan 5ı|1\n'));
+    expect(withUsualLemma('tr', kazani).lemma).toBe('kazan');
+    setFormTable('tr', null);
+  });
 });
