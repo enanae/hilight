@@ -11,8 +11,9 @@
 -아야 하다	must, have to	-야=다 =하다
 -아야 되다	must, have to	-야=다 =되다
 -고 싶다	want to	-고 =싶다
--을 수 있다	can, be able to	-ㄹ =수 =있다
--을 수 없다	cannot	-ㄹ =수 =없다
+# 수 as printed, not as its dictionary form: 수밖에 없다 "have no choice but to" (further down) says the opposite of 수 없다.
+-을 수 있다	can, be able to	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =있다
+-을 수 없다	cannot	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =없다
 -을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
 -을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|거에요|겁니다|거다|게다|것이었다|거였다|것이었어요|거였어요
 -고 있다	be (doing)	-고 =있다|=계시다
@@ -102,7 +103,10 @@
 # -는지 "whether" written apart (잘하는 지 알아보다), which -은 지 "since" would otherwise take: it never follows -는.
 -는지	whether, what, how	-는=다 지
 -은 지	since (something happened), (it has been ...) since	-ㄴ=다 지|지가|지도|지는
--을 뿐이다	only, merely, just	-ㄹ=다 =뿐|뿐만
+# 뿐만 아니라 "not only … but also" is not -을 뿐이다 "only".
+-을 뿐만 아니라	not only … but also	-ㄹ=다 뿐만|뿐만은 =아니다
+뿐만 아니라	not only … but also	뿐만|뿐만은 =아니다
+-을 뿐이다	only, merely, just	-ㄹ=다 =뿐
 -을 정도로	so ... that, to the point that	-ㄹ=다 정도로|정도였다|정도다|정도의|정도로는|정도는|정도까지
 -을 만큼	as much as, enough to	-ㄹ=다|-ㄴ=다 =만큼
 -을 필요가 있다	need to	-ㄹ=다 필요가|필요는|필요도 =있다

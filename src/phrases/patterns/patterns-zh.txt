@@ -2,9 +2,12 @@
 # English Wiktionary's Mandarin entries written with …… (CC BY-SA 4.0): 一……就……, 越……越……, 連……都……, 除了……以外 and
 # others, in plain English; 要……了, 太……了 and the paired conjunctions are the common ones of beginner textbooks.
 # Each word is given in both scripts: the app keeps some Chinese words under their traditional form.
-要……了	about to, going to (soon)	=要 …4 =了
-快要……了	about to, going to (soon)	=快要 …4 =了
-就要……了	about to, going to (very soon)	=就要 …4 =了
+# 了 "about to" ends its clause, perhaps with a question word after it (要下雨了。要到了吗？). Where it does not, 要 is
+# "want" or "need" (要杀了她, 要来了这个); 要是/要不要/要真是 are "if" and "whether".
+@AFTER_LE	吗|嗎|吧|啊|呀|呢|啦?
+要……了	about to, going to (soon)	=要 !是|!真|!真是|!不要|!不是 …3? =了 @AFTER_LE $
+快要……了	about to, going to (soon)	=快要 …4 =了 @AFTER_LE $
+就要……了	about to, going to (very soon)	=就要 …4 =了 @AFTER_LE $
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
 @NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
