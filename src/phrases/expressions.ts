@@ -436,6 +436,12 @@ export function expressionAt(
       if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
+      // An expression that ends in the first half of a joined word ("all'": a + l') is not read through it where an
+      // expression listed under the joined word goes on past it: "stare all'aria aperta" is to stay outdoors, never
+      // stare a (to keep on doing) with its "a" taken from all'aria aperta (14 Dec comparison). Only a joined word:
+      // "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" (you're welcome) says.
+      const tail = found.own.at(-1)!;
+      if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
       // cuenta, to realise, not dar cuenta de, to finish off).
       const own = found.own.length + (verb ? 0.5 : 0);
@@ -466,6 +472,22 @@ export function expressionAt(
   if (!best) return null;
   const { own: _, ...expression } = best;
   return expression;
+}
+
+/** Whether an expression listed under the joined word at `at`, with two words of its own after it, goes on past `end`. */
+function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: ReadonlyMap<string, readonly string[]>, anyForm: boolean, language: string): boolean {
+  const part = parts[at]!;
+  if (!part.joined) return false;
+  const texts = new Set(byFirst.get(part.joined) ?? []);
+  const grammarWord = grammarWords(language);
+  for (const text of texts) {
+    const pattern = readThroughJoined(text, language);
+    if (pattern.length > MAX_WORDS) continue;
+    const found = match(pattern, parts, at, anyForm, language);
+    // Two words of its own that are no grammar words: "al aire" in "frente al aire" leaves frente a as it was.
+    if (found && found.end > end && found.own.filter((k) => !grammarWord(parts[k]!.word)).length >= 2) return true;
+  }
+  return false;
 }
 
 /** Where a reflexive pronoun stands before the verb at `verbAt`, with at most other pronouns or helping verbs between. */

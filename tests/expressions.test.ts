@@ -252,6 +252,13 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
     }
   });
 
+  it('does not end an expression in the first half of a joined word that begins a longer one ("stare all\'aria aperta")', () => {
+    const it_ = parseExpressions("stare a\tto keep on doing\nall'aria aperta\toutdoors\n");
+    expect(expressionAt(['Mi', 'piace', 'stare', "all'aria", 'aperta'], 2, 'it', it_)).toBeNull();
+    expect(expressionAt(['Mi', 'piace', 'stare', "all'aria", 'aperta'], 3, 'it', it_)?.text).toBe("all'aria aperta");
+    expect(expressionAt(['stare', 'a', 'guardare'], 0, 'it', it_)?.text).toBe('stare a');
+  });
+
   it('reads a "not" inside an expression only where it has a verb to negate ("noch nicht einmal" is not noch einmal)', async () => {
     const { setFormTable } = await import('../src/forms/registry');
     const { parseFormTable } = await import('../src/forms/table');

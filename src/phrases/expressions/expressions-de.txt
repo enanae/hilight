@@ -117,6 +117,7 @@ auf die schippe nehmen	to send up, satirise, mock
 auf die sprünge helfen	to help someone to get started or get along; to jog someone's memory
 auf die tränendrüse drücken	to tug at the heartstrings
 auf dünnem eis	on thin ice
+auf eigene faust	off one's own bat, on one's own hook
 auf eigene gefahr	at one's own risk
 auf eigenen beinen stehen	to stand on one's own two feet
 auf einen nenner bringen	to reconcile, to combine
@@ -124,6 +125,7 @@ auf einen sprung vorbeikommen	drop by, pop in
 auf einmal	at once, at a time, in one go; all at once, all of a sudden, suddenly
 auf erden	on the face of the earth; in the world; here below; in this life
 auf ex trinken	to down, to drink up in one draught
+auf freiem fuß	free, at large, released
 auf freiem fuß sein	to be on the loose
 auf frischer tat	in the act, red-handed
 auf gedeih und verderb	for better or worse
@@ -135,7 +137,7 @@ auf halb acht	in a position where it is at risk of falling; dangling, tilted, lo
 auf heller und pfennig	to the last penny
 auf hochtouren	in full swing, at full speed
 auf ihre gesundheit	to your health
-auf jeden fall	definitely, absolutely
+auf jeden fall	definitely, absolutely; anyway, in any case, at any rate
 auf keinen fall	under no circumstances, no way, by no means, no chance, absolutely not
 auf kriegsfuß	on the warpath; at loggerheads
 auf links	inside out
@@ -171,6 +173,7 @@ aus dem blauen heraus	out of the blue
 aus dem gröbsten heraus	out of the woods
 aus dem handgelenk	without much effort or preparation
 aus dem hut zaubern	to conjure out of nothing, as if by magic
+aus dem konzept bringen	to put off, to put off one's stride, to throw, to throw off
 aus dem kopf	by heart
 aus dem kreuz leiern	synonym of aus den Rippen leiern
 aus dem nichts	out of nowhere, out of the blue
@@ -189,6 +192,7 @@ aus der haut fahren	to fly off the handle
 aus der hüfte	from the hip
 aus der hüfte kommen	to get to work, to get going; to come about spontaneously, without premeditation
 aus der hüfte schießen	to shoot from the hip
+aus der portokasse zahlen	to pay out of petty cash, to consider something spare change
 aus der reihe tanzen	to step out of line
 aus der rolle fallen	to step out of line
 aus der tasche leiern	synonym of aus den Rippen leiern
@@ -214,10 +218,11 @@ bei allem gebotenen respekt	with all due respect
 bei der stange halten	to keep (someone) in line; to make loyal
 bei lebendigem leib	alive
 bei leibe	under no circumstances; on the belly
-bei sich sein	for non-idiomatic uses see bei, sein
+bei sich sein	for non-idiomatic uses see bei, sein; to have come to; to be calm or conscious
 bei weitem	by far
 beim besten willen	with the best will in the world
 besser spät als nie	better late than never
+billigend in kauf nehmen	to condone or permit in a reckless manner
 bis auf weiteres	until further notice
 bis bald	see you soon
 bis dann	see you then, see you later
@@ -265,6 +270,7 @@ den bogen überspannen	to go too far, overstep the mark
 den braten riechen	to figure out someone’s plan or intent, to sense something, to smell a rat
 den buckel hinhalten	to take the blame
 den faden verlieren	to lose the thread, lose the plot
+den garaus machen	to kill, to wipe out, to destroy; to defeat, to put an end to
 den geist aufgeben	to give up the ghost
 den grünen daumen haben	to have a green thumb
 den gürtel enger schnallen	to tighten one's belt
@@ -337,6 +343,7 @@ die stiefel lecken	to bootlick
 die stirn runzeln	to frown, to furrow one's brow
 die suppe auslöffeln	to face the music
 die suppe versalzen	to cook (someone's) goose
+die weichen stellen	to lay the groundwork [with für ‘for something’]
 die zelte abbrechen	to pull up stakes
 die zweite geige spielen	to take a back seat, to play second fiddle
 die zähne zusammenbeißen	to grit one's teeth
@@ -349,13 +356,13 @@ durch die blume	indirectly, oblique, allusive
 durch die finger schauen	to be left emptyhanded, to come away empty, to miss out
 durch die lappen gehen	[with dative] to slip through one's fingers
 durch und durch	through and through
-echt jetzt	really?; get out of here! (exclamation of surprise or disbelief)
+echt jetzt	really?; get out of here!; come on!; for real!
 eh und je	as ever; time immemorial, as long as one can remember
 ehrlich gesagt	to be honest, truth be told, actually
 ein auge zudrücken	to turn a blind eye
 ein bein stellen	to trip up someone (to cause someone to fall or stumble by putting a leg in the way)
 ein exempel statuieren	to set a warning example
-ein fass aufmachen	to make a fuss, to make a big thing out of the matter at hand
+ein fass aufmachen	to make a fuss, to make a big thing out of the matter at hand; to open a can of worms
 ein frühes grab finden	to find an early grave, to die young
 ein für alle mal	once and for all
 ein händchen haben	to have a way with
@@ -395,6 +402,7 @@ einen riegel vorschieben	to put a stop to
 einen rückzieher machen	to backpedal
 einen schlussstrich ziehen	to put an end to [with unter ‘a topic, discussion, etc.’]; to find emotional closure
 einen sitzen haben	synonym of einen im Tee haben
+einen strick drehen	to use something against someone in order to hurt them
 einen vogel haben	To have a screw loose; be nuts; be crazy, to have bats in one's belfry
 einen vogel zeigen	to make a cuckoo sign
 einen zahn zulegen	to hurry up
@@ -412,6 +420,7 @@ erstunken und erlogen	completely made up
 es ernst meinen	to mean business, to mean it, to be serious; to be serious about something
 es gibt	there is, there are
 es sei denn	unless
+es sich richten	to get in a good position, to evade consequences, to escape responsibility
 etwas am hals haben	to have something on one's hands
 etwas auf eis legen	to put something on hold; to put something on the back burner
 etwas im keim ersticken	to nip (something) in the bud
@@ -475,9 +484,11 @@ guten durst	enjoy your drink!
 guten glaubens	bona fide
 guten morgen	good morning (when seeing someone for the first time in the morning)
 guten rutsch	happy New Year
+guten tag	hello; hullo; good day; good afternoon
 guter dinge	in good spirits, confident, optimistic
 guter hoffnung	hopeful, confident; pregnant
 ha noi	no; oh no!, good heavens!
+halb so wild	not so bad, not that big of an issue
 hart auf hart kommen	worst comes to worst
 haste nicht gesehen	Used at the end of a list:
 hau ruck	heave-ho!
@@ -523,6 +534,7 @@ im gebälk rascheln	trouble is brewing
 im gegensatz zu	as opposed to
 im gegenteil	on the contrary
 im gegenzug	in return
+im geld schwimmen	to be rolling in money, to be rolling in it, to be minting it
 im griff haben	to have under control
 im großen stil	on a large scale, massively
 im großen und ganzen	all in all, by and large, on the whole
@@ -669,6 +681,7 @@ je nachdem	as the case may be, depending on the circumstances, depending on whic
 jede menge	a lot of
 jeden augenblick	any time now; momentarily; very soon; at any time; whenever
 jeden moment	any time now; momentarily; very soon; at any time; whenever
+jeder gang macht schlank	said encouragingly when someone has to walk a long and/or annoying distance
 jedes mal	every time
 jemandem am herzen liegen	close to one's heart, dear to one's heart, near one's heart; to care about
 jemandem das ohr abkauen	to bother someone with endless speaking, get on someone's nerves
@@ -695,6 +708,7 @@ klipp und klar	plain and clear; very clear
 kopieren und einfügen	to copy and paste
 kreuz und quer	crisscross, zigzag
 kurz ab	curt; brief; blunt (especially over the telephone)
+kurz vor knapp	just in time, at the last minute, at the eleventh hour
 leb wohl	farewell, goodbye
 leben und leben lassen	live and let live (be tolerant)
 letzten endes	in the end; ultimately; at the end of the day
@@ -793,6 +807,7 @@ nur über meine leiche	over my dead body, never
 oben genannt	mentioned above, aforementioned
 oben ohne	topless, shirtless
 ohne beschränkung der allgemeinheit	without loss of generality
+ohne mampf kein kampf	an army marches on its stomach
 ohne punkt und komma	lengthy and rapid, without pause, possibly also somewhat incoherent
 ohne trauschein	unmarried, without being married (of a couple, especially in the context of cohabitation)
 ohne unterlass	without intermission
@@ -800,6 +815,7 @@ ohne weiteres	without further ado
 ohne wenn und aber	with no ifs, ands, or buts
 ohne zahl	countless, innumerable
 open end	open-ended (having no established time limit)
+panta rhei	life changes
 potz blitz	gosh darn
 pro forma	pro forma
 pro kopf	per capita
@@ -811,6 +827,7 @@ real talk	real talk
 richtig und wichtig	correct and important, good and to be supported, appropriate and necessary
 rund um die uhr	around the clock, 24/7
 rückgängig machbar	undoable
+rührt euch	at ease
 saft- und kraftlos	weak, feeble, powerless
 sag schnell	used to indicate that one is missing a word and to invite the collocutor to fill it in
 sage und schreibe	a whopping, no less than, believe it or not (emphasizes the scale of a number)
@@ -829,9 +846,10 @@ sei's drum	whatever, never mind, so be it
 seinen augen nicht trauen	to not believe one's eyes
 shit happens	shit happens
 sich blicken lassen	to show one's face
-sich den kopf zerbrechen	to rack one's brain
+sich den kopf zerbrechen	to rack one's brain; to agonize, to worry
 sich den magen verderben	to get an upset stomach because of having eaten something bad
 sich den strick nehmen	to hang oneself
+sich den tod holen	to catch one's death
 sich die hörner abstoßen	to sow one's wild oats (to spend a period of one's youth behaving irresponsibly)
 sich die wunden lecken	to lick one's wounds
 sich ein herz fassen	to pluck up courage
@@ -879,7 +897,7 @@ um ein haar	by a hair's breadth
 um euretwillen	for your sake, for the sake of you-all
 um genau zu sein	to be exact, to be precise; in fact
 um gottes willen	for the love of God, for God's sake
-um himmels willen	on earth (expletive used for emphasis after an interrogative word)
+um himmels willen	Oh my God!, Oh dear!, Oh no!, No way!
 um ihretwillen	for her sake
 um jeden preis	at all costs
 um längen	by far
@@ -904,7 +922,9 @@ unter den teppich kehren	sweep something under the rug
 unter der woche	during the week; on weekdays
 unter die gürtellinie gehen	to go below the belt
 unter die haube bringen	to marry (a woman)
+unter die haut gehen	to get under someone's skin
 unter die lupe nehmen	to examine, investigate closely
+unter die räder kommen	to fall by the wayside
 unter einer decke stecken	to be in cahoots
 unter ferner liefen	also-ran
 unter freiem himmel	under the stars, outdoors
@@ -946,7 +966,7 @@ von nichts kommt nichts	you scratch my back and I'll scratch yours; no pain no g
 von oben herab	patronisingly; condescendingly; patronising; condescending
 von selber	itself, by itself, for itself, on its own, automatically
 von selbst	itself, by itself, for itself, on its own, automatically
-von sich weisen	to reject something (e.g., a task)
+von sich weisen	to reject something; to reject, deny, disavow, disclaim, spurn something
 von sinnen sein	to be out of one's mind
 von vornherein	a priori (from the start)
 von wegen	as if!, no chance!, says who?!
@@ -962,7 +982,7 @@ vor kurzem	recently, a short time ago, not long ago, a short while ago, a little
 vor lauter lauter	because of too much going on; because of some distraction
 vor nichts haltmachen	to stop at nothing
 vor ort	on site; at the excavation site; on site, locally
-vor sich hin	to/for oneself (alone, not directed at anyone else)
+vor sich hin	to/for oneself; slowly but steadily, without being bothered or interrupted by anyone
 wann anders	some other time, at another time, at a different point in time
 warum auch immer	for whatever reason, whatever the reason
 was auch immer	whatever
@@ -983,10 +1003,12 @@ wenn nicht	unless
 wenn überhaupt	if at all, if ever, if anything; if any
 wer auch immer	whoever
 wider besseres wissen	against one's better knowledge; in spite of the fact that one knows better
+wider den stachel löcken	to kick against the pricks
 wider erwarten	contrary to expectations, unexpectedly
 wie am schnürchen	just as planned; without a hitch; like clockwork
 wie auch immer	however; anyway
 wie aus eimern schütten	to rain buckets, to rain cats and dogs
+wie bitte	sorry?, pardon?, come again?, excuse me?, I beg your pardon?
 wie die pest meiden	to avoid like the plague
 wie die ölsardinen	packed like sardines
 wie ein bunter hund	very much; used with verbs or adjectives expressing notoriety or conspicuity
@@ -1063,7 +1085,7 @@ zum narren halten	to fool
 zum ritter schlagen	to knight (to confer a knighthood upon)
 zum saufüttern	in abundance, plentiful
 zum schluss kommen	to conclude.
-zum steinerweichen	heartbreakingly, breathtakingly
+zum steinerweichen	heartbreaking, heartrending, breathtaking
 zum teil	partly, in part
 zum teufel	the devil, the hell
 zum teufel schicken	to send someone packing
@@ -1096,7 +1118,9 @@ zwischen den zeilen lesen	to read between the lines
 über alles	above all
 über den berg	out of the woods
 über den berg sein	to be over the hump; to turn the corner, to get out of the woods
+über den durst trinken	to drink more than is appropriate
 über den tellerrand schauen	to think outside the box
+über die bücher	reconsidering the situation, and amending one's approach; back to the drawing board
 über die dörfer	through the countryside; via country roads (as opposed to highways)
 über die planke gehen	to walk the plank
 über die runden kommen	to make ends meet
