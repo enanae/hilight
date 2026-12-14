@@ -166,3 +166,39 @@ describe('a reflexive verb in an expression', () => {
   });
 });
 
+describe('a Spanish reflexive verb, written joined in the dictionary', () => {
+  // Niebla (14 Dec): "me había dado cuenta de" was dar cuenta de, to finish off; it is darse cuenta, to realise.
+  const es = parseExpressions('darse cuenta\tto realise\ndar cuenta de\tto finish off\nno importa\tit does not matter\n');
+  const formOf = (word: string) => ({ dado: 'dar', dio: 'dar', dándose: 'dar', había: 'haber', nos: 'no' })[word] ?? word;
+
+  it('is found with its pronoun before the verb, helping verbs between, in any person', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('es');
+    expect(expressionAt(['no', 'me', 'había', 'dado', 'cuenta', 'de', 'eso'], 3, 'es', es, formOf)).toMatchObject({ text: 'darse cuenta', printed: 'me había dado cuenta', first: 1 });
+    expect(expressionAt(['ella', 'se', 'dio', 'cuenta'], 2, 'es', es, formOf)?.text).toBe('darse cuenta');
+    expect(expressionAt(['dándose', 'cuenta'], 0, 'es', es, formOf)?.text).toBe('darse cuenta');
+  });
+
+  it('is not found without its pronoun', () => {
+    expect(expressionAt(['ya', 'dio', 'cuenta', 'de', 'la', 'cena'], 1, 'es', es, formOf)?.text).toBe('dar cuenta de');
+  });
+
+  it('leaves a pronoun its own word', () => {
+    expect(expressionAt(['nos', 'importa'], 0, 'es', es, formOf)).toBeNull();
+  });
+});
+
+describe('an Italian reflexive verb', () => {
+  // 14 Dec, modern Italian text: "mi fanno male" is "they hurt me", not farsi male ("mi faccio male").
+  const it_ = parseExpressions('farsi male\tto hurt oneself\n');
+  const formOf = (word: string) => ({ fanno: 'fare', faccio: 'fare', fece: 'fare' })[word] ?? word;
+
+  it('is found where the pronoun and the verb are in the same person', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('it');
+    expect(expressionAt(['mi', 'faccio', 'male'], 1, 'it', it_, formOf)?.text).toBe('farsi male');
+    expect(expressionAt(['si', 'fece', 'male'], 1, 'it', it_, formOf)?.text).toBe('farsi male');
+    expect(expressionAt(['mi', 'fanno', 'male'], 1, 'it', it_, formOf)).toBeNull();
+  });
+});
+

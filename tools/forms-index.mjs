@@ -55,6 +55,8 @@ const SOURCES = {
 const LANGUAGES = {
   es: [['forms.es.txt.gz', 'wiktionary']],
   ar: [['forms.ar.txt.gz', 'wiktionary']],
+  // Built in this repo from the Wiktextract export (tools/build-forms.py, 14 Dec 2026).
+  it: [['forms.it.txt.gz', 'wiktionary']],
   // Nynorsk forms Bokmål lacks, or knows only as rare words (kjem, gjekk): first, so that such a form is first read
   // as the Nynorsk word (tools/build-nynorsk-forms.py). It holds no form the Bokmål tables read otherwise.
   nb: [

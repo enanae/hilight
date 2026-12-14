@@ -374,6 +374,7 @@ ad oltranza	to the bitter end; until the end or conclusion
 ad opera di	by means of; through the action of; due to; of
 ad personam	ad personam
 ad unguem	ad unguem
+adagiarsi sugli allori	to rest on one's laurels
 affare fatto	agreed!; it's a deal!; sure!; OK!
 agitare la mano	to wave one's hand to call attention to oneself
 agli antipodi	poles apart, diametrically opposed
@@ -557,6 +558,7 @@ apriti cielo	for goodness sake
 apriti sesamo	open sesame!
 arare il mare	to plow the sands
 armato fino ai denti	armed to the teeth
+arrampicarsi sugli specchi	to try to sustain indefensible positions or achieve impossible tasks; to grasp at straws
 arricciare il naso	to turn up one's nose
 arrivare a fine mese	synonym of far quadrare i conti
 arrivare dopo la puzza	to come a day after the fair, to close the stable door after the horse has bolted
@@ -798,6 +800,7 @@ dalla propria	on one's side
 dalla propria parte	in support or encouragement of (someone); on one's side
 dalla sera alla mattina	overnight
 dalle stalle alle stelle	from rags to riches
+dannarsi l'anima	to work like hell; to do one's utmost
 darci un taglio	to stop, get off, cease
 dare a bere	to lead someone to believe something false; to fool; to mislead
 dare a divedere	to clearly show, to give to understand; to deceive, to mislead, to lead to believe
@@ -834,6 +837,9 @@ darsi alla fuga	to take flight; to flee
 darsi alla pazza gioia	to paint the town red
 darsi da fare	to get busy, to get moving; to be hardworking
 darsi delle arie	to lord it over; to put on airs
+darsi fastidio	to disturb; to bother; to trouble; to inconvenience; to hassle; to upset; to disrupt
+darsi pace	to come to grips (with)
+darsi pena	to take pains
 darsi per vinto	to throw in the towel; to give up
 darsi un tono	to affect dignity; to give oneself airs
 darsi una mossa	to get moving
@@ -1109,11 +1115,29 @@ fare una testa così	to talk at length and excitedly; to rave
 farla da padrone	to boss around or lord over
 farsene un baffo	to not give a damn
 farsene una ragione	to come to terms with it, to get over it, to deal with it
+farsi animo	to be strong or brave
+farsi aspettare	to be late
+farsi avanti	to advance; to come forward
+farsi carico	to assume responsibility (for), to take upon oneself, to bear, to take charge (of)
+farsi coraggio	to muster the courage or will to do something; to pluck up one's courage
 farsi da parte	to step aside
+farsi desiderare	to keep people waiting for one's arrival; to be late; to play hard to get
+farsi forza	to try to bear adversity; to have courage; to be strong
+farsi furbo	to sense something suspicious, get wise; to smell a rat
+farsi gioco	synonym of prendersi gioco
+farsi giustizia	to take the law into one's own hands
 farsi in quattro	to go out of one's way; to bend over backwards
 farsi la barba	to shave oneself (used exclusively for facial hair)
+farsi largo	to break through a crowd; to climb the social ladder; to get ahead
 farsi le ossa	cut one's teeth
+farsi male	to hurt
+farsi scrupolo	to have qualms, to have scruples
+farsi sentire	to articulate and defend one's opinions clearly; to speak out
+farsi un'idea	to begin to understand the general concepts; to get the idea; to get the picture
 farsi una ragione	to resign oneself (to); to come to terms (with)
+farsi valere	to assert oneself; to put one's foot down
+farsi vedere	to show or portray oneself; to visit someone or attend a certain place; to show up
+farsi vivo	to show up; to make an appearance; to get in touch (with); to reach out (to)
 fatta eccezione per	with the exception of; except, but
 fatti fottere	get fucked; go away, go to hell, get lost
 fatto in casa	homemade
@@ -1508,6 +1532,7 @@ lasciarci la pelle	to bite the dust, to give up the ghost, to kick the bucket
 lasciarci le cuoia	to bite the dust, to give up the ghost, to kick the bucket
 lasciarci le penne	to bite the dust, to give up the ghost, to kick the bucket
 lasciare il passo	synonym of cedere il passo
+lasciarsi andare	to let oneself go (both senses); to let one's hair down
 lavarsene le mani	to wash one's hands
 lavorare ai fianchi	to overcome resistance with constant pressure or criticism; to pressure; to work over
 lavorare come un mulo	to work like a horse (mule)
@@ -1517,6 +1542,7 @@ leggere tra le righe	to read between the lines
 lemme lemme	very slowly
 lento come una lumaca	slow as a snail (extremely slow)
 levare le tende	to up sticks
+levarsi dai piedi	to get out of someone's way
 levarsi il cappello	to tip one's hat
 levarsi in volo	to flush (to take suddenly to flight, especially from cover)
 levati di torno	clear off; used to tell somebody to go away or leave one alone
@@ -1610,10 +1636,14 @@ mettere sulla bilancia	to evaluate; to take account of
 mettere un freno	to curb; to put the brakes on; to put a stop to
 mettere una pezza	to patch; to apply a quick fix
 mettere una toppa	to patch up; to apply a quick fix or remedy (to); to provisionally mitigate
+mettersi all'opera	to put oneself to work
+mettersi comodo	to make yourself comfortable
 mettersi di traverso	synonym of remare contro
 mettersi in evidenza	to highlight oneself; to swagger; to show off (oneself)
 mettersi in ghingheri	to dress up; to spiff up
 mettersi in mostra	to swagger; to show off (oneself)
+mettersi insieme	to go steady, to start being a couple
+mettersi male	to go badly; to take a turn for the worse
 mischiare le carte	to shuffle cards
 mo mo	soon, immediately, ASAP
 mollarne una	to fart; to let one rip
@@ -1816,12 +1846,14 @@ perdere la pazienza	to lose patience
 perdere la testa	to lose one's mind, to lose it, to go crazy
 perdere la trebisonda	to lose control
 perdere le staffe	to lose one's temper; to lose it
+perdersi d'animo	to lose heart
 pesare le parole	to weigh one's words
 pestare l'acqua nel mortaio	to do something useless; to waste time
 pezzo per pezzo	piece by piece, bit by bit
 piaccia o non piaccia	like it or not
 piacere di conoscerla	how do you do
 piangere sul latte versato	cry over spilled milk
+piangersi addosso	to mope, sulk, pout
 piano piano	little by little, slowly
 piantare in asso	to leave someone in the lurch
 piantare le tende	to settle down
@@ -1832,6 +1864,7 @@ pieno di vita	full of life
 pigliare a cottimo	to misuse someone
 piovere a catinelle	to rain buckets, to rain cats and dogs (to rain very heavily)
 piovere dal cielo	to fall into someone's lap
+pisciarsi sotto	to piss oneself
 più che altro	mainly, above all, mostly
 più che mai	more than ever; even more; more than (used for emphasis)
 più e più volte	time and time again
@@ -1849,6 +1882,7 @@ portare a termine	to wrap up, complete; to see through or see out
 portare alla luce	to bring to light
 portare il cervello all'ammasso	to toe the line, submit
 portarsi a letto	to cop off with
+portarsi dietro	to take (something) with one; to bring along
 posare gli occhi	to lay eyes
 post mortem	post mortem
 precorrere i tempi	to blaze the trail
@@ -1883,8 +1917,11 @@ prendere un granchio	to mistake, to misunderstand
 prendere una brutta piega	to take a turn for the worse
 prendere una cantonata	to mistake, to misunderstand
 prendersi a cuore	to take care of or look after
+prendersi cura	to take care (of); to look after
+prendersi gioco	to make fun [with di ‘of someone’] behind one's back
 prendersi il disturbo	to go to the trouble (of); to bother
 prendersi la briga	to bother
+prendersi pena	synonym of darsi pena
 prendersi un accidente	to catch one's death
 preparare il terreno	to lay the groundwork; to prepare the ground
 prestare il fianco	to lay oneself open or vulnerable
@@ -1930,6 +1967,7 @@ raso terra	hugging the ground
 reggere al confronto	to compare favorably
 rendere la pariglia	to get even; to strike back
 rendere pan per focaccia	to get back at (someone), give (someone) tit for tat
+rendersi conto	to realize; to explain
 restare a terra	to go on foot (rather than using a means of transport)
 restare al palo	(of a horse) to refuse to move or start racing
 ridere sotto i baffi	to laugh in one's sleeve
@@ -1989,6 +2027,7 @@ se stessa	herself, itself, oneself
 se stesso	himself, itself, oneself
 secondo a nessuno	second to none
 secondo me	in my opinion (according to my opinion)
+sedersi sugli allori	to rest on one's laurels
 seduta stante	immediately
 segnare a dito	to direct (someone) to public disapproval; to shame; to humiliate; to make an example of
 segnare il passo	to walk or run in place; to slow down or come to a halt
@@ -2050,6 +2089,7 @@ spaccare di botte	to beat to a pulp
 spaccare le pietre	(of the sun) to produce extremely hot weather
 spalla a spalla	side by side, shoulder to shoulder
 sparare a zero	to shoot point blank
+spararsi sui piedi	to shoot oneself in the foot
 spargere la voce	to spread the word
 sparire nel nulla	to vanish into thin air, spirit away
 spezzare il cuore	to break someone's heart
@@ -2135,6 +2175,7 @@ tenere il muso	synonym of tenere il broncio (“to sulk”)
 tenere il passo	to keep up
 tenere in cuore	to keep (one's emotions, etc.) bottled up
 tenere in piedi	to keep in place; to maintain
+tenersi tutto dentro	to keep one's emotions bottled up
 tentennare il capo	to shake one's head
 tertium non datur	tertium non datur
 tessere le lodi	to praise intensely
@@ -2151,6 +2192,7 @@ tirare le somme	to sum up; to draw conclusions
 tirare per i capelli	to convince someone to do something that they would rather not do; to coax; to drag in
 tirare per le lunghe	to string along
 tirare sul prezzo	to bargain; to haggle
+tirarsi indietro	to draw back; to retreat; to back down; to back off
 toc toc	knock-knock
 toccare con mano	to verify through personal experience; to see for oneself
 toccare il fondo	to touch one's feet to the bottom of a body of water while one's head is above water
