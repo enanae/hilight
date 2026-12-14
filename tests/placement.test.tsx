@@ -21,6 +21,8 @@ import { textSheetOpen } from '../src/app/light-surfaces';
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
+    // The top strip finds saved phrases in the open book (book-coverage.ts): none here.
+    chunkSource: { patterns: () => null, subscribe: () => () => {} },
     reader: {
       book: signal(null),
       sectionIndex: signal(0),

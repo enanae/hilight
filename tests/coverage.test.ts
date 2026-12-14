@@ -47,3 +47,30 @@ describe('how much of a book the reader knows', () => {
     expect(tally.coverage().total).toBe(4);
   });
 });
+
+describe('the top strip counts words inside saved phrases', () => {
+  const counts = new Map([['a', 10], ['pesar', 3], ['casa', 5]]);
+  const words = new Map<string, 0 | 1 | 2>([['a', 2]]);
+  const phrases = new Map<string, 0 | 1 | 2>([['a pesar', 1]]);
+  const cover = {
+    inside: new Map([['a', new Map([['a pesar', 3]])], ['pesar', new Map([['a pesar', 3]])]]),
+    levelOf: (id: string) => phrases.get(id) ?? 0,
+  };
+
+  it("at the phrase's level where it is further along than the word's own", () => {
+    const tally = new CoverageTally(counts, (w) => words.get(w) ?? 0, DEFAULT_LEVELS, new Set(), cover);
+    const by = Object.fromEntries(tally.coverage().shares.map((share) => [share.level, share.words]));
+    // "a" stays Known inside the Learning phrase; "pesar" is Learning there.
+    expect(by).toEqual({ 0: 5, 1: 3, 2: 10 });
+  });
+
+  it("follows a phrase's new level by looking at its words only", () => {
+    const tally = new CoverageTally(counts, (w) => words.get(w) ?? 0, DEFAULT_LEVELS, new Set(), cover);
+    phrases.set('a pesar', 2);
+    expect(tally.recountPhrases(['a pesar'])).toBe(true);
+    const by = Object.fromEntries(tally.coverage().shares.map((share) => [share.level, share.words]));
+    expect(by).toEqual({ 0: 5, 1: 0, 2: 13 });
+    expect(tally.coverage().total).toBe(18);
+    phrases.set('a pesar', 1);
+  });
+});
