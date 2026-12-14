@@ -28,8 +28,9 @@
  * with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
- * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind: without one it would
- * be an ordinary expression (expressions.ts).
+ * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind. A line without one is
+ * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
+ * because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
@@ -38,7 +39,11 @@ import { holdsStop } from '../text/sentence-stops';
 /** The languages with a file of patterns, each loaded only when one of its words is asked about. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   ja: async () => (await import('./patterns/patterns-ja.txt?raw')).default,
-  ko: async () => (await import('./patterns/patterns-ko.txt?raw')).default,
+  // With the set phrases written apart (어이가 없다, 화가 나다), from tools/build-korean-set-phrases.mjs.
+  ko: async () => {
+    const [patterns, phrases] = await Promise.all([import('./patterns/patterns-ko.txt?raw'), import('./patterns/patterns-ko-phrases.txt?raw')]);
+    return `${patterns.default}\n${phrases.default}`;
+  },
   zh: async () => (await import('./patterns/patterns-zh.txt?raw')).default,
   es: async () => (await import('./patterns/patterns-es.txt?raw')).default,
   nb: async () => (await import('./patterns/patterns-nb.txt?raw')).default,
@@ -60,6 +65,12 @@ export interface GrammarPattern {
   shown: string;
   definition: string;
   steps: readonly PatternStep[];
+  /**
+   * Set for a set phrase: a line of words only, with no end and no gap (Korean 어이가 없다 "dumbfounded", which the
+   * dictionaries write 어이없다). It is read on the page as a pattern is, but it is a phrase of words: opened and saved
+   * as one, not as a pattern.
+   */
+  setPhrase?: true;
 }
 
 /** A word of the text, as the matcher reads it. */
@@ -132,6 +143,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
     if (parsed.some((step) => step.kind === 'gap' || step.shapes.some((shape) => shape.kind === 'end'))) patterns.push({ shown, definition, steps: parsed });
+    else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
 }

@@ -66,8 +66,10 @@ function patternHere(block: Block, index: number, language: string): { at: Expre
   const firstSpan = words[found.first]!.spans[0];
   const lastSpan = words[found.last]!.spans.at(-1);
   if (!firstSpan || !lastSpan) return null;
-  const { shown, definition } = found.pattern;
-  return { at: { text: shown, definition, first: found.first, last: found.last, printed: found.printed, pattern: shown, firstSpan, lastSpan }, own: found.own.length };
+  const { shown, definition, setPhrase } = found.pattern;
+  // A set phrase (어이가 없다) opens as the phrase of its words, as a fixed expression does; a pattern as the pattern.
+  const at = { text: shown, definition, first: found.first, last: found.last, printed: found.printed, firstSpan, lastSpan };
+  return { at: setPhrase ? at : { ...at, pattern: shown }, own: found.own.length };
 }
 
 /**

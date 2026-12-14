@@ -8,7 +8,7 @@ import { tokenizeBlock } from '../text/book-text';
 import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
 import { stopsAfterWords } from '../text/sentence-stops';
 import type { Book } from '../types';
-import { chunkPatterns, findMarks, formsKey, isSavedPattern } from './chunks';
+import { chunkPatterns, findMarks, formsKey, isSavedPattern, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
 
@@ -185,8 +185,7 @@ export async function timesInBook(book: Book, language: string, row: SavedPhrase
  * times in every book).
  */
 function grammarPlaces(page: readonly PatternWord[], grammar: NonNullable<NonNullable<ReturnType<typeof chunkPatterns>>['grammar']>): { start: number; end: number }[] {
-  return patternsIn(page, grammar.patterns)
-    .filter((at) => grammar.saved.has(at.pattern.shown))
+  return patternsIn(page, savedOnly(grammar))
     .map((at) => ({ start: at.first, end: at.last }));
 }
 

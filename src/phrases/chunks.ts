@@ -182,6 +182,14 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
   return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf, ...drawnPatterns };
 }
 
+/** The grammar patterns the reader saved, of a language's (chunkPatterns's grammar), worked out once a set of patterns. */
+const savedPatternLists = new WeakMap<object, readonly GrammarPattern[]>();
+export function savedOnly(grammar: { patterns: readonly GrammarPattern[]; saved: ReadonlyMap<string, unknown> }): readonly GrammarPattern[] {
+  let list = savedPatternLists.get(grammar);
+  if (!list) savedPatternLists.set(grammar, (list = grammar.patterns.filter((pattern) => grammar.saved.has(pattern.shown))));
+  return list;
+}
+
 /** Whether a saved phrase is a grammar pattern (its words are a pattern's, grammar-patterns.ts patternWords). */
 export function isSavedPattern(phrase: Pick<SavedPhrase, 'words'>): boolean {
   return phrase.words.some(isPatternWord);
@@ -524,7 +532,8 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
     before: k === 0 ? '' : textBetween(lastPieceOf(k - 1), pieces[firsts[k]!]!),
   });
   const saved = patterns.grammar;
-  const found = saved ? patternsIn(firsts.map((_, k) => read(k)), saved.patterns).flatMap((at) => {
+  // Only the saved patterns are looked for: one the reader has not saved never hides a saved one it overlaps.
+  const found = saved ? patternsIn(firsts.map((_, k) => read(k)), savedOnly(saved)).flatMap((at) => {
     const pattern = saved.saved.get(at.pattern.shown);
     return pattern && !chunks.some((c) => c.start <= at.last && at.first <= c.end) ? [{ start: at.first, end: at.last, pattern }] : [];
   }) : [];
