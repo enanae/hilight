@@ -196,12 +196,13 @@ async function prepareShownBook(language: string): Promise<void> {
   }
 }
 
-analyserRefined.notify = (language) => {
-  if (isAnalyserLoaded(language)) splittingChanged(language);
+analyserRefined.notify = (language, texts) => {
+  if (isAnalyserLoaded(language)) splittingChanged(language, texts);
 };
 
-function splittingChanged(language: string): void {
-  wordSplitting.value = { count: wordSplitting.value.count + 1, language };
+/** The shown section is split again: only the blocks that hold one of `texts`, when given. */
+function splittingChanged(language: string, texts?: readonly string[]): void {
+  wordSplitting.value = texts ? { count: wordSplitting.value.count + 1, language, texts } : { count: wordSplitting.value.count + 1, language };
 }
 
 /**

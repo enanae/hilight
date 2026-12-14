@@ -252,7 +252,7 @@ function letterRuns(text: string): Segment[] {
 
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
-  constructor(backend: PiecesBackend<KiwiMorpheme>, refined: () => void) {
+  constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
     super(backend, refined, { name: 'Kiwi', tokens: kiwiTokens, segments: letterRuns });
   }
 }
@@ -278,6 +278,6 @@ export async function loadKiwi(onProgress: (fraction: number) => void): Promise<
   const model = kiwiModelFiles();
   const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], (fraction) => onProgress(fraction * DOWNLOAD_SHARE));
   const { worker, backend } = await startWorker(wasm!, model, modelBytes);
-  const analyser = new PreparedKiwi(backend, () => analyserRefined.notify('ko'));
+  const analyser = new PreparedKiwi(backend, (texts) => analyserRefined.notify('ko', texts));
   return readyForBook(analyser, worker, DOWNLOAD_SHARE + START_SHARE, onProgress);
 }
