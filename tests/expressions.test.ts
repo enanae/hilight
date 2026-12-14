@@ -202,3 +202,15 @@ describe('an Italian reflexive verb', () => {
   });
 });
 
+describe('another form of an expression\'s first word', () => {
+  // Portuguese news, 14 Dec: "melhor dia" was read as bom dia (good morning): only a verb is found in another form.
+  it('counts only where the expression starts with a verb', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('pt');
+    const pt = parseExpressions('bom dia\tgood morning\nlevar em conta\tto take into account\n');
+    const formOf = (word: string) => ({ melhor: 'bom', leva: 'levar' })[word] ?? word;
+    expect(expressionAt(['o', 'melhor', 'dia'], 1, 'pt', pt, formOf)).toBeNull();
+    expect(expressionAt(['ele', 'leva', 'em', 'conta'], 1, 'pt', pt, formOf)?.text).toBe('levar em conta');
+  });
+});
+
