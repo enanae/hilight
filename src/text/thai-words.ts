@@ -103,9 +103,37 @@ function withEndsJoined(tokens: readonly Token[]): Token[] {
   return out;
 }
 
+/** The repetition mark ๆ (mai yamok): "say the word before again" (เพื่อนๆ "friends", รอบ ๆ "all around"). */
+const MAI_YAMOK = '\u0E46';
+/**
+ * A Thai piece with a number or the repetition mark stuck to it, which the browser's splitter gives as one word:
+ * 13หัว ("13 heads", a number and its counting word), 1,000ชั่วโมง, เพื่อนๆ. The parts: what comes before the Thai
+ * word, the word, what comes after.
+ */
+const STUCK = /^([\d.,]*)(\p{Script=Thai}*?)([\d.,]*\u0E46?)$/u;
+
+/**
+ * The tokens with numbers and the repetition mark taken off the Thai words they are stuck to, as gaps: เพื่อนๆ is the
+ * word เพื่อน, so it is looked up and saved as that, and ๆ on its own is not a word (a reader tapping it got the
+ * mark's dictionary entry). Seen in the Thai starter book (14 Dec): about 1 word in 400.
+ */
+function withMarksApart(tokens: readonly Token[]): Token[] {
+  return tokens.flatMap((token) => {
+    if (!token.isWord || !THAI.test(token.text)) return [token];
+    if (token.text === MAI_YAMOK) return [{ text: token.text, isWord: false }];
+    const [, before = '', word = '', after = ''] = STUCK.exec(token.text) ?? [];
+    if (!word || (!before && !after)) return [token];
+    return [
+      ...(before ? [{ text: before, isWord: false }] : []),
+      { text: word, isWord: true },
+      ...(after ? [{ text: after, isWord: false }] : []),
+    ];
+  });
+}
+
 /** The tokens with neighbouring Thai word pieces joined where they make words of the list, split the best way. */
 export function withThaiCompounds(input: Token[]): Token[] {
-  const tokens = withEndsJoined(input);
+  const tokens = withEndsJoined(withMarksApart(input));
   const words = thaiWords;
   if (!words) return tokens;
   const out: Token[] = [];
