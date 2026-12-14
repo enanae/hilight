@@ -359,6 +359,20 @@ function lemmasOf(text: string): string[] {
   return text.split('\n').slice(1).map((line) => line.slice(0, line.indexOf(' ') < 0 ? line.length : line.indexOf(' '))).filter(Boolean);
 }
 
+/** Languages whose tables keep a noun's capital (Haar) while treebank lemmas are compared in lower case here. */
+const CAPITAL_NOUNS = new Set(['de']);
+
+/** The table with its dictionary forms in lower case, as this tool compares lemmas. */
+function inLowerCase(table: FormTable): FormTable {
+  return { ...table, candidates: (key) => table.candidates(key)?.map((lemma) => lemma.toLowerCase()) ?? null };
+}
+
+/** The table's own spelling of a lower-case dictionary form for the spelling (haar: Haar), the exact one first. */
+function asTableSpells(table: FormTable, spelling: string, lemma: string): string {
+  const candidates = table.candidates(spelling) ?? [];
+  return candidates.find((found) => found === lemma) ?? candidates.find((found) => found.toLowerCase() === lemma) ?? lemma;
+}
+
 function main(): void {
   const [language, ...files] = process.argv.slice(2);
   const tablePaths = files.filter((file) => file.endsWith('.txt.gz'));
@@ -366,7 +380,9 @@ function main(): void {
   if (!language || tablePaths.length === 0 || treebanks.length === 0) throw new Error('usage: build-usual-forms <lang> <forms tables .txt.gz...> <.conllu files...>');
   KEEP_OWN = new Set(KEEP_OWN_BY_LANGUAGE[language] ?? []);
   const texts = tablePaths.map((path) => gunzipSync(readFileSync(path)).toString('utf8'));
-  const table = joinTables(texts.map(parseFormTable));
+  const asWritten = joinTables(texts.map(parseFormTable));
+  const capitals = CAPITAL_NOUNS.has(language);
+  const table = capitals ? inLowerCase(asWritten) : asWritten;
   const counts = countTokens(language, treebanks);
   const verbs = language === 'es' ? texts.flatMap(lemmasOf).filter(isVerb) : [];
   const spellings = [...new Set(texts.flatMap(formsOf))];
@@ -378,7 +394,9 @@ function main(): void {
     ...usualForms(table, counts),
     ...participleVerbs(table, verbs, counts),
   ]);
-  const pairs = [...usual].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const pairs = [...usual]
+    .map(([spelling, lemma]) => [spelling, capitals ? asTableSpells(asWritten, spelling, lemma) : lemma] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const out = `src/forms/usual/${language}.txt`;
   writeFileSync(out, pairs.map(([spelling, lemma]) => `${spelling} ${lemma}\n`).join(''));
   console.log(`${out}: ${pairs.length} spellings`);

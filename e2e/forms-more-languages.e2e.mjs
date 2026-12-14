@@ -43,9 +43,12 @@ const tableText = (page) =>
     })),
   );
 
-/** "wartet" in the book: its Forms tab is warten's conjugation, with "wartet" marked as seen and ich, du, er… as rows. */
+/**
+ * "wartet" in the book, listed as warten (the German table of forms joins a word's forms): its Forms tab is warten's
+ * conjugation, with "wartet" marked as seen and ich, du, er… as rows.
+ */
 export async function aGermanVerbShowsItsConjugation(ctx) {
-  const page = await openGermanWordOnForms(ctx, 'wartet');
+  const page = await openGermanWordOnForms(ctx, 'warten');
   if (process.env.FORMS_SHOTS) await page.screenshot(`${process.env.FORMS_SHOTS}/de-phone-verb.png`);
   const sections = await tableText(page);
   const present = sections.find((s) => s.title === 'Present');

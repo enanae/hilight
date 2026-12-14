@@ -7,8 +7,8 @@ else HiLight is built from are listed in ../licences/README.txt.
 1. Wiktionary data
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
    forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
-   forms.pt.txt.gz and forms.fr.txt.gz (the last three: export of 2026-12, tools/build-forms.py; Italian stress marks inside a word
-   left out) are derived from
+   forms.pt.txt.gz, forms.fr.txt.gz and forms.de.txt.gz (the last four: export of 2026-12, tools/build-forms.py; Italian
+   stress marks inside a word left out) are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
    Machine-Readable Structured Data", LREC 2022), export of 2026-10.
@@ -80,6 +80,10 @@ Usual words of Portuguese spellings (src/forms/usual/pt.txt)
 
 Usual words of French spellings (src/forms/usual/fr.txt)
    Counted as the Spanish ones below, in the Universal Dependencies treebank UD_French-GSD
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of German spellings (src/forms/usual/de.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_German-GSD
    (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
 
 Usual words of Spanish spellings (src/forms/usual/es.txt)

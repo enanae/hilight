@@ -127,6 +127,21 @@ function lettersLast(candidates: string[], self: string): string[] {
   return [...candidates.filter((form) => !letter(form)), ...candidates.filter(letter)];
 }
 
+/** Languages that write every noun with a capital: their tables keep it in a noun's dictionary form (Wärme). */
+const CAPITAL_NOUNS = new Set(['de']);
+
+/**
+ * The candidates with nouns first for a word printed with a capital, in a language that writes its nouns with one: it
+ * is a noun unless it starts a sentence, which is rarer (Haare: Haar, not haaren). Most callers pass the word's key,
+ * in lower case, which says nothing about the print: there the table's order stays (tools/build-forms.py puts a
+ * spelling's own word first, so "schule" is Schule and "weinen" is weinen, not Wein).
+ */
+function byCapital(candidates: string[], language: string, printed: string): string[] {
+  if (!CAPITAL_NOUNS.has(primary(language)) || printed === printed.toLocaleLowerCase(language)) return candidates;
+  const noun = (form: string) => form !== form.toLocaleLowerCase(language);
+  return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
+}
+
 /**
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with
@@ -144,7 +159,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   const found = table.candidates(key);
-  if (found !== null) return { self: key, candidates: lettersLast(found, key) };
+  if (found !== null) return { self: key, candidates: byCapital(lettersLast(found, key), language, word) };
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);

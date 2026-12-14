@@ -362,3 +362,22 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     expect(vocab.level('es', 'fue')).toBe(1);
   });
 });
+
+describe('German nouns keep their capital', () => {
+  // As tools/build-forms.py writes it: Haar and Wärme as nouns, haaren and wärmen as verbs, keyed in lower case.
+  const table = parseFormTable('#hilight-forms 1 lemma-edits\nHaar 0haar|1 0haare|0\nWärme 0wärme|1\nhaaren 5|0 4\nwärmen 4|0 4e|0\nWein 0weine|0 0weinen|1\nweinen 6|0\n');
+
+  it('a capitalised word is a noun first', () => {
+    expect(lookUpForms(table, 'de', 'Wärme')?.candidates[0]).toBe('Wärme');
+    expect(lookUpForms(table, 'de', 'Haar')?.candidates[0]).toBe('Haar');
+  });
+
+  it('a word key in lower case keeps the table order', () => {
+    expect(lookUpForms(table, 'de', 'weinen')?.candidates).toEqual(['weinen', 'Wein']);
+    expect(lookUpForms(table, 'de', 'wärme')?.candidates[0]).toBe('wärmen');
+  });
+
+  it('other languages keep the table order', () => {
+    expect(lookUpForms(table, 'nl', 'Haar')?.candidates[0]).toBe('haaren');
+  });
+});
