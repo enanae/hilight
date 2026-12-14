@@ -89,9 +89,9 @@
 у	Preposition	at, by, near (someone's place)
 у	Preposition	(owning, as in у меня есть: I have)
 от	Preposition	from
-за	Preposition	behind, beyond
 за	Preposition	for (in exchange, in favour of)
 за	Preposition	in, within (a time)
+за	Preposition	behind, beyond
 о	Preposition	about
 об	Preposition	about
 для	Preposition	for
