@@ -6,7 +6,7 @@ One free book per language, offered on the start screen. Starter books should be
 |---|---|---|---|
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
 
-Finnish keeps its 1917 translation, whose spelling is a little dated: Global Storybooks has no Finnish stories.
+Finnish keeps its 1917 translation, whose spelling is a little dated: neither Global Storybooks nor Let's Read has Finnish stories (checked 14 December 2026).
 
 ## English and French
 
@@ -42,7 +42,7 @@ Until December 2026 these starters were Gutenberg books: in the spelling of thei
 | de.epub | Geschichten von Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/de/) |
 | es.epub | Cuentos de Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/es/) |
 | it.epub | Storie da Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/it/) |
-| nl.epub | Verhalen van Global Storybooks | [Storybooks Ireland](https://global-asp.github.io/storybooks-ireland/stories/nl/) (10 stories, levels 1 and 2) |
+| nl.epub | Verhalen van Global Storybooks | [Storybooks Ireland](https://global-asp.github.io/storybooks-ireland/stories/nl/) (10 stories, levels 1 and 2; Let's Read has no Dutch either, checked 14 December 2026) |
 | pl.epub | Opowiadania z Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/pl/) |
 | pt.epub | Histórias do Global Storybooks | [Storybooks UK](https://global-asp.github.io/storybooks-uk/stories/pt/) (Brazilian Portuguese) |
 | sv.epub | Berättelser från Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/sv/) |
