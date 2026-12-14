@@ -153,6 +153,16 @@ describe('kiwiTokens', () => {
     expect(kiwiTokens('아니고', word(0, ['아니', 'VCN'], ['고', 'EC'])).find((t) => t.isWord)?.endings).toEqual(['고/EC']);
   });
 
+  it('saves a name with 네 "and family" under the name, and says what 네 and 들 add (더즐리네, 사람들)', () => {
+    const name = kiwiTokens('더즐리네', word(0, ['더즐리', 'NNP'], ['네', 'XSN'])).find((t) => t.isWord)!;
+    expect([name.lemma, name.endings]).toEqual(['더즐리', ['네/XSN']]);
+    expect(kiwiTokens('사람들은', word(0, ['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX'])).find((t) => t.isWord)?.endings).toEqual(['들/XSN', '은/JX']);
+  });
+
+  it('glosses 단 before a number as the determiner "just", not 달다 "sweet"', () => {
+    expect(kiwiTokens('단', word(0, ['단', 'MM'])).find((t) => t.isWord)?.gloss).toMatch(/^just/);
+  });
+
   it('is not a word without a letter', () => {
     expect(words('60', word(0, ['60', 'SN']))).toEqual([]);
   });

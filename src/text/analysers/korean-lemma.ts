@@ -41,7 +41,8 @@ const VERB_SUFFIXES = new Set(['XSV', 'XSA']);
 const NOUN_LIKE = new Set(['NNG', 'NNP', 'NNB', 'NNBC', 'NR', 'NP', 'XR', 'SL', 'SH', 'UNKNOWN']);
 const NOUNS = new Set(['NNG', 'NNP', 'NNB', 'NNBC', 'NR', 'NP']);
 /** Noun suffixes a dictionary does not list with each noun. */
-const PRODUCTIVE_SUFFIXES = new Set(['들', '씩', '쯤', '째', '끼리', '짜리', '어치', '가량', '경', '별', '당', '내', '간']);
+// 네 "and family, and the others" (더즐리네 "the Dursleys'", 철수네): a name with it is that name (Ane, 14 Dec 2026).
+export const PRODUCTIVE_SUFFIXES = new Set(['들', '씩', '쯤', '째', '끼리', '짜리', '어치', '가량', '경', '별', '당', '내', '간', '네']);
 
 /** Endings, particles and digits: nothing a word can be looked up under. */
 function passedOver(tag: string): boolean {

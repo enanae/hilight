@@ -24,6 +24,7 @@ describe('Korean dictionary form', () => {
   it('keeps a noun-forming suffix on the noun, but not a productive one such as the plural', () => {
     expect(lemmaOf('선생/NNG 님/XSN 들/XSN 은/JX')).toBe('선생님');
     expect(lemmaOf('하나/NR 씩/XSN')).toBe('하나');
+    expect(lemmaOf('철수/NNP 네/XSN 에/JKB')).toBe('철수');
   });
 
   it('reads a noun with 하 or 되 as one verb', () => {

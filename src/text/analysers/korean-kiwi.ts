@@ -45,7 +45,7 @@ import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
-import { koreanDictionaryLemma, koreanHead, koreanWordClass, type Morpheme } from './korean-lemma';
+import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
@@ -230,6 +230,8 @@ function endingsOf(morphemes: readonly Morpheme[]): string[] {
     const { tag } = morphemes[i]!;
     if (isEndingTag(tag)) return true;
     const before = morphemes[i - 1]?.tag;
+    // A suffix the dictionary form leaves off (사람들, 더즐리네) is said in the row too: -들 "plural", -네 "and family".
+    if (tag === 'XSN') return i > 0 && PRODUCTIVE_SUFFIXES.has(morphemes[i]!.surface);
     return (tag === 'VX' && before === 'EC') || (tag === 'NNB' && before === 'ETM');
   };
   while (start > 0 && grammarAt(start - 1)) start--;

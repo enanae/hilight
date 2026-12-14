@@ -35,6 +35,13 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
                     'feminine', 'personal', 'impersonal', 'auxiliary'}
 # Italian dictionaries mark the stress inside a word ("fàccio", "avére"); a book does only on its last letter (città).
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
+# Stress marks dictionaries write and books do not (Russian сто́л is стол, as the app keys it: src/text/word-key.ts).
+STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]')}
+# Languages whose tables would be too big to download (Turkish nouns have a hundred forms each: 3.8 MB): only the
+# forms of words in the wordfreq list are kept, which still holds every word readers meet often.
+RANKED_WORDS_ONLY = {'tr'}
+# Finnish words have hundreds of forms each (44 MB in all): only spellings real text uses (the wordfreq list) are kept.
+SEEN_FORMS_ONLY = {'fi'}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
@@ -98,10 +105,13 @@ def main():
         if form in NOT_FORMS or not WORD.match(form) or not WORD.match(lemma) or lemma in lemmas_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
         lemmas_of[form].append(lemma)
+        # Russian books mostly print ё as е (еще, режиссера), which dictionaries write ё (ещё, режиссёра).
+        if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags)
 
     with open(path, encoding='utf-8') as fh:
+        marks = STRESS_MARKS.get(language)
         for line in fh:
-            d = json.loads(line)
+            d = json.loads(marks.sub('', line) if marks else line)
             if d.get('lang_code') != language or d.get('pos') not in KINDS: continue
             word = d.get('word', '')
             # A name is not a word's form ("Marco"). German writes every noun with a capital, so there a capital is
@@ -131,6 +141,9 @@ def main():
                 continue
             for f in d.get('forms', []):
                 if set(f.get('tags') or []) & SKIP: continue
+                # A table of the personal pronouns printed on a possessive's page (Swedish din lists jag, mig, min,
+                # sina...) holds other words, not its forms: "sina" was read as din.
+                if d.get('pos') != 'verb' and 'pronoun' in (f.get('tags') or []): continue
                 add((f.get('form') or '').lower(), word, set(f.get('tags') or []))
 
     # A form's dictionary forms, most used first; a dictionary form that is only some other word's form gets no line
@@ -140,6 +153,8 @@ def main():
         if form in lemmas: found = [lemma for lemma in found if lemma not in compared[form]]
         # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
         found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
+        if language in SEEN_FORMS_ONLY and form not in rank and form not in lemmas: continue
+        if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank
