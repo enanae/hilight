@@ -143,7 +143,10 @@ function lemmasToAdd(language: string, entry: DictionaryEntry): string[] {
 export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
   if (lemmaToAdd(entry) === null) return false;
   const named = namedLemmas(entry).length;
-  return entry.lemmaDefinitions === undefined || (entry.lemmasAsked === undefined ? named > 1 : entry.lemmasAsked.length < Math.min(MAX_LEMMAS, named));
+  if (entry.lemmaDefinitions === undefined) return true;
+  // A dictionary form the table of forms chose after the entry was stored (withUsualLemma: piccole is piccolo's).
+  if (entry.lemmasAsked !== undefined && entry.lemma !== undefined && entry.lemma !== entry.word && !entry.lemmasAsked.includes(entry.lemma)) return true;
+  return entry.lemmasAsked === undefined ? named > 1 : entry.lemmasAsked.length < Math.min(MAX_LEMMAS, named);
 }
 
 /** The definitions of a dictionary form of the entry's word, marked as that form's. */
@@ -190,9 +193,11 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
     return null;
   }
   // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
-  // of reír. The entry follows on to reír, so that the panel names it and shows its definitions.
+  // of reír. The entry follows on to reír, so that the panel names it and shows its definitions. Only for a word that
+  // is a form itself: a word with meanings of its own that a line merely sends elsewhere is not that word's form.
+  // English bad ("see also bade", bid's past tense) became bid, "to issue a command" (held-out check, 14 Dec 2026).
   const further = lemmaEntry.lemma;
-  if (further && further !== lemma && further !== entry.word && !lemmaEntry.definitions.some((d) => !d.formOf)) {
+  if (entry.lemma !== undefined && further && further !== lemma && further !== entry.word && !lemmaEntry.definitions.some((d) => !d.formOf)) {
     const next = await fetchWiktionary(language, further, { signal, limit });
     const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
     if (nextEntry?.definitions.some((d) => !d.formOf)) {

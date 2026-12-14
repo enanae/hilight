@@ -300,3 +300,7 @@
 むしろ	Adverb	rather, instead
 つもり	Noun	intention; (…つもりだ) plan to, mean to
 たった	Adverb	only, just
+さっき	Adverb	a moment ago, just now
+かえって	Adverb	on the contrary, instead, all the more
+じき	Adverb	soon, shortly
+いちばん	Adverb	most, best, number one
