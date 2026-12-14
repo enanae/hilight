@@ -23,6 +23,8 @@
  *   (src/phrases/expressions.ts).
  * - negation: the words that say "not" ("ikke", "no", "nicht"), which may stand inside an expression ("så seg ikke for").
  * - common: the commonest nouns, verbs and adjectives, by dictionary form.
+ * - pronouns: personal pronouns, not possessives, used as one at least 60% of the time ("je", "ils", "mir", "lhe"):
+ *   each keeps its own place in the reader's word list, never saved under another person's or case's pronoun.
  * - subject: personal pronouns used as a subject at least 60% of the time ("jeg", "hun"): at a clause's start, the
  *   word after one is a verb ("Hun lytter", she listens, not "a listener") (src/text/degree-words.ts).
  * - conjunctions: words that join clauses ("og", "men", "fordi"), after which a clause starts.
@@ -203,6 +205,9 @@ function build(language: string, files: readonly string[]): Lists {
   const verbUses = new Map<string, number>();
   /** Personal pronouns as a subject ("jeg", "hun"): how often. */
   const subjectPronoun = new Map<string, number>();
+  /** Personal pronouns that are not possessives ("ils", "lhe"): how often. */
+  const pronounUses = new Map<string, number>();
+  const possessive = new Map<string, number>();
   const bareInfinitive = new Map<string, number>();
   /** Each first- or second-person object pronoun's person and number ("Number=Sing|Person=1"), and the subject pronouns by theirs. */
   const personOf = new Map<string, string>();
@@ -234,6 +239,8 @@ function build(language: string, files: readonly string[]): Lists {
       }
       if (/Polarity=Neg/u.test(token.feats) && (token.upos === 'PART' || token.upos === 'ADV')) add(negation, form);
       if (isPersonalPronoun(token) && /Case=Nom/u.test(token.feats)) add(subjectPronoun, form);
+      if (isPersonalPronoun(token) && !/Poss=Yes/u.test(token.feats) && !token.foreign) add(pronounUses, form);
+      if (/Poss=Yes/u.test(token.feats)) add(possessive, form);
       if (token.upos === 'VERB' && !token.foreign) {
         add(verbUses, token.lemma);
         // An infinitive within the next three words, with no infinitive marker, punctuation or conjunction before it.
@@ -317,6 +324,7 @@ function build(language: string, files: readonly string[]): Lists {
   const reflexiveForms = [...reflexive].filter(([form, n]) => n >= MIN && share(reflexive, form) >= 0.5).sort((a, b) => b[1] - a[1]).map(([form]) => form);
   const personForms = [...otherPersons].filter(([form, n]) => n >= MIN && share(otherPersons, form) >= 0.25).map(([form]) => form);
   const negationForms = [...negation].filter(([form, n]) => n >= MIN && share(negation, form) >= 0.5).map(([form]) => form);
+  const pronounForms = [...pronounUses].filter(([form, n]) => n >= MIN && n / (count.get(form) ?? n) >= 0.6 && !possessive.has(form)).map(([form]) => form);
   const subjectForms = [...subjectPronoun].filter(([form, n]) => n >= MIN && n / (count.get(form) ?? n) >= 0.6).map(([form]) => form);
   const conjunctions = forms.filter((form) => classShare(form, 'SCONJ', 'CCONJ') >= 0.6);
   const bareInfinitiveVerbs = [...verbUses].filter(([lemma, n]) => n >= MIN_VERB_USES && (bareInfinitive.get(lemma) ?? 0) / n >= 0.4).map(([lemma]) => lemma);
@@ -357,6 +365,7 @@ function build(language: string, files: readonly string[]): Lists {
     conjunctions,
     'noun-after': nounAfter,
     'verb-after': verbAfter,
+    pronouns: pronounForms,
   };
 }
 

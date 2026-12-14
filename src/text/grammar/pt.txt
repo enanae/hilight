@@ -16,3 +16,4 @@ subject: você ele ela eu eles nós
 conjunctions: e mas ou porque embora pois porém contudo portanto
 noun-after: um uma com sua seu entre sobre há três mil seus maior primeira novo suas duas grande esse quatro nova cada qualquer cinco outra outras grandes último teve algumas mesma muitos última seis segunda próximo últimos dez próprio vários boa principal meu sete novas novos actual aquele aquela próxima essas várias muitas nosso nossa alguma melhores oito minha nossos
 verb-after: que se não já está quando presidente vai foram porque isso pode hoje lhe quem pessoas será governo me deve qual vão isto podem nunca poderá quer deverá serão sendo ninguém devem poderia
+pronouns: se ela você ele eles me eu mim lo los elas nós nos lhe la si lhes

@@ -153,9 +153,10 @@ export function PhraseSheet({
   const [tappedFor, setTappedFor] = useState<string | null>(null);
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
   const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence && !pattern;
-  // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole.
-  // Not for a grammar pattern either: its places are found by its own rules, not by its saved words.
-  const times = useTimesInBook(phrase.sentence || single || pattern ? null : (row ?? pageRow(phrase, lang)), lang, true);
+  // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole. A grammar
+  // pattern's too, saved or only suggested (Ane, 14 Dec: "-을 만하다" showed none): its places are found by its own
+  // rules (also-seen.ts placesInBook).
+  const times = useTimesInBook(phrase.sentence || single ? null : (row ?? (pattern ? patternRow(pattern, lang) : pageRow(phrase, lang))), lang, true);
   return (
     <PopupLayout
       head={null}
@@ -287,6 +288,12 @@ function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
   return { language: lang, id: phraseId(words), text: phraseText(phrase.words), words, translation: null, sentence: null, book: null, level: 0, saved: '' };
+}
+
+/** The row a grammar pattern would be saved as, for counting its places before it is saved. */
+function patternRow(pattern: GrammarPattern, lang: string): SavedPhrase {
+  const words = patternWords(pattern);
+  return { language: lang, id: phraseId(words), text: pattern.shown, words, translation: null, sentence: null, book: null, level: 0, saved: '' };
 }
 
 /**

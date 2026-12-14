@@ -16,3 +16,4 @@ subject: ben onlar kendi sen kendisi biz siz bizler kendimiz kendileri
 conjunctions: ve ama ile ya ancak çünkü hem yani veya fakat eğer yahut
 noun-after: bir iki üç aynı tüm hiçbir sadece bin birkaç diğer eden genel geçen milyon alan birçok beş verdiği adlı çıkan beyaz milli hangi kaç bulunduğu kimi aile üst yarım
 verb-after: olur olmuş ortaya ifade kabul devam dikkat mutlu elde eder karar haline mümkün zorunda ilave hale
+pronouns: kendine ben kendini bizim onu beni bana onlar kendisine kendi benim onlara ona bize bizi kendisini onun kendimi seni kendilerine onların sen kendime senin onları kendilerini kendilerinin kendisi bence sana benden biz sizi siz size bende sizin onunla kendinizi bizleri bizler kendimiz bizde kendileri kendisinin bizden benimle ondan

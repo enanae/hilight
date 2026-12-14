@@ -252,6 +252,20 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
     }
   });
 
+  it('reads a "not" inside an expression only where it has a verb to negate ("noch nicht einmal" is not noch einmal)', async () => {
+    const { setFormTable } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    setFormTable('de', parseFormTable(['#hilight-forms 1 lemma-edits', 'finden 4e 3d'].join('\n') + '\n'));
+    const de = parseExpressions('noch einmal\tagain\ndies und das\tthis and that\nstatt finden\tto take place\n');
+    try {
+      expect(expressionAt(['Noch', 'nicht', 'einmal', 'Harry'], 0, 'de', de)).toBeNull();
+      expect(expressionAt(['dies', 'nicht', 'und', 'das'], 0, 'de', de)).toBeNull();
+      expect(expressionAt(['statt', 'nicht', 'finden'], 0, 'de', de)?.definition).toBe('(not) to take place');
+    } finally {
+      setFormTable('de', null);
+    }
+  });
+
   it('reads a word after a verb that real text follows with a noun as that noun ("finne spor av")', async () => {
     const { loadGrammarLists } = await import('../src/text/grammar-lists');
     await loadGrammarLists('nb');
