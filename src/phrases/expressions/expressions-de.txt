@@ -57,6 +57,7 @@ an die wand stellen	to put (someone) up against a wall; to line people up and sh
 an einem strang ziehen	to pull together, work together
 an ort und stelle	in situ, on the spot
 an sankt nimmerlein	when pigs fly, never
+an sein	To be on, shortening of angeschaltet sein as well as of eingeschaltet sein
 angst und bange	very frightened
 arm wie eine kirchenmaus	poor as a church mouse
 arm wie eine laus	poor as a rat
@@ -222,6 +223,7 @@ bei sich sein	for non-idiomatic uses see bei, sein; to have come to; to be calm 
 bei weitem	by far
 beim besten willen	with the best will in the world
 besser spät als nie	better late than never
+besser stumm als dumm	In certain situations, it is smarter to not express one's opinions
 billigend in kauf nehmen	to condone or permit in a reckless manner
 bis auf weiteres	until further notice
 bis bald	see you soon
@@ -261,6 +263,7 @@ das rad neu erfinden	to reinvent the wheel
 das wasser reichen können	to hold a candle
 das weite suchen	to take to one's heels
 de jure	de jure
+dem braten nicht trauen	to suspect something fishy, to have doubts about something
 dem so sein	to be the case
 den bach runtergehen	to go to hell in a handbasket, to go south
 den ball flach halten	to play low passes; to keep a low profile; to play it safe
@@ -312,6 +315,7 @@ die bürgersteige hochklappen	to roll up the sidewalks
 die ecke	thereabout, approximately, roughly
 die erste geige spielen	to play first fiddle
 die faxen dicke haben	to have had enough
+die finger kreuzen	to put the middle finger across the index finger, a gesture made when taking a false oath
 die fliege machen	to sling one's hook, to fly the coop, to do a runner, to scram (leave quickly or abruptly)
 die fresse halten	synonym of den Mund halten
 die fäden ziehen	to pull the strings
@@ -389,6 +393,7 @@ einen bären aufbinden	to trick; to cheat someone
 einen dachschaden haben	to have a screw loose (literally: to have a roof damage)
 einen fahren lassen	to flatulate
 einen fliegen lassen	to flatulate
+einen guten draht haben	[with zu] to be on good terms with someone, to have a connection with someone or something
 einen im kahn haben	synonym of einen im Tee haben
 einen im tee haben	to be tipsy
 einen klopfer haben	to be round the bend, to be a crackpot
@@ -424,6 +429,7 @@ es sich richten	to get in a good position, to evade consequences, to escape resp
 etwas am hals haben	to have something on one's hands
 etwas auf eis legen	to put something on hold; to put something on the back burner
 etwas im keim ersticken	to nip (something) in the bud
+etwas im schilde führen	to be up to something, to scheme
 etwas im zaum halten	to keep something under control
 etwas von wegen	something like, something along the lines of
 etwas zu tage fördern	to bring something to light
@@ -435,6 +441,7 @@ ex tunc	ex tunc
 fehl am platz	misplaced, out of place
 feucht hinter den ohren	wet behind the ears
 fit wie ein turnschuh	fit as a fiddle (perfectly fit, in perfect health)
+fix und fertig	bushed, burnt out
 flach wie eine flunder	very flat or shallow, flat as a pancake
 frei haus	without additional shipping/delivery cost
 frohe ostern	happy Easter
@@ -497,6 +504,7 @@ herzlichen glückwunsch	congratulations; happy birthday
 heute nacht	tonight; during the night following the present day
 hieb- und stichfest	watertight, ironclad (figuratively, of an argument or reasoning)
 hier und da	here and there; from time to time
+hin oder her	...or not, disregard
 hin und her	back and forth, to and fro
 hin und wieder	now and then
 hin- und hergerissen	torn (unable to decide, in a state of reduced abstract unity or coherence)
@@ -653,6 +661,7 @@ in kraft getreten	having come into force
 in kraft treten	to become effective; to come into force
 in letzter zeit	of late; lately; recently; referring to the recent past as a whole
 in medias res	in medias res (in the middle of a storyline)
+in minne	by/in mutual agreement, without the occurrence of any hostile argument; amicably
 in mode	in vogue, fashionable
 in morpheus' armen	in the arms of Morpheus
 in ordnung	all right, OK
@@ -694,6 +703,7 @@ jemanden sticht der hafer	to feel one's oats
 jemanden zur schnecke machen	to reprimand, to give someone an earful
 jetzt schlägt's dreizehn	enough is enough!
 just for fun	just for fun
+kaiserlich und königlich	an official designation referring to the court, government
 kein ding	synonym of keine Ursache (“don’t mention it, never mind”, reply to thanks or apology)
 kein jota	not one iota; not a jot
 kein kommentar	no comment
@@ -787,6 +797,7 @@ nicht wahr	right?; is it?; is it not?
 nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
 nichts auf etwas geben	to not care for, to not give a damn
+nichts für ungut	expresses that the speaker, despite some uncordial remark or incident
 nichts geht mehr	rien ne va plus, no more bets
 nichts zu suchen haben	to have no business.
 nie im leben	never ever; not on your life
@@ -936,6 +947,7 @@ vergelt's gott	God bless you for it; may God reward you for it; thank you
 verkehrt herum	wrong way around
 viel glück	good luck!; Godspeed!
 viel hilft viel	the more the better; better too much than too little; more is more
+viele liebe grüße	yours sincerely, sincerely yours; a polite formula to end a letter
 vielen dank	thank you very much
 voll wie eine haubitze	pissed as a newt
 volle pulle	at full tilt
@@ -1058,6 +1070,7 @@ zu kurz kommen	to be neglected, to fall short
 zu markte tragen	to manifest, to publicly display; to sell out, to prostitute
 zu mittag essen	to have lunch
 zu papier bringen	to put pen to paper; to write down
+zu potte kommen	to [finally] get down to, get around to
 zu rande bringen	to accomplish, to achieve
 zu rande kommen	to cope, to deal; to get on, get along
 zu recht	rightly, justly

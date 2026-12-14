@@ -138,7 +138,11 @@ function definitionOf(entry, fits = () => true) {
   // for longer than intended...)", never "to fall asleep", its usual sense).
   const short = [...new Set(kept.filter((gloss) => !/^synonym of /iu.test(gloss)).map(withoutExplanation))].join('; ');
   if (short.length <= MAX_DEFINITION) return short;
-  return kept[0] && kept[0].length <= MAX_DEFINITION ? kept[0] : null;
+  if (kept[0] && kept[0].length <= MAX_DEFINITION) return kept[0];
+  // A first definition too long alone ("i.e., in other words, that is, that is to say, namely, meaning...") gives its
+  // first two wordings: "es decir" was left out of the list for it.
+  const first = kept[0] ? withoutExplanation(kept[0]).split(', ').slice(0, 2).join(', ') : '';
+  return first && first.length <= MAX_DEFINITION ? first : null;
 }
 
 const found = new Map();

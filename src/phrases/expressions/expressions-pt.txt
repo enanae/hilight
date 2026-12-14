@@ -266,6 +266,7 @@ com prazer	with pleasure (willingly, without argument)
 com que cara	How am I supposed to (face someone after I did)...?
 com todas as letras	used when quoting someone to mean exactly, literally
 com unhas e dentes	tooth and nail (passionately; intensely; at any cost)
+comer capim pela raiz	to die, to kick the bucket
 comer com os olhos	to ogle with desire
 comer como um porco	to eat like a pig
 comer o chapéu	to eat one's hat (used to express disbelief about a proposition)
@@ -704,6 +705,7 @@ ir às compras	to go shopping
 isso aí	all right! (used to indicate gladness with an outcome)
 isto é	that is; in other words
 jogar a toalha	to throw in the towel
+jogar lenha na fogueira	to incentive or encourage, especially a fight
 jogar às escondidas	to play hide and seek
 juntar os trapos	to engage in a romantic relationship, especially marriage
 junto a	next to, alongside
@@ -804,6 +806,7 @@ nem sonhando	there is no way; in your dreams (indicates impossibility)
 nem tchum	expresses that someone couldn't care less about what was just said
 ninguém diria	you could have fooled me
 ninguém merece	expresses that something is undesirable or annoying
+ninguém é de ferro	expresses the belief that sometimes, or to some extent
 no bico do corvo	at death's door (about to die)
 no duro	as a fact; really; truthfully
 no entanto	nevertheless, nonetheless (in spite of what preceded)
@@ -1157,6 +1160,7 @@ tim tim	cheers (toast when drinking)
 tintim por tintim	down to the last detail
 tirar a sorte grande	to win the highest available prize in the lottery; to strike it rich
 tirar cara ou coroa	to toss (to flip a coin in order to decide something)
+tirar do eixo	to cause someone to lose control
 tirar leite de pedra	to get blood out of a stone, pull teeth (to do something very difficult or effortful)
 tirar o couro	to work someone's ass off (to make someone work excessively)
 tirar vantagem de	to take advantage of; to exploit

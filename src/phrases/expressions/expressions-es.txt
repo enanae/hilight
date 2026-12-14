@@ -651,6 +651,7 @@ al ralentí	in slow motion
 al rape	Cut to the root of the hair.; immediately or almost immediately.
 al raso	out in the wild; out in the open
 al rato	a little while later, shortly after
+al respecto	about it, regarding it
 al revés	the other way round; upside down, backwards, inside out
 al rojo vivo	red-hot
 al seguro	surely; certainly; no doubt
@@ -714,6 +715,7 @@ antes de nada	first of all, first off, before anything else, above all, first an
 antes de tiempo	prematurely
 antes del día	at sunrise
 antes hoy que mañana	no time like the present
+antes que nada	first of all, before anything else
 apagar el hambre	synonym of matar el hambre
 aparte de	besides; as well as; except for
 aparte de esto	otherwise (in all other respects)
@@ -890,6 +892,7 @@ cargar el muerto	to pin the blame (on someone)
 cargar la mano	to overdo something; get carried away; go too far; to drink or eat too much
 cargar las tintas	to blow out of proportion; to exaggerate
 carpe diem	carpe diem
+carros por puesto	Transport service, often informal
 casarse de penalti	have a shotgun wedding
 casarse por lo civil	to have a civil marriage
 casi casi	very close, almost
@@ -1038,6 +1041,7 @@ con creces	amply, by far, more than enough; with interest
 con cuentagotas	in drips and drabs
 con detenimiento	carefully, cautiously, attentively, thoroughly
 con el debido respeto	with all due respect
+con el fin de	in order to, for the purpose of
 con el pie derecho	on the right foot
 con el tiempo	over time, in time, eventually, with time
 con fruición	with relish, with great delight
@@ -1167,6 +1171,7 @@ dale que dale	again and again; on and on
 dale que te pego	nonstop; at it all the time
 damas y caballeros	ladies and gentlemen
 dar a basto	to be able to do enough, to be enough
+dar a conocer	to make known, to publicize
 dar a luz	to give birth
 dar al público	to release; to drop (a publication etc.)
 dar al traste	to mess up, spoil, ruin
@@ -1534,7 +1539,7 @@ de muerte	^ to die for
 de más	^ extra; too much, too many
 de mérito	noteworthy; praiseworthy
 de nacimiento	^ from/since birth
-de nada	^ insignificant, of little importance
+de nada	^ it's nothing, think nothing of it
 de narices	used as an intensifier; huge, big
 de natura	naturally
 de necesidad	out of necessity
@@ -1757,6 +1762,7 @@ del copón	a helluva; mighty
 del demonio	helluva; brutal
 del lado de	on the side of, on someone's side
 del mismo	of it, them (substantive, refers back to a previous word in the text [see usage notes])
+del mismo modo	similarly, in the same vein
 del montón	common, average, ordinary
 del nabo	unwell, awful; terrible, crappy
 del orden de	around, roughly, more or less
@@ -1941,6 +1947,7 @@ en calidad de	as
 en caliente	in the heat of the moment
 en calma	calm; still (ocean)
 en cama	abed, in bed
+en cambio	instead, however
 en cambio de	in exchange for
 en camino	en route; on the way
 en cantidad	^ abundantly; galore; by the ton
@@ -2126,6 +2133,7 @@ en persona	in person
 en perspectiva	in the pipeline; in hindsight
 en picada	synonym of en picado
 en picado	sharply, steeply (caer en picado: to plummet)
+en pie	Not gone, not destroyed
 en pie de guerra	on a war footing (ready)
 en plan	just as, like, -like, -style (a filler, implying doing something in a certain way)
 en plantón	colloquial, disused outside Mexico form of de plantón
@@ -2303,6 +2311,7 @@ entre sueños	sleepily
 eo ipso	eo ipso
 ere eréa	et cetera, and so on
 erre que erre	stubbornly, pigheadedly
+es decir	i.e., in other words
 es material	same difference
 es más	^ furthermore, what's more
 esa es otra	that's a different story
@@ -2510,6 +2519,7 @@ hacer la maleta	to pack one's bags; to pack
 hacer la pata	to suck up (to someone)
 hacer la pelotilla	synonym of hacer la pelota
 hacer la pifia	to skip school
+hacer la plancha	to do nothing; to do the bare minimum, to coast
 hacer la puñeta	to bug; piss off; get someone's goat
 hacer la rata	to shirk
 hacer la tijera	to jackknife (to accidentally turn the cab of an articulated truck)
@@ -2659,11 +2669,13 @@ ir a la par	to go hand in hand
 ir a lo seguro	to play it safe
 ir a medias	to go halves
 ir a menos	synonym of venir a menos
+ir a misa	to go to Mass, to go to mass
 ir a más	to go up; rise; to get out of control
 ir a parar	to end up (in/at...)
 ir a saco	to go all out
 ir al baño	to go to the bathroom, to use the restroom
 ir al bulto	(of the bull) to charge straight at the bullfighter
+ir al grano	to cut to the chase, to get to the point
 ir al tajo	to get down to work
 ir de	to be about; to act like; to pretend to be; to play at
 ir de bracero	to walk arm-in-arm
@@ -2688,6 +2700,7 @@ irse a la cama	to go to bed
 irse a pique	to sink; to collapse; to go to pot
 irse a tomar viento	to take a hike; to get lost
 irse al cuerno	to fall through
+irse al garete	to be driven by the force of the wind, the sea or the current
 irse al otro barrio	to shuffle off this mortal coil; to pass away (die)
 irse al tacho	to fail; to go pear-shaped; to shuffle off this mortal coil; to pass away
 irse de capiuza	to skip school, to play truant
@@ -2780,6 +2793,7 @@ llevar leña al monte	To carry coals to Newcastle
 llevar los pantalones	to wear the pants, to wear the trousers
 llevarse a la boca	to have (something) to eat
 llevarse bien	to get on; get along (well), hit it off
+llevarse la palma	to win, to bear the palm
 llevarse por delante	to mow down; to claim (e.g. a life)
 llorar a moco tendido	to cry one's eyes out
 llover a cántaros	to pour; to rain heavily; to rain cats and dogs
@@ -3095,6 +3109,7 @@ oler el percal	To catch on; to figure out what's going on.
 olerse el percal	To catch on; to figure out what's going on.
 olerse la tostada	to smell a rat
 otro de tal	same old story; same thing
+otro gallo cantaría	woulda, coulda
 otro que tal baila	same old story; same thing; here we go again
 oído cocina	got it; roger that
 oír hablar de	to hear of, to hear about
@@ -3113,6 +3128,7 @@ para aburrir	galore; a shedload
 para andar por casa	quick-fix; shoddy
 para ayer	Used especially when doing a request, asking for something. immediately, without delay
 para chuparse los dedos	finger-lickin' good
+para colmo	to top it off, to top it all off
 para dar y tomar	all over the place
 para el año	^ next year
 para empezar	^ for starters; first up; first of all
@@ -3253,6 +3269,7 @@ poner en hora	to set or synchronize a clock to the right time
 poner en jaque	to jeopardize
 poner en la calle	to release (a product); to show the door (sack, fire)
 poner en marcha	to set in motion; to implement
+poner en peligro	to endanger, to jeopardize
 poner en práctica	to put in practice
 poner en razón	to put on the right track
 poner en ridículo	to ridiculize
@@ -3334,6 +3351,7 @@ por doquiera	everywhere; all over the place
 por duplicado	twice over; with two copies
 por efecto de	due to; as a result of
 por ejemplo	for example; for instance; e.g.
+por el contrario	on the contrary, conversely
 por el día	during the day, as opposed to at night
 por el estilo	suchlike, like that
 por el momento	for the time being; at the moment
@@ -3718,6 +3736,7 @@ sin límites	unlimited
 sin más	^ just like that
 sin más ni más	just like that
 sin más preámbulos	without further ado, with no further ado
+sin novedad	as usual; naturally, usually
 sin número	numberless (of a high number)
 sin oficio ni beneficio	out of work and without savings
 sin orden ni concierto	haphazardly; in a slipshod manner
