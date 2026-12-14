@@ -69,7 +69,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 | 4.4 | A button just pressed stays under the finger | Done for the places it covers | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
 | 4.5 | Often-used phone controls sit in the thumb's easy reach | Done for the word panel | `reach:*`; `tools/reach-report.mjs` for the rest (Lane C, step C5) |
 | 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Still to do. Today fr 82 %, zh 83 %, ru 88 %; 14 languages recorded but not yet reviewed | Language scorecard (Lane A) |
-| 4.7 | The start page shows within 1.0 s on a slowed phone | Still to do. Today 1.28 s | `tools/load-probe.mjs` (Lane C, step C6) |
+| 4.7 | The start page shows within 1.0 s on a slowed phone | Still to do. Today 1.38 s. On 14 Dec it had slipped to 2.14 s: since 11 Dec the tips had pulled the whole reader into the first download (98 kB became 256 kB). Fixed, and a check now fails if the reader comes back into it. What is left is mostly download time: the page, the stylesheet (51 kB) and the first script (110 kB) take about 1.15 s on the slow network alone | `tools/load-probe.mjs` (Lane C, step C6), `tests/start-page-imports.test.ts` |
 | 4.8 (G4) | A last walk of the simulated readers on the release build, with first use as the focus | Still to do. Planned as walk 5, day 25 | Walk 5 report page |
 
 ## 5. Launch pieces

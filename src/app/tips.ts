@@ -17,8 +17,7 @@ import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { firstLevelName } from './level-order';
-import { levels } from './state';
-import { reader } from './actions';
+import { levels, rtlShown, verticalShown } from './state';
 import { clickChangesLevel } from './level-ring';
 
 export const TIPS_KEY = 'hilight-tips';
@@ -54,12 +53,12 @@ const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag either end of a phrase to ma
  * book and in vertical text, where the text runs left (R23 youssef-7: the tip said → in an Arabic book, where → goes back).
  */
 export function forwardKeyArrow(): '←' | '→' {
-  return reader.rtl?.value === true || reader.vertical?.value === true ? '←' : '→';
+  return rtlShown.value || verticalShown.value ? '←' : '→';
 }
 
 /** The word panel's step button to the next word, as drawn (PanelControls.tsx): ‹ in right-to-left text, ˅ in vertical text. */
 export function nextWordButton(): '›' | '‹' | '˅' {
-  return reader.vertical?.value === true ? '˅' : reader.rtl?.value === true ? '‹' : '›';
+  return verticalShown.value ? '˅' : rtlShown.value ? '‹' : '›';
 }
 
 /** The arrows in an open word's panel (story R9), after three taps on the next new word. */
