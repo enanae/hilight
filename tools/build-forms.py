@@ -97,10 +97,12 @@ def main():
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank
         # (tools/build-usual-forms.ts, src/forms/usual/<lang>.txt).
         # German is the other way round: the app's word keys are in lower case, so "schule" must still find the noun
-        # Schule before schulen, and "weinen" the verb before Wein; there a spelling's own word comes first, a noun
-        # before the rest (src/forms/registry.ts byCapital orders by a printed capital where a caller has one).
+        # Schule before schulen, and "weinen" the verb before Wein: there a spelling's own word comes first. Of two
+        # own words the one in lower case does ("er", not the noun Er; "essen", not Essen), and of the rest the most
+        # used, then the one in lower case ("großen" is groß, not Groß). A printed capital puts nouns first
+        # (src/forms/registry.ts byCapital) where a caller has the print.
         if language in CAPITAL_NOUNS:
-            found.sort(key=lambda lemma: (lemma.lower() != form, lemma == lemma.lower(), rank.get(lemma.lower(), far)))
+            found.sort(key=lambda lemma: (lemma.lower() != form, rank.get(lemma.lower(), far) if lemma.lower() != form else 0, lemma != lemma.lower()))
         else:
             found.sort(key=lambda lemma: (lemma.lower() == form, rank.get(lemma.lower(), far)))
         for place, lemma in enumerate(found):

@@ -92,8 +92,8 @@
       "files": [
         {
           "path": "forms.de.txt.gz",
-          "bytes": 845386,
-          "sha256": "c2ae89dbd349ae72",
+          "bytes": 845900,
+          "sha256": "df399e811fb954a8",
           "forms": 407200,
           "pairs": 423277,
           "lemmas": 82378,
