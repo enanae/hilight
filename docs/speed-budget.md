@@ -27,7 +27,7 @@ It runs in two browsers, because Safari and Chrome are slow at different things:
 | `e2e/speed-budget.e2e.mjs` | Chrome, processor slowed 4x, Long Animation Frames | each step against a fixed budget (`BUDGETS` in the file) |
 | `tools/speed-budget-webkit.mjs` | WebKit (Safari's engine), gaps between frames | the pull request's build against its base's build, measured in turns on the same machine; a step may be at most 1.5x + 60 ms slower (frame) and 1.5x + 120 ms (blocked) |
 
-| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET` |
+| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET`. Run three times; the median of the three is judged (`--judge`), as one run on a shared CI machine swung from 2.1 to 4.3 s for the same builds |
 
 All three run in `.github/workflows/speed-budget.yml` on every pull request that touches `src/`, `public/` or the build.
 

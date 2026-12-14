@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -82,9 +82,14 @@ jobs:
         run: node tools/speed-budget-webkit.mjs --compare /tmp/base.json /tmp/head.json
       # Ane, 13 Dec: the lag came right after an update. The base version keeps a reader's data, the site switches to
       # this change, the app is opened again: its first open, with its one-time work, against the budget.
-      - name: First open after an update, Chrome 4x slower, against the budget
+      # Three runs and their median: one run on a shared machine swung from 2.1 to 4.3 s for the same builds (14 Dec).
+      - name: First open after an update, Chrome 4x slower, median of three against the budget
         if: always()
-        run: node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --budget
+        run: |
+          for run in 1 2 3; do
+            node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --out /tmp/update-$run.json
+          done
+          node tools/update-probe.mjs --judge /tmp/update-1.json /tmp/update-2.json /tmp/update-3.json
       - name: First open after an update, WebKit (reported)
         if: always()
         run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head
