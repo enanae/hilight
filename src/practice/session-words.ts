@@ -17,7 +17,7 @@ export type NamePiece = string | { level: Level } | { list: string };
 const BEFORE_WORDS: Record<FirstOrder, string> = { frequent: 'most frequent', waiting: 'longest-waiting', newest: 'newest' };
 /** How "first" reads after the words: "most frequent first". */
 const AFTER_WORDS: Record<FirstOrder, string> = { frequent: 'most frequent', waiting: 'longest waiting', newest: 'newest' };
-/** Take first's choices, as the Make a session page names them. */
+/** The choices under Which words first?, as the Make a session page names them. */
 export const FIRST_NAMES: Record<FirstOrder, string> = { frequent: 'Most frequent', waiting: 'Longest waiting', newest: 'Newest' };
 
 function whose(words: SessionWords): NamePiece {

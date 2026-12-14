@@ -1460,7 +1460,7 @@
 .practice-make-list .practice-source-detail {
   font-family: var(--font-ui);
 }
-/* Take first's three choices on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
+/* The three choices under Which words first? on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
 .practice-make-first > button {
   padding-inline: var(--space-2);
 }
