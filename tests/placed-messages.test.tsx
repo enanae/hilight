@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlacedMessage } from '../src/app/components/PlacedMessage';
-import { dismissToast, placedMessage, sayErrorInPlace, showUndo, stepTaken, toasts } from '../src/app/state';
+import { dismissToast, placedMessage, READ_BEFORE_STEP_MS, sayErrorInPlace, showNotice, showUndo, stepTaken, toasts } from '../src/app/state';
 
 beforeEach(() => {
   for (const toast of toasts.value) dismissToast(toast);
@@ -40,6 +40,16 @@ describe('a message in the place it is about (round A, MA4)', () => {
     sayErrorInPlace('data', 'backup', 'Could not create the backup file.');
     stepTaken(Number.POSITIVE_INFINITY);
     expect(placedMessage.value?.error).toBe(true);
+  });
+
+  it('stays through a press that began before it could be read, and goes with the next one', () => {
+    showNotice('There is room again: all your changes are saved.');
+    const came = toasts.value[0]?.at ?? 0;
+    // The finger was already on its way when the message came (the word panel's own lookup found room).
+    stepTaken(came + READ_BEFORE_STEP_MS - 1);
+    expect(toasts.value.map((toast) => toast.message)).toEqual(['There is room again: all your changes are saved.']);
+    stepTaken(came + READ_BEFORE_STEP_MS + 1);
+    expect(toasts.value).toEqual([]);
   });
 
   it('is asked for by every action MA4 lists: none of them can still raise a toast', () => {

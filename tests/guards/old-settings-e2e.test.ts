@@ -44,7 +44,6 @@ const STILL_ON_OLD_SETTINGS: ReadonlySet<string> = new Set([
   'snag-fixes.e2e.mjs',
   'sort-first.e2e.mjs',
   'sort.e2e.mjs',
-  'storage-full.e2e.mjs',
   'storage.e2e.mjs',
   'usual-forms.e2e.mjs',
   'waits.e2e.mjs',

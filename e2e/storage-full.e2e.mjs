@@ -14,9 +14,6 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const WORDS = 50;
@@ -51,31 +48,45 @@ async function setQuota(page, origin, bytes) {
 
 const messages = (page) => page.evaluate(() => [...document.querySelectorAll('.message-line-text, .slip-text')].map((m) => m.textContent));
 
-async function pageForward(page) {
-  const box = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
-  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  await page.click(box.right - 12, box.top + box.height / 2);
-  await page.waitFor((b) => window.__e2e.scroller().scrollTop > b, { message: 'paged forward' }, before);
-}
-
-/** Tap `count` different unknown words, paging on when the screen has none left; returns the words. */
-async function markWords(page, count) {
+/**
+ * Mark `count` different unknown words Learning, as a new reader does: a tap opens the first one's word panel, and each
+ * level pressed there goes on to the next word, which is marked in turn (or passed with Next word when it has a level,
+ * or is a name). The panel is closed at the end, unless `close` is false. Returns the words.
+ */
+async function markWords(page, count, { close = true } = {}) {
   const marked = [];
-  while (marked.length < count) {
-    const next = await page.evaluate((done) => {
+  // The word open in the panel, read in the page.
+  const shown = () => {
+    const span = window.__e2e.popup() && window.__e2e.words().find((s) => s.classList.contains('hl-pressed'));
+    return span ? { word: span.dataset.word, level: span.dataset.level, name: span.dataset.name !== undefined } : null;
+  };
+  if (!(await page.evaluate(shown))) {
+    const first = await page.evaluate(() => {
       const h = window.__e2e;
       // Not under the message line, which a reader would not tap through either.
       const line = document.querySelector('.slip-area')?.firstElementChild?.getBoundingClientRect().top ?? Infinity;
-      const span = h.words().find((s) => h.inView(s) && s.getBoundingClientRect().bottom < line && s.dataset.level === '0' && s.textContent.length > 3 && !done.includes(s.dataset.word));
-      return span ? { ...h.rect(span), word: span.dataset.word } : null;
-    }, marked);
-    if (!next) {
-      await pageForward(page);
+      const span = h.words().find((s) => h.inView(s) && s.getBoundingClientRect().bottom < line && s.dataset.level === '0' && s.textContent.length > 3);
+      return span ? h.rect(span) : null;
+    });
+    assert.ok(first, 'an unknown word on screen');
+    await page.click(first.x, first.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel' });
+  }
+  while (marked.length < count) {
+    const now = await page.waitFor(shown, { message: 'a word in the panel' });
+    if (now.level !== '0' || now.name || marked.includes(now.word)) {
+      await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+      await page.waitFor((w) => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.dataset.word !== w, { message: 'the next word' }, now.word);
       continue;
     }
-    await page.click(next.x, next.y);
-    await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${next.word}" learning` }, next.word);
-    marked.push(next.word);
+    await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+    await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${now.word}" learning` }, now.word);
+    marked.push(now.word);
+  }
+  if (close) {
+    // The panel, gone on to the next word, is closed: the reader is back on the page.
+    await page.clickButton('Close', { within: '.hl-popup' });
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   }
   return marked;
 }
@@ -240,19 +251,22 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     // A backup, made now, holds every change: the way out the messages point to.
     const backup = await backUp(page, ctx);
     const backedUp = new Set(backup.words.map((w) => w.word));
-    assert.deepEqual(marked.filter((w) => !backedUp.has(w)), [], 'the backup holds every marked word');
+    // A form marked in the word panel is saved under the word its lookup found (hablaba under hablar), so the backup is
+    // compared by count: one word kept for each word marked, nothing before them.
+    assert.equal(backedUp.size, marked.length, 'the backup holds one word for each word marked');
     assert.ok(backup.phrases.some((p) => p.text === 'Marta vivía en'), 'the backup holds the phrase');
     assert.ok(backup.notes.some((n) => n.text === NOTE), 'the backup holds the note');
 
     // Room again: the next change of each kind stores what waited, and a reload finds it all.
     await emptyLocalStorage(page);
     await setQuota(page, ctx.origin, null);
-    await markWords(page, 1);
+    marked.push(...(await markWords(page, 1, { close: false })));
     await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /There is room again/.test(m.textContent)), {
       message: 'the reader is told everything is saved again',
     });
     const after = await storedNow(page);
-    assert.deepEqual(marked.filter((w) => !after.words.includes(w)), [], 'every marked word is stored once there is room');
+    // Compared by count, as the backup is: a form is stored under the word it is a form of.
+    assert.equal(new Set(after.words).size, marked.length, 'every marked word is stored once there is room');
     assert.ok(after.phrases.includes('Marta vivía en'), `the phrase is stored once there is room (stored: ${JSON.stringify(after.phrases)}; said: ${JSON.stringify(said)})`);
     assert.ok(after.notes.includes(NOTE), `the note is stored once there is room (stored: ${JSON.stringify(after.notes)})`);
   } finally {

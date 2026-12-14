@@ -841,13 +841,21 @@ export function dismissToast(toast: Toast): void {
 }
 
 /**
+ * A message that came less than this before a press could not have been read before it began: that press is no step
+ * past it. (A message the app gave while the finger was already on its way, as "There is room again" when the word
+ * panel's own lookup was the write that found room, went with the very next press and was never seen.)
+ */
+export const READ_BEFORE_STEP_MS = 500;
+
+/**
  * The reader took a step at `when` (a press, a key, a page turn; story MA9): an undo or a notice that came before it
  * has had its moment and goes. Reading is not a step.
  */
 export function stepTaken(when: number = now()): void {
-  if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < when)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= when);
+  const before = when - READ_BEFORE_STEP_MS;
+  if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < before)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= before);
   const placed = placedMessage.peek();
-  if (placed && !placed.error && placed.at < when) placedMessage.value = null;
+  if (placed && !placed.error && placed.at < before) placedMessage.value = null;
 }
 
 /**
