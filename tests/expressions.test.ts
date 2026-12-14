@@ -141,3 +141,28 @@ describe('expressions in a book in older spelling', () => {
     }
   });
 });
+
+describe('a reflexive verb in an expression', () => {
+  // Undset's Jenny (14 Dec): "vendte sig til" was read as vende til, "en liten trap ned" as trappe ned.
+  const nb = parseExpressions('vende til\tto turn to\nsette seg\tto sit down\ntrappe ned\tto scale down\nbe om\tto ask for\nha det\tgoodbye\n');
+  const formOf = (word: string) => ({ vendte: 'vende', satte: 'sette', trap: 'trappe', ba: 'be', hadde: 'ha' })[word] ?? word;
+
+  it('keeps its reflexive: the verb without it is another expression', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('nb');
+    expect(expressionAt(['hun', 'vendte', 'seg', 'til', 'ham'], 1, 'nb', nb, formOf)).toBeNull();
+    // An object pronoun still stands inside: "hun ba meg om" is be om.
+    expect(expressionAt(['hun', 'ba', 'meg', 'om', 'det'], 1, 'nb', nb, formOf)?.text).toBe('be om');
+  });
+
+  it('is found in any form of the verb, where another pronoun is not', () => {
+    expect(expressionAt(['han', 'satte', 'seg'], 1, 'nb', nb, formOf)?.text).toBe('sette seg');
+    expect(expressionAt(['hadde', 'det', 'vært'], 0, 'nb', nb, formOf)).toBeNull();
+  });
+
+  it('is not read where a noun stands', () => {
+    expect(expressionAt(['en', 'liten', 'trap', 'ned', 'til', 'vannet'], 2, 'nb', nb, formOf)).toBeNull();
+    expect(expressionAt(['vi', 'trap', 'ned'], 1, 'nb', nb, formOf)?.text).toBe('trappe ned');
+  });
+});
+
