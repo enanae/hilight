@@ -174,7 +174,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
       {any && (available > 0 || phrases.saved > 0) && (
         <PickOne
           label="Session"
-          class="practice-type"
+          class="practice-type one-line-names"
           value={source}
           onChange={onSource}
           // Plain names under "Words due today", not a second name for the vocabulary (R18 Q8).
