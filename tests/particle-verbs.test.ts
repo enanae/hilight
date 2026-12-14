@@ -8,6 +8,24 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupExact: (language: string, for
 const { clauseParticle, joinedVerbForms, setParticleVerbs, particleVerbKey } = await import('../src/text/particle-verbs');
 const { normalizeWord, tokenize } = await import('../src/text/tokenizer');
 const { forgetParticleVerbs, learnParticleVerb, verbForms } = await import('../src/app/particle-verbs');
+const { setFormTable } = await import('../src/forms/registry');
+type FormTable = import('../src/forms/table').FormTable;
+
+/** A table of word forms with these dictionary forms and their forms, as the German one lists them. */
+function tableOf(lemmas: Record<string, string[]>): FormTable {
+  const byForm = new Map<string, string[]>();
+  for (const [lemma, forms] of Object.entries(lemmas)) {
+    byForm.set(lemma.toLowerCase(), byForm.get(lemma.toLowerCase()) ?? []);
+    // A dictionary form that is also another's form lists itself first, as the table does for a word mostly its own ("weit").
+    for (const form of forms) byForm.set(form, [...(byForm.get(form) ?? []), ...(byForm.get(form)?.length === 0 ? [form] : []), lemma]);
+  }
+  return {
+    candidates: (key) => byForm.get(key) ?? null,
+    family: (lemma) => lemmas[lemma]?.length ?? 0,
+    formsOf: (lemma) => lemmas[lemma] ?? [],
+    size: { pairs: 0, lemmas: Object.keys(lemmas).length },
+  };
+}
 
 /** The particle (and reflexive) found for `word` in `sentence`, as text; null when none. */
 function particleOf(language: string, sentence: string, word: string): string | null {
@@ -33,6 +51,7 @@ const verbEntry = (word: string, lemma: string): DictionaryEntry => ({
 afterEach(() => {
   forgetParticleVerbs();
   for (const language of ['de', 'nl', 'sv', 'nb', 'da']) setParticleVerbs(language, new Map());
+  setFormTable('de', null);
   lookupExact.mockReset();
 });
 
@@ -106,6 +125,82 @@ describe('a joined verb known to the tokenizer', () => {
     const tokens = tokenize('Han tok på seg jakka.', 'nb');
     expect(keys('nb', 'Han tok på seg jakka.')).toEqual(['Han', 'tok:ta på seg', 'på:ta på seg', 'seg:ta på seg', 'jakka']);
     expect(tokens.find((token) => token.text === 'tok')?.joined).toBe('tok på seg');
+  });
+});
+
+describe('a joined verb the table of word forms knows', () => {
+  const useTable = () =>
+    setFormTable(
+      'de',
+      tableOf({
+        fangen: ['fängt', 'fing'],
+        anfangen: ['anfängt', 'angefangen'],
+        nehmen: ['nahm'],
+        wegnehmen: ['wegnahm'],
+        legen: ['legte'],
+        weglegen: ['weglegte'],
+        sehen: ['sah', 'sieht'],
+        aussehen: ['aussah'],
+        kommen: ['kommt', 'gekommen'],
+        ankommen: ['ankommt'],
+        gehen: ['geht'],
+        abgehen: ['abgeht'],
+        strahlen: ['strahlt'],
+        ausstrahlen: ['ausstrahlt'],
+        ruhen: ['ruhe'],
+        ausruhen: ['ausruhe'],
+        Ruhe: ['ruhen'],
+        fallen: ['fiel'],
+        umfallen: ['umfiel'],
+        steigen: ['stieg'],
+        aufsteigen: ['aufstieg'],
+        warten: ['wartet'],
+        erklären: ['erklärt'],
+        weit: ['weiter'],
+        weiten: ['weit'],
+        ausweiten: ['ausweitet'],
+      }),
+    );
+
+  it('joins a verb with the particle at the end of its clause, with no lookup', () => {
+    useTable();
+    expect(keys('de', 'Sie fängt morgen an.')).toEqual(['Sie', 'fängt:anfangen', 'morgen', 'an:anfangen']);
+    expect(lookupExact).not.toHaveBeenCalled();
+  });
+
+  it('the particle belongs to the nearest verb before it', () => {
+    useTable();
+    expect(keys('de', 'Er nahm das Buch und legte es weg.')).toEqual(['Er', 'nahm', 'das', 'Buch', 'und', 'legte:weglegen', 'es', 'weg:weglegen']);
+  });
+
+  it('a particle before "und" ends its clause; "ab und zu" is no particle', () => {
+    useTable();
+    expect(keys('de', 'Er kommt an und geht.')).toEqual(['Er', 'kommt:ankommen', 'an:ankommen', 'und', 'geht']);
+    expect(keys('de', 'Wir gehen dort ab und zu.')).toEqual(['Wir', 'gehen', 'dort', 'ab', 'und', 'zu']);
+  });
+
+  it('a plural verb printed as its infinitive, and not a participle', () => {
+    useTable();
+    expect(keys('de', 'Die sehen gut aus.')).toEqual(['Die', 'sehen:aussehen', 'gut', 'aus:aussehen']);
+    expect(keys('de', 'Es sah in die Jahre gekommen aus.')).toEqual(['Es', 'sah:aussehen', 'in', 'die', 'Jahre', 'gekommen', 'aus:aussehen']);
+  });
+
+  it('not a capitalised noun, nor a word that is first of all a word of its own', () => {
+    useTable();
+    expect(keys('de', 'Sie strahlt eine angenehme Ruhe aus.')).toEqual(['Sie', 'strahlt:ausstrahlen', 'eine', 'angenehme', 'Ruhe', 'aus:ausstrahlen']);
+    expect(keys('de', 'Er erklärt den Weg.')).toEqual(['Er', 'erklärt', 'den', 'Weg']);
+    expect(keys('de', 'Sie wartet weit aus.')).toEqual(['Sie', 'wartet', 'weit', 'aus']);
+  });
+
+  it('a preposition before a number is no particle ("fiel um 0,5 Prozent", "auf 219 und")', () => {
+    useTable();
+    expect(keys('de', 'Der Index fiel um 0,5 Prozent.')).toEqual(['Der', 'Index', 'fiel', 'um', 'Prozent']);
+    expect(keys('de', 'Ihre Zahl stieg auf 219 und sank.')).toEqual(['Ihre', 'Zahl', 'stieg', 'auf', 'und', 'sank']);
+  });
+
+  it('nothing when the table lacks the joined verb ("Er wartet auf" is not aufwarten)', () => {
+    useTable();
+    expect(keys('de', 'Er wartet auf.')).toEqual(['Er', 'wartet', 'auf']);
   });
 });
 

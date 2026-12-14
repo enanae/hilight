@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -82,9 +82,19 @@ jobs:
         run: node tools/speed-budget-webkit.mjs --compare /tmp/base.json /tmp/head.json
       # Ane, 13 Dec: the lag came right after an update. The base version keeps a reader's data, the site switches to
       # this change, the app is opened again: its first open, with its one-time work, against the budget.
-      - name: First open after an update, Chrome 4x slower, against the budget
+      # Three runs and their median, beside three of an update that changes no code (the base build again under a new
+      # service worker) on the same machine: one run swung from 2.1 to 4.3 s, and a slower machine measured 4.8-5.1 s
+      # with no app change at all (14 Dec). See --judge in tools/update-probe.mjs.
+      - name: First open after an update, Chrome 4x slower, against the budget and an update with no code change
         if: always()
-        run: node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --budget
+        run: |
+          cp -r /tmp/dist-base /tmp/dist-same
+          echo "// The same code, as a new version." >> /tmp/dist-same/sw.js
+          for run in 1 2 3; do
+            node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-same --out /tmp/same-$run.json
+            node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --out /tmp/update-$run.json
+          done
+          node tools/update-probe.mjs --judge /tmp/update-1.json /tmp/update-2.json /tmp/update-3.json --against /tmp/same-1.json /tmp/same-2.json /tmp/same-3.json
       - name: First open after an update, WebKit (reported)
         if: always()
         run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head
