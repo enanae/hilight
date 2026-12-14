@@ -130,3 +130,4 @@
 นอก	Preposition	outside
 เช่น	Preposition	such as, for example
 ประมาณ	Adverb	about, roughly
+ขอ	Verb	to ask for; may I, please let me (polite request)

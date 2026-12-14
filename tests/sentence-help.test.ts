@@ -54,6 +54,21 @@ describe('the sense that fits the sentence', () => {
     expect(grammarWordSense(senses(['Noun', 'dens (anatomy)'], ['Pronoun', 'it; that']), 'den')).toBe(1);
   });
 
+  it("reads a grammar word with HiLight's own definitions by them alone (round 8: Hindi का is \"of\", not \"made of\")", () => {
+    const ka: SenseLine[] = [
+      { partOfSpeech: 'Postposition', text: "of, 's (before a masculine word)", ownSense: true },
+      { partOfSpeech: 'Postposition', text: 'made of, consisting of' },
+    ];
+    expect(fittingSense(ka, { whole: 'a house made of stone', own: ['made'], to: 'en' })).toBe(0);
+    // Among its own lines the translation still chooses: Danish i "for" a time.
+    const i: SenseLine[] = [
+      { partOfSpeech: 'Preposition', text: 'in, inside', ownSense: true },
+      { partOfSpeech: 'Preposition', text: 'for (a time: i tre år)', ownSense: true },
+      { partOfSpeech: 'Preposition', text: 'during' },
+    ];
+    expect(fittingSense(i, { whole: 'He lived there for three years.', own: ['for'], to: 'en' })).toBe(1);
+  });
+
   it('counts a conjunction as a grammar sense: Arabic أَنْ in "I love to read" is "that", not the verb "to leave"', () => {
     const an = senses(['Verb', 'to leave, to forsake'], ['Conjunction', 'introduces a verb clause in place of the definite verbal noun']);
     expect(fittingSense(an, { whole: 'I love to read.', own: ['to'], to: 'en' })).toBe(1);

@@ -207,17 +207,23 @@ everyone	Pronoun	every person, all people
 everybody	Pronoun	every person, all people
 nobody	Pronoun	no person, no one
 whatever	Pronoun	anything at all that
-is	Verb	exists, equals (for he, she, it)
+is	Verb	links a thing to what it is or is like (it is long; she is a doctor)
+is	Verb	exists, is there
 is	Auxiliary	(helps another verb, as in is going)
-are	Verb	exist, equal (for we, you, they)
+are	Verb	links things to what they are or are like (they are long; we are friends)
+are	Verb	exist, are there
 are	Auxiliary	(helps another verb, as in are going)
-am	Verb	exist, equal (for I)
-was	Verb	existed, equalled (for I, he, she, it)
+am	Verb	links I to what I am or am like (I am tired; I am a doctor)
+was	Verb	linked a thing to what it was or was like (it was long; she was a doctor)
+was	Verb	existed, was there
 was	Auxiliary	(helps another verb, as in was going)
-were	Verb	existed, equalled (for we, you, they)
+were	Verb	linked things to what they were or were like (they were long; we were friends)
+were	Verb	existed, were there
 were	Auxiliary	(helps another verb, as in were going)
-be	Verb	exist, happen, equal
-been	Verb	existed (as in has been)
+be	Verb	links a thing to what it is or is like (be careful; be a doctor)
+be	Verb	exist, happen
+been	Verb	form of be after have (it has been long; we have been friends)
+been	Verb	existed, been there
 being	Verb	existing (as in is being)
 have	Verb	own, hold, possess
 have	Auxiliary	(helps form the past, as in have gone)

@@ -26,6 +26,8 @@ export interface Sense {
   expression?: true;
   /** A sense the language's analyser gave the word in this sentence (Token.gloss): it already fits the word's class there. */
   fromAnalyser?: true;
+  /** HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
+  ownSense?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -56,7 +58,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }) };
+  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }), ...(d.ownSense && { ownSense: true as const }) };
 };
 
 /**
@@ -114,12 +116,22 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
     else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();
-  return lettersLast(senses).filter((sense) => {
+  return ownSensesFirst(lettersLast(senses)).filter((sense) => {
     const key = sense.text.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+}
+
+/**
+ * The senses with HiLight's own short definitions of a grammar word first, before the analyser's gloss and before the
+ * meanings of its dictionary form: Italian "Il" is "the" (its own line), though its table makes it a form of lo, whose
+ * meanings came first ("it, this or that thing"); German meiner showed ich's "I" (round 8, 14 Dec 2026).
+ */
+function ownSensesFirst(senses: readonly Sense[]): Sense[] {
+  if (!senses.some((sense) => sense.ownSense)) return [...senses];
+  return [...senses.filter((sense) => sense.ownSense), ...senses.filter((sense) => !sense.ownSense)];
 }
 
 /** How many meanings of each part of a compound are listed. */
