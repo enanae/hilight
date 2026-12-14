@@ -13,7 +13,8 @@
  * The entries come from the Wiktextract export of English Wiktionary (https://kaikki.org), credited in
  * public/forms/NOTICE.txt. Kept: entries of two to four words, written in lower case (a name is not an expression),
  * with a definition that is not only a form of another entry. Words made of grammar words alone ("a la", "de la") are
- * left out: they are read word by word far more often than as the expression. So are compound nouns, verbs and
+ * left out: they are read word by word far more often than as the expression. A question word written as two of them
+ * ("por que", "o que", "por qué") is kept (see questionWord). So are compound nouns, verbs and
  * adjectives without a grammar word in them (see below).
  */
 import { createInterface } from 'node:readline';
