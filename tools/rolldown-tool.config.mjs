@@ -27,7 +27,8 @@ export default {
       // A text file the app imports as a string (`./usual/es.txt?raw`), as Vite gives it.
       name: 'raw-as-string',
       resolveId: (id, importer) => (id.endsWith('?raw') && importer ? `\0raw:${resolve(dirname(importer), id.slice(0, -4))}` : null),
-      load: (id) => (id.startsWith('\0raw:') ? `export default ${JSON.stringify(readFileSync(id.slice(5), 'utf8'))};` : null),
+      // As JavaScript: rolldown would otherwise read a .txt id as text and wrap the module itself in a string.
+      load: (id) => (id.startsWith('\0raw:') ? { code: `export default ${JSON.stringify(readFileSync(id.slice(5), 'utf8'))};`, moduleType: 'js' } : null),
     },
   ],
 };

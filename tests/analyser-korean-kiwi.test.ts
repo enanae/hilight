@@ -80,6 +80,13 @@ describe('kiwiTokens', () => {
     expect(words('나는', word(0, ['나', 'NP'], ['는', 'JX']))).toEqual([['나는', '나']]);
   });
 
+  it('saves a word under the longer headword the dictionary lists whole: 듯싶다, 크디크다, 캄캄하다', () => {
+    expect(words('듯싶은', word(0, ['듯', 'NNB'], ['싶', 'VX'], ['은', 'ETM']))).toEqual([['듯싶은', '듯싶다']]);
+    expect(words('크디큰', word(0, ['크', 'VA'], ['디', 'EC'], ['크', 'VA'], ['ᆫ', 'ETM']))).toEqual([['크디큰', '크디크다']]);
+    expect(words('캄캄한', word(0, ['캄캄', 'MAG'], ['하', 'XSA'], ['ᆫ', 'ETM']))).toEqual([['캄캄한', '캄캄하다']]);
+    expect(kiwiTokens('듯싶은', word(0, ['듯', 'NNB'], ['싶', 'VX'], ['은', 'ETM']))[0]?.wordClass).toBe('Verb');
+  });
+
   it('is not a word without a letter', () => {
     expect(words('60', word(0, ['60', 'SN']))).toEqual([]);
   });

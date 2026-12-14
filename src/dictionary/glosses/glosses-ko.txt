@@ -1,0 +1,195 @@
+가깝디가깝다	Adjective	to be very close, to be very near
+가늘디가늘다	Adjective	to be very thin, to be very slender	to be very weak, to be very soft
+가렵디가렵다	Adjective	to be very itchy
+가맣디가맣다	Adjective	to be very blackish
+가쁘디가쁘다	Adjective	to be very short of breath
+가없디가없다	Adjective	to be very infinite, to be very limitless, to be very boundless
+가엽디가엽다	Adjective	to be very pitiful
+가엾디가엾다	Adjective	to be very pitiful
+가하디가하다	Adjective	to be very right	to be very good in accordance with one's will
+같잖디같잖다	Adjective	to be very insignificant	to be very unseemly
+거세디거세다	Adjective	to be very rough
+거칠디거칠다	Adjective	to be very rough or coarse in texture	to be very rough or coarse in manner	to be very wild or desolate
+걸디걸다	Adjective	to be very rich, to be very fertile	to be very thick
+걸맞디걸맞다	Adjective	to be very suitable, suited
+검디검다	Adjective	to be very black
+검붉디검붉다	Adjective	to be very dark red, blackish-red
+겹디겹다	Adjective	to be very too much	to be very overwhelmed
+고되디고되다	Adjective	to be very hard, to be very tough, to be very arduous
+고르디고르다	Adjective	to be very even, equal	to be very regular, unfluctuating
+고프디고프다	Adjective	to be very hungry, empty, starved
+곤하디곤하다	Adjective	to be very tired	to be very fast asleep
+곱디곱다	Adjective	to be very soft to the touch	to be very innocently kind-hearted	to be very sheltered
+과하디과하다	Adjective	to be very excessive
+괜찮디괜찮다	Adjective	to be very nice, good, passable, OK, all right	to be very allowed to ...	to be very safe, secure
+괜하디괜하다	Adjective	to be very vain, to be very useless
+구리디구리다	Adjective	to be very foul-smelling, foul	to be very disgusting, nasty	to be very shady, suspicious
+굳세디굳세다	Adjective	to be very firm, to be very strong, to be very steadfast
+굵디굵다	Adjective	to be very thick
+굼뜨디굼뜨다	Adjective	to be very sluggish
+굽디굽다	Adjective	to be very bent, curved, crooked, humped, hunched
+궁하디궁하다	Adjective	to be very poor	to be very lacking in	to be very in difficulty
+궂디궂다	Adjective	to be very bad	to be very bad, upset
+그렇디그렇다	Adjective	to be very thus, in that way
+그르디그르다	Adjective	to be very improper, to be very wrong, to be very incorrect
+그립디그립다	Adjective	to be very dear, beloved	to be very longed for, to be very missed
+급하디급하다	Adjective	to be very in a hurry
+기쁘디기쁘다	Adjective	to be very happy, to be very glad
+길디길다	Adjective	to be very long
+길차디길차다	Adjective	to be very lush
+길하디길하다	Adjective	to be very auspicious
+깊디깊다	Adjective	to be very deep
+까맣디까맣다	Adjective	to be very pitch black
+나쁘디나쁘다	Adjective	to be very bad	to be very bad	to be very bad
+날래디날래다	Adjective	to be very swift, to be very sprightly
+낮디낮다	Adjective	to be very low
+너르디너르다	Adjective	to be very wide
+넓디넓다	Adjective	to be very wide, large, broad
+노랗디노랗다	Adjective	to be very yellow
+노르디노르다	Adjective	to be very yellow
+노엽디노엽다	Adjective	to be very enraged
+놀랍디놀랍다	Adjective	to be very surprising
+높디높다	Adjective	to be very high, to be very tall, to be very lofty	to be very high up, to be very high in social rank	to be very tall in height
+누렇디누렇다	Adjective	to be very murky yellow	to be very golden
+누르디누르다	Adjective	to be very golden yellow
+누리디누리다	Adjective	to be very foul-smelling, to smell/taste rancid
+느리디느리다	Adjective	to be very slow
+늦디늦다	Adjective	to be very late
+다르디다르다	Adjective	to be very different
+달디달다	Adjective	to be very sweet	to be very delicious
+당차디당차다	Adjective	to be very tough
+더럽디더럽다	Adjective	to be very dirty
+더하디더하다	Adjective	to be very more than
+덥디덥다	Adjective	to be very hot	to be very hot
+독하디독하다	Adjective	to be very noxious	to be very strong	to be very vicious
+두껍디두껍다	Adjective	to be very thick
+두렵디두렵다	Adjective	to be very fearful, to be very scared
+두텁디두텁다	Adjective	to be very thick	to be very strong	to be very big
+둔하디둔하다	Adjective	to be very dull, slow, inert, obtuse, dim-witted	to be very dull, slow, numb	to be very dull, blunt
+둥글디둥글다	Adjective	to be very round, circular
+드물디드물다	Adjective	to be very rare
+드세디드세다	Adjective	to be very wild
+듯하디듯하다	Adjective	to be very regarded as
+때늦디때늦다	Adjective	to be very late, belated
+뜨겁디뜨겁다	Adjective	to be very hot	to be very passionate
+뜨디뜨다	Adjective	to be very slow
+뜸하디뜸하다	Adjective	to be very rarely or seldom happening
+막되디막되다	Adjective	to be very ill-mannered, to be very crude
+만하디만하다	Adjective	to be very worthy of
+맑디맑다	Adjective	to be very clear, clean, fresh, pure, limpid, transparent	to be very clear, fine, sunny	to be very clear, cheerful
+맛나디맛나다	Adjective	to be very tasty, delicious
+맛없디맛없다	Adjective	to be very tasteless, not tasty	to be very unskillful
+맛있디맛있다	Adjective	to be very delicious	to be very attractive
+맞디맞다	Adjective	to be very correct, to be very so, to be very the case	to be very right, suitable
+멀디멀다	Adjective	to be very far
+멋없디멋없다	Adjective	to be very unrefined, unstylish, inelegant
+멋지디멋지다	Adjective	to be very cool, splendid
+모질디모질다	Adjective	to be very severe
+무겁디무겁다	Adjective	to be very heavy
+무디디무디다	Adjective	to be very dull, blunt	to be very slow-witted	to be very brusque, impolite
+무섭디무섭다	Adjective	to be very worried, scared or afraid of something	to be very worrisome or fearsome, frightening, scary
+묽디묽다	Adjective	to be very watery, washy, thin, dilute	to be very weak, feeble
+미쁘디미쁘다	Adjective	to be very reliable, trustworthy
+민하디민하다	Adjective	to be very stupid, foolish
+바르디바르다	Adjective	to be very straight, upright, erect	to be very right	to be very right, correct, honest, frank
+반갑디반갑다	Adjective	to be very glad, happy
+발갛디발갛다	Adjective	to be very red
+밝디밝다	Adjective	to be very bright, to be very brilliant	to be very light, to be very clear	to be very acute, to be very keen, to be very learned
+밭디밭다	Adjective	to be very very close or tight in space or time	to be very very short	to be very a picky eater
+배디배다	Adjective	to be very close together	to be very packed to the full
+벌겋디벌겋다	Adjective	to be very red
+보디보다	Adjective	to be very out of fear that , 봐서 )	to be very given that )
+복되디복되다	Adjective	to be very blessed
+볼메디볼메다	Adjective	to be very ruffled
+부르디부르다	Adjective	to be very full	to be very pregnant	to be very bulging, to be very swelling in the middle, to be very pot-bellied
+부시디부시다	Adjective	to be very glaring, to be very blinding, to be very dazzling
+붉디붉다	Adjective	to be very red
+빠르디빠르다	Adjective	to be very fast, quick, soon, early
+빨디빨다	Adjective	to be very pointed, to be very tapered, to be very hollow
+뽀얗디뽀얗다	Adjective	to be very very hazy, very indistinct.
+뿌옇디뿌옇다	Adjective	to be very very hazy, very indistinct.
+사납디사납다	Adjective	to be very harsh, to be very wild, to be very ferocious
+새롭디새롭다	Adjective	to be very new
+서럽디서럽다	Adjective	to be very sorrowful
+선하디선하다	Adjective	to be very vivid
+섧디섧다	Adjective	to be very sad, sorrowful
+성글디성글다	Adjective	to be very coarse	to be very sparse	to be very loose
+성하디성하다	Adjective	to be very vigorous
+세디세다	Adjective	to be very strong
+세차디세차다	Adjective	to be very vigorous
+속되디속되다	Adjective	to be very vulgar
+손쉽디손쉽다	Adjective	to be very easy
+수줍디수줍다	Adjective	to be very bashful, shy, coy
+쉽디쉽다	Adjective	to be very easy	to be very likely
+슬프디슬프다	Adjective	to be very sad
+시디시다	Adjective	to be very sour
+싫디싫다	Adjective	to be very disagreeable	to be very hateful
+심하디심하다	Adjective	to be very severe, to be very extreme
+싱겁디싱겁다	Adjective	to be very bland, not salty	to be very tiresome, tedious
+싶디싶다	Adjective	to be very desirous of, to want
+싸디싸다	Adjective	to be very cheap, to be very inexpensive	to be very deserving, to be very serving right	to be very expensive, costly
+싸하디싸하다	Adjective	to be very pungent, piquant, stinging	to be very heavy, cold, dreary
+쓰디쓰다	Adjective	to be very bitter
+아깝디아깝다	Adjective	to be very a pity	to be very a waste
+아리디아리다	Adjective	to be very stinging, burning, sore, smarting, aching
+아프디아프다	Adjective	to be very painful, to hurt
+안되디안되다	Adjective	to be very sorry, to feel regretful	to be very thin, to be very gaunt
+알맞디알맞다	Adjective	to be very just right
+알차디알차다	Adjective	to be very fully ripe	to be very substantial, meaningful
+야하디야하다	Adjective	to be very lewd, to be very NSFW	to be very erotic
+약하디약하다	Adjective	to be very weak
+얄궂디얄궂다	Adjective	to be very weird, strange, queer, eccentric, treacherous
+얕디얕다	Adjective	to be very shallow	to be very low
+어렵디어렵다	Adjective	to be very difficult, to be very hard	to be very difficult, to be very awkward, to be very particular	to be very poor, to be very suffering from poverty
+어리디어리다	Adjective	to be very young, to be very little, to be very a child	to be very naïve	to be very ignorant
+어질디어질다	Adjective	to be very benevolent
+억세디억세다	Adjective	to be very tough, strong, rough
+언짢디언짢다	Adjective	to be very unpleasant, disagreeable	to be very ill	to be very ill-omened
+연하디연하다	Adjective	to be very soft	to be very light	to be very thin, to be very dilute
+옅디옅다	Adjective	to be very shallow	to be very shallow, to be very superficial	to be very light, to be very pale
+예쁘디예쁘다	Adjective	to be very pretty, lovely, beautiful, comely	to be very adorable	to be very nice, good
+올곧디올곧다	Adjective	to be very straight	to be very right-minded
+옳디옳다	Adjective	to be very right, true, correct
+외디외다	Adjective	to be very placed in reverse and causing inconvenience to use	to be very twisted, disturbed, warped
+용하디용하다	Adjective	to be very skilled, to be very excellent	to be very accomplished or to have occurred despite difficulty or unlikely circumstances
+웃프디웃프다	Adjective	to be very funny but sad
+이르디이르다	Adjective	to be very early	to be very premature
+익디익다	Adjective	to be very skilled, to be very experienced	to be very familiar
+작디작다	Adjective	to be very small
+잘디잘다	Adjective	to be very fine, to be very small, to be very tiny
+장하디장하다	Adjective	to be very grand	to be very praiseworthy
+저렇디저렇다	Adjective	to be very like that
+저리디저리다	Adjective	to be very asleep
+적디적다	Adjective	to be very little, to be very few
+젊디젊다	Adjective	to be very young, to be very youthful
+정겹디정겹다	Adjective	to be very friendly and warm
+정답디정답다	Adjective	to be very warm and loving
+족하디족하다	Adjective	to be very enough
+졸리디졸리다	Adjective	to be very sleepy/drowsy
+좁디좁다	Adjective	to be very narrow
+좆같디좆같다	Adjective	to be very shitty, to suck, to be very miserable
+좋디좋다	Adjective	to be very good	to be very good	to be very good
+중하디중하다	Adjective	to be very important	to be very grave, to be very heavy	to be very serious, to be very grave
+즐겁디즐겁다	Adjective	to be very pleasant, to be very enjoyable
+지겹디지겹다	Adjective	to be very boring, tedious
+진하디진하다	Adjective	to be very thick, to be very strong, to be very concentrated	to be very dark, to be very deep, to be very heavy	to be very strong
+짓궂디짓궂다	Adjective	to be very annoying, harassing, ill-tempered, malicious, mischievous
+짜디짜다	Adjective	to be very salty, to be very saline	to be very stingy
+짠하디짠하다	Adjective	to be very bitterly regretful
+찡하디찡하다	Adjective	to be very touched, to be very emotional, to be very choked up
+차갑디차갑다	Adjective	to be very cold , icy, cold-hearted
+차디차다	Adjective	to be very cold to the touch
+착하디착하다	Adjective	to be very good-hearted, to be very kind, to be very nice	to be very good, to be very pleasing
+참되디참되다	Adjective	to be very real, to be very sincere, to be very truthful
+참하디참하다	Adjective	to be very modest and kind	to be very neat
+친하디친하다	Adjective	to be very close , familiar
+크디크다	Adjective	to be very big, large	to be very great	to be very loud
+파랗디파랗다	Adjective	to be very blue, pale	to be very green
+편찮디편찮다	Adjective	to be very ill, sick
+필롭디필롭다	Adjective	to be very uncomfortable, inconvenient
+해롭디해롭다	Adjective	to be very harmful
+해맑디해맑다	Adjective	to be very bright	to be very innocent, untainted
+흐리디흐리다	Adjective	to be very unclear, impure, turbid, muddy	to be very cloudy, overcast	to be very dull, unclear
+흔하디흔하다	Adjective	to be very frequent, to be very common	to be very commonplace, to be very ordinary
+흥겹디흥겹다	Adjective	to be very delightful
+희디희다	Adjective	to be very white	to be very grey
