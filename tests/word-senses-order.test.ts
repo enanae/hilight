@@ -101,4 +101,19 @@ describe("the word panel's meanings, in the dictionary's order", () => {
       expect(wordSenses(vino, undefined, [], 'vino').map((s) => s.text)).toEqual(['wine', 'to come']);
     });
   });
+
+  it("puts HiLight's own short definition of a grammar word first, before its dictionary form's (round 8: Italian Il is \"the\", not lo's \"it\")", () => {
+    const il: DictionaryEntry = {
+      word: 'il',
+      phonetic: '',
+      lemma: 'lo',
+      lemmaDefinitions: [{ partOfSpeech: 'Pronoun', text: 'it, this or that thing', of: 'lo' }],
+      definitions: [
+        { partOfSpeech: 'Article', text: 'the (before a masculine singular word)', ownSense: true },
+        { partOfSpeech: 'Article', text: 'masculine singular of lo', formOf: true, lemma: 'lo' },
+      ],
+    };
+    expect(wordSenses(il, undefined, [], 'lo').map((s) => s.text)).toEqual(['the (before a masculine singular word)', 'it, this or that thing']);
+  });
 });
+

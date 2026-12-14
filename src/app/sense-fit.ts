@@ -184,14 +184,20 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
 export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
   // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
   // Nor is an editor's note on the word's use, when its words happen to be the translation's.
-  const words = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
+  const usable = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
+  // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
+  // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
+  // time sense, English to "towards" (round 8, 14 Dec 2026).
+  const own = usable.filter((i) => senses[i]!.ownSense);
+  const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
   const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
-  return inClass && inClass.length > 0 ? inClass[0]! : -1;
+  if (inClass && inClass.length > 0) return inClass[0]!;
+  return own.length > 0 ? own[0]! : -1;
 }
 
 /**

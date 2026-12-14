@@ -910,7 +910,8 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;
   const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
   if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
-  const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
+  // HiLight's own short definition, first in the list, already is the grammar word's (round 8).
+  const grammar = picked === null && !senses[0]?.ownSense && grammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
   if (grammar >= 0) return { senses, here: grammar, chosen: true };
   // Only the reader's own pick says which sense is meant; the dictionary's first is a guess.
   return { senses, here: hereIndex(senses, picked), chosen: picked !== null };
