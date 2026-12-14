@@ -37,6 +37,7 @@
 -기 전에	before (doing)	-기 전에|전
 -은 후에	after (doing)	-ㄴ=다 후에|후|후로|후에야|후에는|다음에|다음|뒤에|뒤|뒤로|뒤에야|뒤에는|뒤였다
 -는 동안	while	-ㄴ=다 =동안
+-는 사이	while	-ㄴ=다 사이|사이에|사이에는|사이에도|사이로
 -으면 좋겠다	I wish, I hope	-면 =좋다
 -아 있다	be (done), be in a state of (doing)	@A =있다
 -지 못하다	cannot, fail to	-지|-지도|-지는|-진|-지가|-지조차 =못하다

@@ -138,6 +138,12 @@ describe('Korean patterns that look alike but say the opposite', () => {
     expect(found(['가는', '가다'], ['데', '데'])).toEqual(['-는 데']);
   });
 
+  it('reads 사이 after a verb as "while", and 사이 after a noun as itself', () => {
+    expect(found(['감탄하는', '감탄하다'], ['사이', '사이'])).toEqual(['-는 사이']);
+    expect(found(['자는', '자다'], ['사이에', '사이'])).toEqual(['-는 사이']);
+    expect(found(['친구', '친구'], ['사이', '사이'])).toEqual([]);
+  });
+
   it('reads 단 before 한 or 하나 as "just one, a single" (단 한마디 말도 … 없다)', () => {
     expect(found(['단', '단'], ['한마디', '한마디'], ['말도', '말'])).toEqual(['단 한마디']);
     expect(found(['단', '단'], ['한', '한'], ['번도', '번'])).toEqual(['단 한 …']);

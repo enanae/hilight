@@ -467,6 +467,8 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
         // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
         if (!/\p{L}/u.test(line.text)) continue;
+        // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined.
+        if (/^[^\s:]+\s*:$/u.test(line.text)) continue;
         // "Used other than figuratively or idiomatically: see ir, a." sends the reader to the words: not a definition.
         if (onlyPointsToWords(line.text)) continue;
         const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));

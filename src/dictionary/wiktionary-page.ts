@@ -27,6 +27,8 @@ const PARTS_OF_SPEECH = new Set([
   'Classifier',
   'Counter',
   'Adnominal',
+  // Korean sound and manner words (살금살금 "stealthily"), which Wiktionary heads Ideophone.
+  'Ideophone',
   'Kanji',
   'Definitions',
 ]);

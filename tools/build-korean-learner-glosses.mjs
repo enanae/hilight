@@ -31,7 +31,7 @@ export function* learnerEntries(folder) {
   for (const file of readdirSync(folder).filter((name) => name.endsWith('.xml'))) {
     const text = readFileSync(join(folder, file), 'utf8');
     for (const block of text.split('<LexicalEntry').slice(1)) {
-      const head = block.split('<Sense')[0];
+      const head = block.split('<Sense ')[0];
       const word = /<Lemma>\s*<feat att="writtenForm" val="([^"]*)"/u.exec(head)?.[1];
       if (!word) continue;
       const unit = /att="lexicalUnit" val="([^"]*)"/u.exec(head)?.[1];
@@ -39,10 +39,12 @@ export function* learnerEntries(folder) {
       const homonym = Number(/att="homonym_number" val="([^"]*)"/u.exec(head)?.[1] ?? 0);
       const level = /att="vocabularyLevel" val="([^"]*)"/u.exec(head)?.[1] ?? '없음';
       const origin = /att="origin" val="([^"]*)"/u.exec(head)?.[1] ?? null;
-      const senses = block.split('<Sense').slice(1).map((sense) => {
+      const senses = block.split('<Sense ').slice(1).map((sense) => {
         const english = sense.split('<Equivalent').slice(1).find((part) => /att="language" val="영어"/u.test(part));
         if (!english) return null;
-        return { lemma: decode(/att="lemma" val="([^"]*)"/u.exec(english)?.[1] ?? ''), definition: decode(/att="definition" val="([^"]*)"/u.exec(english)?.[1] ?? '') };
+        // The short examples ("벌을 주다."), which show the words a sense goes with.
+        const phrases = [...sense.matchAll(/<SenseExample>\s*<feat att="type" val="구" \/>\s*<feat att="example" val="([^"]*)"/gu)].map((match) => decode(match[1]));
+        return { lemma: decode(/att="lemma" val="([^"]*)"/u.exec(english)?.[1] ?? ''), definition: decode(/att="definition" val="([^"]*)"/u.exec(english)?.[1] ?? ''), phrases };
       });
       yield { word, unit, partOfSpeech, homonym, level, origin, senses: senses.filter((sense) => sense && (sense.lemma || sense.definition)) };
     }

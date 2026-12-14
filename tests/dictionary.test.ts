@@ -508,6 +508,13 @@ describe('wiktionary page parsing', () => {
     expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(5);
   });
 
+  it('reads a Korean Ideophone (살금살금 "stealthily"), and leaves out a Hanja row with nothing after its colon', () => {
+    const html = `${heading(4, 'Ideophone')}<ol><li>secretly; stealthily</li></ol>`;
+    expect(entryFrom(sectionsFromPageHtml(textAnswer(html)), '살금살금', undefined, 'ko')?.definitions).toEqual([{ partOfSpeech: 'Ideophone', text: 'secretly; stealthily', group: 0 }]);
+    const syllable = entryFrom([{ partOfSpeech: 'Syllable', definitions: ['伐: to attack', '閥:', '筏: '] }], '벌', undefined, 'ko');
+    expect(syllable?.definitions.map((d) => d.text)).toEqual(['伐: to attack']);
+  });
+
   it('reads nothing from an error answer', () => {
     expect(sectionsFromPageHtml(MISSING_PAGE)).toEqual([]);
     expect(sectionsFromPageHtml('nonsense')).toEqual([]);
