@@ -110,3 +110,45 @@ export async function spanishWordsStayPutWhileStepping(ctx) {
   await page.settled({ atLeast: 500 });
   await stepAndWatch(page);
 }
+
+/**
+ * The line that fills while a chapter's words are marked shows while a book opens, not again and again while the
+ * reader reads (Ane, 14 Dec 2026: "flashing thing at the top saying marking words going off every few seconds").
+ */
+export async function koreanMarkingLineDoesNotComeBackWhileReading(ctx) {
+  const page = await ctx.newPage({ width: 393, height: 852, motion: true });
+  page.answerOutside(anEntryForEveryWord('ko'));
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(KOREAN, { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.settled({ atLeast: 800 });
+  await page.evaluate(() => {
+    window.__markingShown = 0;
+    let shown = false;
+    const look = () => {
+      const now = document.querySelector('.hl-marking') !== null;
+      if (now && !shown) window.__markingShown++;
+      shown = now;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  // Reading: a few screens down, a word tapped and a few steps with Next word, then a pause.
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 500));
+    await sleep(700);
+  }
+  const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  for (let i = 0; i < 5; i++) {
+    await sleep(800);
+    await page.clickButton('Next word', { partial: true });
+  }
+  await sleep(4000);
+  const shown = await page.evaluate(() => window.__markingShown);
+  assert.ok(shown <= 1, `the marking line came back ${shown} times while reading`);
+}
