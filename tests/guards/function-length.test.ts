@@ -14,7 +14,7 @@ const MAX_LINES = 300;
 const LIMITS: Readonly<Record<string, number>> = {
   'src/reader/reader.ts createReader': 1676,
   'src/app/components/VocabPanel.tsx VocabPanel': 1115,
-  'src/app/components/PracticeView.tsx PracticeView': 975,
+  'src/app/components/PracticeView.tsx PracticeView': 836,
   'src/app/components/DefinitionPopup.tsx DefinitionPopup': 764,
   'src/vocab/vocabulary.ts createVocabulary': 539,
   'src/reader/gestures.ts listenForWordGestures': 357,
