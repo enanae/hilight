@@ -9,6 +9,8 @@
 أسطوانة مشروخة	broken record
 أضعف الإيمان	the least one can do to support a cause
 أفرادا وجماعات	individually and collectively
+أقل من	less than
+أكثر من	more than
 أكرم من حاتم	extremely generous
 أكل الدهر عليه وشرب	To be worn out, aged, or rendered obsolete by the passage of time.
 ألا إن	truly, verily, surely
@@ -25,6 +27,8 @@
 إلى الخلف	aback; behind
 إلى اللقاء	^ goodbye, see you later
 إلى الوراء	aback
+إلى جانب	alongside; besides
+إلى حد ما	to some extent
 إن شاء الرب وعشنا	^ God willing
 إن شاء الله	^ God willing; inshallah, if it is God’s will (literally, “if God has willed [it]”)
 ابغ حجك وخف عقيمه	A mnemonic phrase to help remember the moon letters: ء, ب
@@ -48,9 +52,16 @@
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بإذن الله	"If God permits", "by God's leave"; God willing.
 باسم الله	in the name of God
+بالإضافة إلى	in addition to
+بالرغم من	despite; in spite of
+بالنسبة إلى	as for; regarding
 بسم الله	bismillah, in the name of God
 بسم الله الرحمن الرحيم	"In the name of God, the Most Merciful, the Most Compassionate"; basmala; ﷽
 بشق الأنفس	by grinding out
+بشكل خاص	in particular; especially
+بشكل عام	in general
+بعد أن	after (doing)
+بعد ذلك	after that; then
 بغير علم	without knowledge
 بكرة وأصيلا	morning and evening
 بكرة وعشيا	morning and afternoon
@@ -81,6 +92,7 @@
 حاضرا وماضيا	then and now, now and in the past
 حاضرا ومستقبلا	now and in the future, at present and in the future, presently and in the future
 حبذا لو	^ how great would it be..
+حتى الآن	so far; until now
 حرفا بحرف	word for word; literally
 حضورا وغيابا	in presence and absence
 حقا وصدقا	truly and honestly
@@ -96,6 +108,7 @@
 رش السكر على الموت	to gild the pill
 رش الملح على الجرح	to rub salt in the wound
 رضي الله عنه	A honorific used to honour companions of Muhammad.
+رغم أن	although
 سبحان الله	^ glory be to God; Lord be praised; an expression of surprise, wow!
 سرا وجهارا	secretly and openly
 سرا وعلنا	secretly and openly
@@ -134,18 +147,22 @@
 على إثر	following on, immediately after
 على الأرجح	most likely
 على الأقل	at least
+على الرغم من	despite; in spite of
 على الشيوع	in common, possessed jointly
 على الموعد	on time
 على بينة	certain, sure (+مِنْ (min) of)
 على حدة	alone; separately
+على حساب	at the expense of
 على حسب	according to
 على خير ما يرام	it couldn't be better
+على سبيل المثال	for example
 على غرار	similar to, in the manner of, akin to, on a par with
 على مرأى ومسمع	in full view of
 على وشك	almost, nearly; about to, almost
 عليه السلام	peace be upon him; a eulogy used after mentioning the names of holy persons
 عليه الصلاة والسلام	blessings and peace be upon him; a eulogy used after mentioning the names of holy persons
 عليها السلام	peace be upon her; a eulogy used after mentioning certain venerated women (see below)
+عن طريق	by way of; through
 عندي سؤال	I have a question
 عيد فصح سعيد	Happy Easter
 عيد مبارك	eid mubarak
@@ -161,14 +178,22 @@
 فلسطين حرة	free Palestine
 في أثر	following on, immediately after
 في إثر	following on, immediately after
+في إطار	within the framework of; as part of
 في البين	in the meantime, meanwhile
+في الوقت الذي	while; at the time when
+في الوقت نفسه	at the same time
+في حين	while; whereas
 في شك	in doubt
+في ظل	under; in the light of
 في غير حينه	unseasonably, untimely
 في نهاية المطاف	finally, in the end, at the end of the day
 في وضح النهار	in broad daylight
 فيما بعد	in the following; later, in the future
 فيما قبل	in the past, previously, earlier
 فيما لو	in the unlikely case/even that, had it been case that
+فيما يتعلق	regarding; as for
+قبل أن	before (doing)
+قبل ذلك	before that
 قديما وحديثا	in the past and presently
 قلبا وعملا	in heart and deed
 قلبا وقالبا	body and soul, inside and outside, in both appearance and inner nature
@@ -185,7 +210,7 @@
 كل من هب ودب	Tom, Dick and Harry, everybody, everyone, anybody, anyone, any random person
 كلا إن	^ no way indeed... !
 كم الساعة	what time is it?
-كما أن	just like, just as, also, even then, besides, furthermore, moreover
+كما أن	moreover; just as
 كما تدين تدان	As you sow, so shall you reap.
 كما لو أن	as though, as if
 كما وكيفا	quantitatively and qualitatively
@@ -193,6 +218,7 @@
 كيف حالك	how are you? (when addressing a male)
 لا بأس	it is not a problem, it is all right, it can't hurt; a rather large, quite a few
 لا بد	It is necessary; must, inevitably
+لا تزال	still (is, does)
 لا جرم	certainly, surely, no doubt, undoubtedly
 لا حبذا لو	^ how bad would it be..
 لا سمح الله	^ God forbid
@@ -200,13 +226,14 @@
 لا فض فوك	How well you've spoken!, well said
 لا محالة	absolutely, inevitably, by all means, most certainly
 لا يبقي ولا يذر	to destroy everything
-لا يزال	still (up to this time)
+لا يزال	still (is, does)
 لدي سؤال	I have a question
 لعب على الحبلين	to play a double game (to be two-faced or to engage in double-dealing)
 لعل وعسى	hopefully
 لفظا ومعنى	in wording in meaning, in letter and spirit
 للحيطان آذان وللشوارع ألسنة	walls have ears
 لله في خلقه شؤون	God works in mysterious ways
+لم يعد	no longer
 له كل المجد	all glory be to him; an expression of praise commonly used after mentioning Christ
 ليت شعري	I wish I knew
 ليس غير	only, just, nothing besides that, nothing more, nothing else, merely
@@ -214,6 +241,7 @@
 ليلا ونهارا	day and night
 ليلة سعيدة وأحلام لذيذة	^ sweet dreams!
 ما اسمك	what is your name?
+ما زال	still (is, does)
 ما شاء الله	mashallah:
 ما غير	only, just, nothing besides that, nothing more, nothing else, merely
 ما قبل التاريخ	prehistoric
@@ -224,6 +252,7 @@
 مساء النور	^ good evening, answer to مَسَاء الخَيْر (masāʔ al-ḵayr)
 مساك الله بالخير	^ good evening
 مع السلامة	^ goodbye, farewell
+مع ذلك	even so; nevertheless
 معاذ الله	God forbid
 من أجل	for the sake of, on account of, because of
 من الآن فصاعدا	henceforth, from now on, hereafter
@@ -233,13 +262,16 @@
 من بعد	from a distance
 من جديد	again, another time
 من جراء	as a result of, because of
+من جهة أخرى	on the other hand
 من حيث	from where, whence, wherefrom; as for, concerning, regarding
 من خلاف	on opposite (sides)
+من خلال	through; by means of
 من دون	without
 من سابع المستحيلات	next to impossible
 من غير	without
 من فضلك	please (“interjection to make commands polite”)
-من قبل	before, previously
+من قبل	by (whoever does it); before, previously
+منذ ذلك الحين	since then
 نطقا وكتابة	in pronunciation and writing
 نظريا وعمليا	theoretically and practically, in theory and in practice
 نكص على عقبيه	synonym of اِنْقَلَبَ عَلَى عَقِبَيْهِ (inqalaba ʕalā ʕaqibayhi)

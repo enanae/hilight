@@ -1,0 +1,41 @@
+# Arabic: HiLight's own expressions, written 14 Dec 2026 for the app (tools/build-expressions.mjs). English
+# Wiktionary lacks most of the connectives of two or three words that Arabic prose is full of (من خلال, في حين,
+# على الرغم من), so few Arabic words were ever found inside an expression. The definitions are HiLight's own,
+# checked against Wiktionary's entries for each word (CC BY-SA). Where Wiktionary has the expression, the
+# definition here replaces its first one: من قبل is mostly "by" (whoever does it) in news text.
+# expression<TAB>definition. Written without vowel marks, as the page is matched.
+من خلال	through; by means of
+في حين	while; whereas
+على الرغم من	despite; in spite of
+بالرغم من	despite; in spite of
+رغم أن	although
+بالإضافة إلى	in addition to
+إلى جانب	alongside; besides
+عن طريق	by way of; through
+في إطار	within the framework of; as part of
+بعد أن	after (doing)
+قبل أن	before (doing)
+حتى الآن	so far; until now
+منذ ذلك الحين	since then
+في الوقت نفسه	at the same time
+في الوقت الذي	while; at the time when
+على سبيل المثال	for example
+بشكل عام	in general
+بشكل خاص	in particular; especially
+من جهة أخرى	on the other hand
+إلى حد ما	to some extent
+فيما يتعلق	regarding; as for
+بالنسبة إلى	as for; regarding
+ما زال	still (is, does)
+لا يزال	still (is, does)
+لا تزال	still (is, does)
+لم يعد	no longer
+أكثر من	more than
+أقل من	less than
+بعد ذلك	after that; then
+قبل ذلك	before that
+مع ذلك	even so; nevertheless
+كما أن	moreover; just as
+في ظل	under; in the light of
+على حساب	at the expense of
+من قبل	by (whoever does it); before, previously

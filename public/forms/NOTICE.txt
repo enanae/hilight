@@ -161,7 +161,8 @@ fi, tr, hi, vi, ar, th and en)
    https://creativecommons.org/licenses/by-sa/4.0/. Changes: only expressions in lower case with a definition of their
    own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
    is shortened to its first definition (tools/build-expressions.mjs). Thai expressions are written with spaces between
-   their words, as HiLight parts a Thai page (tools/thai-expression-words.ts). For English, about 540 expressions were
+   their words, as HiLight parts a Thai page (tools/thai-expression-words.ts). About 35 Arabic connectives that
+   Wiktionary lacks (من خلال, في حين) were written for HiLight (tools/expressions-own-ar.txt). For English, about 540 expressions were
    read in real text and some given a plainer first definition (tools/expression-usage-en.json), and those made only
    of very common words (the first 2,000 of the wordfreq list) are found only where they stand alone. For Norwegian Bokmål, short expressions given as
    a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has

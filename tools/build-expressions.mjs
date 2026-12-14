@@ -18,7 +18,7 @@
  * adjectives without a grammar word in them (see below).
  */
 import { createInterface } from 'node:readline';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { ALONE, shownExpression, withUsage } from './expression-usage.mjs';
 
 const language = process.argv[2];
@@ -285,6 +285,14 @@ for (const expression of contentWords) found.delete(expression);
 for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) found.set(expression, definition);
+/** A language's own file of expressions written for HiLight (tools/expressions-own-<lang>.txt), where it has one. */
+const ownFile = `tools/expressions-own-${language}.txt`;
+if (existsSync(ownFile)) {
+  for (const line of readFileSync(ownFile, 'utf8').split('\n')) {
+    const [expression, definition] = line.split('\t');
+    if (expression && definition && !expression.startsWith('#')) found.set(expression.trim(), definition.trim());
+  }
+}
 /**
  * A spelling that Wiktionary gives only as a form of another ("के मुताबिक: nuqtaless form of के मुताबिक़", "trầu quơ:
  * Bình Định form of trời ơi") takes that one's definition, where the list has it; otherwise it is left out (14 Dec).
