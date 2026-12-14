@@ -147,6 +147,12 @@ describe('kiwiTokens', () => {
     expect(verb.hanja).toBeUndefined();
   });
 
+  it('saves 아니라, 아니고, 아닌 and 아니었다 under 아니다', () => {
+    expect(words('아니라', word(0, ['아니', 'VCN'], ['라', 'EC']))).toEqual([['아니라', '아니다']]);
+    expect(words('아닌', contracted('아닌', ['아니', 'VCN'], ['ᆫ', 'ETM']))).toEqual([['아닌', '아니다']]);
+    expect(kiwiTokens('아니고', word(0, ['아니', 'VCN'], ['고', 'EC'])).find((t) => t.isWord)?.endings).toEqual(['고/EC']);
+  });
+
   it('is not a word without a letter', () => {
     expect(words('60', word(0, ['60', 'SN']))).toEqual([]);
   });

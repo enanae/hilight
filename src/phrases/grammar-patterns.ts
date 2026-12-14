@@ -23,6 +23,8 @@
  *   is "a dog then ran"). All of a step's shapes are of this kind, or none.
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
  *   run across a comma unless written "…,4". "…4?" may also be no word at all.
+ * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
+ *   要……了 "about to" ends its clause (要下雨了。), while 要杀了她 "wants to kill her" and 要来了这个 do not.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
  * with the pronouns it may take ("@INF").
@@ -50,7 +52,10 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 };
 
 /** One step of a pattern; see above. */
-export type PatternStep = { kind: 'words'; shapes: readonly Shape[]; optional: boolean } | { kind: 'gap'; least: number; most: number; acrossCommas: boolean };
+export type PatternStep =
+  | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
+  | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
+  | { kind: 'clause-end' };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
@@ -142,13 +147,14 @@ export function parsePatterns(text: string): GrammarPattern[] {
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
-    if (parsed.some((step) => step.kind === 'gap' || step.shapes.some((shape) => shape.kind === 'end'))) patterns.push({ shown, definition, steps: parsed });
+    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end')))) patterns.push({ shown, definition, steps: parsed });
     else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
 }
 
 function parseStep(written: string): PatternStep {
+  if (written === '$') return { kind: 'clause-end' };
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
@@ -174,6 +180,7 @@ function parseShape(written: string): Shape {
 export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
+    if (step.kind === 'clause-end') return [];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
     if (first.kind === 'not') return ['…'];
@@ -232,6 +239,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
   const joined = (where: number) => i === 0 || !/\S/u.test(words[where]!.before) || (afterCommas && gapMayFollow(words[where]!.before, true));
+  if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);

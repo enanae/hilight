@@ -28,7 +28,6 @@ const GLOSSES: Record<string, string> = {
   '더/EP': 'I saw back then',
   // The copula: "to be".
   '이/VCP': 'is',
-  '아니/VCN': 'is not',
   // Endings that close a sentence: how polite it is, or whether it asks.
   '습니다/EF': 'formal polite',
   'ᆸ니다/EF': 'formal polite',
@@ -379,7 +378,8 @@ export function endingMeaning(form: string, tag: string): string | undefined {
 
 /** The tags of the grammar a word's dictionary word is followed by: endings, particles and the copula. */
 export function isEndingTag(tag: string): boolean {
-  return tag.startsWith('E') || tag.startsWith('J') || tag === 'VCP' || tag === 'VCN';
+  // 아니 (VCN) is not among them: 아니다 "not to be" is a word of its own, written apart (사람이 아니라).
+  return tag.startsWith('E') || tag.startsWith('J') || tag === 'VCP';
 }
 
 /**
@@ -410,7 +410,7 @@ export function shownEndings(endings: string | undefined): EndingPart[] | null {
       parts.push({ text: `${shownForm(form)} ${next.form}${will ? '이다' : ''}`, meaning: will ? 'will; is going to' : (boundNounGloss(next.form, true) ?? null) });
       i += will ? 2 : 1;
     } else if (!(form === '다' && tag === 'EF')) {
-      parts.push({ text: tag === 'VCP' || tag === 'VCN' ? form : shownForm(form), meaning: endingMeaning(form, tag) ?? null });
+      parts.push({ text: tag === 'VCP' ? form : shownForm(form), meaning: endingMeaning(form, tag) ?? null });
     }
   }
   return parts.length > 0 ? parts : null;
