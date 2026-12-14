@@ -7,6 +7,7 @@
 import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { turkishVerb } from './turkish-verbs';
 import { grammarLists } from '../text/grammar-lists';
 
 const tables = new Map<string, FormTable>();
@@ -185,7 +186,10 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
   }
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
-  return verbs ? { self: key, candidates: verbs, pronouns: true } : null;
+  if (verbs) return { self: key, candidates: verbs, pronouns: true };
+  // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
+  const verb = primary(language) === 'tr' ? turkishVerb(key, (infinitive) => table.candidates(infinitive)?.length === 0) : null;
+  return verb ? { self: key, candidates: [verb] } : null;
 }
 
 /**
