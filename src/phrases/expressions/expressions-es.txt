@@ -1168,7 +1168,7 @@ dar buena cuenta de	to make short work of; to polish off (especially food); to c
 dar con sus huesos	to end up, wind up (go to somewhere, especially somewhere not desired)
 dar cuenta de	to finish off
 dar de alta	to discharge (to release a patient from the hospital)
-dar de baja	to unregister, to unsubscribe; to expel
+dar de baja	to expel
 dar de comer	to feed
 dar de espuela	To spur; to gig
 dar de sí	to stretch; to contribute
@@ -1244,7 +1244,7 @@ darle a la lengua	to jabber away; to prattle
 darle a la zambomba	to jerk off, spank the monkey (of males, masturbate)
 darle en la nariz	to tell (have a suspicion)
 darle para el pelo	to rip to shreds; to wipe the floor (with) (a person)
-darse a conocer	to make a name for oneself
+darse a conocer	to make oneself known; to be made known, to be publicized
 darse a entender	to make oneself understood
 darse cita	to join up; gather; meet up
 darse color	to notice, to realize, to figure out, to pick up on
@@ -1262,6 +1262,7 @@ darse el lote	to make out; do it
 darse la gran vida	to have a whale of a time, have the time of one's life
 darse la mano	to shake hands; to go hand in hand
 darse pisto	to show off
+darse por sentado	to take for granted, to assume
 darse por vencido	to give up, quit, admit defeat
 darse postín	to show off
 darse prisa	to hurry, to hurry up, to get a move on, to be quick, to make haste (to speed up the rate)
@@ -3120,6 +3121,7 @@ partir el lomo	to bust one's chops (to work hard)
 partir la diferencia	to split the difference
 partir la pana	to make it; to be successful
 partirse de risa	to laugh one's head off
+partirse el lomo	to bust one's chops (to work hard)
 partirse los codos	to slog one's guts out; to work one's ass off
 pasa palabra	Said when one can't or doesn't want to answer a question.
 pasado de moda	old-fashioned
@@ -3587,6 +3589,7 @@ sacar la vuelta	to cuckold; to slack off
 sacar lo mejor de	to make the best of; to bring out the best of / in
 sacarse de adentro	get off one's chest
 sacarse de encima	to shake loose, get rid of
+sacarse de la manga	to make up, to come up with
 sacarse el clavo	to scratch an itch
 sacarse el sombrero	synonym of quitarse el sombrero
 sacudir de encima	to shake off
@@ -3618,6 +3621,7 @@ saltarse a la torera	to flout; ignore (a rule or duty)
 salvar la cara	to save face
 salvar las apariencias	to keep up appearances
 salvar los muebles	to pull out of the fire
+salvarse los muebles	to pull out of the fire
 sano y salvo	safe and sound
 santo cielo	good heavens
 sea como fuere	whatever the case may be

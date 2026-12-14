@@ -25,7 +25,8 @@ from collections import defaultdict
 
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 SKIP = {'table-tags', 'inflection-template', 'class', 'romanization', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard',
-        'misspelling', 'dialectal', 'canonical', 'poetic', 'literary', 'abbreviation', 'error-unrecognized-form'}
+        'misspelling', 'dialectal', 'canonical', 'poetic', 'literary', 'abbreviation', 'error-unrecognized-form',
+        'multiword-construction'}
 # Letters only: forms with an apostrophe, a hyphen or a space ("dell'", "dar-se", "ha fatto") are not one printed word.
 WORD = re.compile(r'^[^\W\d_]+$')
 # Words some exports put in a form's place (a table's label).

@@ -134,6 +134,21 @@ function elisionFor(locale: string): RegExp | null {
 }
 
 /**
+ * A printed word with its elided article or pronoun split off ("l'origine": l', origine; "s'est": s', est), as the page
+ * splits it; any other word alone. The apostrophe is written ' in the parts.
+ */
+export function elidedParts(word: string, locale: string): string[] {
+  const found = elisionFor(locale)?.exec(word);
+  return found?.[1] && found[2] ? [found[1].replace('’', "'"), found[2]] : [word];
+}
+
+/** The elided article or pronoun a gap between two words ends in (" l’" before "origine"), or null. */
+export function elidedAtEnd(gap: string, locale: string): string | null {
+  const found = elisionFor(locale)?.exec(`${gap.trimStart()}x`);
+  return found?.[1] && found[2] === 'x' ? found[1].replace('’', "'") : null;
+}
+
+/**
  * Split text into words and the gaps between them (spaces, punctuation),
  * with the language's analyser when one is registered, then apply the
  * reader's corrections for the language (see corrections.ts), then save a

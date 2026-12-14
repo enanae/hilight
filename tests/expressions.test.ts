@@ -214,3 +214,22 @@ describe('another form of an expression\'s first word', () => {
   });
 });
 
+
+describe('a French expression on the page', () => {
+  // 14 Dec: the page splits "l'origine" and "vis-à-vis", so "à l'origine" and "vis-à-vis de" were never found.
+  const fr = parseExpressions("à l'origine\tat first\nvis-à-vis de\ttowards\nest-ce que\tis it that\nse rendre compte\tto realise\n");
+  const formOf = (word: string) => ({ rendu: 'rendre', rend: 'rendre' })[word] ?? word;
+
+  it('is found with its elided article and its hyphens, as printed', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('fr');
+    expect(expressionAt(['à', "l'origine", 'du', 'projet'], 1, 'fr', fr, formOf)).toMatchObject({ text: "à l'origine", printed: "à l'origine" });
+    expect(expressionAt(['vis', '-à', '-vis', 'de', 'lui'], 0, 'fr', fr, formOf)).toMatchObject({ text: 'vis-à-vis de', printed: 'vis-à-vis de' });
+    expect(expressionAt(["c'est", 'ce', 'que'], 1, 'fr', fr, formOf)).toBeNull();
+  });
+
+  it('is a reflexive verb with its pronoun apart, as French writes it', () => {
+    expect(expressionAt(['il', "s'est", 'rendu', 'compte'], 2, 'fr', fr, formOf)).toMatchObject({ text: 'se rendre compte', printed: "s'est rendu compte" });
+    expect(expressionAt(['il', 'rend', 'compte'], 1, 'fr', fr, formOf)).toBeNull();
+  });
+});
