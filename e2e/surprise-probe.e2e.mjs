@@ -98,6 +98,7 @@ function tasks(phone) {
 
   task('Go to a chapter from Contents', [], async (s, page) => {
     await openPlace(page, 'Contents', '#toc-panel.open');
+    await s.wayBack('Contents');
     const name = await page.evaluate(() => {
       const links = [...document.querySelectorAll('#toc-panel .toc-name')].map((e) => e.textContent.trim());
       return links[Math.min(12, links.length - 1)];
@@ -111,6 +112,7 @@ function tasks(phone) {
   task('Make the text larger, then smaller', [/size|font/], async (s, page) => {
     const before = await s.place();
     await openPlace(page, 'Text', '#text-sheet.open');
+    await s.wayBack('the Text sheet');
     await s.press({ name: 'Larger text', within: '#text-sheet' });
     await s.press({ name: 'Larger text', within: '#text-sheet' });
     await s.placeSince(before, 'larger text');
@@ -186,6 +188,7 @@ function tasks(phone) {
   task('Open a word page in Vocabulary, switch tabs, set a level', ['words'], async (s, page) => {
     await openPlace(page, 'Vocabulary', '#vocab-panel.open');
     await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list' });
+    await s.wayBack('Vocabulary');
     const row = await page.evaluate(() => {
       const rows = [...document.querySelectorAll('#vocab-panel .vb-row .vb-row-btn')].filter((r) => {
         const b = r.getBoundingClientRect();
