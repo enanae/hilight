@@ -270,7 +270,7 @@ Book content is untrusted: chapters go through [DOMPurify](https://github.com/cu
 
 ```bash
 npm install
-npm run language-packs  # Kiwi's Korean model and Sudachi's Japanese dictionary (about 170 MB, from PyPI), not in git; npm test and npm run e2e fetch them when missing
+npm run language-packs  # Kiwi's Korean model and Sudachi's Japanese dictionary (about 120 MB, from PyPI), not in git; npm test and npm run e2e fetch them when missing
 npm run dev          # dev server at http://localhost:5173/hilight/
 npm test             # all tests once (Vitest)
 npm run test:watch   # tests again on each change

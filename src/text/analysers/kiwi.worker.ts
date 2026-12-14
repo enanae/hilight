@@ -11,6 +11,7 @@
  * { type: 'analysed', id, results }, the morphemes of each text in order.
  */
 import { KiwiBuilder } from 'kiwi-nlp';
+import list from './kiwi-files.json';
 import type { KiwiMorpheme } from './korean-kiwi';
 import type { AnalyseRequest, WorkerReply } from './prepared';
 
@@ -35,7 +36,7 @@ async function build(wasm: ArrayBuffer, files: Record<string, ArrayBuffer>): Pro
   const address = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
   try {
     const builder = await KiwiBuilder.create(address);
-    kiwi = (await builder.build({ modelFiles: handedOnce(files), modelType: 'cong', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiInstance;
+    kiwi = (await builder.build({ modelFiles: handedOnce(files), modelType: list.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiInstance;
   } finally {
     URL.revokeObjectURL(address);
   }
