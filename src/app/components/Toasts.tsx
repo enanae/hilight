@@ -47,6 +47,15 @@ const PINNED_FOOTERS =
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
+/** Whether a footer that scrolls with the book (Go on to … under a chapter's end) is in the window. */
+function bookFooterOnScreen(): boolean {
+  for (const host of document.querySelectorAll('[data-chapter-rows]')) {
+    const box = host.shadowRoot?.querySelector(PINNED_IN_BOOK)?.getBoundingClientRect();
+    if (box && box.bottom > 0 && box.top < window.innerHeight) return true;
+  }
+  return false;
+}
+
 /** Every element the toasts keep above, in the page and in the book. */
 function pinnedFooters(): Element[] {
   const found = [...document.querySelectorAll(PINNED_FOOTERS)];
@@ -232,8 +241,19 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     // a message already there when it opened lay over its bottom band (R22 mats-1: over Settings' tabs).
     const again = requestAnimationFrame(place);
     window.addEventListener('resize', place);
-    // Go on to … scrolls with the page: the toasts are placed again as it comes up under them.
-    document.addEventListener('scroll', place, { capture: true, passive: true });
+    // Go on to … scrolls with the page: the toasts are placed again as it comes up under them, once a frame and only
+    // while a message shows. Placed at every scroll event, the footers were looked for and measured several times a
+    // frame, and a laptop's wheel scrolling stuttered (thread "Make browser scrolling always smooth", 14 Dec 2026).
+    let scrolledFrame = 0;
+    const scrolled = () => {
+      if (scrolledFrame || !area.current?.firstElementChild) return;
+      scrolledFrame = requestAnimationFrame(() => {
+        scrolledFrame = 0;
+        // Only Go on to … moves as the page scrolls: with it off screen and the line not lifted, nothing can change.
+        if (area.current?.style.getPropertyValue('--footer-lift') || bookFooterOnScreen()) place();
+      });
+    };
+    document.addEventListener('scroll', scrolled, { capture: true, passive: true });
     // A place that slides in has its footer where it stays only once the slide ends. Only a place's own motion counts,
     // so that a button's hover fading does not make the page measure itself.
     const arrived = (event: Event) => {
@@ -243,8 +263,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     document.addEventListener('transitionend', arrived, true);
     return () => {
       cancelAnimationFrame(again);
+      cancelAnimationFrame(scrolledFrame);
       window.removeEventListener('resize', place);
-      document.removeEventListener('scroll', place, { capture: true });
+      document.removeEventListener('scroll', scrolled, { capture: true });
       document.removeEventListener('animationend', arrived, true);
       document.removeEventListener('transitionend', arrived, true);
     };

@@ -20,6 +20,12 @@ words, phrases, notes, practice) and the real tables of word forms:
 For each step it keeps the **longest frame** (the longest time the page could not answer) and the **time blocked in
 all** (each long frame's time past 50 ms, added up: what a reader feels as lag).
 
+A second check in the same file scrolls the page with a laptop's wheel (`laptopWheelScrollingStaysSmooth`, 1440 × 900,
+the same book and reader). It fails when the page puts a wheel listener that can cancel the scroll on the book or above
+it (in text that runs across), because each turn of the wheel then waits for the page's code, and when 40 turns down
+and back up make the page work (script, style and layout) longer than `WHEEL_BUDGET` at 4x slower. To see where that
+time goes: `PROBE_PROFILE=1 node e2e/run.mjs --files=scroll-probe.e2e.mjs` (it also scrolls a long Korean book).
+
 It runs in two browsers, because Safari and Chrome are slow at different things:
 
 | Check | Where | How it judges |
@@ -63,6 +69,13 @@ in `BUDGETS` in the same pull request, with the reason in a comment beside it.
   into words again in one go: 2.3 s at 4x slower. A correction now splits again only the paragraphs that hold its
   text (reader.ts `splitAgainWhere`), and an analyser that loads splits the chapter again a paragraph at a time, the
   screen first (`freshBlock`).
+
+- 14 Dec 2026: laptop scrolling was a little laggy (Ane). A wheel listener meant for vertical text was on the
+  scroller for every book, so each turn of the wheel waited for the page's code (scroller-watch.ts now listens only in
+  vertical text). While scrolling, the bottom bar measured the whole chapter for "pages left" on every frame (now only
+  when the chapter's size, layout or laid-out paragraphs change), the message line looked for footers several times a
+  frame (now once a frame, and only when one can move), and finding the words on screen read the screen's size again for
+  each word. Work while scrolling: about 1,050 ms to 550-690 ms at 4x slower.
 
 ## Known costs inside the budgets (13 Dec 2026)
 
