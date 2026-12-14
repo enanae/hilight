@@ -11,7 +11,6 @@
  */
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
-import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
@@ -206,6 +205,8 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
+  const [pickingLists, setPickingLists] = useState(false);
+  useEffect(() => setPickingLists(false), [group.key]);
   const looked = useLookup(language, group.key, attempt);
   // Waits for the word types too, as Define does (`ready`), so that the line is not replaced a moment later.
   const result = props.ready ? looked : null;
@@ -226,16 +227,19 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
   return (
     <div class="vt-word-head">
       <div class="vt-word-title">
-        <h3 class="vt-word-word book-lang" lang={language}>
-          <PanelWord word={group.key} level={level}>
-            {shownForm(language, group.key)}
-          </PanelWord>
-          {reading && (
-            <span class="vt-word-reading">
-              <Reading text={reading} />
-            </span>
-          )}
-        </h3>
+        <div class="vt-word-title-row">
+          <h3 class="vt-word-word book-lang" lang={language}>
+            <PanelWord word={group.key} level={level}>
+              {shownForm(language, group.key)}
+            </PanelWord>
+            {reading && (
+              <span class="vt-word-reading">
+                <Reading text={reading} />
+              </span>
+            )}
+          </h3>
+          <WordListsButton open={pickingLists} onPress={() => setPickingLists(!pickingLists)} />
+        </div>
         <p class="vt-word-def vb-entry-meaning">
           {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
           {result === null ? (
@@ -265,27 +269,32 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
       )}
       <PracticeDots word={group.key} language={language} />
       {marked && <p class="vt-word-marked-by">{marked}</p>}
-      <WordListsLine key={group.key} word={vocabulary.levelWord(language, group.key)} language={language} />
+      {pickingLists && (
+        <div class="vt-word-lists">
+          <ListsPicker lang={language} item={vocabulary.levelWord(language, group.key)} onClose={() => setPickingLists(false)} />
+        </div>
+      )}
     </div>
   );
 }
 
 /**
- * The reader's lists the word is on (TP3), on one button that opens Add to your lists under it: the lists' names, or
- * "Add to a list" when it is on none. Nothing until the reader has a list or opens the picker to make one.
+ * Add to your lists (TP3), as the low word panel has it: a round icon button at the end of the word's line, out of the
+ * definition's way (Ane, 14 Dec). Add to your lists opens under the head and shows which lists the word is on; the
+ * button stays where it is.
  */
-function WordListsLine({ word, language }: { word: string; language: string }): JSX.Element {
-  void listsVersion.value;
-  const [open, setOpen] = useState(false);
-  const on = wordLists(language).filter((list) => list.items.includes(word));
+function WordListsButton({ open, onPress }: { open: boolean; onPress: () => void }): JSX.Element {
   return (
-    <div class="vt-word-lists">
-      <button type="button" class="btn btn-secondary btn-small vt-word-lists-button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="lists" size={18} />
-        <span>{on.length > 0 ? on.map((list) => list.name).join(', ') : 'Add to a list'}</span>
-      </button>
-      {open && <ListsPicker lang={language} item={word} onClose={() => setOpen(false)} />}
-    </div>
+    <button
+      type="button"
+      class="panel-button vt-word-lists-button"
+      aria-label="Add to your lists"
+      title="Add to your lists"
+      aria-pressed={open}
+      onClick={onPress}
+    >
+      <Icon name="lists" />
+    </button>
   );
 }
 
