@@ -86,7 +86,10 @@ function spanishJoined(word: string): JoinedPronouns | null {
     // One syllable takes one pronoun without an accent (dame, hazlo) and two with one (dámelo, díselo).
     const oneSyllable = syllables(stem) === 1 && accented === !single;
     const plural = (first === 'nos' && stem.endsWith('mos')) || (first === 'os' && stem.endsWith('d'));
-    if ((accented && syllables(stem) >= 2) || oneSyllable || plural) {
+    // An imperative of two syllables or more ends in a or e, or adds n for ustedes (domina, coma, acompañen): a
+    // noun such as capítulo or película is not capitu + lo or pelícu + la.
+    const endsAsImperative = /(?:[ae]|[ae]n)$/u.test(plain);
+    if ((accented && syllables(stem) >= 2 && endsAsImperative) || oneSyllable || plural) {
       return { verbs, pronouns, form: 'imperative', reflexive: single && SPANISH_REFLEXIVE.has(first) };
     }
   }
