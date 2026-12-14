@@ -13,10 +13,11 @@
 import { KiwiBuilder } from 'kiwi-nlp';
 import list from './kiwi-files.json';
 import type { KiwiMorpheme } from './korean-kiwi';
+import { kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import type { AnalyseRequest, WorkerReply } from './prepared';
 
 interface KiwiInstance {
-  tokenize(text: string): KiwiMorpheme[];
+  tokenize(text: string): KiwiAnswer[];
 }
 
 export interface KiwiBuildRequest {
@@ -64,9 +65,9 @@ function handedOnce(files: Record<string, ArrayBuffer>): Record<string, Uint8Arr
 }
 
 /** Only what the page reads of each morpheme, so the reply stays small. */
-function analyse(text: string): KiwiMorpheme[] {
+function analyse(text: string): ReturnType<typeof kiwiMorphemes> {
   if (!kiwi) return [];
-  return kiwi.tokenize(text).map(({ str, tag, position, length }) => ({ str, tag, position, length }));
+  return kiwiMorphemes(kiwi, text);
 }
 
 self.onmessage = (event: MessageEvent<KiwiWorkerRequest>) => {
