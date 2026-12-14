@@ -36,6 +36,13 @@ describe('a grammar pattern on the page', () => {
     expect(patternAt(spaced(['먹고', '먹다'], ['싶어요', '싶다']), 1, korean)?.printed).toBe('먹고 싶어요');
   });
 
+  it('takes an end written "-도=다" only on a word whose dictionary form ends so: 가도 되다, not 밤도 되다', () => {
+    const may = parsePatterns('-아도 되다\tmay\t-도=다 =되다\n');
+    expect(patternAt(spaced(['가도', '가다'], ['돼요', '되다']), 1, may)?.pattern.shown).toBe('-아도 되다');
+    expect(patternAt(spaced(['밤도', '밤'], ['되게', '되다']), 1, may)).toBeNull();
+    expect(patternWords(may[0]!)).toEqual(['-도', '되다']);
+  });
+
   it('needs an end that has a word before it: 고 alone is not -고', () => {
     expect(patternAt(spaced(['고', '고'], ['싶다', '싶다']), 1, korean)).toBeNull();
   });

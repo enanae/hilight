@@ -1,7 +1,7 @@
 /**
  * The app's own English definitions of common words English Wiktionary has no entry for: for Norwegian, about 3,000
  * of the 50,000 most used spellings (nødt, dit, tvert, samvittighet, km), written from Bokmålsordboka's explanations
- * (12 Dec 2026; tools/build-word-glosses.mjs). A word Wiktionary does not have, in any form, is found here by itself
+ * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
  * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
@@ -10,6 +10,8 @@ import { primary } from '../forms/table';
 /** The languages with a file of definitions, each loaded only when one of its words is missing. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
+  // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts.
+  ko: async () => (await import('./glosses/glosses-ko.txt?raw')).default,
 };
 
 /** A file's lines: word to its definitions, most useful first. */
