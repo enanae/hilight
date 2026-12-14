@@ -222,7 +222,8 @@ were	Verb	existed, were there
 were	Auxiliary	(helps another verb, as in were going)
 be	Verb	links a thing to what it is or is like (be careful; be a doctor)
 be	Verb	exist, happen
-been	Verb	existed (as in has been)
+been	Verb	form of be after have (it has been long; we have been friends)
+been	Verb	existed, been there
 being	Verb	existing (as in is being)
 have	Verb	own, hold, possess
 have	Auxiliary	(helps form the past, as in have gone)

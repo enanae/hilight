@@ -20,8 +20,8 @@ her	Determiner	every, each
 ne	Pronoun	what
 ne	Conjunction	neither, nor (ne ... ne)
 ne	Adverb	how (ne güzel: how nice)
-sonra	Adverb	then, later, afterwards
 sonra	Postposition	after
+sonra	Adverb	then, later, afterwards
 önce	Adverb	before, first, ago
 önce	Postposition	before
 ama	Conjunction	but
