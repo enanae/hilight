@@ -99,6 +99,18 @@ export const OLDER_FIRST: Readonly<Record<string, string>> = {
   vilde: 'ville',
   skulde: 'skulle',
   ikkun: 'kun',
+  // Written as one word then, as two now: read as today's two words, so the expressions they begin are found
+  // ("satte sig istand til" is i stand til, able to; Hamsun's and Undset's books, 14 Dec).
+  istand: 'i stand',
+  iaar: 'i år',
+  igaar: 'i går',
+  idag: 'i dag',
+  imorgen: 'i morgen',
+  ifjor: 'i fjor',
+  istykker: 'i stykker',
+  tilsengs: 'til sengs',
+  // "bære sig ad" is bære seg at, to behave.
+  ad: 'at',
 };
 
 /**

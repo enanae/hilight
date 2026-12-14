@@ -394,8 +394,9 @@ export function expressionAt(
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
+    // One word then may be two today ("istand": i stand).
     const word = spellingOf(printed.toLocaleLowerCase(language).replace('’', "'"));
-    elidedParts(word, language).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
+    word.split(' ').flatMap((one) => elidedParts(one, language)).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
       const found = anyForm ? formsOf(part) : [];
       parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });
     });

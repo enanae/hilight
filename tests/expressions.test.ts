@@ -140,6 +140,24 @@ describe('expressions in a book in older spelling', () => {
       setFormTable('nb', null);
     }
   });
+
+  // Markens grøde (14 Dec): "idag", "istand", "bære sig ad" were one word then, or "ad" for today's "at".
+  it('reads a word written as one then as today\'s two ("istand": i stand)', async () => {
+    const { setFormTable, setOlderSpelling } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    setFormTable('nb', parseFormTable(['#hilight-forms 1 lemma-edits', 'i 0', 'stand 0', 'dag 0', 'at 0', 'seg 0'].join('\n') + '\n'));
+    const nb = parseExpressions('i dag\ttoday\nvære i stand til\table to\nbære seg at\tto behave\n');
+    const formOf = (word: string) => ({ er: 'være', bar: 'bære' })[word] ?? word;
+    setOlderSpelling('nb', true);
+    try {
+      expect(expressionAt(['han', 'kom', 'idag'], 2, 'nb', nb, formOf)).toMatchObject({ text: 'i dag', printed: 'idag' });
+      expect(expressionAt(['han', 'er', 'istand', 'til', 'det'], 1, 'nb', nb, formOf)?.text).toBe('være i stand til');
+      expect(expressionAt(['hvordan', 'bære', 'sig', 'ad'], 1, 'nb', nb, formOf)?.text).toBe('bære seg at');
+    } finally {
+      setOlderSpelling('nb', false);
+      setFormTable('nb', null);
+    }
+  });
 });
 
 describe('a reflexive verb in an expression', () => {
