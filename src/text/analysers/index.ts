@@ -44,7 +44,7 @@ export interface LoadedAnalyser {
 export const analyserBookText = { blocks: (): Promise<string[]> => Promise.resolve([]) };
 
 /** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
-export const analyserRefined = { notify: (_language: string): void => {} };
+export const analyserRefined = { notify: (_language: string, _texts?: readonly string[]): void => {} };
 
 /** Have the language's analyser, if in use and able to, split these texts ahead of time. */
 export async function prepareAnalyser(language: string, texts: string[]): Promise<void> {

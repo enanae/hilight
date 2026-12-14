@@ -47,4 +47,31 @@ describe('freshBlock: a section split again a block at a time', () => {
     fresh!.commit();
     expect(wordSpans(root).map((s) => s.textContent)).toEqual(['Big', 'cat', 'Small', 'dog']);
   });
+
+  it('keeps a block split the same way on the page, its word spans and their state with it', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<p>A dog ran far.</p>';
+    highlightWords(root, 'en', levelOf);
+    const before = wordSpans(root);
+    before[1]!.classList.add('hl-pressed');
+    const fresh = freshBlock(markedRuns(root)[0]!, root, '.hl-word');
+    const made: HTMLElement[] = [];
+    markRun(fresh!.run, 'en', levelOf, (span) => made.push(span));
+    const kept = fresh!.commit();
+    expect(wordSpans(root)).toEqual(before);
+    expect(made.map((span) => kept?.get(span))).toEqual(before);
+    expect(before[1]!.classList.contains('hl-pressed')).toBe(true);
+  });
+
+  it('puts a block split otherwise on the page', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<p>A dog ran far.</p>';
+    highlightWords(root, 'en', levelOf);
+    const before = wordSpans(root);
+    const fresh = freshBlock(markedRuns(root)[0]!, root, '.hl-word');
+    markRun(fresh!.run, 'en', (word) => (word === 'dog' ? 2 : 0));
+    expect(fresh!.commit()).toBeNull();
+    expect(wordSpans(root)[0]).not.toBe(before[0]);
+    expect(wordSpans(root)[1]!.dataset.level).toBe('2');
+  });
 });

@@ -994,25 +994,28 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       else index.set(word, [span]);
     };
     // Each block's saved phrases are drawn as soon as its words are marked, with the patterns of the moment.
-    const markOne = (run: TextRun) => {
+    const markOne = (run: TextRun, onSpan: (span: HTMLElement) => void) => {
       const patterns = chunks?.patterns(lang) ?? null;
       if (!patterns) {
-        markRun(run, lang, levelOf, remember);
+        markRun(run, lang, levelOf, onSpan);
         return;
       }
       const made: HTMLElement[] = [];
       markRun(run, lang, levelOf, (span) => {
-        remember(span);
+        onSpan(span);
         made.push(span);
       });
       chunkBlock(made, patterns);
     };
     const mark = (run: TextRun) => {
-      if (!again) return markOne(run);
+      if (!again) return markOne(run, (span) => remember(span));
       const fresh = freshBlock(run, content, WRAPPERS);
       if (!fresh) return;
-      markOne(fresh.run);
-      fresh.commit();
+      const made: HTMLElement[] = [];
+      markOne(fresh.run, (span) => made.push(span));
+      // A block split as before stays on the page: its own spans are the ones to remember.
+      const kept = fresh.commit();
+      for (const span of made) remember(kept?.get(span) ?? span);
     };
     // Split again, even a section of ordinary length goes in slices: it is on the page already, and the reader reading.
     const [from, near] = again && mounted && laidOut() ? runsNearScreen({ scroller: mounted.scroller, content, vertical: vertical.value }, runs) : runsOnScreen(runs);

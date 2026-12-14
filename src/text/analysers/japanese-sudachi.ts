@@ -22,7 +22,7 @@ function browserWords(text: string): Segment[] {
 
 /** Japanese words from Sudachi running in a worker; see PreparedAnalyser. */
 export class PreparedSudachi extends PreparedAnalyser<SudachiPiece> {
-  constructor(backend: PiecesBackend<SudachiPiece>, refined: () => void) {
+  constructor(backend: PiecesBackend<SudachiPiece>, refined: (texts: readonly string[]) => void) {
     super(backend, refined, { name: 'Sudachi', tokens: sudachiTokens, segments: browserWords });
   }
 }
@@ -41,6 +41,6 @@ async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<{ 
 export async function loadSudachi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const [wasm, dictionary] = await downloadAll(sudachiFiles(), (fraction) => onProgress(fraction * SUDACHI_DOWNLOAD_SHARE));
   const { worker, backend } = await startWorker(wasm!, dictionary!);
-  const analyser = new PreparedSudachi(backend, () => analyserRefined.notify('ja'));
+  const analyser = new PreparedSudachi(backend, (texts) => analyserRefined.notify('ja', texts));
   return readyForBook(analyser, worker, SUDACHI_DOWNLOAD_SHARE + START_SHARE, onProgress);
 }

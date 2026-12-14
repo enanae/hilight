@@ -61,12 +61,16 @@ export class PreparedAnalyser<Piece> implements Analyser {
   private readonly texts = new Map<string, Token[]>();
   private readonly words = new Map<string, Token>();
   private readonly waiting = new Set<string>();
+  /** What the page was given for each text sent to the worker, until the worker answers. */
+  private readonly guessed = new Map<string, Token[]>();
+  /** Texts the worker split otherwise than the page was given, not yet told. */
+  private readonly changed = new Set<string>();
   private flushing = false;
   private refineTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly backend: PiecesBackend<Piece>,
-    private readonly refined: () => void,
+    private readonly refined: (texts: readonly string[]) => void,
     private readonly options: PreparedOptions<Piece>,
   ) {}
 
@@ -74,8 +78,9 @@ export class PreparedAnalyser<Piece> implements Analyser {
     const known = this.texts.get(text) ?? this.fromCollapsed(text);
     if (known) return known;
     // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
-    if (/\p{L}/u.test(text)) this.ask(text);
-    return this.fromWords(text);
+    const guess = this.fromWords(text);
+    if (/\p{L}/u.test(text)) this.ask(text, guess);
+    return guess;
   }
 
   /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. */
@@ -123,8 +128,9 @@ export class PreparedAnalyser<Piece> implements Analyser {
     return tokens;
   }
 
-  private ask(text: string): void {
+  private ask(text: string, guess: Token[]): void {
     this.waiting.add(text);
+    this.guessed.set(text, guess);
     if (this.flushing) return;
     this.flushing = true;
     setTimeout(() => void this.flush(), 0);
@@ -138,16 +144,26 @@ export class PreparedAnalyser<Piece> implements Analyser {
     } catch (error) {
       console.error(`[hilight] ${this.options.name} could not split a text:`, error);
     }
+    for (const text of batch) {
+      const answer = this.texts.get(text);
+      if (answer && !sameTokens(answer, this.guessed.get(text))) this.changed.add(text);
+      this.guessed.delete(text);
+    }
     this.flushing = false;
     if (this.waiting.size > 0) {
       this.flushing = true;
       setTimeout(() => void this.flush(), 0);
       return;
     }
+    // The page splits again only where the worker's words differ from those it was given: a word looked up in the
+    // panel, the same as before, split the whole chapter again at each Next word (Ane, 14 Dec 2026).
+    if (this.changed.size === 0) return;
     if (this.refineTimer !== null) clearTimeout(this.refineTimer);
     this.refineTimer = setTimeout(() => {
       this.refineTimer = null;
-      this.refined();
+      const texts = [...this.changed];
+      this.changed.clear();
+      this.refined(texts);
     }, REFINE_DELAY_MS);
   }
 
@@ -156,6 +172,12 @@ export class PreparedAnalyser<Piece> implements Analyser {
     if (this.refineTimer !== null) clearTimeout(this.refineTimer);
     this.refineTimer = null;
   }
+}
+
+/** Whether the page was given these very words: the same pieces with the same dictionary forms and readings. */
+function sameTokens(answer: readonly Token[], guess: readonly Token[] | undefined): boolean {
+  if (!guess || guess.length !== answer.length) return false;
+  return answer.every((token, i) => JSON.stringify(token) === JSON.stringify(guess[i]));
 }
 
 /** The text with each run of white space as one space, trimmed, as blockTexts gives a book's blocks. */
