@@ -71,8 +71,8 @@ przez	Preposition	by (who did it)
 przy	Preposition	at, by, near
 przed	Preposition	in front of, before
 przed	Preposition	ago (as in przed rokiem: a year ago)
-za	Preposition	behind, beyond
 za	Preposition	for (in exchange for)
+za	Preposition	behind, beyond
 za	Adverb	too (as in za dużo: too much)
 za	Preposition	in (a time from now)
 pod	Preposition	under, below
