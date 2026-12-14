@@ -298,12 +298,29 @@ function readDefinition(html: string): Line {
  */
 function formOfLink(body: HTMLElement): Element | null {
   const links = [...body.querySelectorAll('.form-of-definition-link a')];
+  if (links.length === 0) return spellingPointerLink(body);
   const said = (body.textContent ?? '').replace(/\s+/g, ' ');
   const named = links.find((link) => {
     const word = link.textContent?.trim();
     return word ? new RegExp(`\\bof ${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}])`, 'u').test(said) : false;
   });
   return named ?? links[0] ?? null;
+}
+
+/**
+ * The word a spelling note names, when the whole line is that note: German's "Formerly standard spelling of Flusspferd
+ * which was deprecated in the spelling reform of 1996" (Flußpferd) is written as a description, not a form-of line, so
+ * without this the note was shown as the word's only definition and "hippopotamus" never came (first-page check of
+ * 14 Dec). Only a line that says "spelling of" before the word it mentions counts.
+ */
+function spellingPointerLink(body: HTMLElement): Element | null {
+  const note = body.querySelector(DESCRIPTION);
+  if (!note) return null;
+  const link = note.querySelector('.mention a, i a');
+  const word = link?.textContent?.trim();
+  if (!link || !word) return null;
+  const said = (note.textContent ?? '').replace(/\s+/g, ' ');
+  return new RegExp(`\\bspelling of ${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}])`, 'iu').test(said) ? link : null;
 }
 
 /** Whether every bracket in the text is closed after it is opened. */

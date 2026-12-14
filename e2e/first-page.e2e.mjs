@@ -187,7 +187,7 @@ function translationsFor(lang) {
 /**
  * A stand-in for the browser's translator, ready without a download, that answers from the checker's translations,
  * so that the panel picks the definition that fits the sentence as it does on a device that translates. Text it has
- * no translation for is listed in window.__untranslated.
+ * no translation for is listed in window.__untranslated, and its translation fails.
  */
 function translatorStandIn(translations) {
   return `(() => {
@@ -196,7 +196,12 @@ function translatorStandIn(translations) {
     const translate = async (text) => {
       let out = text.replace(/\\s+/g, ' ').trim();
       for (const [from, to] of pairs) out = out.split(from).join(to);
-      if (out === text.replace(/\\s+/g, ' ').trim()) window.__untranslated.push(text);
+      // Text it cannot translate fails, as a translator that could not would: echoing the book's own words back made
+      // the panel read them as the word's English (comme "comme"), which no device does (14 Dec).
+      if (out === text.replace(/\\s+/g, ' ').trim()) {
+        window.__untranslated.push(text);
+        throw new Error('no translation for this text');
+      }
       return out;
     };
     Object.defineProperty(globalThis, 'Translator', { configurable: true, value: {
