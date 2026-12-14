@@ -223,7 +223,8 @@
 #hilight-book *:not(table, thead, tbody, tfoot, tr, td, th, caption, hr, pre, .hl-word, .hl-chunk) {
   border-width: 0 !important;
 }
-/* Books size text in rem or em, which would compound or ignore the reader's size. */
+/* Books size text in rem or em, which would compound or ignore the reader's size; and they name faces of their own
+   for the text, which the reader's book face replaces (headings, code and the book's bold and italic keep theirs). */
 #hilight-book p,
 #hilight-book li,
 #hilight-book td,
@@ -231,6 +232,19 @@
 #hilight-book blockquote,
 #hilight-book span:not(.hl-word) {
   font-size: inherit !important;
+  font-family: var(--book-family) !important;
+}
+/* The spans HiLight wraps round words and phrases are the app's, not the book's: a book rule for every span
+   (span { font-size: 1.6em; font-weight: bold }, Korean Harry Potter, 14 Dec) must not reach them. They take
+   their type from the element the book put them in, so headings and the book's own bold and italic still show. */
+#hilight-book :is(.hl-word, .hl-chunk) {
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  text-transform: inherit !important;
+  vertical-align: baseline !important;
+  display: inline !important;
+  float: none !important;
 }
 #hilight-book a,
 #hilight-book a:link,
