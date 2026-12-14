@@ -429,7 +429,9 @@ const ANALYSED = new Set(['ja', 'zh', 'ko']);
  * first-page check of 14 Dec 2026). Not for English, whose own entries are written as such sentences.
  */
 function isNote(text: string, language: string): boolean {
-  return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
+  // Some entries write glosses as sentences too, a verb's or a thing's: "To quickly shake a carpet, a rug etc." (çırpmak)
+  // is a meaning, and "To steal." took its place (re-measure of 14 Dec).
+  return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && !/^(?:To|A|An)\s/u.test(text) && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
 }
 
 /**

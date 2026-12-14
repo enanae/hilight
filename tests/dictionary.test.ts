@@ -288,6 +288,9 @@ describe('wiktionary parsing', () => {
     // A sense spelled like the word stays where it is: French table is "table" first (re-measure of 14 Dec).
     const table = { fr: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'table' }, { definition: 'table of a stringed instrument' }] }] };
     expect(entryFrom(sectionsFor(table, 'fr'), 'table', undefined, 'fr')?.definitions[0]?.text).toBe('table');
+    // A gloss written as a sentence is still a meaning: Turkish çırpmak, "To quickly shake a carpet, a rug etc."
+    const cirpmak = { tr: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'To quickly shake a carpet, a rug etc.' }, { definition: 'To steal.' }] }] };
+    expect(entryFrom(sectionsFor(cirpmak, 'tr'), 'çırpmak', undefined, 'tr')?.definitions[0]?.note).toBeUndefined();
     // English entries are written as such sentences: they stay meanings.
     const dog = { en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A mammal kept as a pet.' }, { definition: 'a dull person' }] }] };
     expect(entryFrom(sectionsFor(dog, 'en'), 'dog', undefined, 'en')?.definitions[0]?.note).toBeUndefined();
