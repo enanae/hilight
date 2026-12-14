@@ -117,6 +117,8 @@
 -는 길에	on the way (to do)	-는=다|-던=다 길에|길이었다|길이다|길이었는데|길인데
 -는 동시에	at the same time as	-는=다|-은=다 동시에
 -은 경우	in case, if, when	-ㄴ=다|-ㄹ=다 =경우
+# 데다(가) "on top of": 데 with 다(가), not 데 "place" (Ane, 14 Dec 2026: 머글인 데다 마법에 …). Before -는 데, which it beats.
+-ㄴ 데다	on top of, besides	-ㄴ 데다|데다가
 -는 데	in (doing), for (doing)	-는=다 =데
 -는 편이다	tend to, be rather (so)	-는=다|-ㄴ=다 편이다|편이었다|편이야|편이에요|편입니다|편인데|편이지만|편이었지만|편이지|편이라|편이고|편이었고|편이었는데
 -은 셈이다	it amounts to, it is as good as	-ㄴ=다 셈이다|셈이었다|셈이야|셈이지|셈인|셈이에요|셈입니다|셈이었고|셈이었지만|셈이니|셈이죠
@@ -135,3 +137,7 @@
 # Last: when a longer pattern holds the same words, it is the one found (-을 것이다, -을 것 같다, -은 적이 있다).
 -다는 것	the fact that, that (something is so); what is called	-다는|-라는|-냐는|-자는|-단|-란 =것|=거
 -는 것	(doing), what (one does), the fact that	-는=다|-ㄴ=다|-ㄹ=다|-던=다 =것|=거
+# 단 (單) "only, a single" before one: 단 한 번도, 단 한마디 말도 … 없다 "not a single word" (Ane, 14 Dec 2026).
+단 한 …	just one, a single (…)	단 한 …
+단 한마디	just one word; (with a no) not a single word	단 한마디|한마디도|한마디만|한마디의|한마디를|한마디라도
+단 하나	just one, the only one	단 하나|하나도|하나뿐|하나뿐인|하나만|하나의|하나밖에

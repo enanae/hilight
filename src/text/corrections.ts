@@ -144,11 +144,30 @@ export function applyCorrections(tokens: Token[], corrections: Corrections, norm
       if (!token.isWord || token.isName) return null;
       // The key covers a name the analyser gave a form (Korean 해리는: 해리), the printed form one it gave another word.
       const printed = normalize(token.text);
-      const isName = names.has(printed) || (token.lemma !== undefined && names.has(token.lemma)) || printedNames.has(printedName(token.text));
+      const isName =
+        names.has(printed) || (token.lemma !== undefined && names.has(token.lemma)) || printedNames.has(printedName(token.text)) || nameWithEnding(token.text, names, printedNames);
       return isName ? [{ ...token, isName: true }] : null;
     });
   }
   return result;
+}
+
+/**
+ * Whether a word is a name the reader marked with a short ending of the language on it: Finnish Dursleyn, German and
+ * Norwegian Dursleys, Turkish Dursley'ler (Ane, 14 Dec 2026: the Korean 더즐리네 was a new word, though 더즐리 was
+ * marked; Korean is read by its analyser, which gives 더즐리). One to three small letters, perhaps after an apostrophe.
+ */
+function nameWithEnding(text: string, names: ReadonlySet<string>, printedNames: ReadonlySet<string>): boolean {
+  const word = text.normalize('NFC');
+  // Printed with a capital, as names are where letters have one; a name stored without capitals is matched without them.
+  if (!/^\p{Lu}/u.test(word)) return false;
+  const marked = (name: string) => printedNames.has(name) || names.has(name.toLowerCase());
+  const letters = [...word];
+  for (let cut = letters.length - 1; cut >= Math.max(2, letters.length - 5); cut--) {
+    const ending = letters.slice(cut).join('');
+    if (/^['’]?\p{Ll}{1,3}$/u.test(ending) && marked(letters.slice(0, cut).join(''))) return true;
+  }
+  return false;
 }
 
 /** Whether a stored name keeps its case (NM1): it has a capital letter. */
