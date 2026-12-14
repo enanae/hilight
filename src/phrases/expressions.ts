@@ -184,7 +184,11 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
       const not = negated || inserted.some((p) => lists.has('negation', p.word));
       return match(pattern, parts, at + skipped + 1, anyForm, language, i + 1, [...own, at + skipped], not);
     }
-    const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || lists.has('reflexive', part.word);
+    // An object pronoun may stand inside ("ba meg om"), but not the reflexive: "vendte seg til" is vende seg til,
+    // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
+    const pronoun = lists.has('reflexive', part.word);
+    if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists)) return null;
+    const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || pronoun;
     if (!insertable || lists.has('infinitive-before', part.word)) return null;
   }
   return null;
@@ -200,6 +204,18 @@ function reflexiveHere(word: string, parts: readonly Part[], where: number, verb
   const subject = lists.subjectOf(word);
   if (subject === undefined) return true;
   return verbAt === 0 || parts.slice(0, where).some((part) => part.word === subject);
+}
+
+/**
+ * Whether the words before `at` say a noun stands there: right after an article or a preposition, or after an article
+ * and an adjective ("en liten trap"). Only these sure signs: a counted "noun usually follows" list also stopped
+ * expressions that were right ("litt fik øinene op for").
+ */
+function inNounPlace(words: readonly string[], at: number, language: string, lists: GrammarLists): boolean {
+  const before = (k: number) => (at - k >= 0 ? modernForm(language, words[at - k]!.toLocaleLowerCase(language)) : '');
+  const last = before(1);
+  if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
+  return lists.has('articles', before(2)) && lists.has('before-noun', last);
 }
 
 /** Whether a word after a preposition starts its object: any word but a short adverb, a "not" or a conjunction-like grammar word. */
@@ -256,8 +272,14 @@ export function expressionAt(
       const found = match(pattern, parts, start, anyForm, language);
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
       // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
+      // The reflexive is the exception: "satte sig" is sette seg in any form (Undset's Jenny, 14 Dec).
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
-      if (ownWords.length === 2 && part.word !== pattern[0] && grammarLists(language).has('personal', ownWords[1]!)) continue;
+      const pronoun = ownWords[1];
+      if (ownWords.length === 2 && part.word !== pattern[0] && pronoun !== REFLEXIVE && grammarLists(language).has('personal', pronoun!)) continue;
+      // A word met only as a form of the expression's first word, where a noun stands ("en liten trap ned" is a
+      // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
+      const lists = grammarLists(language);
+      if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       const own = found.own.length;
       if (best && own <= best.own) continue;
       const stored = expressions.get(text)!;
