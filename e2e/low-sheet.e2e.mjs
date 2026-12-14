@@ -7,9 +7,6 @@
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
@@ -63,8 +60,8 @@ async function drag(page, x, y, dy, steps = 16) {
   await wait(page, 700);
 }
 
-export async function openCasa(ctx, { setup = null } = {}) {
-  const page = await ctx.newPage();
+export async function openCasa(ctx, { setup = null, ...settings } = {}) {
+  const page = await ctx.newPage(settings);
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -210,7 +207,8 @@ export async function whenITapCoversEveryDefinition(ctx) {
 
 /** SP1: a mark keeps the panel's height and every row its place; no message comes after it (Ane, 9 Dec). */
 export async function aMarkKeepsTheSheetsHeight(ctx) {
-  const page = await openCasa(ctx);
+  // The panel stays on its word after a level, so that the same sheet is measured before and after.
+  const page = await openCasa(ctx, { moveOn: false });
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });

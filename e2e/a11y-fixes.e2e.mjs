@@ -9,9 +9,6 @@ import { openNote } from './lib/open-note.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** Contrast and colour helpers in the page (WCAG relative luminance), as window.__c. */
@@ -26,8 +23,8 @@ const COLOUR_LIB = `(() => {
   window.__c = { rgba, over, ratio, behind };
 })()`;
 
-async function phone(ctx, { width = 375, height = 667, theme = 'light', rootFont = null, mobile = true } = {}) {
-  const page = await ctx.newPage({ width, height, mobile });
+async function phone(ctx, { width = 375, height = 667, theme = 'light', rootFont = null, mobile = true, ...settings } = {}) {
+  const page = await ctx.newPage({ width, height, mobile, ...settings });
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
   if (rootFont) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { font-size: ${rootFont}% !important; }'; document.head.appendChild(s); });` });
   await page.goto(ctx.appUrl);
@@ -110,7 +107,8 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
 }
 
 export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
-  const page = await withBook(ctx);
+  // A tap that marks a word, and a panel that stays on its word after a level: each level is said for the same word.
+  const page = await withBook(ctx, { gestures: 'ring', moveOn: false });
   // The region is in the page from the start, empty.
   const before = await page.evaluate(() => {
     window.__region = document.getElementById('live-region');
@@ -449,7 +447,8 @@ async function ringOnWordAt(page, pick) {
 }
 
 export async function phoneRingAtAnEdgeLeavesTheHeldWordInView(ctx) {
-  const page = await withBook(ctx);
+  // The strip of levels is held up from a word where a tap marks it.
+  const page = await withBook(ctx, { gestures: 'ring' });
   // The word furthest right on screen: the strip moves left, and still stands above the word.
   const right = await ringOnWordAt(page, () => {
     const h = window.__e2e;

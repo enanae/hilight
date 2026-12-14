@@ -13,9 +13,6 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A folder to write screenshots into, when set. */
 const SHOTS = process.env.PHRASE_SHOTS ?? '';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 async function openBook(ctx, path, size = {}) {
@@ -175,7 +172,8 @@ export async function phoneSelectionGoesOnToTheNextLine(ctx) {
 }
 
 export async function phoneScrollTapAndHoldStillWork(ctx) {
-  const page = await openBook(ctx, ctx.books.spanish);
+  // A reader who has set a tap to mark a word, and a hold to define it: both still work beside the finger's drag.
+  const page = await openBook(ctx, ctx.books.spanish, { gestures: 'ring' });
   const [word] = await wordsInARow(page, 1, { from: 'casa' });
   const top = await scrollTop(page);
   // A finger on a word moving up the screen scrolls the page down.

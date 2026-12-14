@@ -20,9 +20,6 @@
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, active, anyOpen, clearAll, define, firstVisibleIndex, openApp, pressedIndex, snap, tabTo } from './edge-lib.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 // ─── Ways to open and close each surface ───────────────────────────────
@@ -411,7 +408,8 @@ export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx)
   await define(page, 'casa');
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('Definition', { within: '.hl-popup', partial: true });
-  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
+  // Under the definitions, below the card's fold on a laptop: scrolled to first.
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input'), { message: 'the field' });
   await page.evaluate(() => {
     const input = window.__e2e.popup().querySelector('.word-fix-input');
