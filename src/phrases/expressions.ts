@@ -14,7 +14,7 @@
  */
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
-import { modernForm } from '../forms/registry';
+import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
@@ -303,14 +303,35 @@ function reflexiveHere(word: string, parts: readonly Part[], where: number, verb
 
 /**
  * Whether the words before `at` say a noun stands there: right after an article or a preposition, or after an article
- * and an adjective ("en liten trap"). Only these sure signs: a counted "noun usually follows" list also stopped
- * expressions that were right ("litt fik øinene op for").
+ * and an adjective ("en liten trap"), or after a word other than a grammar word that real text nearly always follows
+ * with a noun ("finne spor av" is a trace, not spore av; "dra nytte av" is use, not nyte av; counted in
+ * src/text/grammar/<lang>.txt). Grammar words on that list are left out: "litt fik øinene op for" was right.
  */
 function inNounPlace(words: readonly string[], at: number, language: string, lists: GrammarLists): boolean {
   const before = (k: number) => (at - k >= 0 ? modernForm(language, words[at - k]!.toLocaleLowerCase(language)) : '');
   const last = before(1);
   if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
+  if (lists.has('noun-after', last) && !lists.has('grammar', last)) return true;
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
+}
+
+/**
+ * Whether the reflexive at `end` follows a verb that takes a bare infinitive (la, late: grammar list
+ * "bare-infinitive") and comes before an infinitive: the next word, past a "not" or a short adverb, that is its own
+ * dictionary form, no grammar word and a verb ("lot seg ikke imponere", "lot seg falle"; not "la seg ned", "la seg
+ * bakover"). The present tense in -r is Norwegian's: the rule is for the languages whose list names la/late.
+ */
+function beforeInfinitive(parts: readonly Part[], end: number, first: string, verb: Part, language: string): boolean {
+  const lists = grammarLists(language);
+  if (![first, verb.word, ...verb.forms].some((word) => lists.has('bare-infinitive', word))) return false;
+  let next = end + 1;
+  while (parts[next] && (lists.has('negation', parts[next]!.word) || lists.has('between', parts[next]!.word))) next++;
+  const after = parts[next];
+  if (after === undefined || lists.has('grammar', after.word) || !after.forms.includes(after.word)) return false;
+  // A verb: its infinitive ends in a vowel and has a present tense in -r ("gjette": gjetter, "se": ser), unlike an
+  // adverb ("la seg bakover", "la seg straks", whose "strakser" is a noun's plural).
+  const own = formTable(language)?.formsOf(after.word) ?? [];
+  return /[aeiouyæøå]$/u.test(after.word) && (own.includes(`${after.word}r`) || own.includes(`${after.word}er`));
 }
 
 /** Whether a word after a preposition starts its object: any word but a short adverb, a "not" or a conjunction-like grammar word. */
@@ -392,6 +413,9 @@ export function expressionAt(
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
       const pronoun = ownWords[1];
       if (ownWords.length === 2 && part.word !== pattern[0] && pronoun !== REFLEXIVE && grammarLists(language).has('personal', pronoun!)) continue;
+      // "la seg" / "late seg" before an infinitive lets oneself be done to ("lot seg ikke lure": would not be fooled):
+      // the reflexive belongs to the infinitive, not to "late seg" (to idle) or legge seg (Ane's modern books, 14 Dec).
+      if (ownWords.length === 2 && pronoun === REFLEXIVE && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
       // A word met only as a form of the expression's first word, where a noun stands ("en liten trap ned" is a
       // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
       const lists = grammarLists(language);
