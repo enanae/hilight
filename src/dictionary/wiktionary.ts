@@ -433,16 +433,6 @@ function isNote(text: string, language: string): boolean {
 }
 
 /**
- * The senses with those that only give the word back last, the others in their order: a sense that is the word itself
- * is most often an English loan with the same spelling (Dutch stout, "stout" the beer, before "naughty"; Turkish yak,
- * the animal, before the form of yakmak, "burn!"; first-page check of 14 Dec 2026).
- */
-function echoesLast<T extends { text: string }>(word: string, senses: readonly T[]): T[] {
-  const echo = (sense: T) => sense.text.replace(/\([^)]*\)/g, ' ').replace(/[\s.,;:!]+/gu, ' ').trim().toLowerCase() === word.toLowerCase();
-  return [...senses.filter((sense) => !echo(sense)), ...senses.filter(echo)];
-}
-
-/**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
@@ -504,9 +494,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
-  const kept: Definition[] = echoesLast(word, lettersLast(ownMeanings
+  const kept: Definition[] = lettersLast(ownMeanings
     ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified, note }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }), ...(note && { note }) }))]
-    : definitions.map(({ pointer: _, ...d }) => d)));
+    : definitions.map(({ pointer: _, ...d }) => d));
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
   // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".
