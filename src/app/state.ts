@@ -834,6 +834,8 @@ export interface Toast {
   changed?: ChangedWords;
   /** What the line says once undone, when it knows better than undoneMessage(message) (motion round 9). */
   undone?: string;
+  /** An error's "Try again": do the failed action again (a download cut off). */
+  retry?: () => void;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -881,6 +883,8 @@ export interface PlacedMessage {
   undo?: () => Promise<unknown>;
   /** An error in its own place (MA7): it stays until the next message there, not only until the next step. */
   error?: true;
+  /** Do the failed action again (a download cut off), offered as "Try again" beside the error. */
+  retry?: () => void;
   at: number;
 }
 
@@ -892,9 +896,15 @@ export function sayInPlace(place: MessagePlace, key: string, message: string, un
   placedMessage.value = { place, key, message, ...(undo && { undo }), at: now() };
 }
 
-/** An error said in its own place (MA7), such as under its button in Settings → Data; it stays until replaced. */
-export function sayErrorInPlace(place: MessagePlace, key: string, message: string): void {
-  placedMessage.value = { place, key, message, error: true, at: now() };
+/** An error said in its own place (MA7), such as under its button in Settings → Data; it stays until replaced. `retry`, when given, is offered as Try again. */
+export function sayErrorInPlace(place: MessagePlace, key: string, message: string, retry?: () => void): void {
+  placedMessage.value = { place, key, message, error: true, ...(retry && { retry }), at: now() };
+}
+
+/** Try the failed action again: the error goes at once, and the action says in its place how it goes. */
+export function retryInPlace(placed: PlacedMessage): void {
+  if (placedMessage.peek() === placed) placedMessage.value = null;
+  placed.retry?.();
 }
 
 /** Undo the message's action: the message goes at once, and an error says so if the undo fails. */
@@ -917,8 +927,8 @@ export function messageAt(place: MessagePlace, key?: string): PlacedMessage | nu
   return placed && placed.place === place && (key === undefined || placed.key === key) ? placed : null;
 }
 
-export function showError(message: string): void {
-  showToast({ kind: 'error', message });
+export function showError(message: string, retry?: () => void): void {
+  showToast({ kind: 'error', message, ...(retry && { retry }) });
 }
 
 /** A neutral message, for something the app decided on the reader's behalf. */

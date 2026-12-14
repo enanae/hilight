@@ -58,7 +58,7 @@ import { firstLevelName, offPath } from './level-order';
 import { percentOf } from './percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
-import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
+import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
@@ -623,6 +623,11 @@ function RequestCard(): JSX.Element | null {
         {done && (
           <div class="placed-message" role={done.error ? 'alert' : 'status'}>
             <p class="hl-request-text">{done.message}</p>
+            {done.retry && (
+              <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => retryInPlace(done)}>
+                Try again
+              </button>
+            )}
             <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
               <Icon name="close" size={18} />
             </button>
