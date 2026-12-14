@@ -37,6 +37,7 @@ import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { beforeOf, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
 import { footersMoved } from '../Toasts';
+import { startSortAhead } from '../../sort-ahead';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
 import { SortList } from './SortList';
@@ -59,6 +60,8 @@ export function SortView(): JSX.Element | null {
   const [sources, setSources] = useState<Sources | null>(null);
   const refresh = () => void readPile().then((found) => setSources(found ?? []), () => setSources([]));
   useEffect(refresh, []);
+  // The words of the sort's next cards are looked up while Sort is open, so that each card's definition is there.
+  useEffect(startSortAhead, []);
   if (sources === null) return null;
   return <SortPlace sources={sources} refresh={refresh} />;
 }

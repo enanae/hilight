@@ -35,6 +35,12 @@ export interface FetchAheadPage {
   onChapter(listener: () => void): () => void;
   /** Hear of each word whose entry is found or was cached, with the entry (German verbs learn their particle ahead). */
   onEntry?(language: string, word: string, entry: DictionaryEntry): void;
+  /**
+   * Whether another place looks its own words up ahead now (Sort, sort-ahead.ts): the page's lookups then give way as
+   * to the reader's own, so that no more than a few requests are out at once. Hear when that changes with `onYield`.
+   */
+  yields?(): boolean;
+  onYield?(listener: () => void): () => void;
 }
 
 /** The most candidate words taken from one screen; more than the per-page cap, as cached ones are skipped. */
@@ -206,7 +212,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       rememberMissed(key);
       return 'missing';
     },
-    conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 }),
+    conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 || page.yields?.() === true }),
   });
 
   const moved = () => {
@@ -256,6 +262,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     onNetworkChange(check),
     onForegroundLookups(check),
     fetchAheadSetting.subscribe(check),
+    page.onYield?.(check) ?? (() => {}),
   ];
   observe();
   moved();
