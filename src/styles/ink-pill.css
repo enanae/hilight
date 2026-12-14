@@ -179,3 +179,8 @@
     background-color: var(--surface-hover-strong);
   }
 }
+
+/* A pill and the punctuation after it in its sentence stay on one line: a full stop never starts a line. */
+.ink-pill-then {
+  white-space: nowrap;
+}

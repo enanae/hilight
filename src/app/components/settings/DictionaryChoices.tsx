@@ -31,13 +31,14 @@ export function usesOwnDictionary(lang: string): boolean {
   return getDictionarySetting(lang) !== null || ownChosen.value[lang] === true;
 }
 
-export function DictionaryPill({ name, shown }: { name?: string; shown?: string }): JSX.Element {
+export function DictionaryPill({ name, shown, then }: { name?: string; shown?: string; then?: string }): JSX.Element {
   const lang = language.value;
   const own = usesOwnDictionary(lang);
   return (
     <InkPill
       name={name ?? 'Dictionary'}
       shown={shown}
+      then={then}
       question="Which dictionary should HiLight use?"
       options={DICTIONARY_OPTIONS}
       value={own ? 'own' : 'wiktionary'}

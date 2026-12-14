@@ -88,12 +88,12 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
         {hasBook && (
           <>
             This book is in{' '}
-            <InkPill name="Book language" question="What language is this book in?" options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} />.{' '}
+            <InkPill name="Book language" question="What language is this book in?" options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} then="." />{' '}
           </>
         )}
         Books that don't say their language are read as{' '}
-        <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} />.{' '}
-        Look words up in <DictionaryPill />, and download definitions <FetchAheadPill /> before you read.
+        <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} then="." />{' '}
+        Look words up in <DictionaryPill then="," /> and download definitions <FetchAheadPill /> before you read.
         {language.value === 'zh' && (
           <>
             {' '}Write Chinese words{' '}
@@ -103,16 +103,17 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               options={CHINESE_OPTIONS}
               value={chineseVariant.value}
               onChange={(v) => (chineseVariant.value = v)}
-            />
-            , and show how they sound in{' '}
+              then=","
+            />{' '}
+            and show how they sound in{' '}
             <InkPill
               name="Chinese readings in"
               question="How should Chinese readings be written?"
               options={READING_OPTIONS}
               value={chineseReadingStyle.value}
               onChange={(v) => (chineseReadingStyle.value = v)}
+              then="."
             />
-            .
           </>
         )}
         {language.value === 'ko' && (

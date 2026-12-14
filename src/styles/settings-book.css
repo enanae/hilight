@@ -885,9 +885,10 @@
 .ink-sentence {
   position: relative;
 }
+/* A sentence the app says, with a choice in it: the device's face (style guide 6 and part 7 rows; Ane 14 Dec). */
 .ink-sentence-text {
   margin: 0;
-  font-family: var(--font-book);
+  font-family: var(--font-ui);
   font-size: var(--text-xl);
   line-height: 2.1;
   color: var(--text);
