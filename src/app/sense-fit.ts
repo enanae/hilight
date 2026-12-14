@@ -38,7 +38,7 @@ function beAlone(meaning: string): boolean {
     .split(/[,;]/)
     .some((gloss) => {
       const said = words(gloss);
-      return said.includes('be') && said.every((w) => FILLER.has(w));
+      return said.includes('be') && said.every((w) => FILLER.has(w) || w === 'there');
     });
 }
 
@@ -46,13 +46,9 @@ function beAlone(meaning: string): boolean {
 function meaningWords(meaning: string, english: boolean): string[] {
   // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
   const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
-  const telling = outside.filter((w) => !english || !FILLER.has(w));
-  // "be" tells only where it is a whole meaning of its own (ser, "to be"; quedarse, "to be (as a result), to end up").
-  // Beside other words it is a helper ("to be called", "to be different", "to be lost"), and it matched every "is" or
-  // "are" of a translation: "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different",
-  // ouvindo in "Ela está ouvindo" as "to be reprimanded" (first-page check of 14 Dec).
-  const own = english && beAlone(meaning) ? [...telling, 'be'] : telling.length > 0 ? telling : outside;
+  const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
   // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
+  const own = telling.length > 0 ? telling : outside;
   return own.map((w) => (english ? englishBase(w) : w));
 }
 
@@ -68,7 +64,12 @@ export function senseFittingTranslation(meanings: readonly string[], translation
   meanings.forEach((meaning, i) => {
     const own = new Set(meaningWords(meaning, english));
     let score = 0;
-    for (const w of own) if (said.some((s) => same(s, w))) score++;
+    // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched
+    // every "is" or "are": "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different" (first-
+    // page check of 14 Dec). It counts half there, so that any word of the word's own wins; alone it still chooses
+    // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
+    const helper = english && !beAlone(meaning) ? 0.5 : 1;
+    for (const w of own) if (said.some((s) => same(s, w))) score += w === 'be' ? helper : 1;
     if (score > bestScore) {
       best = i;
       bestScore = score;
