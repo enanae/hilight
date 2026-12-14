@@ -4,7 +4,8 @@
  */
 import { effect, signal, untracked } from '@preact/signals';
 import { useMemo } from 'preact/hooks';
-import type { VocabChange } from '../types';
+import type { Book, VocabChange } from '../types';
+import { reader } from './actions';
 import { CoverageTally, type Coverage } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
@@ -36,6 +37,9 @@ interface Live {
 let live: Live | null = null;
 const tallied = signal<Coverage | null>(null);
 let started = false;
+/** The book and language the drawn count is of. */
+let countedBook: Book | null = null;
+let countedLanguage = '';
 
 /**
  * The open book's words in their levels, kept up to date a word at a time (CoverageTally): a mark looks again only at
@@ -54,11 +58,16 @@ function start(): void {
     const lang = language.value;
     const config = levels.value;
     const aside = offPath.value;
+    const book = reader.book.value;
     if (!words) {
       live = null;
-      tallied.value = null;
+      // While the same book is counted again (an Ignore or a fix splits its text anew), the last count stays drawn, so
+      // the strip does not blink out; the new count then moves it to where it now is.
+      if (book === null || book !== countedBook || lang !== countedLanguage) tallied.value = null;
       return;
     }
+    countedBook = book;
+    countedLanguage = lang;
     // Counted by the one rule (known-share.ts), with the levels read now.
     live = { language: lang, tally: new CoverageTally(words, (word) => vocabulary.level(lang, word), config, aside) };
     tallied.value = live.tally.coverage();
