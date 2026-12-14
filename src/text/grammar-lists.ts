@@ -27,7 +27,8 @@ export type GrammarList =
   | 'subject'
   | 'conjunctions'
   | 'noun-after'
-  | 'verb-after';
+  | 'verb-after'
+  | 'pronouns';
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;

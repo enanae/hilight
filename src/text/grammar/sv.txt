@@ -16,3 +16,4 @@ subject: du vi han hon jag ni
 conjunctions: och eller men när än både eftersom innan dels medan såväl varken samt antingen ty vare tills
 noun-after: i är av för på till med om från vid under när olika mellan genom sin efter varje inom hos nya två mot stora samma gäller sina stor över större ger ge enligt hela deras ta vissa tre flera sitt annan ur våra svenska vår per sociala egen viss ekonomiska högre före äktenskapets vårt ny sexuella egna
 verb-after: man år äktenskapet skulle ska vill sätt familjen kunna kvinnan
+pronouns: du vi oss han det dem sig henne honom hon jag dom mig ni dig

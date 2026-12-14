@@ -43,9 +43,12 @@ export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the pattern', timeout: 10_000 });
   assert.match(await panelText(page), /must, have to/, 'with its definition');
-  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-panel.png`);
   await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? '') && !!window.__e2e.button('Unknown', '.hl-popup'), { message: 'the sheet for the pattern', timeout: 10_000 });
+  // How many times it is in the book, before it is saved (Ane, 14 Dec: a suggested pattern showed no count).
+  await page.waitFor(() => /×\d/.test(document.querySelector('.hl-popup .word-panel-low-times')?.textContent ?? ''), { message: 'the count of the pattern in the book', timeout: 10_000 });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-times')?.textContent), '×2', 'both of its forms counted');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-panel.png`);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-sheet.png`);
   await page.clickButton('Unknown', { within: '.hl-popup' });
   const saved = () =>
