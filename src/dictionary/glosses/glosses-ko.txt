@@ -1,3 +1,4 @@
+# Korean adjectives said twice, defined with "very" from the adjective said once. Written by tools/build-korean-headwords.ts from English Wiktionary (CC BY-SA) via Kaikki.
 가깝디가깝다	Adjective	to be very close, to be very near
 가늘디가늘다	Adjective	to be very thin, to be very slender	to be very weak, to be very soft
 가렵디가렵다	Adjective	to be very itchy

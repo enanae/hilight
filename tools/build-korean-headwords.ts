@@ -158,5 +158,6 @@ writeFileSync(OUT, header + [...lines].sort().join('\n') + '\n');
 console.log(`${words.size} headwords, ${lines.size} lines written to ${OUT}`);
 // Wiktionary's own entries for some (푸르디푸르다) come first in a lookup; these stand in for the rest (word-glosses.ts).
 const said = [...twiceSaid].filter(([word]) => !words.has(word)).sort(([a], [b]) => a.localeCompare(b));
-writeFileSync(GLOSSES, said.map(([word, glosses]) => [word, 'Adjective', ...glosses].join('\t')).join('\n') + '\n');
+const glossesHeader = '# Korean adjectives said twice, defined with "very" from the adjective said once. Written by tools/build-korean-headwords.ts from English Wiktionary (CC BY-SA) via Kaikki.\n';
+writeFileSync(GLOSSES, glossesHeader + said.map(([word, glosses]) => [word, 'Adjective', ...glosses].join('\t')).join('\n') + '\n');
 console.log(`${said.length} adjectives said twice written to ${GLOSSES}`);
