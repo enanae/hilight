@@ -37,6 +37,9 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
 # Stress marks dictionaries write and books do not (Russian сто́л is стол, as the app keys it: src/text/word-key.ts).
 STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]')}
+# Languages whose tables would be too big to download (Turkish nouns have a hundred forms each: 3.8 MB): only the
+# forms of words in the wordfreq list are kept, which still holds every word readers meet often.
+RANKED_WORDS_ONLY = {'tr'}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
@@ -136,6 +139,9 @@ def main():
                 continue
             for f in d.get('forms', []):
                 if set(f.get('tags') or []) & SKIP: continue
+                # A table of the personal pronouns printed on a possessive's page (Swedish din lists jag, mig, min,
+                # sina...) holds other words, not its forms: "sina" was read as din.
+                if d.get('pos') != 'verb' and 'pronoun' in (f.get('tags') or []): continue
                 add((f.get('form') or '').lower(), word, set(f.get('tags') or []))
 
     # A form's dictionary forms, most used first; a dictionary form that is only some other word's form gets no line
@@ -145,6 +151,7 @@ def main():
         if form in lemmas: found = [lemma for lemma in found if lemma not in compared[form]]
         # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
         found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
+        if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank

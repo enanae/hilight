@@ -16,6 +16,11 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./usual/nb.txt?raw')).default,
   pt: async () => (await import('./usual/pt.txt?raw')).default,
   ru: async () => (await import('./usual/ru.txt?raw')).default,
+  tr: async () => (await import('./usual/tr.txt?raw')).default,
+  sv: async () => (await import('./usual/sv.txt?raw')).default,
+  da: async () => (await import('./usual/da.txt?raw')).default,
+  nl: async () => (await import('./usual/nl.txt?raw')).default,
+  pl: async () => (await import('./usual/pl.txt?raw')).default,
 };
 
 /** The pairs of a file: spelling to the word it usually is. */
