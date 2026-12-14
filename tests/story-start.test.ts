@@ -16,8 +16,6 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 
 /** How each starter book's own text begins. */
 const OPENS_ON: Record<string, string> = {
-  'en.epub': 'ONCE upon a time there were four little Rabbits',
-  'fr.epub': 'Il y avait une fois un, deux, trois ours',
   'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
 };
 
@@ -160,6 +158,8 @@ describe('a book that is not from Gutenberg', () => {
     ['hi', 'मुझे पढ़ना पसंद है!', 'जानवरों की गिनती'],
     ['vi', 'Tôi thích đọc!', 'Đếm thú'],
     ['tr', 'Okumayı seviyorum!', 'Hayvan sayımı'],
+    ['en', 'I like to read!', 'Counting animals'],
+    ['fr', 'J’aime lire', 'Compter les animaux'],
   ])('such as the %s starter book from Global Storybooks, which opens past its title page at the easiest story', async (language, first, second) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${language}.epub`)).buffer);
     // The Arabic and Hindi stories write some marks in another order than the titles here, as the sites do: compared as the app compares words.

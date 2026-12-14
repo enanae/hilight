@@ -39,7 +39,14 @@ const LICENCES = {
   'https://creativecommons.org/licenses/by/4.0/': 'CC BY 4.0',
 };
 
-const decode = (html) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// French puts a no-break space before ? ! : ; and inside « »: kept as one (after the spaces are collapsed, which would take it).
+const decode = (html) =>
+  html
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/&nbsp;/g, '\u00a0')
+    .replace(/&amp;/g, '&');
 
 /** The colophon's headings as the sites write them: in English, in Danish on Børnebøger for Danmark, or in Arabic on Storybooks Arabic. */
 const HEADINGS = {

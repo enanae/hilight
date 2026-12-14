@@ -7,7 +7,7 @@ import { openEpub } from '../src/epub/epub';
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
 /** Files whose label names another language (the preface's); the app opens them in the catalogue's language (openStarterBook). */
-const LABELLED_OTHERWISE: Record<string, string> = { 'fr.epub': 'en' };
+const LABELLED_OTHERWISE: Record<string, string> = {};
 
 describe('the starter books', () => {
   it('have at most one book per language, each a language HiLight lists', () => {
