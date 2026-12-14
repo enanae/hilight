@@ -41,10 +41,10 @@
       "files": [
         {
           "path": "forms.it.txt.gz",
-          "bytes": 731626,
-          "sha256": "e6a657095b8b31ed",
-          "forms": 443776,
-          "pairs": 464010,
+          "bytes": 711181,
+          "sha256": "66b54778200018d4",
+          "forms": 440239,
+          "pairs": 457705,
           "lemmas": 133388,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
@@ -58,10 +58,10 @@
       "files": [
         {
           "path": "forms.pt.txt.gz",
-          "bytes": 419565,
-          "sha256": "5c38f64f58d8f6b1",
-          "forms": 375209,
-          "pairs": 399810,
+          "bytes": 378648,
+          "sha256": "08babbfe942e8d26",
+          "forms": 367926,
+          "pairs": 387176,
           "lemmas": 57348,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
@@ -75,11 +75,28 @@
       "files": [
         {
           "path": "forms.fr.txt.gz",
-          "bytes": 417210,
-          "sha256": "b793ebf95fa5f839",
-          "forms": 327478,
-          "pairs": 338395,
+          "bytes": 405218,
+          "sha256": "7d7fc3a7d608987e",
+          "forms": 325370,
+          "pairs": 334852,
           "lemmas": 65679,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "de": {
+      "files": [
+        {
+          "path": "forms.de.txt.gz",
+          "bytes": 845386,
+          "sha256": "c2ae89dbd349ae72",
+          "forms": 407200,
+          "pairs": 423277,
+          "lemmas": 82378,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",

@@ -26,7 +26,7 @@ from collections import defaultdict
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 SKIP = {'table-tags', 'inflection-template', 'class', 'romanization', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard',
         'misspelling', 'dialectal', 'canonical', 'poetic', 'literary', 'abbreviation', 'error-unrecognized-form',
-        'multiword-construction'}
+        'multiword-construction', 'auxiliary', 'diminutive', 'augmentative', 'alternative'}
 # Letters only: forms with an apostrophe, a hyphen or a space ("dell'", "dar-se", "ha fatto") are not one printed word.
 WORD = re.compile(r'^[^\W\d_]+$')
 # Words some exports put in a form's place (a table's label).
@@ -35,6 +35,8 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
                     'feminine', 'personal', 'impersonal', 'auxiliary'}
 # Italian dictionaries mark the stress inside a word ("fàccio", "avére"); a book does only on its last letter (città).
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
+# Languages that write their nouns with a capital.
+CAPITAL_NOUNS = {'de'}
 KINDS = {'verb', 'noun', 'adj', 'pron', 'det', 'adv', 'num', 'article', 'prep', 'conj', 'particle'}
 
 
@@ -66,15 +68,21 @@ def main():
             d = json.loads(line)
             if d.get('lang_code') != language or d.get('pos') not in KINDS: continue
             word = d.get('word', '')
-            # A name is not a word's form ("Marco"); lower case as the app reads words (src/forms/table.ts tableKey).
-            if not word or word[0] != word[0].lower(): continue
+            # A name is not a word's form ("Marco"). German writes every noun with a capital, so there a capital is
+            # kept in the dictionary form (Wärme, not wärmen, for a capitalised Wärme: src/forms/registry.ts).
+            # Forms are keyed in lower case, as the app reads words (src/forms/table.ts tableKey).
+            # Only a noun keeps its capital: a capitalised pronoun (Sie, Ihr) is the same word as a sentence starts
+            # it, and an abbreviation (AN) is no word's form.
+            capital = word[:1] != word[:1].lower()
+            if not word or (capital and (language not in CAPITAL_NOUNS or d.get('pos') != 'noun' or word[1:2] != word[1:2].lower())): continue
+            key = word.lower()
             senses = d.get('senses', [])
             pointed = [lemma for sense in senses for lemma in form_of(sense)]
             only_form = senses and all('form-of' in (s.get('tags') or []) or s.get('form_of') for s in senses)
-            for lemma in pointed: add(word, lemma)
+            for lemma in pointed: add(key, lemma)
             if only_form: continue
             lemmas.add(word)
-            add(word, word)
+            add(key, word)
             for f in d.get('forms', []):
                 if set(f.get('tags') or []) & SKIP: continue
                 add((f.get('form') or '').lower(), word)
@@ -88,7 +96,13 @@ def main():
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank
         # (tools/build-usual-forms.ts, src/forms/usual/<lang>.txt).
-        found.sort(key=lambda lemma: (lemma == form, rank.get(lemma, far)))
+        # German is the other way round: the app's word keys are in lower case, so "schule" must still find the noun
+        # Schule before schulen, and "weinen" the verb before Wein; there a spelling's own word comes first, a noun
+        # before the rest (src/forms/registry.ts byCapital orders by a printed capital where a caller has one).
+        if language in CAPITAL_NOUNS:
+            found.sort(key=lambda lemma: (lemma.lower() != form, lemma == lemma.lower(), rank.get(lemma.lower(), far)))
+        else:
+            found.sort(key=lambda lemma: (lemma.lower() == form, rank.get(lemma.lower(), far)))
         for place, lemma in enumerate(found):
             if form == lemma and len(found) == 1:
                 edits.setdefault(lemma, [])
