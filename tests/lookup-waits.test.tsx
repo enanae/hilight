@@ -7,6 +7,7 @@ import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definiti
 import { noteRequest, resetNetworkState } from '../src/dictionary/network';
 import type { DictionaryEntry } from '../src/types';
 import { putDefinition } from '../src/vocab/db';
+import { loadWordTypes } from '../src/dictionary/word-types';
 
 const ENTRY: DictionaryEntry = {
   word: 'casa',
@@ -63,6 +64,10 @@ describe('placeholders while a definition loads', () => {
     unmount();
     await putDefinition('es', 'casa', 'wiktionary:9', ENTRY);
     await isDefinitionCached('es', 'casa');
+    // The line also waits for the language's word types (WordHead's `ready`), loaded once a session: on a busy machine
+    // the file was not in yet when the page opened, and the line still said "Looking up the definition…" (deploys of
+    // 12 and 14 Dec). The case here is a remembered entry, so the file is in first.
+    await loadWordTypes('es');
     const shown = render(<WordSheet {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
     expect(shown.container.textContent).not.toContain('Looking up the definition…');
     expect(shown.container.querySelector('.vb-entry-meaning')?.textContent).toContain('house');
