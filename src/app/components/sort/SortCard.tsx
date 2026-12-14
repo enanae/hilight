@@ -42,13 +42,27 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   const last = previous ? `${shownWord(previous)}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'cards', sort.card);
+  // The word whose answers are uncovered: each card starts covered.
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  const shown = shownFor === item.word;
   return (
     <>
       <div ref={body} class="sort-body sort-cards">
         <TopLine label="Not sure" count={cards.length} done={sort.card} last={last} onUndo={onUndo} />
-        <CardFace key={item.word} item={item} lang={sort.language} />
+        <CardFace key={item.word} item={item} lang={sort.language} shown={shown} />
       </div>
       <div class="sort-band">
+        {/* In the band, not under the covers: a long sentence (Korean, at a large text size) pushed it under the band's
+            fade, half hidden (Ane, 14 Dec 2026). Here it is always whole and in the thumb's reach; once pressed it goes,
+            and the band's level row stays where it was, as the band is pinned at the bottom. */}
+        {!shown && (
+          <div class="sort-show">
+            <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setShownFor(item.word)}>
+              Show the definition
+              <Key>Space</Key>
+            </button>
+          </div>
+        )}
         {/* The round asked Know it or Not sure; here the reader's own levels answer a question (study N1). */}
         <p class="sort-band-question">How well do you know it?</p>
         <LevelBand current={null} label={`Level of ${item.word}`} keys onChoose={(level) => onChoose({ level })} />
@@ -60,11 +74,10 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
 
 /**
  * The word and its sentence. The definition under the word and the translation under the sentence are covered, each in
- * its own place, and one button under them uncovers both (Ane, 8 Dec): the covers show where the answers will be, so
+ * its own place, and one button in the band below uncovers both (Ane, 8 Dec): the covers show where the answers will be, so
  * the eye knows where to look, and guessing first stays a choice (D3).
  */
-function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  const [shown, setShown] = useState(false);
+function CardFace({ item, lang, shown }: { item: SortItem; lang: string; shown: boolean }): JSX.Element {
   // The word's class in the sentence and the sentence's translation pick the sense that fits it; the translation stands
   // in when the dictionary has nothing.
   // The sentence at the place picked on the bar, when one is (R21 C): its translation follows it.
@@ -85,14 +98,6 @@ function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element
         ) : (
           <Cover kind="translation" />
         ))}
-      {!shown && (
-        <div class="sort-show">
-          <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setShown(true)}>
-            Show the definition
-            <Key>Space</Key>
-          </button>
-        </div>
-      )}
     </>
   );
 }

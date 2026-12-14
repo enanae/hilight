@@ -352,7 +352,7 @@
   height: 3rem;
   margin: 0 0 var(--space-4);
 }
-/* Show the definition: under the covers, in the thumb's reach. */
+/* Show the definition: at the top of the answer band, in the thumb's reach (SortCard.tsx). */
 .sort-show {
   display: flex;
   justify-content: center;
