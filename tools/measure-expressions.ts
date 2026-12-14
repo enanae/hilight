@@ -18,6 +18,8 @@ import { expressionAt, parseExpressions } from '../src/phrases/expressions';
 import { grammarLists, useGrammarLists } from '../src/text/grammar-lists';
 import { parseWordTypes, setWordTypes } from '../src/dictionary/word-types';
 import { existsSync } from 'node:fs';
+import { loadVietnameseWords } from '../src/text/vietnamese-words';
+import { loadThaiWords } from '../src/text/thai-words';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -29,9 +31,14 @@ async function main(): Promise<void> {
   const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--examples' && args[i - 1] !== '--dump');
   if (!language || files.length === 0) throw new Error('usage: measure-expressions <lang> <text files...>');
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
-  useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
+  // Some languages have no counted list (Hindi, Arabic, Vietnamese, Thai): their expressions are read without one.
+  const grammarFile = `src/text/grammar/${language}.txt`;
+  if (existsSync(grammarFile)) useGrammarLists(language, readFileSync(grammarFile, 'utf8'));
   const typesFile = `src/dictionary/word-types/${language}.txt`;
   if (existsSync(typesFile)) setWordTypes(language, parseWordTypes(readFileSync(typesFile, 'utf8')));
+  // Vietnamese words of several syllables are read as one, as on the page: an expression may not end inside one.
+  if (language === 'vi') await loadVietnameseWords();
+  if (language === 'th') await loadThaiWords(async (url) => new Response(readFileSync(`public/words/${url.split('/').pop()}`)));
   const lists = grammarLists(language);
   const modern = (word: string) => modernForm(language, word);
   const expressions = parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
