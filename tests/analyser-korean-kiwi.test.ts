@@ -168,7 +168,7 @@ describe.skipIf(!haveModel)('the Kiwi analyser itself', () => {
   it('splits a passage of the Korean starter book into words with dictionary forms', async () => {
     const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
     const modelFiles = Object.fromEntries(list.files.map((f) => [f.name, readFileSync(`${MODEL}/${f.name}`)]));
-    const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
+    const kiwi = await builder.build({ modelFiles, modelType: list.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false });
     const analyser = kiwiAnalyser(kiwi as unknown as KiwiTokenizer);
     const text = '산신령이 금도끼를 들고 나와서 물었습니다. "이것이 네 도끼냐?"';
     const tokens = analyser.tokenize(text);

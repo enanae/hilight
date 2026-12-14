@@ -32,7 +32,7 @@
     "dompurify": "^3.5.0",
     "fflate": "^0.8.3",
     "idb": "^8.0.4",
-    "kiwi-nlp": "0.25.0",
+    "kiwi-nlp": "0.21.0",
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
     "lindera-wasm-ko-dic-web": "^2.3.4",

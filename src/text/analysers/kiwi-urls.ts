@@ -13,8 +13,8 @@ export interface KiwiFile {
   bytes: number;
 }
 
-/** The size of kiwi-wasm.wasm in kiwi-nlp 0.25.0, for download progress before the server says. */
-const WASM_BYTES = 5_642_914;
+/** The size of kiwi-wasm.wasm in kiwi-nlp 0.21.0, for download progress before the server says. */
+const WASM_BYTES = 3_341_350;
 
 export const KIWI_WASM: KiwiFile = { name: 'kiwi-wasm.wasm', url: kiwiWasmUrl, bytes: WASM_BYTES };
 

@@ -359,7 +359,8 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
     return h.words().filter((s) => h.inView(s) && s.closest('p'))[0].textContent;
   });
   const before = await define(page, start);
-  await page.evaluate(() => (window.__oldSpan = window.__e2e.words().at(-1)));
+  // A word of the open word's own paragraph: a name marked splits again only the paragraphs that hold it (#846).
+  await page.evaluate((text) => (window.__oldSpan = window.__e2e.words().find((s) => s.textContent === text)), start);
   await page.key('i');
   await page.waitFor(() => !window.__oldSpan.isConnected, { timeout: 30_000, message: 'the words split anew' });
   const after = await movedFrom(page, before.index, 'I moved on');

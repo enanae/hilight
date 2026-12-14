@@ -73,7 +73,7 @@ async function analyserFor(language: string, paragraphs: readonly string[]): Pro
   if (language === 'ko') {
     const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
     const modelFiles = Object.fromEntries(kiwiFiles.files.map((f) => [f.name, readFileSync(`public/kiwi/${kiwiFiles.version}/${f.name}`)]));
-    const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
+    const kiwi = await builder.build({ modelFiles, modelType: kiwiFiles.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false });
     return kiwiAnalyser(kiwi as unknown as KiwiTokenizer);
   }
   if (language === 'ja') return japaneseAnalyser(await lindera('ipadic'));
