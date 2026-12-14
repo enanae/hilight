@@ -42,6 +42,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
   { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub' },
   { language: 'ko', title: '아프리카 이야기', author: '아프리카 그림책', file: 'ko.epub' },
+  { language: 'th', title: 'นิทานจากหลายประเทศ', author: 'มูลนิธิเอเชีย', file: 'th.epub' },
 ];
 
 export function starterBook(language: string): StarterBook | null {

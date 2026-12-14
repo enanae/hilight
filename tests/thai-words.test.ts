@@ -43,6 +43,21 @@ describe('Thai compounds joined by the word list', () => {
     expect(wordsOf('น้ํา', 'th')).toEqual(['น้ำ']);
   });
 
+  it('takes the repetition mark off the word it follows, and never makes it a word (starter book check, 14 Dec)', () => {
+    // "friends" written เพื่อนๆ and เพื่อน ๆ: both are the word เพื่อน.
+    const text = 'เพื่อนๆ ของเรา รอบ ๆ บ้าน';
+    const tokens = tokenize(text, 'th');
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    expect(wordsOf(text, 'th')).toEqual(['เพื่อน', 'ของ', 'เรา', 'รอบ', 'บ้าน']);
+  });
+
+  it('takes a number off the counting word stuck to it (13หัว, 1,000ชั่วโมง)', () => {
+    const text = 'มี 13หัว นาน 1,000ชั่วโมง ปี 1941ใบ';
+    const tokens = tokenize(text, 'th');
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    expect(wordsOf(text, 'th')).toEqual(['มี', 'หัว', 'นาน', 'ชั่วโมง', 'ปี', 'ใบ']);
+  });
+
   it('never joins across a space', () => {
     // ห้อง (room) and สมุด (notebook) as two words.
     expect(wordsOf('ห้อง สมุด', 'th')).toEqual(['ห้อง', 'สมุด']);
