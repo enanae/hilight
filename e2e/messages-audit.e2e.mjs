@@ -5,9 +5,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const PHONE = {};
@@ -49,7 +46,7 @@ export async function topRowAfterAMark(ctx) {
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the panel' });
       await shot(page, `ma1-${label}-${theme}-before`);
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
+      await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
       await page.settled({ atLeast: 300 });
       // No message after a level (Ane, 9 Dec).
       assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message line');

@@ -8,7 +8,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-export const startsWithOldSettings = true;
 export const knownDefects = {};
 
 const entry = (definition, partOfSpeech = 'Noun') => ({ nb: [{ partOfSpeech, language: 'Norwegian Bokmål', definitions: [{ definition, examples: [] }] }] });
@@ -26,9 +25,7 @@ export async function norwegianWordsAtProduce(ctx) {
     await page.reload();
     await page.openBook(ctx.books.norwegianPractice);
     for (const word of WORDS) {
-      const rect = await page.wordRect(word, 0, { scroll: true });
-      if (!rect) throw new Error(`${word} not on the page`);
-      await page.click(rect.x, rect.y);
+      await page.markWord(word);
       await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} Learning` }, word.toLowerCase());
     }
     const saved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hilight-practice') ?? '{}').nb ?? {}));
@@ -37,8 +34,7 @@ export async function norwegianWordsAtProduce(ctx) {
     console.log('saved keys', keys);
     const records = Object.fromEntries(['gå', 'hus', 'stor', 'barn', 'landsvei', 'gikk', 'husene', 'større', 'barna', 'landsveien'].map((k) => [k, { box: 1, due: 0, step: 2, level: 1 }]));
     await page.evaluate((r) => localStorage.setItem('hilight-practice', JSON.stringify({ nb: r })), records);
-    await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-    if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+    await page.openPlace('Practice');
     await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
     await page.clickButton('Words due today', { within: '.practice', partial: true });
     if (dir) await page.screenshot(join(dir, '0-start.png'));
@@ -124,8 +120,7 @@ export async function aSavedExpressionIsAskedByItsDefinition(ctx) {
       }),
     { timeout: 20_000, message: 'the phrase filled in' },
   ).then((d) => console.log('filled in', d));
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Phrases', { within: '.practice' });

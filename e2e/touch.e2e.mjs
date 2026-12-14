@@ -7,9 +7,6 @@ import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { raiseNotice } from './lib/toasts.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const MIN_TARGET = 44;
@@ -135,13 +132,12 @@ export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
 export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
-  // One word tapped to learning, so that Practice has a card and its Start button.
-  const rect = await page.evaluate(() => {
+  // One word marked Learning, so that Practice has a card and its Start button.
+  const word = await page.evaluate(() => {
     const h = window.__e2e;
-    const word = h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.dataset.name === undefined && s.textContent.length >= 4);
-    return h.rect(word);
+    return h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.dataset.name === undefined && s.textContent.length >= 4).textContent;
   });
-  await page.click(rect.x, rect.y);
+  await page.markWord(word);
   await page.waitFor(() => window.__e2e.counts().learning === 1, { message: 'a word marked' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-start'), { message: "Practice's start screen" });

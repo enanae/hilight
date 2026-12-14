@@ -9,9 +9,6 @@ import assert from 'node:assert/strict';
 const PHONE = {};
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
@@ -98,7 +95,11 @@ export async function vocabularyOpensOnTheWordLookedAtOnAPhone(ctx) {
       await page.longPress(x, y);
       await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
     },
-    (page) => page.tapOutsidePopup(),
+    async (page) => {
+      // A tap in the gap beside a word takes that word, so the panel is left by its Close.
+      await page.clickButton('Close', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+    },
   );
 }
 

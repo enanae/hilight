@@ -8,7 +8,7 @@
 
 const TABS = { reading: 'Reading', study: 'Study', edits: 'Language', data: 'Data' };
 /** The pages one step in: the tab they are under and the start of the row that opens them. */
-const INNER = { text: ['reading', /^Text/], levels: ['reading', /^Levels and how they look/], privacy: ['data', /^Words you look up go to/] };
+const INNER = { text: ['reading', /^Text/], levels: ['reading', /^Levels and how they look/], privacy: ['data', /^Words from your book go to/] };
 const OLD = { contents: 'reading', fix: 'edits' };
 const TRY = { page: 'text', marks: 'levels', taps: 'text', sound: 'reading' };
 

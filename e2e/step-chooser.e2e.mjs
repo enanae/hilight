@@ -9,9 +9,6 @@ import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { settle } from './lib/full-reader.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level): see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const sample = (page) =>
@@ -33,9 +30,7 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   for (const word of ['hablaba', 'casa', 'vivía']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    assert.ok(rect, `"${word}" is in the chapter`);
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
   }
   await openSettingsAt(page, 'study');

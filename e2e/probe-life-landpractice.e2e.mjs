@@ -1,6 +1,6 @@
 /** Probe: landscape:practiceAnswersAreOnScreenSideways with the choice scrolled into view first, as a reader would. */
 export const onlyWhenNamed = true;
-export const startsWithOldSettings = true;
+import { mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 export async function practiceSidewaysWithScroll(ctx) {
   const page = await ctx.newPage({ width: 814, height: 380 });
@@ -35,9 +35,11 @@ export async function practiceSidewaysWithScroll(ctx) {
     return { scroller: sc.className, scrollTop: sc.scrollTop, choice: [Math.round(r.top), Math.round(r.bottom)], barTop: Math.round(bar.top), centreHits: b.contains(h) };
   });
   console.log('PROBE scrolled to the end', JSON.stringify(max));
+  mkdirSync('/tmp/probe-shots', { recursive: true });
   await page.screenshot('/tmp/probe-shots/land-practice-scrolled.png');
   await page.clickButton('Words due today', { within: '.practice', partial: true });
-  await page.clickButton('Start with 3 words', { within: '.practice' });
+  // Since PR 516, with a book open the warm-up is chosen first ("Warm up with 3 words"), as in landscape.e2e.mjs.
+  await page.clickButton('with 3 words', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   console.log('PROBE started with 3 words after scrolling the choice into view');
 }

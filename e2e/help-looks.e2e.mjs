@@ -1,15 +1,13 @@
 /**
  * Help's card on a marked word lists every look a word can have (R19 Q7): each of the reader's levels in its own
- * colours, an ignored word, a saved phrase and a phrase met in another shape, on words of the book's language.
+ * colours, an ignored word and a saved phrase, on words of the book's language. (The dotted look of a phrase met in
+ * another shape went with the pulled-up word panel, PR 748.)
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 
 const PHONE = {};
 const LAPTOP = { width: 1280, height: 800, mobile: false };
-
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
 
 export const knownDefects = {};
 
@@ -44,18 +42,17 @@ export async function phoneHelpListsEveryLookInTheBooksLanguage(ctx) {
   const looks = await helpLooks(ctx, PHONE, ctx.books.spanish, 'phone-es');
   assert.deepEqual(
     looks.map((l) => l.name),
-    ['Unknown', 'Learning', 'Known', 'Ignored', 'A saved phrase', 'Another form of a saved phrase'],
+    ['Unknown', 'Learning', 'Known', 'Ignored', 'A saved phrase'],
   );
   assert.ok(looks.every((l) => l.lang === 'es'), 'the samples are words of the book\'s language');
   assert.equal(looks[0].sample, 'zorro');
   assert.equal(looks[0].line, 'underline', 'Unknown is underlined');
   assert.equal(looks[3].style, 'dotted', 'an ignored word is dotted');
   assert.equal(looks[4].sample, 'zorro perro', 'a phrase of two words');
-  assert.equal(looks[5].style, 'dotted', 'a phrase in another shape is dotted');
 }
 
 export async function laptopHelpListsEveryLook(ctx) {
   const looks = await helpLooks(ctx, LAPTOP, ctx.books.japanese, 'laptop-ja');
-  assert.equal(looks.length, 6);
+  assert.equal(looks.length, 5);
   assert.equal(looks[4].sample, '狐犬', 'Japanese runs a phrase together with no space');
 }

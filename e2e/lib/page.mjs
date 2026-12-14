@@ -585,14 +585,16 @@ export class Page {
    * With scroll = true it is first scrolled into the middle of the reader.
    */
   /**
-   * Mark a word of the page as a new reader does: tap it (scrolled into view first) and press a level in the word panel
-   * that opens. `level` is the level button's name ("Learning", "Known"). For tests that start from a new reader's
-   * settings, where a tap opens the panel; the old settings changed the level on the tap itself.
+   * Mark a word of the page as a new reader does: open its word panel (scrolled into view first) and press a level
+   * there. `level` is the level button's name ("Learning", "Known"). On a phone a tap opens the panel, with a new
+   * reader's settings (the old settings changed the level on the tap itself); with a mouse a click changes the level
+   * and a right-click opens the panel.
    */
   async markWord(text, level = 'Learning', { nth = 0 } = {}) {
     const rect = await this.wordRect(text, nth, { scroll: true });
     if (!rect) throw new Error(`"${text}" is not on the page`);
-    await this.click(rect.x, rect.y);
+    if (this.mobile) await this.click(rect.x, rect.y);
+    else await this.rightClick(rect.x, rect.y);
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
   }
 
