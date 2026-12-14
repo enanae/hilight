@@ -508,6 +508,7 @@ abrir la cabeza	to smash someone's head in
 abrir la mano	to willingly accept gifts; to hand out freely
 abrir la puerta	to open the door
 abrir las zanjas	to break ground (to begin building a new construction project); to begin
+abrirse camino	to make way, to make one's way, to claw one's way, to work one's way
 abrirse de piernas	to open one's legs
 aburrirse como una ostra	to be bored stiff; be bored to death; to be bored out of one's mind
 abusar de	to abuse, overuse; to take advantage of
@@ -1245,6 +1246,9 @@ darle en la nariz	to tell (have a suspicion)
 darle para el pelo	to rip to shreds; to wipe the floor (with) (a person)
 darse a conocer	to make a name for oneself
 darse a entender	to make oneself understood
+darse cita	to join up; gather; meet up
+darse color	to notice, to realize, to figure out, to pick up on
+darse cuenta	to notice, to realize, to figure out, to pick up on
 darse de alta	to sign up (to add one's own name to a list of people who are participating in something)
 darse de baja	to cancel
 darse de bruces	to fall face down, to go head first; to run into, to come across
@@ -1257,7 +1261,10 @@ darse el filete	to touch up, fondle; to make out, snog
 darse el lote	to make out; do it
 darse la gran vida	to have a whale of a time, have the time of one's life
 darse la mano	to shake hands; to go hand in hand
+darse pisto	to show off
 darse por vencido	to give up, quit, admit defeat
+darse postín	to show off
+darse prisa	to hurry, to hurry up, to get a move on, to be quick, to make haste (to speed up the rate)
 de a devis	synonym of de veras (“really, truly”)
 de a mentiras	jokingly; as a joke
 de a mentis	synonym of de a mentiras (“jokingly, as a joke”)
@@ -1726,9 +1733,13 @@ dejar en visto	to leave someone on read
 dejar la embarrada	to mess up
 dejar las armas	to lay down one's arms
 dejar sin efecto	to abolish; to nullify; to revoke
+dejarse caer	to drop by; drop in; drop round
 dejarse de cuentos	to get to the point
 dejarse de hostias	get a move on; pull one's finger out
 dejarse en el tintero	to forget about something; to have something slip one's mind
+dejarse llevar	to let oneself go; to go with the flow; to be enticed, to be misled
+dejarse querer	to enjoy receiving affection
+dejarse ver	to come to light; to show up
 del alma	^ dear; dearest
 del brazo	by the arm; arm in arm
 del copón	a helluva; mighty
@@ -1849,6 +1860,7 @@ echar una vista	synonym of echar un vistazo (“to glance, to take a look”)
 echarse a dormir	to fall asleep
 echarse al agua	to jump/dive into water; to take a leap of faith, to jump in head-first
 echarse al monte	to take to the hills; to go underground
+echarse atrás	to back out; back down
 echarse el pollo	to up and leave
 echarse la manta	to observe attentively, to pay close attention.
 echarse la pera	to skip school, play truant
@@ -2508,6 +2520,9 @@ hacer una baza	to win a trick or hand
 hacerle la cruz	to snub
 hacerse a la mar	to embark; to set sail
 hacerse a las armas	to get used to and adapt to something out of necessity
+hacerse bola	to get confused.
+hacerse cargo	to take charge
+hacerse cábalas	to speculate
 hacerse de noche	to become nighttime; to get dark; to be getting late
 hacerse de oro	to strike it rich
 hacerse del rogar	to play hard to get
@@ -2525,6 +2540,8 @@ hacerse el pato	to play the fool
 hacerse el sueco	to play the fool (act dumb or stupid)
 hacerse el tonto	to play the fool
 hacerse en los pantalones	to piss one's pants
+hacerse humo	to vanish into thin air; to disappear
+hacerse ilusiones	to get one's hopes up
 hacerse la chupina	to skip school, play truant
 hacerse la muerte	to play dead
 hacerse la pera	to shirk, to play truant
@@ -2533,7 +2550,12 @@ hacerse la vaca	to shirk, to play truant
 hacerse la víctima	to play the victim card
 hacerse la yuta	to skip school, to play truant
 hacerse lenguas de	to praise to the skies
+hacerse pajas	beat off, jerk off, wank
 hacerse pasar por	to pass oneself off as, to pretend to be, to impersonate, to masquerade as
+hacerse pis	to be bursting for a piss
+hacerse querer	to endear oneself (to someone)
+hacerse tarde	to get late
+hacerse trizas	to go to pieces
 hacerse un ovillo	to curl up in a ball; to tie oneself up in knots
 hacerse una idea	to get an idea
 hacia abajo	downwards, downward, down
@@ -2741,6 +2763,7 @@ llevar las de perder	synonym of tener las de perder
 llevar leña al monte	To carry coals to Newcastle
 llevar los pantalones	to wear the pants, to wear the trousers
 llevarse a la boca	to have (something) to eat
+llevarse bien	to get on; get along (well), hit it off
 llevarse por delante	to mow down; to claim (e.g. a life)
 llorar a moco tendido	to cry one's eyes out
 llover a cántaros	to pour; to rain heavily; to rain cats and dogs
@@ -2785,6 +2808,7 @@ mano sobre mano	idle; hanging around; doing nothing; sitting on one's hands
 manos arriba	hands up!
 mantener el tipo	to keep one's cool
 mantener las apariencias	synonym of salvar las apariencias
+mantenerse firme	to stand one's ground, to hold firm, to stand firm, to remain steadfast, to hold fast
 manu militari	manu militari
 mar adentro	offshore; out to sea
 marcar el paso	to keep time
@@ -2855,6 +2879,7 @@ montar un pollo	synonym of montar el pollo
 montar un show	to kick up a fuss; to make a scene
 montar un teatro	To cause a scene; to ham it up
 montar una escena	to make a scene
+montarse historias	to make things up; to fabricate lies
 morder el polvo	to bite the dust
 morder la bala	to bite the bullet
 morir como un perro	to die alone and abandoned
@@ -3121,6 +3146,8 @@ pasarse de listo	to get in out of one's depth; to bite off more than one can che
 pasarse de rosca	to wear down, wear out or wear off the thread of a nut and therefore does not grip the nut
 pasarse el arroz	to be over the hill, to be past one's prime
 pasarse la vida	to be forever doing (something)
+pasarse siete pueblos	to go too far, go past the limit
+pasarse tres pueblos	to go too far, go past the limit
 pase lo que pase	come what may, no matter what
 paso a paso	step by step
 pedir la luna	to ask for the moon
@@ -3229,6 +3256,8 @@ ponerse en onda	to get down with the kids
 ponerse las botas	to make a killing
 ponerse las pilas	to pull up one's socks; to pull one's socks up; to get one's act together
 ponerse los patines	to get one's skates on; get a move on
+ponerse palote	to go hard (get an erection)
+ponerse verga	get one's act together, lock in
 poquito a poquito	synonym of poco a poco
 por accidente	by accident, by chance
 por aclamación	unanimously
@@ -3410,6 +3439,7 @@ por vía oral	orally
 por último	finally, lastly, last, in conclusion, to conclude, in closing
 porque hoy es hoy	just because; for the hell of it
 porque sí	just because, for kicks, for the hell of it; because I said so
+portarse bien	to behave oneself
 postura de perrito	doggy style
 predicar con el ejemplo	to lead by example; to practice what one preaches
 predicar en el desierto	to preach in the wilderness
@@ -3458,8 +3488,12 @@ quedar en nada	to come to nothing
 quedar para vestir imágenes	synonym of quedarse para vestir santos
 quedarse a la puerta	to not quite make it; fall at the last hurdle
 quedarse con la copla	to understand; to know the score; to get with the program
+quedarse dormido	to oversleep (to sleep for longer than intended; fail to wake on time)
 quedarse en el sitio	to drop dead
+quedarse frito	to go out like a light
 quedarse para vestir santos	to remain on the shelf (of a woman, remain unmarried)
+quedarse tan ancho	to act as if nothing has happened
+quedarse tan fresco	to act as if nothing has happened
 quemar el último cartucho	to shoot one's load (use up resources)
 quemar las naves	to burn one's bridges
 quemarse las cejas	to burn the midnight oil
@@ -3887,6 +3921,7 @@ venir al viento	to head up; to sail closer to the wind
 venir de familia	to run in the family
 venir de perlas	to be just what the doctor ordered
 venirle al pelo	to suit down to the ground
+venirse abajo	to collapse; to come to nothing
 ver con buenos ojos	to look favourably on
 ver con malos ojos	To look down on; to be scornful of
 ver el cielo abierto	to see an opportunity; see one's chance
@@ -3910,6 +3945,7 @@ volver en sí	to regain consciouness; to come around; to come to; to come round;
 volver la espalda	to turn one's back
 volver las espaldas	to turn one's back
 volver por sus fueros	to show one's worth, after losing reputation in the past
+volverse atrás	to back out, to renege
 volverse contra	to turn against (“to oppose”)
 voy y vengo	I'll be right back
 vérselas y deseárselas	to have a tough time (doing something); to find it tough going (to do something)
