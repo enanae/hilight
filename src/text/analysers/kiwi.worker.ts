@@ -11,6 +11,7 @@
  * { type: 'analysed', id, results }, the morphemes of each text in order.
  */
 import { KiwiBuilder } from 'kiwi-nlp';
+import list from './kiwi-files.json';
 import type { KiwiMorpheme } from './korean-kiwi';
 import type { AnalyseRequest, WorkerReply } from './prepared';
 
@@ -35,11 +36,31 @@ async function build(wasm: ArrayBuffer, files: Record<string, ArrayBuffer>): Pro
   const address = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
   try {
     const builder = await KiwiBuilder.create(address);
-    const modelFiles = Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, new Uint8Array(bytes)]));
-    kiwi = (await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiInstance;
+    kiwi = (await builder.build({ modelFiles: handedOnce(files), modelType: list.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiInstance;
   } finally {
     URL.revokeObjectURL(address);
   }
+}
+
+/**
+ * The model files, each given out once and then let go: Kiwi copies them into its own file system, and a copy kept
+ * here as well held about 90 MB more while Kiwi was built, the moment the page uses the most memory.
+ */
+function handedOnce(files: Record<string, ArrayBuffer>): Record<string, Uint8Array> {
+  const left = new Map(Object.entries(files));
+  for (const name of left.keys()) delete files[name];
+  const out: Record<string, Uint8Array> = {};
+  for (const name of left.keys()) {
+    Object.defineProperty(out, name, {
+      enumerable: true,
+      get() {
+        const bytes = left.get(name);
+        left.delete(name);
+        return new Uint8Array(bytes ?? new ArrayBuffer(0));
+      },
+    });
+  }
+  return out;
 }
 
 /** Only what the page reads of each morpheme, so the reply stays small. */

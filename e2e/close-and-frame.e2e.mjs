@@ -22,7 +22,7 @@ const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 const PLACES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
-  ['History', '.diary-content[open]'],
+  ['Reading log', '.diary-content[open]'],
   ['Backups', '.copies-place[open]'],
   ['Contents', '#toc-panel.open'],
   ['Text', '#text-sheet.open'],
@@ -131,7 +131,7 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
     if (box.modal) problems.push(`${name} is a modal dialog over a dimmed page`);
     const card = box.width;
     if (['Settings', 'Help'].includes(name) && Math.abs(card - 480) > 2) problems.push(`${name}'s card is ${card} px wide, not 480`);
-    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(card - 340) > 2) problems.push(`${name}'s card is ${card} px wide, not 340`);
+    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(card - 375) > 2) problems.push(`${name}'s card is ${card} px wide, not a phone's 375`);
     await page.clickButton('Close', { within: '#footline' });
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed` }, shown);
     await settle(page, 400);

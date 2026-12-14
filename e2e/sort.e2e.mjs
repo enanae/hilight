@@ -267,7 +267,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
   const passed = await page.evaluate(async () => (await window.__e2e.diary()).at(-1).passed.map((p) => p.word));
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort these words', { within: '.diary-entry' });
   await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');
@@ -339,7 +339,7 @@ export async function desktopSortWithKeys(ctx) {
   // Each answer is covered in its own place, the definition under the word and the translation under the sentence, and
   // one button uncovers both; no line of text under the word repeats what the strip shows (Ane, 8 Dec).
   assert.ok(await page.evaluate(() => document.querySelector('.sort-word + .sort-cover-definition') && document.querySelector('.sort-sentence + .sort-cover-translation')), 'both covers in place');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-cards button[data-key="Space"]').length), 1, 'one button uncovers them');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-band button[data-key="Space"]').length), 1, 'one button, in the answer band, uncovers them');
   assert.equal(await page.evaluate(() => document.querySelector('.sort-met')), null, 'no "Seen ..." line');
   await page.key(' ');
   await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space uncovers the definition, under the word' });
@@ -458,6 +458,9 @@ export async function phonePracticeCardSwipes(ctx) {
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let swiped = 0;
   for (let i = 0; i < 6 && swiped === 0; i++) {
+    // A card that may be Recognise waits with grey bars while its definitions are looked for, then becomes either
+    // Recognise or, with fewer than three, a recalled card: read its kind only once it has settled.
+    await page.waitFor(() => document.querySelector('.practice-choice-waiting') === null && document.querySelector('.practice-choice, .practice-show') !== null, { message: 'the card ready' });
     const recognise = await page.evaluate(() => document.querySelectorAll('.practice-choice').length === 3);
     const done = () => page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length);
     const before = await done();

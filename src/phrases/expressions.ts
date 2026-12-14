@@ -12,6 +12,7 @@
  * "se dio cuenta de" not "dar cuenta de", to finish off; "pasaba el tiempo", time went by, not "to hang out"); only
  * the expression as printed is found there.
  */
+import { hasWordTypes, loadWordTypes, wordTypesNow } from '../dictionary/word-types';
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
@@ -192,6 +193,11 @@ export interface ExpressionAt {
    * (expression-meaning.ts).
    */
   machine?: true;
+  /**
+   * Set while it may be meant word by word, as an idiom whose words also make a plain phrase can be ("bajó la cabeza":
+   * lowered her head, not followed orders): its words' own meanings come before it (expression-meaning.ts).
+   */
+  uncertain?: true;
   /** Set when it is a grammar pattern (grammar-patterns.ts): the pattern's id, which it is saved under as one phrase. */
   pattern?: string;
 }
@@ -283,10 +289,20 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
     const pronoun = lists.has('reflexive', part.word);
     if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists)) return null;
+    // A "not" inside an expression negates its verb ("får ikke lov": (not) allowed; "for ikke å", "det ikke finnes").
+    // An expression with no word that inflects has no verb to negate, and a "not" there makes another phrase: "noch
+    // nicht einmal" is not even, never noch einmal (again); "dies nicht und das" is no dies und das.
+    if (lists.has('negation', part.word) && !inflects(pattern, language)) return null;
     const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || pronoun;
     if (!insertable || lists.has('infinitive-before', part.word)) return null;
   }
   return null;
+}
+
+/** Whether one of an expression's words inflects (its form table lists forms for it); true without a table. */
+function inflects(pattern: readonly string[], language: string): boolean {
+  const table = formTable(language);
+  return table === null || pattern.some((word) => (table.formsOf(word)?.length ?? 0) > 1);
 }
 
 /**
@@ -426,6 +442,16 @@ export function expressionAt(
       if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
+      // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,
+      // src/dictionary/word-types.ts): "før dere" is before you, never føre seg, though "før!" is føre's command.
+      // Where it begins the sentence it may be a command, which real text seldom has: "Sett deg!" is sette seg.
+      if (part.word !== pattern[0] && pronounAt === null && start > 0 && neverFormOf(part.word, pattern[0]!, language)) continue;
+      // An expression that ends in the first half of a joined word ("all'": a + l') is not read through it where an
+      // expression listed under the joined word goes on past it: "stare all'aria aperta" is to stay outdoors, never
+      // stare a (to keep on doing) with its "a" taken from all'aria aperta (14 Dec comparison). Only a joined word:
+      // "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" (you're welcome) says.
+      const tail = found.own.at(-1)!;
+      if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
       // cuenta, to realise, not dar cuenta de, to finish off).
       const own = found.own.length + (verb ? 0.5 : 0);
@@ -456,6 +482,30 @@ export function expressionAt(
   if (!best) return null;
   const { own: _, ...expression } = best;
   return expression;
+}
+
+/** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
+function neverFormOf(spelling: string, word: string, language: string): boolean {
+  const types = wordTypesNow(language);
+  if (types === null && hasWordTypes(language)) void loadWordTypes(language);
+  const uses = types?.get(spelling);
+  return uses !== undefined && !uses.some((use) => use.endsWith(`@${word}`));
+}
+
+/** Whether an expression listed under the joined word at `at`, with two words of its own after it, goes on past `end`. */
+function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: ReadonlyMap<string, readonly string[]>, anyForm: boolean, language: string): boolean {
+  const part = parts[at]!;
+  if (!part.joined) return false;
+  const texts = new Set(byFirst.get(part.joined) ?? []);
+  const grammarWord = grammarWords(language);
+  for (const text of texts) {
+    const pattern = readThroughJoined(text, language);
+    if (pattern.length > MAX_WORDS) continue;
+    const found = match(pattern, parts, at, anyForm, language);
+    // Two words of its own that are no grammar words: "al aire" in "frente al aire" leaves frente a as it was.
+    if (found && found.end > end && found.own.filter((k) => !grammarWord(parts[k]!.word)).length >= 2) return true;
+  }
+  return false;
 }
 
 /** Where a reflexive pronoun stands before the verb at `verbAt`, with at most other pronouns or helping verbs between. */

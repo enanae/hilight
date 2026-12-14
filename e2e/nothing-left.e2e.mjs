@@ -33,7 +33,7 @@ export async function aBookWithEveryWordKnown(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.practice-content[open] .practice-start')), null, 'no greyed Start');
   await closeAll(page);
 
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-content[open] .diary-entry'), { message: 'History with the sitting' });
   assert.equal(await page.evaluate(() => document.querySelector('.diary-content[open] .diary-sort')), null, 'no Sort for a sitting with nothing to sort');
 }

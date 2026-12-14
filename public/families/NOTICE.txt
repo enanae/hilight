@@ -18,6 +18,12 @@ word defined only as a synonym of another takes that word's definition; where wo
 different origins, only the origin with the most definitions was kept; Finnish and Italian keep only families of two relatives or more, and English keeps its 6,000
 most used families with at most 8 relatives each. Built by tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
 
+Korean (ko.json.gz) also holds the Hanja of about 8,000 words English Wiktionary writes with none (such as
+기초적 基礎的 "basic"), with their first English meaning, from the Korean Learners' Dictionary (한국어기초사전) of the
+National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR
+(https://creativecommons.org/licenses/by-sa/2.0/kr/): only words written all in Hanja were kept, a spelling whose
+earliest entries have different Hanja was left out, and where two Hanja spellings are given the first was kept.
+
 Arabic (ar.json.gz) holds root families instead: for each root, as Wiktionary's categories "Arabic terms
 belonging to the root …" and its entries' root boxes name it, the words of that root, each with its first
 meaning cut short and its spelling with vowels. Where an entry names no root, the word takes the root of the

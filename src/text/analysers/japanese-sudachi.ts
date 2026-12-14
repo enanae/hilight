@@ -6,7 +6,7 @@
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import { sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
-import { ownBuffer, PreparedAnalyser, readyForBook, startAnalyserWorker, type PiecesBackend, type Segment } from './prepared';
+import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiFiles } from './sudachi-urls';
 import type { SudachiBuildRequest } from './sudachi.worker';
 
@@ -28,7 +28,7 @@ export class PreparedSudachi extends PreparedAnalyser<SudachiPiece> {
 }
 
 /** Start the worker, hand it the files, and resolve once Sudachi is built there. */
-async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<{ worker: Worker; backend: PiecesBackend<SudachiPiece> }> {
+async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<StartedWorker<SudachiPiece>> {
   const worker = new Worker(new URL('./sudachi.worker.ts', import.meta.url), { type: 'module' });
   const message: SudachiBuildRequest = { type: 'build', wasm: ownBuffer(wasm), dictionary: ownBuffer(dictionary) };
   return { worker, backend: await startAnalyserWorker<SudachiPiece>(worker, { message, transfer: [message.wasm, message.dictionary] }, 'Sudachi') };
@@ -36,11 +36,15 @@ async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<{ 
 
 /**
  * Download Sudachi and its dictionary, build it in a worker, split the shown
- * book there, and return the analyser; progress covers all three steps.
+ * book there, and return the analyser; progress covers all three steps. The
+ * worker ends when unused and starts again when needed (SleepingWorker).
  */
 export async function loadSudachi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const [wasm, dictionary] = await downloadAll(sudachiFiles(), (fraction) => onProgress(fraction * SUDACHI_DOWNLOAD_SHARE));
-  const { worker, backend } = await startWorker(wasm!, dictionary!);
-  const analyser = new PreparedSudachi(backend, (texts) => analyserRefined.notify('ja', texts));
+  const start = async (progress: (fraction: number) => void = () => {}) => {
+    const [wasm, dictionary] = await downloadAll(sudachiFiles(), progress);
+    return startWorker(wasm!, dictionary!);
+  };
+  const worker = new SleepingWorker(() => start(), await start((fraction) => onProgress(fraction * SUDACHI_DOWNLOAD_SHARE)));
+  const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
   return readyForBook(analyser, worker, SUDACHI_DOWNLOAD_SHARE + START_SHARE, onProgress);
 }

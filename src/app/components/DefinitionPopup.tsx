@@ -891,11 +891,13 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   // A word read inside a fixed expression means the expression's meaning there, first ("a través de": through).
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
-  const senses = [...phrase, ...own];
+  // An idiom that may be meant word by word comes after the word's own meanings and is not chosen for it
+  // (expression-meaning.ts: "bajó la cabeza" may be lowered her head).
+  const senses = expression?.uncertain ? [...own, ...phrase] : [...phrase, ...own];
   const picked = pickedSense(lang, popup.word);
   // Inside an expression the expression's meaning comes first, whatever sense was picked for the word alone (Ane, 11
   // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
-  if (phrase.length > 0) return { senses, here: 0, chosen: true };
+  if (phrase.length > 0 && !expression?.uncertain) return { senses, here: 0, chosen: true };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   if (fitted >= 0) return { senses, here: fitted, chosen: true };
   // Which of the spelling's dictionary words it is, by what follows it ("de la en plan": legge, not la).

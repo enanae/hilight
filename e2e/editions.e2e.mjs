@@ -133,7 +133,7 @@ export async function historyOpensTheBookAtALine(ctx) {
   await page.settled({ atLeast: 400 });
   assert.doesNotMatch(await wordsAtTop(page), /^Tomás sacó/, 'the reader has moved away from the line');
 
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-entry-head') || null, { message: 'a session in History' });
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
   await page.waitFor(() => document.querySelector('.diary-open-line') || null, { message: 'Open in book under the line' });

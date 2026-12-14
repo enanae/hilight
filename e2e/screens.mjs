@@ -1562,7 +1562,7 @@ const SCENES = [
         await page.settled({ atLeast: 500 });
         await ctx.capture('sort-card');
       } else ctx.skip('sort-card', 'no Sort 5 words');
-      await open('History');
+      await open('Reading log');
       await ctx.capture('full-history');
 
       // The backup reminder (story KW14): many words changed, and a week since the first change with no backup. It

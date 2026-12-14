@@ -442,11 +442,11 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
   const { rows, known } = splitKnown(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
-      {/* Open in History beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
+      {/* Open in Reading log beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
       <div class="hl-end-head-row">
         <p class="hl-end-head">What you marked</p>
         <button type="button" class="hl-end-small-button hl-end-history" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
-          Open in History
+          Open in Reading log
         </button>
       </div>
       <PanelTapHint />

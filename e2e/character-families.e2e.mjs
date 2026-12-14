@@ -165,3 +165,20 @@ export async function aChineseCompoundWithNoHistoryOnItsPageShowsItsCharactersIn
   assert.equal(drawn.line, null, 'no sentence where the page tells none');
   if (process.env.CHARACTER_FAMILY_SHOTS) await page.screenshot(`${process.env.CHARACTER_FAMILY_SHOTS}/zh-phone-history.png`);
 }
+
+export async function aSinoKoreanWordShowsItsHanjaInTheFamilyAndHistoryTabs(ctx) {
+  // 보통 普通 "usually": Wiktionary also has an entry for it without Hanja, so before 14 Dec 2026 it had no family and
+  // no History tab. The Korean Learners' Dictionary gives every entry of it Hanja (tools/build-families.mjs).
+  const page = await openBook(ctx, new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname, 'ko', { width: 1280, height: 900, mobile: false });
+  await page.waitFor(() => window.__e2e.words('보통').some((s) => window.__e2e.inView(s)), { message: '보통 on the first page', timeout: 20_000 });
+  const tab = await openFamily(page, '보통', { laptop: true });
+  assert.ok(tab, 'the Family tab');
+  assert.deepEqual(tab.parts.map((part) => [...part.text].find((c) => /\p{Script=Han}/u.test(c))), ['普', '通'], `a button for each syllable's Hanja: ${tab.parts.map((p) => p.text)}`);
+  assert.ok(tab.relatives.length >= 5, `a full tree, got ${tab.relatives.length}`);
+  await shot(page, 'ko-laptop-family');
+  await page.clickButton('History');
+  await page.waitFor(() => document.querySelector('.vt-history button') != null, { message: 'the Hanja in the History tab' });
+  const drawn = await page.evaluate(() => [...document.querySelectorAll('.vt-history button')].map((button) => button.textContent));
+  assert.deepEqual(drawn.map((text) => [...text].find((c) => /\p{Script=Han}/u.test(c))), ['普', '通'], `the Hanja: ${drawn}`);
+  if (process.env.CHARACTER_FAMILY_SHOTS) await page.screenshot(`${process.env.CHARACTER_FAMILY_SHOTS}/ko-laptop-history.png`);
+}

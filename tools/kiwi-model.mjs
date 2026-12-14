@@ -2,7 +2,7 @@
 /**
  * Fetch the Kiwi Korean analyser's model files into public/kiwi/<version>/,
  * where the build copies them so the app downloads them from HiLight's own
- * site. The files are too big for git (the language model alone is 76 MB),
+ * site. The files are too big for git (the language model alone is 36 MB),
  * so they are not committed: the deploy workflow runs this before testing and
  * building, and so does a developer once (npm run kiwi-model).
  *
@@ -25,8 +25,8 @@ const KIWI_MODEL_VERSION = list.version;
 const KIWI_MODEL_FILES = list.files.map((file) => file.name);
 
 const ARCHIVE = {
-  url: 'https://files.pythonhosted.org/packages/59/f0/b6f20a1043b540dc4dca0e9555786788c7b7a9ae53a2150a264e15948ac7/kiwipiepy_model-0.25.0.tar.gz',
-  sha256: 'a0636ca58dd1b058747dff5199f3e90e21c92822abb805cc0786895896e59bef',
+  url: 'https://files.pythonhosted.org/packages/06/1b/9bded3c32a52abd34cf4fe236afed4849ebbb2ab3e2b5b495d450e6be311/kiwipiepy_model-0.21.0.tar.gz',
+  sha256: '046fd96bfc1d7487fc8f0eebf0b8e7f24c5c41e1ff2fb4a72ae77e9f9ca2d459',
   folder: `kiwipiepy_model-${KIWI_MODEL_VERSION}/kiwipiepy_model`,
 };
 

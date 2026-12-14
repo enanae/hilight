@@ -3,6 +3,7 @@ import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
 import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl } from '../src/dictionary/wiktionary';
@@ -21,6 +22,11 @@ import {
 } from '../src/dictionary/wiktionary-page';
 import { getDefinition, putDefinition } from '../src/vocab/db';
 import { setFormTable } from '../src/forms/registry';
+
+// These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
+for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
+  useGrammarSenses(language, '');
+}
 
 vi.mock('../src/vocab/db', () => ({
   getDefinition: vi.fn(async () => null),

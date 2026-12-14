@@ -73,7 +73,7 @@ function headwords(path: string): Map<string, string> {
 async function kiwiReader(): Promise<(text: string) => Morpheme[]> {
   const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
   const modelFiles = Object.fromEntries(kiwiFiles.files.map((f) => [f.name, readFileSync(`public/kiwi/${kiwiFiles.version}/${f.name}`)]));
-  const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
+  const kiwi = await builder.build({ modelFiles, modelType: kiwiFiles.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false });
   return (text) =>
     kiwi
       .tokenize(text)

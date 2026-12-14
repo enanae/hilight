@@ -125,13 +125,34 @@ export function translatedCount(): number {
  * Rejects when no route can translate this pair.
  */
 export async function translate(text: string, from: string, to: string, onProgress?: DownloadProgress): Promise<string> {
-  const pair = `${code(from)}>${code(to)}`;
-  const key = `${pair}\n${text}`;
+  const key = `${code(from)}>${code(to)}\n${text}`;
   const known = translated.get(key);
   if (known !== undefined) {
     keep(key, known);
     return known;
   }
+  // A caller following a download's progress runs its own, so that it hears the progress.
+  if (onProgress) return translateNew(key, text, from, to, onProgress);
+  return once(sentencesOnTheirWay, key, () => translateNew(key, text, from, to));
+}
+
+/**
+ * Translations on their way, by key: a second ask for the same text while the first runs (Sort's next card, made
+ * ahead, then shown) waits for that one instead of translating it again behind it.
+ */
+const sentencesOnTheirWay = new Map<string, Promise<string>>();
+const wordsOnTheirWay = new Map<string, Promise<WordTranslation | null>>();
+
+function once<T>(onTheirWay: Map<string, Promise<T>>, key: string, make: () => Promise<T>): Promise<T> {
+  const running = onTheirWay.get(key);
+  if (running) return running;
+  const made = make().finally(() => onTheirWay.delete(key));
+  onTheirWay.set(key, made);
+  return made;
+}
+
+async function translateNew(key: string, text: string, from: string, to: string, onProgress?: DownloadProgress): Promise<string> {
+  const pair = `${code(from)}>${code(to)}`;
   if ((await browserSupport(from, to)) === 'none') {
     if (!modelBase()) throw new Error('This browser has no translator for this pair');
     const result = await (await onDevice()).translateOnDevice(text, from, to, onProgress);
@@ -176,6 +197,10 @@ export interface WordTranslation {
 export async function translateWord(before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
   const key = `${code(from)}>${code(to)}\n${before}\u0000${word}\u0000${after}`;
   if (wordParts.has(key)) return wordParts.get(key)!;
+  return once(wordsOnTheirWay, key, () => translateWordNew(key, before, word, after, from, to));
+}
+
+async function translateWordNew(key: string, before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
   if (!modelBase() || (await browserSupport(from, to)) !== 'none') return null;
   const html = await (await onDevice()).translateOnDevice(markedSentence(before, word, after), from, to, undefined, true);
   const words = markedWords(html);

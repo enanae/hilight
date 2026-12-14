@@ -107,7 +107,7 @@ export async function phonePracticeScrolls(ctx) {
 }
 
 export async function phoneHistoryScrolls(ctx) {
-  await scrollsWell(ctx, PHONE, placeNamed('History'));
+  await scrollsWell(ctx, PHONE, placeNamed('Reading log'));
 }
 
 export async function phoneContentsScrolls(ctx) {
@@ -139,7 +139,7 @@ export async function laptopPracticeScrolls(ctx) {
 }
 
 export async function laptopHistoryScrolls(ctx) {
-  await scrollsWell(ctx, LAPTOP, placeNamed('History'));
+  await scrollsWell(ctx, LAPTOP, placeNamed('Reading log'));
 }
 
 export async function laptopContentsScrolls(ctx) {

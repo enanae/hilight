@@ -16,3 +16,4 @@ subject: han vi jeg hun du
 conjunctions: og men eller da når hvis fordi mens samt indtil ligesom idet jamen selvom
 noun-after: i en til på af med for et om fra ved siger over sin når hvis danske mod store hans denne flere nye tre under sidste min sit mellem dansk hver sine stor lille én hvert fem disse mit fælles næste lang pr. god egen din
 verb-after: der kan man år nu kunne her skulle ville aldrig altid samtidig måtte gerne
+pronouns: sig det dem han mig vi os jeg hun dig du hende ham jer

@@ -64,9 +64,10 @@ export async function columnOnALaptopCoversNoLineEnd(ctx) {
   }
 }
 
-/** W1: where the margin already has room for the column, the page does not move. */
+/** W1: where the margin already has room for the column, the page does not move. At 1600 px: the column is a phone's
+ *  width since 14 Dec (375 px), more than a 1440 px window's margin. */
 export async function columnOnAWideScreenLeavesThePage(ctx) {
-  const page = await openBook(ctx, WIDE);
+  const page = await openBook(ctx, { ...WIDE, width: 1600 });
   const before = await wordsOnScreen(page);
   const columnLeft = await openColumn(page, 'Vocabulary', '#vocab-panel');
   const after = await wordsOnScreen(page);
@@ -238,7 +239,14 @@ export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closes' });
   await openColumn(page, 'Vocabulary', '#vocab-panel');
-  await page.rightClick(run[1].x, run[1].y);
+  // Where the phrase's middle word is now: the page may have slid aside for the column.
+  const middle = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s) && s.textContent === 'una');
+    return h.rect(words[first + 1]);
+  });
+  await page.rightClick(middle.x, middle.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-item.shown'), { message: 'the saved phrase is shown in the list' });
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no card or sheet opens');
 }

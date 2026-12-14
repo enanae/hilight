@@ -13,6 +13,8 @@ import type { Book, TocItem } from '../src/types';
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
+    // The top strip finds saved phrases in the open book (book-coverage.ts): none here.
+    chunkSource: { patterns: () => null, subscribe: () => () => {} },
     reader: {
       screenSpan: () => null,
       marking: signal(false),
@@ -163,7 +165,7 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Home']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
     expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');

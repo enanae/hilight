@@ -62,6 +62,38 @@
   white-space: nowrap;
 }
 
+/* The top strip (BookStrip.tsx): the whole book's text in its levels, thin, above the book's name and inside the
+   head's own height (Ane: the head must not grow), as wide as a short line so it does not read as a page-loading bar.
+   Drawn as the chapter end's bar (known-share.css): Known in ink, each middle level bright, over the Unknown tint. */
+.book-strip.known-share-bar {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  z-index: 1;
+  width: min(20rem, 100% - 2 * var(--space-6));
+  height: 4px;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--text);
+  pointer-events: none;
+}
+.book-strip.known-share-bar i[data-level='2'] {
+  background-color: currentColor;
+}
+/* A mark grows its level's part (motion rule: it shows what changed), gently, once the strip has been drawn. */
+.book-strip.growing i {
+  transition: width var(--dur-trail) var(--ease-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-strip.growing i {
+    transition: none;
+  }
+}
+/* The name moves down by the strip's room and the head keeps its height. */
+.running-head.with-strip .running-head-title {
+  padding-top: 8px;
+}
+
 /* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
    it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
 .shelf {
@@ -664,7 +696,7 @@
 /* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
 @media (min-width: 600.02px) {
   .reader-area.open ~ .toc-panel {
-    width: 21.25rem;
+    width: var(--phone-width);
   }
 }
 
@@ -1759,8 +1791,11 @@
   display: none;
 }
 /* The definition takes up to four lines, then ends with three dots (WP5, the focus group of 9 Dec, and Ane, 10 Dec: a
-   definition is not cut while the screen has room for it): the sheet grows upwards for it. */
-.word-panel-low-sheet .word-panel-low-row {
+   definition is not cut while the screen has room for it): the sheet grows upwards for it. The same on the card beside
+   the text, on a laptop and on a phone on its side (Ane, 14 Dec: on the Mac, "aparecer to appea…" was all the card ever
+   showed of a long definition; the rule had been written for the phone's sheet alone). */
+.word-panel-low-sheet .word-panel-low-row,
+.word-panel-low-card .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
   /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
@@ -1768,7 +1803,8 @@
   min-height: 36px;
   align-content: center;
 }
-.word-panel-low-sheet .word-panel-low-gloss {
+.word-panel-low-sheet .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-gloss {
   /* Beside the word only when the whole definition fits there on one line; otherwise on a line of its own under the
      word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
      one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
@@ -1791,7 +1827,8 @@
   --low-word-line: max(36px, var(--low-word-size) * 1.45);
 }
 /* A right-to-left book's English definition under the word starts on the word's side (focus group, 9 Dec). */
-.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
+.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
   text-align: right;
 }
 /* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle
@@ -1866,7 +1903,8 @@
 }
 /* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
    leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
-.word-panel-low-actions > .panel-button {
+.word-panel-low-actions > .panel-button,
+.word-panel-low-actions > .phrase-low-actions > .panel-button {
   flex: 1 1 0;
   min-width: min-content;
   max-width: max-content;
@@ -1977,7 +2015,8 @@
   visibility: hidden;
 }
 @media (max-width: 340px) {
-  .word-panel-low-actions > .panel-button {
+  .word-panel-low-actions > .panel-button,
+  .word-panel-low-actions > .phrase-low-actions > .panel-button {
     padding: 0 10px;
     font-size: 14px;
   }
@@ -2037,7 +2076,7 @@
   white-space: nowrap;
 }
 /* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
-.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .phrase-low-actions, .definition-box) {
+.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .definition-box) {
   margin-top: var(--space-4);
 }
 /* A phrase's low line is the word's (Ane, 10 Dec): a long phrase may take two lines of its own before Listen, rather
@@ -2362,15 +2401,12 @@
   vertical-align: 1px;
   white-space: nowrap;
 }
-/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
-.phrase-low-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-  padding-bottom: var(--space-4);
-}
-.phrase-low-actions > .btn-secondary {
-  flex: none;
+/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4), first
+   in the row of buttons every word has, so that a phrase's count and Open in Vocabulary stand beside them, not alone on
+   a row of their own with an empty band before them (laptop walkthrough, 14 Dec). The group is no box of its own: its
+   buttons are the row's. */
+.word-panel-low-actions > .phrase-low-actions {
+  display: contents;
 }
 /* The one-line box for the reader's own definition: the text, Paste and Done (PD4). */
 .definition-box {
@@ -2676,6 +2712,12 @@ body:has(.message-line) .vertical-foot {
   background-image: none;
   box-shadow: none;
   color: var(--on-chosen);
+}
+/* Bold when chosen, except Translate the sentence, which keeps its weight: the chosen fill says it is on. In bold it grew
+   5 px, and on the laptop card, whose row has 1 px to spare, the round buttons went to the next line and the button just
+   pressed jumped 44 px up from under the pointer (laptop walkthrough, 14 Dec). */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true']:not(.word-panel-low-translate) {
   font-weight: 700;
 }
 

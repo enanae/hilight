@@ -553,6 +553,8 @@ export function writeBooks(dir) {
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
+    // The same word with a long definition deep in a long paragraph, so that a test can bring it to the screen's foot.
+    spanishAguantaDeep: oneChapterBook('es', 'Capítulo uno', `${'La casa era pequeña y la tarde era larga. '.repeat(60)}No seas tonto, ella no aguanta al chico. ${'La casa era pequeña y la tarde era larga. '.repeat(60)}`),
     // Ane, 12 Dec: a gerund and a plural the table also lists as rare words of their own, a verb with two pronouns
     // joined, and an expression that starts with a joined word. 13 Dec: an adjective's feminine that the table also lists
     // as a rare noun of its own (redonda, a whole note).

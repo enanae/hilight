@@ -11,7 +11,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export const knownDefects = {};
 export const timeouts = { koreanWordsStayPutWhileStepping: 240_000 };
 
-const KOREAN = new URL('../public/starters/ko.epub', import.meta.url).pathname;
+// 방정환's tales: long pages with many set phrases. The starter's picture-book stories (since #861) are a few lines a page.
+const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
 const STEPS = 10;
 
 /** Every word has a short entry of its own, so each step shows a definition and looks the next words up. */

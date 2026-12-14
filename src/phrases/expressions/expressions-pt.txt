@@ -95,7 +95,7 @@ ai de mim	alas, woe is me (exclamation of sorrow)
 ainda assim	still; nevertheless; nonetheless
 ainda bem	thank goodness (expresses gratitude)
 ainda mais	let alone; not to mention
-ainda por cima	on top of that (emphasizes the following clause)
+ainda por cima	on top of that; furthermore
 alagado pingando	drenched by the rain
 algum dia	one day (at an unspecified time in the future)
 alguma coisa	something, anything
@@ -198,7 +198,7 @@ bem como	as well as
 bem de vida	well-to-do; well off (having a comfortable financial condition)
 bem haja	expresses contentment or gratitude
 bem que	potentially; used to suggest a new idea that might change the previous course of events
-boa noite	good evening (used as a greeting in the evening and night)
+boa noite	good evening; good night
 boa pergunta	good question (acknowledging that a question is difficult)
 boa sorte	good luck (wish of fortune or encouragement)
 boa tarde	good afternoon
@@ -206,7 +206,7 @@ boa viagem	bon voyage!; enjoy your trip!
 bom apetite	bon appétit (used to wish someone enjoyment of the meal they are about to eat)
 bom como o milho	attractive, hot
 bom dia	good morning; good day, nice day
-bom proveito	enjoy (used to wish someone enjoyment)
+bom proveito	enjoy; bon appétit
 bons sonhos	sweet dreams
 botar minhoca na cabeça	to brainwash (to affect one's mind)
 brincar com fogo	to play with fire (put oneself in a precarious situation)
@@ -260,12 +260,13 @@ colher o que semear	to reap what one sows (receive justice)
 colocar lenha na fogueira	to add fuel to fire
 com a respiração suspensa	with bated breath (eagerly)
 com efeito	as expected, predictably
-com licença	excuse me (polite request for attention)
+com licença	excuse me
 com o tempo	as time goes on, in the long run
 com prazer	with pleasure (willingly, without argument)
 com que cara	How am I supposed to (face someone after I did)...?
 com todas as letras	used when quoting someone to mean exactly, literally
 com unhas e dentes	tooth and nail (passionately; intensely; at any cost)
+comer capim pela raiz	to die, to kick the bucket
 comer com os olhos	to ogle with desire
 comer como um porco	to eat like a pig
 comer o chapéu	to eat one's hat (used to express disbelief about a proposition)
@@ -278,6 +279,7 @@ como vai	how are you? (a greeting)
 como veio ao mundo	in one’s birthday suit; nakedness
 comprar gato por lebre	to be sold a pup
 comtanto que	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of contanto que
+comum de dois	having both grammatical genders, but invariant
 contanto que	as long as (if, assuming)
 contra o relógio	against the clock (in a time-restricted manner)
 contra todas as expectativas	against all odds (despite seemingly insurmountable opposition or probability)
@@ -310,6 +312,7 @@ daqui a pouco	soon (within a short time from the present)
 dar a entender	to imply (to express suggestively rather than as a direct statement)
 dar a mão	lend a hand (to help or assist)
 dar a mínima	to give a shit; to care
+dar ao manifesto	to manifest
 dar asas à imaginação	to imagine freely, wildly
 dar conta do recado	to successfully carry out, fulfill a job or task
 dar de mamar	to breastfeed (feed a baby milk via the breasts)
@@ -319,7 +322,7 @@ dar no mesmo	to make no difference
 dar no pé	to skedaddle; to haul ass (to run away quickly)
 dar nome aos bois	to accuse by name, to grass, to snitch; to name, to give names to yet unnamed things
 dar o berro	to be on the fritz, be on the blink
-dar o bote	to pounce (to leap into the air intending to seize someone or something)
+dar o bote	to pounce
 dar o cavaco	to become angry
 dar o fora	to get out; to leave
 dar o nó	to tie the knot (to get married)
@@ -406,7 +409,7 @@ de morte morrida	due to being old or sick; of natural causes
 de mão beijada	effortlessly, often said in a critic context
 de mãos abanando	empty-handed (having given or received nothing)
 de mãos atadas	with hands tied (to be powerless to act)
-de mãos dadas	hand in hand (holding or clasping hands)
+de mãos dadas	hand in hand
 de mãos vazias	empty-handed (having given or received nothing)
 de nada	it's nothing, think nothing of it, you're welcome, don't mention it
 de nascença	present since birth
@@ -470,7 +473,7 @@ deixar de	to refrain from doing
 deixar em paz	to leave alone (to stop bothering)
 deixar na mão	to hang out to dry (to abandon someone in need)
 deixar para lá	to forget about; not to care about
-dentro de	within; inside; in (in a place or spatial enclosure)
+dentro de	within; inside; in; inside; in; into
 depois de	after (subsequent; following in time; later than)
 depois de amanhã	on the day after tomorrow
 descansar em paz	to rest in peace (blessing or expression of hope)
@@ -484,6 +487,7 @@ digamos assim	so to speak; as it were
 distorcer a realidade	to bend the truth (change or leave out certain facts of a story)
 dito e feito	no sooner said than done (no sooner than something is said it will be done)
 dividir e conquistar	to divide and conquer
+dividir e governar	to divide and rule
 dizem por aí	rumour has it (there is a rumor that...)
 do avesso	inside out
 do dia pra noite	syncopic form of do dia para a noite
@@ -495,9 +499,12 @@ doer em	to pain; to grieve
 donde quer que	wherever from
 dormir com as galinhas	to sleep early
 dormir como uma pedra	to sleep like a log (to sleep well, without disturbance)
+dormir sobre os louros	to rest on one's laurels
 dos vera	truly, really, seriously
 e assim por diante	and so on; and so forth (indicates that a list continues)
+e daí	so what?
 e lá vai fumaça	used to fill in an unknown number or year
+e olha que	"and mind you"!
 e por aí fora	and so on; and so forth
 e tudo	used to emphasize something absurd
 e uns quebrados	and change (and some quantity, but less than the increment to the next round number)
@@ -540,7 +547,7 @@ em larga escala	occurring in large-scale
 em linha	online
 em loop	in/on a loop, looping (repetitively endlessly)
 em massa	en masse (in a single body or group)
-em meio a	amid; amidst; among; in the middle of (surrounded or encompassed by)
+em meio a	amid; amidst; among; in the middle of; during; in the middle of
 em mãos	on hand; available
 em nome de	on behalf of; in the name of (speaking or acting for)
 em operação	in operation; operating; running
@@ -581,7 +588,7 @@ embaixo de	beneath; below; under
 empinar o nariz	to put on airs (to become haughty, to assume a haughty manner)
 en passant	en passant, in passing, incidentally (as a brief diversion from another topic); en passant
 encarar de frente	to take the bull by the horns (to deal directly with a matter; to confront a difficulty)
-encher a cara	to drink (generally alcohol)
+encher a cara	to drink; to hit the face
 encolher os ombros	to shrug (to raise the shoulders to express uncertainty or lack of concern)
 encostar às boxes	to be in recovery or repair from an injury or damage
 enfiar a faca	to charge too much for a product or service
@@ -598,9 +605,12 @@ entre quatro paredes	behind closed doors (privately or secretly)
 entregar os pontos	to give up, to surrender
 era uma vez	once upon a time
 erguer o nariz	to put on airs (to become haughty, to assume a haughty manner)
+escolher a dedo	to cherry-pick
 esfregar sal na ferida	to rub salt in the wound (to make something worse)
 esperto como uma raposa	sly as a fox (very sly)
+essa é velha	been there, done that
 esses dias	the other day; recently
+estamos conversados	end of discussion, end of story
 estar a fim	to be desiring or interested (in someone); to be romantically attracted (by someone)
 estar cansado de saber	to know very well
 estar careca de	to be sick and tired of
@@ -618,6 +628,7 @@ está bom	all right (used to affirm, indicate agreement, or consent)
 et cetera	et cetera; and so on
 evitar como uma praga	to avoid like the plague
 exagerar a verdade	to stretch the truth (to exaggerate)
+existem casos e casos	there are different cases with different circumstances to be considered separately
 explodir em risadas	to burst out laughing (suddenly start laughing intensely)
 face a face	vis-à-vis; face to face; in person
 fala inglês	do you speak English?
@@ -631,6 +642,7 @@ faz favor	please, do me a favor
 fazer a barba	to shave one’s or someone else’s beard; to get a shave
 fazer a cama	to make the bed
 fazer a caveira	to give a bad name; to smear
+fazer as pazes	to make up, to make peace, to reconcile
 fazer das tripas coração	to bend over backwards, to move heaven and earth (to make an enormous effort)
 fazer de conta	to pretend, to make believe
 fazer de tudo	to bend over backwards (to make a great effort)
@@ -644,6 +656,7 @@ faça favor	please (used to make a polite request)
 feijão com arroz	ordinary, everyday, common, mundane; simple, basic
 feliz aniversário	happy birthday (good wishes for birthday)
 feliz ano novo	Happy New Year
+felizes para sempre	chiefly preceded by "e viveram": happily ever after
 ficar de enrolação	to putter around (to engage in meaningless activity)
 ficar de fora	to abstain or be excluded from participation
 ficar de olho em	to keep an eye on
@@ -653,7 +666,7 @@ fora da caixa	outside the box (beyond convention)
 fora de	outside (on the outside of); out of (towards the outside of)
 fora de controle	out of control
 fora de hora	out of turn (in an inappropriate time)
-fora de linha	offline (of a system, not connected to a larger network)
+fora de linha	offline; no longer being produced or supported
 fora de série	off the charts, out of this world, exceptional
 fora do armário	out of the closet
 fora do comum	out of the ordinary; unusual
@@ -692,6 +705,7 @@ ir às compras	to go shopping
 isso aí	all right! (used to indicate gladness with an outcome)
 isto é	that is; in other words
 jogar a toalha	to throw in the towel
+jogar lenha na fogueira	to incentive or encourage, especially a fight
 jogar às escondidas	to play hide and seek
 juntar os trapos	to engage in a romantic relationship, especially marriage
 junto a	next to, alongside
@@ -703,6 +717,8 @@ já era	there is no more; napoo; too late
 já era hora	about time (it is far past the desired time)
 já era tempo	about time (it is far past the desired time)
 já que	since; given that; considering that
+já vai tarde	good riddance
+já vi esse filme	I've already seen that same thing happening
 já volto	be right back (used to indicate the speaker will return in a moment)
 lado a lado	side by side (beside or alongside one another); side by side (with a common purpose)
 largar de mão	to throw up one's hands
@@ -790,6 +806,7 @@ nem sonhando	there is no way; in your dreams (indicates impossibility)
 nem tchum	expresses that someone couldn't care less about what was just said
 ninguém diria	you could have fooled me
 ninguém merece	expresses that something is undesirable or annoying
+ninguém é de ferro	expresses the belief that sometimes, or to some extent
 no bico do corvo	at death's door (about to die)
 no duro	as a fact; really; truthfully
 no entanto	nevertheless, nonetheless (in spite of what preceded)
@@ -816,6 +833,7 @@ noventa e três	ninety-three
 noventa e um	ninety-one
 novinho em folha	brand new (utterly new)
 novo em folha	brand new (utterly new)
+nu e cru	brutally honest, candid, frank, straightforward
 num passe de mágica	as if by magic (in a very surprising or seemingly impossible way)
 num piscar de olhos	in the blink of an eye (occurring extremely fast, in a moment)
 num repente	on a whim (done without thinking seriously about the consequences)
@@ -828,12 +846,13 @@ não deu outra	phrase used when a situation previously expected as undesirable a
 não estar com nada	to be worthless, useless; to be uncool
 não está no gibi	said of very surprising things or situations
 não há de quê	you're welcome (reply to thanks)
-não interessa	none of your business (rudely refusing to answer a question)
+não interessa	none of your business; it doesn't matter; it makes no difference
 não obstante	nevertheless (in spite of what preceded)
 não sei	I don't know
 não valer um centavo	to be worthless; to be without use or value
 não ver a hora	can't wait (eagerly anticipate)
 não é não	no means no
+não és transparente	you make a better door than a window
 nós outros	we (masculine plural); ourselves
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
 o máximo	great
@@ -859,8 +878,8 @@ olha quem fala	look who's talking
 ombro a ombro	on equal terms
 onde já se viu	implying that a condition is unlikely, weird or abominable
 onde quer que	wherever (in or at any place, anywhere); wherever (to any place, anywhere)
-ora bolas	duh; obviously (expresses that something is obvious)
-oras bolas	duh; obviously (expresses that something is obvious)
+ora bolas	duh; obviously; oh no!
+oras bolas	duh; obviously; oh no!
 oras bolas caçarolas	sarcastic or humoristic rhythmic form of oras bolas
 orientado a objetos	object-oriented (relating to or making use of the object-oriented programming paradigm)
 ou seja	that is (used to introduce a clarification or explanation)
@@ -909,7 +928,8 @@ perder a cabeça	to lose one's head (to lose serenity)
 perder as estribeiras	to lose one's temper
 perder de vista	to lose sight of (to be no longer able to see)
 perder os sentidos	to pass out, to faint, to lose consciousness
-perto de	near (in close proximity to)
+perto de	near; about
+picar o ponto	to clock in, clock on, to punch in; to clock out, clock off, to punch out
 pingar de sono	to feel an intense organic need to sleep due to sleep deprivation
 pintar e bordar	to paint the town red
 pintar o sete	to paint the town red
@@ -919,6 +939,7 @@ pode pá	that's right; you bet
 poder com	to be able to beat, overperform, or at least be equal in power with someone
 podia dormir sem essa	said of an avoidable, unpleasant situation
 pois não	Can I help you? (used when attending customers)
+pois sim	"Yeah, sure!", "Yeah, yeah!"
 pois é	yeah, agreed, indeed (used to show agreement, confirmation or resignation)
 ponte que partiu	minced oath of puta que pariu
 ponto final	full stop, period (and nothing less)
@@ -926,7 +947,7 @@ por a mais bê	(to prove, explain etc.) with basis on consistent evidence or arg
 por acaso	by chance (accidentally or unexpectedly)
 por agora	for now
 por assim dizer	so to speak (used to indicate a word or statement is not exact)
-por aí	out there, over there, that way
+por aí	out there, over there, that way; around
 por baixo dos panos	behind the scenes (in secret; out of public view)
 por causa de	because of (by reason of)
 por causa que	because, because of
@@ -968,7 +989,7 @@ por tabela	indirectly
 por todo lado	everywhere (at all places)
 por trás	from behind; behind (responsible for)
 por trás de	behind (through or past the back of); behind (as a secret aspect or cause of)
-por um acaso	by chance (without planning in advance)
+por um acaso	by chance; indicates a non-demanding tone when asking a question; to happen to; by the way
 por um lado	on the one hand
 por um triz	by a whisker; by a hair's breadth; by the skin of one's teeth (by a narrow margin)
 por ventura	luckily
@@ -991,6 +1012,7 @@ pregar aos convertidos	to preach to the choir (to attempt to convince someone of
 pregar uma peça	to wind up (to play a prank)
 prender a respiração	to hold one's breath
 prender o burro	to sulk, to become sulky
+preparar o terreno	to lay the groundwork; to prepare the ground
 prestes a	about to (soon going to happen)
 preto e branco	black-and-white (using or displaying only black, white and grey)
 primeiro de tudo	first of all (before anything else is said)
@@ -1025,6 +1047,7 @@ que horas são	what time is it?; what's the time?
 que isso	what's that? (often used in shock or dismay)
 que meda	used to dismiss a threat
 que nada	not at all; on the contrary (indicates that a previous statement is completely mistaken)
+que seja	whatever
 que tal	what about; how about (used to ask for an opinion about a suggestion)
 que vem	next (nearest following, as in dates)
 que vou te contar	excessive
@@ -1075,13 +1098,14 @@ sem palavras	speechless (not knowing what to say)
 sem par	nonpareil; unequalled; unique
 sem pestanejar	undoubtfully and immediately
 sem precedentes	unprecedented; unheard-of (never before seen or done)
-sem problemas	no problem (certainly (said when granting a request))
+sem problemas	no problem
 sem querer	inadvertently, unintentionally, accidentally
 sem querer querendo	accidentally on purpose (deliberately but seemingly accidentally)
 sem tamanho	massive, gigantic, humongous
 sem tirar nem pôr	nothing more, nothing less
 sempre que	whenever
 sendo que	whereas (it being the case that)
+ser de casa	to be intimate enough that they can come to one’s house without asking in advance
 ser de comer rezando	to be exceptionally delicious
 ser um livro aberto	to be frank, loyal; to not to have secrets about something
 ser unha com carne	to be like two peas in a pod
@@ -1134,8 +1158,9 @@ ter um parafuso solto	to have a screw loose
 terra à vista	land ho, land ahoy
 tim tim	cheers (toast when drinking)
 tintim por tintim	down to the last detail
-tirar a sorte grande	to win the highest available prize in the lottery
+tirar a sorte grande	to win the highest available prize in the lottery; to strike it rich
 tirar cara ou coroa	to toss (to flip a coin in order to decide something)
+tirar do eixo	to cause someone to lose control
 tirar leite de pedra	to get blood out of a stone, pull teeth (to do something very difficult or effortful)
 tirar o couro	to work someone's ass off (to make someone work excessively)
 tirar vantagem de	to take advantage of; to exploit
@@ -1162,6 +1187,7 @@ trinta e seis	thirty-six
 trinta e sete	thirty-seven
 trinta e três	thirty-three
 trinta e um	thirty-one
+trocando em miúdos	long story short
 tsc tsc	tut tut (exclamation of disapproval)
 tudo bem	OK, all right
 tá-se bem	it's ok!, it's cool!
@@ -1177,7 +1203,7 @@ vai entender	go figure
 vai que	what if (introduces a wild speculation)
 valer a pena	to be worthwhile
 vamos lá	let's go; come on! (an expression of encouragement)
-vem cá	come here
+vem cá	come here; say; hey
 vender gato por lebre	to sell someone a pup
 ver com bons olhos	to look favorably on, look kindly upon, aprove of
 verdade seja dita	truth be told (used when admitting something one might otherwise lie about)
@@ -1209,6 +1235,7 @@ você que pensa	states that the interlocutor is misled by their opinion
 você que sabe	you know better; it's your decision
 você vem sempre aqui	do you come here often; a phrase strongly associated with flirtatious behavior
 voltar à estaca zero	to go back to square one
+voltar às boas	to make up, to make peace, to reconcile
 volte sempre	come again (a polite farewell)
 vossa santidade	Your Holiness
 votar com os pés	to vote with one's feet (to express one's preferences through one's actions)
@@ -1228,13 +1255,13 @@ zé fini	it is over, it has finished/ended
 à força	forcefully
 à frente	ahead (in the front)
 à la carte	à la carte
-à letra	word for word (in exactly the same words)
+à letra	word for word; to the letter
 à medida que	as (varying through time to the same proportion that)
 à mercê	under complete dependence of
 à mercê de	at the mercy of
 à moda antiga	old-fashioned (preferring the customs of earlier times)
 à mostra	showing, exposed, visible; on display, on show
-à mão	at hand, on hand, to hand, handy (within easy reach; nearby)
+à mão	at hand, on hand, to hand, handy; by hand; manually
 à mão de semear	in reach; an arm's length away
 à noite	at night
 à outrance	à outrance
@@ -1264,7 +1291,7 @@ zé fini	it is over, it has finished/ended
 às mil maravilhas	very well, perfectly
 às portas da morte	at death's door (about to die)
 às três pancadas	sloppily; hastily
-às vezes	sometimes (on certain occasions, but not always)
+às vezes	sometimes; perhaps, maybe
 é mole	can you believe it? (rhetorical question asked in disbelief or dismay)
 é pra já	consider it done
 é proibido fumar	no smoking

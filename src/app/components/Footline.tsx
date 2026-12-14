@@ -48,7 +48,7 @@ interface Place {
 /**
  * The tools menu (shared parts SP4, drawing 05; guidelines round GR5), in groups, the group nearest the thumb first: it
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
- * words (Ane, 8 Dec); Text and Contents; then History, Backups, Settings and Help, and at the far end Start page with
+ * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups, Settings and Help, and at the far end Start page with
  * the Hi mark, the way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf
  * under the book's name (DD7). Practice is the reading screen's one door to practice (Q4, DD5).
  */
@@ -64,7 +64,7 @@ const GROUPS: Place[][] = [
     { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'tab-history', name: 'History', title: 'Where you read and the words you saw', run: () => openDiary() },
+    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary() },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
     { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },

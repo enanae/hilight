@@ -1,0 +1,244 @@
+# Vietnamese: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/vi.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+của	Preposition	of, 's (belonging to)
+và	Conjunction	and
+là	Verb	is, am, are, be
+là	Conjunction	that (after say, think)
+có	Verb	have, has
+có	Verb	there is, there are
+có	Adverb	(asks yes or no, with không)
+không	Adverb	not, no
+không	Particle	(ends a yes-or-no question)
+được	Auxiliary	(is done to, often good)
+được	Auxiliary	can, may, be allowed to
+được	Verb	get, receive
+một	Article	a, an
+một	Numeral	one
+những	Determiner	(makes plural: some, the)
+các	Determiner	(makes plural: the, all the)
+người	Noun	person, people
+người	Classifier	(for people)
+cho	Preposition	for, to
+cho	Verb	give
+cho	Verb	let, allow
+với	Preposition	with
+với	Preposition	to (talk to, say to)
+trong	Preposition	in, inside, during
+này	Determiner	this
+đó	Determiner	that
+đó	Pronoun	that, it, there
+kia	Determiner	that (over there)
+ấy	Determiner	that (the one mentioned)
+đây	Pronoun	this, here
+đã	Auxiliary	(past: did, has done)
+sẽ	Auxiliary	will
+đang	Auxiliary	(is doing now)
+vừa	Adverb	just (did)
+vừa	Adverb	both (vừa ... vừa)
+mới	Adverb	just, only then
+mới	Adjective	new
+rồi	Adverb	already
+rồi	Conjunction	then, and then
+chưa	Adverb	not yet
+chưa	Particle	(asks: yet?)
+cũng	Adverb	also, too
+thì	Conjunction	then
+thì	Particle	(marks the topic: as for)
+mà	Pronoun	that, which (links a clause)
+mà	Conjunction	but, yet
+để	Preposition	to, in order to
+để	Verb	put, leave
+để	Verb	let
+khi	Conjunction	when
+nhưng	Conjunction	but
+nhưng mà	Conjunction	but
+như	Preposition	like, as
+về	Preposition	about
+về	Verb	go back, return
+từ	Preposition	from, since
+ra	Verb	go out, come out
+ra	Particle	(direction: out)
+vào	Preposition	into, in, at (a time)
+vào	Verb	go in, enter
+lại	Adverb	again
+lại	Verb	come over, come back
+nên	Conjunction	so, therefore
+nên	Auxiliary	should
+vì	Conjunction	because
+bởi vì	Conjunction	because
+vì vậy	Conjunction	so, therefore
+vì thế	Conjunction	so, therefore
+do đó	Conjunction	so, therefore
+cho nên	Conjunction	so, therefore
+nếu	Conjunction	if
+hay	Conjunction	or
+hay	Adjective	good, interesting
+hay	Adverb	often
+hay là	Conjunction	or
+hoặc	Conjunction	or
+còn	Adverb	still
+còn	Conjunction	and, as for, while
+còn	Verb	remain, be left
+tuy	Conjunction	although
+tuy nhiên	Conjunction	however
+tuy vậy	Conjunction	however, even so
+mặc dù	Conjunction	although
+thế nhưng	Conjunction	but, however
+vậy mà	Conjunction	and yet
+trong khi	Conjunction	while
+rằng	Conjunction	that (after say, think)
+nhiều	Adjective	many, much, a lot
+rất	Adverb	very
+lắm	Adverb	very (after the word)
+quá	Adverb	too, very
+đều	Adverb	all, both (do)
+cả	Determiner	all, whole
+cả	Adverb	even, both
+mọi	Determiner	every, all
+mỗi	Determiner	each, every
+tất cả	Determiner	all
+ở	Preposition	in, at
+ở	Verb	live, stay
+tại	Preposition	at, in
+tại	Preposition	because of
+bị	Auxiliary	(is done to, something bad)
+do	Preposition	because of, due to
+do	Preposition	by
+bởi	Preposition	by
+bởi	Conjunction	because
+theo	Preposition	according to
+theo	Verb	follow
+sau	Preposition	after, behind
+sau	Adjective	next, later
+sau đó	Adverb	after that, then
+trước	Preposition	before, in front of
+trên	Preposition	on, above
+dưới	Preposition	under, below
+giữa	Preposition	between, in the middle of
+ngoài	Preposition	outside, besides
+đến	Preposition	to, until
+đến	Verb	come, arrive
+tới	Preposition	to, until
+tới	Verb	come, arrive
+cho đến	Preposition	until, up to
+lên	Verb	go up, rise
+lên	Particle	(direction: up)
+xuống	Verb	go down
+xuống	Particle	(direction: down)
+qua	Preposition	through, across, past
+qua	Verb	pass, cross
+đối với	Preposition	for, towards, regarding
+cùng	Adverb	together
+cùng	Adjective	same
+cùng với	Preposition	together with, along with
+bằng	Preposition	by, with (the means)
+bằng	Adjective	as ... as, equal to
+hơn	Adverb	more, than
+nhất	Adverb	most, the most
+tôi	Pronoun	I, me
+tao	Pronoun	I, me (rude or very casual)
+mày	Pronoun	you (rude or very casual)
+mình	Pronoun	I, me, we
+mình	Pronoun	oneself
+bạn	Pronoun	you
+bạn	Noun	friend
+anh	Pronoun	you, he (a young man)
+anh	Noun	older brother
+anh ấy	Pronoun	he, him
+chị	Pronoun	you, she (a woman)
+chị	Noun	older sister
+em	Pronoun	you, I (the younger one)
+em	Noun	younger brother or sister
+cô	Pronoun	she, you (a young woman)
+cô	Noun	aunt, female teacher
+cô ấy	Pronoun	she, her
+ông	Pronoun	he, you (an older man)
+ông	Noun	grandfather, Mr
+bà	Pronoun	she, you (an older woman)
+bà	Noun	grandmother, Mrs
+nó	Pronoun	it
+nó	Pronoun	he, she (casual)
+họ	Pronoun	they, them
+họ	Noun	family name
+hắn	Pronoun	he, him
+chúng tôi	Pronoun	we, us (not you)
+chúng ta	Pronoun	we, us (with you)
+chúng mình	Pronoun	we, us
+chúng nó	Pronoun	they, them (casual)
+chúng	Pronoun	they, them
+nhau	Pronoun	each other
+tự	Pronoun	oneself, by oneself
+gì	Pronoun	what
+gì	Pronoun	anything (with a negative)
+ai	Pronoun	who
+ai	Pronoun	anyone, everyone
+đâu	Pronoun	where
+đâu	Adverb	(not) at all
+sao	Adverb	why, how
+nào	Determiner	which
+nào	Determiner	any
+bao nhiêu	Pronoun	how many, how much
+thế nào	Adverb	how
+tại sao	Adverb	why
+vì sao	Adverb	why
+khi nào	Adverb	when
+ở đâu	Adverb	where
+thế	Adverb	so, like that
+vậy	Adverb	so, like that
+như vậy	Adverb	like that, so
+như thế	Adverb	like that, so
+cái	Classifier	(for things)
+cái	Noun	thing
+con	Classifier	(for animals and some things)
+con	Noun	child
+chiếc	Classifier	(for vehicles and single things)
+cuốn	Classifier	(for books)
+quyển	Classifier	(for books)
+bức	Classifier	(for pictures, letters, walls)
+tờ	Classifier	(for sheets of paper, newspapers)
+ngôi	Classifier	(for houses, stars, graves)
+cuộc	Classifier	(for events: life, war, meeting)
+việc	Noun	work, job, matter
+việc	Noun	(makes an action a noun: the -ing)
+sự	Noun	(makes a noun: the -ing, -ness)
+điều	Noun	thing, matter
+chuyện	Noun	story, matter
+phải	Auxiliary	must, have to
+phải	Adjective	right, correct
+cần	Verb	need
+muốn	Verb	want
+có thể	Auxiliary	can, may
+có thể	Adverb	maybe, possibly
+nữa	Adverb	more, further
+nữa	Adverb	again, also
+chỉ	Adverb	only, just
+ngay	Adverb	right, at once
+vẫn	Adverb	still
+luôn	Adverb	always
+thường	Adverb	usually, often
+chính	Adverb	exactly, itself
+chính	Adjective	main
+ạ	Particle	(polite ending)
+nhé	Particle	(friendly ending: okay?)
+à	Particle	(makes a surprised question)
+ơi	Particle	(calls someone: hey)
+nhỉ	Particle	(asks for agreement: isn't it?)
+chứ	Particle	(of course, surely)
+vâng	Interjection	yes (polite)
+dạ	Interjection	yes (polite)
+đi	Verb	go
+đi	Particle	(urges: go on, let's)
+làm	Verb	do, make
+làm	Verb	work
+nói	Verb	say, speak
+thấy	Verb	see
+thấy	Verb	feel
+biết	Verb	know
+trở thành	Verb	become
+lúc	Noun	time, moment (when)
+hết	Adverb	all, completely
+hết	Verb	run out, end
+thật	Adverb	really, truly

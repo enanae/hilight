@@ -4,7 +4,7 @@
  * V6) from a Wiktextract export of English Wiktionary (https://kaikki.org,
  * one JSON object per line), into public/families/<language>.json.gz.
  *
- *   node tools/build-families.mjs <language> <kaikki-export.jsonl> [<ordbokene-article.json.gz>]
+ *   node tools/build-families.mjs <language> <kaikki-export.jsonl> [<ordbokene-article.json.gz> | <krdict xml folder>]
  *
  * Spanish and other languages written with an alphabet ("root" families):
  * a word's family is the words built from the same dictionary word. A word is
@@ -24,6 +24,11 @@
  * share a Hanja character read the same way (학교 學校 and 대학 大學 share 학 學).
  * Each word's Hanja comes from its entry; each character's reading and
  * meaning from the character's own entry.
+ * Korean also takes the Hanja of the Korean Learners' Dictionary (the third argument: its XML folder, see
+ * tools/build-korean-usual-senses.mjs), for the words Wiktionary gives none: about 8,000 words, among them most of
+ * the 1,300 words in 적 的 "-ic" (기초적 基礎的 "basic"; Ane, 14 Dec 2026, it had no family). A word met early by learners
+ * comes first in its families. A word Wiktionary also has an entry without Hanja for takes the dictionary's Hanja only
+ * when every one of the dictionary's entries for it is Sino-Korean (보통 普通 "usually"; not 배, which is also native).
  * Native Korean words, which have no Hanja (구름, cloud), get "root" families
  * like the alphabetic languages: the words their entry lists as derived from
  * them (먹구름, 비구름), and the words whose structured etymology names them as
@@ -51,6 +56,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { ARABIC_MARKS } from '../src/text/arabic-marks.ts';
 import { fitsRoot } from '../src/families/root-letters.ts';
 import { shortGloss } from './family-gloss.mjs';
+import { PART_OF_SPEECH, definitionOf as learnerDefinition, learnerEntries } from './build-korean-learner-glosses.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The most relatives kept per family, in rank order. A Korean syllable keeps more: the ranking there is weaker. */
@@ -61,6 +67,7 @@ const ETYMOLOGY_MAX = 90;
 /** Families smaller than this are left out: one relative is not a tree. */
 const MIN_RELATIVES = 1;
 
+/** The third argument: Norwegian, Bokmålsordboka's articles; Korean, the Learners' Dictionary's XML folder. */
 const [language, input, compoundsFile] = process.argv.slice(2);
 
 /**
@@ -427,6 +434,48 @@ function isHanjaSpelling(word, hanja) {
   return typeof hanja === 'string' && [...hanja].length === [...word].length && /^\p{Script=Han}+$/u.test(hanja) && /^\p{Script=Hangul}+$/u.test(word);
 }
 
+/**
+ * The first of a word's Hanja spellings where the dictionaries give two (번역 飜譯/翻譯, the second a simpler form of
+ * the first): a word with two was left without Hanja, and so without a family.
+ */
+function firstSpelling(hanja) {
+  return typeof hanja === 'string' ? hanja.split('/')[0].trim() : hanja;
+}
+
+/** How far up its families a word comes for the learner level the Learners' Dictionary gives it. */
+const LEVEL_RANK = { 초급: 30, 중급: 20, 고급: 10 };
+const LEARNER_LEVELS = ['초급', '중급', '고급', '없음'];
+
+/**
+ * The Learners' Dictionary's words written all in Hanja, syllable by syllable, each with its Hanja, its first English
+ * and the earliest level a learner meets it at. A spelling with entries of different Hanja met as early (면 面, 綿 met
+ * later is fine) is left out: which one the book means is unknown.
+ */
+function learnerHanja(folder) {
+  const byWord = new Map();
+  for (const entry of learnerEntries(folder)) {
+    if (entry.unit !== '단어') continue;
+    const origin = firstSpelling(entry.origin);
+    const list = byWord.get(entry.word) ?? [];
+    list.push({ ...entry, origin, sino: isHanjaSpelling(entry.word, origin) });
+    byWord.set(entry.word, list);
+  }
+  const found = new Map();
+  for (const [word, all] of byWord) {
+    const entries = all.filter((entry) => entry.sino);
+    if (entries.length === 0) continue;
+    const level = (entry) => LEARNER_LEVELS.indexOf(entry.level);
+    const earliest = Math.min(...entries.map(level));
+    const first = entries.filter((entry) => level(entry) === earliest);
+    if (new Set(first.map((entry) => entry.origin)).size > 1) continue;
+    const sense = first[0].senses[0];
+    const g = sense ? shortGloss(learnerDefinition(sense, PART_OF_SPEECH[first[0].partOfSpeech])) : undefined;
+    // Every entry Sino-Korean: a word Wiktionary also has an entry without Hanja for (보통 普通 "usually") is this one.
+    found.set(word, { h: first[0].origin, g, level: first[0].level, allSino: entries.length === all.length });
+  }
+  return found;
+}
+
 async function buildSyllables() {
   const info = new Map(); // word -> { g, h }
   // Words that also have an entry without Hanja: a native word written the same ("우리", we; 牛李 is another word), so which one the book means is unknown.
@@ -462,7 +511,7 @@ async function buildSyllables() {
       continue;
     }
     if (!isSingleWord(word) || entry.pos === 'name') continue;
-    const written = entry.forms?.find((f) => (f.tags ?? []).includes('hanja'))?.form ?? entry.head_templates?.find((t) => t.args?.hanja)?.args?.hanja;
+    const written = firstSpelling(entry.forms?.find((f) => (f.tags ?? []).includes('hanja'))?.form ?? entry.head_templates?.find((t) => t.args?.hanja)?.args?.hanja);
     const gloss = entry.senses?.find((s) => s.glosses?.length)?.glosses?.at(-1);
     const isFormOf = (entry.senses ?? []).every((s) => (s.tags ?? []).includes('form-of') || s.form_of);
     if (!written && !isFormOf) native.add(word);
@@ -483,6 +532,16 @@ async function buildSyllables() {
   }
   for (const [word, written] of listedWithHanja) if (!info.has(word) && !native.has(word)) info.set(word, { h: written });
   for (const word of native) info.delete(word);
+  // The Learners' Dictionary's Hanja, for words Wiktionary writes with none: never for a word it has a native entry for.
+  const learners = compoundsFile ? learnerHanja(compoundsFile) : new Map();
+  for (const [word, learner] of learners) {
+    // Where Wiktionary has several words of this spelling, it keeps the first; the dictionary's earliest is the usual
+    // one (면 面 "side", not 綿 "cotton", as korean-usual-senses.txt has it).
+    const kept = info.get(word);
+    if (kept && kept.h !== learner.h && /^\p{Script=Han}+$/u.test(kept.h)) info.set(word, { g: learner.g, h: learner.h });
+    if (info.has(word) || (native.has(word) && !learner.allSino) || listedWithHanja.has(word) || mixedParts.has(word)) continue;
+    info.set(word, { g: glossOf.get(word) ?? learner.g, h: learner.h });
+  }
   // Its spelling with that part in Hanja (怯쟁이), as its own etymology writes it: the part may have homographs (간단 簡單/間斷).
   const mixed = new Map();
   for (const [word, part] of mixedParts) {
@@ -500,7 +559,7 @@ async function buildSyllables() {
       if (!list.includes(word)) list.push(word);
     });
   }
-  const rank = (word) => (pointedTo.get(word) ?? 0) * 4 + (senses.get(word) ?? 0) - [...word].length;
+  const rank = (word) => (pointedTo.get(word) ?? 0) * 4 + (senses.get(word) ?? 0) - [...word].length + (LEVEL_RANK[learners.get(word)?.level] ?? 0);
   const kept = {};
   const used = new Set();
   for (const [key, members] of Object.entries(syllables)) {

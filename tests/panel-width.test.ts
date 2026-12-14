@@ -4,19 +4,19 @@ import { clampWidth, PANEL_WIDTH_KEY, PLACE_LIMITS_REM, readPanelWidth, savePane
 
 describe('widthBounds', () => {
   it('runs from the panel’s own width to 48rem on a wide window', () => {
-    expect(widthBounds(1440, 16)).toEqual({ min: 340, max: 768 });
+    expect(widthBounds(1440, 16)).toEqual({ min: 375, max: 768 });
   });
 
   it('leaves the book 22.5rem on a narrower window', () => {
-    expect(widthBounds(1000, 16)).toEqual({ min: 340, max: 640 });
+    expect(widthBounds(1000, 16)).toEqual({ min: 375, max: 640 });
   });
 
   it('never goes below the panel’s own width, however narrow the window', () => {
-    expect(widthBounds(600, 16)).toEqual({ min: 340, max: 340 });
+    expect(widthBounds(600, 16)).toEqual({ min: 375, max: 375 });
   });
 
   it('grows with the text size', () => {
-    expect(widthBounds(2000, 20)).toEqual({ min: 425, max: 960 });
+    expect(widthBounds(2000, 20)).toEqual({ min: 468.75, max: 960 });
   });
 
   it('lets Sort narrow below its own width, to 30rem, and widen to 60rem', () => {
@@ -29,12 +29,12 @@ describe('widthBounds', () => {
 });
 
 describe('clampWidth', () => {
-  const bounds = { min: 340, max: 768 };
+  const bounds = { min: 375, max: 768 };
   it('keeps a width inside the bounds, in whole pixels', () => {
     expect(clampWidth(500.4, bounds)).toBe(500);
   });
   it('stops at each end', () => {
-    expect(clampWidth(100, bounds)).toBe(340);
+    expect(clampWidth(100, bounds)).toBe(375);
     expect(clampWidth(2000, bounds)).toBe(768);
   });
 });

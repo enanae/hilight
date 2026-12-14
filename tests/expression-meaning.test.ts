@@ -1,0 +1,51 @@
+// Idioms whose words also make a plain phrase ("bajar la cabeza": to follow orders, or to lower one's head; 14 Dec 2026
+// before/after comparison): they come after the word's own meanings unless the sentence's translation shows the idiom.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const engine = vi.hoisted(() => ({ ready: true, translations: new Map<string, string>() }));
+vi.mock('../src/translate/translator', async (actual) => ({
+  ...(await actual<typeof import('../src/translate/translator')>()),
+  targetLanguage: () => 'en',
+  translationSupport: async () => (engine.ready ? 'ready' : 'download'),
+  translate: async (text: string) => engine.translations.get(text) ?? '',
+}));
+
+import { expressionForSentence, mayBeLiteral } from '../src/app/expression-meaning';
+import { withExpressionFirst } from '../src/app/sentence-help';
+import type { ExpressionAt } from '../src/phrases/expressions';
+import type { DictionaryEntry } from '../src/types';
+
+const idiom = (printed: string, text: string, definition: string): ExpressionAt => ({ text, definition, first: 0, last: printed.split(' ').length - 1, printed });
+const cabeza = idiom('bajó la cabeza', 'bajar la cabeza', 'to follow orders; to suck it up');
+const pena = idiom('vale la pena', 'valer la pena', 'to be worth the effort, to pay off');
+
+describe('an idiom that may be meant word by word', () => {
+  beforeEach(() => {
+    engine.ready = true;
+    engine.translations.clear();
+  });
+
+  it('is a verb idiom with a noun after an article; a bare noun makes a fixed verb', () => {
+    expect(mayBeLiteral(cabeza, 'es')).toBe(true);
+    expect(mayBeLiteral(idiom('se dio cuenta', 'darse cuenta', 'to realize'), 'es')).toBe(false);
+    expect(mayBeLiteral(idiom('a través de', 'a través de', 'across'), 'es')).toBe(false);
+  });
+
+  it('comes after the word\'s own meanings where its sentence reads it word by word', async () => {
+    engine.translations.set('Ella bajó la cabeza.', 'She lowered her head.');
+    expect((await expressionForSentence(cabeza, 'Ella bajó la cabeza.', 'es')).uncertain).toBe(true);
+  });
+
+  it('comes first where the translation shows the idiom', async () => {
+    engine.translations.set('Vale la pena.', "It's worth it.");
+    expect((await expressionForSentence(pena, 'Vale la pena.', 'es')).uncertain).toBeUndefined();
+  });
+
+  it('comes after the word\'s own meanings where this device cannot translate, but is still offered', async () => {
+    engine.ready = false;
+    const read = await expressionForSentence(cabeza, 'Ella bajó la cabeza.', 'es');
+    expect(read.uncertain).toBe(true);
+    const entry: DictionaryEntry = { word: 'cabeza', definitions: [{ partOfSpeech: 'noun', text: 'head' }] } as DictionaryEntry;
+    expect(withExpressionFirst(entry, read).definitions.map((d) => d.text)).toEqual(['head', 'bajar la cabeza: to follow orders; to suck it up']);
+  });
+});

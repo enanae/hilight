@@ -43,6 +43,11 @@ export function wordTypesNow(language: string): WordTypes | null {
   return loaded.get(primary(language)) ?? null;
 }
 
+/** Sets a language's word types, for a tool or test that reads the file itself. */
+export function setWordTypes(language: string, types: WordTypes): void {
+  loaded.set(primary(language), types);
+}
+
 /** The language's word types (none where it has no file). Never rejects. */
 export function loadWordTypes(language: string): Promise<WordTypes> {
   const key = primary(language);
