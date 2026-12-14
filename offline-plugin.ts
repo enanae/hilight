@@ -38,8 +38,24 @@ export function precacheFiles(bundleFiles: string[], publicFiles: string[] = [])
  */
 const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
 
-export function laterFiles(files: string[]): string[] {
-  return files.filter((name) => LATER.test(name));
+/**
+ * `imports`: each script's static imports, as the bundle names them. A file that a script stored at install imports
+ * statically is stored at install too: the page cannot load that script without it. Otherwise a file the shell needs
+ * on a first visit, fetched before the worker controlled the page and so never stored, made the book fail to open
+ * offline (storage:offlineReload, 14 Dec: the sentence translator imports the simplified-Chinese table).
+ */
+export function laterFiles(files: string[], imports: ReadonlyMap<string, readonly string[]> = new Map()): string[] {
+  const later = new Set(files.filter((name) => LATER.test(name)));
+  const needed = new Set<string>();
+  const visit = (name: string) => {
+    for (const imported of imports.get(name) ?? []) {
+      if (needed.has(imported)) continue;
+      needed.add(imported);
+      visit(imported);
+    }
+  };
+  for (const name of files) if (!later.has(name)) visit(name);
+  return files.filter((name) => later.has(name) && !needed.has(name));
 }
 
 /** The cache name for these files: the prefix and a hash of each file's name and contents, in order. */
@@ -90,7 +106,11 @@ export function offline(): Plugin {
       order: 'post',
       async handler(_options, bundle) {
         const contents = new Map<string, string | Uint8Array>();
-        for (const [name, item] of Object.entries(bundle)) contents.set(name, item.type === 'chunk' ? item.code : item.source);
+        const imports = new Map<string, readonly string[]>();
+        for (const [name, item] of Object.entries(bundle)) {
+          contents.set(name, item.type === 'chunk' ? item.code : item.source);
+          if (item.type === 'chunk') imports.set(name, item.imports);
+        }
         const publicFiles = publicDir ? await this.fs.readdir(publicDir) : [];
         const files = precacheFiles([...contents.keys()], publicFiles);
         if (!files.includes('index.html')) throw new Error('offline plugin: index.html is not in the bundle');
@@ -102,7 +122,7 @@ export function offline(): Plugin {
           files.map((name) => [name, contents.get(name) ?? '']),
           source,
         );
-        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files) });
+        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, laterFiles(files, imports)) });
       },
     },
   };
