@@ -70,10 +70,11 @@ export interface ReaderOptions {
    */
   verticalFor?: (book: Book) => boolean;
   /**
-   * The signals the reader keeps the book shown and its vertical text in, when given (state.ts holds them, so that the
-   * start page and the frame can read them before the reader's code has arrived); else its own.
+   * The signals the reader keeps the book shown, its vertical text and its right-to-left text in, when given (state.ts
+   * holds them, so that the start page, the frame and the tips can read them before the reader's code has arrived);
+   * else its own.
    */
-  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean> };
+  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean>; rtl?: Signal<boolean> };
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -424,7 +425,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const partLabel = signal<string | null>(null);
   const partFragment = signal<string | null | undefined>(undefined);
   const progress = signal<number | null>(null);
-  const rtl = signal(false);
+  const rtl = shownIn?.rtl ?? signal(false);
   const vertical = shownIn?.vertical ?? signal(false);
   /** Whole pages of vertical text on a phone (story VR7), while shown. */
   let pages: VerticalPages | null = null;

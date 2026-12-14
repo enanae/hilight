@@ -609,6 +609,8 @@ export const readingScreen = signal(false);
  */
 export const shownBook = signal<Book | null>(null);
 export const verticalShown = signal(false);
+/** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
+export const rtlShown = signal(false);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);

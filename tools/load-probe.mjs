@@ -13,6 +13,9 @@
  *
  * 9 Dec, main before PR (3 runs, medians): first visit start page 2.47 s (458 kB), the free book 0.85 s; next visit
  * start page 0.17 s, Continue reading 0.48 s. The first visit is almost all download: 1.6 Mbit/s is 200 kB a second.
+ *
+ * 14 Dec: first visit start page 2.14 s (412 kB) because tips.ts imported actions.ts and so the whole reader; after the
+ * fix 1.38 s (269 kB), free book 1.47 s, next visit start page 0.51 s. tests/start-page-imports.test.ts keeps it out.
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
