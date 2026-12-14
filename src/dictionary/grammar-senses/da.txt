@@ -28,6 +28,7 @@ med	Preposition	with
 de	Pronoun	they
 de	Article	the (before an adjective and a noun)
 de	Determiner	those
+de	Pronoun	you (polite, written De)
 for	Preposition	for
 for	Adverb	too (for meget: too much)
 for	Conjunction	because, for
@@ -95,10 +96,12 @@ hvis	Pronoun	whose
 mig	Pronoun	me, myself
 ham	Pronoun	him
 deres	Pronoun	their, theirs
+deres	Pronoun	your, yours (polite, written Deres)
 end	Conjunction	than
 mod	Preposition	against
 mod	Preposition	toward, towards
 dem	Pronoun	them
+dem	Pronoun	you (polite, written Dem)
 må	Auxiliary	must, has to
 må	Auxiliary	may, is allowed to
 hans	Pronoun	his
