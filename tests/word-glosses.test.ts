@@ -22,4 +22,11 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect(await glossEntry('nb', 'hus')).toBeNull();
     expect(await glossEntry('es', 'casa')).toBeNull();
   });
+
+  it('has Korean adjectives said twice, defined with "very" (Ane, 14 Dec: 크디큰 was only 크다 "big")', async () => {
+    expect(hasWordGlosses('ko')).toBe(true);
+    expect((await glossEntry('ko', '크디크다'))?.definitions[0]?.text).toBe('to be very big, large');
+    expect((await glossEntry('ko', '젊디젊다'))?.definitions[0]?.partOfSpeech).toBe('Adjective');
+    expect(await glossEntry('ko', '크다')).toBeNull();
+  });
 });

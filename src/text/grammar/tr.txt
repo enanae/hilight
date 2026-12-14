@@ -1,0 +1,18 @@
+prepositions: için gibi sonra kadar göre karşı üzere rağmen boyunca ait beri itibaren lı ilişkin yönelik karşın dolayı li aşkın dek dair 'lik
+articles: 
+articles-or-pronouns: 
+before-noun: 
+degree: 
+infinitive-before: 
+between: 
+joined: 
+grammar: bir ve bu de ki da için o gibi her ne sonra ama ile du olarak kadar dı ben ken diye ya di değil ise tı benim bütün sa bana kendi ti göre dır ancak onun karşı biri onu mi tüm çünkü beni bunu ydi hem şu bunun dir hiçbir tu dum yani biz veya bazı bizim mı ona birkaç fakat tir sen ydı buna se üzere tur size dur siz orada onlar bunlar eğer bize birçok tır mış kendini burada mu bizi muş tü onların onları değildir rağmen boyunca bundan sana hangi tım sizin bunları kimi seni kim onlara miş senin ait tim kendisine neler bunların çoğu dim değildi beri kendine herhangi itibaren lı sizi onunla duk ilişkin idi bence yönelik dım kendisini sanız dik buraya kü ondan yken yse kendisi karşın dolayı bizde sak li iken kendimi hepsi şunu seniz birbirine benden oradan tik sam nerede aşkın bazıları birtakım yım buradan bunlardan birinin birisi dek nedir dü hepimiz nereye kendilerini dık miydi dür değilim kiler ydü bizler ydu benimle misiniz bizden dair hepsinin acaktı tum kendilerine hepsini tık bende diler yız sem şunları kendime ydım kendinizi bi̇r ymiş neyi san kimisi birbirlerini kendilerinin nereden bizleri sizden yim değiller kendimiz kendileri kendisinin değilsiniz mısınız mıydı sek ecekti oraya bunda tümü ymış yahut mü bunlara ydık birbirlerine mıdır onlardan lar birinden musunuz düm 'lik müş burası çok daha en hiç bile böyle artık nasıl yine hemen hep sadece biraz belki öyle pek tam fazla şimdi şöyle ardından sonunda yalnız ayrıca özellikle zaten hatta aslında sanki sürekli yavaş sık böylece peki yeniden oysa gerçekten tekrar bazen oldukça
+personal: ben benim bana kendi onun onu beni biz bizim ona sen size siz onlar bize kendini bizi onların onları sana sizin seni onlara senin kendisine kendine sizi onunla bence kendisini ondan kendisi bizde kendimi benden kendilerini bizler benimle bizden kendilerine bende kendime kendinizi kendilerinin bizleri sizden kendimiz kendileri kendisinin
+common: ol et yap de gel ver al var çık yer gün yıl insan iç ara git zaman şey gör iste bil başla söyle çalış el büyük kal yaşa yan geç su bulun yok bak baş iş ev dünya konuş gerek
+reflexive: kendi kendini kendine kendisine kendisini kendimi kendisi kendilerini kendilerine kendileri kendisinin kendime kendimiz kendinizi kendilerinin beni=ben bana=ben bize=biz bizi=biz seni=sen sizi=siz size=siz bizleri=biz
+negation: 
+bare-infinitive: 
+subject: ben onlar kendi sen kendisi biz siz bizler kendimiz kendileri
+conjunctions: ve ama ile ya ancak çünkü hem yani veya fakat eğer yahut
+noun-after: bir iki üç aynı tüm hiçbir sadece bin birkaç diğer eden genel geçen milyon alan birçok beş verdiği adlı çıkan beyaz milli hangi kaç bulunduğu kimi aile üst yarım
+verb-after: olur olmuş ortaya ifade kabul devam dikkat mutlu elde eder karar haline mümkün zorunda ilave hale

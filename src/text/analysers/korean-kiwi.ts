@@ -12,7 +12,8 @@
  * it. A run with no letter in it is not a word.
  *
  * The word's dictionary form comes from the same rules as the lindera
- * adapter's (koreanLemma in korean.ts), read from Kiwi's morphemes:
+ * adapter's (koreanDictionaryLemma in korean.ts, with the headwords the
+ * dictionary lists whole: 듯싶다, 크디크다), read from Kiwi's morphemes:
  *
  * - The tag's irregular-conjugation mark is dropped (VV-I is VV): Kiwi already
  *   gives the stem in its dictionary spelling (묻, 아름답).
@@ -41,7 +42,7 @@ import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
-import { koreanHead, koreanLemma, koreanWordClass, type Morpheme } from './korean';
+import { koreanDictionaryLemma, koreanHead, koreanWordClass, type Morpheme } from './korean';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 import { ownBuffer, PreparedAnalyser, readyForBook, startAnalyserWorker, type PiecesBackend, type Segment } from './prepared';
 
@@ -57,7 +58,7 @@ export interface KiwiMorpheme {
 const COMPOUNDING = new Set(['NNG', 'NNP', 'NNB', 'NR', 'XR', 'SL', 'SH', 'UNKNOWN']);
 /** One-syllable verb stems that make one dictionary verb with the adverb before them. */
 const ADVERB_VERBS = new Set(['하', '되', '나']);
-const VERB_STEMS = new Set(['VV', 'VX', 'XSV']);
+const VERB_STEMS = new Set(['VV', 'VX', 'XSV', 'XSA']);
 /** Tags a part needs to be offered for looking up on its own. */
 const PART_TAGS = new Set(['NNG', 'NNP', 'XR']);
 const HANJA_ONLY = /^\p{Script=Han}+$/u;
@@ -120,7 +121,8 @@ function joinHeadwords(morphemes: readonly Morpheme[]): Morpheme[] {
       ADVERB_VERBS.has(morpheme.surface) &&
       ((last.tag === 'MAG' && last.surface !== '안') || (last.tag === 'IC' && last.surface === '아니' && morpheme.surface === '하'))
     ) {
-      out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: 'VV' };
+      // 하 as an adjective-forming suffix makes an adjective (캄캄 + 하: 캄캄하다 "pitch-dark").
+      out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: morpheme.tag === 'XSA' ? 'VA' : 'VV' };
     } else if (last && last.tag === 'NR' && morpheme.tag === 'MM') {
       out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: 'NR' };
     } else {
@@ -169,7 +171,7 @@ function joinCompounds(morphemes: readonly Morpheme[]): { joined: Morpheme[]; pa
 function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
   if (!/\p{L}/u.test(text)) return { text, isWord: false };
   const { joined, parts } = joinCompounds(joinHeadwords(rieulVerbs(readable(morphemes))));
-  const lemma = koreanLemma(joined) ?? text;
+  const lemma = koreanDictionaryLemma(joined) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   const head = koreanHead(joined);
   if (head) token.head = normalizeWord(head, 'ko');

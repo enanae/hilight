@@ -14,7 +14,8 @@
  *
  * - "-なければ": the end of a word that begins with something else. That word is the one the pattern is built around
  *   (行かなければ, 가야, "comer"), not one of the pattern's own words. In Korean a lone consonant stands for a
- *   syllable's last sound: "-ㄹ" is the end of 할 and 갈.
+ *   syllable's last sound: "-ㄹ" is the end of 할 and 갈. Written "-도=다", the word's dictionary form must also end
+ *   so: Korean 가도 "even if (one) goes" (가다) but not 밤도 "the night too" (밤), which ends in 도 as well.
  * - "も": a word printed so (in lower case).
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
  * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
@@ -50,6 +51,8 @@ export type PatternStep = { kind: 'words'; shapes: readonly Shape[]; optional: b
 export interface Shape {
   kind: 'end' | 'word' | 'form' | 'not';
   text: string;
+  /** For an end: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
+  formEnd?: string;
 }
 
 export interface GrammarPattern {
@@ -142,7 +145,10 @@ function parseStep(written: string): PatternStep {
 }
 
 function parseShape(written: string): Shape {
-  if (written.length > 1 && written.startsWith('-')) return { kind: 'end', text: written.slice(1) };
+  if (written.length > 1 && written.startsWith('-')) {
+    const [text = '', formEnd] = written.slice(1).split('=');
+    return formEnd ? { kind: 'end', text, formEnd } : { kind: 'end', text };
+  }
   if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
   if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
   return { kind: 'word', text: written };
@@ -253,7 +259,7 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
     case 'form':
       return shape.text === printed || forms.includes(shape.text);
     case 'end':
-      return endsWith(printed, shape.text);
+      return endsWith(printed, shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
     case 'not':
       return !fits({ ...shape, kind: 'form' }, printed, forms);
   }

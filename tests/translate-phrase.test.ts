@@ -10,11 +10,18 @@ const LATER_WHOLE = 'Without realizing it, Marta had left the map.';
 const HEAD = 'Miró alrededor, negó con la cabeza, volvió al coche.';
 const HEAD_WHOLE = 'He looked around, snagged his head, returned to the car.';
 
+// As the real ko-en model gives it (Ane, 14 Dec): the translation dropped 주린 "starved" and 듯싶은 "seemed".
+const TIGER = '며칠이나 주린 듯싶은 무서운 호랑이가 기다리고 있었던 듯이 그 큰 입을 벌리고 오는 것과 딱 맞닥뜨렸습니다.';
+const TIGER_WHOLE = 'I was just confronted with the big mouth open, as if a scary tiger had been waiting for me for days.';
+const TIGER_OWN: Record<string, string[]> = { '며칠이나 주린 듯싶은': ['for', 'me', 'for', 'days'], 며칠이나: ['for', 'me', 'for', 'days'], 주린: [], 듯싶은: [] };
+
 vi.mock('../src/translate/translator', () => ({
   translate: vi.fn(async (text: string) =>
+    text === TIGER ? TIGER_WHOLE : text === '며칠이나 주린 듯싶은' ? 'I want to be a few days.' :
     text === 'Quita de en medio' ? 'Remove from the middle' : text === SENTENCE ? WHOLE : text === 'Sin darse cuenta' ? 'Without realizing it' : text === LATER ? LATER_WHOLE : text === HEAD ? HEAD_WHOLE : text === 'negó con la cabeza' ? 'He denied with his head' : `[${text}]`,
   ),
   translateWord: vi.fn(async (before: string, word: string, after: string) =>
+    (before + word + after === TIGER && TIGER_OWN[word]) ? { words: TIGER_OWN[word], sentence: TIGER_WHOLE } :
     before === '—' && word === 'Quita de en medio' && after.startsWith(' —dijo')
       ? { words: ['Get', 'out', 'of', 'the', 'way'], sentence: '“ Get out of the way,” he said, hitting Harry on the ribs.' }
       : word === 'Sin darse cuenta'
@@ -27,7 +34,7 @@ vi.mock('../src/translate/translator', () => ({
   ),
 }));
 
-const { translatePhrase, phraseInSentence, cutShort } = await import('../src/phrases/translate-phrase');
+const { translatePhrase, phraseInSentence, cutShort, doubled } = await import('../src/phrases/translate-phrase');
 
 describe('translatePhrase', () => {
   it('reads an idiom off its sentence: "Get out of the way", not "Remove from the middle"', async () => {
@@ -57,5 +64,15 @@ describe('translatePhrase', () => {
     expect(await translatePhrase('negó con la cabeza', HEAD, 'es', 'en')).toBe('He denied with his head');
     expect(cutShort('Get out of the way', 'en')).toBe(false);
     expect(cutShort('snagged his', 'en')).toBe(true);
+  });
+
+  it('does not trust a part where the sentence\'s translation dropped most of the phrase\'s words ("for me for days")', async () => {
+    expect(await phraseInSentence('며칠이나 주린 듯싶은', TIGER, 'ko', 'en')).toBeNull();
+  });
+
+  it('does not take a part with a word doubled ("So I I took with me")', () => {
+    expect(doubled(['So', 'I', 'I', 'took', 'with', 'me'])).toBe(true);
+    expect(doubled(['he', 'had', 'had', 'enough'])).toBe(false);
+    expect(doubled(['Get', 'out', 'of', 'the', 'way'])).toBe(false);
   });
 });

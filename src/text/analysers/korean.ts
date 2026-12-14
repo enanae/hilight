@@ -57,7 +57,7 @@
  * - Noun-like pieces here are nouns, prefixes, roots, adverbs, interjections,
  *   determiners, Latin, Hanja and unknown pieces. A stem with digits is not
  *   joined (제1장 → 장), and a stem with one noun-like piece follows the rules
- *   above (일했다 → 일하다, 못했다 → 못).
+ *   above (일했다 → 일하다, 못했다 → 못하다).
  * - A verb-forming suffix after the stem still gives 하다 or 되다.
  * - When the stem is the whole word, its last fragment has two or more
  *   syllables ending in a particle or 네, and the stem looks chopped (a
@@ -94,6 +94,7 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
+import { longerHeadword } from './korean-headwords';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 export type { LinderaPiece, LinderaTokenizer };
@@ -124,7 +125,7 @@ function breaksWord(piece: LinderaPiece): boolean {
 }
 
 /** A piece's morphemes: the parts in column 7 for a fused piece ("만나/VV/*+았/EP/*"), else the piece itself. */
-function morphemes(piece: LinderaPiece): Morpheme[] {
+export function morphemes(piece: LinderaPiece): Morpheme[] {
   const kind = field(piece, 4);
   const parts = field(piece, 7);
   if (!piece.is_unknown && parts && (kind === 'Inflect' || kind === 'Preanalysis')) {
@@ -174,10 +175,34 @@ export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
   const head = parts[at];
   if (!head) return undefined;
   if (STEMS.has(head.tag) || VERB_SUFFIXES.has(head.tag)) return `${prefix}${head.surface}다`;
+  // An adverb that a verb-forming suffix makes a verb or adjective (잘 + 하: 잘하다, 캄캄 + 하: 캄캄하다); not 안, which negates the verb.
+  const suffix = parts[at + 1];
+  if (head.tag === 'MAG' && head.surface !== '안' && suffix && VERB_SUFFIXES.has(suffix.tag)) return `${prefix}${head.surface}${suffix.surface}다`;
   if (!NOUN_LIKE.has(head.tag)) return prefix + head.surface;
   const { j, verb } = verbAfterNoun(parts, at);
   const base = prefix + parts.slice(at, j).map((part) => part.surface).join('');
   return verb ? `${base}${verb.surface}다` : base;
+}
+
+/**
+ * The word's dictionary form as a reader looks it up: a headword the dictionary lists whole that starts at the word's
+ * first stem (듯싶은 is 듯싶다, not 듯; korean-headwords.ts), else koreanLemma's. The prefix kept before the stem stays.
+ */
+export function koreanDictionaryLemma(parts: readonly Morpheme[]): string | undefined {
+  return longerAtHead(parts)?.word ?? koreanLemma(parts);
+}
+
+/**
+ * The listed headword that starts at the word's first stem, with the prefix kept before it; or one that starts at a
+ * piece passed over before the stem: ko-dic reads 듯싶은 as the ending 듯 + 싶 + 은, and 듯 + 싶 is 듯싶다.
+ */
+function longerAtHead(parts: readonly Morpheme[]): { word: string; wordClass: string } | undefined {
+  const { at, prefix } = headOf(parts);
+  for (let start = 0; start <= at; start++) {
+    const longer = longerHeadword(parts.slice(start));
+    if (longer) return { word: (start === at ? prefix : '') + longer.word, wordClass: longer.wordClass };
+  }
+  return undefined;
 }
 
 /** The word class of each Sejong tag that carries a word, as Wiktionary names its sections (see Token.wordClass). */
@@ -192,9 +217,13 @@ const WORD_CLASSES: Record<string, string> = {
  * noun is a determiner ("this"), 그 alone a pronoun ("he"). Undefined when its tags do not say.
  */
 export function koreanWordClass(parts: readonly Morpheme[]): string | undefined {
+  const longer = longerAtHead(parts);
+  if (longer) return longer.wordClass;
   const { at } = headOf(parts);
   const head = parts[at];
   if (!head) return parts.length > 0 && parts.every((part) => part.tag.startsWith('J')) ? 'Particle' : undefined;
+  const suffix = parts[at + 1];
+  if (head.tag === 'MAG' && head.surface !== '안' && suffix && VERB_SUFFIXES.has(suffix.tag)) return WORD_CLASSES[suffix.tag];
   if (!NOUN_LIKE.has(head.tag)) return WORD_CLASSES[head.tag];
   const { verb } = verbAfterNoun(parts, at);
   return WORD_CLASSES[verb ? verb.tag : head.tag];
@@ -206,6 +235,7 @@ export function koreanWordClass(parts: readonly Morpheme[]): string | undefined 
  * Token.head). Undefined when the word has no such suffix, or goes on as a verb.
  */
 export function koreanHead(parts: readonly Morpheme[]): string | undefined {
+  if (longerAtHead(parts)) return undefined;
   const lemma = koreanLemma(parts);
   const at = parts.findIndex((part, i) => part.tag === 'XSN' && i > 0 && NOUN_LIKE.has(parts[i - 1]!.tag));
   if (!lemma || at < 0 || lemma.endsWith('다')) return undefined;
@@ -331,7 +361,7 @@ function runToken(text: string, printed: readonly LinderaPiece[]): Token {
   const pieces = withoutGloss(printed);
   const misread = misreadLemma(text, pieces);
   const chopped = misread ? undefined : choppedLemma(pieces);
-  const lemma = misread ?? chopped?.lemma ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
+  const lemma = misread ?? chopped?.lemma ?? koreanDictionaryLemma(pieces.flatMap(morphemes)) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   if (chopped?.parts) token.parts = chopped.parts;
   const head = misread || chopped ? undefined : koreanHead(pieces.flatMap(morphemes));

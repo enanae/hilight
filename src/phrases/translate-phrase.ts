@@ -6,7 +6,8 @@
  * Only the on-device engine keeps that alignment, and only where marking the phrase left the sentence's translation as
  * it was is the part trusted; elsewhere the phrase is translated alone, as before. The phrase alone is kept too where
  * the sentence's translation has it word for word ("Without realizing it": the engine's mark wraps only "Without
- * realizing"), so only a translation the sentence does not bear out is replaced.
+ * realizing"), so only a translation the sentence does not bear out is replaced. Nor is the part trusted where the
+ * sentence's translation dropped most of the phrase's words (lostWords).
  */
 import { findByKey } from '../text/word-key';
 import type { DownloadProgress } from '../translate/files';
@@ -41,7 +42,38 @@ export async function phraseInSentence(text: string, sentence: string | null, fr
   const phraseWords = phrase.split(/\s+/).filter(Boolean).length;
   if (marked.words.length > MOST_WORDS_EACH * phraseWords) return null;
   const read = marked.words.join(' ');
-  return cutShort(read, to) || partOf(read, alone) ? null : read;
+  if (cutShort(read, to) || partOf(read, alone) || doubled(marked.words)) return null;
+  return (await lostWords(sentence, at.start, phrase, from, to)) ? null : read;
+}
+
+/**
+ * Whether the same word stands twice in a row (but for a few that English does double): the engine's mark took a word from two places in its sentence ("그래서
+ * 가지고 갔던", so (he) took (it) with him, came out "So I I took with me"; 14 Dec 2026).
+ */
+export function doubled(words: readonly string[]): boolean {
+  return words.some((word, i) => i > 0 && word.toLowerCase() === words[i - 1]!.toLowerCase() && !TWICE_IS_ENGLISH.has(word.toLowerCase()));
+}
+
+/** English words that do stand twice in a row: "he had had enough", "the idea that that was wrong". */
+const TWICE_IS_ENGLISH = new Set(['had', 'that']);
+
+/**
+ * Whether the sentence's translation lost the phrase: more than half of its words turn into no word at all there. The
+ * engine then wraps whatever stands nearby: "며칠이나 주린 듯싶은" (that seemed to have gone hungry for days) inside
+ * its sentence came out "for me for days", where the sentence's translation had dropped 주린 "starved" and 듯싶은
+ * "seemed" (Ane, 14 Dec 2026). One word of an idiom may turn into nothing (cuenta in "sin darse cuenta", without
+ * realizing), but not most of them. Only phrases of words parted by spaces are checked: two words at least.
+ */
+export async function lostWords(sentence: string, start: number, phrase: string, from: string, to: string): Promise<boolean> {
+  const words = [...phrase.matchAll(/\S+/gu)];
+  if (words.length < 2) return false;
+  let lost = 0;
+  for (const word of words) {
+    const at = start + word.index;
+    const own = await translateWord(sentence.slice(0, at), word[0], sentence.slice(at + word[0].length), from, to);
+    if (own && own.words.length === 0) lost++;
+  }
+  return lost * 2 > words.length;
 }
 
 /**

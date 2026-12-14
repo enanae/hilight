@@ -69,6 +69,18 @@ describe('korean analyser', () => {
     for (const [word, lemma] of cases) expect(summary(word)).toEqual([[word, lemma]]);
   });
 
+  it('saves a word under the longer headword the dictionary lists whole (Ane, 14 Dec: 듯싶은 was 싶다 "to want")', () => {
+    expect(lemmaOf('듯싶은')).toBe('듯싶다');
+    expect(lemmaOf('크디큰')).toBe('크디크다');
+    expect(lemmaOf('가벼워졌다')).toBe('가벼워지다');
+    expect(lemmaOf('잘하는')).toBe('잘하다');
+    // Not a headword the morphemes only resemble: 편하지 않다 "not comfortable" is no 편찮다 "unwell".
+    expect(summary('편하지 않다')).toEqual([
+      ['편하지', '편하다'],
+      ['않다', '않다'],
+    ]);
+  });
+
   it('keeps each word of a verb with an auxiliary apart', () => {
     expect(summary('먹고 싶지 않았어요')).toEqual([
       ['먹고', '먹다'],
@@ -187,7 +199,7 @@ describe('korean analyser', () => {
     expect(lemmaOf('두들리는')).toBe('두들리');
     expect(lemmaOf('볼드모트를')).toBe('볼드모트');
     expect(lemmaOf('일했다')).toBe('일하다');
-    expect(lemmaOf('못했다')).toBe('못');
+    expect(lemmaOf('못했다')).toBe('못하다');
     expect(lemmaOf('행동했다')).toBe('행동하다');
     expect(lemmaOf('찾아가서')).toBe('찾아가다');
     expect(lemmaOf('학교생활은')).toBe('학교생활');
