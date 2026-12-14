@@ -152,3 +152,44 @@ export async function koreanMarkingLineDoesNotComeBackWhileReading(ctx) {
   const shown = await page.evaluate(() => window.__markingShown);
   assert.ok(shown <= 1, `the marking line came back ${shown} times while reading`);
 }
+
+/**
+ * A phrase opened with Show the whole phrase stays open (Ane, 14 Dec 2026: the button seemed laggy; her first two
+ * presses opened the phrase and the panel went back to the word a moment later, when the language pack answered for
+ * the phrase and the page was split again).
+ */
+export async function koreanWholePhraseStaysOpen(ctx) {
+  const page = await ctx.newPage({ width: 393, height: 852, motion: true });
+  page.answerOutside(anEntryForEveryWord('ko'));
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(KOREAN, { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.settled({ atLeast: 800 });
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
+  await page.click(first.x, first.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  const offer = () => window.__e2e.button('Show the whole phrase', window.__e2e.popup(), true) !== null;
+  let tried = 0;
+  for (; tried < 80 && !(await page.evaluate(offer)); tried++) {
+    await page.clickButton('Next word', { partial: true });
+    await sleep(350);
+  }
+  assert.ok(tried < 80, 'a word of a phrase within 80 words');
+  const before = await page.evaluate(() => window.__e2e.popupLabel());
+  const pressed = Date.now();
+  await page.clickButton('Show the whole phrase', { partial: true });
+  await page.waitFor((b) => window.__e2e.popupLabel() !== b, { timeout: 5000, interval: 10, message: 'the phrase open' }, before);
+  const ms = Date.now() - pressed;
+  ctx.measure('Show the whole phrase, press to phrase shown', ms, 'ms');
+  const labels = [];
+  for (let i = 0; i < 25; i++) {
+    const label = await page.evaluate(() => window.__e2e.popupLabel());
+    if (labels.at(-1) !== label) labels.push(label);
+    await sleep(100);
+  }
+  assert.ok(labels.length === 1 && /^Phrase/.test(labels[0] ?? ''), `the phrase opens and stays open (the panel showed ${labels.join(', then ')})`);
+  assert.ok(ms < 400, `the phrase shows within 400 ms of the press (took ${ms} ms)`);
+}
