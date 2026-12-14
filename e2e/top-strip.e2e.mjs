@@ -67,3 +67,90 @@ export async function topStripTurnsOffInSettings(ctx) {
   assert.equal(off.strip, null, 'no strip');
   assert.ok(Math.abs(off.head.height - on.head.height) < 0.5, 'the head as tall either way');
 }
+
+const SIX_LEVELS = [
+  { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+  { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+  { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+  { id: 4, name: 'Almost there', color: 'blue', style: 'highlight' },
+  { id: 5, name: 'Tricky', color: 'red', style: 'underline' },
+  { id: 2, name: 'Known', color: 'green', style: 'none' },
+];
+
+/** Give the most frequent unmarked word on screen a level, from its word panel; returns the word. */
+async function markOnScreen(page, button) {
+  const word = await page.evaluate(() => {
+    const n = new Map();
+    for (const s of window.__e2e.words()) if (s.dataset.level === '0' && window.__e2e.inView(s)) n.set(s.dataset.word, (n.get(s.dataset.word) ?? 0) + 1);
+    return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  });
+  const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel' });
+  await page.clickButton(button, { within: '.hl-popup' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  return word;
+}
+
+export async function topStripFollowsTheReadersOwnLevels(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate((v) => localStorage.setItem('hilight-levels', v), JSON.stringify(SIX_LEVELS));
+  await page.reload();
+  await page.openBook(ctx.books.spanish);
+  await scanned(page);
+  for (const level of ['Useful nouns', 'Almost there', 'Learning']) await markOnScreen(page, level);
+  await page.waitFor(() => ['1', '3', '4'].every((l) => parseFloat(document.querySelector(`.book-strip i[data-level="${l}"]`)?.style.width ?? '0') > 0), { message: 'a part for each level given' });
+  const parts = await page.evaluate(() => [...document.querySelectorAll('.book-strip i')].map((i) => ({ level: i.dataset.level, colour: getComputedStyle(i).backgroundColor })));
+  // Known first, then back along the reader's own order; each in its own colour; no part for Unknown (the bar's tint).
+  const order = parts.map((part) => part.level);
+  assert.deepEqual(order.filter((level) => ['2', '4', '3', '1'].includes(level)), ['2', '4', '3', '1'], `the reader's order, Known first (${order})`);
+  assert.ok(!order.includes('0'), 'Unknown is the tint, not a part');
+  const colours = new Set(parts.filter((part) => ['2', '4', '3', '1'].includes(part.level)).map((part) => part.colour));
+  assert.equal(colours.size, 4, `each level in its own colour (${JSON.stringify(parts)})`);
+}
+
+export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await scanned(page);
+  await markOnScreen(page, 'Known');
+  const known = () => page.evaluate(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? 'NaN'));
+  await page.waitFor(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > 0, { message: 'Known has a part' });
+  const before = await known();
+  // Watch the strip while the book is split again: it never blinks out.
+  await page.evaluate(() => {
+    window.__stripGone = false;
+    const watch = () => {
+      if (!document.querySelector('.book-strip')) window.__stripGone = true;
+      if (!window.__stripStop) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  await markOnScreen(page, 'Ignore');
+  // An ignored word leaves the count, so what is Known is a larger share of what is left.
+  await page.waitFor((was) => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > was + 0.01, { timeout: 30_000, message: 'Known grew as the ignored word left the count' }, before);
+  const gone = await page.evaluate(() => ((window.__stripStop = true), window.__stripGone));
+  assert.equal(gone, false, 'the strip stayed while the book was counted again');
+}
+
+/**
+ * In the Home Screen app iOS blurs the top of the page itself, so the app starts below a 24 px band (--top-blur,
+ * style.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The strip sits
+ * fully below that band on the common iPhone widths; a Safari tab starts below the status bar on its own.
+ */
+export async function topStripSitsBelowTheHomeScreenBlur(ctx) {
+  for (const width of [390, 393, 430]) {
+    const page = await ctx.newPage({ width, height: 844 });
+    await page.goto(ctx.appUrl);
+    await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
+    await page.openBook(ctx.books.spanish);
+    await scanned(page);
+    const at = await head(page);
+    assert.ok(at.strip.top >= 24 + 4 - 0.5, `${width} px: the strip below the 24 px band (${at.strip.top})`);
+    assert.ok(Math.abs(at.head.height - 32) < 1 && at.name.bottom <= at.head.bottom + 0.5, `${width} px: the head as tall as before, the name inside it`);
+    assert.ok(at.strip.left > 0 && at.strip.right < width, `${width} px: the strip within the screen`);
+  }
+}
