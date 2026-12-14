@@ -57,6 +57,12 @@ describe('the meaning the translation fits (F1)', () => {
     expect(fittingSense(krijgen, { whole: 'He got a book.', own: ['got'], to: 'en' })).toBe(0);
   });
 
+  it('lets a helper "be" count for nothing when only the whole sentence tells (alla: "to go", not "to be going (to)")', () => {
+    const aller = [{ partOfSpeech: 'Verb', text: 'to go' }, { partOfSpeech: 'Verb', text: 'to be going (to); will soon' }];
+    const whole = 'She went to the big chair, sat down, and said: "This chair is not comfortable."';
+    expect(fittingSense(aller, { whole, own: null, to: 'en' })).toBe(0);
+  });
+
   it('takes -ing off short verbs: doing, going, dying, lying', () => {
     expect(['doing', 'going', 'dying', 'lying'].map(englishBase)).toEqual(['do', 'go', 'die', 'lie']);
   });

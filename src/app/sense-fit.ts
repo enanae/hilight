@@ -56,7 +56,7 @@ function meaningWords(meaning: string, english: boolean): string[] {
  * The index of the meaning the translation fits best: the one with most of its words in the translation; the
  * dictionary's order breaks a tie. -1 when no meaning shares a word with it. `target`: the translation's language.
  */
-export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string): number {
+export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string, helperBe = 0.5): number {
   const english = target === 'en';
   const said = words(translation).map((w) => (english ? englishBase(w) : w));
   let best = -1;
@@ -68,7 +68,7 @@ export function senseFittingTranslation(meanings: readonly string[], translation
     // every "is" or "are": "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different" (first-
     // page check of 14 Dec). It counts half there, so that any word of the word's own wins; alone it still chooses
     // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
-    const helper = english && !beAlone(meaning) ? 0.5 : 1;
+    const helper = english && !beAlone(meaning) ? helperBe : 1;
     for (const w of own) if (said.some((s) => same(s, w))) score += w === 'be' ? helper : 1;
     if (score > bestScore) {
       best = i;
@@ -230,7 +230,9 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   }
   if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
   // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
-  return own === null ? senseFittingTranslation(meanings, whole, to) : -1;
+  // There a helper "be" counts for nothing: it is most often another clause's ("She went to the big chair… and said:
+  // 'This chair is not comfortable'" chose aller's "to be going (to)" over "to go"; re-measure of 14 Dec).
+  return own === null ? senseFittingTranslation(meanings, whole, to, 0) : -1;
 }
 
 /** Labels of a sense the language hardly uses now. */
