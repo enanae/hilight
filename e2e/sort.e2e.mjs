@@ -339,7 +339,7 @@ export async function desktopSortWithKeys(ctx) {
   // Each answer is covered in its own place, the definition under the word and the translation under the sentence, and
   // one button uncovers both; no line of text under the word repeats what the strip shows (Ane, 8 Dec).
   assert.ok(await page.evaluate(() => document.querySelector('.sort-word + .sort-cover-definition') && document.querySelector('.sort-sentence + .sort-cover-translation')), 'both covers in place');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-cards button[data-key="Space"]').length), 1, 'one button uncovers them');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-band button[data-key="Space"]').length), 1, 'one button, in the answer band, uncovers them');
   assert.equal(await page.evaluate(() => document.querySelector('.sort-met')), null, 'no "Seen ..." line');
   await page.key(' ');
   await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space uncovers the definition, under the word' });
