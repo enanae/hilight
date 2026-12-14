@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { gunzipSync } from 'node:zlib';
 import { parseFormTable } from '../src/forms/table';
 import { lookUpForms } from '../src/forms/registry';
 import { turkishVerb } from '../src/forms/turkish-verbs';
 
-const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Buffer }>('node:fs');
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+const { gunzipSync } = await vi.importActual<{ gunzipSync(bytes: Uint8Array): Uint8Array }>('node:zlib');
 
 describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', () => {
   const verbs = new Set(['etmek', 'olmak', 'gerekmek', 'ilerlemek', 'açmak', 'beklemek']);
@@ -32,7 +32,7 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
   });
 
   it('is what the real table answers for a spelling it does not list', () => {
-    const table = parseFormTable(gunzipSync(readFileSync('public/forms/forms.tr.txt.gz')).toString('utf8'));
+    const table = parseFormTable(new TextDecoder().decode(gunzipSync(readFileSync('public/forms/forms.tr.txt.gz'))));
     expect(table.candidates('edildi')).toBeNull();
     expect(lookUpForms(table, 'tr', 'edildi')?.candidates).toEqual(['etmek']);
     expect(lookUpForms(table, 'tr', 'yolda')?.candidates).toEqual(['yol']);
