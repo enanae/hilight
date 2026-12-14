@@ -16,6 +16,8 @@ import type { Encounter } from './encounters';
 
 /** As encounters.ts keeps them: its key and limits. */
 const LOOKUPS_KEY = 'hilight-encounters';
+/** The localStorage keys whose records a backup keeps in its own fields (`lookups`, `practice`, `phrasePractice`), merged word by word. */
+export const RECORD_KEYS: readonly string[] = [LOOKUPS_KEY, PRACTICE_KEY, PHRASE_PRACTICE_KEY];
 const LOOKUPS_MAX_PER_LANGUAGE = 1000;
 const SENTENCE_MAX_CHARS = 300;
 

@@ -36,6 +36,19 @@ export function pickSense(language: string, word: string, sense: string): void {
   writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
 }
 
+/** Picks from a backup: each "language\u0000word" key with a meaning's text; undefined when none is left. */
+export function cleanSensePicks(value: unknown): Picks | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const kept = Object.entries(value).filter((e): e is [string, string] => e[0].includes('\u0000') && typeof e[1] === 'string' && e[1] !== '');
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
+/** Restored picks replace this device's for the same word; the device's other picks stay. */
+export function mergeSensePicks(restored: Picks): void {
+  picks.value = { ...read(), ...restored };
+  writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
+}
+
 /** Forget the meaning picked for the word: the dictionary's order, fitted to the sentence, holds again. */
 export function forgetPick(language: string, word: string): void {
   const { [keyOf(language, word)]: _, ...rest } = read();

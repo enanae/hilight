@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 18 | 7 | 12 | 2 |
+| Musts (39) | 19 | 7 | 11 | 2 |
 
 The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and a few launch pieces (the credits review, naming the Listen voices on the privacy page, and release housekeeping).
 
@@ -26,7 +26,7 @@ The work left falls into three groups: checks on real devices (Lane D, step D3, 
 | 1.4 (E3) | Two tabs on the same book do not overwrite each other | Done | `two-tabs:aWordMarkedInOneTabShowsItsLevelInTheOther` |
 | 1.5 | A backup made on one device and restored on another keeps every word | Done | `storage:backupAndImport`, `probe-life-twodevices:olderBackupOnAFurtherDevice` |
 | 1.6 | An update of the app keeps words, places and settings | Done | `storage:anUpdateKeepsWordsPlaceAndSettings` |
-| 1.7 | Settings that are not in the backup file yet are added to it: sense picks, book titles, forms left as they are, sounds, the Chinese variant, the list of changes | Still to do (found by B3) | A unit test that every stored key is either in the backup or listed as left out on purpose |
+| 1.7 | Settings that are not in the backup file yet are added to it: sense picks, book titles, forms left as they are, sounds, the Chinese variant, the list of changes | Done on 14 Dec. Fourteen more choices are now in backups (definitions picked, book titles, forms left as they are, words sorted by hand, sound, vibration, Chinese characters and readings, the language of books that don't say theirs, what a tap does, practice and sort sizes, marking turned pages Known, and the three backup choices). Every other stored name is listed with its reason in `src/app/left-out-of-backup.ts`. The list of changes stays on the device: Undo works on that device's own words, and a restore is itself a change that can be undone | `tests/backup-every-key.test.ts` (fails for any stored name in neither list), `storage:backupAndImport` |
 
 ## 2. The reader is never stuck
 
