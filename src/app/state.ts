@@ -994,11 +994,6 @@ export function showWordsChanged(changed: ChangedWords, levelName: (level: Level
 /** The list of words changed at once, open over the page (ChangedList.tsx), or null. */
 export const changedList = signal<ChangedWords | null>(null);
 
-/** Offer to undo an answer about one word, whose level the message does not name ("leer: Knew it"). */
-export function showWordUndo(message: string, undo: () => Promise<unknown>, level: Level): void {
-  showToast({ kind: 'undo', message, undo, level });
-}
-
 /** Drop the undo toast, for when another book or language makes it meaningless. */
 export function dismissUndo(): void {
   for (const toast of toasts.value) if (toast.kind === 'undo') dismissToast(toast);

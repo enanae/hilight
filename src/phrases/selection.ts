@@ -229,21 +229,6 @@ export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phras
 }
 
 /**
- * Show the sheet of a saved phrase, from the vocabulary panel. It has no words
- * on the page; the card is placed in the middle of the screen (a phone's sheet
- * is at the bottom whatever the anchor).
- */
-export function openSavedPhrase(row: SavedPhrase): Phrase {
-  const anchor = document.createElement('span');
-  const middle = new DOMRect(window.innerWidth / 2, window.innerHeight / 3, 0, 0);
-  const next: Phrase = { anchor, focus: anchor, words: [], limit: null, text: row.text, anchorRect: middle, vertical: false, saved: row };
-  definition.value = null;
-  markPhrase([]);
-  phrase.value = next;
-  return next;
-}
-
-/**
  * While a drag is under way: the words are tinted, no sheet yet. A finger past the phrase's limit (12 words, or the
  * paragraph's end) sees a firm line at the end where the phrase stopped, for as long as it stays past it (motion
  * round 4, study 2B); the sheet says why once the finger lifts.
