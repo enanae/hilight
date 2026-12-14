@@ -187,10 +187,11 @@ export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
  * 2. The work the page does while it scrolls: script, style and layout for a fixed scroll (40 turns of the wheel down
  *    and back up) with the processor slowed four times. Before 14 Dec the bottom bar measured the whole chapter for
  *    "pages left", the message line looked for footers several times a frame and every word on screen read the
- *    screen's size again: main measured about 1,050 ms in the cloud (median of three). Afterwards 550-690 ms; the
- *    budget sits a quarter above that.
+ *    screen's size again: main measured about 1,050 ms in the cloud (median, rounds 909-1,087 ms). Afterwards medians
+ *    of 550-750 ms (rounds 546-849 ms); the budget sits between the two.
  */
-export const WHEEL_BUDGET = { work: 850 };
+export const WHEEL_BUDGET = { work: 900 };
+const WHEEL_ROUNDS = Number(process.env.SPEED_WHEEL_ROUNDS ?? 5);
 
 /** The wheel listeners that may cancel a scroll, on the book's scroller, in it (the book's shadow root too) and above it. */
 async function cancelableWheelListeners(page) {
@@ -233,7 +234,8 @@ export async function laptopWheelScrollingStaysSmooth(ctx) {
   const at = { x: LAPTOP.width / 2, y: LAPTOP.height / 2 };
   const works = [];
   try {
-    for (let round = 0; round < ROUNDS; round++) {
+    // Rounds of the same scroll swing by a third on one machine: five, judged by their median.
+    for (let round = 0; round < WHEEL_ROUNDS; round++) {
       await page.mouse('mouseMoved', at.x, at.y);
       await sleep(1500);
       const before = await metrics();

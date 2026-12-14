@@ -47,9 +47,12 @@ const PINNED_FOOTERS =
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
-/** Whether the book shows a footer that scrolls with it (Go on to … under a chapter's end). */
-function bookFooterShown(): boolean {
-  for (const host of document.querySelectorAll('[data-chapter-rows]')) if (host.shadowRoot?.querySelector(PINNED_IN_BOOK)) return true;
+/** Whether a footer that scrolls with the book (Go on to … under a chapter's end) is in the window. */
+function bookFooterOnScreen(): boolean {
+  for (const host of document.querySelectorAll('[data-chapter-rows]')) {
+    const box = host.shadowRoot?.querySelector(PINNED_IN_BOOK)?.getBoundingClientRect();
+    if (box && box.bottom > 0 && box.top < window.innerHeight) return true;
+  }
   return false;
 }
 
@@ -243,12 +246,11 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     // frame, and a laptop's wheel scrolling stuttered (thread "Make browser scrolling always smooth", 14 Dec 2026).
     let scrolledFrame = 0;
     const scrolled = () => {
-      const el = area.current;
-      // Only Go on to … moves as the page scrolls: with none shown and the line not lifted, nothing can change.
-      if (scrolledFrame || !el?.firstElementChild || (!el.style.getPropertyValue('--footer-lift') && !bookFooterShown())) return;
+      if (scrolledFrame || !area.current?.firstElementChild) return;
       scrolledFrame = requestAnimationFrame(() => {
         scrolledFrame = 0;
-        place();
+        // Only Go on to … moves as the page scrolls: with it off screen and the line not lifted, nothing can change.
+        if (area.current?.style.getPropertyValue('--footer-lift') || bookFooterOnScreen()) place();
       });
     };
     document.addEventListener('scroll', scrolled, { capture: true, passive: true });
