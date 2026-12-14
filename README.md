@@ -298,4 +298,10 @@ The header of the script says how readings are ordered.
 
 ## License
 
-MIT, except `public/translation-engine/`, which is Mozilla's translation engine under the Mozilla Public License 2.0 (see the `LICENSE` and `NOTICE` there).
+Copyright (C) 2020-2026 enanae.
+
+HiLight's own code is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); the full text is in `LICENSE`. In plain words: anyone may use, study, change and share the code, but if they share a changed copy, or run a changed copy as a website or service for other people, they must offer their changes under the same licence.
+
+Earlier versions were released under the MIT licence, up to and including commit `8005eefc` (14 December 2026). Copies of those versions that people already have stay under MIT. Everything after that commit is AGPL-3.0-only.
+
+What HiLight is built from keeps its own licence and is not covered by the AGPL: the translation engine in `public/translation-engine/` (Mozilla Public License 2.0, see the `LICENSE` and `NOTICE` there), the language packs, fonts, word data and starter books. `public/licences/README.txt` lists each one with its licence and where its notices are.
