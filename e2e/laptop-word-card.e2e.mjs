@@ -140,3 +140,63 @@ export async function laptopPickOneLabelsKeepOneLine(ctx) {
     await page.settled({ atLeast: 300 });
   }
 }
+
+/**
+ * The word card and every place's column on a laptop are at least a phone's width (375 px, --phone-width), so that what
+ * is laid out for the phone fits there too (product owner, 14 Dec: the 360 px card and 340 px column were behind the cut
+ * definition and the labels that broke in two).
+ */
+export async function laptopTheCardAndTheColumnsAreAtLeastAPhonesWidth(ctx) {
+  const page = await openOnLaptop(ctx, ctx.books.spanish);
+  await openCard(page, 'hablaba', 'to speak');
+  const card = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().width);
+  assert.ok(card >= 375, `the word card is ${card} px wide`);
+  await page.key('Escape');
+  for (const [place, open] of [['Vocabulary', '#vocab-panel.open'], ['Contents', '#toc-panel.open'], ['Practice', '.practice-content[open]']]) {
+    await page.openPlace(place);
+    await page.waitFor((s) => document.querySelector(s), { message: `${place} open` }, open);
+    await page.settled({ atLeast: 400 });
+    const width = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().width, open);
+    assert.ok(width >= 375, `${place} is ${width} px wide`);
+    await page.key('Escape');
+    await page.settled({ atLeast: 300 });
+  }
+}
+
+/** A phrase with no definition: Download and Add a definition share their row with its count and Open in Vocabulary, so
+ *  that the round buttons do not stand alone on a row of their own, an empty band before them (laptop walkthrough). */
+export async function laptopAPhraseCardKeepsItsButtonsOnOneRow(ctx) {
+  const page = await openOnLaptop(ctx, ctx.books.spanish);
+  const a = await page.wordRect('Marta', 0);
+  const c = await page.wordRect('en', 0);
+  await page.mouse('mouseMoved', a.x, a.y);
+  await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 12; i++) await page.mouse('mouseMoved', a.x + ((c.x - a.x) * i) / 12, a.y + ((c.y - a.y) * i) / 12, { button: 'left', buttons: 1 });
+  await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.waitFor(() => window.__e2e.button('Add a definition', '.hl-popup') !== null, { message: 'the phrase card with Add a definition', timeout: 15_000 });
+  await page.settled({ atLeast: 400 });
+  const rows = await page.evaluate(() => {
+    const p = window.__e2e.popup();
+    const top = (el) => Math.round(el.getBoundingClientRect().top);
+    return { add: top(window.__e2e.button('Add a definition', '.hl-popup')), round: top(p.querySelector('.word-panel-low-round')) };
+  });
+  assert.equal(rows.round, rows.add, `the round buttons stand on Add a definition's row (${JSON.stringify(rows)})`);
+}
+
+/** Sort, wide on purpose to show its list beside the card, never covers the book's text: the text makes room beside it
+ *  (R19 hana-7 and the laptop walkthrough, 14 Dec: the page slid under Sort and was cut mid-word). */
+export async function laptopSortLeavesTheBooksTextWhole(ctx) {
+  const page = await openOnLaptop(ctx, ctx.books.spanish);
+  await page.openPlace('Sort words');
+  await page.waitFor(() => document.querySelector('.sort-column[open]'), { message: 'Sort open' });
+  await page.settled({ atLeast: 800 });
+  const covered = await page.evaluate(() => {
+    const left = document.querySelector('.sort-column[open]').getBoundingClientRect().left;
+    return window.__e2e
+      .words()
+      .filter((w) => window.__e2e.inView(w))
+      .map((w) => w.getBoundingClientRect())
+      .filter((r) => r.right > left + 1).length;
+  });
+  assert.equal(covered, 0, 'no word on screen lies under Sort');
+}

@@ -163,7 +163,7 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Home']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
     expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');

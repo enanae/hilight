@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
-/** The panel's own width: 21.25rem at 16 px. */
-const OWN_WIDTH = 340;
+/** The panel's own width: a phone's, 23.4375rem at 16 px (--phone-width). */
+const OWN_WIDTH = 375;
 /** At 1280 px the widest is 48rem (768 px): the book keeps more than its 22.5rem. */
 const WIDEST = 768;
 

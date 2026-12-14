@@ -145,7 +145,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
 
 export async function phoneDiaryShowsLookUpsByMonth(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()) } });
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary'), { message: 'the diary' });
   assert.equal(await page.evaluate(() => document.querySelector('.diary-over-time')), null, 'not in This book');
   await page.clickButton('All Spanish books', { within: '.diary' });
@@ -259,7 +259,7 @@ export async function desktopProgressFitsTheColumn(ctx) {
   assert.ok(inside, 'the share block and its note stay inside the column');
   await shot(page, 'desktop-pg4-vocabulary');
   await page.clickButton('Close', { within: '#footline' });
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   await shot(page, 'desktop-pg5-diary');

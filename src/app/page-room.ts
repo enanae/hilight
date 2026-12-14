@@ -66,12 +66,15 @@ function openColumn(doc: Document): HTMLElement | null {
 }
 
 /**
- * Vocabulary showing a word's page, beside its list (VT10) or alone in the column, as on an iPad (story WP13): the
- * reader goes between the word's sentences and the book, so no line end of the book may hide under the column. Other
- * columns (Contents, Settings) keep sliding and may cover line ends, which saves rewrapping a long chapter for them.
+ * The columns the text rewraps beside, rather than slide under: Vocabulary showing a word's page, beside its list (VT10)
+ * or alone in the column, as on an iPad (story WP13), where the reader goes between the word's sentences and the book;
+ * and Sort, wide on purpose to show its list beside the card (sorting pile, B2), which no laptop margin clears: the page
+ * slid under it and was cut mid-word (R19 hana-7, and the laptop walkthrough of 14 Dec). Other columns (Contents,
+ * Settings) are a phone's width or a little more, keep sliding and may cover line ends, which saves rewrapping a long
+ * chapter for them.
  */
-function showsAWord(column: HTMLElement): boolean {
-  return column.classList.contains('side-by-side') || column.classList.contains('showing-entry');
+function rewrapsBeside(column: HTMLElement): boolean {
+  return column.classList.contains('side-by-side') || column.classList.contains('showing-entry') || column.classList.contains('sort-column');
 }
 
 /**
@@ -156,7 +159,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
     const target = vertical ? blockTarget : pageTarget;
     const scrollerLeft = scroller.getBoundingClientRect().left;
     const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
-    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && showsAWord(column) && space >= MIN_ROOM ? Math.floor(space) : 0);
+    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && rewrapsBeside(column) && space >= MIN_ROOM ? Math.floor(space) : 0);
     const text = vertical ? blockBox(scroller) : textBox(scroller, host);
     if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
     // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.

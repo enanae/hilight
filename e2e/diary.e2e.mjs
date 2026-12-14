@@ -56,9 +56,9 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Home']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
   await shot(page, 'diary-desk');
-  await page.clickButton('History', { within: '#desk' });
+  await page.clickButton('Reading log', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
   const list = await page.evaluate(() => ({
     title: document.querySelector('.diary-content .frame-title')?.textContent,
@@ -97,7 +97,7 @@ export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
   const page = await openSpanish(ctx);
   const word = await lookUpAndMark(page, 'Known', 0);
   await page.waitFor(async () => (await window.__e2e.diary()).some((s) => s.words.some((x) => x.from !== undefined)), { message: 'the mark on the sitting' });
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
   await page.waitFor(() => document.querySelector('.diary-undo'), { message: 'Undo the marks' });
@@ -168,8 +168,8 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
     return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button:not(.panel-tap-hint-close)')].map((b) => b.textContent) };
   });
   assert.equal(card.words, 3, 'the three words of the sitting');
-  // Open in History beside the heading, Undo alone under the list (story GC1).
-  assert.deepEqual(card.buttons, ['Open in History', 'Undo all of these']);
+  // Open in Reading log beside the heading, Undo alone under the list (story GC1).
+  assert.deepEqual(card.buttons, ['Open in Reading log', 'Undo all of these']);
   await page.settled({ atLeast: 300 });
   await shot(page, 'diary-chapter-end-dark');
   await page.close();

@@ -267,7 +267,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
   const passed = await page.evaluate(async () => (await window.__e2e.diary()).at(-1).passed.map((p) => p.word));
-  await page.openPlace('History');
+  await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort these words', { within: '.diary-entry' });
   await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');

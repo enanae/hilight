@@ -15,7 +15,7 @@
   /* The footline's height, which the last row matches (reading-screen.css, --hl-foot-h). */
   --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
-  --frame-w: 21.25rem;
+  --frame-w: var(--phone-width);
 }
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
@@ -192,7 +192,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* Two widths in the column (R19 Q6): tools about 340 px; pages you read (Settings, Help, the Diary) about 480 px
+/* Two widths in the column (R19 Q6): tools a phone's width (--phone-width, 375 px); pages you read (Settings, Help, the Diary) about 480 px
    (CF11). Sort, which shows its list beside the card, starts at 640 px, room for the 200 px list and a card, keeping
    360 px of the book in view; its edge drags it between 480 and 960 px (panel-width.ts, PLACE_LIMITS_REM). */
 .modal.frame-column:is(.settings-book, .help-content) {

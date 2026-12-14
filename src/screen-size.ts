@@ -6,6 +6,14 @@
  * phone's pages. Imports nothing, so any module may use it.
  */
 
+/**
+ * A phone's width, the width every panel's layout is designed and checked at (375 CSS px, the e2e phone). On a computer
+ * the word card and every place's column are at least this wide, so that nothing laid out for the phone is cut or broken
+ * onto two lines there (Ane, 14 Dec: on her Mac the 360 px card cut "aparecer to appea…", and the 340 px column broke
+ * "Most frequent" in two). The CSS has the same width as --phone-width (theme-tokens.css).
+ */
+export const PHONE_LAYOUT_WIDTH = 375;
+
 /** A phone is at most this wide, held either way. */
 export const PHONE_MAX_WIDTH = 600;
 

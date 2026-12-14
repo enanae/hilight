@@ -1,10 +1,11 @@
 /**
  * The vocabulary panel's width, chosen by dragging its edge wider than a
  * phone, and kept for next time. Stored in CSS pixels; null means the panel's
- * own width (21.25rem). The CSS keeps the book at least BOOK_ROOM_REM wide
+ * own width (a phone's, PHONE_LAYOUT_WIDTH). The CSS keeps the book at least BOOK_ROOM_REM wide
  * however wide the stored width is (vocab-panel.css, --hl-vocab-w).
  */
 import { readStored, writeStored } from '../storage';
+import { PHONE_LAYOUT_WIDTH } from '../screen-size';
 
 export const PANEL_WIDTH_KEY = 'hilight-vocab-width';
 /** Set on the root while an edge of a column is dragged (PanelResizer.tsx). */
@@ -13,7 +14,7 @@ export const RESIZING_CLASS = 'resizing-panel';
 export const PANEL_RESIZED = 'hl-panel-resized';
 
 /** The panel's own width, which is also the narrowest a drag makes it. */
-export const DEFAULT_WIDTH_REM = 21.25;
+export const DEFAULT_WIDTH_REM = PHONE_LAYOUT_WIDTH / 16;
 /** The widest a drag makes it: past this the lines of a sentence get too long to read. */
 export const MAX_WIDTH_REM = 48;
 /** What a drag leaves of the window for the book, at the least. */
@@ -33,12 +34,12 @@ export interface WidthLimits {
 /**
  * Places whose edge drags both ways from their own width. Sort shows its list (12.5rem) beside the card: at 30rem the
  * card keeps 17.5rem; at 60rem the panel is as wide as Vocabulary with a word open beside its list. Vocabulary with a
- * word open beside its list (VT10) opens at 48rem and drags between 40rem (the list keeps 21.25rem, the word 18.75rem,
+ * word open beside its list (VT10) opens at 48rem and drags between 42.1875rem (the list keeps a phone's 23.4375rem, the word 18.75rem,
  * about a phone's width) and 60rem (Ane 8 Dec: 60rem was too wide, and its edge could not be dragged narrower).
  */
 export const PLACE_LIMITS_REM: Readonly<Record<string, WidthLimits>> = {
   sort: { min: 30, max: 60 },
-  [VOCAB_WORD_PLACE]: { min: 40, max: 60 },
+  [VOCAB_WORD_PLACE]: { min: 42.1875, max: 60 },
 };
 
 /**

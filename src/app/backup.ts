@@ -1080,7 +1080,7 @@ export function backupFileName(device: DeviceKind, at: Date): string {
  * and notes likewise.
  * Placeholder text, for the writer.
  */
-export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string): string {
+export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string | null): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
   const byLanguage = new Map<string, VocabRow[]>();
@@ -1090,11 +1090,20 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   // languages added the counts up in her head to trust that the newest one was in it).
   const parts = [wordsInLanguages(counts.sort((a, b) => b.n - a.n)), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
-  return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
+  return `${file ?? 'It'} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
 /** Where a backup's result is said: under its button in Settings → Data (MA4, MA7), or as a toast elsewhere. */
 type MessageAt = { place: MessagePlace; key: string };
+
+/**
+ * The file's name as the result says it: not on the chapter end's card, which says the result in the room its question
+ * took (press in place). With the file's dated name it ran to five lines on a phone, and Go on to … slid down from
+ * under the finger (chapter-end:phoneBackUpAtTheChapterEndSaysWhatItSavedInPlace, 14 Dec). Settings names the file.
+ */
+function fileSaid(file: File, at?: MessageAt): string | null {
+  return at?.place === 'request' ? null : file.name;
+}
 
 function notice(message: string, at?: MessageAt): void {
   if (at) sayInPlace(at.place, at.key, message);
@@ -1112,7 +1121,7 @@ export async function downloadBackup(options: BackupOptions = { withBooks: true 
     const { backup, file } = await copyFile(options);
     download(file);
     backupMade();
-    notice(`${downloadsHere()} ${describeBackup(backup, file.name)}`, at);
+    notice(`${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure('Could not create the backup file.', at);
@@ -1155,7 +1164,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
     try {
       await navigator.share({ files: [file], title: file.name });
       backupMade();
-      notice(`Sent. ${withSize(describeBackup(backup, file.name), file.size)}`, at);
+      notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
       return;
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
@@ -1168,7 +1177,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
   download(file);
   backupMade();
   // Where it went (R16 D3), then what it holds.
-  notice(`${downloadsHere()} ${withSize(describeBackup(backup, file.name), file.size)}`, at);
+  notice(`${downloadsHere()} ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
 }
 
 /** "… holds 25 words, 1 phrase, 2 notes and 6 books (4.2 MB)." */

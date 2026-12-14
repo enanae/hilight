@@ -267,7 +267,7 @@ export async function placesStartLeavingAtOnce(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await withMotion(page);
   for (const [name, selector] of [
-    ['History', '.diary-content[open]'],
+    ['Reading log', '.diary-content[open]'],
     ['Practice', '.practice-content[open]'],
     ['Settings', '.settings-book[open]'],
   ]) {
