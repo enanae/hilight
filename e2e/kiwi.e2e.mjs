@@ -31,3 +31,31 @@ export async function kiwiSplitsAKoreanBook(ctx) {
   assert.ok(!words.some((w) => w.endsWith('습니다')), 'no word keeps a polite ending');
   assert.ok(words.some((w) => w.endsWith('다')), 'verbs are saved in their dictionary form');
 }
+
+/**
+ * The Korean starter's African names, spelled in Hangul, are read whole and shown as names: Kiwi alone cut 아난시 into
+ * the cry 아 "ah" and 난시 "astigmatism" (the whole book is read for names before its words are shown).
+ */
+export async function hangulNamesInTheStarterAreWholeNames(ctx) {
+  assertPackBuilt(ctx);
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+  await page.evaluate(() => [...document.querySelectorAll('#toc-panel button, #toc-panel a')].find((e) => e.textContent.includes('아난시와 지혜'))?.scrollIntoView({ block: 'center' }));
+  await page.goToChapter('아난시와 지혜');
+  const spans = () => page.evaluate(() => window.__e2e.words().map((s) => ({ text: s.textContent, word: s.dataset.word, name: s.dataset.name !== undefined })));
+  await page.waitFor(() => window.__e2e.words().some((s) => s.textContent.startsWith('아난시') && s.dataset.name !== undefined), { timeout: 30_000, message: '아난시 shown as a name' });
+  const anansi = (await spans()).filter((s) => s.text.startsWith('아난시') || s.text === '아' || s.text.startsWith('난시'));
+  assert.ok(anansi.length > 0, 'the chapter shows 아난시');
+  assert.deepEqual(
+    anansi.filter((s) => !s.name || s.word !== '아난시'),
+    [],
+    'every 아난시 is one word, saved as 아난시 and shown as a name',
+  );
+}

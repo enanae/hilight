@@ -186,6 +186,23 @@ describe.skipIf(!haveModel)('the Kiwi analyser itself', () => {
     const lemmas = Object.fromEntries(tokens.filter((t) => t.isWord).map((t) => [t.text, t.lemma]));
     expect(lemmas).toMatchObject({ 금도끼를: '금도끼', 물었습니다: '묻다', 나와서: '나오다', 도끼냐: '도끼' });
   }, 60_000);
+
+  it('keeps a name the book uses often whole, where Kiwi alone cuts it into a cry and another word', async () => {
+    const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
+    const modelFiles = Object.fromEntries(list.files.map((f) => [f.name, readFileSync(`${MODEL}/${f.name}`)]));
+    const kiwi = (await builder.build({ modelFiles, modelType: list.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiTokenizer;
+    const book = ['아난시는 거미였어요.', '아난시와 친구들은 숲에 살았어요.', '모두 아난시에게 이야기를 들었어요.', '아난시가 웃었어요.', '심베그위레는 엄마를 잃었어요.', '심베그위레가 울었어요.'];
+    expect(kiwiAnalyser(kiwi).tokenize(book[0]!)[0]).not.toMatchObject({ text: '아난시는', lemma: '아난시' });
+    const analyser = kiwiAnalyser(kiwi, book);
+    for (const [text, name] of [
+      ['아난시는 거미였어요.', '아난시'],
+      ['그때 아난시와 함께 갔어요.', '아난시'],
+      ['심베그위레가 울었어요.', '심베그위레'],
+    ] as const) {
+      expect(analyser.tokenize(text).find((token) => token.text.startsWith(name))).toMatchObject({ lemma: name, isName: true });
+    }
+    expect(analyser.tokenize('거미가 숲에 살았어요.').some((token) => token.isName)).toBe(false);
+  }, 60_000);
 });
 
 describe('PreparedKiwi', () => {
@@ -229,6 +246,32 @@ describe('PreparedKiwi', () => {
       expect(asked.at(-1)).toEqual(['나무, 산']);
       expect(refined).toHaveBeenCalledTimes(1);
       expect(kiwi.tokenize('나무, 산').find((t) => t.text === '산')?.lemma).toBe('산');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads the whole book for names before its words, and splits again a text read before that holds one', async () => {
+    // Kiwi does not know 사키마: each text answers it as an unknown noun, and every other run of letters as a noun.
+    const backend = {
+      analyse: async (texts: string[]) =>
+        texts.map((text) =>
+          [...text.matchAll(/사키마|\p{L}+/gu)].map((m) => ({ str: m[0], tag: m[0] === '사키마' ? 'NNP' : m[0] === '는' || m[0] === '가' ? 'JX' : 'NNG', position: m.index, length: m[0].length, ...(m[0] === '사키마' && { unknown: true as const }) })),
+        ),
+    };
+    vi.useFakeTimers();
+    try {
+      const refined = vi.fn();
+      const kiwi = new PreparedKiwi(backend, refined);
+      await kiwi.prepare(['사키마 노래']);
+      expect(kiwi.tokenize('사키마 노래').find((t) => t.text === '사키마')?.isName).toBeUndefined();
+      await kiwi.prepare(['사키마는 노래', '사키마가 춤']);
+      expect(kiwi.tokenize('사키마는 노래').find((t) => t.text === '사키마는')).toMatchObject({ lemma: '사키마', isName: true });
+      // Split before the names were known, so asked for again, and the page told once it is split.
+      kiwi.tokenize('사키마 노래');
+      await vi.runAllTimersAsync();
+      expect(refined).toHaveBeenCalled();
+      expect(kiwi.tokenize('사키마 노래').find((t) => t.text === '사키마')).toMatchObject({ isName: true });
     } finally {
       vi.useRealTimers();
     }
