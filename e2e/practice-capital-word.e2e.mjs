@@ -8,8 +8,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
@@ -22,14 +20,11 @@ export async function capitalWordHasItsSentence(ctx) {
     await page.reload();
   }
   await page.openBook(ctx.books.spanishApagador);
-  const rect = await page.wordRect('Apagador', 0, { scroll: true });
-  assert.ok(rect, '"Apagador" is in the chapter');
-  await page.click(rect.x, rect.y);
+  await page.markWord('Apagador');
   await page.waitFor(() => window.__e2e.levelsOf('apagador')[0] === '1', { message: '"Apagador" set to Learning' });
   // At Remember (stored code 1): the card shows the word in its sentence.
   await page.evaluate(() => localStorage.setItem('hilight-practice', JSON.stringify({ es: { apagador: { box: 1, due: 0, step: 1, level: 1 } } })));
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 1 word', { within: '.practice' });

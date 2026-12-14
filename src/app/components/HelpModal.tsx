@@ -130,7 +130,7 @@ const LOOK_SAYS: Partial<Record<number, string>> = {
 
 /**
  * Every look a word can have on the page (R19 Q7), in the reader's own level colours and on words of the language
- * they are reading: each level in order, an ignored word, a saved phrase, and a phrase met in another shape.
+ * they are reading: each level in order, an ignored word and a saved phrase.
  */
 function WordLooks(): JSX.Element {
   const config = levels.value;

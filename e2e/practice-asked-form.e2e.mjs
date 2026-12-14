@@ -9,9 +9,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
@@ -45,14 +42,11 @@ async function oneProduceCard(page, ctx, { record = { box: 1, due: 0, step: 2, l
   // The table of forms is indexed in a worker since PR 834 and can come after the first tap: wait until it is in use
   // (the app measures its load as "hilight forms es"), so that hablaba is saved under hablar, where its record is.
   await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
-  const rect = await page.wordRect('hablaba', 0, { scroll: true });
-  assert.ok(rect, '"hablaba" is in the chapter');
-  await page.click(rect.x, rect.y);
+  await page.markWord('hablaba');
   await page.waitFor(() => window.__e2e.levelsOf('hablaba')[0] === '1', { message: '"hablaba" set to Learning' });
   if (chapter) await page.goToChapter(chapter);
   await page.evaluate((hablar) => localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar } })), record);
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 1 word', { within: '.practice' });

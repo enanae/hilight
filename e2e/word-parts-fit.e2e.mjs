@@ -6,9 +6,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests use the settings from before 7 Dec 2026 (a tap changes the level), see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
@@ -23,9 +20,7 @@ export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanishUnder);
-  const rect = await page.wordRect('debajo', 0, { scroll: true });
-  assert.ok(rect, '"debajo" is on the page');
-  await page.click(rect.x, rect.y);
+  await page.markWord('debajo');
   await page.waitFor(() => window.__e2e.levelsOf('debajo')[0] === '1', { message: 'debajo marked' });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="debajo"] .vb-row-btn') || null, { timeout: 15_000, message: 'debajo in the list' });
@@ -58,7 +53,8 @@ export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
   );
   assert.equal(head, 'under · preposition', 'bajo opens on "under"');
   const chosen = await page.evaluate(() => document.querySelector('#vocab-panel .vt-define .meanings-pick[aria-pressed="true"]')?.textContent);
-  assert.equal(chosen, 'under (in both literal and figurative senses)', 'Define shows "under" chosen');
+  // "under" is the checked short definition of the grammar word bajo, listed before the dictionary's senses (PR 893).
+  assert.equal(chosen, 'under', 'Define shows "under" chosen');
   await page.settled({ atLeast: 400 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/bajo-from-debajo.png`);
 }

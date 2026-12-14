@@ -6,9 +6,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests open the word panel with a hold, as the settings before 7 Dec 2026 did: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** LINKED_BACK_SHOTS=<folder> keeps a screenshot of each step; E2E_THEME=light|sepia|dark picks the colours. */

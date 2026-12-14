@@ -8,8 +8,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
@@ -44,12 +42,10 @@ async function deslizarCard(ctx) {
   }
   await page.openBook(ctx.books.spanishDeslizar);
   for (const word of Object.keys(VERBS)) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
   }
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });

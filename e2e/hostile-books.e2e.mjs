@@ -10,9 +10,6 @@ import assert from 'node:assert/strict';
 import { writeHostileBooks } from './hostile-books.mjs';
 import { DESKTOP, PHONE, openApp, sleep } from './edge-lib.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const FILE_INPUT = 'input[type="file"][accept*=".epub"]';
@@ -25,21 +22,17 @@ async function books(ctx) {
 const pwned = (page) => page.evaluate(() => window.__pwned ?? null);
 
 /**
- * The app still works: "casa", in every book of the pack, changes level when tapped; once it is Known (after a few
- * books), a tap opens its definition instead (QM3), which then closes.
+ * The app still works: "casa", in every book of the pack, opens its word panel when tapped, changes level when one is
+ * pressed there, and the panel then closes.
  */
 async function stillUsable(page) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   assert.ok(rect, 'a span for "casa"');
   const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], rect.word);
-  await page.click(rect.x, rect.y);
-  if (before !== '2') {
-    await page.waitFor((w, was) => window.__e2e.levelsOf(w)[0] !== was, { message: 'a tapped word changes level' }, rect.word, before);
-    return;
-  }
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tapped Known word opens its definition' });
+  await page.markWord('casa', before === '2' ? 'Learning' : 'Known');
+  await page.waitFor((w, was) => window.__e2e.levelsOf(w)[0] !== was, { message: 'a marked word changes level' }, rect.word, before);
   await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the definition closes' });
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closes' });
 }
 
 /**

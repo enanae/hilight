@@ -6,9 +6,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests use the settings from before 7 Dec 2026 (a tap changes the level), see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
@@ -35,8 +32,7 @@ export async function phoneWordPageHasNoScrollBoxInsideIt(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanishBajoPasar);
-  const rect = await page.wordRect('pasar', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('pasar');
   await page.waitFor(() => window.__e2e.levelsOf('pasar')[0] === '1', { message: 'pasar marked' });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="pasar"] .vb-row-btn') || null, { timeout: 15_000, message: 'pasar in the list' });

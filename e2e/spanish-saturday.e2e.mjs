@@ -8,15 +8,11 @@
  * and lost it the moment Previous moved on: the table lists it first as a noun of its own (a whole note).
  * With E2E_SHOTS=<dir>, it leaves pictures for a before-and-after.
  */
-import assert from 'node:assert/strict';
-
-/** These tests use the settings from before 7 Dec 2026 (a tap changes the level), see newPage in run.mjs. */
-export const startsWithOldSettings = true;
 
 export const knownDefects = {};
 
-async function openSaturday(ctx, options = {}) {
-  const page = await ctx.newPage({ formTables: 'real', ...options });
+async function openSaturday(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => {
     localStorage.setItem('hilight-fetch-ahead', 'off');
@@ -29,25 +25,20 @@ async function openSaturday(ctx, options = {}) {
   return page;
 }
 
-async function tap(page, word) {
-  const rect = await page.wordRect(word, 0, { scroll: true });
-  assert.ok(rect, `"${word}" is on the page`);
-  await page.click(rect.x, rect.y);
-}
 
 export async function phoneAGerundAndAPluralFollowTheirVerbAndNoun(ctx) {
   const page = await openSaturday(ctx);
-  await tap(page, 'examinar');
+  await page.markWord('examinar');
   await page.waitFor(() => window.__e2e.levelsOf('examinar')[0] === '1', { message: 'examinar learning' });
   await page.waitFor(() => window.__e2e.levelsOf('examinando')[0] === '1', { message: 'examinando follows examinar' });
-  await tap(page, 'alfiler');
+  await page.markWord('alfiler');
   await page.waitFor(() => window.__e2e.levelsOf('alfileres')[0] === '1', { message: 'alfileres follows alfiler' });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/examinando-alfileres.png`);
 }
 
 export async function phoneAnAdjectivesFeminineKeepsTheAdjectivesLevelOffThePanel(ctx) {
   const page = await openSaturday(ctx);
-  await tap(page, 'redondo');
+  await page.markWord('redondo');
   await page.waitFor(() => window.__e2e.levelsOf('redondo')[0] === '1', { message: 'redondo learning' });
   // Every "redonda" on the page, none of them in the panel's focus.
   await page.waitFor(() => window.__e2e.levelsOf('redonda').length === 3 && window.__e2e.levelsOf('redonda').every((level) => level === '1'), {
@@ -57,14 +48,15 @@ export async function phoneAnAdjectivesFeminineKeepsTheAdjectivesLevelOffThePane
 
 export async function phoneAVerbWithTwoPronounsJoinedFollowsTheVerb(ctx) {
   const page = await openSaturday(ctx);
-  await tap(page, 'devolver');
+  await page.markWord('devolver');
   await page.waitFor(() => window.__e2e.levelsOf('devolver')[0] === '1', { message: 'devolver learning' });
   await page.waitFor(() => window.__e2e.levelsOf('devolviéndosela')[0] === '1', { message: 'devolviéndosela follows devolver' });
 }
 
 export async function phoneAWordInAnExpressionStartingWithAJoinedWordShowsTheExpression(ctx) {
-  const page = await openSaturday(ctx, { newReaderDefaults: true });
-  await tap(page, 'principio');
+  const page = await openSaturday(ctx);
+  const rect = await page.wordRect('principio', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
   await page.waitFor(() => /al principio/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names "al principio"', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/al-principio.png`);
   await page.clickButton('Show the whole phrase', { within: '.hl-popup' });

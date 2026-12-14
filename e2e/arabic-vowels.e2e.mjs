@@ -4,9 +4,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** A tap changes a word's level here, as in the settings tests started with before 7 Dec 2026: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** The printed text and key of every word span that prints one of these spellings. */
@@ -31,8 +28,7 @@ export async function aVowelledWordAndItsBareSpellingAreOneWord(ctx) {
   const unknownBefore = (await page.counts()).unknown;
 
   // Marking the vowelled spelling marks the bare one too.
-  const vowelled = await page.wordRect('كِتَابٌ', 0, { scroll: true });
-  await page.click(vowelled.x, vowelled.y);
+  await page.markWord('كِتَابٌ');
   await page.waitFor(() => window.__e2e.levelsOf('كتاب').every((level) => level === '1'), { message: 'both spellings of كتاب at Learning' });
   const counts = await page.counts();
   assert.equal(counts.learning, 1, `one word learning, not two: ${JSON.stringify(counts)}`);
@@ -44,10 +40,12 @@ export async function aVowelledWordAndItsBareSpellingAreOneWord(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('كتاب').length === 2 && window.__e2e.levelsOf('كتاب').every((level) => level === '1'), {
     message: 'both spellings still at Learning',
   });
+  // The reopened page keeps growing for a moment (its book end comes in after the words) and holds its place at the
+  // end: tapped before it rests, a word has moved from under the finger.
+  await page.settled({ atLeast: 300 });
 
   // And the other way: marking the bare spelling of الولد marks the vowelled الوَلَدُ.
-  const bare = await page.wordRect('الولد', 0, { scroll: true });
-  await page.click(bare.x, bare.y);
+  await page.markWord('الولد');
   await page.waitFor(() => window.__e2e.levelsOf('الولد').length === 2 && window.__e2e.levelsOf('الولد').every((level) => level === '1'), {
     message: 'both spellings of الولد at Learning',
   });

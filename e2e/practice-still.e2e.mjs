@@ -8,9 +8,6 @@
 import assert from 'node:assert/strict';
 import { LAPTOP, openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 export const timeouts = { phonePracticeCardsStayStillWhenAnswered: 240_000, laptopPracticeCardsStayStillWhenAnswered: 240_000 };
