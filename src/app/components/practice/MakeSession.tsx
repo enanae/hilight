@@ -1,7 +1,7 @@
 /**
  * Make a session (story TP6, mockup M4): a sentence at the top that says the session as it is chosen ("Practise 20
  * most frequent Learning words"), then three pick-one choices: Which words (each practised level, its "Aa" sample and
- * name, then a thin line and each of the reader's lists), Take first (Most frequent, Longest waiting, Newest) and How
+ * name, then a thin line and each of the reader's lists), Which words first? (Most frequent, Longest waiting, Newest) and How
  * many words? (5, 12, 20, All). "Start and keep this session" starts the round and keeps the session on the start
  * screen. With nothing to practise there is no Start: the line above it says why (as on the start screen).
  */
@@ -89,7 +89,7 @@ export function MakeSession({ config, levels, lists, lang, available, onStart }:
       </div>
       <div class="practice-make-part">
         <p class="practice-size-label" id="practice-make-first">
-          Take first
+          Which words first?
         </p>
         <PickOne<FirstOrder> labelledBy="practice-make-first" class="practice-make-first" value={first} onChange={setFirst} options={FIRST_ORDERS.map((order) => ({ value: order, label: FIRST_NAMES[order] }))} />
       </div>

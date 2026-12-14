@@ -104,7 +104,7 @@ function install() {
 function backup() {
   return `<p>Your words and books are stored in your browser on this device only. Save a backup file from time to time. You can restore it if you clear your browser data, or use it to move to a new device.</p>
 <ol class="steps">
-  <li>On the start page, open <b>Backups</b> and save a backup file.</li>
+  <li>On Home, open <b>Backups</b> and save a backup file.</li>
   <li>To restore a backup, open the file in the same place. HiLight shows you what will change before anything is changed.</li>
 </ol>
 <p>Read more about what is stored on your device on the <a href="../privacy/">Privacy</a> page.</p>`;
