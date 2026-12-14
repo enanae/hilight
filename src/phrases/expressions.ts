@@ -193,6 +193,11 @@ export interface ExpressionAt {
    * (expression-meaning.ts).
    */
   machine?: true;
+  /**
+   * Set while it may be meant word by word, as an idiom whose words also make a plain phrase can be ("bajó la cabeza":
+   * lowered her head, not followed orders): its words' own meanings come before it (expression-meaning.ts).
+   */
+  uncertain?: true;
   /** Set when it is a grammar pattern (grammar-patterns.ts): the pattern's id, which it is saved under as one phrase. */
   pattern?: string;
 }

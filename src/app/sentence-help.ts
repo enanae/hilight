@@ -29,7 +29,7 @@ import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phr
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
-import { expressionForSentence } from './expression-meaning';
+import { expressionForSentence, mayBeLiteral } from './expression-meaning';
 
 /** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */
 export interface WordInSentence {
@@ -117,7 +117,9 @@ export async function entryForSentence(entry: DictionaryEntry, sentence: string 
   // expression was lost whenever the translation came later (Ane, 11 Dec: "lette etter" asked "after").
   await loadExpressions(lang);
   const expression = expressionInSentence(sentence!, around.word, lang, matches);
-  if (expression) return withExpressionFirst(entry, await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expression));
+  // An idiom that may be meant word by word ("bajó la cabeza": lowered her head) comes after the word's own meanings.
+  const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), mayBeLiteral(expression, lang) ? { ...expression, uncertain: true as const } : expression));
+  if (read) return withExpressionFirst(entry, read);
   const [translations, pronominal] = await Promise.all([
     translateAround(around, lang).catch(() => null),
     printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
@@ -141,7 +143,9 @@ function within<T>(ms: number, promise: Promise<T>, otherwise: T): Promise<T> {
 
 /** The entry with the expression's meaning first among the word's own, named with the expression: "a través de: across". */
 export function withExpressionFirst(entry: DictionaryEntry, expression: ExpressionAt): DictionaryEntry {
-  return { ...entry, definitions: [{ partOfSpeech: '', text: `${expression.text}: ${expression.definition}`, expression: expression.text }, ...entry.definitions] };
+  const sense = { partOfSpeech: '', text: `${expression.text}: ${expression.definition}`, expression: expression.text };
+  // One that may be meant word by word comes after the word's own meanings (expression-meaning.ts).
+  return { ...entry, definitions: expression.uncertain ? [...entry.definitions, sense] : [sense, ...entry.definitions] };
 }
 
 /**
