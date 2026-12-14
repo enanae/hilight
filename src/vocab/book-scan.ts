@@ -5,6 +5,7 @@ import { isListLike, isVocabulary, normalizeWord, sentenceBounds, splitSentences
 import type { Book } from '../types';
 import type { SectionWords } from '../pile/scan';
 import { slicePauses } from '../reader/slices';
+import { stopsAfterWords } from '../text/sentence-stops';
 import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
@@ -58,12 +59,26 @@ export interface BookIndex {
 }
 
 /**
+ * A section's words as the page reads them for saved phrases (src/phrases/chunks.ts): every word, not only those that
+ * get a level, by key; whether each is one that gets a level (and is counted); whether a stop (sentence-stops.ts)
+ * follows it; and where each block starts, as phrases are found within one block.
+ */
+export interface WordStream {
+  words: string[];
+  counted: boolean[];
+  stops: boolean[];
+  blocks: number[];
+}
+
+/**
  * One section of the book as one read gives it: its words in reading order by key, with where each ends in the
  * section's text (Sort's pile, src/pile/scan.ts), how often each comes, and its sentences with their words.
  */
 export interface SectionRead extends SectionWords {
   counts: Map<string, number>;
   sentences: IndexedSentence[];
+  /** Every word of the section in reading order, for finding saved phrases in the whole book (book-phrases.ts). */
+  stream: WordStream;
 }
 
 /** Read one section's blocks of text. What is not the book's text (another language, initials) is left out by tokenizeBlock. */
@@ -83,7 +98,7 @@ async function readSectionInSlices(blocks: readonly string[], language: string, 
   return read;
 }
 
-const emptyRead = (): SectionRead => ({ keys: [], ends: [], length: 0, counts: new Map(), sentences: [] });
+const emptyRead = (): SectionRead => ({ keys: [], ends: [], length: 0, counts: new Map(), sentences: [], stream: { words: [], counted: [], stops: [], blocks: [] } });
 
 function readBlockInto(block: string, language: string, read: SectionRead): void {
   readBlock(block, language, read);
@@ -96,9 +111,17 @@ function readBlock(block: string, language: string, read: SectionRead): void {
   const keysOf = bounds.map(() => [] as string[]);
   let at = 0;
   let sentence = 0;
-  for (const token of tokenizeBlock(block, language)) {
+  const tokens = tokenizeBlock(block, language);
+  const { stream } = read;
+  stream.blocks.push(stream.words.length);
+  stream.stops.push(...stopsAfterWords(tokens));
+  for (const token of tokens) {
     const start = at;
     at += token.text.length;
+    if (token.isWord) {
+      stream.words.push(wordKey(token, language));
+      stream.counted.push(isVocabulary(token));
+    }
     if (!isVocabulary(token)) continue;
     const word = wordKey(token, language);
     read.keys.push(word);

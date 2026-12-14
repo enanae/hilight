@@ -13,6 +13,8 @@ import type { Book, TocItem } from '../src/types';
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
+    // The top strip finds saved phrases in the open book (book-coverage.ts): none here.
+    chunkSource: { patterns: () => null, subscribe: () => () => {} },
     reader: {
       screenSpan: () => null,
       marking: signal(false),

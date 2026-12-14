@@ -154,3 +154,39 @@ export async function topStripSitsBelowTheHomeScreenBlur(ctx) {
     assert.ok(at.strip.left > 0 && at.strip.right < width, `${width} px: the strip within the screen`);
   }
 }
+
+/** Draw a finger across the two words starting at the first "la" followed by "casa", as a reader saves a phrase. */
+async function selectLaCasa(page) {
+  const [a, b] = await page.evaluate(() => {
+    const h = window.__e2e;
+    const all = h.words();
+    const at = all.findIndex((s, i) => s.dataset.word === 'la' && all[i + 1]?.dataset.word === 'casa');
+    all[at].scrollIntoView({ block: 'center' });
+    return [h.rect(all[at]), h.rect(all[at + 1])];
+  });
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+  await page.touch('touchStart', [{ x: a.x, y: a.y }]);
+  for (let i = 1; i <= steps; i++) {
+    await new Promise((r) => setTimeout(r, 16));
+    await page.touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }]);
+  }
+  await new Promise((r) => setTimeout(r, 16));
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+}
+
+export async function topStripGrowsWhenAPhraseIsMarked(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await scanned(page);
+  const known = () => page.evaluate(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0'));
+  const before = await known();
+  await selectLaCasa(page);
+  await page.clickButton('Known', { within: '.hl-popup .level-band', partial: true });
+  // Every "la casa" in the book now counts as Known, though "la" and "casa" alone are still Unknown.
+  await page.waitFor((was) => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > was + 0.3, { timeout: 15_000, message: "Known's part grew with the phrase" }, before);
+  // The figures count words: "% known" is unchanged by a phrase.
+  const levels = await page.evaluate(() => window.__e2e.levelsOf('casa'));
+  assert.ok(levels.every((level) => level === '0'), `the words keep their own level (${levels})`);
+}

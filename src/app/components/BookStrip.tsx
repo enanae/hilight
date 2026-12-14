@@ -1,9 +1,10 @@
 /**
  * The top strip (Ane, 14 Dec): the whole book's text in its levels, as a thin bar above the book's name. Known from
  * the side the book starts on, then each middle level nearest Known first, over the Unknown tint, drawn as the chapter
- * end's bar (known-share.css). Counted by occurrence, from the one tally (book-coverage.ts), so it agrees with "64%
- * known" and Vocabulary. A mark grows its level's part gently (motion rule: shows what changed); the first fill is at
- * once, so opening a book does not look like progress. It lies inside the running head, which keeps its height.
+ * end's bar (known-share.css). Counted by occurrence from the open book's tally (book-coverage.ts), with the words
+ * inside saved phrases at the phrase's level where that is further along, so marking a common phrase grows it too. A
+ * mark grows its level's part gently (motion rule: shows what changed); the first fill is at once, so opening a book
+ * does not look like progress. It lies inside the running head, which keeps its height.
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -11,14 +12,14 @@ import { displayLevel } from '../../levels/config';
 import { UNKNOWN, type Level } from '../../types';
 import type { Coverage } from '../../vocab/coverage';
 import { reader } from '../actions';
-import { openBookCoverage } from '../book-coverage';
+import { openBookStripCoverage } from '../book-coverage';
 import { offPath } from '../level-order';
 import { percentText } from '../percent';
 import { levels } from '../state';
 import { levelName } from './LevelMark';
 
 export function BookStrip(): JSX.Element | null {
-  const coverage = openBookCoverage();
+  const coverage = openBookStripCoverage();
   // Grows only once it has been drawn: the first fill comes at once.
   const [drawn, setDrawn] = useState(false);
   const counted = coverage !== null && coverage.total > 0;
