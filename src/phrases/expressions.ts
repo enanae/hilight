@@ -227,6 +227,12 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
   // zerstört" is am Boden zerstört sein (held-out UD German, 14 Dec).
   const grammar = grammarWords(language);
   if (last === 'sein' && text.split(' ').slice(0, -1).filter((word) => !grammar(word)).length < 2) return null;
+  // The infinitive's own marker alone before it makes no verb's expression: Dutch "te weten" (to wit) is not "weet te".
+  // Nor does a pronoun alone, which is an expression only as written, as "Ha det!" is: "het gedaan" is no "het doen".
+  const rest = text.split(' ').slice(0, -1);
+  const marker = verbFacts(language)?.infinitiveMarker;
+  if (rest.every((word) => word === marker)) return null;
+  if (rest.length === 1 && !isReflexive(rest[0]!, language) && grammarLists(language).has('personal', rest[0]!)) return null;
   return last;
 }
 
@@ -319,7 +325,10 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     // An expression with no word that inflects has no verb to negate, and a "not" there makes another phrase: "noch
     // nicht einmal" is not even, never noch einmal (again); "dies nicht und das" is no dies und das.
     if (lists.has('negation', part.word) && !inflects(pattern, language)) return null;
-    const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || pronoun;
+    // That object pronoun is the verb's, so it stands after the expression's verb: "el paso del tiempo nos ha dejado"
+    // (time has left us) has no "tiempo ha" (long ago) in it (held-out Spanish, 14 Dec).
+    const verbBefore = pattern.slice(0, i).some((before) => isInfinitive(before, language)) || verbFacts(language) === null;
+    const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || (pronoun && verbBefore);
     if (!insertable || lists.has('infinitive-before', part.word)) return null;
   }
   return null;

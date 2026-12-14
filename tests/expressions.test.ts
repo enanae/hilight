@@ -142,6 +142,19 @@ describe('German expressions written with the verb last (14 Dec)', () => {
   });
 });
 
+describe('Dutch expressions: the verb last, as in German (text/verbs.ts)', () => {
+  const nl = parseExpressions('nodig hebben\tto need\nte weten\tto wit\n');
+  const formsOf = (word: string) => ({ heb: ['hebben'], hebben: ['hebben'], weet: ['weten'] })[word] ?? [word];
+
+  it('finds "nodig hebben" with the verb first ("heb je toestemming nodig")', () => {
+    expect(expressionAt(['dan', 'heb', 'je', 'toestemming', 'nodig'], 1, 'nl', nl, formsOf)?.text).toBe('nodig hebben');
+  });
+
+  it('the infinitive marker alone before the verb makes no verb\'s expression: "weet te" is not "te weten"', () => {
+    expect(expressionAt(['hij', 'weet', 'te', 'ontsnappen'], 1, 'nl', nl, formsOf)).toBeNull();
+  });
+});
+
 describe('expressions in a book in older spelling', () => {
   // Hamsun's Sult (14 Dec): "satte sig ned", "søgte efter" were never found; the lists hold today's spelling.
   it('are found with each printed word read in today\'s spelling', async () => {

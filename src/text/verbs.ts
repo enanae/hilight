@@ -51,6 +51,8 @@ export interface ReflexiveFacts {
 export interface VerbFacts {
   /** How the language's verbs end in their dictionary form. */
   infinitive: RegExp;
+  /** The word that marks an infinitive ("zu lesen", "te weten", "å lese"). */
+  infinitiveMarker?: string;
   /** Subject pronouns (a listed phrase leaves them out). */
   subjects: readonly string[];
   /** Verbs that make compound tenses with a participle, left out of a phrase's listed form ("s'est assis"). */
@@ -194,6 +196,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
   },
   de: {
     verbSecond: true,
+    infinitiveMarker: 'zu',
     infinitive: /(?:en|ern|eln)$|^(?:sein|tun)$/u,
     subjects: ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'],
     auxiliaries: ['haben', 'sein', 'werden'],
@@ -213,6 +216,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
   },
   nl: {
     verbSecond: true,
+    infinitiveMarker: 'te',
     infinitive: /en$|^(?:zijn|doen|gaan|slaan|staan|zien)$/u,
     subjects: ['ik', 'jij', 'je', 'hij', 'zij', 'ze', 'het', 'wij', 'we', 'jullie', 'u'],
     auxiliaries: ['hebben', 'zijn', 'worden'],
@@ -232,6 +236,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
   },
   nb: {
     verbSecond: true,
+    infinitiveMarker: 'å',
     infinitive: /[aeiouyæøå]$/u,
     subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'dere', 'de'],
     auxiliaries: ['ha', 'være', 'bli'],
@@ -248,6 +253,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
   },
   sv: {
     verbSecond: true,
+    infinitiveMarker: 'att',
     infinitive: /[aeiouyåäö]$/u,
     subjects: ['jag', 'du', 'han', 'hon', 'den', 'det', 'vi', 'ni', 'de'],
     auxiliaries: ['ha', 'vara', 'bli'],
@@ -266,6 +272,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
   },
   da: {
     verbSecond: true,
+    infinitiveMarker: 'at',
     infinitive: /[aeiouyæøå]$/u,
     subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'i', 'de'],
     auxiliaries: ['have', 'være', 'blive'],
