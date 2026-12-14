@@ -89,12 +89,11 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
-  // The French reader's file is labelled English, the language of its preface.
   await page.choose('Language you are learning', 'fr', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
-  // Past the English notes for the teacher, on the first sentence of the first story.
-  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Il', { timeout: 10_000, message: 'the book open on "Il y avait une fois"' });
+  // Past the title page, on the first sentence of the easiest story.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'aime', { timeout: 10_000, message: 'the book open on "J’aime lire"' });
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'fr', { message: 'the book listed as French' });
 }

@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 
-const POTTER = new URL('../public/starters/en.epub', import.meta.url).pathname;
+const POTTER = new URL('../tests/fixtures/potter.epub', import.meta.url).pathname;
 
 export async function headingsAreNotJustifiedWithTheText(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
