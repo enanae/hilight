@@ -685,7 +685,6 @@ de haute volée	first-rate, first-class, high-level
 de jour	during the day, by day
 de jour en jour	day by day, a little more each day, increasingly, progressively
 de justesse	narrowly, only just; by the skin of one's teeth
-de l'	some; the singular prevocalic partitive article
 de l'autre côté de	across (on the other side of)
 de l'avis de	in the opinion of, according to; of the same opinion as, of a mind with
 de la dernière chance	last-ditch, last-gasp, as a last resort
@@ -1547,7 +1546,7 @@ jaloux comme un tigre	extremely jealous
 jamais au grand jamais	never ever
 jeter aux lions	to throw to the lions
 jeter aux orties	to toss out, to discard, to throw to the winds; to forget all about something
-jeter des fleurs	to say nice things to, to compliment; to toot one's own horn, to blow one's own horn
+jeter des fleurs	to say nice things to, to compliment
 jeter du lest	to climb down, to back down, to ease up, to make concessions
 jeter en pâture	to serve (something/someone) up to (someone), to throw (something/someone) (to the lions)
 jeter la pierre	to criticise, to blame, to accuse
@@ -1745,11 +1744,11 @@ mettre en pratique	to put into practice
 mettre en présence	to bring together; to present, to show
 mettre en péril	to put in danger, to jeopardize, to endanger, to imperil
 mettre en question	to question, to call into question, to cast doubt upon, to doubt, to challenge
-mettre en route	to start, to turn on; to set off, to set out
+mettre en route	to start, to turn on
 mettre en scène	to set up a stage or a studio; to set the scene (in a work of fiction)
 mettre en service	to put into service, to put into operation, to commission
 mettre en terre	to plant; to bury
-mettre en train	to get something underway; to get started
+mettre en train	to get something underway
 mettre en valeur	to highlight, to underline; to show to advantage
 mettre en vente	to put up for sale
 mettre en échec	to stymie; to defeat
@@ -2161,9 +2160,9 @@ prendre en dégoût	to end up disgusted by, to acquire a profound distaste for, 
 prendre en faute	to catch in the act, to catch red-handed
 prendre en filature	(espionage) to shadow, to tail (to secretly track or follow another)
 prendre en flagrant délit	to bust, to catch red-handed
-prendre en main	to take charge of, to take in hand; to get a grip on one's life, to take oneself in hand
+prendre en main	to take charge of, to take in hand
 prendre en otage	to take hostage
-prendre en photo	to take a picture of, to photograph; to take a photo of oneself, to take a selfie
+prendre en photo	to take a picture of, to photograph
 prendre en pitié	to take pity on
 prendre en traître	to stab in the back, to betray
 prendre fait et cause	to take sides
@@ -2345,7 +2344,7 @@ renvoyer aux calendes grecques	to postpone indefinitely
 repartir à zéro	to start over
 repose en paix	may he/she rest in peace
 reposez en paix	rest in peace (said about someone deceased)
-reprendre en main	to regain control of; to pick oneself up off the floor, to pull oneself together
+reprendre en main	to regain control of
 reprendre le flambeau	to take over (from someone), to pick up the slack, to take up the slack
 reprendre ses droits	to reassert oneself, to take over again
 reprendre ses esprits	to come round, to come to, to regain consciousness
@@ -2519,9 +2518,11 @@ se donner une contenance	to put up a front; to try to appear unaffected
 se dépiquer	to recover one's good humour
 se désapproprier	"to renounce (property)"
 se faire avoir	Get caught out; get hoodwinked
+se faire connaître	to announce oneself, to declare oneself, to identify oneself, to reveal one's identity
 se faire des illusions	to imagine things, to be deluded
 se faire désirer	to play hard to get
 se faire jour	to surface, to emerge
+se faire justice	take the law into one's own hands
 se faire les dents	to cut one's teeth
 se faire petit	to lie low, to keep quiet
 se faire porter pâle	to call in sick; to pull a sickie, to malinger
@@ -2533,12 +2534,18 @@ se faire un nom	to make a name for oneself
 se faire une raison	to resign oneself, to accept an unfavorable situation, to come to terms with something
 se faire une religion	to form a firm conviction or opinion about something
 se faire vieux	to get on, to get old, to become old
+se faire violence	to force oneself (to do something)
 se jeter au cou	to embrace with affection, to shower with affection
+se jeter des fleurs	to toot one's own horn, to blow one's own horn
+se laisser aller	to let oneself go, to neglect oneself; to give in
 se laver les mains	to wash one's hands; to wash one's hands of
 se lever matin	to get up early
 se lier d'amitié	to become friends
 se mettre	to place oneself in a place; to become
+se mettre d'accord	to settle on, to agree
 se mettre en frais	to spare no expense, to go to great expense (to pay a lot to achieve an objective)
+se mettre en route	to set off, to set out
+se mettre en train	to get started
 se mettre en tête	to get something into one's head
 se mettre à	to start; to start (to do something); to take up
 se mettre à dos	to antagonise someone, to get on someone's bad side
@@ -2554,13 +2561,20 @@ se planter	to mess up
 se porter garant	to vouch (for), to guarantee (the integrity or truth of something)
 se pousser	to move aside
 se pouvoir	to be possible; may, could be
+se prendre au sérieux	to take seriously
 se prendre de bec	to cross swords
 se prendre de passion	to develop a passion, to be seized by a passion
+se prendre en main	to get a grip on one's life, to take oneself in hand
+se prendre en photo	to take a photo of oneself, to take a selfie
 se péter la gueule	to get drunk, wasted (on drugs); to fall over
 se ranger des bécanes	synonym of se ranger des voitures
 se recroqueviller	to curl up (into a ball); to snuggle
 se relaxer	to relax
+se remettre en cause	to question oneself, to engage in self-reflection
+se remettre à niveau	to brush up
+se rendre compte	to realize, to notice, to become aware (of)
 se rendre à l'évidence	to face the facts, to face reality, to be realistic, to bow to the evidence
+se reprendre en main	to pick oneself up off the floor, to pull oneself together
 se rincer l'œil	to get an eyeful
 se serrer la ceinture	to tighten one's belt, to stay frugal, to scrimp
 se serrer les coudes	to back one another up, to stick together, to help one another
@@ -2568,6 +2582,8 @@ se souvenir	remember (to recall one's memory)
 se sustenter	Pronominal version of sustenter: to eat, to take sustenance
 se taper des délires	to have a blast, to have fun
 se tirer	bail out; shooting oneself
+se tirer d'affaire	to get out of a bind
+se tirer d'un mauvais pas	to get out of a bind
 se tordre de douleur	to writhe in pain
 se tordre les côtes	to be in stitches
 se voiler la face	to look the other way, to bury one's head in the sand, to lie to oneself

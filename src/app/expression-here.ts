@@ -5,7 +5,7 @@
  * 行かなければならない is 〜なければならない, "must". A pattern stays inside its sentence, and some run across a comma
  * (虽然……，但是……).
  */
-import { expressionAt, knownExpressions, ONLY_SPACES, type ExpressionAt } from '../phrases/expressions';
+import { expressionAt, inOneClause, knownExpressions, withElided, type ExpressionAt } from '../phrases/expressions';
 import { knownPatterns, patternAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
 import { forms } from '../phrases/forms';
@@ -38,12 +38,15 @@ function fixedExpressionHere(block: Block, index: number, language: string): Exp
   const expressions = knownExpressions(language);
   if (!expressions || expressions.size === 0) return null;
   // The word's clause: the words around it with nothing but spaces between them.
+  const gapBefore = (at: number) => block.text.slice(at > 0 ? block.words[at - 1]!.end : 0, block.words[at]!.start);
   let start = index;
-  while (start > 0 && ONLY_SPACES.test(block.text.slice(block.words[start - 1]!.end, block.words[start]!.start))) start--;
+  while (start > 0 && inOneClause(gapBefore(start), language)) start--;
   let end = index;
-  while (end < block.words.length - 1 && ONLY_SPACES.test(block.text.slice(block.words[end]!.end, block.words[end + 1]!.start))) end++;
+  while (end < block.words.length - 1 && inOneClause(gapBefore(end + 1), language)) end++;
   const words = block.words.slice(start, end + 1);
-  const found = expressionAt(words.map((word) => word.printed), index - start, language, expressions);
+  // Each word with the elided article or pronoun before it, as expressions are written ("l'origine", "s'est").
+  const printed = words.map((word, i) => withElided(gapBefore(start + i), word.printed, language));
+  const found = expressionAt(printed, index - start, language, expressions);
   if (!found) return null;
   const firstSpan = words[found.first]!.spans[0];
   const lastSpan = words[found.last]!.spans.at(-1);
