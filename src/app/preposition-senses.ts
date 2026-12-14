@@ -6,6 +6,7 @@
  * else from the dictionary naming every sense a preposition.
  */
 import { grammarLists } from '../text/grammar-lists';
+import { modernForm } from '../forms/registry';
 
 interface SenseLike {
   text: string;
@@ -19,7 +20,7 @@ const PREPOSITION = /^prep/i;
 
 /** Whether the word is a preposition in this language. */
 export function isPreposition(language: string, word: string, senses: readonly SenseLike[]): boolean {
-  if (grammarLists(language).has('prepositions', word.toLocaleLowerCase())) return true;
+  if (grammarLists(language).has('prepositions', modernForm(language, word.toLocaleLowerCase()))) return true;
   return senses.length > 0 && senses.every((sense) => PREPOSITION.test(sense.partOfSpeech));
 }
 

@@ -14,6 +14,7 @@
  */
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
+import { modernForm } from '../forms/registry';
 import { tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
@@ -229,12 +230,14 @@ export function expressionAt(
   language: string,
   expressions: ReadonlyMap<string, string>,
   formsOf: (word: string) => string | readonly string[] = (word) => forms.candidates(language, word),
+  spellingOf: (word: string) => string = (word) => modernForm(language, word),
 ): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
   const anyForm = ANY_FORM_OF_FIRST_WORD.has(primary(language));
   const parts: Part[] = [];
   words.forEach((printed, from) => {
-    const word = printed.toLocaleLowerCase(language);
+    // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
+    const word = spellingOf(printed.toLocaleLowerCase(language));
     partsOf(word, language).forEach((part, k, all) => {
       const found = anyForm ? formsOf(part) : [];
       parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });
