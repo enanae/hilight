@@ -64,7 +64,7 @@ import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
-import { joinSameWords } from './join-words';
+import { allJustSaved, joinSameWords } from './join-words';
 import { ask } from './requests';
 import { wordListOffer } from './offers';
 import { openChange, openCopies } from './copies';
@@ -412,7 +412,7 @@ vocabulary.subscribe(({ entries, elsewhere }) => {
 vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // A form's place in practice goes with its level, unless the dictionary form has one of its own.
   if (moved && moved.length > 0) moveRecords(lang, moved);
-  if (joined && moved && moved.length > 0) sayJoined(lang, moved);
+  if (joined && moved && moved.length > 0 && !allJustSaved(moved, (word) => vocabulary.changedAt(lang, word), Date.now())) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
   // Placeholder text, for the writer.
