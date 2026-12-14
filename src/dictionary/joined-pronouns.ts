@@ -10,6 +10,8 @@
  * PORTUGUESE_CLIPPED in fallback-forms.ts for the infinitive that loses its r.
  */
 
+import { verbFacts } from '../text/verbs';
+
 export type JoinedVerbForm = 'imperative' | 'infinitive' | 'gerund';
 
 export interface JoinedPronouns {
@@ -140,18 +142,19 @@ export function joinedPronouns(language: string, word: string): JoinedPronouns |
   return null;
 }
 
-/** Whether a dictionary form is an infinitive of the language, so a joined verb's dictionary form can be checked. */
+/** The languages that write pronouns onto the end of a verb (see joinedPronouns). */
+const JOINING = new Set(['es', 'it']);
+
+/** Whether a dictionary form is an infinitive of the language, plain or reflexive (text/verbs.ts), so a joined verb's dictionary form can be checked. */
 export function isInfinitive(language: string, word: string): boolean {
-  if (language === 'es') return /(?:ar|er|ir|ír)(?:se)?$/u.test(word);
-  if (language === 'it') return /(?:are|ere|ire|rre)$|(?:ar|er|ir|r)si$/u.test(word);
-  return false;
+  const facts = JOINING.has(language) ? verbFacts(language) : null;
+  return facts !== null && (facts.infinitive.test(word) || facts.reflexive?.verbOf(word) != null);
 }
 
 /** The reflexive dictionary form of an infinitive: dominar → dominarse, sedere → sedersi, porre → porsi. Null in other languages. */
 export function reflexiveOf(language: string, infinitive: string): string | null {
-  if (language === 'es') return `${infinitive}se`;
-  if (language === 'it') return infinitive.endsWith('rre') ? `${infinitive.slice(0, -2)}si` : `${infinitive.slice(0, -1)}si`;
-  return null;
+  const reflexive = JOINING.has(language) ? verbFacts(language)?.reflexive : undefined;
+  return reflexive ? reflexive.name(infinitive) : null;
 }
 
 /**

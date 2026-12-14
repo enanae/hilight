@@ -5,6 +5,7 @@
  * Spanish reflexive verb the pronoun goes after it ("se dio cuenta" finds "darse cuenta"). Only an entry of the phrase
  * itself counts: no other forms, search or parts (lookupExact).
  */
+import { reflexiveListLine, verbFacts } from '../text/verbs';
 import { wordKeyOf } from '../text/word-key';
 import { writtenWithoutSpaces } from '../text/script';
 import { lookupExact } from '../dictionary/lookup';
@@ -46,49 +47,24 @@ function leadVerbForm(grammar: PhraseGrammar, words: readonly string[], formOf: 
   return verb ? (word: string) => (word === lead ? verb : formOf(word)) : formOf;
 }
 
-const GRAMMAR: Record<string, PhraseGrammar> = {
-  es: {
-    subjects: ['yo', 'tú', 'él', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes'],
-    reflexives: ['me', 'te', 'se', 'nos', 'os'],
-    infinitive: /(?:ar|er|ir|ír)$/,
-    reflexive: (verb) => `${verb}se`,
-    auxiliaries: ['haber'],
-  },
-  pt: {
-    subjects: ['eu', 'tu', 'você', 'ele', 'ela', 'nós', 'vós', 'vocês', 'eles', 'elas'],
-    reflexives: ['me', 'te', 'se', 'nos', 'vos'],
-    infinitive: /(?:ar|er|ir|or|ôr)$/,
-    reflexive: (verb) => `${verb}-se`,
-    auxiliaries: ['ter', 'haver'],
-  },
-  it: {
-    subjects: ['io', 'tu', 'lui', 'lei', 'noi', 'voi', 'loro'],
-    reflexives: ['mi', 'ti', 'si', 'ci', 'vi'],
-    infinitive: /(?:are|ere|ire|rre)$/,
-    reflexive: (verb) => `${verb.slice(0, -1)}si`,
-    auxiliaries: ['avere', 'essere'],
-  },
-  fr: {
-    subjects: ['je', "j'", 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'],
-    reflexives: ['me', "m'", 'm', 'te', "t'", 't', 'se', "s'", 's', 'nous', 'vous'],
-    infinitive: /(?:er|ir|re)$/,
-    reflexive: (verb) => (/^[aeiouhâéèêîôû]/.test(verb) ? `s'${verb}` : `se ${verb}`),
-    auxiliaries: ['avoir', 'être'],
-  },
-  ru: {
-    subjects: ['я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'],
-    reflexives: [],
-    infinitive: /(?:ть|ться|ти|тись|чь|чься)$/,
-  },
-  // "boi się" is listed as "bać się", and so is "się bał" (9 Dec).
-  pl: {
-    subjects: ['ja', 'ty', 'on', 'ona', 'ono', 'my', 'wy', 'oni', 'one'],
-    reflexives: ['się'],
-    infinitive: /(?:ć|c)$/,
-    reflexive: (verb) => `${verb} się`,
-    allForms: true,
-  },
-};
+/**
+ * The language's verb facts as the phrase lookup reads them (text/verbs.ts), for a language whose verb does not stand
+ * second (those are verbSecondOf's). An elided pronoun is also met without its apostrophe in a saved phrase ("m", "s").
+ */
+function phraseGrammar(language: string): PhraseGrammar | null {
+  const facts = verbFacts(language);
+  if (!facts || facts.verbSecond) return null;
+  const written = (words: readonly string[]) => [...new Set(words.flatMap((word) => (word.endsWith("'") ? [word, word.slice(0, -1)] : [word])))];
+  const pronouns = Object.entries(facts.reflexive?.pronouns ?? {}).filter(([, pronoun]) => !pronoun.pairedOnly).map(([word]) => word);
+  return {
+    subjects: written(facts.subjects),
+    reflexives: written(pronouns),
+    infinitive: facts.infinitive,
+    ...(facts.reflexive ? { reflexive: facts.reflexive.name } : {}),
+    ...(facts.auxiliaries.length > 0 ? { auxiliaries: facts.auxiliaries } : {}),
+    ...(facts.allForms ? { allForms: true as const } : {}),
+  };
+}
 
 /**
  * Languages whose verb stands second in a sentence (9 Dec, phrase check): a selected phrase most often starts with
@@ -104,15 +80,14 @@ interface VerbSecond {
   readonly verbLast: boolean;
 }
 
-const VERB_SECOND: Record<string, VerbSecond> = {
-  sv: { reflexives: ['sig', 'mig', 'dig', 'oss', 'er'], not: ['inte', 'icke'], verbLast: false },
-  da: { reflexives: ['sig', 'mig', 'dig', 'os', 'jer'], not: ['ikke'], verbLast: false },
-  nb: { reflexives: ['seg', 'meg', 'deg', 'oss', 'dere'], not: ['ikke'], verbLast: false },
-  de: { reflexives: ['sich', 'mich', 'dich', 'uns', 'euch'], not: ['nicht'], verbLast: true },
-  nl: { reflexives: ['zich', 'me', 'mij', 'je', 'ons'], not: ['niet'], verbLast: true },
-};
+/** The language's verb-second facts (text/verbs.ts): its reflexive pronouns, the dictionary's first, and its "not". */
+function verbSecondOf(language: string): VerbSecond | null {
+  const facts = verbFacts(language);
+  if (!facts?.verbSecond) return null;
+  return { reflexives: reflexiveListLine(language)?.map((entry) => entry.split('=')[0]!) ?? [], not: facts.not ?? [], verbLast: facts.verbLast === true };
+}
 
-/** The phrase as a verb-second language lists it, from a selection that starts with its verb (see VERB_SECOND). */
+/** The phrase as a verb-second language lists it, from a selection that starts with its verb (see verbSecondOf). */
 function verbSecondForms(rule: VerbSecond, words: readonly string[], formsOf: (word: string) => readonly string[]): string[] {
   const [first, ...rest] = words;
   if (first === undefined || rest.length === 0) return [];
@@ -183,7 +158,7 @@ export function phraseCandidates(
   const lemmas = words.map(formOf);
   // Japanese and Chinese write a phrase without spaces: "で雨やみを待つ", never "で 雨 やみ を 待つ" (R18).
   if (writtenWithoutSpaces(language)) return [...new Set([asPrinted.replace(/ /g, ''), words.join(''), lemmas.join('')])];
-  const grammar = GRAMMAR[language];
+  const grammar = phraseGrammar(language);
   const joined = (parts: readonly string[]) => parts.join(' ').replace(/' /g, "'");
   const out = [asPrinted, joined(words)];
   if (grammar) {
@@ -203,7 +178,7 @@ export function phraseCandidates(
     // Polish lists a phrase's nouns and adjectives in their dictionary form too ("porą dnia": pora dnia).
     if (grammar.allForms) out.push(joined(lemmas));
   } else {
-    const verbSecond = VERB_SECOND[language];
+    const verbSecond = verbSecondOf(language);
     if (verbSecond) out.push(...verbSecondForms(verbSecond, words, formsOf));
     out.push(joined(lemmas));
   }

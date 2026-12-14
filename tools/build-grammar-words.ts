@@ -44,6 +44,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tableKey } from '../src/forms/table';
+import { reflexiveListLine } from '../src/text/verbs';
 
 interface Token {
   form: string;
@@ -377,6 +378,10 @@ function main(): void {
   if (!language || files.length === 0) throw new Error('usage: build-grammar-words <lang> <.conllu files...>');
   const lists = build(language, files);
   for (const [name, words] of Object.entries(ADD[language] ?? {})) lists[name] = [...new Set([...(lists[name] ?? []), ...words])];
+  // The reflexive pronouns of a language with verb facts are written there, chosen by hand (src/text/verbs.ts): the
+  // counted ones mixed in subjects and emphatic pronouns ("usted", "lui-même") and missed some ("te"; Swedish had none).
+  const reflexive = reflexiveListLine(language);
+  if (reflexive) lists.reflexive = reflexive;
   mkdirSync('src/text/grammar', { recursive: true });
   const out = `src/text/grammar/${language}.txt`;
   writeFileSync(out, Object.entries(lists).map(([name, words]) => `${name}: ${words.join(' ')}\n`).join(''));

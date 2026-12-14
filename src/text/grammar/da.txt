@@ -9,7 +9,7 @@ joined:
 grammar: i og at er det en til på af med de for der den har som et om han jeg men var kan vi fra man sig skal ved vil hun være efter blev eller over havde da selv kunne sin noget når du været andre hvad hvis mig ham deres end mod dem må hans uden denne anden fordi skulle ville ingen under nogle os før hende min sit mellem andet hendes hos hver omkring inden mens sine nogen dette gennem én blandt vores måtte hvert bag dig disse mit hinanden samt pr. ifølge din begge ad trods vore foran mine indtil enhver ligesom bør imod hvilket kunnet hvem idet tør intet vor dets burde langs via hvilke foruden dens jamen hvilken andres uanset overfor ét selvom jer ikke så også hvor nu ud meget op mere ind helt godt kun her sammen jo lige lidt derfor nok igen bare sådan både først endnu måske aldrig tilbage rundt ned mest altid frem stadig samtidig heller langt dog næsten
 personal: det han jeg vi sig hun sin du mig ham deres dem hans os hende min sit hendes sine vores dig mit din vore mine vor dets dens jer
 common: være få have sige år mange stor blive al komme gå se dansk ny gøre dag tage god krone gang tid meget give lille hel mand stå sted barn finde vide første land sidste arbejde holde tale samme gammel del
-reflexive: sig mig=jeg os=vi dig=du jer=i
+reflexive: sig mig=jeg dig=du os=vi jer=i
 negation: 
 bare-infinitive: lade
 subject: han vi jeg hun du
