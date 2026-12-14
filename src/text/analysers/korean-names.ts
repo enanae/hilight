@@ -7,8 +7,9 @@
  * "astigmatism" + 는. A name read on its own is hard to tell from a rare word, but a book uses the same name many
  * times, each time with a particle after it (아난시는, 아난시가, 아난시에게), and that is what this file reads.
  *
- * A word at the start of a word between spaces is a name when the book has it at least twice, at least once with a
- * particle after it, and either:
+ * A word used once with a particle after it is a name when Kiwi reads it as a proper noun it has never seen (템바는), or
+ * cuts it with a particle inside it (자네 + -ㄹ + 레 + 가 for 자넬레가). Otherwise a word at the start of a word between
+ * spaces is a name when the book has it at least twice, at least once with a particle after it, and either:
  * - Kiwi met it as a noun it does not know (KiwiMorpheme.unknown) somewhere in the book: Kiwi's dictionary has every
  *   common word, so a noun it has never seen that comes back with particles is a name; or
  * - it comes three times or more, with at least two different particles, and Kiwi cuts it into pieces that are not all
@@ -64,6 +65,9 @@ const PARTICLES: Readonly<Record<string, string>> = {
   로: 'JKB',
   처럼: 'JKB',
   보다: 'JKB',
+  만큼: 'JKB',
+  으로서: 'JKB',
+  로서: 'JKB',
   아: 'JKV',
   야: 'JKV',
   와: 'JC',
@@ -90,14 +94,38 @@ const VERB_STEM = /(?:거리|하)$/u;
 /** The most letters two particles take (한테서 + 까지). */
 const LONGEST_TAIL = 2 * Math.max(...Object.keys(PARTICLES).map((particle) => particle.length));
 
-/** The particles a text is made of, in order, or null when it is not one or two particles. */
-export function particlesOf(tail: string): string[] | null {
+/** Particles that come only after a final consonant (책이, 책은), and those that come only after a vowel (나무가, 나무는). */
+const AFTER_CONSONANT = new Set(['이', '은', '을', '과', '아', '으로', '으로서', '으로써', '이랑', '이나', '이라도', '이야', '이여']);
+const AFTER_VOWEL = new Set(['가', '는', '를', '와', '야', '로', '로서', '로써', '랑', '나', '라도', '여']);
+
+/** Whether a Hangul syllable ends in a consonant, and whether that consonant is ㄹ (로 follows ㄹ like a vowel). */
+function finalOf(syllable: string): 'none' | 'rieul' | 'other' {
+  const code = syllable.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return 'none';
+  const final = code % 28;
+  return final === 0 ? 'none' : final === 8 ? 'rieul' : 'other';
+}
+
+/** Whether a particle may follow a word ending in `syllable` (Korean picks 이/가, 은/는, 을/를... by the sound before). */
+function fitsAfter(particle: string, syllable: string): boolean {
+  const final = finalOf(syllable);
+  if (final === 'none') return !AFTER_CONSONANT.has(particle);
+  if (final === 'rieul' && /^으?로/u.test(particle)) return particle.startsWith('로');
+  return !AFTER_VOWEL.has(particle);
+}
+
+/**
+ * The particles a text is made of, in order, or null when it is not one or two particles. With `before` (the
+ * syllable the tail follows), the first particle must suit its sound: 알렉시티미아 is not 알렉시티미 + 아.
+ */
+export function particlesOf(tail: string, before?: string): string[] | null {
   if (tail === '') return [];
-  if (PARTICLES[tail]) return [tail];
+  const fits = (first: string) => before === undefined || fitsAfter(first, before);
+  if (PARTICLES[tail] && fits(tail)) return [tail];
   for (let cut = tail.length - 1; cut > 0; cut--) {
     const first = tail.slice(0, cut);
     const second = tail.slice(cut);
-    if (PARTICLES[first] && PARTICLES[second]) return [first, second];
+    if (PARTICLES[first] && PARTICLES[second] && fits(first)) return [first, second];
   }
   return null;
 }
@@ -134,13 +162,15 @@ interface Evidence {
   known: number;
   /** Cut into pieces no word is made of (see oddlyCut). */
   odd: number;
+  /** Read so that it can only be a name (see readingOf), which once is enough. */
+  strong: number;
 }
 
 /**
  * How Kiwi read the first `length` letters of a run: as a noun it does not know, oddly, or as words it knows (one, a
  * compound, a verb with its endings); and whether what follows is particles to Kiwi too (and not 하고 "and does").
  */
-function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | 'odd' | 'other'; particles: boolean } {
+function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | 'odd' | 'other'; particles: boolean; strong?: true } {
   const end = run.start + length;
   const inside = run.morphemes.filter((m) => m.position < end);
   const after = run.morphemes.filter((m) => m.position >= end);
@@ -148,10 +178,16 @@ function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | '
   // A noun Kiwi does not know, perhaps with a particle it took for part of it (진질레와) or a dash before it (-칸야다).
   const first = inside[0];
   if (first?.unknown && first.position <= run.start && first.position + first.length >= end) {
-    return { reading: 'unknown', particles: inside.length === 1 && particles };
+    const glued = particlesOf(first.str.slice(length - (run.start - first.position)), run.text[length - 1]);
+    const withParticles = (inside.length === 1 && particles && after.length > 0) || (glued !== null && glued.length > 0);
+    // A proper noun Kiwi has never seen, with a particle after it: a name even the first time (템바는).
+    return { reading: 'unknown', particles: inside.length === 1 && particles, ...(first.tag === 'NNP' && withParticles && { strong: true as const }) };
   }
   if (inside.some((m) => m.position + m.length > end)) return { reading: 'other', particles: false };
   if (inside.some((m) => m.unknown)) return { reading: 'other', particles };
+  // A particle inside a word, with more of it after (자네 + -ㄹ + 레 + 가 for 자넬레가): no word is cut so.
+  const particleInside = inside.slice(0, -1).some((m) => m.tag.startsWith('J')) && after.length > 0 && particles;
+  if (particleInside) return { reading: 'odd', particles, strong: true };
   return { reading: oddlyCut(inside, after.length > 0 && particles) ? 'odd' : 'known', particles };
 }
 
@@ -162,6 +198,12 @@ function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | '
 function oddlyCut(inside: readonly KiwiMorpheme[], particleAfter: boolean): boolean {
   if (inside.length >= 3 && inside.every((m) => m.length <= 1) && /^NN/.test(inside.at(-1)!.tag)) return true;
   return particleAfter && inside.some((m) => m.tag === 'IC' || m.tag === 'MAJ');
+}
+
+/** Whether a word ends in particles, with two syllables or more before them. */
+function endsLikeParticle(word: string): boolean {
+  for (let cut = 2; cut < word.length; cut++) if (particlesOf(word.slice(cut))?.length) return true;
+  return false;
 }
 
 /**
@@ -201,18 +243,19 @@ export class KoreanNames {
   observe(texts: readonly string[], pieces: readonly (readonly KiwiMorpheme[])[]): void {
     const of = (word: string) => {
       let found = this.evidence.get(word);
-      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, known: 0, odd: 0 }));
+      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, known: 0, odd: 0, strong: 0 }));
       return found;
     };
     texts.forEach((text, i) => {
       for (const run of hangulRuns(text, pieces[i] ?? [])) {
         for (let length = Math.max(1, run.text.length - LONGEST_TAIL); length <= run.text.length; length++) {
-          const particles = particlesOf(run.text.slice(length));
+          const particles = particlesOf(run.text.slice(length), run.text[length - 1]);
           if (!particles) continue;
           const found = of(run.text.slice(0, length));
           found.uses++;
-          const { reading, particles: readAsParticles } = readingOf(run, length);
-          if (particles.length > 0 && readAsParticles) found.particles.add(particles.join('+'));
+          const { reading, particles: readAsParticles, strong } = readingOf(run, length);
+          if (strong) found.strong++;
+          if (particles.length > 0 && (readAsParticles || strong)) found.particles.add(particles.join('+'));
           if (reading !== 'other') found[reading]++;
         }
       }
@@ -225,10 +268,15 @@ export class KoreanNames {
     this.evidence = new Map();
     const added: string[] = [];
     for (const [word, found] of evidence) {
-      if (word.length < 2 || found.uses < 2 || found.particles.size === 0 || this.names.has(word) || VERB_STEM.test(word) || gluedParticle(word, evidence)) continue;
+      if (word.length < 2 || found.particles.size === 0 || this.names.has(word) || VERB_STEM.test(word) || gluedParticle(word, evidence)) continue;
+      // Used once: only where Kiwi's reading can only be a name, and never one it knows.
+      // and not where it ends like a particle itself (접수만으로, 어디엔가 "somewhere"): Kiwi took a word with its
+      // particles for one name it does not know.
+      const once = found.strong > 0 && found.known === 0 && !endsLikeParticle(word);
+      if (found.uses < 2 && !once) continue;
       const unknown = found.unknown > found.known;
       const often = found.uses >= 3 && found.particles.size >= 2 && (found.odd + found.unknown) * 2 >= found.uses;
-      if (unknown || often) added.push(word);
+      if (unknown || often || once) added.push(word);
     }
     for (const word of added) this.names.add(word);
     return added;
@@ -258,7 +306,7 @@ export class KoreanNames {
   private nameAt(word: string): string | null {
     for (let length = word.length; length >= 2; length--) {
       const head = word.slice(0, length);
-      if (this.names.has(head) && particlesOf(word.slice(length))) return head;
+      if (this.names.has(head) && particlesOf(word.slice(length), head.at(-1))) return head;
     }
     return null;
   }

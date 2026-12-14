@@ -358,6 +358,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   flushRun();
   gap(text.length);
   boundNounGlosses(tokens, bound);
+  rieulLookAlikes(tokens);
   countersAfterNumbers(tokens);
   sensesBeforeVerbs(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
@@ -391,6 +392,22 @@ function setSense(token: Token, sense: UsualSense): void {
   token.gloss = sense.english;
   if (sense.hanja) token.hanja = sense.hanja;
   else delete token.hanja;
+}
+
+/** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */
+const DROPS_RIEUL = /^(?:ᆫ|ᆯ|ᆸ|는|니|시|세|오)/u;
+
+/**
+ * A verb form two beginner's verbs share, one of them a ㄹ verb that dropped its ㄹ (날 수 없어요: 나다 "to come out"
+ * or 날다 "to fly"; 사는: 사다 "to buy" or 살다 "to live"): Kiwi picks one by the sentence and is often wrong, so the
+ * word's gloss names both (korean-usual-senses.txt, class RieulPair).
+ */
+function rieulLookAlikes(tokens: readonly Token[]): void {
+  for (const token of tokens) {
+    if (!token.isWord || !token.lemma || (token.wordClass !== 'Verb' && token.wordClass !== 'Adjective')) continue;
+    const both = usualSense(token.lemma, 'RieulPair');
+    if (both && DROPS_RIEUL.test(token.endings?.[0] ?? '')) token.gloss = both.english;
+  }
 }
 
 /**

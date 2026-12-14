@@ -56,4 +56,11 @@ describe('Korean senses picked by the words around them', () => {
     const text = '당장은 없다';
     expect(words(text, ['당장/NNG', '은/JX'], ['없/VA', '다/EF'])[0]).toMatchObject({ gloss: 'right now', hanja: '當場' });
   });
+
+  it('offers both verbs when an ending drops ㄹ, so 날 can be 나다 or 날다', () => {
+    const text = '날 수 없어요';
+    expect(words(text, ['나/VV', 'ᆯ/ETM'], ['수/NNB'], ['없/VA', '어요/EF'])[0]).toMatchObject({ lemma: '나다', gloss: expect.stringMatching(/날다 to fly/u) });
+    const born = '나서 기뻐요';
+    expect(words(born, ['나/VV', '서/EC'], ['기쁘/VA', '어요/EF'])[0]!.gloss ?? '').not.toMatch(/날다/u);
+  });
 });

@@ -91,6 +91,32 @@ for (const [word, all] of byWord) {
 }
 // Bound nouns on their own: the counter a word is when Kiwi reads it as one (달 "month" in 한 달, not 달 "moon"), for
 // the bound nouns korean-bound-nouns.ts does not gloss itself.
+// Verbs whose stem ends in ㄹ drop it before ㄴ, ㄹ, ㅂ, 오 and 시, and then look like a verb without it: 날 is 날다
+// "to fly" + -ㄹ, or 나다 "to come out" + -ㄹ (Ane's readiness check, 14 Dec 2026: 날 수 없어요 "cannot fly" showed
+// "to be born"). Kiwi picks one by the sentence, not always well: for such a form the panel shows both, and names the
+// other verb. One line per verb without ㄹ that has a learners'-dictionary verb with ㄹ beside it.
+const verbs = new Map();
+for (const [word, all] of byWord) {
+  const entry = all.filter((e) => e.partOfSpeech === 'Verb' || e.partOfSpeech === 'Adjective').sort((a, b) => level(a) - level(b) || a.homonym - b.homonym)[0];
+  if (entry && word.endsWith('다')) verbs.set(word, entry);
+}
+for (const [word, entry] of verbs) {
+  const stem = word.slice(0, -1);
+  const last = stem.codePointAt(stem.length - 1) - 0xac00;
+  if (last < 0 || last % 28 !== 0) continue;
+  const withRieul = `${stem.slice(0, -1)}${String.fromCodePoint(0xac00 + last + 8)}다`;
+  const other = verbs.get(withRieul);
+  // Only where both are beginner's words: 간 is 가다 "went", hardly ever 갈다 "to change"; and 준 is 주다 "gave"
+  // far more often than 줄다 "shrank", too often to name the other each time.
+  if (!other || level(entry) > 0 || level(other) > 0 || word === '주다') continue;
+  const mine = firstEnglish(entry);
+  const theirs = firstEnglish(other);
+  if (mine && theirs && mine !== theirs) {
+    lines.push([word, 'RieulPair', '', `${mine}; or ${withRieul} ${theirs}`].join('\t'));
+    lines.push([withRieul, 'RieulPair', '', `${theirs}; or ${word} ${mine}`].join('\t'));
+  }
+}
+
 /** Bound nouns that follow a noun, never a number: 末 "end" (학기 말), so 한 말 stays "a word". */
 const NOT_COUNTERS = new Set(['말']);
 for (const [word, all] of byWord) {

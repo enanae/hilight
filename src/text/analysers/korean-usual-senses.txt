@@ -1075,6 +1075,7 @@
 끼적이다	Verb		to scribble; to pick at
 끼치다	Verb		to get goose bumps; to cause harm
 나	Pronoun		I
+나다	RieulPair		to grow; or 날다 to fly
 나라	Noun		country; nation; state
 나락	Noun		rice plant; hell
 나르다	Verb		to carry; to transport
@@ -1108,6 +1109,7 @@
 난색	Noun		warm color; reluctance
 난자	Noun		egg; stabbing wildly
 날	Noun		day
+날다	RieulPair		to fly; or 나다 to grow
 날로	Adverb		day by day
 날리다	Verb		to fly
 남	Noun		others; another person
@@ -2602,6 +2604,7 @@
 사교적	Noun	社交的	being sociable; being outgoing
 사기	Noun	詐欺	swindling; fraud; deception; cheating
 사내	Noun		man
+사다	RieulPair		to buy; or 살다 to live
 사단	Noun		corporation; division
 사담	Noun	私談	private talk; private conversation
 사람	Noun		human; man
@@ -2696,6 +2699,7 @@
 산화하다	Verb		to die for something or someone; to oxidize
 살	Bound		years old
 살	Noun		flesh; weight
+살다	RieulPair		to live; or 사다 to buy
 살사	Noun		salsa
 살살	Adverb		gently; stealthily; a little
 살인적	Determiner	殺人的	murderous; draining; backbreaking

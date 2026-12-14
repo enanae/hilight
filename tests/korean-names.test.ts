@@ -24,6 +24,14 @@ describe('particlesOf', () => {
     expect(particlesOf('에게는')).toEqual(['에게', '는']);
     expect(particlesOf('하며')).toBeNull();
   });
+
+  it('takes a particle only when it suits the sound before it (이/가, 은/는, 아/야)', () => {
+    expect(particlesOf('아', '미')).toBeNull();
+    expect(particlesOf('야', '미')).toEqual(['야']);
+    expect(particlesOf('가', '책')).toBeNull();
+    expect(particlesOf('로', '말')).toEqual(['로']);
+    expect(particlesOf('으로', '말')).toBeNull();
+  });
 });
 
 describe('KoreanNames', () => {
@@ -58,7 +66,7 @@ describe('KoreanNames', () => {
     expect(kiwiTokens(verb, read(verb, ['진질/NNG', '레/NNG', '가/VV'], ['오/VV', '았/EP', '다/EF']), names)[0]).toMatchObject({ text: '진질레가', lemma: '진질레', isName: true });
   });
 
-  it('leaves alone words Kiwi knows, compounds, verbs before endings that look like particles, and a word used once', () => {
+  it('leaves alone words Kiwi knows, compounds, verbs before endings that look like particles, and a common noun used once', () => {
     const texts = ['어디에 갔니?', '어디께 있다.', '꿀잡이새의 노래.', '꿀잡이새가 운다.', '그르렁거리는 소리.', '그르렁거리는 개.', '마고즈위는 왔다.'];
     const names = new KoreanNames();
     const found = names.learn(texts, [
@@ -68,9 +76,23 @@ describe('KoreanNames', () => {
       read(texts[3]!, ['꿀잡이새/NNP?', '가/JKS']),
       read(texts[4]!, ['그르렁거리/NNP?', '는/JX']),
       read(texts[5]!, ['그르렁거리/NNP?', '는/JX']),
-      read(texts[6]!, ['마고즈위/NNP?', '는/JX']),
+      read(texts[6]!, ['마고즈위/NNG?', '는/JX']),
     ]);
     expect(found).toEqual([]);
+  });
+
+  it('finds a proper noun Kiwi does not know the first time, with a particle after it', () => {
+    const texts = ['템바는 웃었다.', '자넬레가 왔다.'];
+    const names = new KoreanNames();
+    const found = names.learn(texts, [read(texts[0]!, ['템바/NNP?', '는/JX'], ['웃/VV', '었/EP', '다/EF']), read(texts[1]!, ['자네/NP', 'ᆯ/JKO', '레/NNG', '가/JKS'], ['오/VV', '았/EP', '다/EF'])]);
+    expect(found.sort()).toEqual(['자넬레', '템바']);
+  });
+
+  it('does not cut a name that ends like a particle that cannot follow the sound before it', () => {
+    const texts = ['노르치아는 컸다.', '노르치아의 집.', '노르치아에 갔다.'];
+    const names = new KoreanNames();
+    const found = names.learn(texts, texts.map((text) => read(text, [`노르치아/NNP?`, `${text.slice(4, text.indexOf(' '))}/JX`])));
+    expect(found).toEqual(['노르치아']);
   });
 
   it('does not take a shorter word with a particle glued on for a name of its own', () => {
