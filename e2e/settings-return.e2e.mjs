@@ -8,9 +8,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const SIZES = {
@@ -190,8 +187,7 @@ export async function practiceSettingsFoldOutInPractice(ctx) {
       await page.reload();
       await page.openBook(ctx.books.spanish);
       for (const word of ['casa', 'ventana', 'jardín']) {
-        const rect = await page.wordRect(word, 0, { scroll: true });
-        await page.click(rect.x, rect.y);
+        await page.markWord(word);
         await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
       }
       await page.openPlace('Practice');

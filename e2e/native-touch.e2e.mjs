@@ -6,9 +6,6 @@
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** Runs in the page: what on the open surfaces breaks one of the three rules, named so that a failure says where. */
@@ -126,8 +123,7 @@ export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   for (const word of ['casa', 'hablaba', 'río']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
   await page.openPlace('Practice');

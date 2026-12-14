@@ -12,9 +12,6 @@
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, define, firstVisibleIndex, openApp, pressedIndex, sleep, snap } from './edge-lib.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** Hold a key: a keyDown, then repeats flagged autoRepeat as the keyboard sends them, then one keyUp. */
@@ -43,7 +40,8 @@ export async function doubleAndTripleTapsStepThroughTheLevels(ctx) {
     assert.equal(await level(), expected);
   }
   assert.equal((await snap(page)).popup, false, 'taps do not open the definition');
-  assert.deepEqual(page.errors, []);
+  // The table of word forms is not served in these tests (formTables 'none'), so the app's request for it is refused.
+  assert.deepEqual(page.errors.filter((e) => !/\/forms\/paradigms\./.test(e)), []);
 }
 
 /** A press held for three seconds opens the definition once at 500 ms; releasing it changes nothing and does not open it again. */
@@ -82,7 +80,7 @@ export async function holdingNMovesAlongWithOnePopup(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), `Definition of ${await page.evaluate((i) => window.__e2e.words()[i].dataset.word, end)}`);
 }
 
-/** A digit held down marks the one word once: the word keeps the level and the mode stays on it. */
+/** A digit held down marks the one word once: the word keeps the level and the mode goes on to the next word once. */
 export async function holdingADigitMarksTheWordOnce(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
@@ -90,7 +88,8 @@ export async function holdingADigitMarksTheWordOnce(ctx) {
   const before = await levels(page);
   await hold(page, { key: '2', code: 'Digit2', keyCode: 50 }, 40);
   const after = await levels(page);
-  assert.equal(await pressedIndex(page), index);
+  // A new reader's settings go on to the next word after a mark, once, not once for each repeat of the key.
+  assert.equal(await pressedIndex(page), index + 1, 'one word on');
   assert.equal(changed(before, after), 5, 'only the five copies of "casa" changed (the word is the same in all its places)');
 }
 

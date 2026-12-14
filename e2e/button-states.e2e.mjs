@@ -6,9 +6,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** Runs in the page: the visible main buttons inside a root. */
@@ -26,8 +23,7 @@ function looks(selector) {
 
 async function learningWords(page, words) {
   for (const word of words) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
 }

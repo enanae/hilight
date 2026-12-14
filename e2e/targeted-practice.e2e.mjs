@@ -35,9 +35,6 @@ export async function theWordPageHasARoundListsButtonOnTheWordsLine(ctx) {
   await page.close();
 }
 
-/** Written for the settings tests started with before 7 Dec 2026: a press marks the word (see newPage in run.mjs). */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -80,8 +77,7 @@ const listsHolding = (page, word) =>
   page.evaluate((w) => (JSON.parse(localStorage.getItem('hilight-word-lists') ?? '{}').es ?? []).filter((list) => list.items.includes(w)).map((list) => list.name), word);
 
 async function openPractice(page) {
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
 }
 
