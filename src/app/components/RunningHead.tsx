@@ -30,6 +30,9 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const starter = starterOnShelf(shelf.value, language.value);
   // The whole book's words in their levels above the name (top-strip.ts); not while another book opens over this one.
   const strip = topStrip.value === 'show' && book !== null && opening.value === null;
+  // The name keeps the strip's room whenever the strip is on, drawn yet or not: a stored book reopening showed its name
+  // first and the strip a moment later, and the name moved down 4 px (opening:phoneStoredBookOpensWithoutThePageJumping).
+  const stripRoom = topStrip.value === 'show';
 
   useEffect(() => () => void (shelfOpen.value = false), []);
   // The page moves down by the shelf's height while it is open (reading-screen.css, --shelf-h), so the books never
@@ -68,7 +71,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   }, [open]);
 
   return (
-    <div ref={root} class={['running-head', open && 'shelf-open', strip && 'with-strip'].filter(Boolean).join(' ')}>
+    <div ref={root} class={['running-head', open && 'shelf-open', stripRoom && 'with-strip'].filter(Boolean).join(' ')}>
       {/* Keyed by the book, so that a new book's strip fills at once rather than growing from the last one's. */}
       {strip && <BookStrip key={bookKey(book) ?? title} />}
       {/* With no book and none opening (a file that did not open, over the start), there is no name to show: the head

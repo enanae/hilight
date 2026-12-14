@@ -98,6 +98,16 @@ describe('files only some readers need', () => {
     ).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/kiwi.worker-Ce4iJ14q.js', 'assets/bergamot-BPdj7Ae3.js', 'assets/literata-greek-opsz-normal-DFglUmAd.woff2']);
   });
 
+  it('are stored at install after all when a file stored at install imports them, directly or through another', () => {
+    const files = ['assets/index-a1b2c3d4.js', 'assets/translator-x1y2z3w4.js', 'assets/simplified-CmDM28DT.js', 'assets/chinese-CiQLqU4Y.js', 'assets/hanzi-table-CYrkn6NR.js'];
+    const imports = new Map([
+      ['assets/index-a1b2c3d4.js', ['assets/translator-x1y2z3w4.js']],
+      ['assets/translator-x1y2z3w4.js', ['assets/simplified-CmDM28DT.js']],
+      ['assets/chinese-CiQLqU4Y.js', ['assets/hanzi-table-CYrkn6NR.js']],
+    ]);
+    expect(laterFiles(files, imports)).toEqual(['assets/chinese-CiQLqU4Y.js', 'assets/hanzi-table-CYrkn6NR.js']);
+  });
+
   it('leave out the link-preview picture', () => {
     expect(precacheFiles(['index.html'], ['preview.png', 'icon.svg'])).toEqual(['icon.svg', 'index.html']);
   });
