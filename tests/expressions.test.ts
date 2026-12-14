@@ -188,3 +188,17 @@ describe('a Spanish reflexive verb, written joined in the dictionary', () => {
   });
 });
 
+describe('an Italian reflexive verb', () => {
+  // 14 Dec, modern Italian text: "mi fanno male" is "they hurt me", not farsi male ("mi faccio male").
+  const it_ = parseExpressions('farsi male\tto hurt oneself\n');
+  const formOf = (word: string) => ({ fanno: 'fare', faccio: 'fare', fece: 'fare' })[word] ?? word;
+
+  it('is found where the pronoun and the verb are in the same person', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('it');
+    expect(expressionAt(['mi', 'faccio', 'male'], 1, 'it', it_, formOf)?.text).toBe('farsi male');
+    expect(expressionAt(['si', 'fece', 'male'], 1, 'it', it_, formOf)?.text).toBe('farsi male');
+    expect(expressionAt(['mi', 'fanno', 'male'], 1, 'it', it_, formOf)).toBeNull();
+  });
+});
+
