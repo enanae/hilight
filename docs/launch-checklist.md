@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 22 | 7 | 8 | 2 |
+| Musts (39) | 23 | 7 | 7 | 2 |
 
 The work left falls into two groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions) and the six-week plan's measures (each lane's last story).
 
@@ -39,7 +39,7 @@ The work left falls into two groups: checks on real devices (Lane D, step D3, an
 | 2.5 (E4) | A lost connection during a lookup says so and loses nothing | Done | `lookups:networkCutMidLookup`, `probe-life-offline:lookupWhenTheNetworkGoes` |
 | 2.6 (E4) | A lost connection during a translation download or a language pack download says so and can be tried again | Done on 14 Dec. A failed download now has Try again on its own message: the language pack's message line and the translation's card at the chapter end. Files that arrived whole are kept, so Try again fetches only the rest | `download-cut:aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt`, `download-cut:aTranslationDownloadCutOffSaysSoAtTheCardAndTryAgainDownloadsIt`, `tests/translation-on-device.test.ts` (a file cut off is never stored) |
 | 2.7 (F6) | The installed app opens, reads, marks and practises with no network | Built. Real phone left | `storage:offlineReload`, `probe-life-offline:offlineEveryPlace`; Ane's iPhone, week 2 |
-| 2.8 | No screen without a way back, and no wait without an end | Measure | Surprise probe, "Dead end" count at 0 (Lane C) |
+| 2.8 | No screen without a way back, and no wait without an end | Done (14 Dec). The surprise probe counts 0 dead ends in all 40 of its tasks (19 on a phone, 21 on a laptop). It now looks for a way back in 13 places (the word panel, phrase panel, menu, Contents, Text, Vocabulary, a word's page, Practice, Sort, Settings, History, Help and a new chapter) and checks that opening a chapter, reopening the app and going on to the next chapter each end their wait | Surprise probe, "Dead end" count at 0 (`e2e/surprise-probe.e2e.mjs`, `tools/surprise-report.mjs`) |
 | 2.9 (C1) | Every sentence a reader sees is plain, normal English with no coined labels | Done, kept by a check | `tools/wording`, run against each PR that changes text (style guide 2.9, `interface-text.md`) |
 
 ## 3. It works on every promised device
