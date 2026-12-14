@@ -9,6 +9,7 @@ import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type Line
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
 import { TickRow } from './parts';
+import { topStrip } from '../../top-strip';
 import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows, type BottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
@@ -25,6 +26,7 @@ export function PageTab(): JSX.Element {
       <EvenEdge />
       <BottomBarChoice />
       <KnownWhileReading />
+      <StripAtTheTop />
     </div>
   );
 }
@@ -280,6 +282,31 @@ function KnownWhileReading(): JSX.Element {
         }
         checked={bottomBarKnown.value === 'show'}
         onChange={(on) => (bottomBarKnown.value = on ? 'show' : 'hide')}
+      />
+    </div>
+  );
+}
+
+/**
+ * Whether the top of the page shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick
+ * box. Under it, the top of a page as it then looks: the strip over the book's name.
+ */
+function StripAtTheTop(): JSX.Element {
+  return (
+    <div class="try-field try-card">
+      <TickRow
+        label="Show how much of the whole book you know, at the top of the page"
+        sample={
+          <span class="bar-drawing bar-drawing-wide bar-drawing-top" aria-hidden="true">
+            <span class="bar-drawing-head">
+              <span class="bar-drawing-strip" />
+              <span class="bar-drawing-name">Your book</span>
+            </span>
+            <span class="bar-drawing-lines" />
+          </span>
+        }
+        checked={topStrip.value === 'show'}
+        onChange={(on) => (topStrip.value = on ? 'show' : 'hide')}
       />
     </div>
   );
