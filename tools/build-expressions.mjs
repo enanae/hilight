@@ -114,18 +114,35 @@ const MAX_DEFINITIONS = 2;
  * null when it has none, and for an entry whose page also gives the words' plain use ("Used other than figuratively or
  * idiomatically"): such words are read word by word as often as as the expression.
  */
+/** A definition without its explanations in brackets ("to oversleep (to sleep for longer than intended...)" is "to oversleep"). */
+function withoutExplanation(gloss) {
+  let text = gloss.replace(/^\^\s*/u, '');
+  for (let before = ''; before !== text; ) [before, text] = [text, text.replace(/\s*\([^()]*\)/gu, '')];
+  return text.replace(/[()]/gu, '').trim();
+}
+
 function definitionOf(entry, fits = () => true) {
   const kept = [];
   for (const sense of entry.senses ?? []) {
     if (!fits(sense)) continue;
-    const gloss = sense.glosses?.[0]?.trim().replace(/\s+/g, ' ');
+    const gloss = sense.glosses?.[0]?.trim().replace(/\s+/g, ' ').replace(/^\^\s*/u, '');
     if (gloss && POINTER.test(gloss)) return null;
     const tags = sense.tags ?? [];
     if (sense.form_of || sense.alt_of || tags.some((tag) => tag === 'form-of' || tag === 'alt-of' || tag === 'misspelling' || UNFIT.has(tag))) continue;
     if (gloss && kept.length < MAX_DEFINITIONS && !kept.includes(gloss)) kept.push(gloss);
   }
   const joined = kept.join('; ');
-  return joined && joined.length <= MAX_DEFINITION ? joined : (kept[0] && kept[0].length <= MAX_DEFINITION ? kept[0] : null);
+  if (joined.length <= MAX_DEFINITION) return joined || null;
+  // Too long with every definition whole: each without its explanations in brackets, so a second definition is not
+  // lost to the first's length ("quedarse dormido" was only "to oversleep (to sleep
+  // for longer than intended...)", never "to fall asleep", its usual sense).
+  const short = [...new Set(kept.filter((gloss) => !/^synonym of /iu.test(gloss)).map(withoutExplanation))].join('; ');
+  if (short.length <= MAX_DEFINITION) return short;
+  if (kept[0] && kept[0].length <= MAX_DEFINITION) return kept[0];
+  // A first definition too long alone ("i.e., in other words, that is, that is to say, namely, meaning...") gives its
+  // first two wordings: "es decir" was left out of the list for it.
+  const first = kept[0] ? withoutExplanation(kept[0]).split(', ').slice(0, 2).join(', ') : '';
+  return first && first.length <= MAX_DEFINITION ? first : null;
 }
 
 const found = new Map();

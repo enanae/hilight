@@ -16,6 +16,8 @@ import { joinTables, parseFormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { expressionAt, parseExpressions } from '../src/phrases/expressions';
 import { grammarLists, useGrammarLists } from '../src/text/grammar-lists';
+import { parseWordTypes, setWordTypes } from '../src/dictionary/word-types';
+import { existsSync } from 'node:fs';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -28,6 +30,8 @@ async function main(): Promise<void> {
   if (!language || files.length === 0) throw new Error('usage: measure-expressions <lang> <text files...>');
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
   useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
+  const typesFile = `src/dictionary/word-types/${language}.txt`;
+  if (existsSync(typesFile)) setWordTypes(language, parseWordTypes(readFileSync(typesFile, 'utf8')));
   const lists = grammarLists(language);
   const modern = (word: string) => modernForm(language, word);
   const expressions = parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
