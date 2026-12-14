@@ -82,6 +82,10 @@ describe('reading a word as a verb with joined pronouns', () => {
     expect(joinedPronouns('es', 'escabullía')).toBeNull();
     expect(joinedPronouns('es', 'casa')).toBeNull();
     expect(joinedPronouns('es', 'zapatos')).toBeNull();
+    // An accent and an ending like lo or la, but no imperative before it (the fetch-ahead test asked for "capitu").
+    expect(joinedPronouns('es', 'capítulo')).toBeNull();
+    expect(joinedPronouns('es', 'película')).toBeNull();
+    expect(joinedPronouns('es', 'artículo')).toBeNull();
   });
 
   it('reads Italian infinitives, gerunds and imperatives from the starter book', () => {
