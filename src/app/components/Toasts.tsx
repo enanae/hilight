@@ -328,7 +328,7 @@ export function UnsavedLine({ class: extra = '' }: { class?: string }) {
 const KIND_OF: Record<Toast['kind'], MessageKind> = { undo: 'word', notice: 'notice', error: 'error' };
 
 /**
- * One toast as the message line: its words, the named Undo for an undo, and × on every one. Each also goes with a
+ * One toast as the message line: its words, the named Undo for an undo, Try again for an error that has one, and × on every one. Each also goes with a
  * swipe sideways, and an undo or a notice with the reader's next step (MA9). The message alone is said (by the page's
  * live region), without the names of the buttons beside it.
  */
@@ -346,10 +346,18 @@ function ToastLine({ toast }: { toast: Toast }) {
       // Several words: one action on the line, "See 4", which opens the list with an Undo on each (R21 design A).
       {...(changed
         ? { action: { label: `See ${formatCount(changed.words.length)}`, run: () => openChangedList(toast, changed) } }
-        : toast.kind === 'undo' && toast.undo && { undo: () => undo(toast) })}
+        : toast.retry
+          ? { action: { label: 'Try again', run: () => tryAgain(toast) } }
+          : toast.kind === 'undo' && toast.undo && { undo: () => undo(toast) })}
       onClose={gone}
     />
   );
+}
+
+/** An error's Try again: the line goes, and the action says how it goes this time. */
+function tryAgain(toast: Toast): void {
+  dismissToast(toast);
+  toast.retry?.();
 }
 
 /** The list of the words changed opens over the page; the line it came from goes, as it is said there in full. */

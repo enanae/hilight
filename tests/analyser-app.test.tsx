@@ -254,13 +254,20 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not download the Japanese language pack. Check your internet connection. To try again, open Settings, then Data.',
+        'Could not download the Japanese language pack. Check your internet connection.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
     // Once, when the book was opened in Japanese; not again after the failure.
     expect(reader.setLanguage).toHaveBeenCalledOnce();
     expect(analyserStates.value.ja).toEqual({ kind: 'failed' });
+
+    // Try again on the message line loads it again (launch checklist 2.6); still offline, it says so again, once.
+    const first = toasts.value[0];
+    vi.mocked(loadAnalyser).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(loadAnalyser).toHaveBeenCalledOnce());
+    await waitFor(() => expect(toasts.value.length === 1 && toasts.value[0] !== first).toBe(true));
   });
 
   it('when a file already on the device fails to start, does not ask for a connection', async () => {
@@ -272,7 +279,7 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load the Japanese language pack. Words are split more simply for now. To try again, open Settings, then Data.',
+        'Could not load the Japanese language pack. Words are split more simply for now.',
       ),
     ).toBeTruthy();
   });

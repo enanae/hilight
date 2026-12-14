@@ -16,7 +16,8 @@ vi.mock('../src/phrases/fill-in', () => ({ fillInAfterDownload: async () => 0 })
 
 const { wordLookedUp } = await import('../src/app/translation-invite');
 const { answer, putAway, waitingRequests } = await import('../src/app/requests');
-const { placedMessage } = await import('../src/app/state');
+const { placedMessage, retryInPlace } = await import('../src/app/state');
+const { TranslationDownloadError } = await import('../src/translate/files');
 
 const shown = () => waitingRequests.value.find((request) => request.id === 'translation') ?? null;
 
@@ -74,5 +75,19 @@ describe('the offer of the translation for better definitions', () => {
     expect(placedMessage.value).toMatchObject({ place: 'request', key: 'translation' });
     await wordLookedUp('nb');
     expect(shown()).toBeNull();
+  });
+
+  it('a download cut off says so at the card with Try again, which fetches it again (launch checklist 2.6)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    translate.mockRejectedValueOnce(new TranslationDownloadError('interrupted', 'cut'));
+    await wordLookedUp('nb');
+    answer(shown()!, { place: 'request', key: 'translation' });
+    await vi.waitFor(() => expect(placedMessage.value?.error).toBe(true));
+    const failed = placedMessage.value!;
+    expect(failed).toMatchObject({ place: 'request', key: 'translation', message: 'The download stopped before it finished. Try again.' });
+    expect(failed.retry).toBeTypeOf('function');
+    retryInPlace(failed);
+    await vi.waitFor(() => expect(placedMessage.value?.message).toContain('is downloaded'));
+    expect(translate).toHaveBeenCalledTimes(2);
   });
 });

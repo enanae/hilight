@@ -675,7 +675,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'chineseVariant',
-    said: 'Chinese as written in',
+    said: 'the characters Chinese is written in',
     key: CHINESE_VARIANT_KEY,
     format: 'text',
     clean: (v) => (v === 'tw' || v === 'cn' ? v : undefined),
@@ -685,7 +685,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'chineseReadings',
-    said: 'Chinese readings in',
+    said: 'how Chinese readings are written',
     key: CHINESE_READING_KEY,
     format: 'text',
     clean: (v) => (v === 'pinyin' || v === 'zhuyin' || v === 'both' ? v : undefined),

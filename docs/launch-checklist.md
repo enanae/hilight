@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 19 | 7 | 11 | 2 |
+| Musts (39) | 20 | 7 | 10 | 2 |
 
 The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and a few launch pieces (the credits review, naming the Listen voices on the privacy page, and release housekeeping).
 
@@ -37,7 +37,7 @@ The work left falls into three groups: checks on real devices (Lane D, step D3, 
 | 2.3 (D2) | A first-time reader learns the gestures on the page, one at a time, with no slideshow | Done | `first-hour:*` (the first-hour walk, PR 622) |
 | 2.4 (C2) | Help describes the gestures as they are now, and follows the reader's own tap setting | Done | `HelpModal.tsx` reads the tap setting from `gesture-scheme.ts`; checked by hand on 13 Dec |
 | 2.5 (E4) | A lost connection during a lookup says so and loses nothing | Done | `lookups:networkCutMidLookup`, `probe-life-offline:lookupWhenTheNetworkGoes` |
-| 2.6 (E4) | A lost connection during a translation download or a language pack download says so and can be tried again | Still to do: no test found | A browser test that cuts the network mid-download (Lane B, step B6, error messages) |
+| 2.6 (E4) | A lost connection during a translation download or a language pack download says so and can be tried again | Done on 14 Dec. A failed download now has Try again on its own message: the language pack's message line and the translation's card at the chapter end. Files that arrived whole are kept, so Try again fetches only the rest | `download-cut:aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt`, `download-cut:aTranslationDownloadCutOffSaysSoAtTheCardAndTryAgainDownloadsIt`, `tests/translation-on-device.test.ts` (a file cut off is never stored) |
 | 2.7 (F6) | The installed app opens, reads, marks and practises with no network | Built. Real phone left | `storage:offlineReload`, `probe-life-offline:offlineEveryPlace`; Ane's iPhone, week 2 |
 | 2.8 | No screen without a way back, and no wait without an end | Measure | Surprise probe, "Dead end" count at 0 (Lane C) |
 | 2.9 (C1) | Every sentence a reader sees is plain, normal English with no coined labels | Done, kept by a check | `tools/wording`, run against each PR that changes text (style guide 2.9, `interface-text.md`) |
