@@ -10,7 +10,7 @@ grammar: ja on että ei oli se tai hän mutta sen kuin kun ovat joka ole jos sek
 personal: hän hänen minä he meidän heidän mä me minun minua hänet meillä minulla häntä minut sinä minulle hänelle meille hänellä sä mun minusta sinun hänestä heitä teitä meitä te sinua heille sinulle meistä meidät heistä heillä teille sinut sun mulla minulta sinulla teidän häneen minäkin mua heidät minuun mulle sua teillä
 common: vuosi saada tehdä olla tulla aika hyvä uusi antaa ottaa päivä osa maa sanoa suuri käyttää komissio haluta mies artikla pitää koskea oma asia kertoa yli#opisto ihminen ensimmäinen jäsen#valtio tieto asetus mieli alkaa yhteisö nähdä toimia nainen alue prosentti mennä
 reflexive: itsensä itselleen itseään itseni itseäni itselleni minut=minä sinut=sinä meidät=me
-negation: 
+negation: ei en et emme ette eivät
 bare-infinitive: alkaa suostua osata haluta ehtiä jaksaa kannattaa koittaa pystyä päättää ryhtyä kyetä pyrkiä kieltäytyä yrittää kannustaa onnistua tahtoa kieltää uskaltaa kehottaa
 subject: minä mä me sinä hän sä te he minäkin
 conjunctions: ja että tai mutta kuin kun jos sekä sillä vaikka koska vaan eli jotta vai mikäli ku joko kunnes ett mut joskin ja/tai vaikkakin taikka

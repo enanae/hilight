@@ -53,11 +53,18 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   pt: async () => (await import('./expressions/expressions-pt.txt?raw')).default,
   de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
   nb: async () => (await import('./expressions/expressions-nb.txt?raw')).default,
+  sv: async () => (await import('./expressions/expressions-sv.txt?raw')).default,
+  da: async () => (await import('./expressions/expressions-da.txt?raw')).default,
+  nl: async () => (await import('./expressions/expressions-nl.txt?raw')).default,
+  ru: async () => (await import('./expressions/expressions-ru.txt?raw')).default,
+  pl: async () => (await import('./expressions/expressions-pl.txt?raw')).default,
+  fi: async () => (await import('./expressions/expressions-fi.txt?raw')).default,
+  tr: async () => (await import('./expressions/expressions-tr.txt?raw')).default,
 };
 
 
 /** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr', 'de']);
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr', 'de', 'sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr']);
 
 /**
  * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
@@ -70,7 +77,23 @@ const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr']);
  * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
  * found in another form of its first word ("melhor dia" is not bom dia, good morning; Portuguese news, 14 Dec).
  */
-const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u, fr: /(er|ir|re|oir)$/u, de: /(en|ern|eln|^sein|^tun)$/u };
+const INFINITIVE: Readonly<Record<string, RegExp>> = {
+  es: /[aeií]r$/u,
+  it: /r[ei]$/u,
+  pt: /([aeiu]r|^pôr)$/u,
+  fr: /(er|ir|re|oir)$/u,
+  de: /(en|ern|eln|^sein|^tun)$/u,
+  // "тем есть" is no то есть, "that is" (held-out Russian, 14 Dec).
+  ru: /(ть|ти|чь)(ся|сь)?$/u,
+};
+
+/**
+ * Whether a printed word is an expression's word as written, also where a book leaves out the dots of ё (Russian
+ * books mostly do: "все равно" is всё равно).
+ */
+function writtenAs(printed: string, word: string, language: string): boolean {
+  return printed === word || (primary(language) === 'ru' && printed === word.replaceAll('ё', 'е'));
+}
 
 /**
  * Languages whose dictionary writes a verb's expression with the verb last ("zur Verfügung stellen", "in Kauf nehmen"),
@@ -138,8 +161,14 @@ const MAX_WORDS = 6;
 const MAX_INSERTED = 2;
 /** The most words a "*" in an expression stands for: "be * om" in "ba den gamle mannen om hjelp". */
 const MAX_ANY = 3;
-/** In an expression, the reflexive in any person ("være lei seg", found in "er lei meg"), and any words. */
-const REFLEXIVE = 'seg';
+/**
+ * How each language's dictionary writes the reflexive in an expression, found in any person ("være lei seg" in "er lei
+ * meg", "sätta sig" in "satte mig", "zich vergissen" in "vergis ik me"); the other persons are the grammar list
+ * "reflexive". A language not named here matches its reflexive as printed.
+ */
+const REFLEXIVE: Readonly<Record<string, string>> = { nb: 'seg', sv: 'sig', da: 'sig', nl: 'zich', pl: 'się' };
+/** Whether an expression's word is its language's reflexive (see REFLEXIVE). */
+const isReflexive = (word: string, language: string) => REFLEXIVE[primary(language)] === word;
 const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
 const NO_OBJECT = '#';
@@ -310,7 +339,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -396,7 +425,7 @@ function startsNounPhrase(word: string, lists: GrammarLists): boolean {
 function readThroughJoined(text: string, language: string): string[] {
   return text
     .split(' ')
-    .flatMap((word) => (word === ANY || word === NO_OBJECT || word === REFLEXIVE ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
+    .flatMap((word) => (word === ANY || word === NO_OBJECT || isReflexive(word, language) ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
 }
 
 /** A hyphenated word's pieces as the page gives them: "vis-à-vis" is vis, -à, -vis (see withElided). */
@@ -466,16 +495,19 @@ export function expressionAt(
       // The reflexive is the exception: "satte sig" is sette seg in any form (Undset's Jenny, 14 Dec).
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
       const pronoun = ownWords[1];
-      if (ownWords.length === 2 && part.word !== pattern[0] && pronoun !== REFLEXIVE && grammarLists(language).has('personal', pronoun!)) continue;
+      if (ownWords.length === 2 && part.word !== pattern[0] && !isReflexive(pronoun!, language) && grammarLists(language).has('personal', pronoun!)) continue;
       // "la seg" / "late seg" before an infinitive lets oneself be done to ("lot seg ikke lure": would not be fooled):
       // the reflexive belongs to the infinitive, not to "late seg" (to idle) or legge seg (Ane's modern books, 14 Dec).
-      if (ownWords.length === 2 && pronoun === REFLEXIVE && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
+      if (ownWords.length === 2 && isReflexive(pronoun!, language) && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
       // A word met only as a form of the expression's first word, where a noun stands ("en liten trap ned" is a
       // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word !== pattern[0] && !verb && TWO_WORDS_AS_PRINTED.has(primary(language)) && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
+      if (!writtenAs(part.word, pattern[0]!, language) && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
+      // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
+      // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
+      if (part.word !== pattern[0] && lists.has('negation', pattern[0]!)) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
       // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,
