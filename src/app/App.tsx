@@ -99,8 +99,8 @@ export function App() {
       <input
         ref={fileInput}
         type="file"
-        // Kindle files and PDFs can be chosen too, so that the reader is told why they do not open (story O4).
-        accept=".epub,application/epub+zip,application/octet-stream,.pdf,application/pdf,.mobi,.azw,.azw3"
+        // PDFs, Kindle books, text files and subtitles open too: HiLight makes each into an epub on the device.
+        accept=".epub,application/epub+zip,application/octet-stream,.pdf,application/pdf,.mobi,.azw,.azw3,.txt,text/plain,.srt,.vtt,text/vtt"
         // One file only: with `multiple`, the iPhone's file chooser makes the reader tick a file and then
         // press Open, two taps where one opened the book. Several files can still arrive by a drop.
         hidden

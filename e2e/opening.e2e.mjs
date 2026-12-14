@@ -238,14 +238,8 @@ async function openFailing(ctx, viewport, file) {
 
 export async function phoneEachFailureNamesItsCause(ctx) {
   const cases = [
-    {
-      file: ctx.books.pdf,
-      heading: 'This is a PDF',
-      badge: 'PDF',
-      name: 'la-casa-del-rio.pdf',
-      what: "HiLight reads epub books only. In a PDF the lines are fixed on the page, so HiLight can't lay the text out for your screen.",
-    },
-    { file: ctx.books.kindle, heading: 'This is a Kindle book', badge: 'AZW3', name: 'La casa del rio.azw3', what: 'HiLight reads epub books only. This file is an AZW3, the Kindle format.' },
+    { file: ctx.books.scannedPdf, heading: 'This PDF has no text to read', badge: 'PDF', name: 'escaneado.pdf' },
+    { file: ctx.books.kindle, heading: 'This book is locked', badge: 'AZW3', name: 'La casa del rio.azw3', note: 'Locked by the shop' },
     { file: ctx.books.locked, heading: 'This book is locked', badge: 'EPUB', name: 'locked.epub', note: 'Locked by the shop' },
     { file: ctx.books.pictures, heading: 'This book has no text to read', badge: 'EPUB', name: 'pictures.epub', note: '5 pictures, no text' },
   ];
@@ -259,7 +253,7 @@ export async function phoneEachFailureNamesItsCause(ctx) {
 }
 
 export async function phoneFailureGoesBackToTheStartPageOrTheOpenBook(ctx) {
-  const { page } = await openFailing(ctx, {}, ctx.books.pdf);
+  const { page } = await openFailing(ctx, {}, ctx.books.scannedPdf);
   await page.clickButton('Back to Home', { within: '.open-failure' });
   await page.waitFor(() => !document.querySelector('.open-failure') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page again' });
 
@@ -270,6 +264,20 @@ export async function phoneFailureGoesBackToTheStartPageOrTheOpenBook(ctx) {
   assert.deepEqual(screen.buttons, ['Choose another file', 'Back to El reloj de la montaña']);
   await page.clickButton('Back to El reloj de la montaña', { within: '.open-failure' });
   await page.waitFor(() => !document.querySelector('.open-failure') && window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta'), { message: 'the book again' });
+}
+
+/** A PDF opens as a book (pilot, 14 Dec): its text in paragraphs, a word broken at a line's end mended, its chapters. */
+export async function phoneOpensAPdf(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.pdf]);
+  await page.waitFor(() => window.__e2e.words().some((s) => s.textContent === 'Marta'), { timeout: 20_000, message: 'the PDF open as a book' });
+  const words = await page.evaluate(() => window.__e2e.words().map((s) => s.textContent));
+  assert.ok(words.includes('tranquila'), 'tran- + quila read as one word');
+  assert.ok(!words.includes('tran'), 'no half word');
+  // The running head (the book's name) and the page numbers are not part of the text.
+  assert.equal(words.filter((w) => w === 'casa').length, 1, 'the running head left out');
 }
 
 export async function desktopFailureScreen(ctx) {

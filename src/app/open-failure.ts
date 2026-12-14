@@ -1,11 +1,12 @@
 /**
  * A file that did not open, and why (story O4): one screen in the page's place names the cause, the file, what is
- * wrong in plain words and the next step (OpenFailure.tsx). Causes: a Kindle file, a PDF, a locked book, a book of
- * pictures only, no room for another book; any other file keeps the plain "not an epub" message, in the same shape.
+ * wrong in plain words and the next step (OpenFailure.tsx). Causes: a scanned PDF, a PDF whose text can't be turned
+ * back into letters, a locked book, a book of pictures only, no room for another book; any other file keeps the plain
+ * "can't open" message, in the same shape.
  */
 import { signal } from '@preact/signals';
 
-export type FailureCause = 'kindle' | 'pdf' | 'locked' | 'pictures' | 'full' | 'other';
+export type FailureCause = 'scanned' | 'unreadable' | 'locked' | 'pictures' | 'full' | 'other';
 
 export interface OpenFailure {
   cause: FailureCause;
@@ -21,15 +22,15 @@ export const openFailure = signal<OpenFailure | null>(null);
 
 /** Placeholder text, for the writer: each cause's heading, what is wrong, and the next step. */
 export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: string) => string; next: string }> = {
-  kindle: {
-    heading: 'This is a Kindle book',
-    what: (kind) => `HiLight reads epub books only. This file is ${/^[AEIOU]/u.test(kind) ? 'an' : 'a'} ${kind}, the Kindle format.`,
-    next: 'Calibre, a free app for computers, can turn it into an epub. Many libraries also offer the same book as an epub.',
+  scanned: {
+    heading: 'This PDF has no text to read',
+    what: () => 'Its pages are pictures of text, such as scans. HiLight needs the text itself to find words.',
+    next: 'A different edition of the book, or the same book as an epub, often has real text.',
   },
-  pdf: {
-    heading: 'This is a PDF',
-    what: () => "HiLight reads epub books only. In a PDF the lines are fixed on the page, so HiLight can't lay the text out for your screen.",
-    next: 'If the same book exists as an epub, open that one.',
+  unreadable: {
+    heading: "This PDF's text can't be read",
+    what: () => "The file keeps its letters in a form that can't be turned back into text, so HiLight would only see symbols.",
+    next: 'Another copy of the book, or the same book as an epub, often works.',
   },
   locked: {
     heading: 'This book is locked',
@@ -47,9 +48,9 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     next: 'Remove a book you have finished from Recent books. Its words stay.',
   },
   other: {
-    heading: 'This is not an epub book',
-    what: () => 'That file is not an epub book. Please choose a file ending in .epub.',
-    next: 'HiLight reads epub books only. If the same book exists as an epub, open that one.',
+    heading: "HiLight can't open this file",
+    what: () => 'HiLight opens epub and PDF books, Kindle books (MOBI, AZW3) without a lock, plain text files (.txt) and subtitles (.srt, .vtt).',
+    next: 'If the same book exists as an epub, open that one.',
   },
 };
 
@@ -65,28 +66,37 @@ const KINDLE_KINDS = new Set(Object.values(KINDLE_EXTENSIONS));
 
 /**
  * The badge for a file that did not open: what the file is, which its first bytes may say over its name (a PDF named
- * ".epub" is a PDF); a locked book and a book of pictures are epubs.
+ * ".epub" is a PDF); a locked book is an epub unless its name says Kindle, and a book of pictures is an epub.
  */
 export function failureKind(name: string, cause: FailureCause): string {
   const kind = fileKind(name);
-  if (cause === 'pdf') return 'PDF';
-  if (cause === 'kindle') return KINDLE_KINDS.has(kind) ? kind : 'MOBI';
-  if (cause === 'locked' || cause === 'pictures') return 'EPUB';
+  if (cause === 'scanned' || cause === 'unreadable') return 'PDF';
+  if (cause === 'locked') return KINDLE_KINDS.has(kind) ? kind : 'EPUB';
+  if (cause === 'pictures') return 'EPUB';
   return kind;
 }
 
+/** What a file chosen as a book is. */
+export type FileKind = 'epub' | 'kindle' | 'pdf' | 'text' | 'subtitles' | 'other';
+
+const TEXT_EXTENSIONS = new Set(['txt', 'text']);
+const SUBTITLE_EXTENSIONS = new Set(['srt', 'vtt']);
+
 /**
  * What a file chosen as a book is, by its first bytes (a renamed file says what it is there) and else its name:
- * an epub (a zip archive), a Kindle file, a PDF, or something else.
+ * an epub (a zip archive), a Kindle file, a PDF, subtitles, a plain text file, or something else.
  */
-export async function fileCause(file: Blob & { name: string }): Promise<'epub' | 'kindle' | 'pdf' | 'other'> {
+export async function fileCause(file: Blob & { name: string }): Promise<FileKind> {
   const head = new Uint8Array(await file.slice(0, 68).arrayBuffer().catch(() => new ArrayBuffer(0)));
   const text = String.fromCharCode(...head);
   if (text.startsWith('%PDF')) return 'pdf';
   if (text.slice(60, 68) === 'BOOKMOBI') return 'kindle';
   if (text.startsWith('PK')) return 'epub';
+  if (/^(\ufeff|\xef\xbb\xbf)?WEBVTT/u.test(text)) return 'subtitles';
   const extension = /\.([a-z0-9]{1,5})$/iu.exec(file.name)?.[1]?.toLowerCase() ?? '';
   if (extension === 'pdf') return 'pdf';
   if (extension in KINDLE_EXTENSIONS) return 'kindle';
+  if (SUBTITLE_EXTENSIONS.has(extension)) return 'subtitles';
+  if (TEXT_EXTENSIONS.has(extension)) return 'text';
   return extension === 'epub' ? 'epub' : 'other';
 }

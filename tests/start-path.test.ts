@@ -197,9 +197,11 @@ describe('a book with no text, and several files at once', () => {
     expect(seen.opening).toEqual([]);
   });
 
-  it('names a PDF by its first bytes, even renamed, and does not try to read it', async () => {
+  it('reads a PDF by its first bytes, even renamed, and says so when it has no text', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     await openBookFile(new File(['%PDF-1.7 ...'], 'libro.epub'));
-    expect(openFailure.value).toMatchObject({ cause: 'pdf', file: { name: 'libro.epub', kind: 'PDF', size: 12 } });
+    // Not a real PDF: pdf.js cannot read it, and the page says the file can't be opened.
+    expect(openFailure.value).toMatchObject({ cause: 'other', file: { name: 'libro.epub' } });
     expect(openEpub).not.toHaveBeenCalled();
     expect(opening.value).toBeNull();
   });
@@ -225,14 +227,14 @@ describe('a book with no text, and several files at once', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await openBookFile(new File(['PK'], 'roto.epub'));
     expect(toasts.value.map((t) => t.kind)).toEqual(['error']);
-    await openBookFile(new File(['hello'], 'notes.txt'));
+    await openBookFile(new File(['hello'], 'notes.docx'));
     expect(toasts.value).toEqual([]);
     expect(openFailure.value?.cause).toBe('other');
   });
 
   it('a file chosen after a failure takes its place', async () => {
-    await openBookFile(new File(['%PDF'], 'a.pdf'));
-    expect(openFailure.value?.cause).toBe('pdf');
+    await openBookFile(new File(['hello'], 'a.docx'));
+    expect(openFailure.value?.cause).toBe('other');
     vi.mocked(openEpub).mockResolvedValue(book('Bueno'));
     await openBookFile(new File(['PK'], 'bueno.epub'));
     expect(openFailure.value).toBeNull();

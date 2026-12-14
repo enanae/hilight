@@ -23,7 +23,7 @@ const WORKER_FILE = 'sw.js';
  * not the worker itself.
  */
 export function precacheFiles(bundleFiles: string[], publicFiles: string[] = []): string[] {
-  const shell = bundleFiles.filter((name) => /\.(html|js|css|woff2)$/.test(name) && name !== WORKER_FILE);
+  const shell = bundleFiles.filter((name) => /\.(html|m?js|css|woff2)$/.test(name) && name !== WORKER_FILE);
   // Not preview.png: the picture for link previews, which the app never shows.
   const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name) && name !== 'preview.png');
   return [...new Set([...shell, ...extras])].sort();
@@ -32,11 +32,11 @@ export function precacheFiles(bundleFiles: string[], publicFiles: string[] = [])
 /**
  * Of the files kept for offline use, those only some readers need, stored by the worker when first used rather than
  * at install: other languages' analysers and word lists (Chinese, Japanese, Korean, Vietnamese), the translation
- * engine, each language's fixed expressions, the book font's Cyrillic, Greek and Vietnamese letters, and the book faces of other scripts (only the slices
+ * engine, each language's fixed expressions, the readers for PDFs and Kindle books, the book font's Cyrillic, Greek and Vietnamese letters, and the book faces of other scripts (only the slices
  * a book's characters need). A first visit on a slow line then downloads
  * about half as much in the background while the reader starts reading (felt speed, 9 Dec).
  */
-const LATER = /^assets\/(expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
+const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
 
 export function laterFiles(files: string[]): string[] {
   return files.filter((name) => LATER.test(name));
