@@ -90,6 +90,8 @@ const OUR_OWN = {
 };
 const WORD = /^[\p{Ll}\p{M}'’-]+$/u;
 /** Word classes of expressions that work as one word whatever their words: kept even without a grammar word in them. */
+/** A verb's dictionary form with its reflexive pronoun joined (as src/phrases/expressions.ts REFLEXIVE_VERB reads it). */
+const JOINED_REFLEXIVE = { es: /^.+[aeií]rse$/u, it: /^.+rsi$/u, pt: /^.+r-se$/u };
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;
@@ -164,7 +166,8 @@ for await (const line of lines) {
   if (leftOut.has(words.join(' '))) continue;
   // A compound noun, verb or adjective without a grammar word in it ("agujero negro") reads well word by word, and
   // would make the file several times larger; one with a grammar word ("dar la vuelta", "tener que") is kept.
-  if (!PHRASE_CLASSES.has(entry.pos) && !words.some((word) => grammar.has(word))) continue;
+  // A reflexive verb written with its pronoun joined ("darse cuenta", "rendersi conto") has one too: the pronoun.
+  if (!PHRASE_CLASSES.has(entry.pos) && !words.some((word) => grammar.has(word) || JOINED_REFLEXIVE[language]?.test(word))) continue;
   const definition = definitionOf(entry);
   if (definition === null && (entry.senses ?? []).some((sense) => POINTER.test(sense.glosses?.[0] ?? ''))) {
     plain.add(expression);
