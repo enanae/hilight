@@ -64,7 +64,7 @@ const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr', 'de']);
  * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
  * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
  */
-const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr', 'de']);
+const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr']);
 
 /**
  * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
@@ -310,7 +310,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1)) && anyForm && part.forms.includes(word));
+    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -482,10 +482,12 @@ export function expressionAt(
       // src/dictionary/word-types.ts): "før dere" is before you, never føre seg, though "før!" is føre's command.
       // Where it begins the sentence it may be a command, which real text seldom has: "Sett deg!" is sette seg.
       if (part.word !== pattern[0] && pronounAt === null && start > 0 && neverFormOf(part.word, pattern[0]!, language)) continue;
-      // An expression that ends in the first half of a joined word ("all'": a + l') is not read through it where an
-      // expression listed under the joined word goes on past it: "stare all'aria aperta" is to stay outdoors, never
-      // stare a (to keep on doing) with its "a" taken from all'aria aperta (14 Dec comparison). Only a joined word:
-      // "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" (you're welcome) says.
+      // An expression takes whole printed words, but for an article joined to its last ("a través del": de + el):
+      // "bragt istand" (i stand, older spelling) is no bringe i, to bring into (Markens grøde, 14 Dec).
+      if (endsInsideWord(parts, found.end, language)) continue;
+      // Nor where its last word is the first half of a joined word ("all'": a + l') under which a longer expression,
+      // with two words of its own, goes on past it ("stare all'aria aperta" is all'aria aperta, not stare a). Only a
+      // joined word: "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" says.
       const tail = found.own.at(-1)!;
       if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
@@ -532,14 +534,27 @@ function neverFormOf(spelling: string, word: string, language: string): boolean 
 function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: ReadonlyMap<string, readonly string[]>, anyForm: boolean, language: string): boolean {
   const part = parts[at]!;
   if (!part.joined) return false;
-  const texts = new Set(byFirst.get(part.joined) ?? []);
   const grammarWord = grammarWords(language);
-  for (const text of texts) {
+  for (const text of new Set(byFirst.get(part.joined) ?? [])) {
     const pattern = readThroughJoined(text, language);
     if (pattern.length > MAX_WORDS) continue;
     const found = match(pattern, parts, at, anyForm, language);
     // Two words of its own that are no grammar words: "al aire" in "frente al aire" leaves frente a as it was.
     if (found && found.end > end && found.own.filter((k) => !grammarWord(parts[k]!.word)).length >= 2) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether the part at `end` is not its printed word's last and the word goes on with a word of its own: "istand" is
+ * i stand, so "i" alone is half of it. An article joined to it is not ("del": de + el), nor is what follows an elided
+ * article, a word of its own ("dell'usufruttuario": di, l', usufruttuario; "a carico di" ends at di).
+ */
+function endsInsideWord(parts: readonly Part[], end: number, language: string): boolean {
+  const grammar = grammarWords(language);
+  for (let k = end + 1; k < parts.length && parts[k]!.from === parts[end]!.from; k++) {
+    if (grammar(parts[k]!.word)) continue;
+    return !parts[k - 1]!.word.endsWith("'");
   }
   return false;
 }
