@@ -1,5 +1,8 @@
-HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz and
-forms.nb.ordbank.txt.gz)
+HiLight word-form tables and word lists
+
+This file covers the files in this folder (forms.<lang>.txt.gz, forms.nb.*.txt.gz, paradigms.<lang>.txt.gz and
+compounds.nb.txt.gz) and the word lists built into the app's code that are named below. The licences of everything
+else HiLight is built from are listed in ../licences/README.txt.
 
 1. Wiktionary data
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
@@ -13,13 +16,13 @@ forms.nb.ordbank.txt.gz)
    lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were
    re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0.
 
-2. Norsk ordbank (Bokmal)
-   forms.nb.ordbank.txt.gz is derived from Norsk ordbank bokmal, dump of 1 February 2022, Sprakbanken,
+2. Norsk ordbank (Bokmål)
+   forms.nb.ordbank.txt.gz is derived from Norsk ordbank bokmål, dump of 1 February 2022, Språkbanken,
    Nasjonalbiblioteket (https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/).
    Licence: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
    Changes: only form-to-base-word pairs of single words were kept (from fullformsliste.txt and
    lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format.
-   The Bokmal form tables, paradigms.nb.txt.gz, are derived from the same ordbank's fullformsliste.txt (as published
+   The Bokmål form tables, paradigms.nb.txt.gz, are derived from the same ordbank's fullformsliste.txt (as published
    at https://github.com/bitjungle/nobank), under the same licence: the current forms of nouns, verbs, adjectives and
    determiners were sorted into the cells of the usual grammar-book tables, each cell keeping every spelling the
    norm allows, the most used first (the order taken from the wordfreq word list); only words with a form among the
@@ -124,3 +127,25 @@ Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, i
    About 3,000 common Norwegian words English Wiktionary has no entry for (such as "nødt", "dit" and "tvert") have
    English definitions written for HiLight from Bokmålsordboka's explanations (open data, CC BY 4.0, as above;
    tools/ordbok-words.mjs, tools/words-nb-reviewed.json, src/dictionary/glosses/glosses-nb.txt).
+
+Grammar words of Spanish (src/text/grammar/es.txt)
+   Which words are grammar words, and the commonest words, were counted in the two Spanish treebanks named above,
+   UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0), with the words of HiLight's own typed lists kept.
+   Changes: only the counts of each spelling's word classes and dictionary forms were used
+   (tools/build-grammar-words.ts). The list is shared under CC BY-SA 4.0.
+
+Vietnamese words of more than one syllable (src/text/vietnamese-words-list.ts)
+   The headwords of the Vietnamese entries of English Wiktionary (https://en.wiktionary.org; contributors are listed in
+   each entry's page history), through the Wiktextract export (https://kaikki.org/dictionary/Vietnamese/), with how
+   often each is found in the Universal Dependencies Vietnamese treebank (UD_Vietnamese-VTB,
+   https://github.com/UniversalDependencies/UD_Vietnamese-VTB, CC BY-SA 4.0). Licence: Creative Commons
+   Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Changes: only words of
+   two to four syllables, in lower case and NFC (scripts/build-vietnamese-words.mjs). The list is shared under
+   CC BY-SA 4.0.
+
+Traditional and Simplified characters (src/text/simplified-table.ts)
+   Pairs of a Traditional character and its Simplified form, from CC-CEDICT as lindera's cc-cedict dictionary ships it
+   (https://cc-cedict.org/wiki/, published by MDBG; CEDICT copyright (C) 1997, 1998 Paul Andrew Denisowski). Licence:
+   Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only single characters whose two forms differ were kept (scripts/build-simplified-table.mjs). The table is
+   shared under CC BY-SA 4.0.

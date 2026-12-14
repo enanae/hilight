@@ -3,6 +3,7 @@ import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
+import { RELEASE_NOTES_URL } from '../src/app/feedback';
 import { loadReadingPart } from '../src/app/reading-part-loader';
 import { SHORTCUTS } from '../src/app/shortcuts';
 import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts } from '../src/app/state';
@@ -276,6 +277,15 @@ describe('App', () => {
     expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);
   });
 
+  it('names the version in Help and links to its release notes (launch checklist 5.5)', async () => {
+    render(<App />);
+    fireEvent.keyDown(document.body, { key: '?' });
+    const dialog = await findDialog('Help');
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Your words' }));
+    expect(dialog.textContent).toContain(`Version ${__APP_VERSION__}`);
+    expect(within(dialog).getByRole('link', { name: 'Release notes' }).getAttribute('href')).toBe(RELEASE_NOTES_URL);
+  });
+
   it('opens the Data page from Help\'s Privacy button', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
@@ -297,6 +307,9 @@ describe('App', () => {
     expect(dialog.textContent).toContain('Services HiLight connects to');
     expect(dialog.textContent).toContain("Wikimedia's privacy policy");
     expect(dialog.textContent).toContain('GoatCounter');
+    // What goes out only when the reader asks (launch checklist 5.1): Listen's online voice and the share sheet too.
+    expect(dialog.textContent).toContain('Online voices');
+    expect(dialog.textContent).toContain('An app you choose');
   });
 
   it('shows the sample sentence in the book language on the book card without a book', async () => {

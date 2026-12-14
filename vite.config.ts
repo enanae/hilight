@@ -11,7 +11,8 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // A lazy chunk's own imports are fetched with it, not one after another (the reading app comes after the start
   // page, main.tsx). Every browser HiLight supports has modulepreload, so the 0.5 kB polyfill is left out.
-  build: { sourcemap: true, modulePreload: { polyfill: false } },
+  // license: the licences of the npm packages in the bundle, written beside the hand-kept ones (public/licences/README.txt).
+  build: { sourcemap: true, modulePreload: { polyfill: false }, license: { fileName: 'licences/packages.md' } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

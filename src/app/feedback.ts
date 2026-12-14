@@ -6,6 +6,9 @@
  */
 const REPOSITORY = 'https://github.com/enanae/hilight';
 
+/** What each version holds, in plain English (docs/release-notes.md), headed by the version in package.json. */
+export const RELEASE_NOTES_URL = `${REPOSITORY}/blob/main/docs/release-notes.md`;
+
 export const SAY_HELLO_URL = `${REPOSITORY}/discussions/new?category=say-hello`;
 
 export const REPORT_PROBLEM_URL = `${REPOSITORY}/issues/new?${new URLSearchParams({ body: `\n\n---\nHiLight ${__APP_VERSION__}` })}`;

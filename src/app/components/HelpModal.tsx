@@ -10,6 +10,8 @@ import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
+import { Icon } from './Icon';
+import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
@@ -254,7 +256,24 @@ function Credits(): JSX.Element {
         "Marker Circle" by TubbsMedia, "pencil_check_mark_2" by jakobhandersen, "Putting a pencil on paper to write" by ani_music, "Page Turn 01" by LilMati
       </li>
       <li>
-        Book font: Literata by TypeTogether, under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>
+        Norwegian fixed expressions (such as "se seg for") and what a word takes ("lengte etter noe"): from Bokmålsordboka (Språkrådet and the University of Bergen), from
+        its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </li>
+      <li>
+        Offline translation: the Bergamot translation engine and the Firefox Translations models, both by Mozilla, under the{' '}
+        <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer">Mozilla Public License 2.0</a>
+      </li>
+      <li>
+        Fonts: Literata by TypeTogether, and Eczar, Noto Sans Thai Looped, Noto Serif KR, SC and TC, Scheherazade New and Zen Old Mincho for books in other scripts, all
+        under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>
+      </li>
+      <li>
+        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera and Sudachi, each under its own open licence. The licence of everything HiLight is built
+        from:{' '}
+        <a href={`${import.meta.env.BASE_URL}licences/README.txt`} target="_blank" rel="noopener noreferrer">
+          the full list of licences
+        </a>
       </li>
     </ul>
   );
@@ -440,6 +459,14 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       </CardSection>
       <CardSection title="Sources">
         <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
+      </CardSection>
+      <CardSection title={`Version ${__APP_VERSION__}`}>
+        <div class="help-card-text help-buttons">
+          <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
+            Release notes
+            <Icon name="out" class="btn-arrow" />
+          </a>
+        </div>
       </CardSection>
     </div>
   );

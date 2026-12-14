@@ -2,13 +2,16 @@
  * Where your data goes, drawn (grey-text story GT7, study 7B): the reader's phone as an ink-outlined box ("On this
  * phone · stored here only") with what stays in it, then a dashed edge ("Services HiLight connects to"),
  * then one card per outside service by name, with what each gets: Wiktionary (or the reader's own dictionary),
- * GoatCounter, GitHub, and Google Translate in a dashed card because it gets something only when the reader asks.
+ * GoatCounter, GitHub, and in dashed cards, because they get something only when the reader asks: Google Translate, an
+ * online voice for Listen, and the app the reader picks in the phone's share sheet.
  *
  * With `controls`, the cards hold the settings that change what goes out: the dictionary choice, looking words up
  * ahead, and Count my visit. Help's colophon shows the drawing without them.
  *
  * Keep it true: every request the app makes is one of these cards (src/dictionary/wiktionary-client.ts, the custom
- * dictionary, src/app/visit-count.ts, the app's own files, the Google Translate link of translator.ts).
+ * dictionary, src/app/visit-count.ts, the app's own files, the Google Translate link of translator.ts), or goes out
+ * through the browser at the reader's request (Listen's voice, PanelHead.tsx; the share sheet, backup.ts and
+ * PhraseTranslation.tsx).
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { getDictionarySetting } from '../../../dictionary/settings';
@@ -73,7 +76,13 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         your browser downloads HiLight from here, like any website
       </Service>
       <Service direction="out" name="Google Translate" maybe>
-        only if you tap “Open in Google Translate”: the sentence then opens on Google’s website
+        only if you tap a Google Translate button: the sentence or phrase then opens on Google’s website
+      </Service>
+      <Service direction="out" name="Online voices" maybe>
+        only if you tap Listen and this {noun} has no voice for the language: the word then goes to the company that runs the online voice
+      </Service>
+      <Service direction="out" name="An app you choose" maybe>
+        only if you share a backup or a sentence from a phone or tablet: it goes to the app you pick
       </Service>
     </div>
   );

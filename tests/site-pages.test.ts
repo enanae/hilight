@@ -49,3 +49,12 @@ describe('the Help page', () => {
     for (const label of ['Space', 'Esc', '<kbd>R</kbd>', '<kbd>?</kbd>']) expect(help).toContain(label);
   });
 });
+
+describe('the Privacy page', () => {
+  // Launch checklist 5.1: every way something leaves the device is named, the ones that happen only on request too.
+  it('names every service, Listen’s online voices and the share sheet included', () => {
+    const privacy = parse('public/privacy/index.html');
+    const services = [...privacy.querySelectorAll('.service h3')].map((h) => h.firstChild?.textContent?.trim());
+    expect(services).toEqual(['Wiktionary', 'GoatCounter', 'GitHub', 'Google Translate', 'Online voices', 'An app you choose']);
+  });
+});
