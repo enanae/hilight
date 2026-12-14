@@ -17,8 +17,8 @@
  *
  *   node tools/update-probe.mjs --old /tmp/dist-old --new /tmp/dist-new [--engine webkit] [--out result.json]
  *   [--budget] fails (exit code 1) over UPDATE_BUDGET below (Chrome only).
- *   node tools/update-probe.mjs --judge run1.json run2.json run3.json: the median of runs against UPDATE_BUDGET, as the
- *   speed-budget workflow judges (three runs, each with --out).
+ *   node tools/update-probe.mjs --judge run1.json run2.json run3.json [--against same1.json same2.json same3.json]: the
+ *   median of runs against UPDATE_BUDGET, beside an update that changes no code, as the speed-budget workflow judges.
  *   [--detail] prints the scripts of each long frame; [--profile file.cpuprofile] records the first open (Chrome).
  *   [--no-names] leaves out the names to give back.
  * The two folders are vite builds (`npx vite build --outDir …`); this script serves them itself, one at a time, on the
@@ -55,19 +55,38 @@ export const median = (values) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
+/** How much more time blocked the change's first open may take than an update that changes no code, on the same machine. */
+export const UPDATE_OVER_SAME = 1000;
+
 /**
- * --judge a.json b.json c.json: the median of several runs' first open (each from --out) against UPDATE_BUDGET. One run
- * on a shared CI machine swung from 2.1 to 4.3 s blocked for the same builds (14 Dec 2026: two PRs failed, one with
- * only data changes); a slowdown the change really brings shows in every run, so it still moves the median.
+ * --judge a.json b.json c.json [--against x.json y.json z.json]: the median of several runs' first open (each from
+ * --out) against UPDATE_BUDGET. One run on a shared CI machine swung from 2.1 to 4.3 s blocked for the same builds, and
+ * a whole job on a slower machine measured 4.8-5.1 s with no change to the app at all (14 Dec 2026). So --against gives
+ * runs of an update that changes no code (the base build again, under a new service worker) on the same machine: the
+ * time blocked passes when within UPDATE_BUDGET, or when no more than UPDATE_OVER_SAME above that. The fix of 13 Dec
+ * took about 1,500 ms off it, so a slowdown that size still fails. The longest frame is always held to the budget.
  */
+const runsOf = (files) => files.map((file) => JSON.parse(readFileSync(file, 'utf8')).results['first open after the update']);
+const filesAfter = (flag) => {
+  if (!args.includes(flag)) return [];
+  const rest = args.slice(args.indexOf(flag) + 1);
+  const end = rest.findIndex((a) => a.startsWith('--'));
+  return end === -1 ? rest : rest.slice(0, end);
+};
 if (args.includes('--judge')) {
-  const runs = args.slice(args.indexOf('--judge') + 1).filter((a) => !a.startsWith('--')).map((file) => JSON.parse(readFileSync(file, 'utf8')).results['first open after the update']);
+  const runs = runsOf(filesAfter('--judge'));
+  const same = runsOf(filesAfter('--against'));
   if (runs.length === 0) throw new Error('Give --judge the result files of the runs (--out).');
-  runs.forEach((r, i) => console.log(`  run ${i + 1}: longest frame ${String(r.frame).padStart(5)} ms, blocked ${String(r.blocked).padStart(5)} ms`));
+  const show = (label, list) => list.forEach((r, i) => console.log(`  ${label} ${i + 1}: longest frame ${String(r.frame).padStart(5)} ms, blocked ${String(r.blocked).padStart(5)} ms`));
+  show('no code changed, run', same);
+  show('this change, run', runs);
   const frame = median(runs.map((r) => r.frame));
   const blocked = median(runs.map((r) => r.blocked));
-  const bad = frame > UPDATE_BUDGET.frame || blocked > UPDATE_BUDGET.blocked;
-  console.log(`  ${bad ? 'OVER' : 'ok  '} first open after the update, median of ${runs.length}: longest frame ${frame} ms, blocked ${blocked} ms   (budget ${UPDATE_BUDGET.frame} / ${UPDATE_BUDGET.blocked})`);
+  const sameBlocked = same.length > 0 ? median(same.map((r) => r.blocked)) : null;
+  const allowed = sameBlocked === null ? UPDATE_BUDGET.blocked : Math.max(UPDATE_BUDGET.blocked, sameBlocked + UPDATE_OVER_SAME);
+  const bad = frame > UPDATE_BUDGET.frame || blocked > allowed;
+  const against = sameBlocked === null ? '' : `; with no code changed ${sameBlocked} ms, so up to ${allowed} ms here`;
+  console.log(`  ${bad ? 'OVER' : 'ok  '} first open after the update, median of ${runs.length}: longest frame ${frame} ms (budget ${UPDATE_BUDGET.frame}), blocked ${blocked} ms (budget ${UPDATE_BUDGET.blocked}${against})`);
   process.exit(bad ? 1 : 0);
 }
 if (!oldDir || !newDir) throw new Error('Give --old and --new: two vite build folders.');
