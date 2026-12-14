@@ -71,7 +71,7 @@ afterEach(cleanup);
 describe('App', () => {
   it('shows the upload area while no book is open', () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('button', { name: 'Open an epub' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open a book' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeTruthy();
     // The language is chosen when a book opens: no selector before one is open.
     expect(container.querySelector('.app-header select')).toBeNull();

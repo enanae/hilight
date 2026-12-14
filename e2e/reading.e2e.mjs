@@ -67,8 +67,8 @@ export async function uploadScreenThenBook(ctx) {
   await page.goto(ctx.appUrl);
   const upload = await page.waitFor(() => {
     const area = document.querySelector('#upload-area');
-    return area && !area.classList.contains('hidden') && window.__e2e.button('Open an epub') !== null;
-  }, { message: 'the upload screen with its "Open an epub" button' });
+    return area && !area.classList.contains('hidden') && window.__e2e.button('Open a book') !== null;
+  }, { message: 'the upload screen with its "Open a book" button' });
   assert.ok(upload);
   // The bottom bar shows how much is known only when turned on (story PG1).
   await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));

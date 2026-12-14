@@ -72,7 +72,7 @@ export function App() {
     };
   }, []);
 
-  /** One file chooser for the start screen and the shelf's "Open an epub". */
+  /** One file chooser for the start screen and the shelf's "Open a book". */
   const chooseBook = () => fileInput.current?.click();
 
   function onFileChosen(event: Event): void {

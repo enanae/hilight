@@ -495,7 +495,7 @@ const SCENES = [
     keys: ['upload'],
     async run(page, ctx) {
       await page.goto(ctx.appUrl);
-      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub'), { message: 'the upload screen' });
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open a book'), { message: 'the upload screen' });
       await ctx.capture('upload');
     },
   },
