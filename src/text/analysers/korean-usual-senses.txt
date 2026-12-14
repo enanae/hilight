@@ -1,6 +1,9 @@
 # The usual sense of Korean words spelled like another: word, class, hanja, English. From the Korean Learners' Dictionary
 # (한국어기초사전, krdict.korean.go.kr, CC BY-SA 2.0 KR): the entry a learner meets first. Built by tools/build-korean-usual-senses.mjs.
+ㅁ	Noun		m
 ㅅ	Noun		s
+ㅋ	Noun		k
+ㅗ	Noun		o
 가	Noun		edge; verge
 가가호호	Adverb	家家戶戶	from door to door
 가가호호	Noun	家家戶戶	every house
@@ -33,10 +36,13 @@
 가마	Noun		iron pot; kiln; hair whorl
 가만	Adverb		quietly; motionlessly
 가만	Interjection		wait; hold on
+가만있다	Verb		to keep quiet; to remain still
+가물가물	Adverb		flickeringly; blinkingly
 가물가물하다	Adjective		flickering; blinking
 가물가물하다	Verb		to flicker; to blink
 가변적	Determiner	可變的	changeable; changing; variable
 가변적	Noun	可變的	being variable
+가봉	Noun		Gabon
 가부장적	Determiner	家父長的	patriarchal
 가부장적	Noun	家父長的	patriarchy; being patriarchal
 가불	Noun	假拂	advance payment
@@ -55,6 +61,7 @@
 가시적	Noun	可視的	being visible
 가식적	Determiner	假飾的	fabricating; fake
 가식적	Noun	假飾的	fabrication; fake
+가야	Noun		Gaya
 가열하다	Adjective		vigorous; passionate
 가열하다	Verb		to heat
 가요	Noun	歌謠	Korean popular song
@@ -75,6 +82,7 @@
 가지	Noun		branch; sprig; bough; twig
 가지가지	Noun		variety
 가창	Noun	歌唱	singing
+가톨릭	Noun		Catholic
 가판	Noun		putting printing plates in order; street peddling
 가하다	Adjective		right; good
 가하다	Verb		to apply; to exert
@@ -109,6 +117,7 @@
 간접적	Noun	間接的	being indirect
 간주	Noun	看做	regard; consideration; count
 간지	Noun		sexagenary cycle; leaflet
+간지럽다	Adjective		feel ticklish
 간질간질하다	Adjective		itchy
 간질간질하다	Verb		to itch; be tickling
 간하다	Verb		to season; to expostulate
@@ -199,12 +208,14 @@
 개괄적	Noun	槪括的	summary
 개국	Bound	個國	country; nation
 개국하다	Verb		to found; to open
+개굴개굴	Adverb		croak
 개념적	Determiner	槪念的	conceptual; notional
 개념적	Noun	槪念的	being conceptual
 개다	Verb		to clear up; to fold up
 개략적	Determiner	槪略的	rough description; broad overview
 개략적	Noun	槪略的	rough outline
 개량	Noun	改良	improvement
+개마고원	Noun	蓋馬高原	Gaemagowon Plateau
 개명	Noun		rename; civilization
 개명하다	Verb		to rename; to enlighten
 개발	Noun	開發	development; exploitation
@@ -238,6 +249,7 @@
 개조하다	Verb		to remodel; to renovate
 개창	Noun	開創	establishment; foundation
 개창하다	Verb		to re-establish; to found anew
+개천	Noun		brook; creek
 개표	Noun	開票	ballot counting
 개표소	Noun		ticket booth; ballot counting place
 개표하다	Verb		to verify ticket; to count ballot
@@ -291,6 +303,7 @@
 건	Noun	件	case; matter
 건건이	Adverb		with everything; in every single thing
 건건이	Noun		unsavory side dish
+건배	Noun	乾杯	toast
 건설적	Determiner	建設的	constructive
 건설적	Noun	建設的	being constructive
 건성	Noun		half-heartedness
@@ -324,6 +337,7 @@
 것	Bound		something
 게	Noun		crab
 게	Pronoun		there
+게다	Adverb		additionally
 게양	Noun	揭揚	hoist
 게이트	Noun		gate
 겨	Noun		bran; hulls; husks
@@ -366,6 +380,7 @@
 경감	Noun		alleviation; senior inspector
 경계	Noun	境界	boundary; border
 경기	Noun	競技	game; match
+경기도	Noun	京畿道	Gyeonggi-do Province
 경도	Noun		longitude; devoting oneself
 경례	Interjection	敬禮	attention
 경례	Noun	敬禮	salutation; salute; bow
@@ -373,9 +388,14 @@
 경멸적	Determiner	輕蔑的	being contemptuous; being scornful
 경멸적	Noun	輕蔑的	contemptuousness; scornfulness
 경보	Noun	警報	alarm; warning
+경복궁	Noun	景福宮	Gyeongbokgung Palace
 경비	Noun	經費	expense; expenditure; cost
 경비선	Noun		look-out ship; security cordon
 경사	Noun	傾斜	inclination; slant; slope
+경상남도	Noun	慶尙南道	Gyeongsangnam-do Province
+경상도	Noun	慶尙道	Gyeongsang-do Province
+경상북도	Noun	慶尙北道	Gyeongsangbuk-do Province
+경신	Noun	更新	renewal; update
 경영	Noun	經營	management; business administration
 경위	Noun	經緯	details; exact account
 경유	Noun	經由	going via; stopover
@@ -389,7 +409,9 @@
 경제적	Determiner	經濟的	economic
 경제적	Noun	經濟的	being economic
 경주	Noun	競走	race
+경진	Noun	競進	competitive exhibition; exposition
 경질	Noun		change; replacement
+경칩	Noun	驚蟄	gyeongchip
 경험적	Determiner	經驗的	empirical; experiential
 경험적	Noun	經驗的	being empirical; being experiential
 경황	Noun		composure; state of things
@@ -401,6 +423,7 @@
 계량적	Noun	計量的	counting; measuring
 계몽적	Determiner	啓蒙的	enlightening; educating
 계몽적	Noun	啓蒙的	enlightening; educating
+계몽주의	Noun	啓蒙主義	enlightenment; illuminism
 계산적	Determiner	計算的	computational; calculating
 계산적	Noun	計算的	being calculative; being computational
 계속	Adverb	繼續	continuously; successively
@@ -422,6 +445,7 @@
 고개	Noun		head
 고고학적	Determiner	考古學的	archaeological
 고고학적	Noun	考古學的	being archeological
+고구려	Noun	高句麗	Goguryeo
 고금	Noun	古今	past and present time
 고기	Noun		meat
 고기	Pronoun		there
@@ -497,6 +521,7 @@
 고정적	Noun	固定的	being fixed; being regular
 고정하다	Verb		to calm down; to fix
 고조	Noun	高調	raising one's voice; being high-pitched; being high-toned
+고조선	Noun	古朝鮮	Gojoseon
 고지	Noun		notice; goal
 고질적	Determiner	痼疾的	chronic
 고질적	Noun	痼疾的	being chronic
@@ -521,9 +546,11 @@
 골자	Noun	骨子	point
 곯다	Verb		to rot; to go bad
 곰	Noun		bear
+곰지락곰지락	Adverb		sluggishly; tardily
 곰탕	Noun		gomtang
 곱다	Adjective		beautiful
 곱다	Verb		be crooked; be hunched; be curved
+곳곳	Noun		here and there
 공	Noun		ball
 공간적	Determiner	空間的	spatial
 공간적	Noun	空間的	being spatial
@@ -620,6 +647,7 @@
 과장적	Determiner	誇張的	exaggerative
 과장적	Noun	誇張的	being exaggerative
 과정	Noun	過程	process
+과테말라	Noun		Guatemala
 과하다	Adjective		excessive
 과하다	Verb		to impose; to levy
 과학적	Determiner	科學的	scientific
@@ -653,16 +681,19 @@
 관조적	Noun	觀照的	being contemplative
 광	Noun		storage; shine
 광명	Noun	光明	being light and bright
+광복절	Noun	光復節	Gwangbokjeol
 광신적	Determiner	狂信的	fanatical
 광신적	Noun	狂信的	being fanatical
 광적	Determiner	狂的	mad; insane; frantic
 광적	Noun	狂的	mad; insane; frantic; wild
 광주	Noun	光州	Gwangju
 광폭	Noun	廣幅	broad width
+광화문	Noun	光化門	Gwanghwamun Gate
 괘	Noun	卦	trigram from the Book of Changes
 괭이	Noun		hoe
 괴기	Noun	怪奇	mystery
 괴다	Verb		to gather; to prop up
+괴발개발	Noun		scrawl
 괴수	Noun		monster; ringleader
 교감	Noun	交感	unspoken connection
 교구	Noun		teaching aid; parish
@@ -711,7 +742,9 @@
 구비	Noun	具備	being equipped
 구상	Noun	構想	plan
 구상화	Noun		reification; figurative painting
+구석구석	Noun		everywhere
 구성	Noun	構成	formation; organization
+구세군	Noun	救世軍	Salvation Army
 구속	Noun	拘束	restriction; restraint
 구수하다	Adjective		earthy-smelling; earthy-tasting
 구술	Noun	口述	oral statement
@@ -726,6 +759,7 @@
 구십	Numeral	九十	ninety
 구애	Noun	拘礙	trouble; obstruction; hindrance
 구애하다	Verb		to court; to hinder
+구약	Noun	舊約	Old Testament
 구이	Noun		grilled meat or fish
 구인	Noun	求人	recruiting; head hunting; help-wanted
 구장	Noun	球場	ball park; ball ground
@@ -769,6 +803,7 @@
 군	Pronoun	君	gun
 군내	Noun		stale smell; inside a district
 군데	Bound		place; spot
+군데	Noun		place; spot
 군데군데	Adverb		in places; sporadically
 군데군데	Noun		here and there
 군무	Noun	群舞	group dance
@@ -790,6 +825,7 @@
 굴욕적	Noun	屈辱的	humiliation
 굴종적	Determiner	屈從的	submissive
 굴종적	Noun	屈從的	being submissive
+굼실굼실	Adverb		wrigglingly
 굽다	Verb		to bake; to roast; to grill
 굽이굽이	Adverb		windingly; meanderingly
 굽이굽이	Noun		ins and outs
@@ -825,6 +861,7 @@
 균형적	Noun	均衡的	being balanced
 그	Determiner		that
 그	Interjection		uh; um; er; erm
+그곳	Pronoun		there
 그까짓	Determiner		such
 그깟	Determiner		such
 그끄저께	Adverb		three days ago
@@ -836,8 +873,11 @@
 그네	Noun		swing
 그네	Pronoun		them
 그녀	Pronoun		she; her
+그늘지다	Verb		be shady; be shaded
+그다음	Noun		next; following
 그대로	Adverb		as it is; as it stands
 그대로	Noun		itself
+그동안	Noun		meantime; meanwhile
 그따위	Determiner		like that
 그따위	Pronoun		geuttawi
 그딴	Determiner		like that
@@ -854,6 +894,7 @@
 그렁그렁	Adverb		to the brim; wheezing
 그렁그렁하다	Adjective		brimful
 그렁그렁하다	Verb		to wheeze
+그렇지	Interjection		of course; that's right
 그루	Noun		stump; stock
 그르다	Adjective		wrong; incorrect
 그르다	Verb		to go wrong; be spoiled; be ruined
@@ -869,8 +910,10 @@
 그만큼	Noun		that much
 그만하다	Adjective		so; as such; like that
 그만하다	Verb		to quit; to stop
+그분	Pronoun		geubun
 그슬리다	Verb		be singed; to singe
 그을리다	Verb		be sunburn; to sunburn
+그이	Pronoun		(formal, slightly addressee-raising) The person.
 그저께	Adverb		the day before yesterday
 그저께	Noun		the day before yesterday
 그제	Adverb		the day before yesterday
@@ -881,6 +924,7 @@
 극단	Noun		extreme; theatrical company
 극단적	Determiner	極端的	extreme; radical
 극단적	Noun	極端的	being extreme
+극동	Noun	極東	far east
 극소	Noun		extremely small; minimum
 극소화	Noun		minimization
 극소화되다	Verb		be minimized
@@ -893,6 +937,7 @@
 근간	Noun	根幹	root and stem
 근대적	Determiner	近代的	modern
 근대적	Noun	近代的	being modern
+근동	Noun	近東	Near East
 근본적	Determiner	根本的	fundamental
 근본적	Noun	根本的	being fundamental; being basic
 근사하다	Adjective		similar; close
@@ -900,7 +945,9 @@
 근시안적	Noun	近視眼的	being shortsighted; being nearsighted
 근질근질하다	Adjective		itchy
 금	Noun		Friday; gold
+금강산	Noun	金剛山	Geumgangsan Mountain
 금색	Noun	金色	golden color
+금성	Noun	金星	Venus
 금세	Adverb		immediately; soon
 금수	Noun	禽獸	birds and beasts
 금실	Noun		gold thread; marital relationship
@@ -989,6 +1036,7 @@
 기체	Noun	氣體	gas
 기초적	Determiner	基礎的	basic; elementary
 기초적	Noun	基礎的	basic; elementary
+기축	Noun	機軸	axis
 기층	Noun		atmospheric layer; foundation
 기타	Noun		guitar
 기품	Noun	氣品	elegance; gracefulness
@@ -1016,15 +1064,23 @@
 깊이	Adverb		deeply; deep
 깊이	Noun		depth
 까다	Verb		to peel; to hull; to shell; to husk
+까물까물	Adverb		glimmeringly; shimmeringly
 까물까물하다	Adjective		glimmering; shimmering
 까물까물하다	Verb		to flicker; to blink; to glimmer; to shimmer
 까짓	Determiner		trifling
 까짓	Interjection		no problem; piece of cake
 까짓것	Interjection		no problem; piece of cake
 까짓것	Noun		such a trivial thing
+깍깍	Adverb		caw
 깍지	Noun		empty pod; clasping
 깔깔하다	Adjective		rough; coarse
 깔깔하다	Verb		to guffaw
+깜박	Adverb		with a flash
+깜박깜박	Adverb		with repeated flashes
+깜빡	Adverb		with a flash
+깜빡깜빡	Adverb		with repeated flashes
+깜작	Adverb		with a blink
+깜작깜작	Adverb		with repeated blinks
 깜짝	Adverb		with a startle
 깜짝깜짝	Adverb		with repeated startles; with repeated blinks
 깜짝깜짝하다	Verb		be startled repeatedly; to blink
@@ -1034,11 +1090,17 @@
 꺼지다	Verb		to go out; be extinguished
 껄껄하다	Adjective		rough
 껄껄하다	Verb		to guffaw; to roar with laughter
+껌벅	Adverb		with a flash
+껌벅껌벅	Adverb		with repeated flashes
 꼬깃꼬깃하다	Adjective		crumpled
 꼬깃꼬깃하다	Verb		to crumple; to wrinkle
 꼬꼬	Adverb		cackle
 꼬꼬	Noun		chicken
+꼬꼬댁	Adverb		cackle
+꼬르륵	Adverb		growl; rumble
+꼬물꼬물	Adverb		squirmingly
 꼬박	Adverb		whole; full
+꼬박꼬박	Adverb		regularly; faithfully
 꼬빡	Adverb		whole; with a quick bow of one's head
 꼬이다	Verb		to go wrong; to get messed up
 꼬치	Noun		skewer
@@ -1046,26 +1108,43 @@
 꼭꼭	Adverb		firmly; tightly
 꼭지	Noun		top; knob
 꼴	Noun		shape; look; sight
+꼼지락꼼지락	Adverb		with slow and slight moves
+꼼짝	Adverb		with a slight move
+꼼틀꼼틀	Adverb		wrigglingly; squirmingly
 꼽다	Verb		to count
 꽁하다	Adjective		narrow-minded; moody
 꽁하다	Verb		to hold a grudge; be angry
 꽃술	Noun		tassel; stamen and pistil
+꽉	Adverb		firmly; strongly; tight
 꽝	Adverb		bang
 꽝	Noun		losing lot; nothing; blank
 꾀다	Verb		be infested with; to allure
 꾸깃꾸깃하다	Adjective		crumpled; wrinkled
 꾸깃꾸깃하다	Verb		to crumple; to wrinkle
 꾸다	Verb		to dream
+꾸르륵	Adverb		growl; rumble
+꾸르륵꾸르륵	Adverb		growl; rumble
 꾸물꾸물	Adverb		with slow moves
+꾸벅	Adverb		with a nod
 꾸벅꾸벅	Adverb		with repeated nods
+꿀꺽	Adverb		gulp; at a gulp
+꿀꿀	Adverb		oink
 꿀꿀하다	Verb		to grunt; to oink
 꿀떡	Adverb		gulp; at a gulp
 꿀떡	Noun		kkultteok
 꿇리다	Verb		be made to kneel down; to make somebody kneel down
+꿈지럭꿈지럭	Adverb		sluggishly
+꿈쩍	Adverb		with a big move
+꿈틀	Adverb		with a wriggle; wrigglingly
+꿈틀꿈틀	Adverb		with wriggles; wrigglingly
 꿍하다	Adjective		sullen
 꿍하다	Verb		be sullen; be sulky
 꿩	Noun		pheasant
 뀌다	Verb		to fart
+끄덕끄덕	Adverb		with repeated nods
+끔벅끔벅	Adverb		with repeated flashes
+끙	Adverb		groan
+끙끙	Adverb		groans
 끼	Noun		meal
 끼다	Verb		to stick in; to fasten
 끼적거리다	Verb		to scribble; to pick at
@@ -1089,12 +1168,14 @@
 나비	Noun		butterfly
 나사	Noun	螺絲	screw
 나선	Noun	螺旋	spiral; helix
+나이지리아	Noun		Nigeria
 나이트	Noun		nightclub
 나잇살	Noun		mature age; fat from old age
 낙	Noun	樂	joy; pleasure; delight
 낙관	Noun	樂觀	optimism
 낙관적	Determiner	樂觀的	optimistic
 낙관적	Noun	樂觀的	being positive
+낙동강	Noun	洛東江	Nakdonggang River
 낙서	Noun	落書	scribbling; doodling; graffiti
 낙수	Noun	落水	raindrops; eavesdrip
 낙제	Noun	落第	failing; flunk
@@ -1114,16 +1195,25 @@
 날리다	Verb		to fly
 남	Noun		others; another person
 남극	Noun	南極	the South Pole; South Pole region; Antarctica
+남극해	Noun	南極海	the Antarctic Ocean
+남미	Noun	南美	South America
+남반구	Noun	南半球	southern hemisphere
+남북	Noun	南北	north and south
+남북한	Noun	南北韓	South and North Korea; the Korean peninsula
+남산	Noun	南山	Namsan Mountain
 남색	Noun	藍色	deep blue
 남성적	Determiner	男性的	masculine; manly
 남성적	Noun	男性的	masculine; manliness
+남아메리카	Noun		South America
 남포	Noun		lamp
+남한	Noun	南韓	South Korea
 남해	Noun	南海	southern sea of Korea
 납작하다	Adjective		flat
 낫다	Adjective		better
 낫다	Verb		to recover; to get well
 낭만적	Determiner	浪漫的	romantic
 낭만적	Noun	浪漫的	being romantic
+낯간지럽다	Adjective		ashamed; shameful
 내	Adverb		throughout
 내	Noun		creek; smell
 내	Pronoun		I
@@ -1165,8 +1255,10 @@
 냉대	Noun	冷帶	subpolar zone
 냉소적	Determiner	冷笑的	cynical; sardonic
 냉소적	Noun	冷笑的	being cynical; being sarcastic
+냉전	Noun	冷戰	cold war
 냉정하다	Adjective		cold; callous; indifferent
 냉정히	Adverb		coldly; calmly
+냠냠	Adverb		yum-yum
 너	Determiner		four
 너덜너덜하다	Adjective		tattered; ragged
 너덜너덜하다	Verb		to dangle in tatters
@@ -1185,6 +1277,8 @@
 네다섯	Numeral		about four or five
 네댓	Determiner		four or five
 네댓	Numeral		about four or five
+네덜란드	Noun		the Netherlands; the Kingdom of the Netherlands
+네팔	Noun		Nepal
 넷째	Determiner		fourth
 넷째	Noun		fourth
 넷째	Numeral		fourth
@@ -1195,6 +1289,7 @@
 노도	Noun	怒濤	angry waves; turbulent waves
 노력	Noun	努力	effort; endeavor; hard work
 노령	Noun	老齡	old age
+노르웨이	Noun		the Kingdom of Norway
 노름	Noun		gambling
 노리다	Adjective		having an unpleasant meat odor
 노리다	Verb		to glare; to look sharply
@@ -1251,6 +1346,7 @@
 눈싸움	Noun		snowball fight
 눌리다	Verb		be pressed down
 뉘다	Verb		to lay; to make someone urinate
+뉴질랜드	Noun		New Zealand
 느글느글하다	Adjective		feeling sick; feeling nausea
 느글느글하다	Verb		to nauseate; to feel sick; to feel nausea
 느끼다	Verb		to feel
@@ -1270,6 +1366,7 @@
 다년간	Adverb	多年間	for many years
 다년간	Noun	多年間	for years
 다다음	Determiner		after next
+다다익선	Noun	多多益善	the more, the better
 다락	Noun		attic; garret; loft
 다래	Noun		Siberian gooseberry
 다른	Determiner		different; other
@@ -1301,6 +1398,7 @@
 단결	Noun	團結	solidarity; unity; union
 단계적	Determiner	段階的	phased
 단계적	Noun	段階的	being in stages
+단군	Noun	檀君	Dangun
 단기	Noun	短期	short period
 단기적	Determiner	短期的	short-term
 단기적	Noun	短期的	short term
@@ -1373,6 +1471,7 @@
 대가리	Noun		head
 대강	Adverb	大綱	roughly
 대강	Noun	大綱	outline; summary; general features
+대강대강	Noun	大綱大綱	being rough; being broad
 대개	Adverb	大槪	generally; usually
 대개	Noun	大槪	most; majority
 대거	Adverb	大擧	in a group; in great numbers
@@ -1381,6 +1480,8 @@
 대결	Noun	對決	contest; confrontation
 대계	Noun		series; grand plan
 대공	Noun	對空	being antiaircraft
+대공황	Noun	大恐慌	global depression
+대관령	Noun	大關嶺	Daegwallyeong Pass
 대구	Noun	大邱	Daegu
 대군	Noun		royal prince; big army
 대금	Noun	代金	price; money; payment
@@ -1397,6 +1498,7 @@
 대대적	Determiner	大大的	big; extensive; large-scale
 대대적	Noun	大大的	big; extensive; large-scale
 대도	Noun		big-time thief; great principle
+대동강	Noun	大同江	Daedonggang River
 대두	Noun	擡頭	emergence; rise; coming to the fore
 대략	Adverb	大略	roughly; approximately
 대략	Noun	大略	outline; summary
@@ -1410,10 +1512,12 @@
 대립	Noun	對立	opposition; confrontation; conflict
 대립적	Determiner	對立的	confrontational; opposing
 대립적	Noun	對立的	confrontational; opposing
+대만	Noun	臺灣	Taiwan
 대망	Noun		being hoped-for; anticipation; ambition
 대미	Noun		end; being associated the United States
 대박	Noun		great success
 대변	Noun	大便	feces; excrements; stools
+대보름	Noun		Daeboreum
 대부	Noun		billionaire; godfather; loan
 대부분	Adverb	大部分	mostly; largely
 대부분	Noun	大部分	most; bulk; majority
@@ -1421,6 +1525,7 @@
 대비하다	Verb		to contrast; to prepare
 대사	Noun		ambassador; line
 대상	Noun	對象	target; subject
+대서양	Noun	大西洋	Atlantic Ocean
 대선	Noun	大選	presidential election
 대수	Noun		big deal; number
 대신	Noun	代身	substitute
@@ -1474,6 +1579,7 @@
 대피	Noun	待避	taking shelter
 대학	Noun	大學	university; college
 대한	Noun	大寒	daehan
+대한민국	Noun	大韓民國	Republic of Korea
 대형	Noun	大型	large size; being large
 댁	Noun	宅	one's family
 댁	Pronoun	宅	you
@@ -1491,7 +1597,10 @@
 덜컹	Adverb		with a thud; with a bump
 덜컹거리다	Verb		be shocked; to rattle
 덜컹대다	Verb		be shocked; to rattle
+덥석	Adverb		quickly; suddenly
 덧	Noun		infection of a wound; aggravation of a wound
+덴마크	Noun		Denmark
+덴마크어	Noun		Danish
 도	Bound	度	degree
 도	Noun	道	do
 도강	Noun	盜講	auditing
@@ -1538,12 +1647,14 @@
 독	Noun	毒	poison
 독단적	Determiner	獨斷的	arbitrary; dogmatic; acting on one's own judgment or beliefs
 독단적	Noun	獨斷的	being high-handed
+독도	Noun	獨島	Dokdo Island
 독립적	Determiner	獨立的	independent
 독립적	Noun	獨立的	being independent
 독보적	Determiner	獨步的	unrivaled; unequaled
 독보적	Noun	獨步的	unrivaled; unequaled
 독선적	Determiner	獨善的	egomanic
 독선적	Noun	獨善的	self-righteousness
+독일	Noun	獨逸	Germany
 독자	Noun	讀者	reader
 독자적	Determiner	獨自的	independent; personal
 독자적	Noun	獨自的	individuality
@@ -1557,6 +1668,8 @@
 돈	Noun		money
 돋다	Verb		to rise
 돌	Noun		stone
+돌격대	Noun	突擊隊	storm troops
+돌돌	Adverb		with a whirl
 돌리다	Verb		to turn; to spin
 돌발적	Determiner	突發的	accidental; unexpected
 돌발적	Noun	突發的	accidentally; unexpectedly
@@ -1568,11 +1681,16 @@
 동강	Noun		stub; piece
 동경	Noun	憧憬	longing
 동계	Noun	冬季	winter season
+동구권	Noun	東歐圈	Eastern European bloc
 동궁	Noun	東宮	crown prince
 동글다	Adjective		round; circular
 동글다	Verb		be round
+동글동글	Adverb		in a round shape; roundly
 동기	Noun		same period; motive
+동남아	Noun	東南亞	Southeast Asia
+동남아시아	Noun		Southeast Asia
 동동	Adverb		stompingly
+동떨어지다	Adjective		far apart; remote
 동무	Noun		friend
 동문	Noun	同門	alumni
 동물적	Determiner	動物的	animal; brutal
@@ -1587,6 +1705,7 @@
 동시	Noun	同時	simultaneousness; concurrence
 동심	Noun	童心	thinking like a child
 동안	Noun		while
+동양	Noun	東洋	Orient
 동양적	Determiner	東洋的	oriental
 동양적	Noun	東洋的	being oriental
 동요	Noun	童謠	children's song
@@ -1611,11 +1730,13 @@
 되다	Adjective		thick; hard-boiled
 되다	Verb		to become
 두	Determiner		two
+두근두근	Adverb		throbbingly; in a palpitating manner
 두드러지다	Adjective		bulgy
 두드러지다	Verb		to stick out; to protrude; be embossed
 두루마리	Noun		roll
 두르르	Adverb		into a roll; with a rumble
 두름	Noun		dureum
+두만강	Noun	豆滿江	Dumangang River
 두상	Noun		head; bust
 두서너	Determiner		a few; several
 두세	Determiner		a couple of
@@ -1632,11 +1753,15 @@
 둥둥	Adverb		slowly; aimlessly
 뒤지다	Verb		to fall behind; to go through
 뒤쳐지다	Verb		to turn inside out
+뒹굴뒹굴	Adverb		in the manner of rolling about
+드르렁	Adverb		loudly
+드르렁드르렁	Adverb		loudly
 드릴	Noun		drill
 듣다	Verb		to hear
 들	Noun		field; plain
 들다	Verb		to come in; to hold
 들리다	Verb		be heard; be audible
+들볶다	Verb		to pester; to hassle
 들썩하다	Adjective		turned up; lifted up
 들썩하다	Verb		to move up
 들이대다	Verb		to thrust before; to put close to
@@ -1646,12 +1771,15 @@
 등	Bound	等	et cetera
 등	Noun		back
 등골	Noun		spine; backbone
+등등	Noun	等等	et cetera
 등분	Noun	等分	division
 등지	Bound	等地	et cetera
 등판	Noun		back; going up to the mound
 따끔따끔하다	Adjective		smarting
 따끔따끔하다	Verb		to smart
 따르다	Verb		to follow; to pour
+따르릉	Adverb		ting-a-ling
+따먹다	Verb		to win
 따위	Bound		et cetera
 딱	Adverb		broad
 딱딱	Adverb		with snaps; one after another; broad
@@ -1670,6 +1798,7 @@
 때다	Verb		to burn
 땜	Noun		patching; soldering
 땡	Noun		pair
+땡땡	Adverb		clang-clang
 떠들다	Verb		to clamor; to make a noise
 떠들썩하다	Adjective		boisterous; uproarious
 떠들썩하다	Verb		to clamor; to make noise
@@ -1680,12 +1809,15 @@
 떨치다	Verb		to become well known; to shake off
 떫다	Adjective		astringent; puckery
 떼	Noun		group; aggregation
+또다시	Adverb		over again
 또르르	Adverb		into a roll; rolling
 또박또박	Adverb		neatly; with clear footsteps
 또박또박하다	Adjective		exact; accurate
 또박또박하다	Verb		to make clear footsteps
 똑	Adverb		certainly; surely; exactly
+똑똑	Adverb		drop by drop
 똥	Noun		feces; excrement
+뚜	Adverb		hoot; toot
 뚜르르	Adverb		rolling up; rolling
 뚝	Adverb		all of a sudden; abruptly
 뚝딱뚝딱	Adverb		pounding; easily
@@ -1702,14 +1834,21 @@
 띄우다	Verb		to fly; to let fly; to launch
 띠	Noun		belt; tti
 라	Noun		la
+라오스	Noun		Laos
 란	Noun	欄	section; part
 램프	Noun		lamp
 량	Noun	量	amount
+러시아	Noun		Russia
 레	Noun		re
+레바논	Noun		Lebanon
 레이스	Noun		lace; race
+루마니아	Noun		Romania
 루주	Noun		lipstick
 루트	Noun		route
+룩셈부르크	Noun		Luxembourg
+르완다	Noun		Rwanda
 리더	Noun		leader
+리비아	Noun		Libya
 리스트	Noun		list
 리터	Bound		liter
 링크	Noun		link; rink
@@ -1724,9 +1863,11 @@
 마마	Noun	媽媽	smallpox
 마수	Noun		handsel; evil hand
 마술	Noun	魔術	magic; trick
+마이동풍	Noun	馬耳東風	complete indifference
 마치	Adverb		as if
 마침	Adverb		opportunely; just at the time
 마크	Noun		mark; symbol; logo
+마호메트	Noun		Muhammad
 마흔	Determiner		forty
 마흔	Numeral		forty
 막	Adverb		just; violently
@@ -1738,7 +1879,9 @@
 만	Determiner	萬	ten thousand
 만	Noun	灣	gulf
 만	Numeral	萬	ten thousand
+만날	Noun		every day
 만년	Noun		old age; ages
+만류	Noun	挽留	dissuasion
 만만하다	Adjective		easy
 만만히	Adverb		easily; generously
 만방	Noun		everywhere; every country
@@ -1748,16 +1891,20 @@
 만세	Noun	萬歲	hurray
 만수	Noun		longevity; being filled with water
 만신	Noun	滿身	whole body
+만약	Noun	萬若	supposing
 만월	Noun	滿月	full moon
 만유	Noun	萬有	universe; all things in universe
 만족하다	Adjective		satisfied
 만족하다	Verb		be satisfied
+만주	Noun	滿洲	Manchuria
 만행	Noun		luck; atrocity
 말	Noun		speech; horse
 말다	Verb		to stop; to choose not to
 말똥	Noun		horse dung
 말똥말똥하다	Adjective		wide awake
 말똥말똥하다	Verb		to have one's eyes wide open
+말라빠지다	Verb		be skinny; be bony; to become thin
+말레이시아	Noun		Malaysia
 말리다	Verb		to stop; to dry
 말미	Noun		time off; end
 말초적	Determiner	末梢的	trifling; insignificant; nonessential
@@ -1820,10 +1967,13 @@
 맥	Noun	脈	energy
 맨	Adverb		only; nothing but
 맨	Determiner		most; the very
+맴맴	Adverb		chirp
+맹꽁맹꽁	Adverb		croak
 맹맹하다	Adjective		bland; feeling stuffed-up
 맹목적	Determiner	盲目的	blind; unconditional
 맹목적	Noun	盲目的	being blind; having unconditional emotions
 맹아	Noun		blind child; bud
+맹자	Noun	孟子	Mencius
 맹탕	Adverb		recklessly
 맹탕	Noun		insipid soup
 머	Interjection		what; oh my goodness; oh my gosh
@@ -1835,9 +1985,12 @@
 멀다	Verb		to go blind; be hard of hearing
 멀리	Adverb		far
 멀리	Noun		being far
+멈칫	Adverb		hesitatingly
 메다	Verb		to shoulder; to carry on one's shoulder
 메롱	Interjection		merong
+메시아	Noun		Messiah
 메우다	Verb		to fill; to fill up
+멕시코	Noun		Mexico
 멱	Noun		throat
 면	Noun	面	side; face
 면상	Noun		face
@@ -1871,12 +2024,14 @@
 모	Noun		rice seedling; mo; corner
 모	Pronoun	某	so-and-so
 모금	Noun	募金	fund-raising
+모나코	Noun		Monaco
 모두	Adverb		all of
 모두	Noun		all
 모둠	Noun		group
 모든	Determiner		every
 모레	Adverb		the day after tomorrow
 모레	Noun		day after tomorrow
+모로코	Noun		Morocco
 모리	Noun		profiteering
 모범적	Determiner	模範的	exemplary; model
 모범적	Noun	模範的	model
@@ -1892,6 +2047,7 @@
 모의	Noun		mock; plot
 모의하다	Verb		to mock; to plot
 모자	Noun	帽子	hat
+모잠비크	Noun		Mozambique
 모종	Noun		seedling; some kind
 모함	Noun	謀陷	slander; defamation
 모험적	Determiner	冒險的	adventurous
@@ -1907,11 +2063,17 @@
 목하	Noun	目下	now; the present; current
 몰개성적	Determiner	沒個性的	depersonalized
 몰개성적	Noun	沒個性的	conformism; being depersonalized
+몰디브	Noun		Maldives
 몹쓸	Determiner		virulent; malicious
 못	Adverb		not
 못	Noun		nail
+못나다	Verb		to ugly; to bad-looking; to plain
+못지않다	Adjective		no less than; as good as
 못하다	Adjective		worse than; not as good as
 못하다	Verb		be incapable; to fail to
+몽고	Noun	蒙古	Mongolia
+몽골	Noun		Mongolia
+몽글몽글	Adverb		in a lumpy and squashy state
 몽땅	Adverb		all
 몽매	Noun		dreaming while asleep; ignorance
 몽상	Noun	夢想	fantasy
@@ -1977,6 +2139,7 @@
 문	Noun	門	door
 문구	Noun	文句	words; phrase
 문단	Noun		paragraph; literary circle
+문득	Adverb		suddenly
 문명	Noun	文明	civilization
 문법적	Determiner	文法的	grammatical
 문법적	Noun	文法的	being grammatical
@@ -2013,13 +2176,16 @@
 뭉개다	Verb		to loiter; to crush
 뭐	Interjection		what; oh my goodness; oh my gosh
 뭐	Pronoun		what
+뭘	Interjection		no problem; piece of cake
 뭣하다	Adjective		awkward
 뭣하다	Verb		to serve a purpose
 미	Noun	美	beauty
 미간	Noun		being unpublished; middle of the forehead
+미국	Noun	美國	the United States
 미니	Noun		being small; being minimal
 미동	Noun	微動	slight movement
 미련	Noun	未練	lingering attachment
+미륵	Noun	彌勒	Maitreya
 미리	Adverb		in advance; ahead of time
 미명	Noun		being before dawn; good name
 미문	Noun		being unprecedented; elegant prose
@@ -2037,6 +2203,7 @@
 미아	Noun	迷兒	missing child
 미안	Noun	未安	being sorry
 미안하다	Adjective		regrettable; sorry
+미얀마	Noun		Myanmar
 미역	Noun		brown seaweed
 미온적	Determiner	微溫的	lukewarm; half-hearted
 미온적	Noun	微溫的	being lukewarm; being half-hearted
@@ -2053,6 +2220,7 @@
 미행	Noun		trailing; good conduct
 미화	Noun		beautification; American currency
 민사	Noun	民事	civil case
+민속촌	Noun	民俗村	folk village
 민정	Noun		civilian governance; life of the people
 민족적	Determiner	民族的	ethnic; national
 민족적	Noun	民族的	being ethnic; being national
@@ -2068,17 +2236,25 @@
 밀사	Noun	密使	secret envoy; emissary
 밀수	Noun	密輸	smuggling
 바	Noun		bar
+바글바글	Adverb		bubbling; seething
 바닥	Noun		bottom; floor
 바라지다	Adjective		shallow
 바라지다	Verb		to widen; to have a crack
 바람	Noun		wind
 바래다	Verb		to fade; to lose color
+바레인	Noun		Bahrain
 바르다	Adjective		straight; upright
 바르다	Verb		to apply; to spread
 바른	Determiner		right
 바벨	Noun		barbell
+바사삭	Adverb		with a rustle
+바삭	Adverb		with a rustle
+바삭바삭	Adverb		with a rustle
+바스락	Adverb		with a rustle
+바스락바스락	Adverb		with a rustle
 바싹	Adverb		completely
 바싹바싹	Adverb		completely
+바짝	Adverb		in a parched manner
 바퀴	Bound		circle
 바퀴	Noun		wheel
 박	Bound	泊	night
@@ -2102,6 +2278,7 @@
 반사적	Noun	反射的	being reflexive
 반사회적	Determiner	反社會的	antisocial
 반사회적	Noun	反社會的	being antisocial
+반성	Noun		introspection; self-contemplation
 반성적	Determiner	反省的	reflective; regretful; repentant
 반성적	Noun	反省的	being reflective; being regretful; being repentant
 반어	Noun	反語	irony
@@ -2115,6 +2292,7 @@
 반질반질하다	Adjective		greasy; glossy; lustrous
 반질반질하다	Verb		to linger over one's work; to shirk
 반짝	Adverb		in a flash; easily
+반짝반짝	Adverb		in a flash
 반짝반짝하다	Adjective		glittery
 반짝반짝하다	Verb		to twinkle; to glitter; to shine
 반하다	Verb		be attracted; be enchanted
@@ -2127,6 +2305,9 @@
 발기	Noun		erection; initiation
 발기되다	Verb		to erect; be initiated
 발기하다	Verb		to erect; to initiate
+발끈	Adverb		in a fit of rage
+발딱	Adverb		all of a sudden; quickly
+발라당	Adverb		on one's back
 발리다	Verb		to remain on; be spread; be stuck to
 발발	Adverb		shakingly; crawlingly; restlessly
 발발	Noun	勃發	outbreak
@@ -2147,6 +2328,7 @@
 발치	Noun		direction of foot
 발포	Noun		promulgation; firing
 발포하다	Verb		to proclaim; to fire
+발해	Noun	渤海	Balhae Kingdom
 발화	Noun		ignition; uttering
 발화되다	Verb		be ignited; be uttered
 발화하다	Verb		to ignite; to utter
@@ -2164,10 +2346,12 @@
 방	Noun	房	room
 방관적	Determiner	傍觀的	onlooking; indifferent
 방관적	Noun	傍觀的	onlooking
+방글라데시	Noun		Bangladesh
 방금	Adverb	方今	a moment ago
 방금	Noun	方今	moment ago
 방긋	Adverb		with a smile
 방긋이	Adverb		with a smile
+방기	Noun	放棄	abandon
 방면	Noun	方面	direction; side
 방문	Noun		door; visit
 방방	Adverb		with jumps
@@ -2209,6 +2393,8 @@
 백	Determiner	百	hundred
 백	Noun		bag
 백	Numeral	百	hundred
+백군	Noun	白軍	white team
+백두산	Noun	白頭山	Baekdusan Mountain
 백로	Noun		baengno; white heron
 백만	Determiner	百萬	a million; one million
 백만	Numeral	百萬	million
@@ -2218,9 +2404,15 @@
 백선	Noun	百選	hundred pieces
 백설	Noun	白雪	snow
 백수	Noun	白手	bare hands; empty hands
+백제	Noun	百濟	Baekje
 백지	Noun	白紙	white paper
 백치	Noun		fool; idiot; moron
+백호	Noun	白虎	white tiger
 밴드	Noun		band
+밸런타인데이	Noun		Valentine Day
+뱅뱅	Adverb		round and round
+버글버글	Adverb		seethingly; bubbling
+버석버석	Adverb		rustling; rustlingly
 버석버석하다	Adjective		crisp; crumbly; friable
 버석버석하다	Verb		to rustle
 버석하다	Adjective		crisp; crumbly; friable
@@ -2231,11 +2423,14 @@
 번영하다	Adjective		prosperous
 번영하다	Verb		to prosper; to flourish
 번쩍	Adverb		easily; without effort
+번쩍번쩍	Adverb		in a sparkle
 번쩍번쩍하다	Adjective		sparkling
 번쩍번쩍하다	Verb		to sparkle
 번호	Interjection	番號	Roll call!
 번호	Noun	番號	number
 벌	Noun		bee; punishment
+벌떡	Adverb		suddenly
+벌렁	Adverb		on one's back
 벌름하다	Adjective		partly open; half-open
 벌름하다	Verb		to widen and close alternately; to flare; to sniff
 벌벌	Adverb		tremblingly; with crawling movement
@@ -2265,9 +2460,12 @@
 벙긋벙긋하다	Verb		to smile
 벙긋하다	Adjective		ajar
 벙긋하다	Verb		to smile
+베네수엘라	Noun		Venezuela
 베다	Verb		to rest one's head on; to cut
 베이스	Noun		base; bass
 베일	Noun		veil
+베트남	Noun		Vietnam
+벨기에	Noun		the Kingdom of Belgium
 벽	Noun	壁	wall
 벽지	Noun	壁紙	wallpaper
 변	Noun	邊	side
@@ -2287,6 +2485,7 @@
 별반	Adverb	別般	particularly
 별반	Noun	別般	being particular
 별별	Determiner	別別	assorted; various
+별안간	Noun	瞥眼間	instant; flash
 별의별	Determiner		assorted; various
 별표	Noun		star; attached table
 볏	Noun		crest; comb
@@ -2298,12 +2497,14 @@
 병사	Noun		soldier; military affairs; death from disease
 병서	Noun		book on military strategy and tactics; byeongseo
 병신	Noun	病身	handicapped; disabled
+병인	Noun	病人	sick person; patient
 병자	Noun	病者	sick person; patient
 병적	Determiner	病的	abnormal; pathological
 병적	Noun	病的	being abnormal; being pathological
 병졸	Noun	病卒	private; the ranks
 보	Noun		reservoir for irrigation; bo
 보고	Noun	報告	report
+보글보글	Adverb		boiling briskly; with a gurgling sound
 보급	Noun	普及	diffusion; distribution; popularization
 보급되다	Verb		be diffused; be supplied
 보급하다	Verb		to diffuse; to supply
@@ -2373,6 +2574,7 @@
 볼거리	Noun		attraction
 볼록하다	Adjective		bulging; protruding
 볼록하다	Verb		to bulge; to protrude
+볼리비아	Noun		Bolivia
 볼트	Noun		bolt
 봄	Noun		spring
 봉	Noun		bong; phoenix
@@ -2387,6 +2589,7 @@
 부	Bound	部	part
 부	Noun		division; wealth
 부고	Noun	訃告	obituary; notice of death
+부글부글	Adverb		boiling briskly; with a gurgling sound
 부녀	Noun		father and daughter; woman
 부녀자	Noun	婦女子	woman
 부당	Noun	不當	injustice; being unfair; being wrongful
@@ -2410,6 +2613,9 @@
 부수	Noun		being additional; circulation
 부수적	Determiner	附隨的	additional; ancillary
 부수적	Noun	附隨的	being additional; being ancillary
+부스럭	Adverb		with a rustle
+부스럭부스럭	Adverb		with a rustle
+부슬부슬	Adverb		softly; gently
 부시다	Adjective		dazzling
 부시다	Verb		to rinse out
 부식	Noun		side dish; decomposition
@@ -2441,10 +2647,18 @@
 부합되다	Verb		be adhered; to coincide
 부합하다	Verb		to adhere; to coincide
 부호	Noun		sign; rich person
+부활절	Noun	復活節	Easter
 북	Noun	北	north
+북경	Noun	北京	Beijing
 북극	Noun	北極	North Pole
+북극해	Noun	北極海	Arctic Ocean
+북두칠성	Noun	北斗七星	Big Dipper; Great Bear
+북미	Noun	北美	North America
+북반구	Noun	北半球	northern hemisphere
 북송	Noun	北送	repatriation to the north; sending to the north
+북아메리카	Noun		North America
 북위	Noun	北緯	north latitude
+북한	Noun	北韓	Bukhan
 분	Noun		anger; wrath
 분기	Noun	分期	quarter
 분단	Noun	分斷	partition; division
@@ -2468,14 +2682,18 @@
 분파	Noun	分派	division; sect; faction
 분화	Noun		division; eruption
 불	Noun		fire
+불가리아	Noun		Bulgaria
 불가항력적	Determiner	不可抗力的	unavoidable; uncontrollable
 불가항력적	Noun	不可抗力的	being unavoidable; being uncontrollable
+불가해	Noun	不可解	incomprehensibility
 불경	Noun	佛經	Buddhist scriptures
 불규칙적	Determiner	不規則的	irregular
 불규칙적	Noun	不規則的	being irregular
 불기	Noun		heat of fire
 불길	Noun		flame; blaze
+불끈	Adverb		soaringly
 불다	Verb		to blow
+불란서	Noun	佛蘭西	France
 불룩불룩하다	Adjective		bulging
 불룩불룩하다	Verb		to bulge; to protrude
 불룩하다	Adjective		bulging
@@ -2484,6 +2702,7 @@
 불리다	Verb		to soak; to sodden
 불매	Noun		not buying; not selling
 불매하다	Verb		to boycott; to not sell
+불멸하다	Verb		to live forever
 불법	Noun	不法	illegality; unlawfulness
 불법적	Determiner	不法的	illegal
 불법적	Noun	不法的	being illegal; being unlawful
@@ -2493,11 +2712,14 @@
 불연속적	Determiner	不連續的	discontinuous
 불연속적	Noun	不連續的	being discontinuous
 불의	Noun	不義	injustice; unrighteousness
+불충분하다	Adjective		insufficient; deficient
 불충하다	Adjective		disloyal; unfaithful
 불충하다	Verb		be disloyal; be unfaithful
 불치	Noun	不治	incurability; malignity
+불현듯	Adverb		suddenly
 불화	Noun	不和	disharmony; discord
 붓다	Verb		to swell; to pour
+브라질	Noun		Brazil
 비	Noun		rain
 비계	Noun		fat
 비과학적	Determiner	非科學的	unscientific
@@ -2555,12 +2777,16 @@
 빌어먹을	Determiner		damn
 빌어먹을	Interjection		shit; damn it
 빗	Noun		comb; hairbrush
+빙	Adverb		round; around
 빙글빙글	Adverb		with a smile; in a circle
+빙빙	Adverb		round and round
 빙상	Noun	氷上	ice
 빠끔	Adverb		deeply; with puffs
 빠지다	Verb		to sink down into; be thrown into
 빤질빤질하다	Adjective		greasy; glossy; lustrous
 빤질빤질하다	Verb		to linger over one's work; to shirk
+빤짝	Adverb		in a flash
+빤짝빤짝	Adverb		in a flash
 빤짝빤짝하다	Adjective		sparkling
 빤짝빤짝하다	Verb		to sparkle
 빨다	Verb		to wash; to clean
@@ -2571,11 +2797,14 @@
 빼빼	Adverb		gauntly
 빼빼	Noun		bag of bones; skinny person
 빽	Adverb		with a shriek; closely
+뺑	Adverb		round; around
 뻑뻑	Adverb		scrapingly; with puffs
 뻔하다	Adjective		evident; palpable; plain
 뻘뻘	Adverb		profusely; drippingly
 뻥	Adverb		boom; pop
 뼘	Noun		span
+뽕	Adverb		ppong
+뾰족	Adverb		sharply
 뿔	Noun		horn
 삐	Adverb		beep
 삐다	Verb		to have a wrick in; to sprain; to wrench
@@ -2591,6 +2820,8 @@
 삐쭉삐쭉하다	Verb		to pout
 삐쭉하다	Adjective		sticking; protruding
 삐쭉하다	Verb		to pout
+삑	Adverb		in a shriek
+삥	Adverb		round; around
 사	Determiner	四	four
 사	Noun		death; being private
 사	Numeral	四	four
@@ -2611,6 +2842,7 @@
 사랑	Noun		love
 사례	Noun	事例	example; case; precedent
 사료	Noun		historical materials; consideration; feed
+사르르	Adverb		of itself
 사리	Noun	事理	reason; logic; sense; coherence
 사립	Noun	私立	being private
 사마귀	Noun		mantis; wart
@@ -2623,6 +2855,7 @@
 사변적	Determiner	思辨的	speculative; theoretical; conjectural
 사변적	Noun	思辨的	being speculative; being theoretical; being conjectural
 사병	Noun	士兵	private; solider; rank and file
+사뿐사뿐	Adverb		lightly; softly
 사사건건	Adverb	事事件件	in every way
 사사건건	Noun	事事件件	everything; every step; every single thing
 사상	Noun	史上	being in history
@@ -2646,6 +2879,7 @@
 사십	Numeral	四十	forty
 사양	Noun	辭讓	refusal; declining
 사연	Noun		story; full story
+사우디아라비아	Noun		Saudi Arabia
 사원	Noun		temple; employee
 사위	Noun		son-in-law
 사유	Noun	事由	cause; reason
@@ -2666,9 +2900,11 @@
 사지	Noun	四肢	limbs
 사직	Noun		political realm; resignation
 사찰	Noun		Buddhist temple; inspection
+사탄	Noun		satan
 사태	Noun	事態	situation; state
 사표	Noun	辭表	resignation; letter of resignation
 사하다	Verb		to forgive; to pardon
+사해	Noun	四海	four seas
 사행	Noun	射倖	speculation; being speculative
 사형	Noun	死刑	death penalty; capital punishment
 사회	Noun	社會	society
@@ -2699,6 +2935,7 @@
 산화하다	Verb		to die for something or someone; to oxidize
 살	Bound		years old
 살	Noun		flesh; weight
+살금살금	Adverb		silently; carefully
 살다	RieulPair		to live; or 사다 to buy
 살사	Noun		salsa
 살살	Adverb		gently; stealthily; a little
@@ -2707,11 +2944,16 @@
 삼	Determiner	三	three
 삼	Noun	蔘	ginseng
 삼	Numeral	三	three
+삼국사기	Noun	三國史記	Samguksagi
+삼국유사	Noun	三國遺事	Samgungnyusa
 삼다	Verb		to adopt; to have; to take
 삼대	Noun		big three; three generations
 삼삼하다	Adjective		vivid; slightly but deliciously salted
 삼십	Determiner	三十	thirty
 삼십	Numeral	三十	thirty
+삼십육계	Noun	三十六計	flight; escape
+삼위일체	Noun	三位一體	trinity
+삼한	Noun	三韓	Samhan
 삽화	Noun	揷畫	illustration
 상	Noun	賞	prize; reward
 상가	Noun	商家	shopping complex; shopping mall
@@ -2726,6 +2968,7 @@
 상대적	Determiner	相對的	being relative
 상대적	Noun	相對的	being relative
 상례	Noun		common practice; funeral rites
+상민	Noun	常民	sangmin
 상보	Noun		tablecloth; being complementary
 상보적	Determiner	相補的	complementary
 상보적	Noun	相補的	being complementary
@@ -2773,6 +3016,7 @@
 샐쭉하다	Verb		to smile
 샘	Noun		spring
 생	Noun	生	living
+생글생글	Adverb		with a smile
 생득적	Determiner	生得的	innate; inherent
 생득적	Noun	生得的	being innate; being inherent
 생리적	Determiner	生理的	physiological
@@ -2792,6 +3036,7 @@
 서	Determiner		three
 서	Noun	西	west
 서고	Noun	書庫	stacks; stack room
+서구	Noun	西歐	Occident
 서구적	Determiner	西歐的	western
 서구적	Noun	西歐的	being western
 서기	Noun	西紀	A.D.
@@ -2812,6 +3057,7 @@
 서사적	Determiner	敍事的	descriptive
 서사적	Noun	敍事的	being descriptive
 서설	Noun		introduction; wordy remark
+서슴없이	Adverb		without hesitation
 서식	Noun		form; inhabitation
 서양적	Determiner	西洋的	Western; Occidental
 서양적	Noun	西洋的	being Occidental
@@ -2822,6 +3068,8 @@
 서정적	Noun		being lyrical
 서해	Noun	西海	western sea
 석	Determiner		three
+석가	Noun	釋迦	Buddha
+석가모니	Noun	釋迦牟尼	Buddha
 석상	Noun		stone statue; official meeting
 선	Noun	線	line
 선교	Noun	宣敎	mission work; missionary work
@@ -2872,23 +3120,30 @@
 설	Noun		Seol
 설다	Adjective		unfamiliar
 설다	Verb		be unripe
+설레설레	Adverb		shaking; waving; wagging
 설립	Noun	設立	establishment; foundation
 설마	Adverb		really
 설사	Adverb	設使	even if; even though
 설사	Noun	泄瀉	diarrhea
+설설	Adverb		gently; comfortably
+설악산	Noun	雪嶽山	Seoraksan Mountain
 설치다	Verb		to toss and turn
 섬	Noun		island
 섭외	Noun	涉外	casting; liaison
 섭외하다	Verb		to cast; to contact
 성	Determiner	聖	saint
 성	Noun	姓	surname; family name
+성경	Noun	聖經	Bible
 성공적	Determiner	成功的	public; official
 성공적	Noun	成功的	being successful
 성군	Noun	聖君	wise king; sage king
+성균관	Noun	成均館	Seonggyun-gwan Academy
+성도	Noun	聖徒	follower of Christ
 성명	Noun	姓名	full name
 성문	Noun	城門	castle gate
 성벽	Noun		habit; rampart
 성사	Noun	成事	accomplishment; achievement
+성서	Noun	聖書	Bible
 성원	Noun		member; support
 성은	Noun	聖恩	royal benevolence
 성인	Noun	成人	adult; grown-up
@@ -2900,6 +3155,7 @@
 성좌	Noun	星座	constellation
 성주	Noun	城主	castellan; chatelain
 성찬	Noun	盛饌	banquet; lavish meal
+성탄절	Noun	聖誕節	Christmas
 성하다	Adjective		intact
 성하다	Verb		to thrive; to flourish
 성형	Noun	成形	shaping
@@ -2911,11 +3167,13 @@
 세계사적	Noun	世界史的	world history
 세계적	Determiner	世界的	worldwide; global
 세계적	Noun	世界的	being worldwide; being global
+세네갈	Noun		Senegal
 세다	Adjective		strong; powerful
 세다	Verb		to count
 세대	Noun		generation; household
 세로	Adverb		high; long
 세로	Noun		height; length
+세르비아	Noun		Serbia
 세모	Noun		three edges; three corners
 세부	Noun	細部	details; particulars
 세부적	Determiner	細部的	detailed; thorough
@@ -2947,6 +3205,8 @@
 소녀	Pronoun	小女	I; me
 소대	Noun	小隊	platoon
 소라	Noun		conch; turban shell
+소련	Noun	蘇聯	Soviet Union
+소말리아	Noun		Somalia
 소매	Noun		sleeve
 소명	Noun		calling; vindication
 소모적	Determiner	消耗的	consuming; exhausting
@@ -2975,6 +3235,7 @@
 소위	Noun	小尉	second lieutenant
 소인	Noun	小人	child; kid
 소인	Pronoun	小人	I; me
+소자	Pronoun	小子	I; me
 소장	Noun		small intestine; possession
 소재	Noun	素材	material
 소주	Noun	燒酒	soju
@@ -2990,6 +3251,7 @@
 속물적	Determiner	俗物的	snobbish; materialistic
 속물적	Noun	俗物的	being snobbish; being materialistic
 속보	Noun	速報	breaking news; newsflash
+속상하다	Adjective		upset
 속성	Noun	屬性	attributes; properties
 속편	Noun		sequel
 속행	Noun		prompt action; continuation
@@ -3002,6 +3264,7 @@
 송구	Noun	送球	throwing a ball
 송구하다	Adjective		sorry
 송구하다	Verb		to throw a ball
+송림	Noun	松林	pine forest
 송이	Noun		bunch; cluster
 송장	Noun		corpse; invoice
 송치	Noun	送致	sending; forwarding
@@ -3130,6 +3393,7 @@
 술	Noun		alcohol; liquor
 술독	Noun		wine jar; blotchy face from drinking
 술병	Noun		liquor bottle
+숨차다	Adjective		breathless; panting
 쉬	Adverb		easily
 쉬	Interjection		shh; shush
 쉬	Noun		pee; wee-wee
@@ -3137,14 +3401,24 @@
 쉰	Determiner		fifty
 쉰	Numeral		fifty
 슈퍼	Noun		supermarket; grocery store
+슈퍼맨	Noun		superman
+스르르	Adverb		of itself
+스리랑카	Noun		Sri Lanka
 스무	Determiner		twenty
 스스로	Adverb		by oneself; for oneself
 스스로	Noun		oneself
+스웨덴	Noun		Sweden
+스위스	Noun		Switzerland
 스트라이크	Noun		strike
 스트레이트	Noun		succession
+스페인	Noun		Spain
 스피드	Noun		speed
 스핑크스	Noun		sphinx
+슬금슬금	Adverb		furtively
 슬기	Noun		wisdom
+슬로바키아	Noun		Slovakia
+슬로베니아	Noun		Slovenia
+슬슬	Adverb		stealthily
 습관적	Determiner	習慣的	habitual
 습관적	Noun	習慣的	being habitual
 습득	Noun	習得	acquisition; learning
@@ -3180,6 +3454,8 @@
 시동	Noun	始動	start; initiate
 시디	Noun		compact disc
 시론	Noun		criticism on current issues; essay on a poem
+시리다	Adjective		feeling a chill
+시리아	Noun		Syria
 시발	Noun	始發	departure
 시방	Adverb	時方	at present; at this time
 시방	Noun	時方	now
@@ -3230,7 +3506,10 @@
 신곡	Noun	新曲	new song
 신기	Noun	神技	consummate skill; divine skill
 신기하다	Adjective		amazing; marvelous; mysterious
+신대륙	Noun	新大陸	New World
+신데렐라	Noun		Cinderella
 신도	Noun	信徒	believer; devotee
+신라	Noun	新羅	Silla
 신랑	Noun	新郞	bridegroom
 신령	Noun	神靈	god; deity
 신문	Noun	新聞	newspaper; paper
@@ -3243,6 +3522,7 @@
 신선	Noun	神仙	hermit
 신성	Noun	神聖	being sacred; being holy
 신세	Noun		circumstances; condition
+신세계	Noun	新世界	new world; new view
 신세대적	Determiner	新世代的	new generation
 신세대적	Noun	新世代的	being of the new generation
 신약	Noun	新藥	new drug
@@ -3321,8 +3601,11 @@
 십상	Adverb		fairly; perfectly
 십상	Noun		match; suitability
 십중팔구	Noun	十中八九	almost all; supermajority
+싱가포르	Noun		Singapore
 싱글	Adverb		grinningly
 싱글	Noun		single
+싱글벙글	Adverb		singgeulbeonggeul
+싱글싱글	Adverb		singgeulsinggeul
 싸구려	Noun		cheap thing; inferior article
 싸다	Adjective		cheap
 싸다	Verb		to wrap
@@ -3332,17 +3615,20 @@
 쌈	Noun		ssam; fight
 썩	Adverb		exceedingly; greatly; so
 쏘이다	Verb		to expose oneself; to get stung
+쏴	Adverb		whoosh
 쐐기	Noun		wedge
 쐬다	Verb		to expose oneself; to air oneself
 쑤시다	Verb		to ache
 쑥	Noun		mugwort; wormwood; artemisia; sagebrush
 쓰다	Adjective		bitter
 쓰다	Verb		to write; to wear; to use
+쓰리다	Adjective		hurt
 쓰이다	Verb		be written; be used
 쓸다	Verb		to sweep
 쓸리다	Verb		be swept; be broomed
 씨	Bound	氏	Mr.; Ms.; Mrs.
 씨	Noun		seed
+씩씩	Adverb		pantingly
 씻기다	Verb		be washed; to wash
 아	Interjection		oh; ah
 아	Noun		a
@@ -3353,23 +3639,32 @@
 아까	Noun		a moment ago
 아니	Adverb		not
 아니	Interjection		no; nope; no way
+아르헨티나	Noun		Argentina
 아름	Noun		span of one´s arms held in a circle
+아리랑	Noun		arirang
 아마	Adverb		maybe; likely
 아무	Determiner		any
 아무	Pronoun		anybody; anyone
+아무개	Pronoun		so-and-so
 아무런	Determiner		any; no
 아무리	Adverb		no matter how
 아무리	Interjection		no way
 아비	Noun		dad; father
+아시아	Noun		Asia
 아아	Interjection		ah; oh; wow
+아유	Interjection		ouch; aw; darn
 아이	Interjection		goodness; oh gosh
 아이	Noun		child; kid
+아이슬란드	Noun		Iceland
+아일랜드	Noun		the Republic of Ireland
 아주	Adverb		very; so; extremely
 아주	Interjection		ha
 아차	Adverb		in the manner of something going wrong
 아차	Interjection		my goodness; oh my gosh; oops
 아첨	Noun	阿諂	flattery; blarney; adulation
 아치	Noun		arch
+아프가니스탄	Noun		Afghanistan
+아프리카	Noun		Africa
 아홉	Determiner		nine
 아홉	Numeral		nine
 아홉째	Determiner		ninth
@@ -3390,6 +3685,7 @@
 안달복달	Adverb		fussy
 안달복달	Noun		fret; fuss
 안대	Noun	眼帶	eye bandage; eyepatch
+안도	Noun	安堵	resting place; refuge; rest
 안되다	Adjective		pitiful; poor; sorry
 안되다	Verb		to fail; to not go well; be unlucky
 안마	Noun	按摩	massage; rubdown
@@ -3400,6 +3696,7 @@
 안위	Noun		safety and danger; comfort
 안장	Noun		burial; saddle
 안전	Noun	安全	safety
+안절부절	Adverb		nervously; anxiously
 안정	Noun	安定	stability; equilibrium
 안정시키다	Verb		to stabilize; to calm down
 안정적	Determiner	安定的	stable
@@ -3408,15 +3705,21 @@
 안주	Noun	按酒	snack eaten with drinks
 않다	Verb		to do not
 알	Noun		egg; spawn; berry
+알라	Noun		Allah
+알바니아	Noun		Albania
 알아먹다	Verb		to catch; to distinguish
+알제리	Noun		Algeria
 암	Noun	癌	cancer; tumor
 암내	Noun		odor of a female animal in heat; smell of armpits
+암만	Adverb		no matter how
 암묵적	Determiner	暗默的	tacit
 암묵적	Noun	暗默的	silent; tacit
 압도적	Determiner	壓倒的	overwhelming; sweeping; lopsided
 압도적	Noun	壓倒的	being overwhelming; being sweeping; being overpowering
+압록강	Noun	鴨綠江	Amnokgang River
 압사	Noun	壓死	being pressed to death; being crushed to death
 압정	Noun	押釘	thumb tack; push pin
+앙골라	Noun		Angola
 애	Noun		child; kid
 애국가	Noun	愛國歌	Korean national anthem
 애국적	Determiner	愛國的	patriotic
@@ -3485,6 +3788,7 @@
 어류	Noun	魚類	fish
 어리다	Adjective		young
 어리다	Verb		to gather in; to come to
+어린이날	Noun		Children's day
 어미	Noun		mom; ending of a word
 어사	Noun	御史	eosa
 어안	Noun		loss
@@ -3496,6 +3800,7 @@
 어제	Adverb		yesterday
 어제	Noun		yesterday
 어족	Noun		fish; language family
+어쩌고저쩌고	Adverb		blah-blah-blah; yadda-yadda-yadda
 어쩌다	Adverb		accidentally; by chance
 어쩌다	Verb		to do
 어쩌면	Adverb		maybe; perhaps; possibly
@@ -3511,18 +3816,22 @@
 억압적	Determiner	抑壓的	suppressing; oppressing
 억압적	Noun	抑壓的	being suppressive; being oppressive; being repressive
 억지	Noun		groundlessness; unnaturalness; unreasonableness
+언뜻	Adverb		in an instant; in a flash
 언어적	Determiner	言語的	linguistic
 언어적	Noun	言語的	being linguistic
 언제	Adverb		when; at what time
 언제	Pronoun		when; what time
 얻다	Verb		to get; to receive
 얼	Noun		spirit
+얼핏	Adverb		in an instant; in a flash
 얽다	Verb		be pockmarked; to bind
 업	Noun	業	occupation; job
 업히다	Verb		be carried on someone's back; to piggyback
 없다	Adjective		non-existent
+엉거주춤	Adverb		in a crooked posture
 엉거주춤하다	Adjective		crooked; bent
 엉거주춤하다	Verb		be in a crooked posture
+엉엉	Adverb		in a blubber
 엊그저께	Adverb		some time ago
 엊그저께	Noun		a few days ago
 엊그제	Adverb		some time ago
@@ -3530,11 +3839,18 @@
 에	Interjection		argh; augh
 에	Noun		e
 에러	Noun		error
+에스파냐	Noun		Spain
 에이	Interjection		oh well
 에잇	Interjection		oh no; darn it; damn
+에취	Adverb		ahchoo; achoo
+에콰도르	Noun		Ecuador
+에티오피아	Noun		Ethiopia
 엔	Noun		yen
+엘살바도르	Noun		El Salvador
 여	Noun	女	woman; female
+여간	Adverb	如干	normally; ordinarily
 여권	Noun	旅券	passport
+여기저기	Noun		being here and there; being place to place; everywhere
 여느	Determiner		ordinary; common
 여덟	Determiner		eight
 여덟	Numeral		eight
@@ -3546,8 +3862,10 @@
 여든	Determiner		eighty
 여든	Numeral		eighty
 여러	Determiner		several; many; a lot of
+여러분	Pronoun		everyone; everybody
 여물다	Adjective		astute; shrewd
 여물다	Verb		to ripen; to become ripe; to mature
+여보	Interjection		hey; excuse me
 여상	Noun	女商	girls' commercial high school
 여섯	Determiner		six
 여섯	Numeral		six
@@ -3625,6 +3943,8 @@
 연정	Noun	戀情	love; crush
 연줄	Noun		kite string; connection
 연패	Noun		successive defeats; successive victories
+연합국	Noun	聯合國	allied nations
+연해주	Noun	沿海州	Yeonhaeju
 열	Determiner		ten
 열	Noun	熱	fever
 열	Numeral		ten
@@ -3660,6 +3980,9 @@
 영감	Noun		lord; mysterious feeling
 영구적	Determiner	永久的	permanent
 영구적	Noun	永久的	being permanent
+영국	Noun	英國	England; the United Kingdom
+영남	Noun	嶺南	Yeongnam
+영동	Noun	嶺東	Yeongdong
 영락	Noun	零落	fading; withering
 영리	Noun	營利	profit-seeking
 영리하다	Adjective		clever; bright; intelligent
@@ -3667,6 +3990,7 @@
 영사	Noun	領事	consul
 영사관	Noun	領事館	consulate
 영상	Noun		picture; temperature above zero
+영서	Noun	嶺西	Yeongseo
 영세	Noun		being petty; Catholic baptism
 영속적	Determiner	永續的	permanent; perpetual
 영속적	Noun	永續的	being permanent; being perpetual
@@ -3688,6 +4012,8 @@
 예닐곱	Determiner		about six or seven
 예닐곱	Numeral		about six or seven
 예단	Noun		prejudgment; dowry
+예멘	Noun		Yemen
+예수	Noun		Jesus Christ
 예순	Determiner		sixty
 예순	Numeral		sixty
 예술적	Determiner	藝術的	artistic
@@ -3703,11 +4029,14 @@
 오	Interjection		oh; ah
 오	Noun		o
 오	Numeral	五	five
+오경	Noun	五更	five divisions of the night
 오기	Noun	傲氣	being obstinate; being headstrong; being unyielding
 오늘	Adverb		today
 오늘	Noun		today
+오대양	Noun	五大洋	Five Oceans
 오락	Noun	娛樂	entertainment
 오래	Adverb		long
+오래되다	Adjective		old; ancient
 오랜	Determiner		long
 오른	Determiner		right
 오리	Noun		duck
@@ -3715,7 +4044,11 @@
 오만	Noun	傲慢	arrogance; pride
 오매불망	Adverb	寤寐不忘	unforgettably
 오매불망	Noun	寤寐不忘	bearing in mind all the time
+오물오물	Adverb		mumblingly
+오세아니아	Noun		Oceania
 오수	Noun		afternoon nap; wastewater
+오스트레일리아	Noun		Australia
+오스트리아	Noun		Austria
 오심	Noun	誤審	wrong refereeing; bad call
 오십	Determiner	五十	fifty
 오십	Numeral	五十	fifty
@@ -3729,22 +4062,30 @@
 옥신각신	Adverb		squabblingly; quarrelingly
 옥신각신	Noun		wrangling with each other
 옥편	Noun	玉篇	dictionary of Chinese characters
+옥황상제	Noun	玉皇上帝	king of heaven
 온	Determiner		all; entire
 온갖	Determiner		all; every; all kinds of
 온점	Noun		period
 온종일	Adverb		all day; the whole day
 온종일	Noun		all day
+온통	Adverb		entirely; wholly
 올	Noun		this year
 올림	Noun		Sincerely yours; Yours very truly
+올림픽	Noun		Olympics
 옳다	Adjective		right; righteous
 옳다	Interjection		right
 옳아	Interjection		oh; ah; right
 옴	Noun		scabies
 옹	Noun	翁	Mr.
 옹	Pronoun	翁	ong
+옹글다	Adjective		flawless; unimpaired; clean
+옹기종기	Adverb		in a huddle
 와	Adverb		stampedingly
 와	Interjection		wow; ooh
 와	Noun		wa
+와그르르	Adverb		with a crash
+와글와글	Adverb		in swarms; clamorously; boisterously
+와삭	Adverb		rustlingly; with a rustle
 왁자지껄하다	Adjective		noisy; boisterous; uproarious
 왁자지껄하다	Verb		be noisy; be boisterous
 완구	Noun	玩具	toys
@@ -3766,6 +4107,7 @@
 외교적	Noun	外交的	being diplomatic
 외다	Verb		to memorize
 외딴	Determiner		isolated
+외려	Adverb		on the contrary
 외면	Noun	外面	outer surface
 외면적	Determiner	外面的	exterior; external
 외면적	Noun	外面的	being external
@@ -3793,8 +4135,10 @@
 요깟	Determiner		just this much
 요따위	Determiner		of this type
 요따위	Pronoun		such a way
+요란하다	Adjective		bustling
 요런	Determiner		such; this
 요런	Interjection		oh no
+요르단	Noun		Jordan
 요리	Adverb		in this direction; here
 요리	Noun	料理	cooking
 요리조리	Adverb		randomly; this way and that way
@@ -3812,6 +4156,7 @@
 요망하다	Verb		to wish; to desire; to request
 요부	Noun	妖婦	temptress; femme fatale
 요사	Noun	妖邪	capriciousness; wickedness
+요사이	Noun		these days; nowadays; lately
 요새	Noun		these days; nowadays; lately
 요소	Noun	要素	element; component; factor; requisite
 요약	Noun	要約	summary; summing-up
@@ -3827,14 +4172,22 @@
 용서	Noun	容恕	forgiveness; mercy
 용암	Noun	鎔巖	lava
 용왕	Noun	龍王	sea king
+용인	Noun	容認	admission; approval; acceptance
 우	Interjection		boo
 우	Noun		u; the right; foolishness
+우간다	Noun		Uganda
+우글우글	Adverb		in swarms
 우기	Noun	雨期	rainy season; monsoon
 우등하다	Adjective		superior; excellent
 우등하다	Verb		to make the honor roll; to take honors
+우뚝	Adverb		high
 우레	Noun		thunder
+우루과이	Noun		Uruguay
 우리	Noun		pen; hutch; barn
 우리	Pronoun		we
+우리나라	Noun		our country
+우물우물	Adverb		mumblingly
+우물쭈물	Adverb		indecisively; hesitatingly; hesitantly
 우발적	Determiner	偶發的	accidental; incidental
 우발적	Noun	偶發的	being accidental; being incidental
 우산	Noun	雨傘	umbrella; parasol
@@ -3852,12 +4205,15 @@
 우의	Noun		friendship; raincoat
 우정	Noun	友情	friendship
 우주선	Noun	宇宙船	spaceship; spacecraft
+우즈베키스탄	Noun		Uzbekistan
+우크라이나	Noun		Ukraine
 우파	Noun	右派	right; right-wing
 우편	Noun	郵便	mail
 우호적	Determiner	友好的	friendly; amicable; cordial
 우호적	Noun	友好的	being friendly; being amicable; being cordial
 우회적	Determiner		roundabout; indirect
 우회적	Noun		being roundabout; being indirect
+욱	Adverb		In a state in which one feels anger suddenly.
 운	Noun	運	fate; destiny
 운명	Noun	運命	fate; destiny
 운명적	Determiner	運命的	predetermined; destined
@@ -3867,7 +4223,10 @@
 울	Noun		wool
 울	Pronoun		my
 울다	Verb		to cry
+울릉도	Noun	鬱陵島	Ulleungdo Island
 울리다	Verb		to ring; to make cry
+울산	Noun	蔚山	Ulsan
+울퉁불퉁	Adverb		ruggedly; jaggedly
 움	Noun		sprout; tiller; bud
 웃옷	Noun		outerwear
 워	Noun		wo
@@ -3908,6 +4267,8 @@
 월	Noun	月	month; being monthly
 월간	Noun	月刊	monthly publication; monthly issue
 월남	Noun		going south over the border; Vietnam
+월드컵	Noun		World Cup
+웨	Noun		we
 웬	Determiner		what
 위	Noun		top; higher part
 위도	Noun	緯度	latitude
@@ -3944,6 +4305,7 @@
 유동적	Determiner	流動的	fluid; mobile; flexible
 유동적	Noun	流動的	being fluid; being mobile; being flexible
 유두	Noun	乳頭	nipple
+유럽	Noun		Europe
 유로	Noun		Euro
 유리	Noun	琉璃	glass
 유리하다	Adjective		favorable; advantageous
@@ -3963,6 +4325,7 @@
 유아	Noun	幼兒	pre-schooler; toddler
 유야무야하다	Adjective		remaining incomplete
 유야무야하다	Verb		to leave something incomplete
+유엔	Noun		UN
 유연하다	Adjective		flexible; tender
 유연히	Adverb		in a flexible manner; relaxedly
 유예	Noun	猶豫	hesitation
@@ -4005,6 +4368,7 @@
 율동적	Determiner	律動的	rhythmic
 율동적	Noun	律動的	being rhythmic
 융단	Noun	絨緞	carpet; rug
+으	Noun		eu
 으르다	Verb		to threaten; to scare
 으아	Adverb		with a cry
 으아	Interjection		wow; oh
@@ -4016,6 +4380,9 @@
 은유적	Determiner	隱喩的	metaphoric
 은유적	Noun	隱喩的	being metaphoric
 은은하다	Adjective		indistinct; delicate; dim
+은제	Noun	銀製	being made of silver; something silver
+은하	Noun	銀河	galaxy
+은하수	Noun	銀河水	the Milky Way
 은행	Noun	銀行	bank
 음	Interjection		mhm; uh-huh
 음	Noun	陰	negative
@@ -4046,6 +4413,7 @@
 의식	Noun		consciousness; ceremony
 의식적	Determiner	意識的	conscious
 의식적	Noun	意識的	being conscious
+의심쩍다	Adjective		doubtful; questionable; suspicious
 의욕적	Determiner	意欲的	enthusiastic; ambitious; eager
 의욕적	Noun	意欲的	being enthusiastic; being ambitious; being eager
 의원	Noun	議員	member of an assembly; assemblyman
@@ -4063,6 +4431,8 @@
 이거	Pronoun		this
 이국적	Determiner	異國的	exotic
 이국적	Noun	異國的	being exotic
+이글이글	Adverb		briskly; aglow
+이기	Noun	利器	convenience
 이기다	Verb		to win; to beat; to defeat
 이기적	Determiner	利己的	selfish; self-centered; egotistic
 이기적	Noun	利己的	being selfish; being egoistic; being egocentric
@@ -4071,8 +4441,10 @@
 이내	Adverb		soon; promptly; in a moment
 이내	Determiner		my
 이내	Noun	以內	within; less than; not more than
+이년	Pronoun		this bitch; this girl
 이념적	Determiner	理念的	ideological
 이념적	Noun	理念的	being ideological
+이놈	Pronoun		this man; this boy
 이다	Verb		to put on the head
 이단적	Determiner	異端的	heretical; unorthodox
 이단적	Noun	異端的	being heretical; being unorthodox
@@ -4080,8 +4452,10 @@
 이따위	Determiner		this kind of; like this
 이따위	Pronoun		something of this kind
 이딴	Determiner		like this
+이라크	Noun		Iraq
 이란	Noun		Iran
 이래	Bound	以來	since
+이러쿵저러쿵	Adverb		blah blah
 이런	Determiner		this; such; of this kind
 이런	Interjection		oh no; darn it
 이런저런	Determiner		this and that
@@ -4111,6 +4485,8 @@
 이명	Noun	耳鳴	tinnitus
 이모	Noun	姨母	aunt
 이북	Noun	以北	north
+이분	Pronoun		this gentleman; this lady; this
+이브	Noun		eve
 이사	Noun	移徙	house-moving; removal
 이삭	Noun		ear; head
 이상	Noun		or more; abnormality
@@ -4122,6 +4498,7 @@
 이성	Noun		reason; the other sex
 이성적	Determiner	理性的	rational; reasonable
 이성적	Noun	理性的	being rational; being reasonable
+이스라엘	Noun		Israel
 이승	Noun		this world
 이식	Noun	移植	transplantation; transplant
 이십	Determiner	二十	twenty
@@ -4149,12 +4526,15 @@
 이질	Noun		heterogeneity; dysentery
 이질적	Determiner	異質的	heterogeneous
 이질적	Noun	異質的	being heterogeneous
+이집트	Noun		Egypt
 이쯤	Adverb		this much
 이쯤	Noun		this much; this far
 이차적	Determiner	二次的	second; secondary
 이차적	Noun	二次的	being second; being secondary
 이타적	Determiner	利他的	altruistic; selfless
 이타적	Noun	利他的	being altruistic; being selfless
+이탈리아	Noun		Italy
+이태리	Noun	伊太利	Italy
 이해	Noun	理解	understanding; comprehension
 이행	Noun	履行	fulfillment; execution; carrying out
 이행되다	Verb		to shift; be fulfilled
@@ -4169,7 +4549,9 @@
 인격적	Determiner	人格的	based on one's personality
 인격적	Noun	人格的	being based on one's personality
 인도	Noun	人道	pavement; sidewalk; walkway
+인도네시아	Noun		Indonesia
 인도되다	Verb		be transferred; be guided
+인도양	Noun	印度洋	Indian Ocean
 인도적	Determiner	人道的	humane; humanitarian
 인도적	Noun	人道的	being humane; being humanitarian
 인도하다	Verb		to transfer; to guide
@@ -4196,6 +4578,7 @@
 인종적	Determiner	人種的	racial
 인종적	Noun	人種的	being racial
 인지	Noun	認知	recognition; cognition
+인천	Noun	仁川	Incheon
 인하다	Verb		to result from; be caused by; be due to
 인화	Noun		ignition; print of a photograph
 인화하다	Verb		be harmonious; to ignite; to print a photograph
@@ -4223,6 +4606,7 @@
 일당	Noun		group; daily wage
 일대	Determiner	一大	remarkable; great; noticeable
 일대	Noun	一帶	whole area; whole region
+일동	Noun	一同	all; everyone
 일련	Noun	一連	series; chain
 일로	Adverb		over here; to this place; hither
 일로	Noun	一路	being toward one direction
@@ -4238,6 +4622,8 @@
 일방적	Determiner	一方的	one-sided; unilateral
 일방적	Noun	一方的	being one-sided; being unilateral
 일보	Noun	一步	one step
+일본	Noun	日本	Japan
+일본어	Noun	日本語	Japanese
 일상적	Determiner	日常的	ordinary; usual; routine
 일상적	Noun	日常的	being ordinary; being usual; being routine
 일수	Noun		daily income; days
@@ -4253,12 +4639,14 @@
 일일	Noun		one day; being daily
 일자	Noun		date; day
 일전	Noun		fight; coin; the other day
+일절	Adverb	一切	never; absolutely
 일정	Noun		being fixed; program
 일제	Noun	一齊	being all at once; being altogether
 일차적	Determiner	一次的	first; primary
 일차적	Noun	一次的	being the first; being primary
 일체	Adverb	一切	entirely; wholly; altogether
 일체	Noun	一切	all; everything; the whole
+일층	Adverb	一層	more; much more; far more
 일편	Noun		piece; one side
 일흔	Determiner		seventy
 일흔	Numeral		seventy
@@ -4268,6 +4656,7 @@
 임	Noun		love; loved one
 임금	Noun	賃金	wage; pay
 임기	Noun	任期	term of office; tenure
+임박하다	Verb		to approach; be close at hand; to impend
 임상	Noun	臨床	being clinical
 임신	Noun		pregnancy
 임의적	Determiner	任意的	optional; discretionary; arbitrary
@@ -4285,6 +4674,7 @@
 입장	Noun		admission; position
 입체적	Determiner	立體的	cubic; three-dimensional
 입체적	Noun	立體的	cubic; three-dimensional
+입춘	Noun	立春	ipchun
 입회	Noun		joining an organization; presence
 잇속	Noun		shape of one´s teeth; source of profit
 있다	Adjective		existent; existing
@@ -4295,6 +4685,7 @@
 잉잉하다	Verb		to whimper; to buzz
 자	Interjection		come on
 자	Noun		ruler; letter
+자강도	Noun	慈江道	Jagang-do Province
 자개	Noun		mother-of-pearl; nacre
 자국	Noun		track; one's own country
 자극	Noun	刺戟	stimulus; stimulation; impulse
@@ -4309,8 +4700,10 @@
 자락	Noun		hem; skirt; bottom
 자루	Noun		bag; handle
 자리	Noun		space; place
+자린고비	Noun		miser; penny pincher
 자립적	Determiner	自立的	independent
 자립적	Noun	自立的	being independent
+자메이카	Noun		Jamaica
 자문	Noun	諮問	request for advice; consultation
 자문하다	Verb		to ask oneself; to ask for advice
 자발적	Determiner	自發的	voluntary
@@ -4333,6 +4726,7 @@
 자연적	Determiner	自然的	natural; inartificial
 자연적	Noun	自然的	being natural; being inartificial
 자위	Noun	自慰	self-consolation
+자위대	Noun	自衛隊	self-defense force
 자위하다	Verb		to console oneself; to solace oneself
 자유형	Noun	自由型	freestyle
 자율적	Determiner	自律的	autonomous
@@ -4366,6 +4760,7 @@
 잔금	Noun		fine lines; balance
 잔돈	Noun		balance
 잘	Adverb		well
+잘나다	Verb		to good-looking; to fine-looking
 잘못	Adverb		wrongly; incorrectly
 잘못	Noun		fault; mistake; misstep
 잘잘	Adverb		busily; greasily
@@ -4373,6 +4768,7 @@
 잠기다	Verb		be locked; be submerged
 잠깐	Adverb		for a moment; for an instant; for a while
 잠깐	Noun		while; moment
+잠비아	Noun		Zambia
 잠시	Adverb	暫時	for a while; for a moment; for some time
 잠시	Noun	暫時	moment; short while
 잠언	Noun	箴言	aphorism; maxim; adage
@@ -4405,6 +4801,7 @@
 장소	Noun	場所	place; venue; space
 장수	Noun	長壽	longevity
 장식	Noun	裝飾	decoration
+장안	Noun	長安	capital
 장원	Noun		coming in first place; winner
 장인	Noun	丈人	father-in-law
 장자	Noun	長子	eldest son
@@ -4424,6 +4821,8 @@
 재고	Noun	在庫	being in stock
 재기	Noun	再起	comeback
 재기하다	Verb		to come back; to make a comeback
+재까닥	Adverb		right away
+재깍	Adverb		right away
 재다	Adjective		quick; nimble
 재다	Verb		to measure
 재단	Noun	財團	foundation
@@ -4447,6 +4846,7 @@
 저	Interjection		um; uh; erm
 저	Noun	著	author; be authored; be written
 저	Pronoun		I; that
+저곳	Pronoun		that place
 저기	Interjection		um; uh; erm
 저기	Pronoun		that place
 저까짓	Determiner		little; small
@@ -4469,6 +4869,7 @@
 저만치	Noun		that much
 저만큼	Adverb		that much
 저만큼	Noun		that much
+저분	Pronoun		that gentleman; that lady
 저속	Noun		vulgarity; low speed
 저음	Noun	低音	being low-pitched; being deep; low note
 저의	Noun	底意	ultimate motive
@@ -4479,6 +4880,7 @@
 저지	Noun		low-lying area; blockage
 저쯤	Adverb		like that
 저쯤	Noun		that
+저편	Pronoun		far side
 저하	Noun	低下	drop; decline
 저해	Noun	沮害	disruption; hindering; stunting
 적	Noun	敵	enemy
@@ -4493,6 +4895,7 @@
 적대적	Noun	敵對的	being hostile
 적선	Noun		enemy ship; help
 적시하다	Verb		to specify; to antagonize
+적십자	Noun	赤十字	red cross
 적자	Noun	赤字	loss; being in the red
 적재	Noun		right talent; loading
 적지	Noun		enemy territory; right place
@@ -4524,6 +4927,9 @@
 전대	Noun	纏帶	money belt
 전도	Noun		full map; prospect; promotion
 전동	Noun	電動	being electric
+전라남도	Noun	全羅南道	Jeollanam-do Province
+전라도	Noun	全羅道	Jeolla-do Province
+전라북도	Noun	全羅北道	Jeollabuk-do Province
 전략	Noun	戰略	strategy; war strategy; battle strategy
 전략적	Determiner	戰略的	strategic
 전략적	Noun	戰略的	being strategic
@@ -4624,6 +5030,7 @@
 절충하다	Verb		to compromise
 점	Bound	點	point
 점	Noun	點	point; dot
+점점	Adverb	漸漸	gradually
 점진적	Determiner	漸進的	gradual
 점진적	Noun	漸進的	being gradual
 점차	Adverb	漸次	gradually
@@ -4663,6 +5070,7 @@
 정말	Interjection		oh no; darn it
 정말	Noun		fact
 정문	Noun	正門	main gate
+정미	Noun	精米	rice husking
 정보	Noun	情報	information; data
 정부	Noun	政府	government
 정사	Noun		orthodox history; national affairs; sex
@@ -4724,6 +5132,7 @@
 제기	Noun	提起	raising; filing
 제까짓	Determiner		pathetic
 제깟	Determiner		pathetic
+제꺽	Adverb		right away
 제대	Noun	除隊	discharge
 제도	Noun	制度	institution; system
 제도적	Determiner	制度的	institutional
@@ -4740,6 +5149,7 @@
 제재	Noun	制裁	disciplinary action; prohibition
 제정	Noun	制定	enactment; designation
 제주도	Noun	濟州道	Jeju-do Province
+제주특별자치도	Noun	濟州特別自治道	Jejuteukbyeoljachi-do Province
 제지	Noun		stoppage; papermaking
 제하다	Verb		to subtract; to mark
 제한적	Determiner	制限的	limited
@@ -4753,6 +5163,7 @@
 조각	Noun		piece; slice
 조각조각	Adverb		into pieces
 조각조각	Noun		pieces
+조경	Noun	造景	landscaping
 조교	Noun	助敎	assistant
 조금	Adverb		a little
 조금	Noun		a little; little
@@ -4772,6 +5183,7 @@
 조리	Noun	調理	care
 조리하다	Verb		to do that; to take care of
 조림	Noun		braised dish
+조립	Noun	組立	assembly
 조만	Determiner		such; like that
 조만치	Adverb		that much
 조만치	Noun		that much
@@ -4823,6 +5235,7 @@
 종단	Noun		faith; cutting through
 종래	Adverb	從來	all along; so far
 종래	Noun	從來	past
+종로	Noun		Jongno
 종속	Noun	從屬	dependency; subordination
 종속적	Determiner	從屬的	subordinate
 종속적	Noun	從屬的	being subordinate
@@ -4837,6 +5250,7 @@
 종파	Noun	宗派	faction
 종합적	Determiner	綜合的	comprehensive; all-encompassing
 종합적	Noun	綜合的	being comprehensive
+좋아	Interjection		okay
 좌식	Noun	坐式	sitting on the floor
 죄	Noun	罪	guilt; sin
 죄다	Verb		be tight; to tighten
@@ -4855,6 +5269,7 @@
 주기적	Determiner	週期的	periodic; regular
 주기적	Noun	週期的	being periodic; being regular
 주년	Bound		year
+주님	Noun		Lord
 주도적	Determiner	主導的	leading
 주도적	Noun	主導的	leading
 주로	Adverb		usually
@@ -4894,11 +5309,13 @@
 중	Noun		monk; Buddhist monk
 중간적	Determiner	中間的	middle
 중간적	Noun	中間的	being neutral; being moderate
+중국	Noun	中國	China
 중기	Noun	中期	being mid
 중대	Noun	重大	significant
 중도	Noun	中途	middle
 중도적	Determiner	中道的	centrist
 중도적	Noun	中道的	being centrist
+중동	Noun	中東	Middle East
 중량급	Noun		middle weight class; heavy weight class
 중립적	Determiner	中立的	neutral
 중립적	Noun	中立的	being neutral
@@ -4910,19 +5327,24 @@
 중심	Noun	中心	center
 중심적	Determiner	中心的	main; central
 중심적	Noun	中心的	being central; being main
+중얼중얼	Adverb		with a mumble; in a mumbling voice
 중역	Noun	重役	important role
+중용	Noun	中庸	moderation
 중점적	Determiner	重點的	focused
 중점적	Noun	重點的	being focused
 중지	Noun	中止	suspension; halt
 중천	Noun	中天	the center of the sky
+중추	Noun	中樞	being central
 중추적	Determiner	中樞的	critical; crucial
 중추적	Noun	中樞的	being critical; being crucial
 중축	Noun		central axis; rebuilding
 중형	Noun		being mid-size; heavy punishment
+중화	Noun	中和	neutralization
 쥐	Noun		mouse; rat
 즉	Adverb	卽	that is
 즉각적	Determiner	卽刻的	immediate
 즉각적	Noun	卽刻的	being immediate
+즉시	Noun	卽時	immediately
 즉흥적	Determiner	卽興的	impromptu; improvised
 즉흥적	Noun	卽興的	improvisation
 증서	Noun	證書	certificate; letter
@@ -4947,6 +5369,7 @@
 지르다	Verb		to yell; to shout
 지리다	Adjective		urinous
 지리다	Verb		to wet one's pants; to poop one's pants
+지리산	Noun		Jirisan Mountain
 지리적	Determiner	地理的	geographic
 지리적	Noun	地理的	geography
 지면	Noun	紙面	paper
@@ -4981,6 +5404,7 @@
 지점	Noun		branch store; point
 지정	Noun	指定	designation
 지주	Noun		pillar; landowner
+지중해	Noun	地中海	Mediterranean Sea
 지지	Noun	支持	support
 지체	Noun	遲滯	delay
 지치다	Verb		be tired; be exhausted
@@ -5003,6 +5427,7 @@
 직업적	Determiner	職業的	professional
 직업적	Noun	職業的	professional
 직장	Noun	職場	workplace
+직전	Noun	直前	brink; verge
 직접	Adverb	直接	in person
 직접	Noun	直接	direct relationship
 직접적	Determiner	直接的	direct
@@ -5068,7 +5493,10 @@
 짬	Noun		spare time
 짱	Adverb		with a crack
 째다	Verb		be too tight; to cut
+짹짹	Adverb		tweet tweet; chirp chirp
 쨍	Adverb		with a clang; glaringly
+쨍그랑	Adverb		with a clink; with a clank
+쨍쨍	Adverb		glaringly; blazingly
 쨍하다	Adjective		blazing
 쨍하다	Verb		to clang
 쩍쩍	Adverb		with smacking sounds; stickily
@@ -5083,14 +5511,18 @@
 쪼이다	Verb		to shine; be tight
 쪽	Bound		direction; way
 쪽	Noun		page; slice
+쫀득쫀득	Adverb		stickily; glutinously
 쫑긋쫑긋하다	Adjective		pricking up; pouting
 쫑긋쫑긋하다	Verb		to prick up; to pout
 쫑긋하다	Adjective		pricking up; pouting
 쫑긋하다	Verb		to prick up; to pout
+쭈뼛	Adverb		protrudingly
+쭈뼛쭈뼛	Adverb		protrudingly
 쭈뼛쭈뼛하다	Adjective		prickling
 쭈뼛쭈뼛하다	Verb		to prickle
 쭈뼛하다	Adjective		prickling
 쭈뼛하다	Verb		to prickle
+쭉	Adverb		straight
 쯧쯧	Adverb		tsk tsk; tut tut
 쯧쯧	Interjection		tsk tsk; tut tut
 찌	Noun		float; cork
@@ -5119,6 +5551,7 @@
 차선	Noun	車線	traffic lane
 차용	Noun	借用	loan
 차이	Noun	差異	difference
+차일피일	Adverb	此日彼日	(delaying) little by little
 차장	Noun	次長	deputy manager
 차후	Noun	此後	next
 착	Adverb		stickily; calmly; quickly without hesitation
@@ -5163,6 +5596,7 @@
 천	Determiner	千	thousand
 천	Noun		cloth; fabric
 천	Numeral	千	thousand
+천고마비	Noun	天高馬肥	autumn
 천국	Noun	天國	heaven
 천기	Noun		The energy in the sky.; secret of heaven
 천만	Adverb	千萬	very much; greatly; by no means; in no way
@@ -5193,6 +5627,7 @@
 철렁하다	Verb		to slash; to roll; to slosh; to undulate
 철수	Noun	撤收	evacuation; withdrawal
 철인	Noun		sage; iron man
+철저	Noun	徹底	being perfect; being immaculate
 철퇴	Noun		retreat; iron club
 철학적	Determiner	哲學的	philosophical
 철학적	Noun	哲學的	being philosophical
@@ -5211,6 +5646,7 @@
 청구	Noun	請求	claim
 청량하다	Adjective		clear; cool
 청력	Noun	聽力	hearing
+청룡	Noun	靑龍	cheongnyong
 청사	Noun		history; government office building
 청산	Noun		green mountain; settlement
 청소부	Noun		garbage man; female cleaner
@@ -5223,6 +5659,7 @@
 체계적	Noun	體系的	being systematic
 체모	Noun		body hair; face
 체재	Noun	體裁	format
+체코	Noun		Czech Republic
 체하다	Verb		to have an upset stomach
 초	Bound	初	beginning
 초	Noun		candle
@@ -5234,6 +5671,7 @@
 초로	Noun	初老	early old age
 초록	Noun	草綠	green
 초롱	Noun		chorong
+초롱초롱	Adverb		brightly
 초목	Noun	草木	trees and plants; vegetation
 초산	Noun	初産	first childbirth; first delivery
 초상	Noun	初喪	funeral
@@ -5296,6 +5734,7 @@
 축도	Noun		benediction; reduced drawing
 축사	Noun		cattle shed; congratulatory message
 축전	Noun		festival; congratulatory telegram
+춘추	Noun	春秋	spring and fall
 춘화	Noun		spring flower; obscene picture
 출가	Noun		leaving home; getting married
 출가시키다	Verb		to make someone leave home; to marry a daughter
@@ -5317,6 +5756,9 @@
 충정	Noun		loyalty; one’s true heart
 충족하다	Adjective		full; enough; sufficient
 충족하다	Verb		to satisfy; to fill; to meet
+충청남도	Noun	忠淸南道	Chungcheongnam-do Province
+충청도	Noun	忠淸道	Chungcheong-do Province
+충청북도	Noun	忠淸北道	Chungcheongbuk-do Province
 충치	Noun	蟲齒	tooth cavity; decayed tooth; carious tooth
 취기	Noun		stink; tipsiness
 취사	Noun	炊事	cooking
@@ -5349,6 +5791,7 @@
 칠	Determiner	七	seven
 칠	Noun	漆	lacquering
 칠	Numeral	七	seven
+칠레	Noun		Chile
 칠십	Determiner	七十	seventy
 칠십	Numeral	七十	seventy
 침	Noun		saliva
@@ -5357,6 +5800,10 @@
 침식하다	Verb		to weaken; to erode; to lodge and have meals
 침잠하다	Adjective		withdrawing; sinking
 침잠하다	Verb		to withdraw; to sink
+카메룬	Noun		Cameroon
+카자흐스탄	Noun		Kazakhstan
+카타르	Noun		Qatar
+카투사	Noun		KATUSA; Korean Augmentation to the United States Army
 칸	Noun		box; partition; cell; car
 칼	Noun		knife
 칼라	Noun		collar
@@ -5364,6 +5811,8 @@
 칼로리	Noun		heat value; amount of heat
 칼집	Noun		sheath; cut mark on food
 칼칼하다	Adjective		thirsty
+캄보디아	Noun		Cambodia
+캐나다	Noun		Canada
 캐럿	Noun		carat
 컥컥	Adverb		in a choking sound; with a gasp
 컥컥거리다	Verb		to make a choking sound; to choke
@@ -5371,20 +5820,36 @@
 컥컥하다	Verb		to make a choking sound; to choke
 컷	Interjection		cut
 컷	Noun		cut
+케냐	Noun		Kenya
 켜	Noun		layer
 켜다	Verb		to light; to saw
 켤레	Bound		pair
 코	Noun		nose
 코드	Noun		code
+코란	Noun		the Koran; the holy book
 코트	Noun		overcoat; court
+콕	Adverb		with a thrust
+콜록	Adverb		with a cough
+콜록콜록	Adverb		with coughs
+콜롬비아	Noun		Colombia
 콜콜	Adverb		zzz
+콱	Adverb		with a thrust
+콸콸	Adverb		gushingly
+쾅	Adverb		with a thump
 쾌활하다	Adjective		cheerful; lively
+쿠바	Noun		Cuba
+쿠웨이트	Noun		the State of Kuwait
 쿨쿨	Adverb		zzz
+쿵	Adverb		thump; thud
 쿼터	Noun		quota; share; portion
 크다	Adjective		big; large
 크다	Verb		to grow
+크로아티아	Noun		Croatia
+크리스마스	Noun		Christmas Day
+크리스마스이브	Noun		Christmas Eve
 크림	Noun		cream
 큰일	Noun		big project
+킁킁	Adverb		with a sniff
 키	Noun		height
 킥	Adverb		with a giggle
 킬로그램	Bound		kilogram
@@ -5403,27 +5868,38 @@
 타율적	Noun	他律的	heteronomy; being other-directed
 타이	Noun		Thailand; necktie
 타이어	Noun		Thai; tire
+타이완	Noun		Taiwan
+타임	Noun		time; record time
 타자	Noun		typewriting; batter
+탁	Adverb		with a slap
 탄	Noun	彈	bullet; cannonball; shell
 탄력적	Determiner	彈力的	tensible
 탄력적	Noun	彈力的	being tensible
 탄산	Noun	炭酸	carbonic acid
 탄성	Noun		lamentation; sigh
+탄자니아	Noun		Tanzania; the United Republic of Tanzania
 탄탄하다	Adjective		strong; solid
 탈	Noun		mask; accident
 탈취	Noun		deodorization; capture
+탐라국	Noun	耽羅國	Tamnaguk
 탐욕적	Determiner	貪慾的	greedy; covetous
 탐욕적	Noun	貪慾的	being greedy; being covetous
 탑	Noun	塔	tower
 탕	Adverb		thump
 탕	Noun		tang; public bath
+태국	Noun	泰國	Thailand
+태극기	Noun	太極旗	taegeukgi
 태반	Noun		greater part; placenta
 태산	Noun	泰山	huge mountain
 태아	Noun	胎兒	fetus
+태양계	Noun	太陽系	solar system
 태우다	Verb		to burn; to have someone mount
+태평양	Noun	太平洋	Pacific Ocean
 택일	Noun		selecting one; choice of an auspicious day
 택일하다	Verb		to select one; to choose an auspicious day
+탱탱	Adverb		tautly
 터	Noun		lot; site
+터덜터덜	Adverb		trudgingly; ploddingly
 터키	Noun		Turkey
 턱	Adverb		relaxingly
 턱	Noun		chin
@@ -5438,6 +5914,9 @@
 토성	Noun		Saturn; wall of earth
 토속적	Determiner	土俗的	folksy
 토속적	Noun	土俗的	being folksy
+토스	Noun		toss
+톡	Adverb		pop
+톡톡	Adverb		pop pop
 톤	Noun		tone
 톱	Noun		saw; top
 통	Adverb		completely
@@ -5456,15 +5935,20 @@
 통합적	Noun	統合的	being integrating; being consolidated
 통화	Noun	通話	talking over the telephone
 통화량	Noun		amount of currency; telephone traffic
+퇴각하다	Verb		to withdraw; to retreat
 퇴폐적	Determiner	頹廢的	decadent; declining
 퇴폐적	Noun	頹廢的	being decadent; being declining
 투구	Noun		helmet; throwing a ball
 투기	Noun	投機	speculation
 투사	Noun		shooting; projection; fighter
 투사하다	Verb		to shoot; to project
+툭	Adverb		pop
+툭툭	Adverb		pop-pop
 퉁퉁	Adverb		fatly; corpulently
+퉤	Adverb		spit
 튀기	Noun		hybrid; cross
 튀기다	Verb		to fry
+튀니지	Noun		Tunisia
 트다	Verb		be chapped; to clear
 트랜스	Noun		transformer
 트럼프	Noun		trump; trump card
@@ -5483,6 +5967,7 @@
 틈	Noun		crack; crevice
 틔우다	Verb		to clear; to make something sprout
 티	Noun		trace
+티베트	Noun		Tibet
 파	Noun		green onion; scallion
 파격적	Determiner	破格的	shocking; unconventional
 파격적	Noun	破格的	being shocking; being unconventional
@@ -5490,15 +5975,19 @@
 파괴적	Noun	破壞的	being destructive; being devastating
 파국적	Determiner	破局的	catastrophic
 파국적	Noun	破局的	being catastrophic
+파라과이	Noun		the Republic of Paraguay
+파란	Noun	波瀾	ripple; wave
 파랑	Noun		blue
 파래	Noun		green laver
 파리	Noun		fly
 파문	Noun	波紋	ripple
+파삭파삭	Adverb		with a rustle
 파상적	Determiner	波狀的	wavy; wavelike
 파상적	Noun	波狀的	being wavy; being wavelike
 파이	Noun		pie
 파이다	Verb		to sink; to cave in
 파장	Noun	波長	wavelength
+파키스탄	Noun		Pakistan
 파하다	Verb		to end; to quit
 파행	Noun	跛行	crippled operation
 파행적	Determiner	跛行的	crippled
@@ -5508,6 +5997,8 @@
 팔	Determiner	八	eight
 팔	Noun		arm
 팔	Numeral	八	eight
+팔도	Noun	八道	Korea
+팔딱	Adverb		hoppingly; lively
 팔십	Determiner	八十	eighty
 팔십	Numeral	八十	eighty
 팔자	Noun	八字	destiny
@@ -5523,8 +6014,12 @@
 퍼센트	Bound		percent
 퍼지르다	Verb		to stretch; to speak in a foul manner
 퍽	Adverb		quite; very much
+펄떡	Adverb		hoppingly
+펄럭펄럭	Adverb		with a flutter
+펑	Adverb		boom; pop
 펑크	Noun		going flat; puncture
 펑펑	Adverb		boom; with a gush
+페루	Noun		Peru
 편	Bound	便	direction
 편	Noun		party; being compiled
 편도	Noun	片道	one-way
@@ -5543,6 +6038,10 @@
 평면적	Noun	平面的	being flat; being two-dimensional
 평상	Noun		flat bench; ordinary times
 평안	Noun		being peaceful; Pyeongan
+평안남도	Noun	平安南道	Pyeongannam-do Province
+평안도	Noun	平安道	Pyeongan-do Province
+평안북도	Noun	平安北道	Pyeonganbuk-do Province
+평양	Noun	平壤	Pyeongyang
 평정	Noun		suppression; composure
 평정하다	Adjective		composed; peaceful
 평정하다	Verb		to suppress; to repress
@@ -5565,6 +6064,8 @@
 포교	Noun	布敎	propagation; missionary work
 포기	Noun	抛棄	giving up
 포대	Noun	包袋	sack
+포동포동	Adverb		chubbily
+포르투갈	Noun		Portugal
 포수	Noun		catcher; hunter
 포장	Noun	包裝	wrapping; gift-wrapping; package; packaging material
 포장되다	Verb		be wrapped; be paved
@@ -5588,6 +6089,8 @@
 폭설	Noun	暴雪	heavy snow; high snowfall
 폭주	Noun		reckless driving; downpour
 폭주하다	Verb		to drive recklessly; to pour
+폴란드	Noun		Poland
+퐁당퐁당	Adverb		with plops
 표	Noun	票	ticket
 표기	Noun	表記	writing; marking
 표면적	Determiner	表面的	external; seeming
@@ -5599,15 +6102,19 @@
 표창	Noun	表彰	praise; award
 푸다	Verb		to draw from; to scoop up; to ladle
 푸석푸석	Adverb		swollen skin
+푸에르토리코	Noun		Puerto Rico
 푼	Noun		pun
 풀	Noun		starch; grass
+풀썩	Adverb		in a mass
 풀이	Noun		explanation; interpretation
 품	Noun		chest width
 품성	Noun		dignity and character; nature
 풍	Noun	風	look; image
+풍덩풍덩	Adverb		with plops
 풍속	Noun	風俗	custom
 풍자적	Determiner	諷刺的	satirical; sarcastic
 풍자적	Noun	諷刺的	being satirical; being sarcastic
+프랑스	Noun		France
 프로	Noun		professional; specialist
 피	Adverb		pah; huh
 피	Noun		blood
@@ -5622,6 +6129,8 @@
 피트	Noun		A bound noun that serves as a unit of length.
 피폭	Noun		exposure to radiation; being bombed
 피해	Noun	被害	harm; damage; loss
+핀란드	Noun		Finland
+필리핀	Noun		Philippines
 필부	Noun		individual man; individual woman
 필사	Noun		desperation; transcription
 필사적	Determiner	必死的	desperate; frantic
@@ -5641,8 +6150,10 @@
 하계	Noun		mundane world; winter season
 하나	Noun		one
 하나	Numeral		one
+하나님	Noun		God
 하나하나	Adverb		one at a time; separately
 하나하나	Noun		each; one by one
+하느님	Noun		god
 하늘하늘하다	Adjective		fluttering; wavy; floaty
 하늘하늘하다	Verb		to sway; to flutter; to waver
 하도	Adverb		too; excessively
@@ -5650,6 +6161,7 @@
 하루하루	Adverb		day by day; day after day
 하루하루	Noun		each day; every day
 하마	Noun	河馬	hippopotamus; hippo
+하문	Noun	下問	asking a question; inquiry
 하사	Noun		staff sergeant; bestowal
 하수	Noun		being inferior; sewage
 하원	Noun	下院	lower house; the House of Representatives
@@ -5674,32 +6186,41 @@
 한	Noun		han; limit
 한강	Noun	漢江	Hangang River
 한겨레	Noun		Korean race; our compatriots
+한국	Noun	韓國	Korea
 한국적	Determiner	韓國的	Korean
 한국적	Noun	韓國的	being Korean; Korean style
+한글날	Noun		Hangeullal
 한기	Noun	寒氣	cold air; chilly air
 한길	Noun		main road; one way
 한다하는	Determiner		outstanding; distinguished; prominent
 한데	Adverb		by the way
 한데	Noun		one place; same place
+한동안	Noun		being for a long time; being for a while
 한두	Determiner		a couple of; one or two
 한때	Adverb		temporarily; briefly; at one time
 한때	Noun		one time; once
+한라산	Noun		Hallasan Mountain
 한류	Noun		cold current; Korean wave
+한미	Noun	韓美	Korea and the United States; being Korean-American
 한민족	Noun	韓民族	the Korean people
 한바탕	Adverb		on a large scale
 한바탕	Noun		bout; spell; scene
+한반도	Noun	韓半島	hanbando
 한방	Noun	韓方	Chinese medicine
 한번	Adverb		very; really; extremely
 한번	Noun		one day; once
 한복	Noun	韓服	hanbok
+한서	Noun	寒暑	cold and heat
 한숨	Noun		sigh
 한시	Noun		same time; Chinese poem
 한시적	Determiner	限時的	temporary; for the time being
 한시적	Noun	限時的	being temporary; being for the time being
 한식	Noun	韓食	hansik
 한약	Noun	韓藥	herbal medicine
+한양	Noun	漢陽	Hanyang
 한역	Noun		translation into Chinese; translation into Korean
 한인	Noun	韓人	Korean expatriates; Korean people
+한일	Noun	韓日	Korean and Japan
 한자	Noun	漢字	Chinese characters
 한잠	Noun		nap; sound sleep
 한정적	Determiner	限定的	limited; restrictive
@@ -5713,6 +6234,10 @@
 한평생	Adverb	限平生	for life; all one's life; throughout life
 한평생	Noun		one's lifetime; one's whole life
 함	Noun	函	box; chest
+함경남도	Noun	咸鏡南道	Hangyeongnam-do Province
+함경도	Noun	咸鏡道	Hangyeong-do Province
+함경북도	Noun	咸鏡北道	Hamgyeongbuk-do Province
+함빡	Adverb		fully; greatly; sufficiently
 함정	Noun		trap; snare
 함축적	Determiner	含蓄的	implicative; connotative; suggestive
 함축적	Noun	含蓄的	being implicative; being connotative; being suggestive
@@ -5743,6 +6268,7 @@
 해로	Noun		sea route; married couple growing old together
 해산	Noun		delivery; dispersal
 해산하다	Verb		to deliver a baby; to disperse
+해왕성	Noun	海王星	Neptune
 해전	Noun	海戰	naval battle
 해제	Noun	解除	lifting; clearing; removal
 해지다	Verb		to wear out; be tattered; to become shabby
@@ -5756,6 +6282,7 @@
 행	Noun	行	line
 행간	Noun	行間	space between lines
 행사	Noun	行事	event; occasion; ceremony
+행여	Adverb		by any chance; possibly
 행장	Noun	行裝	travelling outfit; travelling equipment
 향락적	Determiner	享樂的	entertaining; pleasure-seeking; hedonic
 향락적	Noun	享樂的	being entertaining; being pleasure-seeking; being hedonic
@@ -5767,12 +6294,14 @@
 허	Noun	虛	weakness
 허구적	Determiner	虛構的	fictional; fabricated; made-up
 허구적	Noun	虛構的	being fictional; being fabricated; being made-up
+허둥지둥	Adverb		hurriedly; in a rush; hastily; flusteredly
 허무적	Determiner	虛無的	futile
 허무적	Noun	虛無的	being futile
 허물	Noun		skin; fault
 허물다	Verb		to pull down; to tear down; to demolish
 허하다	Adjective		weak; poor
 허하다	Verb		to permit; to consent; to approve
+허허	Adverb		ha-ha; ho-ho
 헉	Adverb		gaspingly
 헌	Determiner		old; wornout; second-hand; used
 헌신적	Determiner	獻身的	devoted; dedicated; committed
@@ -5780,6 +6309,7 @@
 헐다	Verb		to tear down; to demolish; to pull down
 헐렁헐렁하다	Adjective		loose; baggy; slack
 헐렁헐렁하다	Verb		to come loose; to fit loosely
+헝가리	Noun		Hungary
 헤다	Verb		to swim
 헤벌어지다	Adjective		open wide
 헤벌어지다	Verb		be open wide
@@ -5797,6 +6327,7 @@
 현대	Noun	現代	(질문) present era; contemporary world
 현대적	Determiner	現代的	modern; modernistic
 현대적	Noun	現代的	being modern; being modernistic
+현무	Noun	玄武	hyeonmu
 현상	Noun	現象	phenomenon
 현실적	Determiner	現實的	realistic; practical; probable
 현실적	Noun	現實的	being realistic; being practical; being probable
@@ -5821,6 +6352,7 @@
 형식적	Noun	形式的	being formal; formality
 형태적	Determiner	形態的	physical; morphological
 형태적	Noun	形態的	being physical; being morphological
+형통하다	Verb		to go well
 호	Noun		lake; byname
 호각	Noun	號角	whistle
 호구	Noun		number of households; danger; keeping the wolf from the door
@@ -5854,6 +6386,8 @@
 홀	Noun		hall
 홈	Noun		groove; home
 홉	Noun		hop
+홍	Noun	紅	red; red color
+홍길동	Noun	洪吉童	Hong Gildong
 홍콩	Noun		Hong Kong
 화	Noun	火	anger; fury
 화교	Noun	華僑	overseas Chinese
@@ -5880,6 +6414,7 @@
 화합되다	Verb		be combined; be harmonized
 화합하다	Verb		to combine; to harmonize
 화환	Noun	花環	congratory flowers; condolence flowers
+확	Adverb		strongly; powerfully
 확대	Noun	擴大	expansion; enlargement; increase
 확대되다	Verb		be expanded
 확대하다	Verb		to expand
@@ -5899,10 +6434,16 @@
 환영	Noun	歡迎	welcome
 활동적	Determiner	活動的	active; energetic
 활동적	Noun	活動的	being active; being energetic
+활활	Adverb		freely; flutteringly
 황	Noun		being awful; amber
 황도	Noun	黃桃	yellow peach
 황제	Noun	皇帝	emperor
+황해	Noun	黃海	Hwanghae
+황해남도	Noun	黃海南道	Hwanghaenam-do Province
+황해도	Noun	黃海道	Hwanghae-do Province
+황해북도	Noun	黃海北道	Hwanghaebuk-do Province
 회	Noun	膾	hoe
+회교	Noun	回敎	Islam
 회사	Noun	會社	company; corporation
 회수	Noun	回收	retrieval; recovery; collection
 회신	Noun	回信	reply; answer
@@ -5923,6 +6464,7 @@
 횡적	Noun	橫的	being horizontal; being widthwise
 효과적	Determiner	效果的	effective; effectual
 효과적	Noun	效果的	being effective; being effectual
+효도하다	Verb		be filial
 효율적	Determiner	效率的	efficient; effective
 효율적	Noun	效率的	being efficient; being effective
 효자	Noun	孝子	filial son; devoted son
@@ -5933,9 +6475,11 @@
 후끈하다	Verb		to burn; to glow; to flush
 후끈후끈하다	Adjective		burning; glowing
 후끈후끈하다	Verb		to burn; to glow; to flush
+후다닥	Adverb		quickly; nimbly; swiftly
 후대	Noun	後代	next generation; future generation; posterity; future era
 후두	Noun	喉頭	voice box; larnyx
 후렴	Noun	後斂	refrain
+후루룩	Adverb		slurp
 후미	Noun	後尾	rear; tail; back
 후반	Noun	後半	second half; latter part
 후사	Noun		reward; aftermath; descendent
@@ -5945,6 +6489,7 @@
 훅	Adverb		at a gulp; slurp
 훈민정음	Noun	訓民正音	hunmunjeong-eum
 훈장	Noun	勳章	order of merit; medal; badge
+훌쩍	Adverb		slurp; at a gulp
 훌쩍하다	Adjective		far taller; much taller
 훌쩍하다	Verb		to gulp; to slurp; to guzzle
 훌쩍훌쩍하다	Adjective		far taller; much taller
@@ -5959,26 +6504,35 @@
 흐늘흐늘하다	Verb		to sway; to waver
 흐리다	Adjective		dim; vague; blurred
 흐리다	Verb		to adulterate
+흐지부지	Adverb		incompletely
 흐지부지하다	Adjective		incompletely; coming to nothing
 흐지부지하다	Verb		to fizzle out; to peter out
 흑	Adverb		with sobs
 흑	Noun	黑	black
+흑흑	Adverb		with sobs
 흠	Adverb		mmm
 흠	Interjection		hm; mmm
 흠	Noun	欠	crack; scratch; scar
+흠뻑	Adverb		fully; greatly; sufficiently
 흥	Adverb		honk
 흥	Interjection		bah; humph; pah
 흥	Noun	興	high spirits; fun; excitement
+흥청망청	Adverb		carousingly; exultingly
 희극적	Determiner	喜劇的	comical
 희극적	Noun	喜劇的	being comical
+희끗	Adverb		faintly
 희끗하다	Adjective		appearing briefly
 희끗하다	Verb		to appear briefly
+희끗희끗	Adverb		sporadically; here and there
 희끗희끗하다	Adjective		partly whitish; partly grey
 희끗희끗하다	Verb		to appear briefly and repeatedly
 희망적	Determiner	希望的	hopeful; optimistic
 희망적	Noun	希望的	being hopeful; being optimistic
+희미하다	Adjective		dim; blurred
 희생적	Determiner	犧牲的	sacrificial
 희생적	Noun	犧牲的	being sacrificial
 희화적	Determiner	戱化的	comical; humorous; witty
 희화적	Noun	戱化的	being comical; being humorous; being witty
+히	Adverb		he
 힘줄	Noun		tendon; sinew
+힝	Adverb		honk

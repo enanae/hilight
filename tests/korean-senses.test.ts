@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
+import { kiwiTokens, nativeNumber, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 
 /** Morphemes from "str/TAG" pieces laid end to end over the text's words, in order; a stem's syllable holds its ᆫ. */
 function read(text: string, ...words: string[][]): KiwiMorpheme[] {
@@ -62,5 +62,13 @@ describe('Korean senses picked by the words around them', () => {
     expect(words(text, ['나/VV', 'ᆯ/ETM'], ['수/NNB'], ['없/VA', '어요/EF'])[0]).toMatchObject({ lemma: '나다', gloss: expect.stringMatching(/날다 to fly/u) });
     const born = '나서 기뻐요';
     expect(words(born, ['나/VV', '서/EC'], ['기쁘/VA', '어요/EF'])[0]!.gloss ?? '').not.toMatch(/날다/u);
+  });
+
+  it('reads Korea’s own numbers of ten and more, and the counter after them (열세 살 "thirteen years old")', () => {
+    expect([nativeNumber('열세'), nativeNumber('스물한'), nativeNumber('서른'), nativeNumber('열'), nativeNumber('열매')]).toEqual(['thirteen', 'twenty-one', 'thirty', 'ten', null]);
+    const text = '열세 살이 된';
+    const [number, age] = words(text, ['열세/MM'], ['살/NNB', '이/JKC'], ['되/VV', 'ᆫ/ETM']);
+    expect(number).toMatchObject({ gloss: 'thirteen' });
+    expect(age).toMatchObject({ lemma: '살', gloss: 'years old' });
   });
 });

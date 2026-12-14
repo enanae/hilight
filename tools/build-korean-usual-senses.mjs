@@ -7,6 +7,8 @@
  * Where several are met as early, their senses are shown side by side, none claimed as the one meant (쓰다 "to write;
  * to wear; to use"), as the panel does for prepositions, until the sentence's translation picks one.
  *
+ * So is one Wiktionary has in other classes only (쾅, an adverb in sentences, is only a noun there).
+ *
  * Writes src/text/analysers/korean-usual-senses.txt: word, word class, its hanja (or nothing), its English, for every
  * word with two or more entries in the dictionary. The Korean analyser gives the word that English as its gloss, which the panel
  * shows first, and the hanja that goes with it (see korean-kiwi.ts).
@@ -42,6 +44,9 @@ if (!folder || !kaikkiFile) throw new Error('usage: node tools/build-korean-usua
 
 /** How many entries Wiktionary has for each word (a word as a piece of the writing system aside). */
 const onWiktionary = new Map();
+/** The word classes Wiktionary has each word in, named as the learners' dictionary's are (see PART_OF_SPEECH). */
+const wiktionaryClasses = new Map();
+const KAIKKI_CLASS = { noun: 'Noun', pron: 'Pronoun', num: 'Numeral', verb: 'Verb', adj: 'Adjective', adv: 'Adverb', det: 'Determiner', intj: 'Interjection' };
 /** Each word's spelling in Latin letters, which the learners' dictionary gives as a bound noun's English (벌: beol). */
 const romanized = new Set();
 for (const line of readFileSync(kaikkiFile, 'utf8').split('\n')) {
@@ -50,6 +55,9 @@ for (const line of readFileSync(kaikkiFile, 'utf8').split('\n')) {
   for (const form of forms) if (form.tags?.includes('romanization')) romanized.add(`${word}\t${form.form}`);
   if (pos === 'character' || pos === 'syllable' || pos === 'romanization') continue;
   onWiktionary.set(word, (onWiktionary.get(word) ?? 0) + 1);
+  const classes = wiktionaryClasses.get(word) ?? new Set();
+  classes.add(KAIKKI_CLASS[pos] ?? pos);
+  wiktionaryClasses.set(word, classes);
 }
 
 const byWord = new Map();
@@ -74,7 +82,10 @@ for (const [word, all] of byWord) {
     // One entry of this class: kept where the word is also of another class (단 determiner 單 "single", noun 段, adverb
     // 但), or is a determiner, which often looks like a verb's form (단 is also 달다 "sweet" before a noun; Ane, 14 Dec
     // 2026: 단 한마디 "not a single word" showed "to be sweet"). Kiwi names the class in the sentence.
-    if (entries.length < 2 && all.length < 2 && partOfSpeech !== 'Determiner' && (onWiktionary.get(word) ?? 0) < 2) continue;
+    // So is one Wiktionary has only in another class: 쾅 is there a noun "bang, boom", where a sentence has the adverb
+    // (Ane, 14 Dec 2026: 쾅 got a machine translation in place of a definition).
+    const otherClassOnly = wiktionaryClasses.has(word) && !wiktionaryClasses.get(word).has(partOfSpeech);
+    if (entries.length < 2 && all.length < 2 && partOfSpeech !== 'Determiner' && (onWiktionary.get(word) ?? 0) < 2 && !otherClassOnly) continue;
     const earliest = Math.min(...entries.map(level));
     const first = entries.filter((entry) => level(entry) === earliest).sort((a, b) => a.homonym - b.homonym);
     if (first.length === 1) {

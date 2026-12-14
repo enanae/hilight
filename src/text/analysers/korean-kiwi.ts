@@ -359,6 +359,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   gap(text.length);
   boundNounGlosses(tokens, bound);
   rieulLookAlikes(tokens);
+  nativeNumbers(tokens);
   countersAfterNumbers(tokens);
   sensesBeforeVerbs(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
@@ -416,6 +417,40 @@ function rieulLookAlikes(tokens: readonly Token[]): void {
  */
 const NUMBER_WORDS = new Set(['한', '두', '세', '석', '서', '네', '넉', '너', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '스무', '몇', '여러', '수십', '수백', '반']);
 
+/** The tens of Korea's own numbers, said before a counter (열세 살, 스물한 명). */
+const NATIVE_TENS: Readonly<Record<string, number>> = { 열: 10, 스물: 20, 스무: 20, 서른: 30, 마흔: 40, 쉰: 50, 예순: 60, 일흔: 70, 여든: 80, 아흔: 90 };
+/** Their ones, in the forms said before a counter as well as alone (세 살, 셋). */
+const NATIVE_ONES: Readonly<Record<string, number>> = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 석: 3, 서: 3, 네: 4, 넷: 4, 넉: 4, 너: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9 };
+const ENGLISH_ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const ENGLISH_TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const ENGLISH_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+/** A number made of a Korean ten and a one (열세 13, 스물한 21), in English; null for anything else. */
+export function nativeNumber(text: string): string | null {
+  for (const [ten, tens] of Object.entries(NATIVE_TENS)) {
+    if (!text.startsWith(ten)) continue;
+    const rest = text.slice(ten.length);
+    const ones = rest === '' ? 0 : NATIVE_ONES[rest];
+    if (ones === undefined) continue;
+    const n = tens + ones;
+    if (n < 20) return ENGLISH_TEENS[n - 10]!;
+    return ones === 0 ? ENGLISH_TENS[n / 10]! : `${ENGLISH_TENS[Math.floor(n / 10)]}-${ENGLISH_ONES[ones]}`;
+  }
+  return null;
+}
+
+/**
+ * Numbers of ten and more said with Korea's own words before a counter (열세 살 "thirteen years old"), which Kiwi
+ * reads as one determiner the dictionaries do not have: Wiktionary's 열세 is 劣勢 "inferiority" (Ane, 14 Dec 2026).
+ */
+function nativeNumbers(tokens: readonly Token[]): void {
+  for (const token of tokens) {
+    if (!token.isWord || (token.wordClass !== 'Determiner' && token.wordClass !== 'Numeral')) continue;
+    const english = nativeNumber(token.lemma ?? token.text);
+    if (english) token.gloss = english;
+  }
+}
+
 /**
  * A noun after a number is the counter spelled like it, where the learners' dictionary has one: 두 달 "two months",
  * not "two moons"; 3초 "3 seconds", not "candle".
@@ -424,7 +459,7 @@ function countersAfterNumbers(tokens: readonly Token[]): void {
   let before: Token | undefined;
   for (const token of tokens) {
     if (!token.isWord) continue;
-    const number = /^\p{N}/u.test(token.text) || (before !== undefined && ((NUMBER_WORDS.has(before.text) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || /^\p{N}+$/u.test(before.text)));
+    const number = /^\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || /^\p{N}+$/u.test(before.text)));
     const counter = number && token.wordClass === 'Noun' && token.lemma ? (boundNounGloss(token.lemma, false) ?? usualSense(token.lemma, 'Bound')) : undefined;
     if (typeof counter === 'string') token.gloss = counter;
     else if (counter) setSense(token, counter);

@@ -95,6 +95,15 @@ describe('KoreanNames', () => {
     expect(found).toEqual(['노르치아']);
   });
 
+  it('takes a proper noun Kiwi knows for a name where Kiwi also cuts it oddly (해리 as 하 + -어 + 리)', () => {
+    const texts = ['해리는 웃었다.', '해리가 왔다.', '해리가 갔다.'];
+    const names = new KoreanNames();
+    const found = names.learn(texts, [read(texts[0]!, ['해리/NNP', '는/JX']), read(texts[1]!, ['해리/NNP', '가/JKS']), read(texts[2]!, ['하/VV', '어/EC', '리/NNG', '가/JKS'])]);
+    expect(found).toEqual(['해리']);
+    const plain = ['하마는 컸다.', '하마가 왔다.', '하마를 봤다.'];
+    expect(new KoreanNames().learn(plain, [read(plain[0]!, ['하마/NNP', '는/JX']), read(plain[1]!, ['하마/NNP', '가/JKS']), read(plain[2]!, ['하마/NNP', '를/JKO'])])).toEqual([]);
+  });
+
   it('does not take a shorter word with a particle glued on for a name of its own', () => {
     const texts = ['플렌은 크다.', '플렌에 갔다.', '플렌으로 갔다.', '플렌으로 왔다.'];
     const names = new KoreanNames();

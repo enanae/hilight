@@ -515,6 +515,13 @@ describe('wiktionary page parsing', () => {
     expect(syllable?.definitions.map((d) => d.text)).toEqual(['伐: to attack']);
   });
 
+  it('leaves out Wiktionary’s request for a definition, in any language', () => {
+    const request = 'This term needs a translation to English. Please help out and add a translation, then remove the text {{rfdef}}.';
+    const entry = entryFrom([{ partOfSpeech: 'Noun', definitions: ['news', request] }], '소식', undefined, 'ko');
+    expect(entry?.definitions.map((d) => d.text)).toEqual(['news']);
+    expect(entryFrom([{ partOfSpeech: 'Noun', definitions: [request] }], 'mot', undefined, 'nb')?.definitions ?? []).toEqual([]);
+  });
+
   it('reads nothing from an error answer', () => {
     expect(sectionsFromPageHtml(MISSING_PAGE)).toEqual([]);
     expect(sectionsFromPageHtml('nonsense')).toEqual([]);

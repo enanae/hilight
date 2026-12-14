@@ -158,6 +158,11 @@ interface Evidence {
   particles: Set<string>;
   /** Read as a noun Kiwi does not know. */
   unknown: number;
+  /**
+   * Read as a proper noun Kiwi knows (해리). Kiwi also files nouns such as 하마 "hippo" so, so this counts for a name
+   * only where Kiwi cuts the same word oddly elsewhere in the book (해리 as 하 + -어 + 리).
+   */
+  proper: number;
   /** Read as words Kiwi knows: one (어디), a compound (꿀 + 잡이 + 새), a verb and its endings (싶 + 지 + 는). */
   known: number;
   /** Cut into pieces no word is made of (see oddlyCut). */
@@ -170,7 +175,7 @@ interface Evidence {
  * How Kiwi read the first `length` letters of a run: as a noun it does not know, oddly, or as words it knows (one, a
  * compound, a verb with its endings); and whether what follows is particles to Kiwi too (and not 하고 "and does").
  */
-function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | 'odd' | 'other'; particles: boolean; strong?: true } {
+function readingOf(run: Run, length: number): { reading: 'unknown' | 'proper' | 'known' | 'odd' | 'other'; particles: boolean; strong?: true } {
   const end = run.start + length;
   const inside = run.morphemes.filter((m) => m.position < end);
   const after = run.morphemes.filter((m) => m.position >= end);
@@ -184,6 +189,8 @@ function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | '
     return { reading: 'unknown', particles: inside.length === 1 && particles, ...(first.tag === 'NNP' && withParticles && { strong: true as const }) };
   }
   if (inside.some((m) => m.position + m.length > end)) return { reading: 'other', particles: false };
+  // A proper noun Kiwi knows, whole (해리, read elsewhere in the book as 하 + -어 + 리 "해 + 리"): a name reading too.
+  if (inside.length === 1 && first?.tag === 'NNP' && first.position === run.start && first.length === length && /\p{Script=Hangul}{2}/u.test(first.str)) return { reading: 'proper', particles };
   if (inside.some((m) => m.unknown)) return { reading: 'other', particles };
   // A particle inside a word, with more of it after (자네 + -ㄹ + 레 + 가 for 자넬레가): no word is cut so.
   const particleInside = inside.slice(0, -1).some((m) => m.tag.startsWith('J')) && after.length > 0 && particles;
@@ -193,9 +200,11 @@ function readingOf(run: Run, length: number): { reading: 'unknown' | 'known' | '
 
 /**
  * Whether Kiwi's pieces for a word are ones no ordinary word is made of: a cry or a linking adverb inside it, with a
- * particle after it (아 "ah" + 난시 + 는), or three or more pieces of one syllable each, ending on a noun (진 + 질 + 레; not 있 + 었 + 음).
+ * particle after it (아 "ah" + 난시 + 는), a particle or linking ending before a noun, or three or more pieces of one syllable each, ending on a noun (진 + 질 + 레; not 있 + 었 + 음).
  */
 function oddlyCut(inside: readonly KiwiMorpheme[], particleAfter: boolean): boolean {
+  // A particle or a linking ending with a noun after it inside one word: 그리핀 + 도 + 르, 하 + -어 + 그리드 for 해그리드.
+  if (inside.some((m, i) => (m.tag.startsWith('J') || m.tag === 'EC') && /^NN/.test(inside[i + 1]?.tag ?? ''))) return true;
   if (inside.length >= 3 && inside.every((m) => m.length <= 1) && /^NN/.test(inside.at(-1)!.tag)) return true;
   return particleAfter && inside.some((m) => m.tag === 'IC' || m.tag === 'MAJ');
 }
@@ -243,7 +252,7 @@ export class KoreanNames {
   observe(texts: readonly string[], pieces: readonly (readonly KiwiMorpheme[])[]): void {
     const of = (word: string) => {
       let found = this.evidence.get(word);
-      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, known: 0, odd: 0, strong: 0 }));
+      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, proper: 0, known: 0, odd: 0, strong: 0 }));
       return found;
     };
     texts.forEach((text, i) => {
@@ -274,8 +283,9 @@ export class KoreanNames {
       // particles for one name it does not know.
       const once = found.strong > 0 && found.known === 0 && !endsLikeParticle(word);
       if (found.uses < 2 && !once) continue;
-      const unknown = found.unknown > found.known;
-      const often = found.uses >= 3 && found.particles.size >= 2 && (found.odd + found.unknown) * 2 >= found.uses;
+      const named = found.unknown + (found.odd > 0 ? found.proper : 0);
+      const unknown = named > found.known;
+      const often = found.uses >= 3 && found.particles.size >= 2 && (found.odd + named) * 2 >= found.uses;
       if (unknown || often || once) added.push(word);
     }
     for (const word of added) this.names.add(word);
