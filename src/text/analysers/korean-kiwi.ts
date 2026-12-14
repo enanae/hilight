@@ -45,7 +45,7 @@ import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
-import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean';
+import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 

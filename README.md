@@ -150,7 +150,6 @@ Credits and licences:
 
 - [lindera](https://github.com/lindera/lindera), the analyser engine (MIT)
 - IPADIC, the Japanese dictionary (Nara Institute of Science and Technology, IPADIC licence)
-- mecab-ko-dic, the Korean dictionary (Apache 2.0)
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`

@@ -13,7 +13,6 @@ import { readFileSync } from 'node:fs';
 import { KiwiBuilder } from 'kiwi-nlp';
 import kiwiFiles from '../src/text/analysers/kiwi-files.json';
 import { kiwiAnalyser, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
-import { koreanAnalyser } from '../src/text/analysers/korean';
 import { japaneseAnalyser } from '../src/text/analysers/japanese';
 import { chineseAnalyser, parseHanziTable } from '../src/text/analysers/chinese';
 import { bookNames, commonCharacters } from '../src/text/analysers/chinese-names';
@@ -52,13 +51,8 @@ export function bookText(language: string): string {
 /** A word list from public/words/, as the app fetches it. */
 const localFile = async (url: string) => new Response(readFileSync(`public/words/${url.split('/').pop()}`));
 
-async function lindera(module: 'ipadic' | 'cc-cedict' | 'ko-dic') {
-  const lib =
-    module === 'ipadic'
-      ? await import('lindera-wasm-ipadic-web')
-      : module === 'ko-dic'
-        ? await import('lindera-wasm-ko-dic-web')
-        : await import('lindera-wasm-cc-cedict-web');
+async function lindera(module: 'ipadic' | 'cc-cedict') {
+  const lib = module === 'ipadic' ? await import('lindera-wasm-ipadic-web') : await import('lindera-wasm-cc-cedict-web');
   await lib.default({ module_or_path: readFileSync(`node_modules/lindera-wasm-${module}-web/lindera_wasm_bg.wasm`) });
   const builder = new lib.TokenizerBuilder();
   builder.setDictionary(`embedded://${module}`);
@@ -68,8 +62,6 @@ async function lindera(module: 'ipadic' | 'cc-cedict' | 'ko-dic') {
 
 /** The analyser the app would use for the language, set up as the app sets it up for this book. */
 async function analyserFor(language: string, paragraphs: readonly string[]): Promise<Analyser | null> {
-  // KOREAN_ANALYSER=ko-dic: the smaller of the two Korean analysers, as readers who picked the smaller language pack have it.
-  if (language === 'ko' && process.env.KOREAN_ANALYSER === 'ko-dic') return koreanAnalyser(await lindera('ko-dic'));
   if (language === 'ko') {
     const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
     const modelFiles = Object.fromEntries(kiwiFiles.files.map((f) => [f.name, readFileSync(`public/kiwi/${kiwiFiles.version}/${f.name}`)]));
