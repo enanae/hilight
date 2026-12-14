@@ -154,7 +154,7 @@ Credits and licences:
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`
-- Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`
+- Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`; so do the Hanja of about 8,000 words in the Korean family file (`tools/build-families.mjs ko <kaikki> <krdict folder>`)
 - Word families (the tree in a word's entry, Spanish, Korean and Norwegian) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation

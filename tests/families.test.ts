@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { FAMILY_LANGUAGES, familyOf, forgetFamilies, koreanHanja, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
@@ -66,6 +66,17 @@ describe('a Korean word\'s family, sharing a syllable', () => {
     expect(syllablesOf(KOREAN, '학생하다')).toEqual(['학學', '생生']);
     expect(familyOf(KOREAN, '학생하다')!.relatives.map((r) => r.word)).toEqual(['학교', '학생', '대학']);
     expect(syllablesOf(KOREAN, '하다')).toEqual([]);
+  });
+
+  it('writes a word in 적 的 "-ic" with its noun\'s Hanja, though the file has no entry for it (기초적 基礎的)', () => {
+    const data = { ...KOREAN, words: { ...KOREAN.words, 목적: { g: 'purpose', h: '目的' } }, syllables: { ...KOREAN.syllables, 적的: ['목적', '학적'] }, hanja: { ...KOREAN.hanja, 的: ['적', '-ic'] as [string, string] } };
+    expect(koreanHanja(data, '학생적')).toBe('學生的');
+    expect(syllablesOf(data, '학생적')).toEqual(['학學', '생生', '적的']);
+    expect(familyOf(data, '학생적')!.relatives.map((r) => r.word)).toEqual(['학교', '학생', '대학']);
+    expect(howBuilt(data, '학생적').at(-1)).toEqual({ part: '적', hanja: '的', meaning: '-ic' });
+    // A native word in 적 (그적) and a file with no 적 的 family give none.
+    expect(koreanHanja(data, '그적')).toBeUndefined();
+    expect(koreanHanja(KOREAN, '학생적')).toBeUndefined();
   });
 
   it('gives a native word, which has no Hanja, the words built from it, and a word built from it that family', () => {

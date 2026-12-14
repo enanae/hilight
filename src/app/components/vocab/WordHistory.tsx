@@ -7,7 +7,8 @@
  *   typeface and its language beside it, ending at the word itself, filled.
  * - Built from parts (un- + glauben + -lich): each part a button with its short definition under it; a press opens
  *   the part's own page, as a relative in the family tree does.
- * - Chinese and Japanese words of several characters: each character a button with its reading in this word and its
+ * - Chinese and Japanese words of several characters, and Korean words of several syllables written with Hanja (기초적
+ *   基礎的: 기 基 "foundation" + 초 礎 "cornerstone" + 적 的 "-ic"; Ane, 14 Dec 2026): each character a button with its reading in this word and its
  *   meaning, then the page's first sentence. A word whose page tells no history is drawn so too, with no sentence. Both come from the family file (WF6), whose meaning is one that fits the
  *   character's words; a character the file has no fitting meaning for shows none, rather than the dictionary's first
  *   (館 "hotel" in 図書館). A character the file lacks is looked up as before.
@@ -20,13 +21,13 @@ import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
-import { characterFacts } from '../../../families/families';
+import { characterFacts, koreanHanja, type FamilyData } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
 import { useFamilies } from './FamilyTree';
 import { fittingDefinition, fittingGloss, useLookup } from './meaning';
 
 /** Languages whose words are drawn as their characters, when the page names no steps or parts. */
-const CHARACTER_LANGUAGES = /^(ja|zh)/;
+const CHARACTER_LANGUAGES = /^(ja|zh|ko)/;
 const HAN = /\p{Script=Han}/u;
 
 /** A part as drawn: for a character, its reading, and whether the family file settled its meaning (no lookup then). */
@@ -49,8 +50,10 @@ export function useWordHistory(language: string, word: string | null, shownPartO
     const found = groups ? historyFor(groups, heading) : null;
     return found ? { ...found, of } : null;
   };
-  // A Chinese or Japanese compound whose page tells no history is drawn as its characters alone.
-  const characters = (): ShownHistory | null => (word !== null && drawnAsCharacters(language, word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
+  // A Chinese or Japanese compound, or a Korean word written with Hanja, whose page tells no history is drawn as its characters alone.
+  const families = useFamilies(/^ko/.test(language) ? language : '');
+  const drawn = (of: string) => drawnAsCharacters(language, of) || hanjaParts(families, of).length >= 2;
+  const characters = (): ShownHistory | null => (word !== null && drawn(word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
   const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters()));
   const [history, setHistory] = useState<ShownHistory | null>(known);
   useEffect(() => {
@@ -68,7 +71,7 @@ export function useWordHistory(language: string, word: string | null, shownPartO
       if (!controller.signal.aborted) setHistory(shown ?? characters());
     })();
     return () => controller.abort();
-  }, [language, word, shownPartOfSpeech, lemma]);
+  }, [language, word, shownPartOfSpeech, lemma, families]);
   return history;
 }
 
@@ -101,8 +104,22 @@ export function WordHistory(props: { history: History; language: string; word: s
 
 /** A Chinese or Japanese word's characters, with their readings and fitting meanings where the family file has them. */
 function charactersOf(word: string, families: ReturnType<typeof useFamilies>): DrawnPart[] {
+  if (families?.kind === 'syllables') return hanjaParts(families, word);
   if (families?.kind !== 'characters') return [...word].filter((c) => HAN.test(c)).map((c) => ({ word: c }));
   return characterFacts(families, word).map((facts) => ({ word: facts.character, reading: facts.reading, gloss: facts.meaning, settled: facts.known }));
+}
+
+/** A Korean word's Hanja, each with its sound in this word and its meaning: none for a word the file has no Hanja for. */
+function hanjaParts(families: FamilyData | null, word: string): DrawnPart[] {
+  if (families?.kind !== 'syllables') return [];
+  const hanja = koreanHanja(families, word);
+  if (!hanja) return [];
+  const sounds = [...word];
+  return [...hanja].flatMap((char, i) => {
+    if (!HAN.test(char)) return [];
+    const meaning = families.hanja[char]?.[1];
+    return [{ word: char, reading: sounds[i], gloss: meaning, settled: meaning !== undefined }];
+  });
 }
 
 /** Oldest on the left, the word itself last. */
