@@ -42,15 +42,40 @@ import {
   storedPractice,
   type Lookups,
   type PracticeRecords,
+  RECORD_KEYS,
 } from './backup-records';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
-import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_MOVES_LEVELS_KEY, PRACTICE_PHRASES_KEY, practiceMovesLevels, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
+import {
+  chosenStartSteps,
+  cleanStartSteps,
+  storedStartSteps,
+  PRACTICE_MOVES_LEVELS_KEY,
+  PRACTICE_PHRASES_KEY,
+  practiceMovesLevels,
+  practicePhrases,
+  readPhraseOrder,
+  readPracticeSize,
+  readSessionSize,
+  sessionSize,
+  SESSION_SIZE_KEY,
+  SESSION_SIZES,
+  START_STEPS_KEY,
+  type SessionSize,
+} from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
-import { backupNotes, backupTimes } from './backup-settings';
+import { BACKUP_NOTES_KEY, BACKUP_REMIND_KEY, BACKUP_TIMES_KEY, backupNotes, backupRemind, backupTimes } from './backup-settings';
+import { cleanSensePicks, mergeSensePicks, SENSE_PICKS_KEY } from './sense-picks';
+import { BOOK_TITLES_KEY, cleanBookTitles, mergeBookTitles } from './book-titles';
+import { allFormsLeft, cleanFormsLeft, FORMS_LEFT_KEY, mergeFormsLeft } from '../vocab/forms-left';
+import { cleanSorted, mergeSorted, SORT_SIZE_KEY, sortSize, SORTED_KEY } from './sort';
+import { SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
+import { GESTURE_SCHEME_KEY, gestureScheme, OFFERED_SCHEMES } from './gesture-scheme';
+import type { GestureScheme } from '../reader/gestures';
+import { READ_PAST_KEY, readPastKnown } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
 import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-lists';
@@ -63,6 +88,12 @@ import {
   appLanguage,
   BOOK_POSITIONS_KEY,
   BOOK_POSITIONS_MAX,
+  chineseReadingStyle,
+  chineseVariant,
+  CHINESE_READING_KEY,
+  CHINESE_VARIANT_KEY,
+  defaultBookLanguage,
+  DEFAULT_BOOK_LANGUAGE_KEY,
   fontSize,
   FONT_SIZE,
   FONT_SIZE_KEY,
@@ -295,23 +326,7 @@ function readJson(key: string): unknown {
  * `practice` and `phrasePractice`, not here, because they merge word by word.
  * A file from before 7 Dec 2026 may also hold `phraseWordPractice` and the
  * setting practicePhraseWordCards, for practice cards that were never offered:
- * both are ignored. Left out on purpose:
- *   hilight-analyser-timings            how long this device took to start an analyser
- *   hilight-analysers-converted         see below
- *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
- *   hilight-deleted-definition-sources  housekeeping for this device's definition cache
- *   hilight-font-size                   the size as earlier versions kept it, read only when hilight-text-size is missing
- *   hilight-ref-split                   the width of the reference pane: the layout of this screen
- *   hilight-last-title                  the book this browser reopens at start: what this device holds
- *   hilight-fetch-ahead-missed          words fetch-ahead found no entry for lately (missed-words.ts)
- *   hilight-switches                    the switches last read from the site (remote-switches.ts)
- *   hilight-first-hint                  whether this device has shown the first-visit hint
- *   hilight-backup-reminder             changes counted since this device's last backup
- *   hilight-home-screen-note            whether this device's reader put away the note about the Home Screen (home-screen.ts)
- *   hilight-use-record                  the record of this device's use, which is about the device (use-record.ts)
- *   hilight-words-before-forms:<lang>   the safety copy of words kept before levels moved to dictionary forms
- *   hilight-book-reading-kept           whether this device gave its books read before story RK1 their old ticks
- *   hilight-practice-last               the row Practice's start screen opens on in each language, on this device (TP4)
+ * both are ignored. What is left out on purpose, and why, is listed in left-out-of-backup.ts.
  * (The saved book, the definition cache and the downloaded data are in IndexedDB and the Cache API, not here.)
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
@@ -625,6 +640,139 @@ const SETTINGS: Setting[] = [
       return true;
     },
   },
+  // Added 14 Dec 2026 (launch checklist 1.7): the reader's choices and picks that a backup did not hold yet.
+  { name: 'sensePicks', said: 'the definitions you picked', key: SENSE_PICKS_KEY, format: 'json', clean: cleanSensePicks, merge: (v) => mergeSensePicks(v as Record<string, string>) },
+  { name: 'bookTitles', said: 'the titles you gave books', key: BOOK_TITLES_KEY, format: 'json', clean: cleanBookTitles, merge: (v) => mergeBookTitles(v as Record<string, string>) },
+  {
+    name: 'formsLeft',
+    said: 'words whose forms you left as they are',
+    key: FORMS_LEFT_KEY,
+    format: 'json',
+    read: () => allFormsLeft(LANGUAGES.map(({ code }) => code)),
+    clean: cleanFormsLeft,
+    merge: (v) => mergeFormsLeft(v as Record<string, string[]>),
+  },
+  { name: 'sortedByHand', key: SORTED_KEY, format: 'json', clean: cleanSorted, merge: (v) => mergeSorted(v as Record<string, string[]>) },
+  {
+    name: 'sounds',
+    said: 'sound',
+    key: SOUNDS_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      soundsOn.value = v === 'on';
+    },
+  },
+  {
+    name: 'vibration',
+    said: 'vibration',
+    key: VIBRATION_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      vibrationOn.value = v === 'on';
+    },
+  },
+  {
+    name: 'chineseVariant',
+    said: 'Chinese as written in',
+    key: CHINESE_VARIANT_KEY,
+    format: 'text',
+    clean: (v) => (v === 'tw' || v === 'cn' ? v : undefined),
+    apply: (v) => {
+      chineseVariant.value = v as 'tw' | 'cn';
+    },
+  },
+  {
+    name: 'chineseReadings',
+    said: 'Chinese readings in',
+    key: CHINESE_READING_KEY,
+    format: 'text',
+    clean: (v) => (v === 'pinyin' || v === 'zhuyin' || v === 'both' ? v : undefined),
+    apply: (v) => {
+      chineseReadingStyle.value = v as 'pinyin' | 'zhuyin' | 'both';
+    },
+  },
+  {
+    name: 'defaultBookLanguage',
+    said: 'the language of books that don\u2019t say theirs',
+    key: DEFAULT_BOOK_LANGUAGE_KEY,
+    format: 'text',
+    clean: (v) => (isLanguage(v) ? v : undefined),
+    apply: (v) => {
+      defaultBookLanguage.value = v as string;
+    },
+  },
+  {
+    name: 'touchGestures',
+    said: 'when you tap a word',
+    key: GESTURE_SCHEME_KEY,
+    format: 'text',
+    clean: (v) => (OFFERED_SCHEMES.includes(v as GestureScheme) ? v : undefined),
+    apply: (v) => {
+      gestureScheme.value = v as GestureScheme;
+    },
+  },
+  {
+    name: 'practiceSize',
+    said: 'how many words a practice takes',
+    key: SESSION_SIZE_KEY,
+    format: 'text',
+    clean: (v) => (v === 'all' || SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
+    apply: (v) => {
+      sessionSize.value = readPracticeSize(v);
+    },
+  },
+  {
+    name: 'sortSize',
+    said: 'how many words a sort takes',
+    key: SORT_SIZE_KEY,
+    format: 'text',
+    clean: (v) => (SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
+    apply: (v) => {
+      sortSize.value = readSessionSize(v);
+    },
+  },
+  {
+    name: 'readPastKnown',
+    said: 'mark the words of a turned page Known',
+    key: READ_PAST_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      readPastKnown.value = v === 'on';
+    },
+  },
+  {
+    name: 'backupReminder',
+    said: 'remind me to back up',
+    key: BACKUP_REMIND_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      backupRemind.value = v === 'on';
+    },
+  },
+  {
+    name: 'backupNotes',
+    said: 'include my notes in backups',
+    key: BACKUP_NOTES_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      backupNotes.value = v === 'on';
+    },
+  },
+  {
+    name: 'backupTimes',
+    said: 'include my reading times in backups',
+    key: BACKUP_TIMES_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      backupTimes.value = v === 'on';
+    },
+  },
   {
     // Not applied here: the open book was read in the current language. The summary carries it (see restoreBackupFile).
     name: 'language',
@@ -641,6 +789,9 @@ const SETTINGS: Setting[] = [
     clean: (v) => (isLanguage(v) ? v : undefined),
   },
 ];
+
+/** The localStorage keys a backup holds: each setting's, and those of the records kept in the file's own fields. */
+export const BACKED_UP_KEYS: readonly string[] = [...SETTINGS.map(({ key }) => key), ...RECORD_KEYS];
 
 /** Rows in one of the app's languages; the vocabulary drops the rest of what is malformed (see importRows). */
 function inKnownLanguage(rows: unknown[]): unknown[] {

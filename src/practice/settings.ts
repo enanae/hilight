@@ -37,7 +37,7 @@ export function readSessionSize(value: unknown): SessionSize {
   const n = Number(value);
   return SESSION_SIZES.includes(n as SessionSize) ? (n as SessionSize) : 5;
 }
-const SESSION_SIZE_KEY = 'hilight-practice-size';
+export const SESSION_SIZE_KEY = 'hilight-practice-size';
 
 /** A stored size, as this version reads it: 6 (the smallest before R21) reads as 5, "all" as every word. */
 export function readPracticeSize(value: unknown): PracticeSize {

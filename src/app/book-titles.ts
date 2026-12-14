@@ -46,6 +46,19 @@ export function nameBook(book: Pick<Book, 'title' | 'author'>, title: string): v
   writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
 }
 
+/** Titles from a backup, by book key; undefined when none is left. */
+export function cleanBookTitles(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const kept = Object.entries(value).filter((e): e is [string, string] => e[0] !== '' && typeof e[1] === 'string' && e[1].trim() !== '');
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
+/** Restored titles replace this device's for the same book; the device's other titles stay. */
+export function mergeBookTitles(restored: Record<string, string>): void {
+  titles.value = { ...storedTitles(), ...restored };
+  writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
+}
+
 /** A book's title that is only its file's name: one word joined by underscores, or the name itself. */
 export function looksLikeFileName(title: string, fileName: string): boolean {
   const name = fileName.replace(/\.epub$/iu, '');

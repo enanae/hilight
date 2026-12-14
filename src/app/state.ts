@@ -250,7 +250,8 @@ export const learningLanguage = signal(readStored('hilight-learning') ?? languag
  * The language a book is read as when it doesn't say its language and its
  * script doesn't tell: the reader's choice under Fix, or (null) the language in use.
  */
-export const defaultBookLanguage = signal<string | null>(readStored('hilight-default-lang'));
+export const DEFAULT_BOOK_LANGUAGE_KEY = 'hilight-default-lang';
+export const defaultBookLanguage = signal<string | null>(readStored(DEFAULT_BOOK_LANGUAGE_KEY));
 
 /**
  * Whether the reader has told the start screen which language they are
@@ -314,8 +315,10 @@ export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25
  * mainland (see text/chinese-script.ts, set from this in analysers.ts). Taiwan
  * unless the reader chose.
  */
-export const chineseVariant = signal<'tw' | 'cn'>(readStored('hilight-chinese-variant') === 'cn' ? 'cn' : 'tw');
-const storedReading = readStored('hilight-chinese-reading');
+export const CHINESE_VARIANT_KEY = 'hilight-chinese-variant';
+export const CHINESE_READING_KEY = 'hilight-chinese-reading';
+export const chineseVariant = signal<'tw' | 'cn'>(readStored(CHINESE_VARIANT_KEY) === 'cn' ? 'cn' : 'tw');
+const storedReading = readStored(CHINESE_READING_KEY);
 /** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
 export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
@@ -371,9 +374,9 @@ export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system'
 
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void writeStored('hilight-learning', learningLanguage.value));
-effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
-effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
-effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
+effect(() => void (defaultBookLanguage.value !== null && writeStored(DEFAULT_BOOK_LANGUAGE_KEY, defaultBookLanguage.value)));
+effect(() => void writeStored(CHINESE_VARIANT_KEY, chineseVariant.value));
+effect(() => void writeStored(CHINESE_READING_KEY, chineseReadingStyle.value));
 effect(() => void writeStored(KOREAN_WORD_DATA_KEY, koreanWordData.value));
 effect(() => void (showsHanja.value !== null && writeStored(SHOW_HANJA_KEY, showsHanja.value ? 'yes' : 'no')));
 effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));

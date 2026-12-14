@@ -27,12 +27,12 @@ import { language, languagePackLoading, levels, modal, wordSplitting } from './s
 import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
 
 const SORT_KEY = 'hilight-sort';
-const SIZE_KEY = 'hilight-sort-size';
+export const SORT_SIZE_KEY = 'hilight-sort-size';
 
 /** How many words a sort takes: 5, 12 or 20, as in Practice, 5 unless the reader chose otherwise (Ane, 10 Dec). */
-const storedSize = Number(readStored(SIZE_KEY));
+const storedSize = Number(readStored(SORT_SIZE_KEY));
 export const sortSize = signal<SessionSize>(readSessionSize(storedSize));
-effect(() => void writeStored(SIZE_KEY, String(sortSize.value)));
+effect(() => void writeStored(SORT_SIZE_KEY, String(sortSize.value)));
 
 /** The sort under way, or the one closed half done; null when there is none. */
 export const sort = signal<Sort | null>(readSort());
@@ -409,7 +409,7 @@ export function beforeOf(lang: string, word: string): Before {
 
 // ─── Sorted by hand ──────────────────────────────────────────────────
 
-const SORTED_KEY = 'hilight-sorted';
+export const SORTED_KEY = 'hilight-sorted';
 /** At most this many words per language are remembered as sorted by hand. */
 const MAX_SORTED = 5000;
 
@@ -437,6 +437,20 @@ function noteSorted(lang: string, words: readonly string[], sorted: boolean): vo
   }
   all[lang] = [...now].slice(-MAX_SORTED);
   writeStored(SORTED_KEY, JSON.stringify(all));
+}
+
+/** Words sorted by hand from a backup, by language; undefined when none is left. */
+export function cleanSorted(value: unknown): Record<string, string[]> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const kept = Object.entries(value)
+    .map(([lang, words]): [string, string[]] => [lang, Array.isArray(words) ? words.filter((w): w is string => typeof w === 'string' && w !== '').slice(-MAX_SORTED) : []])
+    .filter(([, words]) => words.length > 0);
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
+/** Restored words join this device's: a word sorted by hand on either device counts as sorted. */
+export function mergeSorted(restored: Record<string, string[]>): void {
+  for (const [lang, words] of Object.entries(restored)) noteSorted(lang, words, true);
 }
 
 /** Save where each word ends up. Levels go in one change, without an undo toast: the sort has its own Undo. */
