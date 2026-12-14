@@ -9,46 +9,20 @@
  * or impersonal ("se vende"), and a form of two persons may take it as an object: see needsTranslation.
  */
 import type { Definition, DictionaryEntry } from '../types';
+import { verbFacts, type Person, type ReflexiveFacts } from '../text/verbs';
 
-type Person = '1s' | '2s' | '3s' | '1p' | '2p' | '3p';
-
-interface Language {
-  /** Each pronoun before the verb, and the persons it matches. */
-  pronouns: Record<string, readonly Person[]>;
-  /** Pronouns that may stand between it and the verb: "se lo puso", "se ne andò". */
-  between: ReadonlySet<string>;
-  /** The dictionary's name for the verb used with the pronoun: acordar → acordarse. */
-  form(lemma: string): string | null;
-  /** Pronouns that only count with the same word before them as subject: French "nous nous souvenons". */
-  doubled?: ReadonlySet<string>;
+/** The language's reflexive verbs (text/verbs.ts), for a language whose dictionary names them with their pronoun. */
+function rulesOf(language: string): ReflexiveFacts | null {
+  const facts = verbFacts(language);
+  return facts?.expressions?.reflexiveVerbs && facts.reflexive ? facts.reflexive : null;
 }
 
-const THIRD: readonly Person[] = ['3s', '3p'];
+/** The dictionary's name for the verb used with the pronoun (acordar → acordarse), for a verb's dictionary form only. */
+function formOf(language: string, rules: ReflexiveFacts, lemma: string): string | null {
+  return verbFacts(language)?.infinitive.test(lemma) ? rules.name(lemma) : null;
+}
 
-const LANGUAGES: Record<string, Language> = {
-  es: {
-    pronouns: { me: ['1s'], te: ['2s'], se: THIRD, nos: ['1p'], os: ['2p'] },
-    between: new Set(['lo', 'la', 'los', 'las', 'le', 'les']),
-    form: (lemma) => (/[aeií]r$/u.test(lemma) ? `${lemma}se` : null),
-  },
-  pt: {
-    pronouns: { me: ['1s'], te: ['2s'], se: THIRD, nos: ['1p'], vos: ['2p'] },
-    between: new Set(['o', 'a', 'os', 'as', 'lhe', 'lhes']),
-    form: (lemma) => (/[aeiô]r$/u.test(lemma) ? `${lemma}-se` : null),
-  },
-  it: {
-    pronouns: { mi: ['1s'], ti: ['2s'], si: THIRD, ci: ['1p'], vi: ['2p'], me: ['1s'], te: ['2s'], se: THIRD, ce: ['1p'], ve: ['2p'] },
-    between: new Set(['lo', 'la', 'li', 'le', 'ne']),
-    // ricordare → ricordarsi; porre, a verb in -rre, is left alone.
-    form: (lemma) => (/[aei]re$/u.test(lemma) ? `${lemma.slice(0, -1)}si` : null),
-  },
-  fr: {
-    pronouns: { me: ['1s'], "m'": ['1s'], te: ['2s'], "t'": ['2s'], se: THIRD, "s'": THIRD, nous: ['1p'], vous: ['2p'] },
-    between: new Set(['le', 'la', 'les', "l'", 'en', 'y']),
-    form: (lemma) => (/^[aeiouhâéèêîôû]/iu.test(lemma) ? `s'${lemma}` : `se ${lemma}`),
-    doubled: new Set(['nous', 'vous']),
-  },
-};
+const isThird = (persons: readonly Person[]) => persons.every((person) => person.startsWith('3'));
 
 /** Persons a form line names: "first-person singular present indicative of acordar", "first/third-person singular…". */
 function personsOf(text: string): Person[] {
@@ -82,22 +56,25 @@ export interface PronounBefore {
  * file's note); null otherwise, and for a language without such pronouns.
  */
 export function pronounBefore(language: string, before: string, entry: DictionaryEntry): PronounBefore | null {
-  const rules = LANGUAGES[language.split('-')[0] ?? language];
+  const rules = rulesOf(language);
   if (!rules) return null;
   const words = wordsBackwards(before);
   let at = 0;
-  while (at < words.length && rules.between.has(words[at]!)) at++;
+  while (at < words.length && rules.between.includes(words[at]!)) at++;
   const pronoun = words[at];
-  const persons = pronoun === undefined ? undefined : rules.pronouns[pronoun];
-  if (!pronoun || !persons) return null;
-  if (rules.doubled?.has(pronoun) && words[at + 1] !== pronoun) return null;
+  const found = pronoun === undefined || !Object.hasOwn(rules.pronouns, pronoun) ? undefined : rules.pronouns[pronoun];
+  if (!pronoun || !found) return null;
+  // Italian "se", "me" before lo, la, ne only ("se ne andò"): alone, "se" is "if" ("se viene").
+  if (found.pairedOnly && at === 0) return null;
+  if (found.doubled && words[at + 1] !== pronoun) return null;
+  const persons = found.persons;
   for (const line of entry.definitions) {
     if (!line.formOf || !line.lemma) continue;
     const named = personsOf(line.text);
     if (!named.some((person) => persons.includes(person))) continue;
-    const form = rules.form(line.lemma);
+    const form = formOf(language, rules, line.lemma);
     // A form of another person too ("contaba": I or he told) may have the pronoun as its object: "me contaba", he told me.
-    const unsure = persons === THIRD || named.some((person) => !persons.includes(person));
+    const unsure = isThird(persons) || named.some((person) => !persons.includes(person));
     if (form && form !== entry.word) return { form, needsTranslation: unsure };
   }
   return null;

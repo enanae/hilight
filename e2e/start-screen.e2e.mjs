@@ -5,9 +5,6 @@ import { fileURLToPath } from 'node:url';
 /** The Spanish starter book until December 2026 (Gutenberg's Ratón Pérez), kept for its floated pictures. */
 const RATON_PEREZ = fileURLToPath(new URL('../tests/fixtures/raton-perez.epub', import.meta.url));
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 async function closeBook(page) {
@@ -89,12 +86,11 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
-  // The French reader's file is labelled English, the language of its preface.
   await page.choose('Language you are learning', 'fr', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
-  // Past the English notes for the teacher, on the first sentence of the first story.
-  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Il', { timeout: 10_000, message: 'the book open on "Il y avait une fois"' });
+  // Past the title page, on the first sentence of the easiest story.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'aime', { timeout: 10_000, message: 'the book open on "J’aime lire"' });
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'fr', { message: 'the book listed as French' });
 }

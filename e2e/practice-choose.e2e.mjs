@@ -11,9 +11,6 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openSettingsAt } from './lib/settings.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
@@ -30,9 +27,7 @@ async function oneChooseCard(page, ctx) {
   }
   await page.openBook(ctx.books.spanish);
   for (const word of ['hablaba', 'vivía', 'miraba']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    assert.ok(rect, `"${word}" is in the chapter`);
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
   }
   await page.evaluate((day) => {
@@ -40,8 +35,7 @@ async function oneChooseCard(page, ctx) {
     const later = { box: 3, due: Date.now() + 10 * day, step: 0, level: 1 };
     localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar: { box: 1, due: 0, step: 3, level: 1 }, vivir: later, mirar: later } }));
   }, DAY);
-  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
-  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 1 word', { within: '.practice' });
@@ -116,6 +110,9 @@ export async function chooseOnALaptop(ctx) {
     return filter.includes('blur') ? filter : null;
   }, { message: 'the book blurred' }), /blur/);
   await shot(page, 'laptop-1a-front');
+  // The card's keys are listened for once it is in place: under load it can come a moment after its words.
+  await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled)'), { message: 'the card in place' });
+  await page.settled({ atLeast: 100 });
   const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
   await page.key(String(right));
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });

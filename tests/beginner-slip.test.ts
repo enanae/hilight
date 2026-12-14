@@ -1,6 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BEGINNER_BELOW, beginnerSlip, beginnerSlipDone, beginnerSlipDoneIn, isBeginnerHere, MOSTLY_NEW } from '../src/app/beginner-slip';
-import { actionToast } from '../src/app/state';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BEGINNER_BELOW, beginnerSlip, beginnerSlipDone, beginnerSlipDoneIn, isBeginnerHere, MOSTLY_NEW, watchForBeginners } from '../src/app/beginner-slip';
+import { actionToast, definition, language, modal, toasts } from '../src/app/state';
+
+// A book the reader knows none of, so that a reader with no saved words is a beginner on it.
+vi.mock('../src/app/book-words', () => ({ openBookWords: () => ['casa'] }));
+vi.mock('../src/vocab/coverage', () => ({ bookCoverage: () => null, knownShare: () => 0 }));
 
 describe('the slip for a reader new to a language (study D2-B)', () => {
   beforeEach(() => localStorage.clear());
@@ -24,5 +28,19 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
     expect(slip.message).toBe('Lots of underlined words? That is normal when you are new to Spanish.');
     expect(slip.detail).toMatch(/Tap only the words you want to learn/);
     expect(slip).not.toHaveProperty('label');
+  });
+
+  it('waits until the reader is back on the page: not over a place opened from it, such as Practice', () => {
+    language.value = 'es';
+    const stop = watchForBeginners();
+    for (const word of ['casa', 'ventana', 'jardín']) definition.value = { word } as typeof definition.value;
+    modal.value = 'practice';
+    definition.value = null;
+    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip('es').message);
+    expect(slipShown()).toBe(false);
+    modal.value = null;
+    expect(slipShown()).toBe(true);
+    stop();
+    toasts.value = [];
   });
 });

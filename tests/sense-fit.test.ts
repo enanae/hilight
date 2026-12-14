@@ -130,4 +130,11 @@ describe('ownWords', () => {
     expect(said('looked', 'at')).toBe('looked');
     expect(said('put', 'on', 'top')).toBe('put on top');
   });
+
+  it('keeps the analyser’s own sense for the word’s class before the dictionary’s first of that class', () => {
+    // Korean 창 in 창 문턱: the analyser gave "window"; Wiktionary's first noun is "spear".
+    const senses = [{ text: 'window', partOfSpeech: '', fromAnalyser: true as const }, { text: 'spear, lance, javelin', partOfSpeech: 'Noun' }];
+    expect(fittingSense(senses, null, 'Noun')).toBe(0);
+    expect(fittingSense(senses, { whole: 'He leaned on the window sill.', own: ['window'], to: 'en' }, 'Noun')).toBe(0);
+  });
 });

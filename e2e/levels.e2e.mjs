@@ -8,9 +8,6 @@ import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const FOUR_LEVELS = [
@@ -40,8 +37,8 @@ async function clickRadio(page, within, name) {
 }
 
 /** The phone tab, the Spanish book open, four levels set up through Settings. */
-async function fourLevels(ctx) {
-  const page = await ctx.newPage();
+async function fourLevels(ctx, options = {}) {
+  const page = await ctx.newPage(options);
   await page.goto(ctx.appUrl);
   // The bottom bar shows how much is known only when turned on (story PG1).
   await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
@@ -71,7 +68,8 @@ async function fourLevels(ctx) {
 }
 
 export async function levelsSetInSettingsCycleAndShow(ctx) {
-  const page = await fourLevels(ctx);
+  // A finger's tap marks a word when the reader chose "A tap on a word: Marks it" (QM3); a new reader's tap opens the panel.
+  const page = await fourLevels(ctx, { gestures: 'ring' });
 
   // A click moves a word through every level in order, back to unknown (QM7).
   const word = await page.evaluate(() => {

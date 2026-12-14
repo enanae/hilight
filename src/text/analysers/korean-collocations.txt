@@ -1,0 +1,2094 @@
+# Words spelled like another, and the verbs that go with one of them: word, class, hanja, English, verbs. From the Korean
+# Learners' Dictionary's short examples (한국어기초사전, CC BY-SA 2.0 KR). Built by tools/build-korean-usual-senses.mjs.
+가	Noun	可	yes; pros; approval	나오다 받다 밝히다
+가계	Noun	家系	lineage; family	계승하다 끊기다 잇다
+가교	Noun	假橋	temporary bridge	설치하다 완공되다 철거하다
+가락	Noun		garak	가늘다 굵다 길다 돌리다 짧다
+가락	Noun		tone	구성지다 낮추다 높이다 띠다
+가래	Noun		garae	뽑다
+가래	Noun		spade	갈다 뜨다 쓰다 일구다 잡다
+가로	Noun	街路	street; avenue; road	지나다
+가마	Noun		gama	메다 타다 태우다
+가마	Noun		iron pot; cauldron	걸다
+가마	Noun		kiln	굽다 넣다
+가마	Noun		straw bag	쌓다
+가사	Noun	假死	state of suspended animation	깨어나다 들어가다 빠지다
+가사	Noun	家事	housework; chores	돌보다 전념하다
+가산	Noun	加算	addition	쉽다 어렵다
+가산	Noun	家産	family fortune; family property	날리다 넉넉하다 늘리다 압류하다 탕진하다
+가세	Noun	家勢	family's financial status	기울다 나아지다 못하다 어렵다 일으키다 펴다
+가운	Noun		gown	걸치다 벗다 입다 챙기다
+가운	Noun	家運	family's luck	걸리다 기울다 다하다 막히다 트이다
+가정	Noun	假定	assumption; supposition; proposition	근거하다 받아들이다 불과하다 세우다 위배되다
+가정	Noun	家庭	home; family	꾸리다 이루다
+가제	Noun		gauze	감싸다 내다 떼다
+가제	Noun	假題	working title	고치다 붙다 짓다
+가지	Noun		eggplant	먹다 무치다 볶다 요리하다 재배하다 키우다
+가판	Noun	架版	putting printing plates in order	들어가다 마치다 시작하다
+가판	Noun	街販	street peddling	나서다 사라지다 성행하다 차리다
+가호	Noun	加護	blessing; benediction	빌다 입다
+가호	Noun	家戶	registered house; dwelling unit	몰수하다 방문하다 소유하다 없어지다
+각방	Noun	各房	each room	돌아다니다 살피다 생활하다 설치하다 쓰다 흩어지다
+각방	Noun	各方	everywhere; every direction	갈리다 토의하다
+각색	Noun	各色	diverse colors	장식하다 칠하다
+각색	Noun	脚色	dramatization	거치다 더하다 더해지다 맡다 추가되다 추가하다
+각하	Noun	却下	rejection; dismissal	당하다 찬성하다
+각하	Noun	閣下	Your Excellency; Your Grace; Your Honor	바치다 연설하다 충성하다
+간	Noun		salty seasoning; seasoning	넣다 맞다 맞추다 배다 보다 싱겁다 적당하다 짜다 치다
+간	Noun	肝	liver	나빠지다 좋다
+간담	Noun	懇談	discussion; talk; meeting	개최하다 나누다 시작하다 열다
+간담	Noun	肝膽	inner thought; liver and gall bladder	들어가다 보이다 비추다 태우다
+간사	Noun	奸詐	cunning; slyness	넘어가다 떨다 부리다 속다 지나치다 행하다
+간사	Noun	幹事	administrative secretary; assistant administrator	담당하다 맡다 문의하다 바꾸다 뽑히다 일하다 처리하다
+간선	Noun	間選	indirect election	실시하다
+간수	Noun		brine; salty water	넣다 만들다 빼다
+간수	Noun	看守	keeping; treasuring; safekeeping	감시하다 들키다 발각되다 소홀하다 쓰다 힘쓰다
+간주	Noun	間奏	bridge	끝나다 들어가다 이어지다 흐르다
+간지	Noun	干支	sexagenary cycle; Stems-and-Branches	계산하다 따지다 세다 짚다
+간지	Noun	間紙	leaflet; inserted paper	꽂다 끼우다 넣다
+갈이	Noun		plowing	끝내다 마치다 시작하다
+감사원	Noun	監査院	Board of Audit and Inspection of Korea	나오다 들어가다 일하다
+감산	Noun	減産	production cut; reduction	결정하다 논의하다 필요하다
+감산	Noun	減算	subtraction	배우다 어렵다
+감상	Noun	感傷	sentimentality	들다 맛보다 젖다
+감상	Noun	感想	feelings; thoughts	말하다 불러일으키다 쓰다
+감색	Noun		color of persimmon	물들다 물들이다
+감수	Noun	監修	proofreading; editing; advising	맡다 받다 어렵다 요청하다 의뢰하다
+감정	Noun	憾情	grudge; animosity	남다 다스리다 드러나다 드러내다
+감정	Noun	鑑定	judgment; expert opinion	의뢰하다
+감정가	Noun	鑑定價	appraised value	구매하다 나오다 뛰어넘다 매기다 판매하다
+감정가	Noun	鑑定家	appraiser	감정하다 의뢰하다
+감청	Noun	監聽	wiretapping; eavesdropping	실시하다 확대하다
+갑	Noun	匣	box; pack	넣다 담다 보관하다
+강권	Noun	強勸	persistent recommendation; press	받다 이기다
+강권	Noun	強權	authority	굴복하다 남용하다 발동하다 휘두르다
+강도	Noun	剛度	solidity	나쁘다 낮다 높다 우수하다 좋다 크다
+강도	Noun	強度	strength	높이다 세다 조절하다
+강매	Noun	強買	high-pressure sales; forced purchase	요구하다 팔다 피하다
+강매	Noun	強賣	force purchase	근절하다 금지하다 시키다 조장하다
+강변	Noun	強辯	farfetched argument	늘어놓다 듣다 말하다 일삼다
+강변	Noun	江邊	riverside	거닐다 산책하다 살다
+강사	Noun	講士	lecturer; instructor	강연하다 섭외하다 초대하다
+강산	Noun	強酸	strong acid	마시다 붓다 사용하다
+강설	Noun	強雪	heavy snowfall	내리다 대비하다 세차다 퍼붓다
+강설	Noun	降雪	snowfall	지속되다
+강술	Noun		gangsul	들이켜다 마시다 먹다
+강술	Noun	講述	lecturing; expounding	끝내다 듣다 요청하다 준비하다
+강습	Noun	強襲	surprise attack	당하다 무너지다
+강습	Noun	講習	lesson; class; course; training	받다 실시하다
+강우	Noun	強雨	heavy rain	내리다 대비하다 쏟아지다 피하다
+강우	Noun	降雨	rainfall	감소하다 많다 적다 지속되다
+강점	Noun	強占	occupation	당하다 받다 시달리다
+강판	Noun	薑板	grater	갈다 문지르다 밀다
+강판	Noun	鋼板	steel sheet	만들다 생산하다 자르다
+강판	Noun	降板	substitution	당하다
+강하	Noun	江河	rivers and streams	유람하다
+강호	Noun	強豪	powerful person; powerful group	겨루다 꺾다 만나다 맞다 물리치다 이기다
+강호	Noun	江湖	rivers and lakes	떠나다 머무르다 물러나다 살다 좋아하다 찾다 파묻히다
+개가	Noun	凱歌	victory shout	부르다 외치다
+개가	Noun	改嫁	woman's remarriage	권하다 금지하다 반대하다 허용되다
+개국	Noun	開國	founding a country	강요하다 금지하다 돕다 요구하다 힘쓰다
+개국	Noun	開局	opening of post office or broadcasting station	맞다 앞두다 축하하다
+개명	Noun	改名	rename	부르다 신청하다
+개명	Noun	開明	civilization; enlightenment	공헌하다 돕다 서두르다 이바지하다
+개선	Noun	凱旋	triumpant return	축하하다
+개시	Noun	開市	creating a new market	늦다 잘하다 팔리다
+개인전	Noun	個人展	private exhibition	가지다 관람하다 열다 준비하다 출품하다
+개인전	Noun	個人戰	individual sport	나가다 벌이다 우승하다 입상하다 출전하다
+개정	Noun	改定	reform; revision	발표하다 알리다 어렵다 철회하다
+개표	Noun	改票	ticket verification	시작하다
+개표소	Noun	改票所	ticket booth	가다 빠져나가다 지나다 통과하다
+개표소	Noun	開票所	ballot counting place	도착하다
+개화	Noun	開化	enlightenment; civilization	이루다 필요하다
+개화	Noun	開花	flowering; blooming	맞이하다 시작하다
+갱	Noun		gang	공격하다 단속하다 체포하다
+갱	Noun	坑	pit	갇히다 뚫다 메우다 작업하다 캐내다 파다
+거리	Noun		street; road; avenue	거닐다 걷다 나가다 나서다 나오다 누비다 배회하다 복잡하다 쏘다니다 오가다 지나다 질주하다 헤매다 활보하다 횡단하다
+거리	Noun	距離	distance; length	가깝다 갖다 느껴지다 두다 띄우다 멀다 생기다 재다 좁히다
+거부	Noun	巨富	great wealth	기부하다 모으다 부러워하다 축적하다 탕진하다
+거사	Noun	巨事	big project; important event	벌어지다 앞두다 준비하다 치르다 행하다
+거사	Noun	擧事	rebellion; revolt; insurrection	감행하다 거행하다 꾸미다 모의하다 성공하다 실패하다
+건성	Noun	乾性	dryness	띠다
+건재	Noun	健在	being well; being in good health	과시하다 기대하다 알리다 자랑하다 확인하다
+건재	Noun	建材	construction materials	공급하다 쌓다 이용하다 제조하다 주문하다
+건조	Noun	建造	construction	착수하다
+건조기	Noun		drier; drying machine	말리다 사용하다 설치하다 작동하다
+건조기	Noun	乾燥期	dry season	보내다 지나다 지속되다
+검안	Noun	檢案	post-mortem examination; autopsy	내리다
+검안	Noun	檢眼	eye examination; optometry; eye test	받다
+결의	Noun	決意	resolution; determination	다지다 보이다
+결의	Noun	決議	resolution; decision; vote	거치다 채택되다
+결의	Noun	結義	taking an oath of brotherhood	기념하다 맺다 제안하다
+경각	Noun	警覺	vigilance	주다
+경각	Noun	頃刻	instant	다투다 달리다 이르다
+경감	Noun	警監	senior inspector	승진되다 임명되다 특진하다
+경계	Noun	警戒	guard; lookout; watch	게을리하다 늦추다 삼다 풀다
+경도	Noun	經度	longitude	구하다
+경보	Noun	競步	walking race; walking marathon; walkathon	출전하다
+경비	Noun	警備	guarding; keeping watch	강화하다 서다 일하다 지키다 채용하다 허술하다
+경비선	Noun	警備線	security cordon	지나다
+경비선	Noun	警備船	look-out ship; patrol craft	감시하다 잡히다
+경사	Noun	慶事	happy events	겹치다 나다 생기다 치다 치르다
+경사	Noun	警査	police sergeant	근무하다 승진하다 임용되다 진급하다 해고하다
+경위	Noun	涇渭	judgment; discernment	밝다 분명하다
+경위	Noun	警衛	inspector	승진하다
+경유	Noun	輕油	diesel	대체하다 사용하다 쓰다
+경제권	Noun	經濟權	controlling the purse strings; economic autonomy	넘어가다 뺏다 잃다 쥐다 행사하다 확보하다
+계	Noun	計	total; sum total	구하다 내다 세다 헤아리다
+계기	Noun	計器	meter; scale; instrument	고장나다 작동하다
+고가	Noun	古歌	old song; old lyrics	기억하다 들리다 발견하다 부르다
+고갈	Noun	苦渴	extreme thirst	고생하다 그치다 지치다 해결하다 해소하다
+고담	Noun	古談	old tale; old story; legend	듣다 이야기하다 전해지다
+고대	Noun	苦待	eager waiting	지치다
+고도	Noun	古都	ancient capital	가다
+고도	Noun	孤島	isolated island	갇히다 머무르다 탐험하다
+고동	Noun		whistle; boat horn	울리다
+고동	Noun	鼓動	beat	느려지다 빨라지다 치다
+고름	Noun		goreum	달다 매다 풀다 풀리다
+고름	Noun		pus	나오다 닦다 빨다 짜다
+고리	Noun	高利	high interest; usury	갚다 못하다 빌리다 힘들어하다
+고목	Noun	古木	old tree	울창하다
+고무	Noun	鼓舞	gomu	가르치다 받다 배우다 시키다 추다
+고문	Noun	古文	ancient text	깨우치다 배우다 수집하다 찾다
+고문	Noun	拷問	torture; ill-treatment	가하다 당하다 받다 시달리다
+고문	Noun	顧問	advisor	모시다 영입하다 위촉되다 임명하다
+고물	Noun		gomul	기대하다 깔다 떨어지다 묻히다 바라다 보다 얻어먹다 찍다
+고물	Noun		old thing	가져오다 모으다 버리다 수집하다 줍다 차다 치부하다 팔다
+고사	Noun	告祀	gosa	드리다 올리다 지내다
+고사	Noun	固辭	refusal	당하다
+고사	Noun	故事	ancient event; ancient occurrence	빗대다 알다 이야기하다
+고사	Noun	考査	examination; test; quiz	시행하다 앞두다 준비하다 치르다
+고성	Noun	古城	old castle	가다 구경하다 오르다
+고성	Noun	高聲	loud voice	다투다 듣다 떠들다 오가다 주고받다 지르다
+고소	Noun	苦笑	bitter smile	나오다 띠다 못하다 자아내다 짓다
+고수	Noun	高手	expert	이기다 지다
+고시	Noun	告示	notification; announcement	발표하다 시행하다
+고시	Noun	高試	state examination	보다 치다
+고용인	Noun	雇傭人	employee	구하다 들어가다 쓰다
+고용인	Noun	雇用人	employer	받다 악랄하다 지불하다 착취하다
+고용자	Noun	雇傭者	employee	내쫓다 부리다 일하다 자르다
+고용자	Noun	雇用者	employer	주다 착취하다
+고전	Noun	苦戰	tough game; fighting hard	겪다 계속되다 벗어나다 예고하다 예상하다 이어지다 지치다 포기하다
+고지	Noun	告知	notice	받다
+고지	Noun	高地	goal; destination	가깝다 다가서다 다다르다 밟다 뺏다 서다 선점하다 오르다 이르다 잃다 탈환하다 향하다
+고해	Noun	告解	confession	드리다 마치다 바치다
+고해	Noun	苦海	this world; secular world	견디다 경험하다 벗어나다 살다
+곡	Noun	哭	gok	울다
+곡류	Noun	曲流	winding stream; meander	심하다 이루다 커지다 형성하다
+곡류	Noun	穀類	grain	만들다 먹다 보급하다 생산하다
+곡절	Noun	曲折	complications; ups and downs	길다 많다 말하다 성공하다 지니다
+곡절	Noun	曲節	tune	되풀이되다 반복하다 부르다
+골	Noun		anger	내다 부리다 치밀다
+골	Noun		marrow	다치다 보호하다 이식하다 전이되다
+골	Noun		valley	건너다 깊다 끼우다 넘다 메우다 패이다
+공기	Noun		gonggi	놀다 잘하다
+공기	Noun	空器	bowl	담다 비우다 채우다
+공기	Noun	空氣	air	가볍다 감돌다 나쁘다 마시다 무겁다 오염되다 좋다 차다 탁하다 험악하다
+공단	Noun	工團	industrial complex	개발하다 운영하다 유치하다 입주하다 조성하다
+공론	Noun	公論	public debate	고려하다 다루다 도달하다 돌다 벌이다 부치다 분분하다 수렴하다 이끌다 일다 제기하다
+공론	Noun	空論	impractical argument	그치다 끝나다 되풀이하다 벗어나다 불과하다 피하다
+공리	Noun	公利	common good	도모하다 생각하다 앞세우다 쫓다 힘쓰다
+공리	Noun	公理	universal truth	무너뜨리다 어기다 인정되다 지키다 찾다
+공리	Noun	功利	honor and benefit	멀다 어둡다 좇다 채우다 추구하다 취하다 탐하다
+공명심	Noun	公明心	being fair	가지다 버리다 품다
+공명심	Noun	功名心	ambition	강하다 사로잡히다 앞서다 우선시하다 차다 채우다
+공모	Noun	共謀	conspiracy	가담하다 이루어지다
+공방	Noun	工房	workshop	마련하다 운영하다
+공방	Noun	空房	vacant room	두다 사용하다 살다 지키다 청소하다
+공복	Noun	公僕	public servant	일하다
+공복	Noun	空腹	empty stomach	견디다 느끼다 먹다 참다 채우다
+공비	Noun	公費	public expense	마련하다 빼돌리다 쓰다 지불하다 횡령하다
+공비	Noun	共匪	communist guerrilla	소탕하다 잡다 침투하다 토벌하다 활동하다
+공사	Noun	公使	diplomatic representative	발령받다 임명하다 파견되다 파견하다
+공사	Noun	公社	corporation	근무하다 민영화하다 설립하다 취직하다
+공사	Noun	公私	official and personal affairs	가리다 혼동하다
+공석	Noun	公席	official meeting	나가다 나타나다 맡다 모이다 보다 앉다 이야기하다 취임하다
+공석	Noun	空席	empty seat	나다 남다 두다 많다 메우다 생기다 채우다
+공소	Noun	控訴	appeal to a higher court	유지하다 취소되다 취하하다
+공수	Noun	攻守	attacking and defending	강하다 능하다 바뀌다 유리하다
+공수	Noun	空輸	airlift	받다
+공습	Noun	攻襲	surprise attack	받다
+공습	Noun	空襲	air raid	개시하다 투입되다
+공약	Noun	空約	hollow promise	남다 남발하다 던지다 일삼다
+공언	Noun	公言	open declaration	믿다 신뢰하다 실행하다 여기다 지키다
+공언	Noun	空言	empty words	내뱉다 일삼다 자제하다
+공유	Noun	公有	public ownership	분류하다 이전하다
+공익	Noun	共益	public interest	도모하다 위하다 침해하다
+공인	Noun	公認	authorization; official recognition	반대하다
+공작	Noun	公爵	duke	오르다
+공작	Noun	工作	crafts	펴다
+공적	Noun	功績	accomplishment	기리다 남기다 세우다 쌓다 올리다 칭송하다
+공전	Noun	空轉	idling	거듭하다 막다 면하다 불가피하다
+공정	Noun	工程	process	보이다 익히다
+공제	Noun	控除	deduction	당하다 시키다
+공중	Noun	公衆	public	밝히다 알리다
+공중	Noun	空中	air	날다 날아가다 떠다니다 흩어지다
+공지	Noun	空地	open area	개간하다 두다 변하다 활용하다
+공채	Noun	公債	government bond	갚다 구입하다 발행하다 사들이다 팔다
+공채	Noun	公採	open recruitment	들어오다 입사하다
+공학	Noun	共學	coeducation; mixed education	다니다 변경하다 선호하다
+공해	Noun	公海	international waters; trans-boundary waters	보호하다 이용하다 항해하다
+과도	Noun	果刀	fruit knife	깎다 들다 쓰다
+과실	Noun	果實	fruit	생산하다 여물다 익다 재배하다
+과실	Noun	過失	fault	범하다 생기다 인정되다
+과장	Noun	科長	head; chief; director; supervisor	임명되다
+과장	Noun	誇張	exaggeration	심하다
+과장	Noun	課長	head; chief; manager	보고하다 승진하다
+과정	Noun	課程	scholastic course	들어가다 이수하다
+관	Noun	冠	coronet; crown	벗다 쓰다
+관	Noun	管	pipe	가늘다 두껍다 뚫다 막히다 설치하다 연결하다
+관례	Noun	冠禮	coming-of-age ceremony	지내다 치르다
+관리	Noun	官吏	civil servant; government employee; public servant	선발하다 양성하다 임명되다
+관복	Noun	官服	gwanbok	갖추다 걸치다 벗다 입다
+관복	Noun	官福	luck in officialdom	가지다 타고나다
+관사	Noun	冠詞	article	붙이다 빠뜨리다 생략하다 습득하다
+관사	Noun	官舍	official residence	머무르다 사용하다 살다
+관상	Noun	觀相	physiognomy	나쁘다 믿다 보다 좋다 타고나다
+관상	Noun	觀賞	admiration and enjoyment of growing animals or plants	기르다 두다 심다 키우다
+관용	Noun	官用	public use; official use	처리하다
+관제	Noun	官制	administrative law	개정하다 개혁하다 고치다 제정하다
+광	Noun		storage	가두다 놓다 보관하다
+광	Noun	光	shine; light	나다 나오다 내다 먹다 팔다
+괴수	Noun	怪獸	monster	나타나다
+괴수	Noun	魁首	ringleader	붙잡다 잡히다 지목하다
+교감	Noun	校監	vice-principal	부임하다
+교구	Noun	敎具	teaching aid	계획하다 만들다 활용하다
+교구	Noun	敎區	parish	나뉘다 설정하다
+교대	Noun	敎大	college of education	들어가다 입학하다 졸업하다 지원하다 진학하다
+교목	Noun	喬木	forest tree	베다 심다
+교목	Noun	校牧	chaplain	맡다
+교우	Noun	交友	friend	넓다 맺다 좋다 형성되다
+교우	Noun	敎友	brethren	교제하다 다니다
+교우	Noun	校友	school friend; colleague	돕다 모이다 사귀다 연락하다 지내다 친하다
+교정	Noun	校庭	school grounds	거닐다 넓다
+교정	Noun	校正	proofreading	거치다 보다
+교정	Noun	校訂	proofreading	맡기다 받다
+교지	Noun	敎旨	gyoji	내리다 따르다 받들다 세우다 잇다 지키다
+교지	Noun	校誌	school magazine	만들다 보다 실리다 편찬하다
+교차	Noun	較差	gap between the highest and lowest	심하다 크다
+교훈	Noun	校訓	school motto	만들다 정하다 짓다
+구	Noun	球	sphere	그리다
+구간	Noun	舊刊	old edition	구입하다 사다
+구관	Noun	舊館	old building	닫다 옮기다 이전하다 허물다
+구도	Noun	構圖	composition	변하다 연출하다 잡다 잡히다 정해지다 짜다 짜이다
+구도	Noun	求道	truth-seeking	위하다 이르다 통하다
+구면	Noun	球面	spherical surface	비치다 이루다
+구명	Noun	救命	lifesaving	나서다 호소하다
+구미	Noun	口味	appetite	당기다 돋우다 돌다 동하다 맞다
+구미	Noun	歐美	U.S. and Europe	가다 여행하다
+구상화	Noun	具象畫	figurative painting	걸다 그리다
+구속	Noun	球速	speed of baseball	느리다 빠르다 올리다 조절하다
+구실	Noun	口實	excuse; pretext; pretense	꾸미다 내세우다 만들다 삼다 찾다
+구심	Noun	球心	center	사라지다 삼다 이루다 형성하다
+구애	Noun	求愛	wooing; courtship	거절하다 받아들이다
+구인	Noun	拘引	arrest; apprehension	당하다
+구조	Noun	救助	rescue	기다리다 나서다
+구조	Noun	構造	constitution; organization; structure	만들다 바꾸다 설치하다 세우다 철거하다
+구형	Noun	求刑	prosecutor's proposal of punishment for the accused	받다 선고하다
+구형	Noun	球形	spherical shape	가깝다 만들다 생기다
+구호	Noun	口號	slogan; rallying cry; catchphrase	내걸다 내세우다 외치다 정하다
+국가	Noun	國歌	national anthem	부르다 연주하다
+국교	Noun	國交	diplomatic relations	끊다 단절되다 맺다
+국교	Noun	國敎	state religion	내세우다 삼다 선포하다 인정하다 정하다
+국부	Noun	國富	national wealth	유출되다 증대하다
+국부	Noun	局部	local	드러내다 보호하다 차다 치다
+국사	Noun	國事	national affairs	그르치다 논하다 도모하다 돌보다 주관하다 참여하다 처리하다
+국사	Noun	國史	national history	공부하다 배우다 설명하다 알다 이해하다 파악하다
+국장	Noun	國葬	national funeral	거행되다 선포되다 참석하다 치러지다 치르다
+국정	Noun	國情	state of affairs in a country	돌보다 살피다 어지럽다 파악하다
+국화	Noun	國花	national flower	삼다 정하다
+군	Noun	軍	military; army	가다 개입하다 관련하다 소속되다 입대하다
+군내	Noun		stale smell	나다 맡다 제거하다 풍기다
+군내	Noun	郡內	inside a district	생산되다
+군민	Noun	軍民	soldiers and civilians	구조하다 돕다 합치다
+군민	Noun	郡民	county resident	대화하다 모이다
+군비	Noun	軍備	armaments	강화하다 갖추다 확장하다
+군비	Noun	軍費	military spending	대다 부족하다 충당하다
+군사	Noun	軍士	soldier; military; army	모으다 훈련하다
+굴	Noun		oyster	따다 먹다 요리하다 캐다
+궁	Noun	弓	bow	당기다 사용하다 쏘다 조준하다
+귀천	Noun	歸天	death	기다리다 바라보다 앞두다 애도하다
+귀항	Noun	歸港	return to port; sail back to port; flight back to airport	기다리다
+그렁그렁	Adverb		to the brim	고이다 담기다 담다 돌다 맺히다 차다
+그렁그렁	Adverb		wheezing; with stridor	끓다 내다
+극	Noun	劇	play; theater	공연하다 관람하다 연출하다
+극단	Noun	劇團	theatrical company; troupe	만들다 운영하다
+극단	Noun	極端	extreme	가다 기울다 다다르다 도달하다 이르다 치닫다 치우치다 흐르다
+극소	Noun	極少	minimum	만들다 불과하다
+극한	Noun		extreme cold	견디다 버티다
+극한	Noun	極限	limits; extremity	가다 극복하다 달하다 이르다
+근간	Noun	近刊	recent publication	나오다 출간하다
+금	Noun		line	가다 갈라지다 긋다 나다 내다 메우다 생기다
+금	Noun	金	gold	귀하다 놓치다 따다 만들다 사다 세공하다 장식하다 채굴하다 추가하다 캐다 투자하다 팔다 획득하다
+금실	Noun		gold thread	박다 반짝이다 빛나다 수놓다 짜다
+금실	Noun		marital relationship	괜찮다 좋다
+금주	Noun	今週	this week	만나다 보다
+금주	Noun	禁酒	abstention from drinking	결심하다 명령하다 성공하다 실천하다 실패하다 약속하다 정하다
+금줄	Noun		geumjul	걸다 묶다 엮다 치다
+금줄	Noun		gold chain	늘어뜨리다 덧대다 만들다
+급사	Noun	急死	sudden death	당하다 떠나다
+급사	Noun	給仕	errand runner	고용하다 들어가다 쓰다
+급수	Noun	級數	level	낮다 높다 따다 매기다
+급수	Noun	給水	water supply	끊기다 중단하다 지원하다
+급전	Noun	急轉	sudden change; sudden turn	거듭하다 야기하다
+급전	Noun	急錢	emergency money	구하다 빌리다 융통하다 필요하다
+기	Noun	旗	flag	꽂다 내리다 올리다 펄럭이다 휘날리다 흔들다
+기	Noun	氣	spirit; energy	꺾다 끌어올리다 나다 누르다 모으다 부족하다 세다 쇠하다 약하다 왕성하다 질리다 통하다 허하다
+기	Noun	起	introduction stage in composition	분석하다 제시하다
+기공	Noun	技工	technician	일하다
+기관	Noun	器官	organ	발달하다 연결되다
+기구	Noun	機構	organization	구성하다
+기능	Noun	技能	skill; ability; capacity	갖다 닦다 연마하다
+기도	Noun	企圖	attempt	실패하다
+기도	Noun	氣道	airway	개방하다 걸리다 들어가다 막히다 열리다
+기미	Noun		freckle	관리하다 끼다 생기다 없애다 예방하다 제거하다 치료하다
+기복	Noun	起伏	# undulation	많다 보이다 심하다 이루다
+기사	Noun		Go player	양성하다 후원하다
+기사	Noun	記事	article	나가다 나오다 내보내다 다루다 보다 보도되다 수정하다 싣다 실리다 쓰다 읽다 작성되다 작성하다 취재하다
+기상	Noun	氣像	spirit	높이다 드높다 뛰어나다
+기생	Noun	妓生	gisaeng	노래하다 놀아나다 따르다 부르다 추다
+기선	Noun	機先	preempting; taking the lead; forestalling	꺾다 꺾이다 빼앗기다 잡다 제압하다
+기선	Noun	汽船	steamboat	오르다 움직이다 정박하다 타다
+기수	Noun	旗手	flag bearer	들다 앞세우다 앞장서다
+기수	Noun	機首	nose cone	꺾다 돌리다 올리다 향하다
+기수	Noun	騎手	jockey	떨어지다 몰다 오르다 타다
+기운	Noun	氣運	omen; implication	무르익다
+기원	Noun		go club	가다 나가다 두다 보내다
+기원	Noun	祈願	praying	드리다 올리다
+기일	Noun	忌日	deathday	다가오다 돌아오다 알리다
+기장	Noun		length	고치다 길다 늘이다 줄이다 짧다
+기장	Noun	機長	plane captain	조종하다
+기지	Noun	基地	station	귀환하다 떠나다 마련하다 세우다
+기지	Noun	機智	wisdom; wits	감탄하다 넘치다 돋보이다 모면하다 발휘하다 생기다
+기체	Noun	機體	fuselage	점검하다 추락하다 흔들리다
+기층	Noun	基層	foundation	소통하다 이루다
+기층	Noun	氣層	atmospheric layer	불안정하다 안정하다
+기행	Noun	奇行	eccentricity	듣다 보이다 알려지다 일삼다
+기호	Noun	嗜好	taste	맞다 맞추다 변하다
+기호	Noun	記號	mark; sign	나타내다 붙이다 사용하다 전달하다 정하다 표시하다
+길조	Noun	吉兆	lucky sign	나타내다 보이다
+길조	Noun	吉鳥	bird of good luck	알려지다 울다
+깃	Noun		feather	갈다 다듬다 덮다 빠지다 접다 치다 펴다
+깍지	Noun		clasping; knitting one's fingers together	끼다 풀다
+깍지	Noun		empty pod; husk; hull	벗겨지다 벗기다
+깜짝깜짝	Adverb		with repeated blinks	깜빡이다 뜨다
+깜짝깜짝	Adverb		with repeated startles	놀라다
+꼬박	Adverb		with a nod	들다 숙이다 인사하다 절하다 졸다
+꼬빡	Adverb		whole; full	걸리다 공부하다 돌아다니다 보내다 새우다
+꼬빡	Adverb		with a quick bow of one's head	들다 숙이다 인사하다 절하다 졸다
+꼭꼭	Adverb		without fail; at any cost	기억하다 다짐하다 약속하다 챙기다 확인하다
+꼴	Noun		fodder; green-feed	뜯기다 먹이다 베다 썰다
+꽃술	Noun		stamen and pistil	따다 떼다 앉다
+꽃술	Noun		tassel	달다 만들다 장식하다 흔들리다
+꾸벅꾸벅	Adverb		faithfully	올라가다 일하다
+끼	Noun		talent	가지다 넘치다 다분하다 많다 발휘하다 부족하다 주체하다
+끼적끼적	Adverb		in a manner of picking at something	넣다 뒤지다 먹다
+끼적끼적	Adverb		scribbly	그리다 쓰다
+나락	Noun		hell	가다 떨어지다 빠뜨리다 빠져나오다 빠지다
+나락	Noun		rice plant	베다 쌓다 팔다
+나불나불	Adverb		chatteringly	놀리다 이야기하다 털어놓다
+나불나불	Adverb		waveringly; flutteringly	나부끼다 나붓거리다 날리다 펄럭이다 흔들리다
+나비	Noun		width; breadth	넓다 맞추다 재다 좁다 줄이다
+나잇살	Noun		fat from old age	늘다 붙다 빠지다 빼다 찌다
+나잇살	Noun		mature age	들다 먹다 잡수다
+낙관	Noun	落款	signature; seal	남기다 사용하다 새기다 찍다
+난	Noun	蘭	orchid	가꾸다 그리다 기르다 재배하다 키우다
+난국	Noun	難局	difficult situation; crisis	극복하다
+난색	Noun		warm color	꾸미다 쓰다 좋아하다 칠하다
+난색	Noun	難色	reluctance; disapproval	나타내다 드러내다 보이다 표명하다 표하다
+난자	Noun	亂刺	stabbing wildly	당하다
+난자	Noun	卵子	egg; ovum	결합하다 생성되다 수정하다
+날로	Adverb		raw	먹다 양념하다 준비하다
+내	Noun		creek	건너다 모이다 이루다 흐르다
+내	Noun		smell; scent	나다 맡다 풍기다
+내각	Noun	內角	internal angle	구하다
+내각	Noun	內閣	Cabinet	개편되다 구성하다 꾸리다 이끌다 입각하다 조직하다 짜다
+내막	Noun	內膜	internal membrane	두꺼워지다 생기다
+내실	Noun	內室	main room	거처하다 기거하다 들어가다 머물다 쓰다 자다
+내외	Noun	內外	man and woman	가리다 구분하다 심하다
+내장	Noun	內裝	interior decoration; interior furnishings	맡기다 완벽하다
+내전	Noun	內戰	civil war	겪다 끝나다 발생하다 일어나다 치르다
+내전	Noun	內殿	naejeon	거처하다 들다 향하다
+내정	Noun	內情	internal circumstances	밝다 살피다 알다 염탐하다
+내정	Noun	內政	internal affairs; domestic administration	관여하다 참견하다
+내항	Noun	內港	inner harbor	개발하다 정박하다
+냉각기	Noun	冷却器	refrigerator; freezer; cooler	나다 돌리다 설치하다 쓰다 틀다
+냉각기	Noun	冷却期	cooling-off period	갖다 길다 끝내다 두다 시작되다 필요하다
+냉대	Noun	冷待	unkind treatment	당하다 받다 시달리다
+냉정히	Adverb		calmly; composedly	돌아보다 반응하다 생각하다 심사하다 평가하다
+냉정히	Adverb		coldly; callously; indifferently	거절하다 굴다 대하다 말하다 뿌리치다
+녹	Noun	祿	public servant's salary	늘다 받다 주다 줄다
+녹	Noun	綠	rust	닦다 방지하다 생기다 슬다 제거하다
+녹음	Noun	綠陰	shade of trees; leafy shade	짙다
+농	Noun	弄	nong	걸다 던지다 심하다
+농	Noun	籠	closet; chest	만들다 짜다
+눈	Noun		eye	가다 감기다 깜박이다 깜박하다 나쁘다 두다 두렵다 뜨다 맑다 목격되다 무섭다 반짝거리다 밝다 벌겋다 보다 부라리다 붓다 빛나다 시리다 어둡다 좋다 초롱초롱하다 침침하다 흐리다 흐리멍덩하다 흘기다
+눈	Noun		snow	굴리다 그치다 내리다 녹다 덮이다 멎다 밟다 쌓이다 쓸다 오다 치우다 파묻히다
+눈길	Noun		snowy road	걷다 지나다 치우다
+눈빛	Noun		snow white; white	순수하다 아름답다
+눈살	Noun		frown; glare	견디다 따갑다 무섭다 쏟다
+눈싸움	Noun		staring game; blinking game	내다 시합하다 이기다 지다
+다과	Noun	茶菓	refreshments	곁들이다 대접하다 베풀다 준비하다 차리다
+다리	Noun		bridge	거치다 건너다 걸치다 끊어지다 놓다 만들다 무너지다 세우다 잇다 활약하다
+다리	Noun		leg	고치다 구부리다 굵다 길다 까닥거리다 꺾이다 꼬다 나다 날씬하다 다치다 떨다 부러지다 불편하다 뻗다 절다 짧다 펴다 휘다
+단	Noun		hem	끌리다 내다 박다 자르다 줄이다 풀리다
+단	Noun	段	column	나누다 낮다 내리다 내세우다 높다 높이다 따다 뛰다 비우다 세다 오르다 올라가다 쪼개다 채우다
+단기	Noun	檀紀	the Dangun Era	계산하다 사용하다 쓰다
+단내	Noun		burning smell	끼치다 올라오다 치밀다
+단내	Noun		sweet smell	맡다
+단면적	Noun	斷面的	being partial	나타나다 드러나다
+단면적	Noun	斷面積	cross sectional area	계산하다 구하다 넓다 작다 크다
+단발	Noun	單發	single shot	그치다 끝나다 끝내다 내리다 마치다 명중하다 쏘다 죽이다 처리하다
+단발	Noun	短髮	bobbed hair; cutting hair	어울리다 자르다
+단상	Noun	壇上	platform; podium; dais	내려오다 받다 서다 세우다 연설하다 오르다 올라가다
+단상	Noun	斷想	stray thought	기록하다 떠오르다 모으다 잠기다 적다
+단서	Noun	但書	proviso; conditional clause	달다 붙다
+단수	Noun	單數	singular	나타내다
+단수	Noun	斷水	shut off the water flow; stoppage of the water flow	결정하다 발생하다 야기하다 일으키다 해결하다
+단수	Noun	段數	level; belt; grade	낮다 높다 상당하다 올리다
+단식	Noun	單式	singles	우승하다 출전하다
+단식	Noun	斷食	fast; fasting	끝내다 선언하다
+단신	Noun	單身	being alone; being solitary	건너가다 뛰어들다 살다 상경하다 싸우다 올라오다 지내다
+단신	Noun	短信	news brief	다루다 실리다 전하다
+단신	Noun	短身	short stature	보다 태어나다
+단원	Noun	單元	chapter; unit	마치다 시작하다
+단원	Noun	團員	member	모집하다 활동하다
+단전	Noun	丹田	lower abdomen	내려가다 모으다 주다 호흡하다
+단전	Noun	斷電	blackout	계속되다
+단지	Noun		danji	깨지다 꺼내다 넣다 담다
+단편	Noun	短篇	short story	내다 만들다 발표하다 쓰다 읽다
+달달	Adverb		quiveringly	구르다 굴리다 끌다 늘어놓다 떨다 말하다 암기하다 암송하다 외우다 지나가다 흔들리다
+달달	Adverb		stirringly	괴롭히다 들볶다 들볶이다 볶다 볶이다
+달랑	Adverb		feebly	넣다 들다 매달리다 메다 쓰다 안기다 집다
+담	Noun		next; following	기약하다 대비하다 듣다 미루다 부담하다 살피다 시도하다 아끼다 약속하다 예상하다 잘하다 좋아하다 준비하다 찾아가다 책임지다 후회하다
+담	Noun		wall	넘다 넘어가다 높다 쌓다 허물다
+담	Noun	痰	phlegm	걸리다 결리다 고생하다 고치다 끓이다 나오다 들다 뱉다 삭이다 생기다 예방하다 오다 풀다
+담	Noun	膽	courage; grit	세다 약하다 작다 좋다 치료하다 크다 키우다
+답사	Noun	答辭	acceptance speech; thank you speech	이어지다 준비하다
+당	Noun	糖	sugar	넣다 섭취하다 조절하다 증가하다 함유하다
+당면	Noun	唐麵	Chinese noodles	볶다 불리다 삶다 요리하다
+대	Noun		bamboo	나다 베다 심다 키우다
+대	Noun	代	lineage; family tree	끊기다 끊다 끊어지다 이어지다 잇다
+대	Noun	大	big; large	고르다 선택하다 입다
+대가	Noun	大家	master; guru; expert	몰락하다 살다 이루다 짓다 추앙되다
+대검	Noun	大劍	sword	꽂다 베다 뽑다 찌르다 휘두르다
+대검	Noun	大檢	Supreme Prosecutors' Office	가다 다니다 소속되다 일하다
+대계	Noun	大計	grand plan	세우다 정하다
+대군	Noun	大君	royal prince	낳다 빼앗다 잡다 책봉되다
+대군	Noun	大軍	big army; large force	거느리다 맞서다 물리치다 승리하다 이끌다 패배하다
+대금	Noun	大笒	daegeum	불다 연주하다
+대기	Noun	大氣	atmosphere	보호하다 상승하다 오염되다 유출되다
+대기	Noun	待機	waiting	시키다
+대대	Noun	代代	successive generations	살다 잇다
+대대	Noun	大隊	battalion	출정시키다
+대도	Noun	大盜	big-time thief	검거하다 붙잡히다 잡다 쫓다 침입하다
+대도	Noun	大道	great principle	가르치다 따르다 배우다 세우다 실천하다 지키다
+대두	Noun	大豆	soybean	가공하다 불리다 삶다 재배하다
+대미	Noun	大尾	end; finale; denouement	맞다 장식하다
+대부	Noun	代父	godfather	따르다 맡기다 부탁하다 삼다 서다
+대부	Noun	大富	billionaire; man of fortune	성공하다
+대부	Noun	貸付	loan	갚다 받다
+대비	Noun	對備	being prepared; preparation	필요하다
+대비	Noun	對比	comparison; contrast	이루다 통하다
+대사	Noun		line	외우다 잊어버리다
+대사	Noun	大事	important event; big project	맡다 생기다 앞두다 치르다
+대사	Noun	大使	ambassador	보내다 일하다 파견하다
+대상	Noun	大賞	grand prize; grand prix	받다 수상하다 차지하다 타다
+대수	Noun		big deal	생각하다 알다 여기다 취급하다
+대수	Noun	臺數	number	늘리다 많다 세다 적다 줄이다
+대역	Noun	代役	stand-in; stuntman; substitution	구하다 쓰다 연기하다
+대역	Noun	大逆	high treason; lese majesty	꾸미다 범하다 저지르다 처벌되다
+대오	Noun	大悟	deep awakening; great enlightenment	얻다
+대오	Noun	隊伍	line; file	가다듬다 맞추다 이탈하다 정비하다 흐트러지다
+대의	Noun	大意	rough meaning	간추리다 요약하다 전달하다 파악하다
+대의	Noun	大義	great cause	따르다 위하다 저버리다
+대인	Noun	大人	adult	불리다 칭송받다
+대작	Noun	大作	masterpiece	감상하다 구상하다 그리다 쓰다 완성하다 탄생하다 평가되다
+대장	Noun	大將	head; leader	따르다 명령하다 부임하다 삼다 앞장서다 임명하다
+대장	Noun	大腸	large intestine	움직이다
+대장	Noun	臺帳	register; log	기록하다 정리하다
+대접	Noun		bowl	깨뜨리다 담다 들이켜다 먹다 쓰다 움푹하다
+대중	Noun		estimation	계산하다 잡다
+대지	Noun	垈地	site; lot; plot; ground	넓다 사다
+대지	Noun	大地	earth; ground	물들다 서다 젖다
+대패	Noun		plane	깎다 문지르다 밀다 사용하다
+대패	Noun	大敗	crushing defeat; terrible defeat	끝나다 당하다
+대포	Noun		alcoholic drink in a large bowl	마시다
+대포	Noun	大砲	cannon	맞다 발사되다 발사하다 쏘다
+대형	Noun	隊形	formation; rank	만들다 이루다 흐트러지다
+덜렁	Adverb		danglingly	나다 내려앉다 먹다
+덜렁	Adverb		only	남다
+덜컥	Adverb		clatter	내다 닫히다 부딪치다 열리다 잠기다
+덜컹	Adverb		with a bump; with a clash	닫히다 열리다 움직이다
+덜컹	Adverb		with a thud; with a thump	나다 내려앉다
+덜컹거리다	Verb		to rattle; to clatter	멈추다
+도	Noun	度	degree; extent; limit	넘치다
+도	Noun	道	morality; principle	구하다 깨닫다 깨우치다 깨치다 따르다 모르다 배우다 알다 어긋나다
+도도히	Adverb		haughtily; arrogantly	굴다 나오다 대하다 행동하다
+도도히	Adverb		without restriction	물들다 밀려오다 설명하다 소리치다 오르다 외치다 움직이다 취하다 퍼지다 흐르다 흘러내리다
+도르르	Adverb		into a roll	말다 말리다
+도르르	Adverb		rolling	구르다 돌다 떨어지다 미끄러지다
+도매	Noun	都買	buying something wholesale	구입하다 들여놓다 사다
+도미	Noun		sea bream	먹다 잡다
+도미	Noun	渡美	going to America	떠나다 준비하다
+도색	Noun	桃色	obscenity; indecency	빠지다
+도장	Noun	道場	training hall; drill hall	다니다 훈련하다
+도정	Noun	道政	provincial government	베풀다 운영하다
+도정	Noun	道程	distance	나서다 놓이다 세우다 적다 적히다 짜다 표시하다
+도청	Noun	道廳	provincial government	방문하다 일하다
+독	Noun		dok	꺼내다 담다 보관하다 새다
+독자	Noun	獨子	only son	자라다 크다
+독주	Noun	毒酒	hard liquor	권하다 들이켜다 마시다 비우다
+독주	Noun	獨奏	solo	듣다
+독주	Noun	獨走	running alone	견제하다 계속되다 막다 반발하다 방지하다 예상되다
+동	Noun	東	east	날아가다 달아나다 돌리다 뜨다 바라보다 서식하다 전달되다
+동	Noun	洞	dong	가다 떼다 발급하다 살다 일하다 처리하다
+동	Noun	銅	copper	만들다 제작하다 팔다
+동기	Noun	動機	motive	갖다 만들다 부여하다 불순하다 설명하다 순수하다 키우다
+동동	Adverb		floatingly	떠다니다 떠오르다 뜨다 띄우다
+동동	Adverb		rub-a-dub	나다 내다 두드리다 울리다 치다
+동문	Noun	東門	east gate	가다 나가다 들어오다 열다 잡히다 지키다 출입하다
+동방	Noun	東方	east	향하다
+동방	Noun	東邦	eastern nation	여행하다
+동산	Noun		hillock	가꾸다 꾸미다 내려오다 둘러보다 오르다 올라가다 조성하다
+동산	Noun	動産	movable assets; movables	압류하다 처분하다
+동상	Noun	凍傷	frostbite	걸리다 입다
+동상	Noun	銅賞	bronze prize	받다 수여하다 주다 타다
+동서	Noun	同壻	sister-in-law	부르다 생기다 지내다
+동서	Noun	東西	east and west	뻗다 잇다
+동성	Noun	同姓	same surname	가지다
+동요	Noun	動搖	tremble; shake	겪다 막다 발생하다 심하다 일다
+동의	Noun	同義	being synonymous	간주하다 보다 여기다
+동의	Noun	同議	agreement	필요하다
+동인	Noun	同人	club; circle; coterie	만나다 모이다 어울리다
+동정	Noun		dongjeong	달다 먹이다
+동정	Noun	動靜	state	기울이다 보이다 살피다 엿보다
+동정	Noun	童貞	virgin	간직하다 강요하다 바치다 버리다 잃다 지키다
+동체	Noun	同體	one body	구성하다 나오다 이루다
+동체	Noun	胴體	main body	떨어지다 분리되다 잃다 절단되다 추락하다
+동태	Noun	凍太	frozen pollack	다듬다 사다 손질하다
+동태	Noun	動態	movement	감시하다 살피다 수상하다 파악하다
+동학	Noun	同學	going to the same school	지내다
+동학	Noun	東學	Donghak	가담하다 일어나다
+동향	Noun	動向	trend; tendency	감시하다 보다 살피다 엿보다 읽다 조사하다 주시하다 파악하다
+동향	Noun	同鄕	same hometown	만나다 사귀다 자라나다 찾다
+동향	Noun	東向	eastward	나다 내다 짓다
+동화	Noun	同化	assimilation	막다 일어나다
+두르르	Adverb		into a roll	감다 말다 싸다
+두르르	Adverb		with a rumble	굴리다 나다 돌다
+두상	Noun	頭像	bust	만들다 조각하다
+두상	Noun	頭相	head	못생기다 예쁘다 작다 잘생기다 크다
+둥둥	Adverb		boom-boom	두들기다 울리다 치다
+등판	Noun		back	기대다 넓다 딱딱하다 때리다 젖히다 좁다 지다 치다
+딱	Adverb		suddenly; all of a sudden	거절하다 그치다 끊기다 끊다 내리다 뒤돌아서다 멈추다 멎다 사양하다 싫다 질색이다 체념하다
+딱	Adverb		with a snap	나다 박다 부딪히다 부러지다 찍다
+딱딱	Adverb		broad	가로막다 달라붙다 들어맞다 뜨다 마주서다 마주치다 만나다 맞다 맞닿다 맞추다 버티다 벌리다 벌어지다 붙다 붙이다 앉다 좋다
+딱딱	Adverb		one after another; in the same breath	그치다 끊다 말하다 멈추다 서다 자르다
+딱딱	Adverb		with snaps; snappingly; with cracks	나다 내다 부딪히다 부러지다
+딱지	Noun		scab	떨어지다 생기다 앉다 지다
+딱지	Noun		stamp; tag; label	놓다 따다 따먹다 떼다 만들다 맞다 받다 붙다 붙이다 접다 치다 확인하다
+딱히	Adverb		pitifully	생각하다 여기다
+딸랑	Adverb		jingle-jangle	나다 내다 따라가다 먹다 버리다 울리다 움직이다 흔들리다
+딸랑	Adverb		only	남다
+떼	Noun		pestering; begging for something	부리다 쓰다
+또르르	Adverb		into a roll	감기다 감다 되감기다 말다 말리다
+또르르	Adverb		rolling; with a rolling sound	구르다 굴러가다 굴러다니다 흐르다 흘러내리다
+또박또박	Adverb		neatly; clearly	내다 대답하다 말하다 받다 쓰다 읽다 지키다 챙기다
+또박또박	Adverb		with clear footsteps	걷다 걸어가다 걸어오다 울려오다 울리다
+똑	Adverb		all of a sudden	거절하다 그치다 끊기다 끊다 말하다 멈추다 사라지다 얘기하다 없어지다
+똑	Adverb		dripping	두드리다 따다 때리다 떨구다 떨어뜨리다 부러뜨리다 부러지다 분지르다 자르다 잡아떼다 치다
+뚜르르	Adverb		rolling up	감다 말다
+뚜르르	Adverb		rolling; with a rolling sound	구르다 굴러가다 굴러떨어지다 굴리다
+뚝	Adverb		with a thud	꺾다 꺾이다 따다 때리다 떨어뜨리다 떼다 부러뜨리다 부러지다 분지르다 자르다 주다 치다
+뚝딱뚝딱	Adverb		easily; fast	만들다 비우다 요리하다 처리하다 해결하다
+뚝딱뚝딱	Adverb		pounding	두드리다 두들기다 뛰다 못질하다 부딪치다 수리하다
+뚝뚝	Adverb		drastically; remarkably	놓다
+뜸	Noun		moxa cautery; moxibustion	놓다 뜨다
+띠	Noun		belt	놓다 두르다 매다 먹다 모으다 벗기다
+레이스	Noun		lace	달리다 뜨다
+레이스	Noun		race	펼치다
+링크	Noun		link	걸다 부여하다 생성하다 설정하다 클릭하다
+링크	Noun		rink	개장하다 닫다 열다
+마루	Noun		peak; summit	걸리다 넘어가다 오르다
+마수	Noun	魔手	evil hand; evil influence	걸리다 벗어나다 뻗치다
+막	Adverb		just	깨어나다 끝내다 나타나다 도착하다 등장하다 떠나다 생각나다 시작하다 잠들다 출발하다
+막	Adverb		violently; wildly	기침하다 달리다 대하다 때리다 말하다 버리다 사다 싸우다 쓰다 울다 웃다 지껄이다
+막	Noun	膜	film	덮이다 벗기다 제거하다
+만만히	Adverb		easily	다루다 보다 생각하다 않는다 여기다
+만만히	Adverb		generously; enough	가지다 갖추다 두다 준비하다 챙기다
+만방	Noun	萬邦	every country	과시하다 떨치다 선언하다 선포하다 알리다
+만세	Noun	萬世	future	남다 떨치다 빛나다 전하다 전해지다
+만세	Noun	萬歲	long life	누리다 살다
+만수	Noun	滿水	being filled with water	가깝다
+만수	Noun	萬壽	longevity	누리다 빌다
+만행	Noun	萬幸	luck; fortune; blessing	구조되다 기대하다 바라다 빌다 살아남다 선발되다 여기다 찾아오다
+만행	Noun	蠻行	atrocity; brutality	규탄하다 저지르다
+말	Noun		horse	구경하다 끌다 몰다 키우다 타다
+말	Noun		speech; words	가르치다 거칠다 나오다 느리다 다르다 더듬다 듣다 많다 맞다 배우다 빠르다 설득하다 쓰다 지어내다 찾아보다 채우다 파다하다 퍼지다
+말미	Noun		time off	나다 받다 얻다 주다 청하다
+말미	Noun	末尾	end	쓰다 장식하다 적다
+망	Noun	望	guard	게을리하다 보다 서다
+망종	Noun	亡終	time of death	다가오다 맞다 맞이하다 지키다
+매	Noun		hawk	날아오르다 노리다
+매도	Noun	罵倒	condemnation; denouncement	당하다
+매수	Noun	枚數	number of pieces (sheets)	세다 확인하다
+매수	Noun	買收	purchase	당하다
+매장	Noun	埋葬	burial	당하다 시키다
+맹아	Noun	盲兒	blind child	돌보다
+맹아	Noun	萌芽	bud	돋다 싹트다 자라다
+면	Noun	綿	cotton	만들다
+면상	Noun		face; facial look	멀쩡하다 잘생기다 좋다 험하다
+명	Noun	命	life; living	거스르다 길다 다하다 유지하다 죽다 지키다 짧다 타고나다
+명	Noun	命	order	거역하다 내리다 받다 받들다
+명문	Noun	名文	beautiful passage; literary gem	꼽히다 쓰다 유명하다 이름나다 짓다
+명문가	Noun	名文家	fine writer	불리다 인정하다
+명문가	Noun	名門家	good family; noble family	가다 나다
+명부	Noun	冥府	afterworld	가다 기대하다 나타나다 떠나다
+명부	Noun	名簿	name list; roll; register	공개하다 오르다 적다 찾다
+명사	Noun	名士	celebrity	따르다 찾아가다
+명수	Noun	名數	headcount	많다 부족하다 세다 적다 헤아리다
+명의	Noun	名義	name; being in one's name	도용하다 바꾸다 빌리다
+명의	Noun	名醫	noted doctor	만나다 손꼽히다
+명장	Noun	名匠	artisan	만들다
+명장	Noun	名將	great commander	알려지다
+명찰	Noun	名刹	famous temple	방문하다
+명찰	Noun	名札	name tag; name badge	달다 받다 잃어버리다 제작하다
+모	Noun		corner	나다 두다 몰다 뾰족하다 앉다 찌그러지다
+모	Noun		mo	나오다 던지다
+모	Noun		rice seedling	가꾸다 구하다 꽂다 내다 마르다 사다 심다 자라다
+모	Noun	毛	wool	만들다 사용하다 섞다 혼방되다
+모사	Noun	模寫	imitation; copy	뛰어나다 불과하다 잘하다
+모사	Noun	謀事	scheme; intrigue	꾀하다 꾸미다
+모의	Noun	謀議	plot; scheme	꾀하다
+모종	Noun		seedling	가꾸다 심다
+목초	Noun	木草	trees and plants; vegetation	많다 자라다
+목초	Noun	牧草	pasture	먹이다 베다
+몽땅	Adverb		in a small lump	깎다 끊기다 끊어지다 자르다 잘리다
+몽매	Noun	夢寐	dreaming while asleep	그리다 기다리다 나타나다 잊다
+몽매	Noun	蒙昧	ignorance	깨우치다 뉘우치다 벗어나다 비판하다 일깨우다 지적하다
+무고히	Adverb		innocently	살해되다 입다 죽다 흘리다 희생되다
+무고히	Adverb		without a trouble	보내다 살다 생활하다 지나가다 지내다
+무관	Noun	無官	being uncrowned	고집하다 살다 지내다
+무단	Noun	武斷	being forcible	점거하다
+무력	Noun	無力	powerlessness; helplessness	극복하다 느끼다 빠지다 실망하다
+무리	Noun		group; crowd; flock	이루다 짓다
+무리수	Noun	無理手	irrational act	두다 쓰다 피하다
+무리수	Noun	無理數	irrational number	공부하다 배우다 이용하다 정의하다
+무명	Noun		cotton	만들다
+무사	Noun	武士	warrior	대동하다 활약하다
+무사	Noun	無事	being safe; being intact	기원하다
+무상	Noun	無常	transience	느끼다 다니다 드나들다 들락거리다 빠지다 오가다 출입하다
+무용	Noun	武勇	military arts	떨치다 뽐내다
+무전	Noun	無電	radio	받다 보내다 치다
+문구	Noun	文具	stationery; writing supplies	구비하다 구입하다 사다 팔다
+문단	Noun	文壇	literary circle; literary world	나서다 선보이다 알려지다 진출하다
+문단	Noun	文段	paragraph	구성하다 나누다
+문신	Noun	文臣	munsin	등용되다
+문신	Noun	文身	tattoo	새기다 없애다 지우다
+문안	Noun	文案	draft; outline; drafting	만들다 수정하다 작성하다
+문장	Noun	紋章	crest	새기다 장식하다 조각되다
+문호	Noun	文豪	great writer; distinguished writer	배출하다 불리다
+문호	Noun	門戶	door	개방하다 내다 넓히다 닫다 막히다 열다 좁아지다 확대되다
+물가	Noun		riverside; waterside	가다 나가다 놀다 두다 앉다 첨벙대다
+물가	Noun	物價	prices	내리다 뛰다 비싸다 싸다 오르다
+물갈이	Noun		traveler's diarrhea	고생하다 심하다
+물때	Noun		fur; slime	끼다 벗기다 씻다 앉다
+물때	Noun		time for tide	기다리다 꺾이다 나쁘다 늦다 만나다 맞다 모르다 보다 알다 좋다 확인하다
+물색	Noun	物色	color	곱다 나서다 날뛰다 덤비다 모르다 아름답다 좋다
+미	Noun		mi	내다 치다
+미간	Noun	眉間	middle of the forehead	넓다 잡히다 좁다 찌푸리다 찡그리다
+미련	Noun		dullness; stupidity	떨다 부리다
+미명	Noun	未明	being before dawn	일어나다
+미문	Noun	美文	elegant prose; flowery prose	유명하다 짓다
+미색	Noun	米色	straw yellow; cream	칠하다
+미색	Noun	美色	beauty; beautiful woman	넘어가다 밝히다 빠지다 출중하다 탐하다
+미수	Noun	未遂	failed attempt of something	그치다
+미수	Noun	米壽	eighty-eight years of age	맞다 지나다
+미스	Noun		mistake; slipup	나오다 범하다
+미식	Noun	美食	delicious food; delicacy; dainties	즐기다 찾다
+미역	Noun		bathing	감다
+미제	Noun	未濟	being unresolved	처리되다
+미제	Noun	美製	being American-made; American product	좋아하다
+미제	Noun	謎題	conundrum	풀다
+미풍	Noun	微風	breeze	날리다 맞다 불다 일다 흔들리다
+미풍	Noun	美風	good custom	가다 사라지다 오다
+미행	Noun	尾行	trailing; shadowing	눈치채다 당하다 받다 붙다
+미행	Noun	美行	good conduct	밝혀지다 본받다 알려지다
+미화	Noun	美貨	American currency; U.S. dollar	교환하다 바꾸다 지불하다 환전하다
+민정	Noun	民情	life of the people	갖다 대변하다 돌보다 살피다 파악하다
+민정	Noun	民政	civilian governance	관여하다 담당하다 들어서다 실시하다 실현하다 이루어지다 이양하다 펴다
+민화	Noun	民畫	folk painting	감상하다 걸리다 구경하다
+민화	Noun	民話	folktale	듣다 전해지다 채록하다
+바래다	Verb		to see off	드리다
+바퀴	Noun		cockroach	들끓다 박멸하다 없애다 죽이다
+반	Noun	半	half	끝내다 오다 자르다 차지하다
+반	Noun	班	group; party	기입하다 배정받다
+반기	Noun	半旗	half-mast flag	게양하다 달다 올리다
+반기	Noun	反旗	revolt	내세우다 들다 표하다
+반기	Noun	飯器	rice bowl	꺼내다 내가다 담다
+반달	Noun		half month	가다 걸리다 준비하다
+반려	Noun	伴侶	companion; partner	얻다
+반려	Noun	返戾	returning; sending back	당하다
+반면	Noun	半面	half surface	만들다
+반일	Noun	半日	half day	걸리다 소요되다
+반절	Noun		cutting in half	건네다 나누다 남기다 먹다 자르다
+반절	Noun		women's simplified bow	답하다 받다 올리다
+반점	Noun	斑點	spot	나타나다 많다 생기다
+반주	Noun	飯酒	liquor with a meal	곁들이다 끊다 따르다 마시다 즐기다
+반짝	Adverb		easily; effortlessly	들리다 뜨다 솟다 안다 올리다 치켜뜨다
+반짝	Adverb		in a flash	개다 깨다 나다 나타나다 내다 등장하다 떠오르다 뜨이다 보이다 빛나다 새우다 스치다 열다 오다 차리다 출현하다
+발발	Adverb		crawlingly	기다
+발발	Adverb		restlessly; actively	나다니다 돌아다니다 뛰어다니다 쏘다니다
+발발	Adverb		shakingly; shiveringly	떨다
+발원	Noun	發源	source	방문하다 시작되다 연구하다 찾다 탐방하다 흐르다
+발원	Noun	發願	offering a prayer	가지다 드리다 성취하다 올리다
+발전	Noun	發電	electricity generation	일으키다
+발전기	Noun	發展期	developing period	들어서다 접어들다
+발전기	Noun	發電機	electric generator; dynamo	가동하다 돌리다
+발진	Noun	發疹	rash	나타나다 돋다 생기다 일으키다 치료하다
+발포	Noun	發砲	firing; shooting	거부하다
+발화	Noun	發火	ignition	방지하다
+발효	Noun	醱酵	fermentation	시키다
+방면	Noun	放免	release; discharge	시키다
+방문	Noun	房門	door	닫다 닫히다 두드리다 열다 열리다
+방문	Noun	訪問	visit	잦다 환영하다
+방울	Noun		bell	달리다 만들다 매달다 울리다 장식하다 흔들다
+방위	Noun	方位	bearing; point of the compass	맞다 맞추다 보다 틀리다 표시하다
+방위	Noun	防衛	defense	구축하다 뚫다 뚫리다 무너지다
+방한	Noun	防寒	protection against cold	부실하다
+방화	Noun	放火	arson	일삼다 저지르다 전소되다 타다
+배	Noun		abdomen; belly	가르다 고프다 곯다 깔다 꺼지다 나다 나오다 낳다 다치다 대다 두드리다 때리다 뚱뚱하다 부르다 불룩하다 빵빵하다 아프다 오다 주다 주리다 차다 채우다 출출하다 크다 터지다 튀어나오다
+배	Noun		boat; ship; vessel	나아가다 내리다 떠나다 띄우다 오르다 운항하다 젓다 침몰하다 타다
+배	Noun		pear	갈다 깎다 달다 따다 먹다 열리다
+배	Noun	倍	double; two times	가깝다 넘다 늘다 늘어나다 달하다 많다 비싸다 이르다 증가하다
+배수	Noun	倍數	double; two times	계산하다 구하다 넘다 많다
+배수	Noun	排水	draining; drainage	좋다
+배수	Noun	配水	water distribution	이루어지다
+배출	Noun	排出	emission; discharge	규제하다 줄어들다
+배출	Noun	輩出	production of talents	기대하다
+백로	Noun	白鷺	white heron	날아가다 주다
+백미	Noun	白米	polished rice; milled rice	짓다
+백수	Noun	百獸	all animals	군림하다
+번쩍	Adverb		in a sparkle	깨다 나다 나타나다 등장하다 떠오르다 뜨이다 보이다 빛나다 사라지다 생각나다 스치다 열다 차리다 출연하다
+벌	Noun		bee	쏘이다 잡다 치다
+벌	Noun		set	갖추다 맞추다
+벌	Noun	罰	punishment; penalty	받다 엄하다 주다
+벌벌	Adverb		tremblingly	떨다 떨리다
+벌벌	Adverb		with crawling movement	기다 기어가다
+범례	Noun	凡例	introductory remarks; explanatory notes	보다 살펴보다 읽다 참고하다
+범례	Noun	範例	model example	따르다 삼다 얻다
+범인	Noun	凡人	ordinary person	다르다
+벙긋벙긋	Adverb		silently	닫다 열다
+벙긋벙긋	Adverb		with a smile	웃다
+베이스	Noun		base	돌다 밟다
+베이스	Noun		bass	담당하다 맡다
+벽지	Noun	僻地	remote area	내려오다 들어가다
+변	Noun	便	feces; stool	관찰하다 나오다 무르다 묽다 보다
+변	Noun	變	mishap; mischance	당하다 생기다
+변경	Noun	邊境	frontier; border	방어하다 지키다 침략하다 침입하다
+변사	Noun	變死	accidental death	당하다
+변사	Noun	辯士	silent-film narrator	등장하다 소개하다
+별거	Noun	別居	legal separation; limited divorce	결심하다 계속되다 끝내다 들어가다 반대하다 시작되다 요구하다 허락하다
+별표	Noun		star; asterisk	그리다 달다 치다 표시하다
+별표	Noun	別表	attached table	나오다 참조하다 첨부하다
+병	Noun	甁	bottle	깨다 깨지다 넣다 담다 들다 보관하다 붓다 씻다
+병	Noun	病	disease	걸리다 고치다 나다 낫다 생기다 시달리다 심하다 앓다 예방하다 중하다 치료하다
+병력	Noun	兵力	strength of an army; military strength	동원하다 유지하다 증강하다 지원하다 투입되다
+병력	Noun	病歷	medical history	숨기다 조회하다 확인하다
+병마	Noun	兵馬	soldier and war horse	거느리다 고르다 기르다 달리다 동원하다 오르다 이끌다 잃다 타다
+병마	Noun	病魔	devil-like disease	물리치다 시달리다 싸우다 이기다
+병사	Noun	兵事	military affairs	관리하다 담당하다 처리하다 확인하다
+병사	Noun	兵士	soldier; troops	모으다 모집하다 싸우다 이끌다
+병서	Noun	兵書	book on military strategy and tactics	공부하다 익히다 읽다 통달하다
+병서	Noun	竝書	byeongseo	만들다 사용하다 이용하다
+보	Noun	洑	reservoir for irrigation	막다 설치하다 쌓다 터지다 트다
+보	Noun	褓	bo	갈다 거두다 내다 들다 비기다 빨다 싸다 이기다 지다 풀다
+보고	Noun	寶庫	repository; treasure house	불리다
+보급	Noun	補給	supply	원활하다
+보도	Noun	步道	sidewalk	걷다 끊기다 넓히다 만들다 차단하다 트다
+보석	Noun	保釋	bail	신청하다 출소하다
+보수	Noun	補修	repair	들어가다
+보슬보슬	Adverb		drizzly; gently	내리다
+보슬보슬	Adverb		in a crumbly state	부서지다
+보신	Noun	保身	self-protection	집착하다
+보신	Noun	補身	invigoration of body; nurturing of body	좋다
+보조	Noun	步調	pace; step	맞다 바꾸다 함께하다
+보좌	Noun		assistance	미흡하다 받다
+보좌	Noun	寶座	throne	앉다 오르다
+복권	Noun	復權	reinstatement; restoration	꾀하다 이루어지다
+복리	Noun	複利	compound interest	계산하다 불리다 쌓이다
+복수	Noun	複數	plural; multiple	나타내다 표현하다
+복식	Noun	服飾	dress; attire	갖추다 타다
+복식	Noun	複式	doubles	진행되다
+본관	Noun	本貫	ancestral hometown	두다 묻다 밝히다 알다
+본관	Noun	本館	main building	들어가다 열리다 찾다
+본말	Noun		original word	쓰다 쓰이다 알다
+본말	Noun	本末	what really happened; the beginning and the end of an event	가려내다 구별하다 다르다 뒤바뀌다 뒤집히다 밝히다 분명하다 이야기하다 전하다 파악하다 호도하다
+볼	Noun		ball	던지다 판정하다
+볼	Noun		width of feet	감치다 넓다 대다 좁다
+봉	Noun	鳳	phoenix	날다 날아다니다 알다 여기다
+부	Noun	富	wealth; fortune	누리다 얻다 추구하다 축적하다
+부고	Noun	附高	high school affiliated to a university	다니다 들어가다 입학하다 졸업하다
+부대	Noun	負袋	sack	넣다 담다 들다
+부도	Noun	附圖	appended map; appended diagram	공부하다 보다
+부득부득	Adverb		obstinately; stubbornly	부리다 뿌리치다 사양하다 우기다 조르다 주장하다
+부득부득	Adverb		with a grinding sound; grindingly	갈다 문지르다
+부들부들	Adverb		softly	좋다
+부들부들	Adverb		tremblingly; quiveringly	떨다 떨리다
+부상	Noun	副賞	additional prize	받다 수여하다 전달하다 주다 주어지다
+부상	Noun	浮上	floating	두드러지다 방지하다
+부수	Noun	部數	circulation	늘다 줄다
+부식	Noun	副食	side dish; subsidiary food	곁들이다 공급하다 나오다 먹다 사다 챙기다
+부식	Noun	腐蝕	decomposition	막다 생기다 시키다 일어나다 진행되다
+부역	Noun	賦役	compulsory labor	나가다 동원되다 시달리다 시키다
+부역	Noun	附逆	complicity in treason	저지르다 처벌하다
+부유	Noun		floating; drifting	경험하다 살다
+부유	Noun	富裕	being wealthy	좇다 추구하다
+부정	Noun	不正	unlawfulness; illegitimacy	방지하다
+부정	Noun	不淨	impurity	나다 닦다 들다 멀리하다 씻다 없애다 치우다 풀다
+부정	Noun	父情	paternal love	느끼다 드러나다 보이다
+부채	Noun	負債	debt	갚다 시달리다 쌓이다 지다 쪼들리다 탕감하다 해결하다
+부침	Noun		buchim	먹다
+부침	Noun	浮沈	rising and sinking	거듭하다 반복되다 반복하다 심하다
+부하	Noun	負荷	load	걸리다 견디다
+부합	Noun	附合	adhesion	시키다
+부호	Noun	富戶	rich person; millionaire	성장하다
+부호	Noun	符號	sign; mark; code	나타내다 넣다 쓰다
+북	Noun		drum	두드리다 때리다 울리다 치다
+분	Noun	粉	powder	갈다 개다 더하다 덧칠하다 뒤집어쓰다 바르다 첨가하다 칠하다
+분단	Noun	分團	division; partition	관리하다 나누다 두다 많다 맡다 없애다
+분수	Noun	分數	fraction	나타내다 바꾸다 표현하다
+분수	Noun	分數	judgment	넘다 맞다 모르다 알다 지키다
+분수	Noun	噴水	fountain	솟구치다 쏟아지다 작동하다
+분연히	Adverb		indignantly; wrathfully	꾸짖다 나가다 노려보다 외치다 지르다
+분연히	Adverb		resolutely; vigorously	나서다 대응하다 맞서다 싸우다 일어나다
+분화	Noun	分化	division; segmentation	가속되다 발생하다
+불경	Noun	不敬	disrespect; irreverence	나무라다 용서하다 저지르다 처벌하다
+불매	Noun	不買	not buying; boycott	외치다
+불법	Noun	佛法	Buddhism	깨닫다 깨우치다 설파하다 심취하다 정진하다
+불순	Noun	不純	impurity	감추다 나타나다 드러나다 제거하다
+불순	Noun	不順	impoliteness	겪다 나무라다 방지하다 시작되다 지적하다
+비명	Noun	碑銘	epigraph	남기다 보다 새기다 쓰다 짓다
+비명	Noun	非命	unnatural death; untimely death	가다 마감하다 잃다 죽다
+비방	Noun	祕方	secret method; secret recipe	사용하다 쓰다 알다 전수하다
+비죽비죽	Adverb		poutingly	내밀다 실룩거리다 울다 움직이다 웃다
+비죽비죽	Adverb		protrudingly; projectingly	나오다 돋아나다 솟아나다
+빙글빙글	Adverb		in a circle	그리다 돌다 돌리다 돌아가다 맴돌다 회전하다
+빙글빙글	Adverb		with a smile	떠오르다 띠다 웃다 짓다
+빠끔	Adverb		deeply; clearly	보이다 열다 열리다
+빠끔	Adverb		with puffs	들이마시다 마시다 벌리다 빨다 삼키다 피우다
+빽	Adverb		closely; densely	두르다 둘러막다 둘러서다 둘러앉다
+빽	Adverb		with a shriek	울리다 지르다
+뻑뻑	Adverb		scrapingly; with a scratching sound	긁다 깎다 닦다 문대다 문지르다 밀다 우기다 찢다
+뻑뻑	Adverb		with puffs	빨다 태우다 피우다
+뻘뻘	Adverb		freely; in the manner of running around	뛰어다니다 싸다니다 싸돌아다니다 쏘다니다 움직이다
+뿔	Noun		anger; fury	돋다 솟다
+삐죽	Adverb		protrudingly; projectingly	나오다 솟다 올라오다 치솟다 튀어나오다
+삐죽	Adverb		with a pout	내밀다 비치다 웃다
+삐죽삐죽	Adverb		jaggedly	나오다 돋다 솟다 튀어나오다
+삐죽삐죽	Adverb		with a pout	내밀다 찡그리다
+삐쭉	Adverb		protrudingly; projectingly	나오다 솟다 솟아나오다 튀어나오다
+삐쭉	Adverb		with a pout	내밀다 들이밀다 디밀다 비웃다 비치다
+삐쭉삐쭉	Adverb		jaggedly	나오다 돋다 솟다
+삐쭉삐쭉	Adverb		with a pout	실룩이다 움직이다 토라지다
+사	Noun	死	death	가르다 초월하다
+사	Noun	私	being private; private matter	구분하다 버리다 추구하다
+사각	Noun	死角	blind spot	들어가다 발견하다 숨다
+사경	Noun	四更	the fourth watch of the night	맞이하다 잠들다 지나다
+사교	Noun	邪敎	false religion; cult	맹신하다 믿다 빠지다
+사기	Noun		porcelain; pottery; earthenware; ceramic ware	굽다
+사기	Noun	士氣	morale; fighting spirit	꺾다 꺾이다 높다 높이다 떨어뜨리다 떨어지다 북돋우다
+사단	Noun	師團	division	지휘하다 진군하다
+사단	Noun	社團	corporation; association	설립하다 세우다
+사례	Noun	謝禮	reward; compensation; show of gratitude	드리다 전하다 표하다
+사료	Noun	史料	historical materials; historical records	남다 모으다
+사료	Noun	思料	consideration; thinking; deliberation	부족하다
+사료	Noun	飼料	feed; fodder	먹이다 사다 주다
+사리	Noun		roll; ball; bundle	넣다 주문하다 추가하다
+사리	Noun		sarira	모시다 발견하다
+사마귀	Noun		mantis	잡다
+사마귀	Noun		wart	나다 번지다 생기다 치료하다
+사면	Noun	四面	all sides	감싸다 돌아보다 둘러싸이다 붙이다 새기다 소란스럽다
+사면	Noun	赦免	pardon; amnesty	거부하다 명하다 요구하다 허용하다
+사범	Noun	事犯	offense; crime; offender; violator	검거하다 단속하다 적발하다 체포하다
+사상	Noun	思想	thought; idea	가지다 깃들다 깔리다 담다 무르익다 세우다 심취하다 젖다 표현하다 확립하다 흔들다
+사색	Noun	死色	being deadly pale; being ghastly	깃들다 덮이다 변하다 질리다
+사선	Noun	斜線	oblique line	긋다 닿다 대다 만나다 맺다 뿌리다 세우다 썰다 연결하다 이루어지다
+사선	Noun	死線	death throe; life-or-death situation	겪다 넘다 뚫다 밟다 벗어나다 지나다 처하다 치다 헤매다
+사설	Noun	私說	private opinion; private story	늘어놓다 듣다 말하다 주고받다 주장하다
+사양	Noun	斜陽	twilight; dusk	물들다 보이다 비치다 아름답다
+사원	Noun	寺院	temple	자리하다 지키다 짓다
+사원	Noun	社員	employee; staff; workforce	늘다 모집하다 뽑다 채용하다
+사유	Noun	私有	private ownership; proprietorship; possession	금지하다 바뀌다 제한하다 허락되다
+사의	Noun	謝意	gratitude; appreciation	담기다 표시하다
+사의	Noun	辭意	intention to resign; intention to retire	수용되다
+사인	Noun	死因	cause of death	발표하다 밝히다 의심하다 조작하다
+사자	Noun	死者	dead person; decedent; the dead; the deceased	그리워하다 매장하다 애도하다 지내다
+사적	Noun		historical event; historical site	등록되다 발견되다 발굴하다 보호하다 지정되다 찾다 찾아가다
+사절	Noun	使節	delegate; mission; representative; envoy	교환하다 나가다 맞이하다 보내다 오다 전달하다 접대하다 파견하다
+사절	Noun	謝絕	refusal; decline; rejection	당하다
+사정	Noun	射精	ejaculation	마치다 억제하다 조절하다 참다
+사족	Noun	四足	four legs	기뻐하다 달리다 멀쩡하다 묶다 반가워하다 성하다
+사족	Noun	蛇足	unnecessary addition; fifth wheel; padding out; superfluity	느끼다 달다 붙이다
+사주	Noun	使嗾	incitement; instigation; egging on	넘어가다
+사주	Noun	四柱	saju	나쁘다 말하다 맞바꾸다 보내다 보다 좋다 타고나다 풀다 해석하다
+사주	Noun	社主	owner of a company; proprietor of company	바뀌다 변경되다
+사지	Noun	死地	deadly place; dangerous place; fatal situation	끌려가다 내몰다 뛰어들다 몰아넣다 벗어나다 보내다 잡혀가다
+사직	Noun	社稷	political realm	망치다 무너지다 지키다 평안하다
+사직	Noun	辭職	resignation; stepping down	강요당하다 권고하다
+사찰	Noun	寺刹	Buddhist temple	둘러보다
+사찰	Noun	査察	inspection	거부하다 받다 요구하다
+사태	Noun		avalanche; landslide	깔리다 나다 덮치다 막다 발생하다 방지하다 벌어지다 빚다 예방하다 일어나다 지다
+사표	Noun	師表	paragon; model; example	모시다 받들다 삼다 추앙되다
+사회	Noun	司會	host; presiding	공지하다 맡다 보다 부탁하다 안내하다
+사후	Noun	死後	time after death	발표되다
+산소	Noun	山所	grave; tomb	가다 다녀오다 만들다 보살피다 쓰다 찾다 향하다
+산소	Noun	酸素	oxygen	마시다 주입하다 호흡하다 희박하다
+산재	Noun	産災	industrial hazards	당하다 발생하다 일어나다
+산적	Noun	山賊	bandit; brigand	당하다 만나다
+산적	Noun	散炙	sanjeok	만들다 먹다 부치다
+산전	Noun	山田	field on a mountain	개간하다 심다 일구다
+산정	Noun	山頂	mountaintop; peak	내려다보다 내려오다 오르다 올려다보다 향하다
+산정	Noun	算定	calculation; computation; estimation	마치다 어렵다
+산출	Noun	産出	production; yielding	많다
+산출	Noun	算出	calculation; computation	어렵다 잘못되다
+산하	Noun	山河	mountains and rivers; nature	오염되다 지키다 훼손하다
+살살	Adverb		a little; to a slight degree	쑤시다 아프다
+살살	Adverb		gently	가다 걷다 기다 기어가다 끓다 다루다 몰다 열다 흔들다
+살살	Adverb		stealthily	건드리다 구슬리다 꾀다 녹다 달래다 도망치다 돌리다 문지르다 불다 비비다 빠져나가다 어루만지다 어르다 웃다 주무르다 지나가다 풀다 풀리다 피하다
+삼대	Noun	三代	three generations	걸치다 내려오다
+상가	Noun	商街	shopping street; shopping district	돌다 이루다 형성되다
+상가	Noun	喪家	house in mourning	가다 방문하다 지키다 찾다
+상고	Noun	上告	appeal to a higher court	기각하다 내다
+상고	Noun	商高	commercial high school	나오다 다니다 졸업하다 진학하다
+상관	Noun	上官	superior; boss	대들다 시키다
+상권	Noun	上卷	first volume; book one; volume one	나오다 보다 사다 읽다
+상권	Noun	商圈	trading area; business zone; commercial district	부활시키다 형성하다 확대되다 활성화하다
+상권	Noun	商權	commercial rights	빼앗기다 장악하다 점령하다 지키다 침해하다
+상례	Noun	常例	common practice; custom; convention	주다
+상례	Noun	相禮	funeral rites	지키다 치르다 행하다
+상보	Noun	床褓	tablecloth	걷다 덮다 만들다
+상사	Noun	上士	master sergeant; first sergeant	제대하다 진급하다
+상석	Noun	上席	upper seat; higher seat	마련하다 맡다 모시다 삼다 오르다 정하다 차지하다
+상석	Noun	床石	stone table of a tomb	놓다 다듬다 만들다
+상소	Noun	上疏	sangso	받다 쓰다 올리다 읽다
+상소	Noun	上訴	appeal; appealing	신청하다 제기하다 포기하다
+상의	Noun	上衣	top	걸다 걸치다 매만지다 벗다 입다 착용하다
+상장	Noun	上場	listing	허용하다
+상정	Noun	上程	introduction; presentation	보류하다 추진하다
+상정	Noun	常情	human nature	느끼다 사로잡히다 휩싸이다
+상주	Noun	喪主	chief mourner	위로하다 인사하다 절하다
+상해	Noun	傷害	injury; wound	발생하다 보상하다 입히다
+상호	Noun	商號	company name; firm name	기억하다 내걸다 비슷하다 새기다 알리다 중요하다 짓다
+새끼	Noun		straw rope	꼬다 매다 묶다
+새집	Noun		birdhouse	낳다 만들다 부수다 생기다 짓다
+샘	Noun		jealousy; envy	나다 내다 많다
+생식	Noun	生食	eating raw	즐기다 팔다 피하다
+생태	Noun	生太	fresh pollack	말리다 손질하다 얼리다 요리하다 팔다
+서	Noun	署	police station; fire station	가다 말하다 부탁하다 연행하다 일하다 찾다
+서리	Noun		frost	끼다 내리다
+서리	Noun		stealing for fun; naughty poaching	방지하다
+서리	Noun	署理	deputy; proxy	맡다 보다 임명하다
+서문	Noun	序文	preface; foreword; introduction	남기다 밝히다 보다 쓰다 작성하다
+서문	Noun	西門	west gate	나가다 내다 닫다 들어오다 방비하다 열리다 잠그다 크다 통하다
+서방	Noun	書房	husband	구박하다 나가다 나무라다 내쫓다 대접하다 묻다 부르다 얻다 질책하다
+서방	Noun	西方	west	가다 개방하다 공격하다 꿈꾸다 나다 떠나다 만나다 바꾸다 살다 오다 옮기다 이르다 지원하다 향하다
+서법	Noun	敍法	mood	구현하다 바뀌다
+서법	Noun	書法	calligraphy; penmanship	드러나다 뛰어나다 배우다 익히다
+서설	Noun	序說	introduction	말하다 보다 쓰다 읽다
+서설	Noun	絮說	wordy remark; rambling	계속되다 늘어놓다 이어지다 주고받다
+서식	Noun	書式	form; formula	맞추다 정하다 지키다 첨부하다
+서식	Noun	棲息	inhabitation	적합하다
+서양화	Noun	西洋化	westernization	거부하다 막다 반대하다 수긍하다 찬성하다
+서양화	Noun	西洋畫	Western painting	감상하다 그리다 배우다 전공하다
+석상	Noun	席上	official meeting	나오다 만나다 말하다 참석하다
+석상	Noun	石像	stone statue	굳다 놓이다 만들다 조각하다 파괴하다
+선	Noun		blind date with a potential spouse	보다 보이다 주선하다
+선	Noun	先	the first	두다 맡다 잡다 정하다
+선	Noun	善	good; goodness	실현하다 쌓다 이루다 추구하다 행하다
+선도	Noun	先導	leading; pioneering	받다
+선도	Noun	善導	proper guidance	요청하다 필요하다
+선도	Noun	鮮度	freshness	높다 높이다 떨어지다 유지하다 좋다
+선발	Noun	先發	leading; heading	등판하다 뛰다 출장하다
+선비	Noun	先妣	deceased mother	모시다 위하다
+선상	Noun	線上	being on the line	놓이다 오르다
+선양	Noun	宣揚	exaltation; promotion	앞장서다 이바지하다
+선양	Noun	煽揚	incitement; invigoration; stimulation	힘쓰다
+선인	Noun	先人	predecessor; forerunner	따르다
+선인	Noun	善人	good man; virtuous person	남다 만나다 변하다
+선임	Noun	先任	seniority	따르다 문의하다 받다
+선전	Noun	善戰	fighting well; good fight	기대하다 기원하다 펼치다
+선정	Noun	善政	exemplary government; beneficent administration	베풀다 펴다 펼치다
+선행	Noun	先行	going ahead; being ahead	맡다
+선행	Noun	善行	virtue; beneficence	배우다 베풀다 실천하다
+설	Noun	說	theory; view; opinion	나돌다 난무하다 내세우다 도입하다 따르다 발표하다 부인하다 분분하다 유력하다 제기되다 주장하다 증명하다 지지하다 취하다
+설화	Noun		snow that looks like blossoms	만발하다 피다
+설화	Noun	舌禍	trouble brought on by a slip of the tongue	겪다 당하다 입다 자초하다
+설화	Noun	說話	folklore	발전하다 유래하다 전해지다
+성명	Noun	聲明	statement; announcement	내다 발표하다 전달하다
+성벽	Noun	城壁	rampart; castle wall	공격하다 기어오르다 둘러싸이다 만들어지다 무너지다 쌓다
+성벽	Noun	性癖	habit; disposition	굳다 기이하다 남다르다 내다 만족시키다 사로잡히다 억누르다 자제하다 지니다 충족시키다
+성원	Noun	成員	member	모이다 미달하다 채우다
+성원	Noun	聲援	support	뜨겁다 받다 보내다 보답하다 열렬하다 힘입다
+성인	Noun	聖人	saint; holy man	따르다 모시다 본받다 선포되다 추대되다
+성전	Noun	聖戰	holy war	발생하다 벌어지다 일어나다 임하다 참가하다 참여하다 치르다 치열하다
+성전	Noun	聖殿	church; chapel; sanctuary	짓다
+성화	Noun	聖火	flame; torch	올리다 점화하다 켜다 타오르다
+세	Noun	勢	power; authority	강하다 꺾다 대단하다 독점하다 돋구다 모으다 발산하다 뻗치다 약화되다 저항하다 타고나다
+세	Noun	貰	rent	낮다 내다 높다 놓다 두다 밀리다 받다 비싸다 올리다 주다
+세간	Noun		household goods	갖추다 들이다 버리다 불어나다
+세간	Noun	世間	world; society	끌다 떠들썩하다 받다
+세대	Noun	世代	generation	다르다 모이다 살다 오다 잇다
+세대	Noun	世帶	household	꾸리다 늘어나다 이동하다 이루다 줄다
+세제	Noun	稅制	tax system	강화하다
+소고	Noun	小考	view; study	그치다 끝내다 당부하다 마치다 말하다 밝히다 전하다 정리하다 펼치다 피력하다
+소고	Noun	小鼓	small drum	두드리다 만들다 울리다 치다
+소매	Noun	小賣	retail	구입하다 사다 사들이다 판매하다 팔다
+소명	Noun	召命	calling	따르다 받다 받들다 부응하다 완수하다
+소명	Noun	疏明	vindication; explanation	받아들이다 보이다 요구하다 힘쓰다
+소수	Noun	小數	decimal	계산하다 쓰다 지우다
+소수	Noun	素數	prime number	나누다 나열하다 만들다 분해하다 외우다
+소스	Noun		source	가져오다 구하다 묻다 밝히다 얻다 요구하다 조사하다 찾다 확인하다
+소요	Noun	騷擾	disturbance; commotion; agitation; riot	막다 번지다 벌어지다 일어나다 일으키다
+소인	Noun	消印	seal; stamp	유효하다 찍다 표시하다 필요하다 확인하다
+소장	Noun	小腸	small intestine	꼬이다 꿈틀거리다 터지다
+소장	Noun	少將	major general	진급하다
+소장	Noun	訴狀	lawsuit files	쓰다 작성하다 제출하다
+소재	Noun	所在	being located; existing	묻다 밝히다 파악하다
+소지	Noun	小指	little finger	걸다 꼼지락거리다 다치다
+소청	Noun	所請	request; entreaty	말하다 허락하다
+소청	Noun	訴請	request; pleading	끝나다 물리치다 받아들이다 이기다 제기하다 지다 포기하다
+소화기	Noun	消化器	digestive system	약하다
+속보	Noun	速步	quick pace	걷다
+속성	Noun	速成	being intensive	따다 마치다 배우다 키우다
+속편	Noun	續篇	sequel; follow-up	제작되다 출연하다
+속편	Noun	續編	sequel; follow-up	기대되다 만들다 잇다 제작하다
+속행	Noun	速行	prompt action	가능하다 걷다 어렵다 요청하다 운전하다
+솔	Noun		pine tree	베다 심다 자라다
+솔	Noun		sol	내다 치다
+송장	Noun		corpse; body; dead body	묻다 변하다 보다 치우다 태우다
+송장	Noun	送狀	invoice	기재하다 만들다 보유하다 작성하다 적다
+수구	Noun	水球	water polo	관람하다
+수납	Noun	收納	receipt	늦어지다
+수도	Noun	修道	ascetic practice	몰입하다 정진하다 힘쓰다
+수도	Noun	水道	water supply; waterworks	검사하다 공급하다 관리하다 끊기다 나다 놓다 돌리다 막히다 받다 버려지다 새다 설치하다 솟구치다 얼다 열다 이용하다 잠그다 점검하다 틀다 흐르다 흘러나오다
+수도	Noun	首都	capital	옮기다 정하다
+수동	Noun	受動	passivity	나타내다 만들다 바꾸다 익숙해지다
+수련	Noun		training; practice	거치다 견디다 마치다 몰두하다 받다 실시하다 쌓다 통과하다
+수련	Noun	睡蓮	water lily	기르다 떠다니다 심다 재배하다 피다
+수령	Noun	受領	receipt	거절하다 지체하다
+수령	Noun	守令	suryeong	다스리다 부임하다 지내다
+수령	Noun	樹齡	age of a tree	계산하다 세다 오래되다 추정하다
+수령	Noun	首領	leader; chief	명령하다 선출되다 지시하다
+수리	Noun	受理	acceptance	늦어지다
+수리	Noun	數理	mathematical principles	깨치다 밝다
+수면	Noun	水面	water surface	고요하다 달리다 떠오르다 잔잔하다
+수분	Noun	受粉	cross-pollination	돕다 이루어지다
+수사	Noun	數詞	numeral	나타내다 표현하다
+수상	Noun	水上	water way; being on the water	살다
+수석	Noun	水石	water and stones	가까이하다 끼다 닦다 두다 뛰어나다 많다 모으다 미끄러지다 바라보다 발견하다 밟다 빠지다 빼어나다 사다 수집하다 아끼다 아름답다 웅장하다 장관이다 줍다 즐기다 찾다 크다 팔다
+수선	Noun		fuss	떨다 부리다 피우다
+수성	Noun	水星	Mercury	관찰하다 관측하다 보다
+수소	Noun		bull; ox	잡다 키우다 팔다
+수소	Noun	水素	hydrogen	생산하다 융합하다
+수수	Noun		sorghum	걷다 베다 심다
+수습	Noun	修習	probation; training	일하다
+수식	Noun	修飾	decoration	사용하다 화려하다
+수식	Noun	數式	formula; equation	공부하다 만들다 알다 이용하다 표현하다
+수심	Noun	愁心	anxiety; worry	가득하다 잠기다 젖다
+수심	Noun	水深	water level; depth of water	깊다 얕다 측정하다
+수액	Noun	樹液	sap	마시다 오르다 전달되다 채취하다 흐르다
+수액	Noun	輸液	medical fluid; saline solution	맞다 주입하다
+수용	Noun	收用	expropriation	결정하다 보상하다
+수위	Noun	守衛	security guard	맡기다 물어보다 지키다
+수위	Noun	水位	water level	낮다 낮추다 높다 높이다 도달하다 유지하다 조절하다
+수위	Noun	首位	first place	오르다 차지하다
+수의	Noun	囚衣	prison uniform	벗다
+수의	Noun	壽衣	shroud	입히다 짓다
+수입	Noun	收入	earning; income	늘다 많다 저축하다 적다 좋다 줄다 증가하다
+수입	Noun	輸入	import	제한하다 허용하다
+수입액	Noun	收入額	revenue; earnings	감소하다 늘어나다 증가하다 확인하다
+수입액	Noun	輸入額	import costs	근거하다 늘다 따지다 초과되다
+수작	Noun	秀作	masterpiece; masterwork	꼽다 알려지다 평가하다
+수작	Noun	酬酌	exchanging words; chatting	건네다 걸다 꾀하다 꾸미다 넘어가다 떨다 말려들다 부리다 붙이다
+수장	Noun	水葬	water burial	치르다
+수장	Noun	首長	head; chief	맡다 선출되다
+수재	Noun	水災	flood damage	겪다 당하다 예방하다
+수재	Noun	秀才	genius	배출하다 소문나다
+수정	Noun	受精	fertilization; insemination	이루어지다
+수정	Noun	水晶	crystal	꾸미다 만들다
+수종	Noun	數種	several types	나누다 두다 이르다
+수종	Noun	樹種	species of trees; seeds of trees	개량하다 구하다 심다 얻다 확보하다
+수중	Noun	手中	being in hand; clutch	넘어가다 넣다 들어오다 잡다 쥐다
+수치	Noun	數値	numerical value; figure	다르다 뛰어오르다 맞다 분석하다 제한하다 증가하다 하락하다
+수치	Noun	羞恥	shame; humiliation; disgrace	감내하다 견디다 극복하다 느끼다 당하다 모르다 알다 여기다
+수포	Noun	水泡	bubble; foam	끝나다 돌아가다 만들다 뿜다 사라지다 일다 일으키다
+수포	Noun	水疱	blister	나다 부풀다 잡히다 터지다
+수학	Noun	受學	study; learning	게을리하다 힘쓰다
+수행	Noun	修行	asceticism	게을리하다 쌓다 전념하다
+수호	Noun	修好	amity	약속하다 유지하다 청하다
+수호	Noun	守護	protection; guarding	기여하다 앞장서다 힘쓰다
+숙원	Noun		grudge; enmity	남다 만나다 사라지다 풀다 해소하다
+숙원	Noun	宿願	long-cherished wish	달성하다 성취하다 실현되다 이루다
+숙주	Noun		green bean sprouts	먹다 삶다 싱싱하다 자라다 키우다
+숙주	Noun	宿主	host	기생하다 만들다 살다 살리다 살아남다 삼다 주다
+순순히	Adverb		mildly	이야기하다 타이르다
+순순히	Adverb		obediently	따르다 받아들이다 응하다 인정하다 자백하다
+순종	Noun	純種	thoroughbred	태어나다
+순종	Noun	順從	obedience; submission	시키다
+술독	Noun		blotchy face from drinking	들다 오르다
+술독	Noun		wine jar	깨지다 담다 비다 비우다 빚다
+술병	Noun		alcohol illness	고치다 나다 생기다 앓다 얻다
+쉬다	Verb		to rest; to repose; to take a rest	떠나다
+승	Noun	乘	multiplication	계산하다 구하다
+승	Noun	僧	Buddhist monk	선망하다
+승	Noun	承	development stage in composition	나누다 돌입하다 시작되다
+승무	Noun	乘務	working as a crew member	맡다
+승무	Noun	僧舞	seungmu	감상하다 공연하다 보다 추다
+승복	Noun	僧服	Buddhist monk's robe	갖추다 맞추다 입다
+승복	Noun	承服	acceptance; acknowledgement	시키다 어렵다 요구하다
+시	Noun	市	A city as a local administrative unit.	나오다 맡다 소속되다 처리하다 항의하다
+시	Noun	時	time of birth	나쁘다 맞다 맞추다 틀리다
+시가	Noun		cigar	물다 빨다 태우다 피우다
+시가	Noun	媤家	one's husband's home	나오다 다녀오다 멀다 방문하다 살다 찾아가다
+시가	Noun	市價	market price; market value	거래하다 낮다 높다 변하다 비싸다 사다 오르다 파악하다 팔다
+시가	Noun	市街	street of city	기웃거리다 메우다 벗어나다 북적이다 빠져나오다 이루다 장사하다 접어들다 지나다
+시가	Noun	詩歌	poetry; poem	어울리다 읊다 짓다 흥얼거리다
+시각	Noun	時刻	time; hour	급하다 다투다 위태하다 지체하다 촉박하다
+시각	Noun	視覺	sight; vision	검사하다 발달하다 잃다 회복하다
+시각	Noun	視角	viewpoint; perspective	다르다
+시공	Noun	施工	construction; building	맡다 부실하다 철저하다
+시공	Noun	時空	time and space	넘나들다 뛰어넘다 초월하다
+시구	Noun	始球	first pitch of a baseball game	맡다
+시구	Noun	詩句	phrase in a poem	사용하다 쓰다 외다
+시기	Noun	時機	opportunity; chance; time	나쁘다 놓치다 좋다
+시기	Noun	猜忌	envy; jealousy	많다 부리다
+시론	Noun	時論	criticism on current issues	게재되다
+시론	Noun	詩論	essay on a poem	공부하다 배우다
+시비	Noun	詩碑	monument with a poem	건립하다 새기다 세우다
+시사	Noun	示唆	implication; hint	남기다 던지다 주다
+시상	Noun	詩想	idea for poems	가다듬다 나타나다 느껴지다 담기다 드러나다 떠오르다 떠올리다 빠지다 생각나다 잠기다
+시위	Noun		bowstring	걸다 당기다 떠나다 메기다
+시인	Noun	是認	admission; acknowledgement	받다
+시정	Noun	市政	municipal administration	관리하다
+시조	Noun	始祖	progenitor; root	삼다 알려지다
+시조	Noun	時調	sijo	쓰다 외다 외우다 읊다 짓다
+시중	Noun		attendance; serving	들다 받다
+시집	Noun		husband's home	가다 들어가다 살다
+시집	Noun	詩集	poetic works; book of poetry	나오다 내다 묶다 읽다
+시침	Noun		feigned innocence; dissimulation	떼다 속이다 잡아떼다
+시침	Noun	時針	hour hand	가리키다
+시행	Noun	詩行	line	구분되다 바꾸다
+시험관	Noun	試驗官	grader; proctor	감독하다 들어오다 적발되다 지적하다
+시험관	Noun	試驗管	test tube	담다 사용하다 실험하다 준비하다
+식전	Noun	食前	being before meals	기도하다 떠나다 마시다 만나다 먹다 복용하다 운동하다 찾아오다
+신	Noun		joy; delight	겹다 나다 오르다
+신	Noun		scene	구성하다 바꾸다 찍다
+신	Noun	神	god; deity	믿다 의지하다
+신병	Noun	新兵	new recruit	가르치다 다루다 훈련하다
+신병	Noun	身柄	suspect	보호하다 인도하다 처리하다 확보하다 확인하다
+신세	Noun	身世	debt of gratitude	갚다 끼치다 많다 보답하다 입다 지다
+신약	Noun	新約	New Testament	담기다 등장하다 읽다 전하다
+신약	Noun	神藥	wonder drug; miracle drug	구하다 먹다 발견하다 복용하다 쓰다 찾다
+신임	Noun	信任	confidence; trust	두텁다 받다 얻다 잃다
+신장	Noun		height	늘이다 재다 크다
+신장	Noun		shoe rack; shoe closet	꺼내다 넣다 신다 정리하다
+신장	Noun	伸張	expansion	시키다
+신축	Noun	伸縮	expansion and contraction	좋다
+신축	Noun	新築	new construction	기념하다 들어가다 완성되다
+신흥	Noun	新興	rising pleasure	겹다 나다 돋우다 즐기다 흥겹다
+실	Noun	失	loss	많다 발생하다 보완하다 줄이다 최소화하다
+실기	Noun	失期	missing of a chance	망하다 주의하다
+실기	Noun	實技	practical skill	뛰어나다 연습하다 잘하다 치르다 통과하다
+실명	Noun	失明	loss of sight	당하다 치료하다
+실비	Noun		drizzle; fine rain	그치다 내리다 맞다 멎다 젖다 피하다
+실비	Noun	實費	actual expense; real cost	계산하다 정산하다 제공하다
+실상	Noun	實狀	actual conditions; real situation	공개하다 깨닫다 드러내다 알리다 이해하다 파악하다
+실상	Noun	實相	actual condition; reality	말하다 맞다 살피다 접근하다
+실업	Noun	實業	industry; business	경영하다 일구다 종사하다 진흥하다
+실연	Noun	失戀	broken heart	당하다
+실정	Noun	失政	maladministration; misgovernment	거듭하다 바로잡다 저지르다
+실효	Noun	實效	effectiveness; efficacy; practical effect	거두다 얻다 적다
+심사	Noun	心思	feeling	고약하다 꼬이다 달래다 뒤틀리다 부리다 부추기다 이해하다
+심상	Noun		mental image	떠오르다
+심상	Noun	心狀	state of one's mind	묘사하다 보이다 복잡하다 표현하다
+심지	Noun		wick	박다 붙다 붙이다 빼다 올리다 이용하다 자르다 켜다 타다 타들다
+심지	Noun	心志	determination; will; mind	강하다 견고하다 굳다 약하다 품다 휘젓다
+쌈	Noun		fight	걸다 나다 번지다 벌이다 붙다
+쌈	Noun		ssam	만들다 먹다 싸다
+아귀	Noun		angler; frogfish	끓이다 낚다 잡아먹다
+아귀	Noun		junction	내다 맞다 맞추다 트다
+아귀	Noun	餓鬼	hungry ghost; starving demon	달려들다 덤비다 보다 비슷하다 흡사하다
+악	Noun		anger; fury	나다 남다 받치다 버티다 오르다
+악	Noun	惡	evil; badness; vice	물들다 이기다 저지르다 행하다
+안면	Noun	安眠	sound sleep; comfortable sleep	들다 방해하다 좋다 취하다
+안면	Noun	顔面	face	몰수하다 봐주다 찌푸리다 트다 환하다
+안심	Noun		tenderloin	굽다 썰다
+안위	Noun	安危	safety and danger	걱정하다 돌보다 묻다 직결되다
+안위	Noun	安慰	comfort; stability	가져오다 지키다
+안장	Noun	安葬	burial; interment; cremation	시키다
+안장	Noun	鞍裝	saddle	갖추다 씌우다 앉다 얹다 올라타다 조절하다 지다
+안정	Noun	安靜	stabilization	가져오다 어렵다 요구하다 원하다 찾다 취하다 필요하다
+안주	Noun	安住	living in peace	거부하다 치중하다
+암내	Noun		odor of a female animal in heat	내다 풍기다
+암내	Noun		smell of armpits; underarm odor; body odor	감추다 나다 심하다 줄이다
+약관	Noun	約款	terms and conditions; clauses; provisions	개정하다 규정하다 달라지다 동의하다 마련하다 의하다
+약수	Noun	約數	aliquot	구하다 나누다 배우다 찾다
+약수	Noun	藥水	healing mineral water	긷다 나오다 뜨다 마시다 먹다 받다
+약식	Noun	略式	informality; simplicity; casualness	치르다
+약식	Noun	藥食	yaksik	만들다 먹다 찌다
+약자	Noun	略字	abbreviation	배우다 사용되다 쓰다 외우다 이용하다 익숙하다 적다 제정하다 줄어들다 채택하다 편하다
+양	Noun	羊	sheep	굴다 기르다 몰다 온순하다 인도하다 치다 행동하다
+양	Noun	良	D mark; poor	매기다 받다 평가되다
+양	Noun	量	quantity; amount	많다 알맞다 작다 적다 차다
+양	Noun	陽	positive electrode; positive pole	나타내다 바뀌다 부족하다 시작하다 채우다 충만하다 표시하다 흐르다
+양가	Noun	良家	good family; decent family	자라다 태어나다
+양극	Noun	兩極	the positive and negative poles	갈라서다 긴장하다 나뉘다 바뀌다 분리되다 분해하다 살다 싸우다 조사하다 탐험하다 화해하다
+양극	Noun	陽極	anode; positive electrode	나가다 표시하다 흘러가다
+양모	Noun	羊毛	wool	가공하다 짜다
+양모	Noun	養母	adoptive mother; foster mother	모시다 보살피다 섬기다 키우다
+양분	Noun	養分	nourishment; nutrient	공급하다 섭취하다 충분하다 풍부하다 흡수하다
+양산	Noun	量産	mass production	들어가다
+양성	Noun	兩性	both sexes; two sexes	가지다 드러나다 띠다 보이다 적용하다 지니다
+양성	Noun	陽性	activeness; positivity	나오다 판명되다
+양수	Noun	羊水	amniotic fluid	터지다
+양자	Noun	兩者	both sides; both parties; being bilateral	대립하다 보다 일치하다
+양자	Noun	養子	adoptive son	기르다 밝혀지다 보내다 삼다 키우다
+어미	Noun		mom; mother	꾸짖다 대답하다 돌보다 말하다 모시다 보살피다 부르다 사랑하다 사이좋다 생각하다 아끼다 안쓰럽다 알뜰하다 업다 이해하다 잃다 혼내다
+어미	Noun	語尾	ending of a word	넣다 분리하다 분석하다 불규칙하다 붙다 쓰이다
+어족	Noun	語族	language family	다르다 연구하다
+어족	Noun	魚族	fish	번식하다 서식하다 풍부하다
+어항	Noun	漁港	fishing port	개발하다 도착하다 정박하다
+어항	Noun	魚缸	fish bowl; fish tank	넣다 청소하다
+여우	Noun	女優	actress	소개하다 출연하다
+여장	Noun	女裝	wearing women's clothes; mimicking a female appearance	시키다 어울리다
+여장	Noun	旅裝	travel outfit; travel gear	간단하다 꾸리다 준비하다 챙기다 풀다
+여정	Noun	旅情	melancholy of travel	깊어지다 달래다 떨치다 빠지다 젖다
+역서	Noun	曆書	almanac	발행하다 편찬하다
+역서	Noun	譯書	translated book; translation	나오다 남기다 비교하다 쓰다
+역설	Noun	力說	emphasis; assertion	듣다 치중하다
+역설	Noun	逆說	counterview; opposing view; paradox	거부하다 느끼다 말하다 받아들이다 이해하다 펴다 표현하다
+역전	Noun	驛前	station plaza	나오다 만나다
+역학	Noun	力學	mechanics	연구하다
+역학	Noun	易學	Science of Changes	공부하다 배우다 심취하다
+역학	Noun	疫學	epidemiology	이용하다
+연	Noun	緣	tie; connection; relationship	끊다 끝나다 닿다 만나다 맺다
+연	Noun	聯	stanza	구분하다 길다 나누다 많다
+연	Noun	蓮	lotus	감상하다 관찰하다
+연	Noun	鳶	kite	걸리다 날리다 떨어지다 띄우다 만들다
+연가	Noun	年暇	annual leave	내다 사용하다 쓰다 아끼다 허가하다
+연가	Noun	戀歌	love song	노래하다 듣다 부르다
+연고	Noun	緣故	cause; reason	대다 묻다 밝히다
+연구원	Noun	硏究員	researcher	일하다
+연구원	Noun	硏究院	institute	설립하다 세우다
+연금	Noun	軟禁	informal confinement	당하다
+연기	Noun	演技	acting; performance	못하다 잘하다
+연기	Noun	煙氣	smoke	꺼지다 나다 내다 자욱하다 피어오르다
+연대	Noun	年代	period; age	명확하다 밝히다 오래되다 확실하다
+연대	Noun	聯隊	regiment	주둔하다
+연대	Noun	連帶	solidarity; unity	느끼다 생기다 이루다 형성하다
+연두	Noun	軟豆	yellowish green	어울리다
+연상	Noun	年上	seniority; elder	만나다 선호하다 편하다
+연상	Noun	聯想	association	통하다
+연서	Noun	戀書	love letter	띄우다 보내다 쓰다
+연서	Noun	連署	joint signature; cosigning	발의하다
+연습장	Noun	演習場	practice field; practice room	나가다 훈련하다
+연습장	Noun	練習帳	exercise book	낙서하다 사다 쓰다 적다
+연어	Noun	連語	collocation	이루다
+연어	Noun	鰱魚	salmon	돌아오다 먹다 요리하다 헤엄치다
+연작	Noun	聯作	series by different writers	그리다 짓다
+연작	Noun	連作	repeated cultivation; succession planting	구성하다 남기다 완성되다
+연장	Noun		tool	고치다 들다 사용하다 쓰다 챙기다
+연줄	Noun		connection	닿다 대다 잡다 타다
+연줄	Noun		kite string	감다 끊다 끊어지다 풀다
+연패	Noun	連敗	successive defeats	거듭하다 당하다
+연패	Noun	連霸	successive victories	기록하다
+열강	Noun	列強	world powers	견제하다 들다
+열강	Noun	熱講	passionate lecture	가다 시작되다 진행하다 펼치다
+열부	Noun	烈夫	virtuous man; faithful husband	나다 본받다 살다
+열부	Noun	烈婦	virtuous woman	추앙하다 표창하다
+열성	Noun	劣性	recessivity	나타나다
+열성	Noun	熱誠	zeal; fervor; enthusiasm	가지다 기울이다 남다르다 다하다 보이다
+영감	Noun	令監	lord; sir	뵙다
+영감	Noun	靈感	mysterious feeling; queer foreboding	들다 떠오르다 받다 사로잡히다 얻다 오다 주다
+영문	Noun		reason; situation	궁금하다 모르다 묻다 살피다 알아보다
+영문	Noun	英文	English text; English writing	배우다 번역하다 쓰다 읽다 작성하다 표기하다 해석하다
+영상	Noun	映像	picture; image	가물가물하다 담다 되새기다 들어오다 떠오르다 비치다 잡히다
+영상	Noun	零上	temperature above zero	오르다
+영세	Noun	領洗	Catholic baptism	받다 시키다 축하하다
+영시	Noun	英詩	English poem	가르치다 감상하다 번역하다 쓰다 암송하다 이해하다
+영시	Noun	零時	midnight	가리키다 넘기다 떠나다 이르다 지나다
+영전	Noun	榮轉	promotion	바라다 원하다 이루어지다 축하하다
+영전	Noun	靈前	being in front of the spirit of the deceased	떠나다 바치다 숙이다 엎드리다 절하다 지키다
+영지	Noun	靈芝	Reishi mushroom	따다 재배하다
+영지	Noun	領地	fief	나서다 몰수하다 지나다 통치하다
+예	Noun	例	example	들다 보다 살펴보다
+예	Noun	禮	politeness; courtesy	가르치다 갖추다 거행하다 따르다 만들다 맞다 바르다 벌이다 보존하다 성대하다 세우다 시작하다 어긋나다 어기다 올리다 준수하다 지키다 차리다 치르다 필요하다 화려하다
+예단	Noun	禮緞	dowry	보내다
+예단	Noun	豫斷	prejudgment; making rash judgments; jumping to conclusions	가져오다 조심하다 지양하다
+예시	Noun	豫示	foreshadowing; showing signs of something	내리다 느끼다 받다
+오기	Noun	誤記	misspelling; miswriting; mistake in writing	많다 바로잡다 발견하다 범하다
+오수	Noun	午睡	afternoon nap	깨우다 잠기다 즐기다 취하다
+오수	Noun	汚水	wastewater; dirty water	버리다 처리하다 흐르다
+옥	Noun	獄	prison	가두다 갇히다 나오다 넣다 들어가다
+옥	Noun	玉	jade	다듬다 만들다 사용하다
+옥고	Noun	獄苦	hardships of prison life	겪다 치르다
+옥고	Noun	玉稿	esteemed manuscript	쓰다 읽다
+옥사	Noun	獄死	dying in prison	당하다
+옥사	Noun	獄舍	prison	갇히다 들어가다
+왕왕	Adverb		blaringly	떠들다 소리치다 울리다 지르다 짖어대다
+왕왕	Adverb	往往	sometimes; occasionally; now and then	발생하다 일어나다
+왜	Noun	倭	Japan	교류하다 전래되다
+외면	Noun	外面	looking away; turning away	당하다 받다
+외상	Noun		credit	달다 먹다 사다 팔다
+외상	Noun	外傷	external wound	당하다 생기다 입다 치료하다 크다
+외적	Noun	外敵	foreign enemy; enemy from outside	공격하다 도망가다 막다 빼앗기다 쫒아내다 침입하다
+외침	Noun		crying out; shout	나오다 놀라다 동조하다 들리다 일다
+외침	Noun	外侵	foreign invasion; invasion from outside	견디다 당하다 막다 받다 지다 패하다
+외항	Noun	外港	outer harbor	머물다 정박하다
+외화	Noun	外畫	foreign film; foreign movie	상영하다
+요강	Noun		chamber pot	깨다 누다 두다 뒤집다 비우다 쓰다
+요강	Noun	要綱	main point; main thrust; gist	만들다 발표하다 읽다 준수하다
+요리조리	Adverb		randomly; at random	고민하다 궁리하다 대다 바꾸다 보다
+요리조리	Adverb		this way and that way	다니다 도망가다 빠져나오다 서행하다 피하다 회피하다
+요망	Noun	妖妄	cunningness; slyness	가득하다 떨다 부리다 저지르다 행하다
+요망	Noun	要望	wish; desire; request	거절하다 들어주다 수락하다 응하다
+요새	Noun	要塞	fortress	구축하다 점령하다 지키다 치다
+요정	Noun	妖精	fairy; elf	나타나다
+요정	Noun	料亭	Korean restaurant served by Korean female entertainers	가다 드나들다 들르다 머무르다 출입하다
+용	Noun		great effort; strain	쓰다 짜내다
+용기	Noun	容器	container	담다 비우다
+우	Noun	優	B mark; good	나오다 받다
+우	Noun	右	the right	돌다 보다 움직이다 향하다
+우	Noun	愚	foolishness; stupidity	뉘우치다 범하다 비웃다 저지르다 초래하다
+우수	Noun	憂愁	gloom; melancholy	깃들다 머금다 젖다 차다
+우의	Noun	友誼	friendship; fraternity; fellowship	과시하다 다지다 맺다 쌓다 좋다
+우의	Noun	雨衣	raincoat; rain wear	걸치다 배부하다 벗다 입다 준비하다
+우편	Noun	右便	right; right side	돌다 돌리다 두다 앉다
+운	Noun	韻	the start of a conversation	달다 떼다 맞다 맞추다
+운명	Noun	殞命	death	기다리다 보다 암시하다
+원	Noun	願	wish; hope	가지다 들어주다 이루다 풀다
+원고	Noun	原稿	manuscript; script	고치다 깨끗하다 쓰다 집필하다
+원서	Noun	原書	original edition; original book	까다롭다 번역하다 출판하다
+원수	Noun	元帥	marshal	승진하다 임명되다
+원수	Noun	元首	head of state	뽑다 통치하다
+원시	Noun	遠視	long-sightedness	치료하다
+원전	Noun	原典	original text; original document	나오다 밝히다 번역하다 베끼다 보다 의존하다 의하다 이해하다 읽다 찾다 찾아보다
+원전	Noun	原電	nuclear power plant	건설하다 들어서다 반대하다
+원조	Noun	元祖	founder of a family; first forefather	구하다 궁금하다 나타나다 따라하다 만들다 모방하다 배우다 사다 찾다 찾아가다
+원판	Noun	原版	original edition; original book	구하다 발견하다 발행하다 보존하다 복사하다 소장하다 찾다
+원판	Noun	圓板	disk	돌다 만들다 자르다 회전하다
+원형	Noun	原形	original form; original shape	밝히다 보존하다 복구하다 복원하다 손상되다 쓰다 알아보다 유래하다 유지하다 적다 활용하다
+원형	Noun	圓形	circle; being circular	만들다 생기다
+월간	Noun	月間	being monthly	시행하다 행하다
+월남	Noun	越南	going south over the border	감행하다 반대하다 시도하다
+위세	Noun	位勢	status and authority	높다 누리다
+위세	Noun	威勢	power; authority	꺾이다 눌리다 당당하다 떨치다 부리다 행동하다
+위약	Noun	僞藥	placebo	먹다 복용하다 사용하다
+위장	Noun	胃腸	stomach and intestines	나쁘다 보호하다 자극하다
+위장	Noun	胃臟	stomach	나다 튼튼하다
+위장병	Noun	胃腸病	digestive disorder; gastroenteric disorder	낫다 수술하다 시달리다
+위장병	Noun	胃臟病	stomach trouble	걸리다 앓다
+유가	Noun	儒家	Confucian scholar	발전하다 비판하다 잇다
+유급	Noun	有給	being paid	일하다
+유급	Noun	留級	flunking	당하다 시키다
+유도	Noun	柔道	judo	단련되다 배우다
+유성	Noun	流星	meteor; shooting star	관찰하다 기다리다 떨어지다 보다 사라지다
+유수	Noun	流水	running water	빠르다 지나다 흐르다
+유아	Noun	乳兒	baby	태어나다
+유연히	Adverb		in a flexible manner	만들다 비틀다 움직이다
+유연히	Adverb		relaxedly; calmly	대응하다 대처하다 행동하다
+유전	Noun	油田	oilfield	개발되다 발견하다 발굴하다 탐사하다
+유지	Noun	遺志	one's dying wishes	따르다 받들다 잇다 저버리다
+유채	Noun	油彩	oil painting method	그리다 사다
+유채	Noun	油菜	canola; rape	심다 재배하다 피다
+유치	Noun	乳齒	milk tooth	나다 빠지다 썩다
+유화	Noun	油畫	oil painting	그리다
+육감적	Noun	六感的	being intuitional	결정하다 느끼다 알다 판단하다
+육감적	Noun	肉感的	being sensual	느껴지다 표현하다
+육성	Noun	肉聲	voice; human voice	듣다 들리다 말하다 전달하다 흘러나오다
+육성	Noun	育成	promotion; fostering	기여하다 절실하다 지원하다 투자하다 필요하다
+은사	Noun	恩賜	bestowment	구하다 내리다 받다 발견하다 보내다
+음모	Noun	陰毛	pubic hair	나다 많다 자라다 적다
+음성	Noun	陰性	passivity; negativity	강하다 나타나다 밝혀지다 판명되다 활동하다
+응시	Noun	凝視	staring	계속하다 피하다
+의거	Noun	依據	being based; being grounded	기대하다 보호하다 성공하다 지키다
+의거	Noun	義擧	heroic deed; patriotic deed	도모하다 일어나다 일으키다 진압하다
+의식	Noun	儀式	ceremony; function	거행되다 치르다
+의식	Noun	意識	consciousness	깨어나다 낮다 높다 돌아오다 잃다 차리다 회복하다
+의원	Noun	醫院	clinic; medical office	가다 개업하다 차리다
+의지	Noun	依支	leaning; support	삼다
+의지	Noun	意志	will; volition	다지다 보이다
+이	Determiner		this	비유이다
+이론	Noun	異論	dissenting opinion; different opinion	내다 말하다 분분하다 제기하다 주장하다
+이리	Adverb		like this; in this way	늦다 바쁘다
+이리저리	Adverb		like this way and that	거닐다 굴리다 날다 도망가다 돌리다 문지르다 물어보다 밀리다 방황하다 서성이다 이끌리다 휘젓다 흔들다 흩어지다
+이상	Noun	異常	abnormality	나타나다 느끼다 생기다 일으키다
+이성	Noun	理性	reason	가지다 기대다 기초하다 발달하다 발휘하다 상실하다 의존하다 찾다 회복하다
+이성	Noun	異性	the other sex; the opposite sex	동경하다 뜨다 만나다
+이의	Noun	異意	different opinion; different view	표명하다
+이적	Noun		vestige of an eccentricity	나타나다 남기다 놀라다 목격하다 바라다 쫒다 찾다 행하다
+이적	Noun	移籍	transfer of one's name in the family register	반대하다 신청하다 원하다 이루어지다 제의하다 협상하다
+이질	Noun	異質	heterogeneity; difference	조화하다 존재하다
+이질	Noun	痢疾	dysentery	감염되다 돌다 의심되다 치료하다 호소하다 확산되다
+이행	Noun	移行	transition; shift; transformation	빨라지다 필요하다 확신하다 희망하다
+인	Noun		habit; addiction	박이다
+인가	Noun	人家	house; dwelling	늘다 드물다 들어서다 찾다
+인가	Noun	認可	authorization; permission; approval	나다 받다 얻다
+인도	Noun	人道	human duty; human obligation	모르다 무시하다 벗어나다 어긋나다 지키다
+인명	Noun	人名	person's name	남기다 알다 짓다 찾다
+인상	Noun	人相	impression	선하다 찌푸리다 펴다
+인상	Noun	印象	impression	강렬하다 나쁘다 남기다 남다 남다르다 받다 좋다
+인상	Noun	引上	raise; increase	반대하다 불가피하다 항의하다
+인재	Noun	人災	human disaster; man-made disaster	당하다 막다 발생하다 일어나다 피하다
+인적	Noun		human traces; human footsteps; trace of human presence	끊기다 드물다 따라가다 뜸하다
+인정	Noun	人情	human feelings; human nature; humanity	각박하다 깊다 넘치다 드러내다 많다 메마르다 박하다 베풀다 변하다 보이다 후하다
+인정	Noun	認定	recognition; acknowledgment	받다
+인지	Noun	人指	forefinger; index finger	가리키다 구부리다 누르다 찍다 펴다
+인지	Noun	人智	human intelligence; human wisdom	갖추다 기르다 발휘하다 이룩하다 지니다
+인화	Noun	引火	ignition; catching fire	방지하다 방치하다
+일	Noun		work; labor	급하다 기대하다 기억하다 꼬이다 꾸미다 나가다 닥치다 돌이키다 돕다 되새기다 듣다 마치다 많다 망치다 반복되다 보다 생기다 쌓이다 안되다 알다 엉키다 열중하다 잘되다 잦다 저지르다 치르다 터지다 해결하다 회상하다
+일각	Noun	一刻	moments; second	걸리다 급하다 기다리다 끝내다 남다 다투다 버티다 시작하다 아끼다 지나다 참다
+일각	Noun	一角	some; part; piece	무너뜨리다 받치다 보이다 불과하다 허물다
+일간	Noun	日刊	daily publication; being published daily	기다리다 나오다 발행하다 보다 신청하다
+일간	Noun	日間	day	결정하다 들르다 오다 이루어지다 찾아뵙다
+일급	Noun	一級	first class	따다
+일급	Noun	日給	daily wage	계산하다 나오다 떨어지다 많다 오르다 적다 정하다 주다 지급하다 챙기다
+일당	Noun	日當	daily wage; daily pay	떨어지다 많다 받다 오르다 적다 주다 챙기다
+일대	Noun	一隊	party; band; crowd; flock	이루다
+일수	Noun	日收	daily income	걷다 내다 받다 쓰다 얻다 적다 줄다 찍다
+일수	Noun	日數	days	나쁘다 모자라다 사납다 좋다 채우다
+일시	Noun	一時	moment; brief time period	급하다 나가다 늦추다 들다 생기다 시작하다 일어나다 잊다
+일자	Noun	日子	number of days	계산하다 모자라다 세다 채우다
+일전	Noun	一戰	fight; battle	겨루다 벌이다 불사하다 준비하다 치르다
+일전	Noun	一錢	coin; penny	남다 받다
+일전	Noun	日前	the other day; a few days ago	다르다 듣다 들르다 만나다 말하다
+일정	Noun	日程	program; schedule	끝나다 마치다 빠듯하다 빡빡하다 생각하다 시작되다 앞당기다 잡다 중단되다 지연되다 진행하다 짜다 쫓기다
+임금	Noun		king; male monarch	섬기다 재위하다
+입수	Noun	入手	obtaining; coming by; acquisition	확인하다
+입수	Noun	入水	entry into water	감행하다 시도하다 시키다 어렵다
+입신	Noun	入神	being exquisite; being divine	다다르다 들어가다 이르다
+입신	Noun	立身	establishing oneself; rising in the world	기대하다 기도하다 바라다 좇다 추구하다
+입장	Noun	入場	admission; entrance	끝나다 늦어지다 막다 허락하다
+입장	Noun	立場	position; situation; standpoint; ground; stance	난처하다 밝히다
+입회	Noun	入會	joining an organization	거부하다 권유하다 바라다 환영하다 희망하다
+입회	Noun	立會	presence; attendance; witnessing	신청하다 요청하다 이루어지다 허가하다
+잇속	Noun		shape of one´s teeth	반듯하다 보다 비뚤다 살피다 예쁘다
+잇속	Noun		source of profit	계산하다 따르다 보이다 생각하다 채우다 챙기다
+잉잉	Adverb		whimperingly	울다 찌푸리다 찡그리다 터뜨리다
+잉잉	Adverb		with buzzing sounds; with humming sounds	나다 날다 돌아다니다 떨리다 울리다 흔들리다
+자	Noun		ruler	대다 빌리다 재다
+자국	Noun		track; trace; stain	나다 남기다 남다 내다 만들다 선명하다 지다
+자기	Noun		porcelain; china	굽다 닦다 만들다 빚다 팔다
+자루	Noun		bag; sack	넣다 담다 메다 찢어지다 차다
+자루	Noun		handle; grip	낚아채다 부러지다 잡다 쥐다
+자문	Noun	自問	questioning oneself	되풀이하다
+자비	Noun	慈悲	mercy; compassion; benevolence	간청하다 구하다 나누다 베풀다 빌다 애원하다 요청하다 주다 펴다
+자비	Noun	自費	one's own expense; one's own charge; self-financing	계산하다 내다 들이다 마련하다 부담하다 유학하다 지불하다 충당하다 해결하다
+자수	Noun	刺繡	embroidery; needlework; fancywork	놓다 능하다 뛰어나다 배우다
+자연계	Noun	自然界	natural world; nature	순환하다 적응하다 진화하다 파괴하다
+자연사	Noun	自然史	natural history	공부하다 기록하다 밝히다 연구하다
+자연사	Noun	自然死	natural death	밝혀지다 보다 추정하다 추측하다
+자의	Noun	恣意	arbitrary thought	불과하다 오해하다 착각하다 판단하다 해석하다 화내다
+자의	Noun	自意	one's thought; one's will	개입되다 그만두다 살다 시작하다
+자전	Noun	自傳	autobiography	쓰다 읽다 집필하다 출판하다 펴내다
+자정	Noun	自淨	self-purification	계획하다 주장하다 촉구하다 필요하다
+자제	Noun	子弟	son	교육시키다 만나다 부탁하다 입학시키다
+자조	Noun	自助	self-help; self-reliance	발전하다 힘쓰다
+자조	Noun	自嘲	self-scorn; self-mockery	섞이다
+자존	Noun	自存	one's existence	깨닫다 꾀하다 꿈꾸다 성찰하다 알리다 위하다 인식하다 존중하다 포기하다 확립하다
+자존	Noun	自尊	self-respect; self-esteem	세우다 지키다
+잔금	Noun		fine lines; fine wrinkles	많다
+잔금	Noun	殘金	balance; surplus money	갚다 남다 반납하다 받다 치르다
+잔돈	Noun		small money; small change	바꾸다 아끼다 않다 합치다
+잘잘	Adverb		busily	다니다 돌아다니다 뛰어다니다 싸다니다
+잘잘	Adverb		greasily; glossily; lustrously	나다 흐르다
+잠자리	Noun		bedclothes	같이하다 개다 기대하다 끝내다 넓다 들다 떠오르다 마련하다 마무리하다 바꾸다 불편하다 정돈하다 정리하다 펴다
+장	Noun	場	chapter; venue	마련되다 열다
+장	Noun	場	market	가다 들어서다 멀다 보다 서다 열리다 파하다
+장	Noun	欌	cabinet	가두다 갇히다 걸다 꺼내다 맞추다 보관하다 옮기다 짜다 청소하다
+장	Noun	章	chapter	나누다
+장	Noun	腸	intestines	꼬이다 나쁘다 막히다 자극하다
+장	Noun	醬	soy sauce	담그다 떨어지다 먹다 오래되다 치다 푸다
+장	Noun	長	head	뽑다
+장관	Noun	壯觀	spectacle	감상하다 구경하다 바라보다 보이다 이루다 펼쳐지다 펼치다
+장기	Noun		janggi	두다 배우다 지다
+장기	Noun	臟器	internal organ	검사하다 다치다 살피다 이식하다
+장기	Noun	長技	specialty; talent	만들다 삼다 선보이다
+장기판	Noun		janggi match	구경하다 끼어들다 벌어지다 벌이다
+장기판	Noun	將棋板	janggi board	가져오다 그리다 놓다 보다 엎다
+장단	Noun	長短	length; size	구분하다 따지다 비교하다 파악하다
+장사	Noun	壯士	person of great physical strength	만나다
+장사	Noun	葬事	funeral	지내다 진행하다 치르다
+장수	Noun	將帥	general	잡다
+장수	Noun	張數	quantity	넉넉하다 많다 세다 적다
+장인	Noun	匠人	craftsman; artisan	만들다 짓다
+장지	Noun		middle finger	가리키다 내밀다 짧다
+장지	Noun	葬地	burial site	구하다 멀다 묻다 향하다
+재가	Noun	再嫁	remarriage	결심하다 권하다 서두르다
+재가	Noun	裁可	approval	내리다 받다 얻다 청하다
+재고	Noun	再考	reconsideration	촉구하다 필요하다
+재기	Noun	才氣	talent	놀라다 발랄하다 발하다 번득이다
+재단	Noun	裁斷	judgement	가능하다 거칠다 망치다 신중하다 정확하다 힘들다
+재배	Noun	再拜	double prostration	드리다 올리다
+재색	Noun	才色	talent and beauty	갖추다 겸비하다 뛰어나다 뽑히다
+재색	Noun	財色	money and women	멀리하다 좋아하다 탐하다 황폐화하다
+재수	Noun	再修	studying for the next entrance exam	결정하다
+재원	Noun	才媛	talented woman	결혼하다
+재판	Noun	再版	reprint	결정하다 다름없다 들어가다 진행하다
+저리	Adverb		so; that	빠르다 예쁘다 익다 잘하다 파랗다
+저속	Noun	低俗	vulgarity	묻어나다 일관하다 일삼다
+저속	Noun	低速	low speed	구동하다 낮추다 달리다 몰다 운전하다 운행하다
+저자	Noun		market	늘어서다 들르다 벌어지다 사다 서다 팔다
+저지	Noun	低地	low-lying area	나타나다 내려가다 벗어나다 살다 숨다 잠기다 흐르다
+저지	Noun	沮止	blockage	당하다
+저하	Noun	邸下	his highness; your highness	납시다 듭시다 뵈다 알현하다
+적기	Noun	敵旗	enemy flag	내리다 들다 빼앗다 저격하다 흔들다
+적기	Noun	敵機	enemy plane	격추하다 공격하다 날아오다 오인하다 출현하다
+적기	Noun	適期	right time	놓치다 수확하다 실시하다 추진하다 치료하다 해결하다
+적선	Noun	敵船	enemy ship	둘러싸다 물리치다 불태우다 이기다 쫓다 추격하다
+적선	Noun	積善	help; sharing	감동하다 거부하다 기다리다 받다 베풀다 부탁하다 빌다 실천하다 요구하다
+적자	Noun	適者	the right man; qualified person; fit	가리다 구하다 나타나다 남다 살아남다 생각되다 생존하다 인정하다 찾다
+적재	Noun	適材	right talent; right person	고르다 두다 발휘하다 찾다
+적지	Noun	敵地	enemy territory	벗어나다 침입하다 침투하다 파견하다 활동하다
+적지	Noun	適地	right place	고르다 꼽히다 선정하다
+전경	Noun	前景	scene	나쁘다 좋다
+전경	Noun	戰警	riot police	지원하다 포위되다 희생되다
+전과	Noun	全科	all the departments	공부하다 베끼다 알리다 읽다 참고하다 참여하다 찾아보다 포함되다
+전과	Noun	全課	every chapter	출제되다 출제하다
+전과	Noun	前科	criminal records	남기다 생기다
+전과	Noun	戰果	record	거두다 세우다 올리다
+전과	Noun	轉科	changing one's major; transfer	시키다 신청하다
+전권	Noun	全卷	entire collection	모이다 보존하다 사다 읽다
+전권	Noun	全權	all authority	가지다 부여하다 위임하다 주어지다 쥐다
+전권	Noun	專權	absolute power	갖다 넣다 얻다 행사하다 휘두르다
+전달	Noun		last month	감소하다 낮다 높다 증가하다
+전도	Noun	傳道	promotion; propagation	받다
+전도	Noun	全圖	full map	그리다 보다 제작하다
+전도	Noun	前途	prospect; future	까마득하다 밝다 어둡다 유망하다 축복하다
+전력	Noun	全力	best; utmost	기울이다 쏟다
+전력	Noun	前歷	past; record; track record	드러나다 숨기다 화려하다
+전력	Noun	專力	best; utmost	노력하다 돕다 일하다 질주하다
+전력	Noun	電力	electricity; electric power	측정하다
+전매	Noun	專賣	exclusive selling right	사다 실시하다 팔다
+전매	Noun	轉賣	reselling	이루어지다
+전면	Noun	前面	facade; front	나서다 닿다 바라보다 보다 좁다
+전무	Noun	專務	executive director	내정되다 발탁되다 승진하다 영입되다 임명되다
+전문	Noun	全文	the whole text	공개하다 대조하다 소개하다 옮기다 인용하다 읽다 전송하다
+전문	Noun	電文	message; telegraphic message	띄우다 전하다
+전반	Noun	全般	whole	개혁하다 걸치다 관하다 담당하다 미치다
+전반	Noun	前半	first half	보내다
+전범	Noun	典範	example	보이다 삼다 이루다 제공하다 제시하다
+전범	Noun	戰犯	war crime	고발하다 몰리다 일으키다 처단하다 처벌하다 처형하다 체포되다 행하다
+전보	Noun	電報	telegram; telegraph	띄우다 보내다 알리다 오다 치다
+전복	Noun	全鰒	abalone	까다 따다 말리다 먹다
+전복	Noun	顚覆	flipping	꾀하다 꿈꾸다 도모하다 시도하다
+전사	Noun	轉寫	copying	끝나다 잘못되다
+전선	Noun	前線	life; activity	밀리다 발생하다 생기다 싸우다 통과하다 투입되다
+전선	Noun	戰線	front	나가다 이동하다 죽다 출동하다
+전선	Noun	電線	cable	감다 걸리다 끌어오다 닿다 설치하다 잇다
+전세	Noun	戰勢	progress of battle; situation of war	뒤집다 불리하다 역전되다 유리하다
+전세기	Noun	專貰機	chartered plane	띄우다 사용하다 타다
+전송	Noun	餞送	seeing someone off	가다 나가다 나오다 오다
+전승	Noun	傳承	inheritance	끊어지다
+전승	Noun	全勝	winning every battle; winning every match; sweep	거두다 기록하다 우승하다
+전신	Noun	前身	former entity	기념하다 기리다 기억하다 다르다 따르다 버리다 생각하다
+전신	Noun	電信	telegraph	받다 보내다
+전업	Noun	轉業	career change	고려하다 모색하다 준비하다
+전역	Noun	轉役	discharge; transfer	기대하다 시키다 연기하다 축하하다
+전열	Noun	戰列	formation; lines	가다듬다 갖추다 무너지다 정비하다 흐트러지다
+전열	Noun	電熱	electrical heat	나다 높다 뜨겁다 발생하다 사용되다
+전용	Noun	轉用	diversion	논의하다 승인하다
+전원	Noun	全員	all	참가하다 출국하다 합격하다
+전원	Noun	田園	country	누리다 돌아가다 즐기다
+전원	Noun	電源	power; socket	공급하다 끄다 나가다 이용되다 차단하다 켜다 확보하다
+전임	Noun	前任	predecessor; being former	넘기다
+전임	Noun	專任	being full-time	쓰다 주다
+전임	Noun	轉任	transfer	가다 적응하다
+전자	Noun	前者	earlier; the other day	말하다 선호하다 언급하다 택하다
+전적	Noun	前績	track record	대단하다 보다 화려하다
+전전	Noun	前前	very long time ago	벌어지다 약속하다 일어나다
+전전	Noun	戰前	being pre-war	돌아가다
+전주	Noun	前奏	introductory instrumental accompaniment	감상하다 끝나다 듣다 마치다 시작하다 울리다
+전주	Noun	前週	last week; previous week	만나다
+전주	Noun	錢主	investor	대다 빌리다 지다 찾다 찾아오다
+전직	Noun	轉職	career change	가다 고려하다 성공하다
+전파	Noun	電波	signal	보내다 수신하다 잡히다 타다
+전편	Noun	全篇	whole	걸치다 깔리다 실리다 읽다 흐르다
+전편	Noun	前篇	previous volume; prequel	능가하다 이어지다 잇다
+전형	Noun	銓衡	track; screening process	거치다 통과하다 합격하다
+절	Noun		Buddhist temple	가다 머무르다 짓다 찾다
+절	Noun		prostration bow	드리다 마치다 받다 올리다
+절	Noun	節	paragraph; passage	구분되다 구성하다 나뉘다 반복되다 부르다 분석하다 이루다 이어지다 포함하다
+절개	Noun		integrity; loyalty	지니다 지키다
+절개	Noun	切開	cutting; cutting open	필요하다
+절도	Noun	節度	discipline	따르다 벗어나다 유지하다 잃다 지키다
+절로	Adverb		over there	가다 데려가다 비키다 옮기다 이동하다
+절절	Adverb		in refusal; in disgust	내두르다 내젓다 젓다 흔들다
+절절	Adverb		intensely; hot	끓다 끓어오르다 넘치다
+점	Noun	占	fortune telling	보다 치다
+젓갈	Noun		chopsticks	사용하다 쓰다 집다
+젓갈	Noun		jeotgal	담그다 먹다 짜다
+정	Noun		chisel	쪼다 찍다
+정가	Noun	定價	original price	팔다
+정각	Noun	定刻	schedule	도착하다
+정각	Noun	正刻	being exact	만나다
+정경	Noun	情景	scene	바라보다
+정기	Noun	精氣	fundamental energy	받다 서리다 품다
+정부	Noun	情夫	lover	도망치다 맺다 저지르다 헤어지다
+정부	Noun	情婦	mistress	갖다 두다
+정사	Noun	情事	sex	가지다 나누다 벌이다 치르다
+정사	Noun	政事	national affairs; politics	관여하다 돌보다 맡다 어지럽히다 의논하다
+정사	Noun	正史	orthodox history	따르다 왜곡하다 참조하다
+정상	Noun	情狀	circumstances	고려하다 관계없다 동정하다 듣다 딱하다 살피다 생각하다 안타까워하다 참작하다
+정상	Noun	頂上	peak	결정하다 내려오다 등극하다 모이다 서다 오르다 유지하다 정복하다 지키다 초청하다
+정세	Noun	政勢	political landscape; political scene	가늠하다 급변하다 분석하다 불안하다 인식하다
+정수	Noun	淨水	water purification; purified water	거치다 마시다 처리하다
+정수	Noun	精髓	essence	모으다 보이다 포착하다
+정숙	Noun	貞淑	ladylikeness	기르다 부족하다 유지하다 잃다
+정식	Noun	定食	set menu item	내놓다 먹다 주문하다 차리다
+정실	Noun	情實	nepotism	배제하다 얽매이다 좌우되다
+정실	Noun	正室	primary wife	들어앉다 들이다 배신하다 버리다 해로하다
+정액	Noun	定額	certain amount; being fixed	납부하다 부과하다
+정액	Noun	精液	extract	나오다 넣다 배출하다 분비하다 생산하다 섞다 채취하다 추출하다 희석하다
+정의	Noun	情誼	friendship; bond	깊다 느끼다 이끌리다
+정의	Noun	正義	justice	실현하다
+정자	Noun	亭子	pavilion	세우다 오르다 짓다
+정자	Noun	精子	sperm	기증하다 채취하다
+정적	Noun	政敵	political opponent; political enemy	만나다 많다 상대하다 싸우다 이기다 제거하다
+정적	Noun	靜寂	silence	감돌다 깨뜨리다 잠기다 흐르다
+정직	Noun	停職	suspension from duty	당하다
+정찰	Noun	偵察	scout; spying on	끝내다 나가다 마치다 이용하다 피하다
+정찰	Noun	正札	fixed price	지키다
+정체	Noun	停滯	rut; being stalled	계속되다 보이다 이루다 지속하다 풀리다
+정체	Noun	正體	identity	감추다 궁금하다 나다 드러나다 모르다 밝히다 쓰다 연습하다 확인하다
+정회	Noun	停會	adjournment	거듭하다 선언하다 선포하다 요청하다
+정회	Noun	情懷	affection	나누다 남다르다 더듬다 일다 풀다
+제기	Noun		jegi	놀다 닿다 떨어뜨리다 만들다 차다
+제도	Noun	製圖	drawing	배우다
+제독	Noun	提督	admiral	임명되다 파견하다
+제독	Noun	除毒	detox	좋다
+제명	Noun		full share of years in life	다하다 살다 죽다 채우다
+제명	Noun	除名	disownment; expulsion	결정하다 당하다 시키다
+제수	Noun	弟嫂	sister-in-law	만나다 생기다 친하다
+제수	Noun	祭需	jesu	구입하다 마련되다 마련하다 사다 쓰다 올리다 장만하다 준비하다 차리다
+제수	Noun	除數	divisor	나누다
+제재	Noun	題材	material	선택하다 채택하다
+제지	Noun	制止	stoppage	당하다 불응하다 않다
+조	Noun	調	key; tonality	낮추다 높이다 다르다 바꾸다 틀리다
+조각	Noun		carving	공부하다 능하다 만들다 빚다 잘하다 전공하다
+조기	Noun		croaker	굽다 사다 손질하다 잡다
+조기	Noun	弔旗	flag flown at half-mast; mourning flag	게양하다 내리다 달다 펄럭이다
+조력	Noun	助力	help; support	구하다 받다 부탁하다 얻다 필요하다
+조력	Noun	潮力	tidal power	모으다 발생하다 이용하다 측정하다 활용하다
+조례	Noun	朝禮	day-start meeting	끝나다 마치다 시작되다 시작하다
+조례	Noun	條例	ordinance	개정하다 시행되다 제정하다 통과하다
+조류	Noun	潮流	tide	급하다 막다 빠르다 살피다 세다
+조류	Noun	藻類	alga	늘다 먹다 퍼지다
+조리	Noun	條理	reason; logic	맞다 정연하다
+조리	Noun	笊籬	jori	거르다 건지다 일다
+조문	Noun	弔文	eulogy	낭독하다 쓰다 읽다 작성하다
+조사	Noun		eulogy	낭독하다 쓰다 읽다 짓다
+조사	Noun	助詞	postpositional particle; postpositional marker	붙다 생략되다
+조소	Noun	嘲笑	ridicule; derision	받다 퍼붓다
+조수	Noun	助手	assistant	동행하다 두다 일하다
+조작하다	Verb		to forge; to manipulate	걸리다 나다
+조장	Noun	組長	leader	맡다 뽑다 선출하다
+조정	Noun	調停	mediation	거치다 나서다 이어지다
+조화	Noun	弔花	mourning flower	바치다 보내다 시들다
+조화	Noun	造化	workings; harmony	놀라다 들다 분명하다 붙다
+조화	Noun	造花	artificial flower	꾸미다 장식하다
+조회	Noun	朝會	morning meeting	길어지다 나가다 마치다 모이다 참석하다
+존속	Noun	存續	continuation; survival	가능하다 담보하다 보장하다 어렵다
+존속	Noun	尊屬	relative; ancestor	잇다 주다
+종	Noun		slave; servant	거느리다 따르다 부리다 살다 시키다 쓰다
+종	Noun	種	species; variety	개량하다 고르다 구하다 나누다 다르다 다양하다 분리하다 뿌리다 퍼뜨리다 퍼지다
+종	Noun	鐘	bell	두드리다 매달다 울리다 치다
+종가	Noun	宗家	head family	모이다 잇다
+종가	Noun	終價	closing price	낮다 떨어지다 오르다
+종단	Noun	宗團	faith; religion; denomination	들다
+종단	Noun	縱斷	cutting through; passing through	강행하다 분석하다
+종적	Noun		trace; whereabouts	감추다 기리다 모르다 묘연하다 밟다 사라지다 찾다
+종적	Noun	縱的	being vertical	분류하다 통합하다
+종전	Noun	終戰	the end of war	가깝다 공포하다 다가오다 맞다 선언하다
+주간	Noun	主幹	being chief; chief publisher; editor-in-chief	맡다 취임하다
+주간	Noun	晝間	day	일하다
+주간	Noun	週刊	being weekly	나오다 발행하다 방영되다 펴내다
+주관	Noun	主管	hosting	맡다
+주관	Noun	主觀	subjectivity; independence of thought	뚜렷하다 세우다 약하다 치우치다
+주류	Noun	主流	main stream; mainstream	따라가다 따르다 벗어나다 비켜나다 속하다 이루다 형성하다 흘러나오다
+주류	Noun	酒類	liquors	구입하다 들이다 취급하다 판매하다
+주석	Noun	主席	main seat	노리다 만나다 방문하다 선출하다 앉다 일어나다 제안하다 지내다 차지하다 탐내다
+주석	Noun	註釋	annotation; note	남기다 달다 붙이다 상세하다 쓰다
+주식	Noun	主食	staple	먹다 삼다 생산하다
+주연	Noun	酒宴	party with drinks	가지다 벌이다 부르다 열다 유쾌하다
+주의	Noun	主義	belief; attitude	강조하다 고집하다 내세우다 따르다 믿다 주장하다 지지하다 지키다
+주장	Noun	主將	chief general	나서다 달아나다 따르다 맡다 물러나다 설득하다 앞서다 지키다 활약하다
+주재	Noun	主宰	presiding	나서다 뽑다 선정되다 열리다 회의하다
+주재	Noun	駐在	stay	거부하다 길어지다
+주종	Noun	主宗	being main	발달하다 삼다 이루다 차지하다
+주종	Noun	主從	being subservient	만들다 팔다
+주지	Noun	住持	chief monk	공경하다 맡다
+주지	Noun	周知	instilling; being established	시키다
+죽	Noun		ten	채우다
+중	Noun	中	medium; intermediate	가다 넘다 사다 올라가다 찾다
+중대	Noun	中隊	company	맡다 편성하다
+중도	Noun	中道	being centrist	걷다 떠나다 만나다 바꾸다 선언하다 선택하다 싸우다 헤어지다
+중량급	Noun	重量級	heavy weight class	겨루다 영입하다 출전하다
+중복	Noun	中伏	jungbok	다가오다 먹다 지나다
+중상	Noun	中上	being upper-intermediate	올라가다 올리다
+중상	Noun	中傷	slander	경계하다 밝혀지다
+중성	Noun	中聲	middle vowel letter	넣다 발음하다
+중지	Noun	中指	middle finger	가리키다 구부리다 부러지다 세우다 펴다
+중축	Noun	中軸	central axis	가늠하다 굽다 단결하다 이루다
+중축	Noun	重築	rebuilding	거부하다
+중형	Noun	重刑	heavy punishment	내려지다 내리다 받다 처하다
+쥐	Noun		cramp	나다 오르다 일다 풀리다
+증세	Noun	增稅	tax increase	결정하다 반대하다
+증후	Noun	證候	sign; trace	예견하다
+지면	Noun	地面	ground	고르다 내달리다 덮다 떨어지다
+지명	Noun	指名	nomination; designation	당하다 받다 수락하다 의하다
+지문	Noun	地文	text	길다 많다 선택하다 싣다 짧다 출제되다 표시하다 확인하다
+지문	Noun	指紋	fingerprint	남다 닦다 지우다 찍다 채취하다
+지사	Noun	志士	patriot	기리다 희생하다
+지상	Noun	紙上	paper	발표되다 보도되다 소개되다 싣다
+지성	Noun	至誠	devotion; dedication	감동하다 기도하다 돌보다 빌다 어리다
+지연	Noun	地緣	regionalism	고려하다 따지다 맺어지다 얽히다 이용하다 중시하다
+지원	Noun	志願	application	결심하다 제한되다
+지원	Noun	支援	support; aid	거절하다 기대하다 끊기다
+지장	Noun	指章	fingerprint stamping	찍다
+지적	Noun	知的	intelligence	보이다 우수하다
+지점	Noun	支店	branch store	근무하다 내다 운영하다
+지주	Noun	支柱	pillar; support	대다 받치다 버티다 생각하다
+지표	Noun	地表	ground surface	달구다 덮다 뚫다
+지향	Noun	指向	direction	잃다 정하다
+직선	Noun	直選	direct election	뽑다 선출하다
+진	Noun	津	resin; sap	긁어내다 끼다 나오다 막히다 모으다 묻히다 바르다 채취하다 청소하다 흐르다
+진	Noun	陣	outpost; camp	구축하다 도착하다 살피다 설치하다 습격하다 치다
+진국	Noun		genuine person	대하다 만나다
+진국	Noun		rich broth	끓이다 마시다 만들다
+진도	Noun	進度	progress	늦다 늦추다 맞추다 빠르다
+진도	Noun	震度	seismic intensity	관측하다 기록하다 약하다
+진동	Noun		armhole	넓다 좁다
+진미	Noun	珍味	superb flavor; food with a great taste	여기다
+진미	Noun	眞味	true flavor	느끼다 즐기다
+진상	Noun	進上	offering to the king	명하다 받다 올리다
+진정	Noun	眞情	truth; sincerity	궁금하다 권하다 말하다 모르다 바라다 섭섭하다 숨기다 원하다 찾다 축하하다
+진지	Noun	陣地	fort; outpost; camp	만들다 설치하다 지키다
+진화	Noun	鎭火	fire extinguishment	나서다
+질시	Noun	嫉視	jealousy; envy	당하다 심하다
+징	Noun		cleat	닳다 박다 부딪히다
+징	Noun		jing	등장하다 울리다 치다
+짝	Adverb		stickily	달라붙다 당기다 맞다 부착되다 부착하다 붙다 붙이다
+짝	Adverb		widely	돌다 번지다 소문나다 알려지다 퍼지다
+짝	Adverb		with a smack	가르다 갈라지다 다시다 벌리다 벌어지다 열리다 쪼개다 차다
+짝짝	Adverb		clap clap	두드리다 때리다 박수하다 치다
+짝짝	Adverb		haphazardly	가르다 걷다 그리다 긋다 끌다 끌리다 뛰다 부수다 쓰다 적다 찢다 찢어발기다 찢어지다
+짝짝	Adverb		stickily	감다 달라붙다 당기다 들러붙다 맞다 붙다 붙이다 씹다
+쨍	Adverb		glaringly; blazingly	내리쬐다 뜨다 비치다
+쨍	Adverb		with a clang	갈라지다 내다 부딪치다 울리다
+쩍쩍	Adverb		stickily	다가붙다 달라붙다 당기다 들러붙다 맞다 붙다
+쩍쩍	Adverb		with smacking sounds	갈라지다 다시다 벌리다 벌어지다 쪼개지다 차다
+쪽	Noun		chignon	뜨다 짓다 찌다 틀다
+쪽	Noun		page	나누다 매기다
+쪽	Noun		slice; piece	내다
+찍	Adverb		forcefully; with a squirt	갈기다 미끄러지다 싸다 쏘다 풀다
+찍	Adverb		swiftly; energetically	긋다 찢다 찢어지다
+찍찍	Adverb		haphazardly	갈겨쓰다 긋다 끌다 찢다
+찔끔	Adverb		flinchingly	기어들다 긴장하다 놀라다 물러서다 움츠리다
+찔끔	Adverb		in a dribbling way	나오다 내리다 받다 쏟다 쓰다 얻다 주다 흐르다 흘러나오다 흘리다
+차	Noun	茶	tea	끓다 끓이다 나누다 나르다 내오다 대접하다 들다 따르다 마시다 식다
+차	Noun	車	car; automobile; vehicle	가다 급정거하다 끌다 내리다 넣다 다니다 대기시키다 떼다 몰다 받다 빼다 오르다 잡다 잡히다 죽다 타다
+차관	Noun	借款	loan	끌어오다 도입하다 들여오다 제공하다
+차도	Noun		improvement	보이다
+차선	Noun	次善	second best option	고르다
+차장	Noun	車掌	conductor	나서다 받다 확인하다
+착	Adverb		calmly	가라앉다 가라앉히다 걸터앉다 깔다 내리깔다 늘어뜨리다 늘어지다 앉다 처지다 휘다
+착	Adverb		quickly without hesitation	꺼내다 내놓다 돌아앉다 뿌리치다 엎드리다
+착	Adverb		stickily	감기다 달라붙다 붙다
+착상	Noun	着床	implantation	시키다 실패하다
+착상	Noun	着想	having an idea	근거하다 기록하다 기발하다 떠올리다 얻다 의존하다
+착착	Adverb		stickily	감기다 달라붙다 붙다
+착착	Adverb	着着	quickly without hesitation	나서다 대답하다 맞다 맞추다 실행하다 이루다 준비되다 준비하다 진행되다
+찬기	Noun		chilly air; cold air	가시다 내뿜다 느껴지다 느끼다 돌다 들다 서리다 스며들다 없어지다 올라오다
+찬기	Noun	饌器	chan-gi	내다 닦다 담다 마련하다 사다
+찬찬히	Adverb		in a composed and orderly way	검토하다 뜯어보다 살피다 읽다
+찬찬히	Adverb		slowly; unhurriedly	걷다 내려오다 말하다 먹다
+참	Noun		break; rest; recess	가져오다 기다리다 나오다 내오다 먹다
+참	Noun		truth	실천하다 알다 추구하다
+창	Noun		sole	갈다 깔다 나다 낡다 닳다 덧대다 떨어지다 바꾸다 빼다
+창	Noun	唱	chang	공연하다 배우다 부르다 잘하다
+창	Noun	槍	spear; javelin	날아가다 던지다 들다 젖히다 쥐다 찌르다
+창가	Noun	唱歌	changga	배우다 부르다 흘러나오다
+채	Noun		chae	갈기다 두드리다 들다 때리다 맞다 부러지다 잡다 찾다 휘두르다
+채	Noun		julienne; allumette	썰다
+처자	Noun	妻子	wife and children	두다 부양하다 아끼다 잃다
+처형	Noun	妻兄	sister-in-law	만나다
+처형	Noun	處刑	execution	기다리다 당하다 집행하다
+척	Adverb		casually	걸치다 늘어뜨리다 늘어지다 들어서다 들어오다 멈추다 뻗다
+척	Adverb		quickly without hesitation	꺼내다 나서다 내놓다 받아넘기다 보다 뽑다
+척	Adverb		stickily; adhesively	달라붙다 맞다 붙다 붙이다
+척척	Adverb		stickily; adhesively	달라붙다 들러붙다 들어맞다 붙다 알아맞히다
+천기	Noun	天機	secret of heaven	거스르다 누설되다 누설하다
+천기	Noun	天氣	The energy in the sky.	보다 살피다 악화되다 않다
+천명	Noun	天命	life span	거역하다 기다리다 누리다 다하다 따르다 받다 알다 연장하다 찾다
+천재	Noun	天災	natural disaster	겪다 발생하다 입다 피하다
+철	Noun		discretion	나다 들다 모르다
+철	Noun		season	가리다 놓치다 늦다 따르다 만나다 바뀌다 이르다 지나다
+철	Noun	鐵	iron; steel	녹슬다 녹이다 만들다 생산하다
+철퇴	Noun	撤退	retreat; withdrawal	늦추다 시키다 요구하다
+철퇴	Noun	鐵槌	iron club	가격하다 공격하다 때리다 맞다 죽다 죽이다 피하다 휘두르다
+첫눈	Noun		first impression; first sight	느끼다 반하다 보다 알아보다 알아채다
+첫눈	Noun		first snow	떨어지다 맞다 쌓이다 오다
+청사	Noun	廳舍	government office building	들어가다 떠나다 열리다 짓다 향하다
+청사	Noun	靑史	history	기록되다 남다 빛나다 새겨지다
+청산	Noun	淸算	settlement	가로막다 강요하다 서두르다 약속하다 외치다 주장하다 필요하다 합의하다
+청산	Noun	靑山	green mountain	가꾸다 보다 보호하다 살다 오르다
+청소부	Noun	淸掃夫	garbage man; sanitary worker; street cleaner	고용하다 시키다 쓸다
+청소부	Noun	淸掃婦	female cleaner; cleaning woman	두다 치우다
+청자	Noun		cheongja	만들다 발견되다 빚다 소장하다 제작하다
+체	Noun		sieve; sifter	거르다 걸다 메다 밭다 치다
+체	Noun	體	style; font	고르다 곱다 다르다 다부지다 단정하다 보다 살피다 아담하다 알맞다 엉성하다 예쁘다 크다
+체모	Noun	體毛	body hair	굵어지다 깎다 많다 자라다 자르다 적다 제거하다
+체모	Noun	體貌	face; honor	갖추다 깎이다 깔끔하다 나타나다 단정하다 마련하다 만들어지다 벗어나다 빠지다 서다 잃다 준비하다 차리다 훌륭하다
+초	Noun	醋	vinegar	넣다 담그다 따르다 절이다 치다
+초경	Noun	初更	first watch of the night	만나다 알리다
+초경	Noun	初經	menarche; first menstrual period	늦다 맞다 시작하다
+초록	Noun	抄錄	abstract; excerpt	내다 쓰다 읽다 작성하다 제출하다
+초상	Noun	肖像	portrait	그리다 보다 제작하다 찍다
+초야	Noun	初夜	the first night	맞다 보내다 지내다 치르다
+초야	Noun	草野	remote village	묻히다 살다 숨다 쫓기다
+초유	Noun	初乳	colostrum	나오다 담다 먹이다 보관하다 주다
+초장	Noun	初場	early market	가다 고려하다 들르다 막히다 맞추다 보이다 붐비다 잡히다 질리다 팔리다 해결하다
+초장	Noun	醋醬	vinegared soy sauce	가져오다 곁들다 담다 만들다 묻히다 부족하다 부탁하다 찍다 필요하다
+초특급	Noun	超特急	being very speedy	도착하다 예매하다 외우다 이용하다 출발하다 타다 풀다 해결하다 해내다
+초특급	Noun	超特級	supergrade; top class	구매하다 선물하다 좋아하다 주문하다 취급하다
+초판	Noun		first round; opening of a game	깨지다 밀리다 압도적이다 어렵다 우세하다 이기다
+초판	Noun	初版	first edition; first book	간행되다 구하다 나오다 발행하다 수정하다
+초혼	Noun	初婚	first marriage	맞다 실패하다 열리다
+초혼	Noun	招魂	invocation of the spirits of the dead	끝나다 들리다 멈추다
+촉	Noun		stem	가르다 나다 돋다 생기다 올라오다
+촉	Noun	鏃	point; tip; nib	갈다 찔리다
+촉각	Noun	觸角	antenna; feelers	감지하다 걸리다 날카롭다 무뎌지다 믿다 움직이다 움츠리다 정확하다
+촉수	Noun	燭數	candela; cd	낮다 높다 높이다 바꾸다
+촉수	Noun	觸手	tentacle	감지하다 걸리다 공격당하다 공격하다 나오다 늘어지다 발휘되다 뻗다 세우다 숨기다 움직이다 이용하다 펴다
+촌부	Noun	村夫	country man	살다
+총기	Noun	聰氣	brightness; intelligence	좋다
+총기	Noun	銃器	small arms; firearms	다루다 위협하다
+총론	Noun	總論	general theory	펴다
+총총	Adverb		brightly; starrily	빛나다
+총총	Adverb		quickly; hurriedly	걷다
+총총	Adverb	悤悤	hurriedly; hastily	가다 걸어가다 돌아가다 사라지다
+추상화	Noun	抽象化	abstraction	거치다
+추상화	Noun	抽象畫	abstract painting	감상하다 그리다 전시되다
+축	Noun	祝	written prayer	낭독하다 쓰다 외우다 읽다
+축	Noun	軸	axis	돌리다 빠지다 삼다 생각하다 잡다
+축도	Noun	祝禱	benediction	드리다 받다
+축도	Noun	縮圖	reduced drawing	그리다 살피다 여기다 제도하다
+축사	Noun	畜舍	cattle shed; pigpen; stable	손질하다 신축하다 짓다
+축사	Noun	祝辭	congratulatory message	낭송되다 맡다 시작되다 쓰다 이어지다 읽다
+축전	Noun	祝典	festival; celebration	열리다 참석하다
+축전	Noun	祝電	congratulatory telegram; congratulatory message	띄우다 만들다 보내다 치다
+춘화	Noun	春畫	obscene picture; pornography	그리다 남기다 보다 전시되다
+춘화	Noun	春花	spring flower	만개하다 만발하다 피다 피우다
+출가	Noun	出嫁	getting married	준비하다
+출가	Noun	出家	leaving home	결심하다 선택하다 작심하다 지연되다
+출연	Noun	出捐	donation; contribution	결정하다 받다 요청하다 지연되다
+충실	Noun	充實	being substantial; being full; being solid	꾀하다 바라다
+충실	Noun	忠實	faithfulness; devotion; sincerity	복종하다
+충실히	Adverb		substantially; fully; solidly	기록하다 대답하다 먹이다 쓰다 양육하다 자라다 크다 키우다 표현하다
+충전	Noun	充塡	filling in; filling up	부탁하다 지시하다
+충정	Noun	忠情	loyalty; allegiance; fidelity	권고하다 나오다 비롯되다 헤아리다
+충정	Noun	衷情	one’s true heart	받아들이다 일하다 조언하다 충고하다
+취기	Noun	臭氣	stink; odor	나오다 내뿜다 맡다 없애다 올라오다
+취기	Noun	醉氣	tipsiness; intoxication	깨다 달아오르다 오르다 젖다
+취사	Noun	取捨	adoption or rejection	선택하다
+치부	Noun	恥部	one's dirty linen; weak point	감추다 노출되다 드러나다 보이다 보호하다 파헤치다 폭로하다
+치부	Noun	致富	making money; becoming rich	선망하다 어렵다
+치사	Noun		praise; compliment	드리다 받다 올리다 읽다 정성스럽다
+치사	Noun	致死	causing death	증명하다
+치수	Noun	治水	water control	연구하다 잘되다
+치하	Noun	治下	being under the rule of	벗어나다
+치하	Noun	致賀	praise; appreciation; compliment	드리다 받다 보내다
+침식	Noun	侵蝕	weakening; reduction	당하다 막다 시작되다 심각하다 주도하다
+침식	Noun	寢食	meals and lodging	같이하다 미루다 잃다 제공하다
+침식	Noun	浸蝕	erosion	받다 발생하다 진행되다
+칼집	Noun		cut mark on food	내다
+칼집	Noun		sheath	꽂다 넣다 보관하다
+컥컥	Adverb		in a choking sound	내다 내뱉다
+컥컥	Adverb		with a gasp	막히다
+코트	Noun		court	나서다
+코트	Noun		overcoat; coat	걸치다 사다 입다
+타율	Noun	他律	heteronomy; being other-directed	결정되다 움직이다 해결되다
+타율	Noun	打率	batting average	계산하다 뛰어나다
+타이	Noun		necktie	기록하다 만들다 매다 사다 이루다 풀다
+타이어	Noun		Thai	공부하다 모르다 배우다 번역하다 알다 인사하다
+타이어	Noun		tire	갈다
+타자	Noun	打字	typewriting	느리다 빠르다 치다
+타자	Noun	打者	batter	들어서다
+탄성	Noun	彈性	elasticity	지니다
+탈	Noun		mask	뒤집어쓰다 만들다 벗겨지다 벗다 쓰다
+탈	Noun	頉	accident	나다 생기다 잡다 잡히다
+탈취	Noun	奪取	capture; snatch; seizure	가담하다 노리다 막다 방지하다 유의하다
+탕	Noun	湯	public bath	가다 개장하다 나오다 다녀오다 들어가다 비우다 채우다 청소하다
+탕	Noun	湯	tang	끓이다 뜨다 먹다 식다 올리다 준비하다
+태반	Noun	太半	greater part; majority	늦다 모르다
+태반	Noun	胎盤	placenta	형성하다
+택일	Noun	擇一	selecting one; choosing one	정하다 통하다
+턱	Noun		raised spot; sill; elevated place	걸리다 지다
+턱	Noun		treat; entertainment	내다 쓰다
+토	Noun		suffix	가르치다 고치다 달다 만들다 배우다 붙이다 사용되다 사용하다 읽다 적다
+토성	Noun	土城	wall of earth; mud wall	만들다 무너지다 발견되다 복원되다 부수다 쌓다
+토성	Noun	土星	Saturn	관찰하다 발견하다 보이다
+톱	Noun		saw	사용하다 쓰다 자르다 켜다
+톱	Noun		top; the first; the best	달리다 대서특필하다 들어가다 보도하다 선정되다 실리다 오르다 정하다 차지하다 합격하다
+통	Noun		body	들다 실하다 앉다
+통	Noun		width of a sleeve; width of leg	굵다 넓다 넓히다 대단하다 두껍다 시원하다 얇다 작다 재다 좁다 줄이다 크다
+통	Noun	統	tong	나누다 살다 통합되다 해당되다
+통통	Adverb		fatly; corpulently	부풀다 불다 붓다 오르다 찌다
+통통	Adverb		with a thump	구르다 굴러가다 내다 두드리다 떨어지다 쏟아지다 치다 튀다 튕기다
+통화량	Noun	通話量	telephone traffic	급증하다 몰리다
+통화량	Noun	通貨量	amount of currency	많아지다 조절하다 팽창하다
+투구	Noun		helmet; headpiece	벗다 쓰다
+투구	Noun	投球	throwing a ball; pitching; thrown ball	잡다
+투기	Noun	妬忌	jealousy	많다 받다 부리다
+퉁퉁	Adverb		with a thump	대다 돌다 돌아가다 두드리다 두들기다 드리블하다 떨어지다 쏘다 올리다 차다 치다 튀기다 튀다
+특급	Noun	特急	special express	가다 이용하다 타다
+특급	Noun	特級	special class; special rank; special grade	속하다
+특기	Noun	特記	special comment	남기다 다루다
+특사	Noun	特使	envoy; special envoy	교환하다 방문하다 파견하다
+특사	Noun	特赦	special amnesty; special pardon	방면되다 빠지다 석방되다 제외되다
+특수	Noun	特需	special demand	겨냥하다 생기다 이루다
+특진	Noun	特診	special treatment; special care	요청하다
+티	Noun		T-shirt	갈아입다 사다 입다 팔다
+티	Noun		dirt	들어가다 떼다 묻다 보다 붙다 찾다
+티	Noun		tea	마시다 만들다 식다 즐기다
+파	Noun		fa	치다
+파	Noun	派	faction; party	갈리다 나뉘다 다르다 이루다
+파랑	Noun	波浪	ripple; wave	일다 일으키다 잔잔하다
+파장	Noun	罷場	close of marketplace; end of contest	가깝다 나다 내몰다 앞두다 이르다 접어들다 준비하다
+판	Noun		occasion; scene	깨다 끼어들다 망치다 벌어지다 벌이다
+판	Noun	板	board	걸다 깔다 내다 놓다 닦다 덮다 듣다 바꾸다 발매되다 사다 제작하다 짜다
+판	Noun	版	block	고정하다 누르다 사용하다 선택하다 설정하다 준비하다
+팡팡	Adverb		boom; pop	두드리다 뚫다 차다 터뜨리다 터지다 튀다
+팡팡	Adverb		lazily	굶다 놀다
+팡팡	Adverb		with a gush	쓰다
+패	Noun	敗	failure; loss; defeat	기록하다 맛보다
+패	Noun	牌	group; party	가르다 갈라놓다 나누다 짓다
+패	Noun	牌	tag; label	나쁘다 달다 돌리다 받다 붙다 붙이다 읽다
+패	Noun	霸	wit; trick	가지다 내놓다 보이다
+팬	Noun		pan	굽다 달구다 데우다 볶다 사용하다 지지다 크다
+퍽	Adverb		out loud	갈라지다 거꾸러지다 고꾸라지다 나다 넘어지다 들어가다 때리다 박히다 밟다 불붙다 불타다 빠지다 쓰러지다 주저앉다 차다 치다 타다 타오르다 터지다 트이다 폭발하다
+펑펑	Adverb		boom; pop	관통하다 두드리다 때리다 뚫다 뚫리다 무너지다 쏘다 치다 타격하다 터지다 터트리다 튀기다 튀다 파이다 폭발하다
+펑펑	Adverb		with a gush	나오다 낭비되다 낭비하다 내리다 늘어놓다 말하다 뿌리다 소비하다 솟다 쏟다 쏟아지다 쓰다 오다 이야기하다 지껄이다 큰소리치다 헤프다 흘리다 흩뿌리다
+편	Noun	便	party; side	가르다 갈리다
+평상	Noun		flat bench; wooden bedstead	걸터앉다 내다 놓다 눕다 만들다 앉다
+평상	Noun	平常	ordinary times	다르다 돌아오다 사용하다 입다
+평안	Noun	平安	being peaceful; not being ill	꿈꾸다 노래하다 맛보다 얻다 잃다
+평정	Noun	平定	suppression; repression	이루다 힘쓰다
+평정	Noun	平靜	composure; peace of mind	되찾다 잃다 찾다 찾아오다
+폐	Noun	弊	trouble	극복하다 끼치다 낳다 덜다 막다 만들다 많다 면하다 방지하다 생기다 없애다 저지르다 지적하다
+폐	Noun	肺	lungs	나쁘다 들어오다 보호하다 손상시키다 수술하다 좋다
+포수	Noun	捕手	catcher	뛰다 활약하다
+포수	Noun	砲手	hunter	공격하다 명령하다 사냥하다 지시하다 지휘하다
+포화	Noun	砲火	gunfire	겨누다 동원하다 멎다 번지다 번쩍이다 뿜다 시작되다 일어나다 준비하다 집중되다 휩싸이다
+포화	Noun	飽和	saturation	도달하다 이르다
+폭발	Noun	爆發	explosion; blast	일어나다 일으키다
+폭주	Noun	暴注	downpour; raining hard	내리붓다 쏟아지다 예상되다
+폭주	Noun	暴走	reckless driving; speeding	일어나다 즐기다 참여하다
+표시	Noun	表示	expression; statement	나다 내다
+표지	Noun	標識	mark; sign	보다 지나치다
+풀	Noun		grass; herb; weed	나다 돋다 뜯다 무성하다 베다
+풀	Noun		pool	놀다 딸리다 수영하다 치다 헤엄치다
+풀	Noun		spirit; heart	꺾이다 빠지다 죽다
+풀	Noun		starch; adhesive	마르다 먹이다 바르다 붙이다 쑤다
+품	Noun		efforts; resources; labor	들다 들이다 받다 사다 정하다 팔다
+품성	Noun	品性	dignity and character	갖추다 도야하다 지니다
+품성	Noun	稟性	nature; disposition	좋다 훌륭하다
+풍속	Noun	風速	wind velocity	느리다 빠르다 재다 측정하다
+프로	Noun		program; show; list of programs	짜다 편성하다
+피지	Noun	皮脂	sebum	나오다 분비되다
+피폭	Noun		exposure to radiation	의심되다
+핑	Adverb		swish; whoosh	나다 스치다 지나가다
+하계	Noun	下界	mundane world; earthly world; this world	가다 내려가다 내려오다 만나다 보이다 살다 자라다 흔하다
+하등	Noun	下等	lowest; poor; worst	고르다
+하사	Noun	下士	staff sergeant	달다 임명하다 지원하다 진급하다
+하사	Noun	下賜	bestowal; grant; award	받다
+하수	Noun		being inferior; being poor	다름없다 대하다 보다 여기다
+하수	Noun	下水	sewage	배출하다 보수하다 처리하다 터지다 흐르다
+학력	Noun	學力	academic ability; academic achievement	쌓다 저하되다 평가하다
+한	Noun	恨	han	많다 서리다 풀다 품다
+한	Noun	限	limit; end; bound	모르다
+한길	Noun		main road; main street	나가다 나서다 나오다 들어서다
+한길	Noun		one way; single way; same way	걷다 고집하다 매진하다 몰두하다 힘쓰다
+한데	Noun		cold place; open; open air	나가다 앉다 자다 쫓겨나다
+한류	Noun	寒流	cold current	내려오다 발생하다 이용하다 흐르다
+한류	Noun	韓流	Korean wave	이끌다
+한방	Noun		same room	널다 모이다 묵다 살다 쓰다 어지르다 자다 지내다 차다
+한숨	Noun		a while; wink; breather	붙이다 자다
+한시	Noun		same time	끝나다 못하다 시작되다 않다 일어나다 태어나다 함께하다
+한시	Noun	漢詩	Chinese poem; Chinese poetry	쓰다 외다 읊다 읽다 짓다
+한역	Noun	漢譯	translation into Chinese	이루어지다
+한잠	Noun		sound sleep; deep sleep	이루다
+한지	Noun	寒地	cold region; cold place	가다 살다 생활하다
+한지	Noun	韓紙	hanji	만들다 바르다 쓰다
+항변	Noun	抗卞	protest; complaint	나오다 대항하다 듣다 맞서다
+항변	Noun	抗辯	counterargument; rebuttal	일관하다
+해독	Noun	害毒	damage; harm	가져오다 끼치다 많다 적다
+해독	Noun	解毒	detoxification	필요하다
+해독	Noun	解讀	comprehension; interpretation	불가능하다 쉽다 어렵다
+해로	Noun	偕老	married couple growing old together	다짐하다 빌다 약속하다
+해로	Noun	海路	sea route; seaway; waterway	돌아오다 이용하다 차단하다 찾다
+해산	Noun	解散	dispersal; breakup	명하다 시키다 요구하다
+해산	Noun	解産	delivery; childbirth	임박하다
+해체	Noun		haeche	배우다 사용하다 쓰다
+행	Noun	幸	luck; fortune	모르다 생각하다 여기다
+향수	Noun	鄕愁	homesickness; nostalgia	달래다 불러일으키다 일깨웠다 잠기다 젖다
+허물	Noun		fault; mistake; error	나무라다 덮다 들추어내다 많다 보이다 용서하다 잡히다
+허물	Noun		skin	까지다 나타나다 벗어지다 일어나다
+현상	Noun	懸賞	reward; bounty; prize	걸다 붙다 응모하다
+현상	Noun	現狀	status quo; current state	극복하다 나타나다 비판하다 설명하다 유지하다 일어나다
+협의	Noun	狹義	narrow sense	간주하다 규정하다 보다 정의하다 해석하다
+협조	Noun	協調	cooperation; collaboration; coordination	도모하다 모색하다 생기다 이루어지다
+형식	Noun	型式	type	변경되다 승인하다
+호	Noun	號	byname; pen name	나다 따다 부르다 붙이다 삼다 쓰다 짓다
+호구	Noun		keeping the wolf from the door; eking out	마련하다 면하다 어렵다 유지하다 잇다
+호구	Noun	戶口	number of households; number of household members	조사하다 증가하다 파악하다
+호구	Noun	虎口	danger; crisis	들어가다 벗어나다 보다 빠져나오다 삼다 생각하다 여기다 잡다 처하다 풀려나다
+호기	Noun	好機	golden opportunity; good chance	노리다 놓치다 맞다 삼다 오다 잡다
+호기	Noun	豪氣	gallantry; intrepidity	넘치다 높다 도전하다 떨치다 보이다 부리다 차다
+호남	Noun	好男	attractive-looking man; handsome guy	만나다
+호남	Noun	湖南	Honam	찾다
+호주	Noun	戶主	head of a household	물려주다 상속되다
+호호	Adverb		teehee	웃다
+혼수	Noun	婚需	marriage articles	모으다 쓰다 아끼다 오다 장만하다 준비하다
+혼수	Noun	昏睡	deep sleep; sound sleep; sopor	계속되다 깨다 깨어나다 돌아오다 들어가다 벗어나다 빠지다
+혼전	Noun	混戰	fierce battle; close match; melee	거듭하다 계속하다 돌입하다 들어가다 예고하다 이어지다 일어나다
+홈	Noun		groove; indentation; cut	만들다 생기다 파다 패다
+홈	Noun		home; home plate	들어오다 밟다 지키다 출발하다 통과하다
+화기	Noun	和氣	warm temperature	나타내다 넘치다 돌다 띠다 보이다 올라가다 유지하다 지속되다
+화기	Noun	火氣	heat of fire	가시다 나다 나오다 내다 녹이다 누그러뜨리다 느끼다 번지다 생기다 세다 없애다 없어지다 오르다 제거하다 화끈화끈하다
+화단	Noun	畫壇	art world; art circle; art community	등단하다 속하다 알려지다 이끌다
+화단	Noun	花壇	flower bed	가꾸다 들어가다 만들다 심다 주다
+화병	Noun	火病	anger disorder	나다 들다 몸져눕다 생기다 치료하다
+화병	Noun	花甁	vase	깨다 꽂다 떨어뜨리다
+화보	Noun	畫報	poster; art print; collection of pictures; book of photos	사다 싣다 제작하다 촬영하다
+화보	Noun	畫譜	art book; book of paintings	간행되다 나오다 만들다 발간하다 보다 실리다 인쇄하다 조사하다 찾다
+화상	Noun	畫像	picture; portrait	걸다 걸리다 보다 선명하다 쳐다보다 흐리다
+화성	Noun	火星	Mars	관측하다 탐사하다
+화장	Noun	火葬	cremation	결정하다 들어가다 마치다
+화합	Noun	化合	combination	일어나다
+환성	Noun	歡聲	cheer; shout for joy	우렁차다
+황	Noun	黃	amber; brownish yellow; being yellowish	꾸미다 더하다 디자인하다 띠다 변색하다 변하다 색칠하다 칠하다
+회장	Noun	會場	hall; venue	가다 도착하다 둘러보다 들어가다 모이다 예약하다 의논하다
+회화	Noun	繪畫	painting	그리다
+후기	Noun	後記	epilogue; postscript	기록하다 붙이다 쓰다 읽다
+후대	Noun	厚待	hospitable treatment; hospitability	감사하다 못하다 받다
+후사	Noun	厚謝	reward; compensation; show of gratitude	기대하다 바라다 받다 주다
+후사	Noun	後事	aftermath; consequence	담당하다 도모하다 부탁하다 책임지다 처리하다
+후사	Noun	後嗣	descendent; heir; inheritor	남기다 낳다 보다
+후원	Noun	後園	back garden; backyard; back hill	가꾸다 구경하다 놀다 딸리다
+휘휘	Adverb		in a twirling manner	감기다 감다 내두르다 내젓다 두르다 비비다 섞다 젓다
+휘휘	Adverb		with a swish	돌아다니다 돌아보다 둘러보다 들려오다 들리다 몰아치다 보다 불다 불어오다 통하다 흔들리다
+흉조	Noun		bird of bad luck	날아오다 보다
+흉조	Noun	凶兆	bad sign; ominous sign	생각하다

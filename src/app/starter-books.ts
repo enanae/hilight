@@ -22,9 +22,9 @@ export interface StarterBook {
 
 /** The files in public/starters/; where each comes from is in SOURCES.md there. */
 export const STARTER_BOOKS: readonly StarterBook[] = [
-  { language: 'en', title: 'A Collection of Beatrix Potter Stories', author: 'Beatrix Potter', file: 'en.epub' },
+  { language: 'en', title: 'Stories from Global Storybooks', author: 'African Storybook', file: 'en.epub' },
   { language: 'es', title: 'Cuentos de Global Storybooks', author: 'African Storybook', file: 'es.epub' },
-  { language: 'fr', title: 'Contes et légendes', author: 'H. A. Guerber', file: 'fr.epub' },
+  { language: 'fr', title: 'Histoires de Global Storybooks', author: 'African Storybook', file: 'fr.epub' },
   { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub' },
   { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub' },
   { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub' },

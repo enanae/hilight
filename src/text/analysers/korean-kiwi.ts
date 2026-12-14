@@ -38,9 +38,10 @@
  *   (see rieulVerbs).
  */
 import { boundNounGloss } from './korean-bound-nouns';
+import { senseBeforeVerb } from './korean-collocations';
 import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { isEndingTag } from './korean-endings';
-import { usualSense } from './korean-usual-senses';
+import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
@@ -216,7 +217,14 @@ function boundNounGlosses(tokens: readonly Token[], bound: ReadonlyMap<Token, st
     if (noun !== undefined) {
       const afterVerb = before?.endings?.at(-1)?.endsWith('/ETM') === true;
       const gloss = boundNounGloss(noun, afterVerb);
+      // A counter the hand-made list does not have: the learners' dictionary's bound noun (한 달 "one month", not "moon").
+      const counter = gloss || afterVerb ? undefined : usualSense(noun, 'Bound');
       if (gloss) token.gloss = gloss;
+      else if (counter) {
+        token.gloss = counter.english;
+        if (counter.hanja) token.hanja = counter.hanja;
+        else delete token.hanja;
+      }
     }
     before = token;
   }
@@ -300,7 +308,7 @@ function wordsOf(run: readonly KiwiMorpheme[]): KiwiMorpheme[][] {
  * file). Text that no morpheme covers becomes non-word tokens.
  */
 export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?: KoreanNames): Token[] {
-  const morphemes = names ? names.wholeNames(text, pieces) : pieces;
+  const morphemes = durationSuffix(text, names ? names.wholeNames(text, pieces) : pieces);
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
   let position = 0;
@@ -350,8 +358,153 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   flushRun();
   gap(text.length);
   boundNounGlosses(tokens, bound);
+  rieulLookAlikes(tokens);
+  nativeNumbers(tokens);
+  countersAfterNumbers(tokens);
+  sensesBeforeVerbs(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
   return tokens;
+}
+
+/** Word classes a verb's dictionary form has. */
+const VERB_CLASSES = new Set(['Verb', 'Adjective']);
+
+/**
+ * A noun's sense picked by the verb after it, where the dictionary's examples tie that verb to one of the nouns spelled
+ * the same way (벌을 줄: 罰 "punishment", not "bee"; korean-collocations.ts). The verb may stand one word further on,
+ * past an adverb (벌을 크게 주다).
+ */
+function sensesBeforeVerbs(tokens: readonly Token[]): void {
+  const words = tokens.filter((token) => token.isWord);
+  words.forEach((noun, i) => {
+    if (noun.wordClass !== 'Noun' || !noun.lemma) return;
+    for (const verb of words.slice(i + 1, i + 3)) {
+      if (verb.wordClass === 'Noun' || !verb.lemma) return;
+      const sense = VERB_CLASSES.has(verb.wordClass ?? '') ? senseBeforeVerb(noun.lemma, noun.wordClass, verb.lemma) : undefined;
+      if (sense) {
+        setSense(noun, sense);
+        return;
+      }
+    }
+  });
+}
+
+function setSense(token: Token, sense: UsualSense): void {
+  token.gloss = sense.english;
+  if (sense.hanja) token.hanja = sense.hanja;
+  else delete token.hanja;
+}
+
+/** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */
+const DROPS_RIEUL = /^(?:ᆫ|ᆯ|ᆸ|는|니|시|세|오)/u;
+
+/**
+ * A verb form two beginner's verbs share, one of them a ㄹ verb that dropped its ㄹ (날 수 없어요: 나다 "to come out"
+ * or 날다 "to fly"; 사는: 사다 "to buy" or 살다 "to live"): Kiwi picks one by the sentence and is often wrong, so the
+ * word's gloss names both (korean-usual-senses.txt, class RieulPair).
+ */
+function rieulLookAlikes(tokens: readonly Token[]): void {
+  for (const token of tokens) {
+    if (!token.isWord || !token.lemma || (token.wordClass !== 'Verb' && token.wordClass !== 'Adjective')) continue;
+    const both = usualSense(token.lemma, 'RieulPair');
+    if (both && DROPS_RIEUL.test(token.endings?.[0] ?? '')) token.gloss = both.english;
+  }
+}
+
+/**
+ * Number words said before a counter (한 달, 두 달, 몇 달), when Kiwi reads them as determiners: 한 is also 하다's
+ * "did" (한 말 "what (he) said").
+ */
+const NUMBER_WORDS = new Set(['한', '두', '세', '석', '서', '네', '넉', '너', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '스무', '몇', '여러', '수십', '수백', '반']);
+
+/** The tens of Korea's own numbers, said before a counter (열세 살, 스물한 명). */
+const NATIVE_TENS: Readonly<Record<string, number>> = { 열: 10, 스물: 20, 스무: 20, 서른: 30, 마흔: 40, 쉰: 50, 예순: 60, 일흔: 70, 여든: 80, 아흔: 90 };
+/** Their ones, in the forms said before a counter as well as alone (세 살, 셋). */
+const NATIVE_ONES: Readonly<Record<string, number>> = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 석: 3, 서: 3, 네: 4, 넷: 4, 넉: 4, 너: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9 };
+const ENGLISH_ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const ENGLISH_TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const ENGLISH_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+/** A number made of a Korean ten and a one (열세 13, 스물한 21), in English; null for anything else. */
+export function nativeNumber(text: string): string | null {
+  for (const [ten, tens] of Object.entries(NATIVE_TENS)) {
+    if (!text.startsWith(ten)) continue;
+    const rest = text.slice(ten.length);
+    const ones = rest === '' ? 0 : NATIVE_ONES[rest];
+    if (ones === undefined) continue;
+    const n = tens + ones;
+    if (n < 20) return ENGLISH_TEENS[n - 10]!;
+    return ones === 0 ? ENGLISH_TENS[n / 10]! : `${ENGLISH_TENS[Math.floor(n / 10)]}-${ENGLISH_ONES[ones]}`;
+  }
+  return null;
+}
+
+/**
+ * Numbers of ten and more said with Korea's own words before a counter (열세 살 "thirteen years old"), which Kiwi
+ * reads as one determiner the dictionaries do not have: Wiktionary's 열세 is 劣勢 "inferiority" (Ane, 14 Dec 2026).
+ */
+function nativeNumbers(tokens: readonly Token[]): void {
+  for (const token of tokens) {
+    if (!token.isWord || (token.wordClass !== 'Determiner' && token.wordClass !== 'Numeral')) continue;
+    const english = nativeNumber(token.lemma ?? token.text);
+    if (english) token.gloss = english;
+  }
+}
+
+/**
+ * A noun after a number is the counter spelled like it, where the learners' dictionary has one: 두 달 "two months",
+ * not "two moons"; 3초 "3 seconds", not "candle".
+ */
+function countersAfterNumbers(tokens: readonly Token[]): void {
+  let before: Token | undefined;
+  for (const token of tokens) {
+    if (!token.isWord) continue;
+    const number = /^\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || /^\p{N}+$/u.test(before.text)));
+    const counter = number && token.wordClass === 'Noun' && token.lemma ? (boundNounGloss(token.lemma, false) ?? usualSense(token.lemma, 'Bound')) : undefined;
+    if (typeof counter === 'string') token.gloss = counter;
+    else if (counter) setSense(token, counter);
+    before = token;
+  }
+}
+
+/** Nouns for a span of time that -간 "for (a time)" follows: 한 달간 "for a month", 이틀간, 오랫동안 aside. */
+const TIME_NOUNS = new Set(['달', '해', '년', '주', '주일', '일', '날', '시간', '개월', '분', '초', '세기', '하루', '이틀', '사흘', '나흘', '며칠', '기간', '학기', '시즌']);
+
+/**
+ * The suffix -간 "for (a time)" after a span of time, which Kiwi reads as the verb 가다 "to go" (한 달간 as 달 + 가 + -ㄴ,
+ * so 달간 was saved as 달가다; Ane, 14 Dec 2026) or as the noun 간 "liver" (삼 년간): one XSN morpheme instead, so the
+ * word is saved as the time word and its endings row says "for (a time)".
+ */
+function durationSuffix(text: string, morphemes: readonly KiwiMorpheme[]): readonly KiwiMorpheme[] {
+  const sorted = [...morphemes].sort((a, b) => a.position - b.position);
+  const out: KiwiMorpheme[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const time = sorted[i - 1];
+    const here = sorted[i]!;
+    const at = here.position;
+    const isTime = time !== undefined && time.position + time.length === at && (TIME_NOUNS.has(time.str) || ((time.tag === 'NNB' || time.tag === 'NR') && /^[가-힣]+$/u.test(time.str)));
+    // 간 must end the word, or come before particles only: 간 before other letters is another word (간다, 간식).
+    const after = (count: number) => sorted.slice(i + count).filter((m) => m.position < wordEnd(text, at));
+    if (isTime && text[at] === '간') {
+      if (here.str === '가' && here.tag.startsWith('VV') && sorted[i + 1]?.str === 'ᆫ' && sorted[i + 1]!.tag === 'ETM' && after(2).every((m) => m.tag.startsWith('J'))) {
+        out.push({ str: '간', tag: 'XSN', position: at, length: 1 });
+        i++;
+        continue;
+      }
+      if (here.str === '간' && here.tag === 'NNG' && after(1).every((m) => m.tag.startsWith('J'))) {
+        out.push({ ...here, tag: 'XSN' });
+        continue;
+      }
+    }
+    out.push(here);
+  }
+  return out;
+}
+
+/** Where the word between spaces that holds `at` ends. */
+function wordEnd(text: string, at: number): number {
+  const space = text.slice(at).search(/[\s\p{P}]/u);
+  return space < 0 ? text.length : at + space;
 }
 
 /** What the adapter needs of a built Kiwi. */

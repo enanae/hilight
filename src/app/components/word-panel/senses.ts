@@ -24,6 +24,8 @@ export interface Sense {
   of?: string;
   /** The meaning of a fixed expression the word is read inside here ("a través de": through), named by `of`. */
   expression?: true;
+  /** A sense the language's analyser gave the word in this sentence (Token.gloss): it already fits the word's class there. */
+  fromAnalyser?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -49,7 +51,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
     .split('\n')
     .map((line) => line.slice(line.indexOf('\t') + 1).trim())
     .filter(Boolean)
-    .map((text) => ({ text, partOfSpeech: '' }));
+    .map((text) => ({ text, partOfSpeech: '', fromAnalyser: true as const }));
 }
 
 const asSense = (d: Definition): Sense => {

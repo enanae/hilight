@@ -13,9 +13,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 async function openBook(ctx, options = {}) {
@@ -158,8 +155,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
 export async function enterStartsPractice(ctx) {
   const page = await openBook(ctx, { width: 1280, height: 800, mobile: false });
   // A click on a word changes its level on a laptop: one word to Learning.
-  const rect = await page.wordRect('casa', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('casa');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-start'), { message: 'the practice dialog' });
@@ -170,15 +166,15 @@ export async function enterStartsPractice(ctx) {
 }
 
 export async function aMarkMovesOnAtOnce(ctx) {
-  const page = await ctx.newPage({ newReaderDefaults: true });
+  const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
-  const rect = await page.wordRect('vivía', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  const vivia = await page.wordRect('vivía', 0, { scroll: true });
+  await page.click(vivia.x, vivia.y);
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of vivía', { message: 'the popup on vivía' });
   // Time from the click on Learning to the first frame drawn with the popup on another word.
   await page.evaluate(() => {

@@ -1,6 +1,7 @@
 Licences of what HiLight is built from
 
-HiLight's own code is under the MIT licence (the file LICENSE in its repository, https://github.com/enanae/hilight).
+HiLight's own code is under the GNU Affero General Public License, version 3 only (the file LICENSE in its
+repository, https://github.com/enanae/hilight). Versions up to commit 8005eefc (14 December 2026) were released under the MIT licence.
 Everything listed here was made by others and keeps its own licence. Each entry names what HiLight uses it for,
 where it is in the site, its licence, and where the licence's text and notices are.
 

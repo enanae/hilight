@@ -13,9 +13,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** A tap changes the level (the settings tests started with before 7 Dec 2026): see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 export const timeouts = { phoneNotSureCardsShowTheirDefinitionAtOnce: 120_000, phoneGiveLevelsShowsEachDefinitionAtOnce: 120_000 };
 

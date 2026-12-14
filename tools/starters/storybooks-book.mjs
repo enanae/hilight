@@ -162,6 +162,22 @@ export const LANGUAGES = {
       'Jede Geschichte hat eine Creative-Commons-Lizenz, die allen erlaubt, sie zu teilen und zu ändern, solange die genannt werden, die sie geschrieben und übersetzt haben.',
     ],
   },
+  en: {
+    site: 'storybooks-uk/stories/en/',
+    title: 'Stories from Global Storybooks',
+    contents: 'Contents',
+    level: 'Level',
+    about: 'About this book',
+    written: (name) => `Written by ${name}`,
+    folkTales: ['A Zulu folk tale', 'A folk tale from southern Africa', 'A folk tale from Ghana'],
+    // The stories were written in English: they have no translator.
+    credit: (s, origin) =>
+      `${origin}${s.translator ? `, translated by ${s.translator}` : ''}. Source: ${s.source}. Licence: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `The stories come from African Storybook (https://africanstorybook.org/), as published by Global Storybooks (${site}). Only the text is here, without the pictures.`,
+      'Each story has a Creative Commons licence that lets anyone share and change it, as long as the people who wrote it are named.',
+    ],
+  },
   es: {
     site: 'storybooks-minnesota/stories/es/',
     title: 'Cuentos de Global Storybooks',
@@ -174,6 +190,20 @@ export const LANGUAGES = {
     intro: (site) => [
       `Los cuentos vienen de African Storybook (https://africanstorybook.org/) y fueron traducidos al español para Global Storybooks (${site}). Aquí está solo el texto, sin las imágenes.`,
       'Cada cuento tiene una licencia Creative Commons que permite a cualquiera compartirlo y cambiarlo, siempre que se nombre a quienes lo escribieron y tradujeron.',
+    ],
+  },
+  fr: {
+    site: 'storybooks-uk/stories/fr/',
+    title: 'Histoires de Global Storybooks',
+    contents: 'Table des matières',
+    level: 'Niveau',
+    about: 'À propos de ce livre',
+    written: (name) => `Écrit par ${name}`,
+    folkTales: ['Un conte populaire zoulou', 'Un conte populaire d’Afrique australe', 'Un conte populaire du Ghana'],
+    credit: (s, origin) => `${origin}, traduit par ${s.translator}. Source : ${s.source}. Licence : ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Les histoires viennent d’African Storybook (https://africanstorybook.org/) et ont été traduites en français pour Global Storybooks (${site}). Seul le texte est ici, sans les images.`,
+      'Chaque histoire a une licence Creative Commons qui permet à chacun de la partager et de la modifier, à condition de nommer les personnes qui l’ont écrite et traduite.',
     ],
   },
   it: {

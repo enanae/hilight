@@ -8,9 +8,6 @@
 import assert from 'node:assert/strict';
 import { settle } from './lib/full-reader.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const box = (page, selector) =>
@@ -120,19 +117,19 @@ async function previousGoesBack(page) {
 }
 
 export async function phonePreviousGoesBackToTheCardBefore(ctx) {
-  const page = await ctx.newPage({ newReaderDefaults: true, gestures: 'ring' });
+  const page = await ctx.newPage({ gestures: 'ring' });
   await startPractice(page, ctx);
   await previousGoesBack(page);
 }
 
 export async function smallPhonePreviousGoesBackToTheCardBefore(ctx) {
-  const page = await ctx.newPage({ width: 320, height: 568, newReaderDefaults: true, gestures: 'ring' });
+  const page = await ctx.newPage({ width: 320, height: 568, gestures: 'ring' });
   await startPractice(page, ctx);
   await previousGoesBack(page);
 }
 
 export async function laptopPreviousGoesBackToTheCardBefore(ctx) {
-  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, newReaderDefaults: true });
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await startPractice(page, ctx);
   await previousGoesBack(page);
 }
@@ -142,7 +139,7 @@ export async function laptopPreviousGoesBackToTheCardBefore(ctx) {
  * "Back to hablar", from the place where ‹ stood on every card, and takes the reader back to that card.
  */
 export async function phoneLonePreviousAtTheEndNamesItsCard(ctx) {
-  const page = await ctx.newPage();
+  const page = await ctx.newPage({ gestures: 'ring' });
   await startPractice(page, ctx);
   let last = null;
   let onCard = null;
@@ -181,8 +178,7 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   for (const word of ['casa', 'hablaba', 'río']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
   }
   await page.escapeOut();
@@ -232,7 +228,7 @@ export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
   const saved = Object.keys(MORE_NOUNS).map((w) => ctx.fixtures.definitions[w]);
   Object.assign(ctx.fixtures.definitions, MORE_NOUNS);
   try {
-    const page = await ctx.newPage({ newReaderDefaults: true, gestures: 'ring' });
+    const page = await ctx.newPage({ gestures: 'ring' });
     await page.goto(ctx.appUrl);
     if (process.env.E2E_SHOTS) {
       await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));

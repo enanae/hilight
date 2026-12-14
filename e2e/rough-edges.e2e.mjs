@@ -13,9 +13,6 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cutShort } from './lib/full-reader.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 export const timeouts = {
   columnPagesWearTheSurfaces: 120_000,

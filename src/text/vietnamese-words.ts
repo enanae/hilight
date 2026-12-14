@@ -91,10 +91,47 @@ function wordOf(parts: readonly Token[]): Token {
   return OTHER_SPACE.test(text) ? { text, isWord: true, lemma: keyOf(text) } : { text, isWord: true };
 }
 
-/** The words of a run of syllables (and the spaces between them), split the best way the list allows (best-split.ts). */
+/** A syllable written with a capital and the rest in small letters ("Hà", "Nội"), as each syllable of a name is. */
+const TITLE_CASE = /^\p{Lu}[\p{Ll}\p{M}]*$/u;
+
+/** Words that stand before a person's name as a title or as kin: Mr, Mrs, Miss, uncle, older brother... */
+const TITLES = new Set(['ông', 'bà', 'cô', 'chú', 'bác', 'anh', 'chị', 'em', 'cháu', 'thầy', 'cậu', 'mợ', 'dì', 'chàng', 'nàng', 'con', 'bé', 'thằng', 'lão', 'cụ']);
+
+/**
+ * The sizes of the words of a run's syllables: a row of two or more syllables written with a capital is one name
+ * ("Hà Nội", "Nguyễn Chí Thanh"), as Vietnamese writes each syllable of a name; the list has no names, so they were
+ * cut into syllables (held-out UD Vietnamese VTB, 14 Dec: Hà Nội cut 17 times). The rest is split the best way the
+ * list allows (best-split.ts).
+ */
+function wordSizes(texts: readonly string[], syllables: readonly string[], list: WordCounts): number[] {
+  const sizes: number[] = [];
+  for (let start = 0; start < texts.length; ) {
+    let end = start;
+    while (end < texts.length && TITLE_CASE.test(texts[end]!)) end++;
+    // A title or kinship word before a name is a word of its own ("Ông Chương": Mr Chương), also at a sentence's start.
+    if (end - start >= 2 && TITLES.has(syllables[start]!)) {
+      sizes.push(1);
+      start++;
+      continue;
+    }
+    if (end - start >= 2) {
+      sizes.push(end - start);
+      start = end;
+      continue;
+    }
+    let plain = Math.max(end, start + 1);
+    while (plain < texts.length && !(TITLE_CASE.test(texts[plain]!) && TITLE_CASE.test(texts[plain + 1] ?? ''))) plain++;
+    const part = syllables.slice(start, plain);
+    sizes.push(...bestSplit(part.length, MAX_SYLLABLES, (from, to) => part.slice(from, to).join(' '), list));
+    start = plain;
+  }
+  return sizes;
+}
+
+/** The words of a run of syllables (and the spaces between them): see wordSizes. */
 function splitRun(run: readonly Token[], list: WordCounts): Token[] {
-  const syllables = run.filter((_, index) => index % 2 === 0).map((token) => keyOf(token.text));
-  const sizes = bestSplit(syllables.length, MAX_SYLLABLES, (start, end) => syllables.slice(start, end).join(' '), list);
+  const printed = run.filter((_, index) => index % 2 === 0).map((token) => token.text);
+  const sizes = wordSizes(printed, printed.map(keyOf), list);
   const out: Token[] = [];
   let syllable = 0;
   for (const size of sizes) {

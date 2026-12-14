@@ -12,7 +12,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
 import { pressWord } from './input-modality';
 import { offPath } from './level-order';
-import { actionToast, definition, language, languageName, levels, showNotice, toasts } from './state';
+import { actionToast, definition, language, languageName, levels, modal, panel, showNotice, toasts } from './state';
 import { savedWordCount } from '../vocab/word-count';
 
 /** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
@@ -85,8 +85,9 @@ export function beginnerSlip(lang: string): { message: string; detail: string } 
 
 /**
  * Watch the lookups: after the third different word in a language, once the definition is closed and the reader is
- * back on the page, the slip comes if they are a beginner here. Another message with a button goes first; the slip comes
- * once it has gone.
+ * back on the page, the slip comes if they are a beginner here. A place opened from the page (Practice, Vocabulary,
+ * Contents, Settings...) goes first: the slip is about the page, so it waits until that place is closed. Another message
+ * with a button goes first too; the slip comes once it has gone.
  */
 export function watchForBeginners(): () => void {
   const looked = new Map<string, Set<string>>();
@@ -100,7 +101,8 @@ export function watchForBeginners(): () => void {
       looked.set(lang, words);
       return;
     }
-    if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value) return;
+    const awayFromThePage = modal.value !== null || panel.value !== null;
+    if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value || awayFromThePage) return;
     const words = openBookWords();
     const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
     // Words counted as every screen counts them (rule 8), not stored rows.

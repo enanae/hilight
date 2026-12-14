@@ -10,7 +10,7 @@ joined: del=de+el al=a+el
 grammar: 
 personal: el la los se un las una su lo sus le me nos unos les él ellos mi ella te ello unas yo nuestra nosotros nuestro ellas cuyo cuya nuestros mí mis tu usted os nuestras cuyos suyo tú cuyas suya ti suyos tus ustedes al els consigo conmigo mío vosotros
 common: tener año hacer primero decir nuevo dar haber ser país parte gobierno ir encontrar día partido equipo vez presidente millón último ver estar llegar persona llevar grupo español ciudad pasado segundo gran poner querer seguir mes población empresa mayor tiempo
-reflexive: se consigo nos me=yo nosotros mí=yo te=tú usted=tú ustedes ti=tú os vosotros
+reflexive: se me=yo te=tú nos=nosotros os=vosotros
 negation: no
 bare-infinitive: comenzar permitir amenazar querer volver pretender comprometer tender obligar esforzar intentar decidir preferir atrever negar empezar aspirar caber bastar soler optar encargar procurar convenir poder acostumbrar inducir cansar apresurar eludir abstener planear
 subject: yo tú

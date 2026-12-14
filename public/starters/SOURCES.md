@@ -1,16 +1,16 @@
 # Starter books
 
-One free book per language, offered on the start screen. Where Project Gutenberg has an easy book in today's spelling, it is that book: Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside, by authors and translators who all died before 1955. The other languages get graded stories from Global Storybooks (below), because Gutenberg's books in them are in the spelling of their time or badly made (checked December 2026).
-
-The French reader's file is labelled English (its preface is in English); the app opens every starter book in the language listed in `src/app/starter-books.ts`.
+One free book per language, offered on the start screen. Starter books should be written in the last fifty years, in today's spelling, under an open licence. Most languages get graded stories from Global Storybooks or Let's Read (below). Finnish is still a Gutenberg book: Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside.
 
 | File | Title | Author (died) | Gutenberg |
 |---|---|---|---|
-| en.epub | A Collection of Beatrix Potter Stories | Beatrix Potter (1943) | [582](https://www.gutenberg.org/ebooks/582.epub3.images) |
-| fr.epub | Contes et légendes. 1re Partie | H. A. Guerber (1929) | [18873](https://www.gutenberg.org/ebooks/18873.epub3.images) |
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
 
-Finnish keeps its 1917 translation, whose spelling is a little dated: Global Storybooks has no Finnish stories.
+Finnish keeps its 1917 translation, whose spelling is a little dated: neither Global Storybooks nor Let's Read has Finnish stories (checked 14 December 2026).
+
+## English and French
+
+Until December 2026 these were Gutenberg books: Beatrix Potter's stories (1902 to 1912; kept in `tests/fixtures/potter.epub` for the tests that need a long book with many chapters) and H. A. Guerber's *Contes et légendes* (Guerber died in 1929), a French reader with an English preface. Both broke the fifty-year rule. Now each is built by HiLight (`node tools/starters/storybooks-book.mjs en|fr <folder>`) from [Storybooks UK](https://global-asp.github.io/storybooks-uk/stories/en/): the 29 CC BY stories from African Storybook, ordered by level, as in the other Global Storybooks books below. The English stories were written in English and have no translator; the French ones were translated for Global Storybooks.
 
 ## Norwegian
 
@@ -42,7 +42,7 @@ Until December 2026 these starters were Gutenberg books: in the spelling of thei
 | de.epub | Geschichten von Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/de/) |
 | es.epub | Cuentos de Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/es/) |
 | it.epub | Storie da Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/it/) |
-| nl.epub | Verhalen van Global Storybooks | [Storybooks Ireland](https://global-asp.github.io/storybooks-ireland/stories/nl/) (10 stories, levels 1 and 2) |
+| nl.epub | Verhalen van Global Storybooks | [Storybooks Ireland](https://global-asp.github.io/storybooks-ireland/stories/nl/) (10 stories, levels 1 and 2; Let's Read has no Dutch either, checked 14 December 2026) |
 | pl.epub | Opowiadania z Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/pl/) |
 | pt.epub | Histórias do Global Storybooks | [Storybooks UK](https://global-asp.github.io/storybooks-uk/stories/pt/) (Brazilian Portuguese) |
 | sv.epub | Berättelser från Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/sv/) |
