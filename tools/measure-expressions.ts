@@ -7,6 +7,8 @@
  *   TOOL=measure-expressions npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/measure-expressions.mjs nb <text files...> [--examples 40]
  */
+import { tokenize } from '../src/text/tokenizer';
+import { withElided } from '../src/phrases/expressions';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lookUpForms, modernForm, setFormTable, setOlderSpelling } from '../src/forms/registry';
@@ -58,7 +60,16 @@ async function main(): Promise<void> {
       const counts = parts.get(part) ?? { words: 0, inside: 0, prepositions: 0, prepositionsInside: 0, found: new Map(), seen: [] };
       parts.set(part, counts);
       for (const clause of line.split(/[^\p{L}\p{M}'’\s-]+/u)) {
-        const words = clause.split(/\s+/u).filter((word) => /\p{L}/u.test(word));
+        // As the page splits them: "s'est" is s' and est (French, Italian elision).
+        const words: string[] = [];
+        let gap = '';
+        for (const token of tokenize(clause, language)) {
+          if (!token.isWord) gap += token.text;
+          else {
+            words.push(withElided(gap, token.text, language));
+            gap = '';
+          }
+        }
         let covered = -1;
         words.forEach((_, i) => {
           counts.words++;

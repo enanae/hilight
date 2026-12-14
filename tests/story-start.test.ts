@@ -129,8 +129,13 @@ describe('a book that is not from Gutenberg', () => {
     expect(await findStoryStart(bookOf(title('अफ़्रीका की कहानियाँ'), '<h1>आग</h1><p>देखो, आग है।</p>'), 'hi')).toMatchObject({ sectionIndex: 1, textOffset: 0 });
   });
 
-  it('such as the Korean starter book, which opens past its title page at its first story', async () => {
+  it('such as the Korean starter book, which opens past its title page at the easiest story', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/ko.epub')).buffer);
+    expect(await findStoryStart(book, 'ko')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: '나는 책 읽기를 좋아해요!' });
+  });
+
+  it('such as the old Korean tales kept for the tests, which open past their title page at the first tale', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/bang-jeonghwan.epub')).buffer);
     expect(await findStoryStart(book, 'ko')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: '금도끼' });
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['방정환 동화', '금도끼', '호랑이 형님']);
   });

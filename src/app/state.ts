@@ -336,11 +336,11 @@ const storedHanja = readStored(SHOW_HANJA_KEY);
 export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
 
 /**
- * Which Korean language pack the reader picked in Settings: 'kiwi', larger and
- * more accurate, or 'small' (see text/analysers/index.ts). Kiwi unless the
- * reader chose; readers who were already using Korean language pack before Kiwi
- * came keep the smaller one they downloaded, so nothing large downloads
- * without their asking.
+ * Which Korean language pack splits words: always Kiwi since 14 Dec 2026 (Ane's pick). The smaller pack, lindera with
+ * ko-dic, gave another dictionary word than Kiwi for 638 of the starter book's 7,139 words, nearly all wrong ones (물이,
+ * 마음이 and 구름이 not split from their particle, 번 "time" read as 벌다 "to earn"). Readers who had picked it, or
+ * had it from before Kiwi came, are moved to Kiwi once (app/analysers.ts), which deletes its files. Its value is kept
+ * as 'kiwi' from then on; 'small' is read only to make that move.
  */
 export const KOREAN_WORD_DATA_KEY = 'hilight-korean-word-data';
 function usedKoreanWordDataBefore(): boolean {
@@ -743,6 +743,8 @@ export interface DefinitionPopup {
   gloss?: string;
   /** Every sense of the analyser's dictionary entry, when the gloss leaves some out (see Token.senses). */
   senses?: string[];
+  /** The hanja of the gloss's sense, shown in place of the dictionary page's (Korean 면: 面, not 綿). */
+  hanja?: string;
   /** The dictionary the gloss comes from, shown as its source ("CC-CEDICT"). */
   glossSource?: string;
   /** The form the online dictionary is asked for, when it differs from `word` (Chinese: the traditional form). */

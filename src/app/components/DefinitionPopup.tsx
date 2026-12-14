@@ -10,7 +10,7 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
-import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
@@ -56,7 +56,7 @@ import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '..
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
-import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
+import { lowRow, useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
@@ -912,6 +912,14 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
  * What the word's line offers about names (NM2, NM3, NM5), and the dashed outline on the page around a guessed name of
  * several words while it is offered. Null while `result` is null: the line is not shown.
  */
+/**
+ * The hanja beside a Korean word: those of the sense the analyser picked (면 面 "side"), where the dictionary page
+ * puts a look-alike first (綿 "cotton"); else the page's. Only for a reader who reads hanja (WP2).
+ */
+function shownHanja(picked: string | undefined, page: string | null): string | null {
+  return picked && showsHanja.value === true ? picked : page;
+}
+
 function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, result: LookupResult | null, hasSenses: boolean): LowName | null {
   const lang = language.value;
   const context = popup.context;
@@ -998,7 +1006,8 @@ function WordPanelBody(props: {
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
-  const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
+  const wordParts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
+  const parts = lowRow(wordParts, span);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
@@ -1009,7 +1018,7 @@ function WordPanelBody(props: {
       <LowLine
         word={popup.joined ?? printed}
         lang={lang}
-        facts={{ ...facts, ...head, hanja: head.hanja ?? fileHanja }}
+        facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
         result={result}
         sense={machine ? null : sense}
         machine={machine}

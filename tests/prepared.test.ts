@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PreparedAnalyser } from '../src/text/analysers/prepared';
 import type { Token } from '../src/text/tokenizer';
 
 /** A stand-in analyser whose pieces are the text's runs of letters, each a word saved in lower case. */
-function letterWords(): PreparedAnalyser<string> {
+function letterWords(refined: (texts: readonly string[]) => void = () => {}): PreparedAnalyser<string> {
   const tokens = (text: string, pieces: readonly string[]): Token[] => {
     const out: Token[] = [];
     let position = 0;
@@ -17,7 +17,10 @@ function letterWords(): PreparedAnalyser<string> {
     return out;
   };
   const backend = { analyse: async (texts: string[]) => texts.map((text) => text.match(/\p{L}+/gu) ?? []) };
-  return new PreparedAnalyser(backend, () => {}, { name: 'test', tokens, segments: () => [] });
+  const segments = function* (text: string) {
+    for (const match of text.matchAll(/\p{L}+/gu)) yield { index: match.index, segment: match[0] };
+  };
+  return new PreparedAnalyser(backend, refined, { name: 'test', tokens, segments });
 }
 
 describe('PreparedAnalyser', () => {
@@ -45,5 +48,24 @@ describe('PreparedAnalyser', () => {
       ['\n', false],
       ['家', true],
     ]);
+  });
+
+  it('tells the page only the texts the worker split otherwise than the page was given', async () => {
+    vi.useFakeTimers();
+    try {
+      const told: string[][] = [];
+      const analyser = letterWords((texts) => told.push([...texts]));
+      await analyser.prepare(['Ein Satz']);
+      // Every word already known, with its dictionary form: the page was given what the worker answers.
+      analyser.tokenize('Satz Ein');
+      await vi.runAllTimersAsync();
+      expect(told).toEqual([]);
+      // A new word: the page was given it without its dictionary form.
+      analyser.tokenize('Neu Satz');
+      await vi.runAllTimersAsync();
+      expect(told).toEqual([['Neu Satz']]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

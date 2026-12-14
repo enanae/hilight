@@ -15,7 +15,7 @@
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { modernForm } from '../forms/registry';
-import { tokenize, wordKey } from '../text/tokenizer';
+import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
@@ -23,6 +23,26 @@ import { grammarWords } from './grammar-words';
 
 /** What may stand between the words of an expression: spaces only. */
 export const ONLY_SPACES = /^[\s\u00a0]*$/u;
+
+/**
+ * Whether the gap between two words leaves them in one clause: spaces only, or spaces and an elided article or
+ * pronoun that belongs to the next word ("à l'origine", "il s'est rendu compte": French and Italian expressions
+ * with one were never found on the page, 14 Dec).
+ */
+export function inOneClause(gap: string, language: string): boolean {
+  // A hyphen inside a word ("vis-à-vis", "qu'est-ce que") too: the page splits there, as the expressions are read.
+  return ONLY_SPACES.test(gap) || gap === '-' || (elidedAtEnd(gap, language) !== null && ONLY_SPACES.test(gap.replace(/\S+$/u, '')));
+}
+
+/**
+ * A printed word with the elided article or pronoun of the gap before it ("l'" and "origine"), as expressions are
+ * written; after a hyphen, marked with it ("vis", "-à", "-vis"), so that "c'est ce que" is not "est-ce que".
+ */
+export function withElided(gap: string, printed: string, language: string): string {
+  if (gap === '-') return `-${printed}`;
+  const elided = elidedAtEnd(gap, language);
+  return elided ? `${elided}${printed}` : printed;
+}
 
 /** The languages with a file of expressions, each loaded only when one of its words is asked about. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
@@ -36,25 +56,46 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 
 
 /** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it']);
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr']);
 
 /**
  * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
  * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
  * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
  */
-const TWO_WORDS_AS_PRINTED = new Set(['es', 'it']);
+const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr']);
+
+/**
+ * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
+ * found in another form of its first word ("melhor dia" is not bom dia, good morning; Portuguese news, 14 Dec).
+ */
+const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u, fr: /(er|ir|re|oir)$/u };
 
 /**
  * Languages whose dictionaries write a reflexive verb with its pronoun joined ("darse cuenta de", "rendersi conto",
  * "lembrar-se de"), while a book puts the pronoun before the verb as often ("me he dado cuenta de"): how to read the
  * verb out of the joined form, and the pronouns that may stand before it. Found in any person, as Norwegian "seg" is.
  */
-const REFLEXIVE_VERB: Readonly<Record<string, { joined: RegExp; verb: (stem: string) => string; before: ReadonlySet<string>; helping: readonly string[] }>> = {
+const REFLEXIVE_VERB: Readonly<Record<string, { joined: RegExp; verb: (stem: string) => string; before: ReadonlySet<string>; helping: readonly string[]; apart?: string; doubled?: ReadonlySet<string> }>> = {
+  // French writes the pronoun apart, also in the dictionary ("se rendre compte"; "il s'est rendu compte").
+  fr: { joined: /(?!)/u, verb: (stem) => stem, before: new Set(['se', "s'", 'me', "m'", 'te', "t'", 'nous', 'vous']), helping: ['être'], apart: 'se',
+    // "nous" and "vous" are reflexive only after themselves ("nous nous levons"); alone, the subject ("nous pourrions").
+    doubled: new Set(['nous', 'vous']) },
   es: { joined: /^(.+[aeií]r)se$/u, verb: (stem) => stem, before: new Set(['se', 'me', 'te', 'nos', 'os']), helping: ['haber'] },
   it: { joined: /^(.+r)si$/u, verb: (stem) => `${stem}e`, before: new Set(['si', 'mi', 'ti', 'ci', 'vi']), helping: ['essere', 'avere'] },
   pt: { joined: /^(.+r)-se$/u, verb: (stem) => stem, before: new Set(['se', 'me', 'te', 'nos']), helping: ['ter', 'haver'] },
 };
+
+/**
+ * The verb of an expression that starts with a reflexive verb ("darse cuenta": dar; "se rendre compte": rendre), and
+ * how many of its words it takes; null for any other expression.
+ */
+function reflexiveStart(pattern: readonly string[], language: string): { verb: string; words: number } | null {
+  const apart = REFLEXIVE_VERB[primary(language)]?.apart;
+  if (apart) return pattern[0] === apart && pattern.length > 1 ? { verb: pattern[1]!, words: 2 } : null;
+  const verb = reflexiveVerb(pattern[0]!, language);
+  return verb ? { verb, words: 1 } : null;
+}
 
 /** The verb of a reflexive verb written joined ("darse": dar), or null. */
 function reflexiveVerb(word: string, language: string): string | null {
@@ -70,6 +111,8 @@ function reflexiveVerb(word: string, language: string): string | null {
 const PERSON_ENDINGS: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
   // "fanno", "parlano", "vedono" are the third person plural; "sono" is also "I am".
   it: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
+  // "me lembro", "me lembrei", "me lembrava"; "me deram" (they gave me) is not dar-se.
+  pt: { me: /(?:o|ei|i|va|ia)$/u, nos: /mos$/u },
 };
 
 /** Whether the verb right after a reflexive pronoun can be in the pronoun's person (see PERSON_ENDINGS). */
@@ -179,8 +222,11 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
     for (const text of expressions.keys()) {
       const first = text.slice(0, text.indexOf(' ') < 0 ? text.length : text.indexOf(' '));
       add(first, text);
-      // "darse cuenta de" is also found from "dado", whose dictionary form is dar.
-      const verb = reflexiveVerb(first, language);
+      // "n'importe quoi" starts with n' on the page, "vis-à-vis de" with vis.
+      const lead = elidedParts(first, language)[0]!.split('-')[0]!;
+      if (lead !== first) add(lead, text);
+      // "darse cuenta de" is also found from "dado", whose dictionary form is dar; "se rendre compte" from "rendu".
+      const verb = reflexiveStart(text.split(' '), language)?.verb;
       if (verb) add(verb, text);
     }
     byFirstWord.set(expressions, (index = built));
@@ -276,7 +322,14 @@ function startsNounPhrase(word: string, lists: GrammarLists): boolean {
 
 /** An expression's words, with a word joined from two read as its two ("al principio": a, el, principio), as the page's words are. */
 function readThroughJoined(text: string, language: string): string[] {
-  return text.split(' ').flatMap((word) => (word === ANY || word === NO_OBJECT || word === REFLEXIVE ? [word] : partsOf(word, language)));
+  return text
+    .split(' ')
+    .flatMap((word) => (word === ANY || word === NO_OBJECT || word === REFLEXIVE ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
+}
+
+/** A hyphenated word's pieces as the page gives them: "vis-à-vis" is vis, -à, -vis (see withElided). */
+function hyphenPieces(word: string): string[] {
+  return word.split('-').map((piece, i) => (i === 0 ? piece : `-${piece}`)).filter((piece) => piece !== '' && piece !== '-');
 }
 
 /** An expression as a reader sees it: "*" for any words as "…", and none for the object after it ("be om *": be om). */
@@ -302,8 +355,8 @@ export function expressionAt(
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
-    const word = spellingOf(printed.toLocaleLowerCase(language));
-    partsOf(word, language).forEach((part, k, all) => {
+    const word = spellingOf(printed.toLocaleLowerCase(language).replace('’', "'"));
+    elidedParts(word, language).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
       const found = anyForm ? formsOf(part) : [];
       parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });
     });
@@ -321,14 +374,15 @@ export function expressionAt(
       // A reflexive verb written joined ("darse cuenta de"): its pronoun joined to the printed verb ("dándose"), or
       // standing before it ("me he dado cuenta de"), which then begins the expression.
       let pronounAt: number | null = null;
-      const verb = part.word === pattern[0] ? null : reflexiveVerb(pattern[0]!, language);
-      if (verb) {
-        if (!part.forms.includes(verb)) continue;
-        if (reflexiveVerb(part.word, language) === null && !/(se|si)$/u.test(part.word)) {
+      const reflexive = part.word === pattern[0] ? null : reflexiveStart(pattern, language);
+      const verb = reflexive?.verb;
+      if (reflexive) {
+        if (!part.forms.includes(reflexive.verb) && part.word !== reflexive.verb) continue;
+        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !/(se|si)$/u.test(part.word))) {
           pronounAt = reflexivePronounBefore(parts, start, language);
           if (pronounAt === null) continue;
         }
-        pattern = [part.word, ...pattern.slice(1)];
+        pattern = [part.word, ...pattern.slice(reflexive.words)];
       }
       const matched = match(pattern, parts, start, anyForm, language);
       const found = matched && pronounAt !== null ? { ...matched, own: [pronounAt, ...matched.own] } : matched;
@@ -343,6 +397,7 @@ export function expressionAt(
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word !== pattern[0] && !verb && TWO_WORDS_AS_PRINTED.has(primary(language)) && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
+      if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
@@ -362,7 +417,7 @@ export function expressionAt(
         definition: found.negated ? `(not) ${definition}` : definition,
         first,
         last,
-        printed: words.slice(first, last + 1).join(' '),
+        printed: words.slice(first, last + 1).join(' ').replaceAll(' -', '-'),
         ...(machine ? { machine: true as const } : {}),
         own,
       };
@@ -381,7 +436,10 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
     const { word, forms: read } = parts[at]!;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
-    if (before.has(word)) return agrees(word, parts[at + 1]!.word, language) ? at : null;
+    if (before.has(word)) {
+      const alone = REFLEXIVE_VERB[primary(language)]!.doubled?.has(word) && parts[at - 1]?.word !== word;
+      return !alone && agrees(word, parts[at + 1]!.word, language) ? at : null;
+    }
     if (helps && reflexiveVerb(word, language) !== null) return at;
     if (helps) continue;
     if (!lists.has('grammar', word) || lists.has('conjunctions', word) || lists.has('prepositions', word)) return null;
@@ -402,9 +460,15 @@ export function expressionInSentence(sentence: string, word: string, language: s
   // The sentence's words, cut into clauses at anything but a space between them.
   const tokens = tokenize(sentence, language);
   const clauses: { printed: string; hit: boolean }[][] = [[]];
+  let gap = '';
   for (const token of tokens) {
-    if (token.isWord) clauses.at(-1)!.push({ printed: token.text, hit: matches(wordKey(token, language)) || token.text === word });
-    else if (!ONLY_SPACES.test(token.text)) clauses.push([]);
+    if (!token.isWord) {
+      gap += token.text;
+      continue;
+    }
+    if (!inOneClause(gap, language)) clauses.push([]);
+    clauses.at(-1)!.push({ printed: withElided(gap, token.text, language), hit: matches(wordKey(token, language)) || token.text === word });
+    gap = '';
   }
   for (const clause of clauses) {
     const index = clause.findIndex((w) => w.hit);

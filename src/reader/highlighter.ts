@@ -73,11 +73,13 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
         else {
           if (token.reading) span.dataset.reading = token.reading;
           if (token.gloss) span.dataset.gloss = token.gloss;
+          if (token.hanja) span.dataset.hanja = token.hanja;
           if (token.senses) span.dataset.senses = token.senses.join('\n');
           if (token.lookup) span.dataset.lookup = token.lookup;
           if (token.wordClass) span.dataset.class = token.wordClass;
           if (token.joined) span.dataset.joined = token.joined;
           if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
+          if (token.endings) span.dataset.endings = token.endings.join(' ');
         }
         span.textContent = text;
         onSpan?.(span, word);
@@ -95,10 +97,14 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
   });
 }
 
-/** A block's text with its marking taken off, ready to be marked anew; `commit` puts it on the page. */
+/**
+ * A block's text with its marking taken off, ready to be marked anew. `commit` puts it on the page, unless the new
+ * marking is the one the page already has: then the page keeps its block, and `commit` gives, for each new word span,
+ * the span on the page that stands for it.
+ */
 export interface FreshBlock {
   run: TextRun;
-  commit: () => void;
+  commit: () => ReadonlyMap<Element, HTMLElement> | null;
 }
 
 /**
@@ -113,7 +119,7 @@ export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlo
   const first = run.nodes.find((node) => node.parentElement);
   if (!first) return null;
   const block = blockOf(first.parentElement!, root);
-  if (!block.querySelector(wrappers)) return { run, commit: () => {} };
+  if (!block.querySelector(wrappers)) return { run, commit: () => null };
   const nested = [...BLOCKS].some((name) => block.getElementsByTagName(name).length > 0);
   if (nested) {
     const around = new Set<Element>();
@@ -123,7 +129,7 @@ export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlo
     for (const element of around) element.replaceWith(...element.childNodes);
     for (const parent of new Set(run.nodes.map((node) => node.parentNode))) if (parent) mergeTextChildren(parent);
     const fresh = textRuns(block, SKIPPED).find((candidate) => candidate.text === run.text);
-    return fresh ? { run: fresh, commit: () => {} } : null;
+    return fresh ? { run: fresh, commit: () => null } : null;
   }
   // In a document of its own: each text node merged in the page's document costs the browser a pass over the page's
   // live ranges, which made merging the text nodes cost seconds at a phone's speed.
@@ -132,7 +138,52 @@ export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlo
   copy.normalize();
   const fresh = textRuns(copy, SKIPPED).find((candidate) => candidate.text === run.text);
   if (!fresh) return null;
-  return { run: fresh, commit: () => block.replaceChildren(...[...copy.childNodes].map((node) => block.ownerDocument.adoptNode(node))) };
+  return {
+    run: fresh,
+    commit: () => {
+      // Split the same way: the page keeps its block. Putting the same words back as new nodes made Safari lay the
+      // line out anew, and words on it moved sideways by a pixel and back at each Next word (Ane, 14 Dec 2026).
+      if (sameMarking(block, copy)) return pairedSpans(copy, block);
+      block.replaceChildren(...[...copy.childNodes].map((node) => block.ownerDocument.adoptNode(node)));
+      return null;
+    },
+  };
+}
+
+/** Attributes that change while the page is read, not with the split: a drawn phrase's serial, and a word's state (pressed, open). */
+const PASSING = new Set(['data-chunk', 'style']);
+
+/**
+ * Whether two blocks hold the same text marked the same way: the same nodes, texts and attributes, but for a word
+ * span's classes (its state on the page: pressed, open, just marked) and the attributes in PASSING.
+ */
+export function sameMarking(a: Node, b: Node): boolean {
+  if (a.nodeType !== b.nodeType) return false;
+  if (a.nodeType === Node.TEXT_NODE) return (a as Text).data === (b as Text).data;
+  if (a.nodeType === Node.ELEMENT_NODE && !sameElement(a as Element, b as Element)) return false;
+  const left = a.childNodes;
+  const right = b.childNodes;
+  if (left.length !== right.length) return false;
+  for (let i = 0; i < left.length; i++) if (!sameMarking(left[i]!, right[i]!)) return false;
+  return true;
+}
+
+function sameElement(a: Element, b: Element): boolean {
+  if (a.localName !== b.localName) return false;
+  const word = a.classList.contains('hl-word');
+  if (word !== b.classList.contains('hl-word')) return false;
+  const kept = (element: Element) => [...element.attributes].filter((attribute) => !PASSING.has(attribute.name) && !(word && attribute.name === 'class'));
+  const left = kept(a);
+  if (left.length !== kept(b).length) return false;
+  return left.every((attribute) => b.getAttribute(attribute.name) === attribute.value);
+}
+
+/** Each word span of a fresh copy with the span in the same place of the block on the page (sameMarking holds). */
+function pairedSpans(copy: Element, block: Element): Map<Element, HTMLElement> {
+  const onPage = block.querySelectorAll<HTMLElement>('.hl-word');
+  const pairs = new Map<Element, HTMLElement>();
+  copy.querySelectorAll('.hl-word').forEach((span, i) => pairs.set(span, onPage[i]!));
+  return pairs;
 }
 
 let scratch: Document | null = null;

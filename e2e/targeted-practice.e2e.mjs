@@ -5,6 +5,36 @@
  */
 import assert from 'node:assert/strict';
 
+/**
+ * The word's page has the same round Lists button as the low panel, at the end of the word's line (Ane, 14 Dec: a pill
+ * alone on its own row under the head looked out of place). Add to your lists opens under the head, and the button
+ * stays under the finger.
+ */
+export async function theWordPageHasARoundListsButtonOnTheWordsLine(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 812 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openWord(page, 'casa');
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-lists-button'), { message: "the word page's Lists button" });
+  const head = await page.evaluate(() => {
+    const button = document.querySelector('#vocab-panel .vt-word-lists-button');
+    const word = document.querySelector('#vocab-panel .vt-word-word');
+    const b = button.getBoundingClientRect();
+    const w = word.getBoundingClientRect();
+    return { text: button.textContent.trim(), label: button.getAttribute('aria-label'), sameLine: b.top < w.bottom && b.bottom > w.top, after: b.left >= w.right - 0.5 };
+  });
+  assert.equal(head.text, '', 'no word on the button');
+  assert.equal(head.label, 'Add to your lists');
+  assert.ok(head.sameLine && head.after, 'the button sits at the end of the word\'s line');
+  const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vt-word-lists-button')));
+  await page.click(before.x, before.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-head .lists-picker'), { message: 'Add to your lists under the head' });
+  const after = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vt-word-lists-button')));
+  assert.ok(Math.abs(after.y - before.y) < 2 && Math.abs(after.x - before.x) < 2, `the button stays where it was pressed (${before.y} → ${after.y})`);
+  await page.close();
+}
+
 /** Written for the settings tests started with before 7 Dec 2026: a press marks the word (see newPage in run.mjs). */
 export const startsWithOldSettings = true;
 

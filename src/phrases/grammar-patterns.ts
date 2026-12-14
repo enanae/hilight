@@ -28,8 +28,9 @@
  * with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
- * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind: without one it would
- * be an ordinary expression (expressions.ts).
+ * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind. A line without one is
+ * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
+ * because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
@@ -38,7 +39,11 @@ import { holdsStop } from '../text/sentence-stops';
 /** The languages with a file of patterns, each loaded only when one of its words is asked about. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   ja: async () => (await import('./patterns/patterns-ja.txt?raw')).default,
-  ko: async () => (await import('./patterns/patterns-ko.txt?raw')).default,
+  // With the set phrases written apart (어이가 없다, 화가 나다), from tools/build-korean-set-phrases.mjs.
+  ko: async () => {
+    const [patterns, phrases] = await Promise.all([import('./patterns/patterns-ko.txt?raw'), import('./patterns/patterns-ko-phrases.txt?raw')]);
+    return `${patterns.default}\n${phrases.default}`;
+  },
   zh: async () => (await import('./patterns/patterns-zh.txt?raw')).default,
   es: async () => (await import('./patterns/patterns-es.txt?raw')).default,
   nb: async () => (await import('./patterns/patterns-nb.txt?raw')).default,
@@ -60,6 +65,12 @@ export interface GrammarPattern {
   shown: string;
   definition: string;
   steps: readonly PatternStep[];
+  /**
+   * Set for a set phrase: a line of words only, with no end and no gap (Korean 어이가 없다 "dumbfounded", which the
+   * dictionaries write 어이없다). It is read on the page as a pattern is, but it is a phrase of words: opened and saved
+   * as one, not as a pattern.
+   */
+  setPhrase?: true;
 }
 
 /** A word of the text, as the matcher reads it. */
@@ -132,6 +143,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
     if (parsed.some((step) => step.kind === 'gap' || step.shapes.some((shape) => shape.kind === 'end'))) patterns.push({ shown, definition, steps: parsed });
+    else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
 }
@@ -249,7 +261,38 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
   const printed = word.printed.toLowerCase();
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
-  return step.shapes.find((shape) => fits(shape, printed, word.forms)) ?? null;
+  return candidatesFor(step, printed).find((shape) => fits(shape, printed, word.forms)) ?? null;
+}
+
+/** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
+interface ShapeIndex {
+  byLast: Map<string, Shape[]>;
+  others: Shape[];
+}
+const shapeIndexes = new WeakMap<object, ShapeIndex>();
+
+/**
+ * The step's shapes a word may take, in their order: of its ends only those whose last letter is the word's (a Korean
+ * step of seventy ends tries one or two of them; patterns-ko.txt "@A"), and all of its other shapes.
+ */
+function candidatesFor(step: Extract<PatternStep, { kind: 'words' }>, printed: string): Shape[] {
+  let index = shapeIndexes.get(step);
+  if (!index) {
+    index = { byLast: new Map(), others: [] };
+    for (const shape of step.shapes) {
+      if (shape.kind !== 'end') {
+        index.others.push(shape);
+        continue;
+      }
+      const last = decomposedOf(shape.text, true).slice(-1);
+      index.byLast.set(last, [...(index.byLast.get(last) ?? []), shape]);
+    }
+    shapeIndexes.set(step, index);
+  }
+  if (index.byLast.size === 0) return index.others;
+  const ends = index.byLast.get(decomposedOf(printed).slice(-1)) ?? [];
+  if (index.others.length === 0) return ends;
+  return step.shapes.filter((shape) => shape.kind !== 'end' || ends.includes(shape));
 }
 
 function fits(shape: Shape, printed: string, forms: readonly string[]): boolean {
@@ -267,9 +310,27 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
 
 /** Whether `word` ends with `end` and begins with something else; a lone Korean consonant is a syllable's last sound. */
 function endsWith(word: string, end: string): boolean {
-  const decomposed = word.normalize('NFD');
-  const wanted = asFinal(end).normalize('NFD');
+  const decomposed = decomposedOf(word);
+  const wanted = decomposedOf(end, true);
   return decomposed.length > wanted.length && decomposed.endsWith(wanted);
+}
+
+/**
+ * Words and ends taken apart into letters, kept: a Korean step may list seventy ends (patterns-ko.txt "@A"), each
+ * tried on every word of a page. Emptied when it grows large, so a long book does not keep every word in it.
+ */
+const decomposed = new Map<string, string>();
+const MOST_DECOMPOSED = 20_000;
+
+function decomposedOf(text: string, isEnd = false): string {
+  const key = isEnd ? `-${text}` : text;
+  let found = decomposed.get(key);
+  if (found === undefined) {
+    if (decomposed.size >= MOST_DECOMPOSED) decomposed.clear();
+    found = (isEnd ? asFinal(text) : text).normalize('NFD');
+    decomposed.set(key, found);
+  }
+  return found;
 }
 
 /** Korean consonant letters (ㄱ…ㅎ) as the jamo for a syllable's last sound, which a decomposed syllable ends with. */

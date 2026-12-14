@@ -123,6 +123,20 @@ describe('a saved grammar pattern', () => {
   });
 });
 
+describe('Chinese patterns found where the word list splits a word, or only where they mean what they say', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const named = (shown: string) => file.filter((pattern) => pattern.shown === shown);
+
+  it('finds 對……來說 though 來說 is two words', () => {
+    expect(patternsIn(words(['對'], ['他'], ['來'], ['說']), named('對……來說'))).toHaveLength(1);
+  });
+
+  it('finds 一……也…… "(not) at all" only before a no', () => {
+    expect(patternsIn(words(['一'], ['顆'], ['糖'], ['也'], ['沒有']), named('一……也……'))).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['年'], ['也'], ['考']), named('一……也……'))).toHaveLength(0);
+  });
+});
+
 describe('a step of words a pattern must not have (一……就……)', () => {
   const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
   const soonAs = file.filter((pattern) => pattern.shown === '一……就……');
@@ -138,7 +152,28 @@ describe('a step of words a pattern must not have (一……就……)', () => {
   });
 });
 
+describe('set phrases (Korean, read as patterns are, opened as phrases)', () => {
+  const phrases = parsePatterns(readFileSync('src/phrases/patterns/patterns-ko-phrases.txt', 'utf8'));
+
+  it('finds 어이가 없다 in any form of 없다 (Ane, 14 Dec: 어이 showed "a way")', () => {
+    const found = patternAt(spaced(['어이가', '어이'], ['없었는지', '없다']), 0, phrases);
+    expect(found?.pattern.shown).toBe('어이가 없다');
+    expect(found?.pattern.setPhrase).toBe(true);
+    expect(patternAt(spaced(['화가', '화'], ['나서', '나다']), 1, phrases)?.pattern.definition).toMatch(/angry/u);
+  });
+
+  it('leaves out words that are mostly their own words written apart: 물이 드는 is water going in', () => {
+    expect(patternAt(spaced(['물이', '물'], ['드는', '들다']), 0, phrases)).toBeNull();
+    expect(patternAt(spaced(['수가', '수'], ['없다', '없다']), 0, phrases)).toBeNull();
+  });
+});
+
 describe('the files of patterns', () => {
+  it('ko: the patterns and the set phrases, as the app reads them together, have names of their own', () => {
+    const patterns = parsePatterns(`${readFileSync('src/phrases/patterns/patterns-ko.txt', 'utf8')}\n${readFileSync('src/phrases/patterns/patterns-ko-phrases.txt', 'utf8')}`);
+    expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
+  });
+
   for (const language of ['ja', 'ko', 'zh', 'es', 'nb']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');

@@ -92,6 +92,13 @@ const WORD = /^[\p{Ll}\p{M}'’-]+$/u;
 /** Word classes of expressions that work as one word whatever their words: kept even without a grammar word in them. */
 /** A verb's dictionary form with its reflexive pronoun joined (as src/phrases/expressions.ts REFLEXIVE_VERB reads it). */
 const JOINED_REFLEXIVE = { es: /^.+[aeií]rse$/u, it: /^.+rsi$/u, pt: /^.+r-se$/u };
+/** How each language's dictionary writes a reflexive verb expression ("se rendre compte", "darse cuenta", "rendersi conto"). */
+const REFLEXIVE_NAME = {
+  fr: (words) => `se ${words.join(' ')}`,
+  es: ([verb, ...rest]) => [`${verb}se`, ...rest].join(' '),
+  it: ([verb, ...rest]) => [`${verb.slice(0, -1)}si`, ...rest].join(' '),
+  pt: ([verb, ...rest]) => [`${verb}-se`, ...rest].join(' '),
+};
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;
@@ -107,9 +114,10 @@ const MAX_DEFINITIONS = 2;
  * null when it has none, and for an entry whose page also gives the words' plain use ("Used other than figuratively or
  * idiomatically"): such words are read word by word as often as as the expression.
  */
-function definitionOf(entry) {
+function definitionOf(entry, fits = () => true) {
   const kept = [];
   for (const sense of entry.senses ?? []) {
+    if (!fits(sense)) continue;
     const gloss = sense.glosses?.[0]?.trim().replace(/\s+/g, ' ');
     if (gloss && POINTER.test(gloss)) return null;
     const tags = sense.tags ?? [];
@@ -159,16 +167,30 @@ for await (const line of lines) {
   const words = (entry.word ?? '').split(' ').map((word, i) => (language === 'de' && i > 0 ? word.toLowerCase() : word));
   if (words.length < 2 || words.length > 4 || !words.every((word) => WORD.test(word))) continue;
   const expression = words.join(' ');
-  if (words.every((word) => grammar.has(word))) continue;
+  // An elided article or pronoun ("l'", "d'", "dell'") is a grammar word: "de l'" is no expression.
+  if (words.every((word) => grammar.has(word) || /['’]$/u.test(word))) continue;
   // A compound noun ("la vida" has "the game (prostitution)") is read as its words far more often than as the noun.
   if (entry.pos === 'noun') continue;
   if ((entry.pos === 'intj' || entry.pos === 'phrase') && words.some((word) => personal.has(word))) continue;
   if (leftOut.has(words.join(' '))) continue;
+  // A verb expression whose page gives its reflexive senses under it ("rendre compte", "(reflexive) to realize"): the
+  // reflexive ones make an expression of their own, as the dictionary of a language writes it ("se rendre compte").
+  const reflexive = (sense) => (sense.tags ?? []).includes('reflexive');
+  const reflexiveName = REFLEXIVE_NAME[language];
+  const alreadyReflexive = words[0] === 'se' || words[0].startsWith("s'") || JOINED_REFLEXIVE[language]?.test(words[0]);
+  const splits = entry.pos === 'verb' && reflexiveName && !alreadyReflexive && (entry.senses ?? []).some(reflexive);
+  if (splits) {
+    const own = definitionOf(entry, reflexive);
+    const name = reflexiveName(words);
+    if (own && !found.has(name) && !plain.has(name)) found.set(name, own);
+  }
   // A compound noun, verb or adjective without a grammar word in it ("agujero negro") reads well word by word, and
   // would make the file several times larger; one with a grammar word ("dar la vuelta", "tener que") is kept.
   // A reflexive verb written with its pronoun joined ("darse cuenta", "rendersi conto") has one too: the pronoun.
   if (!PHRASE_CLASSES.has(entry.pos) && !words.some((word) => grammar.has(word) || JOINED_REFLEXIVE[language]?.test(word))) continue;
-  const definition = definitionOf(entry);
+  // Where every sense is reflexive, Wiktionary often means "also reflexive": the expression stays as written too.
+  const mixed = splits && !(entry.senses ?? []).every(reflexive);
+  const definition = definitionOf(entry, mixed ? (sense) => !reflexive(sense) : undefined);
   if (definition === null && (entry.senses ?? []).some((sense) => POINTER.test(sense.glosses?.[0] ?? ''))) {
     plain.add(expression);
     found.delete(expression);

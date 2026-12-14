@@ -37,6 +37,9 @@
  *   ending can only follow a verb, and 아는 before a noun is always "who knows", so both are read as the verb
  *   (see rieulVerbs).
  */
+import { boundNounGloss } from './korean-bound-nouns';
+import { isEndingTag } from './korean-endings';
+import { usualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
@@ -108,6 +111,9 @@ function rieulVerbs(morphemes: readonly Morpheme[]): Morpheme[] {
   return [...morphemes];
 }
 
+/** The stems whose -게 form is an adverb of its own (어떻게 "how"). */
+const MANNER = new Set(['어떻', '이렇', '그렇', '저렇', '아무렇']);
+
 /** Join what Kiwi cut finer than a dictionary's headword (see the list at the top of this file), other than noun compounds. */
 function joinHeadwords(morphemes: readonly Morpheme[]): Morpheme[] {
   const out: Morpheme[] = [];
@@ -125,6 +131,9 @@ function joinHeadwords(morphemes: readonly Morpheme[]): Morpheme[] {
       out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: morpheme.tag === 'XSA' ? 'VA' : 'VV' };
     } else if (last && last.tag === 'NR' && morpheme.tag === 'MM') {
       out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: 'NR' };
+    } else if (last && last.tag === 'VA' && MANNER.has(last.surface) && morpheme.tag === 'EC' && morpheme.surface === '게') {
+      // 어떻게 "how", 이렇게 "like this": adverbs in the dictionaries, not -게 forms of 어떻다 and 이렇다.
+      out[out.length - 1] = { surface: last.surface + morpheme.surface, tag: 'MAG' };
     } else {
       out.push(morpheme);
     }
@@ -168,10 +177,13 @@ function joinCompounds(morphemes: readonly Morpheme[]): { joined: Morpheme[]; pa
   return parts ? { joined, parts } : { joined };
 }
 
-function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
-  if (!/\p{L}/u.test(text)) return { text, isWord: false };
+/** A word's token, and the bound noun it is when it starts with one (진 채: 채), for boundNounGlosses. */
+function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: Token; bound?: string } {
+  if (!/\p{L}/u.test(text)) return { token: { text, isWord: false } };
   const { joined, parts } = joinCompounds(joinHeadwords(rieulVerbs(readable(morphemes))));
-  const lemma = koreanDictionaryLemma(joined) ?? text;
+  // A particle written apart from its word ("…" 라고) is looked up as printed, not as the copula 이다 it may hide.
+  const onlyGrammar = joined.every((morpheme) => isEndingTag(morpheme.tag)) && !text.startsWith('이');
+  const lemma = (onlyGrammar ? undefined : koreanDictionaryLemma(joined)) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   const head = koreanHead(joined);
   if (head) token.head = normalizeWord(head, 'ko');
@@ -179,7 +191,102 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
   if (wordClass) token.wordClass = wordClass;
   // Parts only for a word saved as the compound itself, not one that goes on with 하다 or 되다.
   if (parts && normalizeWord(parts.join(''), 'ko') === token.lemma) token.parts = parts;
-  return token;
+  const endings = endingsOf(joined);
+  if (endings.length > 0) token.endings = endings;
+  const usual = usualSense(token.lemma!, wordClass);
+  if (usual) {
+    token.gloss = usual.english;
+    if (usual.hanja) token.hanja = usual.hanja;
+  }
+  return joined[0]?.tag === 'NNB' && token.lemma === joined[0].surface ? { token, bound: joined[0].surface } : { token };
+}
+
+/**
+ * Each bound noun's gloss in its place (korean-bound-nouns.ts): after a verb's -ㄴ/-ㄹ/-는 form (진 채 "still") it means
+ * one thing, after a number (두 채 "two houses") another.
+ */
+function boundNounGlosses(tokens: readonly Token[], bound: ReadonlyMap<Token, string>): void {
+  let before: Token | undefined;
+  for (const token of tokens) {
+    if (!token.isWord) continue;
+    const noun = bound.get(token);
+    if (noun !== undefined) {
+      const afterVerb = before?.endings?.at(-1)?.endsWith('/ETM') === true;
+      const gloss = boundNounGloss(noun, afterVerb);
+      if (gloss) token.gloss = gloss;
+    }
+    before = token;
+  }
+}
+
+/**
+ * The endings and particles after the word's dictionary word, as "form/TAG". A helping verb after an ending (읽어주지:
+ * 어 + 주) and a bound noun after a verb's -ㄹ form (마실것이다: ᆯ + 것) belong to them: they are grammar written onto the
+ * word, and say more about it than its last ending alone.
+ */
+function endingsOf(morphemes: readonly Morpheme[]): string[] {
+  let start = morphemes.length;
+  const grammarAt = (i: number) => {
+    const { tag } = morphemes[i]!;
+    if (isEndingTag(tag)) return true;
+    const before = morphemes[i - 1]?.tag;
+    return (tag === 'VX' && before === 'EC') || (tag === 'NNB' && before === 'ETM');
+  };
+  while (start > 0 && grammarAt(start - 1)) start--;
+  if (start === 0) return [];
+  return morphemes.slice(start).map((morpheme) => `${morpheme.surface}/${morpheme.tag}`);
+}
+
+/** Numbers, which count with a bound noun after them (한 마리, 세 권). */
+const COUNTING = new Set(['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '몇', '여러']);
+/** Determiners that stand before any noun (어느 날, 무슨 일). */
+const ASKING = new Set(['어느', '어떤', '무슨', '모든', '온갖']);
+/** Tags of a word's own part, as against its endings and particles: a noun, a verb, an adverb, a determiner... */
+const STANDS_ALONE = new Set(['NNG', 'NNP', 'NP', 'NR', 'VV', 'VA', 'MAG', 'MM']);
+
+/**
+ * Whether the morpheme at `i` starts a new word that should have been written apart from the one before it, and so is
+ * read as a word of its own:
+ * - a counter after its number (한마리 is 한 마리 "one (animal)"), a noun after 어느, 무슨 and the like (어느날 is 어느 날);
+ * - a determiner after an adverb (또다른 is 또 다른 "yet another");
+ * - a verb after 안 or 못, which deny it (안보여 is 안 보여 "can't you see"); 안되다, 못되다 and 못하다 are words;
+ * - any word after a particle or a closing ending (화가나서 is 화가 나서 "got angry", 차를보면 is 차를 보면 "on seeing a
+ *   car"), and a noun, adverb or determiner after a linking ending.
+ * Listed words of these shapes stay one: 한번 "once; just try" is in the dictionaries.
+ */
+function startsWord(run: readonly KiwiMorpheme[], i: number): boolean {
+  const [before, here] = [run[i - 1]!, run[i]!];
+  if (here.position !== before.position + before.length) return false;
+  const [beforeTag, tag] = [plainTag(before.tag), plainTag(here.tag)];
+  if (beforeTag === 'MM' || beforeTag === 'NR') {
+    if (COUNTING.has(before.str) && tag === 'NNB') return !(before.str === '한' && here.str === '번');
+    return ASKING.has(before.str) && (tag === 'NNG' || tag === 'NNB');
+  }
+  if (beforeTag === 'MAG') return tag === 'MM' || (NOT.has(before.str) && (tag === 'VV' || tag === 'VA') && here.str !== '되' && here.str !== '하');
+  // A verb after a pronoun with no particle between (어디있어 is 어디 있어 "where are you"); 뭐하다 is a word of its own.
+  if (beforeTag === 'NP') return (tag === 'VV' || tag === 'VA') && here.str !== '하';
+  if (!STANDS_ALONE.has(tag)) return false;
+  // Not after a particle shortened onto the syllable before it (날개를 misread as 나 + ᆯ + 개): one written syllable is one word.
+  if (beforeTag.startsWith('J')) return !CONTRACTED.test(before.str);
+  if (beforeTag === 'EF') return true;
+  // A verb after a linking ending can be one word with the verb before it (크디크다, 먹고살다), so only another kind of word starts anew.
+  return beforeTag === 'EC' && tag !== 'VV' && tag !== 'VA';
+}
+
+/** A particle or ending Kiwi writes as a lone final consonant, shortened onto the syllable before it (난, 날). */
+const CONTRACTED = /^[\u11A8-\u11FF]$/u;
+
+/** The adverbs that deny the verb after them. */
+const NOT = new Set(['안', '못']);
+
+/** The run cut where its words should have been written apart (see startsWord). */
+function wordsOf(run: readonly KiwiMorpheme[]): KiwiMorpheme[][] {
+  const words: KiwiMorpheme[][] = [[run[0]!]];
+  for (let i = 1; i < run.length; i++) {
+    if (startsWord(run, i)) words.push([run[i]!]);
+    else words.at(-1)!.push(run[i]!);
+  }
+  return words;
 }
 
 /**
@@ -189,6 +296,7 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
  */
 export function kiwiTokens(text: string, morphemes: readonly KiwiMorpheme[]): Token[] {
   const tokens: Token[] = [];
+  const bound = new Map<Token, string>();
   let position = 0;
   let run: KiwiMorpheme[] = [];
   let runStart = 0;
@@ -197,10 +305,19 @@ export function kiwiTokens(text: string, morphemes: readonly KiwiMorpheme[]): To
     if (end > position) tokens.push({ text: text.slice(position, end), isWord: false });
     position = Math.max(position, end);
   };
+  const pushWord = (from: number, to: number, morphemes: readonly KiwiMorpheme[]) => {
+    const { token, bound: noun } = runToken(text.slice(from, to), morphemes);
+    tokens.push(token);
+    if (noun !== undefined) bound.set(token, noun);
+  };
   const flushRun = () => {
     if (run.length === 0) return;
     gap(runStart);
-    tokens.push(runToken(text.slice(runStart, runEnd), run));
+    const words = wordsOf(run);
+    words.forEach((morphemes, i) => {
+      const next = words[i + 1];
+      pushWord(i === 0 ? runStart : morphemes[0]!.position, next ? next[0]!.position : runEnd, morphemes);
+    });
     position = runEnd;
     run = [];
   };
@@ -226,6 +343,7 @@ export function kiwiTokens(text: string, morphemes: readonly KiwiMorpheme[]): To
   }
   flushRun();
   gap(text.length);
+  boundNounGlosses(tokens, bound);
   return tokens;
 }
 
@@ -252,7 +370,7 @@ function letterRuns(text: string): Segment[] {
 
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
-  constructor(backend: PiecesBackend<KiwiMorpheme>, refined: () => void) {
+  constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
     super(backend, refined, { name: 'Kiwi', tokens: kiwiTokens, segments: letterRuns });
   }
 }
@@ -278,6 +396,6 @@ export async function loadKiwi(onProgress: (fraction: number) => void): Promise<
   const model = kiwiModelFiles();
   const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], (fraction) => onProgress(fraction * DOWNLOAD_SHARE));
   const { worker, backend } = await startWorker(wasm!, model, modelBytes);
-  const analyser = new PreparedKiwi(backend, () => analyserRefined.notify('ko'));
+  const analyser = new PreparedKiwi(backend, (texts) => analyserRefined.notify('ko', texts));
   return readyForBook(analyser, worker, DOWNLOAD_SHARE + START_SHARE, onProgress);
 }

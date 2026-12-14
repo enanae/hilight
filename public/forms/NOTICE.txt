@@ -6,8 +6,9 @@ else HiLight is built from are listed in ../licences/README.txt.
 
 1. Wiktionary data
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
-   forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz and forms.it.txt.gz
-   (export of 2026-12, tools/build-forms.py; stress-marked dictionary spellings left out) are derived from
+   forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
+   forms.pt.txt.gz and forms.fr.txt.gz (the last three: export of 2026-12, tools/build-forms.py; Italian stress marks inside a word
+   left out) are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
    Machine-Readable Structured Data", LREC 2022), export of 2026-10.
@@ -72,6 +73,14 @@ Usual words of Italian spellings (src/forms/usual/it.txt)
    Counted as the Spanish ones below, in the Universal Dependencies treebanks UD_Italian-MarkIT, UD_Italian-ParlaMint
    and UD_Italian-PUD (https://universaldependencies.org), licences CC BY 4.0 (MarkIT), CC BY-SA 4.0 (ParlaMint)
    and CC BY-SA 3.0 (PUD); only the counts are used.
+
+Usual words of Portuguese spellings (src/forms/usual/pt.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Portuguese-Bosque
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of French spellings (src/forms/usual/fr.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_French-GSD
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
 
 Usual words of Spanish spellings (src/forms/usual/es.txt)
    Which word a spelling such as "van" (the noun van, or a form of ir) usually is was counted in two Universal

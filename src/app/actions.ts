@@ -512,11 +512,13 @@ function keepOpenWordThrough(split: () => void): void {
   // The open word is near the screen, so its block is split again at once; only a word whose block is still waiting
   // has the rest of the section split now, in one go.
   let span = spanAt(open);
-  if (!span || span === before) {
+  if (!span || (span === before && reader.marking.peek())) {
     reader.finishMarking();
     span = spanAt(open);
   }
-  if (!span) return;
+  // The open word's block was split as before and kept: the panel stays as it is, a phrase opened from it included
+  // (Ane, 14 Dec 2026: Show the whole phrase was undone by the word opening again).
+  if (!span || span === before) return;
   if (span.dataset.word === definition.value?.word) markPressed({ span, pieces: wordPieces(span) });
   else defineWord(span);
 }
@@ -1316,6 +1318,8 @@ export function defineWord(span: HTMLElement): void {
   const senses = pieces.find((piece) => piece.dataset.senses)?.dataset.senses;
   if (gloss) {
     popup.gloss = gloss;
+    const hanja = pieces.find((piece) => piece.dataset.hanja)?.dataset.hanja;
+    if (hanja) popup.hanja = hanja;
     if (senses) popup.senses = senses.split('\n');
     const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
     if (source) popup.glossSource = source;

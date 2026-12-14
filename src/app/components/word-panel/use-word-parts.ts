@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadFamilies, type FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
+import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
@@ -51,4 +52,18 @@ function partsOf(data: FamilyData, language: string, word: string): ShownParts {
   }
   const parts = wordParts(data, word, language);
   return parts ? { kind: 'parts', parts } : null;
+}
+
+/**
+ * The row the low word panel shows: a Korean word's endings and particles with what each adds (korean-endings.ts),
+ * or its parts. Verb endings (and the copula's: 사람이라) come first, since they say how the word is used in this sentence;
+ * a word with only particles shows its parts when it has any, and its particles otherwise.
+ */
+export function lowRow(parts: ShownParts, span: HTMLElement | null): ShownParts {
+  const raw = span?.dataset.endings;
+  const endings = shownEndings(raw);
+  if (!endings) return parts;
+  const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC)/.test(piece));
+  if (parts && !verbEndings) return parts;
+  return { kind: 'parts', parts: endings };
 }

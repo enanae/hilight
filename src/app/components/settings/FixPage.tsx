@@ -13,7 +13,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, analyserStates, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
+import { LANGUAGES, analyserStates, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
 import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -26,10 +26,6 @@ const CHINESE_OPTIONS = [
   { value: 'cn', label: 'Simplified characters (mainland China)' },
 ] as const;
 /** The two Korean and the two Japanese language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
-const KOREAN_OPTIONS = [
-  { value: 'kiwi', label: `more accurate (${Math.round(languagePackSizeMb('ko', 'kiwi'))} MB)` },
-  { value: 'small', label: `smaller (${Math.round(languagePackSizeMb('ko', 'small'))} MB)` },
-] as const;
 const JAPANESE_OPTIONS = [
   { value: 'sudachi', label: `more accurate (${Math.round(languagePackSizeMb('ja', 'sudachi'))} MB)` },
   { value: 'ipadic', label: `smaller (${Math.round(languagePackSizeMb('ja', 'ipadic'))} MB)` },
@@ -38,7 +34,6 @@ const JAPANESE_OPTIONS = [
 function extraMemoryNote(extraMb: number): string {
   return `The more accurate pack uses about ${Math.round(extraMb / 50) * 50} MB more memory while you read, which may slow down an older phone.`;
 }
-const KOREAN_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ko', 'kiwi') - languagePackMemoryMb('ko', 'small'));
 const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
 const HANJA_OPTIONS = [
   { value: 'yes', label: 'show' },
@@ -122,15 +117,7 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
         )}
         {language.value === 'ko' && (
           <>
-            {' '}Split Korean words with the{' '}
-            <InkPill
-              name="Korean language pack"
-              question="Which Korean language pack should split words?"
-              options={KOREAN_OPTIONS}
-              value={koreanWordData.value}
-              onChange={(v) => (koreanWordData.value = v)}
-            />{' '}
-            language pack, and{' '}
+            {' '}In the word panel,{' '}
             <InkPill
               name="Hanja behind Korean words"
               question="Should the word panel show the hanja behind Korean words?"
@@ -159,7 +146,6 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
       {(language.value === 'ko' || language.value === 'ja') && analyserStates.value[language.value]?.kind === 'failed' && (
         <p class="ink-note">This language pack could not be loaded, so words are split more simply for now. To try again, open Data.</p>
       )}
-      {language.value === 'ko' && <p class="ink-note">{KOREAN_MEMORY_NOTE}</p>}
       {language.value === 'ja' && <p class="ink-note">{JAPANESE_MEMORY_NOTE}</p>}
       {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
     </div>

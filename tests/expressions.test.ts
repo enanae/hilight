@@ -202,3 +202,34 @@ describe('an Italian reflexive verb', () => {
   });
 });
 
+describe('another form of an expression\'s first word', () => {
+  // Portuguese news, 14 Dec: "melhor dia" was read as bom dia (good morning): only a verb is found in another form.
+  it('counts only where the expression starts with a verb', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('pt');
+    const pt = parseExpressions('bom dia\tgood morning\nlevar em conta\tto take into account\n');
+    const formOf = (word: string) => ({ melhor: 'bom', leva: 'levar' })[word] ?? word;
+    expect(expressionAt(['o', 'melhor', 'dia'], 1, 'pt', pt, formOf)).toBeNull();
+    expect(expressionAt(['ele', 'leva', 'em', 'conta'], 1, 'pt', pt, formOf)?.text).toBe('levar em conta');
+  });
+});
+
+
+describe('a French expression on the page', () => {
+  // 14 Dec: the page splits "l'origine" and "vis-à-vis", so "à l'origine" and "vis-à-vis de" were never found.
+  const fr = parseExpressions("à l'origine\tat first\nvis-à-vis de\ttowards\nest-ce que\tis it that\nse rendre compte\tto realise\n");
+  const formOf = (word: string) => ({ rendu: 'rendre', rend: 'rendre' })[word] ?? word;
+
+  it('is found with its elided article and its hyphens, as printed', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('fr');
+    expect(expressionAt(['à', "l'origine", 'du', 'projet'], 1, 'fr', fr, formOf)).toMatchObject({ text: "à l'origine", printed: "à l'origine" });
+    expect(expressionAt(['vis', '-à', '-vis', 'de', 'lui'], 0, 'fr', fr, formOf)).toMatchObject({ text: 'vis-à-vis de', printed: 'vis-à-vis de' });
+    expect(expressionAt(["c'est", 'ce', 'que'], 1, 'fr', fr, formOf)).toBeNull();
+  });
+
+  it('is a reflexive verb with its pronoun apart, as French writes it', () => {
+    expect(expressionAt(['il', "s'est", 'rendu', 'compte'], 2, 'fr', fr, formOf)).toMatchObject({ text: 'se rendre compte', printed: "s'est rendu compte" });
+    expect(expressionAt(['il', 'rend', 'compte'], 1, 'fr', fr, formOf)).toBeNull();
+  });
+});

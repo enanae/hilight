@@ -104,6 +104,22 @@ export const LANGUAGES = {
       'どのお話にもクリエイティブ・コモンズのライセンスがあり、書いた人と翻訳した人の名前を示せば、だれでも共有したり変えたりすることができます。',
     ],
   },
+  ko: {
+    site: 'storybooks-korea/stories/ko/',
+    // In Korean, like the rest of the book, so that no English words are read as unknown Korean ones.
+    title: '아프리카 이야기',
+    author: '아프리카 그림책',
+    contents: '차례',
+    level: '단계',
+    about: '이 책에 대하여',
+    written: (name) => `글: ${name}`,
+    folkTales: ['줄루족 민담', '남부 아프리카 민담', '가나 민담'],
+    credit: (s, origin) => `${origin}, 번역: ${s.translator}. 출처: ${s.source}. 라이선스: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `이 이야기들은 African Storybook(https://africanstorybook.org/)의 이야기로, Global Storybooks(${site})를 위해 한국어로 번역되었습니다. 여기에는 그림 없이 글만 있습니다.`,
+      '모든 이야기에는 크리에이티브 커먼즈 라이선스가 있어서, 글을 쓴 사람과 번역한 사람을 밝히면 누구나 나누고 고칠 수 있습니다.',
+    ],
+  },
   vi: {
     site: 'storybooks-danmark/stories/vi/',
     title: 'Truyện từ Global Storybooks',
@@ -254,6 +270,9 @@ export function chooseStories(language, folder) {
   return stories.filter((story) => story.pages.length > 0).sort((a, b) => Number(a.level) - Number(b.level));
 }
 
+/** A title as the start of a credit line: with a full stop, unless it already ends a sentence ("나는 책 읽기를 좋아해요!"). */
+const endSentence = (title) => (/[.!?。！？]$/u.test(title) ? title : `${title}.`);
+
 export function buildBook(language, folder) {
   const text = LANGUAGES[language];
   if (!text) throw new Error(`No Global Storybooks book is set up for ${language}`);
@@ -276,7 +295,7 @@ export function buildBook(language, folder) {
   const credits = `<h1>${escape(text.about)}</h1>
 ${text.intro(site).map((line) => `<p>${escape(line)}</p>`).join('\n')}
 <ul>
-${stories.map((story) => `<li>${escape(story.title)}. ${escape(text.credit(story, origin(story)))}</li>`).join('\n')}
+${stories.map((story) => `<li>${escape(endSentence(story.title))} ${escape(text.credit(story, origin(story)))}</li>`).join('\n')}
 </ul>`;
   const book = {
     identifier: `hilight-starter-${language}-global-storybooks`,
