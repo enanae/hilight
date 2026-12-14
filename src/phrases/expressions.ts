@@ -36,14 +36,14 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 
 
 /** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es']);
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it']);
 
 /**
  * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
  * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
  * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
  */
-const TWO_WORDS_AS_PRINTED = new Set(['es']);
+const TWO_WORDS_AS_PRINTED = new Set(['es', 'it']);
 
 /**
  * Languages whose dictionaries write a reflexive verb with its pronoun joined ("darse cuenta de", "rendersi conto",
@@ -61,6 +61,20 @@ function reflexiveVerb(word: string, language: string): string | null {
   const rule = REFLEXIVE_VERB[primary(language)];
   const found = rule?.joined.exec(word);
   return rule && found ? rule.verb(found[1]!) : null;
+}
+
+/**
+ * Endings a verb has in the person of a reflexive pronoun other than the third, where the language's verb endings
+ * tell persons apart: Italian "mi fa coraggio" is "it gives me courage", not farsi coraggio ("mi faccio coraggio").
+ */
+const PERSON_ENDINGS: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
+  // "fanno", "parlano", "vedono" are the third person plural; "sono" is also "I am".
+  it: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
+};
+
+/** Whether the verb right after a reflexive pronoun can be in the pronoun's person (see PERSON_ENDINGS). */
+function agrees(pronoun: string, verb: string, language: string): boolean {
+  return PERSON_ENDINGS[primary(language)]?.[pronoun]?.test(verb) ?? true;
 }
 
 /** The most words between a reflexive pronoun and its verb: other pronouns and helping verbs ("se lo había dado"). */
@@ -367,7 +381,8 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
     const { word, forms: read } = parts[at]!;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
-    if (before.has(word) || (helps && reflexiveVerb(word, language) !== null)) return at;
+    if (before.has(word)) return agrees(word, parts[at + 1]!.word, language) ? at : null;
+    if (helps && reflexiveVerb(word, language) !== null) return at;
     if (helps) continue;
     if (!lists.has('grammar', word) || lists.has('conjunctions', word) || lists.has('prepositions', word)) return null;
   }
