@@ -13,13 +13,16 @@
  * den Bus") is never taken for a particle.
  */
 import type { Token } from './tokenizer';
+import { formTable } from '../forms/registry';
+import { tableKey } from '../forms/table';
+import { grammarLists } from './grammar-lists';
 
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** The particles that stand alone at the end of the clause, after the verb. */
 const CLAUSE_END: Record<string, ReadonlySet<string>> = {
   de: new Set(
-    'ab an auf aus bei dar davon durch ein empor entgegen fest fort heim her herab heran herauf heraus herbei herein herum herunter hervor hin hinab hinauf hinaus hinein hinterher hinüber hinunter los mit nach nieder statt teil um vor voran voraus vorbei vorüber weg weiter wieder zu zurecht zurück zusammen'.split(' '),
+    'ab an auf aus bei dar davon durch ein empor entgegen fest fort heim her herab heran herauf heraus herbei herein herum herunter hervor hin hinab hinauf hinaus hinein hinterher hinüber hinunter los mit nach nieder statt teil um vor voran voraus vorbei vorüber weg weiter wieder zu zurecht zurück zusammen hinzu zustande zugrunde dran drauf drin rein raus rüber runter rum auseinander aufeinander beisammen entlang gegenüber abhanden übrig dazwischen'.split(' '),
   ),
   nl: new Set(
     'aan af achter achterna bij binnen buiten dicht door in langs mee mis na neer om op open over samen tegen terug thuis toe uit vast voor voorbij weg'.split(' '),
@@ -57,10 +60,32 @@ const NEVER_JOINED: Record<string, ReadonlySet<string>> = {
 /** A gap that ends a clause: punctuation that closes a sentence or a clause, a dash, a bracket, a quotation mark. */
 const CLAUSE_BREAK = /[.,;:!?…–—()[\]{}"«»„“”‹›]/u;
 
+/** Numbers in a gap whose marks end nothing: "0,5", "10:0", "1.000", an ordinal before a lower-case word. */
+const NUMBER = /\d+(?:[.,:]\d+)+|\d+\.(?=\s*\p{Ll})/gu;
+
+/** Whether a gap between words ends a clause (numbers are gaps: "fiel um 0,5 Prozent" is one clause). */
+const endsClause = (text: string) => CLAUSE_BREAK.test(text.replace(NUMBER, ''));
+
+/** A gap that ends a sentence, after which a word is capitalised whatever it is. */
+const SENTENCE_START = /[.!?:…"«»„“”‹›]\s*$/u;
+
 /** Whether the language has verbs whose particle stands apart from them. */
 export function hasParticleVerbs(language: string): boolean {
   const code = primary(language);
   return code in CLAUSE_END || code in AFTER_VERB;
+}
+
+/**
+ * How a particle that ends its clause may be printed with what follows it, spaces left out, for the languages whose
+ * joined verbs the table of word forms gives ("an.", "an,", "anund"): the blocks to split again once the table is in.
+ * Empty for a language with none.
+ */
+export function particleEndings(language: string): string[] {
+  const code = primary(language);
+  const particles = CLAUSE_END[code];
+  if (!particles || !INFINITIVE[code]) return [];
+  const after = ['.', ',', ';', ':', '!', '?', '…', ')', '"', '“', '”', '«', '»', ...(COORDINATING[code] ?? [])];
+  return [...particles].flatMap((particle) => after.map((end) => particle + end));
 }
 
 /** A particle found for a verb in its clause: the particle's token, and for a Nordic verb its reflexive pronoun's. */
@@ -77,12 +102,21 @@ export interface FoundParticle {
 
 /** The index of the word token after `index` within the gaps that do not end a clause; -1 at the clause's end. */
 function nextWord(tokens: readonly Token[], index: number, breaks: (text: string) => boolean): number {
+  let gap = '';
   for (let i = index + 1; i < tokens.length; i++) {
     const token = tokens[i]!;
-    if (token.isWord) return i;
-    if (breaks(token.text)) return -1;
+    // The gap is judged whole: a number is split into pieces ("8", ":", "00").
+    if (token.isWord) return breaks(gap) ? -1 : i;
+    gap += token.text;
   }
   return -1;
+}
+
+/** The text between the word at `index` and the next word (or the end). */
+function gapAfter(tokens: readonly Token[], index: number): string {
+  let gap = '';
+  for (let i = index + 1; i < tokens.length && !tokens[i]!.isWord; i++) gap += tokens[i]!.text;
+  return gap;
 }
 
 /**
@@ -95,7 +129,7 @@ export function clauseParticle(tokens: readonly Token[], index: number, language
   const word = tokens[index];
   if (!word?.isWord) return null;
   const atEnd = CLAUSE_END[code];
-  if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], normalize);
+  if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], COORDINATING[code], normalize);
   const afterVerb = AFTER_VERB[code];
   if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, REFLEXIVES[code], normalize);
   return null;
@@ -106,25 +140,52 @@ function particleAtClauseEnd(
   index: number,
   particles: ReadonlySet<string>,
   stranding: ReadonlySet<string> | undefined,
+  joining: ReadonlySet<string> | undefined,
   normalize: (text: string) => string,
 ): FoundParticle | null {
-  const breaks = (text: string) => CLAUSE_BREAK.test(text);
+  const breaks = endsClause;
+  const joins = (i: number) => joining?.has(normalize(tokens[i]!.text)) === true;
   let last = index;
-  for (let next = nextWord(tokens, index, breaks); next >= 0; next = nextWord(tokens, next, breaks)) last = next;
+  for (let next = nextWord(tokens, index, breaks); next >= 0 && !joins(next); next = nextWord(tokens, next, breaks)) last = next;
   if (last === index) return null;
-  const particle = normalize(tokens[last]!.text);
-  if (!particles.has(particle)) return null;
-  if (stranding && clauseWords(tokens, last, breaks).some((i) => stranding.has(normalize(tokens[i]!.text)))) return null;
+  return particleAt(tokens, last, particles, stranding, normalize);
+}
+
+/** The particle that the word at `last`, the last of its clause, is; null when it is no particle. */
+function particleAt(
+  tokens: readonly Token[],
+  last: number,
+  particles: ReadonlySet<string>,
+  stranding: ReadonlySet<string> | undefined,
+  normalize: (text: string) => string,
+): FoundParticle | null {
+  const printed = tokens[last]!.text;
+  const particle = normalize(printed);
+  // Capitalised inside its clause, the word is a noun: "erklärt den Weg" has no particle weg.
+  if (!particles.has(particle) || capitalised(printed)) return null;
+  // Before a number it is a preposition: "stieg auf 219 und".
+  if (/^[^.,;:!?…]*\d/u.test(gapAfter(tokens, last))) return null;
+  // Two particles joined are a phrase of their own: "ab und zu", "auf und davon", "hin und her".
+  const after = nextWord(tokens, last, endsClause);
+  const second = after >= 0 ? nextWord(tokens, after, endsClause) : -1;
+  if (second >= 0 && particles.has(normalize(tokens[second]!.text))) return null;
+  if (stranding && clauseWords(tokens, last, endsClause).some((i) => stranding.has(normalize(tokens[i]!.text)))) return null;
   return { particle, at: last };
 }
 
 /** The word tokens of the clause that ends with the word at `last`. */
 function clauseWords(tokens: readonly Token[], last: number, breaks: (text: string) => boolean): number[] {
   const words: number[] = [];
+  let gap = '';
   for (let i = last; i >= 0; i--) {
     const token = tokens[i]!;
-    if (token.isWord) words.push(i);
-    else if (breaks(token.text)) break;
+    if (!token.isWord) {
+      gap = token.text + gap;
+      continue;
+    }
+    if (breaks(gap)) break;
+    words.push(i);
+    gap = '';
   }
   return words;
 }
@@ -181,12 +242,13 @@ export function setParticleVerbs(language: string, verbs: ReadonlyMap<string, st
  */
 export function withParticleVerbs(tokens: Token[], language: string, normalize: (text: string) => string): Token[] {
   const verbs = known.get(primary(language));
-  if (!verbs) return tokens;
+  const fromTable = tableJoins(tokens, language, normalize);
+  if (!verbs && !fromTable) return tokens;
   let result: Token[] | null = null;
   tokens.forEach((token, i) => {
     if (!token.isWord || token.lemma !== undefined || token.isName || result?.[i]?.lemma !== undefined) return;
     const found = clauseParticle(tokens, i, language, normalize);
-    const joined = found && verbs.get(particleVerbKey(normalize(token.text), found));
+    const joined = found && (verbs?.get(particleVerbKey(normalize(token.text), found)) ?? fromTable?.get(i));
     if (!found || !joined) return;
     result ??= [...tokens];
     // The pronoun is part of the verb only when the dictionary's verb has it ("ta på seg", not "tycka om" in "tycker om dig").
@@ -199,6 +261,118 @@ export function withParticleVerbs(tokens: Token[], language: string, normalize: 
     }
   });
   return result ?? tokens;
+}
+
+/** Words that join two clauses with no mark between them: the particle belongs to the verb after the last of them. */
+const COORDINATING: Record<string, ReadonlySet<string>> = {
+  de: new Set(['und', 'oder', 'aber', 'sondern']),
+  nl: new Set(['en', 'of', 'maar']),
+};
+
+/** A dictionary form that is a verb's infinitive, by its ending (German, Dutch). */
+const INFINITIVE: Record<string, RegExp> = {
+  de: /^\p{Ll}.*(?:en|ern|eln)$|^(?:sein|tun)$/u,
+  nl: /^\p{Ll}.*en$|^(?:zijn|doen|gaan|slaan|staan|zien)$/u,
+};
+
+/**
+ * The joined verbs the language's table of word forms knows, by the verb's token index: for each particle at the end
+ * of its clause, the nearest word before it in the clause that is a form of a verb whose joined verb (particle and
+ * infinitive written as one word) the table lists as a dictionary form with forms of its own: "fängt … an" is
+ * anfangen. The nearest, because a clause holds one verb that the particle belongs to ("nahm das Buch und legte es
+ * weg" is weglegen, not wegnehmen). Null when the language has no table or nothing is joined.
+ */
+function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, string> | null {
+  const code = primary(language);
+  const particles = CLAUSE_END[code];
+  const infinitive = INFINITIVE[code];
+  const table = particles && infinitive ? formTable(code) : null;
+  if (!table || !particles || !infinitive) return null;
+  const breaks = endsClause;
+  let joins: Map<number, string> | null = null;
+  tokens.forEach((token, last) => {
+    if (!token.isWord || token.isName) return;
+    const next = nextWord(tokens, last, breaks);
+    if (next >= 0 && !COORDINATING[code]?.has(normalize(tokens[next]!.text))) return;
+    const found = particleAt(tokens, last, particles, STRANDING[code], normalize);
+    if (!found) return;
+    // After a preposition it is an adverb of place ("naar binnen"), not a particle; a particle may follow another ("mit ein").
+    const words = clauseWords(tokens, last, breaks);
+    const before = words[1] === undefined ? '' : normalize(tokens[words[1]]!.text);
+    if (grammarLists(language).has('prepositions', before) && !particles.has(before)) return;
+    for (let k = 1; k < words.length; k++) {
+      const i = words[k]!;
+      const verb = tokens[i]!;
+      const text = normalize(verb.text);
+      if (verb.lemma !== undefined || verb.isName || (capitalised(verb.text) && !startsSentence(tokens, i)) || neverTheVerb(language, text)) continue;
+      // After an article the word is a noun or an adjective ("einen hellen Fleck auf"), not a verb.
+      const before = words[k + 1];
+      if (before !== undefined && !startsSentence(tokens, before) && afterArticle(language, normalize(tokens[before]!.text))) continue;
+      const joined = joinedFromTable(table, language, text, found, infinitive);
+      if (!joined) continue;
+      (joins ??= new Map()).set(i, joined);
+      return;
+    }
+  });
+  return joins;
+}
+
+/** The joined verb for a printed verb and its particle, when the table lists it as a dictionary form with forms; else null. */
+function joinedFromTable(
+  table: NonNullable<ReturnType<typeof formTable>>,
+  language: string,
+  printed: string,
+  found: Pick<FoundParticle, 'particle' | 'reflexive'>,
+  infinitive: RegExp,
+): string | null {
+  const candidates = table.candidates(tableKey(language, printed));
+  // A word that is first of all a word of its own ("weit", "gegen", "mal") is not read as a verb's rare form.
+  if (candidates === null) return null;
+  // A plural present is printed as the infinitive ("Die sehen gut aus"), which the table lists as a word of its own.
+  const plural = infinitive.test(printed) && table.formsOf(printed).length > 0;
+  if (!plural && candidates[0] === printed) return null;
+  const lemmas = plural ? [printed, ...candidates] : candidates;
+  for (const lemma of lemmas) {
+    // A past participle never stands apart from its particle ("ausgesehen"): "in die Jahre gekommen aus" is aussehen's.
+    if (!infinitive.test(lemma) || isParticiple(printed, lemma)) continue;
+    for (const joined of joinedVerbForms(language, lemma, found)) {
+      if (table.candidates(tableKey(language, joined)) !== null && table.formsOf(joined).length > 0) return joined;
+    }
+  }
+  return null;
+}
+
+/** Words of these grammar lists are never the verb of a particle ("tegen" is not a form of tijgen, "meer" not of meren). */
+const NEVER_THE_VERB = ['prepositions', 'articles', 'conjunctions', 'degree', 'pronouns'] as const;
+
+function neverTheVerb(language: string, word: string): boolean {
+  const lists = grammarLists(language);
+  return NEVER_THE_VERB.some((list) => lists.has(list, word));
+}
+
+/** Whether a word before another makes it a noun or an adjective: an article, or a word that stands before nouns. */
+function afterArticle(language: string, word: string): boolean {
+  const lists = grammarLists(language);
+  return lists.has('articles', word) || lists.has('before-noun', word);
+}
+
+const capitalised = (text: string) => text[0] !== text[0]!.toLowerCase();
+
+/** Whether the word at `index` is the first of its sentence (a capital there says nothing of what it is). */
+function startsSentence(tokens: readonly Token[], index: number): boolean {
+  for (let i = index - 1; i >= 0; i--) {
+    const token = tokens[i]!;
+    if (token.isWord) return false;
+    if (token.text.trim() !== '') return SENTENCE_START.test(token.text);
+  }
+  return true;
+}
+
+/** Whether a printed form is the past participle of the verb (German ge-…-t/-en, where the verb has no ge- of its own). */
+function isParticiple(printed: string, lemma: string): boolean {
+  const word = printed.toLowerCase();
+  // A present participle ("hängend", "huilend") neither.
+  return (word.startsWith('ge') && !lemma.startsWith('ge') && /(?:t|d|n)$/u.test(word)) || (word.endsWith('end') && word !== lemma);
 }
 
 /** The verb and its particle as printed, "…" where words stand between them ("fängt … an", "tok på seg"). */
