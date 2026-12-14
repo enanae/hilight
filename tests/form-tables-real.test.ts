@@ -270,3 +270,29 @@ describe('the real tables', { timeout: 20_000 }, () => {
     expect(rows).toEqual({ ella: 1, la: 2, una: 2, uno: 1 });
   });
 });
+
+// Round 2 of the language readiness report (14 Dec 2026): tables for seven more languages, each with a rule of its own.
+describe('the tables built for Russian, Turkish, Finnish, Swedish, Danish, Dutch and Polish', { timeout: 60_000 }, () => {
+  const store = storeFor({ ru: load('ru'), tr: load('tr'), fi: load('fi'), sv: load('sv'), da: load('da'), nl: load('nl'), pl: load('pl') });
+  const formOf = (language: string, word: string) => store.formOf(language, word);
+
+  it('read Russian without stress marks, and a form printed with е for ё', () => {
+    expect(formOf('ru', 'столы')).toBe('стол');
+    expect(formOf('ru', 'режиссера')).toBe('режиссёр');
+  });
+
+  it('keep a pronoun its own word, and do not read a pronoun table on a possessive\'s page as its forms', () => {
+    expect(formOf('ru', 'мне')).toBe('мне');
+    expect(formOf('sv', 'sina')).not.toBe('din');
+    expect(formOf('sv', 'mig')).toBe('mig');
+  });
+
+  it('give common forms their dictionary word in every new language', () => {
+    expect(formOf('tr', 'evler')).toBe('ev');
+    expect(formOf('fi', 'taloissa')).toBe('talo');
+    expect(formOf('sv', 'husen')).toBe('hus');
+    expect(formOf('da', 'husene')).toBe('hus');
+    expect(formOf('nl', 'huizen')).toBe('huis');
+    expect(formOf('pl', 'domach')).toBe('dom');
+  });
+});

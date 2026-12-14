@@ -45,7 +45,10 @@ const lines = [];
 for (const [word, all] of byWord) {
   for (const partOfSpeech of new Set(all.map((entry) => entry.partOfSpeech))) {
     const entries = all.filter((entry) => entry.partOfSpeech === partOfSpeech);
-    if (entries.length < 2) continue;
+    // One entry of this class: kept where the word is also of another class (단 determiner 單 "single", noun 段, adverb
+    // 但), or is a determiner, which often looks like a verb's form (단 is also 달다 "sweet" before a noun; Ane, 14 Dec
+    // 2026: 단 한마디 "not a single word" showed "to be sweet"). Kiwi names the class in the sentence.
+    if (entries.length < 2 && all.length < 2 && partOfSpeech !== 'Determiner') continue;
     const earliest = Math.min(...entries.map(level));
     const first = entries.filter((entry) => level(entry) === earliest).sort((a, b) => a.homonym - b.homonym);
     if (first.length === 1) {
