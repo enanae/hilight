@@ -964,7 +964,7 @@ export function VocabPanel(): JSX.Element {
         {!inScroll && shareLine}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
         {(!search || jumping) && (
-          <div class="joined-row icon-cells vt-orders" role="group" aria-label="Order">
+          <div class="joined-row icon-cells one-line-names vt-orders" role="group" aria-label="Order">
             {orders.map((value) => (
               <button key={value} type="button" aria-pressed={order === value} onClick={() => order !== value && refilter(() => setOrder(value))}>
                 {ORDER_NAMES[value]}

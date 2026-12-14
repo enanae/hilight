@@ -2681,6 +2681,12 @@ body:has(.message-line) .vertical-foot {
   background-image: none;
   box-shadow: none;
   color: var(--on-chosen);
+}
+/* Bold when chosen, except Translate the sentence, which keeps its weight: the chosen fill says it is on. In bold it grew
+   5 px, and on the laptop card, whose row has 1 px to spare, the round buttons went to the next line and the button just
+   pressed jumped 44 px up from under the pointer (laptop walkthrough, 14 Dec). */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true']:not(.word-panel-low-translate) {
   font-weight: 700;
 }
 

@@ -35,6 +35,14 @@
   grid-auto-flow: row;
 }
 
+/* A row of a few short names (Vocabulary's order, Practice's Words and phrases / Phrases): each name keeps one line,
+   and the longest takes the room the others give up. Equal cells still where every name fits in an equal share. Laptop
+   walkthrough, 14 Dec: in the laptop's column, narrower than a phone, "Most frequent" and "Words and phrases" broke in
+   two. Not for rows whose cells hold pictures or may take two lines by design (the Text sheet's "Same as device"). */
+.joined-row.one-line-names {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+
 .joined-row > :is(button, label) {
   position: relative;
   display: flex;

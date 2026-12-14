@@ -92,3 +92,51 @@ export async function laptopTheCardThatGrowsForALongDefinitionStaysOnScreenAtThe
   assert.equal(facts.cut, false, `the definition is not cut ("${facts.text}")`);
   assertOnScreenAndOffTheWord(facts);
 }
+
+/**
+ * Pressed, Translate the sentence stays where it was (laptop walkthrough, 14 Dec): in bold it grew 5 px, the card's
+ * round buttons went to the next line, and the button just pressed jumped 44 px up from under the pointer.
+ */
+export async function laptopTranslateTheSentenceStaysUnderThePointer(ctx) {
+  const page = await openOnLaptop(ctx, ctx.books.spanish);
+  await openCard(page, 'hablaba', 'to speak');
+  const place = () =>
+    page.evaluate(() => {
+      const box = (s) => {
+        const r = window.__e2e.popup().querySelector(s).getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.width)];
+      };
+      return { translate: box('.word-panel-low-translate'), round: box('.word-panel-low-round') };
+    });
+  const before = await place();
+  assert.equal(before.translate[1], before.round[1], 'Translate the sentence and the round buttons share a line');
+  await page.clickButton('Translate the sentence', { within: '.hl-popup' });
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(await place(), before, 'pressed, Translate the sentence and the round buttons stay where they were');
+}
+
+/** The labels of every pick-one row in the laptop's column keep one line (laptop walkthrough, 14 Dec: "Most frequent"
+ *  in Vocabulary and "Words and phrases" in Practice broke in two there; the phone's wider rows had always fitted them). */
+export async function laptopPickOneLabelsKeepOneLine(ctx) {
+  const page = await openOnLaptop(ctx, ctx.books.spanish);
+  for (const [place, open] of [['Vocabulary', '#vocab-panel.open'], ['Practice', '.practice-content[open]']]) {
+    await page.openPlace(place);
+    await page.waitFor((s) => document.querySelector(s), { message: `${place} open` }, open);
+    await page.settled({ atLeast: 400 });
+    const broken = await page.evaluate((s) => {
+      const out = [];
+      for (const cell of document.querySelector(s).querySelectorAll('.joined-row > button, .joined-row > label')) {
+        if (!cell.getClientRects().length || !cell.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        // The tops of the label's lines, a line apart (a mark or a hidden name inside the cell is not a line of its own).
+        const tops = [...range.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => r.top);
+        if (tops.length && Math.max(...tops) - Math.min(...tops) > 10) out.push(cell.textContent.trim());
+      }
+      return out;
+    }, open);
+    assert.deepEqual(broken, [], `${place}: no pick-one label breaks onto a second line`);
+    await page.key('Escape');
+    await page.settled({ atLeast: 300 });
+  }
+}
