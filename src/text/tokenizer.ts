@@ -39,8 +39,15 @@ export interface Token {
    * "this", not the noun "tooth"). Only from analysers that tag words: Korean and Japanese.
    */
   wordClass?: string;
+  /** The hanja of the sense the gloss gives (Korean 면 "side": 面), where the word's dictionary page has look-alikes with others. */
+  hanja?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
+  /**
+   * The endings and particles after the word's dictionary word, as "form/TAG" (Korean 돌아왔더니: 었/EP, 더니/EC), so that
+   * the word panel can say what they add (korean-endings.ts). Only from Kiwi, the Korean analyser.
+   */
+  endings?: string[];
   /** A verb or particle saved under the verb they make together (see particle-verbs.ts): the two as printed ("fängt … an"). */
   joined?: string;
   /** The reader said the word is a name (see Corrections.names): not highlighted, not counted, not vocabulary. */

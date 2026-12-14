@@ -14,7 +14,7 @@
 -을 수 있다	can, be able to	-ㄹ =수 =있다
 -을 수 없다	cannot	-ㄹ =수 =없다
 -을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
--을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|겁니다|거다|게다|것이었다|거였다
+-을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|거에요|겁니다|거다|게다|것이었다|거였다|것이었어요|거였어요
 -고 있다	be (doing)	-고 =있다|=계시다
 -아도 되다	may, it's all right to	-도=다 =되다
 -아도 괜찮다	it's all right to, it's fine to	-도=다 =괜찮다
@@ -25,7 +25,7 @@
 -으려고 하다	intend to, be about to	-려고|-려=다 =하다
 -은 적이 있다	have (done) before	-ㄴ =적 =있다
 -은 적이 없다	have never (done)	-ㄴ =적 =없다
--게 되다	come to (do), end up (doing)	-게 =되다
+-게 되다	come to (do), end up (doing)	-게=다 =되다
 -아 보다	try (doing)	@A =보다
 -아 주다	(do) for someone	@A =주다|=드리다
 -지 않다	not (do)	-지|-지도|-지는|-진|-지가|-지조차|-지만은 =않다
@@ -99,6 +99,8 @@
 -기도 하다	also (does), even (does), (does) at times	-기도=다 =하다
 -기 위해	in order to, so as to	-기=다 =위하다
 -기를 바라다	hope that, wish that	-기를=다|-길=다 =바라다
+# -는지 "whether" written apart (잘하는 지 알아보다), which -은 지 "since" would otherwise take: it never follows -는.
+-는지	whether, what, how	-는=다 지
 -은 지	since (something happened), (it has been ...) since	-ㄴ=다 지|지가|지도|지는
 -을 뿐이다	only, merely, just	-ㄹ=다 =뿐|뿐만
 -을 정도로	so ... that, to the point that	-ㄹ=다 정도로|정도였다|정도다|정도의|정도로는|정도는|정도까지
@@ -116,6 +118,7 @@
 -은 셈이다	it amounts to, it is as good as	-ㄴ=다 셈이다|셈이었다|셈이야|셈이지|셈인|셈이에요|셈입니다|셈이었고|셈이었지만|셈이니|셈이죠
 -는 법이다	(things) always (do), it is natural that	-는=다|-ㄴ=다 법이다|법이야|법이지|법이오|법이에요|법입니다|법이니까|법이란다|법이거든|법이죠|법이라
 -게 마련이다	be bound to, (things) naturally (do)	-게=다 =마련
+갖다 대다	hold (something) against, bring (something) close to	갖다|가져다 =대다
 -다 보다	as (one) keeps (doing), after (doing) for a while	-다=다|-다가=다 보면|보니|보니까|보면서|보니깐
 -는지 알다	know whether, know what, know how	-ㄴ지=다 =알다
 -는지 모르다	not know whether, not know what	-ㄴ지=다 =모르다

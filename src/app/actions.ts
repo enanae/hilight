@@ -1315,6 +1315,8 @@ export function defineWord(span: HTMLElement): void {
   const senses = pieces.find((piece) => piece.dataset.senses)?.dataset.senses;
   if (gloss) {
     popup.gloss = gloss;
+    const hanja = pieces.find((piece) => piece.dataset.hanja)?.dataset.hanja;
+    if (hanja) popup.hanja = hanja;
     if (senses) popup.senses = senses.split('\n');
     const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
     if (source) popup.glossSource = source;

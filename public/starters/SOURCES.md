@@ -20,7 +20,7 @@ Only stories under CC BY 3.0 or CC BY 4.0 are in the book; the eleven under CC B
 
 ## Korean
 
-Gutenberg has no Korean book, so ko.epub is built by HiLight (`node tools/starters/korean-book.mjs <folder>`) from Korean Wikisource: twelve fairy tales by 방정환 (Bang Jeong-hwan, died 1931), first published in the children's magazine 《어린이》 between 1923 and 1930. The tales are public domain in Korea (life plus 70 years), in the United States (they were already public domain in Korea in 1996, so their US copyright was never restored) and in the EU. The text is Wikisource's transcription in modern spelling; Wikisource's edits are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the book carries that licence and credits [위키문헌](https://ko.wikisource.org/wiki/저자:방정환) on its last page, in Korean.
+Until December 2026 the Korean starter was twelve fairy tales by 방정환 (Bang Jeong-hwan, died 1931), built from Korean Wikisource by `tools/starters/korean-book.mjs`: public domain, but written in the 1920s, and starter books should be written in the last fifty years. Now ko.epub is built by HiLight in the same way as the Japanese one (`node tools/starters/storybooks-book.mjs ko <folder>`) from the 29 CC BY stories of [Storybooks Korea](https://global-asp.github.io/storybooks-korea/stories/ko/), in modern Korean, ordered by level from 1 to 5; the stories under CC BY-NC are left out. The credits are in Korean on the last page. The 방정환 tales are kept in `tests/fixtures/bang-jeonghwan.epub` (CC BY-SA 4.0 for Wikisource's edits, credited on its last page) for the tests that need them.
 
 No starter book yet for Thai: Global Storybooks has no Thai stories. Thai readers get the link to Project Gutenberg's list and their own file.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { englishBase, senseFittingTranslation } from '../src/app/sense-fit';
+import { englishBase, ownWords, senseFittingTranslation } from '../src/app/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
@@ -84,5 +84,16 @@ describe('a translation that fits none of a word\'s rare meanings (través outsi
     expect(translationFitsNoSense(traves, { ...through, own: ['turn'] })).toBe(false);
     expect(translationFitsNoSense(traves, { ...through, own: ['the'] })).toBe(false);
     expect(translationFitsNoSense(traves, null)).toBe(false);
+  });
+});
+
+describe('ownWords', () => {
+  const said = (...own: string[]) => ownWords({ own, to: 'en' } as unknown as Parameters<typeof ownWords>[0]);
+
+  it("leaves off the words at either end that say nothing, and stands in for nothing when none says something", () => {
+    expect(said('nose', 'and')).toBe('nose');
+    expect(said('with')).toBeNull();
+    expect(said('looked', 'at')).toBe('looked');
+    expect(said('put', 'on', 'top')).toBe('put on top');
   });
 });

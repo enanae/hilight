@@ -741,6 +741,8 @@ export interface DefinitionPopup {
   gloss?: string;
   /** Every sense of the analyser's dictionary entry, when the gloss leaves some out (see Token.senses). */
   senses?: string[];
+  /** The hanja of the gloss's sense, shown in place of the dictionary page's (Korean 면: 面, not 綿). */
+  hanja?: string;
   /** The dictionary the gloss comes from, shown as its source ("CC-CEDICT"). */
   glossSource?: string;
   /** The form the online dictionary is asked for, when it differs from `word` (Chinese: the traditional form). */

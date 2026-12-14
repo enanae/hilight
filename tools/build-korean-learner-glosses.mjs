@@ -21,7 +21,7 @@ const OUT = 'src/dictionary/glosses/glosses-ko-learners.txt';
 const MOST_SENSES = 3;
 
 /** The dictionary's parts of speech, as the app names them. */
-const PART_OF_SPEECH = {
+export const PART_OF_SPEECH = {
   명사: 'Noun', '의존 명사': 'Noun', 대명사: 'Pronoun', 수사: 'Numeral', 동사: 'Verb', '보조 동사': 'Verb', 형용사: 'Adjective',
   '보조 형용사': 'Adjective', 부사: 'Adverb', 관형사: 'Determiner', 감탄사: 'Interjection',
 };
@@ -36,12 +36,15 @@ export function* learnerEntries(folder) {
       if (!word) continue;
       const unit = /att="lexicalUnit" val="([^"]*)"/u.exec(head)?.[1];
       const partOfSpeech = /att="partOfSpeech" val="([^"]*)"/u.exec(head)?.[1];
+      const homonym = Number(/att="homonym_number" val="([^"]*)"/u.exec(head)?.[1] ?? 0);
+      const level = /att="vocabularyLevel" val="([^"]*)"/u.exec(head)?.[1] ?? '없음';
+      const origin = /att="origin" val="([^"]*)"/u.exec(head)?.[1] ?? null;
       const senses = block.split('<Sense').slice(1).map((sense) => {
         const english = sense.split('<Equivalent').slice(1).find((part) => /att="language" val="영어"/u.test(part));
         if (!english) return null;
         return { lemma: decode(/att="lemma" val="([^"]*)"/u.exec(english)?.[1] ?? ''), definition: decode(/att="definition" val="([^"]*)"/u.exec(english)?.[1] ?? '') };
       });
-      yield { word, unit, partOfSpeech, senses: senses.filter((sense) => sense && (sense.lemma || sense.definition)) };
+      yield { word, unit, partOfSpeech, homonym, level, origin, senses: senses.filter((sense) => sense && (sense.lemma || sense.definition)) };
     }
   }
 }
@@ -51,7 +54,7 @@ function decode(text) {
 }
 
 /** A sense as a short definition: its English equivalents ("sly"; a verb's "to steal; to rob"), else its explanation. */
-function definitionOf(sense, partOfSpeech) {
+export function definitionOf(sense, partOfSpeech) {
   const lemma = sense.lemma.replace(/\s*;\s*/gu, '; ').trim();
   // A word with no English equivalent is given its romanised spelling instead (번 "beon"): its explanation then.
   if (!lemma || (/^[a-z'-]+$/u.test(lemma) && /^(A|An) (bound noun|ending|postpositional|suffix|prefix)/u.test(sense.definition))) return sense.definition;
