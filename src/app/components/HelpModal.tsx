@@ -10,6 +10,8 @@ import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
+import { Icon } from './Icon';
+import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
@@ -440,6 +442,14 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       </CardSection>
       <CardSection title="Sources">
         <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
+      </CardSection>
+      <CardSection title={`Version ${__APP_VERSION__}`}>
+        <div class="help-card-text help-buttons">
+          <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
+            Release notes
+            <Icon name="out" class="btn-arrow" />
+          </a>
+        </div>
       </CardSection>
     </div>
   );
