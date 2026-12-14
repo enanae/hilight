@@ -1904,7 +1904,6 @@ Heading `Keyboard shortcuts` (`help.shortcuts`), hidden on touch screens without
 
 Heading `Credits` (`help.credits`), lines 88-95:
 - `help.credits.wiktionary`: `Definitions: Wiktionary (CC BY-SA)`
-- `help.credits.ko`: `Korean word analysis: mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)`
 - `help.credits.ja`: `Japanese word analysis: IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)`
 - `help.credits.zh`: `Chinese word analysis: CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)`
 - Built as `{Language} word analysis: {credit}` from `src/text/analysers/index.ts:51,66,81`. Job: licence attribution. The names and licences must stay exact.

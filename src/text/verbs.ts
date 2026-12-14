@@ -68,7 +68,11 @@ export interface VerbFacts {
   /** Whether a phrase is also looked up with every word in its dictionary form (Polish declines a phrase's nouns). */
   allForms?: true;
   /** How expressions are matched (phrases/expressions.ts). */
-  expressions?: {
+  expressions?: ExpressionMatching;
+}
+
+/** How a language's expressions are matched (phrases/expressions.ts). */
+export interface ExpressionMatching {
     /** Found with their first word in any form ("dio cuenta" is darse cuenta). */
     anyFormOfFirstWord?: true;
     /**
@@ -85,7 +89,6 @@ export interface VerbFacts {
     reflexiveVerbs?: true;
     /** The dictionary's reflexive pronoun in an expression stands for any person's ("være lei seg" in "er lei meg"). */
     reflexiveInAnyPerson?: true;
-  };
 }
 
 const third = (): ReflexivePronoun => ({ persons: ['3s', '3p'] });
@@ -225,6 +228,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
     },
     not: ['niet'],
     verbLast: true,
+    expressions: { anyFormOfFirstWord: true, reflexiveInAnyPerson: true },
   },
   nb: {
     verbSecond: true,
@@ -258,6 +262,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
       between: [],
     },
     not: ['inte', 'icke'],
+    expressions: { anyFormOfFirstWord: true, reflexiveInAnyPerson: true },
   },
   da: {
     verbSecond: true,
@@ -273,11 +278,14 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
       between: [],
     },
     not: ['ikke'],
+    expressions: { anyFormOfFirstWord: true, reflexiveInAnyPerson: true },
   },
   ru: {
     infinitive: /(?:ть|ться|ти|тись|чь|чься)$/u,
     subjects: ['я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'],
     auxiliaries: [],
+    // "тем есть" is no то есть, "that is": only a verb's expression is found in another form (held-out Russian, 14 Dec).
+    expressions: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
   },
   // "boi się" is listed as "bać się", and so is "się bał" (9 Dec).
   pl: {
@@ -293,7 +301,17 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
       between: [],
     },
     allForms: true,
+    expressions: { anyFormOfFirstWord: true, reflexiveInAnyPerson: true },
   },
+};
+
+/**
+ * Languages with expression matching only, and no verb facts yet: a Finnish or Turkish verb's dictionary form ends
+ * like many nouns, so phrase lookup must not turn words into "verbs" by their ending (PR 918, held-out checks 14 Dec).
+ */
+const MATCHING_ONLY: Readonly<Record<string, ExpressionMatching>> = {
+  fi: { anyFormOfFirstWord: true },
+  tr: { anyFormOfFirstWord: true },
 };
 
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
@@ -301,6 +319,11 @@ const primary = (language: string) => language.toLowerCase().split('-')[0] ?? ''
 /** The verb facts of a language (its primary subtag), or null for one with none written. */
 export function verbFacts(language: string): VerbFacts | null {
   return FACTS[primary(language)] ?? null;
+}
+
+/** How a language's expressions are matched: from its verb facts, or the matching-only languages. */
+export function expressionMatching(language: string): ExpressionMatching {
+  return verbFacts(language)?.expressions ?? MATCHING_ONLY[primary(language)] ?? {};
 }
 
 /** The languages with verb facts. */

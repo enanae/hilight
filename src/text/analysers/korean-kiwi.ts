@@ -38,6 +38,7 @@
  *   (see rieulVerbs).
  */
 import { boundNounGloss } from './korean-bound-nouns';
+import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { isEndingTag } from './korean-endings';
 import { usualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
@@ -45,7 +46,7 @@ import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
-import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean';
+import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
@@ -55,6 +56,8 @@ export interface KiwiMorpheme {
   tag: string;
   position: number;
   length: number;
+  /** A noun Kiwi does not know, read as one by its guess (see KIWI_FIRST_KNOWN): most often a name (korean-names.ts). */
+  unknown?: true;
 }
 
 /** Tags of nouns that join into one compound when written together. */
@@ -296,7 +299,8 @@ function wordsOf(run: readonly KiwiMorpheme[]): KiwiMorpheme[][] {
  * one word per run of touching morphemes (see the rule at the top of this
  * file). Text that no morpheme covers becomes non-word tokens.
  */
-export function kiwiTokens(text: string, morphemes: readonly KiwiMorpheme[]): Token[] {
+export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?: KoreanNames): Token[] {
+  const morphemes = names ? names.wholeNames(text, pieces) : pieces;
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
   let position = 0;
@@ -346,18 +350,22 @@ export function kiwiTokens(text: string, morphemes: readonly KiwiMorpheme[]): To
   flushRun();
   gap(text.length);
   boundNounGlosses(tokens, bound);
+  if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
   return tokens;
 }
 
 /** What the adapter needs of a built Kiwi. */
 export interface KiwiTokenizer {
-  tokenize(text: string): KiwiMorpheme[];
+  tokenize(text: string): KiwiAnswer[];
 }
 
-export function kiwiAnalyser(kiwi: KiwiTokenizer): Analyser {
+/** Korean words from a Kiwi built in this thread (tools and tests); `book`, when given, is read first for its names. */
+export function kiwiAnalyser(kiwi: KiwiTokenizer, book?: readonly string[]): Analyser {
+  const names = new KoreanNames();
+  if (book) names.learn(book, book.map((text) => kiwiMorphemes(kiwi, text)));
   return {
     tokenize(text) {
-      return kiwiTokens(text, kiwi.tokenize(text));
+      return kiwiTokens(text, kiwiMorphemes(kiwi, text), names);
     },
   };
 }
@@ -373,7 +381,8 @@ function letterRuns(text: string): Segment[] {
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
   constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
-    super(backend, refined, { name: 'Kiwi', tokens: kiwiTokens, segments: letterRuns });
+    const names = new KoreanNames();
+    super(backend, refined, { name: 'Kiwi', tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names });
   }
 }
 

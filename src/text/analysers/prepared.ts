@@ -52,6 +52,15 @@ export interface PreparedOptions<Piece> {
   tokens(text: string, pieces: readonly Piece[]): Token[];
   /** The text's likely words, each looked up among the words seen before. */
   segments(text: string): Iterable<Segment>;
+  /**
+   * What only texts prepared together (a book) show, before any of them becomes words (Korean names,
+   * korean-names.ts): `observe` is given each batch's pieces as the worker answers, `settle` is called once all are
+   * in, and returns what it learnt that a text split before may hold, so that those texts are split again.
+   */
+  book?: {
+    observe(texts: readonly string[], pieces: readonly (readonly Piece[])[]): void;
+    settle(): readonly string[];
+  };
 }
 
 /** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
@@ -111,12 +120,16 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. */
   async prepare(texts: readonly string[], onProgress?: (fraction: number) => void): Promise<void> {
     const todo = [...new Set(texts)].filter((text) => !this.texts.has(text) && /\p{L}/u.test(text));
+    const pieces: Piece[][] = [];
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
       const results = await this.backend.analyse(batch);
-      batch.forEach((text, j) => this.store(text, results[j] ?? []));
+      batch.forEach((_, j) => pieces.push(results[j] ?? []));
+      this.options.book?.observe(batch, pieces.slice(i));
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
     }
+    this.forgetTextsWith(this.options.book?.settle() ?? []);
+    todo.forEach((text, i) => this.store(text, pieces[i]!));
     onProgress?.(1);
   }
 
@@ -151,6 +164,18 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Whether every word of the text was split by the worker before, as the same printed word. */
   private allSeen(tokens: readonly Token[]): boolean {
     return tokens.every((token) => !token.isWord || this.words.get(token.text) === token);
+  }
+
+  /**
+   * Forget the texts that hold any of these words, and tell the page, so they are split again; the words of other
+   * texts are kept.
+   */
+  private forgetTextsWith(words: readonly string[]): void {
+    if (words.length === 0) return;
+    const forgotten = [...this.texts.keys()].filter((text) => words.some((word) => text.includes(word)));
+    for (const text of forgotten) this.texts.delete(text);
+    for (const [printed, token] of [...this.words]) if (words.some((word) => printed.includes(word) || token.lemma?.includes(word))) this.words.delete(printed);
+    if (forgotten.length > 0) this.refined(forgotten);
   }
 
   private store(text: string, pieces: readonly Piece[]): void {

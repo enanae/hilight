@@ -1,13 +1,13 @@
 /**
  * Writes src/text/analysers/korean-headwords.txt: Korean verbs and adjectives that the dictionary lists whole and that
- * both Korean analysers cut into shorter words, so that a reader tapping one is shown the right entry (Ane, 14 Dec
+ * Kiwi cuts into shorter words, so that a reader tapping one is shown the right entry (Ane, 14 Dec
  * 2026: 듯싶은 "seeming" was shown as 싶다 "to want", the word inside it).
  *
- * The analysers cut a printed word into morphemes and the word is saved under its first stem with 다 (koreanLemma in
- * korean.ts): 가벼워졌다 is 가볍 + 어 + 지 + 었 + 다, saved as 가볍다 "light", where the dictionary has 가벼워지다
+ * Kiwi cuts a printed word into morphemes and the word is saved under its first stem with 다 (koreanLemma in
+ * korean-lemma.ts): 가벼워졌다 is 가볍 + 어 + 지 + 었 + 다, saved as 가볍다 "light", where the dictionary has 가벼워지다
  * "to become lighter". So each of Wiktionary's Korean verbs and adjectives (Kaikki's extract of English Wiktionary) is
- * read by Kiwi and by ko-dic, and where the saved word is not the headword, the morphemes up to the headword's last
- * stem are written with it: "가볍+어+지	가벼워지다	Verb". korean.ts saves a word whose morphemes start that way
+ * read by Kiwi, and where the saved word is not the headword, the morphemes up to the headword's last
+ * stem are written with it: "가볍+어+지	가벼워지다	Verb". korean-lemma.ts saves a word whose morphemes start that way
  * under the headword.
  *
  * Kept only when the morphemes are two or more and end on a verb or adjective stem: a headword that the analysers read
@@ -24,8 +24,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { KiwiBuilder } from 'kiwi-nlp';
 import kiwiFiles from '../src/text/analysers/kiwi-files.json';
-import { koreanLemma, morphemes, type Morpheme } from '../src/text/analysers/korean';
-import { readPieces, type LinderaTokenizer } from '../src/text/analysers/lindera';
+import { koreanLemma, type Morpheme } from '../src/text/analysers/korean-lemma';
 
 const OUT = 'src/text/analysers/korean-headwords.txt';
 const GLOSSES = 'src/dictionary/glosses/glosses-ko.txt';
@@ -81,16 +80,6 @@ async function kiwiReader(): Promise<(text: string) => Morpheme[]> {
       .filter((m) => !m.tag.startsWith('Z'));
 }
 
-async function koDicReader(): Promise<(text: string) => Morpheme[]> {
-  const lib = await import('lindera-wasm-ko-dic-web');
-  await lib.default({ module_or_path: readFileSync('node_modules/lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm') });
-  const builder = new lib.TokenizerBuilder();
-  builder.setDictionary('embedded://ko-dic');
-  builder.setMode('normal');
-  const tokenizer = builder.build() as unknown as LinderaTokenizer;
-  return (text) => readPieces(tokenizer, text).flatMap(morphemes);
-}
-
 /** The morphemes of the headword's stem as the analyser reads them ("가볍+어+지"), or null when nothing is to be joined. */
 function keyOf(headword: string, read: Morpheme[]): string | null {
   if (koreanLemma(read) === headword) return null;
@@ -115,7 +104,7 @@ function initialOf(syllable: string): number | null {
 /**
  * Whether the morphemes can spell the headword's stem: Korean only ever shortens a stem where its morphemes meet (기쁘
  * + 어 + 하 is 기뻐하, 가볍 + 어 + 지 is 가벼워지), by one syllable at most, and the last morpheme keeps its first
- * consonant. ko-dic reads 불리다 as 불리 + 하 and 편찮다 as 편 + 하 + 지 + 않, which would put 불리하다 "unfavourable"
+ * consonant. An analyser that read 불리다 as 불리 + 하 and 편찮다 as 편 + 하 + 지 + 않 would put 불리하다 "unfavourable"
  * under 불리다 and every 편하지 않다 "not comfortable" under 편찮다. A stem that starts with the verb 하 alone (해지다 as
  * 하 + 어 + 지, "became") is left out too: that is 하다 with a helping verb far more often than the headword.
  */
@@ -145,13 +134,11 @@ function veryOf(gloss: string): string | null {
 const [input] = process.argv.slice(2);
 if (!input) throw new Error('usage: build-korean-headwords <kaikki Korean .jsonl>');
 const words = headwords(input);
-const readers = [await kiwiReader(), await koDicReader()];
+const read = await kiwiReader();
 const lines = new Set<string>();
 for (const [word, wordClass] of words) {
-  for (const read of readers) {
-    const key = keyOf(word, read(word));
-    if (key) lines.add(`${key}\t${word}\t${wordClass}`);
-  }
+  const key = keyOf(word, read(word));
+  if (key) lines.add(`${key}\t${word}\t${wordClass}`);
 }
 const header = '# Korean verbs and adjectives the analysers cut short: morphemes, headword, class. Written by tools/build-korean-headwords.ts from English Wiktionary (CC BY-SA) via Kaikki.\n';
 writeFileSync(OUT, header + [...lines].sort().join('\n') + '\n');

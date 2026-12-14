@@ -1,7 +1,7 @@
 /**
  * Korean verbs and adjectives the dictionary lists whole and the analysers cut short (Ane, 14 Dec 2026: 듯싶은
  * "seeming" was shown as 싶다 "to want", 크디큰 "huge" as 크다 "big"). The analysers read a printed word as morphemes and
- * the word is saved under its first stem with 다 (koreanLemma in korean.ts), which loses a headword made of several:
+ * the word is saved under its first stem with 다 (koreanLemma in korean-lemma.ts), which loses a headword made of several:
  *
  * - Listed headwords (korean-headwords.txt, written by tools/build-korean-headwords.ts from Wiktionary): when the
  *   word's morphemes from its first stem on start with a headword's, the word is that headword: 듯 + 싶 is 듯싶다

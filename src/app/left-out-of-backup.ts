@@ -15,7 +15,6 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   // About this device or this screen, not about the reader.
   'hilight-analyser-timings': 'how long this device took to start a language pack',
   'hilight-japanese-word-data': 'which Japanese language pack this device downloaded; each device downloads its own',
-  'hilight-korean-word-data': 'which Korean language pack this device downloaded; each device downloads its own',
   'hilight-ref-split': 'the width of the reference pane: the layout of this screen',
   'hilight-vocab-width': 'the width of the Vocabulary column: the layout of this screen',
   'hilight-column-width-': 'the width of a column: the layout of this screen',

@@ -10,9 +10,6 @@ import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { openFullReader, PHONE } from './lib/full-reader.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level): see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };

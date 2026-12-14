@@ -39,7 +39,6 @@ import {
   chineseReadingStyle,
   chineseVariant,
   japaneseWordData,
-  koreanWordData,
   languageName,
   levels,
   modal,
@@ -332,16 +331,12 @@ effect(() => {
 });
 
 /**
- * The Korean and Japanese language packs follow the reader's pick in
+ * The Japanese language pack follows the reader's pick in
  * Settings. A new pick unloads the one in use, deletes the other's stored
  * files, and starts the new one if the reader uses that language's pack;
  * that reloads the page when the old one's memory is held (see
  * reloadForAnalyser).
  */
-followLanguagePackPick('ko', koreanWordData);
-// Every Korean reader reads with Kiwi (Ane, 14 Dec 2026; see state.ts): a reader still on the smaller pack is moved,
-// as a pick in Settings would have, so its files are deleted and Kiwi starts where the pack was on.
-if (koreanWordData.peek() === 'small') koreanWordData.value = 'kiwi';
 followLanguagePackPick('ja', japaneseWordData);
 
 function followLanguagePackPick<L extends ChoiceLanguage>(language: L, pick: { value: LanguagePackChoices[L]; peek(): LanguagePackChoices[L] }): void {

@@ -37,8 +37,10 @@ export function InkPill<T extends string>(props: {
   shown?: string;
   /** The pill's class, by which the rest of the app finds it. */
   class?: string;
+  /** Punctuation right after the pill in its sentence (".", ","), kept on the pill's line: never a line of its own start. */
+  then?: string;
 }): JSX.Element {
-  const { question, options, value, onChange, name, shown } = props;
+  const { question, options, value, onChange, name, shown, then } = props;
   const id = useId();
   const pill = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -78,20 +80,30 @@ export function InkPill<T extends string>(props: {
     }
   }
 
+  const button = (
+    <button
+      ref={pill}
+      type="button"
+      class={props.class ? `ink-pill ${props.class}` : 'ink-pill'}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-label={name ? `${name}: ${shown ?? chosen.label}` : undefined}
+      onClick={() => (openPill.value = open ? null : id)}
+    >
+      {shown ?? chosen.label}
+      <Icon name="chevron-down" class="ink-pill-caret" />
+    </button>
+  );
   return (
     <>
-      <button
-        ref={pill}
-        type="button"
-        class={props.class ? `ink-pill ${props.class}` : 'ink-pill'}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={name ? `${name}: ${shown ?? chosen.label}` : undefined}
-        onClick={() => (openPill.value = open ? null : id)}
-      >
-        {shown ?? chosen.label}
-        <Icon name="chevron-down" class="ink-pill-caret" />
-      </button>
+      {then ? (
+        <span class="ink-pill-then">
+          {button}
+          {then}
+        </span>
+      ) : (
+        button
+      )}
       {open && (
         <div ref={menu} class="ink-menu" role="menu" aria-label={question} onKeyDown={onMenuKey}>
           <p class="ink-menu-question" aria-hidden="true">

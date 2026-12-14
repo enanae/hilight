@@ -52,6 +52,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   ko: async () => (await import('./grammar/ko.txt?raw')).default,
   nb: async () => (await import('./grammar/nb.txt?raw')).default,
   nl: async () => (await import('./grammar/nl.txt?raw')).default,
+  pl: async () => (await import('./grammar/pl.txt?raw')).default,
   pt: async () => (await import('./grammar/pt.txt?raw')).default,
   ru: async () => (await import('./grammar/ru.txt?raw')).default,
   sv: async () => (await import('./grammar/sv.txt?raw')).default,

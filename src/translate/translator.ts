@@ -14,6 +14,7 @@ import { removeStored, storedData, type DownloadProgress, type StoredData } from
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
 import { markedSentence, markedWords, withoutTags } from './marked';
+import { asEngineReadsIt } from './model-text';
 
 interface BrowserTranslator {
   translate(text: string): Promise<string>;
@@ -173,7 +174,7 @@ async function translateNew(key: string, text: string, from: string, to: string,
     // A failed start is tried again on the next request.
     translator.catch(() => translators.delete(pair));
   }
-  const result = await (await translator).translate(text);
+  const result = await (await translator).translate(asEngineReadsIt(text, from));
   keep(key, result);
   return result;
 }

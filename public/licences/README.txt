@@ -5,8 +5,7 @@ Everything listed here was made by others and keeps its own licence. Each entry 
 where it is in the site, its licence, and where the licence's text and notices are.
 
 Code libraries in the app
-  preact, @preact/signals, dompurify, fflate, idb, and the language packs' code kiwi-nlp, lindera-wasm-ko-dic-web,
-  lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
+  preact, @preact/signals, dompurify, fflate, idb, and the language packs' code kiwi-nlp, lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
   their licences and copyright notices are in packages.md (written when the app is built).
   sudachi-wasm333 (the Japanese language pack's code, Apache License 2.0, https://github.com/WorksApplications/sudachi.rs):
   in public/sudachi/, licence text in Apache-2.0.txt.
@@ -14,8 +13,6 @@ Code libraries in the app
 Language packs
   Korean: Kiwi and its model (Minchul Lee and the Kiwi contributors, Apache License 2.0), in kiwi/.
     Licence text: Apache-2.0.txt. Kiwi's NOTICE: kiwi.txt.
-  Korean, simpler: mecab-ko-dic (Yongwoon Lee and Yungho Yu, Apache License 2.0), inside lindera-wasm-ko-dic-web.
-    Licence text: Apache-2.0.txt. lindera's own licence (MIT): lindera.txt.
   Japanese: SudachiDict core (Works Applications, Apache License 2.0; includes parts of UniDic, BSD licence), in sudachi/.
     Licence text: Apache-2.0.txt. SudachiDict's legal notice with the UniDic licence: sudachidict.txt.
   Japanese, simpler: IPADIC (Nara Institute of Science and Technology), inside lindera-wasm-ipadic-web.

@@ -5,9 +5,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests use the settings from before 7 Dec 2026 (a tap changes the level), see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
@@ -23,8 +20,7 @@ export async function phoneDecirAsANounShowsNounForms(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanishDecir);
-  const rect = await page.wordRect('decir', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('decir');
   await page.waitFor(() => window.__e2e.levelsOf('decir')[0] === '1', { message: 'decir marked' });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="decir"] .vb-row-btn') || null, { timeout: 15_000, message: 'decir in the list' });

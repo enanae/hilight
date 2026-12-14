@@ -152,7 +152,8 @@ Grammar words of Chinese, Japanese and Korean (src/text/grammar/zh.txt, ja.txt, 
    of each spelling's word classes and dictionary forms, and of the words after each word, were used
    (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
 
-Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de and nb)
+Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de, nb, sv, da, nl, ru, pl,
+fi and tr)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
    taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
@@ -177,6 +178,17 @@ Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, i
    About 3,000 common Norwegian words English Wiktionary has no entry for (such as "nødt", "dit" and "tvert") have
    English definitions written for HiLight from Bokmålsordboka's explanations (open data, CC BY 4.0, as above;
    tools/ordbok-words.mjs, tools/words-nb-reviewed.json, src/dictionary/glosses/glosses-nb.txt).
+
+Grammar words of Danish, German, English, Finnish, French, Italian, Dutch, Polish, Portuguese, Russian, Swedish and
+Turkish (src/text/grammar/<lang>.txt)
+   Which words are grammar words, and the commonest words, were counted in the Universal Dependencies treebanks
+   (https://github.com/UniversalDependencies) named in tools/ud-treebanks.json: UD_Danish-DDT, UD_German-GSD,
+   UD_English-EWT, UD_Finnish-TDT, UD_French-GSD, UD_Italian-ParlaMint, UD_Italian-PUD (CC BY-SA 3.0) and
+   UD_Italian-MarkIT (CC BY 4.0), UD_Dutch-Alpino, UD_Polish-PDB, UD_Portuguese-Bosque, UD_Russian-GSD,
+   UD_Russian-Taiga, UD_Swedish-Talbanken and UD_Turkish-BOUN; licence of the others: Creative Commons
+   Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/. Changes: only the counts
+   of each spelling's word classes and dictionary forms, and of the words after each word, were used, with the words
+   of HiLight's own typed lists kept (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
 
 Grammar words of Spanish (src/text/grammar/es.txt)
    Which words are grammar words, and the commonest words, were counted in the two Spanish treebanks named above,

@@ -18,7 +18,7 @@ import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
-import { verbFacts, type ReflexiveFacts } from '../text/verbs';
+import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
@@ -54,14 +54,28 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   pt: async () => (await import('./expressions/expressions-pt.txt?raw')).default,
   de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
   nb: async () => (await import('./expressions/expressions-nb.txt?raw')).default,
+  sv: async () => (await import('./expressions/expressions-sv.txt?raw')).default,
+  da: async () => (await import('./expressions/expressions-da.txt?raw')).default,
+  nl: async () => (await import('./expressions/expressions-nl.txt?raw')).default,
+  ru: async () => (await import('./expressions/expressions-ru.txt?raw')).default,
+  pl: async () => (await import('./expressions/expressions-pl.txt?raw')).default,
+  fi: async () => (await import('./expressions/expressions-fi.txt?raw')).default,
+  tr: async () => (await import('./expressions/expressions-tr.txt?raw')).default,
 };
 
 
 /** How the language's expressions are matched (text/verbs.ts): any form of the first word, two words as printed... */
-const matching = (language: string) => verbFacts(language)?.expressions ?? {};
+const matching = (language: string) => expressionMatching(language);
 
 /** A verb's dictionary form, by the language's ending (text/verbs.ts). */
 const isInfinitive = (word: string, language: string) => verbFacts(language)?.infinitive.test(word) === true;
+/**
+ * Whether a printed word is an expression's word as written, also where a book leaves out the dots of ё (Russian
+ * books mostly do: "все равно" is всё равно).
+ */
+function writtenAs(printed: string, word: string, language: string): boolean {
+  return printed === word || (primary(language) === 'ru' && printed === word.replaceAll('ё', 'е'));
+}
 
 /**
  * Languages whose dictionary writes a verb's expression with the verb last ("zur Verfügung stellen", "in Kauf nehmen"),
@@ -454,7 +468,10 @@ export function expressionAt(
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word !== pattern[0] && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (part.word !== pattern[0] && !verb && matching(language).onlyVerbsInAnyForm && !isInfinitive(pattern[0]!, language)) continue;
+      if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && !isInfinitive(pattern[0]!, language)) continue;
+      // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
+      // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
+      if (part.word !== pattern[0] && lists.has('negation', pattern[0]!)) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
       // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,

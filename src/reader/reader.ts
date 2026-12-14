@@ -24,7 +24,8 @@ import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
-import { entriesIn, partAt, sectionParts, type Part } from './parts';
+import { entriesIn, sectionParts, type Part } from './parts';
+import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
@@ -36,7 +37,7 @@ import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { layOutAhead, layOutSome, layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
-import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
+import { textBoxAt, textPointAt } from './text-place';
 import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs } from '../motion';
@@ -481,6 +482,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
+  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround } = createSectionWordIndex({
+    content: () => mounted?.view.content ?? null,
+    words: () => words,
+    marking: () => markJob !== null,
+  });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
   const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
@@ -1212,43 +1218,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     updatePart();
   }
 
-  /**
-   * The word spans of the shown section, in reading order. Once it is marked they are the list found then (finding
-   * them again reads every word of a long chapter: a tenth of a second on a phone, each time the reading is noted).
-   */
-  function shownSpans(): HTMLElement[] {
-    if (!mounted) return [];
-    const { spans } = words;
-    const found = !markJob && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
-    return found ? spans : wordSpans(mounted.view.content);
-  }
-
-  /** The text offsets of the marked words, worked out once for each list of them (see offsetOf). */
-  let offsetIndex: { spans: HTMLElement[]; index: TextOffsets } | null = null;
-  function markedOffsets(): TextOffsets | null {
-    if (!mounted || shownSpans() !== words.spans || words.spans.length === 0) return null;
-    if (offsetIndex?.spans !== words.spans) offsetIndex = { spans: words.spans, index: textOffsets(mounted.view.content, words.spans) };
-    return offsetIndex.index;
-  }
-
-  /**
-   * How many characters of the shown section's text come before a word: from the marked words' index when the section
-   * is marked, read from the text otherwise. Asked at scroll frames, so not read from the whole text each time.
-   */
-  function offsetOf(span: Node): number {
-    return markedOffsets()?.of(span) ?? textOffsetOf(mounted!.view.content, span);
-  }
-
-  /** The words of a part; all of the section's when it has no such part. */
-  function partSpans(index: number): HTMLElement[] {
-    const part = words.parts[index];
-    return part ? words.spans.slice(part.from, part.to) : words.spans;
-  }
-
-  function partOf(span: HTMLElement | null): number {
-    return span && words.parts.length > 1 ? partAt(words.parts, words.spans.indexOf(span)) : 0;
-  }
-
   /** The part that holds the first word on screen. With no word on screen (a full-page picture) the part stays, or is the last one when every word is above the screen. */
   function partOnScreen(): number {
     if (words.parts.length <= 1) return 0;
@@ -1267,16 +1236,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     countWords();
   }
 
-  /** The first (dir 1) or last (dir -1) word to stop at in the first part from index `first` on, in direction dir, that has one. */
-  function stopFrom(first: number, dir: 1 | -1, includeKnown: boolean): { span: HTMLElement; label: string | null } | null {
-    for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
-      const spans = partSpans(i);
-      const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, includeKnown);
-      if (span) return { span, label: words.parts[i]?.label ?? null };
-    }
-    return null;
-  }
-
   /** The end that follows `from`: the first part end after it in the text, else the chapter's own end. */
   function endAfter(from: HTMLElement): HTMLElement | null {
     if (!mounted) return null;
@@ -1284,16 +1243,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       (box) => from.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
     );
     return partEnd ?? mounted.endOffer?.row ?? mounted.end;
-  }
-
-  /** The spans of the part that holds `from`, or null when `from` is not a word of the shown section. */
-  function partAround(from: HTMLElement): { spans: HTMLElement[]; at: number; part: number } | null {
-    const at = words.spans.indexOf(from);
-    if (at < 0) return null;
-    const part = words.parts.length > 1 ? partAt(words.parts, at) : 0;
-    const range = words.parts.length > 1 ? words.parts[part] : undefined;
-    const first = range?.from ?? 0;
-    return { spans: words.spans.slice(first, range?.to ?? words.spans.length), at: at - first, part };
   }
 
   function countWords(): void {

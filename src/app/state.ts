@@ -8,7 +8,7 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
-import type { JapaneseWordData, KoreanWordData } from '../text/analysers/index';
+import type { JapaneseWordData } from '../text/analysers/index';
 import { onSavingRecovered, onStorageProblem, readStored, storageFull, unsavedThings, writeStored, type SavedThing, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
@@ -336,26 +336,6 @@ const storedHanja = readStored(SHOW_HANJA_KEY);
 export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
 
 /**
- * Which Korean language pack splits words: always Kiwi since 14 Dec 2026 (Ane's pick). The smaller pack, lindera with
- * ko-dic, gave another dictionary word than Kiwi for 638 of the starter book's 7,139 words, nearly all wrong ones (물이,
- * 마음이 and 구름이 not split from their particle, 번 "time" read as 벌다 "to earn"). Readers who had picked it, or
- * had it from before Kiwi came, are moved to Kiwi once (app/analysers.ts), which deletes its files. Its value is kept
- * as 'kiwi' from then on; 'small' is read only to make that move.
- */
-export const KOREAN_WORD_DATA_KEY = 'hilight-korean-word-data';
-function usedKoreanWordDataBefore(): boolean {
-  try {
-    return (JSON.parse(readStored('hilight-analysers') ?? '{}') as Record<string, unknown>)['ko'] === 'yes';
-  } catch {
-    return false;
-  }
-}
-const storedKoreanWordData = readStored(KOREAN_WORD_DATA_KEY);
-export const koreanWordData = signal<KoreanWordData>(
-  storedKoreanWordData === 'kiwi' || storedKoreanWordData === 'small' ? storedKoreanWordData : usedKoreanWordDataBefore() ? 'small' : 'kiwi',
-);
-
-/**
  * Which Japanese language pack the reader picked in Settings: 'ipadic', the
  * smaller (the default, so nothing large downloads without the reader's
  * asking), or 'sudachi', larger and more accurate (see text/analysers/index.ts).
@@ -377,7 +357,6 @@ effect(() => void writeStored('hilight-learning', learningLanguage.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored(DEFAULT_BOOK_LANGUAGE_KEY, defaultBookLanguage.value)));
 effect(() => void writeStored(CHINESE_VARIANT_KEY, chineseVariant.value));
 effect(() => void writeStored(CHINESE_READING_KEY, chineseReadingStyle.value));
-effect(() => void writeStored(KOREAN_WORD_DATA_KEY, koreanWordData.value));
 effect(() => void (showsHanja.value !== null && writeStored(SHOW_HANJA_KEY, showsHanja.value ? 'yes' : 'no')));
 effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));
 effect(() => void writeStored(THEME_KEY, theme.value));

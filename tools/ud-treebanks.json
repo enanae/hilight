@@ -14,7 +14,7 @@
     "ko": [{ "repo": "UD_Korean-Kaist", "licence": "CC BY-SA 4.0" }],
     "nb": [{ "repo": "UD_Norwegian-Bokmaal", "licence": "CC BY-SA 4.0" }],
     "nl": [{ "repo": "UD_Dutch-Alpino", "licence": "CC BY-SA 4.0" }],
-    "pl": [{ "repo": "UD_Polish-PUD", "licence": "CC BY-SA 4.0" }],
+    "pl": [{ "repo": "UD_Polish-PDB", "licence": "CC BY-SA 4.0" }],
     "pt": [{ "repo": "UD_Portuguese-Bosque", "licence": "CC BY-SA 4.0" }],
     "ru": [{ "repo": "UD_Russian-GSD", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Russian-Taiga", "licence": "CC BY-SA 4.0" }],
     "sv": [{ "repo": "UD_Swedish-Talbanken", "licence": "CC BY-SA 4.0" }],
