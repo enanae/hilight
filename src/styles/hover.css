@@ -4,7 +4,9 @@
      to see on the paper). Rules lay it as a gradient of --hover-wash over the control's own fill.
    - Every hover fades in over --dur-hover (the 0.15 s of the other fades), the same everywhere. Nothing moves, grows or lifts: a button stays
      exactly under the pointer (style guide 2.2).
-   - A word in the book takes the same wash, so the reader sees which word a click will mark.
+   - A word in the book takes the same wash, so the reader sees which word a click will mark, at once and with no fade:
+     as the page scrolls, word after word passes under a pointer that rests on it, and a fade on each made Chrome draw
+     one frame in five late (thread "Make browser scrolling always smooth", 14 Dec 2026, measured on a Mac).
    Loaded last, in the app (main.tsx) and in the book's shadow root (section-view.ts). */
 
 /* Registered so that the wash itself can fade: a gradient cannot, its colour can. Only the document registers
@@ -22,7 +24,7 @@
 
 @media (hover: hover) {
   /* The fade. :where keeps this weaker than any control's own transition, which then lists the wash itself. */
-  :where(button, a, [role='button'], [role='tab'], label, summary, select, .hl-word, .desk-place, .shelf-tile .book-cover) {
+  :where(button, a, [role='button'], [role='tab'], label, summary, select, .desk-place, .shelf-tile .book-cover) {
     transition-property: background-color, border-color, color, --hover-wash;
     transition-duration: var(--dur-hover);
     transition-timing-function: ease-out;
@@ -61,7 +63,7 @@
 
 /* The global reduced-motion rule (style.css) does not reach into the book's shadow root. */
 @media (prefers-reduced-motion: reduce) {
-  :where(button, a, [role='button'], label, .hl-word) {
+  :where(button, a, [role='button'], label) {
     transition-duration: 0s;
   }
 }

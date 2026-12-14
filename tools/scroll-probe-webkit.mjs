@@ -30,7 +30,8 @@ const css = value('--css', '');
 const rounds = Number(value('--rounds', '3'));
 const { fullProfile } = writeFullBook(mkdtempSync(join(tmpdir(), 'hilight-full-')));
 
-const browser = await playwright[engine].launch();
+// Chromium's full build paints on the graphics chip; the default headless shell paints in software.
+const browser = await playwright[engine].launch(engine === 'chromium' ? { channel: 'chromium' } : {});
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const page = await context.newPage();
 
