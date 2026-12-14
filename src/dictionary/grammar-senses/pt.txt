@@ -1,0 +1,255 @@
+# Portuguese (Brazilian usage first): HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/pt.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+de	Preposition	of
+de	Preposition	from
+de	Preposition	by (de carro, by car)
+em	Preposition	in, on, at
+a	Article	the
+a	Preposition	to
+a	Pronoun	her, it
+o	Article	the
+o	Pronoun	him, it
+o	Pronoun	the one, what (o que)
+os	Article	the
+os	Pronoun	them
+as	Article	the
+as	Pronoun	them
+um	Article	a, an
+um	Numeral	one
+uma	Article	a, an
+uma	Numeral	one
+uns	Determiner	some, about
+umas	Determiner	some, about
+do	Preposition	of the, from the
+da	Preposition	of the, from the
+dos	Preposition	of the, from the
+das	Preposition	of the, from the
+no	Preposition	in the, on the, at the
+na	Preposition	in the, on the, at the
+nos	Preposition	in the, on the, at the
+nos	Pronoun	us, to us
+nas	Preposition	in the, on the, at the
+ao	Preposition	to the
+ao	Preposition	on, when (before a verb)
+aos	Preposition	to the
+à	Preposition	to the, at the
+às	Preposition	to the, at the
+pelo	Preposition	by the, through the
+pela	Preposition	by the, through the
+num	Preposition	in a, on a
+numa	Preposition	in a, on a
+dele	Pronoun	his, of him
+dela	Pronoun	her, hers
+deles	Pronoun	their, theirs
+nele	Pronoun	in him, in it
+nela	Pronoun	in her, in it
+neste	Preposition	in this
+nesse	Preposition	in that
+nessa	Preposition	in that
+nisso	Preposition	in that, at that
+disso	Preposition	of that, about that
+desse	Preposition	of that
+deste	Preposition	of this
+por	Preposition	by
+por	Preposition	for, because of
+por	Preposition	through, along, around
+para	Preposition	for
+para	Preposition	to, in order to
+pra	Preposition	to, for
+com	Preposition	with
+sem	Preposition	without
+entre	Preposition	between, among
+sobre	Preposition	about
+sobre	Preposition	on, over
+até	Preposition	until, up to
+até	Adverb	even
+desde	Preposition	since, from
+contra	Preposition	against
+durante	Preposition	during, for
+após	Preposition	after
+segundo	Preposition	according to
+segundo	Numeral	second
+sob	Preposition	under
+perante	Preposition	before, in front of
+conforme	Preposition	according to
+e	Conjunction	and
+ou	Conjunction	or
+mas	Conjunction	but
+nem	Conjunction	nor, not even
+porque	Conjunction	because
+porquê	Adverb	why
+pois	Conjunction	because, since
+pois	Adverb	well, so
+porém	Conjunction	however, but
+contudo	Conjunction	however
+embora	Conjunction	although
+se	Conjunction	if
+se	Conjunction	whether
+se	Pronoun	himself, herself, itself, themselves
+se	Pronoun	is done, one does (vende-se: is sold)
+que	Conjunction	that
+que	Pronoun	that, which, who
+que	Conjunction	than
+quê	Pronoun	what
+como	Conjunction	as, like
+como	Adverb	how
+quando	Conjunction	when
+enquanto	Conjunction	while
+onde	Adverb	where
+quem	Pronoun	who, whom
+qual	Pronoun	which, what
+quais	Pronoun	which, what
+cujo	Determiner	whose
+cuja	Determiner	whose
+eu	Pronoun	I
+você	Pronoun	you
+vocês	Pronoun	you
+tu	Pronoun	you
+ele	Pronoun	he, him
+ele	Pronoun	it
+ela	Pronoun	she, her
+ela	Pronoun	it
+nós	Pronoun	we, us
+eles	Pronoun	they, them
+elas	Pronoun	they, them
+me	Pronoun	me, to me
+me	Pronoun	myself
+te	Pronoun	you, to you
+lhe	Pronoun	to him, to her, to you
+lhes	Pronoun	to them, to you
+mim	Pronoun	me
+ti	Pronoun	you
+si	Pronoun	himself, herself, themselves
+comigo	Pronoun	with me
+lo	Pronoun	him, it
+la	Pronoun	her, it
+los	Pronoun	them
+meu	Determiner	my, mine
+minha	Determiner	my, mine
+meus	Determiner	my, mine
+seu	Determiner	his, her, its, their, your
+sua	Determiner	his, her, its, their, your
+seus	Determiner	his, her, its, their, your
+suas	Determiner	his, her, its, their, your
+nosso	Determiner	our, ours
+nossa	Determiner	our, ours
+nossa	Interjection	wow
+nossos	Determiner	our, ours
+este	Determiner	this
+esta	Determiner	this
+estes	Determiner	these
+estas	Determiner	these
+isto	Pronoun	this
+esse	Determiner	that, this
+essa	Determiner	that, this
+esses	Determiner	those, these
+essas	Determiner	those, these
+isso	Pronoun	that, this
+aquele	Determiner	that
+aquela	Determiner	that
+aqueles	Determiner	those
+aquilo	Pronoun	that
+todo	Determiner	all, every, whole
+toda	Determiner	all, every, whole
+todos	Determiner	all, every
+todos	Pronoun	everyone, all
+todas	Determiner	all, every
+tudo	Pronoun	everything, all
+outro	Determiner	other, another
+outra	Determiner	other, another
+outros	Determiner	other, others
+outras	Determiner	other, others
+cada	Determiner	each, every
+algum	Determiner	some, any
+alguma	Determiner	some, any
+alguns	Determiner	some, a few
+algumas	Determiner	some, a few
+nenhum	Determiner	no, not any, none
+nenhuma	Determiner	no, not any, none
+alguém	Pronoun	someone, anyone
+ninguém	Pronoun	nobody, anyone
+algo	Pronoun	something
+nada	Pronoun	nothing, anything
+qualquer	Determiner	any
+muito	Adverb	very
+muito	Adverb	a lot, much
+muito	Determiner	much, a lot of
+muitos	Determiner	many
+muitas	Determiner	many
+pouco	Adverb	little, not much
+mais	Adverb	more, most
+mais	Adverb	anymore (with não)
+menos	Adverb	less, fewer
+tão	Adverb	so, as
+também	Adverb	also, too
+não	Adverb	not
+não	Interjection	no
+já	Adverb	already
+já	Adverb	now, right away
+ainda	Adverb	still, yet
+só	Adverb	only, just
+só	Adjective	alone
+assim	Adverb	like this, so, thus
+então	Adverb	so, then
+depois	Adverb	after, afterwards, later
+antes	Adverb	before
+sempre	Adverb	always
+nunca	Adverb	never
+aqui	Adverb	here
+aí	Adverb	there
+ali	Adverb	there
+lá	Adverb	there
+agora	Adverb	now
+bem	Adverb	well
+bem	Adverb	very, quite
+é	Verb	is
+são	Verb	are
+era	Verb	was
+eram	Verb	were
+foi	Verb	was
+foi	Verb	went
+foram	Verb	were
+foram	Verb	went
+fui	Verb	was
+fui	Verb	went
+ser	Verb	to be
+sou	Verb	am
+somos	Verb	are
+seja	Verb	is, be
+sejam	Verb	are, be
+sido	Verb	been
+será	Verb	will be
+seria	Verb	would be
+fosse	Verb	were, was
+está	Verb	is
+estão	Verb	are
+estava	Verb	was
+estavam	Verb	were
+estou	Verb	am
+estamos	Verb	are
+estar	Verb	to be
+esteve	Verb	was
+tem	Verb	has, have
+tem	Verb	there is, there are
+têm	Verb	have
+tinha	Verb	had
+tinham	Verb	had
+tenho	Verb	have
+temos	Verb	have
+ter	Verb	to have
+há	Verb	there is, there are
+há	Verb	ago (há dois anos)
+havia	Verb	there was, there were
+vai	Verb	goes, is going
+vai	Auxiliary	will (vai fazer)
+vão	Verb	go, are going
+vou	Verb	am going
+vou	Auxiliary	will (vou fazer)
+vamos	Verb	let's
+vamos	Verb	go, are going
+ia	Verb	was going
+pode	Verb	can, may
+podem	Verb	can, may

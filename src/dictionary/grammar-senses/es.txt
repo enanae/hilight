@@ -1,0 +1,252 @@
+# Spanish: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/es.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+de	Preposition	of
+de	Preposition	from
+en	Preposition	in, on, at
+a	Preposition	to
+a	Preposition	at
+a	Preposition	(marks a person as the object)
+por	Preposition	by
+por	Preposition	for, because of
+por	Preposition	through, along, around
+con	Preposition	with
+para	Preposition	for
+para	Preposition	to, in order to
+entre	Preposition	between, among
+sobre	Preposition	on, on top of
+sobre	Preposition	about
+desde	Preposition	from, since
+sin	Preposition	without
+hasta	Preposition	until, up to
+hasta	Adverb	even
+según	Preposition	according to
+durante	Preposition	during, for
+tras	Preposition	after
+contra	Preposition	against
+ante	Preposition	before, in front of
+bajo	Preposition	under
+hacia	Preposition	towards
+mediante	Preposition	by means of
+salvo	Preposition	except
+excepto	Preposition	except
+al	Preposition	to the, at the
+al	Preposition	on, when (before a verb)
+del	Preposition	of the, from the
+y	Conjunction	and
+e	Conjunction	and (before i- or hi-)
+o	Conjunction	or
+u	Conjunction	or (before o- or ho-)
+ni	Conjunction	nor, not even
+pero	Conjunction	but
+sino	Conjunction	but rather
+como	Conjunction	as, like
+como	Adverb	about, around
+cómo	Adverb	how
+si	Conjunction	if
+si	Conjunction	whether
+sí	Adverb	yes
+sí	Pronoun	himself, herself, itself
+cuando	Conjunction	when
+cuándo	Adverb	when
+porque	Conjunction	because
+aunque	Conjunction	although, even though
+mientras	Conjunction	while
+pues	Conjunction	well, then
+pues	Conjunction	since, because
+que	Conjunction	that
+que	Pronoun	that, which, who
+que	Conjunction	than
+qué	Pronoun	what
+qué	Determiner	what, which
+quien	Pronoun	who, whom
+quién	Pronoun	who
+cual	Pronoun	which
+cuál	Pronoun	which, what
+donde	Adverb	where
+dónde	Adverb	where
+cuyo	Determiner	whose
+cuya	Determiner	whose
+cuyos	Determiner	whose
+cuyas	Determiner	whose
+cuanto	Adverb	as much as
+cuánto	Adverb	how much
+el	Article	the
+la	Article	the
+la	Pronoun	her, it
+los	Article	the
+los	Pronoun	them
+las	Article	the
+las	Pronoun	them
+lo	Pronoun	it, him
+lo	Article	the (before an adjective)
+un	Article	a, an
+una	Article	a, an
+una	Numeral	one
+uno	Numeral	one
+uno	Pronoun	one, you
+unos	Determiner	some, a few
+unas	Determiner	some, a few
+yo	Pronoun	I
+tú	Pronoun	you
+él	Pronoun	he, him
+ella	Pronoun	she, her
+ello	Pronoun	it, that
+usted	Pronoun	you
+nosotros	Pronoun	we, us
+nosotras	Pronoun	we, us
+vosotros	Pronoun	you
+ellos	Pronoun	they, them
+ellas	Pronoun	they, them
+ustedes	Pronoun	you
+me	Pronoun	me, to me
+me	Pronoun	myself
+te	Pronoun	you, to you
+te	Pronoun	yourself
+se	Pronoun	himself, herself, itself, themselves
+se	Pronoun	is done, one does (se vende: is sold)
+se	Pronoun	to him, to her, to them (before lo, la)
+le	Pronoun	to him, to her, to you
+les	Pronoun	to them, to you
+nos	Pronoun	us, to us
+nos	Pronoun	ourselves
+os	Pronoun	you, to you
+mí	Pronoun	me
+ti	Pronoun	you
+conmigo	Pronoun	with me
+contigo	Pronoun	with you
+consigo	Pronoun	with him, with her, with them
+mi	Determiner	my
+mis	Determiner	my
+tu	Determiner	your
+tus	Determiner	your
+su	Determiner	his, her, its, their, your
+sus	Determiner	his, her, its, their, your
+nuestro	Determiner	our
+nuestra	Determiner	our
+nuestros	Determiner	our
+nuestras	Determiner	our
+suyo	Pronoun	his, hers, theirs, yours
+suya	Pronoun	his, hers, theirs, yours
+mío	Pronoun	mine
+este	Determiner	this
+esta	Determiner	this
+esto	Pronoun	this
+estos	Determiner	these
+estas	Determiner	these
+ese	Determiner	that
+esa	Determiner	that
+eso	Pronoun	that
+esos	Determiner	those
+esas	Determiner	those
+aquel	Determiner	that (over there)
+aquella	Determiner	that (over there)
+todo	Determiner	all, every, whole
+todo	Pronoun	everything
+toda	Determiner	all, every, whole
+todos	Determiner	all, every
+todos	Pronoun	everyone, all
+todas	Determiner	all, every
+otro	Determiner	other, another
+otra	Determiner	other, another
+otros	Determiner	other, others
+otras	Determiner	other, others
+mismo	Adjective	same
+mismo	Adjective	self, very (after a noun or pronoun)
+cada	Determiner	each, every
+algo	Pronoun	something
+algo	Adverb	somewhat, a bit
+nada	Pronoun	nothing, anything
+alguien	Pronoun	someone, anyone
+nadie	Pronoun	nobody, anyone
+algún	Determiner	some, any
+alguno	Determiner	some, any
+ningún	Determiner	no, not any
+ninguno	Pronoun	none, no one
+mucho	Adverb	a lot, much
+mucho	Determiner	much, a lot of
+muchos	Determiner	many
+poco	Adverb	little, not much
+poco	Determiner	little, few
+más	Adverb	more, most
+menos	Adverb	less, fewer
+menos	Preposition	except
+muy	Adverb	very
+tan	Adverb	so, as
+tanto	Adverb	so much, as much
+también	Adverb	also, too
+tampoco	Adverb	neither, not either
+no	Adverb	not
+no	Interjection	no
+ya	Adverb	already
+ya	Adverb	no longer, anymore (ya no)
+aún	Adverb	still, yet
+aun	Adverb	even
+todavía	Adverb	still, yet
+solo	Adverb	only, just
+solo	Adjective	alone
+sólo	Adverb	only, just
+así	Adverb	like this, so, thus
+entonces	Adverb	then, so
+luego	Adverb	then, later
+después	Adverb	after, afterwards
+antes	Adverb	before
+siempre	Adverb	always
+nunca	Adverb	never
+aquí	Adverb	here
+allí	Adverb	there
+ahí	Adverb	there
+ahora	Adverb	now
+bien	Adverb	well
+es	Verb	is
+son	Verb	are
+era	Verb	was
+eran	Verb	were
+fue	Verb	was
+fue	Verb	went
+fueron	Verb	were
+fueron	Verb	went
+ser	Verb	to be
+sea	Verb	is, be
+soy	Verb	am
+eres	Verb	are
+somos	Verb	are
+sido	Verb	been
+será	Verb	will be
+sería	Verb	would be
+está	Verb	is
+están	Verb	are
+estaba	Verb	was
+estoy	Verb	am
+estar	Verb	to be
+estado	Verb	been
+estado	Noun	state
+ha	Auxiliary	has
+han	Auxiliary	have
+he	Auxiliary	have
+has	Auxiliary	have
+hemos	Auxiliary	have
+había	Auxiliary	had
+había	Verb	there was, there were
+habían	Auxiliary	had
+haber	Auxiliary	to have
+hay	Verb	there is, there are
+habrá	Verb	there will be
+habrá	Auxiliary	will have
+hubo	Verb	there was, there were
+tiene	Verb	has
+tiene	Verb	has to (with que)
+tienen	Verb	have
+tenía	Verb	had
+tengo	Verb	have
+puede	Verb	can, may
+pueden	Verb	can, may
+podía	Verb	could
+va	Verb	goes, is going
+van	Verb	go, are going
+voy	Verb	am going
+iba	Verb	was going
+hace	Verb	does, makes
+hace	Verb	ago (hace dos años)

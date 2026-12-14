@@ -11,6 +11,7 @@ import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinition, getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
+import { withGrammarSenses } from './grammar-senses';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
@@ -106,11 +107,13 @@ export function remembers(key: string): DictionaryEntry | null {
 /** Who hears of every entry read or looked up: the language, the word it was asked for, the entry. */
 const entryListeners = new Set<(language: string, word: string, entry: DictionaryEntry) => void>();
 
-export function remember(key: string, entry: DictionaryEntry): void {
+export function remember(key: string, given: DictionaryEntry): void {
+  const [, language, word] = key.split('\n');
+  // As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), for a peek at the memory too.
+  const entry = language !== undefined && word !== undefined ? withGrammarSenses(language, word, given) : given;
   remembered.delete(key);
   remembered.set(key, entry);
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
-  const [, language, word] = key.split('\n');
   if (language !== undefined && word !== undefined) for (const listener of [...entryListeners]) listener(language, word, entry);
 }
 

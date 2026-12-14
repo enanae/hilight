@@ -1,0 +1,257 @@
+# Japanese: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/ja.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+の	Particle	of, 's (links two nouns)
+の	Particle	one, the one (stands for a thing)
+の	Particle	(explains, or softens a question)
+に	Particle	in, at, on (a place or time)
+に	Particle	to, into
+に	Particle	by (who does it to someone)
+は	Particle	(marks the topic: as for)
+を	Particle	(marks the object)
+が	Particle	(marks the subject)
+が	Particle	but, although
+た	Auxiliary	(past: did, was)
+た	Auxiliary	(finished: has done)
+て	Particle	and (joins actions or describing words)
+て	Particle	(joins a verb to a helping verb)
+で	Particle	in, at (where it happens)
+で	Particle	with, by (the means used)
+と	Particle	and (between nouns)
+と	Particle	with
+と	Particle	(quotes what is said or thought)
+と	Particle	when, if
+も	Particle	also, too
+も	Particle	even
+から	Particle	from
+から	Particle	because, so
+まで	Particle	until, to, as far as
+まで	Particle	even
+へ	Particle	to, toward
+や	Particle	and (among others)
+より	Particle	than
+より	Particle	from
+か	Particle	(makes a question)
+か	Particle	or
+ね	Particle	(asks for agreement: isn't it, right)
+よ	Particle	(stresses: you know, I tell you)
+な	Particle	(softens: isn't it, I wonder)
+な	Particle	don't (after a verb)
+ので	Particle	because, so
+のに	Particle	although, even though
+けど	Particle	but, although
+けれど	Particle	but, although
+けれども	Conjunction	but, although
+しかし	Conjunction	but, however
+そして	Conjunction	and, and then
+また	Adverb	again
+また	Conjunction	also, and, moreover
+でも	Conjunction	but, however
+でも	Particle	even
+だから	Conjunction	so, that's why
+それで	Conjunction	and so, then
+それから	Conjunction	and then, after that
+ところが	Conjunction	however, but
+つまり	Conjunction	in other words, that is
+すなわち	Conjunction	that is, namely
+ただ	Adverb	only, just
+ただ	Conjunction	but, however
+ただし	Conjunction	however, but
+なお	Conjunction	in addition, note that
+なお	Adverb	still, even more
+しかも	Conjunction	moreover, and what's more
+および	Conjunction	and
+及び	Conjunction	and
+かつ	Conjunction	and, and also
+あるいは	Conjunction	or
+または	Conjunction	or
+もしくは	Conjunction	or
+ながら	Particle	while
+ながら	Particle	although
+たり	Particle	(lists actions: things like)
+ば	Particle	if, when
+たら	Particle	if, when
+って	Particle	(quotes: that, called)
+って	Particle	(marks the topic, casual)
+という	Particle	called, named
+という	Particle	that (says what it is)
+など	Particle	and so on, such as
+とか	Particle	such as, or
+だけ	Particle	only, just
+しか	Particle	only (with a negative verb)
+のみ	Particle	only
+ほど	Particle	about, as much as
+ほど	Particle	the more (the more ... the more)
+くらい	Particle	about, around
+くらい	Particle	so much that
+ぐらい	Particle	about, around
+ばかり	Particle	only, nothing but
+ばかり	Particle	just (did)
+こそ	Particle	(stresses the word before it)
+さえ	Particle	even
+すら	Particle	even
+ずつ	Particle	each, at a time
+にて	Particle	at, in (formal)
+つつ	Particle	while
+だ	Auxiliary	is, am, are (plain)
+です	Auxiliary	is, am, are (polite)
+ます	Auxiliary	(polite verb ending)
+ない	Auxiliary	not (after a verb)
+ない	Adjective	there is no, not have
+ず	Auxiliary	not, without
+ん	Particle	(explains: it's that)
+たい	Auxiliary	want to
+れる	Auxiliary	(makes a verb passive: is done)
+れる	Auxiliary	can
+られる	Auxiliary	(makes a verb passive: is done)
+られる	Auxiliary	can
+せる	Auxiliary	make, let (someone do)
+させる	Auxiliary	make, let (someone do)
+よう	Noun	like, as, as if
+よう	Noun	so that, in order to
+よう	Noun	way, manner
+みたい	Adjective	like, seems
+らしい	Auxiliary	seems, apparently
+らしい	Adjective	typical of, like a
+そう	Adverb	so, that way
+そう	Noun	looks like, seems
+そう	Noun	I hear that
+べし	Auxiliary	should, ought to
+はず	Noun	should, is expected to
+ため	Noun	for, in order to
+ため	Noun	because of
+こと	Noun	thing, matter
+こと	Noun	(makes a verb into a noun)
+もの	Noun	thing
+ところ	Noun	place
+ところ	Noun	point, moment (just as)
+まま	Noun	as it is, still
+わけ	Noun	reason, meaning
+する	Verb	do
+する	Verb	make into, choose
+いる	Verb	is, there is (a person or animal)
+いる	Auxiliary	is ...ing (after て)
+ある	Verb	is, there is (a thing)
+ある	Verb	have
+ある	Determiner	a certain, one
+なる	Verb	become, get
+できる	Verb	can, be able to
+できる	Verb	be made, be finished
+言う	Verb	say
+言う	Verb	call, be called
+いう	Verb	say
+いう	Verb	call, be called
+思う	Verb	think
+来る	Verb	come
+くる	Verb	come
+くる	Auxiliary	(comes to, starts to)
+行く	Verb	go
+いく	Verb	go
+いく	Auxiliary	(goes on, keeps)
+しまう	Auxiliary	(finishes, or does by mistake)
+みる	Verb	see, look at
+みる	Auxiliary	try (doing)
+くれる	Verb	give (to me)
+くれる	Auxiliary	(does for me)
+あげる	Verb	give
+あげる	Auxiliary	(does for someone)
+もらう	Verb	receive, get
+もらう	Auxiliary	(has someone do)
+おく	Auxiliary	(does in advance)
+くださる	Verb	please (do), kindly do
+くださる	Verb	give (to me, polite)
+下さる	Verb	please (do), kindly do
+下さる	Verb	give (to me, polite)
+いただく	Verb	receive (polite)
+いただく	Verb	eat, drink (polite)
+ござる	Verb	is, there is (very polite)
+おる	Verb	is, there is (humble)
+私	Pronoun	I, me
+わたし	Pronoun	I, me
+僕	Pronoun	I, me (a man or boy)
+俺	Pronoun	I, me (a man, casual)
+あなた	Pronoun	you
+君	Pronoun	you (a friend or someone younger)
+彼	Pronoun	he, him
+彼女	Pronoun	she, her
+彼女	Noun	girlfriend
+彼ら	Pronoun	they, them
+我々	Pronoun	we, us
+私たち	Pronoun	we, us
+自分	Pronoun	oneself, self
+自分	Pronoun	I, me
+これ	Pronoun	this, this one
+それ	Pronoun	that, it
+あれ	Pronoun	that (over there)
+この	Determiner	this
+その	Determiner	that, the, its
+あの	Determiner	that (over there)
+あの	Interjection	um, er
+ここ	Pronoun	here
+そこ	Pronoun	there
+あそこ	Pronoun	over there
+どこ	Pronoun	where
+こちら	Pronoun	here, this way
+こちら	Pronoun	this one, we (polite)
+そちら	Pronoun	there, that way
+どちら	Pronoun	which (of two)
+どちら	Pronoun	where (polite)
+どれ	Pronoun	which one
+どの	Determiner	which
+こんな	Determiner	this kind of, such
+そんな	Determiner	that kind of, such
+あんな	Determiner	that kind of
+どんな	Determiner	what kind of
+こう	Adverb	like this, so
+どう	Adverb	how
+何	Pronoun	what
+なに	Pronoun	what
+なん	Pronoun	what
+誰	Pronoun	who
+いつ	Pronoun	when
+なぜ	Adverb	why
+どうして	Adverb	why
+もう	Adverb	already
+もう	Adverb	more, another
+まだ	Adverb	still
+まだ	Adverb	not yet (with a negative)
+とても	Adverb	very
+よく	Adverb	often
+よく	Adverb	well
+すぐ	Adverb	at once, soon
+少し	Adverb	a little
+ちょっと	Adverb	a little
+ちょっと	Adverb	a moment
+あまり	Adverb	not very, not much (with a negative)
+あまり	Adverb	too, too much
+全く	Adverb	not at all (with a negative)
+全く	Adverb	completely, really
+特に	Adverb	especially
+最も	Adverb	most
+一番	Adverb	most, best
+一番	Noun	first, number one
+再び	Adverb	again
+まず	Adverb	first, first of all
+ほぼ	Adverb	almost, nearly
+かなり	Adverb	quite, fairly
+もちろん	Adverb	of course
+初めて	Adverb	for the first time
+やはり	Adverb	as expected, after all
+やっぱり	Adverb	as expected, after all
+更に	Adverb	further, even more
+ずっと	Adverb	all the time, all along
+ずっと	Adverb	much (more)
+きっと	Adverb	surely, certainly
+多分	Adverb	probably, maybe
+各	Prefix	each
+全	Prefix	all, whole
+的	Suffix	-like, -al (makes a describing word)
+皆	Pronoun	everyone, all
+みんな	Pronoun	everyone, all
+はい	Interjection	yes
+いいえ	Interjection	no
+ええ	Interjection	yes
+ああ	Interjection	ah, oh
+ああ	Adverb	like that

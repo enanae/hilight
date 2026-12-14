@@ -1,0 +1,158 @@
+# Arabic: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/ar.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+في	Preposition	in, at
+من	Preposition	from, of
+من	Pronoun	who, whoever
+على	Preposition	on, upon
+على	Preposition	against, about
+إلى	Preposition	to, towards
+عن	Preposition	about, from
+مع	Preposition	with
+أن	Conjunction	that, to (before a verb)
+إن	Particle	that (after 'said'), indeed
+إن	Conjunction	if
+أنه	Conjunction	that he, that it
+إنه	Particle	he is, it is, indeed he
+أنها	Conjunction	that she, that it
+إنها	Particle	she is, it is
+ما	Pronoun	what, whatever
+ما	Particle	not (before a past verb)
+لا	Particle	no, not
+لا	Particle	don't (before a verb)
+لم	Particle	did not (before a verb)
+لن	Particle	will not
+ليس	Verb	is not
+ليست	Verb	is not (feminine)
+قد	Particle	has, already (before a past verb)
+قد	Particle	may, might (before a present verb)
+لقد	Particle	has, indeed (before a past verb)
+سوف	Particle	will
+كان	Verb	was
+كانت	Verb	was (feminine), were
+كانوا	Verb	were (they)
+يكون	Verb	is, will be
+تكون	Verb	is, will be (feminine)
+أصبح	Verb	became
+صار	Verb	became
+ظل	Verb	kept, stayed, remained
+ظل	Noun	shadow, shade
+تم	Verb	was done, was carried out
+يتم	Verb	is done, is carried out
+يجب	Verb	must, should
+يمكن	Verb	can, it is possible
+قال	Verb	said
+قالت	Verb	said (she)
+يقول	Verb	says
+هو	Pronoun	he, it
+هي	Pronoun	she, it
+هم	Pronoun	they
+أنا	Pronoun	I
+أنت	Pronoun	you
+نحن	Pronoun	we
+أنتم	Pronoun	you (plural)
+هذا	Pronoun	this
+هذه	Pronoun	this (feminine), these
+ذلك	Pronoun	that
+تلك	Pronoun	that (feminine)
+هؤلاء	Pronoun	these
+أولئك	Pronoun	those
+هناك	Adverb	there, there is, there are
+هنا	Adverb	here
+الذي	Pronoun	who, which, that
+التي	Pronoun	who, which, that (feminine)
+الذين	Pronoun	who, which (plural)
+له	Preposition	to him, for him, he has
+لها	Preposition	to her, for her, she has
+لهم	Preposition	to them, for them, they have
+لي	Preposition	to me, for me, I have
+لك	Preposition	to you, for you, you have
+لنا	Preposition	to us, for us, we have
+به	Preposition	with it, in it, with him
+بها	Preposition	with it, in it, with her
+فيه	Preposition	in it, in him
+فيها	Preposition	in it, in her
+منه	Preposition	from it, from him, of it
+منها	Preposition	from it, from her, of it
+عنه	Preposition	about him, about it
+عنها	Preposition	about her, about it
+عليه	Preposition	on him, on it
+عليها	Preposition	on her, on it
+عليهم	Preposition	on them
+إليه	Preposition	to him, to it
+معه	Preposition	with him
+معها	Preposition	with her
+لدي	Preposition	I have
+عندي	Preposition	I have
+لكن	Conjunction	but
+أو	Conjunction	or
+أم	Conjunction	or (in questions)
+أم	Noun	mother
+ثم	Conjunction	then
+حتى	Conjunction	until, so that
+حتى	Particle	even
+إذا	Conjunction	if, when
+إذ	Conjunction	since, as, when
+لو	Conjunction	if, if only
+لأن	Conjunction	because
+كي	Conjunction	so that
+بل	Conjunction	but rather, even
+إلا	Particle	except, but
+لذلك	Conjunction	so, therefore
+إذن	Adverb	so, then
+كما	Conjunction	as, just as
+كما	Adverb	also
+مثل	Preposition	like, such as
+أي	Pronoun	any, which
+أيضا	Adverb	also, too
+كذلك	Adverb	also, likewise
+كل	Pronoun	every, each, all
+بعض	Pronoun	some
+جميع	Pronoun	all
+معظم	Pronoun	most
+عدة	Determiner	several
+نفس	Noun	same, self
+غير	Noun	other than, not, non-
+سوى	Preposition	except, only
+بين	Preposition	between, among
+بعد	Preposition	after
+بعد	Adverb	yet (not yet)
+قبل	Preposition	before, ago
+عند	Preposition	at, with, upon
+حول	Preposition	around, about
+خلال	Preposition	during, through
+ضد	Preposition	against
+دون	Preposition	without
+منذ	Preposition	since, ago
+تحت	Preposition	under
+فوق	Preposition	above, over
+أمام	Preposition	in front of
+لدى	Preposition	at, with, has
+عبر	Preposition	across, through
+نحو	Preposition	towards
+نحو	Adverb	about, around
+حيث	Conjunction	where
+حيث	Conjunction	since, as
+عندما	Conjunction	when
+بينما	Conjunction	while
+حين	Conjunction	when
+كيف	Adverb	how
+لماذا	Adverb	why
+متى	Adverb	when
+أين	Adverb	where
+هل	Particle	(makes a yes/no question)
+ماذا	Pronoun	what
+كم	Adverb	how many, how much
+نعم	Interjection	yes
+الآن	Adverb	now
+فقط	Adverb	only
+جدا	Adverb	very
+أكثر	Adverb	more, most
+أول	Adjective	first
+آخر	Adjective	other, another
+آخر	Adjective	last
+أحد	Pronoun	one (of), someone
+شيء	Noun	thing, something
+يا	Particle	O, hey (calling someone)

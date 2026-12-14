@@ -1,0 +1,290 @@
+# German: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/de.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+der	Article	the
+der	Pronoun	who, which, that
+die	Article	the
+die	Pronoun	who, which, that
+das	Article	the
+das	Pronoun	that, this, it
+das	Pronoun	which, that (after a noun)
+dem	Article	the, to the
+dem	Pronoun	whom, which
+den	Article	the
+des	Article	of the
+ein	Article	a, an
+ein	Numeral	one
+eine	Article	a, an
+eine	Numeral	one
+einer	Article	a, an (of a, to a)
+einer	Pronoun	one, someone
+einem	Article	a, an (to a)
+einen	Article	a, an
+eines	Article	of a
+im	Preposition	in the
+ins	Preposition	into the
+am	Preposition	at the, on the
+zum	Preposition	to the
+zur	Preposition	to the
+vom	Preposition	from the, of the
+beim	Preposition	at the, while (doing)
+und	Conjunction	and
+oder	Conjunction	or
+aber	Conjunction	but
+sondern	Conjunction	but (rather)
+denn	Conjunction	because, for
+denn	Particle	(softens a question: then)
+dass	Conjunction	that
+daß	Conjunction	that
+als	Preposition	as (in the role of)
+als	Conjunction	when (in the past)
+als	Conjunction	than
+wie	Conjunction	as, like
+wie	Adverb	how
+wenn	Conjunction	if
+wenn	Conjunction	when, whenever
+weil	Conjunction	because
+ob	Conjunction	whether, if
+obwohl	Conjunction	although
+nachdem	Conjunction	after
+bevor	Conjunction	before
+während	Preposition	during
+während	Conjunction	while
+bis	Preposition	until, up to
+bis	Conjunction	until
+seit	Preposition	since, for (a time)
+da	Adverb	there
+da	Adverb	then
+da	Conjunction	since, because
+sowie	Conjunction	as well as
+sowohl	Conjunction	both (as in sowohl ... als auch)
+in	Preposition	in, into
+von	Preposition	from
+von	Preposition	of
+von	Preposition	by (names who did it)
+zu	Preposition	to
+zu	Particle	to (before a verb)
+zu	Adverb	too (as in too much)
+mit	Preposition	with
+an	Preposition	at, on
+an	Preposition	to (as in to the window)
+auf	Preposition	on, onto
+auf	Preposition	to, at (a place or event)
+für	Preposition	for
+nach	Preposition	after
+nach	Preposition	to (a town or country)
+nach	Preposition	according to
+bei	Preposition	at, near, with (at someone's place)
+aus	Preposition	out of, from
+aus	Preposition	made of
+durch	Preposition	through
+durch	Preposition	by (means of)
+um	Preposition	around
+um	Preposition	at (a time)
+um	Conjunction	in order to (as in um ... zu)
+über	Preposition	over, above
+über	Preposition	about
+über	Preposition	more than
+vor	Preposition	in front of, before
+vor	Preposition	ago
+unter	Preposition	under, below
+unter	Preposition	among
+gegen	Preposition	against
+gegen	Preposition	around (a time)
+zwischen	Preposition	between
+ab	Preposition	from (a time or place)
+ab	Adverb	off, away
+neben	Preposition	next to, beside
+neben	Preposition	besides, apart from
+ohne	Preposition	without
+wegen	Preposition	because of
+aufgrund	Preposition	because of, due to
+statt	Preposition	instead of
+trotz	Preposition	despite
+gegenüber	Preposition	opposite
+gegenüber	Preposition	towards, compared with
+innerhalb	Preposition	within, inside
+hinter	Preposition	behind
+entlang	Preposition	along
+pro	Preposition	per
+ich	Pronoun	I
+du	Pronoun	you (one friend)
+er	Pronoun	he
+er	Pronoun	it (for a der noun)
+sie	Pronoun	she
+sie	Pronoun	they
+sie	Pronoun	you (polite, written Sie)
+sie	Pronoun	her, them (as object)
+es	Pronoun	it
+es	Pronoun	(no meaning, as in es gibt: there is)
+wir	Pronoun	we
+ihr	Determiner	her, their
+ihr	Pronoun	you (to several friends)
+ihr	Pronoun	to her
+mich	Pronoun	me
+mich	Pronoun	myself
+mir	Pronoun	me, to me
+dich	Pronoun	you
+dich	Pronoun	yourself
+dir	Pronoun	you, to you
+ihn	Pronoun	him, it
+ihm	Pronoun	him, to him, it
+uns	Pronoun	us, to us
+uns	Pronoun	ourselves, each other
+euch	Pronoun	you, to you (several)
+ihnen	Pronoun	them, to them
+ihnen	Pronoun	you, to you (polite, written Ihnen)
+sich	Pronoun	himself, herself, itself, themselves
+sich	Pronoun	each other
+man	Pronoun	one, you, people
+mein	Determiner	my
+meine	Determiner	my
+meiner	Determiner	my
+meinen	Determiner	my
+meinem	Determiner	my
+dein	Determiner	your
+deine	Determiner	your
+sein	Determiner	his, its
+sein	Verb	to be
+seine	Determiner	his, its
+seiner	Determiner	his, its
+seinen	Determiner	his, its
+seinem	Determiner	his, its
+seines	Determiner	his, its
+ihre	Determiner	her, their
+ihre	Determiner	your (polite, written Ihre)
+ihren	Determiner	her, their
+ihrer	Determiner	her, their
+ihrem	Determiner	her, their
+ihres	Determiner	her, their
+unser	Determiner	our
+unsere	Determiner	our
+deren	Pronoun	whose, of which
+dessen	Pronoun	whose, of which
+denen	Pronoun	to whom, to which
+welche	Pronoun	which, who
+welche	Determiner	which
+welches	Determiner	which
+dies	Pronoun	this
+diese	Determiner	this, these
+dieser	Determiner	this
+diesem	Determiner	this
+diesen	Determiner	this, these
+dieses	Determiner	this
+jede	Determiner	every, each
+jeder	Determiner	every, each
+jeder	Pronoun	everyone
+jeden	Determiner	every, each
+jedem	Determiner	every, each
+alle	Determiner	all
+alle	Pronoun	everyone
+alles	Pronoun	everything, all
+allen	Determiner	all
+aller	Determiner	of all
+allem	Pronoun	everything (vor allem: above all)
+andere	Adjective	other, different
+anderen	Adjective	other, different
+anderem	Pronoun	other things (unter anderem)
+beide	Determiner	both, the two
+beiden	Determiner	both, the two
+viel	Determiner	much, a lot
+viele	Determiner	many
+vielen	Determiner	many
+einige	Determiner	some, a few
+einigen	Determiner	some, a few
+mehrere	Determiner	several
+mehreren	Determiner	several
+wenige	Determiner	few
+kein	Determiner	no, not a
+keine	Determiner	no, not any
+keinen	Determiner	no, not any
+nichts	Pronoun	nothing
+etwas	Pronoun	something
+etwas	Adverb	a little, somewhat
+meisten	Determiner	most
+solche	Determiner	such
+selben	Adjective	same
+was	Pronoun	what
+was	Pronoun	which, that (as in alles, was ...)
+was	Pronoun	something
+wer	Pronoun	who
+wo	Adverb	where
+warum	Adverb	why
+nicht	Adverb	not
+auch	Adverb	also, too
+noch	Adverb	still, yet
+noch	Adverb	more, another (as in noch ein)
+schon	Adverb	already
+nur	Adverb	only, just
+so	Adverb	so, like this
+dann	Adverb	then
+jetzt	Adverb	now
+hier	Adverb	here
+dort	Adverb	there
+sehr	Adverb	very
+immer	Adverb	always
+mehr	Adverb	more
+doch	Particle	(adds stress: after all, really)
+doch	Conjunction	but, yet
+doch	Interjection	yes (answering a no)
+ja	Interjection	yes
+ja	Particle	(adds stress: of course, indeed)
+nein	Interjection	no
+ist	Verb	is
+ist	Auxiliary	has (as in ist gegangen: has gone)
+sind	Verb	are
+sind	Auxiliary	have (as in sind gegangen: have gone)
+bin	Verb	am
+bin	Auxiliary	have (as in bin gegangen: have gone)
+war	Verb	was
+waren	Verb	were
+sei	Verb	is (in reported speech), be
+gewesen	Verb	been
+wurde	Auxiliary	was (as in wurde gebaut: was built)
+wurde	Verb	became
+wurden	Auxiliary	were (as in wurden gebaut: were built)
+wurden	Verb	became
+werden	Auxiliary	will (the future)
+werden	Verb	become
+werden	Auxiliary	be (as in gebaut werden: be built)
+wird	Auxiliary	will
+wird	Verb	becomes
+wird	Auxiliary	is (as in wird gebaut: is being built)
+werde	Auxiliary	will (I will)
+worden	Auxiliary	been (as in ist gebaut worden)
+würde	Auxiliary	would
+hat	Auxiliary	has (as in hat gesagt: has said)
+hat	Verb	has
+haben	Auxiliary	have (as in haben gesagt: have said)
+haben	Verb	have
+habe	Auxiliary	have (as in ich habe gesagt)
+habe	Verb	have
+hatte	Verb	had
+hatte	Auxiliary	had (as in hatte gesagt)
+hatten	Verb	had
+hatten	Auxiliary	had (as in hatten gesagt)
+hätte	Auxiliary	would have
+hätten	Auxiliary	would have
+gibt	Verb	there is, there are (as in es gibt)
+gibt	Verb	gives
+kann	Auxiliary	can
+können	Auxiliary	can, be able to
+konnte	Auxiliary	could, was able to
+konnten	Auxiliary	could, were able to
+muss	Auxiliary	must, has to
+muß	Auxiliary	must, has to
+müssen	Auxiliary	must, have to
+musste	Auxiliary	had to
+mussten	Auxiliary	had to
+soll	Auxiliary	should, is supposed to
+sollte	Auxiliary	should
+sollten	Auxiliary	should
+sollen	Auxiliary	should, are supposed to
+will	Auxiliary	wants (to)
+wollen	Auxiliary	want (to)
+wollte	Auxiliary	wanted (to)
+wollten	Auxiliary	wanted (to)
+möchte	Auxiliary	would like (to)
+darf	Auxiliary	may, is allowed to

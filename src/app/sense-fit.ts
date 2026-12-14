@@ -106,6 +106,8 @@ export interface SenseLine {
   describes?: true;
   /** Set when the sense is an editor's note on the word's use (Definition.note): a sentence never picks it. */
   note?: true;
+  /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
+  ownSense?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -178,11 +180,35 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
   // Nor is an editor's note on the word's use, when its words happen to be the translation's.
   const words = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
+  const named = translations ? ownSenseNamed(senses, words, translations) : -1;
+  if (named >= 0) return named;
   const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
   return inClass && inClass.length > 0 ? inClass[0]! : -1;
+}
+
+/**
+ * The first of the app's own grammar-word senses (grammar-senses.ts) that gives one of the word's own words in the
+ * translation, as it gives it: -1 when none does. The words that say nothing about a content word's sense ("by",
+ * "to", "of", "I") are exactly what a grammar word turns into, and its own senses are short lists of them, so Swedish
+ * av is "by" in a passive sentence and att "to (before a verb)" before an infinitive, where the dictionary order gave
+ * "of" and "that" (held-out check, 14 Dec 2026). Before the analyser's word class: Chinese 我 tagged as a noun was
+ * "a surname". Only a short reading counts, as in step 1.
+ */
+function ownSenseNamed(senses: readonly SenseLine[], places: readonly number[], translations: SentenceTranslations): number {
+  const readings = [translations.clause, translations.own].filter((own): own is string[] => !!own && own.length > 0 && own.length <= MOST_WORDS);
+  for (const reading of readings) {
+    const said = new Set(reading.map((word) => word.toLowerCase()));
+    for (const i of places) {
+      const sense = senses[i]!;
+      if (!sense.ownSense) continue;
+      const given = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase().split(/[\s,;/]+/u);
+      if (given.some((word) => word && said.has(word))) return i;
+    }
+  }
+  return -1;
 }
 
 /** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */

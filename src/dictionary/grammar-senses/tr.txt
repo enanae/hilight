@@ -1,0 +1,194 @@
+# Turkish: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/tr.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+bir	Article	a, an
+bir	Numeral	one
+ve	Conjunction	and
+bu	Determiner	this
+bu	Pronoun	this, it
+de	Particle	too, also, even
+da	Particle	too, also, even
+ki	Conjunction	that
+için	Postposition	for
+için	Postposition	because, in order to (after a verb)
+o	Pronoun	he, she, it
+o	Determiner	that
+gibi	Postposition	like, as
+her	Determiner	every, each
+ne	Pronoun	what
+ne	Conjunction	neither, nor (ne ... ne)
+ne	Adverb	how (ne güzel: how nice)
+sonra	Adverb	then, later, afterwards
+sonra	Postposition	after
+önce	Adverb	before, first, ago
+önce	Postposition	before
+ama	Conjunction	but
+ile	Postposition	with, by
+ile	Conjunction	and
+olarak	Postposition	as
+kadar	Postposition	until, up to
+kadar	Postposition	as ... as, as much as
+ben	Pronoun	I
+diye	Particle	(introduces what was said or thought)
+diye	Conjunction	so that, in case
+ya	Conjunction	or (ya da), either
+ya	Particle	(adds emphasis), you know
+değil	Particle	not, is not
+ise	Conjunction	as for, while, however
+ise	Conjunction	if
+benim	Pronoun	my, mine
+bütün	Determiner	all, whole
+bana	Pronoun	to me, me
+kendi	Pronoun	own, self
+göre	Postposition	according to
+ancak	Conjunction	but, however
+ancak	Adverb	only
+onun	Pronoun	his, her, its
+karşı	Postposition	against, towards
+biri	Pronoun	someone, one of them
+onu	Pronoun	him, her, it
+mi	Particle	(makes a question)
+mı	Particle	(makes a question)
+mu	Particle	(makes a question)
+mü	Particle	(makes a question)
+misin	Particle	are you? (makes a question)
+mısın	Particle	are you? (makes a question)
+miydi	Particle	was it? (makes a question)
+tüm	Determiner	all, whole
+çünkü	Conjunction	because
+beni	Pronoun	me
+bunu	Pronoun	this, it (as object)
+hem	Conjunction	both (hem ... hem)
+hem	Adverb	and also, besides
+şu	Determiner	that, this (pointing)
+şunu	Pronoun	this, that (as object)
+bunun	Pronoun	of this, its
+hiçbir	Determiner	no, not any
+hiç	Adverb	never, not at all
+hiç	Adverb	ever (in questions)
+yani	Conjunction	that is, I mean, so
+biz	Pronoun	we
+bizler	Pronoun	we
+veya	Conjunction	or
+yoksa	Conjunction	or, otherwise
+bazı	Determiner	some
+bazıları	Pronoun	some (of them)
+bizim	Pronoun	our, ours
+ona	Pronoun	to him, to her, to it
+birkaç	Determiner	a few, several
+fakat	Conjunction	but
+sen	Pronoun	you (one person)
+buna	Pronoun	to this, to it
+üzere	Postposition	in order to, about to
+size	Pronoun	to you (plural or polite)
+siz	Pronoun	you (plural or polite)
+sizi	Pronoun	you (plural or polite, as object)
+sizin	Pronoun	your (plural or polite)
+orada	Adverb	there
+oradan	Adverb	from there
+burada	Adverb	here
+buradan	Adverb	from here
+buraya	Adverb	here, to here
+onlar	Pronoun	they
+bunlar	Pronoun	these
+eğer	Conjunction	if
+bize	Pronoun	to us, us
+bizi	Pronoun	us
+birçok	Determiner	many
+kendini	Pronoun	himself, herself, oneself
+onların	Pronoun	their
+onları	Pronoun	them
+onlara	Pronoun	to them
+değildir	Verb	is not
+değildi	Verb	was not
+değilim	Verb	I am not
+rağmen	Postposition	despite, although
+boyunca	Postposition	throughout, along, during
+bundan	Pronoun	from this, of this
+sana	Pronoun	to you, you (one person)
+seni	Pronoun	you (one person, as object)
+senin	Pronoun	your (one person)
+hangi	Determiner	which
+kim	Pronoun	who
+kimi	Pronoun	whom
+kimi	Determiner	some
+ait	Postposition	belonging to
+kendisi	Pronoun	himself, herself, he himself
+kendisine	Pronoun	to him, to her, to himself
+kendisini	Pronoun	him, her, himself
+kendine	Pronoun	to oneself, to himself, to herself
+kendilerini	Pronoun	themselves
+neler	Pronoun	what (things)
+nedir	Pronoun	what is
+bunları	Pronoun	these (as object)
+bunların	Pronoun	of these, their
+bunlardan	Pronoun	from these, of these
+çoğu	Pronoun	most (of)
+beri	Postposition	since
+herhangi	Determiner	any
+itibaren	Postposition	from, starting from
+onunla	Pronoun	with him, with her, with it
+ondan	Pronoun	from him, from her, from it
+ilişkin	Postposition	about, concerning
+idi	Auxiliary	was
+bence	Adverb	in my opinion, I think
+yönelik	Postposition	aimed at, towards
+iken	Conjunction	while, when
+karşın	Postposition	despite, although
+dolayı	Postposition	because of, due to
+hepsi	Pronoun	all of them, all
+hepimiz	Pronoun	all of us
+birbirine	Pronoun	to each other
+benden	Pronoun	from me, than me
+nerede	Adverb	where
+nereye	Adverb	where (to)
+birtakım	Determiner	some, a number of
+birinin	Pronoun	someone's
+birisi	Pronoun	someone
+dek	Postposition	until, up to
+var	Adjective	there is, there are
+var	Adjective	has, have (with a possessor)
+yok	Adjective	there is not, there are not
+yok	Interjection	no
+olan	Verb	that is, which is, being
+oldu	Verb	became, happened, was
+olur	Verb	becomes, happens, is
+daha	Adverb	more
+daha	Adverb	still, yet
+en	Adverb	most
+çok	Adverb	very, a lot
+çok	Determiner	many, much
+nasıl	Adverb	how
+neden	Adverb	why
+niye	Adverb	why
+evet	Interjection	yes
+hayır	Interjection	no
+artık	Adverb	now, anymore, no longer
+sadece	Adverb	only, just
+bile	Particle	even
+yine	Adverb	again, still
+şimdi	Adverb	now
+hatta	Conjunction	even, in fact
+ayrıca	Adverb	also, moreover
+zaten	Adverb	already, anyway
+belki	Adverb	maybe, perhaps
+hep	Adverb	always
+henüz	Adverb	yet, just
+böyle	Adverb	like this, such
+şöyle	Adverb	like this, as follows
+öyle	Adverb	like that, so
+kaç	Determiner	how many
+herkes	Pronoun	everyone
+başka	Adjective	other, else
+diğer	Adjective	other
+aynı	Adjective	same
+pek	Adverb	very, not very (with not)
+sanki	Conjunction	as if
+oysa	Conjunction	whereas, yet
+biraz	Adverb	a little, a bit
+içinde	Postposition	in, inside
+arasında	Postposition	between, among
+üzerinde	Postposition	on, above, over
+hakkında	Postposition	about
