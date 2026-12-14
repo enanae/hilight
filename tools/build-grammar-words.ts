@@ -151,6 +151,18 @@ const isInfinitive = (token: Token) => (token.upos === 'VERB' || token.upos === 
  */
 const ADD: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
   nb: { articles: ['ein', 'eit', 'én', 'ett'], 'infinitive-before': ['ville', 'burde'] },
+  // The hand lists these languages had before they were counted (14 Dec): words too rare in the treebank to count.
+  de: { joined: ['ans=an+das'] },
+  en: { articles: ['an'] },
+  fr: { articles: ['aux'], 'before-noun': ['autre', 'même'] },
+  it: {
+    articles: ['agli', 'ai', 'al', 'alla', 'alle', 'allo', 'degli', 'dei', 'del', 'della', 'dello', 'uno'],
+    'before-noun': ['altra', 'altro', 'bel', 'bella', 'piccola', 'prima', 'vecchia'],
+    joined: ['allo=a+lo', 'dallo=da+lo', 'nello=in+lo', 'sugli=su+gli', 'sui=su+i', 'sulle=su+le', 'sullo=su+lo'],
+  },
+  nl: { articles: ['een'], degree: ['zeer'] },
+  pt: { articles: ['umas'], 'before-noun': ['mesmo', 'outra', 'outro'] },
+  sv: { degree: ['väldigt'] },
 };
 
 /** Minimum uses of a word for any list. */

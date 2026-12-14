@@ -40,9 +40,11 @@ export interface GrammarLists {
 }
 
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
+  da: async () => (await import('./grammar/da.txt?raw')).default,
   de: async () => (await import('./grammar/de.txt?raw')).default,
   en: async () => (await import('./grammar/en.txt?raw')).default,
   es: async () => (await import('./grammar/es.txt?raw')).default,
+  fi: async () => (await import('./grammar/fi.txt?raw')).default,
   fr: async () => (await import('./grammar/fr.txt?raw')).default,
   it: async () => (await import('./grammar/it.txt?raw')).default,
   ja: async () => (await import('./grammar/ja.txt?raw')).default,
@@ -50,13 +52,17 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./grammar/nb.txt?raw')).default,
   nl: async () => (await import('./grammar/nl.txt?raw')).default,
   pt: async () => (await import('./grammar/pt.txt?raw')).default,
+  ru: async () => (await import('./grammar/ru.txt?raw')).default,
   sv: async () => (await import('./grammar/sv.txt?raw')).default,
+  tr: async () => (await import('./grammar/tr.txt?raw')).default,
   zh: async () => (await import('./grammar/zh.txt?raw')).default,
 };
 
 /**
- * The Norwegian, Spanish (12 Dec, with the hand-typed words kept), Chinese, Japanese and Korean lists are counted (tools/build-grammar-words.ts); the others are still the lists typed by hand before
- * 11 Dec 2026, in the same format, until their counted ones have been checked (Ane, 11 Dec: Norwegian first).
+ * Every list is counted from a Universal Dependencies treebank (tools/build-grammar-words.ts), the words typed by hand
+ * before kept (its ADD table): Norwegian and Spanish first (11-12 Dec), the other languages with a treebank big enough
+ * to count from on 14 Dec, after Ane saw the Norwegian results. Polish, Arabic and Hindi have only a small test
+ * treebank, too little to count from.
  */
 
 /** Languages that read another's lists: Nynorsk and plain Norwegian books use the Bokmål ones. */

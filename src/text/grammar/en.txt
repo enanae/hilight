@@ -1,12 +1,18 @@
-# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
-prepositions: 
-articles: a an the
-articles-or-pronouns: 
-before-noun: 
-degree: very
-infinitive-before: 
-between: 
+prepositions: of in for on with at from by about after than into over off around through between under against during without per within upon among across near behind except via toward beyond despite throughout towards onto besides o vs
+articles: the a an
+articles-or-pronouns: an
+before-noun: good new other great best same next few nice bad american excellent high big small friendly different real possible full second happy whole fine large important easy indian professional local global legal wonderful short amazing wrong public political huge main major human entire certain natural strong dead special federal clear general cheap perfect black final religious nuclear awesome hot arab true quick western horrible additional personal executive simple fantastic financial necessary current single social comfortable safe palestinian fair dangerous third correct particular corporate pakistani sunni serious direct common chinese israeli normal private prior specific larger civil modern significant effective economic extra hidden pleasant iranian higher confidential foreign central bigger popular dark militant original similar medical various affordable busy biological shiite successful delicious weekly smaller terrible asian positive outstanding lovely regular usual formal older afghan appropriate japanese vast decent active regional previous monthly heavy commercial cheapest internal spiritual tough proper stupid exact severe moslem outer golden eastern muslim spanish bright pure syrian detailed actual competitive permanent massive highest historical moral german electric ongoing technical inner blind polar mutual vital urban critical famous irish mexican easiest timely comprehensive cultural rare mental racial infinite dwarf fabulous crucial thai violent ultimate convenient wise obvious asymmetrical minor civilized plain slight collective enormous upper fourth dramatic yearly communist relevant subsequent jewish intellectual primary extensive fancy
+degree: very pretty extremely
+infinitive-before: do will n't can would did could should want may does 'll ca might nt must trying wanted 'd wo wants shall seem decided supposed
+between: n't not only to probably still really well also nt never definitely ever likely even just no longer always then easily highly
 joined: 
-grammar: 
-personal: 
-common: 
+grammar: the to and a of i in is you that it for on was with this are be they not 's as my we do will at he but if or your n't from can by me there would all has an what about out their up were his been who some them our am which any no did could him she should after her because than 'm into these over may before s us its does being 'll 've another those off since both through while 're every anyone something between ca under might against each during anything nt nothing someone must without until everything per within 'd everyone wo either along whether although upon yourself among across unless near shall behind myself itself themselves whatever except plus via mine whom r himself vs. nor re none toward beyond despite u whose throughout na everybody towards ve yo anybody it's `s ta neither somebody onto nobody besides till ourselves herself o vs ur n so just when very also only how now back then even well here really never still where too again always ever however already why away once far actually else probably later yet highly soon pretty below maybe less ago quite
+personal: the a i you it they my we he your me an their his them our him she her us its yourself myself themselves mine himself u yo it's ourselves herself ur
+common: have good go get do time say know make take be work year want other call see use new need great place day come people service give think look find thanks food help way try let number tell many like
+reflexive: yourself myself itself themselves himself ourselves herself me=i us=we
+negation: n't not nt
+bare-infinitive: let
+subject: he they i it you we she u
+conjunctions: and but if or because since while either whether although unless plus nor neither n
+noun-after: the a my your their his our good any no new other great best take make its same last another little next few such every own end bad american excellent high big small free different real per several full international whole peace large iraqi indian local young global wonderful short public four political huge main major human entire certain natural strong special federal black tax recent final religious nuclear arab suicide five additional current terrorist
+verb-after: not will n't can there would has just been who am also could please people now should even well 'm here may really being never 'll still 've always anyone ever already might why nt problem actually probably must everything highly 'd everyone definitely finally recently shall

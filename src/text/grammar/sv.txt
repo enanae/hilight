@@ -1,12 +1,18 @@
-# Typed by hand before 11 Dec 2026. To be replaced by the counted lists of tools/build-grammar-words.ts once those are checked for this language.
-prepositions: 
-articles: 
-articles-or-pronouns: 
-before-noun: 
-degree: väldigt
-infinitive-before: 
-between: 
+prepositions: i av för på till med om från vid under mellan genom utan efter inom hos mot över enligt ur åt per bland före utanför trots bakom framför kring ifrån inför igenom å oavsett utom intill
+articles: varje
+articles-or-pronouns: en den de ett någon vilka några ingen vilken
+before-noun: andra olika nya stora stor större första annan svenska sociala egen viss ekonomiska sådan högre kristna ny små kristen nytt sexuella bästa social s k hög äldre största egna öppna närmaste socialt stort särskilda lägre lång liten vanlig politiska vanliga särskild liknande ekonomisk enskilda traditionella praktiska högsta kvinnliga statliga motsvarande svensk yttre s.k. avgörande personliga mänskliga individuella hel gemensam lämpligt manliga moderna omfattande europeiska religiösa biologiska fria vanligt viktig extra unga senaste nordiska gemensamma ensamma vanligaste ringa krävande stark fjärde totala etisk psykologiska kommunala förvärvsarbetande nödvändig vårdande enorma halv främsta blå formella tekniska rika fullständig kollektiva lilla inre statlig tredje lokala intressant kraftig amerikanska normala primära officiella naturliga känslomässiga positiv skattefri minsta direkta ständiga enkla medicinska dagliga dominerande monogama
+degree: ganska väldigt
+infinitive-before: kan skall måste skulle ska vill bör kunna kunde
+between: också inte även därför aldrig
 joined: 
-grammar: 
-personal: 
-common: 
+grammar: i och att som en det är av för på den till de med man om ett inte kan eller men sig från vi vid du under detta när än kommer skall vara måste var mellan alla genom utan denna sin efter varje vad inom hos dessa skulle ska han dem något mot sina vill någon över oss bör enligt deras jag kunna vilka några sitt både ur ingen dig hon våra åt vår per varit vilket vilken eftersom bland före kunde båda varandra vårt utanför ni din dess innan trots bakom liksom min ditt ena dels hans medan all framför såväl kring ifrån dom inget inför ville honom ej icke borde mig igenom dina varken samt å henne hennes er vore utom antingen vem ty kunnat torde vare vars inga ingenting mesta tills detsamma intill bägge också så hur då där nu mycket här ut bara även mer därför upp helt in sedan tidigare ofta kanske lika t.ex. alltså fram ca dock redan särskilt ju ännu samtidigt längre väl dessutom tillsammans fortfarande varför bl.a. t ex ibland
+personal: en det den de ett sig vi du sin han dem sina oss deras jag sitt dig hon våra vår vårt ni din dess min ditt hans dom honom mitt mig dina henne hennes er
+common: ha få barn stor bli kvinna annan år äktenskap göra många finnas man ge olik ny del ta komma procent familj fråga gå samhälle se viss dag människa krona gälla arbete grupp behöva tid säga samma liten land sida hög
+reflexive: 
+negation: inte knappast aldrig ej icke
+bare-infinitive: låta tyckas börja försöka sluta bruka
+subject: du vi han hon jag ni
+conjunctions: och eller men när än både eftersom innan dels medan såväl varken samt antingen ty vare tills
+noun-after: i är av för på till med om från vid under när olika mellan genom sin efter varje inom hos nya två mot stora samma gäller sina stor över större ger ge enligt hela deras ta vissa tre flera sitt annan ur våra svenska vår per sociala egen viss ekonomiska högre före äktenskapets vårt ny sexuella egna
+verb-after: man år äktenskapet skulle ska vill sätt familjen kunna kvinnan
