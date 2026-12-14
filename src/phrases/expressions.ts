@@ -57,20 +57,28 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 
 
 /** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr']);
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr', 'de']);
 
 /**
  * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
  * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
  * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
  */
-const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr']);
+const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr', 'de']);
 
 /**
  * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
  * found in another form of its first word ("melhor dia" is not bom dia, good morning; Portuguese news, 14 Dec).
  */
-const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u, fr: /(er|ir|re|oir)$/u };
+const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u, fr: /(er|ir|re|oir)$/u, de: /(en|ern|eln|^sein|^tun)$/u };
+
+/**
+ * Languages whose dictionary writes a verb's expression with the verb last ("zur Verfügung stellen", "in Kauf nehmen"),
+ * where a sentence puts the verb first, then maybe a few words, then the rest ("stellt ihm das Geld zur Verfügung"),
+ * or the rest first and the verb last in any form ("..., die zur Verfügung stehen"; "in Kauf genommen"). A verb
+ * with its particle apart ("nimmt ... in Kauf") is the same: the particle-free verb is the expression's.
+ */
+const VERB_LAST = new Set(['de']);
 
 /**
  * Languages whose dictionaries write a reflexive verb with its pronoun joined ("darse cuenta de", "rendersi conto",
@@ -213,6 +221,22 @@ export const MACHINE = '~ ';
  */
 export const ALONE = '^ ';
 
+/** Expressions with their verb turned to the front (VERB_LAST), each with the expression as written. */
+const turnedFrom = new Map<string, string>();
+
+/** The verb an expression ends in, in a language that writes it last (VERB_LAST), where its definition is a verb's. */
+function verbLast(text: string, expressions: ReadonlyMap<string, string>, language: string): string | null {
+  if (!VERB_LAST.has(primary(language)) || !text.includes(' ') || text.includes(ANY)) return null;
+  const last = text.slice(text.lastIndexOf(' ') + 1);
+  const definition = (expressions.get(text) ?? '').replace(ALONE, '').replace(MACHINE, '');
+  if (!INFINITIVE[primary(language)]!.test(last) || !/^to\s/iu.test(definition)) return null;
+  // With "sein" (to be), two words of its own besides: "ist das letzte Gebiet" is no das letzte sein, "ist am Boden
+  // zerstört" is am Boden zerstört sein (held-out UD German, 14 Dec).
+  const grammar = grammarWords(language);
+  if (last === 'sein' && text.split(' ').slice(0, -1).filter((word) => !grammar(word)).length < 2) return null;
+  return last;
+}
+
 /** The expressions by their first word, for finding those that start at a word. Built once per file. */
 const byFirstWord = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly string[]>>();
 
@@ -234,6 +258,15 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
       // "darse cuenta de" is also found from "dado", whose dictionary form is dar; "se rendre compte" from "rendu".
       const verb = reflexiveStart(text.split(' '), language)?.verb;
       if (verb) add(verb, text);
+      // "zur Verfügung stellen" is also found from "stellt", as "stellen zur verfügung" or with words between.
+      const last = verbLast(text, expressions, language);
+      if (last) {
+        const rest = text.slice(0, text.lastIndexOf(' '));
+        for (const turned of [`${last} ${rest}`, `${last} ${ANY} ${rest}`]) {
+          add(last, turned);
+          turnedFrom.set(turned, text);
+        }
+      }
     }
     byFirstWord.set(expressions, (index = built));
   }
@@ -262,7 +295,7 @@ interface Found {
  * dictionary form of the printed word, "seg" as the reflexive in any person, "*" as one to MAX_ANY words; up to
  * MAX_INSERTED short adverbs, a "not" or an object pronoun may stand before any but the first word.
  */
-function match(pattern: readonly string[], parts: readonly Part[], at: number, anyForm: boolean, language: string, i = 0, own: number[] = [], negated = false): Found | null {
+function match(pattern: readonly string[], parts: readonly Part[], at: number, anyForm: boolean, language: string, i = 0, own: number[] = [], negated = false, lastAny = false): Found | null {
   if (i === pattern.length) return { own, end: at - 1, negated };
   const lists = grammarLists(language);
   const word = pattern[i]!;
@@ -271,19 +304,19 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
   if (word === ANY && i === pattern.length - 1) return at < parts.length ? { own, end: at - 1, negated } : null;
   if (word === ANY) {
     for (let length = 1; length <= MAX_ANY && at + length <= parts.length; length++) {
-      const found = match(pattern, parts, at + length, anyForm, language, i + 1, own, negated);
+      const found = match(pattern, parts, at + length, anyForm, language, i + 1, own, negated, lastAny);
       if (found) return found;
     }
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || (i === 0 && anyForm && part.forms.includes(word));
+    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1)) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
       const inserted = parts.slice(at, at + skipped);
       const not = negated || inserted.some((p) => lists.has('negation', p.word));
-      return match(pattern, parts, at + skipped + 1, anyForm, language, i + 1, [...own, at + skipped], not);
+      return match(pattern, parts, at + skipped + 1, anyForm, language, i + 1, [...own, at + skipped], not, lastAny);
     }
     // An object pronoun may stand inside ("ba meg om"), but not the reflexive: "vendte seg til" is vende seg til,
     // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
@@ -424,7 +457,9 @@ export function expressionAt(
         }
         pattern = [part.word, ...pattern.slice(reflexive.words)];
       }
-      const matched = match(pattern, parts, start, anyForm, language);
+      // A verb-last expression as written ("zur Verfügung stehen") takes its verb in any form at its end.
+      const asWritten = turnedFrom.get(text) ?? text;
+      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, asWritten === text && verbLast(text, expressions, language) !== null);
       const found = matched && pronounAt !== null ? { ...matched, own: [pronounAt, ...matched.own] } : matched;
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
       // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
@@ -457,7 +492,7 @@ export function expressionAt(
       // cuenta, to realise, not dar cuenta de, to finish off).
       const own = found.own.length + (verb ? 0.5 : 0);
       if (best && own <= best.own) continue;
-      const stored = expressions.get(text)!;
+      const stored = expressions.get(asWritten)!;
       const first = parts[found.own[0]!]!.from;
       const last = parts[found.end]!.from;
       // A command or exclamation ("au pied": to heel!) is no command where it begins a longer phrase with "of" ("au
@@ -470,7 +505,7 @@ export function expressionAt(
       const machine = written.startsWith(MACHINE);
       const definition = machine ? written.slice(MACHINE.length) : written;
       best = {
-        text: shown(text),
+        text: shown(asWritten),
         definition: found.negated ? `(not) ${definition}` : definition,
         first,
         last,
