@@ -481,15 +481,6 @@ function writeHeld(): Promise<boolean> {
 
 onRetrySaving(() => (loaded ? writeHeld() : Promise.resolve(true)));
 
-/** For tests: forget what is held, as a new page would. */
-export function forgetHeldSittings(): void {
-  held = null;
-  written = new Map();
-  loading = null;
-  loaded = false;
-  writing = Promise.resolve(true);
-}
-
 /** A restored list merged into the stored one, sitting by sitting: the one that ended later wins. */
 export function mergeSittings(stored: readonly Sitting[], restored: readonly Sitting[]): Sitting[] {
   const byId = new Map(stored.map((s) => [s.id, s]));

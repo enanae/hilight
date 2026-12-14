@@ -477,11 +477,6 @@ export function endOf(sort: Sort, word: string): Outcome {
   return sort.saved[word] ?? { level: UNKNOWN };
 }
 
-/** Two outcomes alike. */
-export function sameOutcome(a: Outcome, b: Outcome): boolean {
-  return typeof a === 'string' || typeof b === 'string' ? a === b : a.level === b.level;
-}
-
 /** How many words are left in a sort that was closed half done: the pass's, or the cards'. */
 export function wordsLeft(sort: Sort): number {
   if (sort.step === 'pass') return sort.items.length - sort.at;

@@ -70,21 +70,6 @@ export function sentenceWindow(span: HTMLElement, language: string): SentenceWin
   return windowOver(found.text, words, first, last, wholeSentence(language) ? words.length : WINDOW_WORDS);
 }
 
-/** The window around a phrase of the page (story R12): its words marked as one, the window as wide as for a word. */
-export function phraseWindow(spans: readonly HTMLElement[], language: string): SentenceWindow | null {
-  const first = spans[0];
-  const last = spans[spans.length - 1];
-  if (!first || !last) return null;
-  const found = sentenceAround(first, language);
-  if (!found) return null;
-  const from = found.spans.indexOf(wordPieces(first)[0] ?? first);
-  const lastPieces = wordPieces(last);
-  const to = found.spans.indexOf(lastPieces[lastPieces.length - 1] ?? last);
-  if (from < 0 || to < from) return null;
-  const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
-  return windowOver(found.text, words, from, to, wholeSentence(language) ? words.length : Math.max(WINDOW_WORDS, to - from + 1 + 6));
-}
-
 /**
  * The window over a saved sentence around `text` found in it (a saved phrase opened away from its page), cut to about
  * WINDOW_WORDS words; null when the sentence does not hold the text. Found by the word key (src/text/word-key.ts):

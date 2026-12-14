@@ -30,13 +30,6 @@ function diary(): Promise<IDBPDatabase<DiarySchema>> {
   return diaryDb;
 }
 
-/** Close the connection so the next call reopens it. For tests that replace the database. */
-export async function closeDiaryDatabase(): Promise<void> {
-  const pending = diaryDb;
-  diaryDb = null;
-  (await pending?.catch(() => null))?.close();
-}
-
 /** Every stored sitting, in no order. */
 export async function getSittings(): Promise<Sitting[]> {
   return (await diary()).getAll('sittings');
