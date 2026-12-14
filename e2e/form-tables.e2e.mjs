@@ -8,9 +8,6 @@
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
@@ -40,11 +37,6 @@ async function tableInUse(page, timeout = 15_000) {
   );
 }
 
-async function tap(page, text) {
-  const rect = await page.wordRect(text, 0, { scroll: true });
-  assert.ok(rect, `"${text}" is on the page`);
-  await page.click(rect.x, rect.y);
-}
 
 const levels = (page, text) => page.evaluate((t) => window.__e2e.levelsOf(t).join(','), text);
 
@@ -128,10 +120,12 @@ async function flip(page, name) {
 }
 
 export async function phoneAFormTakesItsWordsLevelWithNoLookup(ctx) {
-  const page = await openSpanish(ctx);
+  // A tap marks the word ("A tap on a word: Marks it"), so that no definition is opened: the table alone gives the form's word.
+  const page = await openSpanish(ctx, { size: { gestures: 'ring' } });
   await tableInUse(page);
   assert.equal(await levels(page, 'preguntó'), '0');
-  await tap(page, 'preguntaba');
+  const rect = await page.wordRect('preguntaba', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
   // preguntó is a form of the same word in the table: it changes with it, and nothing was looked up.
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '1' && window.__e2e.levelsOf('preguntaba').join() === '1', {
     message: 'preguntó learning with preguntaba',
@@ -162,7 +156,7 @@ export async function phoneTheTableWorksOfflineAfterTheFirstLoad(ctx) {
   await page.waitForBook();
   // Read again from the device: no network.
   await tableInUse(page);
-  await tap(page, 'bajaba');
+  await page.markWord('bajaba');
   await page.waitFor(() => window.__e2e.levelsOf('bajó').join() === '1', { message: 'bajó learning with bajaba, offline' });
   await page.setOffline(false);
 }
@@ -170,7 +164,7 @@ export async function phoneTheTableWorksOfflineAfterTheFirstLoad(ctx) {
 export async function desktopTurningTheTableOffInSettings(ctx) {
   const page = await openSpanish(ctx, { size: DESKTOP });
   await tableInUse(page);
-  await tap(page, 'preguntaba');
+  await page.markWord('preguntaba');
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '1', { message: 'preguntó learning' });
   await flip(page, 'Spanish word forms');
   // Off: the forms no longer follow the table; the level stays on preguntar, which is not printed here.
@@ -227,7 +221,7 @@ export async function phoneTheRealSpanishTableLoadsAndKnowsFiveForms(ctx) {
   ctx.measure('embedder heap with the table in use', after.embedder / 1e6, 'MB');
   await page.escapeOut({ message: 'Settings closed' });
   for (const word of ['vivía', 'tenía', 'abría', 'corría', 'daba']) {
-    await tap(page, word);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
   }
   const rows = await page.evaluate(
