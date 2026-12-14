@@ -80,3 +80,39 @@ describe('grammar senses', () => {
     expect(first('ja', 'の')).not.toMatch(/arrow/);
   });
 });
+
+describe("a grammar word's own senses and the sentence's translation", () => {
+  const av: DictionaryEntry = {
+    word: 'av',
+    phonetic: '',
+    definitions: [
+      { partOfSpeech: 'Preposition', text: 'of', ownSense: true },
+      { partOfSpeech: 'Preposition', text: 'by', ownSense: true },
+      { partOfSpeech: 'Preposition', text: 'from, off', ownSense: true },
+      { partOfSpeech: 'Preposition', text: 'of; belonging to' },
+    ],
+  };
+
+  it('picks the own sense that gives the word the translation turned it into, though "by" says nothing about a content word', () => {
+    const translations = { whole: 'The book was written by her.', own: ['by'], to: 'en' };
+    expect(entryFittingSentence(av, translations).definitions[0]!.text).toBe('by');
+  });
+
+  it('reads the words in brackets as a note, not as the sense', () => {
+    const att: DictionaryEntry = {
+      word: 'att',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Conjunction', text: 'that', ownSense: true },
+        { partOfSpeech: 'Particle', text: 'to (before a verb)', ownSense: true },
+      ],
+    };
+    expect(entryFittingSentence(att, { whole: 'I want to read.', own: ['to'], to: 'en' }).definitions[0]!.text).toBe('to (before a verb)');
+    expect(entryFittingSentence(att, { whole: 'He said that it was late.', own: ['that'], to: 'en' }).definitions[0]!.text).toBe('that');
+  });
+
+  it('does not let a long reading choose', () => {
+    const translations = { whole: 'x', own: ['the', 'man', 'was', 'seen', 'by'], to: 'en' };
+    expect(entryFittingSentence(av, translations).definitions[0]!.text).toBe('of');
+  });
+});
