@@ -1,6 +1,5 @@
 /** Probe (rare paths): reloads and double taps in the middle of practice, sort and a note; two tabs at once. Prints PROBE lines. */
 export const onlyWhenNamed = true;
-export const startsWithOldSettings = true;
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openNote } from './lib/open-note.mjs';
 import { openFullReader, openPlace, settle } from './lib/full-reader.mjs';
@@ -44,7 +43,8 @@ export async function practiceExplore(ctx) {
   const P = '.practice-content[open]';
   const practiceKeys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /practi/i.test(k)).map((k) => k + '=' + (localStorage.getItem(k) || '').length));
   log('storage keys', JSON.stringify(await practiceKeys()));
-  await page.clickButton('Warm up with 20 words', { within: P });
+  // The number of words follows the reader's stored choice (5 in the full reader's fixture).
+  await page.clickButton('Warm up with', { within: P, partial: true });
   await settle(page, 600);
   for (let i = 0; i < 6; i++) {
     const b = await buttons(page, P);

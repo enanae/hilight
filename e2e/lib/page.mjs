@@ -591,8 +591,19 @@ export class Page {
    * and a right-click opens the panel.
    */
   async markWord(text, level = 'Learning', { nth = 0 } = {}) {
-    const rect = await this.wordRect(text, nth, { scroll: true });
+    let rect = await this.wordRect(text, nth, { scroll: true });
     if (!rect) throw new Error(`"${text}" is not on the page`);
+    // A panel left open over the word (on a computer it floats by the word before) is closed first, as a reader would.
+    const covered = await this.evaluate((t, n) => {
+      const span = window.__e2e.words(t)[n];
+      const r = span.getBoundingClientRect();
+      return window.__e2e.popup() !== null && !span.contains(window.__e2e.root().elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }, text, nth);
+    if (covered) {
+      await this.key('Escape');
+      await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+      rect = await this.wordRect(text, nth, { scroll: true });
+    }
     if (this.mobile) await this.click(rect.x, rect.y);
     else await this.rightClick(rect.x, rect.y);
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
@@ -744,11 +755,13 @@ export class Page {
 
   /**
    * Close the definition popup (the word-by-word mode) by a tap on the page
-   * outside it and outside any word: in the space between two words on one
-   * line, away from the popup and the screen's edges (an edge tap pages). A
-   * tap on a word would move the mode there instead (in vertical text, the
-   * space between two words of a column). Returns the word before
-   * that space, whose level the tap should not change.
+   * outside it and outside any word, away from the popup and the screen's
+   * edges (an edge tap pages). A tap on a word would move the mode there
+   * instead, and so, with a new reader's settings, would a tap within 12 px of
+   * one (gestures.ts): so the tap goes to clear page first, beside the last
+   * word of a line (or under the last of a column), and only where there is
+   * none to the space between two words. Returns the word beside the tap,
+   * whose level the tap should not change.
    */
   async tapOutsidePopup() {
     const target = await this.evaluate(() => {
@@ -756,6 +769,26 @@ export class Page {
       const p = h.popup().getBoundingClientRect();
       const box = h.scroller().getBoundingClientRect();
       const words = h.words().filter((s) => h.inView(s));
+      const away = (x, y) => y < p.top - 20 || y > p.bottom + 20 || x < p.left - 20 || x > p.right + 20;
+      const middle = (x) => x > box.left + box.width * 0.2 && x < box.right - box.width * 0.2;
+      const boxes = words.map((w) => w.getBoundingClientRect());
+      // Every word near the screen, also one half under an edge that inView leaves out.
+      const near = h.words().map((w) => w.getBoundingClientRect()).filter((r) => r.bottom > box.top - 40 && r.top < box.bottom + 40);
+      const distance = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      const clear = (x, y) => {
+        if (!away(x, y) || !middle(x) || y < box.top + 20 || y > box.bottom - 20) return false;
+        if (near.some((r) => distance(x, y, r) < 14)) return false;
+        const hit = h.root().elementFromPoint(x, y);
+        return hit !== null && h.root().contains(hit) && !hit.closest('a, button, [data-word], .hl-word');
+      };
+      for (let i = 0; i < words.length; i++) {
+        const a = boxes[i];
+        const midX = (a.left + a.right) / 2;
+        const midY = (a.top + a.bottom) / 2;
+        for (const [x, y] of [[a.right + 28, midY], [a.left - 28, midY], [midX, a.bottom + 28]]) {
+          if (clear(x, y)) return { x, y, index: h.words().indexOf(words[i]), level: words[i].dataset.level };
+        }
+      }
       for (let i = 0; i + 1 < words.length; i++) {
         const a = words[i].getBoundingClientRect();
         const b = words[i + 1].getBoundingClientRect();
@@ -765,9 +798,7 @@ export class Page {
         const sameLine = across || down;
         const x = across ? (a.right + b.left) / 2 : (a.left + a.right) / 2;
         const y = across ? (a.top + a.bottom) / 2 : (a.bottom + b.top) / 2;
-        const away = y < p.top - 20 || y > p.bottom + 20 || x < p.left - 20 || x > p.right + 20;
-        const middle = x > box.left + box.width * 0.2 && x < box.right - box.width * 0.2;
-        if (sameLine && away && middle) return { x, y, index: h.words().indexOf(words[i]), level: words[i].dataset.level };
+        if (sameLine && away(x, y) && middle(x)) return { x, y, index: h.words().indexOf(words[i]), level: words[i].dataset.level };
       }
       return null;
     });
