@@ -14,6 +14,14 @@ function word(start: number, ...pieces: [string, string][]): KiwiMorpheme[] {
   });
 }
 
+/** A word's morphemes where its print is shorter than they are (뛰 + 어 + 다니 + 었 is 뛰어다녔): one letter each, the last ones on its last letters. */
+function contracted(text: string, ...pieces: [string, string][]): KiwiMorpheme[] {
+  return pieces.map(([str, tag], i) => {
+    const position = Math.min(i, text.length - 1);
+    return { str, tag, position, length: i === pieces.length - 1 ? text.length - position : 1 };
+  });
+}
+
 const words = (text: string, morphemes: KiwiMorpheme[]) =>
   kiwiTokens(text, morphemes)
     .filter((t) => t.isWord)
@@ -85,6 +93,17 @@ describe('kiwiTokens', () => {
     expect(words('크디큰', word(0, ['크', 'VA'], ['디', 'EC'], ['크', 'VA'], ['ᆫ', 'ETM']))).toEqual([['크디큰', '크디크다']]);
     expect(words('캄캄한', word(0, ['캄캄', 'MAG'], ['하', 'XSA'], ['ᆫ', 'ETM']))).toEqual([['캄캄한', '캄캄하다']]);
     expect(kiwiTokens('듯싶은', word(0, ['듯', 'NNB'], ['싶', 'VX'], ['은', 'ETM']))[0]?.wordClass).toBe('Verb');
+  });
+
+  it('puts a verb of a -어 form and a verb together again where the dictionaries have it: 뛰어다니다, 떠들다, 골라내다', () => {
+    expect(words('뛰어다녔습니다', contracted('뛰어다녔습니다', ['뛰', 'VV'], ['어', 'EC'], ['다니', 'VV'], ['었', 'EP'], ['습니다', 'EF']))).toEqual([['뛰어다녔습니다', '뛰어다니다']]);
+    expect(words('잃어버립니다', contracted('잃어버립니다', ['잃', 'VV'], ['어', 'EC'], ['버리', 'VX'], ['ᆸ니다', 'EF']))).toEqual([['잃어버립니다', '잃어버리다']]);
+    expect(words('들여다보더니', contracted('들여다보더니', ['들이', 'VV'], ['어다', 'EC'], ['보', 'VV'], ['더니', 'EC']))).toEqual([['들여다보더니', '들여다보다']]);
+    expect(words('떠드는', contracted('떠드는', ['뜨', 'VV'], ['어', 'EC'], ['들', 'VX'], ['는', 'ETM']))).toEqual([['떠드는', '떠들다']]);
+    expect(words('내놓고', contracted('내놓고', ['내', 'VV'], ['어', 'EC'], ['놓', 'VX'], ['고', 'EC']))).toEqual([['내놓고', '내놓다']]);
+    expect(words('골라내기', contracted('골라내기', ['고르', 'VV'], ['아', 'EC'], ['내', 'VX'], ['기', 'ETN']))).toEqual([['골라내기', '골라내다']]);
+    // Grammar, not a word of the dictionaries: "ate it all up" stays 먹다 (the pattern -아 버리다 when written apart).
+    expect(words('먹어버렸다', contracted('먹어버렸다', ['먹', 'VV'], ['어', 'EC'], ['버리', 'VX'], ['었', 'EP'], ['다', 'EF']))).toEqual([['먹어버렸다', '먹다']]);
   });
 
   it('is not a word without a letter', () => {

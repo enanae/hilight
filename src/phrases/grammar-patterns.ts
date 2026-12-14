@@ -249,7 +249,38 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
   const printed = word.printed.toLowerCase();
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
-  return step.shapes.find((shape) => fits(shape, printed, word.forms)) ?? null;
+  return candidatesFor(step, printed).find((shape) => fits(shape, printed, word.forms)) ?? null;
+}
+
+/** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
+interface ShapeIndex {
+  byLast: Map<string, Shape[]>;
+  others: Shape[];
+}
+const shapeIndexes = new WeakMap<object, ShapeIndex>();
+
+/**
+ * The step's shapes a word may take, in their order: of its ends only those whose last letter is the word's (a Korean
+ * step of seventy ends tries one or two of them; patterns-ko.txt "@A"), and all of its other shapes.
+ */
+function candidatesFor(step: Extract<PatternStep, { kind: 'words' }>, printed: string): Shape[] {
+  let index = shapeIndexes.get(step);
+  if (!index) {
+    index = { byLast: new Map(), others: [] };
+    for (const shape of step.shapes) {
+      if (shape.kind !== 'end') {
+        index.others.push(shape);
+        continue;
+      }
+      const last = decomposedOf(shape.text, true).slice(-1);
+      index.byLast.set(last, [...(index.byLast.get(last) ?? []), shape]);
+    }
+    shapeIndexes.set(step, index);
+  }
+  if (index.byLast.size === 0) return index.others;
+  const ends = index.byLast.get(decomposedOf(printed).slice(-1)) ?? [];
+  if (index.others.length === 0) return ends;
+  return step.shapes.filter((shape) => shape.kind !== 'end' || ends.includes(shape));
 }
 
 function fits(shape: Shape, printed: string, forms: readonly string[]): boolean {
@@ -267,9 +298,27 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
 
 /** Whether `word` ends with `end` and begins with something else; a lone Korean consonant is a syllable's last sound. */
 function endsWith(word: string, end: string): boolean {
-  const decomposed = word.normalize('NFD');
-  const wanted = asFinal(end).normalize('NFD');
+  const decomposed = decomposedOf(word);
+  const wanted = decomposedOf(end, true);
   return decomposed.length > wanted.length && decomposed.endsWith(wanted);
+}
+
+/**
+ * Words and ends taken apart into letters, kept: a Korean step may list seventy ends (patterns-ko.txt "@A"), each
+ * tried on every word of a page. Emptied when it grows large, so a long book does not keep every word in it.
+ */
+const decomposed = new Map<string, string>();
+const MOST_DECOMPOSED = 20_000;
+
+function decomposedOf(text: string, isEnd = false): string {
+  const key = isEnd ? `-${text}` : text;
+  let found = decomposed.get(key);
+  if (found === undefined) {
+    if (decomposed.size >= MOST_DECOMPOSED) decomposed.clear();
+    found = (isEnd ? asFinal(text) : text).normalize('NFD');
+    decomposed.set(key, found);
+  }
+  return found;
 }
 
 /** Korean consonant letters (ㄱ…ㅎ) as the jamo for a syllable's last sound, which a decomposed syllable ends with. */

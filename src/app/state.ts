@@ -336,11 +336,11 @@ const storedHanja = readStored(SHOW_HANJA_KEY);
 export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
 
 /**
- * Which Korean language pack the reader picked in Settings: 'kiwi', larger and
- * more accurate, or 'small' (see text/analysers/index.ts). Kiwi unless the
- * reader chose; readers who were already using Korean language pack before Kiwi
- * came keep the smaller one they downloaded, so nothing large downloads
- * without their asking.
+ * Which Korean language pack splits words: always Kiwi since 14 Dec 2026 (Ane's pick). The smaller pack, lindera with
+ * ko-dic, gave another dictionary word than Kiwi for 638 of the starter book's 7,139 words, nearly all wrong ones (물이,
+ * 마음이 and 구름이 not split from their particle, 번 "time" read as 벌다 "to earn"). Readers who had picked it, or
+ * had it from before Kiwi came, are moved to Kiwi once (app/analysers.ts), which deletes its files. Its value is kept
+ * as 'kiwi' from then on; 'small' is read only to make that move.
  */
 export const KOREAN_WORD_DATA_KEY = 'hilight-korean-word-data';
 function usedKoreanWordDataBefore(): boolean {

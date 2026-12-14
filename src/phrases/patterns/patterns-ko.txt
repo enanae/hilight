@@ -4,6 +4,9 @@
 # "-도=다": the word's dictionary form ends in 다 too, so it is a verb or adjective (가도, not 밤도 "the night too").
 # Words are split at spaces (src/text/analysers/korean-kiwi.ts): 가야 + 한다, 먹고 + 싶어요. "-ㄹ" is a last sound ㄹ: 갈, 먹을.
 # Before -아야 하다: 안녕하시기야 하지만 "(she) is well enough, but" is this one, though it ends in 야 too.
+# "@A" is the -아/-어 form of a verb, by its last syllable: 먹어, 가, 알려져, 놓여, 바꿔 (counted on eight books'
+# -아 있다, -아 주다...). Not 다, 자, 나, 며: 먹다, 먹자, 먹나 (보다), 웃으며.
+@A	-어=다|-해=다|-아=다|-져=다|-려=다|-여=다|-서=다|-가=다|-혀=다|-겨=다|-쳐=다|-워=다|-와=다|-러=다|-내=다|-켜=다|-돼=다|-라=다|-차=다|-떠=다|-써=다|-봐=다|-춰=다|-꿔=다|-사=다|-래=다|-타=다|-눠=다|-뎌=다|-애=다|-셔=다|-껴=다|-둬=다|-줘=다|-개=다|-쭤=다|-빼=다|-파=다|-펴=다|-커=다|-숴=다|-대=다|-싸=다|-꺼=다|-뤄=다|-채=다|-놔=다|-벼=다|-텨=다|-짜=다|-패=다|-터=다|-재=다|-매=다|-떼=다|-너=다|-깨=다|-따=다|-태=다|-봬=다|-쏴=다|-좌=다
 -기는 하다	(does) indeed, (does) all right, but	-기는=다|-기야=다|-긴=다 =하다
 -아야 하다	must, have to	-야=다 =하다
 -아야 되다	must, have to	-야=다 =되다
@@ -11,7 +14,7 @@
 -을 수 있다	can, be able to	-ㄹ =수 =있다
 -을 수 없다	cannot	-ㄹ =수 =없다
 -을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
--을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|겁니다|거다|것이었다|거였다
+-을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|겁니다|거다|게다|것이었다|거였다
 -고 있다	be (doing)	-고 =있다|=계시다
 -아도 되다	may, it's all right to	-도=다 =되다
 -아도 괜찮다	it's all right to, it's fine to	-도=다 =괜찮다
@@ -19,35 +22,35 @@
 -으면 안 되다	must not	-면 안 =되다
 -아서는 안 되다	should not, must not	-서는|-선 안 =되다
 -기로 하다	decide to	-기로 =하다
--으려고 하다	intend to, be about to	-려고 =하다
+-으려고 하다	intend to, be about to	-려고|-려=다 =하다
 -은 적이 있다	have (done) before	-ㄴ =적 =있다
 -은 적이 없다	have never (done)	-ㄴ =적 =없다
 -게 되다	come to (do), end up (doing)	-게 =되다
--아 보다	try (doing)	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =보다
--아 주다	(do) for someone	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =주다|=드리다
--지 않다	not (do)	-지 =않다
--지 말다	don't (do)	-지 =말다
+-아 보다	try (doing)	@A =보다
+-아 주다	(do) for someone	@A =주다|=드리다
+-지 않다	not (do)	-지|-지도|-지는|-진|-지가|-지조차|-지만은 =않다
+-지 말다	don't (do)	-지|-지는|-진|-지도 =말다
 -고는 하다	usually (does), would (do)	-고는|-곤 =하다
 -고 나서	after (doing)	-고 나서|나서는|나서야
 -기 때문에	because	-기 =때문
 -기 전에	before (doing)	-기 전에|전
--은 후에	after (doing)	-ㄴ=다 후에|후|후로|다음에|뒤에
+-은 후에	after (doing)	-ㄴ=다 후에|후|후로|후에야|후에는|다음에|다음|뒤에|뒤|뒤로|뒤에야|뒤에는|뒤였다
 -는 동안	while	-ㄴ=다 =동안
 -으면 좋겠다	I wish, I hope	-면 =좋다
--아 있다	be (done), be in a state of (doing)	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =있다
--지 못하다	cannot, fail to	-지 =못하다
+-아 있다	be (done), be in a state of (doing)	@A =있다
+-지 못하다	cannot, fail to	-지|-지도|-지는|-진|-지가|-지조차 =못하다
 -게 하다	make (someone) do, let (someone) do	-게=다 =하다
--아 오다	have been (doing), (do) up to now	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =오다
--아 가다	go on (doing), keep (doing)	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =가다
--아 버리다	(do) completely, end up (doing)	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =버리다
+-아 오다	have been (doing), (do) up to now	@A =오다
+-아 가다	go on (doing), keep (doing)	@A =가다
+-아 버리다	(do) completely, end up (doing)	@A =버리다
 -고 말다	end up (doing)	-고 =말다
--아 놓다	(do) and leave it so, (do) in advance	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =놓다
--아 두다	(do) and leave it so, (do) in advance	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =두다
+-아 놓다	(do) and leave it so, (do) in advance	@A =놓다
+-아 두다	(do) and leave it so, (do) in advance	@A =두다
 -고자 하다	intend to, wish to	-고자 =하다
 -기 시작하다	begin to, start (doing)	-기 =시작하다
 -은 줄 알다	think that, take it that	-ㄴ|-ㄹ =줄 =알다
 -은 줄 모르다	not know that, not know how to	-ㄴ|-ㄹ =줄 =모르다
--을지도 모르다	might, may	-지도=다 =모르다
+-을지도 모르다	might, may	-지도=다|-ㄹ지=다 =모르다
 -은 듯하다	seem to, look as if	-ㄴ|-ㄹ =듯하다
 -은 듯싶다	seem to, look as if	-ㄴ|-ㄹ =듯싶다
 -은 듯 싶다	seem to, look as if	-ㄴ|-ㄹ 듯 =싶다
@@ -77,7 +80,7 @@
 -을까 싶다	wonder if, think (something) might	-ㄹ까=다 =싶다
 -으면 되다	all (you) need is to	-면=다 =되다
 -도록 하다	make sure to, have (someone) do	-도록 =하다
--아 가지고	(do) and then, having (done)	-아=다|-어=다|-여=다|-해=다|-워=다|-와=다 =가지다
+-아 가지고	(do) and then, having (done)	@A =가지다
 -아도 소용없다	(doing) is no use	-도=다 =소용없다
 -아도 소용이 없다	(doing) is no use	-도=다 =소용 =없다
 -ㄴ다 한들	even if	-다 한들
@@ -89,3 +92,39 @@
 -아야만 하다	must, have to (and nothing else will do)	-야만=다 =하다
 -러 가다	go to (do)	-러=다 =가다
 -러 오다	come to (do)	-러=다 =오다
+-아 내다	(do) all the way through, manage to (do)	@A =내다
+-아 대다	keep (doing), (do) over and over	@A =대다
+-아 나가다	go on (doing), keep (doing)	@A =나가다
+-아 달라고 하다	ask (someone) to (do) for one	@A 달라고|달라는|달라|달라며|달라면서|달라니|달란다|달랬다|달라던
+-기도 하다	also (does), even (does), (does) at times	-기도=다 =하다
+-기 위해	in order to, so as to	-기=다 =위하다
+-기를 바라다	hope that, wish that	-기를=다|-길=다 =바라다
+-은 지	since (something happened), (it has been ...) since	-ㄴ=다 지|지가|지도|지는
+-을 뿐이다	only, merely, just	-ㄹ=다 =뿐|뿐만
+-을 정도로	so ... that, to the point that	-ㄹ=다 정도로|정도였다|정도다|정도의|정도로는|정도는|정도까지
+-을 만큼	as much as, enough to	-ㄹ=다|-ㄴ=다 =만큼
+-을 필요가 있다	need to	-ㄹ=다 필요가|필요는|필요도 =있다
+-을 필요가 없다	there is no need to	-ㄹ=다 필요가|필요는|필요도 =없다
+-을 생각이다	plan to, mean to	-ㄹ=다 생각이다|생각이었다|생각이야|생각이에요|생각입니다|생각이오|생각인데|생각이었는데|생각이라
+-는 중이다	be in the middle of (doing)	-는=다|-던=다 =중
+-는 순간	the moment (something happens)	-는=다|-ㄴ=다|-던=다 =순간
+-는 길에	on the way (to do)	-는=다|-던=다 길에|길이었다|길이다|길이었는데|길인데
+-는 동시에	at the same time as	-는=다|-은=다 동시에
+-은 경우	in case, if, when	-ㄴ=다|-ㄹ=다 =경우
+-는 데	in (doing), for (doing)	-는=다 =데
+-는 편이다	tend to, be rather (so)	-는=다|-ㄴ=다 편이다|편이었다|편이야|편이에요|편입니다|편인데|편이지만|편이었지만|편이지|편이라|편이고|편이었고|편이었는데
+-은 셈이다	it amounts to, it is as good as	-ㄴ=다 셈이다|셈이었다|셈이야|셈이지|셈인|셈이에요|셈입니다|셈이었고|셈이었지만|셈이니|셈이죠
+-는 법이다	(things) always (do), it is natural that	-는=다|-ㄴ=다 법이다|법이야|법이지|법이오|법이에요|법입니다|법이니까|법이란다|법이거든|법이죠|법이라
+-게 마련이다	be bound to, (things) naturally (do)	-게=다 =마련
+-다 보다	as (one) keeps (doing), after (doing) for a while	-다=다|-다가=다 보면|보니|보니까|보면서|보니깐
+-는지 알다	know whether, know what, know how	-ㄴ지=다 =알다
+-는지 모르다	not know whether, not know what	-ㄴ지=다 =모르다
+-을까 하다	be thinking of (doing)	-ㄹ까=다 =하다
+-을까 봐	for fear that, in case	-ㄹ까=다 봐|봐서|봐요|보아
+# Not 거나, 기나, 하나 ("or", "one"): only a question ending, -ㄴ가/-는가 or -나 after a tense or 않/없/있.
+@NA	-ㄴ가=다|-는가=다|-인가|-았나=다|-었나=다|-였나=다|-겠나=다|-않나=다|-없나=다|-있나=다|-했나=다
+-나 싶다	wonder whether, think (it) may be	@NA =싶다
+-ㄴ가 하다	wonder whether, think (it) may be	@NA =하다
+# Last: when a longer pattern holds the same words, it is the one found (-을 것이다, -을 것 같다, -은 적이 있다).
+-다는 것	the fact that, that (something is so); what is called	-다는|-라는|-냐는|-자는|-단|-란 =것|=거
+-는 것	(doing), what (one does), the fact that	-는=다|-ㄴ=다|-ㄹ=다|-던=다 =것|=거
