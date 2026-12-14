@@ -15,7 +15,8 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { peekLookup, printedForLookup } from '../dictionary/cached-lookup';
 import { learnParticleVerb } from './particle-verbs';
-import { hasParticleVerbs } from '../text/particle-verbs';
+import { hasParticleVerbs, particleEndings } from '../text/particle-verbs';
+import { formTable, onFormTable } from '../forms/registry';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
@@ -496,6 +497,24 @@ effect(() => {
   const { language: changed, texts } = wordSplitting.value;
   untracked(() => {
     if (changed !== null && changed === language.value) keepOpenWordThrough(() => (texts ? reader.setLanguage(changed, texts) : reader.setLanguage(changed)));
+  });
+});
+
+/**
+ * The table of word forms joins a verb with its particle at the end of the clause ("fängt … an" is anfangen, see
+ * text/particle-verbs.ts). Once it is in, the blocks of the shown section that end a clause with a particle are split
+ * again, after the marking under way: blocks marked after the table came in have their joins already.
+ */
+onFormTable((code) => {
+  const endings = formTable(code) ? particleEndings(code) : [];
+  if (endings.length === 0) return;
+  const splitAgain = effect(() => {
+    if (reader.marking.value) return;
+    queueMicrotask(() => splitAgain());
+    untracked(() => {
+      const shown = language.value;
+      if (shown.toLowerCase().split('-')[0] === code) wordSplitting.value = { count: wordSplitting.value.count + 1, language: shown, texts: endings };
+    });
   });
 });
 
