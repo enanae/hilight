@@ -123,6 +123,20 @@ describe('a saved grammar pattern', () => {
   });
 });
 
+describe('Chinese patterns found where the word list splits a word, or only where they mean what they say', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const named = (shown: string) => file.filter((pattern) => pattern.shown === shown);
+
+  it('finds 對……來說 though 來說 is two words', () => {
+    expect(patternsIn(words(['對'], ['他'], ['來'], ['說']), named('對……來說'))).toHaveLength(1);
+  });
+
+  it('finds 一……也…… "(not) at all" only before a no', () => {
+    expect(patternsIn(words(['一'], ['顆'], ['糖'], ['也'], ['沒有']), named('一……也……'))).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['年'], ['也'], ['考']), named('一……也……'))).toHaveLength(0);
+  });
+});
+
 describe('a step of words a pattern must not have (一……就……)', () => {
   const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
   const soonAs = file.filter((pattern) => pattern.shown === '一……就……');
