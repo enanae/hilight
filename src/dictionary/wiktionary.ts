@@ -430,8 +430,9 @@ const ANALYSED = new Set(['ja', 'zh', 'ko']);
  */
 function isNote(text: string, language: string): boolean {
   // Some entries write glosses as sentences too, a verb's or a thing's: "To quickly shake a carpet, a rug etc." (çırpmak)
-  // is a meaning, and "To steal." took its place (re-measure of 14 Dec).
-  return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && !/^(?:To|A|An)\s/u.test(text) && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
+  // is a meaning, and "To steal." took its place; so is one that lists glosses after a semicolon, Finnish ei's "The
+  // negative verb or negation verb; not, be not, do not, etc." (re-measure of 14 Dec).
+  return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && !/^(?:To|A|An)\s/u.test(text) && !text.includes(';') && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
 }
 
 /**

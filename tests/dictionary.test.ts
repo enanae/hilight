@@ -291,6 +291,8 @@ describe('wiktionary parsing', () => {
     // A gloss written as a sentence is still a meaning: Turkish çırpmak, "To quickly shake a carpet, a rug etc."
     const cirpmak = { tr: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'To quickly shake a carpet, a rug etc.' }, { definition: 'To steal.' }] }] };
     expect(entryFrom(sectionsFor(cirpmak, 'tr'), 'çırpmak', undefined, 'tr')?.definitions[0]?.note).toBeUndefined();
+    const ei = { fi: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'The negative verb or negation verb; not, be not, do not, etc.' }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'a no' }] }] };
+    expect(entryFrom(sectionsFor(ei, 'fi'), 'ei', undefined, 'fi')?.definitions[0]?.text).toMatch(/^The negative verb/);
     // English entries are written as such sentences: they stay meanings.
     const dog = { en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A mammal kept as a pet.' }, { definition: 'a dull person' }] }] };
     expect(entryFrom(sectionsFor(dog, 'en'), 'dog', undefined, 'en')?.definitions[0]?.note).toBeUndefined();
