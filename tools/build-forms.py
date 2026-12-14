@@ -35,6 +35,8 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
                     'feminine', 'personal', 'impersonal', 'auxiliary'}
 # Italian dictionaries mark the stress inside a word ("fàccio", "avére"); a book does only on its last letter (città).
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
+# Stress marks dictionaries write and books do not (Russian сто́л is стол, as the app keys it: src/text/word-key.ts).
+STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]')}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
@@ -98,10 +100,13 @@ def main():
         if form in NOT_FORMS or not WORD.match(form) or not WORD.match(lemma) or lemma in lemmas_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
         lemmas_of[form].append(lemma)
+        # Russian books mostly print ё as е (еще, режиссера), which dictionaries write ё (ещё, режиссёра).
+        if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags)
 
     with open(path, encoding='utf-8') as fh:
+        marks = STRESS_MARKS.get(language)
         for line in fh:
-            d = json.loads(line)
+            d = json.loads(marks.sub('', line) if marks else line)
             if d.get('lang_code') != language or d.get('pos') not in KINDS: continue
             word = d.get('word', '')
             # A name is not a word's form ("Marco"). German writes every noun with a capital, so there a capital is
