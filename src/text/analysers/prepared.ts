@@ -9,6 +9,15 @@
  * own kind, then { type: 'analyse', id, texts }; it answers { type: 'built' }
  * or { type: 'failed', message }, and { type: 'analysed', id, results } with
  * the pieces of each text in order.
+ *
+ * The worker ends when it has not been asked anything for a while
+ * (SleepingWorker), because its memory is large (Kiwi's is about 650 MB, a
+ * page of 1 GB in all, and an iPhone closes such a page: the screen goes
+ * white and the page starts over, Ane, 14 Dec 2026). While it is ended, the
+ * page answers what it can from what the worker split before: a sentence of a
+ * split paragraph, a word seen before, a dictionary form of the book's words
+ * (split ahead, prepareDictionaryForms). Only a text with a word never seen
+ * starts the worker again.
  */
 import type { Analyser, Token } from '../tokenizer';
 import { analyserBookText, type LoadedAnalyser } from './index';
@@ -26,6 +35,8 @@ export type WorkerReply<Piece> = { type: 'built' } | { type: 'failed'; message: 
 /** The pieces of several texts at once, worked out in the worker. */
 export interface PiecesBackend<Piece> {
   analyse(texts: string[]): Promise<Piece[][]>;
+  /** False while the worker is ended to give its memory back (see SleepingWorker); a backend without it is always running. */
+  readonly running?: boolean;
 }
 
 /** A place in a text where the page may find a word before the worker has split the text: its start and its text. */
@@ -77,10 +88,24 @@ export class PreparedAnalyser<Piece> implements Analyser {
   tokenize(text: string): Token[] {
     const known = this.texts.get(text) ?? this.fromCollapsed(text);
     if (known) return known;
+    const asleep = this.backend.running === false;
+    const part = asleep ? this.fromSplitText(text) : undefined;
+    if (part) return part;
     // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
     const guess = this.fromWords(text);
-    if (/\p{L}/u.test(text)) this.ask(text, guess);
+    // A worker that was ended is started again only for a word it never split (a start takes seconds and its memory).
+    if (/\p{L}/u.test(text) && !(asleep && this.allSeen(guess))) this.ask(text, guess);
     return guess;
+  }
+
+  /**
+   * Have the worker split the dictionary forms of the words it has split, which the page looks up as texts of their
+   * own (the word panel, a word's page), so that reading on needs no worker once the book is split.
+   */
+  async prepareDictionaryForms(): Promise<void> {
+    const forms = new Set<string>();
+    for (const token of this.words.values()) if (token.lemma && !this.texts.has(token.lemma)) forms.add(token.lemma);
+    await this.prepare([...forms]);
   }
 
   /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. */
@@ -105,6 +130,27 @@ export class PreparedAnalyser<Piece> implements Analyser {
     if (collapsed === text) return undefined;
     const tokens = this.texts.get(collapsed);
     return tokens && spreadOver(text, collapsed, tokens);
+  }
+
+  /**
+   * The words of a part of a text the worker split (a sentence of a paragraph), when it begins and ends between
+   * words; its own white space may be collapsed, as fromCollapsed allows.
+   */
+  private fromSplitText(text: string): Token[] | undefined {
+    const collapsed = collapseSpace(text);
+    if (collapsed.length < 2) return undefined;
+    for (const [whole, tokens] of this.texts) {
+      for (let at = whole.indexOf(collapsed); at >= 0; at = whole.indexOf(collapsed, at + 1)) {
+        const part = tokensBetween(tokens, at, at + collapsed.length);
+        if (part) return collapsed === text ? part : spreadOver(text, collapsed, part);
+      }
+    }
+    return undefined;
+  }
+
+  /** Whether every word of the text was split by the worker before, as the same printed word. */
+  private allSeen(tokens: readonly Token[]): boolean {
+    return tokens.every((token) => !token.isWord || this.words.get(token.text) === token);
   }
 
   private store(text: string, pieces: readonly Piece[]): void {
@@ -178,6 +224,25 @@ export class PreparedAnalyser<Piece> implements Analyser {
 function sameTokens(answer: readonly Token[], guess: readonly Token[] | undefined): boolean {
   if (!guess || guess.length !== answer.length) return false;
   return answer.every((token, i) => JSON.stringify(token) === JSON.stringify(guess[i]));
+}
+
+/**
+ * The tokens covering characters `start` to `end` of the text they split, or undefined when a word is cut there; a
+ * cut gap (a space, a stop) keeps its part inside.
+ */
+export function tokensBetween(tokens: readonly Token[], start: number, end: number): Token[] | undefined {
+  const out: Token[] = [];
+  let position = 0;
+  for (const token of tokens) {
+    const from = position;
+    const to = position + token.text.length;
+    position = to;
+    if (to <= start || from >= end) continue;
+    if (from >= start && to <= end) out.push(token);
+    else if (token.isWord) return undefined;
+    else out.push({ text: token.text.slice(Math.max(start, from) - from, Math.min(end, to) - from), isWord: false });
+  }
+  return out;
 }
 
 /** The text with each run of white space as one space, trimmed, as blockTexts gives a book's blocks. */
@@ -259,27 +324,117 @@ export function ownBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer);
 }
 
+/** How long a worker may go unasked before it is ended, which gives its memory back (see SleepingWorker). */
+export const SLEEP_AFTER_MS = 20_000;
+
+/** A worker that splits texts, as startAnalyserWorker gives it. */
+export interface StartedWorker<Piece> {
+  worker: Worker;
+  backend: PiecesBackend<Piece>;
+}
+
+/**
+ * An analyser's worker that is ended once it has not been asked anything for
+ * `sleepAfterMs`, and started again (`start`, from the stored files) at the
+ * next request. WebAssembly memory cannot shrink: ending the worker is the one
+ * way to give it back. The page holding Kiwi's 650 MB the whole time it was
+ * open was closed by the iPhone mid-read (Ane, 14 Dec 2026).
+ */
+export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
+  private current: Promise<StartedWorker<Piece>> | null;
+  private asking = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
+
+  constructor(
+    private readonly start: () => Promise<StartedWorker<Piece>>,
+    first: StartedWorker<Piece>,
+    private readonly sleepAfterMs: number = SLEEP_AFTER_MS,
+  ) {
+    this.current = Promise.resolve(first);
+    this.sleepLater();
+  }
+
+  get running(): boolean {
+    return this.current !== null;
+  }
+
+  async analyse(texts: string[]): Promise<Piece[][]> {
+    if (this.stopped) throw new Error('The analyser was released');
+    this.asking++;
+    this.cancelSleep();
+    try {
+      const started = (this.current ??= this.start());
+      try {
+        return await (await started).backend.analyse(texts);
+      } catch (error) {
+        // A worker that failed or stopped is started afresh at the next request.
+        if (this.current === started) this.end();
+        throw error;
+      }
+    } finally {
+      this.asking--;
+      this.sleepLater();
+    }
+  }
+
+  /** End the worker for good (the analyser is no longer in use). */
+  stop(): void {
+    this.stopped = true;
+    this.cancelSleep();
+    this.end();
+  }
+
+  private sleepLater(): void {
+    if (this.asking > 0 || this.stopped || this.current === null) return;
+    this.cancelSleep();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      if (this.asking === 0) this.end();
+    }, this.sleepAfterMs);
+  }
+
+  private cancelSleep(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private end(): void {
+    const ending = this.current;
+    this.current = null;
+    void ending?.then(
+      ({ worker }) => worker.terminate(),
+      () => undefined,
+    );
+  }
+}
+
 /**
  * Split the shown book with the analyser, its progress running from `from`
- * to 1, and return it ready for use; the worker ends if that fails, and when
- * the analyser is released (which, unlike WebAssembly in the page, gives its
- * memory back).
+ * to 1, and return it ready for use, then split the dictionary forms of its
+ * words in the background; the worker ends if that fails, and when the
+ * analyser is released.
  */
-export async function readyForBook<Piece>(analyser: PreparedAnalyser<Piece>, worker: Worker, from: number, onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function readyForBook<Piece>(analyser: PreparedAnalyser<Piece>, worker: SleepingWorker<Piece>, from: number, onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   onProgress(from);
   try {
     const texts = await analyserBookText.blocks().catch(() => []);
     await analyser.prepare(texts, (fraction) => onProgress(from + fraction * (1 - from)));
   } catch (error) {
-    worker.terminate();
+    worker.stop();
     throw error;
   }
+  const dictionaryForms = () => analyser.prepareDictionaryForms().catch((error: unknown) => console.error('[hilight] could not split dictionary forms:', error));
+  void dictionaryForms();
   return {
     analyser,
-    prepare: (texts) => analyser.prepare(texts),
+    prepare: async (texts) => {
+      await analyser.prepare(texts);
+      void dictionaryForms();
+    },
     release: () => {
       analyser.stop();
-      worker.terminate();
+      worker.stop();
     },
   };
 }

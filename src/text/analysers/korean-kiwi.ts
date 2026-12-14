@@ -47,7 +47,7 @@ import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, type Morpheme } from './korean';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
-import { ownBuffer, PreparedAnalyser, readyForBook, startAnalyserWorker, type PiecesBackend, type Segment } from './prepared';
+import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
 /** What the adapter reads of one of Kiwi's morphemes; positions are in UTF-16 code units, like JavaScript's. */
 export interface KiwiMorpheme {
@@ -380,7 +380,7 @@ const DOWNLOAD_SHARE = KIWI_DOWNLOAD_SHARE;
 const START_SHARE = 0.1;
 
 /** Start the worker, hand it the files, and resolve once Kiwi is built there. */
-async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint8Array[]): Promise<{ worker: Worker; backend: PiecesBackend<KiwiMorpheme> }> {
+async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint8Array[]): Promise<StartedWorker<KiwiMorpheme>> {
   const worker = new Worker(new URL('./kiwi.worker.ts', import.meta.url), { type: 'module' });
   const files = Object.fromEntries(model.map((file, i) => [file.name, ownBuffer(modelBytes[i]!)]));
   const wasmBuffer = ownBuffer(wasm);
@@ -390,12 +390,17 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
 
 /**
  * Download Kiwi and its model, build it in a worker, split the shown book
- * there, and return the analyser; progress covers all three steps.
+ * there, and return the analyser; progress covers all three steps. The
+ * worker ends when unused and is built again from the stored files when
+ * needed (SleepingWorker).
  */
 export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const model = kiwiModelFiles();
-  const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], (fraction) => onProgress(fraction * DOWNLOAD_SHARE));
-  const { worker, backend } = await startWorker(wasm!, model, modelBytes);
-  const analyser = new PreparedKiwi(backend, (texts) => analyserRefined.notify('ko', texts));
+  const start = async (progress: (fraction: number) => void = () => {}) => {
+    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
+    return startWorker(wasm!, model, modelBytes);
+  };
+  const worker = new SleepingWorker(() => start(), await start((fraction) => onProgress(fraction * DOWNLOAD_SHARE)));
+  const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
   return readyForBook(analyser, worker, DOWNLOAD_SHARE + START_SHARE, onProgress);
 }
