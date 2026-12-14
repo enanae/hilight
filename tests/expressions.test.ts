@@ -233,3 +233,30 @@ describe('a French expression on the page', () => {
     expect(expressionAt(['il', 'rend', 'compte'], 1, 'fr', fr, formOf)).toBeNull();
   });
 });
+
+describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
+  it('reads "la meg" and "lot seg" before an infinitive as letting, not legge seg or late seg', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('nb');
+    const { setFormTable } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    setFormTable('nb', parseFormTable(['#hilight-forms 1 lemma-edits', 'gjette 6r', 'lure 4r'].join('\n') + '\n'));
+    const nb = parseExpressions('legge seg\tto lie down\nlate seg\tto idle\n');
+    const formOf = (word: string) => ({ la: ['legge', 'late'], lot: ['late'] })[word] ?? [word];
+    try {
+      expect(expressionAt(['La', 'meg', 'gjette'], 0, 'nb', nb, formOf)).toBeNull();
+      expect(expressionAt(['Hun', 'lot', 'seg', 'ikke', 'lure'], 1, 'nb', nb, formOf)).toBeNull();
+      expect(expressionAt(['Harry', 'la', 'seg', 'bakover'], 1, 'nb', nb, formOf)?.text).toBe('legge seg');
+    } finally {
+      setFormTable('nb', null);
+    }
+  });
+
+  it('reads a word after a verb that real text follows with a noun as that noun ("finne spor av")', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('nb');
+    const nb = parseExpressions('spore av\tto derail\n');
+    const formOf = (word: string) => (word === 'spor' ? ['spor', 'spore'] : [word]);
+    expect(expressionAt(['de', 'ser', 'spor', 'av', 'blod'], 2, 'nb', nb, formOf)).toBeNull();
+  });
+});
