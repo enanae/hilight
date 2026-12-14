@@ -216,3 +216,19 @@ export async function joinSameWords(language: string): Promise<number> {
   showUndo(joinedMessage(joinedWords, phrases.joined, language, spellings), undo, { place: 'what-changed', key: language });
   return joined;
 }
+
+/** How long after a word is saved its joining under its dictionary form goes without a message. */
+export const JUST_SAVED_MS = 20_000;
+
+/**
+ * Whether every word joined under its dictionary form was saved moments ago (`changedAt`: when a word's level was set,
+ * ms). The reader tapped it before the book's table of forms was ready, and the join only puts it where it would have
+ * gone: a message would be news about nothing they did (coordinator as product owner, 14 Dec 2026). The words still
+ * join, and their practice records move with them.
+ */
+export function allJustSaved(moved: readonly { from: string; to: string }[], changedAt: (word: string) => number | undefined, now: number): boolean {
+  return moved.every(({ from, to }) => {
+    const at = changedAt(to) ?? changedAt(from);
+    return at !== undefined && now - at < JUST_SAVED_MS;
+  });
+}
