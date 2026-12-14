@@ -423,6 +423,26 @@ function isInflection(text: string, lemma: string | null): boolean {
 const ANALYSED = new Set(['ja', 'zh', 'ko']);
 
 /**
+ * Whether a line is an editor's note on the word's use rather than words for it: a sentence of its own, capital first
+ * and full stop last ("If le or les precedes lo, la, los, or las in a clause, it is replaced with se", "Used primarily
+ * in Spain.", "Archaic feminine form: оне́."). Its words matched a translation's ("Lo siento" showed the note on se,
+ * first-page check of 14 Dec 2026). Not for English, whose own entries are written as such sentences.
+ */
+function isNote(text: string, language: string): boolean {
+  return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
+}
+
+/**
+ * The senses with those that only give the word back last, the others in their order: a sense that is the word itself
+ * is most often an English loan with the same spelling (Dutch stout, "stout" the beer, before "naughty"; Turkish yak,
+ * the animal, before the form of yakmak, "burn!"; first-page check of 14 Dec 2026).
+ */
+function echoesLast<T extends { text: string }>(word: string, senses: readonly T[]): T[] {
+  const echo = (sense: T) => sense.text.replace(/\([^)]*\)/g, ' ').replace(/[\s.,;:!]+/gu, ' ').trim().toLowerCase() === word.toLowerCase();
+  return [...senses.filter((sense) => !echo(sense)), ...senses.filter(echo)];
+}
+
+/**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
@@ -467,6 +487,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         } else if (line.formOf) {
           definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
         } else {
+          const note = !line.describes && isNote(line.text, language);
           definitions.push({
             partOfSpeech,
             text: line.text,
@@ -475,6 +496,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
             ...(line.labels.length > 0 && { labels: line.labels }),
             ...(line.qualified && { qualified: true as const }),
             ...(line.describes && { describes: true as const }),
+            ...(note && { note: true as const, pointer: true as const }),
           });
         }
       }
@@ -482,9 +504,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
-  const kept: Definition[] = lettersLast(ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }) }))]
-    : definitions.map(({ pointer: _, ...d }) => d));
+  const kept: Definition[] = echoesLast(word, lettersLast(ownMeanings
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified, note }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }), ...(note && { note }) }))]
+    : definitions.map(({ pointer: _, ...d }) => d)));
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
   // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".

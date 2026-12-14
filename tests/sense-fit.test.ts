@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { englishBase, ownWords, senseFittingTranslation } from '../src/app/sense-fit';
+import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/app/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
@@ -31,6 +31,32 @@ describe('the meaning the translation fits (F1)', () => {
 
   it('takes the usual English endings off', () => {
     expect(['brushing', 'stopped', 'lived', 'flies', 'boxes', 'was', 'children'].map(englishBase)).toEqual(['brush', 'stop', 'liv', 'fly', 'box', 'be', 'child']);
+  });
+
+  it('reads "be" beside other words as a helper: doen in "What are you doing?" is "to do", not "to be different"', () => {
+    const doen = ['to do', 'to put', 'to give, serve, bring', 'to be different; to make a difference', 'to behave or act in some way'];
+    expect(senseFittingTranslation(doen, 'What are you doing?', 'en')).toBe(0);
+    const ouvir = ['to be reprimanded, be embarrassed', 'to hear', 'to listen'];
+    expect(senseFittingTranslation(ouvir, 'She is listening.', 'en')).toBe(2);
+    expect(senseFittingTranslation(ouvir, 'She is here.', 'en')).toBe(-1);
+  });
+
+  it("never picks an editor's note, and matches a description by no words while a sense gives words", () => {
+    const lo = [
+      { partOfSpeech: 'Pronoun', text: 'him, it' },
+      { partOfSpeech: 'Pronoun', text: 'If le or les precedes lo in a clause, it is replaced with se.', note: true as const },
+    ];
+    expect(fittingSense(lo, { whole: 'I am very sorry.', own: ['sorry'], to: 'en' })).not.toBe(1);
+    const krijgen = [
+      { partOfSpeech: 'Verb', text: 'to get, to receive' },
+      { partOfSpeech: 'Verb', text: 'Used to form a passive sentence with a ditransitive verb', describes: true as const },
+    ];
+    expect(fittingSense(krijgen, { whole: 'He got a sentence.', own: ['sentence'], to: 'en' })).toBe(-1);
+    expect(fittingSense(krijgen, { whole: 'He got a book.', own: ['got'], to: 'en' })).toBe(0);
+  });
+
+  it('takes -ing off short verbs: doing, going, dying, lying', () => {
+    expect(['doing', 'going', 'dying', 'lying'].map(englishBase)).toEqual(['do', 'go', 'die', 'lie']);
   });
 
   it('compares other languages word for word', () => {
