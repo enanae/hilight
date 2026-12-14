@@ -8,7 +8,6 @@ import { setAnalyser, type Analyser } from '../tokenizer';
 import { isDownloaded, pruneDownloads, removeDownload } from './download';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
-import koreanUrl from 'lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
@@ -58,28 +57,6 @@ interface Entry {
   load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
 }
 
-/**
- * The two Korean analysers the reader can pick between in Settings: Kiwi,
- * larger and more accurate (the default), or lindera with ko-dic, smaller.
- * Checked on the Korean starter book (December 2026): ko-dic with this app's
- * rules gave about 1 word in 16 a wrong dictionary form, Kiwi about 1 in 200.
- */
-export type KoreanWordData = 'kiwi' | 'small';
-
-const KOREAN_SMALL: Entry = {
-  urls: [koreanUrl],
-  info: {
-    language: 'ko',
-    name: 'Korean',
-    sizeMb: 37.6,
-    memoryMb: 300,
-    credit: 'mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)',
-    benefit:
-      'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
-  },
-  load: async (onProgress) => (await import('./korean')).loadKorean(onProgress),
-};
-
 const KOREAN_KIWI: Entry = {
   urls: kiwiUrls(),
   info: {
@@ -94,8 +71,6 @@ const KOREAN_KIWI: Entry = {
   },
   load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
 };
-
-const KOREAN: Record<KoreanWordData, Entry> = { kiwi: KOREAN_KIWI, small: KOREAN_SMALL };
 
 /**
  * The two Japanese analysers the reader can pick between in Settings:
@@ -142,13 +117,12 @@ const JAPANESE: Record<JapaneseWordData, Entry> = { ipadic: JAPANESE_SMALL, suda
 
 /** The languages whose reader picks between two language packs in Settings, and the pick for each. */
 export interface LanguagePackChoices {
-  ko: KoreanWordData;
   ja: JapaneseWordData;
 }
 export type ChoiceLanguage = keyof LanguagePackChoices;
 
-const CHOICES: { [L in ChoiceLanguage]: Record<LanguagePackChoices[L], Entry> } = { ko: KOREAN, ja: JAPANESE };
-const picked: LanguagePackChoices = { ko: 'kiwi', ja: 'ipadic' };
+const CHOICES: { [L in ChoiceLanguage]: Record<LanguagePackChoices[L], Entry> } = { ja: JAPANESE };
+const picked: LanguagePackChoices = { ja: 'ipadic' };
 
 const isChoiceLanguage = (language: string): language is ChoiceLanguage => language in CHOICES;
 
@@ -169,7 +143,7 @@ export function languagePackMemoryMb<L extends ChoiceLanguage>(language: L, kind
 
 /** Every analyser the app can use, both of each choice included, for the credits. */
 export function allAnalysers(): AnalyserInfo[] {
-  return [JAPANESE_SMALL.info, JAPANESE_SUDACHI.info, KOREAN_KIWI.info, KOREAN_SMALL.info, ENTRIES.get('zh')!.info];
+  return [JAPANESE_SMALL.info, JAPANESE_SUDACHI.info, KOREAN_KIWI.info, ENTRIES.get('zh')!.info];
 }
 
 /** The language's analyser entry; for a language with a choice, the one the reader picked. */
@@ -181,6 +155,7 @@ function entryOf(language: string): Entry | undefined {
 
 /** The analysers of the other languages, one each. */
 const ENTRIES = new Map<string, Entry>([
+  ['ko', KOREAN_KIWI],
   [
     'zh',
     {
@@ -201,7 +176,7 @@ const ENTRIES = new Map<string, Entry>([
 
 const loaded = new Map<string, LoadedAnalyser>();
 const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
-/** The analysers that finished loading at some point in this page's life: language, and for Korean which of the two. */
+/** The analysers that finished loading at some point in this page's life: language, and for Japanese which of the two. */
 const started = new Set<string>();
 const startedKey = (language: string) => (isChoiceLanguage(language) ? `${language}-${picked[language]}` : language);
 const timings = new Map<string, AnalyserTimings>();
@@ -301,7 +276,7 @@ export function unloadAnalyser(language: string): void {
 
 /**
  * Another analyser that has started in this page, other than `language`'s,
- * or null: another language's, or for Korean the one not picked now. Its
+ * or null: another language's, or for Japanese the one not picked now. Its
  * WebAssembly memory stays until a reload (see analyserWasStarted), so
  * starting `language`'s too would hold both.
  */
@@ -337,4 +312,4 @@ export async function removeOtherLanguagePacks(language: ChoiceLanguage): Promis
 }
 
 // Files stored for an older version of the app are no use to this one; the files of every pack of a choice are kept.
-void pruneDownloads([...ENTRIES.values(), ...Object.values(KOREAN), ...Object.values(JAPANESE)].flatMap((entry) => entry.urls));
+void pruneDownloads([...ENTRIES.values(), ...Object.values(JAPANESE)].flatMap((entry) => entry.urls));

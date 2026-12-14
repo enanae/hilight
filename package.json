@@ -35,7 +35,6 @@
     "kiwi-nlp": "0.21.0",
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
-    "lindera-wasm-ko-dic-web": "^2.3.4",
     "preact": "^11.2.0",
     "sudachi-wasm333": "1.0.4"
   },
@@ -47,7 +46,6 @@
     "jsdom": "^31.0.1",
     "lindera-wasm-cc-cedict-nodejs": "^2.3.4",
     "lindera-wasm-ipadic-nodejs": "^2.3.4",
-    "lindera-wasm-ko-dic-nodejs": "^2.3.4",
     "opencc-js": "^1.4.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",

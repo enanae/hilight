@@ -7,7 +7,6 @@ import {
   isAnalyserDownloaded,
   isAnalyserLoaded,
   loadAnalyser,
-  otherAnalyserHeld,
   removeAnalyserData,
   setLanguagePack,
   languagePackSizeMb,
@@ -16,12 +15,10 @@ import {
 } from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
 import { loadJapanese } from '../src/text/analysers/japanese';
-import { loadKorean } from '../src/text/analysers/korean';
 import { loadKiwi } from '../src/text/analysers/korean-kiwi';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
 
 vi.mock('../src/text/analysers/japanese', () => ({ loadJapanese: vi.fn() }));
-vi.mock('../src/text/analysers/korean', () => ({ loadKorean: vi.fn() }));
 vi.mock('../src/text/analysers/korean-kiwi', () => ({ loadKiwi: vi.fn() }));
 vi.mock('../src/text/analysers/japanese-sudachi', () => ({ loadSudachi: vi.fn() }));
 const loader = vi.mocked(loadJapanese);
@@ -58,16 +55,6 @@ describe('analyserFor', () => {
     for (const code of ['ja', 'ko', 'zh']) expect(analyserFor(code)?.benefit).toMatch(/\S/);
     expect(analyserFor('en')).toBeNull();
     expect(analyserFor('toString')).toBeNull();
-  });
-});
-
-describe('Korean word data', () => {
-  afterEach(() => setLanguagePack('ko', 'kiwi'));
-
-  it('is Kiwi unless the reader picks the smaller one', () => {
-    setLanguagePack('ko', 'small');
-    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 37.6 });
-    expect(analyserFor('ko')?.credit).toContain('mecab-ko-dic');
   });
 });
 
@@ -197,15 +184,6 @@ describe('start-up timings and memory', () => {
     await expect(loading).rejects.toThrow('unloaded');
     expect(analyserWasStarted('ko')).toBe(true);
     expect(isAnalyserLoaded('ko')).toBe(false);
-  });
-
-  it('counts the Korean word data not picked now as held, once started, so that picking the other reloads first', async () => {
-    // Kiwi was started by the test before; the smaller one has not been.
-    setLanguagePack('ko', 'small');
-    expect(analyserWasStarted('ko')).toBe(false);
-    expect(otherAnalyserHeld('ko')).not.toBeNull();
-    expect(loadKorean).not.toHaveBeenCalled();
-    setLanguagePack('ko', 'kiwi');
   });
 });
 
