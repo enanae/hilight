@@ -1759,8 +1759,11 @@
   display: none;
 }
 /* The definition takes up to four lines, then ends with three dots (WP5, the focus group of 9 Dec, and Ane, 10 Dec: a
-   definition is not cut while the screen has room for it): the sheet grows upwards for it. */
-.word-panel-low-sheet .word-panel-low-row {
+   definition is not cut while the screen has room for it): the sheet grows upwards for it. The same on the card beside
+   the text, on a laptop and on a phone on its side (Ane, 14 Dec: on the Mac, "aparecer to appea…" was all the card ever
+   showed of a long definition; the rule had been written for the phone's sheet alone). */
+.word-panel-low-sheet .word-panel-low-row,
+.word-panel-low-card .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
   /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
@@ -1768,7 +1771,8 @@
   min-height: 36px;
   align-content: center;
 }
-.word-panel-low-sheet .word-panel-low-gloss {
+.word-panel-low-sheet .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-gloss {
   /* Beside the word only when the whole definition fits there on one line; otherwise on a line of its own under the
      word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
      one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
@@ -1791,7 +1795,8 @@
   --low-word-line: max(36px, var(--low-word-size) * 1.45);
 }
 /* A right-to-left book's English definition under the word starts on the word's side (focus group, 9 Dec). */
-.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
+.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
   text-align: right;
 }
 /* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle

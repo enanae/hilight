@@ -323,7 +323,9 @@ export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
 
 /**
  * Sideways, the word card is pinned to the reading hand's side and the text makes room for it (R18, product owner's
- * pick): stepping through 20 words with Next never moves the card or Next, and no word is under the card. Closing
+ * pick): stepping through 20 words with Next never moves the card's side, width and foot, or Next, and no word is under
+ * the card. A long definition takes a line of its own under the word, as on the phone's sheet, and grows the card
+ * upwards only (Ane, 14 Dec: on the card beside the text a long definition had been cut to one line). Closing
  * gives the text its room back. A left-handed reader gets the card on the left.
  */
 export async function sidewaysCardStaysPutFromWordToWord(ctx) {
@@ -342,7 +344,7 @@ export async function sidewaysCardStaysPutFromWordToWord(ctx) {
         const card = window.__e2e.popup().getBoundingClientRect();
         const next = [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Next word').getBoundingClientRect();
         const word = window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.getBoundingClientRect();
-        return { card: [Math.round(card.left), Math.round(card.top), Math.round(card.width)], next: { x: next.x + next.width / 2, y: next.y + next.height / 2 }, under: word ? word.right > card.left && word.left < card.right : null };
+        return { card: [Math.round(card.left), Math.round(card.bottom), Math.round(card.width)], top: card.top, next: { x: next.x + next.width / 2, y: next.y + next.height / 2 }, under: word ? word.right > card.left && word.left < card.right : null };
       });
     const first = await look();
     assert.ok(hand === 'right' ? first.card[0] > SIDEWAYS.width / 2 : first.card[0] < SIDEWAYS.width / 2, `${hand} hand: the card on that side (${first.card})`);
@@ -351,6 +353,8 @@ export async function sidewaysCardStaysPutFromWordToWord(ctx) {
       await new Promise((r) => setTimeout(r, 250));
       const now = await look();
       assert.deepEqual(now.card, first.card, `${hand} hand, step ${i + 1}: the card stays put`);
+      assert.deepEqual(now.next, first.next, `${hand} hand, step ${i + 1}: Next stays under the finger`);
+      assert.ok(now.top >= 0, `${hand} hand, step ${i + 1}: the card's top is on the screen (${now.top})`);
       assert.equal(now.under, false, `${hand} hand, step ${i + 1}: the word is not under the card`);
     }
     await page.key('Escape');
