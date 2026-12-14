@@ -57,7 +57,8 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
-import { WordSheet, type WordTab } from './vocab/WordSheet';
+import { WordSheet } from './vocab/WordSheet';
+import { useWordPageStack } from './vocab/use-word-page-stack';
 import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
@@ -128,36 +129,7 @@ export function VocabPanel(): JSX.Element {
   const [goingTo, setGoingTo] = useState<string | null>(null);
   // The row the keys are on (story W2), by its key: shown with a blue edge.
   const [focused, setFocused] = useState<string | null>(null);
-  // The entries opened, the one shown last: a relative's entry opened from a family goes back to the word it was opened from.
-  const [entries, setEntries] = useState<readonly string[]>([]);
-  const entry = entries.at(-1) ?? null;
-  const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
-  /** The tab each word under the one shown was left on when a word linked from its family or history was tapped. */
-  const leftOn = useRef<WordTab[]>([]);
-  /** The word come back to, by the entries that show it, and the tab it was left on: it opens on that tab again. */
-  const [cameBackOn, setCameBackOn] = useState<{ entries: readonly string[]; tab: WordTab } | null>(null);
-  const entriesNow = useRef(entries);
-  entriesNow.current = entries;
-  /** The definition each linked word's page opened on (bajo "under", from debajo's history), by its place in `entries`. */
-  const linkedDefinitions = useRef<(string | undefined)[]>([]);
-  /**
-   * A word linked from the shown word's family or history: its page goes over this one, on the definition the link was
-   * drawn with, and Back comes here, on `tab`.
-   */
-  const openLinked = (word: string, tab: WordTab, definition?: string) => {
-    const now = entriesNow.current;
-    leftOn.current = [...leftOn.current.slice(0, now.length - 1), tab];
-    linkedDefinitions.current = [...Array.from({ length: now.length }, (_, i) => linkedDefinitions.current[i]), definition];
-    setEntries([...now, word]);
-  };
-  /** One step back, to the word this one was opened from, on the tab it was left on; from the first word, to the list. */
-  const stepBack = () => {
-    const next = entriesNow.current.slice(0, -1);
-    const tab = next.length > 0 ? leftOn.current[next.length - 1] : undefined;
-    leftOn.current = leftOn.current.slice(0, Math.max(0, next.length - 1));
-    setCameBackOn(tab ? { entries: next, tab } : null);
-    setEntries(next);
-  };
+  const { entries, entry, setEntry, setEntries, openLinked, openOver, stepBack, shownDefinition, startTab } = useWordPageStack();
   /**
    * The row of the word whose page the reader just came back from: it keeps a soft fill until the reader scrolls the
    * list, presses in it or uses a key, so the eye finds its place again (motion round 5, study 2B). Only the reader's
@@ -308,8 +280,7 @@ export function VocabPanel(): JSX.Element {
     // A tap on a word outside the book opens its page too (R18 Q5).
     if (seek.page && seek.cameFrom) {
       // A word linked from the family or history of the word studied in the word panel: Back goes to that word first.
-      leftOn.current = [seek.cameFrom.tab];
-      setEntries([seek.cameFrom.word, seek.word]);
+      openOver(seek.cameFrom, seek.word);
     } else if (seek.page) setEntry(seek.word);
     openedFromCard.current = seek.fromCard === true;
   }, [seek, open]);
@@ -1196,8 +1167,8 @@ export function VocabPanel(): JSX.Element {
               stepBack();
             }}
             onOpenWord={(word, definition) => openLinked(word, 'history', definition)}
-            shownDefinition={entries.length > 1 ? linkedDefinitions.current[entries.length - 1] : undefined}
-            startTab={cameBackOn?.entries === entries ? cameBackOn.tab : undefined}
+            shownDefinition={shownDefinition}
+            startTab={startTab}
           />
         </>
       )}
