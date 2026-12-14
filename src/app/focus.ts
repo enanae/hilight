@@ -65,6 +65,9 @@ export function focusReturn(root: Element): () => void {
     const lost = active === null || active === document.body || root.contains(active) || active === opener;
     const back = returnTarget(opener, openerTabbedTo);
     if (lost && back && back !== active) back.focus({ preventScroll: true });
+    // Nowhere to go back to (Help opened by ? on the start page): focus must not stay in the closing place. WebKit kept
+    // it there, on a title leaving with the place, and Option+Tab then reached nothing (Safari check, 14 Dec 2026).
+    else if (!back && active instanceof HTMLElement && root.contains(active)) active.blur();
   };
 }
 
