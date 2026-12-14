@@ -36,14 +36,20 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 
 
 /** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it']);
+const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt']);
 
 /**
  * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
  * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
  * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
  */
-const TWO_WORDS_AS_PRINTED = new Set(['es', 'it']);
+const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt']);
+
+/**
+ * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
+ * found in another form of its first word ("melhor dia" is not bom dia, good morning; Portuguese news, 14 Dec).
+ */
+const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u };
 
 /**
  * Languages whose dictionaries write a reflexive verb with its pronoun joined ("darse cuenta de", "rendersi conto",
@@ -70,6 +76,8 @@ function reflexiveVerb(word: string, language: string): string | null {
 const PERSON_ENDINGS: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
   // "fanno", "parlano", "vedono" are the third person plural; "sono" is also "I am".
   it: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
+  // "me lembro", "me lembrei", "me lembrava"; "me deram" (they gave me) is not dar-se.
+  pt: { me: /(?:o|ei|i|va|ia)$/u, nos: /mos$/u },
 };
 
 /** Whether the verb right after a reflexive pronoun can be in the pronoun's person (see PERSON_ENDINGS). */
@@ -343,6 +351,7 @@ export function expressionAt(
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word !== pattern[0] && !verb && TWO_WORDS_AS_PRINTED.has(primary(language)) && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
+      if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
