@@ -156,6 +156,8 @@ export interface Definition {
    * is used as an adverb"): a grammar word's use. Absent in entries cached before it was kept.
    */
   describes?: true;
+  /** Set when the line is an editor's note on the word's use, not words for it ("Used primarily in Spain."): never chosen to fit a sentence. */
+  note?: true;
   /**
    * In lemmaDefinitions, the dictionary form whose meaning this is, where the word is a form of more than one ("baja":
    * of the adjective bajo, "low", and of the verb bajar, "to go down"). Absent in entries stored before 10 Dec 2026.

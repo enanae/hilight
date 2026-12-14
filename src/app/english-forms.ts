@@ -36,6 +36,8 @@ write wrote written`;
 const OTHER_FORMS: Record<string, string> = {
   is: 'be', are: 'be', am: 'be', being: 'be', "'s": 'be', "'re": 'be', "'m": 'be',
   has: 'have', having: 'have', does: 'do', goes: 'go',
+  // -ing forms too short for the rule below: "What are you doing?" must match "to do" (first-page check of 14 Dec).
+  doing: 'do', going: 'go', dying: 'die', lying: 'lie', tying: 'tie', eying: 'eye',
   could: 'can', would: 'will', should: 'shall', might: 'may',
   men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', people: 'person',
 };

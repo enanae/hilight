@@ -275,6 +275,24 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(pas, 'fr', 'pas')?.lemma).toBeUndefined();
   });
 
+  it("puts an editor's note on a word's use after its meanings, and marks it (lo, first-page check of 14 Dec)", () => {
+    const lo = {
+      es: [
+        { partOfSpeech: 'Pronoun', definitions: [{ definition: 'If le or les precedes lo, la, los, or las in a clause, it is replaced with se.' }, { definition: 'him, it' }] },
+        { partOfSpeech: 'Article', definitions: [{ definition: 'the (neuter)' }] },
+      ],
+    };
+    const parsed = entryFrom(sectionsFor(lo, 'es'), 'lo', undefined, 'es');
+    expect(parsed?.definitions.map((d) => d.text)).toEqual(['him, it', 'the (neuter)', 'If le or les precedes lo, la, los, or las in a clause, it is replaced with se.']);
+    expect(parsed?.definitions[2]?.note).toBe(true);
+    // A sense that only gives the word back, an English loan with the same spelling, comes after the word's own.
+    const stout = { nl: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'stout' }] }, { partOfSpeech: 'Adjective', definitions: [{ definition: 'naughty' }] }] };
+    expect(entryFrom(sectionsFor(stout, 'nl'), 'stout', undefined, 'nl')?.definitions.map((d) => d.text)).toEqual(['naughty', 'stout']);
+    // English entries are written as such sentences: they stay meanings.
+    const dog = { en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A mammal kept as a pet.' }, { definition: 'a dull person' }] }] };
+    expect(entryFrom(sectionsFor(dog, 'en'), 'dog', undefined, 'en')?.definitions[0]?.note).toBeUndefined();
+  });
+
   it("narrows a form's dictionary-form definitions to the form's part of speech (will: wollen's verb, not its adjective)", () => {
     const will: DictionaryEntry = { word: 'will', phonetic: '', lemma: 'wollen', definitions: [{ partOfSpeech: 'Verb', text: 'first/third-person singular present of wollen', formOf: true, lemma: 'wollen' }] };
     const wollen = [
