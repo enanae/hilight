@@ -12,7 +12,7 @@ const MAX_LINES = 300;
 
 /** The functions longer than MAX_LINES on 14 Dec 2026, by "file name", and their length then. */
 const LIMITS: Readonly<Record<string, number>> = {
-  'src/reader/reader.ts createReader': 1676,
+  'src/reader/reader.ts createReader': 1624,
   'src/app/components/VocabPanel.tsx VocabPanel': 1085,
   'src/app/components/PracticeView.tsx PracticeView': 836,
   'src/app/components/DefinitionPopup.tsx DefinitionPopup': 764,
