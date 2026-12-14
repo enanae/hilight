@@ -458,6 +458,9 @@ export async function phonePracticeCardSwipes(ctx) {
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let swiped = 0;
   for (let i = 0; i < 6 && swiped === 0; i++) {
+    // A card that may be Recognise waits with grey bars while its definitions are looked for, then becomes either
+    // Recognise or, with fewer than three, a recalled card: read its kind only once it has settled.
+    await page.waitFor(() => document.querySelector('.practice-choice-waiting') === null && document.querySelector('.practice-choice, .practice-show') !== null, { message: 'the card ready' });
     const recognise = await page.evaluate(() => document.querySelectorAll('.practice-choice').length === 3);
     const done = () => page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length);
     const before = await done();
