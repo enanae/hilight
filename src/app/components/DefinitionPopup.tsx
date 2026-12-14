@@ -42,6 +42,7 @@ import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
 import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
+import { isPersonSense, senseByVerb } from '../pronoun-person';
 import { expressionHere, slotWordsHere } from '../expression-here';
 import { useExpressionForSentence } from '../expression-meaning';
 import { lemmaByFrame } from '../frame-lemma';
@@ -899,6 +900,10 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
   if (phrase.length > 0 && !expression?.uncertain) return { senses, here: 0, chosen: true };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
+  // The verb beside "sie" says whether it is she, they or the polite you, more surely than the translation's
+  // reading of a word it may leave unmarked (pronoun-person.ts); an object's sense the translation chose stays.
+  const byVerb = picked === null && (fitted < 0 || isPersonSense(senses[fitted])) ? senseByVerb(senses, around, lang) : -1;
+  if (byVerb >= 0) return { senses, here: byVerb, chosen: true };
   if (fitted >= 0) return { senses, here: fitted, chosen: true };
   // Which of the spelling's dictionary words it is, by what follows it ("de la en plan": legge, not la).
   const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;

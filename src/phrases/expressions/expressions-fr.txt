@@ -2400,7 +2400,7 @@ qui vive	who goes there? (a sentry's challenge to an intruder)
 qui voilà	look who's here!
 quitte ou double	double or quits, double or nothing
 quitte à	since, given that; at the risk of, however much
-quitter le navire	to abandon ship, to jump ship; to abandon ship
+quitter le navire	to abandon ship, to jump ship
 quitter le nid familial	to leave the nest, to fly the nest (to stop living with one's parents)
 quoi de neuf	what's new, what's up, how's it going
 quoi faire	why, how come, what for

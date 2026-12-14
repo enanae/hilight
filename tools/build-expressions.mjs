@@ -13,7 +13,8 @@
  * The entries come from the Wiktextract export of English Wiktionary (https://kaikki.org), credited in
  * public/forms/NOTICE.txt. Kept: entries of two to four words, written in lower case (a name is not an expression),
  * with a definition that is not only a form of another entry. Words made of grammar words alone ("a la", "de la") are
- * left out: they are read word by word far more often than as the expression. So are compound nouns, verbs and
+ * left out: they are read word by word far more often than as the expression. A question word written as two of them
+ * ("por que", "o que", "por qué") is kept (see questionWord). So are compound nouns, verbs and
  * adjectives without a grammar word in them (see below).
  */
 import { createInterface } from 'node:readline';
@@ -65,7 +66,8 @@ const personal = PERSONAL[language] ? new Set(PERSONAL[language].split(' ')) : g
  * (offered as a speciality)", and "il y a" "there is" more often than "ago".
  */
 const LEFT_OUT = {
-  es: ['de la casa', 'detrás de la puerta', 'de hierro', 'de la mano'],
+  // "por lo que" is far more often "so, which is why" than its page's "why".
+  es: ['de la casa', 'detrás de la puerta', 'de hierro', 'de la mano', 'por lo que'],
   fr: ['à pleurer', 'à table', 'il y a', 'à terre'],
   it: ['a lei', 'alla fine', 'era ora', 'di fianco'],
   // Read in the Norwegian starter book (11 Dec 2026): "Kaka var til bryllupet" (for the wedding), "Da Ørn kom igjen
@@ -149,13 +151,34 @@ function definitionOf(entry, fits = () => true) {
   // Too long with every definition whole: each without its explanations in brackets, so a second definition is not
   // lost to the first's length ("quedarse dormido" was only "to oversleep (to sleep
   // for longer than intended...)", never "to fall asleep", its usual sense).
-  const short = [...new Set(kept.filter((gloss) => !/^synonym of /iu.test(gloss)).map(withoutExplanation))].join('; ');
+  // One that says no more than an earlier one is left out ("why, what for; why" is "why, what for").
+  const bare = [...new Set(kept.filter((gloss) => !/^synonym of /iu.test(gloss)).map(withoutExplanation))];
+  const short = bare.filter((gloss, i) => !bare.slice(0, i).some((earlier) => earlier.split(/,\s*/u).includes(gloss))).join('; ');
   if (short.length <= MAX_DEFINITION) return short;
   if (kept[0] && kept[0].length <= MAX_DEFINITION) return kept[0];
   // A first definition too long alone ("i.e., in other words, that is, that is to say, namely, meaning...") gives its
   // first two wordings: "es decir" was left out of the list for it.
   const first = kept[0] ? withoutExplanation(kept[0]).split(', ').slice(0, 2).join(', ') : '';
   return first && first.length <= MAX_DEFINITION ? first : null;
+}
+
+/**
+ * The definition of an entry of grammar words alone that is a question word ("por que": "why, what for, for what
+ * reason"; "o que": "what"; "por qué"): its first definition is an English question word, and the senses kept are
+ * those before the page's pointer to the words' plain use. Null for any other entry. Such entries were left out
+ * with "a la" and "de la", so Portuguese "Por que você foi?" was read as "by" and "that" (language readiness, 14 Dec).
+ */
+/** A definition that is an English question word, alone or before others ("why, for what reason"; not "what if"). */
+const QUESTION_WORD = /^(?:why|what|who|whom|which|where|when|how)(?:$|[,;])/u;
+
+function questionWord(entry, words) {
+  if (!['adv', 'pron', 'det'].includes(entry.pos) || !words.every((word) => grammar.has(word)) || leftOut.has(words.join(' '))) return null;
+  const senses = entry.senses ?? [];
+  // A pronoun only where the dictionary says it asks: "lo que" and "ce que" are "what" as often as "that which".
+  if (!QUESTION_WORD.test(senses[0]?.glosses?.[0] ?? '')) return null;
+  if (entry.pos !== 'adv' && !(senses[0].tags ?? []).includes('interrogative')) return null;
+  const pointer = senses.findIndex((sense) => POINTER.test(sense.glosses?.[0] ?? ''));
+  return definitionOf({ senses: pointer < 0 ? senses : senses.slice(0, pointer) });
 }
 
 const found = new Map();
@@ -197,6 +220,13 @@ for await (const line of lines) {
   const words = (entry.word ?? '').split(' ').map((word, i) => (language === 'de' && i > 0 ? word.toLowerCase() : word));
   if (words.length < 2 || words.length > 4 || !words.every((word) => WORD.test(word))) continue;
   const expression = words.join(' ');
+  // A question word written as two grammar words ("por que": why, "o que": what) is the expression: its senses that
+  // ask, which come first on its page. Its other uses ("por que" as "by which") are rarer than the question.
+  const question = questionWord(entry, words);
+  if (question) {
+    if (!found.has(expression)) found.set(expression, question);
+    continue;
+  }
   // An elided article or pronoun ("l'", "d'", "dell'") is a grammar word: "de l'" is no expression.
   if (words.every((word) => grammar.has(word) || /['’]$/u.test(word))) continue;
   // A compound noun ("la vida" has "the game (prostitution)") is read as its words far more often than as the noun.

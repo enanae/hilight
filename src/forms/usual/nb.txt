@@ -79,6 +79,7 @@ koster koste
 kulturmidlene kulturmiddel
 lager lage
 legger legge
+lenger lenge
 leser lese
 lest lese
 lever leve

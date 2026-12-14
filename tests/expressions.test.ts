@@ -54,6 +54,18 @@ describe('the file of expressions', () => {
   });
 });
 
+describe('question words written as two words', () => {
+  it('are read as the question word, not word by word (language readiness, 14 Dec: "por que" was "by" and "that")', async () => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await Promise.all(['pt', 'es'].map(loadGrammarLists));
+    const [pt, es] = await Promise.all([loadExpressions('pt'), loadExpressions('es')]);
+    expect(expressionAt(['Por', 'que', 'você', 'fez', 'isso'], 0, 'pt', pt, (word) => word)?.definition).toMatch(/^why/);
+    expect(expressionAt(['O', 'que', 'é', 'isso'], 1, 'pt', pt, (word) => word)?.definition).toBe('what');
+    expect(expressionAt(['No', 'sé', 'por', 'qué', 'se', 'fue'], 3, 'es', es, (word) => word)?.definition).toMatch(/^why/);
+  });
+});
+
 describe('in a Practice card\'s sentence', () => {
   it('finds the card\'s word inside its expression, once the language\'s file is read', async () => {
     const { loadExpressions } = await import('../src/phrases/expressions');
