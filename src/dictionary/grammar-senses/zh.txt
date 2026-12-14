@@ -1,0 +1,349 @@
+# Chinese: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/zh.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+# Simplified and Traditional spellings are each their own word where they differ (这, 這).
+的	Particle	of, 's (links to the noun after)
+的	Particle	(ends a describing phrase)
+在	Preposition	in, at, on
+在	Adverb	(is doing now)
+在	Verb	be in, be at
+是	Verb	is, am, are, was
+和	Conjunction	and
+和	Preposition	with
+了	Particle	(done: did, has done)
+了	Particle	(a change: now, already)
+有	Verb	have, has
+有	Verb	there is, there are
+不	Adverb	not, no
+一	Numeral	one, a
+个	Classifier	(for people and things: a, one)
+個	Classifier	(for people and things: a, one)
+他	Pronoun	he, him
+她	Pronoun	she, her
+它	Pronoun	it
+我	Pronoun	I, me
+你	Pronoun	you
+您	Pronoun	you (polite)
+他们	Pronoun	they, them
+他們	Pronoun	they, them
+她们	Pronoun	they, them (women)
+她們	Pronoun	they, them (women)
+它们	Pronoun	they, them (things)
+它們	Pronoun	they, them (things)
+我们	Pronoun	we, us
+我們	Pronoun	we, us
+你们	Pronoun	you (more than one)
+你們	Pronoun	you (more than one)
+咱们	Pronoun	we, us (with you)
+咱們	Pronoun	we, us (with you)
+自己	Pronoun	oneself, self
+大家	Pronoun	everyone
+中	Postposition	in, among, during
+中	Noun	middle, centre
+被	Preposition	by (done to someone by)
+也	Adverb	also, too
+也	Adverb	either (with a negative)
+而	Conjunction	and, while
+而	Conjunction	but, yet
+以	Preposition	with, by, using
+以	Conjunction	in order to, so as to
+上	Postposition	on, above
+上	Verb	go up, get on
+上	Adjective	last, previous
+下	Postposition	under, below
+下	Verb	go down, get off
+下	Adjective	next, following
+之	Particle	of, 's (formal)
+与	Conjunction	and
+与	Preposition	with
+與	Conjunction	and
+與	Preposition	with
+及	Conjunction	and (formal)
+以及	Conjunction	and, as well as
+但	Conjunction	but
+但是	Conjunction	but, however
+其	Pronoun	its, his, her, their (formal)
+此	Pronoun	this (formal)
+这	Pronoun	this
+這	Pronoun	this
+那	Pronoun	that
+那	Conjunction	then, in that case
+这些	Pronoun	these
+這些	Pronoun	these
+那些	Pronoun	those
+这个	Pronoun	this, this one
+這個	Pronoun	this, this one
+那个	Pronoun	that, that one
+那個	Pronoun	that, that one
+这样	Adverb	like this, so
+這樣	Adverb	like this, so
+那样	Adverb	like that, so
+那樣	Adverb	like that, so
+这里	Pronoun	here
+這裡	Pronoun	here
+那里	Pronoun	there
+那裡	Pronoun	there
+或	Conjunction	or
+或者	Conjunction	or
+所	Particle	(marks what is done: that which)
+所以	Conjunction	so, therefore
+所有	Determiner	all
+并	Conjunction	and, also
+并	Adverb	(stresses a negative: not at all)
+並	Conjunction	and, also
+並	Adverb	(stresses a negative: not at all)
+并且	Conjunction	and, moreover
+並且	Conjunction	and, moreover
+至	Preposition	to, until
+因	Conjunction	because (of)
+因为	Conjunction	because
+因為	Conjunction	because
+因此	Conjunction	so, therefore
+因而	Conjunction	so, thus
+都	Adverb	all, both
+都	Adverb	even, already
+可以	Auxiliary	can, may
+可	Auxiliary	can, may
+可	Conjunction	but
+可是	Conjunction	but
+可能	Adverb	maybe, possibly
+可能	Adjective	possible
+后	Postposition	after, behind
+後	Postposition	after, behind
+之后	Postposition	after, afterwards
+之後	Postposition	after, afterwards
+以后	Postposition	after, later
+以後	Postposition	after, later
+前	Postposition	before, in front of
+前	Adjective	former
+之前	Postposition	before
+以前	Noun	before, in the past
+时	Postposition	when, while
+时	Noun	time, hour
+時	Postposition	when, while
+時	Noun	time, hour
+时候	Noun	time, when
+時候	Noun	time, when
+就	Adverb	then, right away
+就	Adverb	just, only
+就是	Adverb	is exactly, is just
+自	Preposition	from (formal)
+对	Preposition	to, toward, about
+对	Adjective	right, correct
+對	Preposition	to, toward, about
+對	Adjective	right, correct
+对于	Preposition	about, regarding, for
+對於	Preposition	about, regarding, for
+会	Auxiliary	will, would
+会	Auxiliary	can (a learned skill)
+会	Noun	meeting
+會	Auxiliary	will, would
+會	Auxiliary	can (a learned skill)
+會	Noun	meeting
+不会	Auxiliary	will not, won't
+不会	Auxiliary	cannot (a learned skill)
+不會	Auxiliary	will not, won't
+不會	Auxiliary	cannot (a learned skill)
+向	Preposition	towards, to
+将	Auxiliary	will, shall (formal)
+将	Preposition	(marks the object, like 把)
+將	Auxiliary	will, shall (formal)
+將	Preposition	(marks the object, like 把)
+地	Particle	(makes an adverb: -ly)
+地	Noun	ground, land
+亦	Adverb	also (formal)
+来	Verb	come
+来	Particle	(toward the speaker)
+来	Particle	to, in order to
+來	Verb	come
+來	Particle	(toward the speaker)
+來	Particle	to, in order to
+去	Verb	go
+要	Auxiliary	want to, will
+要	Auxiliary	need to, must
+要	Verb	want
+该	Determiner	this, the (one named)
+该	Auxiliary	should, ought to
+該	Determiner	this, the (one named)
+該	Auxiliary	should, ought to
+应该	Auxiliary	should, ought to
+應該	Auxiliary	should, ought to
+又	Adverb	again
+又	Adverb	and also (both ... and)
+能	Auxiliary	can, be able to
+能够	Auxiliary	can, be able to
+能夠	Auxiliary	can, be able to
+不能	Auxiliary	cannot, must not
+其他	Pronoun	other, others
+其中	Pronoun	among them, of which
+从	Preposition	from
+從	Preposition	from
+着	Particle	(ongoing: -ing)
+著	Particle	(ongoing: -ing)
+把	Preposition	(marks the object before the verb)
+则	Conjunction	then, but (formal)
+則	Conjunction	then, but (formal)
+便	Adverb	then, right away
+由	Preposition	by, from
+由于	Preposition	because of, due to
+由於	Preposition	because of, due to
+比	Preposition	than (compares)
+还	Adverb	still, yet
+还	Adverb	also, as well
+还	Verb	give back, return
+還	Adverb	still, yet
+還	Adverb	also, as well
+還	Verb	give back, return
+还是	Conjunction	or (in a question)
+还是	Adverb	still
+還是	Conjunction	or (in a question)
+還是	Adverb	still
+还有	Conjunction	and also, there is also
+還有	Conjunction	and also, there is also
+才	Adverb	only then, not until
+才	Adverb	only, just
+各	Determiner	each, every
+不是	Verb	is not
+没	Adverb	not, did not
+沒	Adverb	not, did not
+没有	Verb	not have, there is no
+没有	Adverb	did not, have not
+沒有	Verb	not have, there is no
+沒有	Adverb	did not, have not
+别	Adverb	don't
+別	Adverb	don't
+得	Particle	(links a verb to how it is done)
+得	Verb	get, gain
+得	Auxiliary	must, have to
+过	Particle	(has done before, ever)
+过	Verb	pass, cross
+过	Verb	spend (time)
+過	Particle	(has done before, ever)
+過	Verb	pass, cross
+過	Verb	spend (time)
+起	Verb	rise, get up
+起	Verb	up (after a verb)
+同	Preposition	with, and
+同	Adjective	same
+另	Determiner	another, other
+如果	Conjunction	if
+然而	Conjunction	however
+每	Determiner	each, every
+为	Preposition	for
+为	Verb	be, act as (formal)
+為	Preposition	for
+為	Verb	be, act as (formal)
+为了	Preposition	for, in order to
+為了	Preposition	for, in order to
+甚至	Adverb	even
+里	Postposition	in, inside
+裡	Postposition	in, inside
+裏	Postposition	in, inside
+根据	Preposition	according to
+根據	Preposition	according to
+之间	Postposition	between, among
+之間	Postposition	between, among
+本	Determiner	this, our (formal)
+本	Classifier	(for books)
+全	Determiner	all, whole
+当	Preposition	when, as
+当	Verb	be, serve as
+當	Preposition	when, as
+當	Verb	be, serve as
+任何	Determiner	any
+以上	Postposition	above, more than
+却	Adverb	but, yet
+卻	Adverb	but, yet
+想	Verb	want to, would like to
+想	Verb	think
+而且	Conjunction	and also, moreover
+虽然	Conjunction	although
+雖然	Conjunction	although
+跟	Preposition	with, and
+跟	Verb	follow
+直到	Preposition	until
+且	Conjunction	and, moreover
+故	Conjunction	so, therefore (formal)
+全部	Determiner	all, whole
+不过	Conjunction	but, however
+不过	Adverb	only, just
+不過	Conjunction	but, however
+不過	Adverb	only, just
+于	Preposition	in, at, on (formal)
+於	Preposition	in, at, on (formal)
+于是	Conjunction	so, then
+於是	Conjunction	so, then
+而是	Conjunction	but rather
+以下	Postposition	below, under
+必须	Auxiliary	must, have to
+必須	Auxiliary	must, have to
+之外	Postposition	besides, apart from
+以外	Postposition	besides, apart from
+整个	Determiner	whole, entire
+整個	Determiner	whole, entire
+若	Conjunction	if (formal)
+一切	Pronoun	all, everything
+之中	Postposition	in, among
+左右	Postposition	about, around (after a number)
+本身	Pronoun	itself
+即使	Conjunction	even if
+吗	Particle	(makes a question)
+嗎	Particle	(makes a question)
+呢	Particle	(asks: and what about)
+呢	Particle	(softens or stresses)
+吧	Particle	(suggests: let's)
+吧	Particle	(asks for agreement: right?)
+啊	Particle	(adds feeling)
+很	Adverb	very
+太	Adverb	too
+太	Adverb	very, so
+最	Adverb	most
+更	Adverb	more, even more
+已经	Adverb	already
+已經	Adverb	already
+已	Adverb	already
+再	Adverb	again
+只	Adverb	only, just
+只	Classifier	(for animals, one of a pair)
+隻	Classifier	(for animals, one of a pair)
+正在	Adverb	(is doing now)
+什么	Pronoun	what
+什麼	Pronoun	what
+谁	Pronoun	who
+誰	Pronoun	who
+哪	Pronoun	which
+哪里	Pronoun	where
+哪裡	Pronoun	where
+怎么	Adverb	how
+怎么	Adverb	why
+怎麼	Adverb	how
+怎麼	Adverb	why
+为什么	Adverb	why
+為什麼	Adverb	why
+多少	Pronoun	how many, how much
+几	Numeral	how many
+几	Numeral	a few
+幾	Numeral	how many
+幾	Numeral	a few
+给	Preposition	to, for
+给	Verb	give
+給	Preposition	to, for
+給	Verb	give
+让	Verb	let, make (someone do)
+讓	Verb	let, make (someone do)
+使	Verb	make, cause
+等	Particle	and so on, etc.
+等	Verb	wait
+这么	Adverb	so, this
+這麼	Adverb	so, this
+那么	Adverb	so, that
+那么	Conjunction	then, in that case
+那麼	Adverb	so, that
+那麼	Conjunction	then, in that case
+一些	Determiner	some, a few
+种	Classifier	kind, type
+種	Classifier	kind, type
+次	Classifier	time (once, twice)
+位	Classifier	(for people, polite)

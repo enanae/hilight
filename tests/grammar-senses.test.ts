@@ -1,0 +1,82 @@
+import { describe, expect, it, vi } from 'vitest';
+import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
+import { entryFittingSentence } from '../src/app/sentence-help';
+import type { DictionaryEntry } from '../src/types';
+
+const { readFileSync, readdirSync } = await vi.importActual<{
+  readFileSync(path: string, encoding: 'utf8'): string;
+  readdirSync(path: string): string[];
+}>('node:fs');
+
+const DIR = 'src/dictionary/grammar-senses';
+const CLASSES = new Set(
+  'Conjunction Preposition Postposition Pronoun Article Determiner Adverb Particle Verb Auxiliary Adjective Numeral Interjection Classifier Noun Prefix Suffix'.split(' '),
+);
+/** Grammar words no learner should be shown: the jargon the files promise to leave out. */
+const JARGON = /\b(?:nominative|accusative|genitive|dative|clitic|copula|enclitic|proclitic)\b/i;
+
+const wiktionaryDe: DictionaryEntry = {
+  word: 'de',
+  phonetic: '',
+  definitions: [
+    { partOfSpeech: 'Article', text: 'plural definite article' },
+    { partOfSpeech: 'Pronoun', text: 'nominative plural of den' },
+  ],
+};
+
+describe('grammar senses', () => {
+  it('every language file is well formed: three fields, a known word class, lower-case keys, at most 4 uses, plain words', () => {
+    const files = readdirSync(DIR).filter((f) => f.endsWith('.txt'));
+    expect(files.length).toBeGreaterThanOrEqual(19);
+    for (const file of files) {
+      const language = file.replace('.txt', '');
+      const text = readFileSync(`${DIR}/${file}`, 'utf8');
+      const lines = text.split('\n').filter((line) => line.trim() && !line.startsWith('#'));
+      for (const line of lines) {
+        const fields = line.split('\t');
+        expect(fields, `${language}: ${line}`).toHaveLength(3);
+        expect(CLASSES.has(fields[1]!), `${language}: ${line}`).toBe(true);
+        expect(fields[0], `${language}: ${line}`).toBe(fields[0]!.toLocaleLowerCase(language));
+        expect(JARGON.test(fields[2]!), `${language}: ${line}`).toBe(false);
+      }
+      const senses = parseGrammarSenses(text);
+      expect(senses.size, language).toBeGreaterThan(100);
+      for (const [word, uses] of senses) expect(uses.length, `${language} ${word}`).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('puts the language own senses first and keeps every dictionary sense below them', () => {
+    useGrammarSenses('da', 'de\tPronoun\tthey\nde\tArticle\tthe (before an adjective and a noun)\n');
+    const entry = withGrammarSenses('da', 'De', wiktionaryDe);
+    expect(entry.definitions.map((d) => d.text)).toEqual(['they', 'the (before an adjective and a noun)', 'plural definite article', 'nominative plural of den']);
+    expect(entry.definitions[0]!.ownSense).toBe(true);
+    // Only once, however often the entry passes through.
+    expect(withGrammarSenses('da', 'de', entry)).toBe(entry);
+    // The stored entry is left as the dictionary gave it.
+    expect(wiktionaryDe.definitions).toHaveLength(2);
+  });
+
+  it('leaves a word the file does not have as the dictionary gave it', () => {
+    useGrammarSenses('da', 'de\tPronoun\tthey\n');
+    const hus: DictionaryEntry = { word: 'hus', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] };
+    expect(withGrammarSenses('da', 'hus', hus)).toBe(hus);
+    expect(grammarSensesOf('sv', 'och')).toBeNull();
+  });
+
+  it('the sentence translation still chooses among the senses: "de" that turned into "the" is the article', () => {
+    useGrammarSenses('da', 'de\tPronoun\tthey\nde\tArticle\tthe (before an adjective and a noun)\n');
+    const entry = withGrammarSenses('da', 'de', wiktionaryDe);
+    const asThe = entryFittingSentence(entry, { whole: 'the big houses', own: ['the'], to: 'en' });
+    expect(asThe.definitions[0]!.text).toBe('the (before an adjective and a noun)');
+    const asThey = entryFittingSentence(entry, { whole: 'they came', own: ['they'], to: 'en' });
+    expect(asThey.definitions[0]!.text).toBe('they');
+  });
+
+  it('Norwegian og is "and", Swedish och is "and", English of is not "from", Japanese の is not an arrow shaft', () => {
+    const first = (language: string, word: string) => parseGrammarSenses(readFileSync(`${DIR}/${language}.txt`, 'utf8')).get(word)?.[0]?.text;
+    expect(first('nb', 'og')).toBe('and');
+    expect(first('sv', 'och')).toBe('and');
+    expect(first('en', 'of')).not.toMatch(/^from/);
+    expect(first('ja', 'の')).not.toMatch(/arrow/);
+  });
+});

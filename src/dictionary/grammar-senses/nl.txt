@@ -1,0 +1,244 @@
+# Dutch: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/nl.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+de	Article	the
+van	Preposition	of
+van	Preposition	from
+van	Preposition	by (written or made by)
+het	Article	the
+het	Pronoun	it
+in	Preposition	in, into
+een	Article	a, an
+een	Numeral	one
+en	Conjunction	and
+is	Verb	is
+dat	Conjunction	that
+dat	Pronoun	that, which
+dat	Determiner	that
+te	Particle	to (before a verb)
+te	Adverb	too (te groot: too big)
+op	Preposition	on, at
+op	Adverb	up
+zijn	Verb	are, be
+zijn	Pronoun	his, its
+zijn	Auxiliary	have, has (zijn gegaan: have gone)
+voor	Preposition	for
+voor	Preposition	before
+voor	Preposition	in front of
+die	Pronoun	who, which, that
+die	Determiner	that, those
+met	Preposition	with
+hij	Pronoun	he
+ik	Pronoun	I
+aan	Preposition	on, at
+aan	Preposition	to
+heeft	Verb	has
+was	Verb	was
+door	Preposition	through
+door	Preposition	by
+als	Conjunction	as, like
+als	Conjunction	if, when
+om	Particle	in order to (om te: to)
+om	Preposition	around
+om	Preposition	at (a time: om drie uur)
+bij	Preposition	at, near, with
+uit	Preposition	out of, from
+uit	Adverb	out, over
+maar	Conjunction	but
+maar	Adverb	only, just
+wat	Pronoun	what
+wat	Pronoun	something, some
+wat	Adverb	a bit, somewhat
+worden	Auxiliary	are, be (before a past form: are done)
+worden	Verb	become
+werd	Auxiliary	was (before a past form: was done)
+werd	Verb	became
+naar	Preposition	to, towards
+naar	Preposition	at (kijken naar: look at)
+over	Preposition	about
+over	Preposition	over, across
+over	Preposition	in (over een week: in a week)
+tot	Preposition	until, to
+hebben	Verb	have
+welke	Pronoun	which, what
+wordt	Auxiliary	is (before a past form: is done)
+wordt	Verb	becomes
+zich	Pronoun	himself, herself, itself, themselves
+dit	Pronoun	this
+deze	Determiner	this, these
+wie	Pronoun	who
+ze	Pronoun	she, her
+ze	Pronoun	they, them
+we	Pronoun	we
+of	Conjunction	or
+of	Conjunction	if, whether
+je	Pronoun	you
+je	Pronoun	your
+je	Pronoun	one, you (people in general)
+zal	Auxiliary	will, shall
+men	Pronoun	one, people, they (in general)
+geen	Determiner	no, not a, not any
+na	Preposition	after
+zou	Auxiliary	would
+zou	Auxiliary	should
+had	Verb	had
+welk	Pronoun	which
+zij	Pronoun	she
+zij	Pronoun	they
+kunnen	Auxiliary	can, be able to
+kan	Auxiliary	can, is able to
+kan	Auxiliary	may, might
+tegen	Preposition	against
+tegen	Preposition	to (zeggen tegen: say to)
+hun	Pronoun	their
+hun	Pronoun	them
+moet	Auxiliary	must, has to
+moet	Auxiliary	should
+haar	Pronoun	her, hers
+haar	Noun	hair
+heb	Verb	have
+hem	Pronoun	him
+onder	Preposition	under, below
+onder	Preposition	among
+moeten	Auxiliary	must, have to
+ons	Pronoun	us
+ons	Pronoun	our
+wij	Pronoun	we
+alle	Determiner	all
+waren	Verb	were
+tussen	Preposition	between
+omdat	Conjunction	because
+zullen	Auxiliary	will, shall
+werden	Auxiliary	were (before a past form: were done)
+werden	Verb	became
+ben	Verb	am, are
+af	Adverb	off
+af	Adjective	finished, done
+volgens	Preposition	according to
+me	Pronoun	me, myself
+enkele	Determiner	a few, some
+tijdens	Preposition	during
+iets	Pronoun	something, anything
+iets	Adverb	a bit, slightly
+niets	Pronoun	nothing
+mijn	Pronoun	my, mine
+want	Conjunction	because, for
+mee	Adverb	along, with (it)
+hadden	Verb	had
+u	Pronoun	you (polite)
+mij	Pronoun	me
+per	Preposition	per, a
+kon	Auxiliary	could
+zonder	Preposition	without
+geweest	Verb	been
+onze	Pronoun	our
+zoals	Conjunction	like, such as, as
+zouden	Auxiliary	would
+binnen	Preposition	within, inside
+binnen	Adverb	inside, in
+alles	Pronoun	everything
+weinig	Determiner	little, few
+moest	Auxiliary	had to
+enige	Adjective	only (de enige: the only one)
+enige	Determiner	some, any
+sinds	Preposition	since
+mag	Auxiliary	may, is allowed to
+elkaar	Pronoun	each other
+beide	Pronoun	both
+achter	Preposition	behind
+zo'n	Determiner	such a
+zo'n	Adverb	about (zo'n tien: about ten)
+boven	Preposition	above
+rond	Preposition	around
+hen	Pronoun	them
+dezelfde	Determiner	the same
+terwijl	Conjunction	while
+terwijl	Conjunction	whereas
+via	Preposition	via, through
+elke	Determiner	each, every
+buiten	Preposition	outside
+buiten	Adverb	outside, outdoors
+iedereen	Pronoun	everyone
+nadat	Conjunction	after
+mogen	Auxiliary	may, be allowed to
+naast	Preposition	next to, beside
+jullie	Pronoun	you (more than one person)
+jullie	Pronoun	your (more than one person)
+ondanks	Preposition	despite
+hoewel	Conjunction	although
+zichzelf	Pronoun	himself, herself, itself, themselves
+konden	Auxiliary	could
+iemand	Pronoun	someone, anyone
+vanaf	Preposition	from
+moesten	Auxiliary	had to
+langs	Preposition	along, past
+jij	Pronoun	you
+elk	Determiner	each, every
+bent	Verb	are
+zodat	Conjunction	so that
+niemand	Pronoun	no one, nobody
+voordat	Conjunction	before
+ieder	Determiner	each, every
+iedere	Determiner	each, every
+mocht	Auxiliary	was allowed to, might
+vanuit	Preposition	from, out of
+kun	Auxiliary	can
+kunt	Auxiliary	can
+behalve	Preposition	except
+alsof	Conjunction	as if
+sommige	Determiner	some
+doordat	Conjunction	because
+uw	Pronoun	your (polite)
+jou	Pronoun	you
+jouw	Pronoun	your
+niet	Adverb	not
+er	Adverb	there (er is: there is)
+er	Adverb	of it, of them (er zijn er drie)
+ook	Adverb	also, too
+nog	Adverb	still, yet
+nog	Adverb	more, another (nog een: another one)
+al	Adverb	already
+al	Determiner	all
+dan	Adverb	then
+dan	Conjunction	than
+nu	Adverb	now
+wel	Adverb	indeed, really (stresses yes)
+wel	Adverb	probably, I suppose
+wel	Interjection	well
+hier	Adverb	here
+daar	Adverb	there
+waar	Adverb	where
+waar	Adjective	true
+hoe	Adverb	how
+waarom	Adverb	why
+wanneer	Adverb	when
+wanneer	Conjunction	when, if
+toen	Conjunction	when (in the past)
+toen	Adverb	then
+zo	Adverb	so, like this
+zo	Adverb	in a moment, soon
+heel	Adverb	very
+heel	Adjective	whole
+veel	Determiner	much, many, a lot
+meer	Adverb	more
+alleen	Adverb	only
+alleen	Adjective	alone
+even	Adverb	just, for a moment
+weer	Adverb	again
+weer	Adverb	back
+nooit	Adverb	never
+altijd	Adverb	always
+ja	Interjection	yes
+nee	Interjection	no
+dus	Adverb	so, therefore
+toch	Adverb	still, yet, anyway
+toch	Adverb	after all, surely
+echter	Adverb	however
+misschien	Adverb	maybe, perhaps
+daarom	Adverb	therefore, that's why
+zelf	Pronoun	myself, himself, herself, themselves
+hebt	Verb	have
+wil	Auxiliary	wants to, want to
+wilde	Auxiliary	wanted to

@@ -1,0 +1,240 @@
+# Russian: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/ru.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+и	Conjunction	and
+и	Particle	also, too, even
+а	Conjunction	and, but (a contrast)
+но	Conjunction	but
+или	Conjunction	or
+да	Interjection	yes
+что	Conjunction	that
+что	Pronoun	what
+что	Pronoun	which, that (as in the house that ...)
+чтобы	Conjunction	in order to, so that
+чтобы	Conjunction	that (after want, ask)
+как	Conjunction	as, like
+как	Adverb	how
+когда	Conjunction	when
+когда	Adverb	when (in a question)
+если	Conjunction	if
+чем	Conjunction	than
+чем	Pronoun	(with) what
+хотя	Conjunction	although
+однако	Conjunction	however, but
+пока	Conjunction	while
+пока	Adverb	for now, so far
+будто	Conjunction	as if
+то	Pronoun	that
+то	Conjunction	then (as in если ..., то)
+ли	Particle	(makes a question), whether
+не	Particle	not
+ни	Particle	not a, not even
+ни	Conjunction	neither, nor (as in ни ... ни)
+нет	Particle	no
+нет	Verb	there is no
+же	Particle	(adds stress: indeed, after all)
+бы	Particle	would (with a past form)
+вот	Particle	here is, there is
+вот	Particle	(adds stress: that's it, so)
+ведь	Particle	after all, you see
+даже	Particle	even
+ну	Interjection	well
+уж	Particle	(adds stress: really, indeed)
+уже	Adverb	already
+ещё	Adverb	still, yet
+ещё	Adverb	more, another
+еще	Adverb	still, yet
+еще	Adverb	more, another
+тоже	Adverb	also, too
+только	Adverb	only, just
+лишь	Adverb	only, just
+просто	Adverb	simply, just
+именно	Adverb	exactly, precisely
+так	Adverb	so, like this, thus
+там	Adverb	there
+тут	Adverb	here
+здесь	Adverb	here
+где	Adverb	where
+почему	Adverb	why
+потом	Adverb	then, later
+теперь	Adverb	now
+сейчас	Adverb	now, right now
+очень	Adverb	very
+всегда	Adverb	always
+тогда	Adverb	then, at that time
+потому	Adverb	that is why (потому что: because)
+можно	Adverb	one may, one can
+надо	Adverb	must, need to
+нельзя	Adverb	one must not, cannot
+в	Preposition	in, at
+в	Preposition	into, to
+в	Preposition	on, at (a day or time)
+во	Preposition	in, at
+во	Preposition	into, to
+на	Preposition	on, onto
+на	Preposition	at, to (a place or event)
+на	Preposition	for (a time or purpose)
+с	Preposition	with
+с	Preposition	from, off, since
+со	Preposition	with
+со	Preposition	from, off
+к	Preposition	to, towards
+ко	Preposition	to, towards
+по	Preposition	along, on, by
+по	Preposition	according to, about
+из	Preposition	from, out of
+из	Preposition	of (as in one of)
+у	Preposition	at, by, near (someone's place)
+у	Preposition	(owning, as in у меня есть: I have)
+от	Preposition	from
+за	Preposition	behind, beyond
+за	Preposition	for (in exchange, in favour of)
+за	Preposition	in, within (a time)
+о	Preposition	about
+об	Preposition	about
+для	Preposition	for
+до	Preposition	until, up to, as far as
+до	Preposition	before
+при	Preposition	at, during, in the time of
+под	Preposition	under
+без	Preposition	without
+после	Preposition	after
+перед	Preposition	in front of, before
+между	Preposition	between, among
+через	Preposition	across, through
+через	Preposition	in, after (a time)
+над	Preposition	above, over
+про	Preposition	about
+среди	Preposition	among
+кроме	Preposition	except, apart from
+из-за	Preposition	because of
+из-за	Preposition	from behind
+я	Pronoun	I
+меня	Pronoun	me
+мне	Pronoun	me, to me
+ты	Pronoun	you (one person, familiar)
+тебя	Pronoun	you
+тебе	Pronoun	you, to you
+он	Pronoun	he, it
+она	Pronoun	she, it
+оно	Pronoun	it
+мы	Pronoun	we
+нас	Pronoun	us
+нам	Pronoun	us, to us
+вы	Pronoun	you (several, or polite)
+вас	Pronoun	you
+вам	Pronoun	you, to you
+они	Pronoun	they
+его	Determiner	his, its
+его	Pronoun	him, it
+него	Pronoun	him, it
+ему	Pronoun	him, to him
+ним	Pronoun	him, it (with him)
+нем	Pronoun	him, it (about him)
+её	Pronoun	her, it
+её	Determiner	her, its
+ее	Pronoun	her, it
+ее	Determiner	her, its
+неё	Pronoun	her, it
+нее	Pronoun	her, it
+ей	Pronoun	her, to her
+ней	Pronoun	her, it
+их	Pronoun	them
+их	Determiner	their
+них	Pronoun	them
+им	Pronoun	them, to them
+им	Pronoun	him, it (by him)
+ними	Pronoun	them (with them)
+себя	Pronoun	oneself, himself, herself, themselves
+себе	Pronoun	oneself, to oneself
+собой	Pronoun	oneself (with oneself)
+сам	Pronoun	himself, oneself (by himself)
+сама	Pronoun	herself, oneself (by herself)
+кто	Pronoun	who
+чего	Pronoun	what (of what)
+никто	Pronoun	nobody
+ничего	Pronoun	nothing
+что-то	Pronoun	something
+мой	Determiner	my
+моя	Determiner	my
+свой	Determiner	one's own (my, his, her, their)
+свою	Determiner	one's own (my, his, her, their)
+своей	Determiner	one's own (my, his, her, their)
+своих	Determiner	one's own (my, his, her, their)
+свои	Determiner	one's own (my, his, her, their)
+своего	Determiner	one's own (my, his, her, their)
+своим	Determiner	one's own (my, his, her, their)
+свое	Determiner	one's own (my, his, her, their)
+нашей	Determiner	our
+это	Pronoun	this, that, it
+это	Determiner	this
+этот	Determiner	this
+эта	Determiner	this
+эту	Determiner	this
+этой	Determiner	this
+этого	Pronoun	this, of this
+этом	Pronoun	this (about this)
+этим	Pronoun	this, these (with this)
+эти	Determiner	these
+этих	Determiner	these, of these
+тот	Determiner	that
+те	Determiner	those
+того	Pronoun	that, of that
+том	Pronoun	that (about that)
+тому	Pronoun	that, to that
+тем	Pronoun	that (by that)
+тех	Pronoun	those
+такой	Determiner	such, so
+такая	Determiner	such, so
+такое	Determiner	such, so
+такие	Determiner	such
+таких	Determiner	such
+таким	Determiner	such
+какой	Determiner	what, which, what kind of
+который	Pronoun	which, who, that
+которая	Pronoun	which, who, that
+которое	Pronoun	which, who, that
+которые	Pronoun	which, who, that
+которого	Pronoun	which, whom
+которой	Pronoun	which, whom
+которую	Pronoun	which, whom
+котором	Pronoun	which, whom
+которых	Pronoun	which, whom
+все	Pronoun	everyone, all
+все	Determiner	all
+все	Pronoun	everything (written for всё)
+всё	Pronoun	everything, all
+всё	Adverb	still (as in всё ещё)
+всех	Pronoun	everyone, all
+всем	Pronoun	everyone, to all
+всего	Pronoun	everything, of all
+всего	Adverb	only, in all
+весь	Determiner	all, the whole
+вся	Determiner	all, the whole
+всю	Determiner	all, the whole
+всей	Determiner	all, the whole
+каждый	Determiner	every, each
+другой	Adjective	other, another, different
+другие	Adjective	other
+других	Adjective	other
+многие	Determiner	many
+многих	Determiner	many
+некоторые	Determiner	some
+одна	Numeral	one
+одна	Adjective	alone
+одним	Numeral	one
+друг	Noun	friend
+друг	Pronoun	each other (as in друг друга)
+друга	Pronoun	each other (as in друг друга)
+друга	Noun	friend
+был	Verb	was
+была	Verb	was
+было	Verb	was
+были	Verb	were
+быть	Verb	be
+будет	Verb	will be
+будет	Auxiliary	will (as in будет делать)
+есть	Verb	is, there is
+есть	Verb	eat
