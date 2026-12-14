@@ -4,7 +4,7 @@
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
-import { modernSpelling } from './older-spellings';
+import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 
@@ -67,6 +67,19 @@ export function setOlderSpelling(language: string, older: boolean): void {
   if (older) olderBooks.add(key);
   else olderBooks.delete(key);
   tell(key);
+}
+
+/**
+ * A word of a book in an older spelling as it is spelled today ("sig": seg, "efter": etter, "gik": gikk), for rules
+ * that compare words with lists written in today's spelling (expressions, grammar words); the word itself in a book
+ * in today's spelling, or when no modern spelling is known.
+ */
+export function modernForm(language: string, word: string): string {
+  const key = primary(language);
+  if (!olderBooks.has(key)) return word;
+  const table = tables.get(key);
+  const known = (spelling: string) => OLDER_FIRST[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
+  return modernSpelling(word, known, true) ?? word;
 }
 
 /** Hear when a language's table is added or removed. */

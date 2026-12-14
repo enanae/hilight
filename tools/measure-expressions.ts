@@ -9,7 +9,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { lookUpForms } from '../src/forms/registry';
+import { lookUpForms, modernForm, setFormTable, setOlderSpelling } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { expressionAt, parseExpressions } from '../src/phrases/expressions';
@@ -27,6 +27,7 @@ async function main(): Promise<void> {
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
   useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
   const lists = grammarLists(language);
+  const modern = (word: string) => modernForm(language, word);
   const expressions = parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
   const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
   const tables = (index.languages[language]?.files ?? []).map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8')));
@@ -38,6 +39,9 @@ async function main(): Promise<void> {
   }
   const table = tables.length ? withUsualFirst(joinTables(tables), usual) : null;
   // As the app's forms.candidates: the table's dictionary forms, the word itself when it has none.
+  // --older: the text is in an older spelling (Hamsun's "sig", "efter"), read as the app reads such a book.
+  if (table) setFormTable(language, table);
+  if (args.includes('--older')) setOlderSpelling(language, true);
   const formOf = (word: string) => {
     const found = table && lookUpForms(table, language, word);
     return found && found.candidates.length > 0 ? found.candidates : [word];
@@ -58,7 +62,7 @@ async function main(): Promise<void> {
         let covered = -1;
         words.forEach((_, i) => {
           counts.words++;
-          const preposition = lists.has('prepositions', words[i]!.toLocaleLowerCase());
+          const preposition = lists.has('prepositions', modern(words[i]!.toLocaleLowerCase()));
           if (preposition) counts.prepositions++;
           const found = expressionAt(words, i, language, expressions, formOf);
           if (!found) return;

@@ -121,3 +121,23 @@ describe('Norwegian expressions in any form of their first word (Ane, 11 Dec 202
     expect(lookedFor?.definition).toBe('look for');
   });
 });
+
+describe('expressions in a book in older spelling', () => {
+  // Hamsun's Sult (14 Dec): "satte sig ned", "søgte efter" were never found; the lists hold today's spelling.
+  it('are found with each printed word read in today\'s spelling', async () => {
+    const { setFormTable, setOlderSpelling } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    setFormTable('nb', parseFormTable(['#hilight-forms 1 lemma-edits', 'etter 0', 'seg 0', 'meg 0', 'ned 0'].join('\n') + '\n'));
+    const nb = parseExpressions('sette seg ned\tto sit down\nsøke etter #\tto look for\n');
+    const formOf = (word: string) => ({ satte: 'sette', søkte: 'søke', søgte: 'søke' })[word] ?? word;
+    try {
+      expect(expressionAt(['han', 'satte', 'sig', 'ned'], 2, 'nb', nb, formOf)).toBeNull();
+      setOlderSpelling('nb', true);
+      expect(expressionAt(['han', 'satte', 'sig', 'ned'], 2, 'nb', nb, formOf)).toMatchObject({ text: 'sette seg ned', printed: 'satte sig ned' });
+      expect(expressionAt(['jeg', 'søgte', 'efter'], 2, 'nb', nb, formOf)?.text).toBe('søke etter');
+    } finally {
+      setOlderSpelling('nb', false);
+      setFormTable('nb', null);
+    }
+  });
+});

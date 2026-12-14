@@ -16,6 +16,7 @@
  */
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
+import { modernForm } from '../forms/registry';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
@@ -51,7 +52,7 @@ function afterSubjectAtClauseStart(before: string, last: string, lang: string): 
   const earlier = before.replace(/\p{L}+\s+$/u, '').trimEnd();
   if (earlier === '' || /[^\p{L}\p{M}\p{N}'’-]$/u.test(earlier)) return true;
   const previous = earlier.toLowerCase().match(/\p{L}+$/u)?.[0];
-  return previous !== undefined && lists.has('conjunctions', previous);
+  return previous !== undefined && lists.has('conjunctions', modernForm(lang, previous));
 }
 
 /**
@@ -61,7 +62,8 @@ function afterSubjectAtClauseStart(before: string, last: string, lang: string): 
  * tables of forms give only as an adjective is not made a noun ("en ny bil": ny stays "new").
  */
 export function classFromWordBefore(before: string, lang: string, grammarWord = false, word?: string): string | undefined {
-  const words = (before.toLowerCase().match(/\p{L}+/gu) ?? []).slice(-2);
+  // In a book in an older spelling, words as spelled today ("efter": etter), as the lists are.
+  const words = (before.toLowerCase().match(/\p{L}+/gu) ?? []).slice(-2).map((w) => modernForm(lang, w));
   if (!/\p{L}\s+$/u.test(before)) return undefined;
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
