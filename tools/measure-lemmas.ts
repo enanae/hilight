@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { setFormTable } from '../src/forms/registry';
+import { useGrammarLists } from '../src/text/grammar-lists';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { createFormStore, registryTables } from '../src/phrases/forms';
 import type { FormsManifest } from '../src/forms/download';
@@ -31,6 +32,11 @@ try {
   usual = new Map(parseUsualForms(readFileSync(`src/forms/usual/${language}.txt`, 'utf8')));
 } catch {
   // No usual-forms list for this language.
+}
+try {
+  useGrammarLists(language!, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));
+} catch {
+  // No grammar lists for this language.
 }
 const files0 = manifest.languages[language!]?.files ?? [];
 setFormTable(language!, withUsualFirst(joinTables(files0.map((file) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${file.path}`)))))), usual));

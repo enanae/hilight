@@ -37,14 +37,30 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
+# How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
+RARER = 5
 KINDS = {'verb', 'noun', 'adj', 'pron', 'det', 'adv', 'num', 'article', 'prep', 'conj', 'particle'}
 
 
+# A gloss that names a verb form without Wiktextract's form_of ("first-person plural present indicative of potere").
+INFLECTION_GLOSS = re.compile(r'^(?:(?:first|second|third)-person|singular|plural|past|present|gerund|infinitive|imperative)\b.* of ([^\W\d_]+)$')
+# Tags that make a spelling variant ("far": apocopic form of fare; "muß": the spelling before 1996 of muss) no word.
+# A variant of one region or register is left out, as other forms of those are: Quebec's colloquial "a" for elle
+# made the French "a" (has) a pronoun.
+ALT_SKIP = {'misspelling', 'error-unrecognized-form', 'nonstandard', 'dialectal', 'romanization', 'colloquial',
+            'informal', 'slang', 'regional', 'rare', 'obsolete', 'eye-dialect', 'pronunciation-spelling'}
+
+
 def form_of(sense):
-    """The dictionary forms a sense says its word is a form of, unless the sense is old, rare or misspelt."""
+    """The dictionary forms a sense says its word is a form of, unless the sense is old, rare or misspelt; a spelling
+    variant's word too ("far" is fare, "muß" muss). Wiktextract sometimes takes a word after the lemma along ("avere
+    and" for "ha"): only the first word counts."""
     tags = set(sense.get('tags') or [])
+    if sense.get('alt_of') and not tags & ALT_SKIP and not any(tag[:1].isupper() for tag in tags): return [a.get('word', '').split(' ')[0] for a in sense['alt_of']]
     if tags & SKIP: return []
-    return [f.get('word', '') for f in sense.get('form_of') or []] if 'form-of' in tags or sense.get('form_of') else []
+    if 'form-of' in tags or sense.get('form_of'): return [f.get('word', '').split(' ')[0] for f in sense.get('form_of') or []]
+    found = INFLECTION_GLOSS.match((sense.get('glosses') or [''])[0])
+    return [found.group(1)] if found else []
 
 
 def main():
@@ -55,6 +71,13 @@ def main():
     far = len(rank) + 1
     lemmas_of = defaultdict(list)
     lemmas = set()
+    # Spellings that are a pronoun of their own: such a word keeps its own level ("je" is not a form of nous, "mon" not
+    # of je), so it comes first, and its entry's table of persons (je, nous...) and possessives (mon) makes none of them
+    # its forms: those are words of their own. An article's or determiner's table stays: "die" is der, "una" uno.
+    closed = set()
+    # A comparative or superlative's word, per spelling: none where the spelling is a word of its own too ("melhor" is
+    # better, not a form of bem; "größer" stays groß, having no entry of its own).
+    compared = defaultdict(set)
 
     stress = INNER_STRESS.get(language)
 
@@ -77,12 +100,22 @@ def main():
             if not word or (capital and (language not in CAPITAL_NOUNS or d.get('pos') != 'noun' or word[1:2] != word[1:2].lower())): continue
             key = word.lower()
             senses = d.get('senses', [])
-            pointed = [lemma for sense in senses for lemma in form_of(sense)]
-            only_form = senses and all('form-of' in (s.get('tags') or []) or s.get('form_of') for s in senses)
-            for lemma in pointed: add(key, lemma)
+            # An irregular comparative is a word of its own ("melhor" is better, not a form of bem; "mejor", "meilleur");
+            # a regular one, which begins as its word does, stays a form ("größer": groß).
+            def own_comparative(sense):
+                return bool({'comparative', 'superlative'} & set(sense.get('tags') or [])) and any(lemma[:3].lower() != key[:3] for lemma in form_of(sense))
+            only_form = senses and all(('form-of' in (s.get('tags') or []) or s.get('form_of') or s.get('alt_of')) and not own_comparative(s) for s in senses)
+            for sense in senses:
+                if own_comparative(sense): continue
+                for lemma in form_of(sense):
+                    if {'comparative', 'superlative'} & set(sense.get('tags') or []): compared[key].add(lemma)
+                    add(key, lemma)
             if only_form: continue
             lemmas.add(word)
             add(key, word)
+            if d.get('pos') == 'pron':
+                closed.add(key)
+                continue
             for f in d.get('forms', []):
                 if set(f.get('tags') or []) & SKIP: continue
                 add((f.get('form') or '').lower(), word)
@@ -91,7 +124,9 @@ def main():
     # of its own (its first word would become a dictionary form).
     edits = defaultdict(list)
     for form, found in lemmas_of.items():
-        found = [lemma for lemma in found if lemma in lemmas]
+        if form in lemmas: found = [lemma for lemma in found if lemma not in compared[form]]
+        # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
+        found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank
@@ -102,9 +137,24 @@ def main():
         # used, then the one in lower case ("großen" is groß, not Groß). A printed capital puts nouns first
         # (src/forms/registry.ts byCapital) where a caller has the print.
         if language in CAPITAL_NOUNS:
-            found.sort(key=lambda lemma: (lemma.lower() != form, rank.get(lemma.lower(), far) if lemma.lower() != form else 0, lemma != lemma.lower()))
+            # Another word comes before the spelling's own only when that word is used more than the spelling
+            # itself ("weiß" is wissen before the colour, "hast" haben before Hast).
+            own = rank.get(form, far)
+            def german(lemma):
+                used = rank.get(lemma.lower(), far)
+                if lemma.lower() != form: return (0, used) if used < own else (2, used)
+                return (1, lemma != lemma.lower())
+            found.sort(key=german)
+        elif form in closed:
+            found.sort(key=lambda lemma: (lemma != form, rank.get(lemma, far)))
         else:
-            found.sort(key=lambda lemma: (lemma.lower() == form, rank.get(lemma.lower(), far)))
+            # Unless every other word is much rarer than the spelling itself, whose uses it then cannot be ("queijo"
+            # is cheese, not a form of the rare queijar; "breve" is short, not the plural of breva).
+            own = rank.get(form, far)
+            if form in found and all(rank.get(lemma, far) > RARER * own for lemma in found if lemma != form):
+                found.sort(key=lambda lemma: (lemma != form, rank.get(lemma, far)))
+            else:
+                found.sort(key=lambda lemma: (lemma.lower() == form, rank.get(lemma.lower(), far)))
         for place, lemma in enumerate(found):
             if form == lemma and len(found) == 1:
                 edits.setdefault(lemma, [])

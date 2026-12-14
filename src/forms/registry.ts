@@ -7,6 +7,7 @@
 import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { grammarLists } from '../text/grammar-lists';
 
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
@@ -127,6 +128,17 @@ function lettersLast(candidates: string[], self: string): string[] {
   return [...candidates.filter((form) => !letter(form)), ...candidates.filter(letter)];
 }
 
+/**
+ * A personal pronoun is a word of its own, never another person's, number's or case's form: "ellos" is not él, "je"
+ * not nous, "lhe" not você (the comparison of 14 Dec found French il saved under ils for 76 words). Its own spelling
+ * comes first, in every language whose grammar lists name it, whatever its table says. Possessives are not in the
+ * list: they agree with their noun like adjectives, so "sua" stays a form of suo.
+ */
+function pronounItself(candidates: string[], language: string, key: string): string[] {
+  if (candidates[0] === key || !grammarLists(language).has('pronouns', key)) return candidates;
+  return [key, ...candidates.filter((form) => form !== key)];
+}
+
 /** Languages that write every noun with a capital: their tables keep it in a noun's dictionary form (Wärme). */
 const CAPITAL_NOUNS = new Set(['de']);
 
@@ -159,7 +171,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   const found = table.candidates(key);
-  if (found !== null) return { self: key, candidates: byCapital(lettersLast(found, key), language, word) };
+  if (found !== null) return { self: key, candidates: pronounItself(byCapital(lettersLast(found, key), language, word), language, key) };
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);

@@ -16,3 +16,4 @@ subject:
 conjunctions: e ma ed se o perché quando mentre poiché ovvero oppure né bensì nonché sebbene ove
 noun-after: il in i un una con proprio sua suo un' d' ogni nostro altro nostra sue grande alcuni molte suoi altre quel propria maggior signor
 verb-after: che si non ma ci se stato può perché uomo ne quando c' deve già mi viene abbiamo possiamo venne ho possono dovrebbe potrebbe
+pronouns: ci vi si io essa ne me sé lui noi essi egli esso ti li ce mi lei
