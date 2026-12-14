@@ -91,6 +91,13 @@ export interface ExpressionMatching {
     reflexiveVerbs?: true;
     /** The dictionary's reflexive pronoun in an expression stands for any person's ("være lei seg" in "er lei meg"). */
     reflexiveInAnyPerson?: true;
+    /**
+     * Words that are both a verb and a noun: a verb's expression whose first word, as written, stands right after one
+     * of these words (an article, a word like "my" or "this", a preposition other than "to") is the noun's words ("the
+     * call for statehood", "a book on chess", "arrived on set on Tuesday"), not the verb's expression (held-out
+     * English, 14 Dec 2026). A verb's other forms are left alone: "without giving up" is still give up.
+     */
+    noVerbAfter?: readonly string[];
 }
 
 const third = (): ReflexivePronoun => ({ persons: ['3s', '3p'] });
@@ -319,6 +326,12 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
 const MATCHING_ONLY: Readonly<Record<string, ExpressionMatching>> = {
   fi: { anyFormOfFirstWord: true },
   tr: { anyFormOfFirstWord: true },
+  en: {
+    noVerbAfter: [
+      ...['the', 'a', 'an', 'my', 'your', 'his', 'its', 'our', 'their', 'this', 'these', 'those', 'every', 'each', 'another', 'some', 'any'],
+      ...['of', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'about', 'into', 'over', 'under', 'through', 'without', 'upon'],
+    ],
+  },
 };
 
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';

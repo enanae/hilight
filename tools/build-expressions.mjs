@@ -126,7 +126,7 @@ const REFLEXIVE_NAME = {
  * impossible!" alone, "as … as possible" in "как можно раньше". Read on held-out treebank text, 14 Dec 2026. The other languages count each expression's uses
  * instead (--usage) or were read through by hand.
  */
-const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr', 'hi', 'vi', 'ar', 'th']);
+const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr', 'hi', 'vi', 'ar', 'th', 'en']);
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;
@@ -380,10 +380,27 @@ if (reviewedFile) {
  * `--usage <file.json>`: how often each expression's words are meant as the expression in real text, and better first
  * definitions (tools/expression-usage.mjs, tools/expression-usage-<lang>.json). Applied last, over reviewed ones.
  */
+/** How many of the commonest words `--common` takes. */
+const COMMON_WORDS = 2000;
 const usageFile = process.argv.find((_, i) => process.argv[i - 1] === '--usage');
 if (usageFile) {
   const usage = JSON.parse(readFileSync(usageFile, 'utf8'));
   for (const [expression, definition] of found) found.set(expression, withUsage(definition, usage[shownExpression(expression)]));
+  /**
+   * `--common <ranks.txt>` (with --usage): an expression whose uses nobody read, made only of the language's 2,000
+   * commonest words, is found only where it stands alone (ALONE). Such words stand together all the time, and the
+   * dictionary's idiom is then seldom what they mean: on held-out English, "pass by" a player, "inside the box",
+   * "every other day", "in the event that" (14 Dec 2026). The ranks are a wordfreq list (tools/wordfreq-ranks.py).
+   */
+  const ranksFile = process.argv.find((_, i) => process.argv[i - 1] === '--common');
+  if (ranksFile) {
+    const common = new Set(readFileSync(ranksFile, 'utf8').split('\n').slice(0, COMMON_WORDS));
+    for (const [expression, definition] of found) {
+      const shown = shownExpression(expression);
+      if (usage[shown] || definition.startsWith(ALONE)) continue;
+      if (shown.split(' ').every((word) => common.has(word))) found.set(expression, `${ALONE}${definition}`);
+    }
+  }
 }
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });
