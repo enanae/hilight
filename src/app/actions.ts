@@ -86,7 +86,7 @@ import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
-import { clearPanelMessage } from './panel-state';
+import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
 import { matchingAt } from './forms-apart';
@@ -353,6 +353,11 @@ function showMeaning(span: HTMLElement): void {
 
 /** A word the reader opened by a tap or a click on the page: told to the tips, and left out of page-turn marking. */
 function openedByTap(span: HTMLElement): void {
+  // A tap on a word in the text asks for that word's card, even the word whose Fix list is open (Ane, 14 Dec 2026:
+  // 고래고래 and 시였다 opened on the Fix list): the Fix step ends.
+  fixStep.value = false;
+  definitionsFromFix.value = false;
+  if (wordTab.peek() !== 'here') wordTab.value = 'here';
   wordOpenedByTap(span, reader.wordBeside);
   const word = span.dataset.word;
   if (word) noteOpenedByTap(language.value, vocabulary.levelWord(language.value, word));

@@ -435,6 +435,9 @@ function isNote(text: string, language: string): boolean {
   return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && !/^(?:To|A|An)\s/u.test(text) && !text.includes(';') && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
 }
 
+/** The note Wiktionary puts where a sense has no definition yet ({{rfdef}}: "This term needs a translation to English…"). */
+const REQUESTS_DEFINITION = /\{\{rfdef\}\}|^this (?:term|word|entry|sense) needs an? (?:translation|definition)/iu;
+
 /**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
@@ -467,6 +470,11 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
         // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
         if (!/\p{L}/u.test(line.text)) continue;
+        // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined.
+        if (/^[^\s:]+\s*:$/u.test(line.text)) continue;
+        // Wiktionary's request for a definition ("This term needs a translation to English. Please help out…
+        // {{rfdef}}", Ane, 14 Dec 2026, under Korean 소식): an editors' note, in any language's entry.
+        if (REQUESTS_DEFINITION.test(line.text)) continue;
         // "Used other than figuratively or idiomatically: see ir, a." sends the reader to the words: not a definition.
         if (onlyPointsToWords(line.text)) continue;
         const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));

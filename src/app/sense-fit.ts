@@ -108,6 +108,8 @@ export interface SenseLine {
   note?: true;
   /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
+  fromAnalyser?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -157,7 +159,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
-  const places = senses.flatMap((sense, i) => (sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
+  // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
+  const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
   return places.length > 0 ? places : null;
 }
 

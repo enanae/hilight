@@ -508,6 +508,20 @@ describe('wiktionary page parsing', () => {
     expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(5);
   });
 
+  it('reads a Korean Ideophone (살금살금 "stealthily"), and leaves out a Hanja row with nothing after its colon', () => {
+    const html = `${heading(4, 'Ideophone')}<ol><li>secretly; stealthily</li></ol>`;
+    expect(entryFrom(sectionsFromPageHtml(textAnswer(html)), '살금살금', undefined, 'ko')?.definitions).toEqual([{ partOfSpeech: 'Ideophone', text: 'secretly; stealthily', group: 0 }]);
+    const syllable = entryFrom([{ partOfSpeech: 'Syllable', definitions: ['伐: to attack', '閥:', '筏: '] }], '벌', undefined, 'ko');
+    expect(syllable?.definitions.map((d) => d.text)).toEqual(['伐: to attack']);
+  });
+
+  it('leaves out Wiktionary’s request for a definition, in any language', () => {
+    const request = 'This term needs a translation to English. Please help out and add a translation, then remove the text {{rfdef}}.';
+    const entry = entryFrom([{ partOfSpeech: 'Noun', definitions: ['news', request] }], '소식', undefined, 'ko');
+    expect(entry?.definitions.map((d) => d.text)).toEqual(['news']);
+    expect(entryFrom([{ partOfSpeech: 'Noun', definitions: [request] }], 'mot', undefined, 'nb')?.definitions ?? []).toEqual([]);
+  });
+
   it('reads nothing from an error answer', () => {
     expect(sectionsFromPageHtml(MISSING_PAGE)).toEqual([]);
     expect(sectionsFromPageHtml('nonsense')).toEqual([]);
