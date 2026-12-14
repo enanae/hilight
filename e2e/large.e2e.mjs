@@ -7,9 +7,6 @@
 import assert from 'node:assert/strict';
 import { LARGE_WORDS } from './fixtures/books.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 const CEILING_MS = 3000;
 
 /**
@@ -49,7 +46,8 @@ async function watch(page, type, condition, timeout = 15_000) {
 }
 
 export async function largeSectionTimings(ctx) {
-  const page = await ctx.newPage();
+  // "A tap on a word: Marks it": the tap measured below marks the word (a new reader's tap opens its panel).
+  const page = await ctx.newPage({ gestures: 'ring' });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.large);
 

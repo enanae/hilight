@@ -859,6 +859,7 @@ o máximo	great
 o qual	which; whom (relative pronoun)
 o quanto	how much time, money or effort
 o quanto antes	as soon as possible
+o que	what
 o que caralhos	what the fuck (introducing a question with a vulgar intensifier)
 o que diabos	what the hell (introducing a question with a mildly vulgar intensifier)
 o que quer que	whatever (+ subjunctive)
@@ -978,6 +979,7 @@ por omissão	by default
 por ora	for now
 por perto	nearby, around
 por pouco	by a whisker; by a hair's breadth
+por que	why, what for, for what reason
 por que cargas d'água	why the hell; why the heck
 por que diabos	why the hell; why the heck (introducing a question with a mildly vulgar intensifier)
 por que será	ironically implying that the answer to a question or doubt is obvious

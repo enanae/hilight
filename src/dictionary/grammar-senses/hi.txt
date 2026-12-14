@@ -13,8 +13,8 @@
 पर	Conjunction	but
 से	Postposition	from, with, by
 से	Postposition	than, since
-को	Postposition	to
 को	Postposition	(marks the object)
+को	Postposition	to
 ने	Postposition	(marks who did it, in the past)
 तक	Postposition	until, up to, as far as
 लिए	Postposition	for (के लिए)

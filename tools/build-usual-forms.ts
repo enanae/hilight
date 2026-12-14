@@ -80,6 +80,8 @@ interface TokenCounts {
   own: Map<string, number>;
   /** Tokens whose lemma is the spelling itself (the possessive "hans"), whatever their class. */
   self: Map<string, number>;
+  /** Tokens of the spelling as a comparative or superlative (UD Degree=Cmp or Sup), by the lemma the treebank gives. */
+  compared: Counts;
   other: Counts;
   /** Tokens of the spelling used as a determiner or pronoun, in every language. */
   ownClass: Map<string, number>;
@@ -103,6 +105,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
   const ownClass = new Map<string, number>();
   const ownClassLemmas: Counts = new Map();
   const self = new Map<string, number>();
+  const compared: Counts = new Map();
   const other: Counts = new Map();
   const nouns = new Map<string, number>();
   const verbOrAdjective = new Map<string, number>();
@@ -111,7 +114,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
   for (const file of files) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       if (line === '' || line.startsWith('#')) continue;
-      const [id = '', form = '', lemma = '', wordClass = ''] = line.split('\t');
+      const [id = '', form = '', lemma = '', wordClass = '', , feats = ''] = line.split('\t');
       if (id.includes('-') || id.includes('.') || wordClass === 'PROPN') continue;
       const spelling = tableKey(language, form.toLowerCase());
       const lemmaKey = tableKey(language, lemma.toLowerCase());
@@ -120,6 +123,10 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       if (wordClass === 'NOUN') add(nouns, spelling);
       if (wordClass === 'VERB' || wordClass === 'AUX' || wordClass === 'ADJ') add(verbOrAdjective, spelling);
       if (lemmaKey === spelling) add(self, spelling);
+      if (/Degree=(?:Cmp|Sup)/u.test(feats)) {
+        if (!compared.has(spelling)) compared.set(spelling, new Map());
+        add(compared.get(spelling)!, lemmaKey);
+      }
       if (OWN_CLASSES_ANYWHERE.includes(wordClass)) {
         add(ownClass, spelling);
         if (!ownClassLemmas.has(spelling)) ownClassLemmas.set(spelling, new Map());
@@ -134,7 +141,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
       lemmas.set(lemmaKey, (lemmas.get(lemmaKey) ?? 0) + 1);
     }
   }
-  return { own, ownClass, ownClassLemmas, self, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
+  return { own, ownClass, ownClassLemmas, self, compared, other, nouns, verbOrAdjective, lemmas: lemmaTokens, nounLemmas };
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
@@ -197,6 +204,30 @@ function usualByDirectCount(table: FormTable, counts: TokenCounts): Map<string, 
     const lemmas = [...(counts.ownClassLemmas.get(spelling) ?? new Map<string, number>())].sort((a, b) => b[1] - a[1]);
     if (lemmas[0] && withoutAccents(lemmas[0][0]) === withoutAccents(candidates[0]!)) continue;
     found.set(spelling, spelling);
+  }
+  return found;
+}
+
+/**
+ * Comparatives and superlatives the table lists under several words, with the word the treebanks give them where it
+ * is far the most used: "lenger" (any more, longer) is lenge's comparative 53 times and never langt's ("far"), which
+ * the table put first, so "Hun bodde ikke der lenger" offered "far" (Norwegian leftovers, 14 Dec). Its own entry is
+ * only "comparative degree of langt; of lenge", so the word it compares is the one to show. The word needs MIN_COUNT
+ * tokens and more than DIRECT_MARGIN times any other dictionary form's.
+ */
+function usualComparedWord(table: FormTable, counts: TokenCounts): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const [spelling, lemmas] of counts.compared) {
+    const candidates = table.candidates(spelling);
+    // Where the table puts the spelling's own entry first ("bedre", "videre", "tidligere"), that entry gives the
+    // meaning a reader needs, and stays (OWN_CLASSES_BY_LANGUAGE).
+    // Only one the table also lists as a word of its own, behind others: those are the entries that say no more than
+    // "comparative degree of ..." (a comparative listed only under its positive follows the table's order).
+    if (!candidates || candidates.length < 2 || candidates[0] === spelling || !candidates.includes(spelling) || KEEP_OWN.has(spelling)) continue;
+    const ranked = candidates.map((lemma) => [lemma, lemmas.get(lemma) ?? 0] as const).sort((a, b) => b[1] - a[1]);
+    const [best, next] = ranked;
+    if (!best || best[0] === candidates[0] || best[1] < MIN_COUNT || best[1] <= DIRECT_MARGIN * (next?.[1] ?? 0)) continue;
+    found.set(spelling, best[0]);
   }
   return found;
 }
@@ -387,6 +418,7 @@ function main(): void {
   const verbs = language === 'es' ? texts.flatMap(lemmasOf).filter(isVerb) : [];
   const spellings = [...new Set(texts.flatMap(formsOf))];
   const usual = new Map([
+    ...usualComparedWord(table, counts),
     ...usualByDirectCount(table, counts),
     ...rareOwnWords(language, table, spellings, counts),
     ...rareOwnAdjectiveForms(language, table, spellings, counts),
