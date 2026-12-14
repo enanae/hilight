@@ -15,7 +15,8 @@ HiLight word lists (files <lang>.txt.gz)
 2. Chinese (zh.txt.gz)
    Word counts from dict.txt.big of jieba (https://github.com/fxsjy/jieba, extra_dict/dict.txt.big, branch
    master, fetched 2026-12-08), how often each word was found in jieba's corpus.
-   Licence: MIT License, Copyright (c) 2013 Sun Junyi (https://github.com/fxsjy/jieba/blob/master/LICENSE).
+   Licence: MIT License, Copyright (c) 2013 Sun Junyi (https://github.com/fxsjy/jieba/blob/master/LICENSE); the full
+   licence text, with its permission notice, is in ../licences/jieba.txt.
    Changes: entries were filed under their Simplified spelling with their counts added up; words of two or
    more characters were kept only when lindera's CC-CEDICT dictionary or the current CC-CEDICT (see 3) also
    has them; counts were rounded to two significant figures; sorted and gzipped (tools/build-chinese-words.mjs).

@@ -27,8 +27,9 @@ roots equally was left out.
 Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its open data
 (https://ord.uib.no/bm/fil/article.json.gz), by Språkrådet and the University of Bergen
 (https://ordbokene.no/eng/about/open-data): for each compound, its first and last part were read from the
-article and the compound was added to the family of each part of at least three letters. The data is openly available for any
-use under the terms given there.
+article and the compound was added to the family of each part of at least three letters. Licence: Creative Commons
+Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), as for the Bokmålsordboka data in
+../forms/NOTICE.txt.
 
 Chinese (zh.json.gz) and Japanese (ja.json.gz) hold character families instead (story WF6): for each
 character, the words of two to four characters written with it, each with its first meaning cut short and

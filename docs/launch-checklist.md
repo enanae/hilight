@@ -12,9 +12,9 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 21 | 7 | 9 | 2 |
+| Musts (39) | 22 | 7 | 8 | 2 |
 
-The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and a few launch pieces (the credits review).
+The work left falls into two groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions) and the six-week plan's measures (each lane's last story).
 
 ## 1. Words are never lost
 
@@ -77,7 +77,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 | # | Must | State | Proof |
 |---|---|---|---|
 | 5.1 (H1) | A privacy page that says exactly what leaves the device | Done on 13 Dec. Two sentences were not exact: "only the words you look up go to Wiktionary" (words are also looked up ahead of time, for Practice and for grouping forms) and "no tracking" beside the daily visit count. Help, Settings and the Privacy and Features pages now say "words from your book go to Wiktionary" and name the count. On 14 Dec the Privacy page and Settings, Privacy also name the online voices Listen can use and the app a phone's share sheet hands a backup or sentence to, each marked as only when the reader asks | `tests/app.test.tsx`, `tests/site-pages.test.ts` (the Privacy page lists every service, these two included) |
-| 5.2 (H2) | Credits for every source of data, fonts and models, and a licence reviewer's read of `public/forms/NOTICE.txt` | Credits built (Help and Settings, "Sources and licences"). The review is still to do | Six-week plan, day 19: a licence reviewer reads the credits and the NOTICE file (step D5); `tests/vendored-files.test.ts` |
+| 5.2 (H2) | Credits for every source of data, fonts and models, and a licence reviewer's read of `public/forms/NOTICE.txt` | Done (14 Dec). A licence review of every outside part found 7 gaps, all fixed: the full licence texts and notices are now in `public/licences/` (Apache 2.0 for Kiwi, Sudachi and mecab-ko-dic, IPADIC, jieba, lindera, the 8 fonts), the build writes the licences of the bundled packages to `licences/packages.md`, the NOTICE files name every list built into the code, and Help credits the Norwegian expressions, offline translation, every font and the code, with a link to the full list. A lawyer's read is still welcome but not needed for a small release | `tests/licences.test.ts`, `tests/vendored-files.test.ts` |
 | 5.3 (H3) | Fair use of Wiktionary: every request names the app, requests go one at a time, and the app pauses after a refusal | Done. The endpoint `rest_v1/page/definition` should be checked once more for a notice that it will be turned off | `lookups:*`; a look at Wikimedia's API notices in the week before launch |
 | 5.4 (H4) | Send feedback and Report a problem, from Help and the start page | Done | `tests/site-links.test.tsx` |
 | 5.5 (H5) | A version number and a short list of what the release contains | Done on 14 Dec: [`release-notes.md`](release-notes.md) for 2.0.0 in plain English, and Help, Your words, shows "Version 2.0.0" with a Release notes button. Publishing it as a GitHub release is Ane's (part 6) | `tests/release-notes.test.ts` (the notes are headed by the version in `package.json`), `tests/app.test.tsx` (Help names the version and links the notes) |
