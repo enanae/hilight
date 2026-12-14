@@ -198,3 +198,24 @@ describe('edge taps in vertical text', () => {
     expect(onEdgeTap).not.toHaveBeenCalled();
   });
 });
+
+describe('a click on a word inside a link', () => {
+  it('opens the word in a heading that links back to the contents, and follows a link elsewhere (first-page check, 14 Dec)', () => {
+    stop();
+    const onTap = vi.fn();
+    const onLink = vi.fn();
+    content.innerHTML =
+      '<h2><a href="book.xhtml#table"><span class="hl-word">TROIS</span> <span class="hl-word">OURS</span></a></h2><p><a href="#note1"><span class="hl-word">voir</span></a> <a href="#note2">[1]</a></p>';
+    stop = listenForWordGestures(content, { onTap, onDefine: vi.fn(), onEdgeTap, onLink });
+    const heading = content.querySelector('h2 .hl-word')!;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 });
+    heading.dispatchEvent(click);
+    expect(onTap).toHaveBeenCalledWith(heading, false);
+    expect(onLink).not.toHaveBeenCalled();
+    expect(click.defaultPrevented).toBe(true);
+    content.querySelector('p .hl-word')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(onLink).toHaveBeenCalledWith('#note1');
+    content.querySelector('a[href="#note2"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(onLink).toHaveBeenLastCalledWith('#note2');
+  });
+});

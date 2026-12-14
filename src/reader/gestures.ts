@@ -602,10 +602,14 @@ export function listenForWordGestures(
       return;
     }
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    // A word of a heading is a word, even where the heading is a link: Project Gutenberg books make each chapter title a
+    // link back to their contents ("LES TROIS OURS"), and its words could not be opened (first-page check, 14 Dec).
     if (link) {
       event.preventDefault();
-      handlers.onLink(link.getAttribute('href') ?? '');
-      return;
+      if (!(wordAt(event.target) && link.closest('h1, h2, h3, h4, h5, h6'))) {
+        handlers.onLink(link.getAttribute('href') ?? '');
+        return;
+      }
     }
     const down = touchDown;
     touchDown = null;

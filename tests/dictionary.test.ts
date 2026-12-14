@@ -262,6 +262,35 @@ describe('wiktionary parsing', () => {
     // A word with nothing but a pointer is still that word's other spelling (いる: 居る).
     const iru = { ja: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('alternative spelling of', '居る') }] }] };
     expect(entryFrom(sectionsFor(iru, 'ja'), 'いる', undefined, 'ja')?.lemma).toBe('居る');
+    // A spelling note written as a description (no form-of class) names the word too: Flußpferd is Flusspferd's old
+    // spelling, so its meaning comes from Flusspferd, not from the note (first-page check of 14 Dec).
+    const note =
+      '<span class="use-with-mention">Formerly standard spelling of <i class="Latn mention" lang="de"><a rel="mw:WikiLink" href="/wiki/Flusspferd#German" title="Flusspferd">Flusspferd</a></i> which was deprecated in the spelling reform of 1996.</span>';
+    const flusspferd = { de: [{ partOfSpeech: 'Noun', definitions: [{ definition: note }] }] };
+    const parsed = parseWiktionary(flusspferd, 'de', 'Flußpferd');
+    expect(parsed?.lemma).toBe('Flusspferd');
+    expect(parsed?.definitions[0]?.formOf).toBe(true);
+    // A description that only mentions a word is still a definition of its own.
+    const pas = { fr: [{ partOfSpeech: 'Adverb', definitions: [{ definition: '<span class="use-with-mention">The most common adverb of negation, typically translating as <i class="mention"><a>not</a></i></span>' }] }] };
+    expect(parseWiktionary(pas, 'fr', 'pas')?.lemma).toBeUndefined();
+  });
+
+  it("puts an editor's note on a word's use after its meanings, and marks it (lo, first-page check of 14 Dec)", () => {
+    const lo = {
+      es: [
+        { partOfSpeech: 'Pronoun', definitions: [{ definition: 'If le or les precedes lo, la, los, or las in a clause, it is replaced with se.' }, { definition: 'him, it' }] },
+        { partOfSpeech: 'Article', definitions: [{ definition: 'the (neuter)' }] },
+      ],
+    };
+    const parsed = entryFrom(sectionsFor(lo, 'es'), 'lo', undefined, 'es');
+    expect(parsed?.definitions.map((d) => d.text)).toEqual(['him, it', 'the (neuter)', 'If le or les precedes lo, la, los, or las in a clause, it is replaced with se.']);
+    expect(parsed?.definitions[2]?.note).toBe(true);
+    // A sense spelled like the word stays where it is: French table is "table" first (re-measure of 14 Dec).
+    const table = { fr: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'table' }, { definition: 'table of a stringed instrument' }] }] };
+    expect(entryFrom(sectionsFor(table, 'fr'), 'table', undefined, 'fr')?.definitions[0]?.text).toBe('table');
+    // English entries are written as such sentences: they stay meanings.
+    const dog = { en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A mammal kept as a pet.' }, { definition: 'a dull person' }] }] };
+    expect(entryFrom(sectionsFor(dog, 'en'), 'dog', undefined, 'en')?.definitions[0]?.note).toBeUndefined();
   });
 
   it("narrows a form's dictionary-form definitions to the form's part of speech (will: wollen's verb, not its adjective)", () => {

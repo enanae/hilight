@@ -31,13 +31,25 @@ function words(text: string): string[] {
   });
 }
 
+/** Whether one of a meaning's glosses, between commas and semicolons, is "be" alone: "to be (as a result of something)". */
+function beAlone(meaning: string): boolean {
+  return meaning
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;]/)
+    .some((gloss) => {
+      const said = words(gloss);
+      return said.includes('be') && said.every((w) => FILLER.has(w) || w === 'there');
+    });
+}
+
 /** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler, as base forms. */
 function meaningWords(meaning: string, english: boolean): string[] {
   // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
   const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
   const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
   // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
-  return (telling.length > 0 ? telling : outside).map((w) => (english ? englishBase(w) : w));
+  const own = telling.length > 0 ? telling : outside;
+  return own.map((w) => (english ? englishBase(w) : w));
 }
 
 /**
@@ -52,7 +64,12 @@ export function senseFittingTranslation(meanings: readonly string[], translation
   meanings.forEach((meaning, i) => {
     const own = new Set(meaningWords(meaning, english));
     let score = 0;
-    for (const w of own) if (said.some((s) => same(s, w))) score++;
+    // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched
+    // every "is" or "are": "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different" (first-
+    // page check of 14 Dec). It counts half there, so that any word of the word's own wins; alone it still chooses
+    // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
+    const helper = english && !beAlone(meaning) ? 0.5 : 1;
+    for (const w of own) if (said.some((s) => same(s, w))) score += w === 'be' ? helper : 1;
     if (score > bestScore) {
       best = i;
       bestScore = score;
@@ -87,6 +104,8 @@ export interface SenseLine {
   partOfSpeech: string;
   /** Set when the sense says what the word does instead of giving words for it (Definition.describes). */
   describes?: true;
+  /** Set when the sense is an editor's note on the word's use (Definition.note): a sentence never picks it. */
+  note?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -157,7 +176,8 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
  */
 export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
   // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
-  const words = senses.flatMap((sense, i) => (isLetterName(sense.text) ? [] : [i]));
+  // Nor is an editor's note on the word's use, when its words happen to be the translation's.
+  const words = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
   const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
@@ -194,7 +214,11 @@ const SAYS_NOTHING = new Set([
 function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
   if (senses.length === 0) return -1;
   const { whole, own, to, clause } = translations;
-  const meanings = senses.map((sense) => sense.text);
+  // A description of the word's use is matched by no words while a sense gives words for it: krijgen's "Used to form a
+  // passive sentence with…" and não's "used to emphasise…" shared words with any sentence (first-page check, 14 Dec).
+  // It is still the grammar sense of step 2.
+  const glossed = senses.some((sense) => !sense.describes);
+  const meanings = senses.map((sense) => (glossed && sense.describes ? '' : sense.text));
   if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
     const fit = senseFittingTranslation(meanings, clause.join(' '), to);
     if (fit >= 0) return fit;
