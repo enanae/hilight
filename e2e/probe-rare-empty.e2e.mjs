@@ -1,6 +1,5 @@
 /** Probe (rare paths): a new reader's places, a one-chapter book, a book with nothing left to learn, the same book opened twice. Prints PROBE lines. */
 export const onlyWhenNamed = true;
-export const startsWithOldSettings = true;
 import { setTimeout as sleep } from 'node:timers/promises';
 import { writeEdgeBooks } from './edge-books.mjs';
 import { PLACES, settle, closeAll } from './lib/full-reader.mjs';
