@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 23 | 7 | 7 | 2 |
+| Musts (39) | 23 | 8 | 6 | 2 |
 
 The work left falls into two groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions) and the six-week plan's measures (each lane's last story).
 
@@ -52,8 +52,8 @@ The promise is iPhone and iPad in Safari, Android phones in Chrome, and Safari, 
 | 3.2 (F9) | Two quick taps on a button do not zoom the page in Safari | Built | `launch-fixes:aQuickSecondTapOnTheSheetIsNotADoubleTapZoom`; Ane's iPhone, week 2 |
 | 3.3 (F10) | A phone on its side: the panel, Practice and Vocabulary fit, and turning back keeps the place | Done in the cloud | `landscape:*` (8 tests), `place-events:phoneKeepsThePlaceThroughEveryEvent`; Ane's iPhone for the feel |
 | 3.4 (E11) | Typing in a field with a hardware keyboard never marks words in the book | Built | `keyboard:keyboardReachesTheDeskAndTheNoteBox`; iPad simulator with a keyboard (step D3) |
-| 3.5 (F1) | Android Chrome: gestures, panels, the on-screen keyboard over fields, opening a file, installing, offline | Still to do: never tested | Android emulator on the Mac (step D3) |
-| 3.6 (F2) | Safari on the Mac: keyboard use (Safari does not Tab to buttons by default), dropping a file, an update with a book open | Still to do | The Mac (step D3) |
+| 3.5 (F1) | Android Chrome: gestures, panels, the on-screen keyboard over fields, opening a file, installing, offline | Still to do: never tested. 14 Dec: the Mac has no Android emulator; it needs Android Studio installed there (Ane's yes) or a real Android phone | Android emulator on the Mac (step D3) |
+| 3.6 (F2) | Safari on the Mac: keyboard use (Safari does not Tab to buttons by default), dropping a file, an update with a book open | Built; Ane's check in real Safari left. 14 Dec in WebKit (the engine Safari uses) on the Mac: reading by keyboard (Enter, arrows, 1/2/3, Escape, Space), focus rings on every button with Option+Tab, a dropped book opens, an update with a book open keeps the place and marks (longest pause 0.17 s). Found and fixed: after closing Help with Escape on the start page, Option+Tab reached nothing (PR 873). Left: Ane tries ? then Escape then Option+Tab, drags an .epub from Finder, and marks a word by keyboard in real Safari | The Mac (step D3) |
 | 3.7 (F4) | iPad in both orientations, with a finger and a keyboard | Built (Sort and panels have iPad layouts). Real device left | iOS simulator on the Mac (step D3) |
 | 3.8 | The main branch passes the full browser suite three runs in a row | Still to do. The nightly run on the Mac was paused on 11 Dec, so full runs are started by hand | `node tools/nightly.mjs` on the Mac, three times (step D1) |
 
@@ -68,7 +68,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 | 4.3 | The reading place is never lost: turning a page, resizing, changing text size, updating, reopening | Done (C2, PR 838) | `place-events:*` on phone, tablet and laptop, all events at 0 to 0.1 line |
 | 4.4 | A button just pressed stays under the finger | Done for the places it covers | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
 | 4.5 | Often-used phone controls sit in the thumb's easy reach | Done for the word panel | `reach:*`; `tools/reach-report.mjs` for the rest (Lane C, step C5) |
-| 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Still to do. Today fr 82 %, zh 83 %, ru 88 %; 14 languages recorded but not yet reviewed | Language scorecard (Lane A) |
+| 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Still to do. 14 Dec, all 18 languages recorded from live Wiktionary and judged word by word, fixed (PRs 871, 872, 875, 876, 878, 881) and measured again (before → after): es 90 → 93 %, de 91 → 93 %, fr 87 → 93 %, ru 91 → 92 %, pt 87 → 91 %, nb 89 → 90 %, it 88 → 88 %, sv 83 → 88 %, pl 84 → 86 %, da 81 → 84 %, nl 80 → 83 %, ar 75 → 81 %, tr 79 → 80 %, fi 80 %, hi 78 → 79 %, vi 74 → 75 %, ja 71 %, en 64 %. Six languages meet 90 %. Left: phrases not joined (thread "Carry the Spanish fixes"), Italian and Portuguese words sent to another word by the new form tables, and work specific to ar, ja, vi, hi, en and fi. Ko and zh with the Korean starter thread. Files: /mnt/project-files/first-page-check/14dec/results.md | Language scorecard (Lane A) |
 | 4.7 | The start page shows within 1.0 s on a slowed phone | Still to do. Today 1.38 s. On 14 Dec it had slipped to 2.14 s: since 11 Dec the tips had pulled the whole reader into the first download (98 kB became 256 kB). Fixed, and a check now fails if the reader comes back into it. What is left is mostly download time: the page, the stylesheet (51 kB) and the first script (110 kB) take about 1.15 s on the slow network alone | `tools/load-probe.mjs` (Lane C, step C6), `tests/start-page-imports.test.ts` |
 | 4.8 (G4) | A last walk of the simulated readers on the release build, with first use as the focus | Still to do. Planned as walk 5, day 25 | Walk 5 report page |
 
