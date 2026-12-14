@@ -39,5 +39,11 @@ describe('withUsualLemma', () => {
     expect(withUsualLemma('it', piccole).lemma).toBe('piccola');
     setFormTable('it', null);
   });
-});
 
+  it('never takes a capitalised noun for a word in lower case: German spiele in "wenn ich spiele" is spielen', () => {
+    const spiele: DictionaryEntry = { word: 'spiele', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'first-person singular present of spielen', formOf: true, lemma: 'spielen' }], lemma: 'spielen' };
+    setFormTable('de', parseFormTable('#hilight-forms 1 lemma-edits\nSpiel 0spiele|0\nspielen 5e|1\n'));
+    expect(withUsualLemma('de', spiele).lemma).toBe('spielen');
+    setFormTable('de', null);
+  });
+});

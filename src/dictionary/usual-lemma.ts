@@ -11,8 +11,8 @@ import type { DictionaryEntry } from '../types';
  * The table's choice is taken when the entry's form lines name it, and also when they do not but the table knows the
  * word as a form of the one they name too: the page then lacks the usual reading. Italian "piccole" was "plural of
  * piccola" alone, "a small glass of beer", where the table has it first as a form of piccolo, "small"; Polish "długa"
- * was only dług, "debt" (held-out check, 14 Dec 2026). The entry as it is when the table knows neither, or is not
- * loaded.
+ * was only dług, "debt" (held-out check, 14 Dec 2026). Not a capitalised form for a word in lower case. The entry as
+ * it is when the table knows neither, or is not loaded.
  */
 export function withUsualLemma(language: string, entry: DictionaryEntry): DictionaryEntry {
   if (entry.lemma === undefined) return entry;
@@ -22,6 +22,9 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   const usual = answer.candidates[0] ?? answer.self;
   if (usual === entry.lemma || usual === entry.word) return entry;
   const named = entry.definitions.some((d) => d.formOf && d.lemma === usual);
-  const knownAsBoth = answer.candidates.includes(entry.lemma);
+  // A word in lower case is not a form of one written with a capital: German "spiele" in "wenn ich spiele" is spielen,
+  // though the table puts the noun Spiel first.
+  const sameCase = usual.toLocaleLowerCase() === usual || entry.word.toLocaleLowerCase() !== entry.word;
+  const knownAsBoth = sameCase && answer.candidates.includes(entry.lemma);
   return named || knownAsBoth ? { ...entry, lemma: usual } : entry;
 }
