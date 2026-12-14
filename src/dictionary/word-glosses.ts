@@ -1,7 +1,8 @@
 /**
  * The app's own English definitions of common words English Wiktionary has no entry for: for Norwegian, about 3,000
  * of the 50,000 most used spellings (nødt, dit, tvert, samvittighet, km), written from Bokmålsordboka's explanations
- * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
+ * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
+ * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"). A word Wiktionary does not have, in any form, is found here by itself
  * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
@@ -10,8 +11,12 @@ import { primary } from '../forms/table';
 /** The languages with a file of definitions, each loaded only when one of its words is missing. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
-  // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts.
-  ko: async () => (await import('./glosses/glosses-ko.txt?raw')).default,
+  // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
+  // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs.
+  ko: async () => {
+    const [own, learners] = await Promise.all([import('./glosses/glosses-ko.txt?raw'), import('./glosses/glosses-ko-learners.txt?raw')]);
+    return `${own.default}\n${learners.default}`;
+  },
 };
 
 /** A file's lines: word to its definitions, most useful first. */

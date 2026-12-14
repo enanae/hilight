@@ -1,0 +1,2016 @@
+# The usual sense of Korean words spelled like another: word, class, hanja, English. From the Korean Learners' Dictionary
+# (한국어기초사전, krdict.korean.go.kr, CC BY-SA 2.0 KR): the entry a learner meets first. Built by tools/build-korean-usual-senses.mjs.
+가	Noun		edge; verge
+가격	Noun	價格	price
+가계	Noun	家計	family; household
+가공	Noun	加工	processing
+가공하다	Verb		to process; to create
+가교	Noun		bridging; temporary bridge
+가구	Noun	家具	furniture
+가락	Noun		garak; tone
+가래	Noun		garae; spade
+가려지다	Verb		be blocked from view; be determined
+가로	Noun		width; crosswise direction
+가리다	Verb		to distinguish; to block
+가마	Noun		iron pot; kiln; hair whorl
+가사	Noun	歌詞	lyrics
+가산	Noun		addition; family fortune
+가설	Noun	假說	hypothesis
+가설되다	Verb		be installed; be constructed temporarily
+가설하다	Verb		to build; to construct temporarily
+가세	Noun	加勢	aid; help; assistance; support
+가시	Noun		needle
+가운	Noun		family's luck; gown
+가위	Noun		scissors
+가장	Noun	家長	head of a household
+가정	Noun		home; assumption
+가제	Noun		working title; gauze
+가지	Noun		kind; sort
+가판	Noun		putting printing plates in order; street peddling
+가호	Noun		blessing; registered house
+각방	Noun		everywhere; each room
+각색	Noun		diverse colors; dramatization
+각하	Noun		rejection; Your Excellency
+간구하다	Verb		to beg
+간담	Noun		inner thought; discussion
+간사	Noun		cunning; administrative secretary
+간사하다	Adjective		cunning
+간선	Noun		indirect election; main line
+간수	Noun		keeping; brine
+간수하다	Verb		to keep; to treasure
+간장	Noun		soy sauce
+간주	Noun	看做	regard; consideration; count
+간지	Noun		sexagenary cycle; leaflet
+간하다	Verb		to season; to expostulate
+갈다	Verb		to change; to replace
+갈리다	Verb		to sound rough and unclear; be split up; be replaced
+갈이	Noun		change; plowing
+감	Noun		persimmon
+감기다	Verb		be wound; be twined; be coiled
+감다	Verb		to close; to wash
+감사	Noun	感謝	gratitude; appreciation; thanks
+감사원	Noun		Board of Audit and Inspection of Korea; auditor
+감사하다	Verb		to appreciate; to inspect
+감산	Noun		production cut; subtraction
+감상	Noun	鑑賞	appreciation
+감색	Noun		color of persimmon; navy
+감수	Noun	甘受	putting up with; enduring
+감자	Noun		potato
+감정	Noun	感情	emotion; feeling; sentiment
+감정가	Noun		appraiser; appraised value
+감청	Noun		deep blue; wiretapping
+감축하다	Verb		to reduce; to celebrate
+감치다	Verb		to linger; to hem
+갑	Noun	甲	the former; the one; A
+강건하다	Adjective		fortitudinous; physically and mentally healthy; healthy
+강경하다	Adjective		strong
+강권	Noun		persistent recommendation; authority
+강도	Noun	強盜	robber; mugger
+강매	Noun		high-pressure sales; force purchase
+강매하다	Verb		be forced to buy; to force to buy
+강변	Noun		riverside; farfetched argument
+강사	Noun	講師	instructor
+강산	Noun	江山	landscape; scenery
+강설	Noun		snowfall; heavy snowfall
+강술	Noun		gangsul; lecturing
+강습	Noun		surprise attack; lesson
+강우	Noun		rainfall; heavy rain
+강원도	Noun		Gangwon-do Province
+강점	Noun	強點	strengths
+강판	Noun		substitution; steel sheet; grater
+강하	Noun		rivers and streams; fall
+강하다	Adjective		strong; powerful
+강호	Noun		rivers and lakes; powerful person
+강화하다	Verb		to reinforce; to make peace
+개가	Noun		woman's remarriage; victory shout
+개관	Noun	開館	opening; launch
+개관하다	Verb		to open; to overview
+개국	Noun	個國	country; nation
+개국하다	Verb		to found; to open
+개다	Verb		to clear up; to fold up
+개명	Noun		rename; civilization
+개명하다	Verb		to rename; to enlighten
+개선	Noun	改善	improvement
+개선하다	Verb		to improve; to return in triumph
+개시	Noun	開始	beginning; start; opening
+개시하다	Verb		to launch; to begin
+개인전	Noun		private exhibition; individual sport
+개정	Noun	改正	revision; amendment
+개정되다	Verb		be revised; be reformed
+개정하다	Verb		to revise; to reform
+개조	Noun	改造	remodeling; renovation
+개표	Noun	開票	ballot counting
+개표소	Noun		ticket booth; ballot counting place
+개표하다	Verb		to verify ticket; to count ballot
+개화	Noun		enlightenment; flowering
+개화하다	Verb		to enlighten; to flower
+갱	Noun		pit; gang
+갸륵하다	Adjective		admirable; unfortunate
+거	Pronoun		this; there
+거두다	Verb		to collect; to harvest
+거르다	Verb		to filter; to skip
+거리	Noun		street; distance
+거부	Noun	拒否	refusal; rejection
+거사	Noun		big project; rebellion
+거스르다	Verb		to go against; to oppose; to run counter
+건성	Noun		half-heartedness
+건재	Noun		construction materials; being well
+건조	Noun	乾燥	being dry; being dehydrated
+건조기	Noun		dry season; drier
+건조되다	Verb		be built; be dried
+건조하다	Verb		to build; to dry
+걷다	Verb		to walk
+걷히다	Verb		to lift; be put away; be collected
+걸걸하다	Adjective		husky; open
+걸리다	Verb		to hang
+걸어오다	Verb		to walk; to come on foot
+검사	Noun	檢査	examination; inspection
+검안	Noun		post-mortem examination; eye examination
+검안하다	Verb		to examine a corpse; to examine one's eyes
+검정	Noun		black
+결의	Noun		resolution
+결의하다	Verb		to resolve; to take an oath of brotherhood
+결정	Noun	決定	decision
+경각	Noun		instant; vigilance
+경감	Noun		alleviation; senior inspector
+경계	Noun	境界	boundary; border
+경기	Noun	競技	game; match
+경도	Noun		longitude; devoting oneself
+경로	Noun	經路	course; route
+경보	Noun	警報	alarm; warning
+경비	Noun	經費	expense; expenditure; cost
+경비선	Noun		look-out ship; security cordon
+경사	Noun	傾斜	inclination; slant; slope
+경위	Noun	經緯	details; exact account
+경유	Noun	經由	going via; stopover
+경제권	Noun	經濟圈	economic bloc
+경주	Noun	競走	race
+경황	Noun		composure; state of things
+계	Noun	契	gye
+계기	Noun	契機	opportunity; chance
+고	Determiner	故	the late
+고가	Noun	高價	high price
+고갈	Noun	枯渴	being dried up
+고개	Noun		head
+고담	Noun		next; old tale
+고담하다	Adjective		refined and old-fashioned; simple and tasteful
+고대	Noun	古代	ancient times
+고도	Noun	高度	altitude; elevation
+고동	Noun		whistle; beat
+고려	Noun	考慮	consideration
+고르다	Verb		to choose; to select
+고름	Noun		pus; goreum
+고리	Noun		ring; loop
+고목	Noun		old tree; dead tree
+고무	Noun		rubber
+고문	Noun		ancient text; torture; advisor
+고물	Noun		gomul; old thing
+고사	Noun		examination; gosa; refusal
+고사하다	Verb		to set aside; to leave out; to let alone
+고성	Noun		old castle; loud voice
+고소	Noun	告訴	accusation; indictment
+고소하다	Verb		to accuse; to make a bitter smile
+고수	Noun	固守	adherence; defending; keeping
+고시	Noun		notification; state examination
+고용인	Noun		employer; employee
+고용자	Noun		employer; employee
+고인	Noun	故人	dead person; the deceased
+고장	Noun	故障	defect; something wrong
+고전	Noun	古典	convenience; customary
+고정하다	Verb		to calm down; to fix
+고조	Noun	高調	raising one's voice; being high-pitched; being high-toned
+고지	Noun		notice; goal
+고해	Noun		confession; this world
+곡	Noun	曲	music; musical piece
+곡류	Noun		winding stream; grain
+곡절	Noun		complications; tune
+골	Noun		goal
+곱다	Adjective		beautiful
+공	Noun		ball
+공고	Noun	公告	notice; public announcement; notification
+공기	Noun		air; bowl
+공단	Noun		industrial complex; public corporation
+공론	Noun		public debate; impractical argument
+공리	Noun		common good; universal truth; honor and benefit
+공명심	Noun		being fair; ambition
+공모	Noun	公募	recruit
+공모하다	Verb		to recruit; to conspire
+공방	Noun	攻防	battle
+공복	Noun		public servant; empty stomach
+공비	Noun		public expense; communist guerrilla
+공사	Noun	工事	construction
+공석	Noun		official meeting; empty seat
+공소	Noun		prosecution; appeal to a higher court
+공소하다	Verb		to prosecute; to appeal to a higher court
+공수	Noun		attacking and defending; airlift
+공습	Noun		surprise attack; air raid
+공습하다	Verb		to make a sudden attack; to make an air raid
+공약	Noun	公約	pledge
+공약하다	Verb		to pledge; to make a hollow promise
+공언	Noun		open declaration; empty words
+공언하다	Verb		to declare; to deliver empty words
+공용	Noun		public use
+공원	Noun	公園	park
+공유	Noun	共有	sharing
+공익	Noun	公益	public interest; common good
+공인	Noun		public figure; authorization; public approval
+공인되다	Verb		be authorized; be recognized publicly
+공인하다	Verb		to authorize; to recognize publicly
+공작	Noun		crafts; duke; peacock
+공적	Noun	公的	public; official
+공전	Noun		rotation; being unprecedented; idling
+공전하다	Verb		to revolve; to run idle
+공정	Noun	公正	fairness
+공제	Noun		being co-operative; deduction
+공중	Noun		public; air
+공지	Noun	公知	notice
+공채	Noun		open recruitment; government bond
+공포	Noun	恐怖	fear
+공학	Noun	工學	engineering
+공해	Noun	公害	pollution; contamination
+과	Noun	課	department; section
+과거	Noun	過去	past
+과도	Noun		fruit knife; excess; transition
+과소	Noun		being excessively small; being too little
+과실	Noun		fruit; fault
+과장	Noun		exaggeration; head
+과정	Noun	過程	process
+관	Noun	棺	coffin
+관계	Noun	關係	relationship
+관례	Noun	慣例	custom
+관리	Noun	管理	management
+관복	Noun		gwanbok; luck in officialdom
+관사	Noun		official residence; article
+관용	Noun	寬容	tolerance; generosity
+관제	Noun		administrative law; control
+광	Noun		storage; shine
+괴다	Verb		to gather; to prop up
+괴수	Noun		monster; ringleader
+교감	Noun	交感	unspoken connection
+교구	Noun		teaching aid; parish
+교대	Noun	交代	rotation; shift
+교도	Noun		believer; correctional discipline
+교목	Noun		chaplain; forest tree
+교사	Noun	敎師	teacher
+교시	Noun	校時	period; class
+교외	Noun	郊外	suburb; outskirts
+교우	Noun		friend; school friend; brethren
+교정	Noun	矯正	correction
+교정되다	Verb		be proofread; be corrected
+교정하다	Verb		to proofread; to correct
+교지	Noun		school magazine; gyoji
+교차	Noun		crossing; gap between the highest and lowest
+교훈	Noun	敎訓	lesson
+구	Determiner	九	nine
+구간	Noun	區間	section
+구관	Noun		former official; old building
+구도	Noun		truth-seeking; composition
+구두	Noun		shoes
+구르다	Verb		to roll
+구면	Noun		spherical surface; acquaintance
+구명	Noun		study; lifesaving
+구명되다	Verb		be studied; be saved from death
+구명하다	Verb		to look into; to save someone from death
+구미	Noun		appetite; U.S. and Europe
+구비	Noun	具備	being equipped
+구상	Noun	構想	plan
+구상화	Noun		reification; figurative painting
+구속	Noun	拘束	restriction; restraint
+구실	Noun		obligation; mission; role
+구심	Noun		being centripetal; center
+구애	Noun	拘礙	trouble; obstruction; hindrance
+구애하다	Verb		to court; to hinder
+구인	Noun	求人	recruiting; head hunting; help-wanted
+구제	Noun	救濟	help; relief; aid
+구제하다	Verb		to aid; to exterminate
+구조	Noun		rescue; constitution
+구하다	Verb		to look for; to save
+구형	Noun	舊型	old model; old style
+구호	Noun		slogan; relief
+국가	Noun	國家	state; nation; country
+국교	Noun		diplomatic relations; state religion
+국부	Noun		local; father of his country; national wealth
+국사	Noun		national history; national affairs
+국장	Noun	局長	director
+국정	Noun	國政	government administration; state affairs
+국화	Noun	菊花	chrysanthemum
+군내	Noun		stale smell; inside a district
+군민	Noun		soldiers and civilians; county resident
+군비	Noun		armaments; military spending
+군사	Noun	軍事	being military
+굴	Noun	窟	cave
+굽다	Verb		to bake; to roast; to grill
+궁	Noun	宮	palace
+귀천	Noun	貴賤	distinction of classes
+귀항	Noun		inward voyage; return to port
+귀항하다	Verb		be on inbound voyage; to sail back to port
+그렁그렁	Adverb		to the brim; wheezing
+그리	Adverb		that way; there
+그리다	Verb		to draw; to paint
+그슬리다	Verb		be singed; to singe
+그을리다	Verb		be sunburn; to sunburn
+극	Noun	極	extreme
+극단	Noun		extreme; theatrical company
+극소	Noun		extremely small; minimum
+극소화	Noun		minimization
+극소화되다	Verb		be minimized
+극소화하다	Verb		to minimize
+극한	Noun		limits; extreme cold
+근간	Noun	根幹	root and stem
+금	Noun		Friday; gold
+금실	Noun		gold thread; marital relationship
+금주	Noun		this week; abstention from drinking
+금줄	Noun		gold chain; geumjul
+급	Noun	級	rank; position
+급사	Noun		sudden death; errand runner
+급수	Noun		level; water supply
+급전	Noun		emergency money; sudden change
+긋다	Verb		to draw
+기	Noun		spirit; course; flag
+기간	Noun	其間	period; term
+기거하다	Verb		to live; to live off another person
+기공	Noun		technician; break ground
+기관	Noun	機關	engine
+기구	Noun	器具	utensil; tool; implement
+기능	Noun	機能	function; role
+기대다	Verb		to lean; to rest
+기도	Noun	祈禱	prayer
+기도하다	Verb		to attempt; to pray
+기미	Noun		sign
+기복	Noun		praying for good luck; # undulation
+기사	Noun		driver; article
+기상	Noun	氣象	weather
+기생	Noun		gisaeng; parasite
+기선	Noun		steamboat; preempting
+기수	Noun		flag bearer; nose cone; jockey
+기술	Noun	技術	technology
+기운	Noun		force; spirit; energy
+기원	Noun	紀元	origin; beginning
+기원하다	Verb		to originate; to pray
+기일	Noun	期日	appointed day
+기장	Noun		length; plane captain
+기지	Noun		station; wisdom
+기체	Noun	氣體	gas
+기층	Noun		atmospheric layer; foundation
+기타	Noun		guitar
+기품	Noun	氣品	elegance; gracefulness
+기행	Noun	紀行	traveler's account
+기호	Noun		mark; taste
+길	Noun		road; street; way
+길조	Noun		lucky sign; bird of good luck
+김	Noun		gim
+깃	Noun		git
+까다	Verb		to peel; to hull; to shell; to husk
+깍지	Noun		empty pod; clasping
+깜짝	Adverb		with a startle
+깜짝깜짝	Adverb		with repeated startles; with repeated blinks
+깜짝깜짝하다	Verb		be startled repeatedly; to blink
+깜짝하다	Verb		to blink
+깨다	Verb		to sober up
+꺼지다	Verb		to go out; be extinguished
+꼬박	Adverb		whole; full
+꼬빡	Adverb		whole; with a quick bow of one's head
+꼬이다	Verb		to go wrong; to get messed up
+꼭	Adverb		without fail; at any cost; certainly
+꼭꼭	Adverb		firmly; tightly
+꼴	Noun		shape; look; sight
+꽃술	Noun		tassel; stamen and pistil
+꾀다	Verb		be infested with; to allure
+꾸다	Verb		to dream
+꾸벅꾸벅	Adverb		with repeated nods
+꿇리다	Verb		be made to kneel down; to make somebody kneel down
+끼	Noun		meal
+끼다	Verb		to stick in; to fasten
+끼적거리다	Verb		to scribble; to pick at
+끼적끼적	Adverb		scribbly; in a manner of picking at something
+끼적끼적하다	Verb		to scribble; to pick at
+끼적대다	Verb		to scribble; to pick at
+끼적이다	Verb		to scribble; to pick at
+끼치다	Verb		to get goose bumps; to cause harm
+나락	Noun		rice plant; hell
+나불거리다	Verb		to flutter; to rattle
+나불나불	Adverb		waveringly; chatteringly
+나불나불하다	Verb		to flutter; to rattle
+나불대다	Verb		to flutter; to rattle
+나비	Noun		butterfly
+나잇살	Noun		mature age; fat from old age
+낙관	Noun	樂觀	optimism
+난	Noun	欄	space; section
+난국	Noun		crisis; difficult situation
+난색	Noun		warm color; reluctance
+난자	Noun		egg; stabbing wildly
+날	Noun		day; A bound noun meaning one day as a unit.
+날로	Adverb		day by day
+날리다	Verb		to fly
+남	Noun		others; another person
+내각	Noun		internal angle; Cabinet
+내막	Noun	內幕	inside knowledge
+내보이다	Verb		to take out and show
+내실	Noun	內實	internal stability
+내외	Noun	內外	inside and outside
+내장	Noun	內臟	internal organs
+내전	Noun		naejeon; civil war
+내정	Noun		deciding secretly; internal affairs; internal circumstances
+내항	Noun		coastwise service; inner harbor
+냉각기	Noun		cooling-off period; refrigerator
+냉대	Noun	冷帶	subpolar zone
+냉정하다	Adjective		cold; callous; indifferent
+냉정히	Adverb		coldly; calmly
+노력	Noun	努力	effort; endeavor; hard work
+노트	Noun		notebook
+노후	Noun	老後	one's old age
+녹	Noun		public servant's salary; rust
+녹음	Noun	錄音	recording; phonographing
+녹화	Noun	錄畫	video recording
+놀리다	Verb		to make fun of; to let someone play
+놈	Noun		fellow; man
+농	Noun		nong; closet
+누이다	Verb		to lay; to have someone evacuate bodily waste
+누적하다	Verb		to accumulate; to leave out
+눈	Noun		eye; snow
+눈길	Noun		glance
+눈빛	Noun		look in one's eyes
+눈살	Noun		wrinkles
+눈싸움	Noun		snowball fight
+눌리다	Verb		be pressed down
+뉘다	Verb		to lay; to make someone urinate
+느끼다	Verb		to feel
+늘이다	Verb		to lengthen
+다과	Noun		many or few; refreshments
+다리	Noun		leg; bridge
+다발	Noun		bundle; bunch
+다지다	Verb		to mince; to chop
+닥치다	Verb		to approach; to draw near; to strike; to come
+단기	Noun	短期	short period
+단내	Noun		sweet smell; burning smell
+단면적	Noun		cross sectional area; being partial
+단발	Noun		single shot; bobbed hair
+단상	Noun		platform; stray thought
+단서	Noun	端緖	clue; key; lead
+단수	Noun		level; singular; shut off the water flow
+단식	Noun		singles; fast
+단신	Noun		being alone; short stature; news brief
+단원	Noun		chapter; member
+단전	Noun		lower abdomen; blackout
+단지	Noun	團地	housing complex; industrial complex
+단편	Noun		short story; fraction
+달다	Verb		to hang; to request
+달달	Adverb		quiveringly; stirringly
+달랑	Adverb		feebly; only
+달리다	Verb		to run
+담	Noun		wall; next
+담기다	Verb		be dished up
+답사	Noun	踏査	field survey
+답사하다	Verb		to make a thank you speech; to investigate
+당	Noun	黨	political party
+당국	Noun	當國	country concerned
+당면	Noun	當面	facing a pending issue or problem
+대가	Noun	代價	price; payment
+대검	Noun		sword; Supreme Prosecutors' Office
+대계	Noun		series; grand plan
+대구	Noun	大邱	Daegu
+대군	Noun		royal prince; big army
+대금	Noun	代金	price; money; payment
+대기	Noun		atmosphere; waiting
+대담	Noun	對談	conversation; talk
+대대	Noun		battalion; successive generations
+대도	Noun		big-time thief; great principle
+대두	Noun	擡頭	emergence; rise; coming to the fore
+대로	Noun	大路	main street; main road
+대미	Noun		end; being associated the United States
+대부	Noun		billionaire; godfather; loan
+대비	Noun		comparison; being prepared
+대비하다	Verb		to contrast; to prepare
+대사	Noun		ambassador; line
+대상	Noun	對象	target; subject
+대수	Noun		big deal; number
+대역	Noun		high treason; stand-in; translation
+대오	Noun		deep awakening; line
+대의	Noun		rough meaning; great cause
+대인	Noun	對人	being face-to-face
+대작	Noun		masterpiece; drinking together
+대장	Noun		head; large intestine
+대적	Noun		big-time thief; confrontation
+대전	Noun	大田	Daejeon
+대접	Noun	待接	reception; treatment
+대중	Noun	大衆	crowd; party
+대지	Noun		earth; site
+대치	Noun		replacement; confrontation
+대치되다	Verb		be replaced; to confront
+대치하다	Verb		to confront; to replace
+대패	Noun		plane; crushing defeat
+대포	Noun		alcoholic drink in a large bowl; cannon
+대형	Noun	大型	large size; being large
+더부룩하다	Adjective		feel bloated
+덜렁	Adverb		danglingly; only
+덜컥	Adverb		with a thud; with a thump
+덜컥거리다	Verb		be shocked; to rattle
+덜컥대다	Verb		be shocked; to rattle
+덜컹	Adverb		with a thud; with a bump
+덜컹거리다	Verb		be shocked; to rattle
+덜컹대다	Verb		be shocked; to rattle
+도도하다	Adjective		haughty; profluent
+도도히	Adverb		haughtily; without restriction
+도래	Noun	到來	advent
+도래하다	Verb		to come
+도르르	Adverb		into a roll; rolling
+도매	Noun	都賣	wholesale
+도미	Noun		sea bream; going to America
+도색	Noun		obscenity; painting
+도서	Noun	圖書	book
+도장	Noun	圖章	seal; stamp
+도정	Noun		provincial government; distance
+도착	Noun	到着	arrival
+도청	Noun		tap; provincial government
+독	Noun	毒	poison
+독자	Noun	讀者	reader
+독주	Noun		hard liquor; running alone; solo
+독주하다	Verb		to run alone; to play solo
+돈	Noun		money
+돌	Noun		stone
+돌리다	Verb		to turn; to spin
+동	Noun		east; dong
+동경	Noun	憧憬	longing
+동기	Noun		same period; motive
+동동	Adverb		stompingly
+동문	Noun	同門	alumni
+동방	Noun		east; eastern nation
+동사	Noun	動詞	verb
+동산	Noun		hillock; movable assets
+동상	Noun	銅像	bronze statue
+동서	Noun		sister-in-law; east and west
+동성	Noun	同性	same sex
+동시	Noun	同時	simultaneousness; concurrence
+동안	Noun		while
+동요	Noun	童謠	children's song
+동의	Noun	同意	synonymy; synonymity
+동인	Noun		club; motive
+동정	Noun	同情	sympathy; compassion
+동지	Noun	同志	comrade
+동체	Noun		one body; main body
+동태	Noun		frozen pollack; movement
+동학	Noun		going to the same school; Donghak
+동향	Noun		eastward; trend
+동화	Noun	童話	children's story
+두르르	Adverb		into a roll; with a rumble
+두상	Noun		head; bust
+둘러치다	Verb		to throw hard; to enclose
+둘리다	Verb		be deceived; be enclosed
+둥둥	Adverb		slowly; aimlessly
+뒤지다	Verb		to fall behind; to go through
+듣다	Verb		to hear
+들	Noun		field; plain
+들다	Verb		to come in; to hold
+들리다	Verb		be heard; be audible
+들이대다	Verb		to thrust before; to put close to
+들이마시다	Verb		to suck in
+들이치다	Verb		to rain in; to attack
+등	Noun		back
+등골	Noun		spine; backbone
+등판	Noun		back; going up to the mound
+따르다	Verb		to follow; to pour
+딱	Adverb		broad
+딱딱	Adverb		with snaps; one after another; broad
+딱딱거리다	Verb		to snap at; to snap
+딱딱대다	Verb		to snap at; to snap
+딱지	Noun		scab; stamp
+딱히	Adverb		exactly
+딸랑	Adverb		jingle-jangle; only
+딸리다	Verb		be tied to; be attached to
+땀	Noun		sweat
+때	Noun		time
+땜	Noun		patching; because
+떠들다	Verb		to clamor; to make a noise
+떨다	Verb		to shake; to tremble
+떨리다	Verb		to tremble
+떨치다	Verb		to become well known; to shake off
+떼	Noun		group; aggregation
+또르르	Adverb		into a roll; rolling
+또박또박	Adverb		neatly; with clear footsteps
+똑	Adverb		certainly; surely; exactly
+뚜르르	Adverb		rolling up; rolling
+뚝	Adverb		all of a sudden; abruptly
+뚝딱뚝딱	Adverb		pounding; easily
+뚝딱뚝딱하다	Verb		to pound; to handle well
+뚝뚝	Adverb		in drops; drip
+뛰다	Verb		to run; to race; to dash
+뜨다	Verb		to open
+뜯기다	Verb		to have money taken; be bitten
+띄다	Verb		be seen
+띄우다	Verb		to fly; to let fly; to launch
+띠	Noun		belt; tti
+량	Noun	量	amount
+레이스	Noun		lace; race
+링크	Noun		link; rink
+마당	Noun		garden; yard
+마루	Noun		maru
+마르다	Verb		to dry up
+마수	Noun		handsel; evil hand
+막	Adverb		just; violently
+막막하다	Adjective		vast
+만	Determiner	萬	ten thousand
+만년	Noun		old age; ages
+만만하다	Adjective		easy
+만만히	Adverb		easily; generously
+만방	Noun		everywhere; every country
+만산	Noun		having an overdue baby; whole mountain
+만세	Noun	萬歲	hurray
+만수	Noun		longevity; being filled with water
+만행	Noun		luck; atrocity
+말다	Verb		to stop; to choose not to
+말리다	Verb		to stop; to dry
+말미	Noun		time off; end
+망	Noun	網	mesh; net; web
+망극하다	Adjective		inscrutable; immeasurable
+망종	Noun		time of death; mangjong
+맞다	Verb		be correct
+맞히다	Verb		be correct; to give the correct answer
+맡다	Verb		to undertake; to smell
+매	Noun		whip; rod
+매다	Verb		to tie; to bind; to lace
+매도	Noun		condemnation; sale
+매도하다	Verb		to condemn; to sell
+매수	Noun		number of pieces (sheets); purchase
+매장	Noun	賣場	store
+매장되다	Verb		be buried; be buried underground
+매장하다	Verb		to bury; to bury underground
+매진	Noun	賣盡	sold out
+매진하다	Verb		to sell out; to strive
+매표	Noun		ticketing
+맹맹하다	Adjective		bland; feeling stuffed-up
+맹아	Noun		blind child; bud
+먹다	Verb		to eat; to have; to consume; to take
+메다	Verb		to shoulder; to carry on one's shoulder
+면	Noun	面	side; face
+면상	Noun		face
+면하다	Verb		to avoid; to evade; be exempt from
+명문	Noun	名門	good family; noble family; prestigious family
+명문가	Noun		fine writer; good family
+명부	Noun		name list; afterworld
+명사	Noun	名詞	noun
+명수	Noun		master; headcount
+명의	Noun		name; noted doctor
+명장	Noun		artisan; great commander
+명찰	Noun		name tag; famous temple
+명하다	Verb		to name; to order
+모	Noun		rice seedling; mo; corner
+모금	Noun	募金	fund-raising
+모사	Noun		imitation; scheme
+모양	Noun	模樣	shape
+모의	Noun		mock; plot
+모의하다	Verb		to mock; to plot
+모자	Noun	帽子	hat
+모종	Noun		seedling; some kind
+목	Noun		neck
+목초	Noun		trees and plants; pasture
+몽땅	Adverb		all
+몽매	Noun		dreaming while asleep; ignorance
+무	Noun		radish
+무고하다	Adjective		trouble-free; innocent
+무고히	Adverb		without a trouble; innocently
+무관	Noun		military officer; being uncrowned
+무단	Noun		being forcible; not being approved
+무력	Noun	武力	military force
+무료	Noun	無料	free; no charge; complimentary
+무르다	Verb		to become soft; to return
+무리수	Noun		irrational act; irrational number
+무명	Noun		cotton; being unknown
+무사	Noun		warrior; being safe
+무상	Noun	無償	being free of charge
+무용	Noun	舞踊	dance
+무적	Noun		invincibility; being unregistered
+무전	Noun		radio; pennilessness
+무지하다	Adjective		tremendous; ignorant
+묵다	Verb		to stay; to lodge
+문	Noun	門	door
+문구	Noun	文句	words; phrase
+문단	Noun		paragraph; literary circle
+문신	Noun		munsin; tattoo
+문안	Noun	問安	greeting with regards
+문어	Noun	文語	written language
+문장	Noun	文章	good writer
+문호	Noun		great writer; door
+묻다	Verb		to ask; to inquire; to interrogate
+묻히다	Verb		be covered; to stain
+물	Noun		water
+물가	Noun		riverside; prices
+물갈이하다	Verb		to have a case of traveler's diarrhea; to change water
+물다	Verb		to hold with one's lips or teeth
+물때	Noun		time for tide; fur
+물리다	Verb		be bitten
+물색	Noun		waterish blue; color
+뭉개다	Verb		to loiter; to crush
+미	Noun	美	beauty
+미간	Noun		being unpublished; middle of the forehead
+미련	Noun	未練	lingering attachment
+미명	Noun		being before dawn; good name
+미문	Noun		being unprecedented; elegant prose
+미색	Noun		straw yellow; beauty
+미소하다	Adjective		very little; few
+미스	Noun		mistake; Miss
+미식	Noun		American style; delicious food
+미역	Noun		brown seaweed
+미음	Noun		mieum
+미제	Noun		being unresolved; being American-made; conundrum
+미치다	Verb		to go mad; to reach
+미풍	Noun		good custom; breeze
+미행	Noun		trailing; good conduct
+미화	Noun		beautification; American currency
+민정	Noun		civilian governance; life of the people
+민화	Noun		folk painting; folktale
+밀리다	Verb		be left undone; be pushed
+바람	Noun		wind
+바래다	Verb		to fade; to lose color
+바르다	Verb		to apply; to spread
+박명	Noun		lack of luck; twilight
+반	Noun		half; group
+반기	Noun		revolt; half-mast flag; rice bowl
+반달	Noun		half moon
+반려	Noun		companion; returning
+반면	Noun	反面	opposite; contrast; other side
+반백	Noun		fifty years old; gray hair
+반일	Noun		being anti-Japan; half day
+반절	Noun		women's simplified bow; cutting in half
+반점	Noun		small amount; spot
+반주	Noun	伴奏	instrumental accompaniment
+반짝	Adverb		in a flash; easily
+반하다	Verb		be attracted; be enchanted
+받다	Verb		to receive; to get
+발	Noun		foot
+발기	Noun		erection; initiation
+발기되다	Verb		to erect; be initiated
+발기하다	Verb		to erect; to initiate
+발발	Adverb		shakingly; crawlingly; restlessly
+발병	Noun	發病	occurrence of disease
+발상	Noun	發想	idea; thinking
+발상하다	Verb		to begin; to conceive an idea
+발원	Noun		source; offering a prayer
+발원하다	Verb		to rise; to offer a prayer
+발전	Noun	發展	development; advancement
+발전기	Noun		developing period; electric generator
+발진	Noun		rash; takeoff
+발진하다	Verb		to rash; to take off
+발포	Noun		promulgation; firing
+발포하다	Verb		to proclaim; to fire
+발화	Noun		ignition; uttering
+발화되다	Verb		be ignited; be uttered
+발화하다	Verb		to ignite; to utter
+발효	Noun		coming into effect; fermentation
+발효되다	Verb		to come into effect; be fermented
+발효시키다	Verb		to bring into force; to ferment
+발효하다	Verb		to come into effect; to ferment
+밤	Noun		night; evening
+방	Noun	房	room
+방긋	Adverb		with a smile
+방긋이	Adverb		with a smile
+방면	Noun	方面	direction; side
+방문	Noun		door; visit
+방울	Noun		drop
+방위	Noun		bearing; defense
+방한	Noun		protection against cold; visit to Korea
+방화	Noun		fire prevention; arson
+배	Noun		abdomen; boat; pear
+배기다	Verb		be hard on; to endure
+배다	Verb		to permeate; to soak into
+배상	Noun	賠償	compensation; reparation
+배수	Noun		having water in the back; water distribution; double
+배출	Noun		emission; production of talents
+배출되다	Verb		be emitted; be produced
+배출하다	Verb		to emit; to produce
+배치	Noun	排置	arrangement; placement
+배치되다	Verb		to run counter to; be arranged
+배치하다	Verb		to run counter to; to arrange
+백로	Noun		baengno; white heron
+백미	Noun	白眉	best; finest
+백수	Noun	白手	bare hands; empty hands
+밴드	Noun		band
+번쩍	Adverb		easily; without effort
+벌벌	Adverb		tremblingly; with crawling movement
+벌어지다	Verb		to widen; be held
+범례	Noun		introductory remarks; model example
+범인	Noun	犯人	criminal; offender
+법	Noun	法	law; act
+법정	Noun		court; court of law; tribunal
+벙긋	Adverb		with a smile; silently
+벙긋거리다	Verb		to smile; to open and close one's mouth
+벙긋대다	Verb		to smile; to open and close one's mouth
+벙긋벙긋	Adverb		with a smile; silently
+벙긋벙긋하다	Verb		to smile
+벙긋하다	Verb		to smile
+베다	Verb		to rest one's head on; to cut
+베이스	Noun		base; bass
+벽지	Noun	壁紙	wallpaper
+변	Noun	邊	side
+변경	Noun	變更	change; alteration
+변사	Noun		silent-film narrator; accidental death
+별거	Noun		something; legal separation
+별표	Noun		star; attached table
+병	Noun		disease; bottle
+병력	Noun		strength of an army; medical history
+병마	Noun		soldier and war horse; devil-like disease
+병사	Noun		soldier; military affairs; death from disease
+병서	Noun		book on military strategy and tactics; byeongseo
+보고	Noun	報告	report
+보급	Noun	普及	diffusion; distribution; popularization
+보급되다	Verb		be diffused; be supplied
+보급하다	Verb		to diffuse; to supply
+보도	Noun	報道	news; report; reporting
+보상	Noun	報償	compensation
+보상금	Noun	報償金	compensation
+보상되다	Verb		be compensated
+보상하다	Verb		to compensate
+보석	Noun	寶石	jewel
+보수	Noun	報酬	reward; repay
+보슬보슬	Adverb		in a crumbly state; drizzly
+보신	Noun		self-protection; invigoration of body
+보이다	Verb		be viewed; to show
+보조	Noun	補助	help; subsidy
+보좌	Noun		assistance; throne
+복권	Noun	福券	lottery ticket
+복리	Noun	福利	welfare
+복수	Noun	復讐	revenge
+복식	Noun		dress; doubles
+본관	Noun		ancestral hometown; main building
+본말	Noun		original word; what really happened
+볼	Noun		cheek
+볼트	Noun		bolt; A bound noun that serves as a unit of voltage.
+봉	Noun		bong; phoenix
+봉사	Noun	奉仕	service; serving
+봉하다	Verb		to seal; to invest someone with a fief
+봉합	Noun		sealing; suturing
+봉합하다	Verb		to seal; to suture
+뵈다	Verb		to meet; to see
+부고	Noun	訃告	obituary; notice of death
+부녀	Noun		father and daughter; woman
+부대	Noun	部隊	military camp
+부도	Noun	不渡	bankruptcy
+부득부득	Adverb		obstinately; with a grinding sound
+부들부들	Adverb		tremblingly; softly
+부리다	Verb		to do; to perform
+부산	Noun	釜山	Busan
+부상	Noun	負傷	injury
+부상하다	Verb		be injured; to float
+부수	Noun		being additional; circulation
+부식	Noun		side dish; decomposition
+부여	Noun	附與	granting
+부역	Noun		complicity in treason; compulsory labor
+부유	Noun		floating; being wealthy
+부인	Noun	夫人	wife
+부자	Noun	富者	the rich; the wealthy
+부정	Noun		unlawfulness; negation
+부정하다	Adjective		illegal; indefinite; unfaithful
+부족	Noun	不足	shortage; lack
+부채	Noun		fan
+부처	Noun		Buddha
+부치다	Verb		to send
+부침	Noun		buchim; rising and sinking
+부하	Noun	部下	subordinate
+부합	Noun		adhesion; coincidence
+부합되다	Verb		be adhered; to coincide
+부합하다	Verb		to adhere; to coincide
+부호	Noun		sign; rich person
+북	Noun	北	north
+분단	Noun	分斷	partition; division
+분수	Noun		judgment; fountain
+분연히	Adverb		indignantly; resolutely
+분자	Noun		molecule; numerator
+분화	Noun		division; eruption
+불	Noun		fire
+불경	Noun	佛經	Buddhist scriptures
+불리다	Verb		to soak; to sodden
+불매	Noun		not buying; not selling
+불매하다	Verb		to boycott; to not sell
+불법	Noun	不法	illegality; unlawfulness
+불순	Noun		impurity; impoliteness
+불순하다	Adjective		impure; impolite
+붓다	Verb		to swell; to pour
+비	Noun		rain
+비기다	Verb		to tie
+비명	Noun	悲鳴	scream; shriek
+비방	Noun	誹謗	slander; libel
+비죽비죽	Adverb		protrudingly; poutingly
+비행	Noun	飛行	flight; flying
+빌다	Verb		to pray; to wish
+빙글빙글	Adverb		with a smile; in a circle
+빠끔	Adverb		deeply; with puffs
+빠지다	Verb		to sink down into; be thrown into
+빨다	Verb		to wash; to clean
+빨리다	Verb		be sucked; be washed; to suckle
+빼다	Verb		to take out; to draw; to pull out
+빽	Adverb		with a shriek; closely
+뻑뻑	Adverb		scrapingly; with puffs
+뻘뻘	Adverb		profusely; drippingly
+뼘	Noun		span; hand span
+뿔	Noun		horn
+삐죽	Adverb		protrudingly; with a pout
+삐죽삐죽	Adverb		jaggedly; with a pout
+삐쭉	Adverb		protrudingly; with a pout
+삐쭉삐쭉	Adverb		jaggedly; with a pout
+사	Noun		death; being private
+사각	Noun		quadrangle; blind spot
+사경	Noun		the fourth watch of the night; being on the brink of death
+사고	Noun	事故	accident
+사과	Noun		apple
+사교	Noun	社交	socializing; social life; being social
+사기	Noun	詐欺	swindling; fraud; deception; cheating
+사내	Noun		man
+사단	Noun		corporation; division
+사랑	Noun		love
+사례	Noun	事例	example; case; precedent
+사료	Noun		historical materials; consideration; feed
+사리	Noun	事理	reason; logic; sense; coherence
+사마귀	Noun		mantis; wart
+사면	Noun		all sides; pardon
+사범	Noun		offense; master
+사상	Noun	史上	being in history
+사색	Noun	思索	contemplation; thinking; meditation
+사선	Noun		death throe; oblique line
+사설	Noun	社說	editorial; column
+사양	Noun	辭讓	refusal; declining
+사원	Noun		temple; employee
+사유	Noun	事由	cause; reason
+사의	Noun		gratitude; intention to resign
+사인	Noun		signature
+사자	Noun	獅子	lion
+사적	Noun	私的	being personal; being private; being in person
+사전	Noun	辭典	dictionary
+사절	Noun		delegate; refusal
+사정	Noun	事情	situation; circumstances
+사제	Noun		being privately made; teacher and student
+사족	Noun		four legs; unnecessary addition
+사주	Noun		saju; incitement; owner of a company
+사지	Noun	四肢	limbs
+사직	Noun		political realm; resignation
+사찰	Noun		Buddhist temple; inspection
+사태	Noun	事態	situation; state
+사표	Noun	辭表	resignation; letter of resignation
+사회	Noun	社會	society
+산	Noun	山	mountain
+산소	Noun		grave; oxygen
+산재	Noun		industrial hazards; being scattered
+산적	Noun		bandit; being piled; sanjeok
+산전	Noun		field on a mountain; being before childbirth
+산정	Noun		mountaintop; calculation
+산출	Noun		production; calculation
+산출되다	Verb		be produced; be calculated
+산출하다	Verb		to produce; to calculate
+산하	Noun	傘下	being under; being under control; being affiliated
+산화하다	Verb		to die for something or someone; to oxidize
+살	Noun		flesh; years old
+살살	Adverb		gently; stealthily; a little
+삼대	Noun		big three; three generations
+삼삼하다	Adjective		vivid; slightly but deliciously salted
+상	Noun	賞	prize; reward
+상가	Noun	商家	shopping complex; shopping mall
+상고	Noun		appeal to a higher court; commercial high school
+상관	Noun	相關	correlation
+상권	Noun		first volume; trading area; commercial rights
+상기하다	Verb		to write above; to remember
+상례	Noun		common practice; funeral rites
+상보	Noun		tablecloth; being complementary
+상사	Noun	上司	superior; boss
+상석	Noun		upper seat; stone table of a tomb
+상소	Noun		sangso; appeal
+상소하다	Verb		to submit a written opinion; to appeal to a higher court
+상의	Noun		discussion
+상장	Noun	賞狀	certificate
+상정	Noun		introduction; human nature
+상존하다	Verb		to remain; be ever-present
+상주	Noun	常住	residing
+상처	Noun	傷處	wound; scar; injury
+상품	Noun	商品	product; goods
+상해	Noun		Shanghai; injury
+상호	Noun	相互	being mutual
+새	Noun		bird
+새끼	Noun		cub
+새다	Verb		to leak; to dawn
+새집	Noun		new house
+샘	Noun		spring
+생식	Noun		eating raw; reproduction
+생태	Noun	生態	ecology
+서	Noun	西	west
+서리	Noun		stealing for fun; frost; deputy
+서문	Noun		west gate; preface
+서방	Noun		west; husband
+서법	Noun		calligraphy; mood
+서설	Noun		introduction; wordy remark
+서식	Noun		form; inhabitation
+서양화	Noun		westernization; Western painting
+석상	Noun		stone statue; official meeting
+선	Noun	線	line
+선도	Noun		leading; proper guidance; freshness
+선도하다	Verb		to lead; to guide properly
+선발	Noun	選拔	selection; picking
+선비	Noun		seonbi
+선사	Noun		prehistory; Buddhist monk
+선상	Noun		being on the deck; being on the line
+선수	Noun	選手	athlete; player; representative player
+선양	Noun		exaltation; incitement
+선양하다	Verb		to promote; to incite
+선인	Noun		predecessor; good man
+선임	Noun		seniority; appointing
+선전	Noun	宣傳	advertisement
+선전하다	Verb		to advertise; to fight well
+선정	Noun	選定	selection; choice
+선하다	Adjective		vivid; nice
+선행	Noun		going ahead; virtue
+설	Noun		Seol
+설치다	Verb		to toss and turn
+섬	Noun		island
+성	Noun	姓	surname; family name
+성명	Noun	姓名	full name
+성벽	Noun		habit; rampart
+성원	Noun		member; support
+성인	Noun	成人	adult; grown-up
+성적	Noun	成績	record; results
+성전	Noun		church; holy war
+성하다	Adjective		intact
+성화	Noun	成火	impatience; irritation
+세간	Noun		household goods; world
+세다	Verb		to count
+세대	Noun		generation; household
+세수	Noun	洗手	washing up
+세제	Noun	洗劑	detergent; cleanser
+소	Noun		cow
+소고	Noun		view; small drum
+소관	Noun		jurisdiction; concern
+소녀	Noun	少女	girl
+소매	Noun		sleeve
+소명	Noun		calling; vindication
+소설	Noun	小說	novel
+소소하다	Adjective		trivial; small
+소수	Noun	少數	minority
+소스	Noun		sauce
+소식	Noun	消息	news
+소요	Noun	所要	requirement
+소요하다	Verb		to require; to create a disturbance
+소인	Noun	小人	child; kid
+소장	Noun		small intestine; possession
+소재	Noun	素材	material
+소지	Noun	所持	possession
+소청	Noun		request
+소화기	Noun		digestive system; fire extinguisher
+속보	Noun	速報	breaking news; newsflash
+속성	Noun	屬性	attributes; properties
+속편	Noun		sequel
+속행	Noun		prompt action; continuation
+속행하다	Verb		to take a prompt action; to continue
+손	Noun		hand
+솔	Noun		brush
+송장	Noun		corpse; invoice
+수	Noun	數	number; figure
+수구	Noun		water polo; conservatism
+수납	Noun		receipt; storage
+수납하다	Verb		to receive; to store something up
+수단	Noun	手段	means; method
+수도	Noun		water supply; capital
+수동	Noun	手動	being manual
+수련	Noun		training; water lily
+수령	Noun		suryeong; receipt; leader
+수리	Noun	修理	repair; fixing
+수리되다	Verb		be accepted; be fixed
+수리하다	Verb		to accept; to fix
+수면	Noun	睡眠	sleep
+수발	Noun		caring for a person
+수분	Noun	水分	water; moisture
+수사	Noun	搜査	investigation
+수상	Noun	首相	prime minister
+수석	Noun	首席	chief; head
+수선	Noun	修繕	mending; repair
+수성	Noun		being aqueous; Mercury
+수소	Noun		bull; hydrogen
+수수	Noun		sorghum; receipt
+수술	Noun	手術	surgery; operation
+수습하다	Verb		to collect; to undergo a probationary period
+수식	Noun		decoration; formula
+수심	Noun		water level; anxiety
+수액	Noun		sap; medical fluid
+수업	Noun	授業	class; lesson; course
+수업하다	Verb		to take courses; to teach
+수용	Noun	受容	acceptance
+수용되다	Verb		be expropriated; be accommodated; be accepted
+수용하다	Verb		to expropriate; to accommodate; to accept
+수위	Noun		water level; security guard; first place
+수의	Noun		prison uniform; shroud
+수입	Noun		earning; import
+수입액	Noun		revenue; import costs
+수작	Noun		masterpiece; exchanging words
+수장	Noun		water burial; head
+수재	Noun		flood damage; genius
+수정	Noun	修正	modification; amendment
+수정되다	Verb		be fertilized; be modified
+수정하다	Verb		to fertilize; to modify; to correct
+수종	Noun		several types; species of trees
+수중	Noun	水中	being underwater
+수집	Noun	蒐集	collection
+수집되다	Verb		be collected
+수집하다	Verb		to collect
+수치	Noun		shame; numerical value
+수포	Noun		bubble; blister
+수학	Noun	數學	mathematics
+수학하다	Verb		to study
+수행	Noun	遂行	fulfillment; execution
+수호	Noun		protection; amity
+수호하다	Verb		to protect; to have friendly relations
+숙원	Noun		grudge; long-cherished wish
+숙주	Noun		green bean sprouts; host
+순순하다	Adjective		obedient; mild
+순순히	Adverb		obediently; mildly
+순종	Noun		thoroughbred; obedience
+순화	Noun		purification
+순화되다	Verb		be purified
+순화하다	Verb		to purify
+술	Noun		alcohol; liquor
+술독	Noun		wine jar; blotchy face from drinking
+술병	Noun		liquor bottle
+쉬	Interjection		shh; shush
+쉬다	Verb		to rest; to breathe
+스트라이크	Noun		strike
+습득하다	Verb		to find; to acquire
+승	Noun		victory; win
+승무	Noun		working as a crew member; seungmu
+승복	Noun		acceptance; Buddhist monk's robe
+시가	Noun		street of city; market price; one's husband's home
+시각	Noun		time; viewpoint
+시간	Noun		time; A bound noun indicating one of the 24 hours in a day.
+시계	Noun	時計	clock
+시공	Noun		construction; time and space
+시구	Noun		first pitch of a baseball game; phrase in a poem
+시기	Noun	時期	time; period
+시내	Noun	市內	downtown
+시론	Noun		criticism on current issues; essay on a poem
+시비	Noun	是非	right and wrong
+시사	Noun	時事	current events; current affairs
+시상	Noun	施賞	award
+시위	Noun	示威	demonstration; protest
+시인	Noun	詩人	poet
+시작	Noun	始作	start; beginning
+시장	Noun	市場	market
+시점	Noun	時點	point in time
+시정	Noun	是正	rectification; correction
+시조	Noun		progenitor; sijo
+시중	Noun	市中	market
+시집	Noun		husband's home; poetic works
+시청	Noun	市廳	city hall
+시침	Noun		feigned innocence; hour hand
+시행	Noun	施行	carrying out
+시험관	Noun		grader; test tube
+식	Noun		ceremony; A bound noun meaning a certain method or format.
+식전	Noun		prior to a ceremony; being before meals
+신	Noun		shoes; footwear
+신기하다	Adjective		amazing; marvelous; mysterious
+신문	Noun	新聞	newspaper; paper
+신병	Noun		suspect; new recruit
+신부	Noun	新婦	bride
+신세	Noun		circumstances; condition
+신약	Noun	新藥	new drug
+신임	Noun		confidence; being newly appointed
+신임하다	Verb		to entrust; be newly appointed
+신장	Noun		expansion; kidney
+신축	Noun		expansion and contraction; new construction
+신흥	Noun		newly rising; rising pleasure
+실	Noun		thread
+실기	Noun		missing of a chance; practical skill
+실례	Noun	失禮	rudeness; impoliteness
+실리다	Verb		be loaded; be laded
+실명	Noun	實名	real name
+실비	Noun		drizzle; actual expense
+실상	Noun		actual conditions; actual condition
+실업	Noun	失業	unemployment; loss of a job
+실연	Noun		broken heart; demonstration
+실정	Noun	實情	real condition; real situation
+실패	Noun	失敗	failure
+실효	Noun		losing effect; effectiveness
+심사	Noun	審査	examination; evaluation; screening
+심상	Noun		state of one's mind; mental image
+심심하다	Adjective		bored
+심지	Noun		wick; determination
+싸다	Verb		to wrap
+싸지르다	Verb		to run around; to ssajireuda; to set fire to
+쌈	Noun		ssam; fight
+쏘이다	Verb		to expose oneself; to get stung
+쐬다	Verb		to expose oneself; to air oneself
+쑤시다	Verb		to ache
+쓰다	Verb		to write; to wear; to use
+쓰이다	Verb		be written; be used
+씨	Noun	氏	Mr.; Ms.; Mrs.
+씻기다	Verb		be washed; to wash
+아귀	Noun		junction; angler; hungry ghost
+악	Noun		anger; evil
+안	Noun		inside
+안기다	Verb		be in another person's arms; to put something in one's arms
+안면	Noun		sound sleep; face
+안심	Noun	安心	relief; peace of mind; assurance
+안위	Noun		safety and danger; comfort
+안장	Noun		burial; saddle
+안전	Noun	安全	safety
+안정	Noun	安定	stability; equilibrium
+안정시키다	Verb		to stabilize; to calm down
+안정하다	Verb		be stable; to calm down
+안주	Noun	按酒	snack eaten with drinks
+알아먹다	Verb		to catch; to distinguish
+암	Noun	癌	cancer; tumor
+암내	Noun		odor of a female animal in heat; smell of armpits
+애	Noun		child; kid
+애매하다	Adjective		vague; indefinite; ambiguous
+약	Noun	藥	medicine; medication; pill; drug
+약관	Noun		terms and conditions; age of twenty
+약수	Noun		aliquot; healing mineral water
+약식	Noun		informality; yaksik
+약자	Noun	弱者	the weak; the disadvantaged
+양	Noun		sheep; quantity
+양가	Noun	兩家	both houses; both families of the husband and wife
+양극	Noun		the positive and negative poles; anode
+양모	Noun		wool; adoptive mother
+양분	Noun		bisection; nourishment
+양산	Noun	陽傘	parasol
+양성	Noun	養成	training; education
+양수	Noun		amniotic fluid; water lifting; positive number
+양식	Noun	洋食	western food; western cuisine
+양자	Noun		both sides; adoptive son
+어미	Noun		mom; ending of a word
+어족	Noun		fish; language family
+어항	Noun		fish bowl; fishing port
+얽다	Verb		be pockmarked; to bind
+업히다	Verb		be carried on someone's back; to piggyback
+여	Noun	女	woman; female
+여권	Noun	旅券	passport
+여우	Noun		fox
+여장	Noun		wearing women's clothes; travel outfit
+여정	Noun	旅程	journey; itinerary
+역	Noun	驛	station; stop
+역서	Noun		almanac; translated book
+역설	Noun		emphasis; counterview
+역전	Noun		reversal; station plaza
+역학	Noun		mechanics; Science of Changes; epidemiology
+연	Noun	年	year
+연가	Noun		annual leave; love song
+연고	Noun	軟膏	ointment
+연구원	Noun		researcher; institute
+연금	Noun	年金	pension
+연기	Noun		delay; smoke; acting
+연기하다	Verb		to defer; to act
+연대	Noun		period; solidarity
+연두	Noun		start of the year; yellowish green
+연상	Noun		seniority; association
+연서	Noun		joint signature; love letter
+연습	Noun		practice
+연습장	Noun		practice field; exercise book
+연습하다	Verb		to practice
+연어	Noun		collocation; salmon
+연작	Noun		repeated cultivation; series by different writers
+연장	Noun	延長	extension; prolongation
+연줄	Noun		kite string; connection
+연패	Noun		successive defeats; successive victories
+열	Noun	熱	fever
+열강	Noun		world powers; passionate lecture
+열리다	Verb		to open; be unlocked; to unlock
+열부	Noun		virtuous man; virtuous woman
+열성	Noun		recessivity; zeal
+열풍	Noun	烈風	strong wind
+염소	Noun		goat
+영	Noun	零	zero
+영감	Noun		lord; mysterious feeling
+영문	Noun		reason; English text
+영상	Noun		picture; temperature above zero
+영세	Noun		being petty; Catholic baptism
+영시	Noun		English poem; midnight
+영전	Noun		promotion; being in front of the spirit of the deceased
+영지	Noun		fief; Reishi mushroom
+영화	Noun	映畫	film; movie
+예	Noun		old times; example; politeness
+예단	Noun		prejudgment; dowry
+예시	Noun	例示	exemplification
+예시되다	Verb		be exemplified; be foreshadowed
+예시하다	Verb		to exemplify; to foreshadow
+오기	Noun	傲氣	being obstinate; being headstrong; being unyielding
+오수	Noun		afternoon nap; wastewater
+옥	Noun		jade; prison
+옥고	Noun		esteemed manuscript; hardships of prison life
+옥사	Noun		dying in prison; prison
+올림	Noun		Sincerely yours; Yours very truly
+완만하다	Adjective		sluggish
+왕왕	Adverb		blaringly; sometimes
+왕자	Noun	王子	prince
+왜	Noun		wae; Japan
+외	Noun	外	oe
+외면	Noun	外面	outer surface
+외상	Noun		credit; external wound
+외적	Noun	外的	being external; being outside
+외침	Noun		crying out; foreign invasion
+외항	Noun		being outward bound; outer harbor
+외화	Noun	外貨	foreign currency
+요	Noun		mattress; sleeping mat
+요강	Noun		chamber pot; main point
+요리조리	Adverb		randomly; this way and that way
+요리하다	Verb		to do something this way; to cook
+요망	Noun		cunningness; wish
+요새	Noun		these days; nowadays; lately
+용	Noun	龍	dragon
+용기	Noun	勇氣	courage; guts
+우	Noun		u; the right; foolishness
+우수	Noun	優秀	excellence; superiority
+우수하다	Adjective		excellent
+우의	Noun		friendship; raincoat
+우편	Noun	郵便	mail
+운	Noun	運	fate; destiny
+운명	Noun	運命	fate; destiny
+울다	Verb		to cry
+울리다	Verb		to ring; to make cry
+원	Noun		won
+원고	Noun	原告	plaintiff; complainant
+원서	Noun	願書	application
+원수	Noun	怨讐	enemy; archenemy
+원시	Noun		being primal; being earlies
+원장	Noun	院長	director; president
+원전	Noun		original text; nuclear power plant
+원조	Noun	援助	assistance; support; aid
+원판	Noun		original edition; disk
+원형	Noun		original form; circle
+월	Noun		month
+월간	Noun	月刊	monthly publication; monthly issue
+월남	Noun		going south over the border; Vietnam
+위	Noun		top; higher part
+위세	Noun		status and authority; power
+위약	Noun		breach of promise; placebo
+위인	Noun		great man; person
+위장	Noun		stomach and intestines; stomach; concealment
+위장병	Noun		digestive disorder; stomach trouble
+유	Noun	有	existence
+유가	Noun	油價	oil price; price of petroleum
+유급	Noun		being paid; flunking
+유도	Noun	誘導	inducement; guidance; induction
+유로	Noun		Euro; euro
+유리	Noun	琉璃	glass
+유사	Noun	類似	being similar
+유산	Noun	遺産	inheritance
+유서	Noun	遺書	will
+유성	Noun		being oily; meteor
+유수	Noun		being prominent; running water
+유실되다	Verb		be washed away; be lost
+유실하다	Verb		be washed away; be lost
+유아	Noun	幼兒	pre-schooler; toddler
+유연하다	Adjective		flexible; tender
+유연히	Adverb		in a flexible manner; relaxedly
+유용	Noun	有用	being useful
+유인	Noun		being manned; luring
+유전	Noun	遺傳	inheritance
+유지	Noun	維持	keeping; maintaining
+유채	Noun		oil painting method; canola
+유치	Noun	誘致	attraction; invitation
+유학	Noun	留學	studying abroad
+유형	Noun	類型	type; category
+유화	Noun		oil painting; appeasement
+육감적	Determiner		of a gut feeling; sensual
+육감적	Noun		being intuitional; being sensual
+육성	Noun		voice; promotion
+은사	Noun	恩師	teacher
+은행	Noun	銀行	bank
+음모	Noun	陰謀	conspiracy; plot
+음성	Noun	音聲	voice
+응시	Noun	應試	application
+응시하다	Verb		to stare; to apply for a test
+의	Noun	義	justice; righteousness
+의거	Noun		being based; heroic deed
+의사	Noun	醫師	doctor; physician
+의식	Noun		consciousness; ceremony
+의원	Noun	議員	member of an assembly; assemblyman
+의지	Noun		leaning; will
+이	Determiner		this; two
+이	Noun		tooth
+이기다	Verb		to win; to beat; to defeat
+이론	Noun	理論	theory
+이르다	Verb		to arrive; to tell
+이리	Adverb		here
+이리저리	Adverb		this way and that; here and there; from place to place
+이사	Noun	移徙	house-moving; removal
+이상	Noun		or more; abnormality
+이성	Noun		reason; the other sex
+이월	Noun	二月	February
+이의	Noun	異議	objection; disagreement; dissent
+이전	Noun	以前	previous time; before
+이질	Noun		heterogeneity; dysentery
+이해	Noun	理解	understanding; comprehension
+이행	Noun	履行	fulfillment; execution; carrying out
+이행되다	Verb		to shift; be fulfilled
+이행하다	Verb		to shift; to fulfill
+익히다	Verb		to cook; to practice
+인	Noun	人	man
+인가	Noun		house; authorization
+인도	Noun	人道	pavement; sidewalk; walkway
+인도되다	Verb		be transferred; be guided
+인도하다	Verb		to transfer; to guide
+인명	Noun	人命	human life
+인사	Noun	人事	greetings
+인상	Noun		impression; raise
+인재	Noun	人材	talented person
+인적	Noun	人的	being human
+인정	Noun		human feelings; recognition
+인지	Noun	認知	recognition; cognition
+인하다	Verb		to result from; be caused by; be due to
+인화	Noun		ignition; print of a photograph
+인화하다	Verb		be harmonious; to ignite; to print a photograph
+일각	Noun		some; moments
+일간	Noun		daily publication; day
+일급	Noun		first class; daily wage
+일기	Noun	日記	diary; journal
+일당	Noun		group; daily wage
+일대	Noun	一帶	whole area; whole region
+일수	Noun		daily income; days
+일시	Noun	日時	date and time
+일식	Noun	日食	Japanese food; Japanese cuisine
+일용	Noun		daily use; daily labor
+일일	Noun		one day; being daily
+일자	Noun		date; day
+일전	Noun		fight; coin; the other day
+일정	Noun		being fixed; program
+일편	Noun		piece; one side
+읽히다	Verb		be read; to make someone read
+임금	Noun	賃金	wage; pay
+임하다	Verb		to face; be confronted by; to meet
+입각하다	Verb		to enter into the cabinet; be based on
+입수	Noun		obtaining; entry into water
+입수하다	Verb		to get; to enter water
+입신	Noun		being exquisite; establishing oneself
+입장	Noun		admission; position
+입회	Noun		joining an organization; presence
+잇속	Noun		shape of one´s teeth; source of profit
+잉잉	Adverb		whimperingly; with buzzing sounds
+잉잉거리다	Verb		to whimper; to buzz
+잉잉대다	Verb		to whimper; to buzz
+잉잉하다	Verb		to whimper; to buzz
+자	Noun		ruler; letter
+자국	Noun		track; one's own country
+자기	Noun	自己	himself; herself; ego
+자루	Noun		bag; handle
+자리	Noun		space; place
+자문	Noun	諮問	request for advice; consultation
+자문하다	Verb		to ask oneself; to ask for advice
+자비	Noun		one's own expense; mercy
+자수	Noun	自首	self-surrender; self-denunciation
+자식	Noun	子息	child; kid
+자신	Noun	自身	self; oneself
+자연계	Noun	自然系	natural science
+자연사	Noun		natural history; natural death
+자의	Noun		one's thought; arbitrary thought
+자전	Noun		autobiography; rotation
+자정	Noun	子正	midnight
+자제	Noun	自制	self-control; self-restraint
+자조	Noun		self-help; self-scorn
+자존	Noun		one's existence; self-respect
+잔금	Noun		fine lines; balance
+잔돈	Noun		balance
+잘잘	Adverb		busily; greasily
+잠그다	Verb		to lock; to fasten
+잠기다	Verb		be locked; be submerged
+잠자리	Noun		dragonfly
+잡히다	Verb		be arrested; be held; be caught
+장	Noun	張	piece; sheet
+장관	Noun	長官	minister
+장기	Noun		specialty; long term; internal organ
+장기판	Noun		janggi match; janggi board
+장단	Noun		rhythm
+장대하다	Adjective		burly; magnificent
+장사	Noun		business
+장수	Noun	長壽	longevity
+장인	Noun	丈人	father-in-law
+장지	Noun		middle finger; burial site
+잦아지다	Verb		to subside; to occur frequently
+재가	Noun		remarriage; approval
+재가하다	Verb		to remarry; to approve
+재고	Noun	在庫	being in stock
+재기	Noun	再起	comeback
+재다	Verb		to measure
+재단	Noun	財團	foundation
+재미	Noun		fun; interest
+재배	Noun	栽培	cultivation
+재색	Noun		talent and beauty; money and women
+재수	Noun	財數	luck
+재우다	Verb		to put someone to sleep
+재원	Noun	財源	source of money; funds
+재판	Noun	裁判	trial
+쟁쟁하다	Adjective		resounding; strong
+저	Pronoun		I; that
+저리	Adverb		away
+저속	Noun		vulgarity; low speed
+저자	Noun	著者	author
+저지	Noun		low-lying area; blockage
+저하	Noun	低下	drop; decline
+적	Noun	敵	enemy
+적기	Noun		enemy flag; enemy plane; right time
+적선	Noun		enemy ship; help
+적시하다	Verb		to specify; to antagonize
+적자	Noun	赤字	loss; being in the red
+적재	Noun		right talent; loading
+적지	Noun		enemy territory; right place
+전	Determiner		all; former
+전	Noun	前	past
+전가	Noun		bequeathal; passing
+전가되다	Verb		be bequeathed; be passed
+전가하다	Verb		to bequeath; to pass
+전경	Noun		scene; riot police
+전공	Noun	專攻	major; specialty
+전과	Noun		all the departments; every chapter; criminal records
+전권	Noun		entire collection; all authority; absolute power
+전기	Noun	電氣	electricity
+전달	Noun	傳達	delivery
+전담	Noun	專擔	specializing; being dedicated
+전담하다	Verb		be entirely responsible for; to specialize
+전도	Noun		full map; prospect; promotion
+전력	Noun		best; electricity
+전매	Noun		exclusive selling right; reselling
+전면	Noun	全面	being complete; being entire
+전무	Noun		zero; executive director
+전문	Noun		specializing; specialty
+전반	Noun		whole; first half
+전범	Noun		example; war crime
+전보	Noun		telegram; transfer
+전복	Noun		abalone; flipping
+전사	Noun		death at war; copying
+전사하다	Verb		to die; to copy
+전선	Noun		life; cable; front
+전세	Noun	傳貰	jeonse
+전세기	Noun		past century; chartered plane
+전송	Noun	電送	transmission
+전송하다	Verb		to transmit; to see someone off
+전승	Noun		winning every battle; inheritance
+전승하다	Verb		to win every battle; to pass on
+전시	Noun	展示	exhibition
+전신	Noun	全身	whole body; full body
+전업	Noun	專業	profession; full-time job
+전업하다	Verb		to specialize in; to change one's career
+전역	Noun	全域	entire region
+전열	Noun		electrical heat; formation
+전용	Noun	專用	being private
+전용되다	Verb		be used exclusively; be diverted
+전용하다	Verb		to use exclusively; to divert
+전원	Noun		all; power
+전임	Noun		predecessor; being full-time; transfer
+전자	Noun	電子	electron
+전적	Noun	全的	being complete; being entire
+전전	Noun		very long time ago; being pre-war
+전주	Noun		Jeonju; introductory instrumental accompaniment; last week
+전직	Noun	前職	being former
+전철	Noun	電鐵	subway; subway train; metro
+전파	Noun	傳播	spread; dissemination
+전편	Noun		whole; previous volume
+전형	Noun	典型	archetype
+절	Noun		Buddhist temple; prostration bow; paragraph
+절감하다	Verb		to realize deeply; to reduce
+절개	Noun		cutting; integrity
+절다	Verb		to limp
+절도	Noun	竊盜	theft
+절로	Adverb		by oneself; automatically
+절세	Noun		being incomparable; tax savings
+절절	Adverb		in refusal; intensely
+절제	Noun	節制	restraint; moderation
+절제하다	Verb		to remove; to restrain
+절충	Noun		compromise
+절충되다	Verb		be compromised
+절충하다	Verb		to compromise
+점	Noun		point; A bound noun used to represent performance or score.
+접수	Noun	接受	receiving
+접수되다	Verb		be captured; be received
+접수하다	Verb		to capture; to receive
+젓갈	Noun		jeotgal; chopsticks
+정	Noun	情	jeong
+정가	Noun		original price; political community
+정각	Noun		being exact; schedule
+정경	Noun		politics and business; scene
+정기	Noun	定期	being periodic
+정도	Noun	程度	degree
+정립	Noun		development; setting
+정립하다	Verb		to develop; to set
+정문	Noun	正門	main gate
+정부	Noun	政府	government
+정사	Noun		orthodox history; national affairs; sex
+정상	Noun	正常	normality; normalcy
+정세	Noun	情勢	situation
+정수	Noun		water purification; essence
+정숙	Noun		ladylikeness; being quiet
+정숙하다	Adjective		ladylike; quiet
+정식	Noun	正式	being full; being official
+정실	Noun		primary wife; nepotism
+정액	Noun		certain amount; extract
+정원	Noun	庭園	garden
+정의	Noun	定義	definition
+정자	Noun		pavilion; sperm
+정적	Noun		being poised; silence
+정지	Noun	停止	halt
+정직	Noun	正直	honesty; integrity
+정찰	Noun		fixed price; scout
+정체	Noun		identity; rut
+정하다	Adjective		straight; clean
+정화	Noun	淨化	purification
+정회	Noun		adjournment; affection
+제기	Noun	提起	raising; filing
+제도	Noun	制度	institution; system
+제독	Noun		detox; admiral
+제명	Noun		full share of years in life; disownment
+제수	Noun		sister-in-law; divisor; jesu
+제약	Noun	制約	constraint
+제일	Noun	第一	first
+제재	Noun	制裁	disciplinary action; prohibition
+제주도	Noun	濟州道	Jeju-do Province
+제지	Noun		stoppage; papermaking
+제하다	Verb		to subtract; to mark
+조	Determiner	兆	trillion
+조	Noun		group; article
+조각	Noun		piece; slice
+조기	Noun	早期	early phase
+조력	Noun		help; tidal power
+조례	Noun		ordinance; day-start meeting
+조류	Noun		tide; alga
+조르다	Verb		to beg; to pester
+조리	Noun	調理	care
+조리하다	Verb		to do that; to take care of
+조림	Noun		braised dish
+조문	Noun	弔問	paying tribute
+조사	Noun	調査	poll; survey; investigation
+조소	Noun		plastic art; ridicule
+조수	Noun		assistant; tide
+조작	Noun	造作	forgery; manipulation
+조작하다	Verb		to forge; to operate
+조장	Noun	助長	incitement; instigation
+조정	Noun	調整	adjustment; change
+조정하다	Verb		to mediate; to adjust
+조화	Noun	調和	getting along with; going with
+조회	Noun	照會	inquiry
+존속	Noun		continuation; relative
+졸다	Verb		to nod; to doze off
+졸리다	Verb		to feel drowsy
+종	Noun		species; bell
+종가	Noun		head family; closing price
+종단	Noun		faith; cutting through
+종적	Noun		being vertical; trace
+종전	Noun	從前	being previous
+주관	Noun		hosting; subjectivity
+주기	Noun	週期	interval
+주류	Noun		main stream; liquors
+주문	Noun	注文	order
+주변	Noun	周邊	being around
+주사	Noun	注射	injection
+주석	Noun		main seat; annotation
+주식	Noun	株式	share; stock
+주연	Noun	主演	lead role; lead actor; lead actress
+주의	Noun	注意	caution
+주장	Noun	主張	assertion
+주재	Noun		presiding; stay
+주재하다	Verb		to lead; to stay
+주종	Noun		being main; being subservient
+주지	Noun		chief monk; instilling
+주체	Noun	主體	owner; key member
+죽	Noun	粥	juk
+죽다	Verb		to die
+죽이다	Verb		to kill
+줄	Noun		rope; string
+중	Noun	中	A bound noun used to refer to something out of many.
+중대	Noun	重大	significant
+중도	Noun	中途	middle
+중량급	Noun		middle weight class; heavy weight class
+중복	Noun	重複	being duplicate
+중상	Noun	重傷	serious injury
+중성	Noun	中性	being neutral
+중지	Noun	中止	suspension; halt
+중축	Noun		central axis; rebuilding
+중형	Noun		being mid-size; heavy punishment
+쥐	Noun		mouse; rat
+증세	Noun	症勢	symptom
+증후	Noun		symptom; sign
+지각	Noun	遲刻	tardiness
+지구	Noun	地球	Earth
+지긋하다	Adjective		excruciatingly tiresome; elderly
+지다	Verb		to lose
+지도	Noun	地圖	map
+지르다	Verb		to yell; to shout
+지면	Noun	紙面	paper
+지명	Noun	地名	name of a place
+지문	Noun		text; fingerprint
+지방	Noun	地方	area; district
+지사	Noun	支社	branch office
+지상	Noun	地上	ground
+지성	Noun	知性	intellect; intelligence; brain
+지순하다	Adjective		pure; kind
+지연	Noun	遲延	delay; postponement
+지우다	Verb		to erase
+지원	Noun		support; application
+지원하다	Verb		to support; to apply
+지장	Noun	支障	impediment
+지적	Noun	指摘	indication
+지점	Noun		branch store; point
+지주	Noun		pillar; landowner
+지지	Noun	支持	support
+지치다	Verb		be tired; be exhausted
+지표	Noun	指標	indicator; index
+지향	Noun	志向	pursuit; quest
+지향하다	Verb		to pursue; to direct
+직선	Noun	直線	straight line
+진	Noun		resin; outpost
+진국	Noun		rich broth; genuine person
+진도	Noun		progress; seismic intensity
+진동	Noun	振動	vibration
+진동시키다	Verb		to make something vibrate
+진동하다	Verb		to vibrate
+진미	Noun		superb flavor; true flavor
+진상	Noun	眞相	truth; reality
+진정	Noun		truth; settlement
+진정하다	Verb		to file a petition; to settle
+진지	Noun		meal
+진화	Noun	進化	development; advancement
+진화되다	Verb		be developed; to (fire) be extinguished
+진화하다	Verb		to develop; to extinguish fire
+질	Noun	質	quality
+질시	Noun		hatred; jealousy
+집	Noun		house
+징	Noun		cleat; jing
+짜다	Verb		to build; to squeeze
+짝	Adverb		with a smack; stickily; widely
+짝	Noun		couple; pair; piece; partner; mate
+짝짝	Adverb		haphazardly; with smacking sounds; stickily
+째다	Verb		be too tight; to cut
+쨍	Adverb		with a clang; glaringly
+쩍쩍	Adverb		with smacking sounds; stickily
+쪼이다	Verb		to shine; be tight
+쪽	Noun		direction; way
+찌다	Verb		to gain weight; be sultry
+찍	Adverb		swiftly; forcefully
+찍다	Verb		to stamp
+찍찍	Adverb		haphazardly; with a squirt
+찍히다	Verb		be stamped
+찔끔	Adverb		in a dribbling way; flinchingly
+찔끔하다	Verb		to trickle; to flinch
+차	Noun		tea; car
+차관	Noun	次官	vice minister
+차다	Verb		be full; to kick; to wear
+차도	Noun	車道	road
+차례	Noun	次例	procedure; process
+차선	Noun	車線	traffic lane
+차장	Noun	次長	deputy manager
+착	Adverb		stickily; calmly; quickly without hesitation
+착상	Noun		implantation; having an idea
+착상하다	Verb		to implant; to have an idea
+착착	Adverb		stickily; quickly without hesitation
+찬기	Noun		chilly air; chan-gi
+찬찬하다	Adjective		composed and orderly; unhurried
+찬찬히	Adverb		in a composed and orderly way; slowly
+창	Noun	窓	window
+창가	Noun		window
+채다	Verb		to figure out; to wise up to
+채우다	Verb		to lock; to fill
+책장	Noun	冊欌	bookshelf; bookcase
+처자	Noun		wife and children; single woman
+처형	Noun		sister-in-law; execution
+척	Adverb		stickily; casually; quickly without hesitation
+척척	Adverb		quickly without hesitation
+천기	Noun		The energy in the sky.; secret of heaven
+천명	Noun		life span; clarification
+천부	Noun		God the Father; innateness
+천재	Noun	天才	genius
+철	Noun		season; discretion
+철인	Noun		sage; iron man
+철퇴	Noun		retreat; iron club
+첫눈	Noun		first impression; first snow
+청량하다	Adjective		clear; cool
+청사	Noun		history; government office building
+청산	Noun		green mountain; settlement
+청소부	Noun		garbage man; female cleaner
+청자	Noun	聽者	listener; hearer; auditor
+체모	Noun		body hair; face
+초경	Noun		first watch of the night; menarche
+초대	Noun	招待	invitation
+초록	Noun	草綠	green
+초상	Noun	初喪	funeral
+초야	Noun		the first night; remote village
+초유	Noun		being the first; colostrum
+초장	Noun		early market; vinegared soy sauce
+초특급	Noun		being very speedy; supergrade
+초판	Noun		first round; first edition
+초혼	Noun		first marriage; invocation of the spirits of the dead
+촉각	Noun	觸覺	sense of touch; tactile sensation
+촉수	Noun		candela; tentacle
+촌부	Noun		country man; country woman
+총기	Noun		small arms; brightness
+총론	Noun		general theory; collection of essays
+총총	Adverb		brightly; quickly; hurriedly
+총총하다	Adjective		bright and starry; hurried
+최고	Noun	最高	the highest; top
+최소	Noun	最小	the least; the fewest; minimum
+최소화	Noun	最少化	minimization
+최소화하다	Verb		to minimize
+추상화	Noun		abstraction; abstract painting
+축	Noun		written prayer; axis; group
+축구	Noun	蹴球	soccer
+축도	Noun		benediction; reduced drawing
+축사	Noun		cattle shed; congratulatory message
+축전	Noun		festival; congratulatory telegram
+춘화	Noun		spring flower; obscene picture
+출가	Noun		leaving home; getting married
+출가시키다	Verb		to make someone leave home; to marry a daughter
+출가하다	Verb		to leave home; to get married
+출연	Noun	出演	appearing; making an appearance
+출연하다	Verb		to donate; to appear
+충실	Noun		being substantial; faithfulness
+충실하다	Adjective		substantial; faithful
+충실히	Adverb		faithfully; loyally; devotedly; truly
+충전	Noun	充電	recharging
+충전되다	Verb		be filled in; be recharged
+충전하다	Verb		to fill in; to recharge
+충정	Noun		loyalty; one’s true heart
+취기	Noun		stink; tipsiness
+취사	Noun	炊事	cooking
+취하다	Verb		be drunk; be intoxicated
+치다	Verb		to hit; to strike
+치받다	Verb		to surge; to receive and lift
+치부	Noun		one's dirty linen; making money
+치부하다	Verb		to make money; to consider
+치사	Noun		causing death; praise
+치사하다	Verb		to cause death; to praise; to thank
+치수	Noun		size; measurement
+치이다	Verb		be hit; be run over
+치하	Noun		being under the rule of; praise
+침식	Noun		weakening; erosion; meals and lodging
+침식되다	Verb		be weakened; be eroded
+침식하다	Verb		to weaken; to erode; to lodge and have meals
+칼집	Noun		sheath; cut mark on food
+컥컥	Adverb		in a choking sound; with a gasp
+컥컥거리다	Verb		to make a choking sound; to choke
+컥컥대다	Verb		to make a choking sound; to choke
+컥컥하다	Verb		to make a choking sound; to choke
+켜다	Verb		to light; to saw
+코	Noun		nose
+코트	Noun		overcoat; court
+쿼터	Noun		quota; quarter
+큰일	Noun		big project
+키	Noun		height
+타	Noun		someone; ta
+타다	Verb		to burn; to ride; to mix
+타율	Noun		heteronomy; batting average
+타이	Noun		Thailand; necktie
+타이어	Noun		Thai; tire
+타자	Noun		typewriting; batter
+탄성	Noun		lamentation; sigh
+탄탄하다	Adjective		strong; solid
+탈	Noun		mask; accident
+탈취	Noun		deodorization; capture
+탕	Noun		tang; public bath; number of trips
+태반	Noun		greater part; placenta
+태우다	Verb		to burn; to have someone mount
+택일	Noun		selecting one; choice of an auspicious day
+택일하다	Verb		to select one; to choose an auspicious day
+터	Noun		lot; site
+턱	Noun		chin
+토	Noun	土	Saturday
+토성	Noun		Saturn; wall of earth
+톤	Noun		A bound noun that serves as a unit of weight.
+톱	Noun		saw; top
+통	Noun	桶	bucket; container
+통상	Noun	通商	commerce; trade; commercial relations
+통통	Adverb		fatly; with a thump
+통화	Noun	通話	talking over the telephone
+통화량	Noun		amount of currency; telephone traffic
+투구	Noun		helmet; throwing a ball
+투기	Noun	投機	speculation
+투사	Noun		shooting; projection; fighter
+투사하다	Verb		to shoot; to project
+퉁퉁	Adverb		fatly; corpulently
+튀기다	Verb		to fry
+트다	Verb		be chapped; to clear
+특급	Noun		special class; special express
+특기	Noun	特技	specialty; one's skill
+특사	Noun		envoy; special amnesty
+특수	Noun	特殊	being unusual; being unique; being special
+특수하다	Adjective		extraordinary; unusual
+특진	Noun		special treatment; special promotion
+특진하다	Verb		to treat specially; to get a special promotion
+틀리다	Verb		be wrong; be incorrect
+틈	Noun		crack; time
+틔우다	Verb		to clear; to make something sprout
+티	Noun		trace
+파	Noun		green onion; scallion
+파랑	Noun		blue
+파장	Noun	波長	wavelength
+판	Noun		board; block
+팡팡	Adverb		boom; with a gush; lazily
+패	Noun		failure; group; number of losses
+패다	Verb		to beat
+팬	Noun		fan
+퍼지르다	Verb		to stretch; to speak in a foul manner
+퍽	Adverb		quite; very much
+펑펑	Adverb		boom; with a gush
+평	Noun	評	criticism; comment; review
+평상	Noun		flat bench; ordinary times
+평안	Noun		being peaceful; Pyeongan
+평정	Noun		suppression; composure
+폐	Noun		lungs; trouble
+폐교	Noun		closing down a school
+포기	Noun	抛棄	giving up
+포수	Noun		catcher; hunter
+포장	Noun	包裝	wrapping; gift-wrapping; package; packaging material
+포장되다	Verb		be wrapped; be paved
+포장하다	Verb		to wrap; to pave
+포화	Noun		gunfire; saturation
+폭발	Noun	暴發	outburst
+폭발되다	Verb		be burst out; be exploded
+폭발시키다	Verb		to make something burst out; to explode
+폭발하다	Verb		to burst out; to explode
+폭주	Noun		reckless driving; downpour
+폭주하다	Verb		to drive recklessly; to pour
+표	Noun	票	ticket
+표시	Noun	標示	indication; marking
+표시되다	Verb		be expressed; be indicated
+표시하다	Verb		to express; to indicate
+표지	Noun	表紙	cover
+풀	Noun		starch; grass
+품	Noun		chest width
+품성	Noun		dignity and character; nature
+풍속	Noun	風俗	custom
+프로	Noun		professional; specialist
+피지	Noun		sebum; Fiji
+피폭	Noun		exposure to radiation; being bombed
+필부	Noun		individual man; individual woman
+필사	Noun		desperation; transcription
+필수	Noun	必須	essentials; requirements; necessities; a must
+핑	Adverb		round; around
+하계	Noun		mundane world; winter season
+하등	Noun		lowest; any
+하사	Noun		staff sergeant; bestowal
+하수	Noun		being inferior; sewage
+학력	Noun	學歷	level of education; academic background
+한	Noun		han; limit
+한길	Noun		main road; one way
+한데	Noun		one place; same place
+한류	Noun		cold current; Korean wave
+한방	Noun	韓方	Chinese medicine
+한숨	Noun		sigh
+한시	Noun		same time; Chinese poem
+한식	Noun	韓食	hansik
+한역	Noun		translation into Chinese; translation into Korean
+한잠	Noun		nap; sound sleep
+한지	Noun		cold region; hanji
+합의되다	Verb		be agreed; be discussed
+합의하다	Verb		to agree; to discuss
+항변	Noun		protest; counterargument
+항변하다	Verb		to protest; to counterargue
+해독	Noun		detoxification; comprehension
+해독하다	Verb		to detoxify; to comprehend
+해로	Noun		sea route; married couple growing old together
+해산	Noun		delivery; dispersal
+해산하다	Verb		to deliver a baby; to disperse
+해체	Noun	解體	disbandment; dissolution; breakup
+행	Noun	行	line
+행사	Noun	行事	event; occasion; ceremony
+향수	Noun	香水	perfume
+허물	Noun		skin; fault
+허물다	Verb		to pull down; to tear down; to demolish
+헐다	Verb		to tear down; to demolish; to pull down
+현상	Noun	現象	phenomenon
+협의	Noun	協議	consultation; discussion
+협조	Noun	協助	cooperation; help; support
+협조하다	Verb		to cooperate
+형	Noun	兄	older brother
+형식	Noun	形式	form; formality
+호구	Noun		number of households; danger; keeping the wolf from the door
+호기	Noun		golden opportunity; gallantry
+호남	Noun		attractive-looking man; Honam
+호수	Noun	湖水	lake
+호주	Noun		head of a household; Australia
+호호	Adverb		puff puff; teehee
+호호거리다	Verb		to keep letting one's breath out; to laugh winningly
+호호대다	Verb		to keep letting one's breath out; to laugh winningly
+호호하다	Verb		to keep letting one's breath out; to laugh winningly
+혼란시키다	Verb		to confuse
+혼수	Noun		deep sleep; marriage articles
+혼전	Noun		premarital; fierce battle
+홈	Noun		groove; home
+화	Noun	火	anger; fury
+화기	Noun		heat of fire; warm temperature
+화단	Noun		flower bed; art world
+화병	Noun		anger disorder; vase
+화보	Noun		poster; art book
+화상	Noun	火傷	burn; scald
+화성	Noun		Mars; Hwaseong Fortress
+화장	Noun	化粧	make-up; putting on cosmetics
+화장하다	Verb		to put on make-up; to cremate
+화합	Noun	和合	harmony; concord; unison
+화합되다	Verb		be combined; be harmonized
+화합하다	Verb		to combine; to harmonize
+확대	Noun	擴大	expansion; enlargement; increase
+확대되다	Verb		be expanded
+확대하다	Verb		to expand
+환기	Noun	換氣	ventilation
+환기되다	Verb		be aroused; be ventilated
+환기하다	Verb		to arouse; to ventilate
+환성	Noun		cheer
+환영	Noun	歡迎	welcome
+황	Noun		being awful; amber
+회의	Noun	會議	meeting; conference
+회의하다	Verb		to hold a meeting; to harbor doubt
+회장	Noun	會長	president
+회화	Noun	會話	talk; dialogue; conversation; chat
+후기	Noun	後期	latter period; latter half
+후대	Noun	後代	next generation; future generation; posterity; future era
+후사	Noun		reward; aftermath; descendent
+후원	Noun	後援	backing; support; sponsorship
+훔치다	Verb		to steal; to rob
+휘휘	Adverb		in a twirling manner; with a swish
+흉조	Noun		bad sign; bird of bad luck

@@ -352,7 +352,7 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
+  await page.openBook(new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname, { timeout: 30_000 });
   await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 60_000, message: 'the Korean language pack ready' });
   const start = await page.evaluate(() => {
     const h = window.__e2e;

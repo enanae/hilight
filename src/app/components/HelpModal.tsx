@@ -212,6 +212,11 @@ function Credits(): JSX.Element {
         <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
       </li>
       <li>
+        Definitions of about 25,000 Korean words Wiktionary has no entry for (such as "고스란히" and "능청스럽다"): from the Korean Learners' Dictionary
+        (한국어기초사전) of the National Institute of Korean Language, from its <a href="https://krdict.korean.go.kr" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0 KR</a>
+      </li>
+      <li>
         Word histories (on a word's page in Vocabulary): the Etymology section of the word's page on{' '}
         <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows its first sentence or draws it; "Read more on Wiktionary" opens the

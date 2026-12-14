@@ -29,4 +29,10 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect((await glossEntry('ko', '젊디젊다'))?.definitions[0]?.partOfSpeech).toBe('Adjective');
     expect(await glossEntry('ko', '크다')).toBeNull();
   });
+
+  it("has the Korean Learners' Dictionary's words Wiktionary lacks (Ane, 14 Dec: 고스란히 showed \"caught\", 능청스럽다 \"and\")", async () => {
+    expect((await glossEntry('ko', '고스란히'))?.definitions[0]?.text).toBe('just as it is; in its totality');
+    expect((await glossEntry('ko', '능청스럽다'))?.definitions[0]).toEqual({ partOfSpeech: 'Adjective', text: 'sly' });
+    expect((await glossEntry('ko', '잡아먹히다'))?.definitions[0]?.text).toBe('be hunted and preyed on');
+  });
 });

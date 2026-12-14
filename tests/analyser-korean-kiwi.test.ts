@@ -14,6 +14,14 @@ function word(start: number, ...pieces: [string, string][]): KiwiMorpheme[] {
   });
 }
 
+/** A word's morphemes where its print is shorter than they are (뛰 + 어 + 다니 + 었 is 뛰어다녔): one letter each, the last ones on its last letters. */
+function contracted(text: string, ...pieces: [string, string][]): KiwiMorpheme[] {
+  return pieces.map(([str, tag], i) => {
+    const position = Math.min(i, text.length - 1);
+    return { str, tag, position, length: i === pieces.length - 1 ? text.length - position : 1 };
+  });
+}
+
 const words = (text: string, morphemes: KiwiMorpheme[]) =>
   kiwiTokens(text, morphemes)
     .filter((t) => t.isWord)
@@ -85,6 +93,58 @@ describe('kiwiTokens', () => {
     expect(words('크디큰', word(0, ['크', 'VA'], ['디', 'EC'], ['크', 'VA'], ['ᆫ', 'ETM']))).toEqual([['크디큰', '크디크다']]);
     expect(words('캄캄한', word(0, ['캄캄', 'MAG'], ['하', 'XSA'], ['ᆫ', 'ETM']))).toEqual([['캄캄한', '캄캄하다']]);
     expect(kiwiTokens('듯싶은', word(0, ['듯', 'NNB'], ['싶', 'VX'], ['은', 'ETM']))[0]?.wordClass).toBe('Verb');
+  });
+
+  it('puts a verb of a -어 form and a verb together again where the dictionaries have it: 뛰어다니다, 떠들다, 골라내다', () => {
+    expect(words('뛰어다녔습니다', contracted('뛰어다녔습니다', ['뛰', 'VV'], ['어', 'EC'], ['다니', 'VV'], ['었', 'EP'], ['습니다', 'EF']))).toEqual([['뛰어다녔습니다', '뛰어다니다']]);
+    expect(words('잃어버립니다', contracted('잃어버립니다', ['잃', 'VV'], ['어', 'EC'], ['버리', 'VX'], ['ᆸ니다', 'EF']))).toEqual([['잃어버립니다', '잃어버리다']]);
+    expect(words('들여다보더니', contracted('들여다보더니', ['들이', 'VV'], ['어다', 'EC'], ['보', 'VV'], ['더니', 'EC']))).toEqual([['들여다보더니', '들여다보다']]);
+    expect(words('떠드는', contracted('떠드는', ['뜨', 'VV'], ['어', 'EC'], ['들', 'VX'], ['는', 'ETM']))).toEqual([['떠드는', '떠들다']]);
+    expect(words('내놓고', contracted('내놓고', ['내', 'VV'], ['어', 'EC'], ['놓', 'VX'], ['고', 'EC']))).toEqual([['내놓고', '내놓다']]);
+    expect(words('골라내기', contracted('골라내기', ['고르', 'VV'], ['아', 'EC'], ['내', 'VX'], ['기', 'ETN']))).toEqual([['골라내기', '골라내다']]);
+    // Grammar, not a word of the dictionaries: "ate it all up" stays 먹다 (the pattern -아 버리다 when written apart).
+    expect(words('먹어버렸다', contracted('먹어버렸다', ['먹', 'VV'], ['어', 'EC'], ['버리', 'VX'], ['었', 'EP'], ['다', 'EF']))).toEqual([['먹어버렸다', '먹다']]);
+  });
+
+  it('keeps the endings and particles after the dictionary word, for the word panel to say what they add', () => {
+    const endings = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).find((t) => t.isWord)?.endings;
+    expect(endings('돌아왔더니', contracted('돌아왔더니', ['돌아오', 'VV'], ['었', 'EP'], ['더니', 'EC']))).toEqual(['었/EP', '더니/EC']);
+    expect(endings('사람이라', word(0, ['사람', 'NNG'], ['이', 'VCP'], ['라', 'EC']))).toEqual(['이/VCP', '라/EC']);
+    expect(endings('사람', word(0, ['사람', 'NNG']))).toBeUndefined();
+  });
+
+  it('glosses a bound noun by what it follows: a verb (진 채 "still") or a number (두 채 "two houses")', () => {
+    const glossOf = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)?.gloss;
+    expect(glossOf('진 채', [...contracted('진', ['지', 'VV'], ['ᆫ', 'ETM']), ...word(2, ['채', 'NNB'])])).toBe('still; as it is');
+    expect(glossOf('두 채', [...word(0, ['두', 'MM']), ...word(2, ['채', 'NNB'])])).toBe('house, building (counter)');
+    expect(glossOf('한 번', [...word(0, ['한', 'MM']), ...word(2, ['번', 'NNB'])])).toMatch(/^time/);
+  });
+
+  it('reads words written together that should have been apart as the words they are: 한마리, 어느날, 안보여, 화가나서', () => {
+    expect(words('한마리의', word(0, ['한', 'MM'], ['마리', 'NNB'], ['의', 'JKG']))).toEqual([['한', '한'], ['마리의', '마리']]);
+    expect(words('어느날', word(0, ['어느', 'MM'], ['날', 'NNG']))).toEqual([['어느', '어느'], ['날', '날']]);
+    expect(words('안보여', contracted('안보여', ['안', 'MAG'], ['보이', 'VV'], ['어', 'EF']))).toEqual([['안', '안'], ['보여', '보이다']]);
+    expect(words('또다른', word(0, ['또', 'MAG'], ['다른', 'MM']))).toEqual([['또', '또'], ['다른', '다른']]);
+    expect(words('라고', word(0, ['이', 'VCP'], ['라고', 'EC']).map((m, i) => (i === 0 ? { ...m, length: 0 } : { ...m, position: 0 })))).toEqual([['라고', '라고']]);
+    expect(words('화가나서', [...word(0, ['화', 'NNG'], ['가', 'JKS'], ['나', 'VV']), { str: '어서', tag: 'EC', position: 3, length: 1 }])).toEqual([['화가', '화'], ['나서', '나다']]);
+    expect(words('어디있어', word(0, ['어디', 'NP'], ['있', 'VA'], ['어', 'EF']))).toEqual([['어디', '어디'], ['있어', '있다']]);
+    // A listed word of the same shape stays whole.
+    expect(words('못되고', word(0, ['못', 'MAG'], ['되', 'VV'], ['고', 'EC']))[0]).toEqual(['못되고', '못되다']);
+    expect(words('한번', word(0, ['한', 'MM'], ['번', 'NNB']))).toEqual([['한번', '한번']]);
+  });
+
+  it('reads 어떻게 and 이렇게 as the adverbs the dictionaries list', () => {
+    expect(words('어떻게', word(0, ['어떻', 'VA'], ['게', 'EC']))).toEqual([['어떻게', '어떻게']]);
+    expect(words('이렇게도', word(0, ['이렇', 'VA'], ['게', 'EC'], ['도', 'JX']))).toEqual([['이렇게도', '이렇게']]);
+  });
+
+  it("gives a word spelled like another its usual sense first, with that sense's hanja", () => {
+    const token = kiwiTokens('면에서', word(0, ['면', 'NNG'], ['에서', 'JKB'])).find((t) => t.isWord)!;
+    expect(token).toMatchObject({ gloss: 'side; face', hanja: '面' });
+    // Several met as early: side by side, no hanja claimed.
+    const verb = kiwiTokens('써야', contracted('써야', ['쓰', 'VV'], ['어야', 'EC'])).find((t) => t.isWord)!;
+    expect(verb.gloss).toBe('to write; to wear; to use');
+    expect(verb.hanja).toBeUndefined();
   });
 
   it('is not a word without a letter', () => {

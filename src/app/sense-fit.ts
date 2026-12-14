@@ -242,8 +242,18 @@ function grammarSense(sense: SenseLine): boolean {
   return GRAMMAR_CLASSES.has(sense.partOfSpeech.toLowerCase()) || /^\([^()]*\)$/.test(sense.text.trim()) || sense.describes === true;
 }
 
-/** The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when unknown. */
+/**
+ * The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when
+ * unknown. Words that say nothing at either end are a slip of the alignment, not part of the word (Ane, 14 Dec: 콧등
+ * "bridge of the nose" showed "nose and", 주르르 "with"): they are left off, and when nothing else is left the
+ * translation stands in for nothing, since no definition is better than a wrong one.
+ */
 export function ownWords(translations: SentenceTranslations | null): string | null {
   const own = translations?.own;
-  return own && own.length > 0 && own.length <= MOST_WORDS ? own.join(' ') : null;
+  if (!own || own.length === 0 || own.length > MOST_WORDS) return null;
+  const says = (word: string) => !SAYS_NOTHING.has(word.toLowerCase());
+  const first = own.findIndex(says);
+  if (first < 0) return null;
+  const last = own.length - 1 - [...own].reverse().findIndex(says);
+  return own.slice(first, last + 1).join(' ');
 }

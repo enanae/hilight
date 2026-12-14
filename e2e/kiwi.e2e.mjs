@@ -15,9 +15,9 @@ export const startsWithOldSettings = true;
 
 export const knownDefects = {};
 
-const STARTER = new URL('../public/starters/ko.epub', import.meta.url).pathname;
+const BOOK = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
 
-export async function kiwiSplitsTheKoreanStarterBook(ctx) {
+export async function kiwiSplitsAKoreanBook(ctx) {
   assertPackBuilt(ctx);
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
@@ -25,7 +25,7 @@ export async function kiwiSplitsTheKoreanStarterBook(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   const started = Date.now();
-  await page.openBook(STARTER, { timeout: 30_000 });
+  await page.openBook(BOOK, { timeout: 30_000 });
   await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
   ctx.measure('Kiwi: book open to words split', Date.now() - started, 'ms');
   const words = await page.evaluate(() => window.__e2e.words().map((s) => s.dataset.word));

@@ -11,7 +11,7 @@ import model from '../src/text/analysers/kiwi-files.json' with { type: 'json' };
 export const knownDefects = {};
 
 const PHONE = { width: 375, height: 812, mobile: true };
-const KOREAN = new URL('../public/starters/ko.epub', import.meta.url).pathname;
+const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
 
 /** The model file whose request is cut while `cut.on`: the second, so the download is under way when it stops. */
 const CUT_FILE = model.files[1].name;
