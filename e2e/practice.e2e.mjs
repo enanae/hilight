@@ -12,22 +12,20 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
 const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${name}.png`)) : Promise.resolve());
 
 /** Tap each word once, to learning. */
-async function tapToLearning(page, words) {
+async function markLearning(page, words) {
   for (const word of words) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    assert.ok(rect, `"${word}" is in the chapter`);
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
+  // The word panel, gone on to the next word, is closed: back on the page, as a reader is before Practice.
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
 }
 
 /** The card shown: its kind, the word (null while hidden) and the answer buttons with their places. */
@@ -53,7 +51,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   // Chapter two: save four of its words.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
-  await tapToLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
+  await markLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
   // Back to the end of chapter one: the warm-up is offered under its last line.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
   await page.waitFor(() => window.__e2e.words('casa').length > 0 && !window.__e2e.busy(), { message: 'chapter one' });
@@ -128,11 +126,8 @@ export async function practiceFromTheMenu(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await tapToLearning(page, ['casa', 'hablaba', 'río']);
-  await page.key('l').catch(() => {});
-  await page.evaluate(() => {
-    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
-  });
+  await markLearning(page, ['casa', 'hablaba', 'río']);
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   const text = await page.evaluate(() => document.querySelector('.practice-sources').textContent);
   assert.match(text, /Words due today/);
@@ -155,7 +150,7 @@ export async function warmUpOnADesktop(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800 });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  await markLearning(page, ['casa', 'hablaba', 'río']);
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await shot(page, 'desktop-01-start');
@@ -192,7 +187,7 @@ export async function cardsLeaveOutAGlossaryPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  await markLearning(page, ['casa', 'hablaba', 'río']);
   // A page of a glossary, kept as one sentence where each word was looked up before the fix.
   const glossary = Array.from({ length: 40 }, (_, i) => `palabra${String.fromCharCode(97 + (i % 26))}, word.`).join(' ');
   await page.evaluate((text) => {
@@ -200,10 +195,7 @@ export async function cardsLeaveOutAGlossaryPage(ctx) {
     const words = Object.fromEntries(['casa', 'hablaba', 'río'].map((word) => [word, { sentence: `Glosario: ${word}, house. ${text}`, book: 'Libro', at }]));
     localStorage.setItem('hilight-encounters', JSON.stringify({ es: words }));
   }, glossary);
-  await page.key('l').catch(() => {});
-  await page.evaluate(() => {
-    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
-  });
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
@@ -242,7 +234,7 @@ export async function practiseMoreAfterAWarmUp(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
-  await tapToLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
+  await markLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
   await page.waitFor(() => window.__e2e.words('casa').length > 0 && !window.__e2e.busy(), { message: 'chapter one' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-warmup-go'), { timeout: 10_000, message: 'the warm-up offered' });

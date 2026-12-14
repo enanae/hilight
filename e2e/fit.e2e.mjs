@@ -13,9 +13,6 @@ import { fitProblems } from './lib/fit.mjs';
 import { closeAll, openFullReader, openPlace } from './lib/full-reader.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level). */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 export const timeouts = {
   smallPhoneFits: 240_000,

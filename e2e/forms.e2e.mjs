@@ -9,9 +9,6 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
@@ -25,9 +22,13 @@ async function shot(page, name) {
   await page.screenshot(`${SHOTS}/${name}.png`);
 }
 
-async function openChapter(ctx, title, size = {}) {
+async function openChapter(ctx, title, size = {}, stored = {}) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
+  if (Object.keys(stored).length > 0) {
+    await page.evaluate((values) => Object.entries(values).forEach(([k, v]) => localStorage.setItem(k, v)), stored);
+    await page.reload();
+  }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   if (title) {
@@ -83,8 +84,7 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
     };
     requestAnimationFrame(tick);
   });
-  const rect = await page.wordRect('mostraban', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('mostraban');
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1' && window.__e2e.levelsOf('mostraba').join('') === '1', {
     message: 'both forms learning',
   });
@@ -125,8 +125,7 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
   const page = await openChapter(ctx, 'La montaña');
   // mostraba marked before mostraban's form is known (unless fetch-ahead looked it up first: the same end).
   await lookUp(page, 'mostraba');
-  const rect = await page.wordRect('mostraba', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('mostraba');
   await page.waitFor(() => window.__e2e.levelsOf('mostraba').join('') === '1', { message: 'mostraba learning' });
   // Measured from mostraba, as looking a word up may scroll the page to show it above the panel: only a change in the
   // text's own layout counts as a jump.
@@ -168,8 +167,7 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
-  const rect = await page.wordRect('era', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('era');
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '1'), { message: 'era learning, as ser' });
   await page.reload();
   await page.waitForBook();
@@ -192,7 +190,8 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
  * Known, ended the word-by-word mode. The popup stays open, on the same word, either way.
  */
 export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(ctx) {
-  const page = await openChapter(ctx, null);
+  // "Go to the next word after marking" off: the panel stays on era after a level, which this test follows.
+  const page = await openChapter(ctx, null, {}, { 'hilight-word-mode-move-on': 'off' });
   // As in Safari, which has no scroll anchoring to hide a jump of the text.
   await page.evaluate(() => (window.__e2e.scroller().style.overflowAnchor = 'none'));
   await lookUp(page, 'era', { close: false });

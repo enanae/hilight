@@ -14,9 +14,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
@@ -170,9 +167,7 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   await page.settled({ atLeast: 2500 });
   // Some words Known, so that the two books differ.
   for (const word of ['casa', 'puerta', 'agua']) {
-    const r = await page.wordRect(word, 0, { scroll: true });
-    await page.click(r.x, r.y);
-    await page.click(r.x, r.y);
+    await page.markWord(word, 'Known');
   }
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });

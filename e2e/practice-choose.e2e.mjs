@@ -110,6 +110,9 @@ export async function chooseOnALaptop(ctx) {
     return filter.includes('blur') ? filter : null;
   }, { message: 'the book blurred' }), /blur/);
   await shot(page, 'laptop-1a-front');
+  // The card's keys are listened for once it is in place: under load it can come a moment after its words.
+  await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled)'), { message: 'the card in place' });
+  await page.settled({ atLeast: 100 });
   const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
   await page.key(String(right));
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
