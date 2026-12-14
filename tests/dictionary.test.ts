@@ -285,9 +285,9 @@ describe('wiktionary parsing', () => {
     const parsed = entryFrom(sectionsFor(lo, 'es'), 'lo', undefined, 'es');
     expect(parsed?.definitions.map((d) => d.text)).toEqual(['him, it', 'the (neuter)', 'If le or les precedes lo, la, los, or las in a clause, it is replaced with se.']);
     expect(parsed?.definitions[2]?.note).toBe(true);
-    // A sense that only gives the word back, an English loan with the same spelling, comes after the word's own.
-    const stout = { nl: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'stout' }] }, { partOfSpeech: 'Adjective', definitions: [{ definition: 'naughty' }] }] };
-    expect(entryFrom(sectionsFor(stout, 'nl'), 'stout', undefined, 'nl')?.definitions.map((d) => d.text)).toEqual(['naughty', 'stout']);
+    // A sense spelled like the word stays where it is: French table is "table" first (re-measure of 14 Dec).
+    const table = { fr: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'table' }, { definition: 'table of a stringed instrument' }] }] };
+    expect(entryFrom(sectionsFor(table, 'fr'), 'table', undefined, 'fr')?.definitions[0]?.text).toBe('table');
     // English entries are written as such sentences: they stay meanings.
     const dog = { en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'A mammal kept as a pet.' }, { definition: 'a dull person' }] }] };
     expect(entryFrom(sectionsFor(dog, 'en'), 'dog', undefined, 'en')?.definitions[0]?.note).toBeUndefined();

@@ -38,7 +38,9 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(doen, 'What are you doing?', 'en')).toBe(0);
     const ouvir = ['to be reprimanded, be embarrassed', 'to hear', 'to listen'];
     expect(senseFittingTranslation(ouvir, 'She is listening.', 'en')).toBe(2);
-    expect(senseFittingTranslation(ouvir, 'She is here.', 'en')).toBe(-1);
+    // Alone, "be" still chooses: stava in "stava facendo" ("was doing"), era as "to exist, there be".
+    expect(senseFittingTranslation(['to stay, remain', 'to be doing something'], 'was', 'en')).toBe(1);
+    expect(senseFittingTranslation(['Denotes absolute time', 'to exist, there be'], 'it was', 'en')).toBe(1);
   });
 
   it("never picks an editor's note, and matches a description by no words while a sense gives words", () => {
