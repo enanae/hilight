@@ -18,7 +18,11 @@ export interface Screen {
 
 /** Whether any part of the span is inside the scroller's box. */
 export function isOnScreen(scroller: HTMLElement, span: HTMLElement): boolean {
-  const box = scroller.getBoundingClientRect();
+  return insideBox(scroller.getBoundingClientRect(), span);
+}
+
+/** Whether any part of the span is inside box, the scroller's box (isOnScreen, for many words against one box). */
+export function insideBox(box: DOMRect, span: HTMLElement): boolean {
   // Nothing is laid out (a hidden page): every word counts as on screen.
   if (box.width === 0 && box.height === 0) return true;
   const rect = span.getBoundingClientRect();
@@ -49,7 +53,7 @@ export function firstWordOnScreen(screen: Screen, spans: HTMLElement[]): HTMLEle
   };
   const low = wordNearTheTop(screen, spans, box, before) ?? searchFirstNotBefore(spans, before);
   for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
-    if (isOnScreen(screen.scroller, spans[i]!)) return spans[i]!;
+    if (insideBox(box, spans[i]!)) return spans[i]!;
   }
   return spans[low] ?? null;
 }

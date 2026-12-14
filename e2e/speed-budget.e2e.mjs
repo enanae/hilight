@@ -19,10 +19,10 @@
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { closeAll, openFullReader, PHONE } from './lib/full-reader.mjs';
+import { closeAll, LAPTOP, openFullReader, PHONE } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
-export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000 };
+export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000, laptopWheelScrollingStaysSmooth: 300_000 };
 
 const SLOWER = 4;
 const ROUNDS = Number(process.env.SPEED_ROUNDS ?? 3);
@@ -174,4 +174,85 @@ export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
     if (bad) over.push(`${name}: longest frame ${frame} ms (budget ${budget.frame}), blocked ${blocked} ms (budget ${budget.blocked}); longest script: ${worst?.what ?? '?'}`);
   }
   assert.deepEqual(over, [], `over the speed budget at ${SLOWER}x slower (see docs/speed-budget.md)`);
+}
+
+/**
+ * Scrolling the page with a laptop's wheel or trackpad (Ane, 14 Dec 2026: "scrolling on the browser is just a liiiittle
+ * bit laggy and i'd like it to be guaranteed smooth always"). Two causes were found, and each has a check here:
+ *
+ * 1. A wheel listener that may cancel the scroll (not passive), on the book's scroller, anything in it or above it,
+ *    makes the browser wait for the page's code before each turn of the wheel moves the text. Without one, the browser
+ *    scrolls on its own even while the page is busy. Listeners of that kind are allowed only in vertical text, where the
+ *    wheel is turned into sideways scrolling.
+ * 2. The work the page does while it scrolls: script, style and layout for a fixed scroll (40 turns of the wheel down
+ *    and back up) with the processor slowed four times. Before 14 Dec the bottom bar measured the whole chapter for
+ *    "pages left", the message line looked for footers several times a frame and every word on screen read the
+ *    screen's size again: main measured about 1,050 ms in the cloud (median of three). Afterwards 550-690 ms; the
+ *    budget sits a quarter above that.
+ */
+export const WHEEL_BUDGET = { work: 850 };
+
+/** The wheel listeners that may cancel a scroll, on the book's scroller, in it (the book's shadow root too) and above it. */
+async function cancelableWheelListeners(page) {
+  const targets = ['window', 'document', "document.querySelector('.epub-scroller')"];
+  const found = [];
+  const seen = new Set();
+  for (const expression of targets) {
+    const { result } = await page.session.send('Runtime.evaluate', { expression });
+    const { listeners } = await page.session.send('DOMDebugger.getEventListeners', { objectId: result.objectId, depth: -1, pierce: true });
+    for (const l of listeners) {
+      const key = `${l.type} ${l.scriptId}:${l.lineNumber}:${l.columnNumber}`;
+      if ((l.type === 'wheel' || l.type === 'mousewheel') && !l.passive && !seen.has(key)) {
+        seen.add(key);
+        found.push(key);
+      }
+    }
+  }
+  // Ancestors of the scroller (the window and document are counted above).
+  const ancestors = await page.session.send('Runtime.evaluate', {
+    expression: "(() => { const out = []; for (let e = document.querySelector('.epub-scroller')?.parentElement; e; e = e.parentElement) out.push(e); return out; })()",
+  });
+  const { result: list } = await page.session.send('Runtime.getProperties', { objectId: ancestors.result.objectId, ownProperties: true });
+  for (const prop of list.filter((p) => /^\d+$/.test(p.name))) {
+    const { listeners } = await page.session.send('DOMDebugger.getEventListeners', { objectId: prop.value.objectId });
+    for (const l of listeners) if ((l.type === 'wheel' || l.type === 'mousewheel') && !l.passive) found.push(`${l.type} on an ancestor ${l.scriptId}:${l.lineNumber}:${l.columnNumber}`);
+  }
+  return found;
+}
+
+export async function laptopWheelScrollingStaysSmooth(ctx) {
+  const page = await openFullReader(ctx, { ...LAPTOP, formTables: 'real' });
+  // Let the opening's work in the background end, as it has for a reader who has been reading a while.
+  await sleep(8000);
+
+  assert.deepEqual(await cancelableWheelListeners(page), [], 'no wheel listener that can cancel the scroll on the page, in the book or above it, in text that runs across: each one makes the wheel wait for the page');
+
+  await page.session.send('Performance.enable');
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  const metrics = async () => Object.fromEntries((await page.session.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+  const at = { x: LAPTOP.width / 2, y: LAPTOP.height / 2 };
+  const works = [];
+  try {
+    for (let round = 0; round < ROUNDS; round++) {
+      await page.mouse('mouseMoved', at.x, at.y);
+      await sleep(1500);
+      const before = await metrics();
+      for (const sign of [1, -1]) {
+        for (let i = 0; i < 40; i++) {
+          await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: sign * 100 });
+          await sleep(16);
+        }
+        await sleep(800);
+      }
+      const after = await metrics();
+      const ms = (key) => (after[key] - before[key]) * 1000;
+      works.push(Math.round(ms('ScriptDuration') + ms('RecalcStyleDuration') + ms('LayoutDuration')));
+    }
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+  const work = median(works);
+  console.log(`\n  Laptop wheel scrolling at ${SLOWER}x slower: script, style and layout ${work} ms (rounds ${works.join(', ')}; budget ${WHEEL_BUDGET.work})`);
+  ctx.measure('speed: laptop wheel scrolling, work', work, 'ms');
+  assert.ok(work <= WHEEL_BUDGET.work, `scrolling with the wheel made the page work ${work} ms at ${SLOWER}x slower (budget ${WHEEL_BUDGET.work}); run e2e/scroll-probe.e2e.mjs with PROBE_PROFILE=1 to see where it goes (docs/speed-budget.md)`);
 }

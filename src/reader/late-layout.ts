@@ -16,6 +16,23 @@
 const LAID = 'data-hl-laid';
 
 /**
+ * Goes up each time paragraphs are laid out here: a measure of the section that depends on which paragraphs are laid
+ * out (reader.ts measureSection) is taken again only when this or the section's height changed, not on every scrolled
+ * frame (thread "Make browser scrolling always smooth", 14 Dec 2026).
+ */
+let laidCount = 0;
+
+/** How many times paragraphs were laid out here so far (see laidCount). */
+export function paragraphsLaid(): number {
+  return laidCount;
+}
+
+function layOut(paragraph: Element): void {
+  paragraph.setAttribute(LAID, '');
+  laidCount++;
+}
+
+/**
  * Lay out every paragraph of content before node, and the one that holds it; with no node, every paragraph. Returns
  * whether any was not laid out before.
  */
@@ -24,7 +41,7 @@ export function layOutUpTo(content: Element, node: Node | null): boolean {
   for (const paragraph of content.querySelectorAll('p')) {
     if (node && !paragraph.contains(node) && paragraph.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) break;
     if (paragraph.hasAttribute(LAID)) continue;
-    paragraph.setAttribute(LAID, '');
+    layOut(paragraph);
     changed = true;
   }
   return changed;
@@ -49,7 +66,7 @@ export function layOutAhead(content: Element, scroller: Element, vertical: () =>
       const screen = scroller.getBoundingClientRect();
       for (const entry of entries) {
         if (!entry.isIntersecting || before(entry.boundingClientRect, screen, vertical())) continue;
-        entry.target.setAttribute(LAID, '');
+        layOut(entry.target);
         observer.unobserve(entry.target);
       }
     },
@@ -72,7 +89,7 @@ export function layOutSome(content: Element, scroller: Element, vertical: boolea
   let taken = 0;
   for (const paragraph of unlaid) {
     if (taken >= chars) return true;
-    paragraph.setAttribute(LAID, '');
+    layOut(paragraph);
     taken += paragraph.textContent?.length ?? 0;
   }
   return false;

@@ -20,7 +20,7 @@ import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { freshBlock, isVocabularySpan, markedRuns, markRun, wordRuns, wordSpans } from './highlighter';
-import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
+import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
@@ -35,7 +35,8 @@ import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
-import { layOutAhead, layOutSome, layOutUpTo } from './late-layout';
+import { layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
+import { oncePerTask } from './once-per-task';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textPointAt } from './text-place';
 import { markPlace } from './place-mark';
@@ -414,6 +415,16 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
 
 export { sectionNoun };
 
+/** Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css; see late-layout.ts). */
+function laysOutLate(): boolean {
+  return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('content-visibility', 'auto');
+}
+
+/** Text compared without case, accents or spaces: a correction's text against a block's. */
+function folded(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
+}
+
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = shownIn?.book ?? signal<Book | null>(null);
@@ -660,11 +671,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** What a page's length depends on, besides the book: the reader's screen, text size, line spacing and typeface. */
-  function layoutNow(): string {
+  const layoutNow = oncePerTask((): string => {
     if (!mounted) return '';
     const style = getComputedStyle(mounted.view.content);
     return [mounted.scroller.clientWidth, mounted.scroller.clientHeight, style.fontSize, style.lineHeight, style.fontFamily, vertical.value].join('|');
-  }
+  });
 
   /**
    * The height the paragraphs not drawn yet between from and to (pixels from the top of the window) would gain, drawn:
@@ -690,6 +701,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return kept && kept.book === book.value && kept.layout === layoutNow() ? (kept.screens.get(index) ?? null) : null;
   }
 
+  /** What the shown section was measured at: taken again only when it changed, not at every scrolled frame (14 Dec). */
+  let measuredAt: string | null = null;
+
   /** Note the screens the shown section fills, once its words are marked and its parts found. */
   function measureSection(): void {
     const b = book.value;
@@ -699,6 +713,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     let screens: number;
     if (pages) screens = pages.place().of;
     else {
+      const at = [sectionIndex.value, layout, mounted.view.content.getBoundingClientRect().height, paragraphsLaid(), markedOffsets()?.total ?? 0, sectionLengths.value?.[sectionIndex.value] ?? 0, reader.charsPerScreen() ?? 0].join('|');
+      if (at === measuredAt && screensBySection.screens.has(sectionIndex.value)) return;
+      measuredAt = at;
       // From the top of what scrolls, as screensLeft counts from the screen: on the first, one screen fewer.
       const { scroller } = mounted;
       const box = scroller.getBoundingClientRect();
@@ -707,11 +724,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       screens = (content.bottom - (box.top - scroller.scrollTop) + guessedGain(content.top, content.bottom)) / box.height;
     }
     screensBySection.screens.set(sectionIndex.value, screens);
-  }
-
-  /** Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css; see late-layout.ts). */
-  function laysOutLate(): boolean {
-    return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('content-visibility', 'auto');
   }
 
   /**
@@ -958,11 +970,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** What marking puts around the book's text: word spans and drawn phrases. */
   const WRAPPERS = `.hl-word, ${DRAWN_SELECTOR}`;
-
-  /** Text compared without case, accents or spaces: a correction's text against a block's. */
-  function folded(text: string): string {
-    return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
-  }
 
   function stopMarking(): void {
     markJob?.cancel();
@@ -1928,7 +1935,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const spans = shownSpans();
       const first = firstVisibleWord(spans);
       const shown: { span: HTMLElement; at: number }[] = [];
-      for (let i = first ? spans.indexOf(first) : spans.length; i < spans.length && onScreen(spans[i]!); i++) shown.push({ span: spans[i]!, at: i });
+      // The scroller's box is read once, not again for each word: a laptop's screen holds hundreds of words.
+      for (let i = first ? spans.indexOf(first) : spans.length; i < spans.length && insideBox(box, spans[i]!); i++) shown.push({ span: spans[i]!, at: i });
       return shown;
     },
     markedWordsFrom(from, count) {

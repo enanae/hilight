@@ -1,4 +1,5 @@
 /** How the reader follows its scroller: scrolling, a change of size, and a mouse wheel over vertical text. */
+import { effect } from '@preact/signals-core';
 import { scrollAxis, wheelScrollsInside } from './axis';
 
 /** How far one line of a mouse wheel scrolls vertical text. */
@@ -85,10 +86,22 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
     const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? axis().screen(scroller) : 1;
     axis().scrollBy(scroller, event.deltaY * unit);
   };
-  scroller.addEventListener('wheel', onWheel, { passive: false });
+  // Listened for only while the text runs top to bottom. A wheel listener that may cancel the scroll makes the browser
+  // wait for the page's code before each turn of the wheel moves the text: in text that runs across, the wheel scrolls
+  // on the browser's own, even while the page is busy (thread "Make browser scrolling always smooth", 14 Dec 2026).
+  // `vertical` may read a signal: the listener then follows it.
+  let wheelHeard = false;
+  const stopFollowing = effect(() => {
+    const want = watch.vertical();
+    if (want === wheelHeard) return;
+    wheelHeard = want;
+    if (want) scroller.addEventListener('wheel', onWheel, { passive: false });
+    else scroller.removeEventListener('wheel', onWheel);
+  });
   return () => {
     scroller.removeEventListener('scroll', onScroll);
     resized?.disconnect();
+    stopFollowing();
     scroller.removeEventListener('wheel', onWheel);
     cancelAnimationFrame(frame);
     clearTimeout(noteTimer);
