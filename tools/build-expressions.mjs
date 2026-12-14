@@ -18,7 +18,7 @@
  */
 import { createInterface } from 'node:readline';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { shownExpression, withUsage } from './expression-usage.mjs';
+import { ALONE, shownExpression, withUsage } from './expression-usage.mjs';
 
 const language = process.argv[2];
 /**
@@ -42,7 +42,11 @@ const GRAMMAR = {
   de: 'am an auf aus bei das dem den der des die du ein eine einem einen einer es für im in ist mit nach nicht oder sich sie so um und von vor zu zum zur',
   nb: 'av bare de den denne der deres det dette du ei eller en et etter for fra han hans har hun i ikke jeg kan med meg men min mitt mot ned noe noen når og om opp over på seg sin sitt skal som til ut ved vi å',
 };
-const grammar = new Set((GRAMMAR[language] ?? '').split(' '));
+/**
+ * A language without a hand list above uses its counted lists (src/text/grammar/<lang>.txt, built from UD by
+ * tools/build-grammar-words.ts): its grammar words, and its personal words as PERSONAL below.
+ */
+const grammar = GRAMMAR[language] ? new Set(GRAMMAR[language].split(' ')) : grammarListOf('grammar');
 
 /** Articles, possessives and personal pronouns: an exclamation with one in it ("la vache", "sa mère", "a lei") is far more often its words. */
 const PERSONAL = {
@@ -53,7 +57,7 @@ const PERSONAL = {
   de: 'der die das den dem des ein eine einen einem einer mein dein sein ihr unser euer ich du er sie es wir',
   nb: 'den det de en ei et min mi mitt mine din di ditt dine sin si sitt sine hans hennes jeg du han hun vi dere meg deg ham henne oss',
 };
-const personal = new Set((PERSONAL[language] ?? '').split(' '));
+const personal = PERSONAL[language] ? new Set(PERSONAL[language].split(' ')) : grammarListOf('personal');
 
 /**
  * Expressions met often in books whose first definitions are not what the words usually mean there, found by reading
@@ -99,6 +103,15 @@ const REFLEXIVE_NAME = {
   it: ([verb, ...rest]) => [`${verb.slice(0, -1)}si`, ...rest].join(' '),
   pt: ([verb, ...rest]) => [`${verb}-se`, ...rest].join(' '),
 };
+/**
+ * Languages whose exclamations ("voi sentään", oh dear; "coś podobnego", you don't say) are found only where they stand
+ * alone, as ALONE marks them (tools/expression-usage.mjs): inside a sentence their words are nearly always meant one
+ * by one ("lausahduksen voi sentään rajata", one can at least limit the remark; "coś podobnego proponuję", I suggest
+ * something similar). So is an expression whose definition is an exclamation: Russian "как можно" is "it is
+ * impossible!" alone, "as … as possible" in "как можно раньше". Read on held-out treebank text, 14 Dec 2026. The other languages count each expression's uses
+ * instead (--usage) or were read through by hand.
+ */
+const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr']);
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;
@@ -212,7 +225,7 @@ for await (const line of lines) {
     plain.add(expression);
     found.delete(expression);
   }
-  if (definition && !found.has(expression) && !plain.has(expression)) found.set(expression, definition);
+  if (definition && !found.has(expression) && !plain.has(expression)) found.set(expression, (entry.pos === 'intj' || /!$/u.test(definition)) && EXCLAMATIONS_ALONE.has(language) ? `${ALONE}${definition}` : definition);
 }
 for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);

@@ -348,3 +348,53 @@ describe('French readings in a modern novel (14 Dec)', () => {
     expect(expressionAt(['Au', 'pied'], 1, 'fr', fr, formOf)?.text).toBe('au pied');
   });
 });
+
+describe('expressions in Swedish, Danish, Dutch, Russian, Polish, Finnish and Turkish (Round 4, 14 Dec)', () => {
+  it('has a file of them for each language', async () => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    for (const [language, expression] of [['sv', 'till exempel'], ['da', 'på grund af'], ['nl', 'in plaats van'], ['ru', 'в течение'], ['pl', 'na pewno'], ['fi', 'tällä hetkellä'], ['tr', 'bir şey']] as const) {
+      expect((await loadExpressions(language)).has(expression), `${language}: ${expression}`).toBe(true);
+    }
+  });
+
+  it('finds a verb expression in another form, with its own reflexive in any person', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await Promise.all(['sv', 'da', 'pl'].map((language) => loadGrammarLists(language)));
+    const swedish = parseExpressions('känna sig\tto feel (a particular way)\nslå sig ner\tto sit down\nta upp\tto pick up\n');
+    const svForm = (word: string) => ({ känt: 'känna', slog: 'slå', tog: 'ta' })[word] ?? word;
+    expect(expressionAt(['han', 'hade', 'känt', 'sig', 'dum'], 2, 'sv', swedish, svForm)?.text).toBe('känna sig');
+    expect(expressionAt(['jag', 'slog', 'mig', 'ner'], 1, 'sv', swedish, svForm)?.text).toBe('slå sig ner');
+    expect(expressionAt(['Han', 'tog', 'upp', 'arbetet'], 1, 'sv', swedish, svForm)?.text).toBe('ta upp');
+    // "Hon gav mig" is not a reflexive: another person's pronoun stands for "sig" only after its own subject.
+    expect(expressionAt(['hon', 'slog', 'mig', 'ner'], 1, 'sv', swedish, svForm)).toBeNull();
+    const danish = parseExpressions('bestå af\tconsist of\n');
+    expect(expressionAt(['der', 'består', 'af', 'sten'], 1, 'da', danish, (word) => (word === 'består' ? 'bestå' : word))?.text).toBe('bestå af');
+    const polish = parseExpressions('mieć na imię\tto be called\n');
+    expect(expressionAt(['a', 'jak', 'ma', 'na', 'imię'], 2, 'pl', polish, (word) => (word === 'ma' ? 'mieć' : word))?.text).toBe('mieć na imię');
+  });
+
+  it('reads a Russian expression that is no verb as written, also without the dots of ё', () => {
+    const russian = parseExpressions('то есть\tthat is\nвсё равно\tall the same\nиметь в виду\tto mean\n');
+    const formOf = (word: string) => ({ тем: 'то', все: 'всё', имею: 'иметь' })[word] ?? word;
+    expect(expressionAt(['то', 'есть', 'пятиглавый'], 0, 'ru', russian, formOf)?.text).toBe('то есть');
+    expect(expressionAt(['Между', 'тем', 'есть', 'наука'], 1, 'ru', russian, formOf)).toBeNull();
+    expect(expressionAt(['мне', 'все', 'равно'], 1, 'ru', russian, formOf)?.text).toBe('всё равно');
+    expect(expressionAt(['я', 'имею', 'в', 'виду'], 1, 'ru', russian, formOf)?.text).toBe('иметь в виду');
+  });
+
+  it('reads the Finnish "not", a verb with persons, in its own form only', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('fi');
+    const finnish = parseExpressions('ei käy\tno way\nolla pakko\tto have to\n');
+    const formOf = (word: string) => ({ en: 'ei', on: 'olla' })[word] ?? word;
+    expect(expressionAt(['Ei', 'käy'], 0, 'fi', finnish, formOf)?.text).toBe('ei käy');
+    expect(expressionAt(['toista', 'kertaa', 'en', 'käy'], 2, 'fi', finnish, formOf)).toBeNull();
+    expect(expressionAt(['jos', 'on', 'pakko'], 1, 'fi', finnish, formOf)?.text).toBe('olla pakko');
+  });
+
+  it('finds an exclamation only where it stands alone', () => {
+    const finnish = parseExpressions('voi sentään\t^ oh dear!\n');
+    expect(expressionAt(['Voi', 'sentään'], 0, 'fi', finnish)?.text).toBe('voi sentään');
+    expect(expressionAt(['lausahduksen', 'voi', 'sentään', 'rajata'], 1, 'fi', finnish)).toBeNull();
+  });
+});

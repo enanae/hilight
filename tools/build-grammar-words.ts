@@ -164,7 +164,10 @@ const ADD: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>
   },
   nl: { articles: ['een'], degree: ['zeer'] },
   pt: { articles: ['umas'], 'before-noun': ['mesmo', 'outra', 'outro'] },
-  sv: { degree: ['väldigt'] },
+  // Talbanken does not mark the reflexive (Reflex=Yes): Swedish "sig" and the other persons, as Norwegian has them.
+  // The Finnish "not" is a verb with persons (Polarity=Neg on a verb, not a word of its own class).
+  fi: { negation: ['ei', 'en', 'et', 'emme', 'ette', 'eivät'] },
+  sv: { degree: ['väldigt'], reflexive: ['sig', 'mig=jag', 'dig=du', 'oss=vi', 'er=ni'] },
 };
 
 /** Minimum uses of a word for any list. */
