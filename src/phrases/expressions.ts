@@ -66,6 +66,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   vi: async () => (await import('./expressions/expressions-vi.txt?raw')).default,
   ar: async () => (await import('./expressions/expressions-ar.txt?raw')).default,
   th: async () => (await import('./expressions/expressions-th.txt?raw')).default,
+  en: async () => (await import('./expressions/expressions-en.txt?raw')).default,
 };
 
 
@@ -373,6 +374,15 @@ function inNounPlace(words: readonly string[], at: number, language: string, lis
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
 }
 
+/** Whether the word at `at` follows a word after which a word that is also a noun is one (ExpressionMatching.noVerbAfter). */
+function afterNounMarker(words: readonly string[], at: number, language: string): boolean {
+  const before = matching(language).noVerbAfter;
+  return at > 0 && before !== undefined && before.includes(words[at - 1]!.toLocaleLowerCase(language));
+}
+
+/** Whether a definition, as stored, defines a verb ("To constitute, to compose."). */
+const isVerbs = (stored: string): boolean => /^to\s/iu.test(stored.replace(ALONE, '').replace(MACHINE, ''));
+
 /**
  * Whether the reflexive at `end` follows a verb that takes a bare infinitive (la, late: grammar list
  * "bare-infinitive") and comes before an infinitive: the next word, past a "not" or a short adverb, that is its own
@@ -483,6 +493,7 @@ export function expressionAt(
       // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
+      if (part.word === pattern[0] && afterNounMarker(words, part.from, language) && isVerbs(expressions.get(asWritten) ?? '')) continue;
       if (part.word !== pattern[0] && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
       if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && !isInfinitive(pattern[0]!, language)) continue;
       // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
@@ -564,6 +575,10 @@ function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: Re
  */
 function endsInsideWord(parts: readonly Part[], end: number, language: string): boolean {
   const grammar = grammarWords(language);
+  // Nor before a hyphen that joins the next word to its last ("with a bullet-hole" is no "with a bullet"), unless
+  // what the hyphen joins is a grammar word ("dis-moi").
+  const next = parts[end + 1]?.word;
+  if (next?.startsWith('-') && !grammar(next.slice(1))) return true;
   for (let k = end + 1; k < parts.length && parts[k]!.from === parts[end]!.from; k++) {
     if (grammar(parts[k]!.word)) continue;
     return !parts[k - 1]!.word.endsWith("'");

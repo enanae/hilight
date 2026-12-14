@@ -455,3 +455,26 @@ describe('expressions in Hindi, Vietnamese, Arabic and Thai (14 Dec)', () => {
     expect(expressionAt(['แล้ว', 'ทุก', 'คน', 'ก็', 'หัวเราะ'], 1, 'th', thai)?.text).toBe('ทุก คน');
   });
 });
+
+describe('expressions in English (14 Dec)', () => {
+  it('reads a verb that is also a noun as the noun after "the", "a" or a preposition', () => {
+    const english = parseExpressions('call for\tTo ask for.\nbook on\tTo register (for duty).\nlook at\tTo observe or watch.\n');
+    expect(expressionAt(['except', 'the', 'call', 'for', 'statehood'], 2, 'en', english)).toBeNull();
+    expect(expressionAt(['writing', 'a', 'book', 'on', 'chess'], 2, 'en', english)).toBeNull();
+    expect(expressionAt(['we', 'call', 'for', 'help'], 1, 'en', english)?.text).toBe('call for');
+  });
+
+  it('does not end an expression before a hyphen that joins the next word to its last', () => {
+    const english = parseExpressions('with a bullet\tThat has entered the charts in a high position.\n');
+    expect(expressionAt(['with', 'a', 'bullet', '-hole'], 0, 'en', english)).toBeNull();
+  });
+
+  it('keeps the plainer definitions read in real text, and leaves idioms of common words for where they stand alone', async () => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    const english = await loadExpressions('en');
+    expect(english.get('the same')).toBe('identical; not different');
+    expect(english.get('pass by')).toMatch(/^\^ /);
+    expect(english.get('like to')).toMatch(/^\^ /);
+    expect(english.get('burn the midnight oil')).toMatch(/^To work/);
+  });
+});
