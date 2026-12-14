@@ -23,6 +23,8 @@ export const BEGINNER_BELOW = 10;
 export const LOOKUPS_BEFORE = 3;
 /** Knowing less of the book than this share of its running words: most of the page is underlined. */
 export const MOSTLY_NEW = 0.3;
+/** How long the reader stays on the page, after the definition closes, before the slip comes. */
+export const BACK_ON_THE_PAGE_MS = 600;
 
 /** The words of the message, once it is shown: a tip steps aside while it is up. */
 let shownSlip: { message: string; detail: string } | null = null;
@@ -103,12 +105,19 @@ export function watchForBeginners(): () => void {
     }
     const awayFromThePage = modal.value !== null || panel.value !== null;
     if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value || awayFromThePage) return;
-    const words = openBookWords();
-    const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
-    // Words counted as every screen counts them (rule 8), not stored rows.
-    if (!isBeginnerHere(savedWordCount(lang, levels.peek()).total, known)) return;
-    beginnerSlipDone(lang);
-    shownSlip = beginnerSlip(lang);
-    showNotice(shownSlip.message, shownSlip.detail);
+    // A press on a place's button closes the definition first and opens the place a moment later: the slip waits that
+    // moment, and a place opened in it cancels the slip (this effect runs again and clears the timer).
+    const timer = setTimeout(() => showIfBeginner(lang), BACK_ON_THE_PAGE_MS);
+    return () => clearTimeout(timer);
   });
+}
+
+function showIfBeginner(lang: string): void {
+  const words = openBookWords();
+  const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
+  // Words counted as every screen counts them (rule 8), not stored rows.
+  if (!isBeginnerHere(savedWordCount(lang, levels.peek()).total, known)) return;
+  beginnerSlipDone(lang);
+  shownSlip = beginnerSlip(lang);
+  showNotice(shownSlip.message, shownSlip.detail);
 }

@@ -6,9 +6,6 @@
 import assert from 'node:assert/strict';
 import { answerSetup, setupButton, setupText, startFromTitlePage, titlePage, waitForSetup } from './lib/before-reading.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
@@ -60,10 +57,9 @@ export async function phoneSetupPageOpensARound(ctx) {
   // SP5: the question is a page of its own before the book, never a box inside it.
   await waitForSetup(page);
   const text = await setupText(page);
-  // What a tap does was chosen already (this file starts with the old settings), so the page asks only about Spanish,
-  // and says it is for the Spanish books (R23 nina-6).
+  // It says it is for the Spanish books (R23 nina-6), and a new reader is asked what a tap does too, for every book.
   assert.match(text, /^Before you startFor your Spanish books.*How much Spanish do you know\?/);
-  assert.doesNotMatch(text, /A tap on a word/);
+  assert.match(text, /A tap on a word, in every book/);
   // No promise in grey under the choice (GR4): the samples show what each answer does.
   assert.doesNotMatch(text, /Every word is underlined until you mark it\./);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row')), null, 'nothing inside the book');
@@ -324,6 +320,8 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // The card says what it marked, with Undo (round A, MA4); the next step brings the note of where to look them over.
   await page.waitFor(() => /^Marked \d+ words? Known.*Undo$/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the card says what it marked' });
   const box = await rect('.sort-round-rest');
+  // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
+  await page.settled({ atLeast: 600 });
   await page.click(box.left + 3, box.top + 3);
   await page.waitFor(() => /kept a note of/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the note after marking' });
   // The chapter's words are all marked: Sort N more has nothing left to offer (Priya, round SF8b).

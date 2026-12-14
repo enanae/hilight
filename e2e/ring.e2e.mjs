@@ -14,9 +14,6 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const SHOTS = process.env.RING_SHOTS ?? '';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const LEVELS = {
@@ -43,7 +40,8 @@ const LEVELS = {
 
 /** A phone page with `count` levels and the given stored settings, with a book open. */
 async function openWith(ctx, { count = 3, book = ctx.books.spanish, settings = {} } = {}) {
-  const page = await ctx.newPage();
+  // The ring of levels comes with "A tap on a word: Marks it" (a long press and a slide), not a new reader's hold menu.
+  const page = await ctx.newPage({ gestures: 'ring' });
   await page.goto(ctx.appUrl);
   await page.evaluate(
     (levels, more) => {
@@ -324,7 +322,7 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
   await page.close();
 
   // Japanese, vertical.
-  const ja = await ctx.newPage();
+  const ja = await ctx.newPage({ gestures: 'ring' });
   await ja.goto(ctx.appUrl);
   await ja.evaluate((levels) => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));

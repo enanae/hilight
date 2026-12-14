@@ -16,9 +16,6 @@ import { zipStored } from './fixtures/zip.mjs';
 import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const PHONE = { width: 375, height: 812, mobile: true };
@@ -133,8 +130,7 @@ async function slide(page, from, count) {
 export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   const page = await open(ctx);
   // A saved word, so that the start screen has counts.
-  const marta = await page.wordRect('Marta', 0);
-  await page.click(marta.x, marta.y);
+  await page.markWord('Marta');
   await page.openDesk();
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
   await shot(page, 'phone-01-desk-practice');
@@ -250,10 +246,8 @@ export async function backupSaysWhatItSaved(ctx) {
   const page = await open(ctx);
   const dir = ctx.tempDir('downloads');
   await page.allowDownloads(dir);
-  for (const word of ['Marta', 'casa']) {
-    const r = await page.wordRect(word, 0);
-    await page.click(r.x, r.y);
-  }
+  for (const word of ['Marta', 'casa']) await page.markWord(word);
+  await page.key('Escape');
   // Saved in Copies of your words (story KW5).
   await openCopies(page);
   await page.clickButton('Back up now', { within: '.copies-place' });
@@ -276,10 +270,8 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   const focused = async () => (await active(page)).text;
 
   // The vocabulary panel from the keyboard, once the book has saved words (a click marks one).
-  for (const word of ['Marta', 'casa']) {
-    const r = await page.wordRect(word, 0);
-    await page.click(r.x, r.y);
-  }
+  for (const word of ['Marta', 'casa']) await page.markWord(word);
+  await page.key('Escape');
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   // The panel's title takes focus (so the list's keys work at once); Tab goes on to Words, its first control (VT1).
@@ -471,7 +463,8 @@ export async function tipsComeOnlyAfterALongerWay(ctx) {
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
 
 export async function aTapShowsNoMessage(ctx) {
-  const page = await open(ctx);
+  // A reader who has set a tap to mark a word.
+  const page = await open(ctx, { settings: { 'hilight-touch-gestures': 'ring' } });
   // The owner's first finding (6 Dec) was a tap raising a separate "casa: learning · Undo" notice box; R21 design A
   // made it one message line. Since 9 Dec (Ane: "why do i still get notifs of the mark i put on a word") a tap that
   // marks shows no message at all: the word's mark is the sign.
@@ -530,8 +523,9 @@ export async function arabicIsAlignedAndDirected(ctx) {
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // A practice card.
-  const word = await page.wordRect('الولد', 0, { scroll: true });
-  await page.click(word.x, word.y);
+  await page.markWord('الولد');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.evaluate(() => document.querySelector('dialog.modal[open] .practice-source:last-of-type').click());

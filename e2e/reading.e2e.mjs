@@ -23,9 +23,6 @@ async function chooseChapter(page, label) {
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
 }
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
@@ -92,7 +89,8 @@ export async function uploadScreenThenBook(ctx) {
 }
 
 export async function tapCyclesAWord(ctx) {
-  const page = await spanishBook(ctx);
+  // A reader who has set a tap to mark a word.
+  const page = await spanishBook(ctx, { gestures: 'ring' });
   const rect = await page.wordRect('casa', 0, { scroll: true });
   assert.ok(rect, 'a span for "casa"');
   const occurrences = await page.evaluate((w) => window.__e2e.levelsOf(w).length, rect.word);
@@ -116,7 +114,8 @@ export async function tapCyclesAWord(ctx) {
 }
 
 export async function longPressShowsDefinition(ctx) {
-  const page = await spanishBook(ctx);
+  // A reader who has set a tap to mark a word: a long press shows the definition, and a tap marks.
+  const page = await spanishBook(ctx, { gestures: 'ring' });
   const rect = await page.wordRect('casa', 0, { scroll: true });
   const levelBefore = rect.level;
   await page.longPress(rect.x, rect.y);
@@ -233,7 +232,11 @@ async function tapInGap(ctx, pointer) {
   await page.click(gap.middle, gap.y, { pointer });
   await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
   const changed = await page.evaluate(() => [...new Set(window.__e2e.words().filter((s) => s.dataset.level !== '0').map((s) => s.textContent))]);
-  assert.equal(await popupLabel(page), null, 'a tap in the gap opens nothing');
+  const opened = await popupLabel(page);
+  // A finger is wider than a gap: a tap there takes the word beside it (gestures.ts, onTapNear) and opens its panel,
+  // as a tap on the word does. A mouse is exact: a click in the gap opens nothing.
+  if (pointer === 'mouse') assert.equal(opened, null, 'a click in the gap opens nothing');
+  else assert.ok(opened === null || [gap.near, gap.far].some((w) => opened.includes(w)), `a tap in the gap opens nothing, or a word beside it (${opened})`);
   assert.deepEqual(await page.counts(), before.counts, `a ${pointer} tap in the middle of the ${gap.gap.toFixed(1)} px gap between "${gap.near}" and "${gap.far}" changes no count (changed: ${changed.join(', ')})`);
   assert.equal(await levels(), before.levels, 'a tap in the gap changes no word');
 }
@@ -250,9 +253,9 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
   const page = await spanishBook(ctx);
   await chooseChapter(page, 'El puente');
   // One word of chapter 2 set to learning first.
-  const learning = await page.wordRect('sombrero', 0, { scroll: true });
-  await page.click(learning.x, learning.y);
+  await page.markWord('sombrero');
   await page.waitFor(() => window.__e2e.levelsOf('sombrero').every((l) => l === '1'), { message: '"sombrero" learning' });
+  await page.key('Escape');
   const snapshot = () =>
     page.evaluate((two, three) => {
       const h = window.__e2e;
@@ -388,7 +391,8 @@ export async function nameIsSetAside(ctx) {
 }
 
 export async function popupSetsTheWordsStatus(ctx) {
-  const page = await spanishBook(ctx);
+  // The panel stays on its word after a level, to show the level it now has.
+  const page = await spanishBook(ctx, { moveOn: false });
   const rect = await page.wordRect('casa', 0, { scroll: true });
   const before = await page.counts();
   const occurrences = await page.evaluate((w) => window.__e2e.levelsOf(w).length, rect.word);

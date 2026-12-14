@@ -207,7 +207,7 @@ async function loadTests() {
     for (const name of names) {
       const id = `${basename(file, '.e2e.mjs')}:${name}`;
       if (filters.length > 0 && !filters.some((f) => id.includes(f))) continue;
-      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, oldSettings: mod.startsWithOldSettings === true, timeout: mod.timeouts?.[name] ?? TEST_TIMEOUT_MS });
+      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, timeout: mod.timeouts?.[name] ?? TEST_TIMEOUT_MS });
     }
   }
   return tests;
@@ -290,17 +290,18 @@ async function main() {
       /** `formTables`: 'none' (public/forms/ answers 404; the default, or HILIGHT_E2E_FORMS), 'small' (e2e-forms/) or 'real'. */
       // firstVisit: the first-time tips (src/app/tips.ts) may show; otherwise the old first-visit hint is taken as seen, which turns them off, so that they take no room from the text.
       // newReaderDefaults: the page starts with a new reader's settings: the app's own gestures, "Toolbar at the bottom" and
-      // "Go to the next word after marking" on (launch plan A5). The default, unless the test's file says
-      // `export const startsWithOldSettings = true`: the files written before 7 Dec 2026, whose tests assume both off and
-      // 'ring' gestures (a tap changes the level, the default before the hold menu, 2026-12-01). A new file leaves it out.
+      // "Go to the next word after marking" on (launch plan A5). The default; false gives the settings before them, with
+      // 'ring' gestures (a tap changes the level, the default before the hold menu, 2026-12-01) and move-on off.
       // gestures: the touch gestures a page starts with, unless a test stores its own; null leaves the app's default.
+      // moveOn: "Go to the next word after marking", on with a new reader's settings; false for a test of the panel or
+      // word by word staying on a word after a level.
       // sortFirst: the block before page one (src/app/sort-first.tsx, story SF4) may show; otherwise it is taken as shown in
       // every language, as the tests written before it (2026-12-05) assume.
       // titlePage: a book opened for the first time shows its title page (story SP5); off unless asked, as the tests
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = !test.oldSettings, gestures = newReaderDefaults ? null : 'ring', sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
@@ -328,7 +329,7 @@ async function main() {
             source: `try { if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); } catch {}`,
           });
         }
-        if (!newReaderDefaults) {
+        if (!moveOn) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { for (const key of ['hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
           });

@@ -6,9 +6,6 @@
 import assert from 'node:assert/strict';
 import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const PHONE = {};
@@ -446,8 +443,7 @@ export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
 export async function phonePracticeCardSwipes(ctx) {
   const page = await openSpanish(ctx);
   for (const word of ['casa', 'hablaba', 'río']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
   await page.key('Escape').catch(() => {});

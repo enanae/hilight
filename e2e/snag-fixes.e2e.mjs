@@ -5,9 +5,6 @@ import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { openNote } from './lib/open-note.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const PHONE = {};
@@ -27,7 +24,8 @@ async function openTestBook(ctx, size = PHONE) {
  * level (Ane, 9 Dec), and a second tap changes it again.
  */
 export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
-  const page = await openTestBook(ctx);
+  // A reader who has set a tap to mark a word, so that a tap on the card gives it a level.
+  const page = await openTestBook(ctx, { gestures: 'ring' });
   await openSettingsAt(page, 'try', 'taps');
   // The card's text is set in a shadow root, as the book's is.
   const WORDS = `[...(document.querySelector('.book-card-text > div')?.shadowRoot?.querySelectorAll('.hl-word[data-word]') ?? [])]`;
@@ -78,8 +76,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   for (const word of ['casa', 'hablaba', 'río', 'tardes', 'taller', 'relojes', 'vecinos', 'pueblo']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
   await page.openPlace('Practice');
@@ -100,14 +97,17 @@ export async function laptopPracticeEndScrolls(ctx) {
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
   const where = () => {
     // The end's last part (its rows, or the ladder when every word went up: GP5) and its first.
-    const last = document.querySelector('.practice-end').lastElementChild.getBoundingClientRect();
+    // An empty list of rows has no height: the part above it is the last one drawn.
+    const last = [...document.querySelector('.practice-end').children].filter((c) => c.getBoundingClientRect().height > 0).at(-1).getBoundingClientRect();
     const row = document.querySelector('.practice-end').firstElementChild.getBoundingClientRect();
     // The wheel goes over the end page where it shows: since the step ladder (GT2) sits above the list, the list's first
     // row starts below a short laptop window.
-    return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(Math.min(row.y + row.height / 2, innerHeight / 2)), height: innerHeight };
+    // Seen down to the end page's own bottom edge, above Close, or the window's when that comes first.
+    const seen = Math.min(innerHeight, document.querySelector('.practice-end').getBoundingClientRect().bottom);
+    return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(Math.min(row.y + row.height / 2, innerHeight / 2)), height: Math.round(seen) };
   };
   const before = await page.evaluate(where);
-  assert.ok(before.lastBottom > before.height, `the list is longer than the window here (${before.lastBottom} > ${before.height})`);
+  assert.ok(before.lastBottom > before.height, `the end is longer than the room it has here (${before.lastBottom} > ${before.height})`);
   await shot(page, 'practice-end-before');
   for (let i = 0; i < 5; i++) {
     await page.mouse('mouseWheel', before.x, before.y, { deltaX: 0, deltaY: 300 });
@@ -228,8 +228,7 @@ async function closePractice(page) {
 export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   const page = await openTestBook(ctx);
   for (const word of ['casa', 'río', 'hablaba']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
   await page.openPlace('Practice');
@@ -260,8 +259,7 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
 export async function phoneVocabularyListsTheWordsWithNotes(ctx) {
   const page = await openTestBook(ctx);
   for (const word of ['río', 'casa']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
   }
   // A note on casa only.
@@ -295,8 +293,7 @@ export async function phoneVocabularyListsTheWordsWithNotes(ctx) {
 /** R16 D3: Delete everything, after its question, leaves HiLight as new: no words, no books on the shelf. */
 export async function phoneDeleteEverythingStartsAfresh(ctx) {
   const page = await openTestBook(ctx);
-  const rect = await page.wordRect('casa', 0, { scroll: true });
-  await page.click(rect.x, rect.y);
+  await page.markWord('casa');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.settled({ atLeast: 500 });
   await openSettingsAt(page, 'data');

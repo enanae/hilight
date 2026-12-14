@@ -11,7 +11,6 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const knownDefects = {};
 export const onlyWhenNamed = true;
-export const startsWithOldSettings = true;
 
 const LAPTOP = { width: 1440, height: 900, mobile: false };
 const PHONE_SLOWER = 4;
@@ -380,8 +379,7 @@ export async function phoneCards(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   for (const word of ['casa', 'hablaba', 'río']) {
-    const r = await page.wordRect(word, 0, { scroll: true });
-    await page.click(r.x, r.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: word }, word);
   }
   await page.key('Escape').catch(() => {});

@@ -2,13 +2,11 @@
 import assert from 'node:assert/strict';
 import { raiseNotice } from './lib/toasts.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName ?? null);
 
 export async function keyboardToolbarContentsAndReview(ctx) {
-  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  // "Go to the next word after marking" off: this test follows the word staying put after a level.
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false, moveOn: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
 
@@ -84,7 +82,8 @@ export async function keyboardToolbarContentsAndReview(ctx) {
  * the key Digit3): the key's place decides, not the character.
  */
 export async function keyboardMarksFromDefinition(ctx) {
-  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  // "Go to the next word after marking" off: this test follows the word staying put after a level.
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false, moveOn: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const scrollTop = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
@@ -307,6 +306,9 @@ const deepFocus = (page) =>
 export async function keyboardReachesTheChapterAndBookEnd(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await page.goto(ctx.appUrl);
+  // Asked about Spanish's offline translation already: the word Tab opens is a lookup, which asks at the chapter end
+  // (translation-invite.ts) when the reply comes back in time. Its two buttons are tested in translation-invite.e2e.mjs.
+  await page.evaluate(() => localStorage.setItem('hilight-translation-invite', '["es"]'));
   await page.openBook(ctx.books.spanish);
   await page.settled({ atLeast: 500 });
   const toEnd = async () => {

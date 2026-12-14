@@ -11,9 +11,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const PHONE = {};
@@ -189,8 +186,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
   for (const word of ['abrigo', 'sombrero', 'puente', 'bronce']) {
-    const r = await page.wordRect(word, 0, { scroll: true });
-    await page.click(r.x, r.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
   }
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
@@ -247,8 +243,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end'), { message: 'the chapter end' });
   await page.settled({ atLeast: 2500 });
   for (const word of ['casa', 'puerta', 'carta']) {
-    const r = await page.wordRect(word, 0, { scroll: true });
-    await page.click(r.x, r.y);
+    await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
   }
   // The rest of chapter one known: the share known grows.
@@ -374,8 +369,7 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
  */
 export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
-  const casa = await page.wordRect('casa', 0, { scroll: true });
-  await page.click(casa.x, casa.y);
+  await page.markWord('casa');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
   // An earlier chapter end was seen open (this book's only other one is its end): as after the first chapter.
   await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
@@ -536,10 +530,9 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.chapters);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
-  // One word marked: with these settings a tap gives it a level.
+  // One word marked, in the word panel.
   const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
-  const at = await page.wordRect(word, 0, { scroll: true });
-  await page.click(at.x, at.y);
+  await page.markWord(word);
   await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
   await scrollToEnd(page);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the first chapter end, in full' });
@@ -575,11 +568,10 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
  */
 export async function phoneVocabularyDayCountsWordsMarkedAllAtOnceApart(ctx) {
   const page = await openSpanish(ctx, PHONE);
-  // Three words marked one by one: with these settings a tap gives a word a level.
+  // Three words marked one by one, in the word panel.
   for (let i = 0; i < 3; i++) {
     const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
-    const at = await page.wordRect(word, 0, { scroll: true });
-    await page.click(at.x, at.y);
+    await page.markWord(word);
     await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
     await page.settled({ atLeast: 300 });
   }

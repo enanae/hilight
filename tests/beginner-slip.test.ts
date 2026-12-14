@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BEGINNER_BELOW, beginnerSlip, beginnerSlipDone, beginnerSlipDoneIn, isBeginnerHere, MOSTLY_NEW, watchForBeginners } from '../src/app/beginner-slip';
+import { BACK_ON_THE_PAGE_MS, BEGINNER_BELOW, beginnerSlip, beginnerSlipDone, beginnerSlipDoneIn, isBeginnerHere, MOSTLY_NEW, watchForBeginners } from '../src/app/beginner-slip';
 import { actionToast, definition, language, modal, toasts } from '../src/app/state';
 
 // A book the reader knows none of, so that a reader with no saved words is a beginner on it.
@@ -7,8 +7,14 @@ vi.mock('../src/app/book-words', () => ({ openBookWords: () => ['casa'] }));
 vi.mock('../src/vocab/coverage', () => ({ bookCoverage: () => null, knownShare: () => 0 }));
 
 describe('the slip for a reader new to a language (study D2-B)', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => (actionToast.value = null));
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    actionToast.value = null;
+    vi.useRealTimers();
+  });
 
   it('is for a reader with almost no words who knows little of the book', () => {
     expect(isBeginnerHere(0, 0.05)).toBe(true);
@@ -39,8 +45,27 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
     const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip('es').message);
     expect(slipShown()).toBe(false);
     modal.value = null;
+    vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);
     expect(slipShown()).toBe(true);
     stop();
     toasts.value = [];
+  });
+
+  it('does not come over a place opened just after the definition closed (its button press closes the definition first)', () => {
+    language.value = 'es';
+    const stop = watchForBeginners();
+    for (const word of ['casa', 'ventana', 'jardín']) definition.value = { word } as typeof definition.value;
+    definition.value = null;
+    vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS / 3);
+    modal.value = 'practice';
+    vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);
+    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip('es').message);
+    expect(slipShown()).toBe(false);
+    modal.value = null;
+    vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);
+    expect(slipShown()).toBe(true);
+    stop();
+    toasts.value = [];
+    modal.value = null;
   });
 });

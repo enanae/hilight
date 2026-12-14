@@ -19,9 +19,6 @@ import { join } from 'node:path';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, PHONE, active, define, openApp, pressedIndex, snap } from './edge-lib.mjs';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? null);
@@ -233,8 +230,8 @@ export async function aWordSplitByInlineMarkup(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-pressed').length), 2, 'both pieces are in focus');
   await page.key('2');
   await page.waitFor(() => [...window.__e2e.root().querySelectorAll('.hl-word[data-word="casa"]')].every((s) => s.dataset.level === '1'), { message: 'both pieces (and every copy) are learning' });
-  await page.key('n');
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of partida', { message: 'N went to the word after the split word' });
+  // "Go to the next word after marking" goes on as N does: to the word after the split word, not to its second piece.
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of partida', { message: 'the mark went on to the word after the split word' });
   await page.key('p');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'P came back to it' });
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-pressed').length), 2);

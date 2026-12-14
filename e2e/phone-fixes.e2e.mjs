@@ -12,9 +12,6 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const SHOTS = process.env.PHONE_FIXES_SHOTS ?? '';
@@ -100,6 +97,10 @@ async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = fa
   assert.ok(shown >= count, `the ${count} levels are in use (${shown} levels counted under the footline)`);
   if (mountain) {
     await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
+    // The book settled first: on a busy machine a press on Menu made while it was still settling sometimes opened
+    // nothing (seen with the page opening on the last chapter, a place left by the page closed just before).
+    await page.waitFor(() => !window.__e2e.busy(), { message: 'the book settled' });
+    await page.settled({ atLeast: 500 });
     await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     await page.clickButton('La montaña', { within: '#toc-panel' });

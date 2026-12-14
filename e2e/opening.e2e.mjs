@@ -6,9 +6,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
@@ -303,13 +300,15 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   await asIphone(page, { script: `try { if (localStorage.getItem('hilight-home-screen-invite') === null) localStorage.setItem('hilight-home-screen-invite', '{"saved":49,"declined":0,"next":50,"taken":false}'); } catch {}` });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  // Asked about Spanish's offline translation already: the word's lookup would ask for it at the same chapter end.
+  await page.evaluate(() => localStorage.setItem('hilight-translation-invite', '["es"]'));
   await page.openBook(ctx.books.spanish);
   const word = await page.evaluate(() => {
     const h = window.__e2e;
     const span = h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.textContent.length > 3);
-    return { ...h.rect(span), word: span.dataset.word };
+    return { text: span.textContent, nth: h.words(span.textContent).indexOf(span) };
   });
-  await page.click(word.x, word.y);
+  await page.markWord(word.text, 'Learning', { nth: word.nth });
   // Round A (MA6): nothing over the page as the word is saved; the invitation waits for the chapter end, as a card.
   await page.settled({ atLeast: 500 });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
