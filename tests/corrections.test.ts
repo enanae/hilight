@@ -107,6 +107,12 @@ describe('names', () => {
     expect(result[1]?.isName).toBeUndefined();
   });
 
+  it('marks a marked name with a short ending on it (Dursleyn, Dursleys, Dursley\'ler), and not a longer word', () => {
+    const tokens: Token[] = ['Dursleyn', ' ', 'Dursleys', ' ', "Dursley'ler", ' ', 'Dursleyfamilien', ' ', 'Albusn', ' ', 'dursleys'].map((text) => ({ text, isWord: text !== ' ' }));
+    const result = applyCorrections(tokens, corrections({ names: ['Dursley', 'albus'] }), normalize);
+    expect(names(result)).toEqual(['Dursleyn', 'Dursleys', "Dursley'ler", 'Albusn']);
+  });
+
   it('returns the same array when no name applies', () => {
     const tokens: Token[] = [{ text: 'Albus', isWord: true }];
     expect(applyCorrections(tokens, corrections({ names: ['dedalus'] }), normalize)).toBe(tokens);

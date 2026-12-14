@@ -132,6 +132,18 @@ describe('Korean patterns that look alike but say the opposite', () => {
     expect(found(['갈', '가다'], ['수', '수'], ['없었다', '없다'])).toEqual(['-을 수 없다']);
   });
 
+  it('reads 데다(가) as "on top of", after a noun with 이다 or a verb, not as -는 데 "in doing"', () => {
+    expect(found(['머글인', '머글'], ['데다', '데'], ['마법에', '마법'])).toEqual(['-ㄴ 데다']);
+    expect(found(['오는', '오다'], ['데다가', '데'])).toEqual(['-ㄴ 데다']);
+    expect(found(['가는', '가다'], ['데', '데'])).toEqual(['-는 데']);
+  });
+
+  it('reads 단 before 한 or 하나 as "just one, a single" (단 한마디 말도 … 없다)', () => {
+    expect(found(['단', '단'], ['한마디', '한마디'], ['말도', '말'])).toEqual(['단 한마디']);
+    expect(found(['단', '단'], ['한', '한'], ['번도', '번'])).toEqual(['단 한 …']);
+    expect(found(['단', '단'], ['하나뿐인', '하나'])).toEqual(['단 하나']);
+  });
+
   it('reads 뿐만 아니라 as "not only … but also", not -을 뿐이다', () => {
     expect(found(['할', '하다'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['-을 뿐만 아니라']);
     expect(found(['그것', '그것'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['뿐만 아니라']);
