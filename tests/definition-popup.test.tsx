@@ -145,22 +145,22 @@ describe('placeCard', () => {
   it("lines up with the word's start: its left edge in left-to-right text, its right edge in right-to-left text (R23 youssef-2)", () => {
     const pressed = word(100, 600);
     expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50).left).toBe(600);
-    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, null, undefined, true).left).toBe(640 - 360);
+    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, null, undefined, true).left).toBe(640 - 375);
     // Kept clear of the sentence too.
     const sentence = box(400, 100, 700, 120);
-    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, sentence, undefined, true)).toMatchObject({ left: 280, top: 132 });
+    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, sentence, undefined, true)).toMatchObject({ left: 265, top: 132 });
     // Near the screen's edge it stays on screen.
     expect(placeCard(word(100, 100), DESKTOP_ROOM, DESKTOP, 50, false, 0, null, undefined, true).left).toBe(GAP);
   });
 
-  it("goes 8 px below the word's outline (4 px round the word), 360 px wide, and grows downwards within 60 % of the height", () => {
-    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 132, maxHeight: 480 });
+  it("goes 8 px below the word's outline (4 px round the word), 375 px wide (a phone's), and grows downwards within 60 % of the height", () => {
+    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 375, top: 132, maxHeight: 480 });
   });
 
   it('goes above a word low on the screen, its bottom edge 8 px over the outline, and never reaches a bar', () => {
     const placed = placeCard(word(600), DESKTOP_ROOM, DESKTOP, 900);
     // Content taller than 60 % of the screen may take up to 75 %, here all the room above the word.
-    expect(placed).toEqual({ left: 20, width: 360, bottom: 588, maxHeight: 528 });
+    expect(placed).toEqual({ left: 20, width: 375, bottom: 588, maxHeight: 528 });
     // Content that fits in 60 % keeps that cap.
     expect(placeCard(word(600), DESKTOP_ROOM, DESKTOP, 400).maxHeight).toBe(480);
     // Below, it stops 8 px over the bottom bar.
@@ -180,7 +180,7 @@ describe('placeCard', () => {
   it('is narrower on a narrow window and stays inside it', () => {
     const area = box(0, 0, 320, 600);
     expect(placeCard(word(100, 250), area, area, 40)).toMatchObject({ left: 8, width: 304 });
-    expect(placeCard(word(100, 1000), DESKTOP_ROOM, DESKTOP, 40).left).toBe(1280 - 8 - 360);
+    expect(placeCard(word(100, 1000), DESKTOP_ROOM, DESKTOP, 40).left).toBe(1280 - 8 - 375);
   });
 
   it("keeps clear of the word's sentence: below its last line, else above its first, else above the word", () => {
@@ -197,9 +197,9 @@ describe('placeCard', () => {
 
   it('goes beside a column of vertical text, right of it where there is room, never over it', () => {
     const column = box(600, 200, 630, 240);
-    expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 642, width: 360, top: 200, maxHeight: 480 });
+    expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 642, width: 375, top: 200, maxHeight: 480 });
     const nearRight = box(1100, 200, 1130, 240);
-    expect(placeCard(nearRight, DESKTOP_ROOM, DESKTOP, 100, true)).toMatchObject({ left: 1096 - 8 - 360, width: 360 });
+    expect(placeCard(nearRight, DESKTOP_ROOM, DESKTOP, 100, true)).toMatchObject({ left: 1096 - 8 - 375, width: 375 });
     // Tall content near the bottom: moved up, still beside the column.
     const low = placeCard(box(600, 700, 630, 740), DESKTOP_ROOM, DESKTOP, 400, true);
     expect(low.left).toBe(642);

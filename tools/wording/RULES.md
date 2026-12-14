@@ -47,7 +47,7 @@ setting, empty state, aria label and site page against them.
 | Seen | Met |
 | not practised | out of practice |
 | still unknown | unmarked |
-| History (menu), Reading log (page) | Diary, Reading diary |
+| Reading log (menu and page) | Diary, Reading diary, History (Ane's PO, 14 Dec: one name per place) |
 | Backup (menu), Backups, Back up now, Restore from backup | Copies, Save a copy |
 | Recent changes | Changes |
 | About HiLight | Where HiLight comes from |

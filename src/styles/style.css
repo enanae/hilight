@@ -426,7 +426,7 @@ input[type='range'] {
   top: 100%;
   inset-inline-end: 0;
   margin-top: var(--space-2);
-  width: 21.25rem;
+  width: var(--phone-width);
   max-width: 100vw;
   background: var(--surface);
   border: 1px solid var(--border);

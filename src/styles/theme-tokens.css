@@ -136,6 +136,10 @@
   --dur-scroll: 0.45s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
+  /* A phone's width (375 px; PHONE_LAYOUT_WIDTH in screen-size.ts): the word card and every place's column on a computer
+     are at least this wide, so that what is laid out for the phone fits there as it does on the phone (14 Dec). In rem,
+     as the columns were, so that they grow with a larger browser text size. */
+  --phone-width: 23.4375rem;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
   --target-min: 44px;
   /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a

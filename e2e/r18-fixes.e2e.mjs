@@ -101,7 +101,7 @@ export async function aTapOnAWordInTheDiaryDoesWhatItDoesInTheBook(ctx) {
   await page.waitFor(async () => (await window.__e2e.diary()).some((s) => s.words.some((w) => w.word === 'casa')), { message: 'casa in the diary' });
 
   const openWordInDiary = async () => {
-    await page.openPlace('History');
+    await page.openPlace('Reading log');
     await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
     await page.evaluate(() => document.querySelector('.diary-entry-head').click());
     return page.waitFor(() => {

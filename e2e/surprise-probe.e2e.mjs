@@ -305,7 +305,7 @@ function tasks(phone) {
 
   task('Open History and Help, and close them', [], async (s, page) => {
     for (const [name, sel] of [
-      ['History', '.diary-content[open]'],
+      ['Reading log', '.diary-content[open]'],
       ['Help', '.help-content:not(.diary-content)[open]'],
     ]) {
       await openPlace(page, name, sel);

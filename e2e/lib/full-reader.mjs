@@ -17,7 +17,7 @@ export const SMALL_LAPTOP = { width: 1280, height: 800, mobile: false };
 export const PLACES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
-  ['History', '.diary-content[open]'],
+  ['Reading log', '.diary-content[open]'],
   ['Contents', '#toc-panel.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],

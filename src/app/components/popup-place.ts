@@ -5,7 +5,7 @@
  */
 import { pointsWithMouse } from '../input-modality';
 import { definitionsFromFix, wordTab } from '../panel-state';
-import { PHONE_MAX_WIDTH } from '../../screen-size';
+import { PHONE_LAYOUT_WIDTH, PHONE_MAX_WIDTH } from '../../screen-size';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
@@ -29,7 +29,8 @@ export const DRAG_SLOP = 6;
 export const BODY_PULL = -1;
 /** A sideways swipe on the handle longer than this, and mostly sideways, steps to the next or previous word. */
 export const SWIPE_PX = 48;
-const CARD_WIDTH = 360;
+/** The card beside the text: a phone's width, so that its rows fit as the phone's panel does. */
+const CARD_WIDTH = PHONE_LAYOUT_WIDTH;
 /** The card's share of the visible height. */
 const CARD_SHARE = 0.6;
 /**

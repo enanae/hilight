@@ -38,7 +38,7 @@ async function comeBack(ctx, months) {
   await settle(page, 500);
   for (const [name, sel] of [
     ['Practice', '.practice-content[open]'],
-    ['History', '.diary-content[open]'],
+    ['Reading log', '.diary-content[open]'],
     ['Vocabulary', '#vocab-panel.open'],
   ]) {
     await openPlace(page, name, sel).catch((e) => (out[name] = 'FAILED ' + e.message));

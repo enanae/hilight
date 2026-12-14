@@ -112,7 +112,7 @@ async function readVocabulary(page) {
 }
 
 async function readHistory(page) {
-  await openPlace(page, 'History', '.diary-content[open]');
+  await openPlace(page, 'Reading log', '.diary-content[open]');
   const text = await page.evaluate(() => document.querySelector('.diary-content').innerText);
   await closeAll(page);
   return [...new Set(text.split('\n').map((t) => t.trim()).filter((t) => /^[IVXL]+\. /.test(t)))];

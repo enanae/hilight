@@ -295,7 +295,7 @@ async function placeTimes(ctx, profile, rate, label) {
     // Named "Sort words" since R21 C (PR 511).
     ['Sort words', () => !!document.querySelector('.sort-column[open] button')],
     ['Contents', () => !!document.querySelector('#toc-panel.open .toc-name')],
-    ['History', () => !!document.querySelector('.diary-content[open]') && document.querySelector('.diary-content[open]').innerText.length > 50],
+    ['Reading log', () => !!document.querySelector('.diary-content[open]') && document.querySelector('.diary-content[open]').innerText.length > 50],
   ];
   for (const [name, cond] of places) {
     await page.openDesk();

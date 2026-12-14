@@ -26,7 +26,7 @@ const scrollTo = (page, where) =>
 export async function phoneScrollersFadeOnlyWhereThereIsMore(ctx) {
   const page = await openFullReader(ctx, PHONE);
   const places = [
-    ['History', '.diary-content[open]'],
+    ['Reading log', '.diary-content[open]'],
     ['Contents', '#toc-panel.open'],
     ['Vocabulary', '#vocab-panel.open'],
   ];

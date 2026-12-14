@@ -664,7 +664,7 @@
 /* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
 @media (min-width: 600.02px) {
   .reader-area.open ~ .toc-panel {
-    width: 21.25rem;
+    width: var(--phone-width);
   }
 }
 
@@ -1871,7 +1871,8 @@
 }
 /* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
    leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
-.word-panel-low-actions > .panel-button {
+.word-panel-low-actions > .panel-button,
+.word-panel-low-actions > .phrase-low-actions > .panel-button {
   flex: 1 1 0;
   min-width: min-content;
   max-width: max-content;
@@ -1982,7 +1983,8 @@
   visibility: hidden;
 }
 @media (max-width: 340px) {
-  .word-panel-low-actions > .panel-button {
+  .word-panel-low-actions > .panel-button,
+  .word-panel-low-actions > .phrase-low-actions > .panel-button {
     padding: 0 10px;
     font-size: 14px;
   }
@@ -2042,7 +2044,7 @@
   white-space: nowrap;
 }
 /* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
-.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .phrase-low-actions, .definition-box) {
+.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .definition-box) {
   margin-top: var(--space-4);
 }
 /* A phrase's low line is the word's (Ane, 10 Dec): a long phrase may take two lines of its own before Listen, rather
@@ -2367,15 +2369,12 @@
   vertical-align: 1px;
   white-space: nowrap;
 }
-/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
-.phrase-low-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-  padding-bottom: var(--space-4);
-}
-.phrase-low-actions > .btn-secondary {
-  flex: none;
+/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4), first
+   in the row of buttons every word has, so that a phrase's count and Open in Vocabulary stand beside them, not alone on
+   a row of their own with an empty band before them (laptop walkthrough, 14 Dec). The group is no box of its own: its
+   buttons are the row's. */
+.word-panel-low-actions > .phrase-low-actions {
+  display: contents;
 }
 /* The one-line box for the reader's own definition: the text, Paste and Done (PD4). */
 .definition-box {

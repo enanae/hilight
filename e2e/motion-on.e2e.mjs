@@ -18,7 +18,7 @@ const PLACES = [
   ['Contents', '#toc-panel.open'],
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
-  ['History', '.diary-content[open]'],
+  ['Reading log', '.diary-content[open]'],
   ['Backups', '.copies-place[open]'],
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],

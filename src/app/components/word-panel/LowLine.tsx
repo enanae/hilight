@@ -5,7 +5,7 @@
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
 import { isRightToLeft } from '../../../text/script';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
@@ -243,7 +243,7 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, onVocabulary, times = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null }) {
+function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren }) {
   const [translating, setTranslating] = useState(false);
   // Add to your lists (TP2), open above the row as the translation is, so the buttons stay under the finger.
   const [picking, setPicking] = useState(false);
@@ -267,6 +267,9 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
       )}
       {picking && lists && <ListsPicker lang={lists.lang} item={lists.item} onResize={onResize} onClose={() => setPicking(false)} />}
       <div class="word-panel-low-actions">
+        {/* What a phrase with no definition needs (Download or Google Translate, and Add a definition), first in the row,
+            so that the round buttons stand beside them rather than alone on a row of their own (14 Dec). */}
+        {lead}
         {sentence !== null && (
           <button
             type="button"
@@ -441,6 +444,26 @@ export function PhraseLowLine(props: {
   // The whole line, with what happens next once saved, for the line's title and screen readers.
   const whole = reason && !looking && made.kind !== 'working' ? noTranslationLine(reason, languageName(lang), saved) : standIn;
   const missing = shown === null && reason !== null;
+  // What a missing definition needs (PD3, PD4), unless the download runs or the reader writes their own.
+  const needs =
+    !covered && missing && !fetching && box === null ? (
+      <span class="phrase-low-actions">
+        {reason.kind === 'download' && (
+          <button type="button" class="panel-button" onClick={() => setFetching(true)}>
+            Download
+          </button>
+        )}
+        {reason.kind === 'none' && (
+          <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
+            Google Translate
+            <Icon name="out" class="btn-arrow" />
+          </a>
+        )}
+        <button type="button" class="panel-button" onClick={() => setBox('')}>
+          Add a definition
+        </button>
+      </span>
+    ) : null;
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
@@ -494,31 +517,11 @@ export function PhraseLowLine(props: {
           }}
           onLeave={() => setBox(null)}
         />
-      ) : (
-        !covered &&
-        missing && (
-          <div class="phrase-low-actions">
-            {reason.kind === 'download' && (
-              <button type="button" class="panel-button" onClick={() => setFetching(true)}>
-                Download
-              </button>
-            )}
-            {reason.kind === 'none' && (
-              <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
-                Google Translate
-                <Icon name="out" class="btn-arrow" />
-              </a>
-            )}
-            <button type="button" class="panel-button" onClick={() => setBox('')}>
-              Add a definition
-            </button>
-          </div>
-        )
-      )}
-      {/* What a missing definition needs comes first, right under the line; then the row every word has. */}
+      ) : null}
+      {/* What a missing definition needs comes first, right under the line, in the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
-      {((sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} />
+      {(needs !== null || (sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
+        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
       )}
     </>
   );
