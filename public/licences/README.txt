@@ -8,6 +8,12 @@ where it is in the site, its licence, and where the licence's text and notices a
 Code libraries in the app
   preact, @preact/signals, dompurify, fflate, idb, and the language packs' code kiwi-nlp, lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
   their licences and copyright notices are in packages.md (written when the app is built).
+  pdfjs-dist (Mozilla's pdf.js, Apache License 2.0, https://github.com/mozilla/pdf.js): reads the text of a PDF the
+  reader opens, on the device; with its worker file, in assets/. Licence text: Apache-2.0.txt.
+  Adobe's character maps for Chinese, Japanese and Korean PDFs (BSD 3-Clause), shipped with pdfjs-dist, in assets/
+  (the .bcmap files). Licence: adobe-cmaps.txt.
+  foliate-js (John Factotum, MIT, https://github.com/johnfactotum/foliate-js): its MOBI reader opens Kindle books
+  without a lock, on the device. Licence and notice in packages.md.
   sudachi-wasm333 (the Japanese language pack's code, Apache License 2.0, https://github.com/WorksApplications/sudachi.rs):
   in public/sudachi/, licence text in Apache-2.0.txt.
 

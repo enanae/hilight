@@ -486,12 +486,69 @@ function pictures() {
   });
 }
 
-/** The first bytes of a PDF and of a Kindle file: enough for HiLight to tell what they are (story O4). */
-const PDF = new TextEncoder().encode('%PDF-1.7\n%\u00e2\u00e3\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n');
+/**
+ * A small real PDF, as a word processor makes one: each line placed on its page in Helvetica, a running head and a page
+ * number on every page, a word broken by a hyphen at a line's end, and two chapters set larger. `pages` are lists of
+ * lines; a line starting "# " is a chapter's heading. A page with no lines has no text, like a scan.
+ */
+function pdf(title, pages) {
+  // Helvetica in the Windows code page: Spanish letters as octal escapes.
+  const winAnsi = (text) => [...text].map((c) => (c.charCodeAt(0) < 128 ? c.replace(/[()\\]/, '\\$&') : `\\${c.charCodeAt(0).toString(8)}`)).join('');
+  const objects = [];
+  const add = (body) => objects.push(body) && objects.length;
+  const catalog = add('');
+  const pagesId = add('');
+  const font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const kids = pages.map((lines, n) => {
+    const shown = lines.length ? [`BT /F1 8 Tf 180 800 Td (${winAnsi(title)}) Tj ET`, `BT /F1 8 Tf 290 40 Td (${n + 1}) Tj ET`] : [];
+    let y = 760;
+    for (const line of lines) {
+      const heading = line.startsWith('# ');
+      shown.push(`BT /F1 ${heading ? 20 : 11} Tf 72 ${y} Td (${winAnsi(heading ? line.slice(2) : line)}) Tj ET`);
+      y -= heading ? 36 : 15;
+    }
+    const stream = shown.join('\n');
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`);
+  });
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n';
+  const offsets = objects.map((body, i) => {
+    const at = out.length;
+    out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return at;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  out += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Uint8Array.from(out, (c) => c.charCodeAt(0));
+}
+
+const PDF = pdf('La casa del río', [
+  [
+    '# Capítulo uno',
+    'Marta vivía en una casa junto al río. Cada mañana',
+    'abría la ventana y miraba el agua, que corría tran-',
+    'quila entre las piedras.',
+    '',
+    'Su hermano Pablo se levantaba tarde y desayunaba pan.',
+  ],
+  ['Por la tarde los dos caminaban hasta el pueblo y', 'compraban fruta en el mercado.', '# Capítulo dos', 'Un día llegó una carta de su tía de Madrid.'],
+]);
+
+/** A PDF of scanned pages: no text at all, only pictures (here, nothing). */
+const SCANNED_PDF = pdf('Escaneado', [[], [], []]);
+
+/** The first bytes of a Kindle file that a shop has locked: the encryption field of its first record is set. */
 function kindle() {
   const bytes = new Uint8Array(1024);
   bytes.set(new TextEncoder().encode('La_casa_del_rio'), 0);
   bytes.set(new TextEncoder().encode('BOOKMOBI'), 60);
+  const view = new DataView(bytes.buffer);
+  view.setUint16(76, 1);
+  view.setUint32(78, 96);
+  view.setUint16(96 + 12, 2);
   return bytes;
 }
 
@@ -611,7 +668,7 @@ export function writeBooks(dir) {
     norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
     norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Årstallet sto hogd inn i steinen.'),
   };
-  const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
+  const others = { pdf: ['la-casa-del-rio.pdf', PDF], scannedPdf: ['escaneado.pdf', SCANNED_PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};
   for (const [name, bytes] of Object.entries(books)) {
     paths[name] = join(dir, `${name}.epub`);

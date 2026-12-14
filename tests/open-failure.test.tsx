@@ -28,7 +28,10 @@ describe('what a file is', () => {
     expect(await fileCause(named('', 'a.azw3'))).toBe('kindle');
     expect(await fileCause(named('', 'a.PDF'))).toBe('pdf');
     expect(await fileCause(named('', 'a.epub'))).toBe('epub');
-    expect(await fileCause(named('hello', 'a.txt'))).toBe('other');
+    expect(await fileCause(named('hello', 'a.txt'))).toBe('text');
+    expect(await fileCause(named('1', 'film.srt'))).toBe('subtitles');
+    expect(await fileCause(named('WEBVTT\n', 'film'))).toBe('subtitles');
+    expect(await fileCause(named('hello', 'a.docx'))).toBe('other');
   });
 
   it('names its kind as its badge shows it', () => {
@@ -39,17 +42,13 @@ describe('what a file is', () => {
   });
 
   it('a badge says what the file is, over its name', () => {
-    expect(failureKind('libro.epub', 'pdf')).toBe('PDF');
-    expect(failureKind('libro.epub', 'kindle')).toBe('MOBI');
-    expect(failureKind('libro.azw3', 'kindle')).toBe('AZW3');
+    expect(failureKind('libro.epub', 'scanned')).toBe('PDF');
+    expect(failureKind('libro.pdf', 'unreadable')).toBe('PDF');
+    expect(failureKind('libro.azw3', 'locked')).toBe('AZW3');
     expect(failureKind('libro.zip', 'locked')).toBe('EPUB');
-    expect(failureKind('notes.txt', 'other')).toBe('TXT');
+    expect(failureKind('notes.docx', 'other')).toBe('DOCX');
   });
 
-  it('says "an" before a kind that starts with a vowel', () => {
-    expect(FAILURE_TEXT.kindle.what('AZW3')).toContain('This file is an AZW3,');
-    expect(FAILURE_TEXT.kindle.what('MOBI')).toContain('This file is a MOBI,');
-  });
 });
 
 describe('the failure screen', () => {
@@ -61,11 +60,11 @@ describe('the failure screen', () => {
 
   it('names the cause, the file and the next step; Choose another file is the main button', () => {
     const choose = vi.fn();
-    openFailure.value = { cause: 'pdf', file: { name: 'libro.pdf', kind: 'PDF', size: 3 * 1024 * 1024 } };
+    openFailure.value = { cause: 'scanned', file: { name: 'libro.pdf', kind: 'PDF', size: 3 * 1024 * 1024 } };
     render(<OpenFailurePage onChooseFile={choose} />);
-    expect(screen.getByRole('heading').textContent).toBe('This is a PDF');
+    expect(screen.getByRole('heading').textContent).toBe('This PDF has no text to read');
     expect(screen.getByText('3.0 MB')).toBeTruthy();
-    expect(screen.getByText(FAILURE_TEXT.pdf.next)).toBeTruthy();
+    expect(screen.getByText(FAILURE_TEXT.scanned.next)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
     expect(choose).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));

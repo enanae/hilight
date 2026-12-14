@@ -12,6 +12,7 @@
   },
   "named": [
     "http://ns.adobe.com",
+    "http://purl.org",
     "https://chromewebstore.google.com",
     "https://claude.ai",
     "https://creativecommons.org",

@@ -613,7 +613,16 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
   if (overtaken()) return;
-  if (cause !== 'epub') return failToOpen(file, cause);
+  if (cause === 'other') return failToOpen(file, 'other');
+  const made = cause !== 'epub';
+  if (made) {
+    // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
+    const { fileAsEpub } = await import('../import/convert');
+    const epub = await fileAsEpub(file, cause);
+    if (overtaken()) return;
+    if (typeof epub === 'string') return failToOpen(file, epub);
+    file = epub;
+  }
   let locked = false;
   const book = await readEpub(file, undefined, () => (locked = true));
   if (overtaken()) return;
@@ -632,7 +641,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return failToOpen(file, 'pictures', { pictures });
   }
   // A book whose label is only its file's name is named by the title inside it (story O2), unless the reader named it.
-  if (titleOf(book) === book.title) {
+  // A book HiLight made from another kind of file already has the best title there is: the file's own, else its name.
+  if (!made && titleOf(book) === book.title) {
     const inside = await titleInside(book, file.name);
     if (overtaken()) return;
     if (inside) nameBook(book, inside);

@@ -12,7 +12,14 @@ export default defineConfig({
   // A lazy chunk's own imports are fetched with it, not one after another (the reading app comes after the start
   // page, main.tsx). Every browser HiLight supports has modulepreload, so the 0.5 kB polyfill is left out.
   // license: the licences of the npm packages in the bundle, written beside the hand-kept ones (public/licences/README.txt).
-  build: { sourcemap: true, modulePreload: { polyfill: false }, license: { fileName: 'licences/packages.md' } },
+  // assetsInlineLimit: pdf.js's character maps stay files of their own, fetched only by a PDF that needs one
+  // (src/import/convert.ts), not written into the code as text.
+  build: {
+    sourcemap: true,
+    modulePreload: { polyfill: false },
+    license: { fileName: 'licences/packages.md' },
+    assetsInlineLimit: (file: string) => (file.endsWith('.bcmap') ? false : undefined),
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
