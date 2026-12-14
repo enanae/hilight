@@ -40,6 +40,8 @@ STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]')}
 # Languages whose tables would be too big to download (Turkish nouns have a hundred forms each: 3.8 MB): only the
 # forms of words in the wordfreq list are kept, which still holds every word readers meet often.
 RANKED_WORDS_ONLY = {'tr'}
+# Finnish words have hundreds of forms each (44 MB in all): only spellings real text uses (the wordfreq list) are kept.
+SEEN_FORMS_ONLY = {'fi'}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
@@ -151,6 +153,7 @@ def main():
         if form in lemmas: found = [lemma for lemma in found if lemma not in compared[form]]
         # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
         found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
+        if language in SEEN_FORMS_ONLY and form not in rank and form not in lemmas: continue
         if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more

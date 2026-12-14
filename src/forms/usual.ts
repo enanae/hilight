@@ -21,6 +21,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   da: async () => (await import('./usual/da.txt?raw')).default,
   nl: async () => (await import('./usual/nl.txt?raw')).default,
   pl: async () => (await import('./usual/pl.txt?raw')).default,
+  fi: async () => (await import('./usual/fi.txt?raw')).default,
 };
 
 /** The pairs of a file: spelling to the word it usually is. */

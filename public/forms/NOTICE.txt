@@ -8,9 +8,9 @@ else HiLight is built from are listed in ../licences/README.txt.
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
    forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
    forms.pt.txt.gz, forms.fr.txt.gz, forms.de.txt.gz, forms.ru.txt.gz, forms.tr.txt.gz, forms.sv.txt.gz,
-   forms.da.txt.gz, forms.nl.txt.gz and forms.pl.txt.gz (the last ten: export of 2026-12, tools/build-forms.py;
+   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz and forms.fi.txt.gz (the last eleven: export of 2026-12, tools/build-forms.py;
    Italian stress marks inside a word and Russian stress marks left out; Turkish: only the forms of words in the
-   wordfreq list) are derived from
+   wordfreq list; Finnish: only the spellings in the wordfreq list) are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
    Machine-Readable Structured Data", LREC 2022), export of 2026-10.
@@ -111,6 +111,10 @@ Usual words of Dutch spellings (src/forms/usual/nl.txt)
 
 Usual words of Polish spellings (src/forms/usual/pl.txt)
    Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Polish-PDB
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Finnish spellings (src/forms/usual/fi.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Finnish-TDT
    (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
 
 Usual words of Spanish spellings (src/forms/usual/es.txt)

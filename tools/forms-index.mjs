@@ -66,6 +66,7 @@ const LANGUAGES = {
   da: [['forms.da.txt.gz', 'wiktionary']],
   nl: [['forms.nl.txt.gz', 'wiktionary']],
   pl: [['forms.pl.txt.gz', 'wiktionary']],
+  fi: [['forms.fi.txt.gz', 'wiktionary']],
   // Nynorsk forms Bokmål lacks, or knows only as rare words (kjem, gjekk): first, so that such a form is first read
   // as the Nynorsk word (tools/build-nynorsk-forms.py). It holds no form the Bokmål tables read otherwise.
   nb: [
