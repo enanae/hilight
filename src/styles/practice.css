@@ -602,8 +602,9 @@
   color: var(--text);
   font-weight: 400;
 }
+/* A choice to press, so the device's face (style guide 6; Ane 14 Dec). */
 .practice-source-name {
-  font-family: var(--font-book);
+  font-family: var(--font-ui);
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.3;
