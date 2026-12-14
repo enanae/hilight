@@ -7,9 +7,6 @@
  */
 import assert from 'node:assert/strict';
 
-/** These tests use the settings from before 7 Dec 2026 (a tap changes the level), see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
@@ -33,9 +30,7 @@ async function markBoth(ctx, size, motion = false) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanishBajoPasar);
   for (const [text, word] of [['Bajo', 'bajo'], ['pasar', 'pasar']]) {
-    const rect = await page.wordRect(text, 0, { scroll: true });
-    assert.ok(rect, `"${text}" is on the page`);
-    await page.click(rect.x, rect.y);
+    await page.markWord(text);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} marked` }, word);
   }
   return page;

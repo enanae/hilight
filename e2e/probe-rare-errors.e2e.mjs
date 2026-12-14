@@ -1,6 +1,5 @@
 /** Probe (rare paths): a Japanese analyser whose files fail to load; an app update while a word panel is open. Prints PROBE lines. */
 export const onlyWhenNamed = true;
-export const startsWithOldSettings = true;
 import { readFileSync, writeFileSync } from 'node:fs';
 import { openNote } from './lib/open-note.mjs';
 import { join } from 'node:path';

@@ -8,9 +8,6 @@
 import assert from 'node:assert/strict';
 import { openFullReader, openPlace, settle } from './lib/full-reader.mjs';
 
-/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level): see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const STEPS = ['Recognise', 'Remember', 'Choose', 'Produce'];

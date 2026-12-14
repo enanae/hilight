@@ -10,9 +10,6 @@ function assertPackBuilt(ctx) {
   assert.deepEqual(missing, [], 'the Kiwi model is in the build: run `npm run kiwi-model`, then build again (not --reuse)');
 }
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 const BOOK = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
