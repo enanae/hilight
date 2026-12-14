@@ -825,6 +825,23 @@ describe('lookupWord', () => {
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to laugh']);
   });
 
+  it('keeps a word with meanings of its own as its own dictionary form when a line sends it on (held-out check, 14 Dec: bad was bid)', async () => {
+    const formOfLink = (what: string, link: string) =>
+      `${what} of <span class="form-of-definition-link"><a href="/wiki/${link}">${link}</a></span>`;
+    const pages: Record<string, unknown> = {
+      bad: { en: [{ partOfSpeech: 'Adjective', definitions: [{ definition: 'Of low quality.' }] }, { partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('Alternative form', 'bade') }] }] },
+      bade: { en: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOfLink('simple past', 'bid') }] }] },
+      bid: { en: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'To issue a command; to tell.' }] }] },
+    };
+    routeFetch({
+      rest: (word) => (pages[word] ? jsonResponse(pages[word]) : jsonResponse({ title: 'Not found' }, 404)),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    const result = await lookupWord('en', 'bad');
+    expect(result.ok && result.entry.lemma).toBeUndefined();
+    expect(result.ok && result.entry.definitions[0]?.text).toBe('Of low quality.');
+  });
+
   it('fetches from Wiktionary and caches the entry', async () => {
     fetchMock.mockResolvedValue(jsonResponse(libroResponse));
     const result = await lookupWord('es', 'libro');

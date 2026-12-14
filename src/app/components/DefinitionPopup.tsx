@@ -1,3 +1,4 @@
+import { tableForm } from '../../forms/registry';
 import { cardBeside } from '../side-panel';
 import { lowPanelDrawn } from '../foot-margin';
 import { Reading } from './Reading';
@@ -909,10 +910,18 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;
   const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
   if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
-  const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
+  const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
   if (grammar >= 0) return { senses, here: grammar, chosen: true };
   // Only the reader's own pick says which sense is meant; the dictionary's first is a guess.
   return { senses, here: hereIndex(senses, picked), chosen: picked !== null };
+}
+
+/**
+ * The word whose level the word shows, where the language's table of forms knows the word; undefined where it does not
+ * (Hindi has no table, so दे's level word is दे itself, which says nothing about whether it is देना's form).
+ */
+function knownLevelWord(lang: string, word: string): string | undefined {
+  return tableForm(lang, word) === null ? undefined : vocabulary.levelWord(lang, word);
 }
 
 /**

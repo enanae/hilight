@@ -110,6 +110,8 @@ export interface SenseLine {
   ownSense?: true;
   /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
   fromAnalyser?: true;
+  /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
+  of?: string;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -224,9 +226,23 @@ const CONTENT_CLASSES = new Set([
  * of content words, as the word is far more often used as the grammar word. Dutch kan is "can", not the noun "jug";
  * Swedish min is "my", not the abbreviation "minute"; för is "for", not the adverb "too"; Portuguese um is "a", not
  * the numeral "one". -1 when the first sense is already one, or when every sense is a content word's.
+ * `follows`: the word whose level the word shows (its usual dictionary form), where the table of forms knows it. Only
+ * the word's own senses and that word's count: the grammar word is that word, never another word it is also a form
+ * of. Else another word spelled the same won with a verb's sense, the first outside the content classes: French plus
+ * showed plaire "to please", Swedish här the rare verb hä (round 7 check, 14 Dec 2026). A verb sense of the word's
+ * own after a content sense is not taken either: English why showed "to ask (someone) the question why", well "to
+ * issue forth, as water".
  */
-export function grammarWordSense(senses: readonly SenseLine[]): number {
-  const at = senses.findIndex((sense) => !CONTENT_CLASSES.has(sense.partOfSpeech.toLowerCase()));
+export function grammarWordSense(senses: readonly SenseLine[], follows?: string): number {
+  const followed = follows?.toLowerCase();
+  // The word's own senses always count (Norwegian dens: its own line "it; that", though its level word is den).
+  const ofFollowed = (sense: SenseLine) => followed === undefined || sense.of === undefined || sense.of.toLowerCase() === followed;
+  // A verb sense of the word's own, listed after its content senses, is a rare use made from it ("to why", "to
+  // well up"), not its grammar job; a verb's sense counts when the word is a form of that verb (kan: kunnen).
+  const rareOwnVerb = (sense: SenseLine) => sense.of === undefined && sense.partOfSpeech.toLowerCase() === 'verb';
+  const content = (sense: SenseLine) => CONTENT_CLASSES.has(sense.partOfSpeech.toLowerCase());
+  if (senses[0] && !content(senses[0])) return -1;
+  const at = senses.findIndex((sense) => ofFollowed(sense) && !rareOwnVerb(sense) && !content(sense));
   return at > 0 ? at : -1;
 }
 

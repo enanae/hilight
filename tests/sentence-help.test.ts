@@ -34,10 +34,24 @@ describe('the sense that fits the sentence', () => {
   });
 
   it('gives a grammar word its first sense outside the content-word classes when nothing else tells', () => {
-    expect(grammarWordSense(senses(['Noun', 'jug'], ['Verb', 'can, to be able to']))).toBe(1); // Dutch kan
+    expect(grammarWordSense([{ partOfSpeech: 'Noun', text: 'jug' }, { partOfSpeech: 'Verb', text: 'can, to be able to', of: 'kunnen' }])).toBe(1); // Dutch kan
     expect(grammarWordSense(senses(['Abbreviation', 'min; minute'], ['Determiner', 'my']))).toBe(1); // Swedish min
     expect(grammarWordSense(senses(['Verb', 'to be'], ['Determiner', 'his']))).toBe(-1); // Dutch zijn stays "to be"
     expect(grammarWordSense(senses(['Adverb', 'also']))).toBe(-1);
+  });
+
+  it("weighs only the senses of the word the grammar word usually is, never another word's spelled the same", () => {
+    // French plus: its own adverb "more", and plaire's "to please" (plus is also plaire's past participle).
+    const plus: SenseLine[] = [{ partOfSpeech: 'Adverb', text: 'more, most' }, { partOfSpeech: 'Verb', text: 'to please', of: 'plaire' }];
+    expect(grammarWordSense(plus, 'plus')).toBe(-1);
+    // Swedish här: the adverb "here", and the rare verb hä.
+    expect(grammarWordSense([{ partOfSpeech: 'Adverb', text: 'here' }, { partOfSpeech: 'Verb', text: 'to put', of: 'hä' }], 'här')).toBe(-1);
+    // Dutch kan is usually kunnen's form: kunnen's "can" still wins over the noun "jug".
+    expect(grammarWordSense([{ partOfSpeech: 'Noun', text: 'jug' }, { partOfSpeech: 'Verb', text: 'can, to be able to', of: 'kunnen' }], 'kunnen')).toBe(1);
+    // English why: its own late verb sense "to ask why" is not its grammar job.
+    expect(grammarWordSense(senses(['Adverb', 'for what reason'], ['Noun', 'reason'], ['Verb', 'to ask (someone) the question "why?"']), 'why')).toBe(-1);
+    // Norwegian dens: its own line "it; that" counts, though its level word is den.
+    expect(grammarWordSense(senses(['Noun', 'dens (anatomy)'], ['Pronoun', 'it; that']), 'den')).toBe(1);
   });
 
   it('counts a conjunction as a grammar sense: Arabic أَنْ in "I love to read" is "that", not the verb "to leave"', () => {

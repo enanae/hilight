@@ -15,6 +15,8 @@
  * which the cloud can reach (see RecordedDictionary). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
  * FIRST_PAGE_TRANSLATE=1 also presses "Translate the sentence" in each panel and records what Context shows after
  * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
+ * FIRST_PAGE_BOOKS=<dir> opens <dir>/<lang>.epub in place of the starter, and FIRST_PAGE_TRANSLATIONS=<dir> reads the
+ * stand-in translations from <dir>/<lang>.json, so that a check can run on new text never used before (held-out rule).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +24,7 @@ import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 
 export const knownDefects = {};
 
-const STARTER = (lang) => new URL(`../public/starters/${lang}.epub`, import.meta.url).pathname;
+const STARTER = (lang) => process.env.FIRST_PAGE_BOOKS ? `${process.env.FIRST_PAGE_BOOKS}/${lang}.epub` : new URL(`../public/starters/${lang}.epub`, import.meta.url).pathname;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** The panel body's text once it has stopped changing and no dictionary request is open. */
@@ -180,7 +182,7 @@ async function selectPhrase(page, phrase) {
 
 /** The checker's own translations of the book's sentences into English (tools/first-page-check/translations/<lang>.json), or null. */
 function translationsFor(lang) {
-  const path = new URL(`../tools/first-page-check/translations/${lang}.json`, import.meta.url).pathname;
+  const path = process.env.FIRST_PAGE_TRANSLATIONS ? `${process.env.FIRST_PAGE_TRANSLATIONS}/${lang}.json` : new URL(`../tools/first-page-check/translations/${lang}.json`, import.meta.url).pathname;
   return process.env.FIRST_PAGE_NO_TRANSLATIONS || !existsSync(path) ? null : JSON.parse(readFileSync(path, 'utf8'));
 }
 

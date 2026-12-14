@@ -35,6 +35,7 @@ const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
   pt: async () => (await import('./grammar-senses/pt.txt?raw')).default,
   ru: async () => (await import('./grammar-senses/ru.txt?raw')).default,
   sv: async () => (await import('./grammar-senses/sv.txt?raw')).default,
+  th: async () => (await import('./grammar-senses/th.txt?raw')).default,
   tr: async () => (await import('./grammar-senses/tr.txt?raw')).default,
   vi: async () => (await import('./grammar-senses/vi.txt?raw')).default,
   zh: async () => (await import('./grammar-senses/zh.txt?raw')).default,
