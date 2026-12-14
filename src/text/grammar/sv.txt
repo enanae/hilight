@@ -9,7 +9,7 @@ joined:
 grammar: i och att som en det är av för på den till de med man om ett inte kan eller men sig från vi vid du under detta när än kommer skall vara måste var mellan alla genom utan denna sin efter varje vad inom hos dessa skulle ska han dem något mot sina vill någon över oss bör enligt deras jag kunna vilka några sitt både ur ingen dig hon våra åt vår per varit vilket vilken eftersom bland före kunde båda varandra vårt utanför ni din dess innan trots bakom liksom min ditt ena dels hans medan all framför såväl kring ifrån dom inget inför ville honom ej icke borde mig igenom dina varken samt å henne hennes er vore utom antingen vem ty kunnat torde vare vars inga ingenting mesta tills detsamma intill bägge också så hur då där nu mycket här ut bara även mer därför upp helt in sedan tidigare ofta kanske lika t.ex. alltså fram ca dock redan särskilt ju ännu samtidigt längre väl dessutom tillsammans fortfarande varför bl.a. t ex ibland
 personal: en det den de ett sig vi du sin han dem sina oss deras jag sitt dig hon våra vår vårt ni din dess min ditt hans dom honom mitt mig dina henne hennes er
 common: ha få barn stor bli kvinna annan år äktenskap göra många finnas man ge olik ny del ta komma procent familj fråga gå samhälle se viss dag människa krona gälla arbete grupp behöva tid säga samma liten land sida hög
-reflexive: 
+reflexive: sig sej mig=jag mej=jag dig=du dej=du oss=vi er=ni
 negation: inte knappast aldrig ej icke
 bare-infinitive: låta tyckas börja försöka sluta bruka
 subject: du vi han hon jag ni

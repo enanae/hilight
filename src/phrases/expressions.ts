@@ -18,6 +18,7 @@ import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
+import { verbFacts, type ReflexiveFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
@@ -56,21 +57,11 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 };
 
 
-/** Languages whose expressions are found with their first word in any form (see above). */
-const ANY_FORM_OF_FIRST_WORD = new Set(['nb', 'es', 'it', 'pt', 'fr', 'de']);
+/** How the language's expressions are matched (text/verbs.ts): any form of the first word, two words as printed... */
+const matching = (language: string) => verbFacts(language)?.expressions ?? {};
 
-/**
- * Languages where a verb and one grammar word after it are mostly their own words ("se fue de su casa" is not ir de,
- * "es como" not ser como): there, such a two-word expression is found in its own form only, and the others ("tomó el
- * pelo", "se dio cuenta") in any form (Niebla, 14 Dec).
- */
-const TWO_WORDS_AS_PRINTED = new Set(['es', 'it', 'pt', 'fr']);
-
-/**
- * A verb's dictionary form, where the language's has a sure ending: only an expression that starts with a verb is
- * found in another form of its first word ("melhor dia" is not bom dia, good morning; Portuguese news, 14 Dec).
- */
-const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[ei]$/u, pt: /([aeiu]r|^pôr)$/u, fr: /(er|ir|re|oir)$/u, de: /(en|ern|eln|^sein|^tun)$/u };
+/** A verb's dictionary form, by the language's ending (text/verbs.ts). */
+const isInfinitive = (word: string, language: string) => verbFacts(language)?.infinitive.test(word) === true;
 
 /**
  * Languages whose dictionary writes a verb's expression with the verb last ("zur Verfügung stellen", "in Kauf nehmen"),
@@ -78,55 +69,37 @@ const INFINITIVE: Readonly<Record<string, RegExp>> = { es: /[aeií]r$/u, it: /r[
  * or the rest first and the verb last in any form ("..., die zur Verfügung stehen"; "in Kauf genommen"). A verb
  * with its particle apart ("nimmt ... in Kauf") is the same: the particle-free verb is the expression's.
  */
-const VERB_LAST = new Set(['de']);
+const isVerbLast = (language: string) => verbFacts(language)?.verbLast === true;
 
 /**
- * Languages whose dictionaries write a reflexive verb with its pronoun joined ("darse cuenta de", "rendersi conto",
- * "lembrar-se de"), while a book puts the pronoun before the verb as often ("me he dado cuenta de"): how to read the
- * verb out of the joined form, and the pronouns that may stand before it. Found in any person, as Norwegian "seg" is.
+ * The reflexive facts of a language whose dictionaries write a reflexive verb with its pronoun ("darse cuenta de",
+ * "rendersi conto", "lembrar-se de", "se rendre compte"), while a book puts the pronoun before the verb as often ("me
+ * he dado cuenta de"): found in any person, as Norwegian "seg" is (text/verbs.ts).
  */
-const REFLEXIVE_VERB: Readonly<Record<string, { joined: RegExp; verb: (stem: string) => string; before: ReadonlySet<string>; helping: readonly string[]; apart?: string; doubled?: ReadonlySet<string> }>> = {
-  // French writes the pronoun apart, also in the dictionary ("se rendre compte"; "il s'est rendu compte").
-  fr: { joined: /(?!)/u, verb: (stem) => stem, before: new Set(['se', "s'", 'me', "m'", 'te', "t'", 'nous', 'vous']), helping: ['être'], apart: 'se',
-    // "nous" and "vous" are reflexive only after themselves ("nous nous levons"); alone, the subject ("nous pourrions").
-    doubled: new Set(['nous', 'vous']) },
-  es: { joined: /^(.+[aeií]r)se$/u, verb: (stem) => stem, before: new Set(['se', 'me', 'te', 'nos', 'os']), helping: ['haber'] },
-  it: { joined: /^(.+r)si$/u, verb: (stem) => `${stem}e`, before: new Set(['si', 'mi', 'ti', 'ci', 'vi']), helping: ['essere', 'avere'] },
-  pt: { joined: /^(.+r)-se$/u, verb: (stem) => stem, before: new Set(['se', 'me', 'te', 'nos']), helping: ['ter', 'haver'] },
-};
+function reflexiveVerbs(language: string): ReflexiveFacts | null {
+  const facts = verbFacts(language);
+  return facts?.expressions?.reflexiveVerbs ? (facts.reflexive ?? null) : null;
+}
 
 /**
  * The verb of an expression that starts with a reflexive verb ("darse cuenta": dar; "se rendre compte": rendre), and
  * how many of its words it takes; null for any other expression.
  */
 function reflexiveStart(pattern: readonly string[], language: string): { verb: string; words: number } | null {
-  const apart = REFLEXIVE_VERB[primary(language)]?.apart;
-  if (apart) return pattern[0] === apart && pattern.length > 1 ? { verb: pattern[1]!, words: 2 } : null;
+  const rule = reflexiveVerbs(language);
+  if (rule?.apart) return pattern[0] === rule.dictionary && pattern.length > 1 ? { verb: pattern[1]!, words: 2 } : null;
   const verb = reflexiveVerb(pattern[0]!, language);
   return verb ? { verb, words: 1 } : null;
 }
 
 /** The verb of a reflexive verb written joined ("darse": dar), or null. */
 function reflexiveVerb(word: string, language: string): string | null {
-  const rule = REFLEXIVE_VERB[primary(language)];
-  const found = rule?.joined.exec(word);
-  return rule && found ? rule.verb(found[1]!) : null;
+  return reflexiveVerbs(language)?.verbOf(word) ?? null;
 }
 
-/**
- * Endings a verb has in the person of a reflexive pronoun other than the third, where the language's verb endings
- * tell persons apart: Italian "mi fa coraggio" is "it gives me courage", not farsi coraggio ("mi faccio coraggio").
- */
-const PERSON_ENDINGS: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
-  // "fanno", "parlano", "vedono" are the third person plural; "sono" is also "I am".
-  it: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
-  // "me lembro", "me lembrei", "me lembrava"; "me deram" (they gave me) is not dar-se.
-  pt: { me: /(?:o|ei|i|va|ia)$/u, nos: /mos$/u },
-};
-
-/** Whether the verb right after a reflexive pronoun can be in the pronoun's person (see PERSON_ENDINGS). */
+/** Whether the verb right after a reflexive pronoun can be in the pronoun's person (text/verbs.ts personEndings). */
 function agrees(pronoun: string, verb: string, language: string): boolean {
-  return PERSON_ENDINGS[primary(language)]?.[pronoun]?.test(verb) ?? true;
+  return verbFacts(language)?.reflexive?.personEndings?.[pronoun]?.test(verb) ?? true;
 }
 
 /** The most words between a reflexive pronoun and its verb: other pronouns and helping verbs ("se lo había dado"). */
@@ -138,8 +111,14 @@ const MAX_WORDS = 6;
 const MAX_INSERTED = 2;
 /** The most words a "*" in an expression stands for: "be * om" in "ba den gamle mannen om hjelp". */
 const MAX_ANY = 3;
-/** In an expression, the reflexive in any person ("være lei seg", found in "er lei meg"), and any words. */
-const REFLEXIVE = 'seg';
+/**
+ * In an expression, the dictionary's reflexive pronoun ("seg") for the reflexive in any person ("være lei seg", found
+ * in "er lei meg"), in a language that writes it so (text/verbs.ts reflexiveInAnyPerson).
+ */
+function isReflexive(word: string, language: string): boolean {
+  const facts = verbFacts(language);
+  return facts?.expressions?.reflexiveInAnyPerson === true && facts.reflexive?.dictionary === word;
+}
 const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
 const NO_OBJECT = '#';
@@ -221,15 +200,15 @@ export const MACHINE = '~ ';
  */
 export const ALONE = '^ ';
 
-/** Expressions with their verb turned to the front (VERB_LAST), each with the expression as written. */
+/** Expressions with their verb turned to the front (isVerbLast), each with the expression as written. */
 const turnedFrom = new Map<string, string>();
 
-/** The verb an expression ends in, in a language that writes it last (VERB_LAST), where its definition is a verb's. */
+/** The verb an expression ends in, in a language that writes it last (isVerbLast), where its definition is a verb's. */
 function verbLast(text: string, expressions: ReadonlyMap<string, string>, language: string): string | null {
-  if (!VERB_LAST.has(primary(language)) || !text.includes(' ') || text.includes(ANY)) return null;
+  if (!isVerbLast(language) || !text.includes(' ') || text.includes(ANY)) return null;
   const last = text.slice(text.lastIndexOf(' ') + 1);
   const definition = (expressions.get(text) ?? '').replace(ALONE, '').replace(MACHINE, '');
-  if (!INFINITIVE[primary(language)]!.test(last) || !/^to\s/iu.test(definition)) return null;
+  if (!isInfinitive(last, language) || !/^to\s/iu.test(definition)) return null;
   // With "sein" (to be), two words of its own besides: "ist das letzte Gebiet" is no das letzte sein, "ist am Boden
   // zerstört" is am Boden zerstört sein (held-out UD German, 14 Dec).
   const grammar = grammarWords(language);
@@ -310,7 +289,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (word === REFLEXIVE && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -396,7 +375,7 @@ function startsNounPhrase(word: string, lists: GrammarLists): boolean {
 function readThroughJoined(text: string, language: string): string[] {
   return text
     .split(' ')
-    .flatMap((word) => (word === ANY || word === NO_OBJECT || word === REFLEXIVE ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
+    .flatMap((word) => (word === ANY || word === NO_OBJECT || isReflexive(word, language) ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
 }
 
 /** A hyphenated word's pieces as the page gives them: "vis-à-vis" is vis, -à, -vis (see withElided). */
@@ -423,7 +402,7 @@ export function expressionAt(
   spellingOf: (word: string) => string = (word) => modernForm(language, word),
 ): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
-  const anyForm = ANY_FORM_OF_FIRST_WORD.has(primary(language));
+  const anyForm = matching(language).anyFormOfFirstWord === true;
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
@@ -466,16 +445,16 @@ export function expressionAt(
       // The reflexive is the exception: "satte sig" is sette seg in any form (Undset's Jenny, 14 Dec).
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
       const pronoun = ownWords[1];
-      if (ownWords.length === 2 && part.word !== pattern[0] && pronoun !== REFLEXIVE && grammarLists(language).has('personal', pronoun!)) continue;
+      if (ownWords.length === 2 && part.word !== pattern[0] && !isReflexive(pronoun!, language) && grammarLists(language).has('personal', pronoun!)) continue;
       // "la seg" / "late seg" before an infinitive lets oneself be done to ("lot seg ikke lure": would not be fooled):
       // the reflexive belongs to the infinitive, not to "late seg" (to idle) or legge seg (Ane's modern books, 14 Dec).
-      if (ownWords.length === 2 && pronoun === REFLEXIVE && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
+      if (ownWords.length === 2 && isReflexive(pronoun!, language) && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
       // A word met only as a form of the expression's first word, where a noun stands ("en liten trap ned" is a
       // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
       const lists = grammarLists(language);
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
-      if (part.word !== pattern[0] && !verb && TWO_WORDS_AS_PRINTED.has(primary(language)) && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (part.word !== pattern[0] && !verb && INFINITIVE[primary(language)]?.test(pattern[0]!) === false) continue;
+      if (part.word !== pattern[0] && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
+      if (part.word !== pattern[0] && !verb && matching(language).onlyVerbsInAnyForm && !isInfinitive(pattern[0]!, language)) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
       if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
       // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,
@@ -561,14 +540,16 @@ function endsInsideWord(parts: readonly Part[], end: number, language: string): 
 
 /** Where a reflexive pronoun stands before the verb at `verbAt`, with at most other pronouns or helping verbs between. */
 function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language: string): number | null {
-  const { before, helping } = REFLEXIVE_VERB[primary(language)]!;
+  const { pronouns, helping, between } = reflexiveVerbs(language)!;
   const lists = grammarLists(language);
   for (let at = verbAt - 1; at >= 0 && at >= verbAt - 1 - MAX_BEFORE_VERB; at--) {
     const { word, forms: read } = parts[at]!;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
-    if (before.has(word)) {
-      const alone = REFLEXIVE_VERB[primary(language)]!.doubled?.has(word) && parts[at - 1]?.word !== word;
+    const pronoun = Object.hasOwn(pronouns, word) ? pronouns[word] : undefined;
+    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if".
+    if (pronoun && (!pronoun.pairedOnly || between.includes(parts[at + 1]?.word ?? ''))) {
+      const alone = pronoun.doubled && parts[at - 1]?.word !== word;
       return !alone && agrees(word, parts[at + 1]!.word, language) ? at : null;
     }
     if (helps && reflexiveVerb(word, language) !== null) return at;

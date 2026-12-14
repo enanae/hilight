@@ -16,6 +16,7 @@ import type { Token } from './tokenizer';
 import { formTable } from '../forms/registry';
 import { tableKey } from '../forms/table';
 import { grammarLists } from './grammar-lists';
+import { verbFacts } from './verbs';
 
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
@@ -36,12 +37,11 @@ const AFTER_VERB: Record<string, ReadonlySet<string>> = {
   da: new Set('af bort efter fast fra frem hjem igen ind løs med ned om op over på sammen til tilbage ud væk'.split(' ')),
 };
 
-/** Reflexive pronouns after a Nordic particle ("tok på seg"), and the one the dictionary writes the verb with. */
-const REFLEXIVES: Record<string, { forms: ReadonlySet<string>; lemma: string }> = {
-  sv: { forms: new Set(['mig', 'mej', 'dig', 'dej', 'sig', 'sej', 'oss', 'er']), lemma: 'sig' },
-  nb: { forms: new Set(['meg', 'deg', 'seg', 'oss', 'dere']), lemma: 'seg' },
-  da: { forms: new Set(['mig', 'dig', 'sig', 'os', 'jer']), lemma: 'sig' },
-};
+/** Reflexive pronouns after a Nordic particle ("tok på seg"), and the one the dictionary writes the verb with (text/verbs.ts). */
+function reflexivesOf(language: string): { forms: ReadonlySet<string>; lemma: string } | undefined {
+  const reflexive = verbFacts(language)?.reflexive;
+  return reflexive ? { forms: new Set(Object.keys(reflexive.pronouns)), lemma: reflexive.dictionary } : undefined;
+}
 
 /**
  * Dutch words that a stranded preposition belongs to ("Waar wacht je op?", "Ik denk er niet aan"): with one of them in
@@ -83,7 +83,7 @@ export function hasParticleVerbs(language: string): boolean {
 export function particleEndings(language: string): string[] {
   const code = primary(language);
   const particles = CLAUSE_END[code];
-  if (!particles || !INFINITIVE[code]) return [];
+  if (!particles || !verbFacts(code)) return [];
   const after = ['.', ',', ';', ':', '!', '?', '…', ')', '"', '“', '”', '«', '»', ...(COORDINATING[code] ?? [])];
   return [...particles].flatMap((particle) => after.map((end) => particle + end));
 }
@@ -131,7 +131,7 @@ export function clauseParticle(tokens: readonly Token[], index: number, language
   const atEnd = CLAUSE_END[code];
   if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], COORDINATING[code], normalize);
   const afterVerb = AFTER_VERB[code];
-  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, REFLEXIVES[code], normalize);
+  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize);
   return null;
 }
 
@@ -269,11 +269,14 @@ const COORDINATING: Record<string, ReadonlySet<string>> = {
   nl: new Set(['en', 'of', 'maar']),
 };
 
-/** A dictionary form that is a verb's infinitive, by its ending (German, Dutch). */
-const INFINITIVE: Record<string, RegExp> = {
-  de: /^\p{Ll}.*(?:en|ern|eln)$|^(?:sein|tun)$/u,
-  nl: /^\p{Ll}.*en$|^(?:zijn|doen|gaan|slaan|staan|zien)$/u,
-};
+/**
+ * A verb's dictionary form (text/verbs.ts), in lower case: German nouns are capitalised ("Essen" is no verb here), and
+ * a capitalised dictionary form is a noun's.
+ */
+function infinitiveOf(language: string): ((word: string) => boolean) | null {
+  const ending = verbFacts(language)?.infinitive;
+  return ending ? (word) => /^\p{Ll}/u.test(word) && ending.test(word) : null;
+}
 
 /**
  * The joined verbs the language's table of word forms knows, by the verb's token index: for each particle at the end
@@ -285,7 +288,7 @@ const INFINITIVE: Record<string, RegExp> = {
 function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, string> | null {
   const code = primary(language);
   const particles = CLAUSE_END[code];
-  const infinitive = INFINITIVE[code];
+  const infinitive = infinitiveOf(code);
   const table = particles && infinitive ? formTable(code) : null;
   if (!table || !particles || !infinitive) return null;
   const breaks = endsClause;
@@ -323,18 +326,18 @@ function joinedFromTable(
   language: string,
   printed: string,
   found: Pick<FoundParticle, 'particle' | 'reflexive'>,
-  infinitive: RegExp,
+  infinitive: (word: string) => boolean,
 ): string | null {
   const candidates = table.candidates(tableKey(language, printed));
   // A word that is first of all a word of its own ("weit", "gegen", "mal") is not read as a verb's rare form.
   if (candidates === null) return null;
   // A plural present is printed as the infinitive ("Die sehen gut aus"), which the table lists as a word of its own.
-  const plural = infinitive.test(printed) && table.formsOf(printed).length > 0;
+  const plural = infinitive(printed) && table.formsOf(printed).length > 0;
   if (!plural && candidates[0] === printed) return null;
   const lemmas = plural ? [printed, ...candidates] : candidates;
   for (const lemma of lemmas) {
     // A past participle never stands apart from its particle ("ausgesehen"): "in die Jahre gekommen aus" is aussehen's.
-    if (!infinitive.test(lemma) || isParticiple(printed, lemma)) continue;
+    if (!infinitive(lemma) || isParticiple(printed, lemma)) continue;
     for (const joined of joinedVerbForms(language, lemma, found)) {
       if (table.candidates(tableKey(language, joined)) !== null && table.formsOf(joined).length > 0) return joined;
     }
