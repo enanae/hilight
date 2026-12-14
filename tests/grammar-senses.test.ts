@@ -79,6 +79,14 @@ describe('grammar senses', () => {
     expect(first('en', 'of')).not.toMatch(/^from/);
     expect(first('ja', 'の')).not.toMatch(/arrow/);
   });
+
+  it('Japanese words written in kana have their own short definitions, not the look-alike word Wiktionary gives (Round 5, 14 Dec)', () => {
+    const first = (word: string) => parseGrammarSenses(readFileSync(`${DIR}/ja.txt`, 'utf8')).get(word)?.[0]?.text;
+    expect(first('たち')).toMatch(/plural/);
+    expect(first('さ')).toMatch(/-ness/);
+    expect(first('すべて')).toBe('all, everything');
+    expect(first('よる')).toMatch(/according to/);
+  });
 });
 
 describe("a grammar word's own senses and the sentence's translation", () => {
