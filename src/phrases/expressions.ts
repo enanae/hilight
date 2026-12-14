@@ -12,6 +12,7 @@
  * "se dio cuenta de" not "dar cuenta de", to finish off; "pasaba el tiempo", time went by, not "to hang out"); only
  * the expression as printed is found there.
  */
+import { ARABIC_MARKS } from '../text/arabic-marks';
 import { hasWordTypes, loadWordTypes, wordTypesNow } from '../dictionary/word-types';
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
@@ -61,6 +62,10 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   pl: async () => (await import('./expressions/expressions-pl.txt?raw')).default,
   fi: async () => (await import('./expressions/expressions-fi.txt?raw')).default,
   tr: async () => (await import('./expressions/expressions-tr.txt?raw')).default,
+  hi: async () => (await import('./expressions/expressions-hi.txt?raw')).default,
+  vi: async () => (await import('./expressions/expressions-vi.txt?raw')).default,
+  ar: async () => (await import('./expressions/expressions-ar.txt?raw')).default,
+  th: async () => (await import('./expressions/expressions-th.txt?raw')).default,
 };
 
 
@@ -430,7 +435,9 @@ export function expressionAt(
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
     // One word then may be two today ("istand": i stand).
-    const word = spellingOf(printed.toLocaleLowerCase(language).replace('’', "'"));
+    // Arabic books are often fully vowelled; the list, like saved words, is written without vowel marks.
+    const lower = printed.toLocaleLowerCase(language).replace('’', "'");
+    const word = spellingOf(language === 'ar' ? lower.replace(ARABIC_MARKS, '') : lower);
     word.split(' ').flatMap((one) => elidedParts(one, language)).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
       const found = anyForm ? formsOf(part) : [];
       parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });

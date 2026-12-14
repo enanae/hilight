@@ -42,6 +42,12 @@ const GRAMMAR = {
   pt: 'a à ao aos as às com da das de do dos e é em ela ele eles elas me na nas no nos o os ou para pela pelo por que se sem seu sua te um uma',
   de: 'am an auf aus bei das dem den der des die du ein eine einem einen einer es für im in ist mit nach nicht oder sich sie so um und von vor zu zum zur',
   nb: 'av bare de den denne der deres det dette du ei eller en et etter for fra han hans har hun i ikke jeg kan med meg men min mitt mot ned noe noen når og om opp over på seg sin sitt skal som til ut ved vi å',
+  // Languages with no counted list (their treebanks are too small or under a non-commercial licence): their commonest
+  // postpositions, particles, conjunctions and pronouns, by hand (14 Dec 2026).
+  hi: 'का की के को में से पर ने और या भी तो ही है हैं था थी थे हो यह वह ये वे मैं तुम आप हम उस इस उन इन कि जो न नहीं एक',
+  ar: 'في من إلى على عن مع و أو ثم ف ب ل ك أن إن لا ما لم لن قد هو هي هم أنا أنت نحن هذا هذه ذلك تلك الذي التي',
+  vi: 'của và là có không thì mà cho với ở trong trên dưới ra vào đã đang sẽ được bị này kia đó ấy những các một tôi bạn anh chị em nó họ chúng ta',
+  th: 'ที่ และ ของ ใน ก็ จะ ได้ ไม่ เป็น มี ให้ ว่า กับ แต่ หรือ จาก ไป มา อยู่ แล้ว นี้ นั้น ฉัน เขา เธอ เรา คุณ มัน',
 };
 /**
  * A language without a hand list above uses its counted lists (src/text/grammar/<lang>.txt, built from UD by
@@ -57,6 +63,10 @@ const PERSONAL = {
   pt: 'o a os as um uma meu minha teu tua seu sua me te se lhe nos vos ele ela eles elas eu tu',
   de: 'der die das den dem des ein eine einen einem einer mein dein sein ihr unser euer ich du er sie es wir',
   nb: 'den det de en ei et min mi mitt mine din di ditt dine sin si sitt sine hans hennes jeg du han hun vi dere meg deg ham henne oss',
+  hi: 'मैं तुम आप हम वह वे यह ये मेरा मेरी मेरे तेरा तुम्हारा उसका उसकी उसके हमारा अपना अपनी अपने',
+  ar: 'أنا أنت أنتِ هو هي نحن هم أنتم',
+  vi: 'tôi bạn anh chị em nó họ chúng ta mình ông bà cô',
+  th: 'ฉัน ผม เขา เธอ เรา คุณ มัน ของฉัน ของเขา',
 };
 const personal = PERSONAL[language] ? new Set(PERSONAL[language].split(' ')) : grammarListOf('personal');
 
@@ -92,9 +102,12 @@ const EXAMPLE_EXPRESSIONS = new Set(['nb']);
 const OUR_OWN = {
   // "ikke * lenger": any words may stand between, "ikke sulten lenger" (not hungry anymore).
   // "være lei seg" is the commonest expression of the Norwegian starter (9 times), and in neither dictionary.
+  // Wiktionary gives "có thể" only as "possibly" and "không thể" as "impossible", though they are mostly can and cannot.
+  vi: { 'có thể': 'can, may; possibly', 'không thể': 'cannot; impossible' },
   nb: { 'være lei seg': 'to be sorry, to be sad', 'ikke lenger': 'no longer, not anymore', 'ikke * lenger': 'no longer, not anymore', 'be om': 'to ask for', 'redd for': 'afraid of' },
 };
-const WORD = /^[\p{Ll}\p{M}'’-]+$/u;
+/** A word in lower case, or in a script without capitals (Arabic, Devanagari, Thai: \p{Lo}). */
+const WORD = /^[\p{Ll}\p{Lo}\p{M}'’-]+$/u;
 /** Word classes of expressions that work as one word whatever their words: kept even without a grammar word in them. */
 /** A verb's dictionary form with its reflexive pronoun joined (as src/phrases/expressions.ts REFLEXIVE_VERB reads it). */
 const JOINED_REFLEXIVE = { es: /^.+[aeií]rse$/u, it: /^.+rsi$/u, pt: /^.+r-se$/u };
@@ -113,7 +126,7 @@ const REFLEXIVE_NAME = {
  * impossible!" alone, "as … as possible" in "как можно раньше". Read on held-out treebank text, 14 Dec 2026. The other languages count each expression's uses
  * instead (--usage) or were read through by hand.
  */
-const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr']);
+const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr', 'hi', 'vi', 'ar', 'th']);
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;
@@ -146,7 +159,8 @@ function definitionOf(entry, fits = () => true) {
     if (sense.form_of || sense.alt_of || tags.some((tag) => tag === 'form-of' || tag === 'alt-of' || tag === 'misspelling' || UNFIT.has(tag))) continue;
     if (gloss && kept.length < MAX_DEFINITIONS && !kept.includes(gloss)) kept.push(gloss);
   }
-  const joined = kept.join('; ');
+  // Two senses may share wordings ("mọi người": everybody; everyone, then everybody; everyone; guys): each once.
+  const joined = [...new Set(kept.join('; ').split('; '))].join('; ');
   if (joined.length <= MAX_DEFINITION) return joined || null;
   // Too long with every definition whole: each without its explanations in brackets, so a second definition is not
   // lost to the first's length ("quedarse dormido" was only "to oversleep (to sleep
@@ -181,6 +195,15 @@ function questionWord(entry, words) {
   return definitionOf({ senses: pointer < 0 ? senses : senses.slice(0, pointer) });
 }
 
+/**
+ * Languages whose words of several syllables are written with spaces ("có thể", "cán bộ"): such a word that is also a
+ * noun, verb or adjective is left out of the list. The app already reads it as one word (src/text/vietnamese-words.ts)
+ * and looks up all its senses; the list would pin its adverb or pronoun sense first ("có thể" possibly for "can",
+ * "cán bộ" "you, a government employee" for "official"; Vietnamese held-out treebank text, 14 Dec 2026).
+ */
+const SYLLABLE_WORDS = new Set(['vi']);
+const CONTENT_CLASSES = new Set(['noun', 'verb', 'adj']);
+const contentWords = new Set();
 const found = new Map();
 /** Expressions given as a sense's short example (EXAMPLE_EXPRESSIONS), with the example's translation. */
 const examples = new Map();
@@ -229,6 +252,7 @@ for await (const line of lines) {
   }
   // An elided article or pronoun ("l'", "d'", "dell'") is a grammar word: "de l'" is no expression.
   if (words.every((word) => grammar.has(word) || /['’]$/u.test(word))) continue;
+  if (SYLLABLE_WORDS.has(language) && CONTENT_CLASSES.has(entry.pos)) contentWords.add(expression);
   // A compound noun ("la vida" has "the game (prostitution)") is read as its words far more often than as the noun.
   if (entry.pos === 'noun') continue;
   if ((entry.pos === 'intj' || entry.pos === 'phrase') && words.some((word) => personal.has(word))) continue;
@@ -257,9 +281,21 @@ for await (const line of lines) {
   }
   if (definition && !found.has(expression) && !plain.has(expression)) found.set(expression, (entry.pos === 'intj' || /!$/u.test(definition)) && EXCLAMATIONS_ALONE.has(language) ? `${ALONE}${definition}` : definition);
 }
+for (const expression of contentWords) found.delete(expression);
 for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) found.set(expression, definition);
+/**
+ * A spelling that Wiktionary gives only as a form of another ("के मुताबिक: nuqtaless form of के मुताबिक़", "trầu quơ:
+ * Bình Định form of trời ơi") takes that one's definition, where the list has it; otherwise it is left out (14 Dec).
+ */
+for (const [expression, definition] of found) {
+  const target = /(?:^|\s)form of (\S[^(“]*?)\s*(?:\(|$)/u.exec(definition.replace(/^\^\s*/u, ''))?.[1];
+  if (!target) continue;
+  const own = found.get(target);
+  if (own && !/(?:^|\s)form of /u.test(own)) found.set(expression, own);
+  else found.delete(expression);
+}
 
 /**
  * Expressions from another dictionary, given with --more as JSON, each with its definitions in English: for Norwegian,
@@ -351,5 +387,7 @@ if (usageFile) {
 }
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });
-writeFileSync(`src/phrases/expressions/expressions-${language}.txt`, sorted.map(([expression, definition]) => `${expression}\t${definition}`).join('\n') + '\n');
+/** Thai definitions often end with a full stop, also where two are joined ("once upon a time."): written without. */
+const written = (definition) => (language === 'th' ? definition.replace(/\.(?=;|$)/gu, '') : definition);
+writeFileSync(`src/phrases/expressions/expressions-${language}.txt`, sorted.map(([expression, definition]) => `${expression}\t${written(definition)}`).join('\n') + '\n');
 console.log(`${language}: ${sorted.length} expressions`);

@@ -423,3 +423,35 @@ describe('expressions in Swedish, Danish, Dutch, Russian, Polish, Finnish and Tu
     expect(expressionAt(['lausahduksen', 'voi', 'sentään', 'rajata'], 1, 'fi', finnish)).toBeNull();
   });
 });
+
+describe('expressions in Hindi, Vietnamese, Arabic and Thai (14 Dec)', () => {
+  it('has a file of them for each language, written as the page parts its words', async () => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    for (const [language, expression] of [['hi', 'के लिए'], ['vi', 'tuy nhiên'], ['ar', 'من دون'], ['th', 'ทุก คน']] as const) {
+      expect((await loadExpressions(language)).has(expression), `${language}: ${expression}`).toBe(true);
+    }
+    // A Hindi spelling without its nuqta takes the definition of the spelling with it.
+    expect((await loadExpressions('hi')).get('के मुताबिक')).toBe('according to');
+    // A Vietnamese word of two syllables that is also a noun is read as a word, not pinned to its pronoun sense.
+    expect((await loadExpressions('vi')).has('cán bộ')).toBe(false);
+    expect((await loadExpressions('vi')).get('có thể')).toMatch(/^can/);
+  });
+
+  it('finds a Hindi postposition of two words, and an Arabic one in a fully vowelled book', () => {
+    const hindi = parseExpressions('के लिए\tfor\n');
+    expect(expressionAt(['बच्चों', 'के', 'लिए', 'किताब'], 1, 'hi', hindi)?.text).toBe('के लिए');
+    const arabic = parseExpressions('من دون\twithout\n');
+    expect(expressionAt(['مِنْ', 'دُونِ', 'مَاءٍ'], 0, 'ar', arabic)?.text).toBe('من دون');
+  });
+
+  it('does not end a Vietnamese expression inside a word of two syllables ("có điều kiện" is not "có điều")', () => {
+    const vietnamese = parseExpressions('có điều\tyet; but\n');
+    expect(expressionAt(['nhiều', 'gia đình', 'có', 'điều kiện'], 2, 'vi', vietnamese)).toBeNull();
+    expect(expressionAt(['có', 'điều', 'anh', 'ấy', 'không', 'đến'], 0, 'vi', vietnamese)?.text).toBe('có điều');
+  });
+
+  it('finds a Thai expression across the words the page parts it into', () => {
+    const thai = parseExpressions('ทุก คน\teveryone, everybody\n');
+    expect(expressionAt(['แล้ว', 'ทุก', 'คน', 'ก็', 'หัวเราะ'], 1, 'th', thai)?.text).toBe('ทุก คน');
+  });
+});
