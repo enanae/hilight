@@ -128,14 +128,21 @@ function lettersLast(candidates: string[], self: string): string[] {
   return [...candidates.filter((form) => !letter(form)), ...candidates.filter(letter)];
 }
 
+/** The grammar lists whose words are words of their own, never a form of another word. */
+const OWN_WORDS = ['pronouns', 'prepositions', 'joined'] as const;
+
 /**
- * A personal pronoun is a word of its own, never another person's, number's or case's form: "ellos" is not él, "je"
- * not nous, "lhe" not você (the comparison of 14 Dec found French il saved under ils for 76 words). Its own spelling
- * comes first, in every language whose grammar lists name it, whatever its table says. Possessives are not in the
- * list: they agree with their noun like adjectives, so "sua" stays a form of suo.
+ * A personal pronoun, a preposition or a preposition joined with an article is a word of its own, never another
+ * person's, number's or case's form, nor a form of a noun or verb spelt the same: "ellos" is not él, "je" not nous,
+ * "lhe" not você (the comparison of 14 Dec found French il saved under ils for 76 words); "nei" (in + i) is not neo,
+ * "pelo" (por + o) not pelar, "para" not parar. Its own spelling comes first, in every language whose grammar lists
+ * name it, whatever its table says. Possessives are on none of these lists: they agree with their noun like
+ * adjectives, so "sua" stays a form of suo.
  */
-function pronounItself(candidates: string[], language: string, key: string): string[] {
-  if (candidates[0] === key || !grammarLists(language).has('pronouns', key)) return candidates;
+function grammarWordItself(candidates: string[], language: string, key: string): string[] {
+  if (candidates[0] === key) return candidates;
+  const lists = grammarLists(language);
+  if (!OWN_WORDS.some((list) => lists.has(list, key))) return candidates;
   return [key, ...candidates.filter((form) => form !== key)];
 }
 
@@ -171,7 +178,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   const found = table.candidates(key);
-  if (found !== null) return { self: key, candidates: pronounItself(byCapital(lettersLast(found, key), language, word), language, key) };
+  if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);

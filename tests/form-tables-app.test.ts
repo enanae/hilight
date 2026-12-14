@@ -383,13 +383,13 @@ describe('German nouns keep their capital', () => {
   });
 });
 
-describe('a personal pronoun is a word of its own', () => {
+describe('a personal pronoun or a preposition is a word of its own', () => {
   // As a table built from Wiktionary can have it: "ellos" a plural form of él, "sua" a form of the possessive suo.
   const table = parseFormTable('#hilight-forms 1 lemma-edits\nél 0ellos|0\nsuo 0sua|0\n');
 
   beforeEach(() => {
     useGrammarLists('es', 'pronouns: ellos él\n');
-    useGrammarLists('it', 'pronouns: lui\n');
+    useGrammarLists('it', 'pronouns: lui\njoined: nei=in+i\n');
   });
 
   it('comes first, before the pronoun its table names', () => {

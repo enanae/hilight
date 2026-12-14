@@ -41,8 +41,8 @@
       "files": [
         {
           "path": "forms.it.txt.gz",
-          "bytes": 757642,
-          "sha256": "7e2beb5aca6005f6",
+          "bytes": 756984,
+          "sha256": "40176e6409436565",
           "forms": 452198,
           "pairs": 470412,
           "lemmas": 127351,
@@ -58,8 +58,8 @@
       "files": [
         {
           "path": "forms.pt.txt.gz",
-          "bytes": 392829,
-          "sha256": "eeaf57ca9297e318",
+          "bytes": 392448,
+          "sha256": "3fb6f854c36bfafe",
           "forms": 361897,
           "pairs": 380376,
           "lemmas": 53228,
@@ -75,8 +75,8 @@
       "files": [
         {
           "path": "forms.fr.txt.gz",
-          "bytes": 416257,
-          "sha256": "a8ad7b2577bec2ec",
+          "bytes": 416364,
+          "sha256": "1ce6272023e8513a",
           "forms": 337256,
           "pairs": 346621,
           "lemmas": 63429,

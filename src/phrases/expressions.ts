@@ -283,10 +283,20 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
     const pronoun = lists.has('reflexive', part.word);
     if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists)) return null;
+    // A "not" inside an expression negates its verb ("får ikke lov": (not) allowed; "for ikke å", "det ikke finnes").
+    // An expression with no word that inflects has no verb to negate, and a "not" there makes another phrase: "noch
+    // nicht einmal" is not even, never noch einmal (again); "dies nicht und das" is no dies und das.
+    if (lists.has('negation', part.word) && !inflects(pattern, language)) return null;
     const insertable = lists.has('between', part.word) || lists.has('negation', part.word) || pronoun;
     if (!insertable || lists.has('infinitive-before', part.word)) return null;
   }
   return null;
+}
+
+/** Whether one of an expression's words inflects (its form table lists forms for it); true without a table. */
+function inflects(pattern: readonly string[], language: string): boolean {
+  const table = formTable(language);
+  return table === null || pattern.some((word) => (table.formsOf(word)?.length ?? 0) > 1);
 }
 
 /**

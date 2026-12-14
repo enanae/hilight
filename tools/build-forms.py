@@ -63,6 +63,13 @@ def form_of(sense):
     return [found.group(1)] if found else []
 
 
+def seldom(tags):
+    """Whether a form's tags name a person or mood seldom met in books: I, you, a command, a subjunctive."""
+    tags = set(tags)
+    if not tags: return False
+    return bool({'imperative', 'subjunctive', 'second-person'} & tags) or {'first-person', 'singular'} <= tags
+
+
 def main():
     language, path, ranks = sys.argv[1:4]
     rank = {}
@@ -79,9 +86,15 @@ def main():
     # better, not a form of bem; "größer" stays groß, having no entry of its own).
     compared = defaultdict(set)
 
+    # Spellings that are some word's form only as a person seldom met in books (first person singular, second person,
+    # imperative, subjunctive): "attacco" is I attack, "cera" let him wax. Where such a spelling is a word of its own
+    # too, that word comes first (the noun attack, wax).
+    common_reading = set()
+
     stress = INNER_STRESS.get(language)
 
-    def add(form, lemma):
+    def add(form, lemma, tags=()):
+        if not seldom(tags): common_reading.add((form, lemma))
         if form in NOT_FORMS or not WORD.match(form) or not WORD.match(lemma) or lemma in lemmas_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
         lemmas_of[form].append(lemma)
@@ -109,7 +122,7 @@ def main():
                 if own_comparative(sense): continue
                 for lemma in form_of(sense):
                     if {'comparative', 'superlative'} & set(sense.get('tags') or []): compared[key].add(lemma)
-                    add(key, lemma)
+                    add(key, lemma, set(sense.get('tags') or []))
             if only_form: continue
             lemmas.add(word)
             add(key, word)
@@ -118,7 +131,7 @@ def main():
                 continue
             for f in d.get('forms', []):
                 if set(f.get('tags') or []) & SKIP: continue
-                add((f.get('form') or '').lower(), word)
+                add((f.get('form') or '').lower(), word, set(f.get('tags') or []))
 
     # A form's dictionary forms, most used first; a dictionary form that is only some other word's form gets no line
     # of its own (its first word would become a dictionary form).
@@ -151,7 +164,8 @@ def main():
             # Unless every other word is much rarer than the spelling itself, whose uses it then cannot be ("queijo"
             # is cheese, not a form of the rare queijar; "breve" is short, not the plural of breva).
             own = rank.get(form, far)
-            if form in found and all(rank.get(lemma, far) > RARER * own for lemma in found if lemma != form):
+            others = [lemma for lemma in found if lemma != form]
+            if form in found and (all(rank.get(lemma, far) > RARER * own for lemma in others) or not any((form, lemma) in common_reading for lemma in others)):
                 found.sort(key=lambda lemma: (lemma != form, rank.get(lemma, far)))
             else:
                 found.sort(key=lambda lemma: (lemma.lower() == form, rank.get(lemma.lower(), far)))
