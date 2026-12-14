@@ -20,7 +20,7 @@
 import { gunzipText } from '../../forms/download';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
-import { NAME_DOTS, spelledNames } from './chinese-names';
+import { spelledNames } from './chinese-names';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 /** The longest word the list holds, in characters. */
@@ -193,9 +193,7 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
 /** The pieces of a run with each foreign name spelled in single characters made one piece (chinese-names.ts). */
 function withSpelledNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
   const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
-  const start = pieces[0]?.start ?? 0;
-  const end = pieces[pieces.length - 1]?.end ?? 0;
-  const found = spelledNames(single, NAME_DOTS.test(text[start - 1] ?? ''), NAME_DOTS.test(text[end] ?? ''));
+  const found = spelledNames(single);
   if (found.length === 0) return pieces;
   const out: Placed[] = [];
   let next = 0;

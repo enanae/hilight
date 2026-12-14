@@ -57,6 +57,12 @@ describe('Vietnamese words of more than one syllable', () => {
     expect(wordsOf('học sinh', 'fr')).toEqual(['học', 'sinh']);
   });
 
+  it('keeps a name of several capitalised syllables whole, and a title before it apart (Round 5, 14 Dec)', () => {
+    expect(words('Họ đến Hà Nội vào mùa hè.')).toContain('Hà Nội');
+    expect(words('Ông Nguyễn Văn Chương đi làm.')).toEqual(['Ông', 'Nguyễn Văn Chương', 'đi', 'làm']);
+    expect(words('Chị Lan về nhà.')).toEqual(['Chị', 'Lan', 'về', 'nhà']);
+  });
+
   it('joins with a given list', () => {
     const tokens = tokenize('ba con mèo', 'en');
     expect(joinVietnameseWords(tokens, parseVietnameseWords('con mèo\n')).map((token) => token.text)).toEqual(['ba', ' ', 'con mèo']);

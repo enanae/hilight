@@ -66,6 +66,12 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     expect(split('他特別喜歡吃米飯')).toEqual(['他', '特別', '喜歡', '吃', '米飯']);
   });
 
+  it('keeps a two-character name spelled in characters whole (Round 5, 14 Dec: names in UD Chinese PUD)', () => {
+    expect(split('他們見到了瑞頓先生')).toEqual(['他們', '見到', '了', '瑞頓', '先生']);
+    expect(split('芭芮和朋友去河邊')).toEqual(['芭芮', '和', '朋友', '去', '河邊']);
+    expect(split('茵蒂去市場')).toEqual(['茵蒂', '去', '市場']);
+  });
+
   it('files a Traditional word under its Simplified spelling, through a variant (麼 to 麽 to 么)', () => {
     expect(keyOf('為什麼')).toBe('为什么');
   });

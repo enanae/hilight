@@ -255,3 +255,48 @@
 ええ	Interjection	yes
 ああ	Interjection	ah, oh
 ああ	Adverb	like that
+# Words written in kana that Wiktionary's kana pages give as another word's form or as a look-alike (Round 5, 14 Dec:
+# たち showed "nature; kind", さ "they", すべて "conjunctive form of 統べる").
+たち	Suffix	(plural, of people: -s, and the others)
+さ	Suffix	-ness (makes a noun of a describing word: 高さ, height)
+ら	Suffix	(plural: -s, and the others)
+さん	Suffix	Mr, Ms (after a name)
+ちゃん	Suffix	(after a child's or friend's name, fondly)
+くん	Suffix	(after a boy's or junior's name)
+すべて	Noun	all, everything
+すべて	Adverb	all, entirely
+これら	Pronoun	these
+それら	Pronoun	those
+さらに	Adverb	further, even more; moreover
+もっと	Adverb	more
+ほとんど	Adverb	almost, nearly; mostly
+ほとんど	Noun	most, nearly all
+たとえば	Adverb	for example
+おそらく	Adverb	probably, perhaps
+もはや	Adverb	no longer; already
+すでに	Adverb	already
+よって	Conjunction	therefore, so
+いずれ	Adverb	sooner or later; (いずれにせよ) either way
+いずれ	Pronoun	which, either
+めった	Adjective	(めったに…ない) rarely, seldom
+しばしば	Adverb	often
+かつて	Adverb	once, formerly
+ぜひ	Adverb	by all means, really
+つい	Adverb	without meaning to; just (a moment ago)
+やっと	Adverb	at last, finally
+わずか	Adjective	only, a little, slight
+それぞれ	Noun	each, every one
+こうした	Determiner	such, this kind of
+そうした	Determiner	such, that kind of
+あらゆる	Determiner	every, all kinds of
+とき	Noun	time; when (…とき)
+うち	Noun	inside; among; while (…うちに); home
+ほう	Noun	side, direction; (…ほうが) more, rather
+よる	Verb	(…による, …によって) by, because of, according to
+しれる	Verb	(…かもしれない) may, might
+いくつ	Noun	how many; (いくつか) some, several
+ほんの	Determiner	just, only, a mere
+はるか	Adjective	far, distant; (はるかに) by far
+むしろ	Adverb	rather, instead
+つもり	Noun	intention; (…つもりだ) plan to, mean to
+たった	Adverb	only, just

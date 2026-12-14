@@ -95,29 +95,28 @@ export function bookNames(texts: readonly string[], tokenizer: LinderaTokenizer,
  */
 const SPELLING = new Set(
   Array.from(
-    '阿埃艾爱安昂奥巴拜班邦鲍贝本比彼宾波伯勃博布查达戴丹道德登迪蒂丁杜敦多厄恩尔法范菲斐芬费丰夫福弗盖甘冈戈哥格根贡古瓜圭哈海汉豪赫亨洪胡华霍基吉贾杰捷金津卡凯坎康柯科克肯库夸奎昆拉莱赖兰朗劳勒雷蕾黎李利莉林琳隆卢鲁路伦罗洛玛迈麦曼芒梅门蒙密明姆莫墨默穆纳娜奈南内尼妮宁纽努诺欧帕潘佩彭皮珀普奇齐恰乔琴丘屈萨塞赛桑瑟森沙莎尚舍什施史斯松苏索塔泰坦汤唐特滕提汀托图瓦旺威韦维温沃乌伍希锡夏谢辛休徐雅亚扬耶伊因英尤约泽扎詹兹茨珊薇娅黛璐琪丽',
+    '阿埃艾爱安昂奥巴拜班邦鲍贝本比彼宾波伯勃博布查达戴丹道德登迪蒂丁杜敦多厄恩尔法范菲斐芬费丰夫福弗盖甘冈戈哥格根贡古瓜圭哈海汉豪赫亨洪胡华霍基吉贾杰捷金津卡凯坎康柯科克肯库夸奎昆拉莱赖兰朗劳勒雷蕾黎李利莉林琳隆卢鲁路伦罗洛玛迈麦曼芒梅门蒙密明姆莫墨默穆纳娜奈南内尼妮宁纽努诺欧帕潘佩彭皮珀普奇齐恰乔琴丘屈萨塞赛桑瑟森沙莎尚舍什施史斯松苏索塔泰坦汤唐特滕提汀托图瓦旺威韦维温沃乌伍希锡夏谢辛休徐雅亚扬耶伊因英尤约泽扎詹兹茨珊薇娅黛璐琪丽' +
+      // Counted in the names of UD Chinese GSD (14 Dec): characters used in spelled names far more than as words.
+      '西美马瑞顿牙俄拿澳堡犹腊摩柏嘉坡佐丝荷甸翰缅廉匈葛逊涅芝迦喀琉埔撒仑伏匹陀卑弥稣歇噶狄挪伽茵芭芮楠瑙腓忒契',
   ),
 );
 
-/** The marks that part a foreign name's names (安德里亚·皮萨诺). */
-export const NAME_DOTS = /[·‧•・]/u;
-
-/** The shortest row of spelling characters taken for a name, and the shortest next to a name dot. */
-const SHORTEST = 3;
-const SHORTEST_BY_DOT = 2;
+/**
+ * The shortest row of spelling characters taken for a name. Two: on held-out news (UD Chinese PUD, 14 Dec) two
+ * cut 711 names into pieces fewer than three did, and joined three pairs of words that were not one.
+ */
+const SHORTEST = 2;
 
 /**
  * Where a row of single characters spells a foreign name (see SPELLING): the [from, to) ranges, over `single` (each
- * character's key, or null where it is part of a longer word). A row needs three characters, or two when a name dot
- * stands before or after it.
+ * character's key, or null where it is part of a longer word).
  */
-export function spelledNames(single: readonly (string | null)[], dotBefore: boolean, dotAfter: boolean): [number, number][] {
+export function spelledNames(single: readonly (string | null)[]): [number, number][] {
   const out: [number, number][] = [];
   for (let from = 0; from < single.length; ) {
     let to = from;
     while (to < single.length && single[to] !== null && SPELLING.has(single[to]!)) to++;
-    const byDot = (from === 0 && dotBefore) || (to === single.length && dotAfter);
-    if (to - from >= (byDot ? SHORTEST_BY_DOT : SHORTEST)) out.push([from, to]);
+    if (to - from >= SHORTEST) out.push([from, to]);
     from = Math.max(to, from + 1);
   }
   return out;
