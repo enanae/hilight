@@ -80,39 +80,59 @@
     localStorage.setItem(STEP_KEY, 'done');
     await post('/probe/report', { step: 'start', ua: navigator.userAgent });
     const input = await until(() => document.querySelector('input[type="file"][accept*=".epub"]'), 'the file input');
-    const blob = await (await fetch('/hilight/starters/es.epub')).blob();
+    const blob = await (await fetch('/hilight/starters/nb.epub')).blob();
     const transfer = new DataTransfer();
-    transfer.items.add(new File([blob], 'es.epub', { type: 'application/epub+zip' }));
+    transfer.items.add(new File([blob], 'nb.epub', { type: 'application/epub+zip' }));
     input.files = transfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await until(() => e2e()?.root() && !e2e().busy() && e2e().words().length > 0, 'the book');
     await sleep(1000);
     document.querySelector('dialog.before-page .frame-close')?.click();
-    await until(() => document.querySelector('.book-strip i'), 'the top strip', 90000);
-    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: +r.top.toFixed(1), bottom: +r.bottom.toFixed(1), left: +r.left.toFixed(1), right: +r.right.toFixed(1) }; };
-    const strip = () => ({
-      viewport: [innerWidth, innerHeight, devicePixelRatio],
-      standalone: matchMedia('(display-mode: standalone)').matches,
-      safeTop: getComputedStyle(document.documentElement).getPropertyValue('--top-blur'),
-      head: box(document.querySelector('.running-head-title')),
-      name: box(document.querySelector('#book-title')),
-      strip: box(document.querySelector('.book-strip')),
-      parts: [...document.querySelectorAll('.book-strip i')].map((i) => [i.dataset.level, i.style.width]),
-    });
-    await post('/probe/report', { step: 'strip-before', ...strip() });
-    await sleep(6000);
-    await shot('strip-before');
-    const counts = new Map();
-    for (const w of e2e().words()) if (w.dataset.level === '0') counts.set(w.dataset.word, (counts.get(w.dataset.word) ?? 0) + 1);
-    const best = [...counts].sort((a, b) => b[1] - a[1]).map(([w]) => w).find((w) => e2e().words().some((x) => x.dataset.word === w && e2e().inView(x)));
-    tap(e2e().words().find((x) => x.dataset.word === best && e2e().inView(x)));
-    await until(() => e2e().popup(), 'the word panel', 8000);
-    const known = [...document.querySelectorAll('.hl-popup button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).trim() === 'Known');
-    known?.click();
-    await sleep(1500);
-    await post('/probe/report', { step: 'strip-after', word: best, ...strip() });
-    await sleep(6000);
-    await shot('strip-after');
+    await sleep(600);
+    document.querySelector('#btn-desk').click();
+    await sleep(800);
+    const contents = await until(() => [...document.querySelectorAll('#desk button')].find((b) => b.textContent.trim().startsWith('Contents')), 'Contents');
+    contents.click();
+    const link = await until(() => [...document.querySelectorAll('#toc-panel .toc-link')].find((b) => b.textContent.includes('telle dyr')), 'the chapter in Contents');
+    await sleep(600);
+    link.click();
+    await sleep(2500);
+    await toBottom();
+    await report('closed');
+
+    // Words marked with the word panel, from the chapter's first word to past its last, as Ane reads.
+    const s = e2e().scroller();
+    s.scrollTop = 0;
+    await sleep(800);
+    const first = e2e().words().find((w) => e2e().inView(w) && w.textContent.length > 2);
+    tap(first);
+    await until(() => e2e().popup(), 'the word panel', 8000).catch(() => null);
+    await post('/probe/report', { step: 'panel', open: !!e2e().popup(), label: e2e().popupLabel?.() });
+    for (let i = 0; i < 150 && e2e().popup(); i++) {
+      const buttons = [...document.querySelectorAll('.hl-popup button, .panel-nav-sheet button')];
+      const levels = buttons.filter((b) => /Learning|Known|Recognised|Familiar|Unknown|level/i.test(b.getAttribute('aria-label') ?? b.textContent));
+      if (i % 2 === 0 && levels.length) levels[i % Math.min(levels.length, 3)].click();
+      else (document.querySelector('.panel-nav-next') ?? buttons.find((b) => /Next/.test(b.textContent)))?.click();
+      await sleep(350);
+    }
+    await sleep(2000);
+    await report('after-word-mode');
+    await toBottom();
+    await report('after-word-mode-bottom');
+
+    const toggle = async (step) => {
+      const t = e2e().root().querySelector('.hl-end-toggle');
+      if (!t) return post('/probe/report', { step, missing: 'toggle' });
+      t.scrollIntoView({ block: 'center' });
+      await sleep(500);
+      t.click();
+      await sleep(1500);
+      await report(step);
+    };
+    await toggle('opened');
+    await toggle('hidden-again');
+    await toBottom();
+    await report('hidden-again-bottom');
     await post('/probe/report', { step: 'done' });
   }
   addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error), stack: error.stack })));
