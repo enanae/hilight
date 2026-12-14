@@ -209,14 +209,14 @@ describe('the way home (R21 D)', () => {
 });
 
 describe('the shelf (DD7)', () => {
-  it('starts with Start page, which goes to the start page keeping the book (Q3, R21 D), and ends with Open an epub', () => {
+  it('starts with Start page, which goes to the start page keeping the book (Q3, R21 D), and ends with Open a book', () => {
     reader.book.value = book(10, []);
     const openFile = vi.fn();
     render(<RunningHead onOpenBook={openFile} />);
     fireEvent.click(screen.getByRole('button', { name: /T/ }));
     const tiles = [...document.querySelectorAll('#shelf .shelf-tile')].map((tile) => tile.textContent);
     expect(tiles[0]).toBe('Home');
-    expect(tiles.at(-1)).toBe('Open an epub');
+    expect(tiles.at(-1)).toBe('Open a book');
     expect(tiles).not.toContain('More books');
     // The same Hi mark as the menu's Start page row.
     expect(document.querySelector('#shelf .shelf-tile .hi-mark')?.getAttribute('data-mark')).toBe('Hi');

@@ -84,7 +84,7 @@ describe('a new reader', () => {
   it('can still open their own epub, and reach what HiLight sends and the two ways to write', () => {
     const browse = vi.fn();
     render(<StartScreen hidden={false} onBrowse={browse} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open a book' }));
     expect(browse).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
@@ -113,7 +113,7 @@ describe('a returning reader', () => {
     expect(screen.getByRole('heading', { name: 'Recent books' })).toBeTruthy();
     // The band does not name the book again: it is the first row just above (GS2).
     expect(container.querySelector('.start-band .start-current')?.textContent).toBe('Continue reading');
-    expect(screen.getByRole('button', { name: 'Open an epub' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open a book' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeNull();
   });
 

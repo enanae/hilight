@@ -133,12 +133,12 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             Have your own book?
           </h2>
           <p class="start-tile-text">
-            Open an epub file<span class="upload-drop">, or drop it anywhere on this page</span>.
+            Open an epub, PDF or Kindle book<span class="upload-drop">, or drop it anywhere on this page</span>.
           </p>
         </div>
         {/* One main button per screen (round B, S1): the free book's Start when there is one. */}
         <button type="button" class={`${starter ? 'btn-secondary' : 'btn-primary'} upload-browse`} onClick={onBrowse}>
-          Open an epub
+          Open a book
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
@@ -330,7 +330,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
           <li>
             <button type="button" class="start-row upload-browse" onClick={onBrowse}>
               <Icon name="add-square" size={22} />
-              <span class="start-row-label">Open an epub</span>
+              <span class="start-row-label">Open a book</span>
             </button>
           </li>
         </ul>

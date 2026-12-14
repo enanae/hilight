@@ -954,11 +954,11 @@ async function main() {
             else await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: translatorScript('none') });
             fixtures.auto = scene.auto ?? null;
             await page.goto(server.url);
-            await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub'), { message: 'the upload screen' });
+            await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open a book'), { message: 'the upload screen' });
             const settings = { 'hilight-theme': theme, ...(scene.settings ?? {}) };
             await page.evaluate((entries) => { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); }, settings);
             await page.reload({ timeout: 30_000 });
-            await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub'), { message: 'the upload screen again' });
+            await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open a book'), { message: 'the upload screen again' });
             const lang = scene.book ?? 'es';
             await openBook(page, books[lang], { analyser: lang === 'ja' || lang === 'zh' });
             if (scene.offline) await page.setOffline(true);

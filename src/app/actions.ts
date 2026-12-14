@@ -816,7 +816,7 @@ export function roomMadeDetail(count: number): string {
 }
 
 /** Placeholder text, for the writer: a book on the start screen whose stored copy is gone. */
-export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the epub file again to keep reading from where you were.';
+export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
 
 /** Open a book from the shelf (the start screen's recent books), where it was left. */
 export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {

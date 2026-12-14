@@ -3,7 +3,7 @@
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
 export function helpPage({ icon, section, contactFoot }, shortcuts) {
   const parts = [
-    { id: 'import-epub', ic: 'open-book', title: 'How to import an EPUB book', body: importBook() },
+    { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
     { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
     { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp() },
     { id: 'flashcards', ic: 'practice', title: 'Flashcards and spaced repetition', body: flashcards() },
@@ -12,8 +12,8 @@ export function helpPage({ icon, section, contactFoot }, shortcuts) {
     { id: 'backup', ic: 'back-up', title: 'Backup and restore', body: backup() },
   ];
   return {
-    title: 'Help: how to read EPUB books and learn words with HiLight',
-    description: 'How to import an EPUB book, look up and mark words, use flashcards with spaced repetition, keyboard shortcuts, and install HiLight as an app.',
+    title: 'Help: how to read books and learn words with HiLight',
+    description: 'How to open an EPUB or PDF book, look up and mark words, use flashcards with spaced repetition, keyboard shortcuts, and install HiLight as an app.',
     body: `
 <h1>Help</h1>
 <p class="lead">How to read a book in HiLight, look up words, and practise them.</p>
@@ -27,7 +27,8 @@ ${contactFoot('Something wrong, or missing?')}
 function importBook() {
   return `<ol class="steps">
   <li>Open HiLight and choose the language you are learning.</li>
-  <li>Tap <b>Open an epub</b> and pick an EPUB file, or drop it on the page. No book yet? Start with the free public-domain book HiLight offers.</li>
+  <li>Tap <b>Open a book</b> and pick a book file, or drop it on the page. No book yet? Start with the free book HiLight offers.</li>
+  <li>HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) that are not locked, plain text files (.txt) and subtitles (.srt, .vtt). A PDF needs real text: scanned pages are only pictures of text.</li>
   <li>Your books are stored on your device. HiLight remembers where you stopped in each book.</li>
 </ol>`;
 }

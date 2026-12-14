@@ -1,7 +1,7 @@
 /**
  * The top of the reading screen (stories R2 and R4): the book's name in small type, and the shelf it opens. A tap
  * on the name slides down a row of the reader's books, which pushes the page down whole (design rule 1: no reflow), each with how far they are,
- * then an "Open an epub" tile. First comes a "Start page" tile with the Hi mark, as in the reader's menu (R21 D), which
+ * then an "Open a book" tile. First comes a "Start page" tile with the Hi mark, as in the reader's menu (R21 D), which
  * opens the start page and keeps this book's place (DD7): the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
@@ -121,7 +121,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
                   onOpenBook();
                 }}
               >
-                <span class="shelf-open-epub">Open an epub</span>
+                <span class="shelf-open-epub">Open a book</span>
               </button>
             </li>
           </ul>

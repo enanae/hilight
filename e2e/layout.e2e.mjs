@@ -573,7 +573,7 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
         await page.evaluate((json) => localStorage.setItem('hilight-levels', json), JSON.stringify(SIX_LEVELS));
         await page.reload();
       }
-      await page.waitFor(() => window.__e2e.button('Open an epub'), { message: 'the start screen' });
+      await page.waitFor(() => window.__e2e.button('Open a book'), { message: 'the start screen' });
       await page.openBook(ctx.books.spanish);
       await assertBars(page, `${where}, reading`);
 
