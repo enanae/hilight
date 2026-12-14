@@ -8,9 +8,6 @@ import assert from 'node:assert/strict';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 async function openBook(ctx, path, size = DESKTOP, before = null) {
@@ -91,7 +88,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
 
 /** A digit marks and stays; Shift with a digit marks and moves; Space gives the last level again and moves. Started from the Review button. */
 export async function digitsMarkAndStayShiftAndSpaceMove(ctx) {
-  const page = await openBook(ctx, ctx.books.spanish);
+  // "Go to the next word after marking" off: a digit marks and stays, as this test follows.
+  const page = await openBook(ctx, ctx.books.spanish, { ...DESKTOP, moveOn: false });
   await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Review opened a definition' });
   const first = await focus(page);

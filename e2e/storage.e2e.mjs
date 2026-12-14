@@ -5,6 +5,13 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 
+// Marked in the word panel, which is then closed so the page is left as a reader would leave it.
+async function markAndClose(page, word, nth = 0) {
+  await page.markWord(word, 'Learning', { nth });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+}
+
 async function openSpanish(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
@@ -17,9 +24,6 @@ async function marginTap(page, side) {
   // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after a jump, which takes the tap.
   await page.click(side === 'right' ? box.right - 12 : box.left + 12, box.top + box.height / 2);
 }
-
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
 
 export const knownDefects = {};
 
@@ -50,9 +54,9 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
   const word = await page.evaluate(() => {
     const h = window.__e2e;
     const span = h.words().find((s) => h.inView(s) && s.textContent.length > 4 && s.dataset.level === '0');
-    return { ...h.rect(span), word: span.dataset.word };
+    return { word: span.dataset.word, text: span.textContent, nth: h.words(span.textContent).indexOf(span) };
   });
-  await page.click(word.x, word.y);
+  await markAndClose(page, word.text, word.nth);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
   const before = await firstWordAtTheTop(page);
   // The level is written to IndexedDB in the background; a moment for it, as a reader would take.
@@ -66,17 +70,16 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
   }), word.word);
   const top = await firstWordAtTheTop(page);
   assert.ok(after.chapter2, 'the second file is shown again');
-  // The place is its first word (reader.ts, holdPlace): that word opens at the top of the screen, even when blank room
-  // above a chapter's heading stood over it before.
+  // The place is its first word and how far down its line sat (reader.ts, ReadingPlace.lineShift, PR 838): the page
+  // opens exactly as it was left, with the same word at the same height.
   assert.equal(top.index, before.index, `the same first word (${before.text} before, ${top.text} after)`);
-  assert.ok(top.fromTop < top.height, `that word on the top line (${Math.round(top.fromTop)} px down)`);
+  assert.ok(Math.abs(top.fromTop - before.fromTop) <= 2, `that word as far down as before (${Math.round(before.fromTop)} px before, ${Math.round(top.fromTop)} px after)`);
   assert.ok(after.levels.length > 0 && after.levels.every((l) => l === '1'), `"${word.word}" is still learning (${after.levels})`);
 }
 
 export async function backupAndImport(ctx) {
   const page = await openSpanish(ctx);
-  const casa = await page.wordRect('casa', 0, { scroll: true });
-  await page.click(casa.x, casa.y);
+  await markAndClose(page, 'casa');
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: '"casa" learning' });
 
   const downloads = ctx.tempDir('downloads');
@@ -152,9 +155,9 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   const word = await page.evaluate(() => {
     const h = window.__e2e;
     const span = h.words().find((s) => h.inView(s) && s.textContent.length > 4 && s.dataset.level === '0');
-    return { ...h.rect(span), word: span.dataset.word };
+    return { word: span.dataset.word, text: span.textContent, nth: h.words(span.textContent).indexOf(span) };
   });
-  await page.click(word.x, word.y);
+  await markAndClose(page, word.text, word.nth);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
   // A mark shows no message since PR 658 (Ane, 9 Dec): nothing stands in front of the offer to update.
   const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);

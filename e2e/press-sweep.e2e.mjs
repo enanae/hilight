@@ -23,9 +23,6 @@ const TOLERANCE = 1;
 /** A passing line (an Undo, a state line) goes after about 5 s; the second look comes after it. */
 const LATE_MS = 6000;
 
-/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
-export const startsWithOldSettings = true;
-
 export const knownDefects = {};
 
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
