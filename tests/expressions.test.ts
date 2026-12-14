@@ -260,3 +260,16 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
     expect(expressionAt(['de', 'ser', 'spor', 'av', 'blod'], 2, 'nb', nb, formOf)).toBeNull();
   });
 });
+
+describe('French readings in a modern novel (14 Dec)', () => {
+  it('finds a verb\'s -ant form after "en" and leaves a command that begins a phrase with "de"', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('fr');
+    const fr = parseExpressions("jeter un coup d'œil\tto glance\nau pied\tto heel!\n");
+    const formOf = (word: string) => (word === 'jetant' ? ['jeter'] : [word]);
+    expect(expressionAt(['dit', 'Harry', 'en', 'jetant', 'un', 'coup', "d'œil"], 3, 'fr', fr, formOf)?.text).toBe("jeter un coup d'œil");
+    expect(expressionAt(['au', 'pied', 'de', "l'escalier"], 1, 'fr', fr, formOf)).toBeNull();
+    expect(expressionAt(['au', 'pied', "d'un", 'arbre'], 1, 'fr', fr, formOf)).toBeNull();
+    expect(expressionAt(['Au', 'pied'], 1, 'fr', fr, formOf)?.text).toBe('au pied');
+  });
+});

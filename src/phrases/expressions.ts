@@ -310,6 +310,8 @@ function reflexiveHere(word: string, parts: readonly Part[], where: number, verb
 function inNounPlace(words: readonly string[], at: number, language: string, lists: GrammarLists): boolean {
   const before = (k: number) => (at - k >= 0 ? modernForm(language, words[at - k]!.toLocaleLowerCase(language)) : '');
   const last = before(1);
+  // French "en" before a verb's -ant form makes the gerund ("en jetant un coup d'œil"), no noun.
+  if (primary(language) === 'fr' && last === 'en' && /ant$/u.test(words[at]!.toLocaleLowerCase(language))) return false;
   if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
   if (lists.has('noun-after', last) && !lists.has('grammar', last)) return true;
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
@@ -431,6 +433,10 @@ export function expressionAt(
       const stored = expressions.get(text)!;
       const first = parts[found.own[0]!]!.from;
       const last = parts[found.end]!.from;
+      // A command or exclamation ("au pied": to heel!) is no command where it begins a longer phrase with "of" ("au
+      // pied de l'escalier", "une bonne chance de s'en tirer"; Harry Potter in French, 14 Dec).
+      const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
+      if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primary(language)]?.has(word))) continue;
       const alone = stored.startsWith(ALONE);
       if (alone && !standsAlone(words, first, last, language)) continue;
       const written = alone ? stored.slice(ALONE.length) : stored;
@@ -470,6 +476,9 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
   }
   return null;
 }
+
+/** The words for "of" that make an expression the start of a longer phrase, per language. */
+const OF: Readonly<Record<string, ReadonlySet<string>>> = { fr: new Set(['de', "d'", 'du', 'des']) };
 
 /** Whether the printed words from `first` to `last` are the whole clause `words`, but for an "and" or "but" before them. */
 function standsAlone(words: readonly string[], first: number, last: number, language: string): boolean {
