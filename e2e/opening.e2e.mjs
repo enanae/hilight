@@ -36,7 +36,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
   assert.deepEqual(finding, {
     title: 'Ratón Pérez: cuento infantil',
     from: 'from Files · 477 KB',
-    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Marking the words you know'],
+    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Showing your marks'],
   });
   await page.waitForBook();
 }

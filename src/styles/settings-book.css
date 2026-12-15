@@ -1413,6 +1413,17 @@ button.settings-row {
   flex: 1 1 auto;
   white-space: normal;
 }
+.try-on-note {
+  padding: var(--space-1) var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+.level-left-out-hint {
+  margin-top: var(--space-1);
+}
+.choice-row-hint {
+  display: block;
+  margin-top: 2px;
+}
 .settings-row-choice > .joined-row {
   flex: 1 0 196px;
 }

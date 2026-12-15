@@ -13,6 +13,7 @@ import { reader } from './actions';
 import { beforeRoundTake, readingStarted, sortBeforeReading } from './sort';
 import { appLanguage, languageName, levels, modal, showsHanja, wordSplitting } from './state';
 import { savedWordCount } from '../vocab/word-count';
+import { formatCount } from './format';
 import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
 import { openOnShelf, shelf } from './shelf';
@@ -242,6 +243,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
             <span>{words((i) => i === rest.length)}</span>
           </div>
         )}
+        {knowsSome === false && <p class="before-new-note">{`HiLight will not offer to mark a chapter’s words ${levels.value.at(-1)!.name} until you have saved ${formatCount(CHAPTER_OFFER_BELOW)} words.`}</p>}
       </div>
       {asked.asksTap && (
         <>
