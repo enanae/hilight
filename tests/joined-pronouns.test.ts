@@ -137,7 +137,8 @@ describe('looking up a verb with joined pronouns that has no page', () => {
 
   it('never gives a word that only looks like a verb with pronouns another kind of word\'s entry (ellos is not el + los)', async () => {
     const result = await lookupWord('es', 'ellos');
-    expect(result.ok).toBe(false);
+    // Only the app's own definition of the pronoun, which stands in for a page the dictionary did not give.
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['they, them']);
   });
 });
 

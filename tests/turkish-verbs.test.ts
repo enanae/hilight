@@ -36,5 +36,8 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
     expect(table.candidates('edildi')).toBeNull();
     expect(lookUpForms(table, 'tr', 'edildi')?.candidates).toEqual(['etmek']);
     expect(lookUpForms(table, 'tr', 'yolda')?.candidates).toEqual(['yol']);
+    // getirmek is a verb of its own, though Wiktionary also lists it as gelmek's causative; ek "sow" is a short stem.
+    expect(lookUpForms(table, 'tr', 'getirip')?.candidates).toEqual(['getirmek']);
+    expect(lookUpForms(table, 'tr', 'ekmeden')?.candidates).toEqual(['ekmek']);
   });
 });
