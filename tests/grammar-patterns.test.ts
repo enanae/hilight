@@ -279,6 +279,13 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
   });
 
+  it('zh: 一方面……另一方面, 在……期間 and 任命……為 (held-out GSD dev, 15 Dec)', () => {
+    const zh = file('zh');
+    expect(patternAt(words(['一方面', '一方面'], ['發展', '發展'], ['經濟', '經濟'], ['另一方面', '另一方面', '，'], ['保護', '保護']), 0, zh)?.pattern.shown).toBe('一方面……一方面');
+    expect(patternAt(spaced(['在', '在'], ['戰爭', '戰爭'], ['期間', '期間']), 0, zh)?.pattern.shown).toBe('在……期間');
+    expect(patternAt(spaced(['任命', '任命'], ['他', '他'], ['為', '為'], ['部長', '部長']), 0, zh)?.pattern.shown).toBe('任命……為……');
+  });
+
   it('zh: 只要 … 也就 is still "as long as … then"', () => {
     const zh = file('zh');
     expect(patternAt(spaced(['只要', '只要'], ['他', '他'], ['來', '來'], ['，', '，'], ['我', '我'], ['也就', '也就'], ['放心', '放心']), 0, zh)?.pattern.shown).toBe('只要……就……');

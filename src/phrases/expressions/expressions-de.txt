@@ -42,10 +42,12 @@ am helllichten tag	in broad daylight
 am herd stehen	to cook, to prepare food
 am hungertuch nagen	to be poor and starving
 am laufenden band	incessantly
+am liebsten	best of all, most of all (like to do)
 am längeren hebel sitzen	to be in a dominant or more powerful position, to have the upper hand
 am offenen herzen	open-heart (in the context of medical operations)
 am rad drehen	to go crazy
 am tag	^ daily, a day, per day; in the daytime
+am wenigsten	least of all
 am werk	at work
 an anecken	to bump into, hit by accident
 an anlehnen	to lean
@@ -744,6 +746,7 @@ hinter vorgehaltener hand	off the record
 hoch im kurs	in demand, highly valued
 hochschauen zu	to look up
 hässliches entlein	ugly duckling (an ugly young person expected to turn beautiful)
+hüben und drüben	on both sides, on this side and that
 hüben wie drüben	here and there
 hüten sich zu	to avoid (doing something), to be careful not to (do something)
 ihre tage haben	having her menstruation
@@ -825,7 +828,7 @@ in aller munde	on everyone's lips
 in amt und würden	in office
 in anbetracht	considering, taking into account, with X in mind, in light of
 in angriff nehmen	to tackle
-in anspruch nehmen	to make use of; to take advantage of; to utilize
+in anspruch nehmen	to make use of, take advantage of; to take up, occupy (in Anspruch genommen: busy, absorbed)
 in aufgehen	to disintegrate; to be integrated into; to be absorbed by; to disappear into
 in bausch und bogen	wholesale, as a whole, en bloc, lock, stock and barrel
 in berufung gehen	to appeal
@@ -1122,6 +1125,7 @@ neigen zu	to be inclined, to tend towards, to have a preference for
 nein danke	no thank you (polite way of saying no)
 nicht einmal	not even
 nicht im geringsten	not in the least
+nicht so recht	not really, not quite
 nicht wahr	right?; is it?; is it not?
 nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
@@ -2205,6 +2209,7 @@ was auch passiert	come what may
 was für	what; what kind of; (oh) what; (oh) such
 was geht	what's up; what's happening?
 was gibt's neues	what's new (informal greeting)
+was in aller welt	what on earth
 was weiß ich	what have you
 was zum geier	what the hell
 was zum henker	what the heck, what the deuce
@@ -2249,6 +2254,8 @@ wohl oder übel	whether one wants it or not (forced by circumstances)
 you name it	you name it
 zeit jemandes lebens	all someone's life, throughout someone's life, as long as someone has lived
 zu abend essen	to have dinner
+zu allem anderen	on top of everything else
+zu allem andern	on top of everything else
 zu boden gehen	to go down, to be knocked out
 zu bruch gehen	to break
 zu buche schlagen	to cost, to account for, to be accounted for, to be added to an account

@@ -427,6 +427,7 @@ c'est du russe	it's all Greek to me (a phrase indicating that something is impos
 c'est mort	said when an gathering, party, etc. fails to meet one's expectations; no longer functional
 c'est pourquoi	that is why, this is why, which is why, for this reason, therefore
 c'est ça	Confirmation of a question: that's right; that's the one
+c'est-à-dire	that is to say, in other words
 caca boudin	a childish expression with a large range of meanings, from disgust to anger
 cacher son jeu	to keep one's cards close to one's chest
 café au lait	light brown, café au lait
@@ -1347,6 +1348,7 @@ faire au mieux	to do as best one can given the circumstances
 faire bande à part	to keep to oneself, not to join in; to form a separate group
 faire bouger les lignes	to bring about change, to shake things up, to make things change
 faire boule de neige	To snowball
+faire cercle	to form a circle
 faire chambre à part	to sleep in separate rooms (of a couple)
 faire chaudière ensemble	to marry
 faire chiquer poteau	to prevent a young man from dancing with a young girl
@@ -1618,6 +1620,7 @@ huitante et un	eighty-one
 hélas non	hell no, absolutely not, definitely not
 hérisser le poil	to rub (someone) the wrong way, to get (someone's) back up
 ici et là	here and there, hither and thither
+il est vrai	it is true, admittedly
 il faut bien que	(one) simply must, (one) really has to
 illico presto	pronto, right away
 in fine	ultimately, in the end
@@ -2705,7 +2708,7 @@ se pelotonner	to curl up (into a ball); to snuggle
 se piquer le nez	to get drunk
 se planter	to mess up
 se porter garant	to vouch (for), to guarantee (the integrity or truth of something)
-se pousser	to move aside
+se pousser	to move aside; to push or nudge each other
 se pouvoir	to be possible; may, could be
 se prendre au jeu	to get caught up in the game, to take a liking to the game
 se prendre au sérieux	to take seriously
