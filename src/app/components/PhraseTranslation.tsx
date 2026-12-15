@@ -48,7 +48,7 @@ export const STALLED_MS = 15_000;
  * with Try again and the link (R17: "Translating..." stayed for minutes, and a phrase was saved with nothing).
  */
 export const TRANSLATING_MS = 20_000;
-export const TRANSLATION_TOO_SLOW = 'Could not get a translation. Try again, or open it in Google Translate.';
+export const TRANSLATION_TOO_SLOW = 'Translating took too long, so HiLight stopped. Try again, or use Google Translate.';
 
 /**
  * What the sheet's live region says for a state of the translation, or null to say nothing new: the progress of a
@@ -64,7 +64,7 @@ export function translationSaid(state: State, quarter: { current: number }, from
       return null;
     }
     quarter.current = reached;
-    return `Downloading ${languageName(from)} to ${languageName(to)} translation: ${reached * 25}%`;
+    return `Downloading the ${languageName(from)} to ${languageName(to)} translation: ${reached * 25}%`;
   }
   quarter.current = -1;
   if (state.kind === 'done') return state.text;
@@ -253,7 +253,7 @@ export function PhraseTranslation({
         <p class="hint">
           {/* Placeholder text, for the writer. */}
           {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}
-          {compact ? 'Downloading the translation: ' : `Downloading ${languageName(from)} to ${languageName(to)} translation: `}
+          {compact ? 'Downloading the translation: ' : `Downloading the ${languageName(from)} to ${languageName(to)} translation: `}
           {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : percentText(state.progress)}
         </p>
       )}
@@ -278,8 +278,8 @@ export function PhraseTranslation({
           {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
               Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
           <p class="question-detail">
-            Download size: {state.downloadMb} MB (stays on your device and works offline afterwards). It uses about {state.memoryMb} MB of memory while
-            translating.
+            The download is {state.downloadMb} MB. It stays on your device, so translating works offline after that. Translating uses about{' '}
+            {state.memoryMb} MB of memory.
           </p>
         </>
       )}
@@ -290,7 +290,7 @@ export function PhraseTranslation({
             {labelled && <SourceLabel source="Translation" />}
           </p>
           {/* Placeholder text, for the writer. */}
-          {othersFilled && <p class="hint">Saved phrases waiting for a translation got one too.</p>}
+          {othersFilled && <p class="hint">HiLight also translated your saved phrases that had no translation yet.</p>}
           {extra && <div class="phrase-translation-actions">{extra('done')}</div>}
         </>
       )}
@@ -312,7 +312,7 @@ export function PhraseTranslation({
         <>
           {/* In little room the reason is said whole by the live region and kept as the line's title. */}
           <p class="hint" title={compact ? state.message : undefined}>
-            {compact ? 'Could not get a translation here.' : state.message}
+            {compact ? 'HiLight could not translate this.' : state.message}
           </p>
           <div class="phrase-translation-actions">
             <button type="button" class="btn btn-secondary btn-small" onClick={() => void (state.message === TRANSLATION_TOO_SLOW ? run() : go(true))}>

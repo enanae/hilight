@@ -84,7 +84,7 @@ Each entry has: Text (exact, placeholders as `{name}`), Where (file:line and pos
 - Known problems: none.
 
 #### `start.headline`
-- Text: `Read epub books in the language you are learning`
+- Text: `Read books in the language you are learning`
 - Where: `src/app/components/UploadArea.tsx:32`; large heading in the middle of the start screen.
 - When: Start screen, no book open.
 - Job: Tells a first-time visitor what the app does, in one line, before they decide to open a file.

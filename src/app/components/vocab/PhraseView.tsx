@@ -67,7 +67,7 @@ export function PhraseView(props: {
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
       noun="phrase"
-      backLabel={props.backLabel ?? 'Back to list'}
+      backLabel={props.backLabel ?? 'Back to the list'}
       onBack={props.onBack}
     >
       {tab === 'context' ? (

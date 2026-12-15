@@ -40,7 +40,7 @@ async function fix(span: HTMLElement, tool: 'outline' | 'form' = 'outline') {
   if (tool === 'outline') fireEvent.click(menu(popup).getByRole('button', { name: /^Word splits/ }));
   else {
     fireEvent.click(menu(popup).getByRole('button', { name: /^Definition/ }));
-    fireEvent.click(await within(popup).findByRole('button', { name: /^None fit\? Look it up as another word/ }));
+    fireEvent.click(await within(popup).findByRole('button', { name: /^If no definition fits, look it up as another word/ }));
   }
   return within(popup);
 }
