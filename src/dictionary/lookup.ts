@@ -565,7 +565,11 @@ export async function lookupWord(
     // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
     // lookup, so the lookup starts at once.
     const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
-    return result.ok ? { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, result.entry)) } : result;
+    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, result.entry)) };
+    // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
+    // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
+    const own = result.reason === 'not-found' ? withGrammarSenses(language, word, { word, phonetic: '', definitions: [] }) : null;
+    return own && own.definitions.length > 0 ? { ok: true, entry: own } : result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();

@@ -198,11 +198,12 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
   if (primary(language) !== 'tr') return null;
   const ownWord = (word: string) => table.candidates(word)?.length === 0;
-  const verb = turkishVerb(key, ownWord);
+  // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
+  // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
+  const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
+  const verb = turkishVerb(key, (word) => ownWord(word) || dictionaryWord(word));
   if (verb) return { self: key, candidates: [verb] };
   // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
-  // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to).
-  const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
   const noun = piece ? null : turkishNoun(key, (word) => ownWord(word) || dictionaryWord(word));
   return noun ? { self: key, candidates: [noun] } : null;
 }

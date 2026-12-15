@@ -21,7 +21,7 @@ const VERB_ENDINGS = new RegExp(`^${VOICE}${NEGATION}${ENDING}`, 'u');
 
 /** The fewest letters of a verb stem; shorter ones are only these common verbs (emsalsiz is no form of emmek). */
 const SHORTEST_STEM = 3;
-const SHORT_STEMS = new Set(['et', 'ed', 'ol', 'de', 'di', 'ye', 'yi', 'al', 'aç', 'at', 'iç', 'öl', 'uy']);
+const SHORT_STEMS = new Set(['et', 'ed', 'ol', 'de', 'di', 'ye', 'yi', 'al', 'aç', 'at', 'ek', 'iç', 'öl', 'uy']);
 /** Postpositions and words of "not" that look like verb forms (kadar is no katmak, üzere no üzmek, değil no değmek). */
 const NOT_VERBS = /^(?:kadar|üzere|dair|göre|rağmen|karşın|değil)/u;
 const BACK_VOWELS = /[aıou](?=[^aıoueiöü]*$)/u;
