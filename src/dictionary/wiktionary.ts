@@ -438,6 +438,19 @@ function isNote(text: string, language: string): boolean {
 /** The note Wiktionary puts where a sense has no definition yet ({{rfdef}}: "This term needs a translation to English…"). */
 const REQUESTS_DEFINITION = /\{\{rfdef\}\}|^this (?:term|word|entry|sense) needs an? (?:translation|definition)/iu;
 
+/** The first words of a heading that names a use of the word, not a sense: "As an auxiliary verb:", "Mental senses …:". */
+const USE_HEADING = /^(as|in|of|on|for|with|without|when|where|after|before|used|usage|followed|preceded|chiefly|especially|mainly|mostly|relating|senses?|mental|physical|figurative(ly)?|literal(ly)?|transitive(ly)?|intransitive(ly)?)\b/iu;
+
+/**
+ * A heading line over nested senses (it ends in a colon): undefined when it only names a use, otherwise its text
+ * without the trailer that leads into the nested senses (", particularly:", ", as:", ":").
+ */
+export function withoutHeadingTrailer(text: string): string | undefined {
+  if (USE_HEADING.test(text.trim())) return undefined;
+  const kept = text.replace(/[,;]?\s*(?:\b(?:as|particularly|especially|including|in particular|such as|e\.g\.|namely|specifically|for example|e\.g)\b)?\s*:\s*$/iu, '').trim();
+  return /\p{L}/u.test(kept) ? kept : undefined;
+}
+
 /**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
@@ -472,8 +485,14 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         if (!/\p{L}/u.test(line.text)) continue;
         // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined.
         if (/^[^\s:]+\s*:$/u.test(line.text)) continue;
-        // A short heading over the senses nested under it ("As an auxiliary verb:" under English be, 14 Dec 2026).
-        if (!line.formOf && /:\s*$/u.test(line.text) && line.text.split(/\s+/u).length <= 6) continue;
+        // A heading over the senses nested under it. One that names a use ("As an auxiliary verb:" under English be,
+        // 14 Dec 2026) defines nothing; one that defines ("Small, not large, limited, particularly:" under little,
+        // "Someone or something that farms, as:") is the word's sense without its trailer (round 16, 15 Dec 2026).
+        if (!line.formOf && /:\s*$/u.test(line.text)) {
+          const heading = withoutHeadingTrailer(line.text);
+          if (heading === undefined) continue;
+          line.text = heading;
+        }
         // Wiktionary's request for a definition ("This term needs a translation to English. Please help out…
         // {{rfdef}}", Ane, 14 Dec 2026, under Korean 소식): an editors' note, in any language's entry.
         if (REQUESTS_DEFINITION.test(line.text)) continue;

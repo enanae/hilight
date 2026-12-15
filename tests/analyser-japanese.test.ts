@@ -255,6 +255,23 @@ describe('japanese analyser', () => {
     for (const text of inputs) expect(analyser.tokenize(text).map((t) => t.text).join('')).toBe(text);
   });
 
+  it('keeps everyday words written in hiragana whole where IPADIC cut them (round 16)', () => {
+    // とちゅう was とち "to flub" + ゅう, うしろ was うし + ろ "furnace", ぶきみ was ぶ + きみ "you".
+    expect(summary('これからでは、とちゅうで夜になってしまいます。')).toContainEqual(['とちゅう', 'とちゅう']);
+    expect(summary('じきうしろに、犬が一ぴきついてきています。')).toContainEqual(['うしろ', 'うしろ']);
+    const eerie = words('ぶきみななりに、ぐんぐん歩きました。');
+    expect(eerie.map((t) => t.text).slice(0, 2)).toEqual(['ぶきみ', 'な']);
+    expect(eerie[0]?.wordClass).toBe('Adjective');
+  });
+
+  it('does not take a verb, an adjective or a particle for a listed kana word they happen to spell', () => {
+    // たいてい "usually", ないよう 内容, こうき 好機, いこう 意向 are listed.
+    expect(words('おばあさんは、ふろをたいていました。').map((t) => t.text)).toContain('たいていました');
+    expect(words('ついぞ見たこともないような花').map((t) => t.text)).not.toContain('ないよう');
+    expect(words('それからこうきたから').map((t) => t.text)).not.toContain('こうき');
+    expect(words('ちょうちんをかりていこうと思いました。').map((t) => t.text)).not.toContain('いこう');
+  });
+
   it('handles a long text in time that grows with its length, not faster', () => {
     // Clock time on a busy machine says little; how the time grows with the text does. Ten times the text takes
     // about ten times as long when each character is looked at a fixed number of times, and about a hundred times
