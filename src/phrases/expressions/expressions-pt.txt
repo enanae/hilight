@@ -55,6 +55,7 @@ a seco	without liquids, such as a glass of water, to help digestion
 a seguir	next, after this; following, below
 a seu bel-prazer	at will, on a whim, as one pleases
 a sério	frankly; honestly; seriously; really
+a tempo	in time
 a tempo e horas	on time
 a tiracollo	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of a tiracolo
 a tiracolo	crossing a person’s chest from one side of their neck to the opposite side of the body
@@ -96,6 +97,7 @@ ainda assim	still; nevertheless; nonetheless
 ainda bem	thank goodness (expresses gratitude)
 ainda mais	let alone; not to mention
 ainda por cima	on top of that; furthermore
+ainda que	even though, although
 alagado pingando	drenched by the rain
 algum dia	one day (at an unspecified time in the future)
 alguma coisa	something, anything
@@ -133,6 +135,7 @@ ao mesmo tempo	at the same time; simultaneously
 ao meu ver	in my opinion; for me
 ao passo que	whereas (but in contrast; whilst on the contrary…)
 ao ponto	^ medium (not rare nor well done)
+ao ponto de	to the point of
 ao pé	near, next
 ao pé da letra	to the letter (exactly; literally)
 ao pé de	next to
@@ -153,6 +156,7 @@ apertar as mãos	shake hands (grasp another person’s hands in a greeting)
 apertar o passo	to pick up the pace
 apesar de	in spite of (despite)
 apesar de que	although, even though
+apesar disso	despite that, even so
 aproveitar o balanço	keep the momentum going; take the opportunity (to do something more); ride the wave.
 aqui há gato	I smell a rat; there's something fishy
 aqui jaz	here lies (epitaph)
@@ -495,6 +499,7 @@ do avesso	inside out
 do dia pra noite	syncopic form of do dia para a noite
 do fundo do coração	from the bottom of one's heart
 do mundo	^ non-religious
+do que	than (after more, less, better...)
 do zero	from scratch (from the beginning)
 doces ou travessuras	synonym of gostosuras ou travessuras
 doer em	to pain; to grieve
@@ -538,12 +543,14 @@ em efígie	in effigy (as a symbol)
 em especial	especially, particularly (used to place emphasis on something)
 em espécie	in cash
 em essência	in essence; essentially
+em favor de	in favour of
 em fila	in a row, lined up
 em flagrante	red-handed (in the act of wrongdoing)
 em frente a	in front of
 em função de	as a result of; in dependency of; in conformity with
 em geral	generally; by and large (with few exceptions); generally (as a rule; usually)
 em grande escala	occurring in large-scale
+em grande parte	largely, to a great extent
 em jogo	at stake (at risk)
 em larga escala	occurring in large-scale
 em linha	online
@@ -683,6 +690,7 @@ furar a fila	to jump the queue (move into a queue ahead of others)
 ganhar a vida	to make a living (to earn income)
 gastar os tubos	to spend a great amount of money
 gostosuras ou travessuras	trick or treat (request for candy tied to an unstated light-hearted threat)
+graças a	thanks to
 grosso modo	roughly, circa or approximately
 haver de	ought to; shall; Ele há de estar em casa. ― He must be at home.
 hip hip hurra	hip hip hooray (an exclamation of congratulations)
@@ -803,6 +811,7 @@ nem a pau	definitely not; by no means
 nem carne nem peixe	neither fish nor fowl (not easily categorised)
 nem ferrando	no way (under no circumstances)
 nem mesmo	not even, not ... at least
+nem por isso	even so, not for all that
 nem por um decreto	no way (under no circumstances)
 nem que chovam canivetes	whatever happens, happens
 nem sequer	not even (introduces an emphatic negation)
@@ -853,6 +862,7 @@ não há de quê	you're welcome (reply to thanks)
 não interessa	none of your business; it doesn't matter; it makes no difference
 não obstante	nevertheless (in spite of what preceded)
 não sei	I don't know
+não só	not only
 não valer um centavo	to be worthless; to be without use or value
 não ver a hora	can't wait (eagerly anticipate)
 não é não	no means no
@@ -981,6 +991,7 @@ por mais que	however much
 por meio de	by means of (by using; making use of)
 por omissão	by default
 por ora	for now
+por outro lado	on the other hand
 por perto	nearby, around
 por pouco	by a whisker; by a hair's breadth
 por que	why, what for, for what reason
@@ -1106,6 +1117,7 @@ sem par	nonpareil; unequalled; unique
 sem pestanejar	undoubtfully and immediately
 sem precedentes	unprecedented; unheard-of (never before seen or done)
 sem problemas	no problem
+sem que	without (doing), unless
 sem querer	inadvertently, unintentionally, accidentally
 sem querer querendo	accidentally on purpose (deliberately but seemingly accidentally)
 sem tamanho	massive, gigantic, humongous
@@ -1148,6 +1160,7 @@ subir de vida	to improve one's quality of life, especially in regard to finances
 sujar a imagem	to besmirch the reputation of a person or thing
 são e salvo	safe and sound
 só que	but, however (implies that the following clause is contrary to prior belief)
+tal como	just as, like
 tal e tal	such-and-such (generic placeholder)
 tanto assim	that much, so much
 tanto faz	whatever!
@@ -1197,10 +1210,12 @@ trinta e um	thirty-one
 trocando em miúdos	long story short
 tsc tsc	tut tut (exclamation of disapproval)
 tudo bem	OK, all right
+tudo o que	everything that, all that
 tá-se bem	it's ok!, it's cool!
 tão balalão	ding-dong (onomatopoeia for the sound of a bell, especially a chime or church bell)
 tão logo	as soon as; once (immediately after)
 um ao outro	each other; one another (reciprocal pronoun)
+um pouco	a little
 um tanto quanto	quite a bit, rather
 uma hora ou outra	at an undetermined time, but inevitably
 uma vez ou outra	now and then; sometimes; occasionally

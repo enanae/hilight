@@ -1,7 +1,9 @@
 // @vitest-environment node
 // Fixed expressions of several words (Ane, 10 Dec: Practice asked "través" in "a través del vidrio" as "bend, turn").
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { expressionAt, expressionInSentence, parseExpressions } from '../src/phrases/expressions';
+
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 const spanish = parseExpressions('a través de\tacross\nsin embargo\thowever\nde repente\tsuddenly\na través\tthrough\n');
 
@@ -542,5 +544,15 @@ describe('verbs with the preposition they take, and reflexive verbs (German, Swe
   it('reads a preposition as itself, never as a form of a verb', () => {
     const sv = parseExpressions('föra sig\tto behave\n');
     expect(expressionAt(['sade', 'han', 'för', 'sig', 'själv'], 2, 'sv', sv, () => ['för', 'föra'])).toBeNull();
+  });
+});
+
+describe('grammar-word expressions a treebank marks fixed (15 Dec)', () => {
+  const list = (language: string) => parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
+
+  it('finds connectives made of grammar words alone, which the list once left out', () => {
+    expect(expressionAt(['он', 'ушёл', 'потому', 'что', 'устал'], 2, 'ru', list('ru'))?.definition).toBe('because');
+    expect(expressionAt(['no', 'vino', 'ya', 'que', 'llovía'], 2, 'es', list('es'))?.text).toBe('ya que');
+    expect(expressionAt(['hun', 'lo', 'som', 'om', 'intet', 'var', 'hændt'], 2, 'da', list('da'))?.text).toBe('som om');
   });
 });

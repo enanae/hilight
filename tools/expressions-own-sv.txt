@@ -15,3 +15,13 @@ när det gäller	when it comes to, as regards
 i förhållande till	compared with, in relation to
 då och då	now and then
 lite i taget	little by little
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+därför att	because
+i och för sig	in itself, as such; admittedly
+i och med	with, because of, as a result of
+vare sig	either; whether
+besluta sig för	to decide on, to make up one's mind to
+bestämma sig för	to decide on, to make up one's mind to
+för att inte tala om	not to mention
+ge sig ut	to set out, to head out; to claim to be (ge sig ut för)

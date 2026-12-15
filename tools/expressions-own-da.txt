@@ -16,3 +16,26 @@ efter hånden	gradually; by now
 nu og da	now and then
 lidt efter lidt	little by little
 hele tiden	all the time
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+selv om	even if, although
+blandt andet	among other things
+som om	as if
+i øvrigt	besides, moreover; by the way
+i aften	tonight, this evening
+bortset fra	apart from, except for
+i aftes	last night, yesterday evening
+i forvejen	already, beforehand
+i det hele taget	at all; on the whole
+for tiden	at present, currently
+i årevis	for years
+for nylig	recently
+i år	this year
+give sig til at	to start to, to begin to
+ende med at	to end up (doing)
+holde fast på	to hold on to, to insist on
+på højde med	on a level with
+ja vist	yes indeed, certainly
+beslutte sig for	to decide on, to make up one's mind to
+bestemme sig for	to decide on, to make up one's mind to
+for ikke at tale om	not to mention

@@ -1,8 +1,9 @@
 # French grammar patterns: a verb with an infinitive after it (see src/phrases/grammar-patterns.ts). The list follows
 # English Wiktionary's entries (venir de, être en train de, être sur le point de; CC BY-SA 4.0) and the common ones of
 # beginner textbooks, in plain English.
-# @INF is an infinitive.
-@INF	-er|-ir|-dre|-oir|-oire|-ttre|-vre|-aître|-oître|-uire|-ure|-aincre|être|faire|dire|lire|rire|écrire|plaire|taire|croire|boire
+# @INF is an infinitive; "!" names words with an infinitive's ending that are not one, which "faire" takes bare (il fait
+# noir, ça fait plaisir, faire figure; held-out novels, 15 Dec).
+@INF	-er|-ir|-dre|-oir|-oire|-ttre|-vre|-aître|-oître|-uire|-ure|-aincre|être|faire|dire|lire|rire|écrire|plaire|taire|croire|boire|!noir|!soir|!plaisir|!désir|!loisir|!espoir|!figure|!nature|!cher|!hier|!clair|!mer|!fer|!hiver|!enfer|!premier|!dernier|!léger|!sûr|!pur|!dur|!mûr|!obscur|!avenir|!souvenir|!pire|!histoire|!mémoire|!gloire|!victoire|!foire|!noire|!aventure|!injure|!figure|!pâture|!allure|!blessure|!mesure|!peinture
 aller + infinitive	be going to; go and (do)	=aller @INF
 venir de + infinitive	have just (done)	=venir de|d' @INF
 être en train de + infinitive	be (doing), be in the middle of (doing)	=être en train de|d' @INF

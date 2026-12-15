@@ -9,3 +9,70 @@
 так как	since, because
 для того чтобы	in order to
 вместо того чтобы	instead of
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+потому что	because
+а также	as well as, and also
+все же	still, all the same, nevertheless
+всё же	still, all the same, nevertheless
+так что	so, so that
+в ходе	during, in the course of
+за счет	at the expense of; thanks to, by means of
+за счёт	at the expense of; thanks to, by means of
+все равно	all the same, anyway; it makes no difference
+со стороны	on the part of, from
+в отличие от	unlike, as opposed to
+как бы	as if, as though; sort of
+не только	not only
+вплоть до	right up to, until
+как минимум	at least
+как только	as soon as
+только что	just (a moment ago)
+более чем	more than
+друг друга	each other, one another
+друг другу	each other, one another
+друг с другом	with each other
+представлять собой	to be, to amount to
+представить себе	to imagine
+представлять себе	to imagine, to picture
+разве что	except perhaps, unless
+тем более что	especially since
+тем более	all the more; especially
+в конечном счете	in the end, ultimately
+в конечном счёте	in the end, ultimately
+тогда как	whereas, while
+между прочим	by the way, incidentally
+во главе с	headed by, led by
+а именно	namely
+будто бы	as if; supposedly
+в особенности	especially, in particular
+само собой	of course, it goes without saying
+пока что	for now, for the time being
+менее чем	less than
+в общей сложности	in total, all told
+или же	or (else)
+лишь бы	if only; as long as
+не столько	not so much
+мало того	what's more, moreover
+как бы то ни было	be that as it may, anyway
+никоим образом	in no way, by no means
+как если бы	as if
+в случае если	in case, if
+кроме как	except, other than
+не то чтобы	not that, not exactly
+ни в коей мере	in no way, not in the least
+наравне с	on a par with, along with
+во избежание	to avoid, in order to avoid
+равно как	as well as, just as
+кроме того	besides, moreover
+судя по	judging by
+по мнению	in the opinion of
+по словам	according to
+честно говоря	frankly speaking, to be honest
+на основе	on the basis of
+в той или иной степени	to some extent, to one degree or another
+принять к сведению	to take note of
+независимо от	regardless of
+хотя и	although, even though
+что называется	so to speak, as they say
+заключаться в	to consist in, to lie in

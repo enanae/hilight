@@ -295,6 +295,7 @@ beslutte seg for å gjøre *	to decide to do
 best i test	best in test; top-rated
 bestemme hvor skapet skal stå	to call the shots; to rule the roost
 bestemme seg	to decide; to make up one's mind
+bestemme seg for	to decide on, to make up one's mind to
 bestrebe seg	to strive; to endeavour
 bestride riktigheten av #	to dispute the accuracy of
 bestride riktigheten av *	to dispute the accuracy of
@@ -1504,6 +1505,7 @@ for halv maskin	at half speed; at half capacity
 for harde livet	for dear life; as hard as one can
 for hånd	by hand
 for hånden	at hand; available
+for ikke å snakke om	not to mention
 for inngående	inbound; on the way in
 for kuriositetens skyld	for curiosity's sake
 for langt bak	too far back / behind
@@ -2728,7 +2730,9 @@ gå under navn av #	to go by the name of
 gå ut	to go out; to go public (with); to expire
 gå ut av sitt gode skinn	to lose one's temper; to fly off the handle
 gå ut av tiden	to die
+gå ut fra	to assume, to take as a starting point
 gå ut fra #	to assume; to take as a starting point
+gå ut ifra	to assume, to take as a starting point
 gå ut med #	to make public; to announce
 gå ut mot #	to criticize strongly; to speak out against
 gå ut og inn hos #	to be a frequent visitor at
