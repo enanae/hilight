@@ -46,7 +46,7 @@ Marks take no room: no padding, no border. They are drawn with a background grad
 | State | Latin, Cyrillic, Arabic | Chinese, Japanese (horizontal) | Vertical text |
 |---|---|---|---|
 | Unknown | a 1.5 px solid line under the word, in `--unknown-line` (1 px on screens of 1.5 dppx or less, where 1.5 px renders as a soft 2 px); Arabic 0.28 em below the baseline | the same line, stopping 0.1 em short of each end of the word, so neighbouring words show a break in the line and no space is added | a 1 px line beside the column, at 60 % of `--unknown-line`'s strength |
-| Learning | a tint over the lower 60 % of the word, in `--learning-bg` | the same | the tint over the column's width |
+| Learning | a tint over the lower 60 % of the word, in `--learning-bg`, with rounded ends | the same | the tint over the column's width, rounded at the top and bottom |
 | Known | nothing | nothing | nothing |
 | Name | a 1 px dotted line in `--name` | the same, with the breaks | beside the column |
 | Grammar word | nothing | nothing | nothing |
