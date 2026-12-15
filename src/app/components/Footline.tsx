@@ -57,7 +57,7 @@ const GROUPS: Place[][] = [
     { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
     { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
     // Sort (story SP2): no count, no dot, no badge, ever (D6).
-    { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
+    { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
   ],
   [
     { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
