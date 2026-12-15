@@ -69,3 +69,15 @@ export function watchForUpdate(
     reload();
   });
 }
+
+/**
+ * Tell the worker this version started well (the book from last time is open, or the start page is drawn): it keeps
+ * this version from now on as the one to go back to, if a later version cannot start (docs/keeping-words-safe.md).
+ */
+export function reportStarted(): void {
+  try {
+    navigator.serviceWorker?.controller?.postMessage({ type: 'started' });
+  } catch {
+    // No worker: nothing to keep.
+  }
+}

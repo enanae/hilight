@@ -41,7 +41,7 @@ import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
-import { registerServiceWorker } from './app/service-worker';
+import { registerServiceWorker, reportStarted } from './app/service-worker';
 import { reportFailure } from './app/async-errors';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
@@ -94,6 +94,7 @@ async function start(): Promise<void> {
   // Levels are read from here on: the book is marked with the words the reader knows.
   await vocabularyLoaded;
   await part.restoreLastBook();
+  reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
   void import('./app/space').then((m) => {

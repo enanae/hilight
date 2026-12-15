@@ -4,7 +4,7 @@
  * marked before, and once the app's script loads again the app starts as usual with the words still there.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -68,4 +68,64 @@ export async function aScriptThatFailsLeavesAWayToSaveTheWords(ctx) {
   await page.waitForBook();
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" still learning` }, word.word);
   assert.equal(await page.evaluate(shown), '', 'no safe start screen once the app starts');
+}
+
+/**
+ * The device keeps the last version that started well (src/service-worker.js): when the next version cannot start,
+ * its safe start screen offers "Open the previous version", which opens the earlier one with the reader's words, and
+ * the earlier version stays in use until a newer one takes over.
+ */
+export async function aVersionThatCannotStartLeavesTheLastGoodOne(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: "version A's worker controls the page" });
+  const worker = join(ctx.buildDir, 'sw.js');
+  const versionA = readFileSync(worker, 'utf8');
+  const cacheA = versionA.match(/hilight-app-[0-9a-f]+/)[0];
+  const cacheB = `${cacheA.slice(0, -4)}e0e0`;
+  // Version A has started: the page told its worker (main.tsx, after the book from last time is open).
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(
+    (a) => caches.open('hilight-versions').then((c) => c.match(new URL('versions.json', location.href.replace(/[^/]*$/, '')).href)).then((r) => r?.json()).then((s) => s?.good === a),
+    { timeout: 10_000, message: 'version A kept as the one that started well' },
+    cacheA,
+  );
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s) && s.textContent.length > 4 && s.dataset.level === '0');
+    return { word: span.dataset.word, text: span.textContent };
+  });
+  await page.markWord(word.text, 'Learning');
+  await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
+  await page.settled({ atLeast: 500 });
+
+  // Version B comes out, and its main script throws as it starts. Written into the served files, as a deploy would:
+  // B's worker stores its page from the site itself.
+  const index = join(ctx.buildDir, 'index.html');
+  const html = readFileSync(index, 'utf8');
+  const broken = join(ctx.buildDir, 'assets', 'broken-start.js');
+  try {
+    writeFileSync(broken, "throw new Error('version B cannot start');\n");
+    writeFileSync(index, html.replace(/(<script type="module"[^>]*src=")[^"]+(")/, '$1./assets/broken-start.js$2'));
+    writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor(() => document.querySelector('#safe-start-screen')?.textContent.includes('HiLight could not start'), { timeout: 15_000, message: "version B's safe start screen" });
+    assert.ok(await page.evaluate((a) => caches.has(a), cacheA), "version A's files are still on the device");
+
+    await page.clickButton('Open the previous version', { within: '#safe-start-screen', timeout: 5000 });
+    await page.waitForBook();
+    await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" still learning in version A` }, word.word);
+    assert.equal(await page.evaluate(() => document.querySelector('#safe-start-screen')), null, 'version A started');
+    // It stays in use: a reload opens version A again, not the broken B.
+    await page.reload();
+    await page.waitForBook();
+    assert.equal(await page.evaluate(() => document.querySelector('#safe-start-screen')), null, 'version A again after a reload');
+  } finally {
+    writeFileSync(worker, versionA);
+    writeFileSync(index, html);
+    rmSync(broken, { force: true });
+  }
 }
