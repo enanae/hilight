@@ -208,6 +208,13 @@
 
 /* With no book open on a computer (the start page) a place is the same column, from the top, with its own Close row. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {
+  /* Vocabulary too: it lay in the page under the start page's header, and Practice, Settings and the rest from the top
+     of the window, so the two columns did not line up (Ane, 15 Dec: "the vocab page looks different from the practice
+     page"). One column for every place. */
+  .reader-area:not(.open) ~ .vocab-panel {
+    position: fixed;
+    inset: var(--frame-top) 0 0 auto;
+  }
   .modal.frame-modal {
     inset: var(--frame-top) 0 0 auto;
     width: var(--frame-w);
