@@ -1003,7 +1003,7 @@ export const actionToast = signal<ActionToast | null>(null);
 /** What each storage problem says; a change that could not be saved is said by unsavedMessage instead. */
 export const STORAGE_MESSAGES: Record<Exclude<StorageProblem, `${SavedThing}-not-saved`>, string> = {
   unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.",
-  full: "Your browser's storage is full, so new changes may not be saved.",
+  full: 'This device is full, so new changes may not be saved. Back up now, then make room in Settings, on the Data tab.',
   blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
   'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };
@@ -1069,11 +1069,14 @@ export function backUpUnsaved(): void {
 // Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.
 onStorageProblem((problem) => {
   if (problem.endsWith('-not-saved')) return sayUnsaved();
-  showNotice(STORAGE_MESSAGES[problem as keyof typeof STORAGE_MESSAGES]);
+  const message = STORAGE_MESSAGES[problem as keyof typeof STORAGE_MESSAGES];
+  // A full device: the step the message names is one press away.
+  if (problem === 'full') actionToast.value = { message, label: 'Back up now', run: backUpUnsaved };
+  else showNotice(message);
 });
 
 /** Said once changes that waited for room have all been stored (storage.ts retries them). */
-export const SAVED_AGAIN = 'There is room again: all your changes are saved.';
+export const SAVED_AGAIN = 'All your changes are saved now.';
 
 onSavingRecovered(() => {
   unsavedWarning.value = null;

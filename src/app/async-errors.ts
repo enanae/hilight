@@ -5,7 +5,7 @@
  * error filled in so that a report says what broke.
  */
 import { REPORT_PROBLEM_URL } from './feedback';
-import { STORAGE_MESSAGES, actionToast, showError } from './state';
+import { STORAGE_MESSAGES, actionToast, backUpUnsaved, showError, unsavedWarning } from './state';
 
 export type FailureKind = 'app-part' | 'network' | 'storage-full' | 'storage-lost' | 'unknown';
 
@@ -13,13 +13,13 @@ export interface FailureMessage {
   kind: FailureKind;
   message: string;
   /** The button beside the message, if any: what it says. */
-  label?: 'Reload' | 'Report a problem';
+  label?: 'Reload' | 'Report a problem' | 'Back up now';
 }
 
 const MESSAGES: Record<FailureKind, FailureMessage> = {
   'app-part': { kind: 'app-part', message: 'Part of HiLight could not load, perhaps because a new version just came out. Reload to get it.', label: 'Reload' },
   network: { kind: 'network', message: 'HiLight could not reach the internet just now. Check your connection, then try again.' },
-  'storage-full': { kind: 'storage-full', message: STORAGE_MESSAGES.full },
+  'storage-full': { kind: 'storage-full', message: STORAGE_MESSAGES.full, label: 'Back up now' },
   'storage-lost': { kind: 'storage-lost', message: 'HiLight can no longer save to this device. Reload the page so it can keep saving your words.', label: 'Reload' },
   unknown: { kind: 'unknown', message: 'Something went wrong. If it happens again, please tell us what you were doing.', label: 'Report a problem' },
 };
@@ -41,8 +41,14 @@ export function failureKind(reason: unknown): FailureKind {
   return 'unknown';
 }
 
+/** Said of an unknown failure while nothing waits unsaved: the reader's first worry is their words. */
+export const UNKNOWN_WORDS_SAFE = 'Something went wrong. Your saved words are not affected. If it happens again, please tell us what you were doing.';
+
 export function failureMessage(reason: unknown): FailureMessage {
-  return MESSAGES[failureKind(reason)];
+  const message = MESSAGES[failureKind(reason)];
+  // Only while no change waits unsaved: then the unsaved message says what is at risk, and this one does not promise more.
+  if (message.kind === 'unknown' && unsavedWarning.peek() === null) return { ...message, message: UNKNOWN_WORDS_SAFE };
+  return message;
 }
 
 /** Report a problem, with the error and the first lines of where it happened filled in under the reader's own words. */
@@ -62,5 +68,6 @@ export function reportFailure(reason: unknown, reload: () => void = () => locati
     showError(message);
     return;
   }
-  actionToast.value = { message, label, run: label === 'Reload' ? reload : () => open(reportUrl(reason)) };
+  const run = label === 'Reload' ? reload : label === 'Back up now' ? backUpUnsaved : () => open(reportUrl(reason));
+  actionToast.value = { message, label, run };
 }

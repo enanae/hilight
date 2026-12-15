@@ -204,11 +204,13 @@ export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | {
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
 export class BackupError extends Error {}
 
-export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list.';
+export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list. A HiLight backup is a file whose name starts with “HiLight words”.';
 /** For a backup whose seal does not match, or cut short before its end: a download or sync that stopped, or changed by hand. */
 export const DAMAGED_BACKUP = 'That backup file is incomplete or was changed after it was saved, so nothing was restored. Try another copy of it.';
 /** For a backup made by a version of HiLight that writes them differently. */
-export const NEWER_BACKUP = 'That backup was made by a newer or different version of HiLight and cannot be read here.';
+export const NEWER_BACKUP = 'That backup was made by a newer version of HiLight, so nothing was restored. Reload this page to get the newest version, then open the backup again.';
+/** When a backup file could not be made, on every button that makes one. */
+export const BACKUP_FAILED = 'HiLight could not make the backup file. Your words here are not changed. Reload the page and try again. If it still fails, please use Report a problem in Help.';
 /** For a word list, or a backup, with nothing in it that HiLight can read. */
 export const NOTHING_TO_RESTORE = { words: 'That word list holds no words that HiLight can read, so nothing was added.', backup: 'That backup holds nothing that HiLight can read, so nothing was restored.' } as const;
 
@@ -1135,7 +1137,7 @@ export async function downloadBackup(options: BackupOptions = { withBooks: true 
     notice(`${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
-    failure('Could not create the backup file.', at);
+    failure(BACKUP_FAILED, at);
   }
 }
 
@@ -1167,7 +1169,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
     made = await copyFile({ withBooks: true });
   } catch (error) {
     console.error('[vocab] backup failed:', error);
-    failure('Could not make the backup.', at);
+    failure(BACKUP_FAILED, at);
     return;
   }
   const { backup, file } = made;

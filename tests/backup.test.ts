@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BackupError, DAMAGED_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
 import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
@@ -289,13 +289,13 @@ describe('a file that is not a backup', () => {
   it.each([[null], ['text'], [42], [{}], [{ app: 'other', backup: 1 }], [{ app: 'hilight' }], [{ app: 'hilight', backup: '1' }]])(
     'is refused: %j',
     async (file) => {
-      await expect(restoreBackup(file)).rejects.toThrow(new BackupError('That file is not a HiLight backup or word list.'));
+      await expect(restoreBackup(file)).rejects.toThrow(new BackupError(NOT_A_BACKUP));
       await expect(restoreBackup(file)).rejects.toBeInstanceOf(BackupError);
     },
   );
 
   it('is refused when it comes from a different version', async () => {
-    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('newer or different version');
+    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('made by a newer version');
   });
 });
 

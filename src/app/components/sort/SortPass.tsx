@@ -152,7 +152,7 @@ function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; lo
           </button>
         )}
         <button type="button" class="btn-secondary sort-wide" onClick={onTakeOut}>
-          Remove {word} from this sort
+          Ignore {word} in every book
         </button>
       </div>
     </div>

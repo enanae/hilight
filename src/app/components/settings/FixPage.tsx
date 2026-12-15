@@ -12,8 +12,9 @@ import { reader, changeLanguage } from '../../actions';
 import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName, type Correction } from '../../corrections';
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
+import { setAnalyserEnabled } from '../../analysers';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, analyserStates, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
+import { LANGUAGES, analyserStates, languageName, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
 import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -145,7 +146,12 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
       </p>
       {/* A pack that could not be loaded is not left looking as if it were in use (R18). */}
       {(language.value === 'ko' || language.value === 'ja') && analyserStates.value[language.value]?.kind === 'failed' && (
-        <p class="ink-note">This language pack could not be loaded, so words are split more simply for now. To try again, open Data.</p>
+        <>
+          <p class="ink-note">This language pack could not be loaded, so words are split more simply for now.</p>
+          <button type="button" class="btn-secondary names-find" onClick={() => setAnalyserEnabled(language.value, true)}>
+            Try again
+          </button>
+        </>
       )}
       {language.value === 'ja' && <p class="ink-note">{JAPANESE_MEMORY_NOTE}</p>}
       {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
@@ -247,11 +253,17 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
           <p class="ink-note">
             {ready
               ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
-              : 'Turn on the language pack for this language (on the Data page) first, so that the book can be searched for names.'}
+              : `Finding names needs the ${languageName(lang)} language pack.`}
           </p>
-          <button type="button" class="btn-secondary names-find" disabled={!ready} onClick={() => startNameSearch(book, lang)}>
-            Find names
-          </button>
+          {ready ? (
+            <button type="button" class="btn-secondary names-find" onClick={() => startNameSearch(book, lang)}>
+              Find names
+            </button>
+          ) : (
+            <button type="button" class="btn-secondary names-find" disabled={analyserStates.value[lang]?.kind === 'loading'} onClick={() => setAnalyserEnabled(lang, true)}>
+              {analyserStates.value[lang]?.kind === 'loading' ? 'Downloading the language pack…' : 'Download the language pack'}
+            </button>
+          )}
         </>
       ),
       said: null,

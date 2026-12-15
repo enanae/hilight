@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { failureKind, reportFailure, reportUrl } from '../src/app/async-errors';
-import { actionToast, toasts } from '../src/app/state';
+import { UNKNOWN_WORDS_SAFE, failureKind, reportFailure, reportUrl } from '../src/app/async-errors';
+import { actionToast, toasts, unsavedWarning } from '../src/app/state';
 
 afterEach(() => {
   actionToast.value = null;
@@ -59,6 +59,24 @@ describe('the message the reader gets', () => {
     expect(actionToast.value?.label).toBe('Report a problem');
     actionToast.value?.run();
     expect(open).toHaveBeenCalledWith(reportUrl(error));
+  });
+
+  it('anything else says the saved words are not affected, while no change waits unsaved', () => {
+    reportFailure(new TypeError('boom'), vi.fn(), vi.fn());
+    expect(actionToast.value?.message).toBe(UNKNOWN_WORDS_SAFE);
+  });
+
+  it('anything else does not promise the words are safe while changes wait unsaved', () => {
+    unsavedWarning.value = { things: ['words'], full: false, message: 'Your words are not saved.', detail: '' };
+    reportFailure(new TypeError('boom'), vi.fn(), vi.fn());
+    expect(actionToast.value?.message).toBe('Something went wrong. If it happens again, please tell us what you were doing.');
+    unsavedWarning.value = null;
+  });
+
+  it('a full device names the next step and offers Back up now', () => {
+    reportFailure(domError('QuotaExceededError', 'The quota has been exceeded.'));
+    expect(actionToast.value?.message).toBe('This device is full, so new changes may not be saved. Back up now, then make room in Settings, on the Data tab.');
+    expect(actionToast.value?.label).toBe('Back up now');
   });
 
   it('the report keeps the version line and adds the error under the reader\'s words', () => {

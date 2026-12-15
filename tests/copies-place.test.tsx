@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CopiesPlace, gapText, whenText } from '../src/app/components/CopiesPlace';
+import { NEWER_BACKUP, NOT_A_BACKUP } from '../src/app/backup';
 import { DataPage } from '../src/app/components/settings/DataPage';
 import { copyQuestion } from '../src/app/copies';
 import { language, modal, placedMessage, toasts } from '../src/app/state';
@@ -323,7 +324,7 @@ describe('Backups', () => {
   it('refuses a backup from a newer version before offering anything (edge paths, rare 3)', async () => {
     render(<CopiesPlace />);
     choose(JSON.stringify({ app: 'hilight', backup: 2, words: [{ language: 'es', word: 'gato', level: 2 }] }));
-    await waitFor(() => expect(said()).toBe('That backup was made by a newer or different version of HiLight and cannot be read here.'));
+    await waitFor(() => expect(said()).toBe(NEWER_BACKUP));
     expect(screen.queryByRole('button', { name: /Add from this/ })).toBeNull();
   });
 
@@ -345,7 +346,7 @@ describe('Backups', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<CopiesPlace />);
     choose('not json', 'vocab.json');
-    await waitFor(() => expect(said()).toBe('That file is not a HiLight backup or word list.'));
+    await waitFor(() => expect(said()).toBe(NOT_A_BACKUP));
   });
 });
 
