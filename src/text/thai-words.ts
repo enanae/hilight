@@ -165,3 +165,24 @@ export function withThaiCompounds(input: Token[]): Token[] {
   }
   return out;
 }
+
+/**
+ * The words a Thai word with no dictionary entry is made of, split the best way, or undefined: ความแตกต่าง is ความ +
+ * แตกต่าง ("difference": the noun maker and "to differ"), ยุ้งฉาง is ยุ้ง + ฉาง (both "granary"). The word list joined
+ * the browser's pieces into the word; here they are split again into the listed words inside it (sprint 2, 15 Dec
+ * 2026: such words showed "No definition found").
+ */
+export function thaiParts(word: string): string[] | undefined {
+  const words = thaiWords;
+  if (!words || !THAI.test(word)) return undefined;
+  const pieces = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(word)].map((piece) => piece.segment);
+  if (pieces.length < 2) return undefined;
+  const sizes = bestSplit(pieces.length, Math.min(MAX_PIECES, pieces.length - 1), (start, end) => pieces.slice(start, end).join(''), words);
+  const parts: string[] = [];
+  let start = 0;
+  for (const size of sizes) {
+    parts.push(pieces.slice(start, start + size).join(''));
+    start += size;
+  }
+  return parts.length >= 2 ? parts : undefined;
+}
