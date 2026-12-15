@@ -101,12 +101,12 @@ describe('the look-up line on Vocabulary (PG4)', () => {
     const counted = [sitting(START + DAY, 2000, 80), sitting(START + 2 * DAY, 2000, 20)];
     const fromStart = bookRates(counted, 'es', 'reloj')!;
     expect(lookUpLine(fromStart.now, fromStart.began, fromStart.fromStart)).toBe(
-      'In this book you look up about 1 word in every 100 you read. When you began it, 1 in every 25.',
+      'In this book you look up about 1 word in every 100 you read. When you began it, you looked up 1 word in every 25.',
     );
     const before: Sitting = { ...sitting(START, 1500, 0), lookUps: undefined, walked: undefined };
     const later = bookRates([before, ...counted], 'es', 'reloj')!;
     expect(lookUpLine(later.now, later.began, later.fromStart)).toBe(
-      'In this book you look up about 1 word in every 100 you read. Earlier in this book, 1 in every 25.',
+      'In this book you look up about 1 word in every 100 you read. Earlier in this book, you looked up 1 word in every 25.',
     );
   });
 });

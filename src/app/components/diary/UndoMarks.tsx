@@ -55,7 +55,7 @@ export function UndoMarks({
   const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
   const total = oneByOne.length + allAtOnce.length;
   // What was done shows until there are marks to undo again.
-  if (done !== null && total === 0) return <p ref={said} class={c.said} role="status" tabIndex={-1}>{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
+  if (done !== null && total === 0) return <p ref={said} class={c.said} role="status" tabIndex={-1}>{done === 0 ? 'There is nothing to undo. Those words were changed again after this reading session.' : `${formatCount(done)} ${done === 1 ? 'word was' : 'words were'} set back to their earlier levels.`}</p>;
   if (total === 0) return null;
   if (!asking) {
     return (

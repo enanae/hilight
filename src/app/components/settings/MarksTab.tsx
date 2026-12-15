@@ -26,6 +26,7 @@ import {
 import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
 import { chosenStrongerMarks, strongerMarks } from '../../mark-strength';
+import { pressWord } from '../../input-modality';
 import { fontSample, language, levels, messageAt, showUndo } from '../../state';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
@@ -112,7 +113,7 @@ export function MarksTab(): JSX.Element {
           + Add a level before {config.at(-1)!.name}
         </button>
       )}
-      <p class="try-hint">Tap a card to change it. Drag the handle on its edge to move it.</p>
+      <p class="try-hint">{pressWord()} a card to change it. Drag the handle on its edge to move it.</p>
       <TickRow label="Thicker underlines" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction
@@ -122,7 +123,7 @@ export function MarksTab(): JSX.Element {
             // One tap undoes the reader's own levels, names and colours: Undo brings them back (B3, F-026).
             const before = config;
             levels.value = DEFAULT_LEVELS;
-            showUndo('Levels reset to the defaults.', async () => void (levels.value = before), { place: 'level-list', key: 'reset' });
+            showUndo('Your levels were reset to the defaults.', async () => void (levels.value = before), { place: 'level-list', key: 'reset' });
           }}
         >
           Reset to the defaults

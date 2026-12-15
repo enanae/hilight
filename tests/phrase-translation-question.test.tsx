@@ -114,7 +114,7 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translationSupport.mockResolvedValueOnce('ready');
       route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
-      await screen.findByText('Translating...');
+      await screen.findByText('Translating…');
       await vi.advanceTimersByTimeAsync(19_000);
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       await vi.advanceTimersByTimeAsync(1_500);
@@ -134,7 +134,7 @@ describe('PhraseTranslation while files are fetched', () => {
       language.value = 'es';
       route.translationSupport.mockImplementationOnce(() => new Promise(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
-      await screen.findByText('Translating...');
+      await screen.findByText('Translating…');
       await vi.advanceTimersByTimeAsync(20_500);
       await screen.findByText('Translating took too long, so HiLight stopped. Try again, or use Google Translate.');
       route.translationSupport.mockResolvedValueOnce('ready');

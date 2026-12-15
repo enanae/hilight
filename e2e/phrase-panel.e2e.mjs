@@ -149,7 +149,7 @@ export async function phoneLearningPhraseOpensWithItsTranslationCovered(ctx) {
   await page.settled({ atLeast: 300 });
   assert.ok((await panel(page)).covered, 'its translation covered');
   await shot(page, 'phrase-recall');
-  await page.clickButton('Show translation', { within: '.hl-popup' });
+  await page.clickButton('Show definition', { within: '.hl-popup' });
   await page.settled({ atLeast: 200 });
   assert.equal((await panel(page)).covered, false);
   assert.equal(await chunkLevel(page), '1');

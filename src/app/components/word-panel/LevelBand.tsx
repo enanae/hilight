@@ -185,7 +185,7 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
     <button
       type="button"
       class={`level-band-ignore ${extra}`.trim()}
-      title="For names and words in other languages. They aren’t counted, and Next skips them."
+      title="Ignore names and words in other languages. Ignored words are not counted, and Next word skips them."
       aria-keyshortcuts={keys ? 'I' : undefined}
       disabled={disabled || onIgnore === null}
       onClick={() => onIgnore?.()}

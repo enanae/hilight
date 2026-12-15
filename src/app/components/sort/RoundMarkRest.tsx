@@ -153,7 +153,9 @@ export function RoundMarkRest({
         </button>
       )}
       <p class="sort-note">
-        HiLight notes these words, so you can check them later
+        {count === 1
+          ? "If you mark it, HiLight keeps a list so that you can check it later."
+          : "If you mark them, HiLight keeps a list so that you can check them later."}
       </p>
     </div>
   );

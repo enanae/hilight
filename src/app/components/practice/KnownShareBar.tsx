@@ -48,12 +48,12 @@ export function KnownShareBar({ readiness, strip = null }: Props): JSX.Element {
           <span class="known-share-said"> {levelName(config, KNOWN)}</span>
         </li>
         {names && (
-          <li class="known-share-middle" title={`${percentText(withMiddle)} with the ${names} words you got right`}>
+          <li class="known-share-middle" title={`${percentText(withMiddle)} if you count the ${names} words you got right`}>
             {middle.map((level) => (
               <Sample key={level.id} level={level.id} />
             ))}
             <b>{percentText(withMiddle)}</b>
-            <span class="known-share-said"> with the {names} words you got right</span>
+            <span class="known-share-said"> if you count the {names} words you got right</span>
           </li>
         )}
       </ul>

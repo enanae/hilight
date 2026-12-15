@@ -94,7 +94,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     expect(document.querySelector('.practice-end-share-head')!.textContent).toMatch(/^Chapter III of \S.*\d+% → \d+%$/);
     const key = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);
     expect(key[0]).toMatch(/^Aa\d+% Known$/);
-    expect(key[1]).toMatch(/^Aa\d+% with the Learning words you got right$/);
+    expect(key[1]).toMatch(/^Aa\d+% if you count the Learning words you got right$/);
   });
 
   it('shows how many words are Known instead, when none of its words are there', async () => {

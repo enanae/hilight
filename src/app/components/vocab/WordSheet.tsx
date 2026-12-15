@@ -28,6 +28,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
+import { pressWord } from '../../input-modality';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
 import { showError, wordSplitting } from '../../state';
@@ -256,7 +257,7 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
               {result.ok
                 ? ''
                 : result.reason === 'offline'
-                  ? 'You are offline, so the definition cannot be looked up now.'
+                  ? `You are offline. When you are back online, ${pressWord().toLowerCase()} Look up again.`
                   : 'No definition found in the dictionary.'}
             </span>
           )}
