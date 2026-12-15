@@ -226,7 +226,13 @@
       }, true);
       window.addEventListener('unhandledrejection', soon);
 
-      var COLOURS = { light: ['#fbfaf7', '#1d1d1f'], sepia: ['#f4ecd8', '#3b2f20'], dark: ['#141416', '#e8e6e3'] };
+      // The theme's own colours (src/styles/theme-tokens.css), here because the app's styles may be what failed:
+      // desk, text, muted text, main button and its text, a soft button's fill, the highlighter of the "Hi" mark.
+      var COLOURS = {
+        light: ['#f4edde', '#1f1d1a', '#685b45', '#1f1d1a', '#fbfaf7', 'rgba(110,85,30,0.12)', '#f8cf4a'],
+        sepia: ['#e7dcc1', '#3b3126', '#62574a', '#3b3126', '#f4ecd8', 'rgba(70,50,20,0.14)', '#e9bf45'],
+        dark: ['#221e19', '#e2dbcf', '#b9ab96', '#cfc8b8', '#1f1d1a', 'rgba(255,226,186,0.17)', '#c99a2e']
+      };
       var REPORT = 'https://github.com/enanae/hilight/issues/new';
 
       function show() {
@@ -236,22 +242,27 @@
         screen.id = 'safe-start-screen';
         screen.setAttribute('role', 'alertdialog');
         screen.setAttribute('aria-labelledby', 'safe-start-title');
-        screen.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:' + colours[0] + ';color:' + colours[1] + ';font:17px/1.5 -apple-system,system-ui,sans-serif;padding:max(48px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom))';
+        var c = colours;
+        screen.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:' + c[0] + ';color:' + c[1] + ';font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))';
         screen.innerHTML =
           '<div style="max-width:30em;min-height:100%;margin:0 auto;display:flex;flex-direction:column">' +
-          '<h1 id="safe-start-title" style="font-size:24px;margin:0 0 12px">HiLight could not start</h1>' +
-          '<p style="margin:0 0 16px">Your words, phrases and places in books are still saved on this device.</p>' +
-          '<p data-said style="margin:0 0 16px"></p>' +
-          // In the thumb's reach on a phone: at the foot of the screen.
-          '<div style="margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px">' +
+          // The start page's "Hi" mark: a serif "Hi" on a stroke of yellow highlighter.
+          '<div aria-hidden="true" style="align-self:flex-start;padding:0 7px 0 5px;border-radius:3px 8px 4px 9px;font:600 32px/1.05 Literata,Georgia,serif;color:' + c[1] +
+          ';background:linear-gradient(transparent 36%,' + c[6] + ' 36%,' + c[6] + ' 90%,transparent 90%)">Hi</div>' +
+          '<h1 id="safe-start-title" style="font-size:28px;line-height:1.2;font-weight:650;margin:40px 0 10px">HiLight could not start</h1>' +
+          '<p style="margin:0 0 12px;color:' + c[2] + '">Your words, phrases and places in books are still saved on this device.</p>' +
+          '<p data-said style="margin:0 0 12px;font-weight:600"></p>' +
+          // In the thumb's reach on a phone: at the foot of the screen. One main button, as on every HiLight screen.
+          '<div style="margin-top:auto;padding-top:24px;display:flex;flex-direction:column;align-items:stretch;gap:10px">' +
           '<button type="button" data-do="again">Try again</button>' +
           '<button type="button" data-do="save">Save my words to a file</button>' +
           '<button type="button" data-do="report">Report a problem</button></div></div>';
+        var MAIN = 'border:0;background:' + c[3] + ';color:' + c[4];
+        var SOFT = 'border:0;background:' + c[5] + ';color:' + c[1];
         var buttons = screen.querySelectorAll('button');
         for (var i = 0; i < buttons.length; i++) {
-          var main = buttons[i].getAttribute('data-do') !== 'report';
-          buttons[i].style.cssText = 'font:inherit;min-height:48px;padding:10px 18px;border-radius:12px;cursor:pointer;' +
-            (main ? 'border:0;background:#0a66d8;color:#fff' : 'border:1px solid currentColor;background:transparent;color:inherit');
+          buttons[i].style.cssText = 'font:inherit;font-weight:600;min-height:52px;padding:12px 20px;border-radius:999px;cursor:pointer;' +
+            (buttons[i].getAttribute('data-do') === 'again' ? MAIN : SOFT);
           buttons[i].addEventListener('click', act);
         }
         document.body.appendChild(screen);
@@ -262,7 +273,7 @@
           earlier.type = 'button';
           earlier.setAttribute('data-do', 'previous');
           earlier.textContent = 'Open the previous version';
-          earlier.style.cssText = buttons[0].style.cssText;
+          earlier.style.cssText = buttons[1].style.cssText;
           earlier.addEventListener('click', act);
           buttons[0].after(earlier);
         });
