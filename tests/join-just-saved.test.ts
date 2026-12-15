@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { allJustSaved, JUST_SAVED_MS } from '../src/app/join-words';
 

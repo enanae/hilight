@@ -5,14 +5,14 @@
  * and goes with the reader's next step like every message (round A, MA9). A reader who already said "New to <language>" before page one
  * heard this there, and never gets it.
  */
-import { computed, effect, signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
 import { pressWord } from './input-modality';
 import { offPath } from './level-order';
-import { actionToast, definition, language, languageName, levels, modal, panel, showNotice, toasts } from './state';
+import { actionToast, definition, language, languageName, levels, modal, panel, showNotice } from './state';
 import { savedWordCount } from '../vocab/word-count';
 
 /** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
@@ -25,11 +25,6 @@ export const LOOKUPS_BEFORE = 3;
 export const MOSTLY_NEW = 0.3;
 /** How long the reader stays on the page, after the definition closes, before the slip comes. */
 export const BACK_ON_THE_PAGE_MS = 600;
-
-/** The words of the message, once it is shown: a tip steps aside while it is up. */
-let shownSlip: { message: string; detail: string } | null = null;
-/** The message is up: a tip steps aside for it, as it does for the line saying what was assumed. */
-export const beginnerSlipShown = computed(() => shownSlip !== null && toasts.value.some((toast) => toast.kind === 'notice' && toast.message === shownSlip?.message));
 
 export function beginnerSlipDoneIn(): string[] {
   try {
@@ -118,6 +113,6 @@ function showIfBeginner(lang: string): void {
   // Words counted as every screen counts them (rule 8), not stored rows.
   if (!isBeginnerHere(savedWordCount(lang, levels.peek()).total, known)) return;
   beginnerSlipDone(lang);
-  shownSlip = beginnerSlip(lang);
-  showNotice(shownSlip.message, shownSlip.detail);
+  const slip = beginnerSlip(lang);
+  showNotice(slip.message, slip.detail);
 }

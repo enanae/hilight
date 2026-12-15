@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { failureKind, reportFailure, reportUrl } from '../src/app/async-errors';
 import { actionToast, toasts } from '../src/app/state';

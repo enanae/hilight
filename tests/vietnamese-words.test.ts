@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { WordCounts } from '../src/text/best-split';
 import { tokenize, wordKey, wordsOf } from '../src/text/tokenizer';

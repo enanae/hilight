@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { compoundEntry, withCompoundEntry } from '../src/dictionary/compound-entry';
 import type { DictionaryEntry } from '../src/types';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { ParadigmTable } from '../src/forms/paradigms';
 import { dictionaryFormOf, needsFormTranslation, shownRow, verbFormIn } from '../src/phrases/dictionary-form';

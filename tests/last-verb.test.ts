@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { withLastVerbs } from '../src/forms/last-verb';
 import type { Paradigm, ParadigmTable } from '../src/forms/paradigms';

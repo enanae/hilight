@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import type { FormTable } from '../src/forms/table';

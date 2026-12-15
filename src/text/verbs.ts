@@ -346,9 +346,6 @@ export function expressionMatching(language: string): ExpressionMatching {
   return verbFacts(language)?.expressions ?? MATCHING_ONLY[primary(language)] ?? {};
 }
 
-/** The languages with verb facts. */
-export const VERB_LANGUAGES: readonly string[] = Object.keys(FACTS);
-
 /**
  * The reflexive pronouns as the grammar lists write them (src/text/grammar/<lang>.txt): the dictionary's first, then
  * each other with its subject, "meg=jeg". Null for a language without reflexive facts.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** A Chinese text's script, read off the characters written differently in the two, and the tag it is shown under. */
 import { describe, expect, it } from 'vitest';
 import { shownLanguageTag, writtenScript } from '../src/text/chinese-script';

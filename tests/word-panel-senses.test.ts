@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { meaningParts, shownLemma, wordSenses } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';

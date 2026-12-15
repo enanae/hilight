@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, koreanHanja, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';

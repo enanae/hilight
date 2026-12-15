@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Saved phrases when the database refuses to read or write: the session goes on from memory, and the changes are written later.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

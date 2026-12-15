@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { nextForm, rotates, withFormAnswer, type FormMet } from '../src/practice/form-rotation';
 import { answerAtStep, isRecord, type PracticeRecord } from '../src/practice/schedule';

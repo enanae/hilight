@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Fixed expressions of several words (Ane, 10 Dec: Practice asked "través" in "a través del vidrio" as "bend, turn").
 import { describe, expect, it } from 'vitest';
 import { expressionAt, expressionInSentence, parseExpressions } from '../src/phrases/expressions';

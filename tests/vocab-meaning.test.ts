@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingGloss, partOfSpeech, shortGloss } from '../src/app/components/vocab/meaning';
 import type { DictionaryEntry } from '../src/types';

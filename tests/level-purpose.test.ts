@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { hasDefaultLevels } from '../src/app/level-purpose';

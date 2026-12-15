@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** A book's glossary is not a word's example sentence (R22, Ruth). */
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../src/types';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The reading diary's record (story RD1): sittings, their words and marks, search, first met, Last time, backups.
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { findNames, NameCounter } from '../src/text/names';
 import type { Token } from '../src/text/tokenizer';

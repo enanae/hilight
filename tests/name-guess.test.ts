@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { nameRun, runText, startsSentence, suggestedRun, type TextWord } from '../src/text/name-guess';
 

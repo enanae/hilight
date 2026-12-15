@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Idioms whose words also make a plain phrase ("bajar la cabeza": to follow orders, or to lower one's head; 14 Dec 2026
 // before/after comparison): they come after the word's own meanings unless the sentence's translation shows the idiom.
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { byDay } from '../src/vocab/recent';
 import { dayReading, lastChangeDates, type Sitting } from '../src/diary/sittings';

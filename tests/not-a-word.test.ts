@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { longerCandidates, offersNotAWord } from '../src/app/components/sort/not-a-word';
 
