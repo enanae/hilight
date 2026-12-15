@@ -248,7 +248,9 @@ export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
       const r = button?.getBoundingClientRect();
       const content = root.querySelector('.book-content');
       const title = [...content.querySelectorAll('h1, h2, h3, h4')].some((el) => el.getAnimations().length > 0);
-      const textMoves = [content, window.__e2e.scroller()].some((el) => el.getAnimations().length > 0);
+      // A scroll-driven animation follows the reader's own scroll and moves nothing by itself: the soft edges of the
+      // scroller's mask (edge-fade.css, 10 Dec) run on one all the time.
+      const textMoves = [content, window.__e2e.scroller()].some((el) => el.getAnimations().some((a) => !(a.timeline instanceof ScrollTimeline)));
       return { at: r ? [Math.round(r.left), Math.round(r.top)] : null, title, textMoves };
     },
     () => page.click(next.x, next.y),
