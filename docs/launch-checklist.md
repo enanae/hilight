@@ -1,6 +1,6 @@
 # Launch checklist
 
-Written 13 December 2026, at commit `f8aaf76` on `main`, as step D2 of the six-week launch plan. It replaces part 3 of [`launch-plan.md`](launch-plan.md), which was written on 1 December. Many of that list's items were built since, and some describe a design the app no longer has (the level ring, the Settings book, the tall word panel). Parts 1 and 2 of the old plan still say what launch means.
+Written 13 December 2026, at commit `f8aaf76` on `main`, as step D2 of the six-week launch plan. Checked again on 15 December at commit `0b6fc6e`, with six weeks left to launch: see part 8 for what that check found and part 9 for the six sprints to launch. It replaces part 3 of [`launch-plan.md`](launch-plan.md), which was written on 1 December. Many of that list's items were built since, and some describe a design the app no longer has (the level ring, the Settings book, the tall word panel). Parts 1 and 2 of the old plan still say what launch means.
 
 Every item was checked against the code and the tests on `main`, not against old notes. The numbers in brackets, such as (E1), are the item's number in the old plan, so its history can be found there.
 
@@ -12,9 +12,9 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (39) | 23 | 8 | 6 | 2 |
+| Musts (40) | 20 | 8 | 10 | 2 |
 
-The work left falls into two groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions) and the six-week plan's measures (each lane's last story).
+The work left falls into three groups: tests that pass on `main` again (three Musts that were done went back between 13 and 15 December, part 8), checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), and the six-week plan's measures (each lane's last story).
 
 ## 1. Words are never lost
 
@@ -55,7 +55,7 @@ The promise is iPhone and iPad in Safari, Android phones in Chrome, and Safari, 
 | 3.5 (F1) | Android Chrome: gestures, panels, the on-screen keyboard over fields, opening a file, installing, offline | Still to do: never tested. 14 Dec: the Mac has no Android emulator; it needs Android Studio installed there (Ane's yes) or a real Android phone | Android emulator on the Mac (step D3) |
 | 3.6 (F2) | Safari on the Mac: keyboard use (Safari does not Tab to buttons by default), dropping a file, an update with a book open | Built; Ane's check in real Safari left. 14 Dec in WebKit (the engine Safari uses) on the Mac: reading by keyboard (Enter, arrows, 1/2/3, Escape, Space), focus rings on every button with Option+Tab, a dropped book opens, an update with a book open keeps the place and marks (longest pause 0.17 s). Found and fixed: after closing Help with Escape on the start page, Option+Tab reached nothing (PR 873). Left: Ane tries ? then Escape then Option+Tab, drags an .epub from Finder, and marks a word by keyboard in real Safari | The Mac (step D3) |
 | 3.7 (F4) | iPad in both orientations, with a finger and a keyboard | Built (Sort and panels have iPad layouts). Real device left | iOS simulator on the Mac (step D3) |
-| 3.8 | The main branch passes the full browser suite three runs in a row | Still to do. The nightly run on the Mac was paused on 11 Dec, so full runs are started by hand | `node tools/nightly.mjs` on the Mac, three times (step D1) |
+| 3.8 | The main branch passes the full browser suite three runs in a row | Still to do. 15 Dec, one full run in the cloud at `0b6fc6e`: 857 passed, 22 failed; 17 of the 22 fail again when run alone (part 8). Three green runs in a row are not yet in sight | `node tools/nightly.mjs` on the Mac, three times (step D1) |
 
 ## 4. It keeps its promises and feels steady
 
@@ -64,13 +64,14 @@ These come from the six-week plan's measures. Each lane owns its own.
 | # | Must | State | Proof |
 |---|---|---|---|
 | 4.1 | 0 broken Must-level promises to the reader | In progress (Lane B, 587 promises listed) | B1 promise inventory, walked again in step B8 |
-| 4.2 | Numbers agree across screens | Done for the full-size reader (B2, PR 672) | `counts-agree:*`, `tests/numbers-one-source*` |
-| 4.3 | The reading place is never lost: turning a page, resizing, changing text size, updating, reopening | Done (C2, PR 838) | `place-events:*` on phone, tablet and laptop, all events at 0 to 0.1 line |
-| 4.4 | A button just pressed stays under the finger | Done for the places it covers | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
+| 4.2 | Numbers agree across screens | Still to do: it went back. Done for the full-size reader on 10 Dec (B2, PR 672), but on 15 Dec `counts-agree:countsAgreeBeforeAndAfterABookJoinsForms` and `full-reader-agree:laptopScreensAgreeAboutTheBook` fail on `main` | `counts-agree:*`, `tests/numbers-one-source*` |
+| 4.3 | The reading place is never lost: turning a page, resizing, changing text size, updating, reopening | Still to do: it went back. Done on 13 Dec (C2, PR 838), but on 15 Dec `place-events:tabletKeepsThePlaceThroughEveryEvent` and `opening:phoneStoredBookOpensWithoutThePageJumping` (the text moves 6 px while a stored book opens) fail on `main` | `place-events:*` on phone, tablet and laptop, all events at 0 to 0.1 line |
+| 4.4 | A button just pressed stays under the finger | Still to do: it went back. On 15 Dec `motion-on:phoneChapterTurnLeavesThePressedButtonInPlace` fails on `main` (the text moves under the pressed button at a chapter turn) | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
 | 4.5 | Often-used phone controls sit in the thumb's easy reach | Done for the word panel | `reach:*`; `tools/reach-report.mjs` for the rest (Lane C, step C5) |
 | 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Still to do. 14 Dec, all 18 languages recorded from live Wiktionary and judged word by word, fixed (PRs 871, 872, 875, 876, 878, 881) and measured again (before → after): es 90 → 93 %, de 91 → 93 %, fr 87 → 93 %, ru 91 → 92 %, pt 87 → 91 %, nb 89 → 90 %, it 88 → 88 %, sv 83 → 88 %, pl 84 → 86 %, da 81 → 84 %, nl 80 → 83 %, ar 75 → 81 %, tr 79 → 80 %, fi 80 %, hi 78 → 79 %, vi 74 → 75 %, ja 71 %, en 64 %. Six languages meet 90 %. Left: phrases not joined (thread "Carry the Spanish fixes"), Italian and Portuguese words sent to another word by the new form tables, and work specific to ar, ja, vi, hi, en and fi. Ko and zh with the Korean starter thread. Files: /mnt/project-files/first-page-check/14dec/results.md | Language scorecard (Lane A) |
 | 4.7 | The start page shows within 1.0 s on a slowed phone | Still to do. Today 1.38 s. On 14 Dec it had slipped to 2.14 s: since 11 Dec the tips had pulled the whole reader into the first download (98 kB became 256 kB). Fixed, and a check now fails if the reader comes back into it. What is left is mostly download time: the page, the stylesheet (51 kB) and the first script (110 kB) take about 1.15 s on the slow network alone | `tools/load-probe.mjs` (Lane C, step C6), `tests/start-page-imports.test.ts` |
 | 4.8 (G4) | A last walk of the simulated readers on the release build, with first use as the focus | Still to do. Planned as walk 5, day 25 | Walk 5 report page |
+| 4.9 | Every language is measured again on text never used for a check, and the start page and the site say plainly how well each language is supported | Still to do. Added on 15 Dec (part 8). The last scores are from 14 Dec, before root-cause rounds 7 to 15. The listing is decided in week 2, not on day 29, so its wording can be written and tested | Language readiness page, measured again; the product owner's decision on the listing |
 
 ## 5. Launch pieces
 
@@ -121,7 +122,111 @@ The memory notes listed about twenty choices as "waiting on Ane". Checked one by
 | The Korean book's "Something went wrong" | 8 Dec | Closed until it happens again | It could not be made to happen in Chrome, WebKit or the simulator; since PR 457 the message says what failed |
 | Dependency updates (Dependabot PRs 665 and 666) | 10 Dec | Lane D merges them once the tests pass on them | Small version bumps; no checks have run on them yet |
 
-**Still open, not stale:** making Practice sessions easy to target (13 Dec; the product owner picked a design, stories come next); whether all 21 languages are listed alike or in two groups (decided on day 29 from the language scorecard); the app's name and web address (part 6).
+**Still open, not stale:** making Practice sessions easy to target (13 Dec; the product owner picked a design, stories come next); whether all 21 languages are listed alike or in two groups (moved on 15 Dec to week 2, Must 4.9); the app's name and web address (part 6).
+
+## 8. Readiness check, 15 December: six weeks to launch
+
+Ane asked on 15 December for another check of the whole app, with six weeks left. Six weeks from that day is Tuesday 26 January 2027, so this check takes that as the launch day. Two of the six weeks are Christmas and New Year, when Ane is mostly away, so about four weeks have Ane in them.
+
+**The short answer.** Launch on 26 January is within reach, but not on the current course. The app has more features and better languages than on 13 December, and it is also less steady: 50 changes were merged in two days, nothing ran the full browser suite over them, and three Musts that were done (numbers agree, the place is never lost, the pressed button stays put) now fail their own tests. What is left is mostly checking and fixing, not building, so the plan in part 9 stops new features on 4 January.
+
+**What was run.** At commit `0b6fc6e`, in the cloud: the type check passes, all 3,681 unit tests pass, and the full browser suite gives 857 passed and 22 failed (45 minutes, 3 runs side by side). The 22 were run again one at a time: 5 passed (the machine was busy), 17 failed again. The speed budget test passed.
+
+The 17 failures, grouped by what a reader would notice:
+
+| Group | Tests | What it means for a reader |
+|---|---|---|
+| The place and the page move | `place-events:tabletKeepsThePlaceThroughEveryEvent`, `opening:phoneStoredBookOpensWithoutThePageJumping`, `motion-on:phoneChapterTurnLeavesThePressedButtonInPlace`, `long-chapters:safariLaysOutTheRestOfTheChapterBeforeTheReaderScrollsThere`, `full-reader:phoneWordPageScrolls`, `full-reader:laptopWordPageScrolls` | The text jumps a little when a book opens or a chapter turns, the tablet loses its place on some events, and a word's page does not scroll as it should. These break Musts 4.3 and 4.4 |
+| Numbers disagree | `counts-agree:countsAgreeBeforeAndAfterABookJoinsForms`, `full-reader-agree:laptopScreensAgreeAboutTheBook` | Two screens can show different counts for the same book. This breaks Must 4.2 |
+| The laptop's side panel width | `drag-smoothness:withAWordBesideTheListTheTextRewrapsOnceTheEdgeIsLetGo`, `vocab-fold:withAWordOpenThePanelDragsNarrowerAndWider` | The panel can no longer be dragged down to its narrowest width (stops at 675 px instead of 640 px). Probably one cause |
+| Language results changed | `sense-fit:phoneTheLineShowsTheDefinitionTheTranslationFits` (no longer shows "to be"), `forms-more-languages:wideTablesFitASmallPhone` (Polish "duża" now in the list) | The language rounds of 14 and 15 December changed what these show. Each needs a look: the test may be out of date, or a round went too far |
+| Tests out of date after new features | `edge-files:badFilesOnTheStartScreen` (a `.txt` file now opens as a book, since the PDF and text pilot), `word-page-dots-note:aWordPageShowsItsPracticeDotsAndANoteTab` (a missed practice no longer draws a larger ring) | Probably the app is right and the test needs updating, but someone should confirm the ring change was meant |
+| A message out of place | `touch:aToastStaysAbovePracticeStartOnAPhone` | The test cannot find the message on the Practice start page |
+| The cloud machine is slow | `lookups:fetchAheadFillsTheCache`, `lookups:fetchAheadTargetOnASlowedPhone` | Known since 10 December to pass on the Mac and fail in the cloud |
+
+**Risks the checklist did not name.** Found by this check, each with what to do about it:
+
+- **Changes reach `main` without the basic checks.** Pull requests run only the speed budget. A type error reached `main` on 15 December (the deploy of `b4d1fd1` failed), and the 17 failures above came in unnoticed. Proposed: every pull request also runs the type check and the unit tests, and the full browser suite runs at least twice a week until launch (new Should S10, and the first step of part 9).
+- **Every definition comes through one Wiktionary address.** All definitions come from `en.wiktionary.org/api/rest_v1/page/definition`. Wikimedia has been retiring parts of this older REST service. This check found no notice that this endpoint is going, but if it stops answering, the app shows no definitions at all. Proposed: a fallback that reads the word's page through the Action API, which the app already uses for other lookups (new Should S11; Must 5.3 already asks for a look at the notices in the week before launch).
+- **Most languages are not ready yet, and the choice of how to show them waits until the last week.** The language readiness page (14 Dec, before rounds 7 to 15) puts 3 languages as ready (Spanish, German, French), 5 one or two fixes away, 7 needing a round of work, and 6 far off, English among them. Deciding on day 29 whether all 21 are listed alike leaves no time to write and test the wording. Proposed: measure all 21 again on text never used for a check, and decide the listing in week 2 (new Must 4.9).
+- **New features are still arriving.** Opening PDFs, Kindle books, text files and subtitles was merged on 14 December as a pilot, and has not been tried in Safari or on an iPhone. Proposed: try it in the iPhone simulator in week 2; if it does not hold up, hide it until after launch (new Should S12).
+- **None of Ane's three iPhone sessions has happened, and Android has never been tried.** Eight Musts wait on real devices. The iPhone simulator run on GitHub (`iphone-probe.yml`, about 10 minutes, no Mac needed) can check most of them first, so Ane's own sessions can be short and only about touch and feel.
+- **Memory on an iPhone with a Korean book.** A white screen happened on 14 December; the Korean analyser's peak is now about 670 MB. This goes into the first iPhone session.
+
+## 9. Six sprints to launch
+
+Ane asked on 15 December to plan the six weeks as sprints. Each sprint is one week with one goal, a short list of stories, and a check that says when it is done. Launch is Tuesday 26 January 2027. To keep token use down, no more than two threads work on sprint stories at the same time. What needs Ane is in bold.
+
+**Sprint 1, 15 to 18 December: the main branch passes its tests again.** Done when the full browser suite fails only the two tests known to fail on the cloud's slow processor, and Musts 4.2, 4.3 and 4.4 are done again.
+
+| # | Story | Done when |
+|---|---|---|
+| 1.1 | Every pull request runs the type check and the unit tests, not only the speed budget (S10) | A pull request with a type error is marked failed on GitHub |
+| 1.2 | The page stops moving: the tablet keeps its place, a stored book opens without a 6 px jump, a chapter turn leaves the text under the pressed button, the long-chapter and word-page scroll tests pass. Find the change that broke them first, and fix the cause | The six tests in part 8's first group pass, alone and in the full run |
+| 1.3 | Numbers agree again across screens after forms join, and on the laptop | `counts-agree:*` and `full-reader-agree:*` pass |
+| 1.4 | The laptop's side panel drags down to its narrowest width again | `drag-smoothness:*` and `vocab-fold:*` pass |
+| 1.5 | The two language tests: decide for each whether the app or the test is wrong ("to be" in `sense-fit`, Polish "duża" in `forms-more-languages`), and fix that one | Both pass, with the reason written in the pull request |
+| 1.6 | Tests made out of date by new features: a `.txt` file now opens as a book; confirm a missed practice should no longer draw a larger ring; the Practice start message the touch test cannot find | `edge-files:*`, `word-page-dots-note:*` and `touch:*` pass |
+| 1.7 | The iPhone simulator run (`iphone-probe.yml`) checks Musts 1.2, 2.7, 3.2 and 3.3, and a Korean book's memory, before Ane's session | A short report of what passed, so Ane's session only covers touch and feel |
+| 1.8 | Running alongside sprint 1, in its own thread ("Test every supported file type"): every file type HiLight says it opens (epub, PDF, Kindle, text, subtitles) opens, or says plainly why not | A test per file type, and the Help list matches what opens |
+| 1.9 | **Ane: iPhone session 1 (15 minutes). The app's name, or keep HiLight. Yes or no to Android Studio on the Mac** | |
+
+**Sprint 2, 21 to 23 December: languages measured and listed honestly; safety nets.** Done when every language has a fresh score and the start page says plainly how well each is supported.
+
+| # | Story | Done when |
+|---|---|---|
+| 2.1 | All 21 languages measured again on text never used for a check (the held-out rule), after rounds 7 to 15 | The language readiness page shows new scores and the text used |
+| 2.2 | The product owner decides how languages are listed (all alike, or two groups), and the start page, Help and the site say it in plain words (Must 4.9) | The wording passes `tools/wording` and is on the start page |
+| 2.3 | A fallback for definitions through Wiktionary's Action API, used when the REST definition address fails (S11) | A browser test with the REST address blocked still shows definitions |
+| 2.4 | The PDF, Kindle, text and subtitle pilot tried in the iPhone simulator; hidden until after launch if it does not hold up (S12) | A report, and the pilot either passes or is hidden |
+| 2.5 | A first-time reader's walk in several situations, on phone and laptop, once sprint 1's fixes are in. The last ones were on 9 December (the first-hour walk, PR 622, and eight untested reader groups, R23), before about 150 changes. Situations: a phone with a starter book, a laptop with their own epub, a PDF, a right-to-left or vertical book, slow network and offline, keyboard only, someone who already knows many words | A report page; every finding fixed or written down with a reason |
+| 2.6 | No changes the reader didn't make (Lane B, step B4): the 17 places in the promise inventory where the app might change a level, a setting or a place on its own | Each of the 17 has a test, or a fix and a test |
+| 2.7 | What the app says about itself is true (step B5): every claim on the start page, in Help, on the Features and Compare pages and in the README checked against the app: 39 promises in the inventory, for example "Full tables for Spanish so far" (now more languages) and "EPUB reader" (the file-type wording is fixed by story 1.8) | Each claim is true, or reworded |
+| 2.8 | Every error says what happened and what the reader can do next (step B6, 12 promises in the inventory) | The surprise probe and the error list show no error without a next step |
+| 2.9 | The small number mismatches left from step B2: the next chapter's readiness counted over the whole chapter, phrases called "words" in the due line, the "All due" label on lists that are not due, the counts in the restore plan, and "30 days" in the text against how long changes are actually kept | Each one fixed, with `counts-agree` or a unit test |
+| 2.10 | Full browser suite, green run 1 of 3 (Must 3.8) | |
+
+**Sprint 3, 28 December to 1 January: promises and speed, nothing needs Ane.** Done when Musts 4.1 and 4.7 are done.
+
+| # | Story | Done when |
+|---|---|---|
+| 3.1 | The promise walk: the 587 promises in the inventory walked again, every broken Must-level promise fixed (Must 4.1, step B8) | 0 broken Must-level promises on the inventory page |
+| 3.2 | The start page shows within 1.0 s on a slowed phone (today 1.38 s) (Must 4.7) | `tools/load-probe.mjs` under 1.0 s |
+| 3.3 | A code health day: dead code, guards, the size of the first download | The code health page measured again |
+| 3.4 | Full browser suite, green run 2 of 3 | |
+
+**Sprint 4, 4 to 8 January: only fixes from now on; real devices and the address.** Done when every device Must has been tried on its device.
+
+| # | Story | Done when |
+|---|---|---|
+| 4.1 | From Monday 4 January, only fixes are merged; new ideas go to the Coming later list | |
+| 4.2 | **Ane: a Mac day** for Safari (3.6), Firefox (S5), the iPad simulator with a keyboard (3.4, 3.7) and the Android emulator (3.5) | Each Must in part 3 is done or has a fix in progress |
+| 4.3 | **Ane: iPhone session 2** | |
+| 4.4 | **Ane: the web address decided**; then the address changed in `index.html`, the sitemap and the visit count together, and checked live (Must 5.7) | The site answers at its address |
+| 4.5 | Search Console search words read together on 4 January, as planned | |
+
+**Sprint 5, 11 to 15 January: the release candidate.** Done when version 2.0.0 is built, frozen, and the last walk found nothing that blocks launch.
+
+| # | Story | Done when |
+|---|---|---|
+| 5.1 | Release candidate 2.0.0 built and frozen; release notes checked against what it holds (step D6, S1, S9) | A tagged commit; release notes match |
+| 5.2 | The simulated readers' last walk on the release candidate, first use as the focus (Must 4.8) | The walk's report page, with no Must-level finding left |
+| 5.3 | Dependency updates merged once their tests pass; old branches tidied (**Ane's yes**, S7) | |
+| 5.4 | Full browser suite, green run 3 of 3 (Must 3.8) | Three green runs in a row |
+
+**Sprint 6, 18 to 22 January: go or no-go.** Done when Ane says go.
+
+| # | Story | Done when |
+|---|---|---|
+| 6.1 | **Ane: iPhone session 3 on the release candidate** | |
+| 6.2 | Wikimedia's API notices read once more (Must 5.3) | |
+| 6.3 | The go/no-go page: every Must with its proof (step D8), on Thursday 21 January | |
+| 6.4 | **Ane: go or no-go on Friday 22 January** | |
+| 6.5 | Launch on Tuesday 26 January: the GitHub release published, the site live at its address | |
+
+The privacy page (B7) and settings in backups were checked again on 15 December and stay done: the Privacy page names words sent ahead of time, the visit count, the read-aloud voices and the share button (Must 5.1), and every stored setting is in the backup or listed with a reason (Must 1.7, `tests/backup-every-key.test.ts`).
+
+If sprint 1 runs long, or the languages measure worse than on 14 December, the first thing to give is the number of languages shown as fully supported, not the launch day.
 
 ## Should
 
@@ -136,3 +241,6 @@ The memory notes listed about twenty choices as "waiting on Ane". Checked one by
 | S7 (H5) | Old branches tidied: the repository has about 370 branches, most from finished threads | Step D6; deleting them needs Ane's yes |
 | S8 (H6) | Tests that fail only under load made steady | Lane D, ongoing |
 | S9 (H7) | A public roadmap page | Done as the Features page's "Coming later" list; check that it is up to date in step D6 |
+| S10 | Every pull request runs the type check and the unit tests, and the full browser suite runs at least twice a week until launch | Still to do (part 8) |
+| S11 | Definitions keep coming if Wiktionary's REST definition address stops answering: a fallback through the Action API | Still to do (part 8) |
+| S12 | The PDF, Kindle, text and subtitle pilot works in Safari on an iPhone, or is hidden until after launch | Still to do (part 8) |
