@@ -56,6 +56,10 @@
 是……的	it is (the case) that …; stresses how, when or where	=是 … …3 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
+# After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
+number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =把
+# 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
+是……家的	is …'s family's, belongs to …'s family	=是 …2 =家|=一家 =的 $
 被 + verb	(passive) is … by …, gets …	=被 …3
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
