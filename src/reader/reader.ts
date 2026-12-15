@@ -161,6 +161,12 @@ export interface ReadingPlace {
   lineShift?: number;
 }
 
+/** The first word on screen within the shown section: its text offset, and its line's distance from the top in lines. */
+export interface PlaceOnScreen {
+  textOffset: number;
+  lineShift: number;
+}
+
 /**
  * The part of the shown section's text on screen, as shares of its characters (0..1): from the first word on screen
  * to the end of the last one, 0 and 1 when the section's start or end is on screen. With where each of its parts
@@ -312,8 +318,13 @@ export interface Reader {
   cycle(span: HTMLElement): Promise<void>;
   /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
   firstWordOnScreen(): HTMLElement | null;
-  /** Keep the first word on screen at the top through a reflow about to happen (the page rewrapped narrower or wider). */
-  holdPlace(): void;
+  /**
+   * Keep the place through a reflow about to happen (the page rewrapped narrower or wider): `at`, a place taken
+   * earlier with placeOnScreen, else the first word on screen where it is.
+   */
+  holdPlace(at?: PlaceOnScreen): void;
+  /** The first word on screen, by its text and how far it sits from the top in lines; null at a section's start or end. */
+  placeOnScreen(): PlaceOnScreen | null;
   /**
    * Every word span on screen, in reading order, with its place among the shown section's words; none while the page
    * is not laid out (the reading record notes the words passed, story SP1).
@@ -1924,8 +1935,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return firstVisibleWord(shownSpans());
     },
 
-    holdPlace() {
-      holdPlace();
+    holdPlace: (at) => holdPlace(at?.textOffset, at?.lineShift),
+
+    placeOnScreen() {
+      const textOffset = firstWordOffset();
+      return textOffset === undefined ? null : { textOffset, lineShift: firstWordShift() ?? 0 };
     },
 
     wordsOnScreen() {

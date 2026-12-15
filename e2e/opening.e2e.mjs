@@ -374,9 +374,13 @@ export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
         }
       }).observe({ type: 'layout-shift', buffered: true });`,
   });
+  // A phone 4x slower: the book's face (Literata) then arrives after the first frames, as on a busy phone, and its swap
+  // moved the start page's "Hi" up 6 px until its stand-in took its line heights (literata-fallback.css, 15 Dec).
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.reload();
-  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 15_000, message: 'the stored book shown' });
+  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 30_000, message: 'the stored book shown' });
   await page.settled({ atLeast: 1000 });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const shifts = await page.evaluate(() => window.__shifts);
   const jumps = shifts.filter((s) => Math.abs(s.moved) > 2 || Math.abs(s.grew) > 2);
   assert.deepEqual(jumps, [], `nothing moved up or down while the book opened: ${JSON.stringify(shifts)}`);

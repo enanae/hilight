@@ -1,0 +1,30 @@
+/* === Literata's stand-in while it loads ===
+   Literata is shown with font-display: swap, so until its file is read the device's serif draws the text, and then
+   Literata takes its place. Literata's lines are taller than Times New Roman's, so at the swap every line of text
+   moved: on a phone 4x slower, the "Hi" of the start page's mark moved up 6 px while a stored book opened
+   (opening:phoneStoredBookOpensWithoutThePageJumping, 15 Dec), and the book's own lines moved the same way.
+
+   This face is Times New Roman (or a face with its exact widths: Liberation Serif, Tinos) made to Literata's measure:
+   its letters scaled to Literata's average width (0.556 of the size, against 0.459), and its line's ascent and descent
+   set to Literata's (1.177 and 0.308 of the size, from its hhea table; no line gap). The two overrides are divided by
+   the size adjustment, which scales them too. The italic likewise: 0.520 against 0.446, the same ascent and descent. Only Latin letters: other scripts go on to their own faces, as before. */
+@font-face {
+  font-family: 'Literata Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos');
+  size-adjust: 121%;
+  ascent-override: 97.3%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+0259, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+/* The italic face. */
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
+  size-adjust: 116.4%;
+  ascent-override: 101.1%;
+  descent-override: 26.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+0259, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2212;
+}
