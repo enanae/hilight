@@ -76,11 +76,12 @@ describe('names on the Fix page', () => {
     expect(screen.queryByRole('heading', { name: 'Names in this book' })).toBeNull();
   });
 
-  it('asks for the word data when it is not in use', () => {
+  it('asks for the language pack when it is not in use, with a button that downloads it', () => {
     ready = false;
     render(<FixPage />);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Find names' }).disabled).toBe(true);
-    expect(screen.getByText(/Turn on the language pack for this language \(on the Data page\) first/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Find names' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Download the language pack' })).toBeTruthy();
+    expect(screen.getByText('Finding names needs the Chinese language pack.')).toBeTruthy();
   });
 
   it('shows progress while it looks, announcing only the start and the end', async () => {
