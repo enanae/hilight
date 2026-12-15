@@ -123,6 +123,16 @@ export function withGrammarSenses(language: string, word: string, entry: Diction
   return { ...entry, definitions: [...ownSenses, ...entry.definitions] };
 }
 
+/**
+ * The word's own senses as an entry of their own, for a word the dictionary has no page for (Turkish "mu", the question
+ * particle), or null. A verb form's senses are left out: only the page says which verb it is a form of, and without it
+ * the form would be saved as a word of its own ("tenía" instead of tener), so the lookup goes on to the table of forms.
+ */
+export function ownEntryWithoutPage(language: string, word: string): DictionaryEntry | null {
+  const senses = grammarSensesOf(language, word)?.filter((sense) => !INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase()));
+  return senses && senses.length > 0 ? { word, phonetic: '', definitions: senses.map((sense) => ({ ...sense })) } : null;
+}
+
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
 const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
 
