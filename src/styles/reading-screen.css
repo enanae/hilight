@@ -2088,7 +2088,7 @@
     background-size: 100% 100%;
   }
 }
-/* Its two labels, "Translate the sentence" and "Translating...", in one place: the button keeps the longer one's width. */
+/* Its two labels, "Translate the sentence" and "Translating…", in one place: the button keeps the longer one's width. */
 .word-panel-low-translate-words {
   display: inline-grid;
 }

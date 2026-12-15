@@ -386,7 +386,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <>
         <div class="practice-card">
           <Headword word={word} level={level} lang={lang} />
-          <p class="practice-note">Could not reach the dictionary.</p>
+          <p class="practice-note">Could not reach the dictionary. Check your internet connection, then try again or skip this word.</p>
         </div>
         <div class="practice-actions">
           <PreviousCard />
@@ -418,7 +418,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
         <FromSentence text={fromSentence} />
       </p>
     ) : (
-      <p class="practice-note">No definition found.</p>
+      <p class="practice-note">Could not find a definition for this word.</p>
     );
   const inSentence = (blank: boolean) =>
     sentence ? (

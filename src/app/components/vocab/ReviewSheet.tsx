@@ -42,7 +42,7 @@ export function ReviewSheet(props: {
           </p>
           <LevelRow label={`Level for ${count}`} level={level} onChoose={setLevel} named />
           <button type="button" class="btn btn-secondary btn-small vt-review-ignore" onClick={props.onIgnore}>
-            Ignore them instead
+            {rows.length === 1 ? 'Ignore it instead' : 'Ignore them instead'}
           </button>
           <p class="vt-info">You can undo it after saving</p>
         </div>

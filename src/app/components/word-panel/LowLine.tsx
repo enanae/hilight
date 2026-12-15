@@ -157,7 +157,7 @@ export function LowLine(props: {
           )}
           {run !== null ? (
             // Short, so that the whole name and Ignore all of it fit beside it on a phone.
-            <span class="word-panel-low-gloss word-panel-low-fact">a name?</span>
+            <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
           ) : name?.kind === 'name' ? (
             <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
           ) : covered ? (
@@ -286,12 +286,12 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
           >
             {/* Its progress fills the button from its start, so that no line comes and goes above it and the button keeps its
                 width (word panel check, 8 Dec). While it works it says so in the words the large panel's line uses,
-                "Translating...": a tinted button alone read as pressed, with nothing coming (R23 tomas-2). Both
+                "Translating…": a tinted button alone read as pressed, with nothing coming (R23 tomas-2). Both
                 labels stand in one place, so the button keeps the longer one's width. The sheet's live region says
                 the progress aloud. */}
             <span class="word-panel-low-translate-words" aria-hidden="true">
               <span class={busy ? 'word-panel-low-translate-off' : undefined}>Translate the sentence</span>
-              <span class={busy ? undefined : 'word-panel-low-translate-off'}>Translating...</span>
+              <span class={busy ? undefined : 'word-panel-low-translate-off'}>Translating…</span>
             </span>
           </button>
         )}
@@ -387,7 +387,7 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
   // Read off the sentence translation: one line has room for its icon only, which says where it came from.
   if (machine) return <FromSentence text={machine} short />;
   // The dictionary has the word, but none of its senses is meant here: the line offers it as a name (round 9).
-  if (result.ok && nameOffered) return 'a name?';
+  if (result.ok && nameOffered) return 'Is it a name?';
   if (!result.ok && result.reason === 'offline') return 'Could not reach the dictionary';
   if (!result.ok && result.reason === 'timeout') return 'The dictionary took too long';
   return 'No definition found';
@@ -488,7 +488,7 @@ export function PhraseLowLine(props: {
                 onShow();
               }}
             >
-              Show translation
+              Show definition
             </button>
           ) : shown ? (
             // Where it comes from is said on the full panel, as for a word: the line holds the definition only.

@@ -222,7 +222,7 @@ export function tappedIn(lang: string, book: string): QuickMark[] {
     .sort((a, b) => a.section - b.section || a.at - b.at);
 }
 
-/** What Sort's title says: "Give levels" while it gives levels to words a tap marked (QM5, QM6). */
+/** What Sort's title says: "Set levels" while it gives levels to words a tap marked (QM5, QM6). */
 export const sortTitle = signal('Sort words');
 
 /** Under this share of the book read, the reader is at its start (SF1). */

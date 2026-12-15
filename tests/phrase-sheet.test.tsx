@@ -334,7 +334,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     coverLearning.value = true;
     onTestFinished(() => void (coverLearning.value = false));
     open(0, 1, 'El gato duerme mucho.');
-    fireEvent.click(await screen.findByRole('button', { name: 'Show translation' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show definition' }));
     await screen.findByText('[El gato]');
     await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]'));
   });

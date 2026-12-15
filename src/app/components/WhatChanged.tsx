@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
-import { lastInput } from '../input-modality';
+import { lastInput, pressWord } from '../input-modality';
 import { definition, messageAt, modal, placedMessage } from '../state';
 import { PlacedMessage } from './PlacedMessage';
 import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
@@ -9,7 +9,7 @@ import { phrase } from '../../phrases/selection';
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
   { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
-  { picture: 'Name ▾', text: 'Tap the book’s name at the top to switch books.' },
+  { picture: 'Name ▾', text: () => `${pressWord()} the book’s name at the top to switch books.` },
   { picture: '‹ Close ›', text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
@@ -68,7 +68,7 @@ export function WhatChanged() {
           <span class="what-changed-picture" aria-hidden="true">
             {change.picture}
           </span>
-          <span>{change.text}</span>
+          <span>{typeof change.text === 'function' ? change.text() : change.text}</span>
         </div>
       ))}
       {knownHidden && (

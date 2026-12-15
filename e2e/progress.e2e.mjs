@@ -130,13 +130,13 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   assert.equal(note.key, 'AaKnownAaUnknown');
   assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
-  assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, 1 in every 25\.$/);
+  assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, you looked up 1 word in every 25\.$/);
   await shot(page, 'pg4-vocabulary');
 
   // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
   await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('This sort has only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
   await page.close();
 }
 
@@ -157,7 +157,7 @@ export async function phoneDiaryShowsLookUpsByMonth(ctx) {
   assert.deepEqual(over.rows.slice(0, 3).map((r) => r.split(' ').at(-1)), ['25', '40', '60']);
   assert.match(over.rows[3], / (8\d|9\d|100)$/);
   assert.equal(over.books, 'El reloj de la montaña');
-  assert.match(over.sum, /^In \w+ you looked up 1 word in every 25 you read\. This month, 1 in every (8\d|9\d|100)\.$/);
+  assert.match(over.sum, /^In \w+ you looked up 1 word in every 25 you read\. This month, you looked up 1 word in every (8\d|9\d|100)\.$/);
   await shot(page, 'pg5-diary');
   await page.close();
 }

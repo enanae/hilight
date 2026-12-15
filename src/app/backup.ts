@@ -710,7 +710,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'defaultBookLanguage',
-    said: 'the language for books whose files do not name one',
+    said: 'the language for books whose file does not name one',
     key: DEFAULT_BOOK_LANGUAGE_KEY,
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
@@ -780,7 +780,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'backupTimes',
-    said: 'include my reading times in backups',
+    said: 'include my reading log in backups',
     key: BACKUP_TIMES_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
