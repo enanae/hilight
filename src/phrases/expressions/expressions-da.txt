@@ -288,7 +288,7 @@ i forgårs	day before yesterday
 i forhold til	compared with, in relation to
 i forvejen	already, beforehand
 i fuldt firspring	at a gallop; at full pelt, at full tilt
-i gang	active
+i gang	going, under way, started
 i givet fald	if so, in that case.
 i går	yesterday (the day before today)
 i hegnet	absurd, insane
@@ -356,6 +356,7 @@ klæde ud	to dress up
 klø sig	to scratch
 knald i låget	synonym of kuk i låget
 kold tyrker	cold turkey (the sudden and complete withdrawal of a dependent substance)
+komme i gang	to get started, get going
 komme i klemme	get squeezed; to come into a pinch; to come into a sticky situation
 komme sammen	be together, be a couple, be an item
 komme til kort	to meet a problem which one cannot solve
@@ -530,7 +531,7 @@ skille klinten fra hveden	separate the wheat from the chaff
 skille sig	to separate, divide (to be divided in separate parts)
 skille ud	to sort out, separate; to break away from (with the preposition fra)
 skodde til	to shutter
-skrive af	to copy manually
+skrive af	^ to copy manually
 skrue bissen på	be tough
 skyde ind	shoot into something; add money
 skynde sig	to hurry
@@ -609,7 +610,7 @@ tak for mad	^ thanks for food
 takket være	thanks to
 tale frit fra leveren	speak honestly
 tale med to tunger	be false and unreliable
-tale over	to say too much
+tale over	^ to say too much
 tale ud	finish speaking
 tampen brænder	^ getting hotter
 te sig	to behave
@@ -678,7 +679,7 @@ vederkvæge sig	to refresh
 veje af	to measure something out by weighing it
 vel at mærke	Used to encourage the interlocutor to pay attention to a particular detail.
 vice versa	vice versa
-vise sig	to show off
+vise sig	to turn out (to be); to appear, show up; to show off
 vogte sig	to beware of, to watch out for, to pay attention to
 vokse op	to grow up
 vokse sig	to grow into, become
@@ -694,6 +695,7 @@ være i gære	to be afoot, to be about to happen, to be brewing
 være ked af	feel sorry about
 være på færde	be going on
 være på lakridserne	be energetic, determined and set to do one's best.
+være ved	to be at; to be about to (være ved at)
 være ved at	to be about to; to be busy (doing)
 à la	a la
 ånde ud	to exhale, to breathe out

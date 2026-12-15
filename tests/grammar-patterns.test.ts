@@ -273,6 +273,9 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     const zh = file('zh');
     expect(patternAt(spaced(['將', '將'], ['書名', '書名'], ['忘卻', '忘卻']), 0, zh)?.pattern.shown).toBe('將 + object + verb');
     expect(patternAt(spaced(['將', '將'], ['要', '要'], ['走', '走']), 0, zh)).toBeNull();
+    expect(patternAt(spaced(['將', '將'], ['交由', '交由'], ['保險', '保險'], ['公司', '公司'], ['處理', '處理']), 0, zh)).toBeNull();
+    expect(patternAt(words(['因為', '因為'], ['神學', '神學'], ['有', '有'], ['而', '而', '，'], ['自發', '自發']), 0, zh)).toBeNull();
+    expect(patternAt(words(['因為', '因為'], ['下雨', '下雨'], ['而', '而'], ['取消', '取消']), 0, zh)?.pattern.shown).toBe('因為……而……');
     expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
   });
 

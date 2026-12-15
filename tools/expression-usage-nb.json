@@ -2765,5 +2765,19 @@
  "skyte i": {
   "uses": 3,
   "meant": 0
+ },
+ "gi seg til": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to start (doing), set about (gi seg til å); to settle down, be content with"
+ },
+ "ta til": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to begin, start; to go to, head for"
+ },
+ "så der": {
+  "uses": 3,
+  "meant": 0
  }
 }

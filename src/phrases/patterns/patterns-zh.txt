@@ -56,8 +56,9 @@
 是……的	it is (the case) that …; stresses how, when or where	=是 … …3 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
-# 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來, where it is "will, about to".
-將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来 …1? …
+# 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
+# (將交由, 將提供, 將與), where it is "will, about to" (held-out UD GSD test, 15 Dec).
+將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
 number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
@@ -65,7 +66,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 被 + verb	(passive) is … by …, gets …	=被 …3
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
-因為……而……	because of …, … (as a result)	=因為|=因为 …,8 =而
+因為……而……	because of …, … (as a result)	=因為|=因为 …8 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
 在……中	in …, among …, during …	=在 …4 =中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样

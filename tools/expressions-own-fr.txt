@@ -25,3 +25,6 @@ après tout cela	after all that
 après tout ça	after all that
 de trop près	too closely, from too close
 que trop bien	all too well
+# Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
+tout le long de	all through, throughout (tout le long du jour: all day long)
+il faut bien que	(one) simply must, (one) really has to

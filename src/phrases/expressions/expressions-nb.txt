@@ -2144,7 +2144,7 @@ gi seg i snakk med *	to strike up a conversation with
 gi seg i vei	to set off
 gi seg over #	to give in; to despair; to be dumbfounded
 gi seg selv	to go without saying
-gi seg til #	to settle down; to be content with
+gi seg til #	to start (doing), set about (gi seg til å); to settle down, be content with
 gi seg til kjenne	to make oneself known
 gi seg til å	to start to
 gi seg ut for #	to pass oneself off as
@@ -7732,7 +7732,7 @@ synke med *	to sink with
 sysselsette seg med #	to busy oneself with
 system i galskapen	method in the madness
 syte for #	to take care of; to see to
-så der	so-so; not great
+så der	^ so-so; not great
 så det synger	with a bang; so hard it rings
 så det så	and that's that
 så gikk vi da	off we go then
@@ -7967,7 +7967,7 @@ ta tamp i #	to give a thrashing
 ta temperaturen på #	to take the temperature of
 ta temperaturen på *	to take the temperature of
 ta tiden til hjelp	to give it time
-ta til #	to begin; to start
+ta til #	to begin, start; to go to, head for
 ta til beins	to take to one's heels
 ta til etterretning	to take note of; to accept
 ta til fornuft	to come to one's senses
