@@ -146,7 +146,7 @@ export function PhraseSheet({
     const removed = await phraseStore.remove(lang, id);
     if (!removed) return;
     say(`${removed.text} was forgotten.`);
-    offerUndo('Phrase forgotten', () => phraseStore.put(removed), { quiet: true });
+    offerUndo('The phrase is no longer saved.', () => phraseStore.put(removed), { quiet: true });
   }
 
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.

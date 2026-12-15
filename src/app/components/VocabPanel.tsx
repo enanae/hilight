@@ -602,7 +602,7 @@ export function VocabPanel(): JSX.Element {
     setLimit(start + PAGE);
     // The word found wears the soft fill of a row come back to (not the keys' focus, which would take the typing).
     setCameBackTo(jumpedTo.found ? groups[jumpedTo.at]!.key : null);
-    say(jumpedTo.found ? `The list is at ${groups[jumpedTo.at]!.key}.` : `No word starts with ${search.trim()}. The list is at ${groups[jumpedTo.at]!.key}.`);
+    say(jumpedTo.found ? `The list moved to ${groups[jumpedTo.at]!.key}.` : `No word starts with ${search.trim()}. The list moved to the nearest word, ${groups[jumpedTo.at]!.key}.`);
   }, [open, jumpedTo]);
 
   // Show earlier (after a jump): the rows above come back, and the rows on screen stay where they were.
@@ -692,7 +692,7 @@ export function VocabPanel(): JSX.Element {
     const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
     try {
       const undo = level === 'ignore' ? await ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
-      const said = level === 'ignore' ? `${count} ignored` : `${count} ${rows.length === 1 ? 'is' : 'are'} now ${levelNameOf(level)}`;
+      const said = `${count} ${rows.length === 1 ? 'is' : 'are'} now ${level === 'ignore' ? 'ignored' : levelNameOf(level)}`;
       sayInPlace('vocab-row', ALL_ROWS, said, undo);
       say(said);
     } catch {
@@ -783,7 +783,7 @@ export function VocabPanel(): JSX.Element {
   async function forgetPhrase(row: SavedPhrase): Promise<void> {
     setOpenPhraseId(null);
     const removed = await phraseStore.remove(row.language, row.id);
-    if (removed) sayInPlace('vocab-row', ALL_ROWS, `Forgot “${removed.text}”`, () => phraseStore.put(removed));
+    if (removed) sayInPlace('vocab-row', ALL_ROWS, `“${removed.text}” is no longer saved.`, () => phraseStore.put(removed));
   }
 
   const close = () => (panel.value = null);
@@ -1124,7 +1124,7 @@ export function VocabPanel(): JSX.Element {
             onBack={closePhrasePage}
             book={wordBook}
             chapterOf={wordChapterOf}
-            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to list'}
+            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to the list'}
             onReadThere={readThere}
           />
         </>
@@ -1160,7 +1160,7 @@ export function VocabPanel(): JSX.Element {
             }
             // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
             // (Ane, 9 Dec): "Back to list" led to a list they never opened.
-            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to list'}
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to the list'}
             onBack={() => {
               if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);
@@ -1388,7 +1388,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   if (search.kind === 'running') return live(`Scanning the book for names… ${percentText(search.progress)}`, 'Scanning the book for names…');
   if (search.kind === 'done') {
     const n = search.names.length;
-    if (n === 0) return live('No likely names found.', 'No likely names found.');
+    if (n === 0) return live('HiLight found no likely names in this book.', 'HiLight found no likely names in this book.');
     // Placeholder text, for the writer's review.
     return (
       <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under Language" onClick={openCorrectionSettings}>

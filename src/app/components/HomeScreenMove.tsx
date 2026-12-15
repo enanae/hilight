@@ -18,7 +18,7 @@ const saveWordsAndBooks = () => void import('../backup').then((m) => m.downloadB
 const restoreFile = (file: File, onStartScreen: boolean) =>
   import('../backup').then((m) => m.restoreBackupFile(file, onStartScreen ? changeLanguage : undefined));
 
-const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its own words and books, apart from Safari’s.';
+const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its words and books separate from HiLight in Safari.';
 
 /** The steps from Safari to the Home Screen app. */
 function MoveSteps() {
@@ -63,8 +63,8 @@ function ChooseFileButton({ class: className, onStartScreen, restored }: { class
 /** Placeholder text, for the writer (story O6, mockup 3B). */
 const WELCOME = 'Welcome to HiLight on your Home Screen';
 const HAVE_WORDS = 'Have words in Safari?';
-const HAVE_WORDS_TEXT = 'This app keeps its own copy, so it starts empty. Open the file you made in Safari to bring your words and books here.';
-export const OPEN_THE_FILE = 'Open the file from Safari';
+const HAVE_WORDS_TEXT = 'HiLight on the Home Screen keeps its words and books separate from Safari, so it starts empty. Choose the backup file you made in Safari to bring them here.';
+export const OPEN_THE_FILE = 'Choose the backup file';
 const FRESH = 'Starting fresh?';
 export const GO_TO_START = 'Go to Home';
 
