@@ -2,6 +2,8 @@
 // shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
 /** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
+import { ENGLISH_NAMES, list } from './language-names.mjs';
+
 export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts, languages) {
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
@@ -34,17 +36,6 @@ function importBook() {
   <li>HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) that are not locked, plain text files (.txt) and subtitles (.srt, .vtt). A PDF needs real text: scanned pages are only pictures of text.</li>
   <li>Your books are stored on your device. HiLight remembers where you stopped in each book.</li>
 </ol>`;
-}
-
-const ENGLISH_NAMES = {
-  es: 'Spanish', pt: 'Portuguese', da: 'Danish', zh: 'Chinese', it: 'Italian', fr: 'French', ru: 'Russian', sv: 'Swedish', nb: 'Norwegian',
-  vi: 'Vietnamese', de: 'German', ko: 'Korean', fi: 'Finnish', ja: 'Japanese', hi: 'Hindi', pl: 'Polish', nl: 'Dutch', th: 'Thai',
-  ar: 'Arabic', en: 'English', tr: 'Turkish',
-};
-
-/** Names in a sentence: "Spanish, Portuguese and Danish". */
-function list(names) {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 function whichLanguages(languages) {

@@ -54,3 +54,52 @@ export function isBeta(code: string): boolean {
   const score = LANGUAGE_SCORES[code];
   return !score || score.fit < LEAST_FIT || score.misleading > MOST_MISLEADING;
 }
+
+/**
+ * How well the app marks expressions ("sin embargo") and grammar patterns ("tener que" + verb) in a language, measured
+ * on text no check or build tool had used before: 40 random marks judged in their sentences, and 25 random sentences
+ * read for common expressions and grammar a learner would want explained but the app left unmarked. The texts,
+ * verdicts and method are on the phrase and grammar help page (project folder phrase-grammar-check/).
+ */
+export interface PhraseHelpScore {
+  /** Share of marks that are the right expression or pattern, with a definition that fits, in percent. */
+  right: number;
+  /** Share of marks that point the wrong way (words that only look like the expression, or a wrong sense), in percent. */
+  misleading: number;
+  /** Common expressions or grammar patterns left unmarked in 25 sentences. */
+  missed: number;
+  /** Whether the language has a list of grammar patterns at all (src/phrases/patterns/). */
+  grammar: boolean;
+  /** When it was measured (YYYY-MM-DD). */
+  measured: string;
+}
+
+/** The rule for promising expression and grammar help in a language: at least this share of marks right… */
+export const LEAST_PHRASES_RIGHT = 85;
+/** …no more than this share misleading… */
+export const MOST_PHRASES_MISLEADING = 5;
+/** …and no more than this many common expressions or patterns left unmarked in 25 sentences. */
+export const MOST_PHRASES_MISSED = 5;
+
+export const PHRASE_HELP_SCORES: Readonly<Record<string, PhraseHelpScore>> = {
+  es: { right: 88, misleading: 5, missed: 4, grammar: true, measured: '2026-12-15' },
+  ko: { right: 93, misleading: 0, missed: 5, grammar: true, measured: '2026-12-15' },
+  nb: { right: 88, misleading: 8, missed: 9, grammar: true, measured: '2026-12-15' },
+  zh: { right: 83, misleading: 3, missed: 9, grammar: true, measured: '2026-12-15' },
+  fr: { right: 90, misleading: 3, missed: 5, grammar: false, measured: '2026-12-15' },
+  vi: { right: 92, misleading: 3, missed: 4, grammar: false, measured: '2026-12-15' },
+  pt: { right: 90, misleading: 8, missed: 6, grammar: false, measured: '2026-12-15' },
+  ru: { right: 90, misleading: 3, missed: 6, grammar: false, measured: '2026-12-15' },
+  it: { right: 83, misleading: 8, missed: 10, grammar: false, measured: '2026-12-15' },
+  sv: { right: 83, misleading: 5, missed: 10, grammar: false, measured: '2026-12-15' },
+  da: { right: 90, misleading: 8, missed: 4, grammar: false, measured: '2026-12-15' },
+  de: { right: 88, misleading: 10, missed: 11, grammar: false, measured: '2026-12-15' },
+  fi: { right: 85, misleading: 10, missed: 7, grammar: false, measured: '2026-12-15' },
+};
+
+/** Whether the app promises expression and grammar help in a language: measured, out of beta, with grammar patterns, and passing the rule. */
+export function hasPhraseHelp(code: string): boolean {
+  const score = PHRASE_HELP_SCORES[code];
+  if (!score || isBeta(code) || !score.grammar) return false;
+  return score.right >= LEAST_PHRASES_RIGHT && score.misleading <= MOST_PHRASES_MISLEADING && score.missed <= MOST_PHRASES_MISSED;
+}
