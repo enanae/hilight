@@ -3,10 +3,15 @@
 # tools/ios-probe/probe.js added, and prints what it measures (REPORT lines) and its screenshots (base64 between
 # SHOT-BEGIN and SHOT-END) in the job's log, which `gh api repos/{owner}/{repo}/actions/jobs/{id}/logs` reads.
 # Start it with: gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches -f ref=<branch>
+# (add -f inputs[probe]=file-types.js to open one file of every kind the start page names).
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe
 on:
   workflow_dispatch:
+    inputs:
+      probe:
+        description: The script in tools/ios-probe that walks the app (probe.js, or file-types.js to open every kind of file)
+        default: probe.js
 permissions:
   contents: read
 jobs:
@@ -30,7 +35,7 @@ jobs:
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
-          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out > ios-probe-out/server.log 2>&1 &)
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'probe.js' }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
           xcrun simctl openurl "$UDID" http://localhost:4173/hilight/
           for i in $(seq 1 120); do

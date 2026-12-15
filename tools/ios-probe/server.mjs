@@ -13,8 +13,10 @@
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
+import { writeBooks } from '../../e2e/fixtures/books.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -24,7 +26,11 @@ const dist = resolve('dist');
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
-const probe = readFileSync(new URL('./probe.js', import.meta.url), 'utf8');
+// --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
+const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
+// Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
+const books = writeBooks(join(tmpdir(), 'ios-probe-books'));
+const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object.values(books).filter((path) => basename(path) === name)].find((path) => existsSync(path));
 
 function body(request) {
   return new Promise((done) => {
@@ -37,6 +43,10 @@ function body(request) {
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://x');
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
+  if (url.pathname.startsWith('/probe/files/')) {
+    const path = testFile(basename(decodeURIComponent(url.pathname)));
+    return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
   if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   if (url.pathname === '/probe/report') {
     const text = await body(request);
