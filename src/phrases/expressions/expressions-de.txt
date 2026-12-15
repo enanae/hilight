@@ -1123,7 +1123,7 @@ nichts für ungut	expresses that the speaker, despite some uncordial remark or i
 nichts geht mehr	rien ne va plus, no more bets
 nichts gutes verheißen	to bode ill
 nichts zu suchen haben	to have no business.
-nie im leben	never ever; not on your life
+nie im leben	never in one's life; never ever, not on your life
 nie und nimmer	never ever
 niet- und nagelfest	nailed down (as in: everything that wasn't nailed down)
 noch dazu	to boot, into the bargain, for good measure
@@ -2206,7 +2206,7 @@ weh mir	woe is me
 weigern sich zu	to refuse
 weit und breit	far and wide
 weiter so	keep it up
-wenn nicht	unless
+wenn nicht	unless; if not
 wenn überhaupt	if at all, if ever, if anything; if any
 wer auch immer	whoever
 wider besseres wissen	against one's better knowledge; in spite of the fact that one knows better

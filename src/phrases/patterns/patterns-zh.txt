@@ -32,7 +32,7 @@
 如果……就……	if … then …	=如果 …,8 =就
 要是……就……	if … then …	=要是 …,8 =就
 假如……就……	if … then …	=假如 …,8 =就
-只要……就……	as long as … (then) …	=只要 …,8 =就
+只要……就……	as long as … (then) …	=只要 …,8 =就|=也就|=便
 只有……才……	only if … (then) …	=只有 …,8 =才
 非……不可	must, have to	=非 …3 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外

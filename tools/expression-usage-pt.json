@@ -78,5 +78,10 @@
  "pois não": {
   "uses": 3,
   "meant": 0
+ },
+ "quer dizer": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "means; that is, I mean (introduces a correction)"
  }
 }

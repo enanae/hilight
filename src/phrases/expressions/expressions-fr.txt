@@ -46,6 +46,9 @@ après que	after
 après quoi	after which, afterwards, thereafter, whereafter, whereupon
 après réflexion	on second thought; all things considered
 après tout	after all
+après tout ce temps	after all this time
+après tout cela	after all that
+après tout ça	after all that
 arriver après la bataille	to come a day after the fair, to close the stable door after the horse has bolted
 arriver comme les carabiniers	to come a day after the fair, to close the stable door after the horse has bolted
 arriver à bon port	to arrive safe and sound, to reach one's destination safely
@@ -850,6 +853,7 @@ de toutes ses forces	with all one's might
 de travers	wrongly, the wrong way; askew; askance
 de traviole	awry
 de trop	too many, too much, more than is desirable, in excess; unnecessary; unwanted; in the way
+de trop près	too closely, from too close
 de tête	in one's head; if memory serves; off the top of one's head
 de valeur	valuable, precious; regrettable, too bad, unfortunate
 de visu	with one's own eyes
@@ -2394,6 +2398,7 @@ que diable	for heaven's sake! for God's sake!
 que dis-je	nay, hell, or should I say
 que du contraire	far from it, quite the contrary, on the contrary
 que nenni	no! absolutely not! not at all!
+que trop bien	all too well
 quel dommage	what a shame! what a pity! too bad!
 quel qu'ait été	whatever, regardless of what, no matter what ... has been/may/might have been
 quel qu'eût été	whatever, regardless of what, no matter what ... had been

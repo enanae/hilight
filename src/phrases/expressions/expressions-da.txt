@@ -148,7 +148,7 @@ forberede sig	to prepare oneself
 forelske sig	to fall in love
 forestille sig	to imagine (something)
 forgribe sig	to infringe upon, trespass, (sexually) assault or violate
-forholde sig	to behave, conduct oneself
+forholde sig	to behave, conduct oneself; to be the case, how matters stand (det forholder sig)
 forlige sig	to become reconciled
 forlyste sig	to divert oneself, have one's pleasure
 forlæse sig	to misread (due to overreading)
@@ -157,7 +157,7 @@ forpuppe sig	to pupate
 forsikre sig	to make sure
 forstille sig	to pretend, feign
 forsyne sig	to help oneself
-fortale sig	to make a Freudian slip
+fortale sig	^ to make a Freudian slip
 frabede sig	to decline, to reject
 frigøre sig	to free, liberate (oneself)
 frisk som en fisk	fit as a fiddle

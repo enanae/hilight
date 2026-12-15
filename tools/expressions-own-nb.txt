@@ -18,3 +18,6 @@ bestemme seg for	to decide on, to make up one's mind to
 for ikke å snakke om	not to mention
 gå ut fra	to assume, to take as a starting point
 gå ut ifra	to assume, to take as a starting point
+# Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
+la * være	to leave (someone) alone, let (someone) be
+sitte i kroppen	to stay in the body, linger (of a feeling)

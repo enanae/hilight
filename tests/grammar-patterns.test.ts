@@ -276,6 +276,11 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
   });
 
+  it('zh: 只要 … 也就 is still "as long as … then"', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['只要', '只要'], ['他', '他'], ['來', '來'], ['，', '，'], ['我', '我'], ['也就', '也就'], ['放心', '放心']), 0, zh)?.pattern.shown).toBe('只要……就……');
+  });
+
   it('zh: 把 after a number is a measure word, and 是 … 家的 says whose', () => {
     const zh = file('zh');
     expect(patternAt(spaced(['一', '一'], ['把', '把'], ['交椅', '交椅'], ['上', '上'], ['坐', '坐']), 1, zh)?.pattern.shown).toBe('number + 把');
