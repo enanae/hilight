@@ -42,3 +42,14 @@ for ikke at tale om	not to mention
 # Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
 komme i gang	to get started, get going
 være ved	to be at; to be about to (være ved at)
+# Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
+få * til at	to make (someone) do, get (someone) to
+i det omfang	to the extent (that)
+brug for	need (have brug for: to need)
+få lov at	to be allowed to
+få lov til	to be allowed to
+i hobetal	in great numbers
+stå over for	to face, be faced with
+mæske sig	to stuff oneself, gorge
+# Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
+få lov til at	to be allowed to

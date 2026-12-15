@@ -207,6 +207,7 @@ ers höghet	Your Highness
 ers majestät	Your Majesty
 et cetera	et cetera (and so on)
 etsa sig	to etch itself, to become engraved, etc. (stick)
+ett gott stycke	a good way, a fair distance
 falla av	to fall off
 falla mellan två stolar	to be outside of everyone's responsibility, slip through the cracks
 falla på	to strike, to fall (come to occur)
@@ -421,6 +422,7 @@ gå den breda vägen	To (tend to) choose an easy but immoral option
 gå fram	to walk (forth); to reach its destination
 gå fram över	to sweep over, pass over
 gå för sig	to be acceptable, to be okay
+gå hädan	to pass away, depart this life
 gå händelserna i förväg	to get ahead of oneself
 gå i bastu	to take/have/go for a sauna, to sauna
 gå i dam	to queen (promote a pawn into a queen)
@@ -840,6 +842,7 @@ komma av sig	to lose the thread
 komma fram	to arrive; to arrive at a conclusion, to conclude
 komma fram till	to reach, come up to; to conclude (reach a conclusion)
 komma på	to remember, figure out, or come up with; to catch someone doing something unsavory
+komma på benen	to get on one's feet
 komma på skam	to turn out to not be fulfilled or to be wrong
 komma på tal	to come up, to be brought up (as a topic)
 komma sig för	get around to, pull oneself together
@@ -1439,6 +1442,7 @@ som ett urverk	like clockwork
 som helst	any X; extremely
 som heter duga	exceptional, out of the ordinary
 som hittad	very much worth its price
+som om	as if, as though
 som packade sardiner	packed like sardines
 som packade sillar	packed like sardines
 som sju svåra år	terrible
@@ -1584,6 +1588,7 @@ sätta till alla klutar	pull out all the stops, stop at nothing
 sätta till att	to start (doing), set about
 sätta till världen	give birth to, bring into the world
 sätta upp	to set up; to put up
+sätta värde på	to value, set store by
 så att säga	so to speak, as it were, if you will
 så fan heller	the hell; my ass, not a chance
 så gott som	almost; virtually, as good as

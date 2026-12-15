@@ -61,6 +61,7 @@ a tiracollo	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal)
 a tiracolo	crossing a person’s chest from one side of their neck to the opposite side of the body
 a todo custo	at all costs; whatever it takes
 a todo o custo	at all costs; whatever it takes
+a todo o galope	at full gallop
 a todo vapor	full steam ahead, at full blast, at full tilt
 a toque de caixa	hastily
 a troco de nada	apropos of nothing (without any apparent reason or purpose)
@@ -716,6 +717,7 @@ ir às alturas	to skyrocket (to increase suddenly and extremely)
 ir às compras	to go shopping
 isso aí	all right! (used to indicate gladness with an outcome)
 isto é	that is; in other words
+isto é que é	this really is, now this is
 jogar a toalha	to throw in the towel
 jogar lenha na fogueira	to incentive or encourage, especially a fight
 jogar às escondidas	to play hide and seek
@@ -755,6 +757,7 @@ mais uma vez	once again
 mal e mal	barely; only just (by only a small margin); more or less; approximately
 mal e porcamente	poorly and sloppily, without care
 mal posso esperar	I can hardly wait, I look forward to
+mandar chamar	to send for (someone)
 mano a mano	mano a mano, on equal terms (by means of a head-to-head competition)
 matar a fome	to eat something to get rid of hunger
 matar cachorro a grito	to be very poor, not to have money; to be horny: to be desperately in need of sex
@@ -777,6 +780,7 @@ moer o juízo	to nag, to annoy
 molhar a garganta	to wet one's whistle (to have drink)
 morrer de fome	to starve, die of starvation; to be very hungry
 morrer de inveja	to feel extremely jealous
+morrer de saudades	to miss terribly, long for
 morto de fome	starving (extremely hungry)
 mudar de ideia	to change one's mind (to decide differently than one had decided before)
 muito obrigada	thank you very much; many thanks; thanks a lot
@@ -902,6 +906,7 @@ orientado a objetos	object-oriented (relating to or making use of the object-ori
 ou seja	that is (used to introduce a clarification or explanation)
 ou vai ou racha	it's all or nothing (something will either be successful or fail catastrophically)
 outra vez	again, once more; another time
+ouvir dizer	to hear (it said)
 pagar as favas	to leave someone holding the bag (leave somebody holding the responsibility or blame)
 palavra por palavra	verbatim; word for word (in exactly the same words)
 para baixo	down; downwards (to a lower position)
@@ -1094,6 +1099,7 @@ resumindo e concluindo	long story short
 rumo a	toward (in the direction of)
 rumo ao hexa	An expression of encouragement of Brazil's sixth title at the FIFA World Cup.
 saber de coração	to know by heart
+sabes que mais	you know what?
 sair do armário	to come out of the closet
 sair do papel	to be implemented, to advance from the planning phase
 sair pela culatra	to backfire (to fail in a manner detrimental to the person who made the attempt)
@@ -1178,6 +1184,7 @@ ter de	to have to (indicates obligation)
 ter em mente	to bear in mind (to remember or consider)
 ter em vista	to have in mind; to be with a view to
 ter fogo no rabo	to have ants in one's pants (to be agitated and fidgety)
+ter na conta de	to regard as, consider
 ter um parafuso solto	to have a screw loose
 terra à vista	land ho, land ahoy
 tim tim	cheers (toast when drinking)

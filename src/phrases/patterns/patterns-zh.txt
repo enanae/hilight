@@ -85,3 +85,8 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 還是……的好	had better (do) …, it would be better to …	=還是|=还是 …4 =的 =好
 固然……但……	admittedly …, but …	=固然 …,8 =但|=但是|=然而|=可是|=卻|=却
 不以……為然	disapprove of …, not think … right	=不 =以 …6 =為|=为 =然
+# Added 15 Dec 2026 (held-out UD Chinese GSD dev): frames a learner needs that were not marked.
+一方面……一方面	on the one hand …, on the other …	=一方面 …,12 =一方面|=另一方面
+在……期間	during …, in the course of …	=在|=於|=于 …6 =期間|=期间
+以……為……	(take) … as …, with … as …	=以 …6 =為|=为
+任命……為……	appoint … as …	=任命 …6 =為|=为
