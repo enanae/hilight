@@ -103,7 +103,7 @@ describe('Backups', () => {
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
     await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
-    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Last backup \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words changed since\.$/);
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words have changed since then\.$/);
   });
 
   it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {
@@ -166,7 +166,7 @@ describe('Backups', () => {
     // The reader keeps luna from the backup too: the counts above follow.
     const luna = document.querySelectorAll('.copies-clash')[1]!;
     fireEvent.click(luna.querySelector('[aria-pressed="false"]')!);
-    expect(screen.getByText('2 words take the backup’s level, as counted above.')).toBeTruthy();
+    expect(screen.getByText('2 words will get the backup’s level.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Add from this backup' }));
     await waitFor(() => expect(vocabulary.level('es', 'luna')).toBe(1));
     expect(vocabulary.level('es', 'casa')).toBe(2);
@@ -190,7 +190,7 @@ describe('Backups', () => {
     // Two languages in the backup: which one first.
     fireEvent.click(await screen.findByRole('button', { name: 'Spanish' }));
     expect(screen.getByText('Replace your Spanish words with the backup from 13 Oct?')).toBeTruthy();
-    expect(document.querySelector('.copies-replace-facts')?.textContent).toMatch(/^1 word changes level\. 1 word from the backup is added\. 1 word you added since is removed\. Known: \d+ → \d+\.$/);
+    expect(document.querySelector('.copies-replace-facts')?.textContent).toMatch(/^1 word will change level\. 1 word from the backup will be added\. 1 word you added after the backup was saved will be removed\. Known: \d+ → \d+\.$/);
     expect(screen.getByText(/Your French words are not touched\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Replace with 13 Oct' }));
     await waitFor(() => expect(said()).toBe('Your Spanish words now match the backup. You can undo this under Recent changes.'));
@@ -249,7 +249,7 @@ describe('Backups', () => {
       ]),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Add from this backup' }));
-    await waitFor(() => expect(said()).toBe('Added from the backup: 2 words in 1 language. 1 word you changed here since stays as it is.'));
+    await waitFor(() => expect(said()).toBe('Added from the backup: 2 words in 1 language. 1 word you changed here after this backup was made stays as it is.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(await screen.findByText('Added from a backup')).toBeTruthy();
@@ -258,7 +258,7 @@ describe('Backups', () => {
     // The reader changes one of them since: it stays.
     await vocabulary.set('es', [{ word: 'luna', level: 2 }]);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(await screen.findByText('Undo 2 words? 1 you changed since stays as it is.')).toBeTruthy();
+    expect(await screen.findByText('Undo 2 words? You have changed 1 of them since then, so it stays as it is.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo 1' }));
     await waitFor(() => expect(vocabulary.level('es', 'gato')).toBe(0));
     expect(vocabulary.level('es', 'luna')).toBe(2);

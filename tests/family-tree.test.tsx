@@ -91,7 +91,7 @@ describe('a word\'s family tree', () => {
     const chips = [...panel().querySelectorAll('.vb-chip')].map((chip) => chip.textContent);
     expect(chips).toEqual(['a6', 'a7']);
     fireEvent.click(panel().querySelector('.vb-chip')!);
-    expect(screen.getByRole('button', { name: 'Back to all 2 more' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to the other 2 words' })).toBeTruthy();
   });
 
   it('says so for a word without a family', () => {

@@ -13,6 +13,7 @@ import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickedSense } from '../../sense-picks';
+import { isMeaningBracket } from '../word-panel/senses';
 import { typeRank, useWordTypes } from '../../../dictionary/word-types';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
@@ -131,9 +132,19 @@ export function closestText(texts: readonly string[], hint: string): string | nu
   return best;
 }
 
-/** A definition cut short for a row or a part: no brackets, up to its first semicolon, at most GLOSS_MAX letters. */
+/**
+ * A definition cut short for a row or a part: up to its first semicolon, at most GLOSS_MAX letters, without the
+ * brackets that explain it ("short (of little height)" is "short"). A bracket of one or two words after the first
+ * word is kept, as it is part of the meaning: Korean 날아오다 is "to fly (here)", and showed "to fly", which is 날다
+ * (Ane, 15 Dec 2026).
+ */
 export function cutShort(text: string): string {
-  const plain = text.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
+  const plain = text
+    .replace(/\([^)]*\)/g, (bracket, at: number) => (at > 0 && isMeaningBracket(bracket) ? bracket : ''))
+    .split(/[;:.]/)[0]!
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,)])/g, '$1')
+    .trim();
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
   const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));

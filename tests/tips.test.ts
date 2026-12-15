@@ -126,6 +126,6 @@ describe('tips (MA8)', () => {
   it('say what a tap does in the box above page one, in the reader’s way', async () => {
     const { tips } = await loaded();
     expect(tips.firstGestureLine('tap-for-meaning')).toBe('Tap a word to see its definition.');
-    expect(tips.firstGestureLine('tap-for-level')).toBe('Tap a word to mark it Learning. Tap again for Known.');
+    expect(tips.firstGestureLine('tap-for-level')).toBe('Tap a word to mark it Learning. Tap again to mark it Known.');
   });
 });

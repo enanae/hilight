@@ -106,20 +106,19 @@ export function gestureTips(how: TipWay): Tip[] {
 /** The line in the box above page one (MA8): what a tap (or a click) on a word does, in the reader's way. */
 export function firstGestureLine(how: TipWay): string {
   const first = firstLevelName();
-  const known = levels.value.at(-1)?.name ?? 'Known';
   switch (how) {
     case 'tap-for-meaning':
       return 'Tap a word to see its definition.';
     case 'tap-for-level':
-      return `Tap a word to mark it ${first}. Tap again for ${known}.`;
+      return `Tap a word to mark it ${first}. Tap again to mark it ${secondClickName()}.`;
     case 'mouse':
-      return `Click a word to mark it ${first}. Click again for ${secondClickName()}.`;
+      return `Click a word to mark it ${first}. Click again to mark it ${secondClickName()}.`;
     case 'click-for-meaning':
       return 'Click a word to see its definition.';
   }
 }
 
-/** The level a second click gives a new word: the next on the path after the first (Known with the three default levels). */
+/** The level a second tap or click gives a new word: the next on the path after the first (Known with the three default levels). */
 function secondClickName(): string {
   const second = nextLevelOnPath(nextLevelOnPath(0));
   return levels.value.find((level) => level.id === second)?.name ?? 'Known';

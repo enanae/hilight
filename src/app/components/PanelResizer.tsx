@@ -129,7 +129,7 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
       aria-valuemin={Math.round(min)}
       aria-valuemax={Math.round(max)}
       aria-valuenow={clampWidth(width ?? ownPx() ?? panel.current?.getBoundingClientRect().width ?? min, { min, max })}
-      title="Drag to change the panel's width. Double-click for its usual width."
+      title="Drag to change the panel's width. Double-click to set it back to its usual width."
       tabIndex={0}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}

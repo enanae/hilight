@@ -519,7 +519,7 @@ describe('practice: three steps', () => {
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
-    expect(screen.getByText('No definition found.')).toBeTruthy();
+    expect(screen.getByText('Could not find a definition for this word.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
   });
@@ -540,7 +540,7 @@ describe('practice: three steps', () => {
       seen.push(document.querySelector('.practice-answer')?.textContent ?? '');
       await answer(true);
     }
-    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('No definition found');
+    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('Could not find a definition');
     const perro = seen.find((text) => text.includes('perro-meaning'));
     if (perro !== undefined) expect(perro).toContain('Your note: sounds like pero');
     await notes.set('es', 'casa', '');
@@ -552,9 +552,9 @@ describe('practice: three steps', () => {
     await save(['casa']);
     await open();
     await start();
-    expect(screen.getByText('Could not reach the dictionary.')).toBeTruthy();
+    expect(screen.getByText(/^Could not reach the dictionary\./)).toBeTruthy();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Try again' })));
-    await waitFor(() => expect(screen.queryByText('Could not reach the dictionary.')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Could not reach the dictionary\./)).toBeNull());
     expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, background: false });
   });
 
@@ -975,7 +975,7 @@ describe('phrases in practice (P9)', () => {
     saveRecord('es', 'de vez', { box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
     await open();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Phrases' })));
-    expect(screen.getByRole('status').textContent).toBe('You knew all 2 today.');
+    expect(screen.getByRole('status').textContent).toBe('You knew all 2 of your saved phrases today.');
   });
 
   it('Vocab\'s Practice button opens My phrases chosen while the list shows them (FS4)', async () => {
@@ -1037,7 +1037,7 @@ describe('the warm-up (P4)', () => {
     const [known, withLearning] = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);
     // Each total after an "Aa" in its level's look (GP1).
     expect(known).toMatch(/^Aa\d+% Known$/);
-    expect(withLearning).toMatch(/^Aa\d+% with the Learning words you got right$/);
+    expect(withLearning).toMatch(/^Aa\d+% if you count the Learning words you got right$/);
     expect(screen.getByRole('button', { name: 'Practise more' })).toBeTruthy();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start the chapter' })));
     expect(modal.value).toBe(null);

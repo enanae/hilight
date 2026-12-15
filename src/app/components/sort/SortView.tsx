@@ -109,10 +109,10 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   useEffect(() => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });
   });
-  // "Give levels" while the cards of words a tap marked are shown (QM5, QM6).
+  // "Set levels" while the cards of words a tap marked are shown (QM5, QM6).
   const giving = sorting && current?.source === 'tapped' && current.step !== 'end';
   useEffect(() => {
-    sortTitle.value = giving ? 'Give levels' : 'Sort words';
+    sortTitle.value = giving ? 'Set levels' : 'Sort words';
   });
   useEffect(() => () => void (sortTitle.value = 'Sort words'), []);
   // Opened straight into a round of "Before you read" (SF4, SF5): it starts as soon as the words are read.

@@ -167,6 +167,17 @@ export interface PlaceOnScreen {
   lineShift: number;
 }
 
+/**
+ * The text a place restored by its fraction holds: its word's, or the section's first character for a place kept at the
+ * section's start (fraction 0, no word). Without it, a short section not yet drawn to its end is at its start and its
+ * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
+ * on screen (Must 4.3, 15 Dec).
+ */
+function heldText(arrival: Arrival): number | undefined {
+  if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
+  return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
+}
+
 /** The place of the first word on screen, given its text offset (none at a section's start or end) and its line's shift. */
 function placeOf(textOffset: number | undefined, lineShift: () => number | undefined): PlaceOnScreen | null {
   return textOffset === undefined ? null : { textOffset, lineShift: lineShift() ?? 0 };
@@ -845,7 +856,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(typeof arrival === 'object' && 'fraction' in arrival ? arrival.textOffset : undefined, typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
+        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
       }
       // The new section's pages, from where it was opened.
       pages?.measure();

@@ -777,7 +777,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function phrasesEmptyReason(): string {
     if (allPhrases.length === 0) return `You have no saved phrases in ${languageName(lang)} yet.`;
     const today = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
-    if (today > 0 && today === practisedPhrases.length) return today === 1 ? 'You knew your saved phrase today.' : `You knew all ${formatCount(today)} today.`;
+    if (today > 0 && today === practisedPhrases.length) return today === 1 ? 'You knew your saved phrase today.' : `You knew all ${formatCount(today)} of your saved phrases today.`;
     return 'Your saved phrases are at levels that are not practised.';
   }
 
@@ -898,7 +898,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return (
       <SessionEnd
         rows={rows}
-        summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} right, ${formatCount(current.session.missed.length)} missed.`}
+        summary={`You practised ${answeredText(current.session.answered)}. You got ${formatCount(current.session.answered.length - current.session.missed.length)} right and missed ${formatCount(current.session.missed.length)}.`}
         title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : nothingDue ? 'Nothing more due today' : 'Done for now'}
         scope={ahead ? `${scopeOf(ahead)}${current.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
         warmUp={warmUp}

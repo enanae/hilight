@@ -22,7 +22,7 @@ export function AnalyserQuestion() {
 
   return (
     <Modal
-      title={onDevice ? `Turn on the better ${languageName(language)} language pack?` : `Download ${languageName(language)} language pack?`}
+      title={onDevice ? `Turn on the ${languageName(language)} language pack?` : `Download the ${languageName(language)} language pack?`}
       class="question-content"
       openedByApp
       onClose={() => answer(null)}
@@ -31,7 +31,7 @@ export function AnalyserQuestion() {
         {benefit} {onDevice ? 'The language pack is already saved on this device, so it is ready right away.' : 'This takes a one-time download.'}
       </p>
       <p class="question-detail">
-        {onDevice ? '' : `Download size: ${sizeMb} MB (stays on your device until you remove it in Settings). `}
+        {onDevice ? '' : `The download is ${sizeMb} MB. It stays on your device until you remove it in Settings. `}
         It uses about {memoryMb} MB of memory while you read.{memoryMb >= HEAVY_MB ? ' This may slow down an older phone.' : ''}
       </p>
       <div class="modal-actions">

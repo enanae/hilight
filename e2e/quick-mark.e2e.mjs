@@ -158,7 +158,7 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
     return { text: `${b.innerText} ${document.querySelector('.sort-source-detail').innerText}`, pressed: b.getAttribute('aria-pressed') };
   });
   // The chosen choice says what it takes in the one line under the column (design guidelines 14).
-  assert.match(first.text, /Marked New\s+Words you tapped as New that don’t have a level yet/);
+  assert.match(first.text, /Marked New\s+Words you marked New while reading, still waiting for you to choose their level/);
   assert.equal(first.pressed, 'true');
   await shot(page, 'qm6-sort');
   await page.clickButton('Sort 2 words', { partial: true });

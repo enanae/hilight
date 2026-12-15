@@ -27,7 +27,7 @@ async function keep(row: SavedPhrase, found: Found): Promise<void> {
 /** Why the phrase has none, said in the list (the past offline reason is now's). */
 export function missingText(reason: NoTranslation | null, language: string): string {
   // Placeholder text, for the writer.
-  return reason ? `No definition yet: ${reasonText(reason, languageName(language))}` : 'No definition yet';
+  return reason ? `There is no definition yet, because ${reasonText(reason, languageName(language))}.` : 'No definition yet';
 }
 
 const stop = (event: Event) => event.stopPropagation();
@@ -143,7 +143,7 @@ export function PhraseDefinitionLine({
       ) : (
         <>
           <span class="phrase-definition-line-missing">
-            {getting.kind === 'looking' ? 'Looking up…' : getting.kind === 'offline' ? 'Still offline. It is added when you are back online.' : missingText(brief ? null : reason, row.language)}
+            {getting.kind === 'looking' ? 'Looking up…' : getting.kind === 'offline' ? 'You are offline. HiLight looks up this phrase again when you are back online.' : missingText(brief ? null : reason, row.language)}
           </span>
           {!box && (
             <span class="phrase-definition-actions" onClick={stop}>

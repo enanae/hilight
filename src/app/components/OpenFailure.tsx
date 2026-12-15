@@ -21,9 +21,9 @@ interface Stored {
   size: number;
 }
 
-/** The line under the file's name: its size, or what is in it ("Locked by the shop", "212 pictures, no text"). */
+/** The line under the file's name: its size, or what is in it ("Copy-protected (DRM)", "212 pictures, no text"). */
 function fileNote(failure: OpenFailure): string {
-  if (failure.cause === 'locked') return 'Locked by the shop';
+  if (failure.cause === 'locked') return 'Copy-protected (DRM)';
   if (failure.cause === 'pictures') return `${formatCount(failure.pictures ?? 0)} ${failure.pictures === 1 ? 'picture' : 'pictures'}, no text`;
   return fileSize(failure.file.size);
 }

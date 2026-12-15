@@ -91,8 +91,8 @@ export async function moveNounsSavedAsVerbs(language: string): Promise<number> {
   const [first] = moves;
   const message =
     moves.length === 1 && first
-      ? `“${first.spelling}” is now saved as the noun ${first.noun}, not as ${first.saved}: an article comes before it.`
-      : `${savedAsList(moves.map((m) => [m.spelling, m.noun]), 'the noun ')}: an article comes before them.`;
+      ? `“${first.spelling}” is now saved as the noun ${first.noun}, not as ${first.saved}, because an article comes before it.`
+      : `${savedAsList(moves.map((m) => [m.spelling, m.noun]), 'the noun ')}, because an article comes before each of them.`;
   const undo = undoSet(vocabulary, language, previous);
   const putBack = async () => {
     for (const { spelling, saved } of moves) forms.readAs(language, spelling, saved);
@@ -147,8 +147,8 @@ export async function moveLevelsLeftOnAnotherForm(language: string): Promise<num
   const [first] = moves;
   const message =
     moves.length === 1 && first
-      ? `“${first.spelling}” is now saved as ${first.to}, not as ${first.from}.`
-      : `${savedAsList(moves.map((m) => [m.spelling, m.to]))}.`;
+      ? `“${first.spelling}” is now saved as ${first.to}, not as ${first.from}, because that is its usual dictionary form.`
+      : `${savedAsList(moves.map((m) => [m.spelling, m.to]))}, because those are their usual dictionary forms.`;
   showUndo(message, undoSet(vocabulary, language, previous), { place: 'what-changed', key: `${language}-left-on-another` });
   return moves.length;
 }
@@ -163,6 +163,6 @@ const NAMED_MOVES = 3;
 export function savedAsList(moves: readonly (readonly [string, string])[], kind = ''): string {
   const named = moves.slice(0, NAMED_MOVES).map(([spelling, to], i) => (i === 0 ? `“${spelling}” is now saved as ${kind}${to}` : `“${spelling}” as ${to}`));
   const more = moves.length - named.length;
-  if (more > 0) return `${named.join(', ')}, and ${more} more ${more === 1 ? 'word was' : 'words were'} moved too`;
+  if (more > 0) return `${named.join(', ')}, and ${more} more ${more === 1 ? 'word was' : 'words were'} changed the same way`;
   return named.length === 1 ? named[0]! : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
 }

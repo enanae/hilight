@@ -8,7 +8,11 @@
  *   running page never gets files of another version, or until the reader
  *   chooses "Reload to update" (see app/service-worker.ts), which sends
  *   'skip-waiting'.
- * - Activate: delete the caches of earlier versions.
+ * - Activate: delete the caches of earlier versions, except the last one that started well on this device, so that
+ *   a version that cannot start leaves a way back (docs/keeping-words-safe.md, threat 1). A page tells the worker
+ *   once it has started ('started'); the safe start screen in index.html asks whether there is an earlier version
+ *   ('previous-version') and asks to use it ('use-previous'), which serves that version's files until the next
+ *   version takes over.
  * - Fetch: the page itself and the listed files come from the cache, falling
  *   back to the network. Everything else (the analyser files and the tables
  *   of word forms, which the page stores in caches of its own; dictionaries;
@@ -26,7 +30,11 @@ const FILES = [/* __FILES__ */];
  */
 const LATER = [/* __LATER__ */];
 
+/** Where the worker keeps which versions started well on this device, and the one to use instead of this one. */
+const STATE = 'hilight-versions';
+
 const SCOPE = new URL('./', self.location.href);
+const STATE_KEY = new URL('versions.json', SCOPE).href;
 const PAGE = new URL('index.html', SCOPE).href;
 const STORED = new Set(FILES.map((file) => new URL(file, SCOPE).href));
 const LATER_URLS = new Set(LATER.map((file) => new URL(file, SCOPE).href));
@@ -69,17 +77,82 @@ async function store(cache, url) {
   await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
 }
 
-self.addEventListener('message', (event) => {
-  if (event.data?.type === 'skip-waiting') self.skipWaiting();
+/**
+ * { good, previous, pinned }: `good` the last version (cache name) a page started well with, `previous` the one good
+ * before it, `pinned` the version to serve in place of this one, after the reader chose it on the safe start screen.
+ */
+async function readState() {
+  try {
+    const hit = await (await caches.open(STATE)).match(STATE_KEY);
+    const state = hit ? await hit.json() : null;
+    return state && typeof state === 'object' ? state : {};
+  } catch {
+    return {};
+  }
+}
+
+async function writeState(state) {
+  await (await caches.open(STATE)).put(STATE_KEY, new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } }));
+  pinned = state.pinned ?? null;
+}
+
+/** The version served in place of this one, or null; read once as the worker starts, kept in step by writeState. */
+let pinned = null;
+const stateRead = readState().then((state) => {
+  pinned = state.pinned ?? null;
 });
+
+/** The version to go back to: the last one that started well, if not this one, else the one before it; null if none is kept. */
+async function earlierVersion() {
+  const state = await readState();
+  const earlier = state.good && state.good !== CACHE ? state.good : state.previous;
+  return earlier && earlier !== CACHE && (await caches.has(earlier)) ? earlier : null;
+}
+
+/** The app's caches other than this version's and those in `keep` go. */
+async function dropCachesBut(keep) {
+  for (const name of await caches.keys()) {
+    if (name.startsWith(PREFIX) && name !== CACHE && !keep.includes(name)) await caches.delete(name);
+  }
+}
+
+self.addEventListener('message', (event) => {
+  const type = event.data?.type;
+  const reply = (answer) => event.ports?.[0]?.postMessage(answer);
+  if (type === 'skip-waiting') self.skipWaiting();
+  else if (type === 'started') event.waitUntil(started());
+  else if (type === 'previous-version') event.waitUntil(earlierVersion().then((earlier) => reply({ available: earlier !== null })));
+  else if (type === 'use-previous') {
+    event.waitUntil(
+      (async () => {
+        const earlier = await earlierVersion();
+        if (earlier) await writeState({ ...(await readState()), pinned: earlier });
+        reply({ pinned: earlier });
+      })(),
+    );
+  }
+});
+
+/** A page of this version started: it is the version to go back to from now on, and the one good before it is kept. */
+async function started() {
+  await stateRead;
+  // A page of an earlier version, served in this one's place, proves nothing about this one.
+  if (pinned) return;
+  const state = await readState();
+  if (state.good !== CACHE) await writeState({ good: CACHE, previous: state.good ?? null });
+  const { previous } = await readState();
+  await dropCachesBut(previous ? [previous] : []);
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Only this worker's own caches; the analyser files are in another one.
-      for (const name of await caches.keys()) {
-        if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name);
-      }
+      // Only the app's own caches; the analyser files are in another one. The last version that started well stays,
+      // and so does the one before it, until this one has started (see started). A version chosen in place of the
+      // last one is not used past it.
+      const state = await readState();
+      await dropCachesBut([state.good, state.previous].filter(Boolean));
+      if (state.pinned) await writeState({ ...state, pinned: null });
       // Pages opened before the first install are of this same version.
       await self.clients.claim();
     })(),
@@ -93,11 +166,27 @@ self.addEventListener('fetch', (event) => {
   url.search = '';
   url.hash = '';
   if (request.mode === 'navigate') {
-    if (url.href === SCOPE.href || url.href === PAGE) event.respondWith(fromCache(PAGE, request));
+    if (url.href === SCOPE.href || url.href === PAGE) event.respondWith(stateRead.then(() => fromPinned(PAGE) ?? fromCache(PAGE, request)));
+    return;
+  }
+  // The earlier version the reader chose: its own files, which this version's list does not name.
+  if (pinned && url.href.startsWith(SCOPE.href)) {
+    event.respondWith(fromPinned(url.href) ?? fetch(request));
     return;
   }
   if (STORED.has(url.href)) event.respondWith(fromCache(url.href, request));
 });
+
+/** The earlier version's copy of this file, or null when none was chosen; a file it does not hold comes from the network. */
+function fromPinned(key) {
+  if (!pinned) return null;
+  const from = pinned;
+  return caches
+    .open(from)
+    .then((cache) => cache.match(key))
+    .catch(() => undefined)
+    .then((hit) => hit ?? fetch(key));
+}
 
 async function fromCache(key, request) {
   // A cache the browser refuses to read is skipped, so the page still loads online.

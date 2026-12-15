@@ -8,6 +8,7 @@ import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
+import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
 import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
@@ -105,7 +106,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
       <BringWordsBack />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
-          Read epub books in the language you are learning
+          Read books in the language you are learning
         </h2>
         <Steps />
       </section>
@@ -489,8 +490,8 @@ function useLanguageLoaded(): void {
 
 /**
  * When a backup was last made, where the reader already looks (story KW6), with Back up now beside the state (story
- * GS2, findings-practice-sort 3): "Your words are only on this phone." or "Last backup 9 days ago. 46 words changed
- * since." No coloured dot: readers took one for a level's colour.
+ * GS2, findings-practice-sort 3): "Your words are only on this phone." or "Your last backup was 9 days ago. Since
+ * then, 46 words have changed." No coloured dot: readers took one for a level's colour.
  */
 function CopiesLine() {
   void vocabularyVersion.value;
@@ -500,7 +501,7 @@ function CopiesLine() {
   const text =
     saved === undefined
       ? `Your words are only on ${deviceHere()}.`
-      : `Last backup ${daysAgoText(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
+      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
@@ -591,6 +592,10 @@ function Inspiration() {
       <p class="start-about">
         Reading with HiLight? I would like to hear from you, on GitHub.
         <ContactButtons />
+      </p>
+      <p class="start-about">
+        Do you like HiLight? A star on GitHub helps other people find it.
+        <StarButton />
       </p>
     </section>
   );

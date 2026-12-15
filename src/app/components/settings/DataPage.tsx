@@ -77,7 +77,7 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
         {/* What a backup holds and the reminder are chosen here; saving and opening are in Backups (story KW15). */}
         <TickRow label="Remind me to back up" hint="Once a week, when many of your words have changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
         <TickRow label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
-        <TickRow label="Include my reading times in backups" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
+        <TickRow label="Include my reading log in backups" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
       <SpaceCard />
       <ForgetCard />
@@ -109,10 +109,10 @@ function SpaceCard(): JSX.Element {
   return (
     <CardSection title={`Space on this ${noun}`}>
       <div class="settings-row-block space-card">
-        {use && <p class="settings-row-hint space-summary">{`HiLight keeps ${sizeText(use.usage)} on this ${noun}. About ${sizeText(Math.max(0, use.quota - use.usage))} more fits.`}</p>}
-        {nearlyFull(use) && <p class="space-warning">{`This ${noun} is nearly full. Remove something below to make room, or HiLight may soon be unable to save your changes.`}</p>}
+        {use && <p class="settings-row-hint space-summary">{`HiLight uses ${sizeText(use.usage)} on this ${noun}. It has room for about ${sizeText(Math.max(0, use.quota - use.usage))} more.`}</p>}
+        {nearlyFull(use) && <p class="space-warning">{`The space HiLight can use on this ${noun} is nearly full. Remove something below to make room, or HiLight may soon be unable to save your changes.`}</p>}
         {parts === null ? null : parts.length === 0 ? (
-          <p class="settings-row-hint">No books, reading log or notes are kept yet.</p>
+          <p class="settings-row-hint">HiLight has no books, notes or reading log saved yet.</p>
         ) : (
           <ul class="space-parts">
             {parts.map((part) => (
@@ -167,7 +167,7 @@ function DeleteEverythingCard(): JSX.Element {
           <SmallAction danger class="forget-button" onClick={() => setConfirming(true)}>
             Delete everything
           </SmallAction>
-          <p class="settings-row-hint forget-hint">Your words, phrases, notes, books, reading places and settings on this device. Back up first if you may want them again.</p>
+          <p class="settings-row-hint forget-hint">This deletes your words, phrases, notes, books, reading places and settings on this device. Back up first if you may want your words and settings again.</p>
         </>
       )}
     </div>
@@ -352,7 +352,7 @@ function Downloads(): JSX.Element {
           );
         })}
       </ul>
-      <LiveRegion text={confirming ? `Remove ${all.find((r) => r.key === confirming)?.name ?? ''}? It downloads again when needed.` : null} />
+      <LiveRegion text={confirming ? `Remove ${all.find((r) => r.key === confirming)?.name ?? ''}? ${confirming === 'translation' ? 'HiLight downloads it again the next time you translate a sentence.' : 'You can download it again here later.'}` : null} />
       {manifest && <Sources />}
     </>
   );
@@ -368,7 +368,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       bytes: translation,
       colour: 'violet',
       where: 'device',
-      note: translation === 0 ? 'Downloads the first time you translate' : undefined,
+      note: translation === 0 ? 'HiLight downloads it the first time you translate a sentence.' : undefined,
       remove: async () => {
         await removeTranslationData();
         afterTranslationRemoved();
@@ -387,7 +387,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       bytes: onDevice ? info.sizeMb * MB : 0,
       colour: 'teal',
       where: 'device',
-      note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not be loaded' : undefined,
+      note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not load it. Press Download to try again.' : undefined,
       remove: () => removeAnalyserFile(code),
       get: state.kind === 'loading' ? undefined : () => setAnalyserEnabled(code, true),
     });
@@ -404,7 +404,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       bytes,
       colour: 'amber',
       where: 'device',
-      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Downloads when you open a book in ${languageName(code)}` : undefined,
+      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `HiLight downloads it when you open a book in ${languageName(code)}.` : undefined,
       remove: async () => {
         setFormTablesEnabled(code, false, reader.book.value ? language.value : undefined);
         await removeFormTableData(code);
@@ -416,7 +416,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
 }
 
 /** The smaller word lists HiLight fetches for some languages, with what each is for (tools/language-files.mjs). */
-const WORD_LISTS: Record<string, string> = { zh: 'Chinese word counts', th: 'Thai word list' };
+const WORD_LISTS: Record<string, string> = { zh: 'Chinese word list', th: 'Thai word list' };
 
 /**
  * The rest of what the language being read uses (Ane, 8 Dec 2026, option A): its smaller files, kept by the
@@ -509,20 +509,20 @@ function MoreAboutEach(): JSX.Element {
       </p>
       <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
       <p>
-        The Share anonymous usage data setting tells{' '}
+        When Share anonymous usage data is on, HiLight tells{' '}
         <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
           GoatCounter
         </a>{' '}
-        once a day that HiLight was opened, so I can see whether anyone uses it. That is all it sends: not who you are, what you read,
-        your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing is sent when
-        your browser asks sites not to track it.
+        once a day that it was opened, so that HiLight’s maker can see whether anyone uses it. That is all HiLight sends: not who you are,
+        what you read, your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing
+        is sent when your browser asks sites not to track you.
       </p>
       <p>
         {`Listen uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word goes to the company that runs that voice. The Downloads list shows which voice is used.`}
       </p>
       <p>HiLight itself, its font and its language packs come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
       <p>
-        {`Sentences and phrases you translate are translated on this ${deviceNoun()} where it can. Where it can't, HiLight shows a link to Google Translate, and nothing goes to Google unless you follow it.`}
+        {`HiLight translates sentences and phrases on this ${deviceNoun()} when it can. When it can’t, it shows a link to Google Translate, and nothing goes to Google unless you follow the link.`}
       </p>
     </details>
   );
@@ -556,7 +556,7 @@ function ForgetCard(): JSX.Element {
     const book = inBook ? reader.book.value : null;
     const recorded = recordChange(lang, { kind: 'forget', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
     const undo = undoSet(vocabulary, lang, previous);
-    showUndo(`Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} back to Unknown`, async () => {
+    showUndo(`${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} ${n === 1 ? 'was' : 'were'} set back to Unknown.`, async () => {
       const back = await undo();
       const id = await recorded;
       if (id) await forgetChange(id);
@@ -612,7 +612,7 @@ function UseRecord(): JSX.Element {
       <p class="try-actions" role="status">
         {confirming ? (
           <>
-            Delete every count? This can't be undone.{' '}
+            Delete all your usage statistics? This can't be undone.{' '}
             <SmallAction
               danger
               onClick={() => {
@@ -628,7 +628,7 @@ function UseRecord(): JSX.Element {
         ) : (
           kept && (
             <>
-              {saved !== null && `Saved ${saved}. `}
+              {saved !== null && `Your statistics were saved as ${saved}. `}
               <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the statistics</SmallAction>
             </>
           )

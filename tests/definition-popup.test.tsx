@@ -300,10 +300,10 @@ describe('DefinitionPopup', () => {
     fireEvent.click(within(popup).getByRole('button', { name: /^Word splits/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);
-    expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
+    expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toMatch(/^(Tap|Click) between two letters first$/);
     fireEvent.click(within(popup).getByRole('button', { name: 'Split between D and u' }));
     expect(split).toHaveProperty('disabled', false);
-    expect(popup.textContent).not.toContain('Tap a gap first');
+    expect(popup.textContent).not.toMatch(/between two letters first/);
   });
 
   it('stays open while its body or the page scrolls (the word-by-word mode ends only when the reader ends it), and closes on a press outside it', () => {

@@ -19,5 +19,5 @@ export function LookupFailed({ reason }: { reason: 'offline' | 'timeout' }) {
 
 /** What a failed lookup says, in the panel and to a screen reader. */
 export function lookupFailedText(reason: 'offline' | 'timeout'): string {
-  return reason === 'offline' ? 'Could not reach the dictionary. Marking words still works.' : 'The dictionary took too long to answer. Try again in a moment.';
+  return reason === 'offline' ? 'Could not reach the dictionary. Check your internet connection, then try again. You can still mark words.' : 'The lookup took too long. Try again in a moment.';
 }

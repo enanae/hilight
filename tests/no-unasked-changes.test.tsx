@@ -106,7 +106,7 @@ describe('D-048: Recent changes says the levels of joined forms changed', () => 
 
 describe('A-010: the first-page tip names the level a second click gives', () => {
   it('with the three default levels, Known', () => {
-    expect(firstGestureLine('mouse')).toBe('Click a word to mark it Learning. Click again for Known.');
+    expect(firstGestureLine('mouse')).toBe('Click a word to mark it Learning. Click again to mark it Known.');
   });
 });
 

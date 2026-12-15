@@ -16,6 +16,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
+import { pressWord } from '../../input-modality';
 import { language } from '../../state';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { deviceNoun } from './DataPage';
@@ -52,7 +53,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         </ul>
         <p class="data-device-stays">
           <LockIcon />
-          These never leave this {noun}
+          These stay on this {noun} unless you share a backup yourself
         </p>
         <p class="data-device-stays data-device-none">
           <span aria-hidden="true">✕</span> HiLight has no account, cookies, ads or trackers
@@ -76,10 +77,10 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         your browser downloads HiLight from here, like any website
       </Service>
       <Service direction="out" name="Google Translate" maybe>
-        only if you tap a Google Translate button: the sentence or phrase then opens on Google’s website
+        only if you {pressWord().toLowerCase()} a Google Translate button: the sentence or phrase then opens on Google’s website
       </Service>
       <Service direction="out" name="Online voices" maybe>
-        only if you tap Listen and this {noun} has no voice for the language: the word then goes to the company that runs the online voice
+        only if you {pressWord().toLowerCase()} Listen and this {noun} has no voice for the language: the word then goes to the company that runs the online voice
       </Service>
       <Service direction="out" name="An app you choose" maybe>
         only if you share a backup or a sentence from a phone or tablet: it goes to the app you pick
@@ -135,7 +136,7 @@ function VisitCard({ controls }: { controls: boolean }): JSX.Element {
     >
       {notTracked
         ? 'nothing is sent, because your browser is set to “Do Not Track”'
-        : 'when this is on, HiLight tells GoatCounter once a day that it was opened, to count how many people use it. No personal details are sent.'}
+        : `when ${controls ? 'this' : 'Share anonymous usage data in Settings, under Data,'} is on, HiLight tells GoatCounter once a day that it was opened, to count how many people use it. No personal details are sent.`}
     </Service>
   );
 }

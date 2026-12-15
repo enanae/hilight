@@ -5,7 +5,9 @@
  */
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
-import { sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
+import { SUDACHI_PIECES_VERSION, sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
+import { KeptSplits } from './kept-splits';
+import list from './sudachi-files.json';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiFiles } from './sudachi-urls';
 import type { SudachiBuildRequest } from './sudachi.worker';
@@ -44,7 +46,8 @@ export async function loadSudachi(onProgress: (fraction: number) => void): Promi
     const [wasm, dictionary] = await downloadAll(sudachiFiles(), progress);
     return startWorker(wasm!, dictionary!);
   };
-  const worker = new SleepingWorker(() => start(), await start((fraction) => onProgress(fraction * SUDACHI_DOWNLOAD_SHARE)));
+  const worker = new SleepingWorker(start);
   const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
-  return readyForBook(analyser, worker, SUDACHI_DOWNLOAD_SHARE + START_SHARE, onProgress);
+  const kept = new KeptSplits<SudachiPiece>('ja', `sudachi-${list.version}-${SUDACHI_PIECES_VERSION}`);
+  return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress);
 }

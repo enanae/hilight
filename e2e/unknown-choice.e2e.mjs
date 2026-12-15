@@ -117,7 +117,7 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Unknown', { message: 'the phrase now Unknown' });
   assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'still saved, as Unknown');
   await page.clickButton('Forget this phrase', { within: '.hl-popup' });
-  await page.waitFor(() => /Phrase forgotten/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
+  await page.waitFor(() => /The phrase is no longer saved/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
   assert.deepEqual(await savedPhrases(page), []);
   await page.close();
 }
@@ -130,7 +130,7 @@ export async function aForgottenPhraseIsNotKeptAgain(ctx) {
     await tapInRow(page, 'Learning');
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'the phrase saved' });
     await page.clickButton('Forget this phrase', { within: '.hl-popup' });
-    await page.waitFor(() => /Phrase forgotten/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
+    await page.waitFor(() => /The phrase is no longer saved/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
     else await page.clickButton('Next word', { within: '.hl-popup' });
     await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });

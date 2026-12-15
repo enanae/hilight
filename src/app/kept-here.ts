@@ -22,7 +22,7 @@ export const TELL_AFTER_WORDS = 10;
 
 /** The message said once: where the words are, and what keeps them safe. */
 export function keptHereMessage(kind: DeviceKind = thisDevice()): string {
-  const other = sendsCopies(kind) ? 'if you change phones' : 'if this computer is lost or the browser is cleared';
+  const other = sendsCopies(kind) ? `if you get a new ${kind === 'iPad' || kind === 'Android tablet' ? 'tablet' : 'phone'}` : 'if this computer is lost or the browser is cleared';
   return `Your words are kept on ${deviceHere(kind)}, in this browser, not online. Back up to keep them ${other}.`;
 }
 

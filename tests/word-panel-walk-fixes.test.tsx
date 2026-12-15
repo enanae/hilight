@@ -37,14 +37,14 @@ describe('the Define tab of a lookup that failed (edge paths, situations 3)', ()
     expect(retryDefinition).toHaveBeenCalled();
   });
 
-  it('says the dictionary took too long when it did', () => {
+  it('says the lookup took too long when it did', () => {
     const { container } = render(<MeaningsView word="casa" entry={null} result={{ ok: false, reason: 'timeout' }} senses={[]} here={0} />);
-    expect(container.textContent).toContain('The dictionary took too long to answer.');
+    expect(container.textContent).toContain('The lookup took too long.');
   });
 
   it('says a word has no definitions only when the dictionary said so', () => {
     expect(render(<MeaningsView word="casa" entry={null} result={null} senses={[]} here={0} />).container.textContent).toBe('Looking up…');
     cleanup();
-    expect(render(<MeaningsView word="casa" entry={null} result={{ ok: false, reason: 'not-found' }} senses={[]} here={0} />).container.textContent).toBe('No definitions to show for this word.');
+    expect(render(<MeaningsView word="casa" entry={null} result={{ ok: false, reason: 'not-found' }} senses={[]} here={0} />).container.textContent).toBe('Could not find a definition for this word.');
   });
 });

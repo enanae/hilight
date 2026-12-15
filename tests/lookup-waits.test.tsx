@@ -82,7 +82,7 @@ describe('a slow lookup', () => {
     act(() => void vi.advanceTimersByTime(4900));
     expect(popup.textContent).not.toContain('taking a while');
     act(() => void vi.advanceTimersByTime(200));
-    expect(popup.textContent).toContain('The dictionary is taking a while to answer.');
+    expect(popup.textContent).toContain('HiLight is still waiting for the dictionary.');
     expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe('Looking up…');
   });
 

@@ -71,23 +71,33 @@ jobs:
     needs: [build, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      # 'true' only when the live site was checked and found broken; never when the check itself could not run.
+      broken: ${{ steps.site.outputs.broken }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - name: Playwright's Chrome
-        run: |
-          npm install --no-save --no-package-lock playwright@1.57.0
-          npx playwright install --with-deps chromium
+      # The runner's own Chrome: Playwright's download does not support every runner image.
+      - run: npm install --no-save --no-package-lock playwright-core@1.57.0
       - name: The live site as a new reader
-        run: node tools/live-check.mjs --url https://enanae.github.io/hilight/ --commit ${{ inputs.commit || github.sha }}
+        id: site
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set +e
+          node tools/live-check.mjs --url https://enanae.github.io/hilight/ --commit ${{ inputs.commit || github.sha }}
+          code=$?
+          echo "broken=$([ $code = 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          exit $code
 
-  # The live site failed its check: deploy again the last commit whose deploy passed every check. Not after a roll
-  # back, so that a failing roll back does not go on to older and older versions; GitHub mails the owner either way.
+  # The live site was checked and found broken: deploy again the last commit whose deploy passed every check. Not
+  # when a build or the check itself failed (the earlier version is then still live), and not after a roll back, so
+  # that a failing roll back does not go on to older and older versions; GitHub mails the owner either way.
   roll-back:
     needs: live-check
-    if: ${{ failure() && !inputs.commit }}
+    if: ${{ always() && needs.live-check.outputs.broken == 'true' && !inputs.commit }}
     runs-on: ubuntu-latest
     permissions:
       actions: write

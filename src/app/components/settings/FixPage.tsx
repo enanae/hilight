@@ -11,6 +11,7 @@ import type { Book } from '../../../types';
 import { reader, changeLanguage } from '../../actions';
 import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName, type Correction } from '../../corrections';
 import { formatCount } from '../../format';
+import { pressWord } from '../../input-modality';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { setAnalyserEnabled } from '../../analysers';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
@@ -92,12 +93,12 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
             <InkPill name="Book language" question="What language is this book in?" options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} then="." />{' '}
           </>
         )}
-        Books that don't say their language are read as{' '}
-        <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} then="." />{' '}
-        Look words up in <DictionaryPill then="," /> and download definitions <FetchAheadPill /> before you read.
+        Books whose file does not name a language are read as{' '}
+        <InkPill name="Default book language" question="Books whose file does not name a language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} then="." />{' '}
+        Look words up in <DictionaryPill then="." /> Download definitions for your page ahead of time: <FetchAheadPill then="." />
         {language.value === 'zh' && (
           <>
-            {' '}Write Chinese words{' '}
+            {' '}Write Chinese words in{' '}
             <InkPill
               name="Chinese as written in"
               question="Which characters should Chinese words use?"
@@ -185,7 +186,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
   });
   return (
     <>
-      <p class="try-hint">Added from a word's Fix tab</p>
+      <p class="try-hint">You can add these from a word’s Fix tab.</p>
       {rows.length === 0 ? (
         <p class="try-hint">No corrections in this language yet.</p>
       ) : (
@@ -252,7 +253,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
         <>
           <p class="ink-note">
             {ready
-              ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
+              ? 'Until HiLight finds the names in this book, they are underlined and counted as unknown words. After that, they are not.'
               : `Finding names needs the ${languageName(lang)} language pack.`}
           </p>
           {ready ? (
@@ -269,7 +270,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
       said: null,
     };
   }
-  if (search.names.length === 0) return { body: <p class="try-hint">No likely names found.</p>, said: 'No likely names found.' };
+  if (search.names.length === 0) return { body: <p class="try-hint">HiLight found no likely names in this book.</p>, said: 'HiLight found no likely names in this book.' };
   const named = new Set(correctionsOf(lang).names);
   const kept = search.names.filter((name) => named.has(name.text) && !search.rejected.has(name.text));
   const places = kept.reduce((sum, name) => sum + name.count, 0);
@@ -278,7 +279,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
     body: (
       <>
         <p class="names-found">{said}</p>
-        <p class="ink-note">{`${formatCount(places)} ${places === 1 ? 'place' : 'places'} in the book are no longer unknown words. Tap a name that isn't one.`}</p>
+        <p class="ink-note">{`${formatCount(places)} ${places === 1 ? 'place in the book is' : 'places in the book are'} no longer counted as unknown words. ${pressWord()} any of these that is not a name.`}</p>
         <div class="name-chips">
           {search.names.map((name) => (
             <NameChip key={name.text} book={book} lang={lang} text={name.text} on={!search.rejected.has(name.text)} />

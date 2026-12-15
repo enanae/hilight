@@ -71,7 +71,7 @@ const GROUPS: Place[][] = [
     { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
     { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
-    { icon: 'hi', name: 'Home', title: 'Go to Home; this book keeps its place', run: () => closeBook(), key: 'H' },
+    { icon: 'hi', name: 'Home', title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
   ],
 ];
 
@@ -199,7 +199,7 @@ export function Footline() {
         aria-expanded={closes}
         aria-controls={open ? 'desk' : undefined}
         aria-label={closes ? 'Close' : 'Menu'}
-        title={closes ? 'Close' : 'Vocabulary, Practice, Contents, Text, Settings and Help'}
+        title={closes ? 'Close' : 'Open the menu'}
         dir={reader.rtl.value ? 'rtl' : undefined}
         onClick={toggle}
       >

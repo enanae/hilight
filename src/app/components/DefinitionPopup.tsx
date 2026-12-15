@@ -1082,7 +1082,7 @@ function WordPanelBody(props: {
           note={
             !entry && popup.partEntries?.length ? (
               <>
-                No dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
+                There is no dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
               </>
             ) : undefined
           }
@@ -1140,7 +1140,7 @@ function headPhonetic(popup: DefinitionPopupState, result: LookupResult | null):
 }
 
 /** Placeholder text, for the writer. */
-const SLOW_MESSAGE = 'The dictionary is taking a while to answer.';
+const SLOW_MESSAGE = 'HiLight is still waiting for the dictionary.';
 /** Said once per offline period, as a notice. Placeholder text, for the writer. */
 export const OFFLINE_MESSAGE =
   'You are offline. You can still read, mark words, see definitions you already looked up, and practise saved words.';
@@ -1267,7 +1267,7 @@ function LookUpAnother({ lemma }: { lemma: string }) {
   return (
     <FixRow
       icon="search"
-      title="None fit? Look it up as another word"
+      title="If no definition fits, look it up as another word"
       line={`Now looked up as ${lemma}`}
       lineWords={[lemma]}
       onClick={() => {
