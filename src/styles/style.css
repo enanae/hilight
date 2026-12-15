@@ -1647,6 +1647,11 @@ kbd,
 .help-buttons .btn {
   text-decoration: none;
 }
+.help-buttons .help-card-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
 
 .help-content h3:not(.card-section-title) {
   margin: 0 0 var(--space-5);

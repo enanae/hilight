@@ -9,7 +9,8 @@ import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { startWordMode, stopAtKnown } from './word-mode';
+import { moveAfterMark, startWordMode, stopAtKnown } from './word-mode';
+import { shownLevels } from './level-order';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
@@ -39,7 +40,7 @@ export interface Shortcut {
 export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'In a definition', 'General'];
 
 /** "1 / 2 / 3": one digit per configured level. */
-const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
+const levelDigits = () => shownLevels.value.map((_, i) => i + 1).join(' / ');
 
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
 const vertical = () => reader.vertical?.value === true;
@@ -104,8 +105,10 @@ export const SHORTCUTS: Shortcut[] = [
     get label() {
       return levelDigits();
     },
+    // The levels in the order the digits use (shownLevels), and what happens next as the reader's setting has it.
     get help() {
-      return `Mark word as ${levels.value.map(lowerName).join(' / ')}`;
+      const names = shownLevels.value.map(lowerName).join(' / ');
+      return moveAfterMark.value ? `Mark the word as ${names}, then go to the next word (unknown stays on it)` : `Mark the word as ${names}`;
     },
     run: () => {},
   },
@@ -114,7 +117,9 @@ export const SHORTCUTS: Shortcut[] = [
     get label() {
       return `Shift+${levelDigits()}`;
     },
-    help: 'Mark the word, then go to the next word',
+    get help() {
+      return moveAfterMark.value ? 'The same as the number alone' : 'Mark the word, then go to the next word';
+    },
     run: () => {},
   },
   {
@@ -182,7 +187,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
     get help() {
-      return `Mark the current ${sectionNoun(reader.book.value)} as known`;
+      return `Mark the unknown words of this ${sectionNoun(reader.book.value)} as known (other levels stay)`;
     },
     letter: true, needsClosedPanels: true, needsBook: true,
     run: () => markChapterKnown(),

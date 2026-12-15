@@ -151,9 +151,9 @@ describe('chapter or section', () => {
   it('the K help uses it', () => {
     reader.book.value = pages;
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
-    expect(markKnown.help).toBe('Mark the current section as known');
+    expect(markKnown.help).toBe('Mark the unknown words of this section as known (other levels stay)');
     reader.book.value = chapters;
-    expect(markKnown.help).toBe('Mark the current chapter as known');
+    expect(markKnown.help).toBe('Mark the unknown words of this chapter as known (other levels stay)');
   });
 });
 
