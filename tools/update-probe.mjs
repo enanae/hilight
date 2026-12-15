@@ -9,6 +9,8 @@
  *      background ("while the update downloads");
  *   3. the app is closed and opened again, so the new version starts, with its one-time work on the old version's data
  *      ("first open after the update"), and the reader taps a word, presses Next word and scrolls.
+ * The saved words, phrases, notes, books and places are counted before and after: any count that drops fails the
+ * probe (exit code 1), whatever its speed.
  * The old data holds names that an earlier version glued onto an ordinary word ("Zorblat Ahora"), as Ane's did, so
  * the new version's one-time fixes have work to do.
  *
@@ -182,6 +184,40 @@ async function read(page) {
   }
 }
 
+/**
+ * What the reader has kept, counted from the stored data itself: saved words, phrases, notes, books on the shelf and
+ * places in books. An update must keep every one (docs/keeping-words-safe.md): the probe fails if any count drops.
+ */
+async function keptData(page) {
+  return page.evaluate(async () => {
+    const count = (name, store) =>
+      new Promise((resolve) => {
+        const request = indexedDB.open(name);
+        request.onupgradeneeded = () => request.transaction.abort();
+        request.onerror = () => resolve(0);
+        request.onsuccess = () => {
+          const db = request.result;
+          const done = (n) => {
+            db.close();
+            resolve(n);
+          };
+          if (!db.objectStoreNames.contains(store)) return done(0);
+          const c = db.transaction(store).objectStore(store).count();
+          c.onsuccess = () => done(c.result);
+          c.onerror = () => done(0);
+        };
+      });
+    const places = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]').length;
+    return {
+      words: await count('hilight-vocab', 'words'),
+      phrases: await count('hilight-phrases', 'phrases'),
+      notes: await count('hilight-notes', 'notes'),
+      books: await count('hilight-library', 'books'),
+      places,
+    };
+  });
+}
+
 // 1. The old version, with the reader's words and book, its files kept by its service worker.
 let page = await context.newPage();
 page.on('pageerror', (e) => console.log('page error:', e.message));
@@ -206,7 +242,8 @@ await page.reload();
 await wordsShown(page);
 await page.waitForFunction(() => navigator.serviceWorker?.controller ?? !('serviceWorker' in navigator), null, { timeout: 60_000 });
 await sleep(8000);
-console.log('old version: book open, files kept');
+const keptBefore = await keptData(page);
+console.log(`old version: book open, files kept; ${JSON.stringify(keptBefore)}`);
 
 // 2. The site serves the new version; the reader reads on in the old one while it downloads.
 root.dir = newDir;
@@ -249,6 +286,13 @@ if (profiling && engine === 'chromium') {
 }
 await wordsShown(page);
 const wordsAfter = Date.now() - opened;
+const keptAfter = await keptData(page);
+const lost = Object.keys(keptBefore).filter((kind) => keptAfter[kind] < keptBefore[kind]);
+console.log(`new version: ${JSON.stringify(keptAfter)}`);
+if (lost.length) {
+  console.log(`  DATA LOST in the update: ${lost.map((kind) => `${kind} ${keptBefore[kind]} -> ${keptAfter[kind]}`).join(', ')}`);
+  process.exitCode = 1;
+}
 await phase(page, 'first open after the update');
 await sleep(3000);
 await read(page);
