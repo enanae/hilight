@@ -167,6 +167,11 @@ export interface PlaceOnScreen {
   lineShift: number;
 }
 
+/** The place of the first word on screen, given its text offset (none at a section's start or end) and its line's shift. */
+function placeOf(textOffset: number | undefined, lineShift: () => number | undefined): PlaceOnScreen | null {
+  return textOffset === undefined ? null : { textOffset, lineShift: lineShift() ?? 0 };
+}
+
 /**
  * The part of the shown section's text on screen, as shares of its characters (0..1): from the first word on screen
  * to the end of the last one, 0 and 1 when the section's start or end is on screen. With where each of its parts
@@ -1936,11 +1941,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     holdPlace: (at) => holdPlace(at?.textOffset, at?.lineShift),
-
-    placeOnScreen() {
-      const textOffset = firstWordOffset();
-      return textOffset === undefined ? null : { textOffset, lineShift: firstWordShift() ?? 0 };
-    },
+    placeOnScreen: () => placeOf(firstWordOffset(), firstWordShift),
 
     wordsOnScreen() {
       if (!mounted) return [];
