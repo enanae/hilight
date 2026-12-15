@@ -22,4 +22,11 @@ describe('text as the translation engine reads it', () => {
     expect(asModelReadsIt('這個問題', 'zh')).toBe('这个问题');
     expect(asEngineReadsIt('這是什麼', 'zh')).toBe('這是什麼');
   });
+
+  it('writes digits of other scripts as 0 to 9, which the engine reads right (Round 14, 15 Dec 2026)', () => {
+    expect(asEngineReadsIt('वर्ष २००३ - ०४ में', 'hi')).toBe('वर्ष 2003 - 04 में');
+    expect(asEngineReadsIt('عام ١٩٩٥ و۲۰۰۴', 'ar')).toBe('عام 1995 و2004');
+    expect(asEngineReadsIt('ปี ๒๕๖๗', 'th')).toBe('ปี 2567');
+    expect(asEngineReadsIt('1.4 million', 'en')).toBe('1.4 million');
+  });
 });

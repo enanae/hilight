@@ -29,7 +29,7 @@ function tablesOf(table: ParadigmTable, word: string): Paradigm[] {
 export function nounFactsFromTable(language: string, table: ParadigmTable | null, word: string, partOfSpeech: string | null): TableNounFacts | undefined {
   const code = codeOf(language);
   if (!table || !ARTICLE_LANGUAGES.has(code)) return undefined;
-  if (partOfSpeech !== null && !/noun/i.test(partOfSpeech)) return undefined;
+  if (partOfSpeech !== null && !/\bnoun\b/i.test(partOfSpeech)) return undefined;
   const all = tablesOf(table, word);
   const nouns = all.filter((p) => p.kind === 'noun');
   if (nouns.length === 0 || nouns.some((p) => p.gender === undefined)) return undefined;

@@ -515,6 +515,16 @@ describe('wiktionary page parsing', () => {
     expect(syllable?.definitions.map((d) => d.text)).toEqual(['伐: to attack']);
   });
 
+  it('leaves out a short heading over nested senses, such as "As an auxiliary verb:" under English be', () => {
+    const be = entryFrom([{ partOfSpeech: 'Verb', definitions: ['As an auxiliary verb:', 'used to form the passive voice'] }], 'be', undefined, 'en');
+    expect(be?.definitions.map((d) => d.text)).toEqual(['used to form the passive voice']);
+  });
+
+  it('reads a Russian Predicative section (должен "must")', () => {
+    const html = `${heading(4, 'Predicative')}<ol><li>must, have to</li></ol>`;
+    expect(entryFrom(sectionsFromPageHtml(textAnswer(html)), 'должен', undefined, 'ru')?.definitions[0]?.text).toBe('must, have to');
+  });
+
   it('leaves out Wiktionary’s request for a definition, in any language', () => {
     const request = 'This term needs a translation to English. Please help out and add a translation, then remove the text {{rfdef}}.';
     const entry = entryFrom([{ partOfSpeech: 'Noun', definitions: ['news', request] }], '소식', undefined, 'ko');

@@ -31,6 +31,7 @@ const PARTS_OF_SPEECH = new Set([
   'Ideophone',
   // Finnish tullut, voinut: "past active participle of tulla" is all their page says (root-cause check, 14 Dec 2026).
   'Participle',
+  'Predicative',
   'Kanji',
   'Definitions',
 ]);

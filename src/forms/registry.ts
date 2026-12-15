@@ -4,6 +4,7 @@
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
+import { withHamza } from './arabic-hamza';
 import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
@@ -101,7 +102,8 @@ export interface TableAnswer {
   /** The dictionary forms the table gives for it, in the table's order (may include `self`). */
   candidates: string[];
   /**
-   * Found as a genitive (`self` is the stem), or as an older spelling (`self` is the modern spelling: "gaa" is "gå").
+   * Found as a genitive (`self` is the stem), or as an older spelling (`self` is the modern spelling: "gaa" is "gå"), or
+   * as Arabic written without its hamza (`self` is the spelling with it: "الى" is "إلى").
    * Either way `self` is the word the answer is about, not the printed spelling.
    */
   genitive?: true;
@@ -180,6 +182,11 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   }
   const found = table.candidates(key);
   if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
+  const hamza = !piece && primary(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  if (hamza !== null) {
+    const spelled = table.candidates(hamza) ?? [];
+    return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
+  }
   if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);
