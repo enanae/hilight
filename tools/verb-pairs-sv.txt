@@ -1,0 +1,342 @@
+# sv: verbs with the preposition they take, and reflexive verbs, from English Wiktionary (Wiktextract,
+# credited in public/forms/NOTICE.txt). Written by tools/wiktionary-verb-pairs.mjs; do not edit by hand.
+anbefalla sig	to commend oneself (give oneself over, especially in religious contexts)
+ankomma på	to be up to of, to be the responsibility
+anmäla sig	to sign up (for an activity)
+anstränga sig	to apply oneself; to focus
+armbåga sig	to use whatever means necessary to move forward (without paying attention to others)
+arta sig	to shape up, come along (develop in a certain direction)
+avhända sig	to divest oneself (get rid of (something))
+avhålla sig	to refrain (from)
+avlägsna sig	to leave, to depart, to remove, to go away
+avsvära sig	to (solemnly) renounce (a faith or allegiance or the like), to abjure, to forswear
+avsäga sig	to renounce, to relinquish, to disclaim
+avteckna sig	to be outlined (against something), become apparent, take form
+backa ur	to back out (withdraw from something)
+beblanda sig	to interact with, become involved with
+befinna sig	to be located (at); to be (positioned) at
+beflita sig	to endeavor, to strive, to make an effort
+bege sig	to go, to travel, to leave
+behärska sig	to restrain oneself, to control oneself
+bekanta sig	to acquaint, familiarize, make familiar
+beklaga sig	to complain
+bekväma sig	to (reluctantly) bother oneself (to do something)
+bemäktiga sig	to seize, to usurp (take control over, by force or the like)
+bemöda sig	to endeavor, to strive, to make an effort
+bero på	to depend on
+berusa sig	to get drunk (drink and make oneself drunk)
+besinna sig	to calm (oneself) down
+besluta sig	to make up one's mind
+bestämma sig	to decide (as an individual or group)
+bestå av	(with av (“of”)) to consist (of), to be made of
+betacka sig	to reject, refuse, decline
+betala sig	to pay; to be profitable
+bete sig	to behave (oneself)
+betjäna sig av	to make use (usually with av (“of”))
+bibehålla sig	to remain in its original condition
+bikta sig	to confess
+bjuda på	to offer (a specified thing), to give (a specified thing) as a gift
+bjuda till	to invite (to something specified)
+blotta sig	to expose oneself (put oneself in a vulnerable position)
+bocka sig	to bow (to bend oneself as a gesture of respect or deference)
+borga för	to act as a guarantee for (that), to greatly increase the likelihood (that)
+bortse från	to disregard, to neglect; not to include something in one's deliberations
+bosätta sig	to settle (down, in a place), to move (to a place)
+bottna i	to stem from
+bränna sig	to hurt oneself by touching a hot object
+brösta sig	to act proud (by puffing out one's chest, or figuratively), to swagger
+buga sig	to bow (as a gesture of respect or deference)
+bädda för	to create favorable conditions for; to make for, to pave the way for, etc
+bänka sig	to have a seat
+bärga sig	to contain oneself
+bättra sig	to improve (oneself), to better (oneself)
+böja sig	to lean, to stoop, to bend, to bow
+dabba sig	to goof up
+disponera över	(often with över (“over”)) to have disposal (of) (be able to use, typically without owning)
+dra med	to be burdened with
+drämma till	to strike hard
+döpa till	(with till (“to”)) to name (give a name (to, of a person, animal, or thing))
+erinra om	(with om (“about”)) to remind, to point out, to reiterate (again draw someone's attention to)
+erinra sig	to recall, to recollect, to remember
+etsa sig	to etch itself, to become engraved, etc. (stick)
+fasa för	to fear, to dread (feel horror)
+fingra på	to finger (repeatedly touch or stroke with the fingers)
+finna sig	to find oneself (in a particular situation)
+fjädra sig	to feather (grow feathers, of a bird or the like)
+fjärma sig	to distance (something/oneself) from (move away from, often figuratively)
+fjärna sig	to distance (something/oneself) from (often figuratively)
+fjäska för	to suck up (to)
+flagga för	to flag up, to note, to point out
+flytta sig	to move oneself
+foga sig	to comply, conform
+forta sig	to go too fast, ahead of true time
+friskriva sig	to waive
+frottera sig	to rub shoulders, rub elbows
+frånsäga sig	to disclaim, to renounce
+fåna sig	to behave foolishly
+föra sig	to behave (in a socially acceptable way (in some context))
+föra till	to include (in some group, in order to classify or the like)
+förbarma sig	to take pity (on someone) (and help them)
+förbereda sig	to prepare oneself
+förbinda sig	to pledge (solemn promise)
+förbryta sig	to transgress
+förbättra sig	to improve oneself, to make oneself better; get better
+fördela sig	to be distributed (have a certain distribution)
+förege sig	to claim (of oneself, more generally)
+förekomma sig	to appear, to seem
+förena sig	to join together
+föreställa sig	to imagine; form a mental image; assume
+föresätta sig	to resolve (make a firm decision to do something)
+förfasa sig	to display one's outrage (often at something relatively insignificant)
+förflytta sig	to move (oneself, on foot or by vehicle, etc.)
+förgripa sig	to abuse, to assault (usually sexually, often of rape)
+förgå sig	to go too far, to overshoot oneself, to commit a crime
+förhasta sig	to make a mistake due to haste; to take a premature decision
+förhålla sig	to behave, to conduct (oneself)
+förirra sig	to get lost (become lost), go astray
+förkovra sig	to improve, educate
+förköpa sig	to overpay
+förlora på	to lose out, to lose (lose by doing something or from something, have to one's detriment)
+förlora sig	to lose oneself (become (sometimes too) deeply focused on)
+förlova sig	to get engaged (to agree to marry)
+förläsa sig	to overread (read excessively)
+förpuppa sig	to pupate
+förskansa sig	to ensconce
+försova sig	to oversleep
+försynda sig	to wrong, to transgress, to sin
+förta sig	to overexert (oneself)
+förtro sig	to confide in
+förundra sig	to become surprised and start to wonder
+förvilla sig	to get lost, to lose one's way
+förvissa sig	to ascertain
+förvänta sig	to expect
+förälska sig	to fall in love
+förändra sig	to change
+föräta sig	to overeat
+gassa sig	to bask
+ge sig	to give up, to surrender, to quit
+gifta sig	to marry (followed by med)
+glimta till	to sporadically shine (perform well)
+glädja sig	to feel happy (about something)
+glänta på	to open (a door, a hatch) halfway or less
+gotta sig	to enjoy oneself (often in a gloating manner)
+grena sig	to branch, to branch out (split into branches, literally or figuratively)
+gruva sig	to be nervous or anxious (about something one has to do or the like)
+gräla på	to scold, tell off
+gräma sig	to fret (often over a mistake)
+gå med	to be doing
+gå till	to go; to resort
+gömma sig	to hide oneself
+haka i	to get hooked (stuck on something hook-like, not figuratively)
+handla om	to be about; deal with
+hanka sig	to get by, but only barely
+harkla sig	to clear one's throat
+hasa sig	to move slowly without losing contact with the ground (or another surface); to drag (oneself), to slide, to shuffle
+heja på	to greet by saying "hej"
+hemfalla åt	to give oneself over (to something negative); to lapse (into), to succumb (to), to indulge (in), etc
+hitta till	to (be able to) find one's way
+hopa sig	to gather, to pile up; as of dark clouds or problems
+hoppas på	to hope; to want a certain condition or outcome
+huka sig	to go down into or be in a (half) sitting position; to squat, to crouch
+hämna sig	to have unpleasant consequences, (sometimes) to come back to haunt
+hämta sig	to recover (from exertion, a shock, a misfortune, a cold, or the like)
+hänföra sig	to concern, pertain
+hänga på	to hinge on
+hänga sig	to commit suicide by hanging
+hänge sig	to devote
+hävda sig	to assert oneself
+hålla på	to root for, to support (a team or the like)
+höra till	to belong (to), to be a (necessary) part of
+identifiera sig	to identify (to associate oneself with some cultural values)
+inbilla sig	to (falsely) imagine
+infinna sig	to appear, arrive
+insjukna i	to fall ill, to get sick
+installera sig	to install; to settle in
+inställa sig	to heed a summon; to come when someone calls for you
+intala sig	to tell oneself, to (try to) convince oneself of (something, sometimes through wishful thinking)
+ironisera över	(often transitively with över (“over”)) to ironize
+jämra sig	to make a noise like from mourning or pain; to lament, to whimper, to wail
+kasta sig	to throw oneself
+kila sig	to wedge
+klanta sig	to blunder; to mess up, to be "klutzy" (in an extended sense that includes being klutzy in non-physical ways)
+klara sig	to avoid being injured in an accident
+klämma sig	to injure oneself as above
+knorra sig	to curl (move in a curve or curl up)
+knyta sig	to go to bed
+korsa sig	to cross oneself (make the sign of the cross)
+krulla sig	to curl (become curly), to curl up
+krusa för	to suck up (to)
+kröka sig	to curve (bend or turn gradually from a given direction)
+kvalificera sig	to qualify
+kånka på	to lug
+larva sig	to behave flippantly, childishly or ridiculously; to tramp, to footle
+legitimera sig	to identify oneself (usually by showing an ID)
+leta efter	to search; look throughout (a place) for something
+leva på	(with på or (more rarely) av) to live on, to live off (something)
+lida av	to suffer from (to have a disease or condition)
+liera sig	to ally, cooperate
+lita på	(with på (“on”)) to trust (have confidence in)
+lita till	(with till (“to”)) to rely on (trust in, in that sense)
+livnära sig	to acquire one's means of subsistence; to make a living, to sustain oneself
+lugna sig	to calm down
+lura på	to wonder, to ponder
+lura till	to doze off
+lägga på	to expend (some resource, like money or time or energy, towards some goal)
+lägga sig	to lie down; to assume a reclining position
+lämpa sig	to be suitable (for some purpose)
+längta efter	to long for; miss someone or have a desire for
+lära sig	to learn, to study, to teach oneself
+lätta på	(transitive, intransitive) to ease, to lighten, to loosen (concretely or abstractly)
+löddra sig	to lather (form lather)
+löna sig	to pay off
+lösa sig	to work out (resolve itself, of a problem)
+masa sig	to move slowly
+meritera sig	to make oneself more qualified, like above
+missminna sig	to misremember
+missräkna sig	to misjudge, miscalculate
+missta sig	to be mistaken
+mopsa sig	to be cheeky or impertinent; talk back
+motsätta sig	to oppose
+mynna i	to lead to and open up into, to issue into
+mäkta med	(often with med (“with”)) to be able to, to manage
+måna om	to care for, to look after
+nedlåta sig	to deign, stoop
+närma sig	to move closer (to), to approach
+nästla sig	to nestle
+nöja sig	to be satisfied, to content
+ondgöra sig	to complain
+opponera sig	to object to (present objections against)
+oroa sig	to worry
+para sig	to mate, breed
+parasitera på	to parasitize
+peta på	to poke, to pick ((lightly) touch or fiddle, prod or jam)
+precisera sig	to be more precise
+presentera sig	to introduce
+propsa på	to push, to promote (a preferred course of action or the like)
+prostituera sig	to prostitute oneself (also figuratively)
+puffa för	to promote, to pitch (compare archaic sense of English puff)
+puffa på	(often with på or (expressing suddenness) till) to nudge (give a gentle push, sometimes figuratively)
+påta sig	to shoulder, to assume (responsibility), to take upon oneself
+ragga sig	to regret
+rappa till	to rap
+redogöra för	to go over, to explain
+rekommendera sig	to bid farewell
+resa sig	to stand up, to become erect
+revanschera sig	to get even
+rota sig	to put down roots
+ruska om	to shake, to jolt (shake (someone/something) violently)
+rätta sig	to conform, to comply
+sacka efter	to (start to) lag behind (physically or more abstractly)
+samla sig	to pull oneself together
+sansa sig	to calm down; to exit from an agitated state
+sega sig	to move slowly
+sjåpa sig	to be overly afraid or sensitive, especially when clearly showing it
+skicka sig	to behave oneself
+skilja på	to tell apart; to discern, to differentiate
+skilja sig	to differ; to be different
+skjuta på	to push back, to postpone (move to later)
+sko sig	to profit, to earn an undue profit (enough to buy shoes for oneself)
+skocka sig	to flock
+skrynkla sig	to wrinkle up, to scrunch up
+skumma av	(often with av (“off”)) to skim (clear from cream or scum)
+skylla för	to accuse
+skylla på	to blame
+skynda på	to hurry up, to move or act faster
+skynda sig	to hurry; to move quickly, to do something quickly
+skynda till	to (quickly) approach someone in order to offer help or assistance
+skära sig	to separate, to split, to break (lose homogeneity, said of milk, a sauce, etc.); (when implied) to curdle
+skärma av	(often with av (“off”)) to shield, to screen
+skärpa sig	to straighten up (become focused and serious, improve one's behavior, stop messing around)
+sköta sig	to behave
+slingra sig	to wriggle, squirm
+sluta sig	to become or make oneself closed (as above)
+slänga sig	to throw oneself
+släpa sig	to drag oneself (move strenuously)
+släppa sig	to break wind
+smalna av	(usually with av (“off”)) to become narrower; to taper
+sminka sig	to put on makeup
+snappa åt	to snatch, to snap
+snaska i	to dig into someone's private life (in a questionable manner), of a newspaper or the like (compare snaskig)
+snigla sig	to snail (move at a snail's pace)
+snudda vid	to graze; to touch slightly enough to be almost no touch at all
+snyta sig	to blow one's nose
+snäsa av	to snap at (someone), to snub (someone)
+spritta till	to (suddenly) twitch, to flinch, to startle
+stadga sig	to settle down
+staka sig	to stumble (hesitate while speaking)
+stegra sig	to rear up (of a horse (or another quadruped))
+stocka sig	to block up
+straffa sig	to have negative consequences, to be tempting (for the moment) but cause trouble later
+strida mot	(with mot (“against”)) to go against; to be against, to be contrary to, etc
+ställa sig	to go stand somewhere
+stänga för	to close (with an object (placed in / at the front))
+stå sig	to last, to keep (not spoil)
+stålsätta sig	to steel (oneself), to brace (oneself)
+stöka till	(with till (“up”) or ner (“down”)) to make a mess (especially indoors)
+stöta i	to have a particular color tint
+sukta efter	(used transitively with efter (“after”)) to crave, to yearn (long for)
+syfta på	to refer to
+syfta till	to have as intention, to aim
+sälla sig	to only used in sälla sig till (“to join”)
+sätta sig	to sit; to move oneself into a sitting position
+ta sig	to start burning; to go from embers into open flames
+tabba sig	to goof up
+tatuera sig	to get a tattoo
+te sig	to appear (a certain way)
+tillgodogöra sig	to make use of (for one's benefit), to assimilate (knowledge)
+tillskansa sig	to seize, to acquire (something, in a self-serving manner)
+tilltvinga sig	to obtain by force
+tillägna sig	to acquire (knowledge, skills, ideas, or the like), to assimilate
+titulera sig	to call (oneself – use as a title for oneself)
+torka sig	to wipe oneself
+trakta efter	to covet (and therefore seek)
+trassla sig	to tangle (become mixed together or intertwined)
+trolova sig	to become betrothed
+tufsa till	(usually with till (“up”)) to bring into (slight) disarray (with (figurative) tufts); to tousle, to ruffle, etc
+tutta i	to make someone believe something (false)
+tvinga på	to force (something on someone)
+tvivla på	to doubt (consider questionable or unlikely)
+tycka sig	to think that (have the (sensory) impression that)
+tänka sig	to have on one's mind, to have as a (preconceived) plan
+tänka till	to think (hard, in order to solve a problem or the like)
+tära på	to wear on (so as to (slowly) reduce or make weaker)
+tåra sig	to synonym of tåras (“tear up, tear”)
+undandra sig	to avoid, escape, elude
+underkasta sig	to submit, yield
+understå sig	to dare (have the audacity (to do something))
+undslippa sig	to let slip
+unna sig	to allow oneself to have something (one deserves), to indulge
+uppehålla sig	to dwell (on a topic or the like)
+uppföra sig	to behave
+uppoffra sig	to make sacrifices
+upptäcka sig	to reveal (oneself for someone)
+ursäkta sig	to apologize (for a mistake or the like)
+utgjuta sig	to pour (to cause an emotion to come out), complain
+utveckla sig	to develop (of something)
+utvidga sig	to extend, to expand (become larger, often of something more or less abstract)
+vattna sig	to water (of a mouth or eyes or the like)
+vifta med	(transitively with med or (less common) på) to vigorously wave (especially something that can flap)
+vika av	to turn (while moving (so as to deviate from a path – sometimes figuratively))
+vika sig	to give up, to give in (under pressure), to budge
+vinnlägga sig	to strive towards
+virra till	to mess up or make confusing through being confused
+vänja sig vid	to get used, to get accustomed
+vänja vid	to get (someone) used, to get (someone) accustomed
+vänta på	to wait for
+vänta sig	to expect, to anticipate
+värja sig	to dodge an attack; defend oneself from a physical or verbal assault, or from an accusation
+vårda sig	to care for
+yppa sig	to come forth, appear, present itself, arise, turn up
+yttra sig	to manifest, to appear, to show
+ägna sig	to synonym of lämpa sig
+ägna åt	(usually with åt (“towards”)) to spend (something towards something)
+ändra sig	to change one's mind
+ärra sig	to scar
+ådra sig	to contract (a disease, illness or injury)
+ångra sig	to change one's mind
+åta sig	to take upon (oneself to do something)
+återhämta sig	to recover
+ömka sig	to bemoan
+ömma för	to feel for, to take pity on (feel affection towards (and support) someone)
+överila sig	to act rashly
+överlämna sig	to give oneself up, to surrender

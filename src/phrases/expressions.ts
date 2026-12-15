@@ -505,8 +505,9 @@ export function expressionAt(
       // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
       // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
       if (part.word !== pattern[0] && lists.has('negation', pattern[0]!)) continue;
-      // A pronoun is itself, never a form of another word ("nos importa" is not "no importa").
-      if (part.word !== pattern[0] && pronounAt === null && lists.has('personal', part.word)) continue;
+      // A pronoun is itself, never a form of another word ("nos importa" is not "no importa"); so is a preposition
+      // ("för sig själv" is for himself, not föra sig, to behave; held-out Swedish novel, 15 Dec).
+      if (part.word !== pattern[0] && pronounAt === null && (lists.has('personal', part.word) || lists.has('prepositions', part.word))) continue;
       // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,
       // src/dictionary/word-types.ts): "før dere" is before you, never føre seg, though "før!" is føre's command.
       // Where it begins the sentence it may be a command, which real text seldom has: "Sett deg!" is sette seg.
@@ -520,6 +521,8 @@ export function expressionAt(
       // Nor where a word of its own inside a clause is printed with a capital the expression does not have: a name
       // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
       if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
+      if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
+      if (particleAtEnd(words, parts[found.end]!.from, asWritten, language)) continue;
       const tail = found.own.at(-1)!;
       if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
@@ -596,6 +599,30 @@ function namedInside(words: readonly string[], own: readonly number[], written: 
   if (capitals >= 2 && capitals * 2 > words.length - 1) return false;
   const apart = (word: string) => capital(word) && (polite === undefined || lower(word) === polite);
   return own.some((at) => at > 0 && apart(words[at]!));
+}
+
+/**
+ * Whether, in a language that writes nouns with a capital, a word of the expression's own printed with one inside its
+ * clause was read as a form of another of its words: "Arbeit an" is work on, a noun, not an arbeiten (to work on).
+ */
+function nounForVerb(words: readonly string[], own: readonly Part[], written: string, language: string): boolean {
+  if (POLITE_YOU[primary(language)] === undefined) return false;
+  const listed = new Set(written.split(' '));
+  return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && !listed.has(word));
+}
+
+/**
+ * Whether a German expression written with its verb last ends, as found, in its preposition with no word for it to
+ * govern after it: then it is the verb's separable part ("stand gleich auf und": aufstehen, to get up, not auf stehen,
+ * to fancy). Held-out German novel, 15 Dec.
+ */
+function particleAtEnd(words: readonly string[], last: number, written: string, language: string): boolean {
+  if (primary(language) !== 'de' || written.split(' ').length < 2) return false;
+  const lists = grammarLists(language);
+  const word = words[last]!.toLocaleLowerCase(language);
+  if (!lists.has('prepositions', word) || written.split(' ').at(-1) === word) return false;
+  const next = words[last + 1]?.toLocaleLowerCase(language);
+  return next === undefined || lists.has('conjunctions', next);
 }
 
 /** Whether an expression listed under the joined word at `at`, with two words of its own after it, goes on past `end`. */
