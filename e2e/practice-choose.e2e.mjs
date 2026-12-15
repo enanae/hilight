@@ -2,7 +2,7 @@
  * The Choose step (stories CH1 to CH6, F1, F3) with the real Spanish form tables: three Learning verbs saved from
  * the book, hablar set at Choose and the others not due, so the session is one Choose card for "hablaba". The card
  * offers the reader's own verbs in the same form (vivía, miraba); a wrong pick is struck through and the right word
- * drops into the sentence with the tick; on a laptop the book beside Practice is blurred until a word is picked.
+ * drops into the sentence with the tick; on a laptop the book beside Practice shows as plain paper until a word is picked.
  *
  * E2E_SHOTS=<dir> also writes screenshots of each screen there, for the side-by-side audit with the mockups;
  * E2E_THEME=sepia|dark takes them in that colour scheme.
@@ -103,12 +103,10 @@ export async function chooseOnAPhone(ctx) {
 export async function chooseOnALaptop(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, formTables: 'real' });
   await oneChooseCard(page, ctx);
-  const blurred = () => page.evaluate(() => getComputedStyle(document.querySelector('.epub-scroller')).filter);
-  // F1: the book beside Practice doesn't show the answer while the card asks for it.
-  assert.match(await page.waitFor(async () => {
-    const filter = getComputedStyle(document.querySelector('.epub-scroller')).filter;
-    return filter.includes('blur') ? filter : null;
-  }, { message: 'the book blurred' }), /blur/);
+  const bookShows = () => page.evaluate(() => getComputedStyle(document.querySelector('.epub-scroller')).visibility);
+  // F1: the book beside Practice doesn't show the answer while the card asks for it: plain paper, never a blur.
+  await page.waitFor(() => getComputedStyle(document.querySelector('.epub-scroller')).visibility === 'hidden', { message: 'the book hidden' });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.epub-scroller')).filter), 'none', 'no blur');
   await shot(page, 'laptop-1a-front');
   // The card's keys are listened for once it is in place: under load it can come a moment after its words.
   await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled)'), { message: 'the card in place' });
@@ -116,7 +114,7 @@ export async function chooseOnALaptop(ctx) {
   const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
   await page.key(String(right));
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
-  assert.doesNotMatch(await blurred(), /blur/, 'the book is clear again once the word is picked');
+  assert.equal(await bookShows(), 'visible', 'the book shows again once the word is picked');
   await shot(page, 'laptop-1a-picked');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end screen' });
