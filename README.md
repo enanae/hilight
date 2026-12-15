@@ -27,15 +27,20 @@ The rest of this page is for developers.
 
 ## Features
 
-- **Open any epub**: drag and drop, or browse. The book and your place in it are restored when you reload the page.
-- **Click to learn**: each tap cycles a word from unknown (a tint and a solid line) to learning (a dashed line) to known (no mark) and back.
-- **Dictionary popups**: long-press a word, or right-click it, to see its definition, with the dictionary form of an inflected word.
-- **Review mode**, **vocabulary panel**, **Fix this word**, **name suggestions for Chinese**, **backup and restore**: described below.
-- **Reference pane**: open a second epub or a PDF beside the book.
-- **Many languages**: a separate vocabulary for each of 21 languages. The language is taken from the book's metadata when it names one.
+How to use the app is in its own Help (⋯, then Help) and on the [Help page](https://enanae.github.io/hilight/help/). In short:
+
+- **Open your own books**: EPUB, PDF, Kindle books that are not locked (MOBI, AZW3), text files and subtitles, or a free starter book in your language. Your last six books are kept on the device, and HiLight remembers your place in every book.
+- **Words marked by how well you know them**: new words are underlined, learning words highlighted, known words plain. On a phone, a tap opens a word's definition and a long-press lets you slide up to a level (Settings can make a tap mark the word instead). With a mouse, a click changes the level and a right-click opens the definition.
+- **Definitions** from Wiktionary, with the dictionary form of an inflected word, its other forms and, in most languages, its word family. A sentence or phrase can be translated, on the device where the browser allows it.
+- **Phrases**: slide along a line (or drag with a mouse) to select up to 12 words and save them as one phrase.
+- **Practice** with flashcards in up to four steps (Recognise, Remember, Choose, Produce), with spaced repetition.
+- **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
+- **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
+- **Levels of your own**: up to four between Unknown and Known, with your own names and looks.
+- **21 languages**, each with its own vocabulary. The language comes from the book's file when the file names one, otherwise from the text.
 - **Works offline** once opened, and can be added to a phone's home screen.
-- **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service (Wiktionary, unless you set your own). The font comes with the app. The app explains this in plain words under Privacy in Help, and in Settings > Data.
-- **GitHub Pages ready**: deploy for free as a static site.
+- **No server, no account**: your words stay in your browser (IndexedDB). Words from your book go to the dictionary (Wiktionary, unless you set your own), including words on your page that are looked up ahead (Settings can turn this off). Once a day an anonymous visit count goes to GoatCounter (Settings can turn this off too). Help and Settings, on the Data tab, explain this in plain words.
+- **Backups**: a file with your words and settings, made and restored from Backups (in the ⋯ menu, and on Home). A weekly reminder offers one when 20 or more words changed.
 
 ## Quick start
 
@@ -50,63 +55,6 @@ A test epub with English, Spanish, Korean, Arabic and Chinese samples is at `pub
 
 Development commands are listed under [Development](#development).
 
-## Reading
-
-- **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
-- **A phrase**: slide a finger along the line from a word (with a mouse, drag across the words) to select up to 12 words of one paragraph. A sheet shows the phrase, its translation (as for a sentence, below) and one line per word with its first meaning; a line opens that word's definition, with a way back. With a definition open, Shift+click or Shift with the forward or back arrow does the same from the keyboard. Moving a finger across the lines still scrolls.
-- **Contents** (the toolbar's ☰ Contents, or a tap on the chapter and percentage at the right of the bottom bar) lists the chapters and jumps to one. A slider in the panel goes to any section.
-- **Text** (the toolbar's Aa) opens a small sheet with the text size, colour scheme and line spacing, the same settings as in Settings; the page stays in view behind it, so each change shows at once.
-- **The counts** in the bottom bar open the vocabulary panel showing the words of that level; the saved count opens it showing all words.
-- **Mark known** (the K key, or the button at the foot of the vocabulary panel) marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
-- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. A faint button in the top corner of the text, or F again, brings them back.
-- **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
-- **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped, unless **All words** beside the exit cross (or the A key) is on.
-- **With a definition open**, a level digit (1 for the first level) marks the word and closes the popup; N or the forward arrow opens the next word that is not known, P or the back arrow goes back to the word just left (whatever its level), within the chapter; Shift with a digit marks the word and opens the next. A word off screen is not scrolled to on the first press: the popup says where it is, and the same key again goes there.
-- **Book language** is set in Settings, under "This book", while a book is open.
-- **Backup reminder**: after 200 words have been saved or changed since the last backup, a message offers **Back up**. It comes once per 200 changes, and not while a dialog is open or during review.
-- **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
-
-## Word levels
-
-Settings → Word levels sets what the marks on the page mean. Between Unknown and Known you can have up to four levels of your own (the default has one, Learning), add, remove and reorder them, and rename any level, Unknown and Known included ("Learning 2" can become "Useful nouns"). Each level is marked with a coloured line, a coloured tint or coloured text, in one of eight colours made for the light, sepia and dark schemes, or any colour from the colour picker; Known can also stay unmarked. A tap moves a word through the levels in order, review grades with the digits 1 to 6 by position, and the counts, the vocabulary filters and the popup's status buttons follow the levels and their names. Removing a level that has saved words asks which level they move to, and can be undone. The setting covers every language, and backups include it.
-
-## Practice
-
-**Practice** at the bottom of the vocabulary panel, or the Practice link on the start screen (no book needed), turns the saved words of the current language into cards. The first screen picks which levels to practise (all levels between Unknown and Known at first) and says how many cards are due. A card shows the word, its reading where the word analyser gives one, and a sentence with the word marked: from the chapter on screen when the word is in it, else the sentence where the word was last looked up, else the first sentence with it in the open book. The word counts in any form that shares its level, so a saved "comer" finds "comí". Space, Enter or **Show answer** reveals the definitions as the popup shows them; then **Did not know** (1) or **Knew it** (2). A word never looked up is looked up when its card comes, so that needs a network; a card with no definition can be skipped. With "Meaning first" the definitions come first, with the word blanked out in them and in the sentence.
-
-Words move through five boxes. Knowing a word moves it to the next box, and it comes back after 1, 3, 7, 16 or 35 days. Missing it puts it back in the first box: it comes again three cards later in the same session, and first in the next session. Only the first answer to a word in a session moves it. Settings → Practice sets the direction (word first, meaning first, or the two in turn), whether cards show a sentence, the number of cards per session (20 at first), and whether knowing a word in the last box marks it Known (off at first). Practice never changes a level otherwise.
-
-Each word's box and due date are kept in this browser's local storage (`hilight-practice`, per language), not in backups. A record of a word that is no longer saved is ignored, and dropped at the next session.
-
-## Vocabulary panel
-
-The 📚 Vocab button (or the Vocabulary link on the start screen, without a book) lists the saved words of the current language, or every word of the open book (a scan of the whole book, with a progress bar). It has:
-
-- filters by level (unknown, learning, known), a search field, and an order by frequency or by alphabet
-- words grouped by dictionary form, so that "corriendo" and "corre" show under "correr"
-- the example sentences of a word from the book, and its definition
-- a count of the names set aside (see below), which opens the name list in Settings
-- for a Chinese book, **Find names in this book**, which runs the name search there and shows its progress; the names found are confirmed in Settings
-- **Forget all** for the language
-- **Back up** and **Import**, described under Backup and restore
-
-## Fix this word
-
-At the bottom of a definition, **Fix this word** opens a few buttons. Each change is stored per language, applies to every place the text occurs in every book, and has an Undo.
-
-| Button | What it does |
-|---|---|
-| Join with previous, next, or next two | Treats neighbouring words as one word. For names and compounds the splitter cut in the wrong place. |
-| Split | Cuts a word of several characters where you tap between them. |
-| Dictionary form | Sets the form the word is saved and looked up under, when the splitter or the dictionary got it wrong. |
-| This is a name | Sets the word aside as a name: it is not highlighted, not counted as unknown, and listed apart from the vocabulary. Works in every language. |
-
-**Settings > Word corrections** lists every correction and name for the language, each with a button to remove it.
-
-## Name suggestions for Chinese
-
-A Chinese analyser does not know personal names, so 骆闻舟 comes out as three words. For a Chinese book, **Settings > Word corrections > Find names in this book** reads the whole book in the background and lists likely names: a surname followed by one or two characters, ranked by how often they occur. Each one is confirmed as a name (it becomes one word, set aside) or dismissed. Some of what it finds is not a name, so nothing is applied without confirmation. The search runs only while the Chinese word analyser is on, because the browser's own splitter cuts names differently.
-
 ## Dictionary lookup
 
 Definitions come from the English Wiktionary. When the word as written has no entry, the lookup tries more:
@@ -114,47 +62,51 @@ Definitions come from the English Wiktionary. When the word as written has no en
 - **Other forms of the word**, at most three, looked up at once (see `src/dictionary/fallback-forms.ts`). Arabic without vowel marks, without the prefixes و and ف, and without the article; German with a capital letter; Korean without a trailing particle (해리는 becomes 해리); Norwegian, Danish and Swedish without common noun, verb and adjective endings.
 - **Pointers**: a Chinese or Japanese page that says "see" another spelling (电话 to 電話) is followed.
 - **Inflected forms of Wiktionary entries**: an entry that is a form of another word shows the dictionary form, and the definitions of that form.
-- **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The popup then says "Matched from a related word form—double-check that this is the right meaning". The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
+- **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
 - **Compounds**: for Norwegian, Danish, Swedish and German, a word with no entry at all is cut into two words that have entries (krigsakademiet into krig and akademi), and both are shown.
 
-Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. **Settings > Dictionary > Look up words ahead** (Off, On Wi-Fi, Always; On Wi-Fi at first) looks up a few unknown words on screen once the page has been still for 1.5 s, two at a time and at most 12 per page and 300 requests per session, never with data saver on; where the browser does not say how it is connected, On Wi-Fi works as Always. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
+Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. **Download definitions ahead** in Settings, on the Data tab (always, on Wi-Fi, never; on Wi-Fi at first), looks up a few unknown words on screen once the page has been still for 1.5 s, two at a time and at most 12 per page and 300 requests per session, never with data saver on; where the browser does not say how it is connected, On Wi-Fi works as Always. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
 
 ## Languages
 
 | Language | Splitting into words | Ending rules for lookup |
 |---|---|---|
-| Japanese, Korean, Chinese | Word analyser (optional download), else the browser | Korean particles, when no analyser is on |
+| Japanese, Korean, Chinese | Language pack (optional download), else the browser; Chinese also uses jieba's word counts | Korean particles, when no analyser is on |
 | Arabic | The browser | Marks, prefixes, article |
 | German | The browser | Capital letter, compounds |
 | Norwegian, Danish, Swedish | The browser | Endings, compounds |
 | Russian, Hindi, Finnish, Turkish | The browser | Search in Wiktionary |
-| English, Spanish, French, Italian, Portuguese, Dutch, Polish, Vietnamese, Thai | The browser | None; the entries Wiktionary has for inflected forms |
+| Thai | The browser, then a Thai word list that joins pieces it cut | None |
+| Vietnamese | Syllables joined into words from a word list | None |
+| English, Spanish, French, Italian, Portuguese, Dutch, Polish | The browser | None; the entries Wiktionary has for inflected forms |
 
-"The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French, Italian and Catalan, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/state.ts`.
+"The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French and Italian, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/state.ts`.
 
 ## Backup and restore
 
-In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book and where each book was left, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
+**Back up now** in Backups (the ⋯ menu, or Home) saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book and where each book was left, font size, vertical text, dictionary choices and whether each word analyser is on. **Restore from backup** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
 
 ## When storage is not available
 
-Some browsers do not let a page store anything: private windows in some browsers, Safari with "Block all cookies", some apps' built-in browsers. hilight then still opens books and you can still mark words, but saved words and settings last only until the page closes, and a message says so once. When storage is full, or another hilight tab holds an older version of the word store open, hilight also says so once and keeps your changes in memory. In all these cases **Back up** in the vocabulary panel saves every word you marked in this session, so that you can import them later in a browser that keeps them.
+Some browsers do not let a page store anything: private windows in some browsers, Safari with "Block all cookies", some apps' built-in browsers. hilight then still opens books and you can still mark words, but saved words and settings last only until the page closes, and a message says so once. When storage is full, or another hilight tab holds an older version of the word store open, hilight also says so once and keeps your changes in memory. In all these cases **Back up now** in Backups saves every word you marked in this session, so that you can import them later in a browser that keeps them.
 
 ## Word analysis
 
 For Japanese, Korean and Chinese, hilight can download a word analyser: a dictionary that runs in your browser (WebAssembly) and splits text into words. In Japanese it joins a verb or adjective with its endings (食べなかった is one word, saved as 食べる). In Korean it joins a word with the particles and endings attached to it. In Chinese it splits text by dictionary words and shows pinyin and a short definition without a network request. Without an analyser, text is split by the browser's `Intl.Segmenter`.
 
-The downloads are 17.8 MB for Japanese, 37.6 MB for Korean and 12.4 MB for Chinese. Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The file is kept in the browser's cache storage, and **Settings > Word data** shows whether it is on your device and has a **Remove data** button that deletes it.
+The app calls these language packs. Korean uses Kiwi (102.8 MB to download); Japanese uses lindera with IPADIC (17.8 MB) or, as a choice in Settings, Sudachi (77.7 MB); Chinese uses lindera with CC-CEDICT (12.4 MB). Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The files are kept in the browser's cache storage, and Settings, on the Data tab, lists each download with a button that removes it.
 
 Credits and licences:
 
-- [lindera](https://github.com/lindera/lindera), the analyser engine (MIT)
+- [lindera](https://github.com/lindera/lindera), the analyser engine for Japanese and Chinese (MIT)
+- [Kiwi](https://github.com/bab2min/Kiwi), the Korean analyser, with its model (Minchul Lee, Apache-2.0)
+- [Sudachi](https://github.com/WorksApplications/Sudachi), the other Japanese analyser, with its dictionary (Apache-2.0)
 - IPADIC, the Japanese dictionary (Nara Institute of Science and Technology, IPADIC licence)
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`
 - Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`; so do the Hanja of about 8,000 words in the Korean family file (`tools/build-families.mjs ko <kaikki> <krdict folder>`)
-- Word families (the tree in a word's entry, Spanish, Korean and Norwegian) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
+- Word families (the tree on a word's page, in 19 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation
 
@@ -212,12 +164,12 @@ The sounds are four recordings, softened (low-passed at 800 Hz, faded in) and un
 
 After the first visit, hilight opens without a network. A service worker keeps the app's own files (the page, its scripts and styles, about 1 MB) in the browser, and everything else you use is already stored on your device. Without a network you have:
 
-- the app itself, and the last book you opened, at the place you left it
+- the app itself, and your last six books, each at the place you left it
 - your saved words
 - definitions you have looked up before
 - word analysers you have downloaded
 
-What needs a network: looking up a word for the first time (the popup says "Could not connect to the dictionary"), and downloading a word analyser. The font falls back to the system font if the browser has not kept Inter.
+What needs a network: looking up a word for the first time (the panel says "Could not reach the dictionary. Marking words still works."), and downloading a language pack. The fonts come with the app.
 
 A new version is fetched in the background on a visit with a network, and is used from the next time hilight is opened after all its tabs were closed.
 
@@ -231,7 +183,7 @@ Your site will be at `https://<username>.github.io/hilight/`.
 
 ## Dictionary setup
 
-Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. To use another dictionary for a language, click the gear icon, choose **Custom web link**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
+Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. To use another dictionary for a language, open Settings, the Data tab, press **Use another dictionary**, choose **your own dictionary link**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
 
 ```
 https://api.example.com/{lang}/{word}
@@ -250,20 +202,20 @@ TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite
 | `src/vocab/` | Word levels (0 unknown, 1 learning, 2 known). `vocabulary.ts` keeps each language's saved words in memory and writes changes through to IndexedDB (`db.ts`); everything else reads levels from it and subscribes to its changes. Also whole-book scans and grouping by dictionary form. |
 | `src/practice/` | Practice with cards: the boxes and due dates (`schedule.ts`, pure, time passed in), where they are stored (`store.ts`), and the practice settings. The cards themselves are `src/app/components/PracticeView.tsx`. |
 | `src/dictionary/` | Lookups on Wiktionary or a custom URL, with a cache, and the dictionary forms of words. |
-| `src/reader/` | The book on screen, without any framework: a chapter is inserted into a shadow root (so the book's CSS and the app's cannot affect each other), every word is wrapped in a span, and `reader.ts` handles navigation, taps and review mode. It exposes its state as signals. |
+| `src/reader/` | The book on screen, without any framework: a chapter is inserted into a shadow root (so the book's CSS and the app's cannot affect each other), every word is wrapped in a span, and `reader.ts` handles navigation and taps. It exposes its state as signals. |
 | `src/app/` | The interface. `state.ts` holds what is open and the settings, `actions.ts` the operations behind buttons and shortcuts, `shortcuts.ts` the one table that drives both the keyboard and the help dialog, `components/` the Preact components. |
 
-Two reading rules follow from showing a chapter as one scrolling page. A book's own page layout is not applied, so Japanese books set vertically are shown in horizontal lines. And a word is whatever `Intl.Segmenter` finds in a block of text that contains a letter: numbers are not words, furigana is not text, and in French, Italian and Catalan an elided article or pronoun ("l'", "qu'", "dell'") is split from its word.
+Two reading rules follow from showing a chapter as one scrolling page. A book's own page layout is not applied, except vertical text: a Japanese or Chinese book set in vertical lines is shown that way, unless the reader chooses Across for it. And a word is whatever `Intl.Segmenter` finds in a block of text that contains a letter: numbers are not words, furigana is not text, and in French and Italian an elided article or pronoun ("l'", "qu'", "dell'") is split from its word.
 
 Book content is untrusted: chapters go through [DOMPurify](https://github.com/cure53/DOMPurify), scripts and inline styles are removed, and the book's stylesheets lose every `url()` and `@import`, so opening a book makes no network requests.
 
 ## Limits
 
 - Definitions come from the English Wiktionary. A word it does not have, or a language it covers thinly, shows that no definition was found. A custom dictionary URL can fill the gap.
-- A word analyser holds 75 to 300 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, Korean about 300 MB). On an older phone, the Korean analyser can be too much, and the app warns before it is downloaded. **Settings > Word data** turns an analyser off and releases the memory.
+- A language pack holds 75 to 750 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, or 700 MB with Sudachi, Korean about 750 MB). On an older phone the larger ones can be too much. Settings, on the Data tab, removes a pack.
 - The first lookup of a word, and the download of a word analyser, need a network.
 - A book's own page layout is not applied: a chapter is shown as one scrolling page.
-- Name suggestions exist for Chinese only. In other languages, a name is set aside by hand with **This is a name**.
+- Name suggestions exist for Chinese only (**Find names in this book**). In other languages, a name is set aside by hand with **This is a name** on the word's Forms tab.
 
 ## Development
 
@@ -282,7 +234,7 @@ npm run preview      # serve dist/ locally
 
 Tests are in `tests/`, one file per area (`reader.test.ts`, `dictionary.test.ts`, `vocabulary.test.ts`). Files ending in `.test.tsx` render components with Testing Library and jsdom, some of them the whole `<App />`. IndexedDB is replaced by `fake-indexeddb`, and `tests/setup.ts` holds the shared set-up. The word analysers run in Node through the `-nodejs` builds of lindera in the dev dependencies. Network calls to Wiktionary are replaced by test doubles; no test needs a network.
 
-`npm run e2e` runs the end-to-end tests in `e2e/`: it builds the app, serves it, and drives the installed Google Chrome or Chromium headless over the DevTools protocol, with real taps, long presses and keys at phone and desktop size. It covers what jsdom cannot check: where words and the popup are on screen, paging, vertical and right-to-left text, review's scrolling, the backup file, and the offline reload. It needs no npm packages and no network (Wiktionary is answered from canned files), takes about 30 seconds, and is not part of `npm test`. See `e2e/README.md`.
+`npm run e2e` runs the end-to-end tests in `e2e/`: it builds the app, serves it, and drives the installed Google Chrome or Chromium headless over the DevTools protocol, with real taps, long presses and keys at phone and desktop size. It covers what jsdom cannot check: where words and the popup are on screen, paging, vertical and right-to-left text, word-by-word stepping, the backup file, and the offline reload. It needs no npm packages and no network (Wiktionary is answered from canned files), takes about 30 seconds, and is not part of `npm test`. See `e2e/README.md`.
 
 The build writes `dist/sw.js`, the service worker, from `src/service-worker.js` (see `offline-plugin.ts`). It lists every JavaScript and CSS file the build emits, so a part of the app that loads on demand is kept for offline use without further steps. The settings, help, vocabulary and contents panels and the analyser question are such parts, and `src/app/lazy.tsx` loads them.
 
