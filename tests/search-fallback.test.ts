@@ -6,7 +6,7 @@ import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary
 import { putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
