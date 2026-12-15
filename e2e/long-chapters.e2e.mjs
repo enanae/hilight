@@ -24,7 +24,13 @@ async function reopenedInSafarisWay(ctx) {
   // Where the word in the middle of the screen is, while the rest of the chapter is laid out below it (late-layout.ts).
   page.wordBeforeTheRest = await page.evaluate(() => {
     const box = window.__e2e.scroller().getBoundingClientRect();
-    const word = window.__e2e.root().elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('.hl-word');
+    // The word on the screen's middle line nearest its centre: the very centre may fall between two words or lines.
+    const middle = box.top + box.height / 2;
+    const centre = box.left + box.width / 2;
+    const word = [...window.__e2e.root().querySelectorAll('.hl-word')]
+      .map((w) => ({ w, r: w.getBoundingClientRect() }))
+      .filter(({ r }) => r.height > 0 && Math.abs(r.top + r.height / 2 - middle) < r.height)
+      .sort((a, b) => Math.abs(a.r.top + a.r.height / 2 - middle) - Math.abs(b.r.top + b.r.height / 2 - middle) || Math.abs(a.r.left + a.r.width / 2 - centre) - Math.abs(b.r.left + b.r.width / 2 - centre))[0]?.w;
     window.__middleWord = word;
     return word ? word.getBoundingClientRect().top : null;
   });
