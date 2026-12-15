@@ -75,6 +75,21 @@ describe('a new reader', () => {
     expect(learningAsked.value).toBe(true);
   });
 
+  it('sees which languages are in beta in the menu, and one line under the question when such a language is chosen (Must 4.9)', () => {
+    language.value = 'tr';
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByText('Still in beta, so some definitions may be wrong.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Language you are learning: / }));
+    const options = screen.getAllByRole('menuitemradio').map((option) => option.textContent);
+    expect(options).toContain('Turkish Beta');
+    expect(options).toContain('Spanish');
+  });
+
+  it('is not told about beta in a language that passed its check', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByText(/is in beta/)).toBeNull();
+  });
+
   it('is pointed to free books in the chosen language', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));

@@ -126,13 +126,21 @@ export function PageRow({ label, value, onClick }: { label: string; value: Compo
 }
 
 /** A choice made in place: its name on the left, the joined row of its cells on the right, at a fixed height. */
-export function ChoiceRow<T extends string>(props: { label: ComponentChildren; options: readonly { value: T; label: string }[]; value: T; onChange(value: T): void }): JSX.Element {
+export function ChoiceRow<T extends string>(props: {
+  label: ComponentChildren;
+  /** A line under the label that says what an option does; the same whichever is chosen, so the row keeps its height. */
+  hint?: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange(value: T): void;
+}): JSX.Element {
   const id = useId();
-  const { label, options, value, onChange } = props;
+  const { label, hint, options, value, onChange } = props;
   return (
     <div class="settings-row settings-row-choice">
-      <span id={id} class="settings-row-label">
-        {label}
+      <span class={hint ? 'settings-row-label with-hint' : 'settings-row-label'}>
+        <span id={id}>{label}</span>
+        {hint && <span class="settings-row-hint choice-row-hint">{hint}</span>}
       </span>
       <div class="joined-row" role="group" aria-labelledby={id}>
         {options.map((option) => (

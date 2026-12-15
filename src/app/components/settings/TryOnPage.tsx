@@ -6,6 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { BookCard } from './BookCard';
+import { hasTouch } from '../../input-modality';
 import { MarksTab } from './MarksTab';
 import { PageTab } from './PageTab';
 
@@ -15,7 +16,12 @@ export function TryOnPage({ tab }: { tab: 'page' | 'marks' }): JSX.Element {
       <div class="try-pinned">
         <BookCard />
       </div>
-      <div class="try-panel">{tab === 'page' ? <PageTab /> : <MarksTab />}</div>
+      <div class="try-panel">
+        {/* The card's words are the book's own: a level set on them is real (promise F-018), so it says so. It scrolls
+            away with the settings, so the pinned card keeps its height. */}
+        <p class="try-hint try-on-note">{`${hasTouch() ? 'Tap' : 'Click'} a word to try it. Levels you set here are saved in your book.`}</p>
+        {tab === 'page' ? <PageTab /> : <MarksTab />}
+      </div>
     </div>
   );
 }

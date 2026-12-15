@@ -89,6 +89,8 @@ async function readVocabulary(page) {
   await page.click(row.x, row.y);
   // Its chapter bars show where the panel is wide (a laptop); a phone's word page has none.
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry .vt-word-head'), { message: "the word's page", timeout: 15_000 });
+  // A word's page opens on Define (PR 722, 10 Dec); its chapters and sentences are on Context.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
   await settle(page, 600);
   const word = await page.evaluate(() => {
     const panel = document.querySelector('#vocab-panel');
