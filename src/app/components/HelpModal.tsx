@@ -219,6 +219,11 @@ function Credits(): JSX.Element {
         <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0 KR</a>
       </li>
       <li>
+        Definitions of about 5,400 more Korean words that neither Wiktionary nor the Korean Learners' Dictionary has (such as "천운" and "부지하다"): from{' '}
+        <a href="https://github.com/garfieldnate/kengdic" target="_blank" rel="noopener noreferrer">Kengdic</a>, the open Korean-English dictionary by Joe Speigle and its
+        contributors, under the <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer">Mozilla Public License 2.0</a>
+      </li>
+      <li>
         Word histories (on a word's page in Vocabulary): the Etymology section of the word's page on{' '}
         <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows its first sentence or draws it; "Read more on Wiktionary" opens the

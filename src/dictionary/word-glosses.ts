@@ -2,7 +2,8 @@
  * The app's own English definitions of common words English Wiktionary has no entry for: for Norwegian, about 3,000
  * of the 50,000 most used spellings (nødt, dit, tvert, samvittighet, km), written from Bokmålsordboka's explanations
  * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
- * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"). A word Wiktionary does not have, in any form, is found here by itself
+ * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"),
+ * and, from Kengdic, words neither has (천운, 부지하다; Ane, 15 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
  * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
@@ -12,10 +13,12 @@ import { primary } from '../forms/table';
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
   // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
-  // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs.
+  // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs;
+  // then about 5,400 words neither has, from Kengdic (천운 "destiny, fortune", 부지하다 "to endure"; Ane, 15 Dec 2026),
+  // from tools/build-korean-kengdic-glosses.mjs.
   ko: async () => {
-    const [own, learners] = await Promise.all([import('./glosses/glosses-ko.txt?raw'), import('./glosses/glosses-ko-learners.txt?raw')]);
-    return `${own.default}\n${learners.default}`;
+    const files = await Promise.all([import('./glosses/glosses-ko.txt?raw'), import('./glosses/glosses-ko-learners.txt?raw'), import('./glosses/glosses-ko-kengdic.txt?raw')]);
+    return files.map((file) => file.default).join('\n');
   },
 };
 
