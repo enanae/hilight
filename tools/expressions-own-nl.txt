@@ -1,0 +1,5 @@
+# Dutch: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). Checked against Wiktionary's
+# entries for each word (CC BY-SA): vlak bij is "right near", not vlak "flat" + bij.
+vlak bij	right near, close to
+vlak achter	right behind
+vlak voor	right before, just in front of

@@ -17,6 +17,7 @@ import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';
+import { nuktaSpelling } from './hindi-nukta';
 import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
@@ -652,6 +653,11 @@ async function findAsAlone(
   for (const form of firstForms) {
     result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
     if (!notFound(result)) break;
+  }
+  if (notFound(result) && !exact && language.split('-')[0] === 'hi') {
+    // Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts).
+    const spelled = await nuktaSpelling(word);
+    if (spelled) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
   const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
