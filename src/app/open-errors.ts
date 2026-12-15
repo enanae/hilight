@@ -10,7 +10,7 @@ export const BROKEN_INSIDE = 'This epub is missing parts it needs, so HiLight ca
 /** An epub packed in a way HiLight cannot unpack. */
 export const PACKED_ODDLY = 'This epub is packed in a way HiLight cannot read. Try another copy of the book.';
 /** Anything else. */
-export const COULD_NOT_OPEN = 'Could not open this book. Check that the .epub file is not damaged.';
+export const COULD_NOT_OPEN = 'Could not open this book. Download it again, or try another copy of it.';
 
 /** Every message this file can give, so that a later file chosen can take them away. */
 export const OPEN_ERRORS: readonly string[] = [NOT_AN_EPUB, BROKEN_INSIDE, PACKED_ODDLY, COULD_NOT_OPEN];

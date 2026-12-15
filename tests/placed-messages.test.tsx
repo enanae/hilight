@@ -43,11 +43,11 @@ describe('a message in the place it is about (round A, MA4)', () => {
   });
 
   it('stays through a press that began before it could be read, and goes with the next one', () => {
-    showNotice('There is room again: all your changes are saved.');
+    showNotice('All your changes are saved now.');
     const came = toasts.value[0]?.at ?? 0;
     // The finger was already on its way when the message came (the word panel's own lookup found room).
     stepTaken(came + READ_BEFORE_STEP_MS - 1);
-    expect(toasts.value.map((toast) => toast.message)).toEqual(['There is room again: all your changes are saved.']);
+    expect(toasts.value.map((toast) => toast.message)).toEqual(['All your changes are saved now.']);
     stepTaken(came + READ_BEFORE_STEP_MS + 1);
     expect(toasts.value).toEqual([]);
   });

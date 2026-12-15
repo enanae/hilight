@@ -261,7 +261,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     await emptyLocalStorage(page);
     await setQuota(page, ctx.origin, null);
     marked.push(...(await markWords(page, 1, { close: false })));
-    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /There is room again/.test(m.textContent)), {
+    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /All your changes are saved now/.test(m.textContent)), {
       message: 'the reader is told everything is saved again',
     });
     const after = await storedNow(page);
