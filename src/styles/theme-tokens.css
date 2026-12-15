@@ -153,6 +153,11 @@
   --unknown-line-width: 1.5px;
   /* The line along the bottom of a tint: none unless the marks are strong (below). */
   --mark-edge-width: 0px;
+  /* A highlight's round ends (Ane's pick, 15 Dec: like a marker's stroke, not a box). In running text each end is a
+     half-ellipse --mark-cap wide (book-words.css); a highlight over a whole box takes --mark-ends as its border-radius,
+     the same half-ellipse. In em, so the ends grow with the text. */
+  --mark-cap: 0.2em;
+  --mark-ends: 0.2em / 50%;
 }
 @media (pointer: coarse), (max-width: 600px) {
   :root {

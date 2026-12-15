@@ -719,7 +719,7 @@
   max-width: 100%;
   margin: 3px 2px 0;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--mark-ends);
   /* The whole chip wears the word's highlight (data-level gives its tint), as a marked word in the book. */
   background-image: var(--mark-tint-image, none);
   font: 400 var(--text-base) / 1.4 var(--book-lang-family, var(--font-book));
