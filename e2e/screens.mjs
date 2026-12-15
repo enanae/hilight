@@ -724,6 +724,8 @@ const SCENES = [
       await page.evaluate(() => {
         localStorage.setItem('hilight-tips', JSON.stringify({ off: true, done: [], endsShown: 0 }));
         localStorage.removeItem('hilight-told-quieter-screen');
+        // Both rows, the bottom bar's too, as a reader from before saw them, so the fit check sees every picture.
+        localStorage.removeItem('hilight-told-known-hidden');
       });
       await page.reload();
       await page.waitForBook();

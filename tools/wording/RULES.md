@@ -30,6 +30,13 @@ setting, empty state, aria label and site page against them.
 5. **Settled names stay settled.** The renames already approved are listed
    below. Do not undo or re-argue them; catch text that still uses the old
    word.
+6. **A message about a problem says what happened, what HiLight does about it
+   and when, and what the reader can do (Ane, 15 Dec).** No vague promises:
+   "HiLight will try again" leaves the reader asking what, and when. Say it:
+   "It tries again every 20 seconds." No "something went wrong" or "could not
+   …" without a next step the reader can take. `compare.mjs` flags these
+   anywhere in the text, old or new, so a vague line already in the app is
+   caught too (this one had been there since 9 Dec and was read as fine).
 
 ## Settled words (approved 6 and 7 Dec 2026)
 
