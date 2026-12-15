@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bestSplit, parseWordCounts, wordCountsOf } from '../src/text/best-split';
-import { setThaiWords } from '../src/text/thai-words';
+import { parseThaiGrammarWords, setThaiWords } from '../src/text/thai-words';
 import { tokenize } from '../src/text/tokenizer';
 import { loadVietnameseWords } from '../src/text/vietnamese-words';
 
@@ -38,7 +38,8 @@ describe('the best split of a run of pieces', () => {
 });
 
 describe('Thai: golden splits', () => {
-  beforeAll(() => setThaiWords(parseWordCounts(strFromU8(gunzipSync(THAI_LIST)))));
+  // With the grammar words the app loads with the list (thai-words.ts): ทุก, มาก and ไป keep uncounted listed words apart.
+  beforeAll(() => setThaiWords(parseWordCounts(strFromU8(gunzipSync(THAI_LIST))), parseThaiGrammarWords(readFileSync(new URL('../src/dictionary/grammar-senses/th.txt', import.meta.url), 'utf8') as string)));
   afterAll(() => setThaiWords(null));
 
   it.each([
@@ -79,5 +80,27 @@ describe('Vietnamese: golden splits', () => {
     ['Cô ấy làm việc ở bệnh viện.', 'Cô|ấy|làm việc|ở|bệnh viện'],
   ])('%s', (text, words) => {
     expect(split(text, 'vi')).toBe(words);
+  });
+});
+
+describe('listed words the corpus never counted', () => {
+  // ความ and รัก are common; ความรัก (love) is listed but never counted, as the Thai corpus writes ความ apart.
+  const list = parseWordCounts('#total\t1000\nความ\t200\nรัก\t50\nความรัก\nแม่\t30\nซื้อ\t20\nแม่ซื้อ\t1\n');
+  const pieces = ['ความ', 'รัก'];
+  const key = (start: number, end: number) => pieces.slice(start, end).join('');
+
+  it('lose to their common pieces without listedJoins', () => {
+    expect(bestSplit(2, 2, key, list)).toEqual([1, 1]);
+  });
+
+  it('join with listedJoins, or where its test says so', () => {
+    expect(bestSplit(2, 2, key, { ...list, listedJoins: true })).toEqual([2]);
+    expect(bestSplit(2, 2, key, { ...list, listedJoins: (parts) => parts[0] === 'ความ' })).toEqual([2]);
+    expect(bestSplit(2, 2, key, { ...list, listedJoins: () => false })).toEqual([1, 1]);
+  });
+
+  it('leave a counted rare word to its count (แม่ซื้อ stays two words)', () => {
+    const other = ['แม่', 'ซื้อ'];
+    expect(bestSplit(2, 2, (start, end) => other.slice(start, end).join(''), { ...list, listedJoins: true })).toEqual([1, 1]);
   });
 });

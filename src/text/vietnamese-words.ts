@@ -43,7 +43,13 @@ export function hasVietnameseWords(): boolean {
 
 /** The list's text: one word per line, with its count in the corpus after a tab when known (best-split.ts). */
 export function parseVietnameseWords(text: string): WordCounts {
-  return parseWordCounts(text);
+  // The treebank counted only some of the listed words (ba hoa has no count): the rest still join (best-split.ts),
+  // except after a title, which stays a word of its own ("Cô ấy": she, as in "Cô Lan").
+  return { ...parseWordCounts(text), listedJoins: joinsAfterNoTitle };
+}
+
+function joinsAfterNoTitle(pieces: readonly string[]): boolean {
+  return !TITLES.has(pieces[0]!.toLowerCase());
 }
 
 /**

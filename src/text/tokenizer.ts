@@ -5,6 +5,7 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
+import { withListedHyphens } from './hyphenated-words';
 import { wordKeyOf } from './word-key';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
@@ -216,12 +217,13 @@ function splitWords(text: string, locale: string): Token[] {
     }
     if (tail) tokens.push({ text: tail, isWord: false });
   }
-  if (language === 'fr') return withoutEuphonicT(tokens);
+  if (language === 'fr') return withListedHyphens(withoutEuphonicT(tokens), language);
   if (language === 'ja') return withoutPrintedReadings(tokens);
   if (language === 'vi') return joinVietnameseWords(tokens);
   if (language === 'th') return withThaiCompounds(tokens);
   if (HYPHEN_JOINS.has(language)) return withHyphenatedWords(tokens);
-  return PROCLITICS[language] ? withProclitics(tokens, PROCLITICS[language]) : tokens;
+  const listed = withListedHyphens(tokens, language);
+  return PROCLITICS[language] ? withProclitics(listed, PROCLITICS[language]) : listed;
 }
 
 /**

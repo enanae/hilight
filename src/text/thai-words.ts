@@ -22,11 +22,31 @@ const MAX_PIECES = 6;
 const THAI = /\p{Script=Thai}/u;
 
 let thaiWords: WordCounts | null = null;
+
+/**
+ * The Thai grammar words, from HiLight's own list of their definitions (dictionary/grammar-senses/th.txt): a listed
+ * word the corpus never counted joins only when none of its pieces is one (ที่จะ, มาจาก and ได้ดี are two words each),
+ * or when it starts with ความ or การ, which make a noun of the word after them (ความรัก love, การพนัน gambling). The
+ * Thai National Corpus writes those apart, so it counts none of the nouns they make.
+ */
+const NOUN_MAKERS = new Set(['ความ', 'การ']);
+let grammarWords: ReadonlySet<string> = new Set();
+
+/** Which uncounted listed words join (best-split.ts listedJoins). */
+function joins(pieces: readonly string[]): boolean {
+  return NOUN_MAKERS.has(pieces[0]!) || !pieces.some((piece) => grammarWords.has(piece));
+}
+
+/** The words of HiLight's Thai grammar list, one per line before a tab; `#` starts a comment. */
+export function parseThaiGrammarWords(text: string): ReadonlySet<string> {
+  return new Set(text.split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t')[0]!.trim()));
+}
 let loading: Promise<boolean> | null = null;
 
 /** Use this word list for Thai from now on (words alone, or with counts); null goes back to the browser's splitting. */
-export function setThaiWords(words: Iterable<string> | WordCounts | null): void {
-  thaiWords = !words ? null : 'counts' in words ? words : wordCountsOf(words);
+export function setThaiWords(words: Iterable<string> | WordCounts | null, grammar?: ReadonlySet<string>): void {
+  if (grammar) grammarWords = grammar;
+  thaiWords = !words ? null : { ...('counts' in words ? words : wordCountsOf(words)), listedJoins: joins };
   if (!thaiWords) loading = null;
 }
 
@@ -50,8 +70,8 @@ export function loadThaiWords(fetchFile: (url: string) => Promise<Response> = (u
   loading ??= fetchFile(`${base()}th.txt.gz`)
     .then(async (response) => {
       if (!response.ok) return false;
-      const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
-      setThaiWords(parseWordCounts(text));
+      const [text, grammar] = await Promise.all([gunzipText(new Uint8Array(await response.arrayBuffer())), import('../dictionary/grammar-senses/th.txt?raw').then((file) => parseThaiGrammarWords(file.default))]);
+      setThaiWords(parseWordCounts(text), grammar);
       return true;
     })
     .catch(() => false)
