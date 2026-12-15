@@ -16,6 +16,8 @@
   --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
+  /* The handle's height; a page with no handle keeps its room above the title. */
+  --frame-handle-h: 18px;
 }
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
@@ -34,7 +36,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 18px;
+  height: var(--frame-handle-h);
   touch-action: none;
   cursor: grab;
 }
@@ -531,8 +533,8 @@
   /* The title keeps the room the handle had above it, so nothing on the page moved and the title does not crowd the
      top of the screen. */
   .modal.frame-modal.frame-page:not(.frame-low) > .frame-head {
-    min-height: calc(52px + 18px);
-    padding-top: 18px;
+    min-height: calc(52px + var(--frame-handle-h));
+    padding-top: var(--frame-handle-h);
   }
   .frame-page:not(.vocab-panel) > .frame-head {
     min-height: 52px;
