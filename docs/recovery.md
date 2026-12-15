@@ -15,6 +15,10 @@ A reader's words, phrases, notes, practice records, books and settings live in I
 
 `e2e/storage.e2e.mjs` (`anUpdateKeepsWordsPlaceAndSettings`) checks this whole path: words, reading place and a setting survive it.
 
+## What a reader sees when a version cannot start
+
+If the app's script fails before it draws its first screen (a file that did not load, an error while starting), or nothing is drawn within 25 seconds, the safe start screen in `index.html` takes the page: it says the words are still saved on the device and offers Try again, Save my words to a file and Report a problem. It uses none of the app's own code. The file it saves is a backup file (`backup: 1`, with the words, phrases and notes as stored and every stored value under `storage`) that Backups opens like any other. `tests/safe-start.test.ts` and `e2e/safe-start.e2e.mjs` keep it working.
+
 ## Case 1: the new version has a bug, but the page still starts
 
 Publish a fixed version. The quickest fix is to revert the bad merge on `main`:

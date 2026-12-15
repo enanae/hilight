@@ -30,7 +30,8 @@ describe('the Content Security Policy', () => {
   it('allows each inline script of index.html by the hash of its exact text', async () => {
     const html = new TextDecoder().decode(readFileSync('index.html'));
     const scripts = inlineScripts(html);
-    expect(scripts.length).toBe(2);
+    // The colour scheme before the first paint, the last book's title in the frame, and the safe start screen.
+    expect(scripts.length).toBe(3);
     expect(scripts.every((script) => script.includes('localStorage'))).toBe(true);
     // The hash of "alert(1)", as browsers compute it.
     expect(await scriptHash('alert(1)')).toBe('sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI=');

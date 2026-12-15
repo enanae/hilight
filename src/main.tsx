@@ -84,6 +84,8 @@ async function start(): Promise<void> {
   const returning = expectLastBook();
   const reading = returning ? loadReadingPart() : null;
   render(<App />, root);
+  // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
+  window.__hilightStarted?.();
   refreshShelf();
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
