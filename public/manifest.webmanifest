@@ -1,7 +1,7 @@
 {
   "name": "HiLight",
   "short_name": "HiLight",
-  "description": "Open an epub book, track words you are learning, and build your vocabulary in every language you read.",
+  "description": "Open a book (epub, PDF, Kindle, text or subtitles), track words you are learning, and build your vocabulary in every language you read.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -5,6 +5,8 @@ import { hyphenatedWords, joinLines } from '../src/import/join-lines';
 import { kindleLocked } from '../src/import/kindle';
 import { hasText, pdfChapters, readableText, type PdfItem, type PdfPage } from '../src/import/pdf-layout';
 import { chaptersOf, decodeText, paragraphsOf, subtitlesBook, textBook } from '../src/import/plain-text';
+import { textEncoding } from '../src/import/text-encoding';
+import { withoutGutenbergNotice } from '../src/import/gutenberg';
 import { openEpub } from '../src/epub/epub';
 
 const encode = (text: string) => new TextEncoder().encode(text);
@@ -102,12 +104,89 @@ describe('text files and subtitles', () => {
     expect(decodeText(new Uint8Array([0x61, 0xf1, 0x6f]))).toBe('año');
   });
 
+  it("reads a file in its language's older encoding (Shift_JIS, GBK, Big5, EUC-KR, Windows-1251, KOI8-R...)", () => {
+    const sentence: Record<string, string> = {
+      ru: 'Он долго смотрел в окно, а потом сказал, что завтра поедет к сестре в деревню.',
+      ja: '吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。',
+      zh: '他每天早上去学校，下午回家帮妈妈做饭，晚上看书到很晚。',
+      'zh-Hant': '他每天早上去學校，下午回家幫媽媽做飯，晚上看書到很晚。',
+      ko: '그는 아침마다 학교에 가고, 오후에는 집에 와서 어머니를 도와 밥을 했다.',
+      ar: 'ذهب الولد إلى المدرسة في الصباح، ثم عاد إلى البيت ليساعد أمه في المطبخ.',
+      th: 'เด็กชายไปโรงเรียนทุกเช้าและกลับบ้านตอนบ่ายเพื่อช่วยแม่ทำอาหาร',
+      tr: 'Çocuk her sabah okula gidiyor, öğleden sonra eve dönüp annesine yardım ediyordu.',
+      pl: 'Chłopiec codziennie rano chodził do szkoły, a po południu pomagał matce w kuchni.',
+      vi: 'Mỗi sáng cậu bé đi học, buổi chiều về nhà giúp mẹ nấu cơm.',
+    };
+    // Each sentence as the older encoding writes it, in hexadecimal.
+    const files: [string, string, string][] = [
+      ['ru', 'windows-1251', 'ceed20e4eeebe3ee20f1eceef2f0e5eb20e220eeeaedee2c20e020efeef2eeec20f1eae0e7e0eb2c20f7f2ee20e7e0e2f2f0e020efeee5e4e5f220ea20f1e5f1f2f0e520e220e4e5f0e5e2edfe2e'],
+      ['ru', 'koi8-r', 'efce20c4cfccc7cf20d3cdcfd4d2c5cc20d720cfcbcecf2c20c120d0cfd4cfcd20d3cbc1dac1cc2c20ded4cf20dac1d7d4d2c120d0cfc5c4c5d420cb20d3c5d3d4d2c520d720c4c5d2c5d7cec02e'],
+      ['ja', 'shift_jis', '8ce1947982cd944c82c582a082e9814296bc914f82cd82dc82be96b382a2814282c782b182c590b682ea82bd82a982c682f182c68ca9939682aa82c282a982ca8142'],
+      ['ja', 'euc-jp', 'b8e3c7daa4cfc7ada4c7a4a2a4eba1a3ccbec1b0a4cfa4dea4c0ccb5a4a4a1a3a4c9a4b3a4c7c0b8a4eca4bfa4aba4c8a4f3a4c8b8abc5f6a4aca4c4a4aba4cca1a3'],
+      ['zh', 'gbk', 'cbfbc3bfccecd4e7c9cfc8a5d1a7d0a3a3accfc2cee7bbd8bcd2b0efc2e8c2e8d7f6b7b9a3accdedc9cfbfb4cae9b5bdbadccdeda1a3'],
+      ['zh-Hant', 'big5', 'a54ca843a4d1a6ada457a568bec7aed5a141a455a4c8a65eae61c0b0b6fdb6fdb0b5b6baa141b1dfa457acddaed1a8ecabdcb1dfa143'],
+      ['ko', 'euc-kr', 'b1d7b4c220bec6c4a7b8b6b4d920c7d0b1b3bfa120b0a1b0ed2c20bfc0c8c4bfa1b4c220c1fdbfa120bfcdbcad20beeeb8d3b4cfb8a620b5b5bfcd20b9e4c0bb20c7dfb4d92e'],
+      ['ar', 'windows-1256', 'd0e5c820c7e1e6e1cf20c5e1ec20c7e1e3cfd1d3c920dded20c7e1d5c8c7cda120cbe320dac7cf20c5e1ec20c7e1c8edca20e1edd3c7dacf20c3e3e520dded20c7e1e3d8c8ce2e'],
+      ['th', 'windows-874', 'e0b4e7a1aad2c2e4bbe2c3a7e0c3d5c2b9b7d8a1e0aae9d2e1c5d0a1c5d1babae9d2b9b5cdb9bae8d2c2e0bed7e8cdaae8c7c2e1c1e8b7d3cdd2cbd2c3'],
+      ['tr', 'windows-1254', 'c76f63756b20686572207361626168206f6b756c612067696469796f722c20f6f06c6564656e20736f6e7261206576652064f66efc7020616e6e6573696e652079617264fd6d20656469796f7264752e'],
+      ['pl', 'windows-1250', '4368b36f7069656320636f647a69656e6e69652072616e6f2063686f647a69b320646f20737a6b6fb3792c206120706f20706fb375646e697520706f6d616761b3206d617463652077206b7563686e692e'],
+      ['vi', 'windows-1258', '4df4de692073e16e672063e2f2752062e920f06920686ff2632c206275f4d26920636869eacc752076eacc206e68e0206769fa70206d65f2206ee2ec752063f56d2e'],
+    ];
+    const bytes = (hex: string) => new Uint8Array(hex.match(/../gu)!.map((pair) => parseInt(pair, 16)));
+    for (const [language, encoding, hex] of files) {
+      expect(textEncoding(bytes(hex)), language).toBe(encoding);
+      expect(decodeText(bytes(hex)), encoding).toBe(sentence[language]);
+    }
+    // UTF-16 without its starting mark, as some Windows tools save it.
+    const wide = new Uint8Array(new Uint16Array([...sentence.ru!].map((c) => c.charCodeAt(0))).buffer);
+    expect(decodeText(wide)).toBe(sentence.ru);
+  });
+
+  it("reads an Aozora Bunko book: readings as furigana, headings as chapters, without the notation header and footer", async () => {
+    const aozora = [
+      '走れメロス', '太宰治', '', '-------------------------------------------------------', '【テキスト中に現れる記号について】', '', '《》：ルビ', '（例）邪智暴虐《じゃちぼうぎゃく》', '-------------------------------------------------------', '',
+      '一［＃「一」は中見出し］', '', '　メロスは激怒した。必ず、かの邪智暴虐《じゃちぼうぎゃく》の王を除かなければならぬと決意した。［＃改ページ］', '　疲労｜困憊《こんぱい》の体で走った。', '　店で｜古い友人《ともだち》に会った。',
+      '', '二［＃「二」は中見出し］', '', '　村に着いた。', '', '底本：「太宰治全集3」ちくま文庫、筑摩書房', '　　　1988（昭和63）年10月25日初版発行',
+    ].join('\r\n');
+    const book = textBook(encode(aozora), '1567_ruby_4948.txt');
+    expect(book.title).toBe('走れメロス');
+    expect(book.author).toBe('太宰治');
+    expect(book.chapters.map((c) => c.title)).toEqual(['一', '二']);
+    expect(book.chapters[0]!.paragraphs).toEqual(['メロスは激怒した。必ず、かの｜邪智暴虐《じゃちぼうぎゃく》の王を除かなければならぬと決意した。', '疲労｜困憊《こんぱい》の体で走った。', '店で｜古い友人《ともだち》に会った。']);
+    expect(book.chapters[1]!.paragraphs).toEqual(['村に着いた。']);
+    const epub = await openEpub(epubFile(book, 'melos.txt'));
+    expect(await epub.textBlocks(0)).toContain('メロスは激怒した。必ず、かの邪智暴虐の王を除かなければならぬと決意した。');
+  });
+
   it('joins a wrapped paragraph and finds chapters by their headings', () => {
     const text = 'CHAPTER I\n\nIt was a bright cold day in April, and the\nclocks were striking thirteen.\n\nChapter II\n\nOutside, even through the shut window-pane,\nthe world looked cold.\n';
     const paragraphs = paragraphsOf(text);
     expect(paragraphs).toContain('It was a bright cold day in April, and the clocks were striking thirteen.');
     expect(chaptersOf(paragraphs, 'Book').map((c) => c.title)).toEqual(['CHAPTER I', 'Chapter II']);
     expect(textBook(encode('Una sola línea.'), 'nota.txt').chapters).toEqual([{ title: 'nota', paragraphs: ['Una sola línea.'] }]);
+  });
+
+  it("takes a title page above the first chapter as the book's title, not as text", () => {
+    const text = 'La casa del río\nMarta Ruiz\n\nCapítulo uno\n\nMarta vivía junto al río.\n\nCapítulo dos\n\nLlegó una carta.\n';
+    const book = textBook(encode(text), 'casa.txt');
+    expect(book.title).toBe('La casa del río');
+    expect(book.chapters.map((c) => c.title)).toEqual(['Capítulo uno', 'Capítulo dos']);
+    // A sentence above the first chapter is text to read.
+    const preface = textBook(encode('Este libro es para Pablo.\n\nCapítulo uno\n\nUno.\n\nCapítulo dos\n\nDos.\n'), 'casa.txt');
+    expect(preface.title).toBe('casa');
+    expect(preface.chapters[0]).toEqual({ title: 'casa', paragraphs: ['Este libro es para Pablo.'] });
+  });
+
+  it('reads a web novel saved as text: its author, and a paragraph on each line with no empty line between', () => {
+    const text = ['书名', '作者：某人', '', '第1章 开始', '　　第一段话。', '　　他说：“第二段话。”', '', '第2章 继续', '第三段话！', '第四段话……', ''].join('\r\n');
+    const book = textBook(encode(text), 'novel.txt');
+    expect(book).toMatchObject({ title: '书名', author: '某人' });
+    expect(book.chapters).toEqual([
+      { title: '第1章 开始', paragraphs: ['第一段话。', '他说：“第二段话。”'] },
+      { title: '第2章 继续', paragraphs: ['第三段话！', '第四段话……'] },
+    ]);
+    // A text wrapped at a fixed width, every line indented by the same margin, is still joined back.
+    expect(paragraphsOf('  It was a bright cold day in April, and the\n  clocks were striking thirteen.\n\n  Next.\n')).toEqual(['It was a bright cold day in April, and the clocks were striking thirteen.', 'Next.']);
   });
 
   it('keeps what is said in subtitles, without numbers, times or styling, in ten-minute chapters', () => {
@@ -128,6 +207,32 @@ describe('the epub made', () => {
     expect(book.sectionCount).toBe(2);
     expect(await book.textBlocks(0)).toEqual(['Uno', 'Hola & adiós <3']);
     expect(epubFile(draft, 'mi libro.pdf').name).toBe('mi libro.epub');
+  });
+});
+
+describe('subtitles as people share them', () => {
+  it('reads WebVTT with its header, notes, styles, placements and entities, and SRT times without thousandths', () => {
+    const vtt = 'WEBVTT - Película\n\nSTYLE\n::cue { color: yellow }\n\nNOTE Una nota\nen dos líneas\n\nintro\n00:00:01.000 --> 00:00:04.000 align:start position:10%\n<v Roger>Hola, ¿qué tal?</v>\n\n00:00:04.500 --> 00:00:06.000 line:0\n<c.yellow>Bien,</c> <b>gracias</b>. &amp; tú &lt;3?\n';
+    expect(subtitlesBook(encode(vtt), 'peli.vtt').chapters[0]!.paragraphs).toEqual(['Hola, ¿qué tal? Bien, gracias. & tú <3?']);
+    const srt = '1\n00:00:01 --> 00:00:03\n♪ Canta ♪\n\n2\n00:00:00,000 --> 00:00:00,000\nUna nota escondida\n';
+    expect(subtitlesBook(encode(srt), 'peli.srt').chapters[0]!.paragraphs).toEqual(['Canta']);
+  });
+});
+
+describe("Project Gutenberg's notice", () => {
+  it('is cut from a book made from another kind of file, the text around its lines kept', () => {
+    const book = withoutGutenbergNotice({
+      title: 'Libro',
+      author: '',
+      chapters: [
+        { title: 'Libro', paragraphs: ['The Project Gutenberg EBook of Libro. This eBook is for the use of anyone. *** START OF THIS PROJECT GUTENBERG EBOOK LIBRO *** Capítulo uno', 'Produced by a volunteer.', 'Había una vez.'] },
+        { title: 'Dos', paragraphs: ['Y colorín colorado.', "End of Project Gutenberg's Libro", 'Full licence text.'] },
+      ],
+    });
+    expect(book.chapters).toEqual([
+      { title: 'Libro', paragraphs: ['Capítulo uno', 'Había una vez.'] },
+      { title: 'Dos', paragraphs: ['Y colorín colorado.'] },
+    ]);
   });
 });
 

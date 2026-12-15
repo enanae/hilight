@@ -1,0 +1,18 @@
+WEBVTT
+Kind: captions
+Language: es
+
+NOTE hecho a mano para las pruebas
+
+STYLE
+::cue { color: yellow }
+
+00:01.000 --> 00:03.500 align:start position:10%
+<v Marta>¿Dónde está Pablo?</v>
+
+uno
+00:04.000 --> 00:06.000
+<c.amarillo>Está en el mercado</c> con <b>la fruta</b>.
+
+00:06.000 --> 00:08.000
+La tía &lt;Rosa&gt; escribe desde Madrid.

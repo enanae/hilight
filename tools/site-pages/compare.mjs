@@ -16,16 +16,16 @@ export function comparePage({ icon, contactFoot }) {
 
   return {
     title: 'HiLight vs LingQ, Readlang and Vocab Tracker: a free LingQ alternative',
-    description: 'A free LingQ alternative for EPUB books. How HiLight compares with LingQ, Readlang and Vocab Tracker on price, account, flashcards and languages.',
+    description: 'A free LingQ alternative for your own books. How HiLight compares with LingQ, Readlang and Vocab Tracker on price, account, flashcards and languages.',
     body: `
-<h1>A free LingQ alternative for EPUB books</h1>
-<p class="lead">Learn through comprehensible input with your own EPUB books. Inspired by LingQ and the free Vocab Tracker extension, with no account needed.</p>
+<h1>A free LingQ alternative for your own books</h1>
+<p class="lead">Learn through comprehensible input with your own books: EPUB, PDF, Kindle, text files or subtitles. Inspired by LingQ and the free Vocab Tracker extension, with no account needed.</p>
 <div class="line">
   ${node('Language learning app · since 2007', `<a href="${LINGQ}">LingQ</a>`, 'Import texts and track every word until you know it.')}
   ${arrow}
   ${node('Free browser extension', `<a href="${VOCAB_TRACKER}">Vocab Tracker</a>`, 'A free Chrome extension that does the same on any website.')}
   ${arrow}
-  ${node('Free web app · this site', 'HiLight', 'Does the same for EPUB books, with definitions and flashcards.', true)}
+  ${node('Free web app · this site', 'HiLight', 'Does the same for your own books, with definitions and flashcards.', true)}
 </div>
 
 <h2>HiLight vs LingQ, Readlang and Vocab Tracker</h2>
@@ -34,6 +34,8 @@ export function comparePage({ icon, contactFoot }) {
   ${row('check', 'Price', [say('Free'), say('Free plan with limits; paid plans'), say('Free plan: 10 translations a day; paid plans'), say('Free')])}
   ${row('name', 'Account required', [say('No'), say('Yes'), say('Yes'), say('Yes')])}
   ${row('open-book', 'Import EPUB books', [yes, yes, yes, no])}
+  ${row('open-book', 'Import PDF and Kindle books', [yes, yes, no, no])}
+  ${row('open-book', 'Import text and subtitle files', [yes, yes, say('Text files only'), no])}
   ${row('tab-context', 'Known words highlighted', [yes, yes, no, yes])}
   ${row('tab-definitions', 'Dictionary lookup', [yes, yes, yes, yes])}
   ${row('search', 'Browser extension', [no, yes, yes, yes])}
@@ -45,7 +47,7 @@ export function comparePage({ icon, contactFoot }) {
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>
 
 <div class="pick">
-  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read EPUB books</li><li>want it free, with no account and no limits</li><li>read on one device only</li></ul><p><a href="../features/">See all of HiLight’s features</a></p></div>
+  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read your own books (EPUB, PDF, Kindle, text files or subtitles)</li><li>want it free, with no account and no limits</li><li>read on one device only</li></ul><p><a href="../features/">See all of HiLight’s features</a></p></div>
   <div class="card"><h3>${icon('search')}Choose another app if you…</h3><ul><li>read web articles or watch videos</li><li>need sync across devices</li><li>want full texts read aloud</li></ul></div>
 </div>
 ${contactFoot('Switching from one of these and missing a feature? Send a feature request.', false)}

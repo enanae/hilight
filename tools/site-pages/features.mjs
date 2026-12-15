@@ -10,7 +10,7 @@ export function featuresPage({ icon, feature, contactFoot }) {
   const levelSample = (bg) => `<span style="background:${bg};border-radius:3px;padding:0 2px">Aa</span>`;
 
   const cards = [
-    { ic: 'open-book', title: 'Import EPUB books', line: 'Open your own EPUB books, or start with a free public-domain book.', vis: '<div class="cover">Platero y yo</div><div class="cover b">Le Petit Prince</div>' },
+    { ic: 'open-book', title: 'Open your own books', line: 'Open your own EPUB, PDF or Kindle books, text files or subtitles, or start with a free book in your language.', vis: '<div class="cover">Cuentos</div><div class="cover b">Histoires</div>' },
     { ic: 'tab-context', title: 'Known words highlighted', line: 'New words are underlined and words you are learning are highlighted, so you see at a glance what you know.', vis: '<span class="book" style="font-size:20px"><span class="u">perro</span> &nbsp;<span class="l">mesa</span> &nbsp;el</span>' },
     { ic: 'tab-definitions', title: 'Tap a word for the definition', line: 'Tap any word to see its definition from Wiktionary.', vis: '<div class="mini"><b class="book">perro</b>dog</div>' },
     { ic: 'text', title: 'Sentence translation', line: 'Translate the whole sentence. When your browser supports it, the translation happens on your device.', vis: '<div class="mini" style="font-size:13px"><span class="book" style="font-size:15px;color:var(--text)">Mi hermana está durmiendo.</span><br/>My sister is sleeping.</div>' },
@@ -43,13 +43,13 @@ export function featuresPage({ icon, feature, contactFoot }) {
     `<div class="row"><div class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--fill);display:grid;place-items:center">${icon(ic)}</div><div><h3>${title}</h3><p>${line}</p></div><span class="state ${state}">${STATES[state]}</span></div>`;
 
   return {
-    title: 'Features: a free EPUB reader for learning languages | HiLight',
+    title: 'Features: a free e-book reader for learning languages | HiLight',
     description: 'HiLight features: known words highlighted, pop-up dictionary, flashcards with spaced repetition, and a vocabulary list. Free, with no account.',
     body: `
 <section class="hero">
   <div>
     <h1>Features</h1>
-    <p class="lead">A free EPUB reader for learning a language through comprehensible input and extensive reading, like LingQ: known words highlighted, tap a word for the definition, and flashcards with spaced repetition.</p>
+    <p class="lead">A free e-book reader for learning a language through comprehensible input and extensive reading, like LingQ: known words highlighted, tap a word for the definition, and flashcards with spaced repetition.</p>
   </div>
   <div class="sample">
     <p class="book" lang="es">El <span class="u">perro</span> duerme bajo la <span class="l">mesa</span> de la <span class="u">cocina</span>.</p>
