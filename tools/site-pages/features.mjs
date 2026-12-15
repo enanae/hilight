@@ -9,7 +9,7 @@ const NATIVE_NAMES = {
 };
 
 /** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
-export function featuresPage({ icon, feature, contactFoot }, languages) {
+export function featuresPage({ icon, feature, contactFoot, starFoot }, languages) {
   const tested = languages.filter((l) => !l.beta);
   const beta = languages.filter((l) => l.beta);
   const chip = (l) => `<span class="chip book" lang="${l.code}">${NATIVE_NAMES[l.code] ?? l.code}${l.beta ? ' <small>Beta</small>' : ''}</span>`;
@@ -46,6 +46,7 @@ export function featuresPage({ icon, feature, contactFoot }, languages) {
     { ic: 'copies', title: 'Sync across devices', line: 'Keep your words in step between your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },
+    { ic: 'settings', title: 'Theme gallery', line: 'Make your own colour themes for HiLight, share them, and use themes other readers have made.', state: 'far' },
   ];
   const STATES = { planned: 'Planned', think: 'Under consideration', far: 'Later' };
   const row = ({ ic, title, line, state }) =>
@@ -77,6 +78,7 @@ export function featuresPage({ icon, feature, contactFoot }, languages) {
 </div>
 
 ${contactFoot('A hobby project of one person. Feature request or bug report?')}
+${starFoot()}
 `,
   };
 }

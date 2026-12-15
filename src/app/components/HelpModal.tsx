@@ -9,6 +9,7 @@ import { pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
+import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { Icon } from './Icon';
 import { RELEASE_NOTES_URL } from '../feedback';
@@ -458,6 +459,11 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
           <ContactButtons />
           {/* Where the buttons go, and what writing there needs (promise E-001). */}
           <p class="help-card-note">Both open GitHub. To write there, you need a free GitHub account.</p>
+        </div>
+      </CardSection>
+      <CardSection title="Do you like HiLight?">
+        <div class="help-card-text help-buttons">
+          <StarButton />
         </div>
       </CardSection>
       <CardSection title="On the website">

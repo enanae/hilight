@@ -8,6 +8,7 @@ import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
+import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
 import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
@@ -591,6 +592,10 @@ function Inspiration() {
       <p class="start-about">
         Reading with HiLight? I would like to hear from you, on GitHub.
         <ContactButtons />
+      </p>
+      <p class="start-about">
+        Do you like HiLight? A star on GitHub helps other people find it.
+        <StarButton />
       </p>
     </section>
   );
