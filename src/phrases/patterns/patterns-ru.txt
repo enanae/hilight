@@ -1,0 +1,19 @@
+# Russian grammar patterns: a word with an infinitive after it (see src/phrases/grammar-patterns.ts). The list follows
+# English Wiktionary's entries (стать, собираться, нельзя; CC BY-SA 4.0) and the common ones of beginner textbooks, in
+# plain English.
+# @INF is an infinitive.
+@INF	-ть|-ти|-чь|-ться|-тись|-чься
+быть + infinitive (future)	will (be doing)	буду|будешь|будет|будем|будете|будут @INF
+начать + infinitive	start to, begin to	=начать|начинать @INF
+стать + infinitive	start to, begin to	=стать @INF
+перестать + infinitive	stop (doing)	=перестать|переставать @INF
+продолжать + infinitive	keep (doing), go on (doing)	=продолжать @INF
+пытаться + infinitive	try to	=пытаться|попытаться @INF
+собираться + infinitive	be going to, plan to	=собираться @INF
+успеть + infinitive	manage (in time) to	=успеть|успевать @INF
+удаться + infinitive	manage to (it worked out)	удалось|удаётся|удастся|удавалось @INF
+нужно + infinitive	need to, have to (with не: no need to, don't)	нужно|надо|необходимо @INF
+можно + infinitive	one may, one can	можно @INF
+нельзя + infinitive	one must not, one cannot	нельзя @INF
+должен + infinitive	must, have to	должен|должна|должно|должны @INF
+чтобы + infinitive	in order to, (so as) to	чтобы|чтоб @INF

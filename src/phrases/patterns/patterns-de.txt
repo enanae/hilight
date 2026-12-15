@@ -1,0 +1,14 @@
+# German grammar patterns: an infinitive with "zu" (see src/phrases/grammar-patterns.ts). The list follows English
+# Wiktionary's entries (um … zu, ohne … zu, scheinen; CC BY-SA 4.0) and the common ones of beginner textbooks, in
+# plain English. "…3?" is up to three words between, such as the infinitive's object ("um ihn zu sehen").
+# @INF is an infinitive.
+@INF	-en|-ern|-eln|sein|tun
+um … zu + infinitive	in order to	um …3? zu @INF
+ohne … zu + infinitive	without (doing)	ohne …3? zu @INF
+statt … zu + infinitive	instead of (doing)	statt|anstatt …3? zu @INF
+scheinen zu + infinitive	seem to	=scheinen …3? zu @INF
+versuchen zu + infinitive	try to	=versuchen …3? zu @INF
+pflegen zu + infinitive	usually (do), be in the habit of (doing)	=pflegen …3? zu @INF
+brauchen nicht zu + infinitive	need not, don't have to	=brauchen nicht|kein|keine|keinen|nichts|nie …3? zu @INF
+es gibt … zu + infinitive	there is (something) to (do)	es gibt|gab …3? zu @INF
+beginnen zu + infinitive	start to, begin to	=beginnen …3? zu @INF
