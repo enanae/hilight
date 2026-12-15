@@ -49,13 +49,19 @@ function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boo
 }
 
 /**
- * Only a panel that shows its handle (the bar at its top) is swiped down. A place in the column beside the book, on a
+ * Only a panel that shows its handle (the bar at its top), or a whole page on a phone, is swiped down. A place in the column beside the book, on a
  * tablet as on a computer, has none: there a swipe down is a scroll, and closed Sort while its list was being
  * scrolled on an iPad (R21, stefan-4).
  */
 function swipesDown(root: HTMLElement): boolean {
-  // Pulled up, a low sheet is a page with no handle, and its title brings it back down (pull-up.ts).
-  return root.classList.contains(PULLED_UP) || showsHandle(root);
+  // A page on a phone has no handle drawn (style guide 2.10), and its title closes it: a place's page, or a low sheet
+  // pulled up into one, whose title brings it back down (pull-up.ts).
+  return root.classList.contains(PULLED_UP) || showsHandle(root) || isPhonePage(root);
+}
+
+/** A place opened as a whole page over the book on a phone (Modal.tsx gives it a handle, hidden there). */
+function isPhonePage(root: HTMLElement): boolean {
+  return root.matches('.modal.frame-modal.frame-page:not(.frame-low)') && root.querySelector(':scope > .frame-handle') !== null;
 }
 
 /** A form field takes a finger's moves for itself (a range slider, a text being selected). */

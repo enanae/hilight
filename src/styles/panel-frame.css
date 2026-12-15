@@ -16,6 +16,8 @@
   --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
+  /* The handle's height; a page with no handle keeps its room above the title. */
+  --frame-handle-h: 18px;
 }
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
@@ -34,7 +36,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 18px;
+  height: var(--frame-handle-h);
   touch-action: none;
   cursor: grab;
 }
@@ -521,11 +523,18 @@
     border-radius: 0;
     box-shadow: none;
   }
-  /* A full page opened over the book (Settings, Help, History, Backups, Practice, Vocabulary) opens pulled up, with its
-     handle at the top: a swipe down from it closes the place (guidelines round, placement rule). Contents, a low
-     sheet of its own, keeps its own rule (frame-low, below). */
-  .toc-panel.frame-page > .frame-handle {
+  /* A full page opened over the book (Settings, Help, Reading log, Backups, Practice, Vocabulary) has no handle
+     (style guide 2.10: no sheet handle on a full page; Ane, 15 Dec: a sheet is low or a page). A swipe down from its
+     title still closes it (swipe-close.ts). Contents and Sort, low sheets, keep their handle (frame-low, below). */
+  .toc-panel.frame-page > .frame-handle,
+  .modal.frame-modal.frame-page:not(.frame-low) > .frame-handle {
     display: none;
+  }
+  /* The title keeps the room the handle had above it, so nothing on the page moved and the title does not crowd the
+     top of the screen. */
+  .modal.frame-modal.frame-page:not(.frame-low) > .frame-head {
+    min-height: calc(52px + var(--frame-handle-h));
+    padding-top: var(--frame-handle-h);
   }
   .frame-page:not(.vocab-panel) > .frame-head {
     min-height: 52px;
