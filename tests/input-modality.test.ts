@@ -94,3 +94,53 @@ describe('which control counts as reached from the keyboard', () => {
     expect(focusedByKeyboard(b)).toBe(false);
   });
 });
+
+describe('which focused element wears no ring', () => {
+  const quiet = (el: Element) => el.hasAttribute('data-focus-quiet');
+
+  it('marks focus the app moves after a tap, and only that element', () => {
+    const close = button();
+    pointer();
+    close.focus();
+    expect(quiet(close)).toBe(true);
+    expect(document.documentElement.hasAttribute('data-focus-quiet')).toBe(false);
+  });
+
+  it('unmarks it when the reader presses a key, and marks it again after a tap', () => {
+    const close = button();
+    pointer();
+    close.focus();
+    key('Tab');
+    expect(quiet(close)).toBe(false);
+    pointer();
+    expect(quiet(close)).toBe(true);
+  });
+
+  it('leaves the element focused before unmarked', () => {
+    const first = button();
+    const second = button();
+    pointer();
+    first.focus();
+    second.focus();
+    expect(quiet(first)).toBe(false);
+    expect(quiet(second)).toBe(true);
+  });
+
+  it('never marks a field the reader types into', () => {
+    const field = document.createElement('input');
+    document.body.append(field);
+    pointer();
+    field.focus();
+    expect(quiet(field)).toBe(false);
+  });
+
+  it('marks a control inside a shadow root', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const inner = document.createElement('button');
+    host.attachShadow({ mode: 'open' }).append(inner);
+    pointer();
+    inner.focus();
+    expect(quiet(inner)).toBe(true);
+  });
+});

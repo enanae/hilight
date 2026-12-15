@@ -49,19 +49,27 @@ export async function phoneOpenTheBookSaysWhyItWaits(ctx) {
   });
 }
 
-export async function phoneStartPageBandCutsThePageAtAHairline(ctx) {
+export async function phoneStartPageBandIsACardWithAHardEdge(ctx) {
   const page = await ctx.newPage({ firstVisit: true });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-band'), { message: 'the band' });
   const edge = await page.evaluate(() => {
     const band = document.querySelector('.start-band');
     const before = getComputedStyle(band, '::before');
-    return { position: getComputedStyle(band).position, image: before.backgroundImage, height: parseFloat(before.height) };
+    return {
+      position: getComputedStyle(band).position,
+      image: before.backgroundImage,
+      height: parseFloat(before.height),
+      bandHeight: band.getBoundingClientRect().height,
+      radius: parseFloat(before.borderTopLeftRadius),
+    };
   });
   assert.equal(edge.position, 'sticky');
-  // Hard edges since PR 969 (Ane, 15 Dec: the fade above the band looked blurred): a hairline, no gradient.
+  // Hard edges since PR 969 (Ane, 15 Dec: the fade above the band looked blurred), no gradient. Since PR 985 the band
+  // is a darker card lying on the page, rounded at its top (pinned-band.css).
   assert.equal(edge.image, 'none', 'no fade above the band');
-  assert.equal(edge.height, 1, 'a hairline along the band\'s top edge');
+  assert.ok(Math.abs(edge.height - edge.bandHeight) < 1, `the card covers the band (${edge.height} of ${edge.bandHeight} px)`);
+  assert.ok(edge.radius > 0, 'rounded at its top');
 }
 
 export async function phoneFreeBookOpensWithNoSkippedLineAndAnEmptyChapterEndOffersNothing(ctx) {

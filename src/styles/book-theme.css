@@ -58,12 +58,10 @@
   -webkit-hyphenate-limit-before: 5;
   -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
-  /* The book keeps its own focus ring colour. The app clears the ring on <html> after a tap (style.css,
-     data-input), and that variable change reached every word of the chapter: each switch between keys and taps
-     restyled the whole book, 1.1 s on a slowed phone in a 30,000-word section (responsiveness test). With the value
-     set here the change stops at this element. Inside the book the browser's own :focus-visible decides when the
-     ring shows, which already leaves it off after a tap. */
-  --focus-ring: var(--accent);
+}
+/* Focus the app moved after a tap wears no ring (input-modality.ts, style.css). */
+[data-focus-quiet] {
+  outline-color: transparent !important;
 }
 /* Ragged on phones, justified from 600 px with hyphenation limited to long
    words; Chinese and Japanese justified at every size. */
