@@ -1,7 +1,8 @@
 /**
  * Follow-up F1, with a stand-in for the browser's own translator (word by word, from a small list):
  * - The low panel's line shows the definition the sentence's translation fits: "era" in "la letra era elegante" is
- *   "was", a form of "be", so ser's "to be" is shown, not the noun "era, age"; the line names ser.
+ *   "was", a form of "be", so a verb sense is shown, not the noun "era, age"; the line names ser. Since 14 Dec the verb
+ *   sense is HiLight's own short definition of the form ("was", grammar-senses/es.txt), else ser's "to be".
  * - A word with no dictionary entry shows its part of the sentence's translation, labelled as a machine translation.
  */
 import assert from 'node:assert/strict';
@@ -54,8 +55,8 @@ export async function phoneTheLineShowsTheDefinitionTheTranslationFits(ctx) {
   try {
     const page = await openBook(ctx);
     await define(page, 'era');
-    await page.waitFor(() => /to be/.test(window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent ?? ''), {
-      message: 'the line shows "to be"',
+    await page.waitFor(() => /^(?:was|to be\b)/.test(window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent ?? ''), {
+      message: 'the line shows the verb: "was" or "to be"',
       timeout: 8000,
     });
     const shown = await page.evaluate(() => ({

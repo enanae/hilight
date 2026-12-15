@@ -699,7 +699,7 @@ async function main() {
   const server = await startPreview(await freePort());
   const work = mkdtempSync(join(tmpdir(), 'hilight-a11y-'));
   const books = writeBooks(join(work, 'books'));
-  const notAnEpub = join(work, 'notes.txt');
+  const notAnEpub = join(work, 'notes.docx');
   writeFileSync(notAnEpub, 'Not a book.\n');
   const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
   const chrome = await launchChrome(chromePath);

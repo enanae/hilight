@@ -161,7 +161,9 @@ export async function theTitleAndWordsPhrasesShareOneRowOnAComputer(ctx) {
 
 /**
  * With a word open beside the list (VT10) the panel opens at 48rem, not 60rem (Ane 8 Dec: "uncomfortably wide"), and
- * its edge drags narrower (to 40rem) and wider, a width kept apart from the list's alone. The book is never covered.
+ * its edge drags narrower and wider, a width kept apart from the list's alone. The book is never covered. At its
+ * narrowest, 42.1875rem (panel-width.ts), the list keeps a phone's width (--phone-width, one width for every column
+ * since 14 Dec) and the word's page 18.75rem; at 40rem the word's page was narrower than any phone's.
  */
 export async function withAWordOpenThePanelDragsNarrowerAndWider(ctx) {
   const page = await vocabularyWithALongList(ctx, { width: 1440, height: 900, mobile: false });
@@ -172,7 +174,7 @@ export async function withAWordOpenThePanelDragsNarrowerAndWider(ctx) {
   await page.settled({ atLeast: 500 });
   assert.equal(await panelWidth(page), 768, 'the panel opens at 48rem with a word beside the list');
   await dragEdge(page, 200);
-  assert.equal(await panelWidth(page), 640, 'the edge drags narrower, down to 40rem');
+  assert.equal(await panelWidth(page), 675, 'the edge drags narrower, down to 42.1875rem');
   assert.ok(await titleRowFits(page), 'the title row still fits at the narrowest');
   const book = await page.waitFor(
     () => {
@@ -184,7 +186,7 @@ export async function withAWordOpenThePanelDragsNarrowerAndWider(ctx) {
     { message: 'the book\'s text left of the panel' },
   );
   assert.ok(book.right <= book.left, 'the book is not covered');
-  await dragEdge(page, -300);
+  await dragEdge(page, -265);
   assert.equal(await panelWidth(page), 940, 'and wider again');
   // Closing the word gives the list its own width back; opening one again, the width dragged to.
   await page.key('Escape');

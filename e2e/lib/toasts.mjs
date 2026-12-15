@@ -7,8 +7,8 @@
 export async function raiseNotice(page) {
   await page.evaluate(() => {
     const files = new DataTransfer();
-    files.items.add(new File(['Not a book.'], 'notes.txt', { type: 'text/plain' }));
-    files.items.add(new File(['Not a book either.'], 'more-notes.txt', { type: 'text/plain' }));
+    files.items.add(new File(['Not a book.'], 'notes.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    files.items.add(new File(['Not a book either.'], 'more-notes.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: files, bubbles: true, cancelable: true }));
   });
 }

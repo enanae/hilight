@@ -1849,7 +1849,7 @@ async function main() {
       zh: options.books.zh ?? fixtureBooks.chinese,
       fullProfile: fixtureBooks.fullProfile,
     };
-    const notAnEpub = join(work, 'notes.txt');
+    const notAnEpub = join(work, 'notes.docx');
     writeFileSync(notAnEpub, 'Not a book.\n');
     const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
 

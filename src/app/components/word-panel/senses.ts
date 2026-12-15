@@ -218,9 +218,13 @@ export function shownLemma(entry: DictionaryEntry | null, word: string, shown: S
   return own ? null : found;
 }
 
-/** Whether the meaning shown is one of the word's own entry ("shrub" for mata), not one of the word it is a form of (matar's "to kill"). */
+/**
+ * Whether the meaning shown is one of the word's own entry ("shrub" for mata), not one of the word it is a form of
+ * (matar's "to kill"). A line of the entry that names the form it belongs to (an own sense of "era": "was", of ser) is
+ * that form's meaning.
+ */
 export function isOwnMeaning(entry: DictionaryEntry | null, shown: Sense | null): boolean {
-  return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && d.text === shown.text);
+  return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && !d.of && d.text === shown.text);
 }
 
 /** The entry of a lookup that found one. */
