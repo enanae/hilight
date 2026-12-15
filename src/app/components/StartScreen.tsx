@@ -133,7 +133,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             Have your own book?
           </h2>
           <p class="start-tile-text">
-            Open an epub, PDF or Kindle book<span class="upload-drop">, or drop it anywhere on this page</span>.
+            Open an epub, PDF, Kindle book, text file or subtitle file<span class="upload-drop">, or drop it anywhere on this page</span>.
           </p>
         </div>
         {/* One main button per screen (round B, S1): the free book's Start when there is one. */}

@@ -6,20 +6,10 @@
 import type { DraftBook, DraftChapter } from './book-file';
 import { titleFromFileName } from './book-file';
 import { hyphenatedWords, joinLines } from './join-lines';
+import { decodeText } from './text-encoding';
+import { aozoraBook, isAozora } from './aozora';
 
-/**
- * The file's text. UTF-8 when it is valid UTF-8, UTF-16 when it starts with that mark; else the Western
- * Windows code page, which older text files from Project Gutenberg and others use.
- */
-export function decodeText(bytes: Uint8Array): string {
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder('windows-1252').decode(bytes);
-  }
-}
+export { decodeText };
 
 /** A line that names a chapter: a word for chapter and a number, or a number alone. */
 const CHAPTER_HEADING = new RegExp(
@@ -73,6 +63,34 @@ export function chaptersOf(paragraphs: string[], title: string): DraftChapter[] 
   return chapters;
 }
 
+/** A line that starts a paragraph by its indent: two spaces or more, a tab, or an ideographic space. */
+const INDENTED = /^(?: {2,}|\t|\u3000)/u;
+/** A line's width in columns, as a fixed-width text counts it: Chinese, Japanese and Korean characters take two. */
+const width = (line: string): number => line.length + (line.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef]/gu) ?? []).length;
+
+/** The longest line of a text wrapped at a fixed width, in columns; a longer line is a paragraph on one line. */
+const WRAPPED_LINE_LENGTH = 100;
+/** A line of Chinese or Japanese that ends a sentence: such files put each paragraph on a line of its own. */
+const CJK_SENTENCE_END = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}][。！？…）」』”"]*[。！？…][」』”"）]*$|[。！？…][」』”"）]+$/u;
+
+/**
+ * A block's lines in paragraphs. Many text files, web novels above all, have no empty line between paragraphs but
+ * start each with an indent, or (in Chinese and Japanese) end each with a full stop and a line break: those lines are
+ * paragraphs of their own. Other lines are a paragraph wrapped at a fixed width, joined back.
+ */
+function paragraphLines(block: string[]): string[][] {
+  // When every line is indented, the indent is the file's margin, unless the lines are longer than a wrapped line.
+  const indented = block.slice(1).some((line) => INDENTED.test(line)) && block.some((line) => !INDENTED.test(line) || width(line) > WRAPPED_LINE_LENGTH);
+  const groups: string[][] = [];
+  block.forEach((line, index) => {
+    const previous = block[index - 1];
+    const starts = index === 0 || (indented && INDENTED.test(line)) || (previous !== undefined && CJK_SENTENCE_END.test(previous.trim()));
+    if (starts) groups.push([line]);
+    else groups[groups.length - 1]!.push(line);
+  });
+  return groups;
+}
+
 /** The text's paragraphs: blocks between empty lines, their lines joined; a text without empty lines has one per line. */
 export function paragraphsOf(text: string): string[] {
   const lines = text.replace(/\r\n?/gu, '\n').replace(/^﻿/u, '').split('\n');
@@ -82,8 +100,10 @@ export function paragraphsOf(text: string): string[] {
   const paragraphs: string[] = [];
   let block: string[] = [];
   const close = () => {
-    const joined = joinLines(block, keepHyphen).replace(/\s+/gu, ' ').trim();
-    if (joined) paragraphs.push(joined);
+    for (const lines of paragraphLines(block)) {
+      const joined = joinLines(lines, keepHyphen).replace(/\s+/gu, ' ').trim();
+      if (joined) paragraphs.push(joined);
+    }
     block = [];
   };
   for (const line of lines) {
@@ -98,13 +118,45 @@ export function paragraphsOf(text: string): string[] {
   return paragraphs;
 }
 
-export function textBook(bytes: Uint8Array, fileName: string): DraftBook {
-  const title = titleFromFileName(fileName);
-  return { title, author: '', chapters: chaptersOf(paragraphsOf(decodeText(bytes)), title) };
+/** The most lines a title page above the first chapter has: the title, perhaps an author and a line under it. */
+const TITLE_PAGE_LINES = 3;
+
+/** A title page's line naming the author: "作者：priest", "by Mary Shelley", "Autor: ...". */
+const AUTHOR_LINE = /^(?:(?:作者|著者|作家)\s*[：:]?|(?:by|autor|auteur|autore|forfatter|författare|автор)\s*[：:]?\s)\s*(.+)$/iu;
+
+/** A line of a title page: short, and not a sentence. */
+const isTitleLine = (paragraph: string): boolean => paragraph.length <= 80 && !/[.!?。！？…]$/u.test(paragraph);
+
+/**
+ * The book's title, when the text opens with a title page: a few short lines that are not sentences, right above the
+ * first of its chapter headings. Those lines are the book's name, not text to read, so they are left out.
+ */
+function withoutTitlePage(text: string, paragraphs: string[]): { title: string | null; author: string; paragraphs: string[] } {
+  const first = paragraphs.findIndex(isChapterHeading);
+  const headings = paragraphs.filter(isChapterHeading).length;
+  const front = paragraphs.slice(0, Math.max(first, 0));
+  if (headings < 2 || front.length === 0 || front.length > TITLE_PAGE_LINES || !front.every(isTitleLine)) return { title: null, author: '', paragraphs };
+  // The page's own lines: they may have been joined into one paragraph.
+  const lines = text.replace(/^\uFEFF/u, '').split(/\r\n?|\n/u).map((line) => line.replace(/\s+/gu, ' ').trim()).filter(Boolean);
+  const page = lines.slice(0, lines.findIndex(isChapterHeading));
+  const author = page.map((line) => AUTHOR_LINE.exec(line)?.[1]?.trim()).find(Boolean) ?? '';
+  const title = page.find((line) => !AUTHOR_LINE.test(line)) ?? lines[0]!;
+  return { title, author, paragraphs: paragraphs.slice(first) };
 }
 
-/** A cue's timing line: "00:01:02,500 --> 00:01:04,000" (SRT) or "01:02.500 --> 01:04.000" (WebVTT). */
-const TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})/u;
+export function textBook(bytes: Uint8Array, fileName: string): DraftBook {
+  const fallback = titleFromFileName(fileName);
+  const text = decodeText(bytes);
+  if (isAozora(text)) return aozoraBook(text, fallback, chaptersOf);
+  const { title, author, paragraphs } = withoutTitlePage(text, paragraphsOf(text));
+  return { title: title ?? fallback, author, chapters: chaptersOf(paragraphs, title ?? fallback) };
+}
+
+/**
+ * A cue's timing line: "00:01:02,500 --> 00:01:04,000" (SRT) or "01:02.500 --> 01:04.000" (WebVTT), then perhaps the
+ * cue's placement ("align:start"). Some files leave out the thousandths ("00:00:01 --> 00:00:10").
+ */
+const TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}(?:[.,]\d{1,3})?)/u;
 
 const seconds = (time: string): number => time.replace(',', '.').split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
 
@@ -113,9 +165,21 @@ const PARAGRAPH_PAUSE = 2.5;
 /** How many minutes of a film or show one chapter covers. */
 const MINUTES_PER_PART = 10;
 
-/** A cue's text without its styling: tags (<i>, {\an8}), and a speaker's dash at a line's start stays. */
+/** The characters HTML and WebVTT write as entities (&amp;), as subtitle files use them. */
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', lrm: '', rlm: '' };
+
+const entities = (text: string): string =>
+  text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/giu, (whole, name: string) => {
+    if (name[0] === '#') return String.fromCodePoint(name[1]?.toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
+    return ENTITIES[name.toLowerCase()] ?? whole;
+  });
+
+/**
+ * A cue's text without its styling: tags (<i>, <c.yellow>, <00:01.500>, {\an8}) and music notes are left out, and
+ * entities (&amp;) become their characters. A speaker's dash at a line's start stays.
+ */
 const cueText = (lines: string[]): string =>
-  joinLines(lines.map((line) => line.replace(/<[^>]*>/gu, '').replace(/\{\\[^}]*\}/gu, '').trim()));
+  joinLines(lines.map((line) => entities(line.replace(/<[^>]*>/gu, '').replace(/\{\\[^}]*\}/gu, '').replace(/[♪♫]/gu, '')).trim()));
 
 /**
  * Subtitles as a book: the cues' text, without numbers, times or styling, in paragraphs broken at pauses, and in
@@ -130,7 +194,8 @@ export function subtitlesBook(bytes: Uint8Array, fileName: string): DraftBook {
     const text: string[] = [];
     while (i + 1 < lines.length && lines[i + 1]!.trim() !== '') text.push(lines[++i]!);
     const said = cueText(text);
-    if (said) cues.push({ start: seconds(timing[1]!), end: seconds(timing[2]!), text: said });
+    // A cue shown for no time at all is never seen: some files hide notes in one.
+    if (said && seconds(timing[2]!) > seconds(timing[1]!)) cues.push({ start: seconds(timing[1]!), end: seconds(timing[2]!), text: said });
   }
   const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
   const chapters: DraftChapter[] = [];

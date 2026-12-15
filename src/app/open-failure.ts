@@ -1,12 +1,13 @@
 /**
  * A file that did not open, and why (story O4): one screen in the page's place names the cause, the file, what is
  * wrong in plain words and the next step (OpenFailure.tsx). Causes: a scanned PDF, a PDF whose text can't be turned
- * back into letters, a locked book, a book of pictures only, no room for another book; any other file keeps the plain
- * "can't open" message, in the same shape.
+ * back into letters, a PDF locked with a password, a locked book, a book of pictures only, a file with no words in it,
+ * a damaged file, no room for another book; a file of a kind HiLight does not open keeps the plain "can't open"
+ * message, in the same shape.
  */
 import { signal } from '@preact/signals';
 
-export type FailureCause = 'scanned' | 'unreadable' | 'locked' | 'pictures' | 'full' | 'other';
+export type FailureCause = 'scanned' | 'unreadable' | 'password' | 'locked' | 'pictures' | 'empty' | 'damaged' | 'full' | 'other';
 
 export interface OpenFailure {
   cause: FailureCause;
@@ -32,6 +33,11 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     what: () => "The file keeps its letters in a form that can't be turned back into text, so HiLight would only see symbols.",
     next: 'Another copy of the book, or the same book as an epub, often works.',
   },
+  password: {
+    heading: 'This PDF needs a password',
+    what: () => "Its owner locked it with a password, and HiLight can't open PDFs that are locked.",
+    next: 'Open it with its password in a PDF app, save a copy without the password, and open that copy here.',
+  },
   locked: {
     heading: 'This book is locked',
     what: () => 'The shop it came from has locked its text so that only its own app can read it.',
@@ -41,6 +47,16 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     heading: 'This book has no text to read',
     what: () => 'Its pages are pictures of text, such as scans. HiLight needs the text itself to find words.',
     next: 'A different edition of the book often has real text.',
+  },
+  empty: {
+    heading: 'This file has no text to read',
+    what: (kind) => `HiLight opened this ${kind} file but found no words in it.`,
+    next: 'If it shows text in another app, save it there as a plain text file (.txt) and open that copy.',
+  },
+  damaged: {
+    heading: 'This file looks damaged',
+    what: (kind) => `HiLight could not read this ${kind} file. Part of it may be missing, for example when a download stopped early.`,
+    next: 'Download it again, or try another copy of the book.',
   },
   full: {
     heading: 'No room for another book',
@@ -70,7 +86,7 @@ const KINDLE_KINDS = new Set(Object.values(KINDLE_EXTENSIONS));
  */
 export function failureKind(name: string, cause: FailureCause): string {
   const kind = fileKind(name);
-  if (cause === 'scanned' || cause === 'unreadable') return 'PDF';
+  if (cause === 'scanned' || cause === 'unreadable' || cause === 'password') return 'PDF';
   if (cause === 'locked') return KINDLE_KINDS.has(kind) ? kind : 'EPUB';
   if (cause === 'pictures') return 'EPUB';
   return kind;

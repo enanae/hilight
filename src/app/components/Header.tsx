@@ -17,7 +17,7 @@ export function Header() {
           </span>
           <span class="visually-hidden">HiLight</span>
         </h1>
-        <span class="tagline">free epub reader for language learners</span>
+        <span class="tagline">free e-book reader for language learners</span>
       </div>
       <div class="header-right">
         <button

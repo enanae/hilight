@@ -19,6 +19,9 @@ export interface JoinOptions {
 
 /** A word broken at the line's end: letters, then a hyphen (or a soft hyphen). */
 const BROKEN_WORD = /(\p{L}+)[-­‐]$/u;
+const HYPHENS = new Set(['-', '­', '‐']);
+/** How much of a line's end is searched for a broken word: longer than any word. */
+const WORD_END_CHARACTERS = 80;
 const LOWER_START = /^\p{Ll}/u;
 const ALL_CAPITALS = /^\p{Lu}+$/u;
 
@@ -28,7 +31,15 @@ const ALL_CAPITALS = /^\p{Lu}+$/u;
  */
 export function hyphenatedWords(text: string): Set<string> {
   const words = new Set<string>();
-  for (const match of text.matchAll(/\p{L}+-\p{L}+/gu)) words.add(match[0].toLowerCase());
+  const letter = /\p{L}/u;
+  // From each hyphen out to the letters on both sides: a search for the pattern over a whole book costs much more.
+  for (let at = text.indexOf('-'); at !== -1; at = text.indexOf('-', at + 1)) {
+    let start = at;
+    while (start > 0 && letter.test(text[start - 1]!)) start--;
+    let end = at + 1;
+    while (end < text.length && letter.test(text[end]!)) end++;
+    if (start < at && end > at + 1) words.add(text.slice(start, end).toLowerCase());
+  }
   return words;
 }
 
@@ -47,7 +58,8 @@ export function joinLines(lines: string[], keepHyphen: Set<string> = new Set(), 
       joined = line;
       continue;
     }
-    const broken = BROKEN_WORD.exec(joined);
+    // Only the end of the text so far is looked at: a paragraph of many lines would be searched again for each line.
+    const broken = HYPHENS.has(joined.slice(-1)) ? BROKEN_WORD.exec(joined.slice(-WORD_END_CHARACTERS)) : null;
     const nextPart = /^\p{L}+/u.exec(line)?.[0] ?? '';
     // A word in capitals broken in two ("MÁ-" + "LAGA") mends like one in small letters.
     const capitals = broken !== null && ALL_CAPITALS.test(broken[1]!) && ALL_CAPITALS.test(nextPart) && nextPart.length > 1;

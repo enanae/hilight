@@ -16,6 +16,8 @@ export interface DraftBook {
   title: string;
   author: string;
   chapters: DraftChapter[];
+  /** The paragraphs write readings as ｜base《reading》 (Aozora Bunko's notation): shown as furigana. */
+  ruby?: boolean;
 }
 
 const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -36,9 +38,15 @@ ${body}
 `;
 }
 
-function chapterPage(chapter: DraftChapter): string {
+/** A paragraph's text as XHTML; with `ruby`, each ｜base《reading》 as the base with its reading above it. */
+function paragraphHtml(text: string, ruby: boolean): string {
+  const escaped = escape(text);
+  return ruby ? escaped.replace(/｜([^｜《]+)《([^《》]+)》/gu, '<ruby>$1<rt>$2</rt></ruby>') : escaped;
+}
+
+function chapterPage(chapter: DraftChapter, ruby: boolean): string {
   const heading = chapter.title ? `<h2>${escape(chapter.title)}</h2>\n` : '';
-  return page(chapter.title, heading + chapter.paragraphs.map((text) => `<p>${escape(text)}</p>`).join('\n'));
+  return page(chapter.title, heading + chapter.paragraphs.map((text) => `<p>${paragraphHtml(text, ruby)}</p>`).join('\n'));
 }
 
 /** A name for the book made from its file's name: "my_book.pdf" and "la-casa-del-rio.pdf" read "my book", "la casa del rio". */
@@ -79,7 +87,7 @@ ${files.map((f) => `<itemref idref="${f.id}"/>`).join('\n')}
     'OEBPS/content.opf': strToU8(opf),
     'OEBPS/nav.xhtml': strToU8(nav),
   };
-  for (const f of files) zip[`OEBPS/${f.file}`] = strToU8(chapterPage(f.chapter));
+  for (const f of files) zip[`OEBPS/${f.file}`] = strToU8(chapterPage(f.chapter, draft.ruby === true));
   // A fixed date: the same file makes the same epub, so the shelf knows it as the same book.
   return zipSync(zip, { mtime: new Date('2020-01-01T00:00:00Z') });
 }
