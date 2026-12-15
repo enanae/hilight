@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearBook,
   closeDatabases,
-  getDefinition,
+  getDefinitionFrom,
   getLemmas,
   loadBook,
   removeShelfBook,
@@ -21,6 +21,9 @@ import {
 } from '../src/vocab/db';
 import { createVocabulary, undoSet } from '../src/vocab/vocabulary';
 import type { DictionaryEntry } from '../src/types';
+
+/** The entry kept under `source` alone, or null. */
+const getDefinition = async (language: string, word: string, source: string) => (await getDefinitionFrom(language, word, [source]))?.entry ?? null;
 
 beforeEach(async () => {
   await closeDatabases();

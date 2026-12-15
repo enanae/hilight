@@ -8,6 +8,7 @@
 import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
 import { isQuotaError, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
+import { slicePauses } from '../reader/slices';
 
 interface LemmaRow {
   language: string;
@@ -350,20 +351,51 @@ export async function putLemmas(language: string, lemmas: Map<string, string | n
 
 // ─── Definition cache ────────────────────────────────────────────────
 
-/** A definition cached from the given source, or null. */
-export async function getDefinition(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
-  const row = await (await vocab()).get('definition-cache', [language, word]);
-  return row && row.source === SOURCE_PREFIX + source ? row.definition : null;
-}
-
 /**
- * The stored entry of a word if it was kept under one of `sources` (earlier cache keys), with the key it was kept
- * under; null otherwise.
+ * The stored entry of a word if it was kept under one of `sources` (the current cache key, or earlier ones), with the
+ * key it was kept under; null otherwise. One read whichever key it is under.
  */
 export async function getDefinitionFrom(language: string, word: string, sources: readonly string[]): Promise<{ entry: DictionaryEntry; source: string } | null> {
-  const row = await (await vocab()).get('definition-cache', [language, word]);
+  const row = await definitionRow(language, word);
   const source = typeof row?.source === 'string' && row.source.startsWith(SOURCE_PREFIX) ? row.source.slice(SOURCE_PREFIX.length) : null;
   return row && source !== null && sources.includes(source) ? { entry: row.definition, source } : null;
+}
+
+/** A read of the definition cache waiting to be made with the others asked for at the same moment. */
+interface DefinitionRead {
+  key: [string, string];
+  resolve(row: DefinitionRow | undefined): void;
+  reject(error: unknown): void;
+}
+
+let readsWaiting: DefinitionRead[] = [];
+
+/**
+ * A word's row of the definition cache. Rows asked for at the same moment are read together, in one transaction:
+ * Vocabulary asks for each of its first 300 rows as it opens, and 300 transactions of one read each kept the page
+ * busy while the list came in.
+ */
+function definitionRow(language: string, word: string): Promise<DefinitionRow | undefined> {
+  return new Promise((resolve, reject) => {
+    if (readsWaiting.length === 0) queueMicrotask(() => void readTogether(readsWaiting.splice(0)));
+    readsWaiting.push({ key: [language, word], resolve, reject });
+  });
+}
+
+async function readTogether(reads: readonly DefinitionRead[]): Promise<void> {
+  try {
+    const store = (await vocab()).transaction('definition-cache').store;
+    const rows = await Promise.all(reads.map((read) => store.get(read.key)));
+    // Handed back a few at a time: what each asker does with its row (a gloss worked out and drawn) all at once would
+    // hold the page as long as the 300 reads did.
+    const pause = slicePauses();
+    for (const [i, read] of reads.entries()) {
+      read.resolve(rows[i]);
+      await pause();
+    }
+  } catch (error) {
+    for (const read of reads) read.reject(error);
+  }
 }
 
 export async function putDefinition(

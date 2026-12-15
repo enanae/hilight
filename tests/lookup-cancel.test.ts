@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetCompounds, lookupWord, sharedLookupsRunning } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
-import { deleteDefinitionsFrom, getDefinition, getDefinitionFrom, putDefinition } from '../src/vocab/db';
+import { deleteDefinitionsFrom, getDefinitionFrom, putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
   getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
@@ -59,7 +58,7 @@ describe('the deletion of old cached definitions', () => {
   it('waits until the first lookup has returned', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     let answer: (entry: null) => void = () => {};
-    vi.mocked(getDefinition).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    vi.mocked(getDefinitionFrom).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
     route({ hund: 'dog' });
     const pending = lookupWord('nb', 'hund');
     await Promise.resolve();

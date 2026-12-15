@@ -9,10 +9,10 @@ import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { joinedPronouns } from '../src/dictionary/joined-pronouns';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';
-import { getDefinition } from '../src/vocab/db';
+import { getDefinitionFrom } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
@@ -156,7 +156,7 @@ describe('a Spanish verb used only with its pronoun', () => {
 
   it('looks escabullía up again when it was cached as a form of me', async () => {
     const stale = { word: 'escabullía', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'only used in me escabullía, first-person singular imperfect indicative of escabullirse', formOf: true as const, lemma: 'me' }], lemma: 'me' };
-    vi.mocked(getDefinition).mockResolvedValueOnce(stale);
+    vi.mocked(getDefinitionFrom).mockResolvedValueOnce({ entry: stale, source: 'wiktionary:9' });
     const result = await lookupWord('es', 'escabullía');
     expect(result.ok && result.entry.lemma).toBe('escabullirse');
   });
