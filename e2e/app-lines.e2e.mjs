@@ -54,7 +54,7 @@ export async function arabicWithNoDirectionReadsRightToLeftAndTheAppLineLeftToRi
     await page.screenshot(process.env.APP_LINES_SHOT, {
       clip: { x: 0, y: 0, width: 375, height: 360 },
     });
-  assert.match(line.text, /^This book opened at الفصل الأول\. HiLight skipped the 2 pages before it\.$/u, `the line says where the book opened (${line.text})`);
+  assert.match(line.text, /^Opened the book at الفصل الأول\. Skipped the 2 pages before it\.$/u, `the line says where the book opened (${line.text})`);
   assert.equal(line.direction, 'ltr', "the app's line reads left to right");
   assert.ok(line.english, "the app's line is in English");
   assert.equal(line.lastChar, '.');
@@ -156,6 +156,6 @@ export async function aBookWithNoLanguageNeverSaysUndefined(ctx) {
   const line = await page.waitFor(openedLine, { message: 'the line "Opened …" in the book' });
   if (process.env.APP_LINES_SHOT) await page.screenshot(process.env.APP_LINES_SHOT.replace(/\.png$/, '-no-language.png'), { clip: { x: 0, y: 0, width: 390, height: 360 } });
   assert.doesNotMatch(line.text, /undefined|null/i, `no missing value in the line (${line.text})`);
-  assert.match(line.text, /The file does not name its language, so HiLight [^.]+\.$/, `the line says the file named no language (${line.text})`);
+  assert.match(line.text, /Could not read the book’s language from the file, so [^.]+\.$/, `the line says the file named no language (${line.text})`);
   await page.close();
 }
