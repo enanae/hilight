@@ -1144,6 +1144,11 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
+/* Where a picked definition reaches, before the first pick: its room is kept, unseen, so that the line coming in does
+   not move the definition just pressed (MeaningsView.tsx). */
+.meanings-picked.not-yet {
+  visibility: hidden;
+}
 .panel-small-line a {
   color: inherit;
 }

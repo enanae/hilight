@@ -41,6 +41,7 @@ export function MeaningsView(props: {
   // form it belongs to when the word is a form of more than one ("adjective · bajo", "verb · bajar"), as the heading does.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   const ofSeveral = new Set(senses.map((sense) => sense.of ?? word)).size > 1;
+  const picked = pickedSense(lang, word) !== null;
   const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
     <div class="meanings-view">
@@ -61,8 +62,12 @@ export function MeaningsView(props: {
           </button>
         ))}
       </div>
-      {/* A pick is kept for the word, not for this sentence (promise A-002): the reader is told where it reaches. */}
-      {pickedSense(lang, word) !== null && <p class="panel-small-line">You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.</p>}
+      {/* A pick is kept for the word, not for this sentence (promise A-002): the reader is told where it reaches. The
+          line's room is kept before the first pick too, unseen: on a phone the sheet grows upwards, and the line coming
+          in moved the definition just pressed 38 px up from under the finger (press-sweep, 15 Dec). */}
+      <p class={picked ? 'panel-small-line meanings-picked' : 'panel-small-line meanings-picked not-yet'} aria-hidden={picked ? undefined : 'true'}>
+        You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.
+      </p>
       {entry && getDictionarySetting(lang) === null && (
         <p class="panel-small-line">
           From{' '}
