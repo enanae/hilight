@@ -27,6 +27,7 @@ export const MOST_MISLEADING = 6;
 
 export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   es: { fit: 92, misleading: 3, measured: '2026-12-15' },
+  pl: { fit: 93, misleading: 2, measured: '2026-12-15' },
   pt: { fit: 91, misleading: 4, measured: '2026-12-15' },
   da: { fit: 90, misleading: 3, measured: '2026-12-15' },
   zh: { fit: 90, misleading: 6, measured: '2026-12-15' },
@@ -38,10 +39,9 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   vi: { fit: 85, misleading: 5, measured: '2026-12-15' },
   de: { fit: 84, misleading: 4, measured: '2026-12-15' },
   ko: { fit: 83, misleading: 5, measured: '2026-12-15' },
+  ja: { fit: 82, misleading: 5, measured: '2026-12-15' },
   fi: { fit: 80, misleading: 1, measured: '2026-12-15' },
-  ja: { fit: 80, misleading: 7, measured: '2026-12-15' },
   hi: { fit: 79, misleading: 3, measured: '2026-12-15' },
-  pl: { fit: 79, misleading: 7, measured: '2026-12-15' },
   nl: { fit: 78, misleading: 3, measured: '2026-12-15' },
   th: { fit: 72, misleading: 5, measured: '2026-12-15' },
   ar: { fit: 71, misleading: 11, measured: '2026-12-15' },
