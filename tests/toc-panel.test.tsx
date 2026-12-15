@@ -103,7 +103,7 @@ describe('a long nested table of contents', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('scrolls the current entry into view by scrolling the list alone', () => {
+  it('scrolls the current entry to the middle of the list by scrolling the list alone', () => {
     const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (this.classList.contains('toc-list')) return box(100, 400);
@@ -115,7 +115,8 @@ describe('a long nested table of contents', () => {
       reader.sectionIndex.value = 217;
       panel.value = 'toc';
       render(<TocPanel />);
-      expect(document.querySelector<HTMLElement>('.toc-list')!.scrollTop).toBe(550);
+      // The entry's middle (925) to the list's middle (250).
+      expect(document.querySelector<HTMLElement>('.toc-list')!.scrollTop).toBe(675);
       expect(scrollIntoView).not.toHaveBeenCalled();
     } finally {
       rect.mockRestore();
@@ -328,11 +329,11 @@ describe('a contents page (D2)', () => {
     expect(screen.queryByRole('slider')).toBeNull();
   });
 
-  it('ticks only the chapters read to their end, says the pages left in the one the reader is in, and gives the rest in pages (RK1)', () => {
+  it('ticks only the chapters read to their end, keeping their pages, says the pages left in the one the reader is in, and gives the rest in pages (RK1)', () => {
     // Uno was read to its end; Dos was jumped over.
     updateReading(reader.book.value!, (entry) => ({ ...entry, read: ['0'] }));
     render(<TocPanel />);
-    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', '1 page', 'You are here · 1 page left', '1 page']);
+    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read · 2 pages', '1 page', 'You are here · 1 page left', '1 page']);
     const entries = [...document.querySelectorAll('.toc-entry')];
     expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry ahead', 'toc-entry here', 'toc-entry ahead']);
     // A plain list (open points P3): no tick or dot in front of the names.

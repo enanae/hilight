@@ -351,6 +351,7 @@ The placement register in the design synthesis has the full list, including what
 - **At night, cards stand clearly apart.** Each layer in dark is a clear step lighter than the one under it (page, desk, panel, paper card, raised card), and a card's shadow carries a faint light edge, since a dark shadow hardly shows on a dark page. Readers must see what can be pressed and where one place ends (Ane, 15 Dec).
 - **Corners nest:** an inner corner is the outer corner less the gap.
 - **The panel frame:** handle, title, hairline, body, last row. It comes in two heights, a sheet or a page.
+- **A sheet is low or a page, never in between** (Ane, 15 Dec: "how come it's not either a low card or a full page?"). On a phone a sheet opened while reading (Contents, Sort, Text, the book's title sheet) is as tall as what it holds, up to three quarters of the screen (`--low-sheet-max`); a longer list scrolls inside it, the chapter you are in in its middle. Pulled up from its handle or title, it becomes a page that covers the screen, with square corners, no shadow and no handle; a swipe down from its title brings it back low. A long Contents used to grow to just under the book's name, with a sliver of the page above its handle. Guard: `low-sheets:aLongContentsIsALowSheetOrAPageNeverInBetween`.
 
 **Why:**
 - Ane (6 Dec): the mess came from unclear divisions and depth, and fading shadows made it worse.

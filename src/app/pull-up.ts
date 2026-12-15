@@ -1,8 +1,9 @@
 /**
  * A low sheet pulled all the way up (guidelines round, BEFORE/DURING/AFTER, Ane 8 Dec): a finger that comes down on its
- * handle or title and moves up far enough, or flicks up, takes the sheet to the full height under the book's name,
- * for focus (sorting, a long Contents). It keeps its handle there, and a swipe down brings it back to its own height
- * (swipe-close.ts); a second swipe down closes it.
+ * handle or title and moves up far enough, or flicks up, makes the sheet a page that covers the screen, for focus
+ * (sorting, a long Contents). A page has no handle (style guide 2.10): a swipe down from its title brings it back to
+ * its own height (swipe-close.ts), and a second swipe down closes it. Only a sheet that shows its handle is pulled up:
+ * in the column beside the book (a tablet) a sheet stays as it is.
  */
 import { useEffect } from 'preact/hooks';
 
@@ -21,7 +22,7 @@ export function listenForPullUp(root: HTMLElement): () => void {
   let from: number | null = null;
   const onStart = (event: TouchEvent) => {
     const touch = event.touches[0];
-    const grip = event.target instanceof Element && event.target.closest('.frame-handle, .frame-head') !== null;
+    const grip = event.target instanceof Element && event.target.closest('.frame-handle, .frame-head') !== null && showsHandle(root);
     from = event.touches.length === 1 && touch && grip && !root.classList.contains(PULLED_UP) ? touch.clientY : null;
   };
   const onMove = (event: TouchEvent) => {
@@ -45,4 +46,10 @@ export function usePullUp(ref: { readonly current: HTMLElement | null }, open = 
     const root = open ? ref.current : null;
     return root ? listenForPullUp(root) : undefined;
   }, [open]);
+}
+
+/** Whether `root` shows its handle: a low sheet on a phone, not a column beside the book. */
+export function showsHandle(root: HTMLElement): boolean {
+  const handle = root.querySelector(':scope > .frame-handle');
+  return handle !== null && getComputedStyle(handle).display !== 'none';
 }
