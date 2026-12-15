@@ -1,0 +1,217 @@
+HiLight word-form tables and word lists
+
+This file covers the files in this folder (forms.<lang>.txt.gz, forms.nb.*.txt.gz, paradigms.<lang>.txt.gz and
+compounds.nb.txt.gz) and the word lists built into the app's code that are named below. The licences of everything
+else HiLight is built from are listed in ../licences/README.txt.
+
+1. Wiktionary data
+   The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
+   forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
+   forms.pt.txt.gz, forms.fr.txt.gz, forms.de.txt.gz, forms.ru.txt.gz, forms.tr.txt.gz, forms.sv.txt.gz,
+   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz and forms.fi.txt.gz (the last eleven: export of 2026-12, tools/build-forms.py;
+   Italian stress marks inside a word and Russian stress marks left out; Turkish: only the forms of words in the
+   wordfreq list; Finnish: only the spellings in the wordfreq list) are derived from
+   English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
+   Machine-Readable Structured Data", LREC 2022), export of 2026-10.
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the pairs of an inflected form and its dictionary form were kept; spellings were
+   lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were
+   re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0.
+
+2. Norsk ordbank (Bokmål)
+   forms.nb.ordbank.txt.gz is derived from Norsk ordbank bokmål, dump of 1 February 2022, Språkbanken,
+   Nasjonalbiblioteket (https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/).
+   Licence: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+   Changes: only form-to-base-word pairs of single words were kept (from fullformsliste.txt and
+   lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format.
+   The Bokmål form tables, paradigms.nb.txt.gz, are derived from the same ordbank's fullformsliste.txt (as published
+   at https://github.com/bitjungle/nobank), under the same licence: the current forms of nouns, verbs, adjectives and
+   determiners were sorted into the cells of the usual grammar-book tables, each cell keeping every spelling the
+   norm allows, the most used first (the order taken from the wordfreq word list); only words with a form among the
+   100,000 most used, or with a Wiktionary table, were kept; compound nouns the app can build from their last noun
+   were left out, and a list of words that only look like such compounds was added; a few pronoun rows and words the
+   ordbank lacks were kept from the Wiktionary tables described in section 3 (tools/build-paradigms-ordbank.py).
+   The list of compound splits, compounds.nb.txt.gz, is derived from the same ordbank's leddanalyse.txt (the
+   analysis of each compound into its first part, linking letter and last part), under the same licence: only
+   compounds written as one word of letters were kept, and of those only the ones the app's own guess would split
+   differently; each split was re-encoded as the length of the first part and the linking letters
+   (tools/build-compound-splits.ts).
+
+3. Labelled form tables (paradigms.<lang>.txt.gz)
+   The tables of Other forms (a word's forms by tense, person, number, case and gender) in paradigms.es.txt.gz,
+   paradigms.fr.txt.gz, paradigms.it.txt.gz, paradigms.pt.txt.gz, paradigms.de.txt.gz, paradigms.nl.txt.gz,
+   paradigms.sv.txt.gz, paradigms.da.txt.gz, paradigms.en.txt.gz (and the pronoun rows and a few words of
+   paradigms.nb.txt.gz, see section 2), paradigms.ru.txt.gz, paradigms.pl.txt.gz,
+   paradigms.fi.txt.gz and paradigms.hi.txt.gz, and the Korean verb and adjective tables (by speech level and kind
+   of sentence) in paradigms.ko.txt.gz, are
+   derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+   Structured Data", LREC 2022), export of 2026-12.
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the forms in the cells of the usual grammar-book tables were kept (vos forms, negative and
+   combined imperatives, and rare, dated, dialectal or alternative forms were left out); spellings were lower-cased
+   (German keeps its capitals) and normalised, Italian and Russian stress marks were taken off (Italian from the
+   name of the page each form links to), the article was taken off German adjective forms printed with one, and
+   forms with spaces or hyphens were removed; English and Finnish keep only words with two or more senses, and
+   Finnish leaves out three rare cases; the tables were re-encoded in a compact text format
+   (tools/build-paradigms.py). Korean verbs keep only the first table on their page (without the honorific -시-
+   forms). The Korean file also lists Korean nouns with their common particles, picked by the usual rule for a
+   final consonant, and Korean pronouns the same way; these rows are not from Wiktionary's tables. The Japanese
+   file, paradigms.ja.txt.gz, takes each verb's and i-adjective's class from its Wiktionary page (godan, ichidan,
+   する, 来る) and makes its forms by the usual rules; a word is kept only when the negative and past forms made
+   this way are among the forms its page lists. The Turkish file, paradigms.tr.txt.gz, keeps each noun's cases,
+   possessives and third-person possessive cases by their tags, and each verb's tenses by their place in its page's
+   table (the person tags of that table are out of step). In the Hindi file, a pronoun's -से form is read by its
+   ending, and its genitive's -े and -ी forms are made from the -ा form (मेरा, मेरे, मेरी). The Norwegian
+   Bokmål file's rows for jeg, du, han and vi are not from Wiktionary, whose pages for them have no table. These tables are shared under the same licence, CC BY-SA 4.0.
+
+The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
+them in memory.
+
+Usual words of Italian spellings (src/forms/usual/it.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebanks UD_Italian-MarkIT, UD_Italian-ParlaMint
+   and UD_Italian-PUD (https://universaldependencies.org), licences CC BY 4.0 (MarkIT), CC BY-SA 4.0 (ParlaMint)
+   and CC BY-SA 3.0 (PUD); only the counts are used.
+
+Usual words of Portuguese spellings (src/forms/usual/pt.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Portuguese-Bosque
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of French spellings (src/forms/usual/fr.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_French-GSD
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of German spellings (src/forms/usual/de.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_German-GSD
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Russian spellings (src/forms/usual/ru.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebanks UD_Russian-GSD and UD_Russian-Taiga
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Turkish spellings (src/forms/usual/tr.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebanks UD_Turkish-BOUN and UD_Turkish-IMST
+   (https://universaldependencies.org), licence CC BY-SA 4.0, with a verb's stem written as its dictionary form
+   (gel as gelmek); only the counts are used.
+
+Usual words of Swedish spellings (src/forms/usual/sv.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Swedish-Talbanken
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Danish spellings (src/forms/usual/da.txt)
+   Counted as the Spanish ones below, in the training file of the Universal Dependencies treebank UD_Danish-DDT
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Dutch spellings (src/forms/usual/nl.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Dutch-Alpino
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Polish spellings (src/forms/usual/pl.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Polish-PDB
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Finnish spellings (src/forms/usual/fi.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Finnish-TDT
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of Spanish spellings (src/forms/usual/es.txt)
+   Which word a spelling such as "van" (the noun van, or a form of ir) usually is was counted in two Universal
+   Dependencies treebanks (https://universaldependencies.org): UD_Spanish-AnCora (licence: Creative Commons
+   Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/) and UD_Spanish-GSD (licence:
+   Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the counts of each spelling's dictionary forms were used, to list the spellings that are more often
+   a form of another word than a word of their own, with that word (tools/build-usual-forms.ts). The list is shared
+   under CC BY-SA 4.0.
+
+Word types of Spanish spellings (src/dictionary/word-types/es.txt)
+   Which word types a spelling such as "bajo" (a preposition, an adjective, a noun) is used as, the most used first,
+   was counted in the same two treebanks, UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0).
+   Changes: only the counts of each spelling's word classes, and the words it is a form of, were used, to rank them
+   (tools/build-word-types.ts). The list is shared under CC BY-SA 4.0.
+
+Usual words, word types and grammar words of Norwegian Bokmål (src/forms/usual/nb.txt, src/dictionary/word-types/nb.txt,
+src/text/grammar/nb.txt)
+   Which word a spelling such as "går" (gå, to go, far more often than "i går", yesterday) usually is, and which word
+   types a spelling is used as, were counted in the Universal Dependencies treebank UD_Norwegian-Bokmaal
+   (https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal; licence: Creative Commons Attribution-ShareAlike
+   4.0 International, https://creativecommons.org/licenses/by-sa/4.0/), converted from the Norwegian Dependency
+   Treebank of the National Library of Norway. Changes: only the counts of each spelling's dictionary forms and word
+   classes, and of the words before and after each word, were used (tools/build-usual-forms.ts,
+   tools/build-word-types.ts, tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
+
+Grammar words of Chinese, Japanese and Korean (src/text/grammar/zh.txt, ja.txt, ko.txt)
+   Which words are grammar words (particles, pronouns, conjunctions, words like 在 and 把) and the commonest words were
+   counted in the Universal Dependencies treebanks UD_Chinese-GSDSimp and UD_Chinese-GSD
+   (https://github.com/UniversalDependencies/UD_Chinese-GSD), UD_Japanese-GSD
+   (https://github.com/UniversalDependencies/UD_Japanese-GSD) and UD_Korean-Kaist
+   (https://github.com/UniversalDependencies/UD_Korean-Kaist). Licence of each: Creative Commons
+   Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/. Changes: only the counts
+   of each spelling's word classes and dictionary forms, and of the words after each word, were used
+   (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
+
+Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de, nb, sv, da, nl, ru, pl,
+fi, tr, hi, vi, ar, th and en)
+   Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
+   taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+   Structured Data", LREC 2022). Licence: Creative Commons Attribution-ShareAlike 4.0 International,
+   https://creativecommons.org/licenses/by-sa/4.0/. Changes: only expressions in lower case with a definition of their
+   own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
+   is shortened to its first definition (tools/build-expressions.mjs). Thai expressions are written with spaces between
+   their words, as HiLight parts a Thai page (tools/thai-expression-words.ts). About 35 Arabic connectives that
+   Wiktionary lacks (من خلال, في حين) were written for HiLight (tools/expressions-own-ar.txt). For English, about 540 expressions were
+   read in real text and some given a plainer first definition (tools/expression-usage-en.json), and those made only
+   of very common words (the first 2,000 of the wordfreq list) are found only where they stand alone. For Norwegian Bokmål, short expressions given as
+   a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has
+   no entry for ("ikke lenger", "be om", "redd for") were written for HiLight. The lists are shared under CC BY-SA 4.0.
+   Norwegian Bokmål also has about 6,000 fixed expressions (such as "se seg for" and "slå til") from Bokmålsordboka
+   (https://ord.uib.no, Språkrådet and the University of Bergen), through its open data files. Licence: Creative
+   Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/. Changes: the Norwegian
+   explanations were machine-translated into English on this computer with the Bergamot nb-en model
+   (tools/ordbok-expressions.mjs, tools/translate-glosses.mjs), and words like "noen" and "ens" became places where any
+   words may stand. Where Wiktionary has the same expression, its definition is used instead. "være lei seg" was
+   written for HiLight. Bokmålsordboka's short examples of what a word takes ("lengte etter noe", "få lov til noe")
+   are kept as expressions too. A machine-translated definition is marked in the file with "~ ".
+   Verbs and adjectives with the preposition they take ("lete etter", look for) come from English Wiktionary's senses
+   that name it ("to look (etter / for)", CC BY-SA 4.0, as above) and from counts in the Norwegian Universal
+   Dependencies treebank (UD_Norwegian-Bokmaal, CC BY-SA 4.0), machine-translated as above
+   (tools/verb-prepositions.mjs).
+   About 3,000 common Norwegian words English Wiktionary has no entry for (such as "nødt", "dit" and "tvert") have
+   English definitions written for HiLight from Bokmålsordboka's explanations (open data, CC BY 4.0, as above;
+   tools/ordbok-words.mjs, tools/words-nb-reviewed.json, src/dictionary/glosses/glosses-nb.txt).
+
+Grammar words of Danish, German, English, Finnish, French, Italian, Dutch, Polish, Portuguese, Russian, Swedish and
+Turkish (src/text/grammar/<lang>.txt)
+   Which words are grammar words, and the commonest words, were counted in the Universal Dependencies treebanks
+   (https://github.com/UniversalDependencies) named in tools/ud-treebanks.json: UD_Danish-DDT, UD_German-GSD,
+   UD_English-EWT, UD_Finnish-TDT, UD_French-GSD, UD_Italian-ParlaMint, UD_Italian-PUD (CC BY-SA 3.0) and
+   UD_Italian-MarkIT (CC BY 4.0), UD_Dutch-Alpino, UD_Polish-PDB, UD_Portuguese-Bosque, UD_Russian-GSD,
+   UD_Russian-Taiga, UD_Swedish-Talbanken and UD_Turkish-BOUN; licence of the others: Creative Commons
+   Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/. Changes: only the counts
+   of each spelling's word classes and dictionary forms, and of the words after each word, were used, with the words
+   of HiLight's own typed lists kept (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
+
+Grammar words of Spanish (src/text/grammar/es.txt)
+   Which words are grammar words, and the commonest words, were counted in the two Spanish treebanks named above,
+   UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0), with the words of HiLight's own typed lists kept.
+   Changes: only the counts of each spelling's word classes and dictionary forms were used
+   (tools/build-grammar-words.ts). The list is shared under CC BY-SA 4.0.
+
+Vietnamese words of more than one syllable (src/text/vietnamese-words-list.ts)
+   The headwords of the Vietnamese entries of English Wiktionary (https://en.wiktionary.org; contributors are listed in
+   each entry's page history), through the Wiktextract export (https://kaikki.org/dictionary/Vietnamese/), with how
+   often each is found in the Universal Dependencies Vietnamese treebank (UD_Vietnamese-VTB,
+   https://github.com/UniversalDependencies/UD_Vietnamese-VTB, CC BY-SA 4.0). Licence: Creative Commons
+   Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Changes: only words of
+   two to four syllables, in lower case and NFC (scripts/build-vietnamese-words.mjs). The list is shared under
+   CC BY-SA 4.0.
+
+Traditional and Simplified characters (src/text/simplified-table.ts)
+   Pairs of a Traditional character and its Simplified form, from CC-CEDICT as lindera's cc-cedict dictionary ships it
+   (https://cc-cedict.org/wiki/, published by MDBG; CEDICT copyright (C) 1997, 1998 Paul Andrew Denisowski). Licence:
+   Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only single characters whose two forms differ were kept (scripts/build-simplified-table.mjs). The table is
+   shared under CC BY-SA 4.0.

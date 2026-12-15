@@ -1,0 +1,277 @@
+# Italian: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/it.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+di	Preposition	of
+di	Preposition	than
+di	Preposition	from, about
+a	Preposition	to
+a	Preposition	at, in
+da	Preposition	from
+da	Preposition	by
+da	Preposition	at (someone's place)
+da	Preposition	since, for (time)
+in	Preposition	in, into
+in	Preposition	by (in treno, by train)
+su	Preposition	on
+su	Preposition	about
+per	Preposition	for
+per	Preposition	to, in order to
+per	Preposition	through
+con	Preposition	with
+tra	Preposition	between, among
+tra	Preposition	in (time: tra due giorni)
+fra	Preposition	between, among
+fra	Preposition	in (time: fra due giorni)
+senza	Preposition	without
+dopo	Preposition	after
+dopo	Adverb	afterwards, later
+durante	Preposition	during
+secondo	Preposition	according to
+secondo	Numeral	second
+fino	Adverb	until, up to (fino a)
+verso	Preposition	towards
+sotto	Preposition	under, below
+sopra	Preposition	above, on
+contro	Preposition	against
+attraverso	Preposition	through, across
+presso	Preposition	at, near
+tramite	Preposition	through, by means of
+ad	Preposition	to, at (before a vowel)
+del	Preposition	of the
+della	Preposition	of the
+dei	Preposition	of the
+dei	Article	some
+delle	Preposition	of the
+delle	Article	some
+degli	Preposition	of the
+degli	Article	some
+dello	Preposition	of the
+al	Preposition	to the, at the
+alla	Preposition	to the, at the
+ai	Preposition	to the, at the
+alle	Preposition	to the, at the
+agli	Preposition	to the, at the
+allo	Preposition	to the, at the
+dal	Preposition	from the, by the
+dalla	Preposition	from the, by the
+dai	Preposition	from the, by the
+dalle	Preposition	from the, by the
+nel	Preposition	in the
+nella	Preposition	in the
+nei	Preposition	in the
+nelle	Preposition	in the
+negli	Preposition	in the
+sul	Preposition	on the
+sulla	Preposition	on the
+col	Preposition	with the
+il	Article	the
+lo	Article	the
+lo	Pronoun	him, it
+la	Article	the
+la	Pronoun	her, it
+i	Article	the
+gli	Article	the
+gli	Pronoun	to him, to them
+le	Article	the
+le	Pronoun	to her
+le	Pronoun	them
+un	Article	a, an
+uno	Article	a, an
+uno	Numeral	one
+una	Article	a, an
+una	Numeral	one
+e	Conjunction	and
+ed	Conjunction	and (before a vowel)
+o	Conjunction	or
+oppure	Conjunction	or, or else
+ovvero	Conjunction	that is, or
+ma	Conjunction	but
+né	Conjunction	nor, neither
+se	Conjunction	if
+se	Conjunction	whether
+sé	Pronoun	himself, herself, itself, themselves
+che	Conjunction	that
+che	Pronoun	who, which, that
+che	Conjunction	than
+che	Pronoun	what
+cui	Pronoun	which, whom
+come	Conjunction	as, like
+come	Adverb	how
+quando	Conjunction	when
+mentre	Conjunction	while
+perché	Conjunction	because
+perché	Adverb	why
+perché	Conjunction	so that
+poiché	Conjunction	since, because
+anche	Adverb	also, too, even
+nonostante	Preposition	despite, in spite of
+quindi	Adverb	so, therefore
+dove	Adverb	where
+chi	Pronoun	who
+chi	Pronoun	whoever, those who
+quale	Pronoun	which, what
+quali	Pronoun	which, what
+cosa	Pronoun	what
+cosa	Noun	thing
+io	Pronoun	I
+tu	Pronoun	you
+lui	Pronoun	he, him
+lei	Pronoun	she, her
+lei	Pronoun	you (polite)
+noi	Pronoun	we, us
+voi	Pronoun	you
+loro	Pronoun	they, them
+loro	Determiner	their
+egli	Pronoun	he
+essa	Pronoun	she, it
+esso	Pronoun	it, he
+essi	Pronoun	they
+mi	Pronoun	me, to me
+mi	Pronoun	myself
+ti	Pronoun	you, to you
+ti	Pronoun	yourself
+ci	Pronoun	us, to us
+ci	Adverb	there
+ci	Pronoun	ourselves
+vi	Pronoun	you, to you
+vi	Adverb	there
+si	Pronoun	himself, herself, itself, themselves
+si	Pronoun	one, people (si dice, people say)
+ne	Pronoun	of it, of them, some
+me	Pronoun	me
+te	Pronoun	you
+ce	Pronoun	us, to us (before lo, la, ne)
+ce	Adverb	there (ce n'è, ce ne sono)
+mio	Determiner	my, mine
+mia	Determiner	my, mine
+miei	Determiner	my, mine
+tuo	Determiner	your, yours
+tua	Determiner	your, yours
+suo	Determiner	his, her, its
+suo	Determiner	your (polite)
+sua	Determiner	his, her, its
+sua	Determiner	your (polite)
+suoi	Determiner	his, her, its
+sue	Determiner	his, her, its
+nostro	Determiner	our, ours
+nostra	Determiner	our, ours
+nostri	Determiner	our, ours
+nostre	Determiner	our, ours
+proprio	Adverb	really, exactly, just
+proprio	Determiner	own
+propria	Determiner	own
+questo	Determiner	this
+questo	Pronoun	this
+questa	Determiner	this
+questi	Determiner	these
+queste	Determiner	these
+quello	Pronoun	that, that one
+quello	Pronoun	what (quello che)
+quella	Determiner	that
+quella	Pronoun	that one
+quel	Determiner	that
+quei	Determiner	those
+quelli	Pronoun	those, those ones
+quelle	Determiner	those
+ciò	Pronoun	this, that
+ciò	Pronoun	what (ciò che)
+tutto	Pronoun	everything, all
+tutto	Determiner	all, the whole
+tutti	Determiner	all
+tutti	Pronoun	everyone, all
+tutte	Determiner	all
+tutta	Determiner	all, the whole
+ogni	Determiner	each, every
+altro	Determiner	other, another
+altro	Pronoun	anything else, else
+altri	Determiner	other
+altri	Pronoun	others
+alcuni	Determiner	some, a few
+alcune	Determiner	some, a few
+qualche	Determiner	some, a few
+qualcosa	Pronoun	something, anything
+qualcuno	Pronoun	someone, anyone
+nessuno	Pronoun	nobody, anyone
+nessuno	Determiner	no, not any
+niente	Pronoun	nothing, anything
+nulla	Pronoun	nothing, anything
+molto	Adverb	very
+molto	Adverb	a lot, much
+molto	Determiner	much, a lot of
+molti	Determiner	many
+molte	Determiner	many
+poco	Adverb	little, not much
+più	Adverb	more, most
+più	Adverb	anymore, no longer (with non)
+meno	Adverb	less, fewer
+tanto	Adverb	so much, so
+così	Adverb	so, like this, thus
+non	Adverb	not
+no	Interjection	no
+sì	Interjection	yes
+già	Adverb	already
+ancora	Adverb	still, yet
+ancora	Adverb	again, more
+solo	Adverb	only, just
+solo	Adjective	alone
+mai	Adverb	never
+mai	Adverb	ever
+sempre	Adverb	always
+poi	Adverb	then, later
+ora	Adverb	now
+adesso	Adverb	now
+qui	Adverb	here
+lì	Adverb	there
+là	Adverb	there
+bene	Adverb	well
+è	Verb	is
+sono	Verb	are
+sono	Verb	am
+era	Verb	was
+erano	Verb	were
+fu	Verb	was
+furono	Verb	were
+essere	Verb	to be
+sia	Verb	is, be
+sia	Conjunction	both, whether (sia... sia)
+siano	Verb	are, be
+fosse	Verb	were, was
+siamo	Verb	are
+sei	Verb	are
+sei	Numeral	six
+sarà	Verb	will be
+sarebbe	Verb	would be
+stato	Verb	been
+stato	Noun	state
+stata	Verb	been
+ha	Verb	has
+hanno	Verb	have
+ho	Verb	have
+hai	Verb	have
+abbiamo	Verb	have
+aveva	Verb	had
+avevano	Verb	had
+avere	Verb	to have
+avrebbe	Auxiliary	would have
+abbia	Verb	has, have
+può	Verb	can, may
+possono	Verb	can, may
+possiamo	Verb	can, may
+potrebbe	Verb	could, might
+deve	Verb	must, has to
+devono	Verb	must, have to
+dobbiamo	Verb	must, have to
+dovrebbe	Verb	should
+viene	Verb	comes
+viene	Auxiliary	is (viene fatto, is done)
+vengono	Verb	come
+vengono	Auxiliary	are (vengono fatti, are done)
+venne	Verb	came
+venne	Auxiliary	was (venne fatto, was done)
+sta	Verb	is (sta facendo, is doing)
+sta	Verb	stays, is
+stanno	Verb	are (stanno facendo, are doing)
+fa	Verb	does, makes
+fa	Adverb	ago (due anni fa)

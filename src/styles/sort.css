@@ -1,0 +1,1021 @@
+/* === Sort (SortView.tsx, stories SP2 to SP8), as the locked study draws it (sorting-pile r3) ===
+   It opens where Practice does: the dialog filling a phone, the column on a computer. The answers sit in a band at
+   the dialog's foot, in the thumb's reach, the same height from word to word so that a pressed button stays under
+   the finger. Words and sentences are in the book's typeface and wear their level, as on the page. */
+
+.sort {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* It takes the focus when Sort opens, only so that keys reach it: no ring. */
+.sort:focus {
+  outline: none;
+}
+
+.sort-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* The band of answers across the dialog's width, on the same paper (as .practice-actions). */
+.practice-content .sort-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
+  padding: var(--space-4) var(--practice-pad) var(--space-5);
+  /* A bar that stays put, on the same paper sheet with no line (layer look A, guidelines GB2); a long check scrolls
+     under it and fades out above it (pinned-band.css), and the band stays in the thumb's reach. */
+  --band-bg: var(--paper);
+  --band-bottom: calc(-1 * var(--practice-pad));
+}
+.sort-wide {
+  width: 100%;
+}
+.sort-note,
+.sort-hint {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* --- The start screen (SP3) --- */
+.sort-start {
+  display: flex;
+  flex-direction: column;
+}
+.sort-box {
+  padding: var(--space-5);
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* The dialog is the surface colour; a box stands on it in the page's. */
+  background: var(--bg);
+}
+.modal-body .sort-box p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.sort-heading {
+  margin: 0 0 6px;
+  font: 600 var(--text-xl) / 1.3 var(--font-book);
+}
+.modal-body .sort-label {
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.sort-sources {
+  margin-bottom: var(--space-3);
+}
+.sort-sources button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-4) var(--space-5);
+  text-align: start;
+}
+.sort-source-detail {
+  margin: 0 0 14px;
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.sort-sizes {
+  margin-bottom: var(--space-4);
+}
+.modal-body .sort-start .sort-hint {
+  margin: 0 0 var(--space-4);
+}
+.sort-hint-room {
+  height: var(--space-4);
+}
+
+/* --- The top line: what this screen is, the dots, the last answer and Undo --- */
+.sort-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+  margin-bottom: var(--space-5);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.sort-top-label {
+  white-space: nowrap;
+}
+.sort-dots {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+}
+.sort-dots i {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--border-control);
+  border-radius: 50%;
+}
+/* A round of 20 (SF2): smaller dots, closer, kept on one row; the last answer beside them gives way (cut with an
+   ellipsis) so that the dots stay whole and Undo stays on screen. */
+.sort-dots:has(> i:nth-child(13)) {
+  flex: none;
+  gap: 2px;
+}
+/* Beside the first card's label ("Swipe right: know it"), which is never cut, the dots may still take two rows. */
+.sort-top-label + .sort-dots:has(> i:nth-child(13)) {
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 3px 2px;
+}
+.sort-dots:has(> i:nth-child(13)) i:not(.now) {
+  width: 6px;
+  height: 6px;
+}
+.sort-dots i.done {
+  background: var(--text);
+  border-color: var(--text);
+}
+.sort-dots i.now {
+  width: 10px;
+  height: 10px;
+  border-color: var(--text);
+}
+/* The last answer in words under the card (motion round 7, 2C): one line, always kept, so nothing below moves. */
+.sort-last {
+  min-height: calc(var(--text-base) * 1.4);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text);
+}
+/* A word brought back by Undo fades in where it was (motion round 7, 3C); it can be answered at once. */
+.sort-card.came-back {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
+.sort-dots + .sort-undo {
+  margin-left: auto;
+}
+
+/* --- A word on a card --- */
+.sort-word {
+  margin: 0 0 2px;
+  font: 600 var(--text-headword) / 1.15 var(--font-book);
+  overflow-wrap: anywhere;
+}
+.modal-body .sort-sentence {
+  margin: 14px 0 6px;
+  font: var(--text-lg) / 1.55 var(--font-book);
+  color: var(--text);
+}
+.sort-stack .sort-word {
+  font-size: 30px;
+}
+
+/* --- The first pass (SP4): a stack of two cards; the top one follows the finger --- */
+.sort-stack {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 300px;
+}
+@media (max-height: 640px) {
+  .sort-stack {
+    min-height: 230px;
+  }
+  .sort-stack .sort-word {
+    font-size: 26px;
+  }
+  .modal-body .sort-stack .sort-sentence {
+    font-size: 15px;
+  }
+}
+.sort-card {
+  --yes: 0;
+  --no: 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px var(--space-6) var(--space-6);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  /* Up and down stays the page's scroll; sideways is the card's. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sort-card.under {
+  transform: translateY(8px) scale(0.96);
+  opacity: 0.55;
+  box-shadow: none;
+}
+.sort-card:not(.under):not(.dragging) {
+  transition: transform var(--dur-fast) var(--ease-arrive);
+}
+.sort-swipe-label {
+  position: absolute;
+  top: 10px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  font: 600 var(--text-base) var(--font-ui);
+  pointer-events: none;
+}
+.sort-swipe-yes {
+  left: 14px;
+  color: var(--known);
+  opacity: var(--yes);
+}
+.sort-swipe-no {
+  right: 14px;
+  color: var(--learning);
+  opacity: var(--no);
+}
+.sort-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons);
+}
+.sort-big {
+  min-height: 52px;
+  font-size: var(--text-lg);
+}
+/* A name and Not for me (and the row under the levels): 14 px under the answers above, so that a slip of the thumb
+   misses them. */
+.practice-content :is(.sort-pass, .sort-cards) + .sort-band {
+  gap: 14px;
+}
+
+/* --- Check before they count (SP5) --- */
+.sort-check-row {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.sort-check-word {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.sort-check-head {
+  align-self: flex-start;
+  font: 17px / 1.3 var(--font-book);
+}
+.sort-snippet {
+  font: 13px / 1.35 var(--font-book);
+  color: var(--text-muted);
+}
+.sort-snippet b {
+  font-weight: 600;
+  color: var(--text);
+}
+.sort-check-row {
+  scroll-margin-bottom: 8rem;
+}
+.joined-row.sort-check-answers button {
+  min-height: var(--control-h);
+  padding: 0 2px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.modal-body .sort-summary {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* An ignored word wears the dotted underline it has on the page. */
+.sort-ignored-word {
+  text-decoration: underline dotted var(--name) 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* --- A Not sure card (SP6) --- */
+/* The word's definition, once shown, sits right under the word (as on the Vocabulary word page and in the word panel):
+   its first sense in ink, a size up from the text, so it is what the eye finds first (Ane, 8 Dec). */
+.sort-definition {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+  margin: 2px 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.sort-definition > * {
+  flex: 1 1 auto;
+}
+.sort-definition > .btn-secondary {
+  flex: 0 0 auto;
+}
+.modal-body .sort-definition .practice-def-main {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.modal-body .sort-definition .practice-reading {
+  margin: 0;
+}
+/* The sentence's translation, under the sentence: smaller and muted, as in the word panel, so it reads as the
+   sentence's and not the word's. */
+.sort-translation {
+  margin: 0 0 10px;
+}
+.sort-translation .sentence-translation-text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* A covered answer (Ane, 8 Dec): a striped block in the answer's place, about its size. One button under the covers,
+   Show the definition, uncovers both. */
+.sort-cover {
+  height: 1.75rem;
+  margin: 4px 0 var(--space-3);
+  border-radius: var(--radius-md, 12px);
+  background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, var(--fill) 6px 12px);
+}
+/* The sentence's translation is longer than a definition: its cover is two lines high. */
+.sort-cover-translation {
+  height: 3rem;
+  margin: 0 0 var(--space-4);
+}
+/* Show the definition: at the top of the answer band, in the thumb's reach (SortCard.tsx). */
+.sort-show {
+  display: flex;
+  justify-content: center;
+}
+/* Where the word is met (SortBar.tsx, R21 C): the book's progress bar, the read part shaded and a bookmark at the
+   reader's place, a tick where the word is met, taller where it is met more, the shown sentence's place ringed in the
+   word's colour. One row always; no words under it (Ane, 8 Dec: too much text). */
+.sort-bar {
+  position: relative;
+  height: 40px;
+  margin: 2px 0 4px;
+}
+.sort-bar.follows {
+  cursor: pointer;
+  /* A finger along the bar moves the ring; it does not scroll the card or swipe it. */
+  touch-action: none;
+}
+.sort-bar-track {
+  position: absolute;
+  inset: 16px 0 auto;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.sort-bar-read {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--text) 22%, var(--border));
+}
+.sort-bar-tick {
+  position: absolute;
+  top: 20px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+/* The shown sentence's place: a ring in the colour the word wears in the sentence (its level's line, tint or text,
+   made solid, as Known share's bar draws a level). */
+.sort-bar-ring {
+  position: absolute;
+  top: 20px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--level-band, var(--text)) 80%, var(--level-text, var(--text)));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+/* The bookmark at the reader's place, standing on the bar, in ink. */
+.sort-bar-bookmark {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 13px;
+  background: var(--text);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+  transform: translateX(-50%);
+}
+.sort-outside {
+  display: flex;
+  justify-content: center;
+}
+
+/* --- The end (SP7): the ornament, then every word and where it ended --- */
+.sort-ornament {
+  margin: 6px 0 2px;
+  text-align: center;
+  font: 22px var(--font-book);
+  color: var(--text-muted);
+}
+.sort-end-title {
+  margin: 0;
+  text-align: center;
+  font: 600 13px var(--font-ui);
+  color: var(--text-muted);
+}
+/* "20 in this round", small under the total (RK6). */
+.modal-body .sort-end-round {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.sort-round-end .sort-end-round {
+  margin: -10px 0 14px;
+}
+.modal-body .sort-end-hint {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.sort-end-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.sort-end-row {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: 4px 6px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.sort-end-row:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+.sort-end-row[aria-expanded='true'] {
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+.sort-end-word {
+  justify-self: start;
+  font: 17px / 1.3 var(--font-book);
+}
+.sort-end-level {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.practice-content .sort-end-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin: 0 calc(-1 * var(--practice-pad));
+  padding: var(--space-4) var(--practice-pad) 10px;
+  border-top: 1px solid var(--border);
+}
+.sort-end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+.sort-undo-all {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* With a mouse the keys' chips stand where the arrows were (story SP12, as the laptop study draws it). */
+@media (hover: hover) and (pointer: fine) {
+  .sort .btn-arrow {
+    display: none;
+  }
+}
+.sort .key-chip {
+  margin-inline-start: var(--space-3);
+}
+.sort .sort-answers > .sort-big:first-child .key-chip {
+  margin-inline: 0 var(--space-3);
+}
+
+/* --- On a computer (SP12): a wider column, the batch listed beside the card --- */
+/* The list and the card each scroll on their own inside the column, so a sort of 20 ends above the footline. */
+.sort:has(> .sort-lap) {
+  min-height: 0;
+}
+.sort-lap {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  margin: calc(-1 * var(--practice-pad));
+}
+.sort-list {
+  margin: 0;
+  padding: 6px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--border);
+  list-style: none;
+}
+.sort-list-row {
+  all: unset;
+  box-sizing: border-box;
+  /* A long word keeps whole: what was said moves under it when both do not fit on one line (Ane, 7 Dec: "apareciese / n"). */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 4px 6px;
+  border-top: 1px solid var(--border);
+}
+button.sort-list-row {
+  cursor: pointer;
+}
+button.sort-list-row:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+.sort-list li.now .sort-list-row {
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+.sort-list-word {
+  min-width: 0;
+  /* Broken only when the word alone is wider than the row. */
+  overflow-wrap: break-word;
+  font: 15px / 1.3 var(--font-book);
+}
+.sort-list-said {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.sort-lap-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sort-undo-lap,
+.sort-lap .sort-pass .sort-top {
+  display: none;
+}
+.sort-lap .sort-undo-lap {
+  display: inline-flex;
+}
+/* Beside the list the answers follow the card, in a row, as the laptop study draws them. */
+.sort-lap .sort-band {
+  position: static;
+  flex-flow: row wrap;
+  align-items: center;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* On a touch screen (an iPad) the answers sit at the column's foot, where the thumbs are, and stay there from card to
+   card: following the card, they moved 70 px when a sentence wrapped, and a second tap answered wrongly (R19). */
+@media (pointer: coarse) {
+  .sort-lap .sort-band {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+}
+.sort-lap .sort-answers {
+  display: flex;
+  flex-wrap: wrap;
+}
+.sort-lap .sort-big {
+  min-height: var(--control-h);
+  font-size: var(--text-base);
+}
+.sort-lap .sort-stack {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.sort-lap .sort-body {
+  flex: 0 0 auto;
+}
+.sort-lap .sort-card {
+  position: static;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.sort-lap .sort-card.under,
+.sort-lap .sort-swipe-label {
+  display: none;
+}
+/* The card's room (SortPass): every word of the sort laid out unseen in the card's place, so the stack is as tall as
+   the tallest word's card and the answers under it stay where they are from word to word. */
+.sort-room {
+  display: none;
+}
+.sort-lap .sort-pass .sort-stack {
+  display: grid;
+}
+.sort-lap .sort-pass .sort-stack > .sort-card,
+.sort-lap .sort-room {
+  grid-area: 1 / 1;
+}
+.sort-lap .sort-room {
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sort-lap .sort-room > .sort-card {
+  grid-area: 1 / 1;
+}
+/* The card itself fills the room, the white of the card as tall as the tallest one. */
+.sort-lap .sort-pass .sort-stack > .sort-card:not(.under) {
+  align-self: start;
+}
+.sort-lap .level-band,
+.sort-lap .sort-outside {
+  flex: 1 1 100%;
+}
+.sort-check-compact .sort-summary {
+  margin: var(--space-4) 0;
+  text-align: start;
+}
+
+/* --- Practice's cards swipe as Sort's do, on a touch screen (story SP13); the buttons stay --- */
+.practice-card.practice-swipe {
+  --yes: 0;
+  --no: 0;
+  position: relative;
+  touch-action: pan-y;
+}
+.practice-card.practice-swipe:not(.dragging) {
+  transition: transform var(--dur-fast) var(--ease-arrive);
+}
+.practice-card.practice-swipe .sort-swipe-label {
+  top: 0;
+}
+.practice-card.practice-swipe .sort-swipe-yes {
+  left: 0;
+}
+.practice-card.practice-swipe .sort-swipe-no {
+  right: 0;
+}
+
+/* Not a word (SP11, Chinese and Japanese): a third answer in the side row, and its sheet above the answers. */
+.sort-answers-side:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.sort-not-a-word {
+  margin: 0;
+}
+.modal-body .sort-not-a-word .sort-note {
+  margin: 0 0 var(--space-5);
+  color: var(--text);
+}
+.sort-not-a-word-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+
+/* --- A round of "Before you read" (stories SF2, SF3, B1 left phone) --- */
+.sort-round-end .sort-end-title {
+  margin-bottom: 14px;
+}
+.modal-body .sort-next-label {
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+/* The next page as it looks now: the book's face in the reader's colours, its unknown words wearing their mark. */
+.sort-next-page {
+  max-height: 230px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--text);
+  font: 13px / 1.55 var(--book-lang-family, var(--font-book));
+}
+.modal-body .sort-next-page p {
+  margin: 0 0 0.6em;
+  font: inherit;
+  color: inherit;
+}
+.sort-next-page .level-mark {
+  text-underline-offset: 0.22em;
+}
+/* How many words of the page are still unmarked (study E1). */
+.modal-body .sort-next-left {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+/* In vertical text the page runs as the book does: columns from the right (SF7). */
+.sort-next-page.sort-next-vertical {
+  writing-mode: vertical-rl;
+  height: 230px;
+  max-height: none;
+  max-width: 100%;
+}
+.modal-body .sort-next-page.sort-next-vertical p {
+  margin: 0 0 0 0.6em;
+}
+/* "These are getting harder" (SF3): above the page, the buttons where they always are. */
+.sort-box.sort-harder {
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+}
+.modal-body .sort-box .sort-harder-title {
+  margin: 0 0 6px;
+  font: 600 var(--text-xl) / 1.3 var(--font-book);
+}
+.modal-body .sort-harder p:last-child {
+  margin: 0;
+}
+/* The short check (SF3): the Know it words as one row, which opens to them. */
+.sort-check-fold {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-4) 6px;
+  border-top: 1px solid var(--border);
+  font: 17px / 1.3 var(--font-ui);
+  cursor: pointer;
+}
+.sort-check-fold:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+.sort-check-fold .sort-fold-arrow {
+  transition: transform var(--dur-fast);
+}
+.sort-check-fold[aria-expanded='true'] .sort-fold-arrow {
+  transform: rotate(180deg);
+}
+.sort-round-end .sort-end-rows {
+  margin-bottom: 0;
+}
+
+/* "How well do you know it?" over a Not sure card's levels (study N1). */
+.modal-body .sort-band-question {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+/* Mark the rest at a chapter-end round's end (study R3): the chapter end's card; its answer under the finger (C1). */
+.sort-box.sort-round-rest {
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+}
+.sort-round-rest-stack {
+  display: grid;
+  gap: var(--gap-buttons);
+}
+.modal-body .sort-round-rest .sort-note {
+  margin: var(--space-4) 0 0;
+}
+
+/* --- Give levels (QM5, QM6, study 3A): one word a tap marked at a time --- */
+.give-count {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  text-align: center;
+}
+.modal-body .give-card .sort-sentence,
+.give-card .sort-sentence {
+  margin: var(--space-8) 0 var(--space-4);
+  font: 1.1875rem / 1.7 var(--font-book);
+}
+.give-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.give-word b {
+  font: 600 1.1875rem / 1.4 var(--font-book);
+  color: var(--text);
+}
+.give-gloss {
+  color: var(--text);
+}
+/* At the dialog's foot, in the thumb's reach: the same place from word to word, so a pressed cell stays under the finger. */
+.give-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-4);
+}
+/* Next word under the level row: the word panel's row (.panel-nav-words), where it stands in the panel. */
+
+/* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
+.sort-round-end .vt-share {
+  margin-bottom: var(--space-6);
+}
+
+/* === Sort as a low sheet over the page (guidelines round GR2, GR3) ===
+   On a phone Sort lies over the book, as tall as what it holds: the title on the desk tone, the card and the answers
+   on the paper sheet under it (layer look A). The word is a real flashcard raised from the sheet, the next card's
+   edge under it; no rules. Undo sits at the end of the title row, Ignore beside Close. */
+/* The page above is dimmed a little while a card is up, so the card is what the eye finds (v3-sort-card). */
+.modal.frame-low.practice-content:has(.sort-pass)::backdrop {
+  background: rgb(30 25 15 / 0.1);
+  /* Fades in as the sheet rises (motion.css 1), not there at once. */
+  animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
+}
+:root[data-theme='dark'] .modal.frame-low.practice-content:has(.sort-pass)::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+.frame-head .sort-undo {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* Ignore (and Not a word) beside Close: the same soft capsule, sized to its word. */
+.frame-last .sort-side {
+  flex: none;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.frame-last:has(.sort-side) > .frame-close {
+  flex: 1 1 0;
+}
+
+/* The flashcard: in the flow, as tall as its word, strip and sentence; the next card is drawn under it, its lower
+   edge showing. While dragged, the answer it heads for sits half above its top corner, ink on a soft fill. */
+.sort-pass .sort-stack {
+  flex: none;
+  min-height: 0;
+  margin-bottom: var(--space-5);
+}
+.sort-pass .sort-card {
+  position: relative;
+  inset: auto;
+  padding: var(--space-6) var(--space-6) var(--space-6);
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.08), 0 4px 14px rgb(40 30 10 / 0.08);
+  /* The card is only as tall as what it holds: every move on it is the card's, so a swipe that drifts up or down is
+     never taken by the sheet's scroll (Ane, 8 Dec). */
+  touch-action: none;
+}
+.sort-pass .sort-card.under {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateY(10px) scale(0.95);
+  opacity: 0.6;
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.08);
+}
+.sort-pass .sort-card.under > * {
+  visibility: hidden;
+}
+/* At night a shadow hardly shows on the dark sheet: the card is lighter than the sheet, and its shadow darker. */
+:root[data-theme='dark'] .sort-pass .sort-card {
+  background: var(--card-raised);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.45);
+}
+:root[data-theme='dark'] .sort-pass .sort-card.under {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.sort-pass .sort-swipe-label {
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px 4px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(var(--fill-strong), var(--fill-strong)), var(--paper);
+  color: var(--text);
+  font: 600 var(--text-base) var(--font-ui);
+  translate: 0 -50%;
+  box-shadow: 0 1px 3px rgb(40 30 10 / 0.12);
+}
+.sort-pass .sort-swipe-yes {
+  left: auto;
+  right: var(--space-5);
+  color: var(--text);
+}
+.sort-pass .sort-swipe-no {
+  right: auto;
+  left: var(--space-5);
+  padding: 4px 12px 4px 10px;
+  color: var(--text);
+}
+.sort-pass .sort-word {
+  margin-bottom: var(--space-3);
+}
+.sort-pass .sort-sentence {
+  margin-bottom: 0;
+}
+/* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
+.frame-low.pulled-up .sort-pass {
+  flex: 1 1 auto;
+}
+.frame-low.pulled-up .sort-pass .sort-stack {
+  display: flex;
+  flex: 1 1 auto;
+}
+.frame-low.pulled-up .sort-pass .sort-card:not(.under) {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.sort-undo,
+.sort-undo-lap {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-undo.sort-undo,
+.sort-undo-lap.sort-undo-lap {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-box,
+.sort-card,
+.sort-next-page {
+  border-color: transparent;
+  background-color: var(--desk);
+}
+
+.sort-card {
+  border-radius: var(--radius-lg);
+}
+
+.sort-list li.now .sort-list-row,
+.sort-end-row[aria-expanded='true'] {
+  outline: none;
+  background-color: var(--fill-strong);
+}
+
+/* Sort's Undo with nothing to undo keeps its room in the title row, unseen (sort-parts.tsx). */
+.sort-undo[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}

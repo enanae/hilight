@@ -1,0 +1,200 @@
+import type { Fetched } from './fetch-json';
+import type { Limit } from './limit';
+import { fetchWiktionaryJson } from './wiktionary-client';
+import { type Section, sectionNames, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
+import {
+  isSplitPage,
+  languageSectionIndex,
+  pageSectionsUrl,
+  sectionRoot,
+  sectionsFromPageHtml,
+  sectionTextUrl,
+  subpageFor,
+  subpagesUrl,
+} from './wiktionary-page';
+import { listsForm, SEARCH_LANGUAGES, searchCandidates, searchUrl } from './wiktionary-search';
+import { seeSections, seeTarget } from './wiktionary-see';
+
+export type WiktionaryAnswer =
+  /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
+  | { kind: 'found'; word: string; sections: Section[] }
+  | { kind: 'missing' }
+  /** `unreadable`: an error status other than 404, or a body that is not JSON. */
+  | { kind: 'failed'; reason: 'offline' | 'timeout' | 'unreadable' };
+
+/** One page's answer, before a "see" pointer is followed. */
+type PageAnswer = WiktionaryAnswer | { kind: 'see'; target: string };
+
+export interface RequestOptions {
+  signal?: AbortSignal | undefined;
+  /** Caps how many requests run at once. */
+  limit?: Limit | undefined;
+  /**
+   * Read the page itself first, for the headword of each part of speech (see Section.headword), and the definition
+   * endpoint only when the page has no entry: for an Arabic word printed with its vowels (see arabic-vowels.ts).
+   */
+  headwords?: boolean | undefined;
+}
+
+const MISSING = { kind: 'missing' } as const;
+
+/**
+ * Languages whose words in running text the definition endpoint seldom has,
+ * so the page is asked for at the same time instead of after the endpoint's
+ * 404. Measured on 16-word samples (2026-11): Chinese 1 of 16, Korean 5;
+ * German 7 and Spanish 16 stay endpoint-first.
+ */
+const PAGE_ALONGSIDE = new Set(['zh', 'ko']);
+
+/** Hiragana and katakana only, with the long-vowel mark and the iteration marks. */
+const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+
+/** Words known to have no entry in a language, for the session; the key is language and word. */
+const misses = new Set<string>();
+
+/** Forget the words remembered as missing. */
+export function forgetMisses(): void {
+  misses.clear();
+}
+
+function notData(fetched: Exclude<Fetched, { kind: 'data' }>): WiktionaryAnswer {
+  if (fetched.kind === 'offline' || fetched.kind === 'timeout') return { kind: 'failed', reason: fetched.kind };
+  // "Too many requests" and server errors pass; they are reported like a slow answer, which offers a retry.
+  const busy = fetched.kind === 'status' && (fetched.status === 429 || fetched.status >= 500);
+  return { kind: 'failed', reason: busy ? 'timeout' : 'unreadable' };
+}
+
+function get(url: string, options: RequestOptions): Promise<Fetched> {
+  const request = () => fetchWiktionaryJson(url, options.signal);
+  return options.limit ? options.limit(request) : request();
+}
+
+/**
+ * A language's section of a word's page, read through the MediaWiki API: the
+ * page's section list, then the section's HTML. On a split page the language
+ * is looked for on the subpage whose range covers its name.
+ */
+async function fetchFromPage(languageNames: readonly string[], word: string, options: RequestOptions): Promise<PageAnswer> {
+  const languageName = languageNames[0] ?? '';
+  let page = word;
+  let fetched = await get(pageSectionsUrl(page), options);
+  if (fetched.kind !== 'data') return notData(fetched);
+  let index = languageSectionIndex(fetched.data, languageNames);
+
+  if (index === null && isSplitPage(fetched.data)) {
+    const subpages = await get(subpagesUrl(word), options);
+    if (subpages.kind !== 'data') return notData(subpages);
+    const subpage = subpageFor(subpages.data, word, languageName);
+    if (!subpage) return MISSING;
+    page = subpage;
+    fetched = await get(pageSectionsUrl(page), options);
+    if (fetched.kind !== 'data') return notData(fetched);
+    index = languageSectionIndex(fetched.data, languageNames);
+  }
+  if (index === null) return MISSING;
+
+  const text = await get(sectionTextUrl(page, index), options);
+  if (text.kind !== 'data') return notData(text);
+  const sections = [...sectionsFromPageHtml(text.data), ...seeSections(text.data)];
+  if (sections.length > 0) return { kind: 'found', word, sections };
+  const target = seeTarget(text.data);
+  return target ? { kind: 'see', target } : MISSING;
+}
+
+/** The definition endpoint's answer; `missing` covers a 404 and an answer without the language. */
+async function fetchDefinition(language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
+  const fetched = await get(wiktionaryUrl(word), options);
+  if (fetched.kind === 'data') {
+    const sections = sectionsFor(fetched.data, language);
+    return sections.length > 0 ? { kind: 'found', word, sections } : MISSING;
+  }
+  return fetched.kind === 'status' && fetched.status === 404 ? MISSING : notData(fetched);
+}
+
+/**
+ * One page's entry in a language. The definition endpoint is asked first; when
+ * it answers 404 (it does so for some existing pages) or answers without the
+ * language (it gives only English for pages with very many languages), the
+ * page itself is read. For the languages in PAGE_ALONGSIDE both are asked at
+ * once, and the page request is cancelled when the endpoint has the entry.
+ */
+async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
+  const names = sectionNames(language);
+  if (names.length === 0) return fetchDefinition(language, word, options);
+  // A Japanese word in kana only: the definition endpoint leaves out the page's "see" box, which lists the words it
+  // may be written as (つく: 付く, 着く, 突く…), so it answers with the page's few other lines (つく: "a rafter"). The
+  // page is read first.
+  if (options.headwords || (language === 'ja' && KANA_ONLY.test(word))) {
+    const fromPage = await fetchFromPage(names, word, options);
+    return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
+  }
+  if (!PAGE_ALONGSIDE.has(language)) {
+    const answer = await fetchDefinition(language, word, options);
+    return answer.kind === 'missing' ? fetchFromPage(names, word, options) : answer;
+  }
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (options.signal?.aborted) cancel();
+  options.signal?.addEventListener('abort', cancel);
+  try {
+    const fromPage = fetchFromPage(names, word, { ...options, signal: controller.signal });
+    const answer = await fetchDefinition(language, word, options);
+    if (answer.kind === 'found') {
+      controller.abort();
+      return answer;
+    }
+    return await fromPage;
+  } finally {
+    options.signal?.removeEventListener('abort', cancel);
+  }
+}
+
+/**
+ * A word's entry in a language on the English Wiktionary. When the language's
+ * section only points to another page ("see 電話"), that page is read
+ * instead, one hop and no further. A word without an entry is remembered for
+ * the session and costs no request the next time.
+ */
+export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
+  const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
+  if (misses.has(key)) return MISSING;
+  let answer = await fetchPage(language, word, options);
+  if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);
+  if (answer.kind === 'see') answer = MISSING;
+  if (answer.kind === 'missing') misses.add(key);
+  return answer;
+}
+
+/** Search results read before giving up: one that only quotes the form may come before the dictionary form. */
+const MAX_SEARCH_PAGES = 2;
+
+/**
+ * The entry of the dictionary form of an inflected form without a page of
+ * its own, found through Wiktionary's search (see wiktionary-search.ts): the
+ * search, then the language's section of the pages it returns (see
+ * searchCandidates) in order, at most 2 of them, so five requests at most.
+ * A page counts only when its section lists the form in an inflection table
+ * or headword line. `word` is the page found. Missing for a language not in
+ * SEARCH_LANGUAGES; a word searched for in vain is remembered for the session.
+ */
+export async function fetchBySearch(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
+  const name = WIKTIONARY_LANGUAGE_NAMES[language];
+  if (!name || !SEARCH_LANGUAGES.has(language)) return MISSING;
+  const key = `search\n${language}\n${word}`;
+  if (misses.has(key)) return MISSING;
+  const found = await get(searchUrl(name, word), options);
+  if (found.kind !== 'data') return notData(found);
+  for (const page of searchCandidates(found.data, word, language).slice(0, MAX_SEARCH_PAGES)) {
+    const list = await get(pageSectionsUrl(page), options);
+    if (list.kind !== 'data') return notData(list);
+    const index = languageSectionIndex(list.data, name);
+    if (index === null) continue;
+    const text = await get(sectionTextUrl(page, index), options);
+    if (text.kind !== 'data') return notData(text);
+    const root = sectionRoot(text.data);
+    const sections = root && listsForm(root, word, language) ? sectionsFromPageHtml(text.data) : [];
+    if (sections.length > 0) return { kind: 'found', word: page, sections };
+  }
+  misses.add(key);
+  return MISSING;
+}

@@ -1,0 +1,193 @@
+/**
+ * The keys of the word-by-word mode (word-mode.ts), which work while a word's
+ * definition is open (see handleKeydown in shortcuts.ts):
+ *
+ * - a level digit marks the word and stays; Shift with it marks and moves on
+ *   (so does a plain digit with the "move on after marking" setting);
+ * - Space gives the level given last again and moves on;
+ * - N / P and the arrows that run along the text go to the next / previous
+ *   word; the other pair of arrows to the line after / before;
+ * - Shift with an arrow along the text makes a phrase; S takes the sentence;
+ * - I says the word is a name; A switches between every word and words not known.
+ */
+import { wordTab } from './panel-state';
+import { shownLevels } from './level-order';
+import { blockWords, phrase, shownPhrase } from '../phrases/selection';
+import { blockOf } from '../text/blocks';
+import { extendSelection, reader } from './actions';
+import { definition } from './state';
+import type { Level } from '../types';
+import {
+  clearWordModeNote,
+  focusedWord,
+  markFocused,
+  onPhraseSheet,
+  repeatLastLevel,
+  stepLine,
+  stepWord,
+  stopAtKnown,
+  takeSentence,
+  toggleName,
+  wordModeNote,
+} from './word-mode';
+
+/** Kept for the callers of the step's end: any other action forgets a waiting chapter crossing. */
+export const clearPopupStep = clearWordModeNote;
+
+/** What an arrow key does: along the text (1 the way it runs, -1 back), or to another line. */
+type ArrowMove = { along: 1 | -1 } | { line: 1 | -1 };
+
+/**
+ * The arrow's move. Horizontal text: the arrow that points the way the text
+ * runs (left in right-to-left text) goes forward, down and up change line. Vertical text (story V2): ← and ↓
+ * go forward through the words, down the column and on to the next column on the left; → and ↑ go back.
+ */
+function arrowMove(key: string): ArrowMove | null {
+  const vertical = reader.vertical?.value === true;
+  if (vertical) {
+    // Story V2: both ways the text goes, down the column and on to the next column on the left, step forward.
+    if (key === 'ArrowDown' || key === 'ArrowLeft') return { along: 1 };
+    if (key === 'ArrowUp' || key === 'ArrowRight') return { along: -1 };
+    return null;
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowRight') return { along: key === (reader.rtl.value ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1 };
+  if (key === 'ArrowDown') return { line: 1 };
+  if (key === 'ArrowUp') return { line: -1 };
+  return null;
+}
+
+/**
+ * The digit of a digit key, from the key's place on the keyboard
+ * (event.code): with Shift, event.key is "!" on a US keyboard and something
+ * else on others, and on a French keyboard the digit itself needs Shift. The
+ * number pad counts too, though not with Num Lock off (it then sends End, the
+ * arrows and so on). Without a code (some virtual keyboards), the key itself.
+ */
+export function digitOf(event: KeyboardEvent): number | null {
+  const code = /^(Digit|Numpad)([1-9])$/.exec(event.code ?? '');
+  if (code) {
+    if (code[1] === 'Numpad' && !/^\d$/.test(event.key) && !event.shiftKey) return null;
+    return Number(code[2]);
+  }
+  return /^[1-9]$/.test(event.key) ? Number(event.key) : null;
+}
+
+/**
+ * Shift with the forward / back arrow while a word's definition or a phrase's
+ * sheet is open: the phrase's far end moves one word along the text (from a
+ * word, a phrase of two starts), within the block and up to 12 words; back to
+ * one word, that word's definition opens again. Returns whether the key was taken.
+ */
+export function handlePhraseKey(event: KeyboardEvent): boolean {
+  if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false;
+  const move = arrowMove(event.key);
+  if (!move || !('along' in move)) return false;
+  const dir = move.along;
+  const shown = shownPhrase();
+  const word = shown ? null : definition.value ? focusedWord() : null;
+  const end = shown?.focus ?? word;
+  if (!end) return false;
+  event.preventDefault();
+  clearWordModeNote();
+  const words = blockWords(blockOf(end));
+  const next = words[words.indexOf(end) + dir];
+  if (!next) {
+    // The block ends here: the sheet says so (a word's popup says nothing: its phrase cannot start).
+    if (shown) phrase.value = { ...shown, limit: 'block' };
+    return true;
+  }
+  extendSelection(next, shown?.anchor ?? word);
+  return true;
+}
+
+/** What the number keys do in a phrase's sheet: its level control's choice, set while the sheet shows one (PhraseSheet.tsx). */
+export const phraseLevelChooser: { current: ((level: Level) => void) | null } = { current: null };
+
+/** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
+function handlePhraseLevelKey(event: KeyboardEvent): boolean {
+  const shown = shownPhrase();
+  if (!shown || shown.stop || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
+  const digit = digitOf(event);
+  if (digit === null) return false;
+  event.preventDefault();
+  if (event.repeat) return true;
+  const level = shownLevels.value[digit - 1];
+  if (level) phraseLevelChooser.current(level.id);
+  return true;
+}
+
+/** Enter and Space on a control inside the popup press the control. */
+function onControl(event: KeyboardEvent): boolean {
+  const target = event.target;
+  return target instanceof Element && target.closest('.hl-popup') !== null && target.closest('button, a[href], summary, input, select, textarea') !== null;
+}
+
+/**
+ * Apply a key pressed while a word's definition is open, from anywhere on the
+ * page but a text field. Returns whether the key was the mode's (it then does
+ * nothing else).
+ */
+export function handlePopupKey(event: KeyboardEvent): boolean {
+  if (handlePhraseLevelKey(event)) return true;
+  // A phrase's sheet takes the keys that move on; the others are a word's.
+  if (!definition.value && !onPhraseSheet()) return false;
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  const digit = digitOf(event);
+  if (digit !== null) {
+    event.preventDefault();
+    // A held key marks one word: its repeats would mark every word the mode moves on to.
+    if (event.repeat) return true;
+    clearWordModeNote();
+    markFocused(digit, event.shiftKey);
+    return true;
+  }
+  if (event.key === ' ') {
+    if (onControl(event) || event.shiftKey) return false;
+    event.preventDefault();
+    if (event.repeat) return true;
+    repeatLastLevel();
+    return true;
+  }
+  const arrow = event.shiftKey ? null : arrowMove(event.key);
+  if (arrow) {
+    event.preventDefault();
+    if ('along' in arrow) stepWord(arrow.along);
+    else stepLine(arrow.line);
+    return true;
+  }
+  if (event.shiftKey) return false;
+  switch (event.key.toLowerCase()) {
+    case 'n':
+      event.preventDefault();
+      stepWord(1);
+      return true;
+    case 'p':
+      event.preventDefault();
+      stepWord(-1);
+      return true;
+    case 'i':
+      event.preventDefault();
+      clearWordModeNote();
+      toggleName();
+      return true;
+    case 'f':
+      // The word's Fix step (story FX1); a phrase has none.
+      if (!definition.value?.context) return false;
+      event.preventDefault();
+      wordTab.value = 'fix';
+      return true;
+    case 's':
+      event.preventDefault();
+      clearWordModeNote();
+      takeSentence();
+      return true;
+    case 'a':
+      event.preventDefault();
+      clearWordModeNote();
+      stopAtKnown.value = !stopAtKnown.value;
+      return true;
+  }
+  return false;
+}
+
+export { wordModeNote as popupNote };

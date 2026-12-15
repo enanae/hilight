@@ -1,0 +1,465 @@
+/**
+ * What the analysers that run in a worker of their own share (Kiwi for
+ * Korean, Sudachi for Japanese): the page asks for words synchronously, so
+ * the words of every text the worker has split are kept, the shown book is
+ * split whole before the analyser is put in use (prepare), and a text not
+ * split yet is asked for and answered from words seen before meanwhile.
+ *
+ * The worker's side of the conversation: it gets one build message of its
+ * own kind, then { type: 'analyse', id, texts }; it answers { type: 'built' }
+ * or { type: 'failed', message }, and { type: 'analysed', id, results } with
+ * the pieces of each text in order.
+ *
+ * The worker ends when it has not been asked anything for a while
+ * (SleepingWorker), because its memory is large (Kiwi's is about 650 MB, a
+ * page of 1 GB in all, and an iPhone closes such a page: the screen goes
+ * white and the page starts over, Ane, 14 Dec 2026). While it is ended, the
+ * page answers what it can from what the worker split before: a sentence of a
+ * split paragraph, a word seen before, a dictionary form of the book's words
+ * (split ahead, prepareDictionaryForms). Only a text with a word never seen
+ * starts the worker again.
+ */
+import type { Analyser, Token } from '../tokenizer';
+import { analyserBookText, type LoadedAnalyser } from './index';
+
+/** A request to the worker to split texts. */
+export interface AnalyseRequest {
+  type: 'analyse';
+  id: number;
+  texts: string[];
+}
+
+/** What the worker answers. */
+export type WorkerReply<Piece> = { type: 'built' } | { type: 'failed'; message: string } | { type: 'analysed'; id: number; results: Piece[][] };
+
+/** The pieces of several texts at once, worked out in the worker. */
+export interface PiecesBackend<Piece> {
+  analyse(texts: string[]): Promise<Piece[][]>;
+  /** False while the worker is ended to give its memory back (see SleepingWorker); a backend without it is always running. */
+  readonly running?: boolean;
+}
+
+/** A place in a text where the page may find a word before the worker has split the text: its start and its text. */
+export interface Segment {
+  index: number;
+  segment: string;
+}
+
+/** How a worker-backed analyser turns pieces into words, and splits a text it has not had back yet. */
+export interface PreparedOptions<Piece> {
+  /** The analyser's name, for the console. */
+  name: string;
+  tokens(text: string, pieces: readonly Piece[]): Token[];
+  /** The text's likely words, each looked up among the words seen before. */
+  segments(text: string): Iterable<Segment>;
+  /**
+   * What only texts prepared together (a book) show, before any of them becomes words (Korean names,
+   * korean-names.ts): `observe` is given each batch's pieces as the worker answers, `settle` is called once all are
+   * in, and returns what it learnt that a text split before may hold, so that those texts are split again.
+   */
+  book?: {
+    observe(texts: readonly string[], pieces: readonly (readonly Piece[])[]): void;
+    settle(): readonly string[];
+  };
+}
+
+/** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
+const BATCH = 40;
+/** At most this many texts' tokens are kept; the oldest go first. */
+const MAX_TEXTS = 60_000;
+/** How long after the last answer from the worker the page is told its words were refined. */
+const REFINE_DELAY_MS = 300;
+
+/**
+ * Words from an analyser running in a worker. A text not split yet gets
+ * each of its likely words (options.segments) with the dictionary form the
+ * analyser gave the same printed word elsewhere, or none; it goes to the
+ * worker, and once the worker answers, `refined` is called so the page splits
+ * again.
+ */
+export class PreparedAnalyser<Piece> implements Analyser {
+  private readonly texts = new Map<string, Token[]>();
+  private readonly words = new Map<string, Token>();
+  private readonly waiting = new Set<string>();
+  /** What the page was given for each text sent to the worker, until the worker answers. */
+  private readonly guessed = new Map<string, Token[]>();
+  /** Texts the worker split otherwise than the page was given, not yet told. */
+  private readonly changed = new Set<string>();
+  private flushing = false;
+  private refineTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly backend: PiecesBackend<Piece>,
+    private readonly refined: (texts: readonly string[]) => void,
+    private readonly options: PreparedOptions<Piece>,
+  ) {}
+
+  tokenize(text: string): Token[] {
+    const known = this.texts.get(text) ?? this.fromCollapsed(text);
+    if (known) return known;
+    const asleep = this.backend.running === false;
+    const part = asleep ? this.fromSplitText(text) : undefined;
+    if (part) return part;
+    // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
+    const guess = this.fromWords(text);
+    // A worker that was ended is started again only for a word it never split (a start takes seconds and its memory).
+    if (/\p{L}/u.test(text) && !(asleep && this.allSeen(guess))) this.ask(text, guess);
+    return guess;
+  }
+
+  /**
+   * Have the worker split the dictionary forms of the words it has split, which the page looks up as texts of their
+   * own (the word panel, a word's page), so that reading on needs no worker once the book is split.
+   */
+  async prepareDictionaryForms(): Promise<void> {
+    const forms = new Set<string>();
+    for (const token of this.words.values()) if (token.lemma && !this.texts.has(token.lemma)) forms.add(token.lemma);
+    await this.prepare([...forms]);
+  }
+
+  /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. */
+  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void): Promise<void> {
+    const todo = [...new Set(texts)].filter((text) => !this.texts.has(text) && /\p{L}/u.test(text));
+    const pieces: Piece[][] = [];
+    for (let i = 0; i < todo.length; i += BATCH) {
+      const batch = todo.slice(i, i + BATCH);
+      const results = await this.backend.analyse(batch);
+      batch.forEach((_, j) => pieces.push(results[j] ?? []));
+      this.options.book?.observe(batch, pieces.slice(i));
+      onProgress?.(Math.min(1, (i + batch.length) / todo.length));
+    }
+    this.forgetTextsWith(this.options.book?.settle() ?? []);
+    todo.forEach((text, i) => this.store(text, pieces[i]!));
+    onProgress?.(1);
+  }
+
+  /**
+   * The words of a text that was split with its white space collapsed: the
+   * book's blocks are (blockTexts), the page's runs of text are not (a line
+   * break inside a paragraph, an indent).
+   */
+  private fromCollapsed(text: string): Token[] | undefined {
+    const collapsed = collapseSpace(text);
+    if (collapsed === text) return undefined;
+    const tokens = this.texts.get(collapsed);
+    return tokens && spreadOver(text, collapsed, tokens);
+  }
+
+  /**
+   * The words of a part of a text the worker split (a sentence of a paragraph), when it begins and ends between
+   * words; its own white space may be collapsed, as fromCollapsed allows.
+   */
+  private fromSplitText(text: string): Token[] | undefined {
+    const collapsed = collapseSpace(text);
+    if (collapsed.length < 2) return undefined;
+    for (const [whole, tokens] of this.texts) {
+      for (let at = whole.indexOf(collapsed); at >= 0; at = whole.indexOf(collapsed, at + 1)) {
+        const part = tokensBetween(tokens, at, at + collapsed.length);
+        if (part) return collapsed === text ? part : spreadOver(text, collapsed, part);
+      }
+    }
+    return undefined;
+  }
+
+  /** Whether every word of the text was split by the worker before, as the same printed word. */
+  private allSeen(tokens: readonly Token[]): boolean {
+    return tokens.every((token) => !token.isWord || this.words.get(token.text) === token);
+  }
+
+  /**
+   * Forget the texts that hold any of these words, and tell the page, so they are split again; the words of other
+   * texts are kept.
+   */
+  private forgetTextsWith(words: readonly string[]): void {
+    if (words.length === 0) return;
+    const forgotten = [...this.texts.keys()].filter((text) => words.some((word) => text.includes(word)));
+    for (const text of forgotten) this.texts.delete(text);
+    for (const [printed, token] of [...this.words]) if (words.some((word) => printed.includes(word) || token.lemma?.includes(word))) this.words.delete(printed);
+    if (forgotten.length > 0) this.refined(forgotten);
+  }
+
+  private store(text: string, pieces: readonly Piece[]): void {
+    const tokens = this.options.tokens(text, pieces);
+    if (this.texts.size >= MAX_TEXTS) this.texts.delete(this.texts.keys().next().value!);
+    this.texts.set(text, tokens);
+    for (const token of tokens) if (token.isWord && !this.words.has(token.text)) this.words.set(token.text, token);
+  }
+
+  /** The text split into its likely words, each with what the analyser gave the same printed word before (see the class comment). */
+  private fromWords(text: string): Token[] {
+    const tokens: Token[] = [];
+    let position = 0;
+    for (const { index, segment } of this.options.segments(text)) {
+      if (index < position || !/[\p{L}\p{N}]/u.test(segment)) continue;
+      if (index > position) tokens.push({ text: text.slice(position, index), isWord: false });
+      tokens.push(this.words.get(segment) ?? { text: segment, isWord: /\p{L}/u.test(segment) });
+      position = index + segment.length;
+    }
+    if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
+    return tokens;
+  }
+
+  private ask(text: string, guess: Token[]): void {
+    this.waiting.add(text);
+    this.guessed.set(text, guess);
+    if (this.flushing) return;
+    this.flushing = true;
+    setTimeout(() => void this.flush(), 0);
+  }
+
+  private async flush(): Promise<void> {
+    const batch = [...this.waiting];
+    this.waiting.clear();
+    try {
+      await this.prepare(batch);
+    } catch (error) {
+      console.error(`[hilight] ${this.options.name} could not split a text:`, error);
+    }
+    for (const text of batch) {
+      const answer = this.texts.get(text);
+      if (answer && !sameTokens(answer, this.guessed.get(text))) this.changed.add(text);
+      this.guessed.delete(text);
+    }
+    this.flushing = false;
+    if (this.waiting.size > 0) {
+      this.flushing = true;
+      setTimeout(() => void this.flush(), 0);
+      return;
+    }
+    // The page splits again only where the worker's words differ from those it was given: a word looked up in the
+    // panel, the same as before, split the whole chapter again at each Next word (Ane, 14 Dec 2026).
+    if (this.changed.size === 0) return;
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = setTimeout(() => {
+      this.refineTimer = null;
+      const texts = [...this.changed];
+      this.changed.clear();
+      this.refined(texts);
+    }, REFINE_DELAY_MS);
+  }
+
+  /** Stop telling the page about refined words (the analyser is no longer in use). */
+  stop(): void {
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = null;
+  }
+}
+
+/** Whether the page was given these very words: the same pieces with the same dictionary forms and readings. */
+function sameTokens(answer: readonly Token[], guess: readonly Token[] | undefined): boolean {
+  if (!guess || guess.length !== answer.length) return false;
+  return answer.every((token, i) => JSON.stringify(token) === JSON.stringify(guess[i]));
+}
+
+/**
+ * The tokens covering characters `start` to `end` of the text they split, or undefined when a word is cut there; a
+ * cut gap (a space, a stop) keeps its part inside.
+ */
+export function tokensBetween(tokens: readonly Token[], start: number, end: number): Token[] | undefined {
+  const out: Token[] = [];
+  let position = 0;
+  for (const token of tokens) {
+    const from = position;
+    const to = position + token.text.length;
+    position = to;
+    if (to <= start || from >= end) continue;
+    if (from >= start && to <= end) out.push(token);
+    else if (token.isWord) return undefined;
+    else out.push({ text: token.text.slice(Math.max(start, from) - from, Math.min(end, to) - from), isWord: false });
+  }
+  return out;
+}
+
+/** The text with each run of white space as one space, trimmed, as blockTexts gives a book's blocks. */
+const collapseSpace = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The tokens of `collapsed` (collapseSpace of `original`) made to cover
+ * `original` instead: a word has no white space, so it stays as it is; a gap
+ * takes the white space the collapsing took out, and so do the start and the
+ * end.
+ */
+function spreadOver(original: string, collapsed: string, tokens: readonly Token[]): Token[] {
+  // Where each character of `collapsed` starts in `original`, and after them where the last one ends.
+  const starts: number[] = [];
+  let at = original.search(/\S/);
+  if (at < 0) at = original.length;
+  for (const character of collapsed) {
+    for (let unit = 0; unit < character.length; unit++) starts.push(at + unit);
+    if (character === ' ') while (at < original.length && /\s/.test(original[at]!)) at++;
+    else at += character.length;
+  }
+  starts.push(at);
+  const out: Token[] = [];
+  const gap = (text: string) => text && out.push({ text, isWord: false });
+  gap(original.slice(0, starts[0]));
+  let position = 0;
+  for (const token of tokens) {
+    const text = original.slice(starts[position], starts[position + token.text.length]);
+    out.push(text === token.text ? token : { ...token, text });
+    position += token.text.length;
+  }
+  gap(original.slice(starts[collapsed.length]));
+  return out;
+}
+
+/**
+ * Hand the worker its build message (its buffers transferred, not copied),
+ * and resolve once it says it is built, with the backend that asks it to
+ * split texts. A worker that fails or stops rejects this and every request
+ * still waiting; one that fails to build is ended.
+ */
+export function startAnalyserWorker<Piece>(worker: Worker, build: { message: unknown; transfer: Transferable[] }, name: string): Promise<PiecesBackend<Piece>> {
+  const waiting = new Map<number, { resolve(results: Piece[][]): void; reject(error: Error): void }>();
+  let nextId = 0;
+  const backend: PiecesBackend<Piece> = {
+    analyse: (texts) =>
+      new Promise((resolve, reject) => {
+        const id = nextId++;
+        waiting.set(id, { resolve, reject });
+        worker.postMessage({ type: 'analyse', id, texts } satisfies AnalyseRequest);
+      }),
+  };
+  return new Promise((resolve, reject) => {
+    let built = false;
+    const fail = (error: Error) => {
+      if (!built) worker.terminate();
+      reject(error);
+      for (const { reject: rejectOne } of waiting.values()) rejectOne(error);
+      waiting.clear();
+    };
+    worker.onerror = (event) => fail(new Error(event.message || `${name} stopped`));
+    worker.onmessage = ({ data }: MessageEvent<WorkerReply<Piece>>) => {
+      if (data.type === 'built') {
+        built = true;
+        resolve(backend);
+      }
+      else if (data.type === 'failed') fail(new Error(data.message));
+      else {
+        waiting.get(data.id)?.resolve(data.results);
+        waiting.delete(data.id);
+      }
+    };
+    worker.postMessage(build.message, build.transfer);
+  });
+}
+
+/** The bytes as an ArrayBuffer of their own, which can be handed to a worker without a copy. */
+export function ownBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer);
+}
+
+/** How long a worker may go unasked before it is ended, which gives its memory back (see SleepingWorker). */
+export const SLEEP_AFTER_MS = 20_000;
+
+/** A worker that splits texts, as startAnalyserWorker gives it. */
+export interface StartedWorker<Piece> {
+  worker: Worker;
+  backend: PiecesBackend<Piece>;
+}
+
+/**
+ * An analyser's worker that is ended once it has not been asked anything for
+ * `sleepAfterMs`, and started again (`start`, from the stored files) at the
+ * next request. WebAssembly memory cannot shrink: ending the worker is the one
+ * way to give it back. The page holding Kiwi's 650 MB the whole time it was
+ * open was closed by the iPhone mid-read (Ane, 14 Dec 2026).
+ */
+export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
+  private current: Promise<StartedWorker<Piece>> | null;
+  private asking = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
+
+  constructor(
+    private readonly start: () => Promise<StartedWorker<Piece>>,
+    first: StartedWorker<Piece>,
+    private readonly sleepAfterMs: number = SLEEP_AFTER_MS,
+  ) {
+    this.current = Promise.resolve(first);
+    this.sleepLater();
+  }
+
+  get running(): boolean {
+    return this.current !== null;
+  }
+
+  async analyse(texts: string[]): Promise<Piece[][]> {
+    if (this.stopped) throw new Error('The analyser was released');
+    this.asking++;
+    this.cancelSleep();
+    try {
+      const started = (this.current ??= this.start());
+      try {
+        return await (await started).backend.analyse(texts);
+      } catch (error) {
+        // A worker that failed or stopped is started afresh at the next request.
+        if (this.current === started) this.end();
+        throw error;
+      }
+    } finally {
+      this.asking--;
+      this.sleepLater();
+    }
+  }
+
+  /** End the worker for good (the analyser is no longer in use). */
+  stop(): void {
+    this.stopped = true;
+    this.cancelSleep();
+    this.end();
+  }
+
+  private sleepLater(): void {
+    if (this.asking > 0 || this.stopped || this.current === null) return;
+    this.cancelSleep();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      if (this.asking === 0) this.end();
+    }, this.sleepAfterMs);
+  }
+
+  private cancelSleep(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private end(): void {
+    const ending = this.current;
+    this.current = null;
+    void ending?.then(
+      ({ worker }) => worker.terminate(),
+      () => undefined,
+    );
+  }
+}
+
+/**
+ * Split the shown book with the analyser, its progress running from `from`
+ * to 1, and return it ready for use, then split the dictionary forms of its
+ * words in the background; the worker ends if that fails, and when the
+ * analyser is released.
+ */
+export async function readyForBook<Piece>(analyser: PreparedAnalyser<Piece>, worker: SleepingWorker<Piece>, from: number, onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+  onProgress(from);
+  try {
+    const texts = await analyserBookText.blocks().catch(() => []);
+    await analyser.prepare(texts, (fraction) => onProgress(from + fraction * (1 - from)));
+  } catch (error) {
+    worker.stop();
+    throw error;
+  }
+  const dictionaryForms = () => analyser.prepareDictionaryForms().catch((error: unknown) => console.error('[hilight] could not split dictionary forms:', error));
+  void dictionaryForms();
+  return {
+    analyser,
+    prepare: async (texts) => {
+      await analyser.prepare(texts);
+      void dictionaryForms();
+    },
+    release: () => {
+      analyser.stop();
+      worker.stop();
+    },
+  };
+}

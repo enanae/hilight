@@ -1,0 +1,1319 @@
+/* The shared joined row (pick one): the chapter end's 6 / 12 / 20 is the same row as everywhere in the app. */
+@import './joined-row.css';
+@import './book-lang-faces.css';
+/* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
+@import './native-touch.css';
+@import './iphone-controls.css';
+
+/* The app's theme for a book section inside a shadow root, in the reader and
+   the reference pane. Books ship their own colours: the ID selector and
+   !important outrank the book's rules, even its !important ones. The colour
+   tokens and --hl-font-size inherit from the app's page. */
+:host {
+  display: block;
+  /* A book's fixed or absolute boxes are placed inside the book, and its z-index stays there:
+     no book can lay a box over the app's controls (hostile-books.e2e.mjs). The book's own
+     :host rules are dropped (cleanCss), so it cannot undo this. */
+  contain: layout !important;
+  /* The reader's size, three pixels larger on wide screens, which are read from further away. */
+  --book-size: var(--hl-font-size, 18px);
+  /* Space beside the column; wider screens add the centring margins. */
+  --book-pad: 24px;
+}
+/* On a phone 16 px, as the bars' ends: about 38 characters a line at 18 px on a 375 px screen, against 35 with 24 px. */
+@media (max-width: 600px) {
+  :host {
+    --book-pad: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  :host {
+    --book-size: calc(var(--hl-font-size, 18px) + 3px);
+  }
+}
+/* Per script (the :lang rules below): the size relative to the reader's, the
+   line height before the reader's line spacing (--hl-line-factor), the
+   measure in the text's own em, and the alignment of paragraphs. */
+.book-content {
+  --book-scale: 1;
+  --book-leading: 1.6;
+  --book-measure: 34em;
+  --book-align: start;
+  box-sizing: content-box;
+  /* Beside Vocabulary's list and word on a wide computer the text rewraps to the room left of them (page-room.ts). */
+  max-width: min(var(--book-measure), calc(var(--hl-room-width, 100vw) - 2 * var(--book-pad)));
+  margin: 0 auto;
+  padding: 1.5rem var(--book-pad) 2rem;
+  /* Per language below; also the fallback for a font the book names but no longer carries (see section-view.ts). */
+  --book-family: var(--font-book);
+  font-family: var(--book-family);
+  font-size: calc(var(--book-size) * var(--book-scale));
+  line-height: calc(var(--book-leading) * var(--hl-line-factor, 1));
+  text-align: var(--book-align);
+  /* A ragged line has no gaps to fill: a word stays whole, its mark and target in one piece. Only a long word that
+     no longer fits (beside a picture on a phone, fix story S14) breaks, with a hyphen, not anywhere without one. */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
+  overflow-wrap: break-word;
+}
+/* Ragged on phones, justified from 600 px with hyphenation limited to long
+   words; Chinese and Japanese justified at every size. */
+@media (min-width: 600.02px) {
+  .book-content {
+    /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
+    --book-align: var(--book-narrow-align, justify);
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+  }
+}
+.book-content:is(:lang(zh), :lang(ja)) {
+  --book-leading: 1.8;
+  --book-measure: 36em;
+  --book-align: justify;
+  /* No line starts with ー, a small kana or closing punctuation. */
+  line-break: strict;
+  word-break: normal;
+}
+.book-content:lang(ja) {
+  --book-family: var(--font-book-ja);
+}
+/* Chinese: strict breaking pushes a closing quote onto the next line and
+   stretches the justified line it left; a full stop may hang in the margin. */
+.book-content:lang(zh) {
+  --book-family: var(--font-book-zh);
+  line-break: normal;
+  hanging-punctuation: allow-end;
+}
+.book-content:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
+.book-content [lang]:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
+  --book-family: var(--font-book-zh-hant);
+  font-family: var(--book-family);
+}
+.book-content:lang(ko) {
+  --book-family: var(--font-book-ko);
+  /* Korean puts spaces between words: a line breaks there, not inside a word (Hana, live round 4 Dec). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#hilight-book:lang(ko) :is(p, div, li, dd, blockquote) {
+  word-break: inherit !important;
+}
+/* Arabic: a Naskh face, larger, with room for the marks above and below. The
+   measure stays in the reader's base size, so the column is as wide as for
+   other scripts. */
+.book-content:lang(ar) {
+  --book-scale: var(--book-scale-ar);
+  --book-leading: 1.9;
+  --book-measure: calc(34em / var(--book-scale-ar));
+  --book-family: var(--font-book-ar);
+}
+/* Hindi and Thai: Literata for any Latin letters, the script's own book face for the rest (theme-tokens.css). */
+.book-content:lang(hi) {
+  --book-family: var(--font-book-hi);
+}
+.book-content:lang(th) {
+  --book-family: var(--font-book-th);
+}
+/* The font preview in Settings: the text alone, inside the preview's box. */
+:host([data-preview]) .book-content {
+  max-width: none;
+  padding: 0;
+}
+:host([data-preview]) .book-content p {
+  margin: 0;
+}
+:host([data-justify='on']) .book-content {
+  --book-align: justify;
+}
+:host([data-justify='off']) .book-content {
+  --book-align: start;
+}
+
+/* HiLight's own lines in a book page (appText in section-view.ts): the line under a chapter's heading, the ends of
+   chapters and tales, the buttons above and below the text. They sit in the book and would take its direction,
+   language, justified alignment, spacing, hyphenation and typeface; this one rule gives them the app's (language
+   check of 7 and 8 Dec). !important: the book's rules reach the box with it. In a box's own shadow root (:host) it
+   also outranks the reader's rules for the book's blocks, which the box is one of. The writing mode stays the book's:
+   vertical text sets its own (story V4). */
+.hl-app-text,
+:host(.hl-app-text) {
+  direction: ltr !important;
+  text-align-last: auto !important;
+  text-justify: auto !important;
+  text-indent: 0 !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  -webkit-hyphens: manual !important;
+  hyphens: manual !important;
+  line-break: auto !important;
+  word-break: normal !important;
+  font-family: var(--font-ui) !important;
+  font-style: normal !important;
+}
+/* A button keeps its own centred label. */
+.hl-app-text:not(button),
+:host(.hl-app-text) {
+  text-align: start !important;
+}
+
+/* The book's own paragraph styles give way to the reader's: alignment (except
+   where the book centres or right-aligns, see section-view.ts), line height,
+   hyphenation and, for Chinese and Japanese, line breaking. */
+#hilight-book[data-hl-probed] :is(p, div, li, dd, blockquote):not([data-hl-keep-align]) {
+  text-align: var(--book-align) !important;
+}
+/* Headings are not justified with the text around them (bug check, 4 Dec: a long title spread over two lines with
+   huge gaps): they start at the line's start, unless the book aligns them itself (any rule of its own wins). */
+:where(#hilight-book[data-hl-probed]) :where(h1, h2, h3, h4, h5, h6) {
+  text-align: start;
+}
+#hilight-book :is(p, div, li, dd, dt, blockquote, td, th, span:not(.hl-word)) {
+  line-height: inherit !important;
+  -webkit-hyphens: inherit !important;
+  hyphens: inherit !important;
+}
+#hilight-book:is(:lang(zh), :lang(ja)) :is(p, div, li, dd, blockquote) {
+  line-break: inherit !important;
+  word-break: inherit !important;
+}
+/* Headings balanced over their lines; paragraphs avoid a lone short word on
+   the last line. Both are ignored where unsupported (balance: Baseline 2024;
+   pretty: Chrome 117 and Safari 26, not Baseline). */
+#hilight-book :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+#hilight-book p {
+  text-wrap: pretty;
+}
+/* Space between paragraphs at most 0.6em, and at most 2em above a section's
+   first heading (section-view.ts marks where the book asks for more). */
+#hilight-book [data-hl-gap] {
+  margin-block: 0.6em !important;
+}
+/* Paragraphs that hold only line breaks (section-view.ts): no blank lines, no empty columns. */
+#hilight-book [data-hl-empty] {
+  display: none !important;
+}
+/* Side margins that squeeze a block into a narrow column (section-view.ts): at most 1.5em each. */
+#hilight-book [data-hl-narrow] {
+  margin-inline: 1.5em !important;
+  padding-inline: 0 !important;
+}
+#hilight-book [data-hl-top] {
+  margin-block-start: calc(2 * var(--book-size)) !important;
+  padding-block-start: 0 !important;
+}
+#hilight-book,
+#hilight-book *:not(.hl-word, .hl-chunk) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+/* Books draw rules beside headings and boxes round notes in their own
+   colours; with the colour reset they become grey bars. Tables, rules and
+   code listings keep theirs. */
+#hilight-book *:not(table, thead, tbody, tfoot, tr, td, th, caption, hr, pre, .hl-word, .hl-chunk) {
+  border-width: 0 !important;
+}
+/* Books size text in rem or em, which would compound or ignore the reader's size; and they name faces of their own
+   for the text, which the reader's book face replaces (headings, code and the book's bold and italic keep theirs). */
+#hilight-book p,
+#hilight-book li,
+#hilight-book td,
+#hilight-book th,
+#hilight-book blockquote,
+#hilight-book span:not(.hl-word) {
+  font-size: inherit !important;
+  font-family: var(--book-family) !important;
+}
+/* The spans HiLight wraps round words and phrases are the app's, not the book's: a book rule for every span
+   (span { font-size: 1.6em; font-weight: bold }, Korean Harry Potter, 14 Dec) must not reach them. They take
+   their type from the element the book put them in, so headings and the book's own bold and italic still show. */
+#hilight-book :is(.hl-word, .hl-chunk) {
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  text-transform: inherit !important;
+  vertical-align: baseline !important;
+  display: inline !important;
+  float: none !important;
+}
+#hilight-book a,
+#hilight-book a:link,
+#hilight-book a:visited,
+#hilight-book a:active {
+  color: var(--link) !important;
+  text-decoration: underline;
+}
+.book-content img,
+.book-content svg,
+.book-content video,
+.book-content canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Code listings and inline code: a fixed-width font. A listing keeps its line
+   breaks and scrolls sideways inside itself, never the page. The selectors
+   carry .book-content to outrank the transparent background above. */
+#hilight-book.book-content :is(pre, code, kbd, samp, tt, .codeline, .programlisting, .sourceCode) {
+  font-family: var(--font-mono) !important;
+  font-size: 0.9em !important;
+}
+#hilight-book.book-content pre :is(code, kbd, samp, tt) {
+  font-size: inherit !important;
+}
+#hilight-book.book-content pre {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 1em 0;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  white-space: pre !important;
+  overflow-wrap: normal;
+  line-height: 1.45;
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px;
+}
+/* A table cell grows to fit its widest line, so a listing there wraps instead of scrolling. */
+/* An empty listing (a Gutenberg header or footer taken out, as in the Spanish starter's notes) is not drawn as an empty box. */
+#hilight-book.book-content pre:empty {
+  display: none !important;
+}
+#hilight-book.book-content :is(td, th) pre {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+/* Pictures on an off-white backing (--picture-backing), so a drawing with dark
+   lines on a transparent background reads like a figure on paper. No padding:
+   an opaque picture covers the backing entirely, with no bright frame on a
+   dark page; an inline formula image gets the same backing without changing
+   the line height. An SVG <image> paints no CSS background, so the backing
+   goes on the <svg> that holds it. */
+#hilight-book.book-content img,
+#hilight-book.book-content svg:has(image) {
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--picture-backing) !important;
+}
+/* A picture floated beside the text in a column too narrow for both (section-view.ts): on a line of its own,
+   centred. */
+#hilight-book [data-hl-unfloat] {
+  float: none !important;
+  clear: both;
+  display: block;
+  margin-inline: auto !important;
+  /* Some books pull a floated picture up into the text above (Gutenberg's figleftup: margin-top -2em). */
+  margin-block: 0.5em !important;
+  text-align: center !important;
+}
+
+/* A drawing in black on white, shown as its ink alone (section-view.ts): no backing, so the page shows where its
+   paper was; in dark the ink is turned light. */
+#hilight-book.book-content img[data-hl-line-art] {
+  background: transparent !important;
+  filter: var(--line-art-filter, none);
+}
+/* A block holding only a picture (section-view.ts): centred. */
+#hilight-book[data-hl-probed] [data-hl-figure][data-hl-figure] {
+  text-align: center !important;
+}
+
+/* "Previous chapter" and "Next chapter" above the text, in a row as wide as
+   the column (34em of the book's size, with its side padding): small and
+   muted, so the chapter's own heading leads. Below the text, "Go on to …"
+   alone, a full-width button under the chapter's end (story Q13). */
+.hl-banner-row {
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
+  margin: 0 auto;
+  padding: 0 var(--book-pad);
+}
+.hl-banner {
+  padding: var(--space-5) 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  cursor: pointer;
+}
+/* "Next" keeps its side when there is no "Previous". */
+.hl-start-next {
+  margin-inline-start: auto;
+}
+/* In a right-to-left book the row runs right to left (reader.ts), its buttons' words left to right (.hl-app-text):
+   "Next" keeps the far side, on the left. */
+.hl-banner-row[dir='rtl'] .hl-start-next {
+  margin-inline: 0 auto;
+}
+.hl-banner-row-end {
+  padding-block: 0 var(--space-8);
+}
+.hl-banner.hl-end-banner {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+/* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
+   the one main button. */
+.hl-banner.hl-end-banner {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+  border-color: var(--border-control);
+  background: var(--control);
+  color: var(--text);
+  font-weight: 400;
+}
+/* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
+.hl-banner[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.hl-banner-row[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .hl-banner:hover {
+    color: var(--text);
+  }
+  /* The main button keeps its page-coloured label: .hl-banner:hover above would turn it ink on ink. */
+  .hl-banner.hl-end-banner:hover {
+    border-color: var(--primary-fill-hover);
+    background: var(--primary-fill-hover);
+    color: var(--on-primary);
+  }
+  :has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+    border-color: var(--border-control);
+    --hover-wash: var(--surface-hover-strong);
+    background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
+    color: var(--text);
+  }
+}
+/* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
+.hl-banner:not(.hl-end-banner):active,
+.hl-banner:not(.hl-end-banner)[aria-busy='true'] {
+  color: var(--text-muted);
+}
+/* Each row has one place on screen in every section, so that a chapter button
+   pressed there is still under the finger in the section it leads to
+   (reader.ts, keepOnScreen): the top row above the text, and the bottom row at
+   the end of the text or, under a section shorter than the screen, at the
+   screen's bottom edge. The column stays as wide as in a block. */
+:host([data-chapter-rows]:not([data-writing='vertical-rl'])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+:host([data-chapter-rows]:not([data-writing='vertical-rl'])) .book-content {
+  flex: 1 0 auto;
+  width: calc(100% - 2 * var(--book-pad));
+}
+/* Below the start row the text starts at once: with the heading's own
+   space above it, about 48 px between the row and the heading. */
+:host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + .book-content {
+  padding-block-start: 0;
+}
+:host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + #hilight-book [data-hl-top] {
+  margin-block-start: var(--book-size) !important;
+}
+
+/* Vertical text (the reader sets data-writing for a book set top to bottom).
+   The host inherits writing-mode: vertical-rl from the scroller, so lines run
+   top to bottom and the page grows to the left: the limits above that are
+   widths become heights, and the banners sit at the right and left ends. */
+:host([data-writing='vertical-rl']) .book-content {
+  --book-leading: 2;
+  max-width: none;
+  max-inline-size: var(--book-measure);
+  margin: auto 0;
+  /* Where the columns begin and end, at the screen's top and bottom: 32 px on a phone, 40 px on a computer (V5). */
+  padding: var(--book-column-ends) 1rem;
+}
+:host([data-writing='vertical-rl']) {
+  --book-column-ends: 32px;
+}
+@media (min-width: 600.02px) {
+  :host([data-writing='vertical-rl']) {
+    --book-column-ends: 40px;
+  }
+}
+:host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
+  max-inline-size: 100%;
+}
+:host([data-writing='vertical-rl']) .hl-banner-row {
+  writing-mode: horizontal-tb;
+  flex-direction: column;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  margin: auto 0;
+  padding: 0 var(--space-4);
+  white-space: nowrap;
+}
+:host([data-writing='vertical-rl']) .hl-banner {
+  margin-inline-start: 0;
+}
+:host([data-writing='vertical-rl']) .hl-banner.hl-end-banner {
+  width: auto;
+}
+
+/* === The end of a chapter (src/app/chapter-end.tsx, story Q13; round 6, 2A) ===
+   Part of the page, under the chapter's last line: an ornament and "End of chapter II", then a card to mark the
+   rest and one to warm up for the next chapter, as wide as the column; "Go on to …" follows in the bottom row. */
+.hl-chapter-end-row:empty {
+  display: none;
+}
+/* The book's own styles reach the end's cards, which sit in its text: a paragraph indent moved a Learning word off
+   its highlight, and justified lines left wide gaps (live round, 4 Dec). The end's text is never indented or justified. */
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(p, div, span, li, ul, section) {
+  text-indent: 0 !important;
+  text-align: start !important;
+}
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(.hl-end-ornament, .hl-end-title, .hl-end-fin, .hl-end-sub, .hl-end-lead > .hl-end-days) {
+  text-align: center !important;
+}
+.hl-chapter-end {
+  box-sizing: border-box;
+  width: 100%;
+  /* As narrow as the text when it rewraps beside Vocabulary's list and word (page-room.ts). */
+  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
+  /* The text's own 2rem below its last line is the space above the ornament. */
+  margin: 0 auto;
+  padding: 0 var(--book-pad);
+  font: 400 var(--text-lg) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+/* In vertical text the end is an app page, not a book page (vertical reading round: the upright ornament "looks like a
+   lost column"): every part of it is horizontal and centred, the ornament too, stacked down a strip after the last
+   column. The section keeps the book's vertical-rl, so its flex items run down the screen. The strip is no taller than
+   the columns, so the end scrolls up and down inside it, as a horizontal book's end scrolls in the page: the book end's
+   pinned band stays at the strip's foot and nothing goes under it out of reach. */
+:host([data-writing='vertical-rl']) .hl-chapter-end {
+  display: flex;
+  flex-direction: row;
+  width: min(34 * var(--book-size) + 2 * var(--book-pad), 80vw);
+  /* The columns' own space at the top (.book-content), none at the bottom, where what scrolls goes under the band; the
+     side room is the book end's darker area's. */
+  padding: var(--book-column-ends) var(--book-pad) 0;
+  margin: 0 var(--space-6) 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end > * {
+  writing-mode: horizontal-tb;
+  align-self: stretch;
+  flex: none;
+}
+/* A chapter's end sits low in its strip, the ornament just above its title (V4, Chapter end); the auto margin is 0 once
+   the end is taller than the strip. */
+:host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament:first-child {
+  margin-top: auto !important;
+}
+.hl-chapter-end p {
+  margin: 0;
+}
+.hl-end-ornament {
+  margin: var(--space-4) 0 var(--space-2) !important;
+  font: 400 var(--text-2xl) / 1.2 var(--font-book);
+  color: var(--text-muted);
+  text-align: center;
+}
+/* Set onto the page as it comes into view (chapter-end.tsx, EndOrnament; motion round 10 done wide): larger, turned a
+   little and faded, settling over --dur-notice, as a new chapter's title arrives. Unseen until then. */
+.hl-end-ornament.hl-end-ornament-unseen {
+  opacity: 0;
+}
+.hl-end-ornament.hl-end-ornament-set {
+  animation: hl-end-ornament-set var(--dur-notice) var(--ease-arrive) 1;
+}
+@keyframes hl-end-ornament-set {
+  from {
+    transform: scale(1.6) rotate(-10deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-end-ornament.hl-end-ornament-unseen {
+    opacity: 1;
+  }
+  .hl-end-ornament.hl-end-ornament-set {
+    animation: none;
+  }
+}
+.hl-end-title {
+  margin: 0 0 var(--space-6) !important;
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+  text-align: center;
+}
+.hl-end-card {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.hl-end-card > p:first-child {
+  margin-bottom: var(--space-4);
+}
+.hl-mark-rest-question {
+  font-weight: 600;
+}
+/* Full-width buttons, 48 px, as the panel's. */
+/* The keyboard's ring, as on the app's own controls (style.css, :focus-visible): Tab reaches the buttons at a chapter's
+   end and "Go on to …" (shortcuts.ts). */
+.hl-chapter-end-row :focus-visible,
+.hl-banner:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.hl-end-button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  /* Its least height: with the phone's own larger text its words take two lines and it grows. */
+  min-height: 48px;
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hl-end-button.hl-end-primary {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .hl-end-button:not(.hl-end-primary):not(:disabled):hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+  .hl-end-button.hl-end-primary:not(:disabled):hover {
+    border-color: var(--primary-fill-hover);
+    background: var(--primary-fill-hover);
+  }
+}
+/* "This sitting" (story RD5): the sitting's words in the book face, wearing their marks as on the page. */
+.hl-diary-more {
+  font: 400 var(--text-base) / 2.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-diary-buttons {
+  display: grid;
+  gap: var(--gap-buttons);
+}
+.hl-diary-ask > p {
+  margin-bottom: var(--space-4) !important;
+}
+/* Mark them Known with Sort them now under it; asked, "Mark 14 Known" in its place, "Leave them unknown" under it (study C1). */
+.hl-end-stack {
+  display: grid;
+  gap: var(--gap-buttons);
+}
+/* Two answers side by side (the diary's Undo them / Keep them). */
+.hl-end-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons);
+}
+.hl-end-legend {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+:host(.hl-lead-row) {
+  margin-bottom: var(--space-5) !important;
+}
+/* "Next: El puente" above the bar (GT1). */
+.hl-warmup-next {
+  margin: 0;
+}
+.hl-warmup .known-share {
+  margin-bottom: var(--space-5);
+}
+.hl-warmup-sizes {
+  margin: var(--space-4) 0;
+}
+.hl-warmup-sizes > button {
+  font-size: var(--text-lg);
+}
+
+/* Once the rest is marked: where to look the words over in Sort (story SP9). */
+.hl-mark-rest-note {
+  margin: var(--space-4) 0 0 !important;
+  font: 13px / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-end-card > .hl-mark-rest-note:first-child {
+  margin: 0 !important;
+}
+
+/* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,
+   with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. Its box
+   (chapterStartBox) gives the space under it. */
+.hl-assumed-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 2px solid var(--border);
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-assumed-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+}
+.hl-assumed-change {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-base) / 1 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The × that puts a message away (R18, Q6: every message can be closed), in the book. */
+:is(.hl-assumed-close, .hl-message-close) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
+.hl-end-small-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-base) / 1 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .hl-end-small-button:hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+}
+/* A request waiting for the chapter end (story MA6): what it asks, then its button and Not now. */
+.hl-request-text {
+  margin-bottom: var(--space-3) !important;
+}
+.hl-request > .hl-end-legend {
+  margin-bottom: var(--space-4) !important;
+}
+.hl-request-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+/* A request answered or put away keeps its room, with what came of it and its × in the top corner (press in place). */
+.hl-request-done {
+  box-sizing: border-box;
+}
+/* Put away, or its message gone with the next step: only the room is kept, no empty card. */
+.hl-chapter-end .hl-end-open > .hl-end-card.hl-request-done:empty,
+.hl-end-card.hl-request-done:empty {
+  border-color: transparent;
+  background: none;
+}
+.hl-request-done > .placed-message {
+  position: relative;
+}
+.hl-request-done > .placed-message > p {
+  margin: 0 !important;
+  padding-inline-end: 32px;
+}
+.hl-request-done > .placed-message > .hl-message-close {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -8px;
+}
+/* Where a request would stand: no room, only a place to know when the chapter end is reached. */
+.hl-request-place {
+  height: 0;
+}
+/* "This reading session: 23 words marked" with Open (story MA10): one line between rules, above Go on to …. */
+.hl-sitting-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-sitting-line-text {
+  min-width: 0;
+  margin: 0 !important;
+}
+/* The count of words marked, at the end of the line before Open, as a day's count in Vocabulary (R21 B). */
+.hl-sitting-line-count {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Undo after Mark them Known: small as drawn, centred where Mark N Known was pressed (press in place). */
+.hl-mark-rest-undo {
+  display: block;
+  margin-inline: auto;
+}
+
+/* The chapter end's note and its done card put their × in the top corner, not stranded under the text (R19). */
+.hl-end-card.hl-mark-rest.placed-message {
+  position: relative;
+}
+/* Room for the × beside the words; the Undo under them stays centred where Mark Known was pressed. */
+.hl-end-card.hl-mark-rest.placed-message > p {
+  padding-inline-end: 32px;
+}
+.hl-end-card.hl-mark-rest.placed-message > .hl-message-close {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+}
+
+/* The book's end (story PG7): the days it was read on, in the text colour; then its first page then and today. */
+.hl-end-days {
+  margin: 0 0 var(--space-5) !important;
+  font: 400 var(--text-lg, 1rem) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+.hl-first-page {
+  margin-bottom: var(--space-5);
+}
+.hl-first-page-column {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.hl-first-page-head {
+  margin: 0 0 var(--space-2) !important;
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-first-page-text {
+  margin: 0 !important;
+  font: 400 var(--text-base) / 1.65 var(--font-book);
+  text-align: start !important;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual !important;
+  hyphens: manual !important;
+}
+.hl-first-page-text .level-mark {
+  cursor: pointer;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.hl-how-marked {
+  align-self: stretch;
+  margin: var(--space-2) 0 0;
+}
+.hl-how-marked > .hl-end-legend {
+  margin-bottom: var(--space-4) !important;
+}
+
+/* === The chapter end in two steps (story SP5) ===
+   Step 1, calm: ornament, "End of …", "3 new words this sitting" and Previous chapter set apart in the page; then the
+   band: "Your words and what’s next" (soft, full width) 16 px above the ink "Go on to …". Step 2 opens in place on a desk-toned
+   sheet above the same button, which now reads "Hide your words and what’s next" and stays under the finger (chapter-end.tsx). */
+.hl-end-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hl-end-sub {
+  margin: calc(-1 * var(--space-3)) 0 0 !important;
+  font: 400 var(--text-lg) / 1.4 var(--font-ui);
+  color: var(--ink2, var(--text));
+  text-align: center !important;
+}
+.hl-end-count {
+  font-weight: 600;
+  color: var(--learning);
+}
+.hl-end-button.hl-end-previous {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  min-height: 44px;
+  margin-top: var(--space-6);
+  padding: 0 var(--space-5) 0 var(--space-3);
+  font-size: var(--text-base);
+}
+/* On a computer Previous and Next stay pinned above the text, as before. */
+@media (min-width: 900px) {
+  .hl-end-button.hl-end-previous {
+    display: none;
+  }
+}
+.hl-end-open {
+  font-size: var(--text-base);
+  /* As wide as the column plus its padding: the cards inside stay as wide as Go on below. */
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-5) var(--space-4) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--desk);
+}
+.hl-end-open > .hl-end-card,
+.hl-end-open > .hl-this-sitting,
+.hl-end-open > .hl-first-page,
+.hl-end-open > .hl-sitting-line {
+  margin-bottom: var(--space-6);
+}
+.hl-end-open .hl-end-card.hl-end-card {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.hl-end-open .hl-end-card.hl-end-card > p:first-child {
+  margin-bottom: var(--space-3);
+}
+/* Each job of the open chapter end (what you marked, the words still unknown, a request) on its own paper card on the
+   desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
+.hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.hl-chapter-end:not(.hl-book-end) .hl-end-open {
+  padding-bottom: var(--space-1);
+}
+.hl-end-head {
+  margin: 0 0 var(--space-3) !important;
+  font: 600 15px / 1.3 var(--font-ui);
+}
+/* "What you marked" with Open in History at its end (GC1). */
+.hl-end-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.hl-end-head-row > .hl-end-head {
+  margin: 0 !important;
+}
+.hl-end-head-row > .hl-end-small-button.hl-end-small-button {
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+}
+/* The list: Learning words as rows, then the Known words as plain words on one line, with the lines between its rows
+   (guidelines GB2: lines-compare-chapter-end, frame A). It is a paper card on the desk (style guide 5: "#fffcf4
+   cards"): the marks' tints are made for the page, and on the card layer, a tone off the desk, a pale one such as
+   orange "Seen before" all but vanished in light (R21 inspect-7). */
+.hl-end-list {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  background: var(--paper, var(--bg));
+}
+.hl-end-list > .hl-end-rows {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.hl-end-list > .hl-diary-more {
+  margin: 0 !important;
+}
+/* At most two lines of Known words, ending in "…" (EDGE-V3). */
+.hl-end-known {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0 !important;
+  padding: var(--space-3) 0;
+  font: 400 var(--text-xl) / 1.35 var(--font-book);
+  color: var(--text);
+  text-align: start !important;
+}
+.hl-end-list > * + .hl-end-known {
+  border-top: 1px solid var(--border);
+}
+.hl-end-known > .level-mark {
+  cursor: pointer;
+}
+/* The sitting's words as Vocabulary rows: the word in its mark, its short definition at the end. */
+.hl-end-rows {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius);
+  background: var(--paper, var(--bg));
+}
+.hl-end-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 46px;
+  border-top: 1px solid var(--border);
+}
+.hl-end-row:first-child {
+  border-top: none;
+}
+.hl-end-row > .level-mark {
+  flex: none;
+  font: 400 var(--text-xl) / 1.3 var(--font-book);
+  cursor: pointer;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.hl-end-row-gloss {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--ink2, var(--text-muted));
+  text-align: end !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Undo first, then Open in History beside it. */
+.hl-this-sitting > .hl-diary-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+.hl-this-sitting > .hl-diary-buttons {
+  align-items: center;
+}
+/* Open in History wears the Undo capsule's size (iphone-controls.css), so that the two sit as one row. */
+.hl-this-sitting > .hl-diary-buttons > .hl-end-small-button.hl-end-small-button {
+  height: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+}
+.hl-end-open > .hl-how-marked-open {
+  margin-bottom: var(--space-6);
+}
+/* Only one Undo on screen: while "Marked 20 Known" shows its own, the sitting's Undo waits. */
+.hl-end-open:has(.hl-mark-rest-undo) .hl-this-sitting .diary-undo {
+  display: none;
+}
+.hl-end-band {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-6) 0 var(--space-5);
+}
+.hl-end-band:empty {
+  display: none;
+}
+
+/* The end of the book (GE1): "The End", the ornament and "End of <title>" on the page; under them a darker end, one step
+   darker than the desk (and than the page in dark), that runs down to the bottom bar, with two light cards on it: the
+   bar of how much of the book's text is Known, and its first lines when the reader began and today. The buttons sit
+   in a band at the foot of the screen, on the same tone, and the end scrolls above them. No lines anywhere. */
+.hl-end-fin {
+  margin: var(--space-8) 0 0 !important;
+  font: 400 28px / 1.2 var(--font-book);
+  text-align: center !important;
+}
+.hl-book-end-area {
+  /* The screen's whole width, under the column and its padding. */
+  margin: 0 calc(-1 * var(--book-pad));
+  padding: var(--space-4) var(--book-pad) 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--desk-deep);
+}
+.hl-book-end-card {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.hl-book-known-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.hl-book-known-percent {
+  flex: none;
+  font: 500 30px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.hl-book-known-what {
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+}
+.hl-book-known-bar {
+  position: relative;
+  display: flex;
+  height: 18px;
+  margin: var(--space-4) 0 var(--space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--unknown-line) 55%, var(--paper));
+}
+.hl-book-known-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px 0 0 999px;
+  background: var(--text);
+}
+/* Where the reader began: a short upright mark across the bar. */
+.hl-book-known-began {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.hl-book-known-then {
+  font: 400 var(--text-sm) / 1.4 var(--font-ui);
+}
+.hl-book-known-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-3) !important;
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+}
+.hl-book-known-sample {
+  font-family: var(--font-book);
+}
+.hl-book-known-sample.level-mark {
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+}
+/* The first lines when the reader began and today, one under the other, each stopping at three lines. */
+.hl-book-end-card.hl-first-page {
+  display: grid;
+  gap: var(--space-4);
+}
+.hl-book-end-card .hl-first-page-column {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.hl-book-end-card .hl-first-page-head {
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text);
+}
+.hl-book-end-card .hl-first-page-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--text-lg);
+}
+/* What "Your words and what’s next" opens, on the same darker tone. */
+.hl-book-end .hl-end-open {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  background: none;
+}
+.hl-book-end .hl-first-page-again {
+  margin: 0 0 var(--space-6);
+}
+/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it and fades out above
+   the band, as under every pinned band (pinned-band.css). */
+.hl-book-end .hl-end-band {
+  --band-bg: var(--desk-deep);
+  margin: var(--space-2) calc(-1 * var(--book-pad)) 0;
+  padding: var(--space-4) var(--book-pad) var(--space-5);
+}
+.hl-book-end .hl-end-band > .hl-end-toggle {
+  background: var(--paper);
+}
+.hl-book-end .hl-end-lead:empty {
+  display: none;
+}
+
+/* === The title page (story SP5, drawing 03) ===
+   Above the first paragraph the first time a book opens, as tall as the screen: the title in the book face, the author,
+   the ornament, and "Start reading" at the bottom, in the thumb's reach. */
+.hl-title-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 0 var(--space-4);
+  font: 400 var(--text-lg) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+.hl-title-page p {
+  margin: 0;
+  text-indent: 0 !important;
+  text-align: center !important;
+}
+.hl-title-page-face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8) var(--space-2);
+}
+.hl-title-page-title {
+  font: 400 28px / 1.25 var(--font-book);
+  overflow-wrap: break-word;
+}
+.hl-title-page-author {
+  margin-top: var(--space-3) !important;
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--ink2, var(--text-muted));
+}
+.hl-title-page .hl-end-ornament {
+  margin: var(--space-6) 0 0 !important;
+}
+:host([data-writing='vertical-rl']) .hl-title-page {
+  writing-mode: horizontal-tb;
+  padding: var(--space-4);
+}
+/* "These words have forms at different levels" (R21 design A): each word's forms side by side in a row, each in its
+   own mark, then the two answers stacked, the main one first. */
+.hl-forms-apart-head {
+  font-weight: 600;
+}
+.hl-forms-apart .hl-end-list {
+  margin-bottom: var(--space-4);
+}
+.hl-end-row.hl-forms-apart-row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+}
+.hl-forms-apart.hl-request-done > .placed-message > .hl-end-small-button {
+  margin-top: var(--space-3);
+}
+
+/* "Kept on this iPhone" with a tick, under what was marked (motion round 12, 2B). */
+.hl-end-kept {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-3) 0 !important;
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text);
+}
+.hl-end-kept > .icon {
+  flex: none;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.hl-end-button,
+.hl-end-small-button,
+.hl-assumed-change {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.hl-end-button.hl-end-button:not(.hl-end-primary),
+
+.hl-end-small-button.hl-end-small-button,
+
+.hl-assumed-change.hl-assumed-change,
+
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .hl-assumed-change.hl-assumed-change,
+  .hl-end-button.hl-end-button,
+  .hl-end-small-button.hl-end-small-button,
+  .hl-banner.hl-end-banner.hl-end-banner {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.hl-end-button.diary-undo.diary-undo {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.hl-end-card.hl-end-card {
+  border-color: transparent;
+  background-color: var(--desk);
+}

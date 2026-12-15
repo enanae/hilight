@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HiLight — learn a language by reading epub books</title>
+  <!-- What search engines, AI assistants and link previews say about HiLight. The address is the live site's;
+       the description is written for search results (what people looking for a reading app type). tests/findable.test.ts keeps these in step. -->
+  <meta name="description" content="A small personal project: learn a language by reading epub books. Every word shows how well you know it, as in LingQ. Free, with no account." />
+  <link rel="canonical" href="https://enanae.github.io/hilight/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HiLight" />
+  <meta property="og:title" content="HiLight" />
+  <meta property="og:description" content="A small personal project: learn a language by reading epub books. Every word shows how well you know it, as in LingQ. Free, with no account." />
+  <meta property="og:url" content="https://enanae.github.io/hilight/" />
+  <!-- The reading screen with a few words marked; made by tools/preview-image.mjs. -->
+  <meta property="og:image" content="https://enanae.github.io/hilight/preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A page of a Spanish book in HiLight: known words plain, words being learned highlighted, new words underlined." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Proves to Google Search Console that this site is Ane's (URL-prefix property https://enanae.github.io/hilight/). -->
+  <meta name="google-site-verification" content="npmA8gZTmGFMK8hBwRGV3Li1-41GZtqDv1OvLBQD3ww" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "HiLight",
+      "url": "https://enanae.github.io/hilight/",
+      "description": "A small personal project: learn a language by reading epub books. Every word shows how well you know it, as in LingQ. Free, with no account.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "screenshot": "https://enanae.github.io/hilight/preview.png",
+      "featureList": [
+        "Reads epub, PDF and Kindle books you open from your device, plus a free starter book per language",
+        "Every word shows how well you know it: underlined when new, highlighted while learning, plain when known",
+        "A tap shows a word's definition, from Wiktionary",
+        "Saves words and phrases across every book",
+        "Practice for the words you are learning",
+        "Sort a book's most used words before reading",
+        "Works offline once opened; no account; your words stay on your device",
+        "Tested with English, Spanish, French, German, Italian, Japanese, Korean, Chinese and Norwegian"
+      ],
+      "sameAs": "https://github.com/enanae/hilight"
+    }
+  </script>
+  <!-- The tab icon, drawn for 16 px and 32 px (story I2; tools/home-screen-images.mjs). No SVG here: browsers would take it over these. -->
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <!-- The status bar for System until the app sets the chosen scheme's colour (src/app/theme.ts). -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141416" />
+  <script>
+    // The colour scheme before the first paint, as src/app/theme.ts sets it from then on; tests/theme.test.ts runs this against it.
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('hilight-theme'); } catch (e) {}
+      if (choice !== 'light' && choice !== 'sepia' && choice !== 'dark') choice = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', choice);
+    })();
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <!-- black, not default: with default, iOS 26 lays a blur under the status bar that reaches into the page and blurs
+       the book's name in the running head (Ane, 4 Dec, Home Screen app; WebKit bug 301994). With black the page
+       starts below an opaque bar and nothing is drawn over it. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="HiLight" />
+  <!-- What the iPhone and iPad show while the app opens from the Home Screen: the reading screen's empty frame, in the
+       phone's light or dark (story I3). Made, with these tags, by tools/home-screen-images.mjs; tests/home-screen-look.test.ts checks them. -->
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-17-pro-max-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-17-pro-max-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-17-pro-max-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-17-pro-max-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-air-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-air-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-air-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-air-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-17-pro-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-17-pro-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-17-pro-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-17-pro-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-16-plus-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-16-plus-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-16-plus-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-16-plus-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-16-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-16-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-16-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-16-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-14-plus-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-14-plus-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-14-plus-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-14-plus-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-16e-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-16e-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-16e-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-16e-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-13-mini-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-13-mini-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-13-mini-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-13-mini-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-11-pro-max-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-11-pro-max-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-11-pro-max-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-11-pro-max-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-11-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-11-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-11-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-11-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-8-plus-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-8-plus-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-8-plus-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-8-plus-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/iphone-se-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/iphone-se-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/iphone-se-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/iphone-se-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-pro-13-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-13-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-pro-13-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-13-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-pro-12-9-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-12-9-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-pro-12-9-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-12-9-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-pro-11-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-11-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-pro-11-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-11-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-pro-11-2018-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-11-2018-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-pro-11-2018-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-pro-11-2018-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-air-11-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-air-11-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-air-11-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-air-11-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-air-10-5-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-air-10-5-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-air-10-5-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-air-10-5-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-10-2-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-10-2-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-10-2-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-10-2-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-mini-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-mini-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-mini-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-mini-landscape-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/launch/ipad-9-7-portrait-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/launch/ipad-9-7-portrait-dark.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: light)" href="/launch/ipad-9-7-landscape-light.png" />
+  <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-9-7-landscape-dark.png" />
+</head>
+<body>
+  <div id="app"></div>
+  <!-- The page's frame until the app's script has run (style.css, "Frame before the script"): the start
+       screen's header, or, when a book was open at the end of the last visit, the reading screen with
+       that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
+  <div id="boot-frame" aria-hidden="true">
+    <div class="app-header boot-header"><span class="logo">HiLight</span></div>
+    <div class="boot-book">
+      <div class="boot-toolbar"><span class="boot-title"></span></div>
+      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-opening-from">kept on this device</p><div class="hl-opening-bar"><b style="width:15%"></b></div><ol class="hl-opening-steps"><li class="now">Unpacking</li><li>Finding where the story starts</li><li>Marking the words you know</li></ol></div>
+      <div class="boot-bottom"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var title = null;
+      try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
+      if (title === null) return;
+      document.documentElement.setAttribute('data-boot', 'book');
+      var places = document.querySelectorAll('#boot-frame .boot-title');
+      for (var i = 0; i < places.length; i++) places[i].textContent = title;
+    })();
+  </script>
+  <!-- Also what AI assistants read: their crawlers do not run the script, so this is all of the start screen they see. -->
+  <noscript>
+    <!-- Without the script, the empty app and the frame above would hide this text for good. -->
+    <style>#app, #boot-frame { display: none; }</style>
+    <div style="padding:2em;font-family:sans-serif;max-width:40em">
+      <h1>HiLight</h1>
+      <h2>Read epub books in the language you are learning</h2>
+      <p>Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later.</p>
+      <p>HiLight is my own little take on <a href="https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda">Vocab Tracker</a>, a free browser extension that is itself inspired by <a href="https://www.lingq.com/">LingQ</a>. It adds a few features I find helpful and looks a little different. It reads books you open (epub, PDF, Kindle, plain text); Vocab Tracker works on almost any website.</p>
+      <p>Works for English, Spanish, French, German, Italian, Japanese, Korean, Chinese and Norwegian.</p>
+      <p><a href="features/">Features</a> · <a href="compare/">Compare</a> · <a href="help/">Help</a> · <a href="privacy/">Privacy</a></p>
+      <p>HiLight needs JavaScript enabled in your browser to run.</p>
+    </div>
+  </noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

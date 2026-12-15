@@ -1,0 +1,1920 @@
+{
+ "lang": "nb",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Jeg",
+   "key": "jeg",
+   "sentence": "Jeg liker å lese"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "liker",
+   "key": "liker",
+   "sentence": "Jeg liker å lese"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "å",
+   "key": "å",
+   "sentence": "Jeg liker å lese"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "lese",
+   "key": "lese",
+   "sentence": "Jeg liker å lese"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 4,
+   "printed": "Nivå",
+   "key": "nivå",
+   "sentence": "Nivå 1"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 9,
+   "printed": "Hvem",
+   "key": "hvem",
+   "sentence": "Hvem kan jeg lese for?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 10,
+   "printed": "kan",
+   "key": "kan",
+   "sentence": "Hvem kan jeg lese for?"
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 13,
+   "printed": "for",
+   "key": "for",
+   "sentence": "Hvem kan jeg lese for?"
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 14,
+   "printed": "Søstera",
+   "key": "søstera",
+   "sentence": "Søstera mi sover."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 15,
+   "printed": "mi",
+   "key": "mi",
+   "sentence": "Søstera mi sover."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 16,
+   "printed": "sover",
+   "key": "sover",
+   "sentence": "Søstera mi sover."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 22,
+   "printed": "Mamma",
+   "key": "mamma",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 23,
+   "printed": "og",
+   "key": "og",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 24,
+   "printed": "bestemor",
+   "key": "bestemor",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 25,
+   "printed": "har",
+   "key": "har",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 26,
+   "printed": "ikke",
+   "key": "ikke",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 27,
+   "printed": "tid",
+   "key": "tid",
+   "sentence": "Mamma og bestemor har ikke tid."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 33,
+   "printed": "Pappa",
+   "key": "pappa",
+   "sentence": "Pappa og bestefar har ikke tid."
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 35,
+   "printed": "bestefar",
+   "key": "bestefar",
+   "sentence": "Pappa og bestefar har ikke tid."
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 48,
+   "printed": "meg",
+   "key": "meg",
+   "sentence": "Hvem kan jeg lese for? Jeg kan lese for meg selv!"
+  },
+  {
+   "n": 21,
+   "chapter": 0,
+   "index": 49,
+   "printed": "selv",
+   "key": "selv",
+   "sentence": "Hvem kan jeg lese for? Jeg kan lese for meg selv!"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 1,
+   "printed": "telle",
+   "key": "telle",
+   "sentence": "Å telle dyr"
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 2,
+   "printed": "dyr",
+   "key": "dyr",
+   "sentence": "Å telle dyr"
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 4,
+   "printed": "Én",
+   "key": "én",
+   "sentence": "Én elefant går for å drikke vann."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 5,
+   "printed": "elefant",
+   "key": "elefant",
+   "sentence": "Én elefant går for å drikke vann."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 6,
+   "printed": "går",
+   "key": "går",
+   "sentence": "Én elefant går for å drikke vann."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 9,
+   "printed": "drikke",
+   "key": "drikke",
+   "sentence": "Én elefant går for å drikke vann."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 10,
+   "printed": "vann",
+   "key": "vann",
+   "sentence": "Én elefant går for å drikke vann."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 11,
+   "printed": "To",
+   "key": "to",
+   "sentence": "To sjiraffer går for å drikke vann."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 12,
+   "printed": "sjiraffer",
+   "key": "sjiraffer",
+   "sentence": "To sjiraffer går for å drikke vann."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 18,
+   "printed": "Tre",
+   "key": "tre",
+   "sentence": "Tre bøfler og fire fugler går også for å drikke vann."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 19,
+   "printed": "bøfler",
+   "key": "bøfler",
+   "sentence": "Tre bøfler og fire fugler går også for å drikke vann."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 21,
+   "printed": "fire",
+   "key": "fire",
+   "sentence": "Tre bøfler og fire fugler går også for å drikke vann."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 22,
+   "printed": "fugler",
+   "key": "fugler",
+   "sentence": "Tre bøfler og fire fugler går også for å drikke vann."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 24,
+   "printed": "også",
+   "key": "også",
+   "sentence": "Tre bøfler og fire fugler går også for å drikke vann."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 29,
+   "printed": "Fem",
+   "key": "fem",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 30,
+   "printed": "impalaer",
+   "key": "impalaer",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 32,
+   "printed": "seks",
+   "key": "seks",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 33,
+   "printed": "vortesvin",
+   "key": "vortesvin",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 35,
+   "printed": "mot",
+   "key": "mot",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 36,
+   "printed": "vannet",
+   "key": "vannet",
+   "sentence": "Fem impalaer og seks vortesvin går mot vannet."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 37,
+   "printed": "Sju",
+   "key": "sju",
+   "sentence": "Sju sebraer løper mot vannet."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 38,
+   "printed": "sebraer",
+   "key": "sebraer",
+   "sentence": "Sju sebraer løper mot vannet."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 39,
+   "printed": "løper",
+   "key": "løper",
+   "sentence": "Sju sebraer løper mot vannet."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 42,
+   "printed": "Åtte",
+   "key": "åtte",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 43,
+   "printed": "frosker",
+   "key": "frosker",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 45,
+   "printed": "ni",
+   "key": "ni",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 46,
+   "printed": "fisker",
+   "key": "fisker",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 47,
+   "printed": "svømmer",
+   "key": "svømmer",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 48,
+   "printed": "i",
+   "key": "i",
+   "sentence": "Åtte frosker og ni fisker svømmer i vannet."
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 51,
+   "printed": "løve",
+   "key": "løve",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 52,
+   "printed": "brøler",
+   "key": "brøler",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 53,
+   "printed": "Han",
+   "key": "han",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 54,
+   "printed": "vil",
+   "key": "vil",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 58,
+   "printed": "er",
+   "key": "er",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 59,
+   "printed": "redd",
+   "key": "redd",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 61,
+   "printed": "løven",
+   "key": "løven",
+   "sentence": "Én løve brøler. Han vil også drikke. Hvem er redd for løven?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 64,
+   "printed": "drikker",
+   "key": "drikker",
+   "sentence": "Én elefant drikker vann med løven."
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 66,
+   "printed": "med",
+   "key": "med",
+   "sentence": "Én elefant drikker vann med løven."
+  },
+  {
+   "n": 60,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Ild",
+   "key": "ild",
+   "sentence": "Ild"
+  },
+  {
+   "n": 61,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Se",
+   "key": "se",
+   "sentence": "Se, ild!"
+  },
+  {
+   "n": 62,
+   "chapter": 2,
+   "index": 5,
+   "printed": "brenner",
+   "key": "brenner",
+   "sentence": "Ild brenner."
+  },
+  {
+   "n": 63,
+   "chapter": 2,
+   "index": 7,
+   "printed": "lager",
+   "key": "lager",
+   "sentence": "Ild lager mat."
+  },
+  {
+   "n": 64,
+   "chapter": 2,
+   "index": 8,
+   "printed": "mat",
+   "key": "mat",
+   "sentence": "Ild lager mat."
+  },
+  {
+   "n": 65,
+   "chapter": 2,
+   "index": 10,
+   "printed": "gir",
+   "key": "gir",
+   "sentence": "Ild gir varme."
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 11,
+   "printed": "varme",
+   "key": "varme",
+   "sentence": "Ild gir varme."
+  },
+  {
+   "n": 67,
+   "chapter": 2,
+   "index": 14,
+   "printed": "lys",
+   "key": "lys",
+   "sentence": "Ild gir lys."
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 19,
+   "printed": "fantastisk",
+   "key": "fantastisk",
+   "sentence": "Ild er fantastisk."
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 21,
+   "printed": "den",
+   "key": "den",
+   "sentence": "Og den er mektig."
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 23,
+   "printed": "mektig",
+   "key": "mektig",
+   "sentence": "Og den er mektig."
+  },
+  {
+   "n": 71,
+   "chapter": 3,
+   "index": 1,
+   "printed": "sultne",
+   "key": "sultne",
+   "sentence": "Den sultne krokodillen"
+  },
+  {
+   "n": 72,
+   "chapter": 3,
+   "index": 2,
+   "printed": "krokodillen",
+   "key": "krokodillen",
+   "sentence": "Den sultne krokodillen"
+  },
+  {
+   "n": 73,
+   "chapter": 3,
+   "index": 4,
+   "printed": "Det",
+   "key": "det",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 74,
+   "chapter": 3,
+   "index": 5,
+   "printed": "var",
+   "key": "var",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 75,
+   "chapter": 3,
+   "index": 6,
+   "printed": "en",
+   "key": "en",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 7,
+   "printed": "gang",
+   "key": "gang",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 9,
+   "printed": "veldig",
+   "key": "veldig",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 10,
+   "printed": "sulten",
+   "key": "sulten",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 11,
+   "printed": "krokodille",
+   "key": "krokodille",
+   "sentence": "Det var en gang en veldig sulten krokodille."
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 13,
+   "printed": "lette",
+   "key": "lette",
+   "sentence": "Han lette etter mat sakte og lydløst. Og så …"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 14,
+   "printed": "etter",
+   "key": "etter",
+   "sentence": "Han lette etter mat sakte og lydløst. Og så …"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 16,
+   "printed": "sakte",
+   "key": "sakte",
+   "sentence": "Han lette etter mat sakte og lydløst. Og så …"
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 18,
+   "printed": "lydløst",
+   "key": "lydløst",
+   "sentence": "Han lette etter mat sakte og lydløst. Og så …"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 20,
+   "printed": "så",
+   "key": "så",
+   "sentence": "Han lette etter mat sakte og lydløst. Og så …"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 21,
+   "printed": "Pang",
+   "key": "pang",
+   "sentence": "Pang! Krokodillen slår til!"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 23,
+   "printed": "slår",
+   "key": "slår",
+   "sentence": "Pang! Krokodillen slår til!"
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 24,
+   "printed": "til",
+   "key": "til",
+   "sentence": "Pang! Krokodillen slår til!"
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 25,
+   "printed": "Etterpå",
+   "key": "etterpå",
+   "sentence": "Etterpå er han ikke sulten lenger, og han er fornøyd."
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 30,
+   "printed": "lenger",
+   "key": "lenger",
+   "sentence": "Etterpå er han ikke sulten lenger, og han er fornøyd."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 34,
+   "printed": "fornøyd",
+   "key": "fornøyd",
+   "sentence": "Etterpå er han ikke sulten lenger, og han er fornøyd."
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 37,
+   "printed": "blir",
+   "key": "blir",
+   "sentence": "Til han blir sulten igjen."
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 39,
+   "printed": "igjen",
+   "key": "igjen",
+   "sentence": "Til han blir sulten igjen."
+  },
+  {
+   "n": 93,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Hva",
+   "key": "hva",
+   "sentence": "Hva gjør du?"
+  },
+  {
+   "n": 94,
+   "chapter": 4,
+   "index": 1,
+   "printed": "gjør",
+   "key": "gjør",
+   "sentence": "Hva gjør du?"
+  },
+  {
+   "n": 95,
+   "chapter": 4,
+   "index": 2,
+   "printed": "du",
+   "key": "du",
+   "sentence": "Hva gjør du?"
+  },
+  {
+   "n": 96,
+   "chapter": 4,
+   "index": 5,
+   "printed": "synger",
+   "key": "synger",
+   "sentence": "Jeg synger."
+  },
+  {
+   "n": 97,
+   "chapter": 4,
+   "index": 6,
+   "printed": "Hun",
+   "key": "hun",
+   "sentence": "Hun vinker."
+  },
+  {
+   "n": 98,
+   "chapter": 4,
+   "index": 7,
+   "printed": "vinker",
+   "key": "vinker",
+   "sentence": "Hun vinker."
+  },
+  {
+   "n": 99,
+   "chapter": 4,
+   "index": 9,
+   "printed": "klapper",
+   "key": "klapper",
+   "sentence": "Jeg klapper."
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 11,
+   "printed": "strekker",
+   "key": "strekker",
+   "sentence": "Hun strekker seg."
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 12,
+   "printed": "seg",
+   "key": "seg",
+   "sentence": "Hun strekker seg."
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 14,
+   "printed": "roper",
+   "key": "roper",
+   "sentence": "Han roper."
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 16,
+   "printed": "svarer",
+   "key": "svarer",
+   "sentence": "Jeg svarer."
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 18,
+   "printed": "lytter",
+   "key": "lytter",
+   "sentence": "Hun lytter."
+  },
+  {
+   "n": 105,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Hvorfor",
+   "key": "hvorfor",
+   "sentence": "Hvorfor flodhester ikke har hår"
+  },
+  {
+   "n": 106,
+   "chapter": 5,
+   "index": 1,
+   "printed": "flodhester",
+   "key": "flodhester",
+   "sentence": "Hvorfor flodhester ikke har hår"
+  },
+  {
+   "n": 107,
+   "chapter": 5,
+   "index": 4,
+   "printed": "hår",
+   "key": "hår",
+   "sentence": "Hvorfor flodhester ikke har hår"
+  },
+  {
+   "n": 108,
+   "chapter": 5,
+   "index": 7,
+   "printed": "dag",
+   "key": "dag",
+   "sentence": "En dag gikk Kanin langs elvebredden."
+  },
+  {
+   "n": 109,
+   "chapter": 5,
+   "index": 8,
+   "printed": "gikk",
+   "key": "gikk",
+   "sentence": "En dag gikk Kanin langs elvebredden."
+  },
+  {
+   "n": 110,
+   "chapter": 5,
+   "index": 9,
+   "printed": "Kanin",
+   "key": "kanin",
+   "sentence": "En dag gikk Kanin langs elvebredden."
+  },
+  {
+   "n": 111,
+   "chapter": 5,
+   "index": 10,
+   "printed": "langs",
+   "key": "langs",
+   "sentence": "En dag gikk Kanin langs elvebredden."
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 11,
+   "printed": "elvebredden",
+   "key": "elvebredden",
+   "sentence": "En dag gikk Kanin langs elvebredden."
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 12,
+   "printed": "Flodhest",
+   "key": "flodhest",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 14,
+   "printed": "der",
+   "key": "der",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 19,
+   "printed": "tur",
+   "key": "tur",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 21,
+   "printed": "spiste",
+   "key": "spiste",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 22,
+   "printed": "litt",
+   "key": "litt",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 23,
+   "printed": "fint",
+   "key": "fint",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 24,
+   "printed": "grønt",
+   "key": "grønt",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 25,
+   "printed": "gress",
+   "key": "gress",
+   "sentence": "Flodhest var der også. Hun gikk en tur og spiste litt fint grønt gress."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 34,
+   "printed": "uheldig",
+   "key": "uheldig",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 36,
+   "printed": "tråkket",
+   "key": "tråkket",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 37,
+   "printed": "på",
+   "key": "på",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 38,
+   "printed": "foten",
+   "key": "foten",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 42,
+   "printed": "skrek",
+   "key": "skrek",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 44,
+   "printed": "begynte",
+   "key": "begynte",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 46,
+   "printed": "rope",
+   "key": "rope",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 49,
+   "printed": "Hei",
+   "key": "hei",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 51,
+   "printed": "Ser",
+   "key": "ser",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 54,
+   "printed": "at",
+   "key": "at",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 56,
+   "printed": "tråkker",
+   "key": "tråkker",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 59,
+   "printed": "min",
+   "key": "min",
+   "sentence": "Flodhest så seg ikke for, så hun var uheldig og tråkket på foten til Kanin. Kanin skrek og begynte å rope til Flodhest: «Hei, Flodhest! Ser du ikke at du tråkker på foten min?»"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 61,
+   "printed": "ba",
+   "key": "ba",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 62,
+   "printed": "om",
+   "key": "om",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 63,
+   "printed": "unnskyldning",
+   "key": "unnskyldning",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 68,
+   "printed": "lei",
+   "key": "lei",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 70,
+   "printed": "vennen",
+   "key": "vennen",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 74,
+   "printed": "deg",
+   "key": "deg",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 76,
+   "printed": "Vær",
+   "key": "vær",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 78,
+   "printed": "snill",
+   "key": "snill",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 80,
+   "printed": "tilgi",
+   "key": "tilgi",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 82,
+   "printed": "Men",
+   "key": "men",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 84,
+   "printed": "ville",
+   "key": "ville",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 86,
+   "printed": "høre",
+   "key": "høre",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 89,
+   "printed": "ropte",
+   "key": "ropte",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 93,
+   "printed": "gjorde",
+   "key": "gjorde",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 96,
+   "printed": "vilje",
+   "key": "vilje",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 99,
+   "printed": "kommer",
+   "key": "kommer",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 103,
+   "printed": "få",
+   "key": "få",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 105,
+   "printed": "Dette",
+   "key": "dette",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 109,
+   "printed": "straffe",
+   "key": "straffe",
+   "sentence": "Flodhest ba om unnskyldning til Kanin: «Jeg er lei meg, vennen min, jeg så deg ikke. Vær så snill å tilgi meg!» Men Kanin ville ikke høre, og han ropte til Flodhest: «Du gjorde det med vilje! En dag k"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 111,
+   "printed": "Da",
+   "key": "da",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 112,
+   "printed": "dro",
+   "key": "dro",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 116,
+   "printed": "finne",
+   "key": "finne",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 120,
+   "printed": "sa",
+   "key": "sa",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 121,
+   "printed": "Dra",
+   "key": "dra",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 123,
+   "printed": "brenn",
+   "key": "brenn",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 125,
+   "printed": "når",
+   "key": "når",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 128,
+   "printed": "ut",
+   "key": "ut",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 129,
+   "printed": "av",
+   "key": "av",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 133,
+   "printed": "spise",
+   "key": "spise",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 140,
+   "printed": "svarte",
+   "key": "svarte",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 142,
+   "printed": "noe",
+   "key": "noe",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 143,
+   "printed": "problem",
+   "key": "problem",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 148,
+   "printed": "skal",
+   "key": "skal",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 149,
+   "printed": "gjøre",
+   "key": "gjøre",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 150,
+   "printed": "akkurat",
+   "key": "akkurat",
+   "sentence": "Da dro Kanin for å finne Ild, og han sa: «Dra og brenn Flodhest når hun kommer ut av vannet for å spise gress. Hun tråkket på meg!» Ild svarte: «Ikke noe problem, Kanin, vennen min. Jeg skal gjøre akk"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 156,
+   "printed": "Senere",
+   "key": "senere",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 160,
+   "printed": "langt",
+   "key": "langt",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 161,
+   "printed": "fra",
+   "key": "fra",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 165,
+   "printed": "plutselig",
+   "key": "plutselig",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 167,
+   "printed": "svisj",
+   "key": "svisj",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 169,
+   "printed": "ble",
+   "key": "ble",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 171,
+   "printed": "flammer",
+   "key": "flammer",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 172,
+   "printed": "Flammene",
+   "key": "flammene",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 175,
+   "printed": "brenne",
+   "key": "brenne",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 176,
+   "printed": "håret",
+   "key": "håret",
+   "sentence": "Senere spiste Flodhest gress langt fra elvebredden da det plutselig sa «svisj!» Ild ble til flammer. Flammene begynte å brenne håret til Flodhest."
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 182,
+   "printed": "gråte",
+   "key": "gråte",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 184,
+   "printed": "løp",
+   "key": "løp",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 187,
+   "printed": "Alt",
+   "key": "alt",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 189,
+   "printed": "hennes",
+   "key": "hennes",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 190,
+   "printed": "brant",
+   "key": "brant",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 191,
+   "printed": "opp",
+   "key": "opp",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 193,
+   "printed": "ilden",
+   "key": "ilden",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 195,
+   "printed": "gråt",
+   "key": "gråt",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 197,
+   "printed": "mitt",
+   "key": "mitt",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 199,
+   "printed": "brent",
+   "key": "brent",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 204,
+   "printed": "brente",
+   "key": "brente",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 211,
+   "printed": "borte",
+   "key": "borte",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 213,
+   "printed": "vakre",
+   "key": "vakre",
+   "sentence": "Flodhest begynte å gråte og løp mot vannet. Alt håret hennes brant opp i ilden. Flodhest gråt: «Håret mitt har brent opp i ilden! Du brente alt håret mitt! Håret mitt er borte! Det vakre, vakre håret "
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 219,
+   "printed": "glad",
+   "key": "glad",
+   "sentence": "Kanin var glad for at håret til Flodhest brant. Og den dag i dag, av frykt for ilden, går ikke flodhesten langt fra vannet."
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 232,
+   "printed": "frykt",
+   "key": "frykt",
+   "sentence": "Kanin var glad for at håret til Flodhest brant. Og den dag i dag, av frykt for ilden, går ikke flodhesten langt fra vannet."
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 237,
+   "printed": "flodhesten",
+   "key": "flodhesten",
+   "sentence": "Kanin var glad for at håret til Flodhest brant. Og den dag i dag, av frykt for ilden, går ikke flodhesten langt fra vannet."
+  },
+  {
+   "n": 194,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Voksbarna",
+   "key": "voksbarna",
+   "sentence": "Voksbarna"
+  },
+  {
+   "n": 195,
+   "chapter": 6,
+   "index": 7,
+   "printed": "lykkelig",
+   "key": "lykkelig",
+   "sentence": "Det var en gang en lykkelig familie."
+  },
+  {
+   "n": 196,
+   "chapter": 6,
+   "index": 8,
+   "printed": "familie",
+   "key": "familie",
+   "sentence": "Det var en gang en lykkelig familie."
+  },
+  {
+   "n": 197,
+   "chapter": 6,
+   "index": 9,
+   "printed": "De",
+   "key": "de",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 198,
+   "chapter": 6,
+   "index": 10,
+   "printed": "kranglet",
+   "key": "kranglet",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 199,
+   "chapter": 6,
+   "index": 11,
+   "printed": "aldri",
+   "key": "aldri",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 200,
+   "chapter": 6,
+   "index": 12,
+   "printed": "Barna",
+   "key": "barna",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 201,
+   "chapter": 6,
+   "index": 13,
+   "printed": "hjalp",
+   "key": "hjalp",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 202,
+   "chapter": 6,
+   "index": 14,
+   "printed": "foreldrene",
+   "key": "foreldrene",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 203,
+   "chapter": 6,
+   "index": 15,
+   "printed": "sine",
+   "key": "sine",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 204,
+   "chapter": 6,
+   "index": 16,
+   "printed": "hjemme",
+   "key": "hjemme",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 205,
+   "chapter": 6,
+   "index": 19,
+   "printed": "åkeren",
+   "key": "åkeren",
+   "sentence": "De kranglet aldri. Barna hjalp foreldrene sine hjemme og i åkeren."
+  },
+  {
+   "n": 206,
+   "chapter": 6,
+   "index": 22,
+   "printed": "fikk",
+   "key": "fikk",
+   "sentence": "Men de fikk ikke lov til å gå nær ilden."
+  },
+  {
+   "n": 207,
+   "chapter": 6,
+   "index": 24,
+   "printed": "lov",
+   "key": "lov",
+   "sentence": "Men de fikk ikke lov til å gå nær ilden."
+  },
+  {
+   "n": 208,
+   "chapter": 6,
+   "index": 27,
+   "printed": "gå",
+   "key": "gå",
+   "sentence": "Men de fikk ikke lov til å gå nær ilden."
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 28,
+   "printed": "nær",
+   "key": "nær",
+   "sentence": "Men de fikk ikke lov til å gå nær ilden."
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 31,
+   "printed": "måtte",
+   "key": "måtte",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 34,
+   "printed": "arbeid",
+   "key": "arbeid",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 36,
+   "printed": "natten",
+   "key": "natten",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 37,
+   "printed": "Fordi",
+   "key": "fordi",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 40,
+   "printed": "lagd",
+   "key": "lagd",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 42,
+   "printed": "voks",
+   "key": "voks",
+   "sentence": "De måtte gjøre alt arbeid om natten. Fordi de var lagd av voks!"
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 46,
+   "printed": "guttene",
+   "key": "guttene",
+   "sentence": "Men én av guttene lengtet etter å gå ut i sollyset."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 47,
+   "printed": "lengtet",
+   "key": "lengtet",
+   "sentence": "Men én av guttene lengtet etter å gå ut i sollyset."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 53,
+   "printed": "sollyset",
+   "key": "sollyset",
+   "sentence": "Men én av guttene lengtet etter å gå ut i sollyset."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 57,
+   "printed": "lengselen",
+   "key": "lengselen",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 59,
+   "printed": "sterk",
+   "key": "sterk",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 60,
+   "printed": "Brødrene",
+   "key": "brødrene",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 61,
+   "printed": "hans",
+   "key": "hans",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 62,
+   "printed": "advarte",
+   "key": "advarte",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 63,
+   "printed": "ham",
+   "key": "ham",
+   "sentence": "En dag ble lengselen for sterk. Brødrene hans advarte ham."
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 68,
+   "printed": "sent",
+   "key": "sent",
+   "sentence": "Men det var for sent! Han smeltet i den varme sola."
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 70,
+   "printed": "smeltet",
+   "key": "smeltet",
+   "sentence": "Men det var for sent! Han smeltet i den varme sola."
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 74,
+   "printed": "sola",
+   "key": "sola",
+   "sentence": "Men det var for sent! Han smeltet i den varme sola."
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 82,
+   "printed": "broren",
+   "key": "broren",
+   "sentence": "Voksbarna ble lei seg av å se broren sin smelte bort."
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 83,
+   "printed": "sin",
+   "key": "sin",
+   "sentence": "Voksbarna ble lei seg av å se broren sin smelte bort."
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 84,
+   "printed": "smelte",
+   "key": "smelte",
+   "sentence": "Voksbarna ble lei seg av å se broren sin smelte bort."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": []
+}

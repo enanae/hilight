@@ -1,0 +1,133 @@
+# Thai: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen as the commonest grammar words of everyday Thai text; Wiktionary
+# lists many of them under a rare word spelled the same first (จาก "nipa palm", กับ "trap", มัน "fat"). The
+# definitions are HiLight's own, checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which
+# stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+ที่	Pronoun	that, which, who (joins a describing clause)
+ที่	Preposition	at, in, on (a place)
+และ	Conjunction	and
+กับ	Preposition	with
+กับ	Conjunction	and
+จาก	Preposition	from
+ของ	Preposition	of, 's (belonging to)
+ใน	Preposition	in, inside
+ให้	Verb	to give
+ให้	Verb	to let, to have (someone do)
+ให้	Preposition	for, to
+แต่	Conjunction	but
+หรือ	Conjunction	or
+เพราะ	Conjunction	because
+ถ้า	Conjunction	if
+เมื่อ	Conjunction	when
+ซึ่ง	Pronoun	which, who
+ว่า	Conjunction	that (after say, think, know)
+ว่า	Verb	to say
+โดย	Preposition	by
+เพื่อ	Preposition	for, in order to
+ด้วย	Preposition	with, by means of
+ด้วย	Adverb	too, also
+แก่	Preposition	to (someone)
+ต่อ	Preposition	to, toward, per
+ไม่	Adverb	not
+จะ	Particle	will, would (marks what is to come)
+ได้	Verb	can, be able to (after a verb)
+ได้	Verb	to get, to receive
+ได้	Particle	did (marks a past action, before a verb)
+แล้ว	Adverb	already
+แล้ว	Conjunction	and then
+ก็	Adverb	also, too; then, so
+ยัง	Adverb	still, yet
+เคย	Adverb	ever, used to
+ต้อง	Verb	must, have to
+อาจ	Verb	may, might
+ควร	Verb	should
+กำลัง	Adverb	(marks an action going on now: is doing)
+อยู่	Verb	to be (at a place), to live, to stay
+อยู่	Particle	(after a verb: is doing, keeps doing)
+เป็น	Verb	to be (someone or something)
+คือ	Verb	is, namely
+มี	Verb	to have
+มี	Verb	there is, there are
+ไป	Verb	to go
+ไป	Particle	away (after a verb)
+มา	Verb	to come
+มา	Particle	(after a verb: up to now; toward the speaker)
+มัน	Pronoun	it
+เขา	Pronoun	he, she, they
+เรา	Pronoun	we, us
+ฉัน	Pronoun	I, me
+ผม	Pronoun	I, me (said by a man)
+ดิฉัน	Pronoun	I, me (said by a woman, formal)
+คุณ	Pronoun	you
+พวก	Noun	group; (makes a plural: พวกเขา they)
+นี้	Determiner	this
+นั้น	Determiner	that
+นี่	Pronoun	this, this one
+นั่น	Pronoun	that, that one
+ทุก	Determiner	every, all
+บาง	Determiner	some
+คน	Noun	person, people
+คน	Classifier	(counts people)
+การ	Noun	(makes a verb into a noun: การอ่าน reading)
+ความ	Noun	(makes a quality into a noun: ความสุข happiness)
+กัน	Adverb	each other, together
+เลย	Adverb	at all; right away
+อีก	Adverb	again, more, another
+มาก	Adverb	very, a lot
+ค่ะ	Particle	(polite ending, said by a woman)
+ครับ	Particle	(polite ending, said by a man)
+นะ	Particle	(softens what is said: okay?, you know)
+คง	Adverb	probably
+ถึง	Preposition	until, up to, to
+ถึง	Verb	to reach, to arrive
+หลัง	Preposition	after, behind
+ก่อน	Adverb	before, first
+ทาง	Noun	way, road
+ทาง	Preposition	by way of, via
+อย่าง	Noun	kind, way; (makes an adverb: อย่างช้า slowly)
+เหมือน	Preposition	like, the same as
+ถูก	Particle	(marks the passive: is done to)
+ถูก	Adjective	correct, right
+โดน	Particle	(marks the passive, for something unpleasant)
+ระหว่าง	Preposition	between, during
+ตั้งแต่	Preposition	since, from
+จน	Conjunction	until, so much that
+ขณะ	Conjunction	while
+หาก	Conjunction	if
+แม้	Conjunction	even though, even
+ทั้ง	Determiner	all, whole; both (with และ)
+เท่านั้น	Adverb	only
+แค่	Adverb	just, only
+เพียง	Adverb	only, merely
+ท่าน	Pronoun	you, he, she (respectful)
+หนู	Pronoun	I, me (said by a child or a young woman); you (to a child)
+เธอ	Pronoun	she, her; you
+ตัวเอง	Pronoun	oneself, yourself
+อะไร	Pronoun	what
+ใคร	Pronoun	who
+ไหน	Determiner	which, where
+ทำไม	Adverb	why
+อย่างไร	Adverb	how
+ยังไง	Adverb	how
+เท่าไร	Adverb	how much
+กี่	Determiner	how many
+ไหม	Particle	(asks a yes or no question)
+เอง	Adverb	oneself; just (that)
+กว่า	Adverb	more than (after a word: ใหญ่กว่า bigger)
+ที่สุด	Adverb	most (after a word: ใหญ่ที่สุด biggest)
+อื่น	Adjective	other
+เดียว	Adjective	single, only one
+ตัว	Classifier	(counts animals, letters, clothes)
+อัน	Classifier	(counts things)
+จึง	Adverb	so, therefore
+ส่วน	Conjunction	as for
+สำหรับ	Preposition	for
+เกี่ยวกับ	Preposition	about
+ตาม	Preposition	along; according to
+บน	Preposition	on, above
+ใต้	Preposition	under, below
+นอก	Preposition	outside
+เช่น	Preposition	such as, for example
+ประมาณ	Adverb	about, roughly
+ขอ	Verb	to ask for; may I, please let me (polite request)

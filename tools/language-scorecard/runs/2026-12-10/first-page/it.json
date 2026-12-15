@@ -1,0 +1,1857 @@
+{
+ "lang": "it",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Mi",
+   "key": "mi",
+   "sentence": "Mi piace leggere!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "piace",
+   "key": "piace",
+   "sentence": "Mi piace leggere!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "leggere",
+   "key": "leggere",
+   "sentence": "Mi piace leggere!"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "Livello",
+   "key": "livello",
+   "sentence": "Livello 1"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 7,
+   "printed": "A",
+   "key": "a",
+   "sentence": "A chi posso leggere?"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 8,
+   "printed": "chi",
+   "key": "chi",
+   "sentence": "A chi posso leggere?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 9,
+   "printed": "posso",
+   "key": "posso",
+   "sentence": "A chi posso leggere?"
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 11,
+   "printed": "Mia",
+   "key": "mia",
+   "sentence": "Mia sorella dorme."
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 12,
+   "printed": "sorella",
+   "key": "sorella",
+   "sentence": "Mia sorella dorme."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 13,
+   "printed": "dorme",
+   "key": "dorme",
+   "sentence": "Mia sorella dorme."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 19,
+   "printed": "mamma",
+   "key": "mamma",
+   "sentence": "Mia mamma e mia nonna sono occupate."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 20,
+   "printed": "e",
+   "key": "e",
+   "sentence": "Mia mamma e mia nonna sono occupate."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 22,
+   "printed": "nonna",
+   "key": "nonna",
+   "sentence": "Mia mamma e mia nonna sono occupate."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 23,
+   "printed": "sono",
+   "key": "sono",
+   "sentence": "Mia mamma e mia nonna sono occupate."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 24,
+   "printed": "occupate",
+   "key": "occupate",
+   "sentence": "Mia mamma e mia nonna sono occupate."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 29,
+   "printed": "Mio",
+   "key": "mio",
+   "sentence": "Mio papà e mio nonno sono occupati."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 30,
+   "printed": "papà",
+   "key": "papà",
+   "sentence": "Mio papà e mio nonno sono occupati."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 33,
+   "printed": "nonno",
+   "key": "nonno",
+   "sentence": "Mio papà e mio nonno sono occupati."
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 35,
+   "printed": "occupati",
+   "key": "occupati",
+   "sentence": "Mio papà e mio nonno sono occupati."
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 43,
+   "printed": "me",
+   "key": "me",
+   "sentence": "A chi posso leggere? Posso leggere a me stesso!"
+  },
+  {
+   "n": 21,
+   "chapter": 0,
+   "index": 44,
+   "printed": "stesso",
+   "key": "stesso",
+   "sentence": "A chi posso leggere? Posso leggere a me stesso!"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Contando",
+   "key": "contando",
+   "sentence": "Contando gli animali"
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 1,
+   "printed": "gli",
+   "key": "gli",
+   "sentence": "Contando gli animali"
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 2,
+   "printed": "animali",
+   "key": "animali",
+   "sentence": "Contando gli animali"
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 4,
+   "printed": "Un",
+   "key": "un",
+   "sentence": "Un elefante va a bere l’acqua."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 5,
+   "printed": "elefante",
+   "key": "elefante",
+   "sentence": "Un elefante va a bere l’acqua."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 6,
+   "printed": "va",
+   "key": "va",
+   "sentence": "Un elefante va a bere l’acqua."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 8,
+   "printed": "bere",
+   "key": "bere",
+   "sentence": "Un elefante va a bere l’acqua."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 9,
+   "printed": "acqua",
+   "key": "acqua",
+   "sentence": "Un elefante va a bere l’acqua."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 10,
+   "printed": "Due",
+   "key": "due",
+   "sentence": "Due giraffe vanno a bere l’acqua."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 11,
+   "printed": "giraffe",
+   "key": "giraffe",
+   "sentence": "Due giraffe vanno a bere l’acqua."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 12,
+   "printed": "vanno",
+   "key": "vanno",
+   "sentence": "Due giraffe vanno a bere l’acqua."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 16,
+   "printed": "Tre",
+   "key": "tre",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 17,
+   "printed": "bufali",
+   "key": "bufali",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 19,
+   "printed": "quattro",
+   "key": "quattro",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 20,
+   "printed": "uccellini",
+   "key": "uccellini",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 25,
+   "printed": "anche",
+   "key": "anche",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 26,
+   "printed": "loro",
+   "key": "loro",
+   "sentence": "Tre bufali e quattro uccellini vanno a bere l’acqua anche loro."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 27,
+   "printed": "Cinque",
+   "key": "cinque",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 28,
+   "printed": "impala",
+   "key": "impala",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 30,
+   "printed": "sei",
+   "key": "sei",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 31,
+   "printed": "facoceri",
+   "key": "facoceri",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 32,
+   "printed": "si",
+   "key": "si",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 33,
+   "printed": "dirigono",
+   "key": "dirigono",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 34,
+   "printed": "verso",
+   "key": "verso",
+   "sentence": "Cinque impala e sei facoceri si dirigono verso l’acqua."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 36,
+   "printed": "Sette",
+   "key": "sette",
+   "sentence": "Sette zebre corrono verso l’acqua."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 37,
+   "printed": "zebre",
+   "key": "zebre",
+   "sentence": "Sette zebre corrono verso l’acqua."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 38,
+   "printed": "corrono",
+   "key": "corrono",
+   "sentence": "Sette zebre corrono verso l’acqua."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 41,
+   "printed": "Otto",
+   "key": "otto",
+   "sentence": "Otto rane e nove pesci nuotano nell’acqua."
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 42,
+   "printed": "rane",
+   "key": "rane",
+   "sentence": "Otto rane e nove pesci nuotano nell’acqua."
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 44,
+   "printed": "nove",
+   "key": "nove",
+   "sentence": "Otto rane e nove pesci nuotano nell’acqua."
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 45,
+   "printed": "pesci",
+   "key": "pesci",
+   "sentence": "Otto rane e nove pesci nuotano nell’acqua."
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 46,
+   "printed": "nuotano",
+   "key": "nuotano",
+   "sentence": "Otto rane e nove pesci nuotano nell’acqua."
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 49,
+   "printed": "leone",
+   "key": "leone",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 50,
+   "printed": "ruggisce",
+   "key": "ruggisce",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 52,
+   "printed": "lui",
+   "key": "lui",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 53,
+   "printed": "vuole",
+   "key": "vuole",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 56,
+   "printed": "ha",
+   "key": "ha",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 57,
+   "printed": "paura",
+   "key": "paura",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 58,
+   "printed": "del",
+   "key": "del",
+   "sentence": "Un leone ruggisce. Anche lui vuole bere. Chi ha paura del leone?"
+  },
+  {
+   "n": 61,
+   "chapter": 1,
+   "index": 62,
+   "printed": "beve",
+   "key": "beve",
+   "sentence": "Un elefante beve acqua insieme al leone."
+  },
+  {
+   "n": 62,
+   "chapter": 1,
+   "index": 64,
+   "printed": "insieme",
+   "key": "insieme",
+   "sentence": "Un elefante beve acqua insieme al leone."
+  },
+  {
+   "n": 63,
+   "chapter": 1,
+   "index": 65,
+   "printed": "al",
+   "key": "al",
+   "sentence": "Un elefante beve acqua insieme al leone."
+  },
+  {
+   "n": 64,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Fuoco",
+   "key": "fuoco",
+   "sentence": "Fuoco"
+  },
+  {
+   "n": 65,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Guarda",
+   "key": "guarda",
+   "sentence": "Guarda, il fuoco!"
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 3,
+   "printed": "il",
+   "key": "il",
+   "sentence": "Guarda, il fuoco!"
+  },
+  {
+   "n": 67,
+   "chapter": 2,
+   "index": 7,
+   "printed": "brucia",
+   "key": "brucia",
+   "sentence": "Il fuoco brucia."
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 10,
+   "printed": "cucina",
+   "key": "cucina",
+   "sentence": "Il fuoco cucina."
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 13,
+   "printed": "riscalda",
+   "key": "riscalda",
+   "sentence": "Il fuoco riscalda."
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 16,
+   "printed": "dà",
+   "key": "dà",
+   "sentence": "Il fuoco dà luce."
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 17,
+   "printed": "luce",
+   "key": "luce",
+   "sentence": "Il fuoco dà luce."
+  },
+  {
+   "n": 72,
+   "chapter": 2,
+   "index": 23,
+   "printed": "è",
+   "key": "è",
+   "sentence": "Il fuoco è meraviglioso."
+  },
+  {
+   "n": 73,
+   "chapter": 2,
+   "index": 24,
+   "printed": "meraviglioso",
+   "key": "meraviglioso",
+   "sentence": "Il fuoco è meraviglioso."
+  },
+  {
+   "n": 74,
+   "chapter": 2,
+   "index": 25,
+   "printed": "Ed",
+   "key": "ed",
+   "sentence": "Ed è potente."
+  },
+  {
+   "n": 75,
+   "chapter": 2,
+   "index": 27,
+   "printed": "potente",
+   "key": "potente",
+   "sentence": "Ed è potente."
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 1,
+   "printed": "coccodrillo",
+   "key": "coccodrillo",
+   "sentence": "Il coccodrillo affamato"
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 2,
+   "printed": "affamato",
+   "key": "affamato",
+   "sentence": "Il coccodrillo affamato"
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 4,
+   "printed": "era",
+   "key": "era",
+   "sentence": "C’era una volta un coccodrillo molto affamato."
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 5,
+   "printed": "una",
+   "key": "una",
+   "sentence": "C’era una volta un coccodrillo molto affamato."
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 6,
+   "printed": "volta",
+   "key": "volta",
+   "sentence": "C’era una volta un coccodrillo molto affamato."
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 9,
+   "printed": "molto",
+   "key": "molto",
+   "sentence": "C’era una volta un coccodrillo molto affamato."
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 11,
+   "printed": "Cercava",
+   "key": "cercava",
+   "sentence": "Cercava il cibo piano e lentamente. E poi.."
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 13,
+   "printed": "cibo",
+   "key": "cibo",
+   "sentence": "Cercava il cibo piano e lentamente. E poi.."
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 14,
+   "printed": "piano",
+   "key": "piano",
+   "sentence": "Cercava il cibo piano e lentamente. E poi.."
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 16,
+   "printed": "lentamente",
+   "key": "lentamente",
+   "sentence": "Cercava il cibo piano e lentamente. E poi.."
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 18,
+   "printed": "poi",
+   "key": "poi",
+   "sentence": "Cercava il cibo piano e lentamente. E poi.."
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 19,
+   "printed": "BOOM",
+   "key": "boom",
+   "sentence": "BOOM! Il coccodrillo colpì!"
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 22,
+   "printed": "colpì",
+   "key": "colpì",
+   "sentence": "BOOM! Il coccodrillo colpì!"
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 23,
+   "printed": "Dopo",
+   "key": "dopo",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 24,
+   "printed": "attacco",
+   "key": "attacco",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 25,
+   "printed": "non",
+   "key": "non",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 26,
+   "printed": "fu",
+   "key": "fu",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 27,
+   "printed": "più",
+   "key": "più",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 31,
+   "printed": "felice",
+   "key": "felice",
+   "sentence": "Dopo l’attacco, non fu più affamato e fu felice."
+  },
+  {
+   "n": 95,
+   "chapter": 3,
+   "index": 32,
+   "printed": "Fino",
+   "key": "fino",
+   "sentence": "Fino a quando non gli tornò la fame."
+  },
+  {
+   "n": 96,
+   "chapter": 3,
+   "index": 34,
+   "printed": "quando",
+   "key": "quando",
+   "sentence": "Fino a quando non gli tornò la fame."
+  },
+  {
+   "n": 97,
+   "chapter": 3,
+   "index": 37,
+   "printed": "tornò",
+   "key": "tornò",
+   "sentence": "Fino a quando non gli tornò la fame."
+  },
+  {
+   "n": 98,
+   "chapter": 3,
+   "index": 38,
+   "printed": "la",
+   "key": "la",
+   "sentence": "Fino a quando non gli tornò la fame."
+  },
+  {
+   "n": 99,
+   "chapter": 3,
+   "index": 39,
+   "printed": "fame",
+   "key": "fame",
+   "sentence": "Fino a quando non gli tornò la fame."
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Che",
+   "key": "che",
+   "sentence": "Che cosa stai facendo?"
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 1,
+   "printed": "cosa",
+   "key": "cosa",
+   "sentence": "Che cosa stai facendo?"
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 2,
+   "printed": "stai",
+   "key": "stai",
+   "sentence": "Che cosa stai facendo?"
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 3,
+   "printed": "facendo",
+   "key": "facendo",
+   "sentence": "Che cosa stai facendo?"
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 5,
+   "printed": "Io",
+   "key": "io",
+   "sentence": "Io sto cantando."
+  },
+  {
+   "n": 105,
+   "chapter": 4,
+   "index": 6,
+   "printed": "sto",
+   "key": "sto",
+   "sentence": "Io sto cantando."
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 7,
+   "printed": "cantando",
+   "key": "cantando",
+   "sentence": "Io sto cantando."
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 8,
+   "printed": "Lei",
+   "key": "lei",
+   "sentence": "Lei sta salutando."
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 9,
+   "printed": "sta",
+   "key": "sta",
+   "sentence": "Lei sta salutando."
+  },
+  {
+   "n": 109,
+   "chapter": 4,
+   "index": 10,
+   "printed": "salutando",
+   "key": "salutando",
+   "sentence": "Lei sta salutando."
+  },
+  {
+   "n": 110,
+   "chapter": 4,
+   "index": 13,
+   "printed": "applaudendo",
+   "key": "applaudendo",
+   "sentence": "Io sto applaudendo."
+  },
+  {
+   "n": 111,
+   "chapter": 4,
+   "index": 17,
+   "printed": "stirando",
+   "key": "stirando",
+   "sentence": "Lei si sta stirando."
+  },
+  {
+   "n": 112,
+   "chapter": 4,
+   "index": 20,
+   "printed": "chiamando",
+   "key": "chiamando",
+   "sentence": "Lui sta chiamando."
+  },
+  {
+   "n": 113,
+   "chapter": 4,
+   "index": 23,
+   "printed": "rispondendo",
+   "key": "rispondendo",
+   "sentence": "Io sto rispondendo."
+  },
+  {
+   "n": 114,
+   "chapter": 4,
+   "index": 26,
+   "printed": "ascoltando",
+   "key": "ascoltando",
+   "sentence": "Lei sta ascoltando."
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Perché",
+   "key": "perché",
+   "sentence": "Perché gli ippopotami non hanno il pelo"
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 2,
+   "printed": "ippopotami",
+   "key": "ippopotami",
+   "sentence": "Perché gli ippopotami non hanno il pelo"
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 4,
+   "printed": "hanno",
+   "key": "hanno",
+   "sentence": "Perché gli ippopotami non hanno il pelo"
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 6,
+   "printed": "pelo",
+   "key": "pelo",
+   "sentence": "Perché gli ippopotami non hanno il pelo"
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 9,
+   "printed": "giorno",
+   "key": "giorno",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 10,
+   "printed": "Coniglio",
+   "key": "coniglio",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 11,
+   "printed": "stava",
+   "key": "stava",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 12,
+   "printed": "costeggiando",
+   "key": "costeggiando",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 14,
+   "printed": "riva",
+   "key": "riva",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 16,
+   "printed": "fiume",
+   "key": "fiume",
+   "sentence": "Un giorno, Coniglio stava costeggiando la riva del fiume."
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 18,
+   "printed": "Ippopotamo",
+   "key": "ippopotamo",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 20,
+   "printed": "lì",
+   "key": "lì",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 21,
+   "printed": "passeggiava",
+   "key": "passeggiava",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 23,
+   "printed": "mangiava",
+   "key": "mangiava",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 25,
+   "printed": "po",
+   "key": "po",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 26,
+   "printed": "di",
+   "key": "di",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 27,
+   "printed": "buona",
+   "key": "buona",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 28,
+   "printed": "erbetta",
+   "key": "erbetta",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 29,
+   "printed": "verde",
+   "key": "verde",
+   "sentence": "Anche Ippopotamo era lì, passeggiava e mangiava un po’ di buona erbetta verde."
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 32,
+   "printed": "vide",
+   "key": "vide",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 38,
+   "printed": "per",
+   "key": "per",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 39,
+   "printed": "sbaglio",
+   "key": "sbaglio",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 41,
+   "printed": "pestò",
+   "key": "pestò",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 43,
+   "printed": "zampa",
+   "key": "zampa",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 45,
+   "printed": "cominciò",
+   "key": "cominciò",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 47,
+   "printed": "urlare",
+   "key": "urlare",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 48,
+   "printed": "Ehi",
+   "key": "ehi",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 49,
+   "printed": "tu",
+   "key": "tu",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 52,
+   "printed": "vedi",
+   "key": "vedi",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 56,
+   "printed": "schiacciando",
+   "key": "schiacciando",
+   "sentence": "Ippopotamo non vide che Coniglio era lì e per sbaglio gli pestò la zampa. Coniglio cominciò a urlare. “Ehi tu, Ippopotamo! non vedi che mi stai schiacciando la zampa?”"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 61,
+   "printed": "scusò",
+   "key": "scusò",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 62,
+   "printed": "con",
+   "key": "con",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 65,
+   "printed": "dispiace",
+   "key": "dispiace",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 67,
+   "printed": "ti",
+   "key": "ti",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 68,
+   "printed": "ho",
+   "key": "ho",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 69,
+   "printed": "visto",
+   "key": "visto",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 71,
+   "printed": "favore",
+   "key": "favore",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 72,
+   "printed": "perdonami",
+   "key": "perdonami",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 73,
+   "printed": "Ma",
+   "key": "ma",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 76,
+   "printed": "voleva",
+   "key": "voleva",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 77,
+   "printed": "sentir",
+   "key": "sentir",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 78,
+   "printed": "ragioni",
+   "key": "ragioni",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 80,
+   "printed": "urlò",
+   "key": "urlò",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 83,
+   "printed": "Lo",
+   "key": "lo",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 84,
+   "printed": "hai",
+   "key": "hai",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 85,
+   "printed": "fatto",
+   "key": "fatto",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 86,
+   "printed": "apposta",
+   "key": "apposta",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 89,
+   "printed": "vedrai",
+   "key": "vedrai",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 91,
+   "printed": "pagherai",
+   "key": "pagherai",
+   "sentence": "Ippopotamo si scusò con Coniglio. “Mi dispiace, non ti ho visto. Per favore, perdonami!” Ma coniglio non voleva sentir ragioni e urlò a Ippopotamo “Lo hai fatto apposta! Un giorno vedrai! La pagherai!"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 93,
+   "printed": "andò",
+   "key": "andò",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 95,
+   "printed": "cercare",
+   "key": "cercare",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 98,
+   "printed": "disse",
+   "key": "disse",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 99,
+   "printed": "Vai",
+   "key": "vai",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 101,
+   "printed": "bruciare",
+   "key": "bruciare",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 104,
+   "printed": "esce",
+   "key": "esce",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 107,
+   "printed": "mangiare",
+   "key": "mangiare",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 108,
+   "printed": "erba",
+   "key": "erba",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 111,
+   "printed": "schiacciato",
+   "key": "schiacciato",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 113,
+   "printed": "piede",
+   "key": "piede",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 115,
+   "printed": "rispose",
+   "key": "rispose",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 118,
+   "printed": "problema",
+   "key": "problema",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 121,
+   "printed": "amico",
+   "key": "amico",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 122,
+   "printed": "Farò",
+   "key": "farò",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 123,
+   "printed": "quello",
+   "key": "quello",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 127,
+   "printed": "chiesto",
+   "key": "chiesto",
+   "sentence": "Coniglio andò a cercare Fuoco e disse “Vai a bruciare Ippopotamo quando esce dall’acqua per mangiare l’erba. Mi ha schiacciato il piede!” Fuoco rispose: “Non c’è problema Coniglio, mio amico. Farò que"
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 129,
+   "printed": "tardi",
+   "key": "tardi",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 132,
+   "printed": "mangiando",
+   "key": "mangiando",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 134,
+   "printed": "lontano",
+   "key": "lontano",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 135,
+   "printed": "dal",
+   "key": "dal",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 138,
+   "printed": "Whoosh",
+   "key": "whoosh",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 140,
+   "printed": "esplose",
+   "key": "esplose",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 141,
+   "printed": "in",
+   "key": "in",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 142,
+   "printed": "mille",
+   "key": "mille",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 143,
+   "printed": "fiamme",
+   "key": "fiamme",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 144,
+   "printed": "Le",
+   "key": "le",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 146,
+   "printed": "incominciarono",
+   "key": "incominciarono",
+   "sentence": "Più tardi, Ippopotamo stava mangiando l’erba lontano dal fiume quando: “Whoosh!” Fuoco esplose in mille fiamme. Le fiamme incominciarono a bruciare il pelo di Ippopotamo."
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 156,
+   "printed": "piangere",
+   "key": "piangere",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 158,
+   "printed": "corse",
+   "key": "corse",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 162,
+   "printed": "suo",
+   "key": "suo",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 194,
+   "chapter": 5,
+   "index": 166,
+   "printed": "bruciato",
+   "key": "bruciato",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 195,
+   "chapter": 5,
+   "index": 167,
+   "printed": "tutto",
+   "key": "tutto",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 196,
+   "chapter": 5,
+   "index": 172,
+   "printed": "continuò",
+   "key": "continuò",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 197,
+   "chapter": 5,
+   "index": 181,
+   "printed": "col",
+   "key": "col",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 198,
+   "chapter": 5,
+   "index": 187,
+   "printed": "sparito",
+   "key": "sparito",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 199,
+   "chapter": 5,
+   "index": 190,
+   "printed": "bellissimo",
+   "key": "bellissimo",
+   "sentence": "Ippopotamo cominciò a piangere e corse in acqua. Il suo pelo si era bruciato tutto con il fuoco. Ippopotamo continuò a piangere “Il mio pelo si è bruciato col fuoco! Il mio pelo è sparito! Il mio bell"
+  },
+  {
+   "n": 200,
+   "chapter": 5,
+   "index": 201,
+   "printed": "fosse",
+   "key": "fosse",
+   "sentence": "Coniglio era felice che il pelo di Ippopotamo si fosse bruciato. Da quel giorno, per paura del fuoco, gli ippopotami non si allontanano mai dall’acqua."
+  },
+  {
+   "n": 201,
+   "chapter": 5,
+   "index": 203,
+   "printed": "Da",
+   "key": "da",
+   "sentence": "Coniglio era felice che il pelo di Ippopotamo si fosse bruciato. Da quel giorno, per paura del fuoco, gli ippopotami non si allontanano mai dall’acqua."
+  },
+  {
+   "n": 202,
+   "chapter": 5,
+   "index": 204,
+   "printed": "quel",
+   "key": "quel",
+   "sentence": "Coniglio era felice che il pelo di Ippopotamo si fosse bruciato. Da quel giorno, per paura del fuoco, gli ippopotami non si allontanano mai dall’acqua."
+  },
+  {
+   "n": 203,
+   "chapter": 5,
+   "index": 214,
+   "printed": "allontanano",
+   "key": "allontanano",
+   "sentence": "Coniglio era felice che il pelo di Ippopotamo si fosse bruciato. Da quel giorno, per paura del fuoco, gli ippopotami non si allontanano mai dall’acqua."
+  },
+  {
+   "n": 204,
+   "chapter": 5,
+   "index": 215,
+   "printed": "mai",
+   "key": "mai",
+   "sentence": "Coniglio era felice che il pelo di Ippopotamo si fosse bruciato. Da quel giorno, per paura del fuoco, gli ippopotami non si allontanano mai dall’acqua."
+  },
+  {
+   "n": 205,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Bambini",
+   "key": "bambini",
+   "sentence": "Bambini di cera"
+  },
+  {
+   "n": 206,
+   "chapter": 6,
+   "index": 2,
+   "printed": "cera",
+   "key": "cera",
+   "sentence": "Bambini di cera"
+  },
+  {
+   "n": 207,
+   "chapter": 6,
+   "index": 8,
+   "printed": "famiglia",
+   "key": "famiglia",
+   "sentence": "C’era una volta una famiglia che viveva felice."
+  },
+  {
+   "n": 208,
+   "chapter": 6,
+   "index": 10,
+   "printed": "viveva",
+   "key": "viveva",
+   "sentence": "C’era una volta una famiglia che viveva felice."
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 13,
+   "printed": "litigavano",
+   "key": "litigavano",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 15,
+   "printed": "fra",
+   "key": "fra",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 18,
+   "printed": "I",
+   "key": "i",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 20,
+   "printed": "aiutavano",
+   "key": "aiutavano",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 23,
+   "printed": "genitori",
+   "key": "genitori",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 25,
+   "printed": "casa",
+   "key": "casa",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 27,
+   "printed": "nei",
+   "key": "nei",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 28,
+   "printed": "campi",
+   "key": "campi",
+   "sentence": "Non litigavano mai fra di loro. I bambini aiutavano i loro genitori a casa e nei campi."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 31,
+   "printed": "erano",
+   "key": "erano",
+   "sentence": "Ma non erano autorizzati ad avvicinarsi al fuoco."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 32,
+   "printed": "autorizzati",
+   "key": "autorizzati",
+   "sentence": "Ma non erano autorizzati ad avvicinarsi al fuoco."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 33,
+   "printed": "ad",
+   "key": "ad",
+   "sentence": "Ma non erano autorizzati ad avvicinarsi al fuoco."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 34,
+   "printed": "avvicinarsi",
+   "key": "avvicinarsi",
+   "sentence": "Ma non erano autorizzati ad avvicinarsi al fuoco."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 37,
+   "printed": "Dovevano",
+   "key": "dovevano",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 38,
+   "printed": "fare",
+   "key": "fare",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 39,
+   "printed": "tutti",
+   "key": "tutti",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 42,
+   "printed": "lavori",
+   "key": "lavori",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 43,
+   "printed": "durante",
+   "key": "durante",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 45,
+   "printed": "notte",
+   "key": "notte",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 48,
+   "printed": "fatti",
+   "key": "fatti",
+   "sentence": "Dovevano fare tutti i loro lavori durante la notte. Perché erano fatti di cera!"
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 52,
+   "printed": "uno",
+   "key": "uno",
+   "sentence": "Ma uno dei ragazzi sognava di uscire fuori alla luce del sole."
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 53,
+   "printed": "dei",
+   "key": "dei",
+   "sentence": "Ma uno dei ragazzi sognava di uscire fuori alla luce del sole."
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 54,
+   "printed": "ragazzi",
+   "key": "ragazzi",
+   "sentence": "Ma uno dei ragazzi sognava di uscire fuori alla luce del sole."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*"
+ ],
+ "untranslated": [],
+ "errors": []
+}

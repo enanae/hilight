@@ -1,0 +1,27 @@
+{
+  "about": "The Kiwi model files the app downloads for Korean, from kiwipiepy_model on PyPI (Apache licence 2.0): 0.21.0, the last with the smaller KNLM language model (36 MB; Kiwi needs about 370 MB of memory with it, against about 700 MB with 0.22+'s CoNg model, which the WebAssembly build cannot keep packed; an iPhone closed the page, 14 Dec 2026). tools/kiwi-model.mjs puts them in public/kiwi/<version>/; bytes are for download progress.",
+  "version": "0.21.0",
+  "modelType": "knlm",
+  "files": [
+    {
+      "name": "sj.knlm",
+      "bytes": 36424496
+    },
+    {
+      "name": "sj.morph",
+      "bytes": 3854926
+    },
+    {
+      "name": "default.dict",
+      "bytes": 3292600
+    },
+    {
+      "name": "extract.mdl",
+      "bytes": 17370
+    },
+    {
+      "name": "combiningRule.txt",
+      "bytes": 2684
+    }
+  ]
+}

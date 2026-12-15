@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { glossEntry, hasWordGlosses, parseGlosses } from '../src/dictionary/word-glosses';
+
+describe('the app\'s own definitions of words Wiktionary lacks', () => {
+  it('reads one article a line, most useful first, an article\'s definitions after its part of speech', () => {
+    const glosses = parseGlosses('km\tSymbol\tkilometre (symbol)\nkm\tNoun\tdistrict championship\ndit\tAdverb\tthere (to that place)\twhere (to which)\n\n');
+    expect(glosses.get('km')).toEqual([
+      { partOfSpeech: 'Symbol', text: 'kilometre (symbol)' },
+      { partOfSpeech: 'Noun', text: 'district championship' },
+    ]);
+    expect(glosses.get('dit')?.map((d) => d.text)).toEqual(['there (to that place)', 'where (to which)']);
+  });
+
+  it('has Norwegian words such as nødt, dit and tvert, and finds a form by its dictionary form', async () => {
+    expect(hasWordGlosses('nb')).toBe(true);
+    expect(hasWordGlosses('es')).toBe(false);
+    expect((await glossEntry('nb', 'nødt'))?.definitions[0]?.text).toMatch(/oblig|forced/u);
+    expect((await glossEntry('nb', 'Dit'))?.word).toBe('Dit');
+    const formOf = await glossEntry('nb', 'avgiftene', ['avgift']);
+    expect(formOf?.word).toBe('avgift');
+    expect(formOf?.definitions[0]?.partOfSpeech).toBe('Noun');
+    expect(await glossEntry('nb', 'hus')).toBeNull();
+    expect(await glossEntry('es', 'casa')).toBeNull();
+  });
+
+  it('has Korean adjectives said twice, defined with "very" (Ane, 14 Dec: 크디큰 was only 크다 "big")', async () => {
+    expect(hasWordGlosses('ko')).toBe(true);
+    expect((await glossEntry('ko', '크디크다'))?.definitions[0]?.text).toBe('to be very big, large');
+    expect((await glossEntry('ko', '젊디젊다'))?.definitions[0]?.partOfSpeech).toBe('Adjective');
+    expect(await glossEntry('ko', '크다')).toBeNull();
+  });
+
+  it("has the Korean Learners' Dictionary's words Wiktionary lacks (Ane, 14 Dec: 고스란히 showed \"caught\", 능청스럽다 \"and\")", async () => {
+    expect((await glossEntry('ko', '고스란히'))?.definitions[0]?.text).toBe('just as it is; in its totality');
+    expect((await glossEntry('ko', '능청스럽다'))?.definitions[0]).toEqual({ partOfSpeech: 'Adjective', text: 'sly' });
+    expect((await glossEntry('ko', '잡아먹히다'))?.definitions[0]?.text).toBe('be hunted and preyed on');
+  });
+});

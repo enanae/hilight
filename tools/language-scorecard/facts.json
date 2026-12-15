@@ -1,0 +1,255 @@
+{
+ "_about": "Hand-kept facts and judged numbers for the language scorecard (story A1, 10 Dec 2026). Numbers measured by tools live in the run's own files; this file holds what a person judged or looked up, each with where it came from. Update it when a story changes one of these.",
+ "languages": {
+  "ar": {
+   "name": "Arabic",
+   "splitSlips": [],
+   "splitNote": "Words carry 'and', 'for', 'with' and pronouns written onto them; the app's fallback rules take them off (99% then have a definition).",
+   "fitting": {
+    "note": "Reviewed 8 Dec but not counted as a share; 50 of 230 had no entry then, 3 of 230 after PRs 395 and 397."
+   },
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories, fully vowelled (Global Storybooks, CC BY)."
+   },
+   "font": "Scheherazade New",
+   "direction": "Right to left: browser tests pass (rtl-laptop, probe-readers-rtl)."
+  },
+  "da": {
+   "name": "Danish",
+   "splitSlips": [],
+   "splitNote": "Words the dictionary lacks are compounds (voksklumpen, fuglebror) and sound words, not splits.",
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "de": {
+   "name": "German",
+   "splitSlips": [],
+   "splitNote": "Particle verbs are joined (RC4, PR 524); none slipped on the first page.",
+   "fitting": {
+    "note": "Reviewed 8 Dec but not counted as a share; the casing and part-of-speech fixes (PR 389) came after."
+   },
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "en": {
+   "name": "English",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "Beatrix Potter's stories (Gutenberg, early 1900s): spelling of its time, close to today's."
+   },
+   "font": "Literata"
+  },
+  "es": {
+   "name": "Spanish",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "fi": {
+   "name": "Finnish",
+   "splitSlips": [],
+   "splitNote": "Words the dictionary lacks are old spellings, not splits.",
+   "starter": {
+    "score": 45,
+    "text": "1917 translation in old spelling: 7 of the first page's 230 words (viimmellisestä, hyvempi, tukkiella...) are not today's Finnish; one chapter is 86 pages."
+   },
+   "font": "Literata"
+  },
+  "fr": {
+   "name": "French",
+   "splitSlips": [],
+   "fitting": {
+    "share": 81.8,
+    "of": "184 of 225",
+    "note": "Reviewed 8 Dec, before the part-of-speech and sense fixes of PRs 397, 427 and 526."
+   },
+   "starter": {
+    "score": 100,
+    "text": "Contes et légendes (Gutenberg, early 1900s): today's spelling, the language a little formal."
+   },
+   "font": "Literata"
+  },
+  "hi": {
+   "name": "Hindi",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Eczar"
+  },
+  "it": {
+   "name": "Italian",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "ja": {
+   "name": "Japanese",
+   "splitSlips": [
+    "或日",
+    "引取り手"
+   ],
+   "splitNote": "Whole book: 1.2% of words not in the analyser's dictionary, 1.1% two words the dictionary has as one (では, すると).",
+   "fitting": {
+    "note": "Reviewed 8 Dec but not counted as a share."
+   },
+   "starter": {
+    "score": 60,
+    "text": "羅生門 (1915), a short literary classic with older writing (云う, 或): hard for learners, 1,695 words."
+   },
+   "font": "Zen Old Mincho",
+   "direction": "Vertical text: browser tests pass (probe-readers-cjk, phone and laptop)."
+  },
+  "ko": {
+   "name": "Korean",
+   "splitSlips": [],
+   "splitNote": "Words the dictionary lacks are compounds and adverbs (금도끼, 그제야), not splits.",
+   "starter": {
+    "score": 100,
+    "text": "12 tales by 방정환 (1920s) in today's spelling (Wikisource, CC BY-SA)."
+   },
+   "font": "Noto Serif KR"
+  },
+  "nb": {
+   "name": "Norwegian",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "nl": {
+   "name": "Dutch",
+   "splitSlips": [
+    "Ting-gi"
+   ],
+   "splitNote": "A name with a hyphen is cut in two (Ting-gi); Russian already joins such words.",
+   "starter": {
+    "score": 85,
+    "text": "Only 10 stories at levels 1 and 2 (1,120 words), with a few typos in the source (all for al)."
+   },
+   "font": "Literata"
+  },
+  "pl": {
+   "name": "Polish",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "pt": {
+   "name": "Portuguese",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories, Brazilian Portuguese (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "ru": {
+   "name": "Russian",
+   "splitSlips": [],
+   "fitting": {
+    "share": 87.8,
+    "of": "202 of 230",
+    "note": "Reviewed 8 Dec, before PRs 427, 508 and 526."
+   },
+   "starter": {
+    "score": 100,
+    "text": "17 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "sv": {
+   "name": "Swedish",
+   "splitSlips": [],
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "th": {
+   "name": "Thai",
+   "noStarter": true,
+   "splitNote": "No starter book, so no first page. Safari splits Thai itself; story A4 checks it there.",
+   "starter": {
+    "score": 0,
+    "text": "No starter book: Global Storybooks has no Thai stories."
+   },
+   "font": "Noto Sans Thai Looped"
+  },
+  "tr": {
+   "name": "Turkish",
+   "splitSlips": [
+    "Tavşan’ın",
+    "Ateş’ı",
+    "Aygırı’nı",
+    "Aygırı’nın"
+   ],
+   "splitNote": "A name's ending after an apostrophe stays on the word (Tavşan’ın is saved whole, not as Tavşan).",
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "vi": {
+   "name": "Vietnamese",
+   "splitSlips": [
+    "xửa"
+   ],
+   "splitNote": "Ngày xửa ngày xưa ('once upon a time') is cut so xửa stands alone.",
+   "starter": {
+    "score": 100,
+    "text": "29 graded stories (Global Storybooks, CC BY)."
+   },
+   "font": "Literata"
+  },
+  "zh": {
+   "name": "Chinese",
+   "splitSlips": [],
+   "splitNote": "Whole book: 4.1% of words not in the word list (mostly names from the stories), 0.1% two words the list has as one.",
+   "fitting": {
+    "share": 82.6,
+    "of": "190 of 230",
+    "note": "Reviewed 8 Dec, before the 地 fix and PR 427."
+   },
+   "starter": {
+    "score": 100,
+    "text": "The 29 stories in Traditional characters with Taiwan's words (Global Storybooks, CC BY)."
+   },
+   "font": "Noto Serif SC (Traditional shapes only when Taiwan Mandarin is chosen)",
+   "direction": "Vertical text: browser tests pass (probe-readers-cjk)."
+  },
+  "zh-TW": {
+   "name": "Taiwan Mandarin",
+   "sameAs": "zh",
+   "splitNote": "Same book and splitter as Chinese.",
+   "starter": {
+    "score": 100,
+    "text": "Same book as Chinese, which is already in Traditional characters with Taiwan's words."
+   },
+   "font": "Noto Serif TC",
+   "direction": "Vertical text: browser tests pass (probe-readers-cjk)."
+  }
+ }
+}

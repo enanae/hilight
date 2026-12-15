@@ -1,0 +1,80 @@
+/**
+ * What HiLight decided about a book the first time it opened (story O2): the language it reads it in, why, and where
+ * the story starts. The slip says it, but only what differs from the file; its Change opens the sheet "This book, as
+ * HiLight read it" (BookAsRead.tsx), where each decision is one tap to correct.
+ */
+import { signal } from '@preact/signals';
+import type { FoundStart } from '../reader/story-start';
+import { wholePages } from './contents';
+import { formatCount } from './format';
+import { languageName, type LanguageSource } from './state';
+
+export interface AsRead {
+  /** The language the book is read in, and where that came from. */
+  language: string;
+  source: LanguageSource;
+  /** The book's own language label, as given (a primary subtag such as "en"), or null when it has none. */
+  tag: string | null;
+  /** Where the story was found to start, or null when the book opens at its beginning. */
+  start: FoundStart | null;
+}
+
+/** What was decided for the book open now, when it opened for the first time in this visit; else null. */
+export const asRead = signal<AsRead | null>(null);
+
+/**
+ * The reader chose "Choose…" for where the story starts or ends (story RK3): the next entry picked in Contents is
+ * the story's first chapter, or the first one after it. Null when not choosing.
+ */
+export const choosingEdge = signal<'start' | 'end' | null>(null);
+
+/** The language a label names, as the reader would say it ("English"), or null for none. */
+export function labelName(tag: string | null): string | null {
+  if (!tag || tag === 'und') return null;
+  const known = languageName(tag);
+  if (known !== tag) return known;
+  // A label no language name is known for ("undefined", "xx") names none: it is never printed as it is.
+  try {
+    const name = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(tag);
+    return name && name.toLowerCase() !== tag.toLowerCase() ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The language was decided by HiLight, not taken from the book's label. */
+export function languageAssumed(read: AsRead): boolean {
+  return read.source === 'script' || read.source === 'words' || read.source === 'current';
+}
+
+/** Placeholder text, for the writer: why the language differs from the label ("The book said English."). */
+export function saidLanguage(read: AsRead): string {
+  const said = labelName(read.tag);
+  return said ? `The book said ${said}.` : 'The book did not say its language.';
+}
+
+/**
+ * Placeholder text, for the writer: "Skipped 9 pages before it.", in the pages Contents counts (`charsPerPage`, the
+ * reader's screen where measured): each section passed over at least one, as Contents gives each entry.
+ */
+export function skippedPages(start: FoundStart, charsPerPage: number): string {
+  const pages = start.skippedChars.reduce((sum, chars) => sum + wholePages(chars / charsPerPage), 0);
+  return pages === 1 ? 'Skipped 1 page before it.' : `Skipped ${formatCount(pages)} pages before it.`;
+}
+
+/**
+ * The slip's two lines for a book just opened, saying only what differs from the file: the language when HiLight
+ * chose it, the place when it passed pages over. Null when nothing differs (no slip shows). bookWords: the words of
+ * the book in the message (the chapter's name), which keep their own direction in it.
+ */
+export function assumedSlip(read: AsRead, charsPerPage: number): { message: string; detail: string; bookWords?: string } | null {
+  const language = languageAssumed(read);
+  if (!language && !read.start) return null;
+  const inLanguage = language ? ` in ${languageName(read.language)}` : '';
+  const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
+  const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');
+  // A label that ends a sentence itself ("Jeg kan lide at læse!") takes no full stop after it.
+  const end = /[.!?…。！？]$/.test(at) ? '' : '.';
+  const message = `Opened${inLanguage}${at}${end}`;
+  return read.start?.label ? { message, detail, bookWords: read.start.label } : { message, detail };
+}

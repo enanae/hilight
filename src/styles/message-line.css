@@ -1,0 +1,408 @@
+/* === The message line (style guide part 9, shared parts SP1) ===
+   One 44 px line just above the bar, panel or band it is about, never inside it, on the paper of the page it lies
+   over. From the far end: × in a small soft circle, the kind's mark, the words, then the named Undo (or another
+   action) at the thumb end. The left-handed setting turns it round. */
+.message-line {
+  pointer-events: auto;
+  /* Swiped sideways, a message goes (swipe-away.ts); up and down still scroll. */
+  touch-action: pan-y;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  /* Rounded like every other surface (--radius-lg), on every screen (Ane, 11 Dec: a square-cornered band looked
+     unfinished). Where it would run edge to edge, its place keeps it a small margin in from the sides. */
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-toast);
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.3;
+}
+
+.message-line-left-hand {
+  flex-direction: row-reverse;
+}
+
+.message-line-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -8px -2px;
+  /* A finger's 44 px around the drawn 28 px circle. */
+  padding: 0;
+  border: 8px solid transparent;
+  border-radius: 50%;
+  background: var(--fill) padding-box;
+  box-sizing: content-box;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.message-line-mark {
+  flex: none;
+}
+
+/* The level's "Aa" sample, as the level row draws it, at the words' size so the three share one height. */
+.message-line-sample {
+  padding: 0 4px;
+  font-family: var(--font-book);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.message-line-alert {
+  color: var(--text);
+}
+
+.message-line-tip svg.tip-demo {
+  display: block;
+  width: 30px;
+  height: 20px;
+}
+
+.message-line-tip .tip-demo-key {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.message-line-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. It takes its
+   whole width and does not shrink (shrinking shared with Undo cut "hablar" by a fraction of a pixel into "habl…"):
+   Undo gives way instead, down to "Undo" alone. Only a word too long for what is left after × and "Undo" is cut. */
+.message-line-text-word {
+  flex: 1 0 auto;
+  max-width: calc(100% - 28px - 3em - 2 * var(--space-5) - 16px);
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  /* The book's serif and the app's sans have different lowercase heights: fix one x-height for both, so "Aa",
+     "casa" and "Learning" stand equally tall on their shared baseline. */
+  font-size-adjust: ex-height 0.52;
+}
+.message-line-text-word > .message-line-sample {
+  flex: none;
+  /* A sample standing alone, as on the level buttons (reading-screen.css .level-band .level-mark): the tint fills its
+     whole box, not the book's lower 60 %, which on a box trimmed to the capitals left the top of "Aa" bare. */
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
+  border-radius: var(--radius-sm);
+  margin-inline-end: 8px;
+  /* The highlight hugs the letters evenly, cap height to baseline, instead of hanging below them. */
+  padding-block: 3px;
+  text-box: trim-both cap alphabetic;
+}
+
+.message-line-text-word > .message-line-word {
+  flex: 0 1000 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-line-state {
+  flex: none;
+  /* Keeps the space after the word ("casa del is now one word"): a flex item drops the spaces at its edges. */
+  white-space: pre;
+}
+
+/* "homme and 3 more: Known" (R21 design A): the count stays whole, and beside "See 4" the words give way, the first
+   word first, so that the button keeps its place at the thumb end. */
+.message-line-more {
+  flex: none;
+  white-space: pre;
+}
+.message-line:has(.message-line-act) .message-line-text-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.message-line-left-hand .message-line-text-word {
+  justify-content: flex-end;
+}
+
+.message-line-left-hand .message-line-text {
+  text-align: end;
+}
+
+/* The word the message is about, as it is printed in the book. */
+.message-line-word {
+  font-family: var(--font-book);
+  font-weight: 600;
+}
+
+.message-line-detail {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* The label, not the button, is cut: a clipped button would clip its 44 px finger target (.btn-small::after) too. */
+.message-line .undo-button,
+.message-line .message-line-act {
+  flex: none;
+  max-width: 50%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Undo gives way before the message's word does (UndoButton.tsx): it shrinks first, down to "Undo" alone, and its
+   name wraps whole onto a line that does not show. Only then is the word cut. */
+.message-line .undo-button:has(.undo-label) {
+  flex: 0 1000 auto;
+  min-width: calc(3em + 2 * var(--space-5));
+}
+/* On the narrowest phones (320 px) the line holds an "Aa", a long word, its level and Undo only with a little less
+   room inside the Undo capsule. */
+@media (max-width: 359px) {
+  .message-line {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .message-line-text-word > .message-line-sample {
+    margin-inline-end: 4px;
+  }
+  .message-line .undo-button:has(.undo-label) {
+    min-width: calc(3em + 2 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+/* Centred: when the name has gone onto the hidden line, "Undo" sits in the middle of the capsule rather than at its
+   left end with an empty stretch after it (word panel check, 8 Dec). */
+.undo-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  height: 1lh;
+  overflow: clip;
+}
+.undo-label > span {
+  flex: none;
+}
+.message-line .btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The page's line: across the page, a small margin in from each side so its rounded corners stand clear of the screen's
+   edges, just above the bottom bar (Toasts.tsx lifts it above a pinned footer). */
+.toast-area.slip-area {
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: max(calc(var(--bar-height, 0px) + var(--space-4)), var(--footer-lift, 0px));
+  gap: 0;
+}
+
+/* In a place: just above its bottom band, across the place's width. */
+.toast-area:not(.slip-area) {
+  gap: 0;
+}
+
+.toast-area:not(.slip-area) > .message-line {
+  max-width: 32.5rem;
+  background: var(--surface);
+}
+
+/* The word panel's line: just above the panel's top edge, across its width less a small margin each side (so its
+   rounded corners never meet the panel's); the panel's rows never move for it. */
+.panel-message-line {
+  position: absolute;
+  bottom: calc(100% + var(--space-4));
+  left: var(--space-4);
+  right: var(--space-4);
+}
+
+/* Beside a word on a wider screen the card has a border: the line sits clear of it. */
+.hl-popup:not(.hl-popup-sheet) > .panel-message-line {
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+}
+
+/* A card under its word: the line stands under the card, so it never lies over the word's line (Ane, 7 Dec). */
+.hl-popup.word-panel-message-below:not(.hl-popup-sheet) > .panel-message-line {
+  bottom: auto;
+  top: calc(100% + 4px);
+}
+
+/* In vertical text × goes to the far right, after Undo (VR6): at the left end it sat just above the page button in the
+   bottom line, and readers pressed one for the other. With the left hand it stays at the right, away from that corner. */
+.message-line-vertical .message-line-close {
+  order: 10;
+}
+.message-line-vertical.message-line-left-hand .message-line-close {
+  order: -1;
+}
+
+/* Many words moved between levels (GR6): underlined "Aa" → plain "Aa", at the line's start, Undo at its thumb end. */
+.message-line-change-drawn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+}
+.message-line-arrow {
+  flex: none;
+  color: var(--ink2);
+}
+.message-line-change-drawn .message-line-sample {
+  font-size: var(--text-lg);
+}
+
+/* === The list of words changed at once (ChangedList.tsx; R21 design A) ===
+   Opened from "See 4" on the message line. It rises from the bottom like the low word panel: a handle, the count as
+   its heading, the words on one card (each with its level before → after as "Aa" samples and its own Undo), then
+   "Undo all 4" and Close. On a laptop it keeps a phone's width, at the foot of the screen. */
+.changed-list-dim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 1);
+  background: rgb(0 0 0 / 0.28);
+}
+.changed-list {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(var(--z-toast) + 2);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 26rem);
+  max-height: min(85%, 36rem);
+  margin-inline: auto;
+  padding: 0 var(--space-6) calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+  color: var(--text);
+  font: 15px/1.4 var(--font-ui);
+  animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
+}
+.changed-list-handle {
+  flex: none;
+  /* Only where the list rises as a sheet: on a laptop it is a card, with no handle (style guide 2.10). */
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 6px;
+  border-radius: 3px;
+  background: var(--border-control);
+}
+.changed-list-title {
+  flex: none;
+  margin: 4px 0 12px;
+  font: 600 22px/1.25 var(--font-book);
+}
+.changed-list-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+}
+.changed-list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--separator);
+}
+.changed-list-row:last-child {
+  border-bottom: 0;
+}
+.changed-list-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 19px/1.3 var(--font-book);
+}
+.changed-list-levels {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.changed-list-sample {
+  font: 600 16px/1.4 var(--font-book);
+  padding: 0 2px;
+}
+.changed-list-arrow {
+  color: var(--text-muted);
+}
+.changed-list-undo {
+  flex: none;
+}
+.changed-list-last {
+  display: flex;
+  flex: none;
+  gap: var(--gap-buttons);
+  margin-top: 12px;
+}
+.changed-list-last > .btn {
+  min-height: 44px;
+}
+.changed-list-close {
+  flex: 1;
+}
+@media (min-width: 600.02px) and (min-height: 500.02px) {
+  .changed-list {
+    bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .changed-list-handle {
+    visibility: hidden;
+    height: 0;
+    margin-block: 6px 0;
+  }
+}
+
+/* The phone's word panel: the line is one wide Undo in its middle naming what it takes back, × at the thumb's end
+   (ergonomics round 3, 9 Dec: at the line's thumb end Undo sat where the thumb bends into the palm). */
+.message-line-undo-wide {
+  gap: var(--space-4);
+}
+.message-line-undo-wide > .message-line-undo {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+  min-height: var(--target-min);
+  justify-content: center;
+}
+.message-line-undo-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.28em;
+  min-width: 0;
+  white-space: nowrap;
+}
+.message-line-undo-label > .message-line-word {
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.message-line-undo-label > .message-line-state-joined {
+  margin-inline-start: -0.28em;
+}

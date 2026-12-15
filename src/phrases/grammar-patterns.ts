@@ -1,0 +1,371 @@
+/**
+ * Grammar patterns: a few words that work as one piece of grammar around a word of the reader's own choosing, such as
+ * Japanese 〜なければならない ("must"), Korean -고 싶다 ("want to") and Chinese 要……了 ("about to"). Ane, 12 Dec 2026:
+ * "Vas a estar" was a saved phrase of its own, beside "voy a comer" and "iba a decir", though all three are one
+ * pattern. A pattern is found in any of its forms, its words show the pattern's definition, and it is saved and
+ * practised as one phrase, whatever words it was met around. The word it is built around stays a word of its own.
+ *
+ * Each language's patterns are kept in src/phrases/patterns/patterns-<lang>.txt, one a line:
+ *
+ *     shown <TAB> definition <TAB> steps
+ *
+ * The steps, separated by spaces, are what the pattern's words must be, in order. Each step lists the shapes it takes,
+ * separated by "|" (of any of the first three kinds below); a step written with "?" after it may be left out.
+ *
+ * - "-なければ": the end of a word that begins with something else. That word is the one the pattern is built around
+ *   (行かなければ, 가야, "comer"), not one of the pattern's own words. In Korean a lone consonant stands for a
+ *   syllable's last sound: "-ㄹ" is the end of 할 and 갈. Written "-도=다", the word's dictionary form must also end
+ *   so: Korean 가도 "even if (one) goes" (가다) but not 밤도 "the night too" (밤), which ends in 도 as well.
+ * - "も": a word printed so (in lower case).
+ * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
+ * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
+ *   built around like a gap's: in 一……就…… the word after 一 is a verb (一看就懂), never a measure word (一隻狗就跑了
+ *   is "a dog then ran"). All of a step's shapes are of this kind, or none.
+ * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
+ *   run across a comma unless written "…,4". "…4?" may also be no word at all.
+ * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
+ *   要……了 "about to" ends its clause (要下雨了。), while 要杀了她 "wants to kill her" and 要来了这个 do not.
+ *
+ * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
+ * with the pronouns it may take ("@INF").
+ *
+ * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
+ * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind. A line without one is
+ * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
+ * because Korean words take endings the fixed expressions of expressions.ts cannot read.
+ */
+import { signal } from '@preact/signals';
+import { primary } from '../forms/table';
+import { holdsStop } from '../text/sentence-stops';
+
+/** The languages with a file of patterns, each loaded only when one of its words is asked about. */
+const FILES: Readonly<Record<string, () => Promise<string>>> = {
+  ja: async () => (await import('./patterns/patterns-ja.txt?raw')).default,
+  // With the set phrases written apart (어이가 없다, 화가 나다), from tools/build-korean-set-phrases.mjs.
+  ko: async () => {
+    const [patterns, phrases] = await Promise.all([import('./patterns/patterns-ko.txt?raw'), import('./patterns/patterns-ko-phrases.txt?raw')]);
+    return `${patterns.default}\n${phrases.default}`;
+  },
+  zh: async () => (await import('./patterns/patterns-zh.txt?raw')).default,
+  es: async () => (await import('./patterns/patterns-es.txt?raw')).default,
+  nb: async () => (await import('./patterns/patterns-nb.txt?raw')).default,
+};
+
+/** One step of a pattern; see above. */
+export type PatternStep =
+  | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
+  | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
+  | { kind: 'clause-end' };
+
+/** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
+export interface Shape {
+  kind: 'end' | 'word' | 'form' | 'not';
+  text: string;
+  /** For an end: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
+  formEnd?: string;
+}
+
+export interface GrammarPattern {
+  /** As the reader sees it, and the id it is saved under: "〜なければならない", "-고 싶다", "要……了". */
+  shown: string;
+  definition: string;
+  steps: readonly PatternStep[];
+  /**
+   * Set for a set phrase: a line of words only, with no end and no gap (Korean 어이가 없다 "dumbfounded", which the
+   * dictionaries write 어이없다). It is read on the page as a pattern is, but it is a phrase of words: opened and saved
+   * as one, not as a pattern.
+   */
+  setPhrase?: true;
+}
+
+/** A word of the text, as the matcher reads it. */
+export interface PatternWord {
+  /** As printed. */
+  printed: string;
+  /** Its dictionary forms: the analyser's, or those the language's tables give for the printed word. */
+  forms: readonly string[];
+  /** The text between the word before and this one ("" for the first). */
+  before: string;
+}
+
+/** Where a pattern was found: its first and last word, and which words are its own. */
+export interface PatternAt {
+  pattern: GrammarPattern;
+  first: number;
+  last: number;
+  /** The words that are the pattern's own: not the words it is built around. */
+  own: readonly number[];
+  /** The words from first to last as printed, with what stands between them. */
+  printed: string;
+}
+
+const COMMA = /[,，、،]/u;
+const GAP = /^…(,)?(\d+)?(\?)?$/u;
+
+/** Each language's patterns, once read. */
+const loaded = new Map<string, readonly GrammarPattern[]>();
+const loading = new Set<string>();
+/** Read by knownPatterns, so that a screen draws again once a language's file arrives. */
+const patternsVersion = signal(0);
+
+/** The language's patterns (primary subtag); none when it has no file. Never rejects. */
+export async function loadPatterns(language: string): Promise<readonly GrammarPattern[]> {
+  const code = primary(language);
+  const known = loaded.get(code);
+  if (known) return known;
+  const load = FILES[code];
+  const patterns = load ? await load().then(parsePatterns, () => []) : [];
+  loaded.set(code, patterns);
+  patternsVersion.value++;
+  return patterns;
+}
+
+/** The language's patterns as far as they have arrived (starting their load), or null; reads patternsVersion. */
+export function knownPatterns(language: string): readonly GrammarPattern[] | null {
+  void patternsVersion.value;
+  const code = primary(language);
+  const known = loaded.get(code);
+  if (known) return known;
+  if (!loading.has(code) && FILES[code]) {
+    loading.add(code);
+    void loadPatterns(code);
+  }
+  return null;
+}
+
+/** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
+export function parsePatterns(text: string): GrammarPattern[] {
+  const patterns: GrammarPattern[] = [];
+  const named = new Map<string, string>();
+  for (const line of text.split('\n')) {
+    if (line.startsWith('#')) continue;
+    const fields = line.split('\t').map((field) => field.trim());
+    if (fields[0]?.startsWith('@') && fields[1]) {
+      named.set(fields[0], fields[1]);
+      continue;
+    }
+    const [shown, definition, steps] = fields;
+    if (!shown || !definition || !steps) continue;
+    const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
+    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end')))) patterns.push({ shown, definition, steps: parsed });
+    else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
+  }
+  return patterns;
+}
+
+function parseStep(written: string): PatternStep {
+  if (written === '$') return { kind: 'clause-end' };
+  const gap = GAP.exec(written);
+  if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
+  const optional = written.endsWith('?');
+  const shapes = (optional ? written.slice(0, -1) : written).split('|').map(parseShape);
+  return { kind: 'words', shapes, optional };
+}
+
+function parseShape(written: string): Shape {
+  if (written.length > 1 && written.startsWith('-')) {
+    const [text = '', formEnd] = written.slice(1).split('=');
+    return formEnd ? { kind: 'end', text, formEnd } : { kind: 'end', text };
+  }
+  if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
+  if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
+  return { kind: 'word', text: written };
+}
+
+/**
+ * The words a saved pattern is kept under (a phrase's words, store.ts): its steps as written, each by its first shape,
+ * "-" or "〜" before an end and "…" for any words; a step it may leave out is left out. None of them is ever a word of a page, so the saved pattern is never
+ * found there as an ordinary phrase would be (chunks.ts): 要 and 了 side by side are no 要……了.
+ */
+export function patternWords(pattern: GrammarPattern): string[] {
+  const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
+  return pattern.steps.flatMap((step) => {
+    if (step.kind === 'clause-end') return [];
+    if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
+    const first = step.shapes[0]!;
+    if (first.kind === 'not') return ['…'];
+    return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
+  });
+}
+
+/** Whether a phrase's saved words are a pattern's (see patternWords). */
+export function isPatternWord(word: string): boolean {
+  return word === '…' || /^[-〜]/u.test(word);
+}
+
+/** The pattern that holds the word at `index` among `words` as one of its own words, or null: of several, the one with the most own words, then the first. */
+export function patternAt(words: readonly PatternWord[], index: number, patterns: readonly GrammarPattern[]): PatternAt | null {
+  let best: PatternAt | null = null;
+  for (let start = 0; start <= index; start++) {
+    for (const pattern of patterns) {
+      const own = matchFrom(pattern.steps, words, start);
+      if (!own || !own.taken.includes(index)) continue;
+      if (best && own.taken.length <= best.own.length) continue;
+      const last = own.end;
+      best = { pattern, first: start, last, own: own.taken, printed: printedRun(words, start, last) };
+    }
+  }
+  return best;
+}
+
+/** Every place in `words` where a pattern is found, none overlapping, the longest first where two would. */
+export function patternsIn(words: readonly PatternWord[], patterns: readonly GrammarPattern[]): PatternAt[] {
+  const found: PatternAt[] = [];
+  for (let start = 0; start < words.length; start++) {
+    for (const pattern of patterns) {
+      const own = matchFrom(pattern.steps, words, start);
+      if (own) found.push({ pattern, first: start, last: own.end, own: own.taken, printed: printedRun(words, start, own.end) });
+    }
+  }
+  found.sort((a, b) => b.own.length - a.own.length || a.first - b.first);
+  const kept: PatternAt[] = [];
+  for (const at of found) if (!kept.some((other) => at.first <= other.last && other.first <= at.last)) kept.push(at);
+  return kept.sort((a, b) => a.first - b.first);
+}
+
+function printedRun(words: readonly PatternWord[], first: number, last: number): string {
+  return words.slice(first, last + 1).map((word, i) => (i === 0 ? '' : word.before) + word.printed).join('');
+}
+
+/** The pattern's own words and its last word, when its steps are found from the word at `at`. */
+function matchFrom(steps: readonly PatternStep[], words: readonly PatternWord[], at: number): { taken: number[]; end: number } | null {
+  return matchSteps(steps, 0, words, at, [], at - 1);
+}
+
+function matchSteps(steps: readonly PatternStep[], i: number, words: readonly PatternWord[], at: number, taken: number[], end: number): { taken: number[]; end: number } | null {
+  if (i === steps.length) return taken.length > 0 ? { taken, end } : null;
+  const step = steps[i]!;
+  // Neighbouring steps' words have only spaces between them; nothing runs across the end of a sentence.
+  // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
+  const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
+  const joined = (where: number) => i === 0 || !/\S/u.test(words[where]!.before) || (afterCommas && gapMayFollow(words[where]!.before, true));
+  if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+  if (step.kind === 'gap') {
+    for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
+      const run = words.slice(at, at + length);
+      const crossed = run.some((word, k) => (k > 0 || i > 0) && !gapMayFollow(word.before, step.acrossCommas));
+      if (crossed) break;
+      const found = matchSteps(steps, i + 1, words, at + length, taken, at + length - 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
+  if (shape) {
+    const own = shape.kind === 'end' || shape.kind === 'not' ? taken : [...taken, at];
+    const found = matchSteps(steps, i + 1, words, at + 1, own, at);
+    if (found) return found;
+  }
+  return step.optional ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+}
+
+/** Whether a gap's word may follow the text before it: spaces, or a comma where the gap may cross one; never a stop. */
+function gapMayFollow(before: string, acrossCommas: boolean): boolean {
+  if (holdsStop(before)) return false;
+  return acrossCommas || !COMMA.test(before);
+}
+
+/** The first of a step's shapes that the word takes; null for none. */
+function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
+  const printed = word.printed.toLowerCase();
+  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
+  return candidatesFor(step, printed).find((shape) => fits(shape, printed, word.forms)) ?? null;
+}
+
+/** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
+interface ShapeIndex {
+  byLast: Map<string, Shape[]>;
+  others: Shape[];
+}
+const shapeIndexes = new WeakMap<object, ShapeIndex>();
+
+/**
+ * The step's shapes a word may take, in their order: of its ends only those whose last letter is the word's (a Korean
+ * step of seventy ends tries one or two of them; patterns-ko.txt "@A"), and all of its other shapes.
+ */
+function candidatesFor(step: Extract<PatternStep, { kind: 'words' }>, printed: string): Shape[] {
+  let index = shapeIndexes.get(step);
+  if (!index) {
+    index = { byLast: new Map(), others: [] };
+    for (const shape of step.shapes) {
+      if (shape.kind !== 'end') {
+        index.others.push(shape);
+        continue;
+      }
+      const last = decomposedOf(shape.text, true).slice(-1);
+      index.byLast.set(last, [...(index.byLast.get(last) ?? []), shape]);
+    }
+    shapeIndexes.set(step, index);
+  }
+  if (index.byLast.size === 0) return index.others;
+  const ends = index.byLast.get(decomposedOf(printed).slice(-1)) ?? [];
+  if (index.others.length === 0) return ends;
+  return step.shapes.filter((shape) => shape.kind !== 'end' || ends.includes(shape));
+}
+
+function fits(shape: Shape, printed: string, forms: readonly string[]): boolean {
+  switch (shape.kind) {
+    case 'word':
+      return shape.text === printed;
+    case 'form':
+      return shape.text === printed || forms.includes(shape.text);
+    case 'end':
+      return endsWith(printed, shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
+    case 'not':
+      return !fits({ ...shape, kind: 'form' }, printed, forms);
+  }
+}
+
+/** Whether `word` ends with `end` and begins with something else; a lone Korean consonant is a syllable's last sound. */
+function endsWith(word: string, end: string): boolean {
+  const decomposed = decomposedOf(word);
+  const wanted = decomposedOf(end, true);
+  return decomposed.length > wanted.length && decomposed.endsWith(wanted);
+}
+
+/**
+ * Words and ends taken apart into letters, kept: a Korean step may list seventy ends (patterns-ko.txt "@A"), each
+ * tried on every word of a page. Emptied when it grows large, so a long book does not keep every word in it.
+ */
+const decomposed = new Map<string, string>();
+const MOST_DECOMPOSED = 20_000;
+
+function decomposedOf(text: string, isEnd = false): string {
+  const key = isEnd ? `-${text}` : text;
+  let found = decomposed.get(key);
+  if (found === undefined) {
+    if (decomposed.size >= MOST_DECOMPOSED) decomposed.clear();
+    found = (isEnd ? asFinal(text) : text).normalize('NFD');
+    decomposed.set(key, found);
+  }
+  return found;
+}
+
+/** Korean consonant letters (ㄱ…ㅎ) as the jamo for a syllable's last sound, which a decomposed syllable ends with. */
+const FINALS: Readonly<Record<string, string>> = {
+  ㄱ: 'ᆨ', ㄴ: 'ᆫ', ㄷ: 'ᆮ', ㄹ: 'ᆯ', ㅁ: 'ᆷ', ㅂ: 'ᆸ', ㅅ: 'ᆺ', ㅇ: 'ᆼ', ㅆ: 'ᆻ',
+};
+
+function asFinal(end: string): string {
+  return [...end].map((letter) => FINALS[letter] ?? letter).join('');
+}
+
+/** The language's pattern shown so (its id), once the language's patterns have arrived; null otherwise. */
+export function patternNamed(language: string, shown: string): GrammarPattern | null {
+  return knownPatterns(language)?.find((pattern) => pattern.shown === shown) ?? null;
+}
+
+/** A tokenizer's words as the matcher reads them: each word's dictionary form is its key. */
+export function patternWordsOf(tokens: readonly { text: string; isWord: boolean; lemma?: string }[]): PatternWord[] {
+  const words: PatternWord[] = [];
+  let before = '';
+  for (const token of tokens) {
+    if (!token.isWord) {
+      before += token.text;
+      continue;
+    }
+    words.push({ printed: token.text, forms: token.lemma ? [token.lemma] : [], before: words.length === 0 ? '' : before });
+    before = '';
+  }
+  return words;
+}

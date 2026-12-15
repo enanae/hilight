@@ -1,0 +1,68 @@
+/** What the slip says after a book's first opening (story O2), and the titles readers give their books. */
+import { describe, expect, it } from 'vitest';
+import { assumedSlip, type AsRead } from '../src/app/book-as-read';
+import { looksLikeFileName, nameBook, titleInside, titleOf } from '../src/app/book-titles';
+import type { Book } from '../src/types';
+
+const START = { sectionIndex: 3, textOffset: 0, share: 0, label: 'Capítulo I', skippedChars: [1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500] };
+const read = (more: Partial<AsRead>): AsRead => ({ language: 'es', source: 'tag', tag: 'es', start: null, ...more });
+
+describe('the slip after a first opening', () => {
+  it('says the language and the place, when HiLight chose both', () => {
+    expect(assumedSlip(read({ source: 'words', tag: 'en', start: START }), 1500)).toEqual({
+      message: 'Opened in Spanish at Capítulo I.',
+      detail: 'Skipped 9 pages before it. The book said English.',
+      bookWords: 'Capítulo I',
+    });
+  });
+
+  it('says only what differs from the file', () => {
+    expect(assumedSlip(read({ start: START }), 1500)).toEqual({ message: 'Opened at Capítulo I.', detail: 'Skipped 9 pages before it.', bookWords: 'Capítulo I' });
+    expect(assumedSlip(read({ start: { ...START, label: '¡Me gusta leer!' } }), 1500)?.message).toBe('Opened at ¡Me gusta leer!');
+    expect(assumedSlip(read({ source: 'script', tag: 'en' }), 1500)).toEqual({ message: 'Opened in Spanish.', detail: 'The book said English.' });
+    expect(assumedSlip(read({ source: 'current', tag: null }), 1500)).toEqual({ message: 'Opened in Spanish.', detail: 'The book did not say its language.' });
+    expect(assumedSlip(read({ start: { ...START, label: null, skippedChars: [200] } }), 1500)).toEqual({ message: 'Opened where the story starts.', detail: 'Skipped 1 page before it.' });
+  });
+
+  it('never prints a label that names no language (a book whose field read "undefined")', () => {
+    for (const tag of ['undefined', 'xx', 'zzz', 'und']) {
+      const slip = assumedSlip(read({ source: 'words', tag, start: { ...START, label: null, skippedChars: [200] } }), 1500);
+      expect(slip?.detail).toBe('Skipped 1 page before it. The book did not say its language.');
+    }
+    expect(assumedSlip(read({ source: 'words', tag: 'gd' }), 1500)?.detail).toBe('The book said Scottish Gaelic.');
+  });
+
+  it('counts the pages passed over in the reader’s pages, as Contents does: skippedPages(), each section at least one', () => {
+    expect(assumedSlip(read({ start: START }), 600)?.detail).toBe('Skipped 27 pages before it.');
+    expect(assumedSlip(read({ start: { ...START, skippedChars: [40, 40] } }), 600)?.detail).toBe('Skipped 2 pages before it.');
+  });
+
+  it('is not shown when nothing differs', () => {
+    expect(assumedSlip(read({}), 1500)).toBeNull();
+    expect(assumedSlip(read({ source: 'remembered' }), 1500)).toBeNull();
+  });
+});
+
+describe('a book’s title', () => {
+  const book = { title: 'raton_perez_coloma', author: 'Luis Coloma' };
+
+  it('is only its file’s name when it is joined by underscores, or the name itself', () => {
+    expect(looksLikeFileName('raton_perez_coloma', 'x.epub')).toBe(true);
+    expect(looksLikeFileName('Ratón Pérez', 'Ratón Pérez.epub')).toBe(true);
+    expect(looksLikeFileName('Ratón Pérez', 'raton.epub')).toBe(false);
+  });
+
+  it('is then the first heading on its title page', async () => {
+    const pages = ['<h1>Ratón Pérez</h1><p>Cuento infantil</p>'];
+    const epub = { ...book, sectionCount: 1, section: async (i: number) => ({ html: pages[i] }) } as unknown as Book;
+    expect(await titleInside(epub, 'raton_perez_coloma.epub')).toBe('Ratón Pérez');
+    expect(await titleInside({ ...epub, title: 'Ratón Pérez' } as Book, 'x.epub')).toBeNull();
+  });
+
+  it('is the one the reader gave it, shown in place of its own; an empty one gives the book its own back', () => {
+    nameBook(book, '  Ratón   Pérez ');
+    expect(titleOf(book)).toBe('Ratón Pérez');
+    nameBook(book, '');
+    expect(titleOf(book)).toBe('raton_perez_coloma');
+  });
+});

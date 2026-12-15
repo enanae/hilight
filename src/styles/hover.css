@@ -1,0 +1,69 @@
+/* === Hover with a mouse: one look for the whole app (Ane, 7 Dec) ===
+   Only where the pointer can hover, so a tapped button on a phone never keeps it.
+   - Under the pointer a control takes the soft ink wash --surface-hover-strong (the 4 % tint it had was too faint
+     to see on the paper). Rules lay it as a gradient of --hover-wash over the control's own fill.
+   - Every hover fades in over --dur-hover (the 0.15 s of the other fades), the same everywhere. Nothing moves, grows or lifts: a button stays
+     exactly under the pointer (style guide 2.2).
+   - A word in the book takes the same wash, so the reader sees which word a click will mark, at once and with no fade:
+     as the page scrolls, word after word passes under a pointer that rests on it, and a fade on each made Chrome draw
+     one frame in five late (thread "Make browser scrolling always smooth", 14 Dec 2026, measured on a Mac).
+   Loaded last, in the app (main.tsx) and in the book's shadow root (section-view.ts). */
+
+/* Registered so that the wash itself can fade: a gradient cannot, its colour can. Only the document registers
+   it; the book's shadow root uses the same registration. */
+@property --hover-wash {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root,
+:host {
+  --dur-hover: var(--dur-fast);
+}
+
+@media (hover: hover) {
+  /* The fade. :where keeps this weaker than any control's own transition, which then lists the wash itself. */
+  :where(button, a, [role='button'], [role='tab'], label, summary, select, .desk-place, .shelf-tile .book-cover) {
+    transition-property: background-color, border-color, color, --hover-wash;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: ease-out;
+  }
+
+  /* Every control with a fill of its own takes the wash over it, wherever it is. :where keeps this at no weight, so a
+     control that draws its own hover, or its own background image, keeps it. A chosen tab or option shows it is chosen
+     and takes none; a text field is not a control to press. The bars at the page's head and foot are whole-width
+     buttons: a wash would fill the bar, so they keep their own hover (their words darken, reading-screen.css). A tab's
+     hover is the pill behind its icon (place-tabs.css). Before this rule each screen listed its own controls, and
+     every control drawn since (the menu's places, the word panel's buttons, steppers, Close) had no hover at all
+     (hover audit, 8 Dec: 34 of 116 controls; tools/hover-audit.mjs). */
+  :where(button, [role='button'], summary, label:has(> input:is([type='radio'], [type='checkbox']))):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current], .footline-row, .running-head-title, .place-tab)):hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+
+  /* The controls that had no hover. */
+  :is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close):hover {
+    background-color: var(--fill-strong);
+  }
+  /* Rows that open a page, and tabs other than the current one. By role and shape rather than one screen's
+     classes, so they keep working when a screen is redrawn. */
+  :is(.contents-line, .toc-link:enabled, button.settings-row, [role='tab']:not([aria-selected='true'], .place-tab), .book-tab:not([aria-current='page'])):hover,
+  .hl-assumed-change.hl-assumed-change:hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+
+  /* A word in the book. The level's own mark is drawn as background images, which sit above this colour. */
+  #hilight-book .hl-word:hover {
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-hover-strong);
+  }
+}
+
+/* The global reduced-motion rule (style.css) does not reach into the book's shadow root. */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, [role='button'], label) {
+    transition-duration: 0s;
+  }
+}

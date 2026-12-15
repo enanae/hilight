@@ -1,0 +1,102 @@
+// First of all: a start after "Delete everything" deletes before any stored value is read (delete-everything.ts).
+import './delete-everything';
+// The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import './styles/style.css';
+import './styles/panel-tap-hint.css';
+import './styles/known-share.css';
+import './styles/reading-screen.css';
+import './styles/start-screen.css';
+import './styles/pinned-band.css';
+import './styles/edge-fade.css';
+import './styles/vocab-panel.css';
+import './styles/practice.css';
+import './styles/sort.css';
+import './styles/settings-book.css';
+import './styles/sizes.css';
+import './styles/diary.css';
+import './styles/copies.css';
+import './styles/panel-frame.css';
+// After it: on a laptop, the book and the places as paper cards side by side on the desk.
+import './styles/laptop-layers.css';
+// Last: the iPhone-native controls (segmented rows, filled buttons, the one greyed-out look).
+import './styles/iphone-controls.css';
+// After it: one hover look for every control, with a mouse.
+import './styles/hover.css';
+// The one motion rule: how places, sheets, pages and screens come and go.
+import './styles/motion.css';
+import { render } from 'preact';
+import { App } from './app/App';
+import { loadReadingPart } from './app/reading-part-loader';
+import { expectLastBook } from './app/opening';
+import { vocabulary } from './vocab/vocabulary';
+import { language, vocabularyVersion } from './app/state';
+import { refreshShelf } from './app/shelf';
+// The arrow keys in every pick-one row.
+import './app/pick-one-keys';
+// Registers the reader's word corrections before any text is split.
+import './app/corrections';
+// A note follows a dictionary form given by hand.
+import './app/note-corrections';
+import { keepStoredData, tellIfDataNotKept } from './app/persist';
+import { registerServiceWorker } from './app/service-worker';
+import { reportFailure } from './app/async-errors';
+import { startTheme } from './app/theme';
+import { startMarkStrength } from './app/mark-strength';
+import { countVisit } from './app/visit-count';
+import { readRemoteSwitches } from './dictionary/remote-switches';
+import { startLevelMarks } from './app/word-levels';
+import { startSoundFeedback } from './sound/feedback';
+import { startPressFeedback } from './app/press-feedback';
+import { titleTapGoesToTop } from './app/title-to-top';
+import { keepPressedButtonsInPlace } from './app/keep-under-finger';
+import { startBookFonts } from './reader/book-fonts';
+
+startTheme();
+startPressFeedback();
+titleTapGoesToTop();
+keepPressedButtonsInPlace();
+startMarkStrength();
+startLevelMarks();
+startBookFonts();
+startSoundFeedback();
+registerServiceWorker();
+void countVisit();
+
+// The one place that reports failed async work; handlers do not catch their own errors.
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('[hilight] unhandled async error:', event.reason);
+  reportFailure(event.reason);
+});
+
+/** Wait for the start page to be painted: a frame, then the task after it. */
+const afterPaint = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+async function start(): Promise<void> {
+  const root = document.querySelector('#app');
+  if (!root) throw new Error('index.html has no #app element');
+  void readRemoteSwitches();
+  // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
+  // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
+  const returning = expectLastBook();
+  const reading = returning ? loadReadingPart() : null;
+  render(<App />, root);
+  refreshShelf();
+  const vocabularyLoaded = vocabulary.load(language.value).then(() => {
+    vocabularyVersion.value++;
+  });
+  const part = await (reading ?? afterPaint().then(loadReadingPart));
+  part.startReading();
+  // Levels are read from here on: the book is marked with the words the reader knows.
+  await vocabularyLoaded;
+  await part.restoreLastBook();
+  void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
+  // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
+  void import('./app/space').then((m) => {
+    m.dropOldWordCopies();
+    return m.warnIfNearlyFull();
+  });
+}
+
+void start();

@@ -1,0 +1,834 @@
+{
+  "comment": "Canned answers for en.wiktionary.org (see e2e/lib/network.mjs). A word under definitions gets that answer from /api/rest_v1/page/definition/<word>; any other word gets notFound with status 404; /w/api.php gets missingPage.",
+  "definitions": {
+    "en silencio": {
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "in silence, silently",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "a menudo": {
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/often\" title=\"often\">often</a>, frequently",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "casa": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/house\" title=\"house\">house</a>, home",
+              "examples": []
+            },
+            {
+              "definition": "household, family",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "era": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "era, age"
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/ser#Spanish\" title=\"ser\">ser</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "hablaba": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/hablar#Spanish\" title=\"hablar\">hablar</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "hablar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/speak\" title=\"speak\">speak</a>",
+              "examples": []
+            },
+            {
+              "definition": "to talk",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "mostraba": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "mostraban": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person plural imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "mostrar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/show\" title=\"show\">show</a>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "fängt": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/fangen#German\" title=\"fangen\">fangen</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "fangen": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to catch",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "anfangen": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to begin, to start",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "wartet": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/warten#German\" title=\"warten\">warten</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "warten": {
+      "de": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "German",
+          "definitions": [
+            {
+              "definition": "to wait",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "debajo": {
+      "es": [
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "underneath",
+              "examples": []
+            },
+            {
+              "definition": "(loosely) below",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pasar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to pass, to hand, to slip",
+              "examples": []
+            },
+            {
+              "definition": "to happen",
+              "examples": []
+            },
+            {
+              "definition": "to pass, to get past, to go past, to go by, to go over, to get through",
+              "examples": []
+            },
+            {
+              "definition": "(of time) to pass",
+              "examples": []
+            },
+            {
+              "definition": "to enter a room",
+              "examples": []
+            },
+            {
+              "definition": "to go too far, exaggerate",
+              "examples": []
+            },
+            {
+              "definition": "to exceed, surpass, go over",
+              "examples": []
+            },
+            {
+              "definition": "to ripen too much, become rotten, become off (food)",
+              "examples": []
+            },
+            {
+              "definition": "to pass (filter)",
+              "examples": []
+            },
+            {
+              "definition": "to strain, to sieve, to sift",
+              "examples": []
+            },
+            {
+              "definition": "to break the law, rule, order",
+              "examples": []
+            },
+            {
+              "definition": "to trespass (enter on someone's property without permission)",
+              "examples": []
+            },
+            {
+              "definition": "to puree (crush or grind food into a puree)",
+              "examples": []
+            },
+            {
+              "definition": "to omit, leave out",
+              "examples": []
+            },
+            {
+              "definition": "to send, transmit",
+              "examples": []
+            },
+            {
+              "definition": "to stand, tolerate, bear",
+              "examples": []
+            },
+            {
+              "definition": "to go through, to pass through, to swing by (+ por)",
+              "examples": []
+            },
+            {
+              "definition": "(with a + infinitive) to begin a process or action",
+              "examples": []
+            },
+            {
+              "definition": "to pass an exam",
+              "examples": []
+            },
+            {
+              "definition": "to stop by, to swing by",
+              "examples": []
+            },
+            {
+              "definition": "to spend (time)",
+              "examples": []
+            },
+            {
+              "definition": "to beat a (video) game",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "decir": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to say, to tell",
+              "examples": []
+            },
+            {
+              "definition": "to speak",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "saying",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bajo": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "short (of little height)",
+              "examples": []
+            },
+            {
+              "definition": "low, ground (situated close to the ground)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adverb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "low",
+              "examples": []
+            },
+            {
+              "definition": "down (location)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Preposition",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "under (in both literal and figurative senses)",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "rió": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "Superseded spelling of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/rio#Spanish\" title=\"rio\">rio</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "rio": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular preterite indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/reír#Spanish\" title=\"reír\">reír</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "reír": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to laugh",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "aguanta": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/aguantar#Spanish\" title=\"aguantar\">aguantar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "aguantar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to put up with, to tolerate, to bear",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "mata": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "shrub",
+              "examples": []
+            },
+            {
+              "definition": "sprig",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/matar#Spanish\" title=\"matar\">matar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "matar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to kill, slay",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "baja": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "casualty, loss",
+              "examples": []
+            },
+            {
+              "definition": "drop, fall, reduction",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "third-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bajar#Spanish\" title=\"bajar\">bajar</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine singular of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bajo#Spanish\" title=\"bajo\">bajo</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bajar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to go down, come down",
+              "examples": []
+            },
+            {
+              "definition": "to lower",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "través": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"usage-label-sense\"><span class=\"ib-content\">uncommon</span></span> bend, turn",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "rocas": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/roco#Spanish\" title=\"roco\">roco</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/roca#Spanish\" title=\"roca\">roca</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "roco": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "old",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "roca": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "rock, boulder",
+              "examples": []
+            },
+            {
+              "definition": "stone",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pedidos": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedido#Spanish\" title=\"pedido\">pedido</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Participle",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "masculine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedido#Spanish\" title=\"pedido\">pedido</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pedido": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "order (request for some product or service)",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Participle",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "past participle of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/pedir#Spanish\" title=\"pedir\">pedir</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "pedir": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to ask for something",
+              "examples": []
+            },
+            {
+              "definition": "to order something",
+              "examples": []
+            },
+            {
+              "definition": "to plead",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "terrenos": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/terreno#Spanish\" title=\"terreno\">terreno</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "terreno": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "land, ground, terrain",
+              "examples": []
+            },
+            {
+              "definition": "plot (of land)",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "botas": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/bota#Spanish\" title=\"bota\">bota</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/boto#Spanish\" title=\"boto\">boto</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "second-person singular present indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/botar#Spanish\" title=\"botar\">botar</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "bota": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "boot",
+              "examples": []
+            },
+            {
+              "definition": "wineskin",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "boto": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "blunt",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "botar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "to bounce",
+              "examples": []
+            },
+            {
+              "definition": "to throw, throw away",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",
+    "title": "Not found.",
+    "method": "get",
+    "detail": "Page or revision not found."
+  },
+  "missingPage": {
+    "error": {
+      "code": "missingtitle",
+      "info": "The page you specified doesn't exist."
+    }
+  }
+}

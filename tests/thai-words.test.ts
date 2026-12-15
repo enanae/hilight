@@ -1,0 +1,95 @@
+// @vitest-environment node
+// With the real Thai word list in public/words/, read as the app reads it.
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { readFileSync } from 'node:fs';
+import { gunzipSync, strFromU8 } from 'fflate';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { parseWordCounts } from '../src/text/best-split';
+import { loadThaiWords, setThaiWords } from '../src/text/thai-words';
+import { tokenize, wordsOf } from '../src/text/tokenizer';
+
+const LIST = new Uint8Array(readFileSync(new URL('../public/words/th.txt.gz', import.meta.url)) as ArrayLike<number>);
+const listed = () => parseWordCounts(strFromU8(gunzipSync(LIST)));
+
+describe('Thai compounds joined by the word list', () => {
+  beforeAll(() => setThaiWords(listed()));
+  afterEach(() => setThaiWords(listed()));
+
+  it('joins compounds the browser splits in two (woman, library)', () => {
+    // "That woman goes to the library every day."
+    const words = wordsOf('ผู้หญิงคนนั้นไปห้องสมุดทุกวัน', 'th');
+    expect(words).toContain('ผู้หญิง');
+    expect(words).toContain('ห้องสมุด');
+    expect(words).not.toContain('หญิง');
+    expect(words).not.toContain('สมุด');
+  });
+
+  it('keeps the text whole and leaves spaces and punctuation as gaps', () => {
+    const text = 'ผู้หญิงอ่านหนังสือ ห้องสมุดเปิดแล้ว';
+    const tokens = tokenize(text, 'th');
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    expect(tokens.find((t) => t.text === ' ')?.isWord).toBe(false);
+  });
+
+  it('joins a silenced consonant to the word before it (word splitting check, 9 Dec)', () => {
+    // เขตต์แดน, an old spelling of เขตแดน "border": the browser leaves ต์ on its own.
+    const words = wordsOf('ได้เกินเขตต์แดนกรุงไทย', 'th');
+    expect(words).not.toContain('ต์');
+    expect(words.some((w) => w.endsWith('ต์'))).toBe(true);
+  });
+
+  it('saves sara am typed in two parts as the one letter (ทํา is ทำ)', () => {
+    expect(wordsOf('เขาทํางาน', 'th').join(' ')).toContain('ทำ');
+    expect(wordsOf('น้ํา', 'th')).toEqual(['น้ำ']);
+  });
+
+  it('takes the repetition mark off the word it follows, and never makes it a word (starter book check, 14 Dec)', () => {
+    // "friends" written เพื่อนๆ and เพื่อน ๆ: both are the word เพื่อน.
+    const text = 'เพื่อนๆ ของเรา รอบ ๆ บ้าน';
+    const tokens = tokenize(text, 'th');
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    expect(wordsOf(text, 'th')).toEqual(['เพื่อน', 'ของ', 'เรา', 'รอบ', 'บ้าน']);
+  });
+
+  it('takes a number off the counting word stuck to it (13หัว, 1,000ชั่วโมง)', () => {
+    const text = 'มี 13หัว นาน 1,000ชั่วโมง ปี 1941ใบ';
+    const tokens = tokenize(text, 'th');
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    expect(wordsOf(text, 'th')).toEqual(['มี', 'หัว', 'นาน', 'ชั่วโมง', 'ปี', 'ใบ']);
+  });
+
+  it('never joins across a space', () => {
+    // ห้อง (room) and สมุด (notebook) as two words.
+    expect(wordsOf('ห้อง สมุด', 'th')).toEqual(['ห้อง', 'สมุด']);
+  });
+
+  it('splits as the browser does without the list', () => {
+    setThaiWords(null);
+    expect(wordsOf('ผู้หญิง', 'th')).toEqual(['ผู้', 'หญิง']);
+  });
+
+  it('leaves other languages alone', () => {
+    expect(wordsOf('the library', 'en')).toEqual(['the', 'library']);
+  });
+});
+
+describe('loading the Thai word list', () => {
+  it('fetches the gzipped list once and uses it', async () => {
+    setThaiWords(null);
+    const urls: string[] = [];
+    const fetchFile = async (url: string) => {
+      urls.push(url);
+      return new Response(LIST);
+    };
+    expect(await Promise.all([loadThaiWords(fetchFile), loadThaiWords(fetchFile)])).toEqual([true, true]);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toMatch(/\/words\/th\.txt\.gz$/);
+    expect(wordsOf('ห้องสมุด', 'th')).toEqual(['ห้องสมุด']);
+  });
+
+  it('tries again after a failed fetch', async () => {
+    setThaiWords(null);
+    expect(await loadThaiWords(async () => new Response('', { status: 404 }))).toBe(false);
+    expect(await loadThaiWords(async () => new Response(LIST))).toBe(true);
+  });
+});

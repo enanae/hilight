@@ -1,0 +1,315 @@
+/**
+ * The morphological analysers the app can download, one per language, and
+ * their loading. Each adapter lives in its own module, imported only when its
+ * analyser is loaded, so the main bundle carries just this table. Adding a
+ * language takes one entry here and one adapter file.
+ */
+import { setAnalyser, type Analyser } from '../tokenizer';
+import { isDownloaded, pruneDownloads, removeDownload } from './download';
+// Only the URL of each file is imported here; the file itself is fetched by its adapter.
+import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
+import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
+import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
+import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
+
+export interface AnalyserInfo {
+  language: string;
+  /** shown to the reader, e.g. "Japanese" */
+  name: string;
+  /** size of the download in MB, one decimal */
+  sizeMb: number;
+  /** memory the analyser holds while in use, in MB, rounded; measured by starting it in Node (2026-11) */
+  memoryMb: number;
+  /** dictionary name and licence, for the credits */
+  credit: string;
+  /** one sentence for the reader on what the analyser changes, shown when asking whether to download it */
+  benefit: string;
+  /** the share of its load progress that is the download (the rest is starting it and splitting the book); 1 when absent */
+  downloadShare?: number;
+}
+
+/** What an adapter's loader returns: the analyser, and how to free what it holds. */
+export interface LoadedAnalyser {
+  analyser: Analyser;
+  release(): void;
+  /** For an analyser that splits ahead of time (Kiwi): split these texts, such as a newly opened book's, before they are asked for. */
+  prepare?(texts: string[]): Promise<void>;
+}
+
+/**
+ * The text of the book shown, block by block, for an analyser that splits a
+ * book ahead of time (Kiwi) to split it while it starts (set by app/actions.ts).
+ */
+export const analyserBookText = { blocks: (): Promise<string[]> => Promise.resolve([]) };
+
+/** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
+export const analyserRefined = { notify: (_language: string, _texts?: readonly string[]): void => {} };
+
+/** Have the language's analyser, if in use and able to, split these texts ahead of time. */
+export async function prepareAnalyser(language: string, texts: string[]): Promise<void> {
+  await loaded.get(language)?.prepare?.(texts);
+}
+
+interface Entry {
+  info: AnalyserInfo;
+  /** where the adapter downloads its files from */
+  urls: string[];
+  load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
+}
+
+const KOREAN_KIWI: Entry = {
+  urls: kiwiUrls(),
+  info: {
+    language: 'ko',
+    name: 'Korean',
+    sizeMb: 102.8,
+    memoryMb: 750,
+    credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
+    downloadShare: KIWI_DOWNLOAD_SHARE,
+    benefit:
+      'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
+  },
+  load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+};
+
+/**
+ * The two Japanese analysers the reader can pick between in Settings:
+ * lindera with IPADIC, smaller (the default), or Sudachi with SudachiDict,
+ * larger and more accurate. Checked on the Japanese starter book and ten
+ * modern children's stories (December 2026): in a sample of the places where
+ * they differ, Sudachi with this app's rules was right about twice as often
+ * as IPADIC, at four times the download and several times the memory.
+ */
+export type JapaneseWordData = 'ipadic' | 'sudachi';
+
+const JAPANESE_BENEFIT =
+  'Without this, Japanese text is split character by character. With it, conjugated verbs and adjectives are grouped into whole words and looked up by their base dictionary form.';
+
+const JAPANESE_SMALL: Entry = {
+  urls: [japaneseUrl],
+  info: {
+    language: 'ja',
+    name: 'Japanese',
+    sizeMb: 17.8,
+    memoryMb: 115,
+    credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
+    benefit: JAPANESE_BENEFIT,
+  },
+  load: async (onProgress) => (await import('./japanese')).loadJapanese(onProgress),
+};
+
+const JAPANESE_SUDACHI: Entry = {
+  urls: sudachiUrls(),
+  info: {
+    language: 'ja',
+    name: 'Japanese',
+    sizeMb: 77.7,
+    memoryMb: 700,
+    credit:
+      'Sudachi and SudachiDict (Works Applications, Apache licence 2.0; SudachiDict is built from UniDic, BSD licence, and NEologd, Apache licence 2.0), via sudachi-wasm333 (Apache licence 2.0)',
+    downloadShare: SUDACHI_DOWNLOAD_SHARE,
+    benefit: JAPANESE_BENEFIT,
+  },
+  load: async (onProgress) => (await import('./japanese-sudachi')).loadSudachi(onProgress),
+};
+
+const JAPANESE: Record<JapaneseWordData, Entry> = { ipadic: JAPANESE_SMALL, sudachi: JAPANESE_SUDACHI };
+
+/** The languages whose reader picks between two language packs in Settings, and the pick for each. */
+export interface LanguagePackChoices {
+  ja: JapaneseWordData;
+}
+export type ChoiceLanguage = keyof LanguagePackChoices;
+
+const CHOICES: { [L in ChoiceLanguage]: Record<LanguagePackChoices[L], Entry> } = { ja: JAPANESE };
+const picked: LanguagePackChoices = { ja: 'ipadic' };
+
+const isChoiceLanguage = (language: string): language is ChoiceLanguage => language in CHOICES;
+
+/** Which language pack loadAnalyser(language) and the other functions here mean from now on (see app/analysers.ts). */
+export function setLanguagePack<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): void {
+  picked[language] = kind;
+}
+
+/** The size in MB of a language pack's download, for the choice in Settings. */
+export function languagePackSizeMb<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): number {
+  return CHOICES[language][kind].info.sizeMb;
+}
+
+/** About how much memory the pack uses while the reader reads, in MB. */
+export function languagePackMemoryMb<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): number {
+  return CHOICES[language][kind].info.memoryMb;
+}
+
+/** Every analyser the app can use, both of each choice included, for the credits. */
+export function allAnalysers(): AnalyserInfo[] {
+  return [JAPANESE_SMALL.info, JAPANESE_SUDACHI.info, KOREAN_KIWI.info, ENTRIES.get('zh')!.info];
+}
+
+/** The language's analyser entry; for a language with a choice, the one the reader picked. */
+function entryOf(language: string): Entry | undefined {
+  if (!isChoiceLanguage(language)) return ENTRIES.get(language);
+  const packs: Record<string, Entry> = CHOICES[language];
+  return packs[picked[language]];
+}
+
+/** The analysers of the other languages, one each. */
+const ENTRIES = new Map<string, Entry>([
+  ['ko', KOREAN_KIWI],
+  [
+    'zh',
+    {
+      urls: [chineseUrl],
+      info: {
+        language: 'zh',
+        name: 'Chinese',
+        sizeMb: 12.4,
+        memoryMb: 75,
+        credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
+        benefit:
+          'Without this, Chinese text is split character by character. With it, multi-character words are grouped properly, and pinyin plus a short definition appear immediately—even offline.',
+      },
+      load: async (onProgress) => (await import('./chinese')).loadChinese(onProgress),
+    },
+  ],
+]);
+
+const loaded = new Map<string, LoadedAnalyser>();
+const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
+/** The analysers that finished loading at some point in this page's life: language, and for Japanese which of the two. */
+const started = new Set<string>();
+const startedKey = (language: string) => (isChoiceLanguage(language) ? `${language}-${picked[language]}` : language);
+const timings = new Map<string, AnalyserTimings>();
+
+export interface AnalyserTimings {
+  /** ms from the call until the file was in memory */
+  downloadMs: number;
+  /** ms from then until the WASM was compiled and the dictionary ready */
+  startMs: number;
+  /** whether the file was already on this device before loading */
+  cached: boolean;
+}
+
+/** The analyser available for a language, or null. */
+export function analyserFor(language: string): AnalyserInfo | null {
+  return entryOf(language)?.info ?? null;
+}
+
+export function isAnalyserLoaded(language: string): boolean {
+  return loaded.has(language);
+}
+
+/**
+ * Whether the language's analyser has finished loading at any point in this
+ * page's life. Stays true after unloading: the page cannot free the WASM
+ * memory, only a reload does.
+ */
+export function analyserWasStarted(language: string): boolean {
+  return started.has(startedKey(language));
+}
+
+/** How long the last successful load of the language's analyser took in this page, or null. */
+export function analyserTimings(language: string): AnalyserTimings | null {
+  return timings.get(language) ?? null;
+}
+
+/**
+ * Download and start the language's analyser and register it with the
+ * tokenizer. Resolves when it is in use. Rejects when the download or
+ * start-up fails (nothing is registered then), and when unloadAnalyser is
+ * called before loading finished. Calling it again while loading returns the
+ * same promise; calling it when loaded resolves at once. `onProgress` gets
+ * the downloaded fraction 0..1.
+ */
+export function loadAnalyser(language: string, onProgress?: (fraction: number) => void): Promise<void> {
+  if (loaded.has(language)) return Promise.resolve();
+  const pending = loading.get(language);
+  if (pending) {
+    if (onProgress) pending.listeners.add(onProgress);
+    return pending.promise;
+  }
+  const entry = entryOf(language);
+  if (!entry) return Promise.reject(new Error(`No analyser for language "${language}"`));
+  const key = startedKey(language);
+
+  const listeners = new Set<(fraction: number) => void>(onProgress ? [onProgress] : []);
+  const begin = performance.now();
+  // Asked before loading starts and not awaited until it is done, so it delays nothing.
+  const wasStored = allDownloaded(entry.urls);
+  let downloadedAt: number | null = null;
+  const promise = entry
+    .load((fraction) => {
+      if (fraction >= 1 && downloadedAt === null) downloadedAt = performance.now();
+      listeners.forEach((listener) => listener(fraction));
+    })
+    .then(async (result) => {
+      const end = performance.now();
+      // Settled long ago; awaited before the checks so nothing can change between them and the registration.
+      const cached = await wasStored;
+      // The WASM has started and keeps its memory even when the load was cancelled meanwhile.
+      started.add(key);
+      if (loading.get(language)?.promise !== promise) {
+        result.release();
+        throw new Error(`The ${entry.info.name} analyser was unloaded while loading`);
+      }
+      const split = downloadedAt ?? end;
+      timings.set(language, { downloadMs: split - begin, startMs: end - split, cached });
+      loaded.set(language, result);
+      setAnalyser(language, result.analyser);
+    })
+    .finally(() => {
+      if (loading.get(language)?.promise === promise) loading.delete(language);
+    });
+  loading.set(language, { promise, listeners });
+  return promise;
+}
+
+/** Stop using the language's analyser and release it. */
+export function unloadAnalyser(language: string): void {
+  loading.delete(language);
+  const current = loaded.get(language);
+  if (!current) return;
+  loaded.delete(language);
+  setAnalyser(language, null);
+  current.release();
+}
+
+/**
+ * Another analyser that has started in this page, other than `language`'s,
+ * or null: another language's, or for Japanese the one not picked now. Its
+ * WebAssembly memory stays until a reload (see analyserWasStarted), so
+ * starting `language`'s too would hold both.
+ */
+export function otherAnalyserHeld(language: string): string | null {
+  const key = startedKey(language);
+  const other = [...started].find((held) => held !== key);
+  return other === undefined ? null : other.split('-')[0]!;
+}
+
+async function allDownloaded(urls: string[]): Promise<boolean> {
+  return (await Promise.all(urls.map(isDownloaded))).every(Boolean);
+}
+
+/** Whether the language's analyser files are all stored on this device. */
+export async function isAnalyserDownloaded(language: string): Promise<boolean> {
+  const entry = entryOf(language);
+  return entry ? allDownloaded(entry.urls) : false;
+}
+
+/** Unload the language's analyser and delete its stored files. */
+export async function removeAnalyserData(language: string): Promise<void> {
+  const entry = entryOf(language);
+  if (!entry) return;
+  unloadAnalyser(language);
+  await Promise.all(entry.urls.map(removeDownload));
+}
+
+/** Delete the stored files of the language's packs the reader did not pick, if any. */
+export async function removeOtherLanguagePacks(language: ChoiceLanguage): Promise<void> {
+  const packs: Record<string, Entry> = CHOICES[language];
+  const others = Object.entries(packs).filter(([kind]) => kind !== picked[language]);
+  await Promise.all(others.flatMap(([, entry]) => entry.urls.map(removeDownload)));
+}
+
+// Files stored for an older version of the app are no use to this one; the files of every pack of a choice are kept.
+void pruneDownloads([...ENTRIES.values(), ...Object.values(JAPANESE)].flatMap((entry) => entry.urls));

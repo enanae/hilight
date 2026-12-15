@@ -1,0 +1,1370 @@
+/**
+ * The end of a chapter (story Q13), under its last line, as part of the page
+ * (nothing pops up over the text): an ornament and "End of chapter II", then
+ * two cards in this order, each left out when it has nothing to do:
+ *
+ * - Mark the rest: "14 words in this chapter are still unknown." with "Mark
+ *   them Known" and "Sort them now" under it. Mark them Known asks in the
+ *   same card, "Mark 14 words as Known?", with "Mark 14 Known" and "Leave them
+ *   unknown" where the two buttons were. Once they are marked, the card says
+ *   where to look them over: Sort's "Marked all at once".
+ *   Nothing reminds the reader.
+ * - The warm-up for the next chapter (story P5): how much of it the reader
+ *   knows, the 5, 12 or 20 choice and "Warm up with 5 words" (fewer when fewer wait, story M8). Shown only when
+ *   the next chapter has at least MIN_WARM_UP saved words or phrases to practise.
+ *
+ * - A request waiting for a chapter end (story MA6): the storage note, the backup reminder or the Home Screen invite,
+ *   one per chapter end, with its button and Not now.
+ * - This reading session as one line with Open (story MA10), at the chapter ends after the first of a reading session,
+ *   which shows it in full on top.
+ *
+ * "Go on to chapter III" follows, from the reader (reader.ts).
+ *
+ * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with "See
+ * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
+ * button reads "Hide your words and what’s next", kept under the finger. The first chapter end a reader sees starts open.
+ *
+ * At the end of the book (story Q14, SP5), "Fin", "End of <title>" and two
+ * plain sentences on how much of it the reader knew at its first opening and
+ * today; under "Your words and what’s next", the first page then and today, mark the
+ * rest of the last chapter and the Learning words to practise; then "Choose
+ * your next book", which opens the start page.
+ *
+ * It lives inside the book's shadow root (reader.ts places its row), so its
+ * look is in book-theme.css.
+ */
+import { storyEdges, storyLastSection } from './story-range';
+import { signal, useSignal, type Signal } from '@preact/signals';
+import type { ComponentChildren, JSX } from 'preact';
+import { createContext, Fragment, render } from 'preact';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { displayLevel } from '../levels/config';
+import { pickSize, practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
+import { phraseStore, phrasesVersion } from '../phrases/store';
+import { entriesIn } from '../reader/parts';
+import { appText } from '../reader/section-view';
+import { sectionNoun, type ChapterEnd } from '../reader/reader';
+import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
+import { vocabulary } from '../vocab/vocabulary';
+import { closeBook, markChapterKnown, reader } from './actions';
+import { Icon } from './components/Icon';
+import { keptHere } from './kept-here';
+import { sortBeforeReading, sortedIn } from './sort';
+import { CHAPTER_OFFER_BELOW, fewWordsIn } from './sort-first';
+import { saidNewTo } from './beginner-slip';
+import { bookStart, openBookWords } from './book-words';
+import { formatCount, startLabel } from './format';
+import { firstLevelName, offPath } from './level-order';
+import { percentOf } from './percent';
+import { shelf } from './shelf';
+import { DefinitionText } from './components/BookPieces';
+import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
+import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { KnownShareBar } from './components/practice/KnownShareBar';
+import { stripOf } from './chapter-strip';
+import { titleOf } from './book-titles';
+import { reducedMotion } from '../motion';
+import { LISTED_WORDS, sittingMarks, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
+import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
+import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
+import { PanelWord } from './components/vocab/PanelWord';
+import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
+import { firstPageOf, type PagePiece } from './first-page';
+import type { StoryEdge } from './book-reading';
+import { PanelTapHint } from './components/vocab/PanelTapHint';
+import { UndoMarks } from './components/diary/UndoMarks';
+import { useRowGloss } from './components/vocab/meaning';
+import { undoLabel } from './message-words';
+import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
+import { bookText } from '../text/script';
+
+/**
+ * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
+ * does, and one back points right (R23 youssef-15: an arrow on the way on pointed right in an Arabic book).
+ */
+const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
+
+/** How long after a change of levels the words still unmarked are counted again. */
+const RECOUNT_MS = 400;
+
+export function createChapterEnd(doc: Document): ChapterEnd {
+  // HiLight's own text, in the app's direction and language whatever the book's (appText).
+  const row = appText(doc.createElement('div'));
+  row.classList.add('hl-chapter-end-row');
+  return {
+    row,
+    show(sectionIndex) {
+      render(sectionIndex === null ? null : <ChapterEndBlock key={sectionIndex} sectionIndex={sectionIndex} />, row);
+    },
+    part(box, at) {
+      render(at === null ? null : <PartEnd key={`${at.sectionIndex}:${at.part}`} {...at} />, box);
+    },
+  };
+}
+
+/**
+ * The end of one tale when several share a file (live round, 4 Dec: a book of tales showed one end, after the last):
+ * the ornament, "End of" its title, and Mark the rest for its words. The warm-up and This sitting stay at the file's end.
+ * Its card keeps its room while the words are counted, so that the text after it does not move.
+ */
+/**
+ * The chapter end's one main button (round B, S1). A question a card asks (Mark them Known?, Undo the marks?) makes
+ * its answer the main one; else Warm up or Practise them. The
+ * cards count their open questions here, so that the others draw their buttons as ordinary ones meanwhile.
+ */
+const OpenQuestions = createContext<Signal<number> | null>(null);
+
+/** Counts this card's question as open while it is asked. */
+function useQuestion(asking: boolean): void {
+  const open = useContext(OpenQuestions);
+  useEffect(() => {
+    if (!open || !asking) return;
+    open.value++;
+    return () => void open.value--;
+  }, [asking, open]);
+}
+
+function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
+  const book = reader.book.peek();
+  // A tale's heading may end in a full stop ("Una donnina.") or carry a note's mark ("LES TROIS OURS. [1]", Ines,
+  // round SF8b), which read wrong inside a sentence.
+  const label = heading?.replace(/\s*\[\d+\]/gu, '').replace(/[.:;,]+$/u, '').trim() || null;
+  const unmarked = useUnmarked(part);
+  if (!book) return null;
+  const title = label ? `End of ${label}` : 'End of this part';
+  return (
+    <section class="hl-chapter-end hl-part-end" aria-label={title}>
+      <EndOrnament />
+      <p class="hl-end-title">
+        {label ? (
+          <>
+            End of <bdi>{label}</bdi>
+          </>
+        ) : (
+          title
+        )}
+      </p>
+      {unmarked === null ? (
+        <MarkRestCard count={null} section={sectionIndex} part={part} where="" />
+      ) : (
+        <MarkRest unmarked={unmarked} section={sectionIndex} part={part} where={label ? `in ${label}` : 'in this part'} />
+      )}
+    </section>
+  );
+}
+
+function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Element | null {
+  const lang = language.value;
+  const book = reader.book.peek();
+  // Undefined while the chapter after this one is looked for; null at the end of the book.
+  const [ahead, setAhead] = useState<PagesAhead | null | undefined>(undefined);
+  useEffect(() => {
+    if (!book) return;
+    let live = true;
+    void nextChapter(book, lang, sectionIndex).then((found) => live && setAhead(found));
+    return () => {
+      live = false;
+    };
+  }, [sectionIndex, lang]);
+  const unmarked = useUnmarked() ?? 0;
+  const questions = useSignal(0);
+  if (!book || ahead === undefined) return null;
+  // Pages before the story (a title page, a notice) have no chapter end: "End of <book>" stood under them (SP5).
+  const edges = storyEdges.value;
+  if (edges && edges.start !== 'file' && sectionIndex < edges.start.sectionIndex) return null;
+  const noun = sectionNoun(book);
+  // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
+  if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
+    return (
+      <OpenQuestions.Provider value={questions}>
+        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />
+      </OpenQuestions.Provider>
+    );
+  }
+  // A section holding several chapters ends with its last one.
+  const here = entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null;
+  return (
+    <OpenQuestions.Provider value={questions}>
+      <section class="hl-chapter-end" aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
+        <EndOrnament />
+        <p class="hl-end-title">
+          {here ? (
+            <>
+              End of <bdi>{here}</bdi>
+            </>
+          ) : (
+            `End of this ${noun}`
+          )}
+        </p>
+        <EndSteps
+          place={markRestKey(sectionIndex)}
+          more={hasMore(sectionIndex, unmarked, ahead)}
+          lead={
+            <>
+              <SittingCount />
+              {sectionIndex > 0 && (
+                <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={() => void reader.previousSection()}>
+                  <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
+                  Previous {noun}
+                </button>
+              )}
+            </>
+          }
+        >
+          <ThisSitting section={sectionIndex} />
+          <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
+          <FormsApartCard section={sectionIndex} />
+          {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
+          <WarmUpCard ahead={ahead} main={false} />
+          <RequestCard />
+          <ThisSittingLine section={sectionIndex} />
+        </EndSteps>
+      </section>
+    </OpenQuestions.Provider>
+  );
+}
+
+/**
+ * The first chapter end the reader saw with its words open (SP5): every other chapter end starts closed; that one keeps
+ * opening, so that a reload shows it as it was.
+ */
+const OPENED_KEY = 'hilight-chapter-end-seen';
+
+function seenOpenBefore(place: string): boolean {
+  try {
+    const first = localStorage.getItem(OPENED_KEY);
+    return first !== null && first !== place;
+  } catch {
+    return false;
+  }
+}
+
+function noteSeenOpen(place: string): void {
+  try {
+    if (localStorage.getItem(OPENED_KEY) === null) localStorage.setItem(OPENED_KEY, place);
+  } catch {
+    // Private mode: the next chapter end opens again.
+  }
+}
+
+/** Whether the chapter end has anything to show under "Your words and what’s next". */
+function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
+  const sitting = sittingNow();
+  // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
+  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
+  if (formsToAsk(language.value).length > 0) return true;
+  if (markedHereFor(section) !== null) return true;
+  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
+}
+
+/**
+ * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "Your words and what’s next"
+ * above the main button; pressed, what was marked and the offers open in place above it, and the same button reads
+ * "Hide your words and what’s next", kept under the finger. The very first chapter end the reader sees starts open.
+ */
+function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
+  const [open, setOpen] = useState(() => !seenOpenBefore(place));
+  const toggle = useRef<HTMLButtonElement>(null);
+  const opened = useRef<HTMLDivElement>(null);
+  const before = useRef<number | null>(null);
+  const seen = useSeen(() => open && noteSeenOpen(place));
+  useLayoutEffect(() => {
+    const top = before.current;
+    before.current = null;
+    if (top === null || !toggle.current) return;
+    keepAt(toggle.current, top);
+    // What opened grows up from the button: taller than the room above it, its top went under the book's title
+    // (Ane, 10 Dec), so its top is brought into view, even though the button then moves down.
+    if (opened.current) showTopOf(opened.current);
+  }, [open]);
+  const shown = open && more;
+  return (
+    <>
+      {!shown && <div class="hl-end-lead">{lead}</div>}
+      {shown && (
+        <div ref={opened} class="hl-end-open">
+          {children}
+        </div>
+      )}
+      <div ref={seen} class="hl-end-band">
+        {more && (
+          <button
+            ref={toggle}
+            type="button"
+            class="hl-end-button hl-end-toggle"
+            tabIndex={-1}
+            aria-expanded={shown}
+            onClick={() => {
+              before.current = toggle.current?.getBoundingClientRect().top ?? null;
+              // Hiding: the page is scrolled to where it will end up before what opened goes, so that it is never past
+              // the page's new end, where Safari on the iPhone would stay and show an empty screen (scroll-range.ts).
+              if (shown && opened.current) scrollAheadOfShrink(opened.current);
+              setOpen(!shown);
+            }}
+          >
+            {shown ? 'Hide your words and what’s next' : 'Your words and what’s next'}
+          </button>
+        )}
+        {main}
+      </div>
+    </>
+  );
+}
+
+/**
+ * What scrolls the end up and down: in vertical text the end's own strip (book-theme.css), else the book's scroller
+ * around the book's shadow root.
+ */
+function scrollerOf(element: HTMLElement): HTMLElement | null {
+  const end = element.closest<HTMLElement>('.hl-chapter-end');
+  if (end && getComputedStyle(end).overflowY === 'auto') return end;
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
+}
+
+/** The room left above something brought into view at the top of the book's screen. */
+const TOP_ROOM = 16;
+
+/** Scroll the book, when the element's top is above the screen, so that its top is in view. */
+function showTopOf(element: HTMLElement): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  const above = scroller.getBoundingClientRect().top + TOP_ROOM - element.getBoundingClientRect().top;
+  if (above > 0) scrollTo(scroller, scroller.scrollTop - above);
+}
+
+/**
+ * Before the element is taken away: scroll up by its height (what is below it moves up by as much, so the button under
+ * the finger stays put), but no further down than the page's end will be without it.
+ */
+function scrollAheadOfShrink(element: HTMLElement): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  const height = element.getBoundingClientRect().height;
+  const newEnd = Math.max(0, scroller.scrollHeight - height - scroller.clientHeight);
+  scroller.scrollTop = Math.min(Math.max(0, scroller.scrollTop - height), newEnd);
+}
+
+/** Scroll the book so that the element is back where its top was (press in place). */
+function keepAt(element: HTMLElement, top: number): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  scrollTo(scroller, scroller.scrollTop + element.getBoundingClientRect().top - top);
+}
+
+/**
+ * Scroll to a place, never past either end. Safari on the iPhone takes a scroll past the end, where other browsers stop
+ * at it: the end's opened part hidden, the button kept under the finger asked for a place the page no longer reached,
+ * and the screen showed the space after the book (scroll-range.ts).
+ */
+function scrollTo(scroller: HTMLElement, top: number): void {
+  scroller.scrollTop = Math.min(Math.max(0, top), Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+}
+
+/**
+ * "3 words marked this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
+ * named as History names it, by the part of the day it began in (R21 B, kasia-14: "this reading session" ran on across
+ * a reopen, which did not match the reader's idea of one).
+ */
+function SittingCount(): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting) return null;
+  const n = markedWords(sitting).length;
+  if (n === 0) return null;
+  return (
+    <p class="hl-end-sub">
+      <b class="hl-end-count">{formatCount(n)}</b> {n === 1 ? 'word' : 'words'} marked {whenSaid(sitting.start)}
+    </p>
+  );
+}
+
+/** The reading session under way, when it has words yet. */
+function sittingNow(): Sitting | null {
+  const id = currentSitting.value;
+  vocabularyVersion.value;
+  const sitting = id ? sittings.value.find((s) => s.id === id) : undefined;
+  return sitting && (sitting.words.length > 0 || (sitting.bulk?.length ?? 0) > 0) ? sitting : null;
+}
+
+/**
+ * The chapter end each reading session was first shown in full at (story MA10): that one keeps showing it in full,
+ * every later chapter end of the same reading session shows one line.
+ */
+const shownInFull = new Map<string, number>();
+
+/** Whether this chapter end shows the reading session in full: the first of the session to come into view. */
+function inFullHere(sitting: Sitting, section: number): boolean {
+  const first = shownInFull.get(sitting.id);
+  return first === undefined || first === section;
+}
+
+/**
+ * Call `seen` once the element comes into view (a chapter end is drawn under the text before it is reached). `shown`:
+ * whether the element is drawn now, for one that appears later (watched from then on).
+ */
+function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | null } {
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = element.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      seen();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shown]);
+  return element;
+}
+
+/**
+ * "This reading session" (stories RD5 and MA10), on top of the chapter end, at the first chapter end of a reading
+ * session: where it began, when, and the words marked in it, each answering as in the book; Open in the
+ * diary, and Undo the marks from this reading session. Left out when the reading session has no marked words yet, and at its
+ * later chapter ends, which show ThisSittingLine.
+ */
+function ThisSitting({ section }: { section: number }): JSX.Element | null {
+  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
+  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
+  const drawn = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? drawn.current;
+  const n = sitting ? markedWords(sitting).length : 0;
+  if (sitting && n > 0) drawn.current = { ...sitting, words: [] };
+  /** Drawn with words in this reading session (a new one with none yet has no card). */
+  const stays = sitting !== null && drawn.current?.id === sitting.id;
+  const seen = useSeen(() => {
+    if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
+  }, n > 0);
+  if (!sitting || !inFullHere(sitting, section)) return null;
+  // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
+  if (!stays) return null;
+  const { rows, known } = splitKnown(sitting);
+  return (
+    <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
+      {/* Open in Reading log beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
+      <div class="hl-end-head-row">
+        <p class="hl-end-head">What you marked</p>
+        <button type="button" class="hl-end-small-button hl-end-history" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+          Open in Reading log
+        </button>
+      </div>
+      <PanelTapHint />
+      {/* A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15). */}
+      <div class="hl-end-list" {...bookText(sitting.language)}>
+        {rows.length > 0 && (
+          <ul class="hl-end-rows">
+            {rows.slice(0, LISTED_WORDS).map((word) => (
+              <SittingRow key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} />
+            ))}
+          </ul>
+        )}
+        {rows.length > LISTED_WORDS && (
+          <p class="hl-diary-more">
+            <span dir="ltr">and {formatCount(rows.length - LISTED_WORDS)} more</span>
+          </p>
+        )}
+        {/* Known words as they look on the page: plain words on one line, cut at two lines (story GC1, finding 36). */}
+        {known.length > 0 && (
+          <p class="hl-end-known" aria-label={`${formatCount(known.length)} marked ${levels.value.at(-1)!.name}`}>
+            {known.map((word, i) => (
+              <Fragment key={word}>
+                {i > 0 && ' '}
+                <PanelWord word={word} level={KNOWN} lang={sitting.language} opens>
+                  {word}
+                </PanelWord>
+              </Fragment>
+            ))}
+          </p>
+        )}
+      </div>
+      {/* That what was marked is kept, and where (motion round 12, 2B): a tick and "Kept on this iPhone". */}
+      <p class="hl-end-kept">
+        <Icon name="check" size={18} />
+        {keptHere()}
+      </p>
+      <div class="hl-diary-buttons">
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+      </div>
+    </div>
+  );
+}
+
+/** The reading session's words split into rows (every level but Known, in the order marked) and the words now Known. */
+function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
+  const config = levels.value;
+  const rows: string[] = [];
+  const known: string[] = [];
+  for (const word of markedWords(sitting)) {
+    (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  }
+  return { rows, known };
+}
+
+/**
+ * The words marked in the sitting, each once: those whose level it changed, one by one or all at once, not those only
+ * looked up (sittingMarks, as History and its Undo count them). A word marked before its dictionary form was known
+ * (schwester, later Schwester) is one word, listed under the form that holds its level now (word panel check, 8 Dec:
+ * German nouns were listed and counted twice).
+ */
+function markedWords(sitting: Sitting): string[] {
+  const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
+  return [...oneByOne, ...allAtOnce];
+}
+
+/**
+ * One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. Its level
+ * comes from the list as a prop: a row that read it itself was skipped when the list was drawn again (Preact Signals
+ * skips a component whose props are unchanged), so a word looked up first kept the level it had then (R21 kasia-2).
+ */
+function SittingRow({ word, level, lang }: { word: string; level: Level; lang: string }): JSX.Element {
+  const row = useRef<HTMLLIElement>(null);
+  const gloss = useRowGloss(lang, word, row);
+  return (
+    <li ref={row} class="hl-end-row">
+      <PanelWord word={word} level={level} lang={lang} opens>
+        {word}
+      </PanelWord>
+      <span class="hl-end-row-gloss" dir="auto">
+        {gloss && <DefinitionText text={gloss} word={word} lang={lang} />}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * "This evening" and its count of words marked, with Open (story MA10), just above Go on to …, after the first chapter
+ * end: the reading named as History names it (R21 B), the count a plain number beside it as in Vocabulary's days. A
+ * reading with words only looked up has no count: a look-up is not a mark (kasia-14).
+ */
+function ThisSittingLine({ section }: { section: number }): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting || inFullHere(sitting, section)) return null;
+  const marked = markedWords(sitting).length;
+  const when = capitalised(whenSaid(sitting.start));
+  // Said in full to a screen reader, by the group: "This evening, 23 words marked".
+  const said = marked > 0 ? `${when}, ${formatCount(marked)} ${marked === 1 ? 'word' : 'words'} marked` : when;
+  return (
+    <div class="hl-sitting-line" role="group" aria-label={said}>
+      <p class="hl-sitting-line-text">{when}</p>
+      {marked > 0 && (
+        <span class="hl-sitting-line-count" aria-hidden="true">
+          {formatCount(marked)}
+        </span>
+      )}
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+        Open
+      </button>
+    </div>
+  );
+}
+
+const capitalised = (text: string): string => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+/**
+ * The request waiting for a chapter end (story MA6): its message, its button and Not now. One per chapter end: the one
+ * shown when it came into view stays the one this chapter end asks, and another waits for the next chapter end.
+ *
+ * Answered or put away, the card keeps its room (Ane's press-in-place rule): what came of its button is said in it, as
+ * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6).
+ */
+function RequestCard(): JSX.Element | null {
+  const waiting = requestForChapterEnd.value;
+  const [asked, setAsked] = useState<Request | null>(null);
+  // The card's height when its button or Not now was pressed; null while it asks.
+  const [kept, setKept] = useState<number | null>(null);
+  const card = useRef<HTMLDivElement | null>(null);
+  const shown = asked ?? waiting;
+  const seen = useSeen(() => {
+    chapterEndReached();
+    setAsked(requestForChapterEnd.peek());
+  });
+  const place = (element: HTMLDivElement | null) => {
+    card.current = element;
+    seen.current = element;
+  };
+  const keep = () => setKept(card.current?.getBoundingClientRect().height ?? null);
+  if (shown && waitingRequests.value.includes(shown)) {
+    return (
+      <div ref={place} class="hl-end-card hl-request" role="group" aria-label={shown.message}>
+        <p class="hl-request-text">{shown.message}</p>
+        {shown.detail && <p class="hl-end-legend">{shown.detail}</p>}
+        <div class="hl-request-buttons">
+          <button
+            type="button"
+            class="hl-end-small-button"
+            tabIndex={-1}
+            onClick={() => {
+              keep();
+              answer(shown, { place: 'request', key: shown.id });
+            }}
+          >
+            {shown.label}
+          </button>
+          <button
+            type="button"
+            class="hl-end-small-button"
+            tabIndex={-1}
+            onClick={() => {
+              keep();
+              putAway(shown);
+            }}
+          >
+            Not now
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (shown && kept !== null) {
+    const done = messageAt('request', shown.id);
+    return (
+      <div ref={place} class="hl-end-card hl-request hl-request-done" style={{ minHeight: `${kept}px` }}>
+        {done && (
+          <div class="placed-message" role={done.error ? 'alert' : 'status'}>
+            <p class="hl-request-text">{done.message}</p>
+            {done.retry && (
+              <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => retryInPlace(done)}>
+                Try again
+              </button>
+            )}
+            <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return <div ref={place} class="hl-request-place" />;
+}
+
+/**
+ * The words of the chapter's last part (or of the given part) still unmarked, counted again a moment after levels
+ * change or a phrase is saved (its words then wear its mark, not their own); null until first counted.
+ */
+function useUnmarked(part?: number): number | null {
+  const version = vocabularyVersion.value;
+  const phrases = phrasesVersion.value;
+  const [count, setCount] = useState<number | null>(null);
+  // At once when the chapter is shown, then a moment after each change.
+  const first = useRef(true);
+  useEffect(() => {
+    let live = true;
+    const wait = first.current ? 0 : RECOUNT_MS;
+    first.current = false;
+    const timer = setTimeout(() => void reader.countSectionUnknown(part ?? true).then((n) => live && setCount(n)), wait);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [version, phrases]);
+  return count;
+}
+
+/** The last Mark the rest of this book: its section and how many words it marked, for the note in its place. */
+/** Words marked from a round's end in Sort (study R3): the chapter's card then says where to look them over, as here. */
+export function noteMarkedAtEnd(section: number, part: number | undefined, count: number): void {
+  markedHere.value = { book: reader.book.peek(), section, part, count };
+}
+
+const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
+
+/**
+ * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
+ * and for "Your words and what’s next": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ */
+function markedHereFor(section: number, part?: number): { count: number } | null {
+  const marked = markedHere.value;
+  return marked && marked.section === section && marked.part === part && marked.book === reader.book.peek() ? marked : null;
+}
+
+/**
+ * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
+ * words are nearly all unknown). "Your words and what’s next" asks the same, so a beginner's first chapter end has no empty sheet.
+ */
+function offersMarkRest(unmarked: number): boolean {
+  return unmarked > 0 && !newHere(language.value);
+}
+
+/** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
+function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
+  vocabularyVersion.value;
+  if (unmarked > 0) return offersMarkRest(unmarked) ? <MarkRestCard count={unmarked} section={section} part={part} where={where} /> : null;
+  const marked = markedHereFor(section, part);
+  if (!marked) return null;
+  // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
+  const done = messageAt('mark-rest', markRestKey(section, part));
+  if (done) {
+    return (
+      <div class="hl-end-card hl-mark-rest placed-message" role="status">
+        <p class="hl-mark-rest-done">{done.message}</p>
+        {done.undo && (
+          <button type="button" class="hl-end-small-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
+            {undoLabel(done.message)}
+          </button>
+        )}
+        <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div class="hl-end-card hl-mark-rest placed-message">
+      <p class="hl-mark-rest-note">
+        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”.
+      </p>
+      {/* Every message can be closed (Ane, 4 Dec; R19). */}
+      <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+  );
+}
+
+/** How long after Mark Known its Undo is kept where the button was: the marks saved, the cards above counted again. */
+const KEEP_UNDO_MS = 1500;
+
+/**
+ * Keep the card's Undo where the pressed Mark Known button was (Ane's press-in-place rule): the reading session's card
+ * above it grows by the words just marked, so the book is scrolled by as much as the Undo moved, until the reader
+ * scrolls or presses again.
+ */
+function keepUndoUnder(button: HTMLElement): void {
+  const root = button.getRootNode();
+  const scroller = scrollerOf(button);
+  if (!scroller) return;
+  const top = button.getBoundingClientRect().top;
+  const until = performance.now() + KEEP_UNDO_MS;
+  let leftAt = scroller.scrollTop;
+  let ended = false;
+  const end = () => {
+    ended = true;
+    window.removeEventListener('pointerdown', end, true);
+    window.removeEventListener('keydown', end, true);
+    scroller.removeEventListener('wheel', end);
+    scroller.removeEventListener('touchmove', end);
+  };
+  window.addEventListener('pointerdown', end, true);
+  window.addEventListener('keydown', end, true);
+  scroller.addEventListener('wheel', end, { passive: true });
+  scroller.addEventListener('touchmove', end, { passive: true });
+  const check = () => {
+    if (ended) return;
+    if (Math.abs(scroller.scrollTop - leftAt) > 1 || performance.now() >= until) return end();
+    const undo = (root as ParentNode).querySelector?.('.hl-mark-rest-undo');
+    const moved = undo ? undo.getBoundingClientRect().top - top : 0;
+    if (Math.abs(moved) > 1) {
+      const before = scroller.scrollTop;
+      scroller.scrollTop += moved;
+      // At the very end of the book's scroll there is no room to scroll by: the chapter end gets that room under it.
+      const short = moved - (scroller.scrollTop - before);
+      const end = undo?.closest<HTMLElement>('.hl-chapter-end');
+      if (short > 1 && end) {
+        end.style.paddingBottom = `${(parseFloat(end.style.paddingBottom) || 0) + short}px`;
+        scroller.scrollTop += short;
+      }
+      leftAt = scroller.scrollTop;
+    }
+    requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+}
+
+/** Which chapter end's card a Mark them Known message belongs in. */
+export function markRestKey(section: number, part?: number): string {
+  const book = reader.book.peek();
+  return `${book ? bookKey(book) : ''}:${section}:${part ?? ''}`;
+}
+
+/** How soon after Mark them Known a tap on its answer is taken as the same double tap. */
+export const DOUBLE_TAP_MS = 400;
+
+/**
+ * "14 words in this chapter are still unknown." and Mark them Known, which asks once in the same card. With no count
+ * yet, the same card says it is counting, its button not yet pressable.
+ */
+function MarkRestCard({ count, section, part, where }: { count: number | null; section: number; part?: number; where: string }): JSX.Element {
+  const known = levels.value.at(-1)!.name;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // The question takes the line's place at the line's height, so that the answers are where the button was.
+  const line = useRef<HTMLParagraphElement>(null);
+  const [lineHeight, setLineHeight] = useState<number | null>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const mark = useRef<HTMLButtonElement>(null);
+  useQuestion(asking);
+  const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
+  // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
+  // take focus from the text or from Contents open beside the page.
+  const shown = useRef(false);
+  useEffect(() => {
+    if (shown.current) (asking ? keep : mark).current?.focus({ preventScroll: true });
+    shown.current = true;
+  }, [asking]);
+  // The answer takes a tap only a moment after the question: a quick double tap on Mark them Known is not an answer.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!asking) return setReady(false);
+    const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
+    return () => clearTimeout(timer);
+  }, [asking]);
+  const ask = () => {
+    setLineHeight(line.current?.getBoundingClientRect().height ?? null);
+    setAsking(true);
+  };
+  return (
+    <div class="hl-end-card hl-mark-rest">
+      {asking ? (
+        <p class="hl-mark-rest-question" role="status" style={lineHeight ? { minHeight: `${lineHeight}px` } : undefined}>
+          Mark {words} as {known}?
+        </p>
+      ) : (
+        <p ref={line}>{count === null ? 'Counting the words still unknown…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unknown.`}</p>
+      )}
+      {asking ? (
+        // The answer takes the pressed button's place and size; the way back takes Sort them now's place under it (study C1).
+        <div class="hl-end-stack">
+          <button
+            type="button"
+            class="hl-end-button hl-end-primary hl-mark-rest-yes"
+            data-ready={ready || undefined}
+            tabIndex={-1}
+            disabled={busy}
+            onClick={async (event) => {
+              if (!ready) return;
+              setBusy(true);
+              // Undo comes where this button is: kept there while the reading session's card above grows (press in place).
+              keepUndoUnder(event.currentTarget);
+              try {
+                const marked = await markChapterKnown(part ?? true, { place: 'mark-rest', key: markRestKey(section, part) });
+                if (marked > 0) markedHere.value = { book: reader.book.peek(), section, part, count: marked };
+              } finally {
+                setBusy(false);
+                setAsking(false);
+              }
+            }}
+          >
+            Mark {formatCount(count ?? 0)} {known}
+          </button>
+          <button ref={keep} type="button" class="hl-end-button hl-mark-rest-keep" tabIndex={-1} disabled={busy} onClick={() => setAsking(false)}>
+            {count === 1 ? 'Leave it unknown' : 'Leave them unknown'}
+          </button>
+        </div>
+      ) : (
+        // Two ways on, one under the other (Ane, 10 Dec: "mark them known or sort them now", not "sort them later"): side
+        // by side, "Mark them Known" broke onto two lines on a phone. Like Go on, out of the Tab order: K and the
+        // vocabulary's menu do the same from the keyboard.
+        <div class="hl-end-stack">
+          <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
+            Mark {count === 1 ? 'it' : 'them'} {known}
+          </button>
+          <button type="button" class="hl-end-button hl-mark-rest-sort" tabIndex={-1} disabled={count === null} onClick={() => sortTheRest(part, where)}>
+            Sort {count === 1 ? 'it' : 'them'} now
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Sort, on the words of this chapter (or this part) still unknown. */
+function sortTheRest(part: number | undefined, where: string): void {
+  void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }));
+}
+
+/**
+ * "These words have forms at different levels" (R21 design A): the words whose forms kept levels of their own, each
+ * row the dictionary form then its forms, every one wearing its level and answering a tap as in the book (a level set
+ * on any gives them all that level). "Give each the level set last" matches them all, with Undo in the card; "Leave them
+ * as they are" is not asked again. Answered, the card keeps its room, with what came of it and its ×, so that nothing
+ * below slides up under the finger (press in place). Nothing of this happens on opening the book.
+ */
+function FormsApartCard({ section }: { section: number }): JSX.Element | null {
+  const lang = language.value;
+  vocabularyVersion.value;
+  // The words asked about stay in the card while it is shown: a tap that gives one word's forms one level leaves its row.
+  // Words found apart later (the language's table of forms read after the chapter's end was drawn) join them.
+  const askedSoFar = useRef<{ word: string; forms: string[] }[]>([]);
+  const now = formsToAsk(lang);
+  const [answered, setAnswered] = useState<{ height: number; left: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const key = `${section}`;
+  if (answered === null) for (const group of now) if (!askedSoFar.current.some(({ word }) => word === group.word)) askedSoFar.current = [...askedSoFar.current, group];
+  const asked = askedSoFar.current;
+  const waiting = now.filter(({ word }) => asked.some((group) => group.word === word));
+  useQuestion(answered === null && waiting.length > 0);
+  if (asked.length === 0) return null;
+  if (answered !== null) {
+    const done = messageAt('forms-apart', key);
+    const said = answered.left ? { message: 'Their forms keep the levels they have.', undo: undefined } : done;
+    return (
+      <div ref={card} class="hl-end-card hl-request hl-request-done hl-forms-apart" style={{ minHeight: `${answered.height}px` }}>
+        {said && (
+          <div class="placed-message" role="status">
+            <p class="hl-request-text">{said.message}</p>
+            {said.undo && done && (
+              <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => undoInPlace(done)}>
+                {undoLabel(done.message)}
+              </button>
+            )}
+            <button
+              type="button"
+              class="hl-message-close"
+              tabIndex={-1}
+              aria-label="Dismiss"
+              title="Dismiss"
+              onClick={() => (answered.left ? setAnswered({ ...answered, left: false }) : done && dismissPlaced(done))}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  const keep = () => card.current?.getBoundingClientRect().height ?? 0;
+  const setLast = waiting.some(({ word, forms }) => [word, ...forms].some((form) => vocabulary.changedAt(lang, form) !== undefined));
+  return (
+    <div ref={card} class="hl-end-card hl-forms-apart" role="group" aria-label="These words have forms at different levels">
+      <p class="hl-forms-apart-head">These words have forms at different levels</p>
+      <div class="hl-end-list" {...bookText(lang)}>
+        <ul class="hl-end-rows">
+          {asked.map(({ word, forms }) => (
+            <li key={word} class="hl-end-row hl-forms-apart-row">
+              {[word, ...forms].map((form) => (
+                <PanelWord key={form} word={form} level={vocabulary.level(lang, form)} lang={lang} opens>
+                  {form}
+                </PanelWord>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {waiting.length > 0 && (
+        <div class="hl-end-stack">
+          <button
+            type="button"
+            class="hl-end-button hl-end-primary hl-forms-apart-match"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={async () => {
+              const height = keep();
+              setBusy(true);
+              try {
+                await matchFormsAt(lang, waiting.map(({ word }) => word), { place: 'forms-apart', key });
+              } finally {
+                setBusy(false);
+                setAnswered({ height, left: false });
+              }
+            }}
+          >
+            {setLast ? 'Give each the level set last' : 'Give each the level further along'}
+          </button>
+          <button
+            type="button"
+            class="hl-end-button hl-forms-apart-leave"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={() => {
+              setAnswered({ height: keep(), left: true });
+              leaveFormsApart(lang, waiting.map(({ word }) => word));
+            }}
+          >
+            Leave them as they are
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The reader said they are new to the language and has few words in it yet: marking a chapter's words Known, or
+ * sorting them, is not for them (R18, Q4: a beginner was offered to mark 136 words Known).
+ */
+function newHere(lang: string): boolean {
+  return saidNewTo(lang) && fewWordsIn(lang, CHAPTER_OFFER_BELOW);
+}
+
+/**
+ * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
+ * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
+ */
+function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
+  const config = levels.value;
+  // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
+  settledVocabularyVersion.value;
+  // Read again when a dialog closes: a warm-up's answers change what the reader knows there (FS7).
+  modal.value;
+  const now = Date.now();
+  const items = warmUpItems(ahead, config, practicePhrases.value !== 'off', now);
+  if (items.length < MIN_WARM_UP) return null;
+  const size = sessionSize.value;
+  const { cells, chosen } = sizeCells(items.length, size);
+  const readiness = readinessOf(ahead, config, now);
+  const name = ahead.label ?? 'the next chapter';
+  return (
+    <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
+      {/* Where the warm-up is for, then one bar and its key in totals (grey-text story GT1). */}
+      <p class="hl-warmup-next">
+        Next: <bdi>{nameInSentence(name)}</bdi>
+      </p>
+      <KnownShareBar readiness={readiness} strip={stripOf(ahead.book, ahead.sectionIndex)} />
+      <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
+      <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
+        {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
+        {cells.map(({ size: n, dimmed }) => (
+          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => pickSize(n)}>
+            <span class="cell-label">{n === 'all' ? 'All' : n}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        class={`hl-end-button${main ? ' hl-end-primary' : ''} hl-warmup-go`}
+        onClick={() => {
+          warmUpRequest.value = { ahead, size };
+          modal.value = 'practice';
+        }}
+      >
+        {startLabel('Warm up', sizeCount(size, items.length), 'words')}
+      </button>
+    </div>
+  );
+}
+
+/** A chapter's name inside a sentence: without a full stop or colon of its own at the end ("Una donnina."). */
+function nameInSentence(name: string): string {
+  return name.replace(/[.:;,]+$/u, '');
+}
+
+/** The end of the book (story Q14), in place of the end of a chapter. */
+function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIndex: number; unmarked: number; noun: string }): JSX.Element {
+  const lang = language.value;
+  // Worked out over the whole book: a frame after a mark, so that the mark paints first.
+  settledVocabularyVersion.value;
+  phrasesVersion.value;
+  modal.value;
+  const id = bookKey(book);
+  const entry = shelf.value.find((b) => b.id === id);
+  const words = openBookWords();
+  const now = words ? bookStart(words, lang) : null;
+  const ahead = words ? wholeBook(book, lang, sectionIndex, words) : null;
+  const config = levels.value;
+  const items = ahead ? warmUpItems(ahead, config, practicePhrases.value !== 'off', Date.now()) : [];
+  const learning = words ? learningWords(words, lang) : [];
+  // "Practise them" practises exactly the words counted, as many as the size chosen takes (sizeCount).
+  const practising = sizeCount(sessionSize.value, learning.length);
+  const from = entry?.start?.known ?? null;
+  const area = useEndInView();
+  return (
+    <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
+      <p class="hl-end-fin">The End</p>
+      <EndOrnament />
+      <p class="hl-end-title">
+        End of <bdi>{titleOf(book)}</bdi>
+      </p>
+      {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
+          text is Known now and when the reader began, as a bar, then its first lines then and today. */}
+      <div ref={area} class="hl-book-end-area">
+        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
+        <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
+        <EndSteps
+          place={markRestKey(sectionIndex)}
+          more
+          lead={<></>}
+          main={
+            <button type="button" class="hl-end-button hl-end-primary hl-end-next-book" tabIndex={-1} onClick={() => closeBook()}>
+              Choose your next book
+            </button>
+          }
+        >
+          {/* The days the book was read on, and the way back to its first page (story PG7). */}
+          <DaysRead book={book} />
+          <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={() => void readFirstPageAgain(storyEdges.peek()?.start ?? null)}>
+            Read its first page again
+          </button>
+          {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
+          <ThisSitting section={sectionIndex} />
+          <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
+          {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
+            <div class="hl-end-card hl-book-practise">
+              <p>
+                {learning.length === 1 ? '1 word' : `${formatCount(learning.length)} words`} from this book {learning.length === 1 ? 'is' : 'are'} {firstLevelName()}.
+              </p>
+              <button
+                type="button"
+                class="hl-end-button"
+                onClick={() => {
+                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning };
+                  modal.value = 'practice';
+                }}
+              >
+                {practising < learning.length ? `Practise ${formatCount(practising)} of them` : 'Practise them'}
+              </button>
+            </div>
+          ) : null}
+        </EndSteps>
+      </div>
+    </section>
+  );
+}
+
+/** Marks the document while the book's darker end is on screen, so that the footline below takes its tone (GE1). */
+/**
+ * The ❦ at a chapter's, part's or book's end is set onto the page as it comes into view (motion round 10 done wide,
+ * 9 Dec: the printer's ornament; it was the one card no reader in either group put last, and it uses the same motion
+ * as a new chapter's title). It waits unseen until a tenth of the screen above its foot, then comes in larger, turned
+ * a little and faded, and settles over --dur-notice (book-theme.css, .hl-end-ornament-set). Everything else at the end
+ * is simply there. With reduced motion, or without IntersectionObserver, it is simply there too.
+ */
+function EndOrnament(): JSX.Element {
+  const ornament = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ornament.current;
+    if (!el || reducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    el.classList.add('hl-end-ornament-unseen');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        el.classList.replace('hl-end-ornament-unseen', 'hl-end-ornament-set');
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <p ref={ornament} class="hl-end-ornament" aria-hidden="true">
+      ❦
+    </p>
+  );
+}
+
+function useEndInView(): { current: HTMLDivElement | null } {
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = element.current;
+    const root = document.documentElement;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => root.toggleAttribute('data-book-end-in-view', entries.some((entry) => entry.isIntersecting)));
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute('data-book-end-in-view');
+    };
+  }, []);
+  return element;
+}
+
+/**
+ * How much of the book's text the reader marked Known, as the Vocabulary bar (story GE1, option A): "41%" large with
+ * "of this book's text you marked Known", the bar with its Known part in ink and the rest underlined-word lilac, a
+ * mark where it stood when the reader began with "12% on 4 October" ("12% when you began" when that day is not known), and a key of "Aa" samples: plain for Known,
+ * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
+ */
+export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
+  const known = levels.value.at(-1)!.name;
+  const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
+  return (
+    <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now)}>
+      <p class="hl-book-known-head" aria-hidden="true">
+        <span class="hl-book-known-percent">{percentOf(now)}%</span>
+        <span class="hl-book-known-what">of this book’s text you marked {known}</span>
+      </p>
+      <div class="hl-book-known-bar" aria-hidden="true">
+        <i style={{ width: `${percentOf(now)}%` }} />
+        {began !== null && <b class="hl-book-known-began" style={{ insetInlineStart: `${percentOf(began)}%` }} />}
+      </div>
+      {began !== null && (
+        <p class="hl-book-known-then" aria-hidden="true">
+          {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
+          {percentOf(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
+        </p>
+      )}
+      <p class="hl-book-known-key" aria-hidden="true">
+        <span>
+          <span class="hl-book-known-sample">Aa</span> {known}
+        </span>
+        <span>
+          <span class="hl-book-known-sample level-mark" data-level={UNKNOWN}>
+            Aa
+          </span>{' '}
+          {levels.value[0]!.name}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
+ * "When you began, 12% of this book’s text was marked Known. Today, 41%." Only today's when the start is not
+ * known or the same.
+ */
+export function knownSaid(start: number | null, now: number): string {
+  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of this book’s text Known.`;
+  return `When you began, ${percentOf(start)}% of this book’s text was marked Known. Today, ${percentOf(now)}%.`;
+}
+
+/**
+ * "You read it on 14 days, between 4 September and 2 December." (story PG7), from the diary's sittings of this book;
+ * nothing when the diary has none.
+ */
+function DaysRead({ book }: { book: Book }): JSX.Element | null {
+  const read = daysRead(sittings.value, language.value, bookIdOf(book));
+  return read ? <p class="hl-end-days">{daysReadSaid(read)}</p> : null;
+}
+
+/** Fewer words than this differ between the two first pages, and they are left out: two same pages read as a reproach. */
+const MIN_CHANGED_WORDS = 5;
+
+/**
+ * The first lines of the story twice (stories PG7, GE1): "When you began", each word in the level it had at the book's
+ * first opening (rebuilt from the diary, diary/then-levels.ts), and "Today", in its level now, as one light card on
+ * the book's darker end. Left out unless at least MIN_CHANGED_WORDS words differ.
+ */
+function FirstPageThenToday({ book, since }: { book: Book; since: number | null }): JSX.Element | null {
+  const lang = language.value;
+  const edges = storyEdges.value;
+  settledVocabularyVersion.value;
+  const [page, setPage] = useState<PagePiece[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void firstPageOf(book, lang, edges?.start ?? null).then((pieces) => live && setPage(pieces), () => live && setPage([]));
+    return () => {
+      live = false;
+    };
+  }, [book, lang, edges?.start]);
+  const config = levels.value;
+  const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
+  const opened = since ?? bookSittings.at(-1)?.start ?? null;
+  if (!page || page.length === 0 || opened === null) return null;
+  const today = (word: string) => displayLevel(config, vocabulary.level(lang, word));
+  const then = levelsThen(sittings.value, lang, opened, page.flatMap((p) => (p.word ? [p.word] : [])), today);
+  const thenOf = (word: string) => displayLevel(config, then.get(word) ?? today(word));
+  const changed = page.filter((p) => p.word && thenOf(p.word) !== today(p.word)).length;
+  if (changed < MIN_CHANGED_WORDS) return null;
+  const column = (heading: string, levelOf: (word: string) => Level) => (
+    <div class="hl-first-page-column">
+      <p class="hl-first-page-head">{heading}</p>
+      <p class="hl-first-page-text" lang={lang} dir="auto">
+        {page.map((piece, i) =>
+          piece.word ? (
+            <PanelWord key={i} word={piece.word} level={levelOf(piece.word)} lang={lang} opens>
+              {piece.text}
+            </PanelWord>
+          ) : (
+            piece.text
+          ),
+        )}
+      </p>
+    </div>
+  );
+  // The bar's key above says what the marks are, so no key here; each set of first lines stops at three lines (GE1).
+  return (
+    <div class="hl-book-end-card hl-first-page" role="group" aria-label="The first lines, when you began and today">
+      {column('When you began', thenOf)}
+      {column('Today', today)}
+    </div>
+  );
+}
+
+/** Open the story's first page, keeping the place left at the book's end, with the way back (story PG7). */
+function readFirstPageAgain(edge: StoryEdge | null): Promise<void> {
+  const place = !edge || edge === 'file' ? { sectionIndex: 0, scrollFraction: 0 } : { sectionIndex: edge.sectionIndex, scrollFraction: edge.share, textOffset: edge.textOffset };
+  // Loaded when used: back-to-place.ts watches the reader from its first import, which this module comes before.
+  return import('./back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(place), 'the first page'));
+}
+
+/**
+ * "How the words were marked" (story PG7): a small button under the dumbbell that opens, below it, the line on the
+ * words marked while reading and all at once, with Hide. The first page stays on screen.
+ */
+function HowMarked(props: { marked: number; bulk: number; phrases: number }): JSX.Element | null {
+  const [open, setOpen] = useState(false);
+  const line = whileReadingLine(props.marked, props.bulk, props.phrases);
+  if (!line) return null;
+  return open ? (
+    <div class="hl-end-card hl-how-marked">
+      <p class="hl-end-legend">{line}</p>
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => setOpen(false)}>
+        Hide
+      </button>
+    </div>
+  ) : (
+    <button type="button" class="hl-end-small-button hl-how-marked-open" tabIndex={-1} aria-expanded="false" onClick={() => setOpen(true)}>
+      How the words were marked
+    </button>
+  );
+}
+
+/**
+ * "8 words marked and 2 phrases saved while you read it, and 793 with Mark the rest known." Words marked all at once
+ * are not counted as marked while reading (Bjørn, Priya: "I didn't read 793 of them"), but said apart.
+ */
+function whileReadingLine(marked: number, bulk: number, phrases: number): string | null {
+  const byHand = Math.max(0, marked - bulk);
+  const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
+  const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark them Known”`;
+  if (!words && !saved && !all) return null;
+  const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
+  const line = [read, all].filter(Boolean).join(', and ');
+  return `${line.charAt(0).toUpperCase() + line.slice(1)}.`;
+}
+
+/**
+ * The book's words given a level since its first opening, split into those the reader marked one by one (on the page,
+ * in a panel or in Sort) and the rest, marked all at once. Counted over the same words, the book's own, so that the two
+ * add up (Lars, 5 Dec: "1,114 marked while you read it, and 400 with Mark the rest known" after 80 by hand and 1,219
+ * at once; a bulk note then kept only its first 400 words, and counted them by their dictionary form).
+ */
+function markedSince(book: Book, lang: string, words: ReadonlyMap<string, number>, marked: number): { marked: number; bulk: number } {
+  const config = levels.value;
+  const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
+  // Sittings kept before 10 Dec note a bulk mark's changes among their words too: the words in its bulk notes were not
+  // marked one by one.
+  const atOnce = new Set(bookSittings.flatMap((sitting) => (sitting.bulk ?? []).flatMap((mark) => mark.words)));
+  const byHand = new Set<string>(sortedIn(lang));
+  for (const sitting of bookSittings) for (const w of sitting.words) if (w.to !== undefined && !atOnce.has(w.word)) byHand.add(w.word);
+  let hand = 0;
+  for (const key of words.keys()) {
+    if (displayLevel(config, vocabulary.level(lang, key)) === UNKNOWN) continue;
+    if (byHand.has(key) || byHand.has(vocabulary.levelWord(lang, key))) hand++;
+  }
+  hand = Math.min(hand, marked);
+  return { marked, bulk: marked - hand };
+}
+
+/** The phrases saved from this book. */
+function phrasesFrom(book: Book, lang: string): number {
+  return phraseStore.list(lang).filter((p) => p.book === book.title).length;
+}
+
+/**
+ * The book's different saved words at one of the reader's own levels (between unknown and known, on the path), the
+ * ones the book uses most first: the words "N words from this book are Learning" counts and "Practise them" practises.
+ */
+function learningWords(words: ReadonlyMap<string, number>, lang: string): string[] {
+  const config = levels.value;
+  const off = offPath.value;
+  const saved = new Map<string, number>();
+  for (const [key, count] of words) {
+    const level = displayLevel(config, vocabulary.level(lang, key));
+    if (level === UNKNOWN || level === KNOWN || off.has(level)) continue;
+    const word = vocabulary.levelWord(lang, key);
+    saved.set(word, (saved.get(word) ?? 0) + count);
+  }
+  return [...saved].sort((a, b) => b[1] - a[1]).map(([word]) => word);
+}
+
+/** The whole book as pages to practise for: its words, and the phrases saved from it. */
+function wholeBook(book: Book, lang: string, sectionIndex: number, words: ReadonlyMap<string, number>): PagesAhead {
+  const phrases = new Map(phraseStore.list(lang).filter((p) => p.book === book.title).map((p) => [p.id, 1]));
+  return { book, language: lang, sectionIndex, label: book.title, kind: 'next', pages: null, scan: { words: new Map(words), phrases } };
+}

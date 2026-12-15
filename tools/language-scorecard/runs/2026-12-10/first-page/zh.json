@@ -1,0 +1,1925 @@
+{
+ "lang": "zh",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "我",
+   "key": "我",
+   "sentence": "我喜歡看書"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "喜歡",
+   "key": "喜歡",
+   "sentence": "我喜歡看書"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "看書",
+   "key": "看書",
+   "sentence": "我喜歡看書"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "第",
+   "key": "第",
+   "sentence": "第 1 級"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 4,
+   "printed": "級",
+   "key": "級",
+   "sentence": "第 1 級"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 9,
+   "printed": "可以",
+   "key": "可以",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 10,
+   "printed": "念",
+   "key": "念",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 11,
+   "printed": "給",
+   "key": "給",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 12,
+   "printed": "誰",
+   "key": "誰",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 13,
+   "printed": "聽",
+   "key": "聽",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 14,
+   "printed": "呢",
+   "key": "呢",
+   "sentence": "我可以念給誰聽呢？"
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 15,
+   "printed": "小妹妹",
+   "key": "小妹妹",
+   "sentence": "小妹妹正在熟睡。"
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 16,
+   "printed": "正在",
+   "key": "正在",
+   "sentence": "小妹妹正在熟睡。"
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 17,
+   "printed": "熟睡",
+   "key": "熟睡",
+   "sentence": "小妹妹正在熟睡。"
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 25,
+   "printed": "媽媽",
+   "key": "媽媽",
+   "sentence": "媽媽和奶奶正在忙。"
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 26,
+   "printed": "和",
+   "key": "和",
+   "sentence": "媽媽和奶奶正在忙。"
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 27,
+   "printed": "奶奶",
+   "key": "奶奶",
+   "sentence": "媽媽和奶奶正在忙。"
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 29,
+   "printed": "忙",
+   "key": "忙",
+   "sentence": "媽媽和奶奶正在忙。"
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 37,
+   "printed": "爸爸",
+   "key": "爸爸",
+   "sentence": "爸爸和爺爺正在忙。"
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 39,
+   "printed": "爺爺",
+   "key": "爺爺",
+   "sentence": "爸爸和爺爺正在忙。"
+  },
+  {
+   "n": 21,
+   "chapter": 0,
+   "index": 53,
+   "printed": "自己",
+   "key": "自己",
+   "sentence": "我可以念給誰聽呢？我可以念給自己聽！"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 0,
+   "printed": "數數",
+   "key": "數數",
+   "sentence": "數數動物"
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 1,
+   "printed": "動物",
+   "key": "動物",
+   "sentence": "數數動物"
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 4,
+   "printed": "一頭",
+   "key": "一頭",
+   "sentence": "一頭大象去喝水。"
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 5,
+   "printed": "大象",
+   "key": "大象",
+   "sentence": "一頭大象去喝水。"
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 6,
+   "printed": "去",
+   "key": "去",
+   "sentence": "一頭大象去喝水。"
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 7,
+   "printed": "喝",
+   "key": "喝",
+   "sentence": "一頭大象去喝水。"
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 8,
+   "printed": "水",
+   "key": "水",
+   "sentence": "一頭大象去喝水。"
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 9,
+   "printed": "兩",
+   "key": "兩",
+   "sentence": "兩隻長頸鹿去喝水。"
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 10,
+   "printed": "隻",
+   "key": "隻",
+   "sentence": "兩隻長頸鹿去喝水。"
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 11,
+   "printed": "長頸鹿",
+   "key": "長頸鹿",
+   "sentence": "兩隻長頸鹿去喝水。"
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 15,
+   "printed": "這裡",
+   "key": "這裡",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 16,
+   "printed": "有",
+   "key": "有",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 17,
+   "printed": "三",
+   "key": "三",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 18,
+   "printed": "頭",
+   "key": "頭",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 19,
+   "printed": "水牛",
+   "key": "水牛",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 21,
+   "printed": "四",
+   "key": "四",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 23,
+   "printed": "鳥",
+   "key": "鳥",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 24,
+   "printed": "全部",
+   "key": "全部",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 25,
+   "printed": "都",
+   "key": "都",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 26,
+   "printed": "要",
+   "key": "要",
+   "sentence": "這裡有三頭水牛和四隻鳥，全部都要去喝水。"
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 30,
+   "printed": "五",
+   "key": "五",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 32,
+   "printed": "高",
+   "key": "高",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 33,
+   "printed": "角",
+   "key": "角",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 34,
+   "printed": "羚",
+   "key": "羚",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 36,
+   "printed": "六",
+   "key": "六",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 38,
+   "printed": "疣豬",
+   "key": "疣豬",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 39,
+   "printed": "走",
+   "key": "走",
+   "sentence": "五隻高角羚和六隻疣豬走去喝水。"
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 43,
+   "printed": "七",
+   "key": "七",
+   "sentence": "七匹斑馬跑去喝水。"
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 44,
+   "printed": "匹",
+   "key": "匹",
+   "sentence": "七匹斑馬跑去喝水。"
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 45,
+   "printed": "斑馬",
+   "key": "斑馬",
+   "sentence": "七匹斑馬跑去喝水。"
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 46,
+   "printed": "跑",
+   "key": "跑",
+   "sentence": "七匹斑馬跑去喝水。"
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 51,
+   "printed": "中",
+   "key": "中",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 53,
+   "printed": "八",
+   "key": "八",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 55,
+   "printed": "青蛙",
+   "key": "青蛙",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 56,
+   "printed": "也",
+   "key": "也",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 58,
+   "printed": "九",
+   "key": "九",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 59,
+   "printed": "條",
+   "key": "條",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 60,
+   "printed": "魚",
+   "key": "魚",
+   "sentence": "水中有八隻青蛙，也有九條魚。"
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 62,
+   "printed": "獅子",
+   "key": "獅子",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 61,
+   "chapter": 1,
+   "index": 63,
+   "printed": "吼叫",
+   "key": "吼叫",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 62,
+   "chapter": 1,
+   "index": 64,
+   "printed": "著",
+   "key": "著",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 63,
+   "chapter": 1,
+   "index": 65,
+   "printed": "他",
+   "key": "他",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 64,
+   "chapter": 1,
+   "index": 67,
+   "printed": "想",
+   "key": "想",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 65,
+   "chapter": 1,
+   "index": 71,
+   "printed": "怕",
+   "key": "怕",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 66,
+   "chapter": 1,
+   "index": 73,
+   "printed": "了",
+   "key": "了",
+   "sentence": "一頭獅子吼叫著。 他也想喝水。 誰怕獅子了？"
+  },
+  {
+   "n": 67,
+   "chapter": 1,
+   "index": 78,
+   "printed": "一起",
+   "key": "一起",
+   "sentence": "一頭大象和獅子一起喝水。"
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 0,
+   "printed": "火",
+   "key": "火",
+   "sentence": "火"
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 3,
+   "printed": "你",
+   "key": "你",
+   "sentence": "你看，火！"
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 4,
+   "printed": "看",
+   "key": "看",
+   "sentence": "你看，火！"
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 6,
+   "printed": "火燒",
+   "key": "火燒",
+   "sentence": "火燒。"
+  },
+  {
+   "n": 72,
+   "chapter": 2,
+   "index": 8,
+   "printed": "煮",
+   "key": "煮",
+   "sentence": "火煮。"
+  },
+  {
+   "n": 73,
+   "chapter": 2,
+   "index": 11,
+   "printed": "用來",
+   "key": "用來",
+   "sentence": "火可以用來取暖。"
+  },
+  {
+   "n": 74,
+   "chapter": 2,
+   "index": 12,
+   "printed": "取暖",
+   "key": "取暖",
+   "sentence": "火可以用來取暖。"
+  },
+  {
+   "n": 75,
+   "chapter": 2,
+   "index": 15,
+   "printed": "帶來",
+   "key": "帶來",
+   "sentence": "火可以帶來光亮。"
+  },
+  {
+   "n": 76,
+   "chapter": 2,
+   "index": 16,
+   "printed": "光亮",
+   "key": "光亮",
+   "sentence": "火可以帶來光亮。"
+  },
+  {
+   "n": 77,
+   "chapter": 2,
+   "index": 21,
+   "printed": "很",
+   "key": "很",
+   "sentence": "火很神奇。"
+  },
+  {
+   "n": 78,
+   "chapter": 2,
+   "index": 22,
+   "printed": "神奇",
+   "key": "神奇",
+   "sentence": "火很神奇。"
+  },
+  {
+   "n": 79,
+   "chapter": 2,
+   "index": 26,
+   "printed": "力量",
+   "key": "力量",
+   "sentence": "也很有力量。"
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 1,
+   "printed": "餓",
+   "key": "餓",
+   "sentence": "很餓的鱷魚"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 2,
+   "printed": "的",
+   "key": "的",
+   "sentence": "很餓的鱷魚"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 3,
+   "printed": "鱷魚",
+   "key": "鱷魚",
+   "sentence": "很餓的鱷魚"
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 6,
+   "printed": "從前",
+   "key": "從前",
+   "sentence": "從前有一條肚子很餓的鱷魚。"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 8,
+   "printed": "一",
+   "key": "一",
+   "sentence": "從前有一條肚子很餓的鱷魚。"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 10,
+   "printed": "肚子",
+   "key": "肚子",
+   "sentence": "從前有一條肚子很餓的鱷魚。"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 16,
+   "printed": "慢慢",
+   "key": "慢慢",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 17,
+   "printed": "地",
+   "key": "地",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 18,
+   "printed": "悄悄",
+   "key": "悄悄",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 21,
+   "printed": "找",
+   "key": "找",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 22,
+   "printed": "東西",
+   "key": "東西",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 23,
+   "printed": "吃",
+   "key": "吃",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 24,
+   "printed": "然後",
+   "key": "然後",
+   "sentence": "他慢慢地、悄悄地去找東西吃。 然後……"
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 25,
+   "printed": "撲通",
+   "key": "撲通",
+   "sentence": "撲通！鱷魚來了！"
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 27,
+   "printed": "來",
+   "key": "來",
+   "sentence": "撲通！鱷魚來了！"
+  },
+  {
+   "n": 95,
+   "chapter": 3,
+   "index": 32,
+   "printed": "就",
+   "key": "就",
+   "sentence": "然後他肚子就不再餓了，很高興。"
+  },
+  {
+   "n": 96,
+   "chapter": 3,
+   "index": 33,
+   "printed": "不再",
+   "key": "不再",
+   "sentence": "然後他肚子就不再餓了，很高興。"
+  },
+  {
+   "n": 97,
+   "chapter": 3,
+   "index": 37,
+   "printed": "高興",
+   "key": "高興",
+   "sentence": "然後他肚子就不再餓了，很高興。"
+  },
+  {
+   "n": 98,
+   "chapter": 3,
+   "index": 38,
+   "printed": "直到",
+   "key": "直到",
+   "sentence": "直到肚子又餓起來了！"
+  },
+  {
+   "n": 99,
+   "chapter": 3,
+   "index": 40,
+   "printed": "又",
+   "key": "又",
+   "sentence": "直到肚子又餓起來了！"
+  },
+  {
+   "n": 100,
+   "chapter": 3,
+   "index": 42,
+   "printed": "起來",
+   "key": "起來",
+   "sentence": "直到肚子又餓起來了！"
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 1,
+   "printed": "在",
+   "key": "在",
+   "sentence": "你在做什麼？"
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 2,
+   "printed": "做",
+   "key": "做",
+   "sentence": "你在做什麼？"
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 3,
+   "printed": "什麼",
+   "key": "什麼",
+   "sentence": "你在做什麼？"
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 8,
+   "printed": "唱歌",
+   "key": "唱歌",
+   "sentence": "我在唱歌。"
+  },
+  {
+   "n": 105,
+   "chapter": 4,
+   "index": 9,
+   "printed": "她",
+   "key": "她",
+   "sentence": "她在揮手。"
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 11,
+   "printed": "揮手",
+   "key": "揮手",
+   "sentence": "她在揮手。"
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 14,
+   "printed": "拍手",
+   "key": "拍手",
+   "sentence": "我在拍手。"
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 17,
+   "printed": "伸手",
+   "key": "伸手",
+   "sentence": "她在伸手。"
+  },
+  {
+   "n": 109,
+   "chapter": 4,
+   "index": 20,
+   "printed": "叫喊",
+   "key": "叫喊",
+   "sentence": "他在叫喊。"
+  },
+  {
+   "n": 110,
+   "chapter": 4,
+   "index": 23,
+   "printed": "回答",
+   "key": "回答",
+   "sentence": "我在回答。"
+  },
+  {
+   "n": 111,
+   "chapter": 4,
+   "index": 26,
+   "printed": "聆聽",
+   "key": "聆聽",
+   "sentence": "她在聆聽。"
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 0,
+   "printed": "為什麼",
+   "key": "為什麼",
+   "sentence": "為什麼河馬沒有毛髮"
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 1,
+   "printed": "河馬",
+   "key": "河馬",
+   "sentence": "為什麼河馬沒有毛髮"
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 2,
+   "printed": "沒有",
+   "key": "沒有",
+   "sentence": "為什麼河馬沒有毛髮"
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 3,
+   "printed": "毛髮",
+   "key": "毛髮",
+   "sentence": "為什麼河馬沒有毛髮"
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 8,
+   "printed": "天",
+   "key": "天",
+   "sentence": "有一天，兔子在河邊散步。"
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 9,
+   "printed": "兔子",
+   "key": "兔子",
+   "sentence": "有一天，兔子在河邊散步。"
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 11,
+   "printed": "河邊",
+   "key": "河邊",
+   "sentence": "有一天，兔子在河邊散步。"
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 12,
+   "printed": "散步",
+   "key": "散步",
+   "sentence": "有一天，兔子在河邊散步。"
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 16,
+   "printed": "那兒",
+   "key": "那兒",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 17,
+   "printed": "一邊",
+   "key": "一邊",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 18,
+   "printed": "閒逛",
+   "key": "閑逛",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 21,
+   "printed": "些",
+   "key": "些",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 22,
+   "printed": "美味",
+   "key": "美味",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 24,
+   "printed": "野草",
+   "key": "野草",
+   "sentence": "河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。"
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 29,
+   "printed": "看見",
+   "key": "看見",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 32,
+   "printed": "不",
+   "key": "不",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 33,
+   "printed": "小心",
+   "key": "小心",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 34,
+   "printed": "踩",
+   "key": "踩",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 35,
+   "printed": "到",
+   "key": "到",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 39,
+   "printed": "腳",
+   "key": "腳",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 41,
+   "printed": "尖叫",
+   "key": "尖叫",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 43,
+   "printed": "一聲",
+   "key": "一聲",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 44,
+   "printed": "朝著",
+   "key": "朝著",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 46,
+   "printed": "大喊",
+   "key": "大喊",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 47,
+   "printed": "該死",
+   "key": "該死",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 50,
+   "printed": "沒",
+   "key": "沒",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 60,
+   "printed": "嗎",
+   "key": "嗎",
+   "sentence": "河馬沒有看見兔子，她不小心踩到了兔子的腳。兔子尖叫了一聲，朝著河馬大喊：“該死的河馬！沒看到你踩到我的腳了嗎？”"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 62,
+   "printed": "趕緊",
+   "key": "趕緊",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 65,
+   "printed": "道歉",
+   "key": "道歉",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 66,
+   "printed": "真",
+   "key": "真",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 67,
+   "printed": "不好意思",
+   "key": "不好意思",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 70,
+   "printed": "朋友",
+   "key": "朋友",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 75,
+   "printed": "請",
+   "key": "請",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 76,
+   "printed": "原諒",
+   "key": "原諒",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 79,
+   "printed": "哪裡",
+   "key": "哪裡",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 80,
+   "printed": "會",
+   "key": "會",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 84,
+   "printed": "解釋",
+   "key": "解釋",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 86,
+   "printed": "氣",
+   "key": "氣",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 87,
+   "printed": "極了",
+   "key": "極了",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 90,
+   "printed": "大",
+   "key": "大",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 91,
+   "printed": "吼",
+   "key": "吼",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 93,
+   "printed": "肯定",
+   "key": "肯定",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 94,
+   "printed": "是",
+   "key": "是",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 95,
+   "printed": "故意",
+   "key": "故意",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 97,
+   "printed": "總",
+   "key": "總",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 103,
+   "printed": "受到",
+   "key": "受到",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 104,
+   "printed": "懲罰",
+   "key": "懲罰",
+   "sentence": "河馬趕緊給兔子道歉：“真不好意思，我的朋友！我沒看見你！請原諒我！”兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼：“你肯定是故意的！總有一天你會受到懲罰！”"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 106,
+   "printed": "找到",
+   "key": "找到",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 110,
+   "printed": "對",
+   "key": "對",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 112,
+   "printed": "說",
+   "key": "說",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 113,
+   "printed": "趁",
+   "key": "趁",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 115,
+   "printed": "從",
+   "key": "從",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 116,
+   "printed": "水裡",
+   "key": "水里",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 117,
+   "printed": "出來",
+   "key": "出來",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 119,
+   "printed": "草",
+   "key": "草",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 121,
+   "printed": "時候",
+   "key": "時候",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 122,
+   "printed": "朝",
+   "key": "朝",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 124,
+   "printed": "放",
+   "key": "放",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 126,
+   "printed": "把",
+   "key": "把",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 129,
+   "printed": "竟敢",
+   "key": "竟敢",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 138,
+   "printed": "問題",
+   "key": "問題",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 143,
+   "printed": "這",
+   "key": "這",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 145,
+   "printed": "按",
+   "key": "按",
+   "sentence": "兔子找到了火，他對火說：“趁河馬從水裡出來吃草的時候，朝她放一把火。她竟敢踩我的腳。”火回答說：“沒問題，我的朋友！我這就按你說的做。”"
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 150,
+   "printed": "過",
+   "key": "過",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 152,
+   "printed": "一會兒",
+   "key": "一會兒",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 155,
+   "printed": "離",
+   "key": "離",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 156,
+   "printed": "河岸",
+   "key": "河岸",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 158,
+   "printed": "遠",
+   "key": "遠",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 160,
+   "printed": "地方",
+   "key": "地方",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 163,
+   "printed": "呼",
+   "key": "呼",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 167,
+   "printed": "突然",
+   "key": "突然",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 168,
+   "printed": "燒",
+   "key": "燒",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 176,
+   "printed": "身上",
+   "key": "身上",
+   "sentence": "過了一會兒，河馬正在離河岸很遠的地方吃草。呼的一聲，火突然燒起來了，燒到了河馬的身上。"
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 182,
+   "printed": "向",
+   "key": "向",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 184,
+   "printed": "但是",
+   "key": "但是",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 188,
+   "printed": "已經",
+   "key": "已經",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 190,
+   "printed": "燒燬",
+   "key": "燒燬",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 193,
+   "printed": "傷心",
+   "key": "傷心",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 198,
+   "printed": "毛",
+   "key": "毛",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 200,
+   "printed": "被",
+   "key": "被",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 202,
+   "printed": "掉",
+   "key": "掉",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 210,
+   "printed": "它們",
+   "key": "它們",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 194,
+   "chapter": 5,
+   "index": 211,
+   "printed": "全都",
+   "key": "全都",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 195,
+   "chapter": 5,
+   "index": 212,
+   "printed": "不見",
+   "key": "不見",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 196,
+   "chapter": 5,
+   "index": 215,
+   "printed": "美麗",
+   "key": "美麗",
+   "sentence": "河馬尖叫著，趕緊跑向河邊，但是她的毛髮已經全部燒燬了。河馬傷心地說：“我的毛都被火燒掉了！你燒了我的毛！它們全都不見了！我美麗的毛！”"
+  },
+  {
+   "n": 197,
+   "chapter": 5,
+   "index": 219,
+   "printed": "終於",
+   "key": "終於",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 198,
+   "chapter": 5,
+   "index": 220,
+   "printed": "報",
+   "key": "報",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 199,
+   "chapter": 5,
+   "index": 222,
+   "printed": "仇",
+   "key": "仇",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 200,
+   "chapter": 5,
+   "index": 225,
+   "printed": "壞",
+   "key": "壞",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 201,
+   "chapter": 5,
+   "index": 227,
+   "printed": "直到現在",
+   "key": "直到現在",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 202,
+   "chapter": 5,
+   "index": 231,
+   "printed": "敢",
+   "key": "敢",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 203,
+   "chapter": 5,
+   "index": 234,
+   "printed": "太",
+   "key": "太",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 204,
+   "chapter": 5,
+   "index": 236,
+   "printed": "因為",
+   "key": "因為",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 205,
+   "chapter": 5,
+   "index": 238,
+   "printed": "害怕",
+   "key": "害怕",
+   "sentence": "兔子終於報了仇，他高興壞了；直到現在，河馬也不敢離河岸太遠，因為她害怕又要被火燒。"
+  },
+  {
+   "n": 206,
+   "chapter": 6,
+   "index": 0,
+   "printed": "蠟",
+   "key": "蠟",
+   "sentence": "蠟做的孩子"
+  },
+  {
+   "n": 207,
+   "chapter": 6,
+   "index": 3,
+   "printed": "孩子",
+   "key": "孩子",
+   "sentence": "蠟做的孩子"
+  },
+  {
+   "n": 208,
+   "chapter": 6,
+   "index": 7,
+   "printed": "久",
+   "key": "久",
+   "sentence": "很久很久以前，有一家人快樂地生活在一起。"
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 10,
+   "printed": "以前",
+   "key": "以前",
+   "sentence": "很久很久以前，有一家人快樂地生活在一起。"
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 12,
+   "printed": "一家人",
+   "key": "一家人",
+   "sentence": "很久很久以前，有一家人快樂地生活在一起。"
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 13,
+   "printed": "快樂",
+   "key": "快樂",
+   "sentence": "很久很久以前，有一家人快樂地生活在一起。"
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 15,
+   "printed": "生活",
+   "key": "生活",
+   "sentence": "很久很久以前，有一家人快樂地生活在一起。"
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 18,
+   "printed": "孩子們",
+   "key": "孩子們",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 19,
+   "printed": "從來不",
+   "key": "從來不",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 20,
+   "printed": "打架",
+   "key": "打架",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 21,
+   "printed": "還",
+   "key": "還",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 22,
+   "printed": "幫助",
+   "key": "幫助",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 26,
+   "printed": "家務",
+   "key": "家務",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 27,
+   "printed": "幹",
+   "key": "幹",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 28,
+   "printed": "農活",
+   "key": "農活",
+   "sentence": "孩子們從來不打架，還幫助爸爸媽媽做家務，幹農活。"
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 30,
+   "printed": "他們",
+   "key": "他們",
+   "sentence": "但是他們不能靠近火焰。"
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 31,
+   "printed": "不能",
+   "key": "不能",
+   "sentence": "但是他們不能靠近火焰。"
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 32,
+   "printed": "靠近",
+   "key": "靠近",
+   "sentence": "但是他們不能靠近火焰。"
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 33,
+   "printed": "火焰",
+   "key": "火焰",
+   "sentence": "但是他們不能靠近火焰。"
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 35,
+   "printed": "辦法",
+   "key": "辦法",
+   "sentence": "沒辦法，他們只能在晚上工作，因為他們都是用蠟做的！"
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 37,
+   "printed": "只能",
+   "key": "只能",
+   "sentence": "沒辦法，他們只能在晚上工作，因為他們都是用蠟做的！"
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 39,
+   "printed": "晚上",
+   "key": "晚上",
+   "sentence": "沒辦法，他們只能在晚上工作，因為他們都是用蠟做的！"
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 40,
+   "printed": "工作",
+   "key": "工作",
+   "sentence": "沒辦法，他們只能在晚上工作，因為他們都是用蠟做的！"
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 45,
+   "printed": "用",
+   "key": "用",
+   "sentence": "沒辦法，他們只能在晚上工作，因為他們都是用蠟做的！"
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 50,
+   "printed": "其中",
+   "key": "其中",
+   "sentence": "但是其中一個男孩非常想出門，他想走到太陽底下看看。"
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": [
+  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E7%B5%A6",
+  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E8%81%BD",
+  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E5%91%A2",
+  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E4%9B%8F"
+ ]
+}

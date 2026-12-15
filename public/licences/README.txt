@@ -1,0 +1,55 @@
+Licences of what HiLight is built from
+
+HiLight's own code is under the GNU Affero General Public License, version 3 only (the file LICENSE in its
+repository, https://github.com/enanae/hilight). Versions published before 14 December 2026 were released under the MIT licence.
+Everything listed here was made by others and keeps its own licence. Each entry names what HiLight uses it for,
+where it is in the site, its licence, and where the licence's text and notices are.
+
+Code libraries in the app
+  preact, @preact/signals, dompurify, fflate, idb, and the language packs' code kiwi-nlp, lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
+  their licences and copyright notices are in packages.md (written when the app is built).
+  pdfjs-dist (Mozilla's pdf.js, Apache License 2.0, https://github.com/mozilla/pdf.js): reads the text of a PDF the
+  reader opens, on the device; with its worker file, in assets/. Licence text: Apache-2.0.txt.
+  Adobe's character maps for Chinese, Japanese and Korean PDFs (BSD 3-Clause), shipped with pdfjs-dist, in assets/
+  (the .bcmap files). Licence: adobe-cmaps.txt.
+  foliate-js (John Factotum, MIT, https://github.com/johnfactotum/foliate-js): its MOBI reader opens Kindle books
+  without a lock, on the device. Licence and notice in packages.md.
+  sudachi-wasm333 (the Japanese language pack's code, Apache License 2.0, https://github.com/WorksApplications/sudachi.rs):
+  in public/sudachi/, licence text in Apache-2.0.txt.
+
+Language packs
+  Korean: Kiwi and its model (Minchul Lee and the Kiwi contributors, Apache License 2.0), in kiwi/.
+    Licence text: Apache-2.0.txt. Kiwi's NOTICE: kiwi.txt.
+  Japanese: SudachiDict core (Works Applications, Apache License 2.0; includes parts of UniDic, BSD licence), in sudachi/.
+    Licence text: Apache-2.0.txt. SudachiDict's legal notice with the UniDic licence: sudachidict.txt.
+  Japanese, simpler: IPADIC (Nara Institute of Science and Technology), inside lindera-wasm-ipadic-web.
+    Its licence and copyright notice: ipadic.txt. lindera's own licence (MIT): lindera.txt.
+  Chinese: CC-CEDICT (MDBG, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/), inside
+    lindera-wasm-cc-cedict-web, and in words/zh-entries.txt.gz (see words/NOTICE.txt).
+
+Word lists, word forms and word families
+  forms/: Wiktionary (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0) and the Universal Dependencies treebanks (CC BY 4.0 and
+    CC BY-SA 4.0). Details and changes: forms/NOTICE.txt, which also covers the lists built into the app's code.
+  families/: Wiktionary (CC BY-SA 4.0) and Bokmålsordboka (CC BY 4.0). Details: families/NOTICE.txt.
+  words/: PyThaiNLP (CC0 1.0), jieba (MIT, full text in jieba.txt) and CC-CEDICT (CC BY-SA 4.0). Details: words/NOTICE.txt.
+
+Translation
+  translation-engine/: the Bergamot translation engine by Mozilla (Mozilla Public License 2.0).
+    Licence text and sources: translation-engine/LICENSE and translation-engine/NOTICE.
+  The translation models, downloaded from https://enanae.github.io/hilight-translation-models/: Firefox Translations
+    models by Mozilla (Mozilla Public License 2.0), with the licence text in that repository's LICENSE file
+    (https://github.com/enanae/hilight-translation-models).
+
+Fonts
+  Literata, Eczar, Noto Sans Thai Looped, Noto Serif KR, SC and TC, Scheherazade New and Zen Old Mincho
+  (SIL Open Font License 1.1): copyright lines and the licence text in fonts.txt. They come from the packages
+  @fontsource-variable/literata, @fontsource/eczar, @fontsource/noto-sans-thai-looped, @fontsource/noto-serif-kr,
+  @fontsource/noto-serif-sc, @fontsource/noto-serif-tc, @fontsource/scheherazade-new and @fontsource/zen-old-mincho.
+
+Starter books
+  starters/: Project Gutenberg books (public domain in the United States, Project Gutenberg's licence inside each
+  book), stories from Global Storybooks and African Storybook (CC BY 3.0 and CC BY 4.0) and tales from Korean
+  Wikisource (CC BY-SA 4.0). Each book credits its sources on its last page. Details: starters/SOURCES.md.
+
+Sounds
+  Recordings from Freesound in the public domain (CC0 1.0), credited by name in Help, Sources and licences.

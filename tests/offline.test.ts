@@ -1,0 +1,167 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { APP_CACHE_PREFIX, cacheName, fillWorker, laterFiles, precacheFiles } from '../offline-plugin';
+import source from '../src/service-worker.js?raw';
+
+const BUNDLE = [
+  'index.html',
+  'assets/index-CFQ0Zgb8.js',
+  'assets/index-CFQ0Zgb8.js.map',
+  'assets/index-65WrYAUN.css',
+  'assets/chinese-DsrTfHeL.js',
+  'assets/hanzi-table-DW2FjtyC.js',
+  'assets/lindera_wasm-DU1C-sTF.js',
+  'assets/lindera_wasm_bg-DuaLSbjx.wasm',
+  'assets/lindera_wasm_bg-AinV4Vn5.wasm',
+  'assets/literata-latin-opsz-normal-B1x2y3z4.woff2',
+  'sw.js',
+];
+
+describe('precacheFiles', () => {
+  it('leaves out the tables of word forms, which the page fetches and keeps itself', () => {
+    // public/forms/ is a folder: the plugin reads public/ one level deep, so it sees "forms" only.
+    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/index.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
+    expect(files.filter((file) => file.startsWith('forms'))).toEqual([]);
+  });
+
+  it('keeps the page, scripts, styles, book font, manifest and icons, sorted', () => {
+    expect(precacheFiles(BUNDLE, ['icon.svg', 'icon-192.png', 'manifest.webmanifest', 'test-multilingual.epub'])).toEqual([
+      'assets/chinese-DsrTfHeL.js',
+      'assets/hanzi-table-DW2FjtyC.js',
+      'assets/index-65WrYAUN.css',
+      'assets/index-CFQ0Zgb8.js',
+      'assets/lindera_wasm-DU1C-sTF.js',
+      'assets/literata-latin-opsz-normal-B1x2y3z4.woff2',
+      'icon-192.png',
+      'icon.svg',
+      'index.html',
+      'manifest.webmanifest',
+    ]);
+  });
+
+  it('leaves out the analyser WASM files, source maps, the worker itself and other public files', () => {
+    const files = precacheFiles(BUNDLE, ['test-multilingual.epub']);
+    expect(files.some((name) => name.endsWith('.wasm') || name.endsWith('.map'))).toBe(false);
+    expect(files).not.toContain('sw.js');
+    expect(files).not.toContain('test-multilingual.epub');
+  });
+});
+
+describe('cacheName', () => {
+  const files: [string, string][] = [
+    ['index.html', '<html>'],
+    ['assets/index-a.js', 'code'],
+  ];
+
+  it('is the same for the same files and worker', async () => {
+    expect(await cacheName(files, 'worker')).toBe(await cacheName([...files], 'worker'));
+  });
+
+  it('changes when a file, a file name or the worker changes', async () => {
+    const base = await cacheName(files, 'worker');
+    expect(await cacheName([files[0]!, ['assets/index-a.js', 'code2']], 'worker')).not.toBe(base);
+    expect(await cacheName([files[0]!, ['assets/index-b.js', 'code']], 'worker')).not.toBe(base);
+    expect(await cacheName(files, 'worker2')).not.toBe(base);
+  });
+
+  it('starts with the prefix the worker clears, which never matches the analyser cache', async () => {
+    expect(await cacheName(files, 'worker')).toMatch(new RegExp(`^${APP_CACHE_PREFIX}[0-9a-f]{12}$`));
+    expect('hilight-word-data'.startsWith(APP_CACHE_PREFIX)).toBe(false);
+  });
+});
+
+describe('fillWorker', () => {
+  it('fills in the cache name, prefix and file list of the real worker source', () => {
+    const filled = fillWorker(source, 'hilight-app-abc', ['index.html', 'assets/a.js']);
+    expect(filled).toContain(`const CACHE = "hilight-app-abc";`);
+    expect(filled).toContain(`const PREFIX = "${APP_CACHE_PREFIX}";`);
+    expect(filled).toContain(`const FILES = ["index.html","assets/a.js"];`);
+  });
+
+  it('refuses a source whose placeholders are missing', () => {
+    expect(() => fillWorker('const FILES = [];', 'hilight-app-abc', [])).toThrow(/placeholder/);
+  });
+});
+
+describe('files only some readers need', () => {
+  it("are the other languages' analysers and word lists, the translation engine and other scripts' fonts", () => {
+    expect(
+      laterFiles([
+        'index.html',
+        'assets/index-a1b2c3d4.js',
+        'assets/hanzi-table-CYrkn6NR.js',
+        'assets/kiwi.worker-Ce4iJ14q.js',
+        'assets/bergamot-BPdj7Ae3.js',
+        'assets/literata-latin-opsz-normal-BHZsWIlc.woff2',
+        'assets/literata-greek-opsz-normal-DFglUmAd.woff2',
+      ]),
+    ).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/kiwi.worker-Ce4iJ14q.js', 'assets/bergamot-BPdj7Ae3.js', 'assets/literata-greek-opsz-normal-DFglUmAd.woff2']);
+  });
+
+  it('are stored at install after all when a file stored at install imports them, directly or through another', () => {
+    const files = ['assets/index-a1b2c3d4.js', 'assets/translator-x1y2z3w4.js', 'assets/simplified-CmDM28DT.js', 'assets/chinese-CiQLqU4Y.js', 'assets/hanzi-table-CYrkn6NR.js'];
+    const imports = new Map([
+      ['assets/index-a1b2c3d4.js', ['assets/translator-x1y2z3w4.js']],
+      ['assets/translator-x1y2z3w4.js', ['assets/simplified-CmDM28DT.js']],
+      ['assets/chinese-CiQLqU4Y.js', ['assets/hanzi-table-CYrkn6NR.js']],
+    ]);
+    expect(laterFiles(files, imports)).toEqual(['assets/chinese-CiQLqU4Y.js', 'assets/hanzi-table-CYrkn6NR.js']);
+  });
+
+  it('leave out the link-preview picture', () => {
+    expect(precacheFiles(['index.html'], ['preview.png', 'icon.svg'])).toEqual(['icon.svg', 'index.html']);
+  });
+
+  /** The filled worker run against a stand-in for the browser: its caches, fetch and events. */
+  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}) {
+    const scope = 'https://x.test/hilight/';
+    const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
+    const fetched: string[] = [];
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const open = async (name: string) => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name)!;
+      return {
+        put: async (url: string, response: { body: string }) => void store.set(url, response.body),
+        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url) } : undefined),
+        keys: async () => [...store.keys()].map((url) => ({ url })),
+      };
+    };
+    const env = {
+      self: { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } },
+      caches: { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) },
+      fetch: async (url: string | { url: string }) => {
+        const href = typeof url === 'string' ? url : url.url;
+        fetched.push(href.slice(scope.length));
+        return { ok: true, redirected: false, body: 'new', clone() { return this; } };
+      },
+    };
+    const code = fillWorker(source, 'hilight-app-new', files);
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(env.self, env.caches, env.fetch, URL, class {});
+    const waits: Promise<unknown>[] = [];
+    listeners.install!({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+    const installed = [...fetched];
+    const request = async (path: string) => {
+      let answer: Promise<unknown> | undefined;
+      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, respondWith: (p: Promise<unknown>) => (answer = p) });
+      await answer;
+      await new Promise((ok) => setTimeout(ok, 0));
+    };
+    return { installed, request, stored: () => [...(stores.get('hilight-app-new')?.keys() ?? [])].map((u) => u.slice(scope.length)).sort() };
+  }
+
+  const FILES = ['index.html', 'assets/index-a1b2c3d4.js', 'assets/hanzi-table-CYrkn6NR.js', 'assets/korean-B1_2KUDA.js'];
+
+  it('are not stored at install, but stored once the page asks for one', async () => {
+    const worker = await runWorker(FILES);
+    expect(worker.installed.sort()).toEqual(['assets/index-a1b2c3d4.js', 'index.html']);
+    await worker.request('assets/hanzi-table-CYrkn6NR.js');
+    expect(worker.stored()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
+  });
+
+  it('are stored at install when the last version had stored them, so a reader who used one keeps it offline', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/hanzi-table-OLDhash1.js'] });
+    expect(worker.installed.sort()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
+  });
+});

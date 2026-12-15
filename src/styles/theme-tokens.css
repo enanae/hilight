@@ -1,0 +1,541 @@
+/* The design tokens shared by the app and the book's shadow root (custom
+   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface,
+   --surface-raised and --control; inside a selected option (--selected) all
+   text takes --text. --border-control and --focus-ring keep 3:1 against --bg
+   and --surface. tests/tokens.test.ts checks every pair. No colour
+   but `transparent` is written anywhere else under src/, except the copies in
+   src/app/theme.ts that a test compares with this file.
+   Every token is set on :root only: a token made of other tokens resolves
+   where it is declared. The scheme is chosen by data-theme on <html> (see
+   src/app/theme.ts and the script in index.html); without one the page is dark. */
+:root {
+  /* === Made of the scheme's own values === */
+  /* Blue is the keyboard focus ring and nothing else (open points P5, Ane 7 Dec): links are ink, and a link on a
+     line of its own wears the soft button look (.link-button). Progress, pins, tints and icons are ink or grey. */
+  --link: var(--text);
+  --focus-ring: var(--accent);
+  /* The keyboard's ring and the chosen line never look alike (R23 daniel-2): the ring is 3 px of blue standing 2 px
+     off the control, with the page between them; a chosen option is a 2 px ink line on its own edge, with a tick. In
+     dark, where blue and ink are both light, the gap and the weight still tell them apart. Where the ring cannot stand
+     outside (a row as wide as its list, the bar at the screen's foot), it stands as far inside the edge instead
+     (--focus-inset), still clear of it. */
+  --focus-width: 3px;
+  --focus-gap: 2px;
+  --focus-inset: calc(-1 * (var(--focus-width) + var(--focus-gap)));
+  /* The main button (round B, locked by Ane 6 Dec): ink by day, muted paper at night (open points P7, 7 Dec), each
+     scheme's --primary-fill and --on-primary below. */
+  /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a
+     tick (joined-row.css). Every pick-one row, the level band, menus of options and toggle buttons wear it. */
+  /* Since the iPhone-native round (Ane, 6 Dec, "Ink 3"): the chosen cell of a pick-one row is filled with ink (the
+     text colour) with its label in the page's colour, inside a soft track (iphone-controls.css). No outline, no tick. */
+  --chosen-fill: var(--text);
+  --on-chosen: var(--bg);
+  --chosen-outline: none;
+  /* The chosen cell of every pick-one row (word panel focus group, 9 Dec; joined-row.css): no fill, a 2 px outline in
+     ink drawn inside the cell, and a tick. Not a raised white cell (Ane, 6 Dec: "too iPhone gimmicky"). --chosen-fill
+     (ink) is left to chosen menu options and pressed toggle buttons, which have no track. */
+  --chosen-cell: transparent;
+  --chosen-cell-shadow: inset 0 0 0 2px var(--text);
+  /* Corners (IN9): a track of a pick-one row; its thumb sits --track-inset inside it with the track's corner less
+     the inset, so the two curves run side by side. */
+  --radius-track: 10px;
+  --track-inset: 2px;
+  --primary-fill-hover: color-mix(in srgb, var(--primary-fill) 84%, var(--bg));
+
+  /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
+  --shadow-toast: var(--shadow);
+  --shadow-popup: var(--shadow);
+  --shadow-menu: var(--shadow);
+  --shadow-dialog: var(--shadow);
+
+  /* === Type === */
+  /* The device's own interface face: no download, and the same offline. */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+  /* Literata comes with the app, with its optical-size axis (opsz 7 to 72, main.tsx);
+     font-optical-sizing: auto, the default, picks the cut for the font size. */
+  /* --font-book is the book's face for the text it draws, in whatever script: Literata, then the face that comes
+     with the app for each other script, so a Korean chapter name or a Japanese title in a line of the book's look is
+     drawn in the book's face, not in a face of the device's (font check, 10 Dec). A script's face is fetched only for a
+     book in that script (book-fonts.ts), and only the slices for the letters shown. Text that says its language
+     (lang) takes its own script's list instead (book-lang-faces.css), so Chinese and Japanese characters are not
+     drawn in each other's face. */
+  --font-book-any: 'Literata Variable', 'Zen Old Mincho', 'Noto Serif SC', 'Noto Serif TC', 'Noto Serif KR', 'Scheherazade New', 'Eczar', 'Noto Sans Thai Looped', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  --font-book: var(--font-book-any);
+  /* The book's face per script (font study, 9 Dec): each comes with the app and is fetched only for a book in that
+     script (book-fonts.ts), slice by slice for Chinese, Japanese and Korean. Latin letters inside these books stay in
+     Literata, which pairs with them; the device's own faces follow for any character a face lacks. */
+  --font-book-ja: 'Zen Old Mincho', 'Literata Variable', 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --font-book-zh: 'Noto Serif SC', 'Literata Variable', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --font-book-zh-hant: 'Noto Serif TC', 'Noto Serif SC', 'Literata Variable', 'Songti TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  --font-book-ko: 'Noto Serif KR', 'Literata Variable', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  --font-book-ar: 'Scheherazade New', 'Literata Variable', 'Noto Naskh Arabic', 'Times New Roman', 'Geeza Pro', serif;
+  --font-book-hi: 'Literata Variable', 'Eczar', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif;
+  --font-book-th: 'Literata Variable', 'Noto Sans Thai Looped', 'Sarabun', Thonburi, 'Leelawadee UI', serif;
+  /* Arabic is set larger than other scripts at the same size: Scheherazade New is drawn small for its body. */
+  --book-scale-ar: 1.2;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  /* The interface's five text sizes (CS15, rule C1): 12, 14, 16, 18 and 24 px. Beside them only the book's own size
+     (the reader's choice) and the 32 px headword (a word's entry, the practice card). No other size is written. */
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-headword: 2rem;
+
+  /* === Space (padding, margin, gap) === */
+  --space-1: 2px;
+  --space-2: 0.25rem;
+  --space-3: 0.375rem;
+  --space-4: 0.5rem;
+  --space-5: 0.75rem;
+  --space-6: 1rem;
+  --space-7: 1.25rem;
+  --space-8: 1.5rem;
+
+  /* === Shape, layers, motion, targets === */
+  /* Corners (CS15, rule C3): 8 for controls, 12 for surfaces and tiles, round for pills, bars, dots and play.
+     --radius-sm is for marks and key chips only, which stay as they are. */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --z-panel: 100;
+  --z-menu: 200;
+  --z-modal: 1000;
+  --z-toast: 2000;
+  --z-popup: 10000;
+  /* Motion (style guide 2.13, motion.css). Four lengths of time and two curves, for the whole app:
+     --dur-fast   a change in place: a colour, a hover, an arrow turning, a message fading in;
+     --dur-panel  a place or a sheet coming in, and the book moving aside to make room for it;
+     --dur-leave  anything going away: a little quicker than it came, so the reader is not kept waiting;
+     --dur-turn   a page turning: the book's chapters and vertical pages, Settings' pages.
+     --ease-arrive starts quick and settles softly (coming in, and anything coming to rest);
+     --ease-leave  starts softly and speeds away (going off the screen). */
+  --dur-fast: 0.15s;
+  --dur-panel: 0.25s;
+  --dur-leave: 0.2s;
+  --dur-turn: 0.2s;
+  --ease-arrive: cubic-bezier(0.2, 0, 0, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* How long a wait goes unshown (motion round 8): an answer that comes sooner shows no grey bars, words or circle, so
+     nothing flashes; one that comes later fades in, so the reader sees the wait end (WAIT_SHOWN_MS in motion.ts). */
+  --wait-shown: 0.4s;
+  /* How long the fill a word in focus leaves behind takes to fade when the panel moves on after a mark (motion round 1,
+     wide redo, 9 Dec: study B, the afterimage): long enough for the eye to see where it came from, never waited on. */
+  --dur-trail: 0.45s;
+  /* A word just marked is struck down and springs back over this (motion round 1: the typewriter strike). */
+  --dur-knock: 0.2s;
+  /* A sign meant to be noticed in the book: a new chapter's title arriving, the ribbon at a place come back to (motion
+     round 3 done wide, 9 Dec: Ane found the 0.2 s chapter turn too quick to notice). Never waited on: the text is there
+     at once and readable throughout. */
+  --dur-notice: 0.8s;
+  /* The book scrolling by itself: to make room for the word panel, or to the next word as the reader steps (Ane, 10 Dec:
+     "a scrolling transition when the text moves"). Long enough to see the text go and where it went; it starts at
+     once on --ease-arrive, so the reader never waits on it (scrollBySmoothly in motion.ts). */
+  --dur-scroll: 0.45s;
+  /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
+  --turn-shift: 24px;
+  /* A phone's width (375 px; PHONE_LAYOUT_WIDTH in screen-size.ts): the word card and every place's column on a computer
+     are at least this wide, so that what is laid out for the phone fits there as it does on the phone (14 Dec). In rem,
+     as the columns were, so that they grow with a larger browser text size. */
+  --phone-width: 23.4375rem;
+  /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
+  --target-min: 44px;
+  /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a
+     phone-sized window (set below). Only text drawn as a button (the bottom bar's counts) is lower. */
+  --control-h: 40px;
+  /* A row in a list (words, chapters, Settings' contents): 50 px, whatever the pointer. */
+  --row-h: 50px;
+  /* The least space between two buttons, side by side or stacked (rule C3). */
+  --gap-buttons: 8px;
+  /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
+  --unknown-line-width: 1.5px;
+  /* The line along the bottom of a tint: none unless the marks are strong (below). */
+  --mark-edge-width: 0px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  :root {
+    --control-h: var(--target-min);
+  }
+}
+/* A phone's five interface sizes (iPhone-native round, story IN3): 13, 15, 17, 20 and 28 px, the iPhone's own
+   footnote, subheadline, body, title 3 and title 1. */
+@media (max-width: 600px) {
+  :root {
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.75rem;
+  }
+}
+@media (max-resolution: 1.5dppx) {
+  :root {
+    --unknown-line-width: 1px;
+  }
+}
+
+/* === Dark, also the default === */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.18;
+  --selection-blend: screen;
+  /* A greyed-out button's label at about 3:1 on the page and the desk tone (open points P1, Ane 7 Dec):
+     readable, yet plainly not live. Each scheme's ink needs its own strength. */
+  --greyed-opacity: 0.42;
+  --bg: #141416;
+  /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
+  --surface: #26221d;
+  /* What floats over the page: the popup, toasts, the level ring. */
+  --surface-raised: #302a23;
+  /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
+  --desk: #1b1814;
+  /* One step darker than the desk, under paper cards (book end, GE1). In dark, darker than the book's own page too,
+     which is darker than the desk there: the end must still read as a darker area under the text. */
+  --desk-deep: #0f0d0b;
+  --paper: #2a2520;
+  /* Layer look A (guidelines GB2): a group of rows on the paper sheet, one tone off the paper; lighter at night. */
+  --layer-card: #332c25;
+  /* A card you can pick up (Sort's word card): in light and sepia the paper with a shadow is enough, at night a shadow
+     hardly shows, so the card is lighter than the sheet it lies on (Ane, 10 Dec: "doesn't stand out"). */
+  --card-raised: #3d352d;
+  /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
+  --layer-tray: #302a23;
+  /* Inside a control: fields, secondary buttons, key chips. */
+  --control: #2c2c31;
+  /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
+  --fill: rgba(255, 226, 186, 0.08);
+  --fill-strong: rgba(255, 226, 186, 0.14);
+  --thumb: #2c2c31;
+  --separator: rgba(255, 226, 186, 0.15);
+  /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
+     drawn as an outline with a tick (--chosen-outline). */
+  --selected: #34343a;
+  /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
+  --surface-hover-faint: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-hover-strong: rgba(255, 255, 255, 0.1);
+  --text: #e2dbcf;
+  /* Raised from #9b978f (story RT10): the small grey lines (a download, a hint, the shelf's captions) were too dim. */
+  --text-muted: #b9ab96;
+  /* The main button at night: muted paper with ink (open points P7, Ane 7 Dec), 10.1:1. The light page's paper
+     (#fbfaf7, round B) glared; a warm grey (#4a4236) and the softened greys before it read as greyed out. */
+  --primary-fill: #cfc8b8;
+  --on-primary: #1f1d1a;
+  --border: #2f2f35;
+  /* The edge of an ordinary button. --border was nearly the button's own grey at night, so the button had no edge
+     (simulator walk, 6 Dec). */
+  --border-button: #57565d;
+  /* The line between the vocabulary panel's groups. */
+  --border-faint: rgba(255, 255, 255, 0.04);
+  /* The edge of a text field or select, which must be seen to find it. */
+  --border-control: #706e76;
+  /* Ink blue: the keyboard focus ring only (open points P5). Never a fill behind text. */
+  --accent: #93aef0;
+  /* What a phone flashes on a tapped word. */
+  --tap-highlight: rgba(222, 218, 210, 0.16);
+  /* The unknown word's line; the tint behind its count. */
+  --unknown: #a48feb;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(164, 143, 235, 0.6);
+  --unknown-bg: rgba(157, 134, 233, 0.14);
+  /* The learning word's tint, also behind --learning text. */
+  --learning: #e0b040;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow (Ane, 10 Dec). */
+  --missed: var(--learning);
+  --learning-bg: #584518;
+  /* The ribbon at a place the reader comes back to (place-mark.ts): a deep red, solid at night too. */
+  --ribbon: #c0574c;
+  --known: #5cc497;
+  --known-on-chosen: #2f7a55; /* Known inside a chosen cell (the light warm cell at night): the warm-up bar, GT1. */
+  --known-bg: rgba(92, 196, 151, 0.12);
+  /* The dotted line under a name. */
+  --name: #77736c;
+  /* Used as text only. */
+  /* 4.5:1 on a soft-fill button over every surface, the desk tone included (open points P2: #f07a6e was 4.2:1). */
+  --danger: #f48a7f;
+  /* Behind --danger text, on hover. */
+  --danger-tint: rgba(240, 122, 110, 0.12);
+  /* Text on the fill of the same name. */
+  --on-known: #141416;
+  /* Behind a dialog. */
+  --overlay: rgba(0, 0, 0, 0.6);
+  /* Over the book while a section loads. */
+  --veil: rgba(20, 20, 22, 0.55);
+  /* Under the book's pictures, so dark lines on a transparent background read as on paper. */
+  --picture-backing: #f5f3ee;
+  /* Black-on-white drawings, shown as their ink alone (section-view.ts): the ink turned the text's light grey. */
+  --line-art-filter: invert(0.88);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-panel-left: 8px 0 24px rgba(0, 0, 0, 0.45);
+  --shadow-panel-right: -8px 0 24px rgba(0, 0, 0, 0.45);
+  /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
+     that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
+     learning words', green the known words'. */
+  --mark-violet-line: var(--unknown-line);
+  --mark-violet-tint: #392e59;
+  --mark-violet-text: var(--unknown);
+  --mark-blue-line: rgba(143, 180, 229, 0.6);
+  --mark-blue-tint: #304662;
+  --mark-blue-text: #8fb4e5;
+  --mark-teal-line: rgba(57, 195, 195, 0.6);
+  --mark-teal-tint: #284a4a;
+  --mark-teal-text: #39c3c3;
+  --mark-green-line: rgba(92, 196, 151, 0.6);
+  --mark-green-tint: #2c4b3b;
+  --mark-green-text: var(--known);
+  --mark-amber-line: rgba(224, 176, 64, 0.6);
+  --mark-amber-tint: var(--learning-bg);
+  --mark-amber-text: var(--learning);
+  --mark-orange-line: rgba(238, 158, 104, 0.6);
+  --mark-orange-tint: #5f3c25;
+  --mark-orange-text: #ee9e68;
+  --mark-red-line: rgba(232, 158, 156, 0.6);
+  --mark-red-tint: #693634;
+  --mark-red-text: #e89e9c;
+  --mark-grey-line: rgba(181, 178, 171, 0.6);
+  --mark-grey-tint: #464542;
+  --mark-grey-text: #b5b2ab;
+  /* Warm at night too (SP6): the second ink, the highlighter, and a chosen cell a step softer than the text. */
+  --ink2: #cfc9be;
+  --hi: #c99a2e;
+  --chosen-fill: #c9bda9;
+}
+
+/* === Light === */
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.17;
+  --selection-blend: multiply;
+  --greyed-opacity: 0.5;
+  --bg: #fbfaf7;
+  --surface: #f9f4e9;
+  --desk: #f4edde;
+  --desk-deep: #ebe2cd;
+  --paper: #fffcf4;
+  --layer-card: #f6f0e3;
+  --layer-tray: var(--paper);
+  --surface-raised: #fffcf4;
+  --control: #ffffff;
+  --fill: rgba(110, 85, 30, 0.075);
+  --fill-strong: rgba(110, 85, 30, 0.12);
+  --thumb: #ffffff;
+  --separator: rgba(110, 85, 30, 0.18);
+  --selected: #e8e3d8;
+  --surface-hover-faint: rgba(110, 85, 30, 0.03);
+  --surface-hover: rgba(110, 85, 30, 0.05);
+  --surface-hover-strong: rgba(110, 85, 30, 0.09);
+  --text: #1f1d1a;
+  --text-muted: #685b45;
+  /* The main button: ink, with the page's colour as its text. */
+  --primary-fill: #1f1d1a;
+  --on-primary: #fbfaf7;
+  --border: #e9dfca;
+  --border-button: var(--border);
+  --border-faint: rgba(0, 0, 0, 0.05);
+  --border-control: #8d877d;
+  --accent: #2b4f96;
+  --tap-highlight: rgba(31, 29, 26, 0.1);
+  --unknown: #6d4ad1;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(124, 92, 214, 0.45);
+  --unknown-bg: rgba(124, 92, 214, 0.1);
+  --learning: #865c00;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+     wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
+     colour reads as brown at dot size. */
+  --missed: #b8860b;
+  --learning-bg: #fbe3a0;
+  --ribbon: #b0453c;
+  --known: #27714e;
+  --known-on-chosen: #7fd1a8; /* Known inside a chosen (ink) cell: the warm-up bar, GT1. */
+  --known-bg: rgba(47, 138, 95, 0.1);
+  --name: #a8a296;
+  --danger: #ad3026;
+  --danger-tint: rgba(192, 54, 44, 0.08);
+  --on-known: #fff;
+  --overlay: rgba(31, 29, 26, 0.35);
+  --veil: rgba(251, 250, 247, 0.6);
+  --picture-backing: #ffffff;
+  /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
+  --line-art-filter: none;
+  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+  /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
+     that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
+  /* Word level colours: see the dark scheme. */
+  --mark-violet-line: var(--unknown-line);
+  --mark-violet-tint: #e8e3f6;
+  --mark-violet-text: var(--unknown);
+  --mark-blue-line: rgba(56, 122, 208, 0.45);
+  --mark-blue-tint: #dbe6f5;
+  --mark-blue-text: #2a66b5;
+  --mark-teal-line: rgba(42, 145, 145, 0.45);
+  --mark-teal-tint: #c8ecec;
+  --mark-teal-text: #217171;
+  --mark-green-line: rgba(50, 143, 96, 0.45);
+  --mark-green-tint: #d0ecde;
+  --mark-green-text: var(--known);
+  --mark-amber-line: rgba(166, 119, 9, 0.45);
+  --mark-amber-tint: var(--learning-bg);
+  --mark-amber-text: var(--learning);
+  --mark-orange-line: rgba(201, 94, 22, 0.45);
+  --mark-orange-tint: #f8e1d2;
+  --mark-orange-text: #a54d12;
+  --mark-red-line: rgba(211, 72, 67, 0.45);
+  --mark-red-tint: #f6e1e0;
+  --mark-red-text: #c0322d;
+  --mark-grey-line: rgba(128, 123, 113, 0.45);
+  --mark-grey-tint: #e6e5e4;
+  --mark-grey-text: #6a665e;
+  /* Warm, not grey (shared parts SP6, Ane picked cream 7 Dec): the second ink, for row values, ›, subtitles, lists'
+     definitions and tabs not chosen; --text-muted only for hints. And the "Hi" highlighter. */
+  --ink2: #3f382f;
+  --hi: #f8cf4a;
+  --chosen-fill: var(--text);
+}
+
+/* === Sepia === */
+:root[data-theme='sepia'] {
+  color-scheme: light;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.22;
+  --selection-blend: multiply;
+  --greyed-opacity: 0.56;
+  --bg: #f4ecd8;
+  --surface: #f9f3e3;
+  --desk: #e7dcc1;
+  --desk-deep: #dbcdab;
+  --paper: #f9f3e3;
+  --layer-card: #efe5cd;
+  --layer-tray: var(--paper);
+  --surface-raised: #ebe1c8;
+  --control: #fdf9ef;
+  --fill: rgba(70, 50, 20, 0.08);
+  --fill-strong: rgba(70, 50, 20, 0.14);
+  --thumb: #fffdf7;
+  --separator: rgba(70, 50, 20, 0.2);
+  --selected: #e4dbc9;
+  --surface-hover-faint: rgba(60, 40, 10, 0.03);
+  --surface-hover: rgba(60, 40, 10, 0.055);
+  --surface-hover-strong: rgba(60, 40, 10, 0.1);
+  --text: #3b3126;
+  --text-muted: #62574a;
+  /* The main button: ink, with the page's colour as its text. */
+  --primary-fill: #3b3126;
+  --on-primary: #f4ecd8;
+  --border: #dccfb2;
+  --border-button: var(--border);
+  --border-faint: rgba(60, 40, 10, 0.06);
+  --border-control: #8b7c66;
+  --accent: #2c4d8a;
+  --tap-highlight: rgba(59, 49, 38, 0.1);
+  --unknown: #6849a5;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(125, 95, 184, 0.6);
+  --unknown-bg: rgba(125, 95, 184, 0.1);
+  --learning: #76510f;
+  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+     wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
+     colour reads as brown at dot size. */
+  --missed: #a97c0c;
+  --learning-bg: #e8cf8a;
+  --ribbon: #a4473a;
+  --known: #41643d;
+  --known-on-chosen: #7fd1a8;
+  --known-bg: rgba(79, 122, 74, 0.1);
+  --name: #a89a80;
+  --danger: #9a3226;
+  --danger-tint: rgba(168, 56, 44, 0.08);
+  --on-known: #fff;
+  --overlay: rgba(40, 30, 10, 0.35);
+  --veil: rgba(244, 236, 216, 0.6);
+  /* The page's own colour: a picture shows no box. */
+  --picture-backing: #f4ecd8;
+  /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
+  --line-art-filter: none;
+  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+  /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
+     that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
+  /* Word level colours: see the dark scheme. */
+  --mark-violet-line: var(--unknown-line);
+  --mark-violet-tint: #d9d4e7;
+  --mark-violet-text: var(--unknown);
+  --mark-blue-line: rgba(47, 113, 199, 0.6);
+  --mark-blue-tint: #ced8e5;
+  --mark-blue-text: #275ea6;
+  --mark-teal-line: rgba(39, 135, 135, 0.6);
+  --mark-teal-tint: #c2dcdc;
+  --mark-teal-text: #1e6868;
+  --mark-green-line: rgba(52, 149, 101, 0.6);
+  --mark-green-tint: #c6dcd1;
+  --mark-green-text: var(--known);
+  --mark-amber-line: rgba(165, 118, 9, 0.6);
+  --mark-amber-tint: var(--learning-bg);
+  --mark-amber-text: var(--learning);
+  --mark-orange-line: rgba(188, 88, 21, 0.6);
+  --mark-orange-tint: #e7d3c7;
+  --mark-orange-text: #974711;
+  --mark-red-line: rgba(207, 54, 49, 0.6);
+  --mark-red-tint: #e7d2d2;
+  --mark-red-text: #ae2d29;
+  --mark-grey-line: rgba(119, 114, 105, 0.6);
+  --mark-grey-tint: #d8d7d6;
+  --mark-grey-text: #615e56;
+  --ink2: #463a2d;
+  --hi: #e9bf45;
+  --chosen-fill: var(--text);
+}
+
+/* === More contrast, when the device asks for it ===
+   Muted text and control borders move halfway and 40 % toward --text, and
+   the name's dots take the scheme's usual muted colour. The marks get
+   stronger as well, through data-marks (mark-strength.ts, below). */
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme='dark'] {
+    --text-muted: #bdb9b1;
+    --border-control: #9c999b;
+    --name: #9b978f;
+  }
+  :root[data-theme='light'] {
+    --text-muted: #45423c;
+    --border-control: #615d55;
+    --name: #6b665e;
+  }
+  :root[data-theme='sepia'] {
+    --text-muted: #55493c;
+    --border-control: #6b5e4c;
+    --name: #6e6152;
+  }
+}
+
+/* === Stronger marks ===
+   The quiet marks above stay under 3:1 against the page (the line under an
+   unknown word is 1.8 to 3.2:1, a tint 1.2 to 2.0:1). Strong marks, which
+   the reader chooses in Settings or the device asks for (data-marks on
+   <html>: mark-strength.ts), reach it: every line takes its colour's text
+   colour, the unknown line --unknown at 2 px, and a tint gets a 1.5 px line
+   of its text colour along its lower edge (book-words.css). Listed with each
+   scheme so that these win over the schemes' own values. */
+:root[data-marks='strong'],
+:root[data-marks='strong'][data-theme] {
+  --unknown-line-width: 2px;
+  --mark-edge-width: 1.5px;
+  --unknown-line: var(--unknown);
+  --mark-violet-line: var(--mark-violet-text);
+  --mark-blue-line: var(--mark-blue-text);
+  --mark-teal-line: var(--mark-teal-text);
+  --mark-green-line: var(--mark-green-text);
+  --mark-amber-line: var(--mark-amber-text);
+  --mark-orange-line: var(--mark-orange-text);
+  --mark-red-line: var(--mark-red-text);
+  --mark-grey-line: var(--mark-grey-text);
+}

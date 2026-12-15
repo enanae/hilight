@@ -1,0 +1,186 @@
+/* === Ink pills and the menu card (consistency rules A4 and B6) ===
+   A long or rare choice is a soft grey pill with round ends and the app's down chevron (InkPill.tsx). Its menu,
+   and every other menu of the app (the word list's ⋯, the phrase sheet's ⋯), is the menu card: a question line,
+   rows of 44 px, the chosen row tinted and ticked, red text only on rows that delete. The card is placed in the
+   pill's nearest positioned box. */
+.ink-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: none;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+/* 44 px for a finger, beyond the pill's own height. */
+.ink-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.ink-pill-caret {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+.ink-pill[aria-expanded='true'] {
+  outline: 2px solid var(--text);
+}
+.ink-pill:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+@media (hover: hover) {
+  .ink-pill:hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+}
+
+.ink-menu {
+  position: absolute;
+  z-index: 4;
+  min-width: 12rem;
+  max-width: 100%;
+  /* A long list (the start page's languages) scrolls inside the card. */
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  padding: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.3;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+}
+.ink-menu-question {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted) !important;
+}
+.ink-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ink-menu-option[aria-checked='true'] {
+  /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
+}
+/* Groups of options split by an 8 px band, as in every menu (style guide part 7): the start page's languages, the
+   reader's own first. */
+.ink-menu-gap {
+  height: 8px;
+  margin: var(--space-2) calc(-1 * var(--space-2));
+  background: var(--fill);
+}
+/* Only a row that deletes is red. */
+.ink-menu-option:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+@media (hover: hover) {
+  .ink-menu-option:hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+}
+
+
+/* An action menu (ActionMenu.tsx, shared parts SP4, drawing 07): a round ⋯ in a soft fill, and a card of actions,
+   each its word first and its icon after, 48 px, a hairline between them from the word on. */
+.action-menu-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A finger can press 44 px. */
+.action-menu-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.action-menu-button[aria-expanded='true'] {
+  background: var(--fill-strong);
+}
+.ink-menu.action-menu {
+  min-width: 15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+}
+.action-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px / 22px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.action-menu-item + .action-menu-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+.action-menu-label {
+  flex: 1;
+}
+.action-menu-item:active {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .action-menu-item:hover,
+  .action-menu-button:hover {
+    background-color: var(--surface-hover-strong);
+  }
+}
+
+/* A pill and the punctuation after it in its sentence stay on one line: a full stop never starts a line. */
+.ink-pill-then {
+  white-space: nowrap;
+}

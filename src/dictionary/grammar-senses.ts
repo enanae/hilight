@@ -1,0 +1,96 @@
+/**
+ * HiLight's own short definitions of the grammar words a reader meets most (Ane, 14 Dec 2026, round 1 of the language
+ * readiness report). These words are on nearly every line, and the dictionary served them worst: Norwegian "og" showed
+ * "also", Swedish "och" a usage note on joining verbs, English "of" "from, since", Japanese の "shaft of an arrow".
+ * Wiktionary lists every use a word has had, often the rarest first, and a grammar word turns into no word of its own in
+ * a sentence's translation, so the translation cannot choose among them either.
+ *
+ * Each language's file (grammar-senses/<lang>.txt) gives, for its most used grammar words (the counted lists of
+ * src/text/grammar/, else the most frequent function words), the word's uses in the order a reader meets them, each a
+ * short definition under the dictionary's name for its word class. They come first in the word's entry; the
+ * dictionary's own senses stay below them, so nothing the dictionary says is hidden, and the sentence's translation
+ * still chooses among all of them (sense-fit.ts): "de" is "they" first, "the" where the translation turns it into
+ * "the". Kept with the app, so offline too; each file is loaded once, when its language's first word is looked up.
+ *
+ * File lines: `word<TAB>Word class<TAB>definition`; a word's lines in order of use; `#` starts a comment.
+ */
+import type { Definition, DictionaryEntry } from '../types';
+import { primary } from '../forms/table';
+
+/** The languages with a file, by code, each loaded only when one of its words is first looked up. */
+const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
+  ar: async () => (await import('./grammar-senses/ar.txt?raw')).default,
+  da: async () => (await import('./grammar-senses/da.txt?raw')).default,
+  de: async () => (await import('./grammar-senses/de.txt?raw')).default,
+  en: async () => (await import('./grammar-senses/en.txt?raw')).default,
+  es: async () => (await import('./grammar-senses/es.txt?raw')).default,
+  fi: async () => (await import('./grammar-senses/fi.txt?raw')).default,
+  fr: async () => (await import('./grammar-senses/fr.txt?raw')).default,
+  hi: async () => (await import('./grammar-senses/hi.txt?raw')).default,
+  it: async () => (await import('./grammar-senses/it.txt?raw')).default,
+  ja: async () => (await import('./grammar-senses/ja.txt?raw')).default,
+  nb: async () => (await import('./grammar-senses/nb.txt?raw')).default,
+  nl: async () => (await import('./grammar-senses/nl.txt?raw')).default,
+  pl: async () => (await import('./grammar-senses/pl.txt?raw')).default,
+  pt: async () => (await import('./grammar-senses/pt.txt?raw')).default,
+  ru: async () => (await import('./grammar-senses/ru.txt?raw')).default,
+  sv: async () => (await import('./grammar-senses/sv.txt?raw')).default,
+  th: async () => (await import('./grammar-senses/th.txt?raw')).default,
+  tr: async () => (await import('./grammar-senses/tr.txt?raw')).default,
+  vi: async () => (await import('./grammar-senses/vi.txt?raw')).default,
+  zh: async () => (await import('./grammar-senses/zh.txt?raw')).default,
+};
+
+/** A file's words, each to its senses in the order a reader meets them. */
+export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition[]> {
+  const found = new Map<string, Definition[]>();
+  for (const line of text.split('\n')) {
+    if (line.startsWith('#')) continue;
+    const [word, partOfSpeech, definition] = line.split('\t').map((part) => part.trim());
+    if (!word || !partOfSpeech || !definition) continue;
+    const senses = found.get(word) ?? [];
+    senses.push({ partOfSpeech, text: definition, ownSense: true });
+    found.set(word, senses);
+  }
+  return found;
+}
+
+const loaded = new Map<string, ReadonlyMap<string, Definition[]>>();
+const loading = new Map<string, Promise<void>>();
+
+/** Reads the language's file once; resolves at once when it is read, or the language has none, or it cannot be read. */
+export function loadGrammarSenses(language: string): Promise<void> {
+  const code = primary(language);
+  const load = LANGUAGES[code];
+  if (!load || loaded.has(code)) return Promise.resolve();
+  let pending = loading.get(code);
+  if (!pending) {
+    pending = load().then(
+      (text) => void loaded.set(code, parseGrammarSenses(text)),
+      () => void loading.delete(code),
+    );
+    loading.set(code, pending);
+  }
+  return pending;
+}
+
+/** For tests: the language's senses from a text, as if its file were read. */
+export function useGrammarSenses(language: string, text: string): void {
+  loaded.set(primary(language), parseGrammarSenses(text));
+}
+
+/** The word's own senses from the language's file; null when the file is not read yet or does not have the word. */
+export function grammarSensesOf(language: string, word: string): readonly Definition[] | null {
+  return loaded.get(primary(language))?.get(word.toLocaleLowerCase(language)) ?? null;
+}
+
+/**
+ * The entry with the word's own senses first, before the dictionary's; the entry itself when the word has none, or
+ * they are already there. Never stored: the cache keeps the dictionary's answer, so a better file reaches every word.
+ */
+export function withGrammarSenses(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
+  if (entry.definitions.some((definition) => definition.ownSense)) return entry;
+  const senses = grammarSensesOf(language, word);
+  if (!senses) return entry;
+  return { ...entry, definitions: [...senses.map((sense) => ({ ...sense })), ...entry.definitions] };
+}

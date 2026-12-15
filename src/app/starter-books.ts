@@ -1,0 +1,86 @@
+/**
+ * One free book per language, shipped with the app in public/starters/ so
+ * that a new reader can start at once (plan D1). Some files come from Project
+ * Gutenberg, unchanged, with its licence inside; others are built by HiLight
+ * from openly licensed stories (tools/starters/).
+ * Each opens like a chosen file and then lives on the shelf like any book.
+ */
+import { openBookFile, openShelfBook } from './later-actions';
+import { opening } from './opening';
+import { shelf } from './shelf';
+import { showError } from './state';
+
+export interface StarterBook {
+  /** A code from LANGUAGES. */
+  language: string;
+  /** The title as the book gives it, in its own language. */
+  title: string;
+  author: string;
+  /** The file's name in public/starters/. */
+  file: string;
+}
+
+/** The files in public/starters/; where each comes from is in SOURCES.md there. */
+export const STARTER_BOOKS: readonly StarterBook[] = [
+  { language: 'en', title: 'Stories from Global Storybooks', author: 'African Storybook', file: 'en.epub' },
+  { language: 'es', title: 'Cuentos de Global Storybooks', author: 'African Storybook', file: 'es.epub' },
+  { language: 'fr', title: 'Histoires de Global Storybooks', author: 'African Storybook', file: 'fr.epub' },
+  { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub' },
+  { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub' },
+  { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub' },
+  { language: 'ja', title: 'アフリカのお話', author: 'アフリカの絵本', file: 'ja.epub' },
+  { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub' },
+  { language: 'ar', title: 'قصص من أفريقيا', author: 'كتب القصص الأفريقية', file: 'ar.epub' },
+  { language: 'ru', title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub' },
+  { language: 'hi', title: 'अफ़्रीका की कहानियाँ', author: 'अफ़्रीकी कहानी पुस्तक', file: 'hi.epub' },
+  { language: 'vi', title: 'Truyện từ Global Storybooks', author: 'African Storybook', file: 'vi.epub' },
+  { language: 'tr', title: "Global Storybooks'tan Hikâyeler", author: 'African Storybook', file: 'tr.epub' },
+  { language: 'nl', title: 'Verhalen van Global Storybooks', author: 'African Storybook', file: 'nl.epub' },
+  { language: 'sv', title: 'Berättelser från Global Storybooks', author: 'African Storybook', file: 'sv.epub' },
+  { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub' },
+  { language: 'da', title: 'Fortællinger fra Global Storybooks', author: 'African Storybook', file: 'da.epub' },
+  { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
+  { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub' },
+  { language: 'ko', title: '아프리카 이야기', author: '아프리카 그림책', file: 'ko.epub' },
+  { language: 'th', title: 'นิทานจากหลายประเทศ', author: 'มูลนิธิเอเชีย', file: 'th.epub' },
+];
+
+export function starterBook(language: string): StarterBook | null {
+  return STARTER_BOOKS.find((book) => book.language === language) ?? null;
+}
+
+/** Project Gutenberg's code for a language, where it differs from the app's. */
+const GUTENBERG_CODES: Record<string, string> = { nb: 'no' };
+
+/** Project Gutenberg's list of free books in a language. */
+export function freeBooksUrl(language: string): string {
+  return `https://www.gutenberg.org/browse/languages/${GUTENBERG_CODES[language] ?? language}`;
+}
+
+/** Placeholder text, for the writer: a starter book that could not be fetched (usually offline). */
+export const STARTER_FAILED = 'Could not get this book. Check that you are online, then try again.';
+
+/** Open a starter book: from the shelf when it is there (where it was left, also offline), else from the app's files. */
+export async function openStarterBook(book: StarterBook): Promise<void> {
+  const kept = shelf.value.find((entry) => entry.name === book.file);
+  if (kept) return openShelfBook(kept);
+  opening.value = { title: book.title, step: 'unpack', first: true };
+  const file = await fetchStarter(book);
+  if (!file) {
+    opening.value = null;
+    showError(STARTER_FAILED);
+    return;
+  }
+  // Some of Gutenberg's files label the book by the language of its preface: the catalogue's language wins.
+  await openBookFile(file, book.language, 'starter');
+}
+
+async function fetchStarter(book: StarterBook): Promise<File | null> {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}starters/${book.file}`);
+    if (!response.ok) return null;
+    return new File([await response.arrayBuffer()], book.file, { type: 'application/epub+zip' });
+  } catch {
+    return null;
+  }
+}

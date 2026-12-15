@@ -1,0 +1,248 @@
+# English: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/en.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+the	Article	(points to a particular, known one)
+a	Article	one, any (one of many)
+an	Article	one, any (before a vowel sound)
+and	Conjunction	also, plus, together with
+or	Conjunction	otherwise, as another choice
+but	Conjunction	however, yet
+but	Preposition	except
+of	Preposition	belonging to, part of
+of	Preposition	made from, containing
+of	Preposition	about, concerning
+to	Preposition	towards
+to	Particle	(before a verb, as in to go)
+in	Preposition	inside, within
+in	Preposition	during (a time)
+on	Preposition	on top of, touching
+on	Preposition	about, concerning
+on	Adverb	onward, continuing
+at	Preposition	(a place or point, as in at home)
+at	Preposition	(a time, as in at noon)
+for	Preposition	meant for, on behalf of
+for	Preposition	during (a stretch of time)
+with	Preposition	together with, using
+from	Preposition	starting at, out of
+from	Preposition	(the source, as in a letter from her)
+by	Preposition	(names who did it, as in written by her)
+by	Preposition	near, beside
+by	Preposition	no later than
+about	Preposition	concerning, on the subject of
+about	Adverb	around, roughly
+as	Preposition	in the role of, like
+as	Conjunction	while, at the time when
+as	Adverb	equally (as in as big as)
+as	Conjunction	because, since
+into	Preposition	to the inside of
+over	Preposition	above, across
+over	Adverb	finished, ended
+over	Preposition	more than
+out	Adverb	away from the inside, outside
+up	Adverb	upward, to a higher place
+down	Adverb	downward, to a lower place
+off	Adverb	away, removed
+off	Preposition	away from, down from
+after	Preposition	following, later than
+before	Preposition	earlier than
+before	Preposition	in front of
+since	Preposition	from (a time) until now
+since	Conjunction	because
+through	Preposition	in one side and out the other
+through	Preposition	by means of
+between	Preposition	in the space separating two
+under	Preposition	below, beneath
+under	Preposition	less than
+against	Preposition	in opposition to
+against	Preposition	touching, leaning on
+during	Preposition	throughout, at some point in
+without	Preposition	lacking, not having
+until	Conjunction	up to the time when
+till	Conjunction	until
+within	Preposition	inside, in less than
+along	Preposition	following the length of
+among	Preposition	in the middle of (many)
+across	Preposition	from one side to the other
+around	Preposition	surrounding, near
+around	Adverb	about, roughly
+near	Preposition	close to
+behind	Preposition	at the back of
+toward	Preposition	in the direction of
+towards	Preposition	in the direction of
+beyond	Preposition	further than, past
+despite	Preposition	in spite of, regardless of
+throughout	Preposition	in every part of, all through
+upon	Preposition	on
+onto	Preposition	on to, on top of
+except	Preposition	apart from, but not
+per	Preposition	for each
+via	Preposition	by way of, through
+plus	Preposition	added to, and also
+besides	Preposition	apart from, in addition to
+besides	Adverb	also, moreover
+like	Preposition	similar to, in the way of
+like	Verb	enjoy, be fond of
+than	Conjunction	(compares, as in bigger than)
+because	Conjunction	for the reason that
+if	Conjunction	on condition that, in case
+if	Conjunction	whether
+when	Conjunction	at the time that
+when	Adverb	at what time
+while	Conjunction	during the time that
+while	Conjunction	whereas, although
+although	Conjunction	even though
+though	Conjunction	even though
+though	Adverb	however
+whether	Conjunction	if (one or the other)
+unless	Conjunction	except if
+so	Adverb	very, to such a degree
+so	Conjunction	therefore, for that reason
+nor	Conjunction	and not
+either	Conjunction	(one or the other, as in either ... or)
+either	Determiner	one or the other of two
+neither	Determiner	not one and not the other
+neither	Conjunction	(as in neither ... nor: not either)
+yet	Adverb	until now, so far
+yet	Conjunction	but, however
+then	Adverb	after that, next
+then	Adverb	at that time
+there	Pronoun	(starts a sentence, as in there is)
+there	Adverb	in or at that place
+here	Adverb	in or at this place
+not	Adverb	(makes a sentence negative)
+no	Determiner	not any
+no	Interjection	(the opposite of yes)
+never	Adverb	not ever, at no time
+always	Adverb	at all times, every time
+again	Adverb	once more
+just	Adverb	only, simply
+just	Adverb	a moment ago
+also	Adverb	too, as well
+too	Adverb	also, as well
+too	Adverb	more than enough
+very	Adverb	extremely, really
+only	Adverb	just, no more than
+even	Adverb	(stresses something surprising)
+still	Adverb	even now, as before
+now	Adverb	at this time
+how	Adverb	in what way
+how	Adverb	to what degree (as in how big)
+why	Adverb	for what reason
+where	Adverb	in or at what place
+what	Pronoun	which thing
+what	Determiner	which (kind of)
+who	Pronoun	which person
+who	Pronoun	(the person that, as in the man who came)
+whom	Pronoun	which person (as object)
+whose	Determiner	belonging to which person
+which	Pronoun	(the thing that, as in the book which I read)
+which	Determiner	what one (of several)
+that	Conjunction	(introduces what is said or thought)
+that	Pronoun	which, who (as in the book that I read)
+that	Determiner	the one there, not this one
+this	Determiner	the one here, the present one
+these	Determiner	the ones here
+those	Determiner	the ones there
+it	Pronoun	that thing, this thing
+it	Pronoun	(empty subject, as in it is raining)
+i	Pronoun	the person speaking, myself
+me	Pronoun	the person speaking, myself (as object)
+my	Determiner	belonging to me
+mine	Pronoun	the one belonging to me
+you	Pronoun	the person or people spoken to
+your	Determiner	belonging to you
+yours	Pronoun	the one belonging to you
+he	Pronoun	that man or boy
+him	Pronoun	that man or boy (as object)
+his	Determiner	belonging to him
+she	Pronoun	that woman or girl
+her	Determiner	belonging to her
+her	Pronoun	that woman or girl (as object)
+hers	Pronoun	the one belonging to her
+its	Determiner	belonging to it
+we	Pronoun	I and others
+us	Pronoun	me and others (as object)
+our	Determiner	belonging to us
+ours	Pronoun	the one belonging to us
+they	Pronoun	those people or things
+them	Pronoun	those people or things (as object)
+their	Determiner	belonging to them
+theirs	Pronoun	the one belonging to them
+myself	Pronoun	me, my own self
+yourself	Pronoun	you, your own self
+himself	Pronoun	him, his own self
+herself	Pronoun	her, her own self
+itself	Pronoun	it, its own self
+ourselves	Pronoun	us, our own selves
+themselves	Pronoun	them, their own selves
+some	Determiner	a few, a certain amount of
+any	Determiner	no matter which, even one
+all	Determiner	every one of, the whole of
+every	Determiner	each, all of
+each	Determiner	every single one
+both	Determiner	the two, the one and the other
+another	Determiner	one more
+another	Determiner	a different one
+other	Adjective	different, the remaining
+such	Determiner	of this kind, so
+many	Determiner	a large number of
+much	Determiner	a large amount of
+more	Determiner	a greater amount of
+most	Determiner	nearly all, the greatest amount
+few	Determiner	not many
+several	Determiner	more than two, some
+own	Adjective	belonging to oneself
+none	Pronoun	not one, not any
+nothing	Pronoun	not anything
+something	Pronoun	a certain thing
+anything	Pronoun	any thing at all
+everything	Pronoun	all things
+someone	Pronoun	a certain person
+somebody	Pronoun	a certain person
+anyone	Pronoun	any person at all
+anybody	Pronoun	any person at all
+everyone	Pronoun	every person, all people
+everybody	Pronoun	every person, all people
+nobody	Pronoun	no person, no one
+whatever	Pronoun	anything at all that
+is	Verb	links a thing to what it is or is like (it is long; she is a doctor)
+is	Verb	exists, is there
+is	Auxiliary	(helps another verb, as in is going)
+are	Verb	links things to what they are or are like (they are long; we are friends)
+are	Verb	exist, are there
+are	Auxiliary	(helps another verb, as in are going)
+am	Verb	links I to what I am or am like (I am tired; I am a doctor)
+was	Verb	linked a thing to what it was or was like (it was long; she was a doctor)
+was	Verb	existed, was there
+was	Auxiliary	(helps another verb, as in was going)
+were	Verb	linked things to what they were or were like (they were long; we were friends)
+were	Verb	existed, were there
+were	Auxiliary	(helps another verb, as in were going)
+be	Verb	links a thing to what it is or is like (be careful; be a doctor)
+be	Verb	exist, happen
+been	Verb	form of be after have (it has been long; we have been friends)
+been	Verb	existed, been there
+being	Verb	existing (as in is being)
+have	Verb	own, hold, possess
+have	Auxiliary	(helps form the past, as in have gone)
+has	Verb	owns, holds (for he, she, it)
+has	Auxiliary	(helps form the past, as in has gone)
+had	Auxiliary	(helps form the past, as in had gone)
+had	Verb	owned, held
+do	Auxiliary	(helps make questions and negatives)
+do	Verb	make, carry out, perform
+does	Auxiliary	(helps make questions and negatives)
+does	Verb	makes, carries out
+did	Auxiliary	(helps make questions and negatives in the past)
+did	Verb	made, carried out
+will	Auxiliary	(shows the future, as in will go)
+would	Auxiliary	(as in would go: if, or to be polite)
+can	Auxiliary	is able to, may
+could	Auxiliary	was able to, might
+should	Auxiliary	ought to
+may	Auxiliary	might, is allowed to
+might	Auxiliary	perhaps will, may
+must	Auxiliary	has to, needs to
+shall	Auxiliary	will (the future, or a duty)

@@ -1,0 +1,75 @@
+# End-to-end tests
+
+The built app in headless Chrome, driven the way a person uses it: real taps, long presses, clicks and keys, at phone size (375 × 812) unless a test says otherwise.
+
+```bash
+npm run e2e                     # build, then run every test
+node e2e/run.mjs --reuse        # serve the last build (e2e/.artifacts/build); builds again if the app changed since
+npm run e2e -- --jobs=3         # three runs side by side, each with its own Chrome, server and copy of the build
+node e2e/run.mjs --files=menus.e2e.mjs,keyboard.e2e.mjs   # only these test files
+node e2e/run.mjs --dist         # serve dist/ as it is
+node e2e/run.mjs gap vertical   # only tests whose "file:name" contains one of these
+E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command
+```
+
+The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
+
+## Measuring drags
+
+`node e2e/run.mjs --files=drag-probe.e2e.mjs` drags every edge, sheet, panel and handle with a 30,000-word chapter open and 3,000 saved words, on a laptop (mouse) and a phone (touch, processor slowed 4×), and prints one `PROBE` line per drag: the main thread's work, layouts and style recalculations per pointer move, the longest gap between frames, and how far the dragged thing still moved after the pointer stopped. `PROBE_PROFILE=1` adds the busiest functions of each drag. It is a measuring run, not a test (`export const onlyWhenNamed = true`), so a full run leaves it out.
+
+## Measuring long chapters
+
+`node e2e/run.mjs --files=long-chapter-probe.e2e.mjs` opens the full-size book for the well-used reader at phone size (processor slowed 4×) and laptop size, as Chrome takes it and as Safari does (Safari's vendor and no scroll anchoring), and prints one `PROBE` line per case: the book reopened at its place, scrolling back up from there, the next chapter from Contents, scrolling back up after a jump far down, and plain scrolling. Times are from the press or reload to the first frame with the chapter's words on screen and to the end of the marking; a jump is how far the text moved beyond the scroll. `long-chapters.e2e.mjs` is the test that keeps the jumps at zero. On a Mac, `node tools/long-chapter-webkit.mjs` takes the same cases in WebKit, Safari's own engine (see its header).
+
+## Measuring a mark
+
+`node e2e/run.mjs --files=mark-probe.e2e.mjs` marks words with the low word panel on a phone with motion on, in a short chapter and in the 30,000-word one, and prints for each mark the gaps between frames in the 600 ms after the press, the long frames and what ran in them, and, frame by frame, how far the word's strike and its drawn mark had got. `PROBE_SLOWER=4` slows the processor (the default; 1 for none), `PROBE_PROFILE=1` adds the busiest functions, `PROBE_READS=1` lists the reads of the layout that took over a millisecond, with where they came from. `mark-motion.e2e.mjs` is the test that keeps the mark drawn at once and the stroke and strike together.
+
+## Measuring Next word
+
+`node e2e/run.mjs --files=step-probe.e2e.mjs` taps the first word of a chapter and presses Next word again and again, reading each definition for a moment, with every dictionary answer held back as on a phone on a mobile network, and prints how long each press waited for its definition and a `PROBE` line with the median, the worst and how many showed at once. `PROBE_LATENCY` (ms per request, default 400), `PROBE_SERVER_MS` (up to this many ms more per answer, spread evenly), `PROBE_READ_MS` (how long each definition is read, default 1500), `PROBE_CHAPTER` (a Contents entry of the German starter) and `PROBE_EVERY_WORD=1` (every word has an entry, for chapters the recorded dictionary does not cover). The run behind the next words looked up ahead (src/app/next-words-ahead.ts): `PROBE_SERVER_MS=1500 PROBE_READ_MS=800 PROBE_CHAPTER="Tingi und die Kühe" PROBE_EVERY_WORD=1`.
+
+`node e2e/run.mjs --files=sort-ahead.e2e.mjs` sorts twelve words as Not sure and gives levels to eight words a tap marked, with every dictionary answer held back (`PROBE_LATENCY`, default 600 ms) and each card read for `PROBE_READ_MS` (default 1500), and prints a `PROBE` line per place with each card's wait for its definition and how many requests were out at once. It is also the test that keeps those definitions ready before their cards come (src/app/sort-ahead.ts). Before the look-ahead (14 Dec 2026) a card's median wait was about 1.3 s; after it, about 0.12 s, which is the test's own polling.
+
+## How it works
+
+1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).
+2. It starts Chrome headless with a throwaway profile and talks to it over one WebSocket with the DevTools protocol (`lib/cdp.mjs`, Node 22's built-in `WebSocket`; no npm packages).
+3. Each test gets fresh tabs with the app's storage cleared (`ctx.newPage`). Books are opened through the app's own file input (`DOM.setFileInputFiles`).
+4. Every request is intercepted (`lib/network.mjs`): the app's origin goes to the server, Wiktionary is answered from `fixtures/wiktionary.json`, Google Fonts with nothing, and anything else is failed and fails the test.
+5. A failed test leaves a screenshot and a log (stack, console errors, blocked requests) in `e2e/.artifacts/failures/`. Chrome, the server and the temp folders are removed at the end, also after Ctrl-C.
+
+## Screenshots for a design review
+
+`npm run screens -- --out <dir>` (`e2e/screens.mjs`) uses the same library to walk through every screen state (upload, reading, popups, panels, Settings, Help, review, toasts, Japanese, Chinese, Arabic, reference pane, focus rings) and writes one PNG per state at phone size (375 × 812, scale 2, touch) into `<dir>/phone/` and at desktop size (1280 × 800, scale 1) into `<dir>/desktop/`, with an `index.md` that says what each file shows and which states were skipped and why. The default `<dir>` is `e2e/.artifacts/screens`. It uses the test books unless given real ones with `--book-es`, `--book-ja`, `--book-zh` and `--book-ar` (read where they are, never copied); the Chinese states need `--book-zh`. Google Fonts are let through to the network; `--live-dictionary` also lets the few Wiktionary lookups through, one at a time, instead of the canned answers (`live` in `lib/network.mjs`). `--reuse` skips the build, `--only <scene,...>` and `--sizes phone|desktop` narrow the run while trying something out. `--sizes` also takes the sizes in between, which are not part of the default run: `phone-landscape` (667 × 375, the phone's scenes), `tablet` (768 × 1024), `desktop-narrow` (900 × 700) and `desktop-1024` (1024 × 768), with the desktop's scenes. `--no-fonts` answers Google Fonts with nothing, as the tests do, so that two runs can be compared pixel by pixel. `--theme light|sepia|dark` stores that colour scheme before the app loads; without it the app follows the system, which is light in headless Chrome. Each scene starts on a new tab with a new reader, so a scene taken alone with `--only` shows the same screen as in a full run. The `well-used` scene restores the well-used reader with the full-size book (`fixtures/full-book.mjs`) from a backup, for the places whose look depends on how much a reader has: the start page, Contents, Vocabulary and a word's page, Practice, Sort, History and the backup reminder. When a scene cannot reach its screen, the page as it was is saved as `failed-<size>-<scene>.png`, and `SCREENS_DEBUG=1` prints the stack.
+
+`npm run screens:compare -- <before-dir> <after-dir> [--diff <dir>]` (`e2e/compare-screens.mjs`) compares two such runs file by file and prints how many pixels differ in each; `--diff` writes the after image of each file that differs with the differing pixels in magenta. Two runs of an unchanged app agree on most screens but not all (a few vary with timing: `04-focus-mode` and `22-toast-undo` at desktop size, `09-more-menu`, `10-contents`, `13-vocab-detail`, `19-review`, `22-toast-undo` and `32-ar-contents` at phone size), so compare against two runs before a change to know which differences are noise.
+
+## Adding a test
+
+Export an `async function` from a file `e2e/<area>.e2e.mjs`; tests run in the order they are written. It receives `ctx`:
+
+- `ctx.newPage({ width, height, mobile })` opens a tab (phone size and touch by default) with a new reader's settings. A test of one setting passes it: `gestures: 'ring'` for a tap that marks a word, `moveOn: false` for a panel that stays on its word after a level. Every page starts with reduced motion, so that a position read is where a thing comes to rest; `ctx.newPage({ motion: true })` leaves motion on, as most phones have it (`motion-on.e2e.mjs`), and `page.setReducedMotion(reduced)` changes it later. The `Page` (`lib/page.mjs`) has `goto`, `reload`, `evaluate(fn, ...args)`, `waitFor(fn, options, ...args)`, `click(x, y)` (a finger tap on a phone-size page), `longPress`, `rightClick`, `key(name, { shift })`, `clickButton(name, { within, partial })`, `wordRect(text, nth)`, `markWord(text, level)` (open a word's panel, with a tap on a phone or a right-click with a mouse, then press a level there, as a new reader marks one), `openBook(path)`, `counts()`, `tapOutsidePopup()`, `setOffline`, `clearStorage`, `allowDownloads(dir)`, `screenshot(path)`, `memory()`. A press clears only the messages that came at least half a second before it (`READ_BEFORE_STEP_MS` in `src/app/state.ts`), as a reader reads a message before going on: a test that checks a press takes a message away waits that long after the message first (`page.settled({ atLeast: 600 })`).
+- `ctx.books` (`spanish`, `arabic`, `japanese`, `large`, `fullBook`, `fullProfile` and the others in `fixtures/books.mjs`), `ctx.appUrl`, `ctx.server` (`stop()`; it is started again after the test), `ctx.tempDir()`, `ctx.measure(name, value, unit)` for numbers printed at the end.
+
+In the page, `window.__e2e` has small helpers for the reader's shadow root: `words(text)`, `rect(el)`, `inView(el)`, `firstVisible()`, `counts()`, `levelsOf(word)`, `button(name, within)`, `popup()`.
+
+Find elements by role, accessible name and data attributes (`.hl-word`, `data-level`, `data-name`, `role="dialog"`), not by layout classes. A test that shows an app defect stays as it should be and is listed in its file's `knownDefects` export with the reason: it is reported as `KNOWN` and does not fail the run, and once it passes it is reported as `FIXED?` and fails the run until the entry is removed.
+
+## The full-size book and a well-used reader
+
+The other test books are short and every test starts as a new reader, so a list never grows past its screen and a long book's numbers are never compared. `fixtures/full-book.mjs` makes a Spanish novel of 17 chapters and about 82,000 words (a title page and a dedication before the chapters, an editor's note after them, and a Contents that lists the chapters under the book's title, as many real downloads do) and a backup of a reader with months of use: 4,000 saved words in five levels, 120 phrases, 150 notes, lookups, practice, two months of reading, chapters 1 to 8 read and the place in chapter 9. Both are made from a fixed seed at run time (`ctx.books.fullBook`, `ctx.books.fullProfile`). `lib/full-reader.mjs` opens them as a reader moving to a new device does (Restore from backup on the start screen, then Continue reading).
+
+- `full-reader.e2e.mjs`: at phone and laptop size, every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `laptopScanEveryPlaceAtEverySize` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
+- `full-reader-agree.e2e.mjs`: every screen that names or counts chapters, pages left or how far through the book agrees with the others (Contents, the bottom bar in each setting, Practice, Vocabulary and a word's page, History, the start page, the chapter's end).
+
+`node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for the simulated-reader rig (`seed-reader-state.mjs --backup … --book …`) or a look by hand.
+
+## The nightly run
+
+`node tools/nightly.mjs` runs the slow checks once a night instead of for every pull request: `npm ci`, the full suite with `--jobs=3` (press sweep, rough edges and the timing tests included), then the rough-edges check again with screenshots in all three themes, then the full-size book's laptop scan with screenshots (`full-book-shots/`). It runs on a worktree of `origin/main` and writes `report.md`, `report.json`, the logs, the failure screenshots and the shots into `hilight-nightly-results/<date>/` beside the checkout (`--results=<dir>` to change it). A failure is called new when the last report did not have it; for each new failure the report names the pull requests merged since the last report that changed the test's file, or else the app. Tests listed in `knownDefects` are reported apart and do not count. The package audit runs as its own nightly GitHub Action (`.github/workflows/nightly-audit.yml`), not in the deploy.
+
+## The library of current screenshots
+
+`node tools/screen-library.mjs --only <scene or state,...>` takes those screens with `screens.mjs`, in light, sepia and dark (`--themes` for fewer), and puts them into the project's shared library (`/mnt/project-files/current-screens/`, or `--library <dir>`, or `$HILIGHT_SCREEN_LIBRARY`) in place of their old pictures. `INDEX.md` there lists every state of the catalog (`screens-catalog.mjs`) with, per size and scheme, its file, when it was taken, the commit and whether that commit is on main. `--all` takes every screen, `--from <dir>` stores an earlier `screens.mjs` run (it writes `results.json` beside its `index.md`), and `--list` prints what the library holds, oldest first. A state that cannot be reached keeps its old picture, marked in the index with why the new one failed.

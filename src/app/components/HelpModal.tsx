@@ -1,0 +1,479 @@
+import { bottomBarKnown } from '../bottom-bar';
+import type { JSX } from 'preact';
+import { Fragment } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { PlaceTabs, type PlaceTab } from './PlaceTabs';
+import { CardSection, PageRow } from './settings/parts';
+import { language, levels, modal, openDataPage, sampleWords } from '../state';
+import { pointsWithMouse } from '../input-modality';
+import { allAnalysers } from '../../text/analysers/index';
+import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
+import { ContactButtons } from './ContactButtons';
+import { SiteLinks } from './SiteLinks';
+import { Icon } from './Icon';
+import { RELEASE_NOTES_URL } from '../feedback';
+import { hasDefaultName, LevelMark } from './LevelMark';
+import { writtenWithoutSpaces } from '../../text/script';
+import { Modal } from './Modal';
+import { HomeScreenHelp } from './HomeScreenMove';
+import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
+import { WhereDataGoes } from './settings/WhereDataGoes';
+import { TipDemoDrawing } from './TipLine';
+import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
+import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
+import type { TipDemo } from '../tips';
+import { KNOWN, LEARNING, UNKNOWN } from '../../types';
+
+/** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
+function showTipsAgain(): void {
+  startTipsAgain();
+  modal.value = null;
+}
+
+
+/** A part of the reading screen, pinned on the map: its name, what it is, and what fingers (or the mouse) do there. */
+interface Pin {
+  name: string;
+  demo: TipDemo;
+  text: JSX.Element | string;
+}
+
+function pins(mouse: boolean, tapMarks: boolean): Pin[] {
+  const config = levels.value;
+  const unknown = <LevelMark level={UNKNOWN}>{config.find((l) => l.id === UNKNOWN)?.name ?? 'Unknown'}</LevelMark>;
+  const learning = <LevelMark level={LEARNING}>{config.find((l) => l.id === LEARNING)?.name ?? 'Learning'}</LevelMark>;
+  const known = config.at(-1)?.name ?? 'Known';
+  const marks = (
+    <>
+      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own. Every look is listed below.
+    </>
+  );
+  const word: Pin = mouse
+    ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it for its definition, drag across words for a phrase.{marks}</> }
+    : tapMarks
+      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and again for {known}. Long-press it for its definition, and slide along the line for a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
+  const press = mouse ? 'Click' : 'Tap';
+  return [
+    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
+    word,
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, under Reading, then Text, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Reading log, Backups, Contents, Text, Settings, Help and Sort words. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and this book keeps its place. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+  ];
+}
+
+/**
+ * A small drawing of the reading screen in the reader's own colours, with numbered pins on the book's name, a marked
+ * word, the footline and ⋯ (story D3, mockup H1). The chosen pin's part is said under the drawing, with the tips'
+ * looping drawing of what to do there.
+ */
+function ScreenMap(): JSX.Element {
+  const [chosen, setChosen] = useState(1);
+  const all = pins(pointsWithMouse(), !tapGivesMeaning(gestureScheme.value));
+  const pin = all[chosen]!;
+  return (
+    <figure class="help-map">
+      <div class="help-map-frame">
+        <div class="help-map-screen" aria-hidden="true">
+          {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
+          <div class="help-map-head" lang="es">
+            El reloj de la montaña ▾
+          </div>
+          <div class="help-map-page" lang="es">
+            Marta vivía en una casa <span class="help-map-unknown">pequeña</span> junto al río. Cada mañana abría la <span class="help-map-learning">ventana</span> y
+            miraba el <span class="help-map-unknown">agua</span>, que corría despacio entre las piedras.
+            {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
+            <span class="help-map-para">
+              Su hermano Tomás hablaba poco. Pasaba las tardes en el <span class="help-map-learning">taller</span>, donde arreglaba relojes antiguos para los
+              vecinos del pueblo…
+            </span>
+          </div>
+          {/* As the reader's bottom bar shows it (round C, RK2): the pages left in the chapter, then how much is known only when turned on (PG1). */}
+          <div class="help-map-foot">
+            <span class="help-map-left">
+              <b>2 pages left</b>
+            </span>
+            {bottomBarKnown.value === 'show' && <i />}
+            {bottomBarKnown.value === 'show' && <span>64% known</span>}
+            <span>⋯</span>
+          </div>
+        </div>
+        <div class="help-map-pins" role="group" aria-label="Parts of the reading screen">
+          {all.map((p, i) => (
+            <button key={p.name} type="button" class={`help-pin help-pin-${i + 1}`} aria-pressed={i === chosen} aria-label={`${i + 1}. ${p.name}`} onClick={() => setChosen(i)}>
+              <span aria-hidden="true">{i + 1}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <figcaption class="help-map-note" aria-live="polite">
+        <span class="slip-demo">
+          <TipDemoDrawing demo={pin.demo} />
+        </span>
+        <div class="help-map-text">
+          <p>
+            <b>{`${chosen + 1}. ${pin.name}.`}</b> {pin.text}
+          </p>
+          {chosen === 1 && <WordLooks />}
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** What each level says about a word, where the app's own name is kept. */
+const LOOK_SAYS: Partial<Record<number, string>> = {
+  [UNKNOWN]: 'not marked yet, or marked as new to you',
+  [LEARNING]: 'a word you are learning',
+  [KNOWN]: 'a word you know',
+};
+
+/**
+ * Every look a word can have on the page (R19 Q7), in the reader's own level colours and on words of the language
+ * they are reading: each level in order, an ignored word and a saved phrase.
+ */
+function WordLooks(): JSX.Element {
+  const config = levels.value;
+  // The open book's language, else the one the reader is learning: never a sample in a language they do not read.
+  const { words, lang, dir } = sampleWords(language.value);
+  const [first, second] = words;
+  const phrase = writtenWithoutSpaces(lang) ? `${first}${second}` : `${first} ${second}`;
+  const sample = (i: number) => (i % 2 === 0 ? first : second);
+  return (
+    <ul class="help-looks" aria-label="How a word can look">
+      {config.map((level, i) => {
+        const says = hasDefaultName(config, level.id) ? LOOK_SAYS[level.id] : undefined;
+        return (
+          <li key={level.id}>
+            <span class="help-look-sample" lang={lang} dir={dir}>
+              <LevelMark level={level.id}>{sample(i)}</LevelMark>
+            </span>
+            <span>
+              <b>{level.name}</b>
+              {says && `: ${says}`}
+            </span>
+          </li>
+        );
+      })}
+      <li>
+        <span class="help-look-sample" lang={lang} dir={dir}>
+          <span class="help-look-ignored">{first}</span>
+        </span>
+        <span>
+          <b>Ignored</b>: a name or a word in another language, dotted and not counted
+        </span>
+      </li>
+      <li>
+        <span class="help-look-sample" lang={lang} dir={dir}>
+          <LevelMark level={LEARNING}>{phrase}</LevelMark>
+        </span>
+        <span>
+          <b>A saved phrase</b>: one underline under the whole phrase, in its level colour
+        </span>
+      </li>
+    </ul>
+  );
+}
+
+function Shortcuts(): JSX.Element {
+  return (
+    <>
+      {SHORTCUT_SECTIONS.map((section) => (
+        <CardSection key={section} title={section}>
+          <dl class="help-keys">
+            {SHORTCUTS.filter((s) => s.section === section).map((s) => (
+              <Fragment key={`${s.mode}${s.label}`}>
+                <dt>
+                  <kbd>{s.label}</kbd>
+                </dt>
+                <dd>{s.help}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </CardSection>
+      ))}
+    </>
+  );
+}
+
+const WIKTIONARY = 'https://en.wiktionary.org/';
+const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
+
+function Credits(): JSX.Element {
+  return (
+    <ul class="help-credits">
+      <li>
+        Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the popup; each popup links to the full entry.
+      </li>
+      <li>
+        Definitions of about 3,000 common Norwegian words Wiktionary has no entry for (such as "nødt" and "dit"): written for HiLight in English from the
+        explanations in Bokmålsordboka (Språkrådet and the University of Bergen), from its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </li>
+      <li>
+        Definitions of about 25,000 Korean words Wiktionary has no entry for (such as "고스란히" and "능청스럽다"), and the Hanja of about 8,000 words for their
+        families (such as "기초적" 基礎的): from the Korean Learners' Dictionary
+        (한국어기초사전) of the National Institute of Korean Language, from its <a href="https://krdict.korean.go.kr" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0 KR</a>
+      </li>
+      <li>
+        Word histories (on a word's page in Vocabulary): the Etymology section of the word's page on{' '}
+        <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows its first sentence or draws it; "Read more on Wiktionary" opens the
+        whole history.
+      </li>
+      {allAnalysers().map((info) => (
+        <li key={info.credit}>
+          {info.name} language pack: {info.credit}
+        </li>
+      ))}
+      <li>Tables of word forms: see Settings, "Sources and licences"</li>
+      <li>
+        Conjugation and declension tables (a word's Forms tab, and the words to choose from in Practice): built from{' '}
+        <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a> through the Wiktextract export (
+        <a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps the forms of the usual grammar-book tables, without stress marks.
+      </li>
+      <li>
+        Vietnamese words of more than one syllable (so that "xe đạp" is one word): the Vietnamese headwords of{' '}
+        <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, through the Wiktextract export (
+        <a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+      </li>
+      <li>
+        Thai word list (to join Thai words the browser splits in two): words_th.txt from{' '}
+        <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0)
+      </li>
+      <li>
+        Chinese word counts (to split Chinese text into the words people use most): dict.txt.big from{' '}
+        <a href="https://github.com/fxsjy/jieba" target="_blank" rel="noopener noreferrer">jieba</a>, under the MIT License
+      </li>
+      <li>
+        Word families (the tree on a word's page, in the languages that have one): built from <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>{' '}
+        through the Wiktextract export (<a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps single words and cuts definitions short. The Norwegian compounds also come
+        from Bokmålsordboka (Språkrådet and the University of Bergen), from its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>. The
+        Japanese words are chosen by how often they are used, from the word list of{' '}
+        <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener noreferrer">wordfreq</a> (Robyn Speer), under CC BY-SA 4.0.
+      </li>
+      <li>
+        Sounds: recordings from <a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound</a> in the public domain (CC0), softened for HiLight:
+        "Marker Circle" by TubbsMedia, "pencil_check_mark_2" by jakobhandersen, "Putting a pencil on paper to write" by ani_music, "Page Turn 01" by LilMati
+      </li>
+      <li>
+        Norwegian fixed expressions (such as "se seg for") and what a word takes ("lengte etter noe"): from Bokmålsordboka (Språkrådet and the University of Bergen), from
+        its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>, under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </li>
+      <li>
+        Offline translation: the Bergamot translation engine and the Firefox Translations models, both by Mozilla, under the{' '}
+        <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener noreferrer">Mozilla Public License 2.0</a>
+      </li>
+      <li>
+        Fonts: Literata by TypeTogether, and Eczar, Noto Sans Thai Looped, Noto Serif KR, SC and TC, Scheherazade New and Zen Old Mincho for books in other scripts, all
+        under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>
+      </li>
+      <li>
+        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera and Sudachi, each under its own open licence. The licence of everything HiLight is built
+        from:{' '}
+        <a href={`${import.meta.env.BASE_URL}licences/README.txt`} target="_blank" rel="noopener noreferrer">
+          the full list of licences
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+type HelpTab = 'reading' | 'words' | 'keys';
+type HelpPage = HelpTab | 'looks' | 'map' | 'practice' | 'sources';
+
+const TABS: readonly PlaceTab<HelpTab>[] = [
+  { id: 'reading', label: 'Reading', icon: 'tab-reading' },
+  { id: 'words', label: 'Your words', icon: 'vocabulary' },
+  { id: 'keys', label: 'Keys', icon: 'tab-keys' },
+];
+
+/** The title of each inner page, and the tab it is one step in from. */
+const INNER: Record<Exclude<HelpPage, HelpTab>, { title: string; tab: HelpTab }> = {
+  looks: { title: 'What the marks mean', tab: 'reading' },
+  map: { title: 'The reading screen', tab: 'reading' },
+  practice: { title: 'Practice and your levels', tab: 'words' },
+  sources: { title: 'Sources and licences', tab: 'words' },
+};
+
+function isTab(page: HelpPage): page is HelpTab {
+  return page === 'reading' || page === 'words' || page === 'keys';
+}
+
+/** Where Help was when it opened Settings, for its next opening (back from Settings); otherwise Reading at its top. */
+let leftAt: { page: HelpPage; scroll: number } | null = null;
+
+/**
+ * Help (shared parts SP2, SP3, drawing 17): the same title row, grouped rows and tabs as Settings. Reading: a key of
+ * how words are marked, the reading screen and every gesture tip. Your words: where they are kept and sent, practice,
+ * writing to the maker and the sources. Keys: the keyboard. A row with › goes one step in, "‹ Help | Close".
+ */
+export function HelpModal() {
+  const [page, setPage] = useState<HelpPage>(() => leftAt?.page ?? 'reading');
+  const body = useRef<HTMLDivElement>(null);
+  // Back from Settings: the page as it was left, so that "Privacy" is under the finger again.
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = leftAt?.scroll ?? 0;
+    leftAt = null;
+  }, []);
+  // Each page opens at its top, so the tab just pressed stays under the finger.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) first.current = false;
+    else body.current?.scrollTo?.({ top: 0 });
+  }, [page]);
+  function openDataPageHere(): void {
+    leftAt = { page, scroll: body.current?.scrollTop ?? 0 };
+    openDataPage('help');
+  }
+  const inner = isTab(page) ? null : INNER[page];
+  return (
+    <Modal
+      title={inner?.title ?? 'Help'}
+      class="help-content"
+      place="help"
+      bodyRef={body}
+      back={inner ? { label: 'Help', onBack: () => setPage(inner.tab) } : null}
+      onClose={() => (modal.value = null)}
+      footer={inner ? null : <PlaceTabs<HelpTab> tabs={TABS} chosen={page as HelpTab} onPick={(tab) => setPage(tab)} label="Help pages" />}
+    >
+      <div key={page} class="book-page" data-page={page}>
+        {page === 'reading' && <ReadingHelp onGo={setPage} />}
+        {page === 'words' && <WordsHelp onGo={setPage} onSends={openDataPageHere} />}
+        {page === 'keys' && (
+          <div class="book-page-body settings-rows">
+            <Shortcuts />
+          </div>
+        )}
+        {page === 'looks' && (
+          <div class="book-page-body help-inner">
+            <WordLooks />
+          </div>
+        )}
+        {page === 'map' && (
+          <div class="book-page-body help-inner">
+            <ScreenMap />
+          </div>
+        )}
+        {page === 'practice' && (
+          <div class="book-page-body help-inner">
+            <PracticeLevelsHelp />
+          </div>
+        )}
+        {page === 'sources' && (
+          <div class="book-page-body help-inner">
+            <Credits />
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/** A key of how words are marked: a sample word in the first level, Learning, the last level, and ignored. */
+function MarkKey(): JSX.Element {
+  const config = levels.value;
+  const { words, lang, dir } = sampleWords(language.value);
+  const name = (id: number, fallback: string) => config.find((l) => l.id === id)?.name ?? fallback;
+  const last = config.at(-1);
+  const keys: { word: string; name: string; look: JSX.Element }[] = [
+    { word: words[0], name: name(UNKNOWN, 'Unknown'), look: <LevelMark level={UNKNOWN}>{words[0]}</LevelMark> },
+    { word: words[1], name: name(LEARNING, 'Learning'), look: <LevelMark level={LEARNING}>{words[1]}</LevelMark> },
+    { word: words[0], name: last?.name ?? 'Known', look: <LevelMark level={last?.id ?? KNOWN}>{words[0]}</LevelMark> },
+    { word: words[1], name: 'Ignored', look: <span class="help-look-ignored">{words[1]}</span> },
+  ];
+  return (
+    <ul class="help-key" aria-label="How words are marked">
+      {keys.map((key) => (
+        <li key={key.name}>
+          <span class="help-key-word" lang={lang} dir={dir}>
+            {key.look}
+          </span>
+          <span class="help-key-name">{key.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReadingHelp({ onGo }: { onGo(page: HelpPage): void }): JSX.Element {
+  return (
+    <div class="book-page-body settings-rows">
+      <CardSection title="Reading">
+        <MarkKey />
+      </CardSection>
+      <div class="card-section-card help-rows">
+        <PageRow label="What the marks mean" value={null} onClick={() => onGo('looks')} />
+        <PageRow label="The reading screen" value={null} onClick={() => onGo('map')} />
+      </div>
+      <CardSection title="Tips">
+        {gestureTips(tipWay.value).map((tip) => (
+          <div key={tip.text} class="settings-row help-tip">
+            <span class="slip-demo" aria-hidden="true">
+              <TipDemoDrawing demo={tip.demo} />
+            </span>
+            <span class="help-tip-text">{tip.text}</span>
+          </div>
+        ))}
+        {tipsOn.value ? (
+          <button type="button" class="settings-row help-action" onClick={turnTipsOff}>
+            Turn tips off
+          </button>
+        ) : (
+          <button type="button" class="settings-row help-action" onClick={showTipsAgain}>
+            See the tips again
+          </button>
+        )}
+      </CardSection>
+      <HomeScreenHelp />
+    </div>
+  );
+}
+
+function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): void }): JSX.Element {
+  return (
+    <div class="book-page-body settings-rows">
+      {/* The drawing lies on the desk with its own cards; the sentence and the row under it are on one card. */}
+      <section class="card-section help-data" aria-labelledby="help-data-title">
+        <h3 id="help-data-title" class="card-section-title">
+          Kept on this device
+        </h3>
+        <WhereDataGoes />
+        <div class="card-section-card">
+          <p class="help-card-text">Words from your book go to Wiktionary to get their definitions. Once a day, HiLight also counts that the app was opened.</p>
+          <PageRow label="Privacy" value={null} onClick={onSends} />
+        </div>
+      </section>
+      <CardSection title="Practice">
+        <PageRow label="Practice and your levels" value={null} onClick={() => onGo('practice')} />
+      </CardSection>
+      <CardSection title="Something wrong, or missing?">
+        <div class="help-card-text help-buttons">
+          <ContactButtons />
+        </div>
+      </CardSection>
+      <CardSection title="On the website">
+        <div class="help-card-text help-buttons">
+          <SiteLinks />
+        </div>
+      </CardSection>
+      <CardSection title="Sources">
+        <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
+      </CardSection>
+      <CardSection title={`Version ${__APP_VERSION__}`}>
+        <div class="help-card-text help-buttons">
+          <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
+            Release notes
+            <Icon name="out" class="btn-arrow" />
+          </a>
+        </div>
+      </CardSection>
+    </div>
+  );
+}

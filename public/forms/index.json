@@ -1,0 +1,271 @@
+{
+  "format": 1,
+  "built": "2026-11-30",
+  "notice": "NOTICE.txt",
+  "languages": {
+    "es": {
+      "files": [
+        {
+          "path": "forms.es.txt.gz",
+          "bytes": 1365440,
+          "sha256": "740a8d2fdea2e156",
+          "forms": 1076936,
+          "pairs": 1120022,
+          "lemmas": 98831,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "ar": {
+      "files": [
+        {
+          "path": "forms.ar.txt.gz",
+          "bytes": 709354,
+          "sha256": "24c4840e4eb48844",
+          "forms": 273542,
+          "pairs": 317703,
+          "lemmas": 17664,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "it": {
+      "files": [
+        {
+          "path": "forms.it.txt.gz",
+          "bytes": 756984,
+          "sha256": "40176e6409436565",
+          "forms": 452198,
+          "pairs": 470412,
+          "lemmas": 127351,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "pt": {
+      "files": [
+        {
+          "path": "forms.pt.txt.gz",
+          "bytes": 392448,
+          "sha256": "3fb6f854c36bfafe",
+          "forms": 361897,
+          "pairs": 380376,
+          "lemmas": 53228,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "fr": {
+      "files": [
+        {
+          "path": "forms.fr.txt.gz",
+          "bytes": 416364,
+          "sha256": "1ce6272023e8513a",
+          "forms": 337256,
+          "pairs": 346621,
+          "lemmas": 63429,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "de": {
+      "files": [
+        {
+          "path": "forms.de.txt.gz",
+          "bytes": 826028,
+          "sha256": "6194b3913813d8bb",
+          "forms": 398609,
+          "pairs": 412564,
+          "lemmas": 77677,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "ru": {
+      "files": [
+        {
+          "path": "forms.ru.txt.gz",
+          "bytes": 807794,
+          "sha256": "e17d2cce1eb4ded4",
+          "forms": 568889,
+          "pairs": 595961,
+          "lemmas": 47635,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "tr": {
+      "files": [
+        {
+          "path": "forms.tr.txt.gz",
+          "bytes": 1254422,
+          "sha256": "b78aaa53ef039367",
+          "forms": 662994,
+          "pairs": 667642,
+          "lemmas": 17917,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "sv": {
+      "files": [
+        {
+          "path": "forms.sv.txt.gz",
+          "bytes": 409479,
+          "sha256": "1f0dcff9a42c0680",
+          "forms": 278719,
+          "pairs": 286396,
+          "lemmas": 51120,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "da": {
+      "files": [
+        {
+          "path": "forms.da.txt.gz",
+          "bytes": 162384,
+          "sha256": "2bc0f9e2a35cc725",
+          "forms": 105063,
+          "pairs": 108653,
+          "lemmas": 21083,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "nl": {
+      "files": [
+        {
+          "path": "forms.nl.txt.gz",
+          "bytes": 321456,
+          "sha256": "364a0ab66c9ef063",
+          "forms": 104020,
+          "pairs": 111735,
+          "lemmas": 50406,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "pl": {
+      "files": [
+        {
+          "path": "forms.pl.txt.gz",
+          "bytes": 961921,
+          "sha256": "602f647fb0855346",
+          "forms": 914286,
+          "pairs": 942805,
+          "lemmas": 64530,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "fi": {
+      "files": [
+        {
+          "path": "forms.fi.txt.gz",
+          "bytes": 1453268,
+          "sha256": "ef2b7aa86fa9abf1",
+          "forms": 380944,
+          "pairs": 407484,
+          "lemmas": 155831,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "nb": {
+      "files": [
+        {
+          "path": "forms.nb.nynorsk.txt.gz",
+          "bytes": 105327,
+          "sha256": "15c6676b5846bd43",
+          "forms": 34553,
+          "pairs": 39965,
+          "lemmas": 14686,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        },
+        {
+          "path": "forms.nb.wiktionary.txt.gz",
+          "bytes": 133071,
+          "sha256": "e162179bc5073b17",
+          "forms": 62474,
+          "pairs": 65828,
+          "lemmas": 21098,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        },
+        {
+          "path": "forms.nb.ordbank.txt.gz",
+          "bytes": 903794,
+          "sha256": "9c67a3f698e6cb95",
+          "forms": 466419,
+          "pairs": 483986,
+          "lemmas": 146622,
+          "source": "Norsk ordbank bokmål, dump of 1 February 2022, Språkbanken, Nasjonalbiblioteket",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "credit": "Derived from Norsk ordbank bokmal, dump of 1 February 2022, Sprakbanken, Nasjonalbiblioteket (https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/).",
+          "changes": "Only form-to-base-word pairs of single words were kept (from fullformsliste.txt and lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format."
+        }
+      ]
+    }
+  }
+}
