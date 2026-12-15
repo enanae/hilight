@@ -973,6 +973,31 @@ describe('lookupWord', () => {
     });
   });
 
+  describe('a word with no page of its own whose dictionary form the table knows (vauvaa: vauva; round 12, 15 Dec 2026)', () => {
+    afterEach(() => setFormTable('fi', null));
+    const vauva = { fi: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'baby' }] }] };
+
+    it('shows the dictionary form\'s definitions, from the answer already asked for', async () => {
+      setFormTable('fi', { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'vauvaa' ? ['vauva'] : null) });
+      const asked: string[] = [];
+      fetchMock.mockImplementation(async (url) => {
+        const word = decodeURIComponent(String(url).split('/').pop() ?? '');
+        asked.push(word);
+        return word === 'vauva' ? jsonResponse(vauva) : new Response('', { status: 404 });
+      });
+      const result = await lookupWord('fi', 'vauvaa');
+      expect(result).toMatchObject({ ok: true, entry: { word: 'vauvaa', lemma: 'vauva', lemmaDefinitions: [{ text: 'baby' }] } });
+      expect(asked.filter((w) => w === 'vauva')).toHaveLength(1);
+    });
+
+    it('is not found when the dictionary form has no definitions either', async () => {
+      setFormTable('fi', { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'vauvaa' ? ['vauva'] : null) });
+      fetchMock.mockImplementation(async () => new Response('', { status: 404 }));
+      const result = await lookupWord('fi', 'vauvaa');
+      expect(result.ok).toBe(false);
+    });
+  });
+
   describe('a stored entry whose dictionary form could not be fetched (manzanas "blocks"; 10 Dec 2026)', () => {
     const pluralOf = (gloss: string) =>
       `plural of <span class="form-of-definition-link"><a href="#">manzana</a></span> (“${gloss}”)`;
