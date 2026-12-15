@@ -822,14 +822,14 @@ input[type='range'] {
   padding-inline: var(--space-6);
 }
 
-/* The entry the reader is in, the chosen row (B10): shaded across the card, with no ink edge. The soft fill, not the
-   stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
+/* The entry the reader is in: the soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it
+   (4.0 to 4.3:1 before). In a list it is drawn as the row's rounded mark (row-mark.css). */
 .toc-entry.here > .toc-row {
   background: var(--fill);
 }
 
-/* Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry looked at gets a blue edge at its
-   start, without the shading of the reader's place. */
+/* Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry looked at is marked, without the
+   shading of the reader's place. In a list it is drawn as the row's rounded mark with the chosen outline (row-mark.css). */
 .toc-entry.now > .toc-row {
   box-shadow: inset 3px 0 0 var(--text);
 }
