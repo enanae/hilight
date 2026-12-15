@@ -94,9 +94,11 @@ const tablesThatOverflow = (page) =>
  * phone. A grid of four gender columns didn't (fit check, 8 Dec): genders are now a pick-one row, one column each.
  */
 export async function wideTablesFitASmallPhone(ctx) {
-  for (const [book, word, name] of [
-    [ctx.books.russian, 'большой', 'ru-phone-adjective'],
-    [ctx.books.polish, 'duża', 'pl-phone-adjective'],
+  // Vocabulary lists a word under its dictionary form, its forms in the book joined to it: the book's "duża" is listed
+  // as duży, and its table still opens on the gender the book printed (ona).
+  for (const [book, word, ownGender, name] of [
+    [ctx.books.russian, 'большой', 'он', 'ru-phone-adjective'],
+    [ctx.books.polish, 'duży', 'ona', 'pl-phone-adjective'],
   ]) {
     const page = await openWordOnForms(ctx, book, word, { width: 320, height: 700 });
     if (process.env.FORMS_SHOTS) await page.screenshot(`${process.env.FORMS_SHOTS}/${name}.png`);
@@ -106,7 +108,7 @@ export async function wideTablesFitASmallPhone(ctx) {
     assert.deepEqual(clipped, [], `${word}: no button of the row is cut off`);
     // The row opens on the gender of the book's own form.
     const open = await page.evaluate(() => document.querySelector('#vocab-panel .vt-moods button[aria-pressed="true"]')?.textContent.trim());
-    assert.equal(open, word === 'duża' ? 'ona' : 'он', `${word} opens on its own gender`);
+    assert.equal(open, ownGender, `${word} opens on the gender of the book's own form`);
     await page.close();
   }
 }

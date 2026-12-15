@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
 import { entryFittingSentence } from '../src/app/sentence-help';
+import { isOwnMeaning, shownLemma } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
 const { readFileSync, readdirSync } = await vi.importActual<{
@@ -54,6 +55,31 @@ describe('grammar senses', () => {
     expect(withGrammarSenses('da', 'de', entry)).toBe(entry);
     // The stored entry is left as the dictionary gave it.
     expect(wiktionaryDe.definitions).toHaveLength(2);
+  });
+
+  it('an own sense of a verb form names its verb, so the form keeps following the verb ("era": was, of ser)', () => {
+    useGrammarSenses('es', 'era\tVerb\twas\n');
+    const era: DictionaryEntry = {
+      word: 'era',
+      phonetic: '',
+      lemma: 'ser',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'era, age' },
+        { partOfSpeech: 'Verb', text: 'first/third-person singular imperfect indicative of ser', formOf: true, lemma: 'ser' },
+      ],
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to be', of: 'ser' }],
+    };
+    const entry = withGrammarSenses('es', 'era', era);
+    expect(entry.definitions[0]).toMatchObject({ text: 'was', ownSense: true, of: 'ser' });
+    const was = { text: 'was', partOfSpeech: 'Verb', of: 'ser' };
+    expect(isOwnMeaning(entry, was)).toBe(false);
+    expect(shownLemma(entry, 'era', was)).toBe('ser');
+  });
+
+  it('an own sense of a pronoun stays its own, though the dictionary calls the word a form ("de": they)', () => {
+    useGrammarSenses('da', 'de\tPronoun\tthey\n');
+    const de: DictionaryEntry = { word: 'de', phonetic: '', lemma: 'den', definitions: [{ partOfSpeech: 'Pronoun', text: 'plural of den', formOf: true, lemma: 'den' }] };
+    expect(withGrammarSenses('da', 'de', de).definitions[0]!.of).toBeUndefined();
   });
 
   it('leaves a word the file does not have as the dictionary gave it', () => {

@@ -92,5 +92,26 @@ export function withGrammarSenses(language: string, word: string, entry: Diction
   if (entry.definitions.some((definition) => definition.ownSense)) return entry;
   const senses = grammarSensesOf(language, word);
   if (!senses) return entry;
-  return { ...entry, definitions: [...senses.map((sense) => ({ ...sense })), ...entry.definitions] };
+  const ownSenses = senses.map((sense) => {
+    const of = dictionaryFormIn(entry, sense.partOfSpeech);
+    return of === undefined ? { ...sense } : { ...sense, of };
+  });
+  return { ...entry, definitions: [...ownSenses, ...entry.definitions] };
+}
+
+/** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
+const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
+
+/**
+ * The verb the entry makes the word a form of ("era": a form of ser), or undefined. An own sense of such a form is a
+ * meaning of that verb here, so the word keeps following the verb's level and the line names it ("era ser was"), as it
+ * did before the own senses came first (sprint 1, 15 Dec 2026). Pronouns and articles keep standing as words of their
+ * own ("de", they, is no form of den for a reader).
+ */
+function dictionaryFormIn(entry: DictionaryEntry, partOfSpeech: string): string | undefined {
+  if (!INFLECTED_CLASSES.has(partOfSpeech.toLowerCase())) return undefined;
+  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === partOfSpeech.toLowerCase();
+  const formLine = entry.definitions.find((definition) => definition.formOf && sameClass(definition));
+  const form = formLine?.lemma ?? (formLine ? entry.lemma : undefined);
+  return form !== undefined && form.toLowerCase() !== entry.word.toLowerCase() ? form : undefined;
 }

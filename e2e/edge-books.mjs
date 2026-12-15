@@ -119,7 +119,8 @@ export function writeEdgeBooks(dir) {
   put('zero.epub', Buffer.alloc(0));
   put('not-an-epub.epub', 'This is a text file that was renamed, not a zip archive.\n'.repeat(20));
   put('truncated.epub', epubBytes({ sections: [{ body: SENTENCES.map(p).join('') }] }).subarray(0, 300));
-  put('notes.txt', 'plain text');
+  // A Word document: HiLight opens plain text files (.txt) as books since 14 Dec, but not this.
+  put('notes.docx', 'plain text');
   // A zip that has the files but no mimetype and no container.
   put('empty-zip.epub', zipStored([['readme.txt', 'nothing here']]));
   return files;
