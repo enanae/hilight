@@ -200,8 +200,8 @@ describe('a book with no text, and several files at once', () => {
   it('reads a PDF by its first bytes, even renamed, and says so when it has no text', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await openBookFile(new File(['%PDF-1.7 ...'], 'libro.epub'));
-    // Not a real PDF: pdf.js cannot read it, and the page says the file can't be opened.
-    expect(openFailure.value).toMatchObject({ cause: 'other', file: { name: 'libro.epub' } });
+    // Not a real PDF: pdf.js cannot read it, and the page says the file looks damaged.
+    expect(openFailure.value).toMatchObject({ cause: 'damaged', file: { name: 'libro.epub' } });
     expect(openEpub).not.toHaveBeenCalled();
     expect(opening.value).toBeNull();
   });

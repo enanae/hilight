@@ -13,7 +13,7 @@ export function helpPage({ icon, section, contactFoot }, shortcuts) {
   ];
   return {
     title: 'Help: how to read books and learn words with HiLight',
-    description: 'How to open an EPUB or PDF book, look up and mark words, use flashcards with spaced repetition, keyboard shortcuts, and install HiLight as an app.',
+    description: 'How to open a book (EPUB, PDF, Kindle, text or subtitles), look up and mark words, practise with flashcards, use shortcuts and install HiLight as an app.',
     body: `
 <h1>Help</h1>
 <p class="lead">How to read a book in HiLight, look up words, and practise them.</p>

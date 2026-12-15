@@ -491,7 +491,7 @@ function pictures() {
  * number on every page, a word broken by a hyphen at a line's end, and two chapters set larger. `pages` are lists of
  * lines; a line starting "# " is a chapter's heading. A page with no lines has no text, like a scan.
  */
-function pdf(title, pages) {
+function pdf(title, pages, { password = false } = {}) {
   // Helvetica in the Windows code page: Spanish letters as octal escapes.
   const winAnsi = (text) => [...text].map((c) => (c.charCodeAt(0) < 128 ? c.replace(/[()\\]/, '\\$&') : `\\${c.charCodeAt(0).toString(8)}`)).join('');
   const objects = [];
@@ -521,7 +521,9 @@ function pdf(title, pages) {
   });
   const xref = out.length;
   out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
-  out += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  // Locked with a password: a standard security dictionary whose user key no empty password matches.
+  const locked = password ? ` /Encrypt << /Filter /Standard /V 1 /R 2 /O <${'4f'.repeat(32)}> /U <${'55'.repeat(32)}> /P -44 >> /ID [<${'00'.repeat(16)}> <${'00'.repeat(16)}>]` : '';
+  out += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R${locked} >>\nstartxref\n${xref}\n%%EOF\n`;
   return Uint8Array.from(out, (c) => c.charCodeAt(0));
 }
 
@@ -536,6 +538,12 @@ const PDF = pdf('La casa del río', [
   ],
   ['Por la tarde los dos caminaban hasta el pueblo y', 'compraban fruta en el mercado.', '# Capítulo dos', 'Un día llegó una carta de su tía de Madrid.'],
 ]);
+
+/** The same PDF, locked with a password by its owner. */
+const PASSWORD_PDF = pdf('La casa del río', [['Marta vivía en una casa junto al río.']], { password: true });
+
+/** The same PDF cut short, as when a download stops early: its first part only, with no list of where things are. */
+const DAMAGED_PDF = PDF.slice(0, Math.floor(PDF.length * 0.3));
 
 /** A PDF of scanned pages: no text at all, only pictures (here, nothing). */
 const SCANNED_PDF = pdf('Escaneado', [[], [], []]);
@@ -668,7 +676,7 @@ export function writeBooks(dir) {
     norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
     norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Årstallet sto hogd inn i steinen.'),
   };
-  const others = { pdf: ['la-casa-del-rio.pdf', PDF], scannedPdf: ['escaneado.pdf', SCANNED_PDF], kindle: ['La casa del rio.azw3', kindle()] };
+  const others = { pdf: ['la-casa-del-rio.pdf', PDF], passwordPdf: ['con-clave.pdf', PASSWORD_PDF], damagedPdf: ['cortado.pdf', DAMAGED_PDF], scannedPdf: ['escaneado.pdf', SCANNED_PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};
   for (const [name, bytes] of Object.entries(books)) {
     paths[name] = join(dir, `${name}.epub`);

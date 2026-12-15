@@ -4,7 +4,7 @@
  */
 import type { DraftBook } from './book-file';
 import { titleFromFileName } from './book-file';
-import { hasText, pdfChapters, readableText, type PdfBookmark, type PdfItem, type PdfPage } from './pdf-layout';
+import { chaptersOfLines, hasText, layoutPage, readableText, type Line, type PdfBookmark, type PdfItem, type PdfPage } from './pdf-layout';
 
 /** The part of pdf.js used here; the browser and the tests each load their own build of it. */
 export interface PdfJs {
@@ -18,7 +18,7 @@ interface PdfDocument {
     getTextContent(): Promise<{ items: unknown[]; styles: Record<string, { vertical?: boolean }> }>;
     cleanup(): void;
   }>;
-  getOutline(): Promise<{ title: string; dest: string | unknown[] | null }[] | null>;
+  getOutline(): Promise<unknown[] | null>;
   getDestination(id: string): Promise<unknown[] | null>;
   getPageIndex(ref: unknown): Promise<number>;
   getMetadata(): Promise<{ info: unknown }>;
@@ -60,20 +60,34 @@ function itemOf(raw: TextItem, vertical: boolean): PdfItem {
   return { text: raw.str, x, y, width: raw.width, size: Math.hypot(c, d) || raw.height, rtl: raw.dir === 'rtl' };
 }
 
-/** The top level of the PDF's bookmarks, with the page each leads to. Bookmarks that lead nowhere are left out. */
+interface OutlineEntry {
+  title: string;
+  dest: string | unknown[] | null;
+  items?: OutlineEntry[];
+}
+
+/**
+ * The PDF's bookmarks, those inside others too, each with the page it leads to and how deep it sits (0 for the top
+ * level). Bookmarks that lead nowhere are left out.
+ */
 async function bookmarksOf(pdf: PdfDocument): Promise<PdfBookmark[]> {
-  const outline = (await pdf.getOutline().catch(() => null)) ?? [];
+  const outline = ((await pdf.getOutline().catch(() => null)) ?? []) as OutlineEntry[];
   const marks: PdfBookmark[] = [];
-  for (const entry of outline) {
-    try {
-      const dest = typeof entry.dest === 'string' ? await pdf.getDestination(entry.dest) : entry.dest;
-      const target = dest?.[0];
-      const page = typeof target === 'number' ? target : target ? await pdf.getPageIndex(target) : -1;
-      if (page >= 0 && entry.title.trim()) marks.push({ title: entry.title.trim(), page });
-    } catch {
-      // A broken bookmark is left out.
+  const visit = async (entries: OutlineEntry[], depth: number) => {
+    for (const entry of entries) {
+      try {
+        const dest = typeof entry.dest === 'string' ? await pdf.getDestination(entry.dest) : entry.dest;
+        const target = dest?.[0];
+        const page = typeof target === 'number' ? target : target ? await pdf.getPageIndex(target) : -1;
+        if (page >= 0 && entry.title.trim()) marks.push({ title: entry.title.trim(), page, depth });
+      } catch {
+        // A broken bookmark is left out.
+      }
+      // Deep outlines (a bookmark for every section of a manual) are read three levels down at most.
+      if (entry.items?.length && depth < 2) await visit(entry.items, depth + 1);
     }
-  }
+  };
+  await visit(outline, 0);
   return marks;
 }
 
@@ -89,8 +103,16 @@ function infoOf(info: unknown): { title: string; author: string } {
   return { title: fileLike ? '' : title, author: realAuthor };
 }
 
-/** The PDF's pages as positioned text, its bookmarks, title and author. */
-export async function readPdf(pdfjs: PdfJs, data: Uint8Array, options: Record<string, unknown> = {}): Promise<{ pages: PdfPage[]; bookmarks: PdfBookmark[]; title: string; author: string }> {
+/**
+ * The PDF's pages as positioned text, its bookmarks, title and author. `eachPage` is told of each page as it is read,
+ * between the waits for the next one.
+ */
+export async function readPdf(
+  pdfjs: PdfJs,
+  data: Uint8Array,
+  options: Record<string, unknown> = {},
+  eachPage: (page: PdfPage, index: number) => void = () => {},
+): Promise<{ pages: PdfPage[]; bookmarks: PdfBookmark[]; title: string; author: string }> {
   const task = pdfjs.getDocument({ data, isEvalSupported: false, ...options });
   const pdf = await task.promise;
   try {
@@ -104,6 +126,7 @@ export async function readPdf(pdfjs: PdfJs, data: Uint8Array, options: Record<st
         .map((item) => itemOf(item, content.styles[item.fontName]?.vertical === true));
       pages.push({ width, height, items });
       page.cleanup();
+      eachPage(pages[pages.length - 1]!, number - 1);
     }
     const { info } = await pdf.getMetadata().catch(() => ({ info: {} }));
     return { pages, bookmarks: await bookmarksOf(pdf), ...infoOf(info) };
@@ -114,9 +137,12 @@ export async function readPdf(pdfjs: PdfJs, data: Uint8Array, options: Record<st
 
 /** The PDF as a book. Throws NoTextError for a PDF of pictures only. */
 export async function pdfBook(pdfjs: PdfJs, data: Uint8Array, fileName: string, options: Record<string, unknown> = {}): Promise<DraftBook> {
-  const read = await readPdf(pdfjs, data, options);
+  // Each page is laid out as soon as it is read, while pdf.js reads the next one: a long book is never laid out in
+  // one long go that would freeze the screen.
+  const lines: Line[][] = [];
+  const read = await readPdf(pdfjs, data, options, (page, index) => (lines[index] = layoutPage(page, index)));
   if (!hasText(read.pages)) throw new NoTextError();
   if (!readableText(read.pages)) throw new GarbledTextError();
   const title = read.title || titleFromFileName(fileName);
-  return { title, author: read.author, chapters: pdfChapters(read.pages, read.bookmarks, title) };
+  return { title, author: read.author, chapters: chaptersOfLines(lines, read.bookmarks, title) };
 }

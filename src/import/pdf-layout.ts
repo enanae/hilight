@@ -31,10 +31,30 @@ export interface PdfPage {
 export interface PdfBookmark {
   title: string;
   page: number;
+  /** How deep in the outline it sits: 0 for the top level, 1 for a bookmark inside one, and so on. */
+  depth?: number;
+}
+
+/** A chapter of a long book covers at most about this many pages: fewer bookmarks than that means they are parts. */
+const PAGES_PER_CHAPTER = 40;
+
+/**
+ * The bookmarks that start chapters. The top level, unless it is too few for the book's length (a book in two parts
+ * with its chapters inside them): then the levels below it too, as long as no level gives more chapters than pages.
+ */
+export function chapterBookmarks(bookmarks: PdfBookmark[], pageCount: number): PdfBookmark[] {
+  const deepest = Math.max(0, ...bookmarks.map((mark) => mark.depth ?? 0));
+  let chosen = bookmarks.filter((mark) => (mark.depth ?? 0) === 0);
+  for (let depth = 1; depth <= deepest && chosen.length < pageCount / PAGES_PER_CHAPTER; depth++) {
+    const deeper = bookmarks.filter((mark) => (mark.depth ?? 0) <= depth);
+    if (deeper.length > pageCount) break;
+    chosen = deeper;
+  }
+  return chosen;
 }
 
 /** A line of text, in the page's reading direction: `line` grows towards the start of the page, `along` along the line. */
-interface Line {
+export interface Line {
   text: string;
   page: number;
   /** Where the line sits across the page: higher comes first (higher on the page, or further right in vertical text). */
@@ -58,8 +78,12 @@ interface Placed {
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}　-〿＀-￯]/u;
 
 /** An item in the page's own reading terms. Vertical text reads in columns from right to left, each from the top. */
-/** Letters a PDF may hold in their printed shapes: Latin ligatures (ﬁ) and Arabic letter forms (ﻣ), made plain letters. */
-const PRINTED_FORMS = /[\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefc]+/gu;
+/**
+ * Letters a PDF may hold in their printed shapes, made plain letters: Latin ligatures (ﬁ), Arabic letter forms (ﻣ),
+ * the punctuation of vertical text (︑ for 、, ﹁ for 「), and Chinese characters that a font maps to the look-alike
+ * radical signs (⼀ for 一, ⾛ for 走), as Japanese fonts in PDFs printed from a browser often do.
+ */
+const PRINTED_FORMS = /[\u2f00-\u2fdf\ufb00-\ufb06\ufb50-\ufdff\ufe10-\ufe19\ufe30-\ufe4f\ufe70-\ufefc]+/gu;
 export const plainLetters = (text: string): string => text.replace(PRINTED_FORMS, (forms) => forms.normalize('NFKC'));
 
 function placed(item: PdfItem, vertical: boolean): Placed {
@@ -181,12 +205,28 @@ function isVertical(items: PdfItem[]): boolean {
   if (shown.filter((item) => item.vertical).length * 2 > shown.length) return true;
   const single = shown.filter((item) => [...item.text.trim()].length === 1 && NO_SPACES.test(item.text.trim()));
   if (single.length < shown.length * 0.5 || single.length < 10) return false;
+  // The characters by where they sit, in cells of about a character, so that finding a neighbour does not mean
+  // looking at every character on the page (a page of Chinese can hold thousands).
+  const cell = Math.max(1, median(single.map((item) => item.size)));
+  const grid = new Map<string, PdfItem[]>();
+  const key = (x: number, y: number) => `${Math.round(x / cell)},${Math.round(y / cell)}`;
+  for (const item of single) grid.set(key(item.x, item.y), [...(grid.get(key(item.x, item.y)) ?? []), item]);
+  const neighbour = (item: PdfItem, dx: number, dy: number): boolean => {
+    const x = item.x + dx;
+    const y = item.y + dy;
+    for (const ox of [-1, 0, 1]) {
+      for (const oy of [-1, 0, 1]) {
+        const near = grid.get(key(x + ox * cell, y + oy * cell)) ?? [];
+        if (near.some((other) => other !== item && Math.abs(other.x - x) < item.size * 0.4 && Math.abs(other.y - y) < item.size * 0.4)) return true;
+      }
+    }
+    return false;
+  };
   let down = 0;
   let across = 0;
   for (const item of single) {
-    const near = (other: PdfItem, dx: number, dy: number) => Math.abs(other.x - item.x - dx) < item.size * 0.4 && Math.abs(other.y - item.y - dy) < item.size * 0.4;
-    if (single.some((other) => other !== item && near(other, 0, -item.size * 1.1))) down++;
-    if (single.some((other) => other !== item && near(other, item.size * 1.05, 0))) across++;
+    if (neighbour(item, 0, -item.size * 1.1)) down++;
+    if (neighbour(item, item.size * 1.05, 0)) across++;
   }
   return down > across * 2;
 }
@@ -372,9 +412,17 @@ export function hasText(pages: PdfPage[]): boolean {
 
 /** Whether a page's text is mostly letters: a page whose fonts cannot be turned back into letters gives symbols. */
 function readablePage(page: PdfPage): boolean {
-  const text = page.items.map((item) => item.text).join('').replace(/\s+/gu, '');
-  if (text.length < 20) return true;
-  return (text.match(/[\p{L}\p{M}]/gu) ?? []).length >= text.length * 0.6;
+  let characters = 0;
+  let letters = 0;
+  const letter = /[\p{L}\p{M}]/u;
+  for (const item of page.items) {
+    for (const char of item.text) {
+      if (char.trim() === '') continue;
+      characters++;
+      if (letter.test(char)) letters++;
+    }
+  }
+  return characters < 20 || letters >= characters * 0.6;
 }
 
 /** Whether the PDF's text can be read: most of its pages with text are letters, not symbols. */
@@ -383,18 +431,27 @@ export function readableText(pages: PdfPage[]): boolean {
 }
 
 /**
- * The book's chapters. By the PDF's bookmarks when it has some; else by its headings (text set larger than the rest,
- * used at least twice); else in parts of a few minutes' reading, named by their pages.
+ * A page's lines of text in reading order, the page counted from 0. A page of symbols (a broken font) has none, so
+ * the rest of the book can still be read. Each page is laid out on its own, as it is read from the file, so that a
+ * long book never keeps the page busy for long in one go.
  */
-export function pdfChapters(pages: PdfPage[], bookmarks: PdfBookmark[], title: string): DraftChapter[] {
-  // A page of symbols (a broken font) is left out, so the rest of the book can still be read.
-  const linesByPage = pages.map((page, index) => (readablePage(page) ? pageLines(page, index) : []));
+export function layoutPage(page: PdfPage, index: number): Line[] {
+  return readablePage(page) ? pageLines(page, index) : [];
+}
+
+/**
+ * The book's chapters, from its pages' lines (layoutPage). By the PDF's bookmarks when it has some; else by its
+ * headings (text set larger than the rest, used at least twice); else in parts of a few minutes' reading, named by
+ * their pages.
+ */
+export function chaptersOfLines(linesByPage: Line[][], bookmarks: PdfBookmark[], title: string): DraftChapter[] {
+  const pageCount = linesByPage.length;
   const all = linesByPage.flat();
   const bodySize = median(all.flatMap((line) => Array<number>(Math.max(1, Math.round(line.text.length / 10))).fill(Math.round(line.size * 10) / 10)));
   const furniture = pageFurniture(linesByPage, bodySize);
   const kept = all.filter((line) => !furniture.has(line));
   const keepHyphen = hyphenatedWords(kept.map((line) => line.text).join('\n'));
-  const marks = bookmarks.filter((mark) => mark.page >= 0 && mark.page < pages.length).sort((a, b) => a.page - b.page);
+  const marks = chapterBookmarks(bookmarks, pageCount).filter((mark) => mark.page >= 0 && mark.page < pageCount).sort((a, b) => a.page - b.page || (a.depth ?? 0) - (b.depth ?? 0));
   const chapterPages = new Set(marks.length >= 2 ? marks.map((mark) => mark.page) : []);
   const paras = paragraphs(kept, bodySize, chapterPages).map((p) => ({ text: joinLines(p.lines, keepHyphen, { hangulInsideWords: true }), page: p.page, lastPage: p.lastPage, ...(p.heading !== undefined ? { heading: p.heading } : {}) }));
 
@@ -406,9 +463,10 @@ export function pdfChapters(pages: PdfPage[], bookmarks: PdfBookmark[], title: s
     const starts = new Map<number, string>();
     for (const mark of marks) {
       let page = mark.page;
-      while (page < pages.length && !firstOnPage.has(page)) page++;
+      while (page < pageCount && !firstOnPage.has(page)) page++;
       const index = firstOnPage.get(page);
-      if (index !== undefined && !starts.has(index)) starts.set(index, mark.title);
+      // A part and its first chapter on one page: the chapter, the deeper bookmark (sorted after), names it.
+      if (index !== undefined) starts.set(index, mark.title);
     }
     return splitAt(paras, (index) => starts.get(index) ?? null, title);
   }
@@ -417,7 +475,7 @@ export function pdfChapters(pages: PdfPage[], bookmarks: PdfBookmark[], title: s
   const sizes = [...new Set(paras.filter((p) => p.heading !== undefined).map((p) => Math.round(p.heading! * 2) / 2))].sort((a, b) => b - a);
   for (const size of sizes) {
     const count = paras.filter((p) => p.heading !== undefined && Math.round(p.heading * 2) / 2 >= size).length;
-    if (count >= 2 && count <= Math.max(3, pages.length)) {
+    if (count >= 2 && count <= Math.max(3, pageCount)) {
       return splitAt(paras, (index) => {
         const para = paras[index]!;
         return para.heading !== undefined && Math.round(para.heading * 2) / 2 >= size ? para.text : null;
@@ -425,4 +483,9 @@ export function pdfChapters(pages: PdfPage[], bookmarks: PdfBookmark[], title: s
     }
   }
   return partsByLength(paras);
+}
+
+/** The book's chapters from its pages, laid out all at once (see chaptersOfLines). */
+export function pdfChapters(pages: PdfPage[], bookmarks: PdfBookmark[], title: string): DraftChapter[] {
+  return chaptersOfLines(pages.map(layoutPage), bookmarks, title);
 }

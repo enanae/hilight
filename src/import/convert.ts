@@ -4,6 +4,7 @@
  * kind of file is. The epub made goes on into HiLight like any other book.
  */
 import { epubFile, type DraftBook } from './book-file';
+import { withoutGutenbergNotice } from './gutenberg';
 import { kindleBook, LockedKindleError } from './kindle';
 import { GarbledTextError, NoTextError, pdfBook } from './pdf';
 import { subtitlesBook, textBook } from './plain-text';
@@ -11,7 +12,7 @@ import { subtitlesBook, textBook } from './plain-text';
 export type MadeFrom = 'pdf' | 'kindle' | 'text' | 'subtitles';
 
 /** Why a file could not be made into a book. */
-export type NotMade = 'scanned' | 'unreadable' | 'locked' | 'other';
+export type NotMade = 'scanned' | 'unreadable' | 'password' | 'locked' | 'empty' | 'damaged';
 
 /** pdf.js and its worker, served from the app's own address so that nothing leaves the device. */
 async function loadPdfJs() {
@@ -50,14 +51,16 @@ async function draftOf(file: File, kind: MadeFrom): Promise<DraftBook> {
 /** The file as an epub, or why it could not be made one. */
 export async function fileAsEpub(file: File, kind: MadeFrom): Promise<File | NotMade> {
   try {
-    const draft = await draftOf(file, kind);
-    if (!draft.chapters.some((chapter) => chapter.paragraphs.length > 0)) return kind === 'pdf' ? 'scanned' : 'other';
+    const draft = withoutGutenbergNotice(await draftOf(file, kind));
+    if (!draft.chapters.some((chapter) => chapter.paragraphs.length > 0)) return kind === 'pdf' ? 'scanned' : 'empty';
     return epubFile(draft, file.name);
   } catch (error) {
     if (error instanceof NoTextError) return 'scanned';
     if (error instanceof GarbledTextError) return 'unreadable';
     if (error instanceof LockedKindleError) return 'locked';
+    // pdf.js's error for a PDF that needs a password to open.
+    if ((error as Error | null)?.name === 'PasswordException') return 'password';
     console.error('[hilight] could not read the file:', error);
-    return 'other';
+    return 'damaged';
   }
 }
