@@ -22,6 +22,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { closeAll, LAPTOP, openFullReader, PHONE } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
+/** Timed against fixed budgets: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000, laptopWheelScrollingStaysSmooth: 300_000 };
 
 const SLOWER = 4;

@@ -7,6 +7,9 @@
 import assert from 'node:assert/strict';
 import { LARGE_WORDS } from './fixtures/books.mjs';
 
+/** Timed against fixed budgets: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
+
 const CEILING_MS = 3000;
 
 /**

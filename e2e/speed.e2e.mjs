@@ -18,6 +18,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openFullReader, PHONE, closeAll, settle } from './lib/full-reader.mjs';
 
+/** Timed against fixed budgets: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
+
 export const timeouts = { vocabularyOpensAndSearchesQuickly: 180_000, sortOpensQuickly: 180_000, placesStartLeavingAtOnce: 180_000 };
 
 const SLOWER = 4;

@@ -183,7 +183,9 @@ export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.choose('Language you are learning', 'it', { within: '.start-language' });
-  // The three steps show words of the language being learned, not Spanish ones (R16 T1).
+  // The three steps show words of the language being learned, not Spanish ones (R16 T1). Read once the pick has been
+  // drawn: read at once after the click, a cold first run could still see the English words drawn before it.
+  await page.waitFor(() => document.querySelector('.start-step-word')?.lang === 'it', { message: 'the steps drawn again in Italian' });
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.start-step-word')].map((p) => [p.lang, p.textContent])), [
     ['it', 'volpe'],
     ['it', 'cane'],
