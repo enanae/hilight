@@ -14,6 +14,8 @@ import assert from 'node:assert/strict';
 import { openFullReader, PHONE } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
+/** Timed against fixed budgets: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SLOWER = 4;

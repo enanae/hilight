@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import { BUDGETS } from './speed-budget.e2e.mjs';
 
 export const knownDefects = {};
+/** Timed against fixed budgets: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 
 /**
  * A stand-in for the page's Wiktionary requests: counts them and how many run
