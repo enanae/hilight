@@ -1,6 +1,6 @@
 /**
- * The top strip (top-strip.ts, BookStrip.tsx): the whole book's text in its levels, above the book's name, inside the
- * running head's own height. A mark of a common word grows its level's part; Settings turns it off.
+ * The top strip (top-strip.ts, BookStrip.tsx): the whole book's text in its levels, under the book's name, in 10 px the
+ * running head grows by for it (Ane, 15 Dec: above the name it sat in the blur iOS draws over a Home Screen app). A mark of a common word grows its level's part; Settings turns it off.
  */
 import assert from 'node:assert/strict';
 
@@ -29,10 +29,9 @@ export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
   await page.openBook(ctx.books.spanish);
   await scanned(page);
   const before = await head(page);
-  // The head keeps its height (Ane, 14 Dec): the strip and the name both fit inside it.
-  assert.ok(Math.abs(before.head.height - 32) < 1, `the head is as tall as before (${before.head.height})`);
-  assert.ok(before.strip.top >= before.head.top && before.strip.bottom < before.name.top, `the strip above the name (${JSON.stringify(before)})`);
-  assert.ok(before.name.bottom <= before.head.bottom + 0.5, `the name inside the head (${JSON.stringify(before.name)})`);
+  // The head grows by the strip's room only (15 Dec); the strip is under the name, both inside the head.
+  assert.ok(Math.abs(before.head.height - 42) < 1, `the head grows by 10 px for the strip (${before.head.height})`);
+  assert.ok(before.strip.top > before.name.bottom && before.strip.bottom <= before.head.bottom, `the strip under the name (${JSON.stringify(before)})`);
   assert.equal(before.parts[0]?.level, '2', 'Known first');
 
   // Marking a word that comes up often grows Known's part.
@@ -65,7 +64,9 @@ export async function topStripTurnsOffInSettings(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 2500));
   const off = await head(page);
   assert.equal(off.strip, null, 'no strip');
-  assert.ok(Math.abs(off.head.height - on.head.height) < 0.5, 'the head as tall either way');
+  // The strip's room goes with it: the head is its plain height again, and the name stays where it was.
+  assert.ok(Math.abs(on.head.height - off.head.height - 10) < 0.5, `the head 10 px shorter without the strip (${on.head.height} -> ${off.head.height})`);
+  assert.ok(Math.abs(off.name.top - on.name.top) < 0.5, 'the name where it was');
 }
 
 const SIX_LEVELS = [
@@ -138,8 +139,9 @@ export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
 
 /**
  * In the Home Screen app iOS blurs the top of the page itself, so the app starts below a 24 px band (--top-blur,
- * style.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The strip sits
- * fully below that band on the common iPhone widths; a Safari tab starts below the status bar on its own.
+ * style.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The blur fades
+ * out about 30 px down, and the strip, 4 px under the band above the name, came out soft (Ane, 15 Dec). It sits under
+ * the name now, well clear of it, and the name keeps the place measured sharp.
  */
 export async function topStripSitsBelowTheHomeScreenBlur(ctx) {
   for (const width of [390, 393, 430]) {
@@ -149,8 +151,8 @@ export async function topStripSitsBelowTheHomeScreenBlur(ctx) {
     await page.openBook(ctx.books.spanish);
     await scanned(page);
     const at = await head(page);
-    assert.ok(at.strip.top >= 24 + 4 - 0.5, `${width} px: the strip below the 24 px band (${at.strip.top})`);
-    assert.ok(Math.abs(at.head.height - 32) < 1 && at.name.bottom <= at.head.bottom + 0.5, `${width} px: the head as tall as before, the name inside it`);
+    assert.ok(at.strip.top >= 24 + 30, `${width} px: the strip clear of the blur under the 24 px band (${at.strip.top})`);
+    assert.ok(Math.abs(at.head.top - 24) < 1 && at.name.top >= 24 + 6, `${width} px: the name where it was measured sharp (${JSON.stringify(at.name)})`);
     assert.ok(at.strip.left > 0 && at.strip.right < width, `${width} px: the strip within the screen`);
   }
 }

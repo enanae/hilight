@@ -1448,13 +1448,13 @@
   padding: 8px 0;
   background: var(--paper);
 }
-/* A short fade under the band, so a row going under it is not cut off at a hard edge. */
+/* A hairline under the band: a row going under it is cut there cleanly, with no fade (Ane, 15 Dec). */
 .vt-moods-band::after {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
-  height: 10px;
-  background: linear-gradient(var(--paper), transparent);
+  height: 1px;
+  background: var(--separator);
   pointer-events: none;
 }
 .vt-moods.joined-row {

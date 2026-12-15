@@ -1187,8 +1187,8 @@
 .hl-book-end .hl-first-page-again {
   margin: 0 0 var(--space-6);
 }
-/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it and fades out above
-   the band, as under every pinned band (pinned-band.css). */
+/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls under it and is cut at its
+   hairline, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
   --band-bg: var(--desk-deep);
   margin: var(--space-2) calc(-1 * var(--book-pad)) 0;

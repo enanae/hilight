@@ -857,7 +857,7 @@
 .practice-content > .modal-body {
   padding: var(--practice-pad);
   /* A choice brought into view (a keyboard's focus, a tap on a part showing above the bar) comes clear of the bar
-     with Start that stays at the foot, and of its fade, not under them. */
+     with Start that stays at the foot, not under it. */
   scroll-padding-bottom: calc(var(--space-4) + var(--control-h) + var(--space-5) + var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 600px) {
@@ -871,7 +871,7 @@
      where iOS takes a finger for its own swipe, so taps there were lost). */
   padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
-     GB2): it is the same paper sheet, with no line; what scrolls under it fades out above it (pinned-band.css). */
+     GB2): it is the same paper sheet, with no line; what scrolls under it is cut at its hairline (pinned-band.css). */
   --band-bg: var(--paper);
   --band-bottom: calc(-1 * var(--practice-pad));
 }
@@ -1034,11 +1034,11 @@
 }
 
 /* While a practice card asks for the word itself (Choose before a pick, Produce before the word shows), the book beside
-   Practice on a laptop is blurred, so that the word's highlight on the page doesn't give the answer away (F1). */
+   Practice on a laptop shows as plain paper, so that the word's highlight on the page doesn't give the answer away
+   (F1). It was blurred until 15 Dec: edges and text are never blurred (Ane). */
 @media (min-width: 600.02px) {
   .epub-viewer.answer-hidden > .epub-scroller {
-    filter: blur(6px);
-    transition: filter var(--dur-fast) var(--ease-arrive);
+    visibility: hidden;
   }
 }
 
@@ -1310,7 +1310,7 @@
 /* On a phone, Practice's buttons sit apart from the page they answer (Ane, 10 Dec: the page ran on under the band and
    was cut off there). The page is a paper card on the desk, as under the title: the band and the Close row are on the
    desk, and the paper ends above them in rounded corners, as it starts under the title (panel-frame.css). What scrolls
-   on the page fades out before its edge (edge-fade.css). */
+   on the page is cut cleanly at its edge. */
 .practice-content.frame-page:not(.frame-low) .practice-actions {
   --band-bg: var(--desk);
   /* The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped

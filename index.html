@@ -178,6 +178,8 @@
       try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
       if (title === null) return;
       document.documentElement.setAttribute('data-boot', 'book');
+      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless hidden.
+      try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();

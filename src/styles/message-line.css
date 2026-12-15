@@ -289,7 +289,7 @@
   border-top: 1px solid var(--border);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-up);
   color: var(--text);
   font: 15px/1.4 var(--font-ui);
   animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
