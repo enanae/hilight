@@ -3,7 +3,7 @@
 const READING_LOG_DAYS = [2, 3, 5, 9, 10, 11, 15, 17, 18];
 const LANGUAGES = ['English', 'Español', 'Français', 'Deutsch', 'Italiano', '日本語', '한국어', '中文', 'Norsk'];
 
-export function featuresPage({ icon, feature, contactFoot }) {
+export function featuresPage({ icon, feature, contactFoot, starFoot }) {
   const pill = (text, extra = '') => `<span class="pill"${extra}>${text}</span>`;
   const swatch = (bg, ring = false) =>
     `<i style="width:34px;height:44px;border-radius:5px;background:${bg}${ring ? ';box-shadow:inset 0 0 0 1px var(--border)' : ''}"></i>`;
@@ -37,6 +37,7 @@ export function featuresPage({ icon, feature, contactFoot }) {
     { ic: 'copies', title: 'Sync across devices', line: 'Keep your words in step between your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },
+    { ic: 'settings', title: 'Theme gallery', line: 'Make your own colour themes for HiLight, share them, and use themes other readers have made.', state: 'far' },
   ];
   const STATES = { planned: 'Planned', think: 'Under consideration', far: 'Later' };
   const row = ({ ic, title, line, state }) =>
@@ -68,6 +69,7 @@ export function featuresPage({ icon, feature, contactFoot }) {
 </div>
 
 ${contactFoot('A hobby project of one person. Feature request or bug report?')}
+${starFoot()}
 `,
   };
 }

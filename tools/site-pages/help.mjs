@@ -1,7 +1,7 @@
 // The Help page: how to open a book, what the highlights mean, how to look up and mark words, flashcards, keyboard
 // shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
-export function helpPage({ icon, section, contactFoot }, shortcuts) {
+export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts) {
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
     { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
@@ -20,6 +20,7 @@ export function helpPage({ icon, section, contactFoot }, shortcuts) {
 <nav class="toc" aria-label="On this page">${parts.map((p) => `<a href="#${p.id}">${icon(p.ic, 20)}${p.title}</a>`).join('')}</nav>
 ${parts.map(section).join('\n')}
 ${contactFoot('Something wrong, or missing?')}
+${starFoot()}
 `,
   };
 }

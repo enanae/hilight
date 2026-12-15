@@ -23,6 +23,8 @@ Tested with English, Spanish, French, German, Italian, Japanese, Korean, Chinese
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
+If you like HiLight, a star on GitHub (the Star button at the top of this page) helps other people find it.
+
 The rest of this page is for developers.
 
 ## Features

@@ -310,6 +310,8 @@ const SHAPES = {
       <rect x="7" y="4.5" width="10" height="3.5" rx="1.75" opacity=".5" />
     </g>
   ),
+  // A five-pointed star, as GitHub draws its Star button: star HiLight on GitHub (the website's Features page).
+  star: <path d="M12 3.6l2.53 5.52 6.03.7-4.47 4.11 1.2 5.95L12 16.9l-5.29 2.98 1.2-5.95-4.47-4.11 6.03-.7z" />,
   alert: (
     <>
       <circle cx="12" cy="12" r="9" />
