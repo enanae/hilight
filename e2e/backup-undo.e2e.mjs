@@ -55,7 +55,7 @@ export async function replaceThenUndoLeavesDatesAndTheCountAsTheyWere(ctx) {
   assert.match(added, /^Added from the backup: 5 words in 1 language\./, `added: "${added}"`);
   const before = await backUp(page, downloads);
   assert.deepEqual(before, Object.fromEntries(mine.map(({ word, level, changed }) => [word, { level, changed }])), 'the first backup holds the words with their own dates');
-  await page.waitFor(() => document.querySelector('.copies-place .copies-last')?.textContent.includes('No words changed since.'), { message: 'no words changed since the backup' });
+  await page.waitFor(() => document.querySelector('.copies-place .copies-last')?.textContent.includes('No words have changed since then.'), { message: 'no words changed since the backup' });
 
   // An older backup: other levels for three of them, without two, and one word more.
   const old = [
@@ -68,7 +68,7 @@ export async function replaceThenUndoLeavesDatesAndTheCountAsTheyWere(ctx) {
   await page.clickButton('Replace my words with this backup…', { within: '.copies-place', reveal: true });
   await page.clickButton('Replace with ', { within: '.copies-place', partial: true, reveal: true });
   await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent.includes('now match the backup'), { message: 'the words replaced' });
-  await page.waitFor(() => /^Last backup .*\. 6 words changed since\.$/.test(document.querySelector('.copies-place .copies-last')?.textContent ?? ''), {
+  await page.waitFor(() => /^Your last backup was on .*\. Since then, 6 words have changed\.$/.test(document.querySelector('.copies-place .copies-last')?.textContent ?? ''), {
     message: 'six words differ from the backup after Replace',
   });
 
@@ -76,7 +76,7 @@ export async function replaceThenUndoLeavesDatesAndTheCountAsTheyWere(ctx) {
   await page.clickButton('Undo', { within: '.copies-change', reveal: true });
   await page.clickButton('Undo 6', { within: '.copies-change', reveal: true });
   await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent.includes('Undid the change to 6 words'), { message: 'the change undone' });
-  await page.waitFor(() => document.querySelector('.copies-place .copies-last')?.textContent.includes('No words changed since.'), {
+  await page.waitFor(() => document.querySelector('.copies-place .copies-last')?.textContent.includes('No words have changed since then.'), {
     message: `no words changed since the backup after Undo (says "${await lastBackupLine(page)}")`,
   });
 

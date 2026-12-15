@@ -16,6 +16,7 @@ import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-r
 import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
 import { formatCount } from '../format';
+import { pressWord } from '../input-modality';
 import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
 import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
 import { changedWords, namesOf } from '../../vocab/word-count';
@@ -83,7 +84,7 @@ function CopiesMain(): JSX.Element {
           />
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
-        <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each. You save it yourself, and HiLight never uploads it.`}</p>
+        <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each book. You save the file yourself, and HiLight never uploads it.`}</p>
       </BookSection>
       <MoveSection onSave={save} />
       <ChangesSection />
@@ -93,7 +94,7 @@ function CopiesMain(): JSX.Element {
 
 /** What a backup holds, as the reader chose in Settings (KW15). */
 function holdsText(): string {
-  const parts = ['your words', 'phrases', ...(backupNotes.value ? ['notes'] : []), 'practice'];
+  const parts = ['your words', 'phrases', ...(backupNotes.value ? ['notes'] : []), 'practice history'];
   return `${parts.join(', ')} and books`;
 }
 
@@ -107,7 +108,7 @@ function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
     <BookSection title="Move to another device">
       <ol class="copies-move-steps">
         <li>{sendFileStep()}</li>
-        <li>On the other device, open HiLight and tap Restore from backup.</li>
+        <li>On the other device, open HiLight and choose Restore from backup.</li>
         <li>Do this before you reset the old device.</li>
       </ol>
       {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}
@@ -122,13 +123,13 @@ function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
   );
 }
 
-/** "Last copy saved Thu 27 Nov, 21:40. 46 words changed since." */
+/** "Your last backup was on Thu 27 Nov, 21:40. Since then, 46 words have changed." */
 function lastCopyLine(): string {
   const saved = lastCopySaved();
-  if (saved === undefined) return `No backup yet. Your words are only on ${deviceHere()}.`;
+  if (saved === undefined) return `You have no backup yet, so your words are only on ${deviceHere()}.`;
   const changed = changesSinceBackup();
-  const since = changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`;
-  return `Last backup ${dayAndTime(saved)}. ${since}`;
+  const since = changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
+  return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
 }
 
 // ─── Changes (story KW4) ──────────────────────────────────────────────
@@ -153,9 +154,9 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Recent changes">
-      <p class="try-hint">These are changes that touched many words at once. You can undo each one for {formatCount(KEEP_DAYS)} days, except forms of words listed under their dictionary form, which are one word.</p>
+      <p class="try-hint">These are changes to many words at once. You can undo each one for {formatCount(KEEP_DAYS)} days. Listing forms under their dictionary form changes no levels, so it has no Undo.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
-      {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
+      {list && list.length === 0 && <p class="copies-none">There have been no changes to many words at once in the last {formatCount(KEEP_DAYS)} days.</p>}
       {shown && shown.length > 0 && (
         <ul class="copies-changes">
           {shown.map((record) => (
@@ -329,7 +330,7 @@ function wordLevelText(w: ChangeRecord['words'][number], now: Level): string {
   return w.before === 0 ? levelName(now) : `${levelName(now)}, was ${levelName(w.before)}`;
 }
 
-/** Undo asks first, with numbers: "Undo 40 words? 3 you changed since stay as they are." */
+/** Undo asks first, with numbers: "Undo 40 words? You have changed 3 of them since then, so those stay as they are." */
 function UndoQuestion({
   back,
   total,
@@ -350,7 +351,7 @@ function UndoQuestion({
   if (n === 0) {
     return (
       <div class="copies-undo-question" role="group">
-        <p>{`You changed ${total === 1 ? 'this word' : `all ${formatCount(total)} words`} since, so Undo would change nothing.`}</p>
+        <p>{`You have changed ${total === 1 ? 'this word' : `all ${formatCount(total)} words`} since then, so Undo would change nothing.`}</p>
         <span class="copies-actions">
           <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
             Cancel
@@ -363,7 +364,7 @@ function UndoQuestion({
     );
   }
   const words = (k: number) => `${formatCount(k)} ${k === 1 ? 'word' : 'words'}`;
-  const stayText = stay === 0 ? '' : ` ${formatCount(stay)} you changed since ${stay === 1 ? 'stays' : 'stay'} as ${stay === 1 ? 'it is' : 'they are'}.`;
+  const stayText = stay === 0 ? '' : ` You have changed ${formatCount(stay)} of them since then, so ${stay === 1 ? 'it stays as it is' : 'those stay as they are'}.`;
   return (
     <div class="copies-undo-question" role="group">
       <p>{`Undo ${words(total)}?${stayText}`}</p>
@@ -565,7 +566,7 @@ function Clashes({ noun, lang, picks, onPick }: { noun: string; lang: LanguagePr
   const takes = lang.newer;
   return (
     <BookSection title={`${formatCount(n)} ${n === 1 ? 'word has' : 'words have'} another level in the ${noun} · ${languageName(lang.language)}`}>
-      <p class="try-hint">The newer change is picked. Tap the other to keep it instead.</p>
+      <p class="try-hint">{`HiLight picked the newer level for each word. ${pressWord()} the other level to keep it instead.`}</p>
       <ul class="copies-clashes" lang={lang.language}>
         {clashes.map((clash) => (
           <li key={clash.word} class="copies-clash">
@@ -583,7 +584,7 @@ function Clashes({ noun, lang, picks, onPick }: { noun: string; lang: LanguagePr
         ))}
       </ul>
       <p class="copies-clash-total">
-        {takes === 0 ? `No word takes the ${noun}’s level.` : `${formatCount(takes)} ${takes === 1 ? 'word takes' : 'words take'} the ${noun}’s level, as counted above.`}
+        {takes === 0 ? `No word will get the ${noun}’s level.` : `${formatCount(takes)} ${takes === 1 ? 'word' : 'words'} will get the ${noun}’s level.`}
       </p>
     </BookSection>
   );
@@ -623,9 +624,9 @@ function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPr
   const { changeLevel, added, removed, knownAfter } = lang.replace;
   const count = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
   const facts = [
-    changeLevel > 0 && `${count(changeLevel, 'word changes', 'words change')} level.`,
-    added > 0 && `${count(added, 'word', 'words')} from the ${copyNoun(preview)} ${added === 1 ? 'is' : 'are'} added.`,
-    removed > 0 && `${count(removed, 'word', 'words')} you added since ${removed === 1 ? 'is' : 'are'} removed.`,
+    changeLevel > 0 && `${count(changeLevel, 'word', 'words')} will change level.`,
+    added > 0 && `${count(added, 'word', 'words')} from the ${copyNoun(preview)} will be added.`,
+    removed > 0 && `${count(removed, 'word', 'words')} you added after the ${copyNoun(preview)} was saved will be removed.`,
     lang.knownBefore !== knownAfter && `${knownName()}: ${formatCount(lang.knownBefore)} → ${formatCount(knownAfter)}.`,
   ].filter(Boolean);
   const others = preview.languages.filter((l) => l.language !== lang.language).map((l) => languageName(l.language));
