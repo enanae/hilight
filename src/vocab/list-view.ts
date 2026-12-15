@@ -6,6 +6,7 @@
 import { KNOWN, type Level } from '../types';
 import type { WordGroup } from './groups';
 import { byDay, type DayPart } from './recent';
+import type { NameOrder } from './name-order';
 
 export type ListOrder = 'recent' | 'frequent' | 'az';
 
@@ -43,7 +44,8 @@ export interface ListInput {
    * "Not marked yet" until the list is rebuilt (design rule 2). By default: Unknown, with no date.
    */
   neverMarked?(row: WordGroup): boolean;
-  collator?: Intl.Collator;
+  /** How two rows' words compare A to Z: the language's order (nameOrder), the collator's own by default. */
+  compareNames?: NameOrder;
 }
 
 export interface ListView {
@@ -61,7 +63,9 @@ export interface ListView {
   unmarked: number;
 }
 
-export function listView(input: ListInput): ListView {
+export function listView(given: ListInput): ListView {
+  // A row's level is asked for several times below, and each time costs a look through its forms: worked out once.
+  const input = { ...given, levelOf: once(given.levelOf) };
   const { levelOf, sentenceWords } = input;
   // The row's words are looked for first: its level costs more to read, and most rows are in no sentence found.
   const inSentence = (row: WordGroup) => sentenceWords !== null && [row.key, ...row.words.map((w) => w.word)].some((w) => sentenceWords.has(w)) && levelOf(row) !== 0;
@@ -85,8 +89,8 @@ export function listView(input: ListInput): ListView {
     shown = shown.filter((row) => !isUnmarked(row, input) || isPinned(row));
     unmarked = before - shown.length;
   }
-  const collator = input.collator ?? new Intl.Collator();
-  const byName = (a: WordGroup, b: WordGroup) => collator.compare(a.key, b.key);
+  const compareNames = input.compareNames ?? new Intl.Collator().compare;
+  const byName = (a: WordGroup, b: WordGroup) => compareNames(a.key, b.key);
   const ranks = new Map<WordGroup, number>();
   for (const row of shown) {
     const rank = input.spellingRank?.(row);
@@ -115,4 +119,17 @@ function undatedParts(part: DayPart<WordGroup>, input: ListInput, byName: (a: Wo
     ...(earlier.length > 0 ? [{ ...part, items: earlier }] : []),
     ...(never.length > 0 ? [{ ...part, items: never, unmarked: true }] : []),
   ];
+}
+
+/** `levelOf`, worked out at most once for each row. */
+function once(levelOf: (row: WordGroup) => Level): (row: WordGroup) => Level {
+  const known = new Map<WordGroup, Level>();
+  return (row) => {
+    let level = known.get(row);
+    if (level === undefined) {
+      level = levelOf(row);
+      known.set(row, level);
+    }
+    return level;
+  };
 }

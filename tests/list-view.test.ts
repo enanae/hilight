@@ -19,7 +19,7 @@ function input(over: Partial<ListInput> = {}): ListInput {
     order: 'az',
     dateOf: (row) => DATES[row.key],
     countFrom: (row) => COUNTS[row.key] ?? 0,
-    collator: new Intl.Collator('es'),
+    compareNames: new Intl.Collator('es').compare,
     ...over,
   };
 }

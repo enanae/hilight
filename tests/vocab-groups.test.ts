@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { groupWords } from '../src/vocab/groups';
+import { nameOrder } from '../src/vocab/name-order';
 import type { WordLevel } from '../src/types';
 
 const w = (word: string, level: WordLevel['level'] = 1): WordLevel => ({ word, level });
@@ -22,7 +23,7 @@ describe('groupWords', () => {
   });
 
   it("sorts in the language's own alphabet order: Norwegian Å after Z (R17)", () => {
-    const groups = groupWords([w('år'), w('bok'), w('zoo'), w('arm')], new Map(), { counts: new Map(), order: 'alphabetical' }, 'nb');
+    const groups = groupWords([w('år'), w('bok'), w('zoo'), w('arm')], new Map(), { counts: new Map(), order: 'alphabetical' }, nameOrder(['år', 'bok', 'zoo', 'arm'], 'nb'));
     expect(groups.map((g) => g.key)).toEqual(['arm', 'bok', 'zoo', 'år']);
   });
 
