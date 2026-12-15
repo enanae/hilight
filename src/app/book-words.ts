@@ -15,6 +15,9 @@ import { openOnShelf, refreshShelf, shelf } from './shelf';
 import { language, levels, wordSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
+import { namesOfBook, setBookNames } from '../text/book-names';
+import { commonWords } from '../phrases/grammar-words';
+import { ordinaryWord } from './ordinary-word';
 
 interface Scan {
   book: Book;
@@ -66,12 +69,17 @@ function readOpenBook(): (() => void) | undefined {
   const book = reader.book.value;
   const lang = language.value;
   const splitting = wordSplitting.value.count;
+  // The last book's names are not this one's (text/book-names.ts): none until this book is read.
+  setBookNames(null, null);
   if (!book) return;
   let live = true;
   const timer = setTimeout(() => {
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
     void readBook(book, lang, splitting)
-      .then((sections) => indexOfRead(sections).words, () => new Map<string, number>())
+      .then((sections) => {
+        if (live) setBookNames(lang, namesOfBook(sections.map((section) => section.capitals), ordinaryForNames(lang)));
+        return indexOfRead(sections).words;
+      }, () => new Map<string, number>())
       .then((words) => {
         if (!live) return;
         scan.value = { book, language: lang, splitting, words };
@@ -82,6 +90,16 @@ function readOpenBook(): (() => void) | undefined {
     live = false;
     clearTimeout(timer);
   };
+}
+
+/**
+ * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in German,
+ * which writes every noun with a capital, any word its lists know (Haus).
+ */
+function ordinaryForNames(lang: string): (key: string) => boolean {
+  if (lang.toLowerCase().split('-')[0] === 'de') return (key) => ordinaryWord(lang, key);
+  const common = commonWords(lang);
+  return (key) => common(key);
 }
 
 /** A shelf book's word counts are kept, so that Practice can order the reader's words by their books with none open. */

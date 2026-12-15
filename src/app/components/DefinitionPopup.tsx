@@ -1,3 +1,5 @@
+import { opensSentence } from '../../dictionary/casing';
+import { isBookName } from '../../text/book-names';
 import { tableForm } from '../../forms/registry';
 import { cardBeside } from '../side-panel';
 import { lowPanelDrawn } from '../foot-margin';
@@ -42,7 +44,7 @@ import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
 import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
-import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
+import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense, translationKeepsName } from '../sense-fit';
 import { isPersonSense, senseByVerb } from '../pronoun-person';
 import { expressionHere, slotWordsHere } from '../expression-here';
 import { useExpressionForSentence } from '../expression-meaning';
@@ -937,12 +939,12 @@ function shownHanja(picked: string | undefined, page: string | null): string | n
   return picked && showsHanja.value === true ? picked : page;
 }
 
-function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, result: LookupResult | null, hasSenses: boolean): LowName | null {
+function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, result: LookupResult | null, hasDefinition: boolean | null): LowName | null {
   const lang = language.value;
   const context = popup.context;
   const shown = result !== null && context !== undefined;
   const taken = shown && (storedName(lang, context.printed, popup.word) !== null || isNotForMe(lang, popup.word));
-  const guess = shown && !taken ? guessName(span, lang, hasSenses || definitionFound(result)) : null;
+  const guess = shown && !taken ? guessName(span, lang, hasDefinition) : null;
   const run = guess?.kind === 'run' ? guess : null;
   useEffect(() => {
     if (!run) return;
@@ -1011,9 +1013,18 @@ function WordPanelBody(props: {
   const preposition = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && isPreposition(lang, popup.word, senses);
   const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && (preposition || onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
-  const machine = result !== null && (senses.length === 0 || fitsNone) ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
-  const name = useLineName(popup, span, low ? result : null, senses.length > 0);
+  // The translation keeps the word as printed and none of its senses fits there: a name, which the line offers as one
+  // in place of a dictionary sense that cannot be meant (round 9: Baba is not "drool"). The senses stay on the Meanings tab.
+  // Only where the dictionary answered with the word in lower case (a capitalised page such as Marco's says more), and
+  // inside a sentence unless the book shows it is a name (Spanish "Hala," opening a sentence is come on). Never a
+  // grammar word, which at most opens a name of several words (Dutch "De Post": De is still "the").
+  const lowerPage = entry !== null && entry.word.charAt(0) === entry.word.charAt(0).toLowerCase() && !grammarWords(lang)(popup.word);
+  const inside = isBookName(lang, printed) || (popup.context !== undefined && !opensSentence(popup.context.before));
+  const keptName = lowerPage && inside && !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
+  // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
+  const machine = result !== null && (senses.length === 0 || fitsNone) && !keptName && !looksLikeName(lang, popup, printed) ? wordFromSentence(translations) : null;
+  const name = useLineName(popup, span, low ? result : null, keptName ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
   const lowSense = low ? (senses[here] ?? null) : null;
@@ -1028,7 +1039,7 @@ function WordPanelBody(props: {
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
-    const sense = range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
+    const sense = keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
     return (
@@ -1256,4 +1267,17 @@ function LookUpAnother({ lemma }: { lemma: string }) {
       }}
     />
   );
+}
+
+/**
+ * Whether the word in the panel reads as a name, so that the sentence's translation must not stand in for its
+ * definition: one of the book's names (text/book-names.ts), or a word printed with a capital inside a sentence in a
+ * language that keeps capitals for names (German gives every noun one).
+ */
+function looksLikeName(lang: string, popup: DefinitionPopupState, printed: string): boolean {
+  if (isBookName(lang, printed)) return true;
+  const context = popup.context;
+  if (!context || lang.toLowerCase().split('-')[0] === 'de') return false;
+  const first = printed.charAt(0);
+  return first !== first.toLowerCase() && first === first.toUpperCase() && !opensSentence(context.before);
 }

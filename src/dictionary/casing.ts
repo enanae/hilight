@@ -14,6 +14,7 @@
  * Each way of asking is cached apart (see casingSource), so that a lower-case lookup made without the print, by
  * Practice or the word list, never answers for the capitalised word, and the other way round.
  */
+import { isBookName } from '../text/book-names';
 import type { Definition, DictionaryEntry } from '../types';
 
 export type Casing = 'lower' | 'capital' | 'either';
@@ -27,12 +28,24 @@ export function opensSentence(before: string): boolean {
   return text === '' || OPENS_AFTER.test(text);
 }
 
+/** The characters OPENS_AFTER ends with. */
+const OPENS = new Set([...'.!?…:;„“"«»‚‘([–—-']);
+
+/** As opensSentence, for the word starting at `at` in `text`, without copying the text before it (a whole book is read so). */
+export function opensSentenceAt(text: string, at: number): boolean {
+  let i = at - 1;
+  while (i >= 0 && /\s/u.test(text[i]!)) i--;
+  return i < 0 || OPENS.has(text[i]!);
+}
+
 /**
  * How a word printed as `printed` is looked up; null without a capital in print, or where the word is asked for as
  * it is. German: as above. Other languages with capitals: a word printed with a capital inside a sentence is most
  * often a name, so its capitalised page is asked for first, then the word in lower case when that page has no entry
  * in the language (first-page check, 8 Dec: French Claire was "clear", Russian Том "volume", not the names). At the
- * start of a sentence the capital says nothing, and the word is asked for in lower case only.
+ * start of a sentence the capital says nothing, and the word is asked for in lower case only. Every language: one of
+ * the open book's names (text/book-names.ts) is asked for by its capitalised page first wherever it stands, also at
+ * the start of a sentence.
  */
 export function lookupCasing(language: string, word: string, printed: string | undefined, opening: boolean | undefined): { casing: Casing; capital: string } | null {
   if (!printed) return null;
@@ -42,6 +55,8 @@ export function lookupCasing(language: string, word: string, printed: string | u
   const [initial = '', ...rest] = [...word];
   const capital = initial.toLocaleUpperCase(locale) + rest.join('');
   if (capital === word) return null;
+  // A name the whole book shows to be one is that name wherever it stands, also at a sentence's start (Anna, not "anna" a coin).
+  if (isBookName(language, printed)) return { casing: 'capital', capital };
   if (locale === 'de') return { casing: opening === false ? 'capital' : 'either', capital };
   return opening === false ? { casing: 'capital', capital } : null;
 }
