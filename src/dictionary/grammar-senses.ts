@@ -16,6 +16,8 @@
  */
 import type { Definition, DictionaryEntry } from '../types';
 import { primary } from '../forms/table';
+import { shortSpelling, withFinalYa } from '../forms/arabic-hamza';
+import { tableForm } from '../forms/registry';
 
 /** The languages with a file, by code, each loaded only when one of its words is first looked up. */
 const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
@@ -81,7 +83,29 @@ export function useGrammarSenses(language: string, text: string): void {
 
 /** The word's own senses from the language's file; null when the file is not read yet or does not have the word. */
 export function grammarSensesOf(language: string, word: string): readonly Definition[] | null {
-  return loaded.get(primary(language))?.get(word.toLocaleLowerCase(language)) ?? null;
+  const senses = loaded.get(primary(language));
+  if (!senses) return null;
+  const own = senses.get(word.toLocaleLowerCase(language));
+  if (own || primary(language) !== 'ar') return own ?? null;
+  // Arabic news text writes some grammar words without hamza (ان for أن, فى for في): the dictionary's spelling's senses.
+  const spelled = shortSpelling(word) ?? withFinalYa(word) ?? undefined;
+  return (spelled !== undefined ? senses.get(spelled) : undefined) ?? (tableForm(language, word) === null ? joinedSenses(senses, word) : null);
+}
+
+/** What و "and" or ف "so" joined before a word says, before the grammar word after it. */
+const JOINED_WORDS: Readonly<Record<string, string>> = { و: 'and', ف: 'so' };
+
+/**
+ * The senses of a grammar word with و "and" or ف "so" joined before it, each said with that word first: ومن is "and
+ * from, of", ولم "and did not" (new text, 15 Dec 2026: ومن showed "who?", ولم "for what, why"). Only a word of at
+ * least two letters after it, and only a spelling the table of forms does not know as a word itself: ولي is "guardian",
+ * not "and to me".
+ */
+function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: string): readonly Definition[] | null {
+  const joined = JOINED_WORDS[word.charAt(0)];
+  const rest = word.slice(1);
+  const after = joined !== undefined && [...rest].length >= 2 ? (senses.get(rest) ?? senses.get(shortSpelling(rest) ?? '')) : undefined;
+  return after ? after.map((sense) => ({ ...sense, text: `${joined} ${sense.text}` })) : null;
 }
 
 /**

@@ -83,6 +83,17 @@ describe('grammar senses', () => {
     expect(withGrammarSenses('da', 'de', de).definitions[0]!.of).toBeUndefined();
   });
 
+  it('Arabic: a grammar word written without hamza, or with "and" joined before it, has the grammar word\'s senses (15 Dec)', () => {
+    useGrammarSenses('ar', 'في\tPreposition\tin, at\nأن\tConjunction\tthat\nمن\tPreposition\tfrom, of\nلم\tParticle\tdid not\n');
+    expect(grammarSensesOf('ar', 'فى')?.map((d) => d.text)).toEqual(['in, at']);
+    expect(grammarSensesOf('ar', 'ان')?.map((d) => d.text)).toEqual(['that']);
+    expect(grammarSensesOf('ar', 'ومن')?.map((d) => d.text)).toEqual(['and from, of']);
+    expect(grammarSensesOf('ar', 'فلم')?.map((d) => d.text)).toEqual(['so did not']);
+    expect(grammarSensesOf('ar', 'وقت')).toBeNull();
+    useGrammarSenses('ar', 'الذي\tPronoun\twho, which\n');
+    expect(grammarSensesOf('ar', 'الذى')?.map((d) => d.text)).toEqual(['who, which']);
+  });
+
   it('leaves a word the file does not have as the dictionary gave it', () => {
     useGrammarSenses('da', 'de\tPronoun\tthey\n');
     const hus: DictionaryEntry = { word: 'hus', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] };
