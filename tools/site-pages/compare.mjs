@@ -4,7 +4,9 @@
 const LINGQ = 'https://www.lingq.com/';
 const VOCAB_TRACKER = 'https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda';
 
-export function comparePage({ icon, contactFoot }) {
+/** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
+export function comparePage({ icon, contactFoot }, languages) {
+  const betaCount = languages.filter((l) => l.beta).length;
   const yes = '<span class="y" aria-label="yes">✓</span>';
   const no = '<span class="n" aria-label="no">–</span>';
   const say = (text) => `<span class="s">${text}</span>`;
@@ -42,7 +44,7 @@ export function comparePage({ icon, contactFoot }) {
   ${row('practice', 'Flashcards (spaced repetition)', [yes, yes, yes, yes])}
   ${row('copies', 'Sync across devices', [no, yes, yes, say('Words saved to your account')])}
   ${row('play', 'Text-to-speech', [say('Words and phrases'), say('Full texts'), say('Full texts, paid plan'), say('Not listed')])}
-  ${row('language', 'Languages', [say('9 tested, more coming'), say('40+'), say('100+'), say('14')])}
+  ${row('language', 'Languages', [say(betaCount ? `${languages.length} (${betaCount} in beta)` : `${languages.length}`), say('40+'), say('100+'), say('14')])}
 </table>
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>
 
