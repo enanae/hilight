@@ -14,11 +14,11 @@ import {
   unloadAnalyser,
 } from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
-import { loadJapanese } from '../src/text/analysers/japanese';
+import { loadJapanese } from '../src/text/analysers/japanese-ipadic';
 import { loadKiwi } from '../src/text/analysers/korean-kiwi';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
 
-vi.mock('../src/text/analysers/japanese', () => ({ loadJapanese: vi.fn() }));
+vi.mock('../src/text/analysers/japanese-ipadic', () => ({ loadJapanese: vi.fn() }));
 vi.mock('../src/text/analysers/korean-kiwi', () => ({ loadKiwi: vi.fn() }));
 vi.mock('../src/text/analysers/japanese-sudachi', () => ({ loadSudachi: vi.fn() }));
 const loader = vi.mocked(loadJapanese);
