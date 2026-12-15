@@ -7,7 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { pickSense } from '../../sense-picks';
+import { pickSense, pickedSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
 import { LookupFailed } from './LookupFailed';
@@ -61,6 +61,8 @@ export function MeaningsView(props: {
           </button>
         ))}
       </div>
+      {/* A pick is kept for the word, not for this sentence (promise A-002): the reader is told where it reaches. */}
+      {pickedSense(lang, word) !== null && <p class="panel-small-line">You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.</p>}
       {entry && getDictionarySetting(lang) === null && (
         <p class="panel-small-line">
           From{' '}

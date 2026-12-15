@@ -71,7 +71,7 @@ interface Props {
 
 export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
-  const unit = source === 'phrases' ? 'phrases' : 'words';
+  const unit = source === 'phrases' ? 'phrases' : source === 'any' && mixesPhrases ? 'words and phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
   // After time away, Words due today starts on a round of 5 (sizeAfterTimeAway); read the signal so a pick redraws.
@@ -120,7 +120,8 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
             value: 'any' as const,
             class: 'practice-source',
             labelClass: 'practice-source-name',
-            label: 'Words due today',
+            // With phrases practised, the phrases due come too (B2 leftover: phrases were counted as "words").
+            label: mixesPhrases ? 'Words due today, with phrases' : 'Words due today',
             detail: (
               <>
                 <span class="practice-source-detail">Most overdue first</span>
@@ -208,8 +209,11 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
   );
 }
 
+/** What a session holds, as the size row names it. */
+type Unit = 'words' | 'phrases' | 'words and phrases';
+
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
-function SizeRow({ unit, available, due, size }: { unit: 'words' | 'phrases'; available: number; due: number; size: PracticeSize }): JSX.Element {
+function SizeRow({ unit, available, due, size }: { unit: Unit; available: number; due: number; size: PracticeSize }): JSX.Element {
   const { cells, chosen } = sizeCells(available, size, due);
   return (
     <div class="practice-size">
@@ -224,14 +228,14 @@ function SizeRow({ unit, available, due, size }: { unit: 'words' | 'phrases'; av
       />
       {/* Why some numbers are greyed out (R23 margit-9: "5, 12, 20" were taken for missing, with no reason given). */}
       {/* For phrases, the line above the row already says how many can be practised, and why (nina-12). */}
-      {unit === 'words' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit)}</p>}
+      {unit !== 'phrases' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit)}</p>}
     </div>
   );
 }
 
 /** Why the larger numbers are greyed out: "There are only 4 words to practise." */
-export function fewerThan(available: number, unit: 'words' | 'phrases'): string {
-  const noun = available === 1 ? unit.slice(0, -1) : unit;
+export function fewerThan(available: number, unit: Unit): string {
+  const noun = available !== 1 ? unit : unit === 'words and phrases' ? 'word or phrase' : unit.slice(0, -1);
   return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} to practise.`;
 }
 

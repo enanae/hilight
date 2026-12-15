@@ -19,7 +19,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
 import { levelSetBy } from '../../level-source';
 import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
-import { moveAfterMark, stopAtKnown } from '../../word-mode';
+import { marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
@@ -210,11 +210,12 @@ function TracedSentence(): JSX.Element {
   const stops = tokens.flatMap((token, i) => (stopsAt(token, lang) ? [i] : []));
   const [outlined, setOutlined] = useState<number | null>(null);
   const at = outlined !== null && stops.includes(outlined) ? outlined : (stops[0] ?? null);
-  const [stayed, setStayed] = useState(false);
+  const [stayed, setStayed] = useState<false | 'off' | 'unknown'>(false);
 
   async function mark(level: Level): Promise<void> {
     if (at === null) return;
     const token = tokens[at]!;
+    const before = vocabulary.level(lang, token.word);
     levelSetBy('button', null);
     try {
       await vocabulary.set(lang, [{ word: token.word, level }]);
@@ -222,8 +223,9 @@ function TracedSentence(): JSX.Element {
       showError('Could not save that change. Please try again.');
       return;
     }
-    const moves = moveAfterMark.value && level !== UNKNOWN;
-    setStayed(!moves);
+    const moves = marksMoveOn(level, before);
+    // Why it stayed, when it did: the setting, or Unknown chosen for a word that has a level (the book does the same).
+    setStayed(moves ? false : moveAfterMark.value ? 'unknown' : 'off');
     if (!moves) return setOutlined(at);
     const next = tokens.findIndex((t, i) => i > at && stopsAt(t, lang));
     setOutlined(next >= 0 ? next : at);
@@ -268,7 +270,7 @@ function TracedSentence(): JSX.Element {
         />
       </div>
       <p class="try-hint" role="status">
-        {word === null ? 'There are no more words to step to in this sentence.' : stayed ? `${word} stays selected because “Go to the next word” is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
+        {word === null ? 'There are no more words to step to in this sentence.' : stayed === 'off' ? `${word} stays selected because “Go to the next word” is off.` : stayed === 'unknown' ? `Unknown keeps ${word} selected, as it does in the book.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
       </p>
       {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
       <p class="try-hint">

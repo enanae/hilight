@@ -59,7 +59,7 @@ import { percentOf } from './percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
@@ -993,6 +993,16 @@ function newHere(lang: string): boolean {
  * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
  * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
  */
+/** "12 words", or "9 words and 3 phrases" when saved phrases come too (B2 leftover: phrases were counted as words). */
+export function warmUpCount(items: readonly string[]): string {
+  const phrases = items.filter((item) => phraseIdOf(item) !== null).length;
+  const words = items.length - phrases;
+  const named = (n: number, one: string) => `${formatCount(n)} ${n === 1 ? one : `${one}s`}`;
+  if (phrases === 0) return named(words, 'word');
+  if (words === 0) return named(phrases, 'phrase');
+  return `${named(words, 'word')} and ${named(phrases, 'phrase')}`;
+}
+
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
   // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
@@ -1011,9 +1021,11 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       {/* Where the warm-up is for, then one bar and its key in totals (grey-text story GT1). */}
       <p class="hl-warmup-next">
         Next: <bdi>{nameInSentence(name)}</bdi>
+        {/* A long chapter is counted over its first pages: the bar says so (B2 leftover). */}
+        {ahead.firstPages ? `, first ${formatCount(ahead.firstPages)} pages` : ''}
       </p>
       <KnownShareBar readiness={readiness} strip={stripOf(ahead.book, ahead.sectionIndex)} />
-      <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
+      <p class="hl-end-legend">{warmUpCount(items)} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
         {cells.map(({ size: n, dimmed }) => (

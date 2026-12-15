@@ -727,7 +727,7 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(records('es').casa).toMatchObject({ step: 1, level: 3 });
   });
 
-  it('Move all up a level gives every word offered one its new level, and its named Undo puts them back (R21 D)', async () => {
+  it('Move all up gives every word offered one its new level, and its named Undo puts them back (R21 D)', async () => {
     // With "Let Practice move words between levels" off, the end screen only offers the move.
     practiceMovesLevels.value = false;
     levels.value = THREE_LEVELS;
@@ -739,15 +739,15 @@ describe('practice: levels set the starting step (P8)', () => {
     await answer(false);
     await answer(true);
     for (let i = 0; i < 2 && !document.querySelector('.practice-end'); i++) await answer(true);
-    const moveAll = screen.getByRole('button', { name: 'Move all 2 up a level' });
+    const moveAll = screen.getByRole('button', { name: 'Move all 2 up' });
     await act(async () => void fireEvent.click(moveAll));
     expect(vocabulary.level('es', 'casa')).toBe(3);
     expect(vocabulary.level('es', 'gato')).toBe(3);
     expect(screen.getAllByRole('button', { name: 'Move to Seen' }).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
     // It stays where it was pressed, greyed out now that nothing is left to move.
-    expect((screen.getByRole('button', { name: 'Move all 2 up a level' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Move all 2 up' }) as HTMLButtonElement).disabled).toBe(true);
     const toast = toasts.value.at(-1)!;
-    expect(toast.message).toBe('2 words: Moved up');
+    expect(toast.message).toBe('2 words moved up.');
     await act(async () => void (await toast.undo!()));
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(vocabulary.level('es', 'gato')).toBe(1);

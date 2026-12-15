@@ -16,7 +16,7 @@
 import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
-import { firstLevelName } from './level-order';
+import { firstLevelName, nextLevelOnPath } from './level-order';
 import { levels, rtlShown, verticalShown } from './state';
 import { clickChangesLevel } from './level-ring';
 
@@ -113,10 +113,16 @@ export function firstGestureLine(how: TipWay): string {
     case 'tap-for-level':
       return `Tap a word to mark it ${first}. Tap again for ${known}.`;
     case 'mouse':
-      return `Click a word to mark it ${first}. Click again for ${known}.`;
+      return `Click a word to mark it ${first}. Click again for ${secondClickName()}.`;
     case 'click-for-meaning':
       return 'Click a word to see its definition.';
   }
+}
+
+/** The level a second click gives a new word: the next on the path after the first (Known with the three default levels). */
+function secondClickName(): string {
+  const second = nextLevelOnPath(nextLevelOnPath(0));
+  return levels.value.find((level) => level.id === second)?.name ?? 'Known';
 }
 
 interface Stored {

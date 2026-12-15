@@ -36,7 +36,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
   assert.deepEqual(finding, {
     title: 'Ratón Pérez: cuento infantil',
     from: 'from Files · 477 KB',
-    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Marking the words you know'],
+    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Showing your marks'],
   });
   await page.waitForBook();
 }
@@ -77,8 +77,8 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.openBook(ctx.books.messy);
   // Opened at once, past the title and copyright pages, in the language of its text, with its own title.
   assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the line in the book' }), {
-    message: 'Opened in Spanish at Capítulo I.',
-    detail: 'Skipped 2 pages before it. The book said English.',
+    message: 'Opened the book in Spanish at Capítulo I.',
+    detail: 'Skipped the 2 pages before it. Marked as English in the file, but the text looks like Spanish.',
     change: 'Change',
   });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
@@ -92,7 +92,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
     title: 'El reloj de la montaña',
     language: ['*Spanish', 'English'],
     other: 'Other…',
-    hint: 'The book says English; its text is Spanish.',
+    hint: 'Marked as English in the file, but the text looks like Spanish.',
     start: ['*Capítulo I', 'The first page'],
     choose: 'Choose…',
   });

@@ -49,6 +49,7 @@ import { percentText } from '../../percent';
 import { readingOf as bookReadingOf, storyEdgesOf } from '../../book-reading';
 import { storyShareAt } from '../../story-share';
 import { pointsWithMouse, pressWord } from '../../input-modality';
+import { clickChangesLevel } from '../../level-ring';
 import { familyParts, sharedSyllable, wordParts, type PartChoice } from '../../../families/word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { UNKNOWN } from '../../../types';
@@ -763,7 +764,11 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         ) : occurrence ? (
           <SentenceText text={occurrence.sentence} language={language} matches={matches} />
         ) : (
-          <span class="vb-quiet">This word is not in the book you have open. {changeHint()}</span>
+          <span class="vb-quiet">
+            This word is not in the book you have open.
+            <br />
+            {changeHint()}
+          </span>
         )}
       </p>
       <div class="vb-tp-foot">
@@ -839,5 +844,6 @@ function lastMet(occurrences: readonly Occurrence[], readTo: number | null): num
 
 /** How a level is changed here: with a mouse a click, with a finger a hold, as in the book. */
 function changeHint(): string {
-  return pointsWithMouse() ? 'Click the word to change its level, as in the book.' : 'Hold the word to change its level, as in the book.';
+  if (!pointsWithMouse()) return 'Hold the word to change its level, as in the book.';
+  return clickChangesLevel.value ? 'Click the word to change its level, as in the book.' : 'Right-click the word to change its level, as in the book.';
 }
