@@ -35,6 +35,8 @@ export interface LoadedAnalyser {
   release(): void;
   /** For an analyser that splits ahead of time (Kiwi): split these texts, such as a newly opened book's, before they are asked for. */
   prepare?(texts: string[]): Promise<void>;
+  /** For an analyser whose words follow a setting (Chinese: the script, how readings are written): make them again. */
+  remake?(): void;
 }
 
 /**
@@ -96,7 +98,7 @@ const JAPANESE_SMALL: Entry = {
     credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
     benefit: JAPANESE_BENEFIT,
   },
-  load: async (onProgress) => (await import('./japanese')).loadJapanese(onProgress),
+  load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
 };
 
 const JAPANESE_SUDACHI: Entry = {
@@ -170,7 +172,7 @@ const ENTRIES = new Map<string, Entry>([
         benefit:
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
-      load: async (onProgress) => (await import('./chinese')).loadChinese(onProgress),
+      load: async (onProgress) => (await import('./chinese-pack')).loadChinese(onProgress),
     },
   ],
 ]);
@@ -263,6 +265,11 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
     });
   loading.set(language, { promise, listeners });
   return promise;
+}
+
+/** Make the words of the language's analyser again, after a setting they follow changed (see LoadedAnalyser.remake). */
+export function remakeWords(language: string): void {
+  loaded.get(language)?.remake?.();
 }
 
 /** Stop using the language's analyser and release it. */

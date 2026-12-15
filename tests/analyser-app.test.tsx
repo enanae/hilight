@@ -54,6 +54,7 @@ vi.mock('../src/text/analysers/index', () => ({
   loadAnalyser: vi.fn(),
   otherAnalyserHeld: vi.fn(),
   unloadAnalyser: vi.fn(),
+  remakeWords: vi.fn(),
   setLanguagePack: vi.fn(),
   removeOtherLanguagePacks: vi.fn(() => Promise.resolve()),
   languagePackSizeMb: vi.fn(() => 0),

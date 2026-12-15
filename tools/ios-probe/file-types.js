@@ -28,6 +28,8 @@
     ['la-casa-del-rio.srt', 'Madrid'],
     ['la-casa-del-rio.vtt', 'mercado'],
     ['la-casa-del-rio.pdf', 'tranquila'],
+    // The Russian file again: slow both times means reading the file; slow only the first time means a new language.
+    ['bolshoy-dom.txt', 'Большой'],
     ['con-clave.pdf', null],
     ['cortado.pdf', null],
     ['escaneado.pdf', null],
@@ -45,7 +47,23 @@
     input.files = transfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
     const started = Date.now();
+    const startedAt = performance.now();
+    // When each thing first showed, and the longest gap between two looks (a long gap: the page was busy working).
+    const phases = {};
+    let lastLook = started;
+    let longestGap = 0;
+    const saw = (what) => { if (!(what in phases)) phases[what] = Date.now() - started; };
     const outcome = await until(() => {
+      const now = Date.now();
+      longestGap = Math.max(longestGap, now - lastLook);
+      lastLook = now;
+      if (document.querySelector('.word-list-question')) saw('question');
+      if (document.querySelector('[data-hl-busy]')) saw('busy');
+      if (e2e()?.words().length && bookText() !== before) saw('words');
+      if (wanted && bookText().includes(wanted)) saw('text');
+      if (document.querySelector('dialog.before-page[open]')) saw('setup page');
+      if (document.querySelector('.hl-marking')) saw('marking');
+      if ('words' in phases && !document.querySelector('[data-hl-busy]')) saw('not busy');
       const failure = document.querySelector('.open-failure h2')?.textContent;
       if (failure) return { failure };
       const ask = document.querySelector('.word-list-question');
@@ -57,7 +75,9 @@
       if (wanted && e2e()?.words().length && bookText() !== before && bookText().includes(wanted) && !e2e().busy()) return { book: true };
       return null;
     }, name, 60000).catch((error) => ({ error: String(error) }));
-    const report = { step: name, ms: Date.now() - started, ...outcome };
+    const slow = performance.getEntriesByType('resource').filter((r) => r.startTime >= startedAt && r.duration > 300)
+      .map((r) => `${Math.round(r.startTime - startedAt)}+${Math.round(r.duration)} ms ${r.name.replace(location.origin, '').slice(0, 80)}`);
+    const report = { step: name, ms: Date.now() - started, ...outcome, phases, longestGap, slow };
     if (outcome.book) {
       report.title = document.querySelector('#book-title')?.textContent;
       report.words = e2e().words().length;
