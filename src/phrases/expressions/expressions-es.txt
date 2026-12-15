@@ -345,6 +345,7 @@ a poder ser	if possible, ideally
 a popa	abaft
 a poquito	bit by bit
 a poquitos	little by little
+a por	to go and get, in search of
 a porrillo	galore; by the bucketload
 a portagayola	at the bullpen
 a posteriori	at a later stage; a posteriori
@@ -977,6 +978,7 @@ como bestias	like a Trojan
 como burro sin mecate	out of control
 como caído del cielo	out of the blue
 como consecuencia de	as a result of
+como dios manda	properly, as it should be
 como el viento	like the wind
 como en misa	totally silent; quiet as a grave
 como es debido	properly; aptly; the right way; how it should be done; in check
@@ -993,6 +995,7 @@ como muy tarde	at the latest
 como máximo	at most, at the most, maximum, up to, tops, at best, max (i.e., no more than)
 como mínimo	at least
 como no hay dos	like no other
+como nuevo	as good as new
 como oro en paño	treating something precious with extreme care
 como para	(enough, too ...) to; as if to
 como por un tubo	synonym of por un tubo
@@ -1003,6 +1006,7 @@ como quieras	as you like
 como resultado	as a result, thus
 como resultado de	as a result of, owing to
 como sea	anyway, either way, anyhow, as it is, somehow; at all costs
+como si	as if
 como si dijéramos	so to speak
 como si fuera poco	to top it off, on top of that
 como si nada	as if nothing had happened; casually, effortlessly
@@ -1050,6 +1054,7 @@ con cuentagotas	in drips and drabs
 con detenimiento	carefully, cautiously, attentively, thoroughly
 con el debido respeto	with all due respect
 con el fin de	in order to, for the purpose of
+con el fin de que	so that, in order that
 con el pie derecho	on the right foot
 con el tiempo	over time, in time, eventually, with time
 con fruición	with relish, with great delight
@@ -1238,6 +1243,7 @@ dar las tantas	to cause someone to take a long time
 dar las uvas	to cause to take a long time or to go slowly
 dar lo mismo	synonym of dar igual
 dar los buenos días	to greet in the morning; to say hello to (in the morning)
+dar lugar	to give rise to
 dar palos de ciego	to lash out; to stab in the dark
 dar por concluido	to finalise; terminate
 dar por descontado	synonym of dar por supuesto (“to take for granted”)
@@ -1260,6 +1266,7 @@ dar un vuelco	to take a turn; to skip a beat
 dar una vista	To have a whistle-stop tour
 dar una vuelta	to go for a stroll, to take a spin; to take a ride
 dar una vuelta de campana	to flip over, to somersault
+dar vueltas	to spin; to go round in circles
 darle a la lengua	to jabber away; to prattle
 darle a la zambomba	to jerk off, spank the monkey (of males, masturbate)
 darle en la nariz	to tell (have a suspicion)
@@ -1488,6 +1495,7 @@ de iure	de jure
 de juro	fully; soundly; certainly
 de juzgado de guardia	outrageous; unacceptable
 de la hostia	helluva
+de la mano	hand in hand
 de la misma manera	in the same way, likewise; by the same token
 de la nada	out of nowhere, out of the blue, out of thin air, from nowhere; out of the woodwork
 de la tierra	^ locally made
@@ -1608,6 +1616,7 @@ de popa a proa	from stem to stern
 de por ahí	run of the mill
 de por fuerza	perforce, by force
 de por medio	involved; in between, in the way
+de por sí	in itself, by nature
 de por vida	for life, perpetually
 de porrazo	in one go
 de postre	for dessert; to top it off
@@ -1722,6 +1731,7 @@ de una pieza	one-piece; flabbergasted
 de una sentada	in one go
 de una tacada	in one go
 de una vez	once and for all; at once, in one go
+de una vez por todas	once and for all
 de usar y tirar	disposable, throwaway, single-use
 de uvas a peras	now and again
 de uñas	at loggerheads
@@ -1801,6 +1811,7 @@ dicho de otro modo	in other words
 dicho y hecho	said and done; no sooner said than done
 diez de diez	10/10 (ideal)
 dilo por ti	speak for yourself
+dios mío	my God
 doblar la cabeza	to pass away (die)
 doblar la calle	To turn the corner
 doblar la esquina	to go round the corner
@@ -1933,6 +1944,7 @@ en balde	in vain, for nothing
 en bandeja	on a plate
 en barbecho	on the back burner
 en batería	^ at an angle, parallel to others
+en blanco	blank
 en blanco y negro	in black and white (with shades of gray rather than color)
 en bloque	as a whole; as a unit
 en bolas	in the buff; in the nude
@@ -1987,6 +1999,8 @@ en conformidad con	in accordance with
 en conjunto	as a whole, together
 en consecuencia	as a result, consequently; accordingly
 en consonancia con	in accordance with; in line with
+en contra	against
+en contra de	against
 en contraposición	in contrast
 en contraruta	against the traffic; the wrong way (down a road)
 en contravía	against the flow of traffic, in the wrong lane; opposing
@@ -2087,6 +2101,7 @@ en la cuerda floja	on a tightrope; walking on eggshells
 en la estacada	in the lurch
 en la gloria	on cloud nine; over the moon
 en la inopia	in the dark
+en la medida en que	insofar as, to the extent that
 en la noche	at night
 en la picota	in the firing line
 en la práctica	in practice; in reality
@@ -2319,6 +2334,7 @@ entre nosotros	^ between you and me
 entre pitos y flautas	among other things, what with one thing or another
 entre rejas	behind bars
 entre sueños	sleepily
+entre sí	among themselves, with each other
 eo ipso	eo ipso
 ere eréa	et cetera, and so on
 erre que erre	stubbornly, pigheadedly
@@ -2418,6 +2434,7 @@ feliz como una perdiz	happy as a clam, happy as Larry
 feliz cumpleaños	happy birthday (good wishes for a birthday)
 flipar en colores	to be utterly amazed
 flor de un día	flash-in-the-pan
+formar parte	to be a part (of)
 franco de servicio	off duty (police, soldier)
 fregar la cachimba	synonym of fregar la pita
 fregar la pita	to get someone's goat; to piss off; to irk
@@ -2458,6 +2475,7 @@ gastar pólvora en gallinazos	to waste time
 gota a gota	bit by bit
 grabar a fuego	to brand (with a branding iron); to hard-wire
 gracias a	thanks to, due to
+gracias a dios	thank God
 gracias de antemano	thank you in advance, thanks in advance
 gracias por nada	thanks for nothing
 gratis et amore	synonym of gratuitamente
@@ -2487,6 +2505,7 @@ hacer barra	root for, cheer on a person or team; accompany, come along with some
 hacer brindis al sol	to play to the gallery; to pay lip service
 hacer como que	to make as if, to make like, to pretend
 hacer como si	to make as if, to make like, to pretend
+hacer daño	to hurt
 hacer de	to make (something) into; to act as, play the role of
 hacer de cuenta	to pretend
 hacer de cuerpo	to move one's bowels (defecate)
@@ -2512,6 +2531,7 @@ hacer el quite	to avoid, to slip by
 hacer el tonto	to fool around
 hacer el toti	to fool around
 hacer el vacío	to give the cold shoulder
+hacer frente	to face up to
 hacer honor de	to be worthy of; to honour
 hacer la bomba	To do a cannonball (jump into water shaped like a ball)
 hacer la cama	to make the bed; to conspire against someone
@@ -2612,6 +2632,7 @@ hasta la bola	to the max
 hasta la fecha	to date, so far, thus far
 hasta la médula	to the bone, to the core
 hasta la náusea	ad nauseam
+hasta la próxima	see you next time
 hasta la saciedad	ad nauseam
 hasta las cachas	up to one's neck
 hasta las cejas	to the limit
@@ -2624,6 +2645,7 @@ hasta más no poder	as much as possible, as could be; to the utmost; to the max
 hasta nuevo aviso	until further notice
 hasta nunca	good riddance
 hasta pronto	see you soon!
+hasta que	until
 hasta siempre	farewell, godspeed
 hasta tal punto que	until; up until; to such an extent that
 hasta tanto	until; up until; in the mean time
@@ -2790,6 +2812,7 @@ llevar a efecto	to carry out
 llevar a gala	to pride oneself on
 llevar a la práctica	to put in practice
 llevar a término	to carry out, fulfill, go through
+llevar adelante	to carry out
 llevar al huerto	to twist someone's arm; to have one's way with, to get into someone's pants
 llevar el compás	to lead an orchestra (as a conductor)
 llevar el paso	to keep time
@@ -2816,6 +2839,7 @@ llueva o truene	come rain or shine (regardless of the circumstances)
 lo antes posible	as soon as possible
 lo cual	which (referring to a clause, for nouns see el cual)
 lo más mínimo	(not) in the slightest, not in the least
+lo que sea	whatever
 lo quieras o no	whether you like it or not
 loco de remate	stark raving mad
 los más	^ most; the majority
@@ -2900,6 +2924,7 @@ mezclar churras y merinas	to mix apples and oranges
 mientras que	whereas, while, whilst (denoting contrast); while, whilst (denoting simultaneity)
 mientras tanto	in the meantime, meanwhile
 mil gracias	thanks a million
+mil millones	one billion
 mira por dónde	whoa; what the dickens; no shit (expression of surprise)
 mira quién habla	look who's talking
 mirar de reojo	to peek; to look out of the corner of one's eye
@@ -3053,6 +3078,7 @@ no hueí	do not disturb or interrupt; no kidding, no shit!
 no importa	it doesn't matter; whatever
 no levantar cabeza	to put one's head down; to suffer many relapses after an illness
 no manches	don't screw around, stop joking, stop being silly
+no me importa	I don't care
 no mover un dedo	To not lift a finger
 no nací ayer	I wasn't born yesterday
 no ni ná	absolutely, of course, you bet, without a doubt
@@ -3122,6 +3148,7 @@ oler a pólvora	to smell fishy; to seem as though there's something fishy going 
 oler el percal	To catch on; to figure out what's going on.
 olerse el percal	To catch on; to figure out what's going on.
 olerse la tostada	to smell a rat
+otra vez	again
 otro de tal	same old story; same thing
 otro gallo cantaría	woulda, coulda
 otro que tal baila	same old story; same thing; here we go again
@@ -3157,6 +3184,7 @@ para más escarnio	to make matters worse
 para más inri	to add insult to injury, to make matters worse, on top of that
 para nada	not at all, absolutely not
 para parar un tren	in great quantity, coming out of one's ears
+para qué	what for?
 para rato	for a while
 para servirte	at your service
 para siempre	forever
@@ -3249,6 +3277,7 @@ pintar la mona	to do bugger all; to do jack shit
 pisando huevos	very slowly
 pisar el callo	annoy; get someone's goat
 planchar la oreja	to hit the sack
+plantar cara	to stand up to
 plata o plomo	take my money or it's your life.
 plus minusve	more or less; approximately
 plus ultra	further beyond
@@ -3362,6 +3391,7 @@ por dentro	inwardly; inside; within
 por descontado	on course, naturally
 por desgracia	unfortunately, sadly, alas, regrettably, tragically, unluckily
 por detrás	behind; from behind
+por dios	for God's sake
 por doquiera	everywhere; all over the place
 por duplicado	twice over; with two copies
 por efecto de	due to; as a result of
@@ -3422,7 +3452,9 @@ por lo general	generally, in general, by and large, usually, typically
 por lo menos	at least
 por lo mismo	therefore; as a result
 por lo pronto	for now, for the time being
+por lo que	so, therefore
 por lo que parece	by the looks of things; seemingly
+por lo que respecta a	as for, regarding
 por lo regular	commonly; normally; as a rule
 por lo tanto	therefore; so; consequently
 por lo visto	apparently, seemingly, from what one can see
@@ -3466,6 +3498,7 @@ por qué	why, for what reason
 por referencia	indirectly
 por regla general	as a rule; generally speaking
 por separado	separately, individually, independently, singly, severally
+por si	in case
 por si acaso	just in case; for good measure
 por si las moscas	just in case
 por siempre	for ever and ever
@@ -3597,6 +3630,7 @@ rascarse el bolsillo	to cough up (money)
 rascarse la barriga	to sit on one's ass; to laze about
 rasgarse las vestiduras	to pull one's hair out; to make a big deal out of
 rayos y centellas	good heavens!, blimey!, dang it!
+recién nacido	newborn
 recoger el guante	to take up the gauntlet
 reconocer el terreno	To do fieldwork; to put out feelers
 recorrer la memoria	to jog one's memory
@@ -3638,6 +3672,7 @@ sacar a colación	to bring up (a topic for discussion)
 sacar a flote	to keep afloat, to keep out of danger, to lead through a difficult passage
 sacar a la luz	to bring to light, to expose, to unearth, to bring out, to bring into the open
 sacar a relucir	to publish; to make public; release; to make known; to bring up
+sacar adelante	to carry out; to bring up
 sacar de contexto	to take out of context, decontextualize
 sacar de la manga	to make up, to come up with
 sacar de onda	to confuse
@@ -3686,6 +3721,8 @@ salvar los muebles	to pull out of the fire
 salvarse los muebles	to pull out of the fire
 sano y salvo	safe and sound
 santo cielo	good heavens
+se acabó	that's enough
+se supone	it is supposed, supposedly
 sea como fuere	whatever the case may be
 sea cual fuere	whatever it is
 seguir el juego	to play along
@@ -3768,6 +3805,7 @@ sin pensar	thoughtlessly
 sin pies ni cabeza	senseless; nonsensical
 sin probar bocado	on an empty stomach
 sin proponérselo	unintentionally, unwittingly, without meaning to
+sin que	without (something happening)
 sin querer	^ unintentionally
 sin querer queriendo	accidentally on purpose
 sin quitar ni poner	by the book; to the letter
@@ -3902,6 +3940,7 @@ tocarse la barriga	to sit on one's ass; to laze about
 toda la vida	all one's life; for life, forever
 todo avante	full steam ahead
 todo el día	all day, the whole day; all the time
+todo el mundo	everyone
 todo el tiempo	all the time, always; all the time, frequently, often
 todo es ponerse	the first step is always the hardest
 todo lo contrario	just the opposite, on the contrary
@@ -3923,6 +3962,7 @@ tomar las aguas	to go to a spa
 tomar las armas	to take up arms
 tomar por asalto	To lay assault to.; To take by storm.
 tomar por sorpresa	to take by surprise
+tomar posesión	to take over, to take office
 tomar una siesta	to take a nap
 tonto de capirote	completely stupid, dimwitted
 toparse con	to stumble on
@@ -3971,6 +4011,7 @@ una que otra vez	now and again; every now and then
 una vez	once, as soon as; one time; once (in the past)
 una vez más	once again
 una vez que	once, as soon as
+una y otra vez	over and over again
 uno mismo	oneself
 uno que otro	one or two (a small number)
 unos cuantos	a few
@@ -4032,12 +4073,14 @@ y medio	and a half; more than (one and a half times)
 y para de contar	and that's all, and that's it, period
 y pico	something (used to give an inexact quantity, especially with time and money); and change
 y punto	^ end of; and that's that; period
+y qué	so what?
 y tanto	^ hell yeah; you bet; right on
 y todo	^ and all that; and all
 ya basta	stop it, enough already, enough is enough
 ya era hora	about time, it was high time
 ya está	^ that's it; that's all; it's done
 ya ni modo	That's too bad! Oh well! alas
+ya no	no longer
 ya no digamos	not to mention
 ya que	since, because, as
 ya que estoy	while one is at it

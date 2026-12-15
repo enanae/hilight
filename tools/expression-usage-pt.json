@@ -102,5 +102,15 @@
  "de lua": {
   "uses": 3,
   "meant": 0
+ },
+ "por que": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "why, what for; (older spelling) because"
+ },
+ "de bem": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "decent, respectable; on good terms with someone"
  }
 }

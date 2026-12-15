@@ -127,6 +127,7 @@ feje benene væk under	sweep the legs of somebody; overwhelm, seduce
 fiksere på	to fixate (on); to become obsessed (with)
 finde hoved eller hale	make sense (of)
 finde sig i	put up with
+finde sted	to take place
 finde ud af	to learn, to find out; to figure out; to understand how to
 fiske i rørte vande	fish in troubled waters, to seek to take advantage of a chaotic situation
 fit for fight	fighting fit, ready to roll
@@ -200,6 +201,7 @@ god formiddag	^ good forenoon; used after early morning (see god morgen), betwee
 god jul	Merry Christmas
 god vind	^ may you find success in your pursuits
 godt gået	well done
+godt nok	admittedly
 godt nytår	^ Happy New Year
 gribe ind	to intervene, interfere; to influence
 græde tørre tårer	not lose sleep over, not worry about
@@ -268,6 +270,7 @@ hvad fuck	what the fuck
 hvad i alverden	what on Earth?
 hvad sker der	What's the matter?
 hvad som helst	whatever
+hver anden	every other, every second
 hverken fugl eller fisk	neither fish nor fowl
 hvile på laurbærrene	rest on one's laurels
 hvor er toilettet	where is the toilet?
@@ -325,6 +328,7 @@ i nat	tonight; last night (during the night)
 i ny og næ	every now and then, occasionally
 i overmorgen	day after tomorrow
 i sagens natur	of course; per the nature of the matter
+i sig selv	in itself, per se
 i sit stille sind	quietly; without saying out loud
 i skrivende stund	at the moment, at the time of writing
 i stand til	capable, able
@@ -405,6 +409,7 @@ let og elefant	Such that something is avoided.
 lettere sagt end gjort	easier said than done (easy to propose, but difficult to accomplish)
 leve ud	to fulfill or give vent to one's desires or needs; to live out
 lide af	suffer from
+lidt af	a bit of, something of a
 lidt efter lidt	little by little
 lidt til en side	deviating somewhat from social norms
 ligge på sinde	be important for someting
@@ -433,9 +438,11 @@ med hud og hår	entirely
 med nød og næppe	barely, only just
 med rette	rightfully
 med rogn	fertilized, carrying fertilized eggs
+med tiden	in time, gradually
 med uret	clockwise
 med venlig hilsen	kind regards
 med vilje	on purpose
+med ét	suddenly, all at once
 melde ud	to resign, withdraw; to announce, proclaim
 mere eller mindre	more or less
 minde om	remind; to remind of; to be reminiscent of
@@ -535,6 +542,7 @@ røven i vandskorpen	being stuck in a tight corner; being in a critical situatio
 sande til	to sprinkle with sand; to strew (with) sand
 sandheden er ilde hørt	the truth hurts
 sat sapienti	^ enough said
+se efter	to look after; to check
 se ud	look, appear, seem
 seksuel ydelse	sexual favour
 selv om	even if, although
@@ -608,6 +616,7 @@ svine til	to pollute, contaminate, soil, mess up
 syn for sagen	getting something confirmed
 synes om	like (enjoy, be pleased by)
 så at sige	so to speak
+så godt som	as good as, practically
 så vidt	as far as; barely
 sådan er livet	^ such is life
 såvel som	as well as

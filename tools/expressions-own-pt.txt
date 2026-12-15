@@ -49,3 +49,56 @@ não deixe de	do not fail to
 não deixes de	do not fail to
 não deixou de	did not fail to
 não deixava de	did not fail to
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+para que	so that; in order to
+e se	what if
+cada vez	each time; more and more (cada vez mais)
+um bocado	quite a bit
+meu deus	oh my God
+de cabeça	from memory; off the top of one's head
+de uma vez	once and for all
+no momento	at the moment
+entre outros	among others
+já agora	by the way
+com certeza	certainly
+graças a deus	thank God
+quem sabe	who knows; maybe
+de fato	in fact, indeed
+a par	informed, up to date
+será que	I wonder if (introduces a doubtful question)
+não importa	no matter, regardless
+fazer mal	to harm; to be bad for you
+em dia	up to date
+de idade	aged; elderly
+por que não	why not
+por nada	you're welcome; for nothing
+passar por	to go through; to pass by
+muito menos	let alone; much less
+em primeiro lugar	first of all
+devido a	due to
+daqui a	in (a period of time)
+ir embora	to go away, to leave
+fazer companhia	to keep company
+e aí	what's up; and then?
+deus me livre	God forbid
+dar razão	to agree with someone
+bem feito	well made; serves you right
+à base de	based on; made of
+politicamente correto	politically correct
+pegar fogo	to catch fire
+fazer parte	to be part of
+do nada	out of nowhere
+abrir mão	to give up
+até mais	see you later
+a gente	we
+no ar	on air; in the air
+que nem	like; just like
+um monte	a lot
+quanto mais	let alone; all the more
+tudo menos	anything but
+e tal	and so on
+dar corda	to wind up; to egg on
+nem pensar em	not even to think of; out of the question
+ao deus dará	left to chance, at the mercy of fate
+voltar a si	to come to, to regain consciousness
+fazer impressão	to make an impression; to bother, to unsettle

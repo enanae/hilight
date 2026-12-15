@@ -29,3 +29,47 @@ por eso	that's why, for that reason
 por delante de	in front of, ahead of
 en vísperas de	on the eve of
 a primeros de	at the beginning of (a month)
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+por lo que	so, therefore
+ya no	no longer
+todo el mundo	everyone
+hasta que	until
+como si	as if
+en contra de	against
+otra vez	again
+por si	in case
+hacer frente	to face up to
+se acabó	that's enough
+para qué	what for?
+de la mano	hand in hand
+una y otra vez	over and over again
+formar parte	to be a part (of)
+y qué	so what?
+se supone	it is supposed, supposedly
+a por	to go and get, in search of
+sacar adelante	to carry out; to bring up
+recién nacido	newborn
+plantar cara	to stand up to
+mil millones	one billion
+hasta la próxima	see you next time
+entre sí	among themselves, with each other
+en la medida en que	insofar as, to the extent that
+dar lugar	to give rise to
+con el fin de que	so that, in order that
+por lo que respecta a	as for, regarding
+por dios	for God's sake
+no me importa	I don't care
+lo que sea	whatever
+llevar adelante	to carry out
+hacer daño	to hurt
+gracias a dios	thank God
+dios mío	my God
+de una vez por todas	once and for all
+de por sí	in itself, by nature
+dar vueltas	to spin; to go round in circles
+como dios manda	properly, as it should be
+en blanco	blank
+como nuevo	as good as new
+tomar posesión	to take over, to take office
+sin que	without (something happening)
+en contra	against
