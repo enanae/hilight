@@ -15,6 +15,22 @@ A reader's words, phrases, notes, practice records, books and settings live in I
 
 `e2e/storage.e2e.mjs` (`anUpdateKeepsWordsPlaceAndSettings`) checks this whole path: words, reading place and a setting survive it.
 
+## What a reader sees when a version cannot start
+
+If the app's script fails before it draws its first screen (a file that did not load, an error while starting), or nothing is drawn within 25 seconds, the safe start screen in `index.html` takes the page: it says the words are still saved on the device and offers Try again, Save my words to a file and Report a problem. It uses none of the app's own code. The file it saves is a backup file (`backup: 1`, with the words, phrases and notes as stored and every stored value under `storage`) that Backups opens like any other. `tests/safe-start.test.ts` and `e2e/safe-start.e2e.mjs` keep it working.
+
+## Checks around every deploy
+
+`deploy.yml` opens the built files in Chrome before they go live (`e2e/release-check.e2e.mjs`: a new reader starts, marks a word and comes back; `e2e/safe-start.e2e.mjs`). After the deploy, `tools/live-check.mjs` opens the live site as a new reader, once the site serves the new commit (`version.json`). If the live check fails, the workflow deploys again the last commit whose deploy passed every check, by itself, and GitHub mails the owner that the run failed. It does not roll back a roll back.
+
+To put an earlier commit back by hand, in about five minutes:
+
+```
+gh api -X POST repos/enanae/hilight/actions/workflows/deploy.yml/dispatches -f ref=main -f inputs[commit]=<sha>
+```
+
+A roll back skips the unit tests and the browser check (that commit passed them when it first went live), so that a test that depends on the date cannot block it. An older version reads what a newer one stored, because stored data only gains (`keeping-words-safe.md`, rule 1). The next push to `main` deploys as usual.
+
 ## Case 1: the new version has a bug, but the page still starts
 
 Publish a fixed version. The quickest fix is to revert the bad merge on `main`:

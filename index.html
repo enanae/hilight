@@ -178,6 +178,8 @@
       try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
       if (title === null) return;
       document.documentElement.setAttribute('data-boot', 'book');
+      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless hidden.
+      try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();
@@ -196,6 +198,145 @@
       <p>HiLight needs JavaScript enabled in your browser to run.</p>
     </div>
   </noscript>
+  <!-- Safe start (docs/keeping-words-safe.md, threat 1): if this version of HiLight cannot start, a plain screen says the
+       reader's words are still on the device and offers Try again and Save my words to a file. It uses none of the app's
+       own code, so it works when that code is what broke. The app calls __hilightStarted() once it has drawn its first
+       screen (main.tsx), which also takes this screen away if it showed while a slow line was still bringing the app.
+       tests/safe-start.test.ts runs this script; e2e/safe-start.e2e.mjs breaks the app to see it. -->
+  <script id="safe-start">
+    (function () {
+      var WAIT_MS = 25000;
+      var AFTER_ERROR_MS = 3000;
+      var started = false;
+      var screen = null;
+      var timer = setTimeout(show, WAIT_MS);
+      window.__hilightStarted = function () {
+        started = true;
+        clearTimeout(timer);
+        if (screen) screen.remove();
+        screen = null;
+      };
+      function soon() {
+        if (!started) setTimeout(show, AFTER_ERROR_MS);
+      }
+      // An error in the app's code, or one of its scripts that did not load. Pictures and fonts that fail are no reason.
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (!target || !target.tagName || target.tagName === 'SCRIPT' || (target.tagName === 'LINK' && /preload/.test(target.rel))) soon();
+      }, true);
+      window.addEventListener('unhandledrejection', soon);
+
+      var COLOURS = { light: ['#fbfaf7', '#1d1d1f'], sepia: ['#f4ecd8', '#3b2f20'], dark: ['#141416', '#e8e6e3'] };
+      var REPORT = 'https://github.com/enanae/hilight/issues/new';
+
+      function show() {
+        if (started || screen || !document.body) return;
+        var colours = COLOURS[document.documentElement.getAttribute('data-theme')] || COLOURS.light;
+        screen = document.createElement('div');
+        screen.id = 'safe-start-screen';
+        screen.setAttribute('role', 'alertdialog');
+        screen.setAttribute('aria-labelledby', 'safe-start-title');
+        screen.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:' + colours[0] + ';color:' + colours[1] + ';font:17px/1.5 -apple-system,system-ui,sans-serif;padding:max(48px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom))';
+        screen.innerHTML =
+          '<div style="max-width:30em;min-height:100%;margin:0 auto;display:flex;flex-direction:column">' +
+          '<h1 id="safe-start-title" style="font-size:24px;margin:0 0 12px">HiLight could not start</h1>' +
+          '<p style="margin:0 0 16px">Your words, phrases and places in books are still saved on this device.</p>' +
+          '<p data-said style="margin:0 0 16px"></p>' +
+          // In the thumb's reach on a phone: at the foot of the screen.
+          '<div style="margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px">' +
+          '<button type="button" data-do="again">Try again</button>' +
+          '<button type="button" data-do="save">Save my words to a file</button>' +
+          '<button type="button" data-do="report">Report a problem</button></div></div>';
+        var buttons = screen.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) {
+          var main = buttons[i].getAttribute('data-do') !== 'report';
+          buttons[i].style.cssText = 'font:inherit;min-height:48px;padding:10px 18px;border-radius:12px;cursor:pointer;' +
+            (main ? 'border:0;background:#0a66d8;color:#fff' : 'border:1px solid currentColor;background:transparent;color:inherit');
+          buttons[i].addEventListener('click', act);
+        }
+        document.body.appendChild(screen);
+      }
+
+      function act(event) {
+        var what = event.currentTarget.getAttribute('data-do');
+        if (what === 'again') location.reload();
+        else if (what === 'report') window.open(REPORT, '_blank', 'noopener');
+        else saveWords(screen.querySelector('[data-said]'));
+      }
+
+      /** Every row of a store, or none where the database or the store is missing (nothing is made that was not there). */
+      function rows(name, store) {
+        return new Promise(function (resolve) {
+          var request;
+          try {
+            request = indexedDB.open(name);
+          } catch (e) {
+            return resolve([]);
+          }
+          request.onupgradeneeded = function () {
+            request.transaction.abort();
+          };
+          request.onerror = function () {
+            resolve([]);
+          };
+          request.onsuccess = function () {
+            var db = request.result;
+            if (!db.objectStoreNames.contains(store)) {
+              db.close();
+              return resolve([]);
+            }
+            var all = db.transaction(store, 'readonly').objectStore(store).getAll();
+            all.onsuccess = function () {
+              db.close();
+              resolve(all.result || []);
+            };
+            all.onerror = function () {
+              db.close();
+              resolve([]);
+            };
+          };
+        });
+      }
+
+      /** A backup file (backup.ts reads it): the words, phrases and notes as stored, and every stored value of HiLight's. */
+      function rescued() {
+        var storage = {};
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key && key.indexOf('hilight') === 0) storage[key] = localStorage.getItem(key);
+          }
+        } catch (e) {}
+        return Promise.all([rows('hilight-vocab', 'words'), rows('hilight-phrases', 'phrases'), rows('hilight-notes', 'notes')]).then(function (found) {
+          return { app: 'hilight', backup: 1, created: new Date().toISOString(), words: found[0], phrases: found[1], notes: found[2], settings: {}, storage: storage };
+        });
+      }
+
+      function saveWords(said) {
+        rescued().then(function (backup) {
+          var day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          var name = 'HiLight words, saved at a failed start, ' + day + '.json';
+          var file = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+          var count = backup.words.length + (backup.words.length === 1 ? ' word' : ' words');
+          said.textContent = 'The file “' + name + '” holds ' + count + '. Open it in Backups once HiLight starts again.';
+          var touch = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+          if (touch && navigator.canShare && typeof File === 'function') {
+            var shared = new File([file], name, { type: 'application/json' });
+            if (navigator.canShare({ files: [shared] })) return navigator.share({ files: [shared] }).catch(function () {});
+          }
+          var link = document.createElement('a');
+          link.href = URL.createObjectURL(file);
+          link.download = name;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(link.href);
+          }, 60000);
+        });
+      }
+    })();
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
