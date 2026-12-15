@@ -1,3 +1,4 @@
+import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from './limit';
 import { fetchWiktionaryJson } from './wiktionary-client';
@@ -22,8 +23,16 @@ export type WiktionaryAnswer =
   /** `unreadable`: an error status other than 404, or a body that is not JSON. */
   | { kind: 'failed'; reason: 'offline' | 'timeout' | 'unreadable' };
 
+type Failed = Extract<WiktionaryAnswer, { kind: 'failed' }>;
+
 /** One page's answer, before a "see" pointer is followed. */
 type PageAnswer = WiktionaryAnswer | { kind: 'see'; target: string };
+
+/**
+ * The definition endpoint's answer. `refused`: it answered with an error, a body that is not JSON, or no connection,
+ * so the page may answer in its place. A timeout is no refusal: the reader has waited 8 seconds already.
+ */
+type EndpointAnswer = WiktionaryAnswer | { kind: 'refused'; failure: Failed };
 
 export interface RequestOptions {
   signal?: AbortSignal | undefined;
@@ -57,7 +66,7 @@ export function forgetMisses(): void {
   misses.clear();
 }
 
-function notData(fetched: Exclude<Fetched, { kind: 'data' }>): WiktionaryAnswer {
+function notData(fetched: Exclude<Fetched, { kind: 'data' }>): Failed {
   if (fetched.kind === 'offline' || fetched.kind === 'timeout') return { kind: 'failed', reason: fetched.kind };
   // "Too many requests" and server errors pass; they are reported like a slow answer, which offers a retry.
   const busy = fetched.kind === 'status' && (fetched.status === 429 || fetched.status >= 500);
@@ -102,25 +111,47 @@ async function fetchFromPage(languageNames: readonly string[], word: string, opt
 }
 
 /** The definition endpoint's answer; `missing` covers a 404 and an answer without the language. */
-async function fetchDefinition(language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
+async function askEndpoint(language: string, word: string, options: RequestOptions): Promise<EndpointAnswer> {
   const fetched = await get(wiktionaryUrl(word), options);
   if (fetched.kind === 'data') {
     const sections = sectionsFor(fetched.data, language);
     return sections.length > 0 ? { kind: 'found', word, sections } : MISSING;
   }
-  return fetched.kind === 'status' && fetched.status === 404 ? MISSING : notData(fetched);
+  if (fetched.kind === 'status' && fetched.status === 404) return MISSING;
+  const failure = notData(fetched);
+  return fetched.kind === 'timeout' || options.signal?.aborted ? failure : { kind: 'refused', failure };
+}
+
+/** The definition endpoint's answer, with nothing to fall back on. */
+async function fetchDefinition(language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
+  const answer = await askEndpoint(language, word, options);
+  return answer.kind === 'refused' ? answer.failure : answer;
+}
+
+/**
+ * The page's answer once the definition endpoint refused: the endpoint's
+ * failure stands when the page fails too (offline, say). When the page
+ * answers, the endpoint is left alone for a while (see definition-endpoint.ts).
+ */
+function inPlaceOfEndpoint(refused: { failure: Failed }, fromPage: PageAnswer): PageAnswer {
+  if (fromPage.kind === 'failed') return refused.failure;
+  pauseEndpoint();
+  return fromPage;
 }
 
 /**
  * One page's entry in a language. The definition endpoint is asked first; when
  * it answers 404 (it does so for some existing pages) or answers without the
  * language (it gives only English for pages with very many languages), the
- * page itself is read. For the languages in PAGE_ALONGSIDE both are asked at
- * once, and the page request is cancelled when the endpoint has the entry.
+ * page itself is read. The page is also read when the endpoint refuses (an
+ * error status, no connection), and only the page while the endpoint is left
+ * alone. For the languages in PAGE_ALONGSIDE both are asked at once, and the
+ * page request is cancelled when the endpoint has the entry.
  */
 async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
   const names = sectionNames(language);
   if (names.length === 0) return fetchDefinition(language, word, options);
+  if (endpointPaused()) return fetchFromPage(names, word, options);
   // A Japanese word in kana only: the definition endpoint leaves out the page's "see" box, which lists the words it
   // may be written as (つく: 付く, 着く, 突く…), so it answers with the page's few other lines (つく: "a rafter"). The
   // page is read first.
@@ -129,8 +160,10 @@ async function fetchPage(language: string, word: string, options: RequestOptions
     return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
   }
   if (!PAGE_ALONGSIDE.has(language)) {
-    const answer = await fetchDefinition(language, word, options);
-    return answer.kind === 'missing' ? fetchFromPage(names, word, options) : answer;
+    const answer = await askEndpoint(language, word, options);
+    if (answer.kind === 'missing') return fetchFromPage(names, word, options);
+    if (answer.kind === 'refused') return inPlaceOfEndpoint(answer, await fetchFromPage(names, word, options));
+    return answer;
   }
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -138,12 +171,12 @@ async function fetchPage(language: string, word: string, options: RequestOptions
   options.signal?.addEventListener('abort', cancel);
   try {
     const fromPage = fetchFromPage(names, word, { ...options, signal: controller.signal });
-    const answer = await fetchDefinition(language, word, options);
+    const answer = await askEndpoint(language, word, options);
     if (answer.kind === 'found') {
       controller.abort();
       return answer;
     }
-    return await fromPage;
+    return answer.kind === 'refused' ? inPlaceOfEndpoint(answer, await fromPage) : await fromPage;
   } finally {
     options.signal?.removeEventListener('abort', cancel);
   }

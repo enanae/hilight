@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { answerRequest, fulfill, JSON_HEADERS } from './network.mjs';
+import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs';
 
 /** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
 /** The binding through which the page reports what the Content Security Policy refused. */
@@ -175,8 +175,9 @@ export class Page {
   }
 
   /**
-   * Answer requests to other sites with `answerer(request)`, which returns [status, body string] or null to leave the
-   * request to the usual answers. For tools that replay recorded dictionary answers (tools/first-page-check/).
+   * Answer requests to other sites with `answerer(request)`, which returns [status, body string], UNREACHABLE to fail
+   * the request as a blocked address, or null to leave the request to the usual answers. For tools that replay recorded
+   * dictionary answers (tools/first-page-check/).
    */
   answerOutside(answerer) {
     this.outsideAnswerer = answerer;
@@ -223,6 +224,10 @@ export class Page {
       if (hold) await new Promise((go) => hold.waiting.push(go));
       if (this.outsideAnswerer && !event.request.url.startsWith(this.origin)) {
         const answer = await this.outsideAnswerer(event.request);
+        if (answer === UNREACHABLE) {
+          session.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+          return;
+        }
         if (answer) {
           const [status, body] = answer;
           fulfill(session, event.requestId, status, body, status === 204 ? [...JSON_HEADERS, { name: 'Access-Control-Allow-Headers', value: '*' }] : JSON_HEADERS).catch(() => {});
