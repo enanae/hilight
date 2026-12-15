@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { UPDATE_LABEL, UPDATE_MESSAGE, watchForUpdate } from '../src/app/service-worker';
+import { UPDATED_ELSEWHERE, UPDATE_LABEL, UPDATE_MESSAGE, watchForUpdate } from '../src/app/service-worker';
 import { updateOffer } from '../src/app/offers';
 import source from '../src/service-worker.js?raw';
 
@@ -36,6 +36,20 @@ beforeEach(() => {
 });
 
 describe('a new version of the app', () => {
+  it('asks the other open tabs to reload once one tab moved to it, and not a page opened without a worker', () => {
+    const { reload, fire } = fakes(null, true);
+    fire('controllerchange');
+    expect(updateOffer.value).toMatchObject({ message: UPDATED_ELSEWHERE, label: 'Reload' });
+    expect(reload).not.toHaveBeenCalled();
+    updateOffer.value?.run();
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    updateOffer.value = null;
+    const first = fakes(null, false);
+    first.fire('controllerchange');
+    expect(updateOffer.value).toBeNull();
+  });
+
   it('is offered when a worker is already waiting, and the page reloads once after the click', () => {
     const waiting = fakeWorker('installed');
     const { reload, fire } = fakes(waiting, true);

@@ -35,7 +35,7 @@ const namesNow = () => [...new Set([...BACKED_UP_KEYS, ...Object.keys(LEFT_OUT_O
 
 describe('the stored format', () => {
   it('finds the databases in the code (the scan itself works)', () => {
-    expect(Object.keys(databasesInTheCode()).sort()).toEqual(['hilight-changes', 'hilight-diary', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-vocab']);
+    expect(Object.keys(databasesInTheCode()).sort()).toEqual(['hilight-changes', 'hilight-copies', 'hilight-diary', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-vocab']);
   });
 
   it('drops no stored name without retiring it, with where its data went', () => {

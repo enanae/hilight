@@ -21,6 +21,7 @@ import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../s
 import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
 import { changedWords, namesOf } from '../../vocab/word-count';
 import { vocabulary } from '../../vocab/vocabulary';
+import { listUpdateCopies, updateCopies, type UpdateCopy } from '../update-copy';
 import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
 import { BookSection } from './settings/parts';
@@ -88,6 +89,7 @@ function CopiesMain(): JSX.Element {
       </BookSection>
       <MoveSection onSave={save} />
       <ChangesSection />
+      <UpdateCopiesSection />
     </div>
   );
 }
@@ -169,6 +171,43 @@ function ChangesSection(): JSX.Element {
           {`See all ${formatCount(list.length)}`}
         </button>
       )}
+    </BookSection>
+  );
+}
+
+// ─── Copies from before updates (docs/keeping-words-safe.md, threat 4) ───
+
+/** The copies HiLight kept just before each of its last updates, each restored as a backup is; nothing until one is kept. */
+function UpdateCopiesSection(): JSX.Element | null {
+  const list = updateCopies.value;
+  useEffect(() => {
+    void listUpdateCopies();
+  }, []);
+  if (list.length === 0) return null;
+  const restore = (copy: UpdateCopy) => {
+    const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;
+    void openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }));
+  };
+  return (
+    <BookSection title="Before each update">
+      <p class="try-hint">Your words as they were just before each of the last updates of HiLight.</p>
+      <ul class="copies-changes copies-before-updates">
+        {list.map((copy) => (
+          <li key={copy.saved} class="copies-change">
+            <div class="copies-change-line">
+              <span class="copies-change-text">
+                {dayAndTime(copy.saved)}
+                <span class="try-hint">{`${formatCount(copy.backup.words.length)} ${copy.backup.words.length === 1 ? 'word' : 'words'}`}</span>
+              </span>
+              <span class="copies-change-buttons">
+                <button type="button" class="btn btn-secondary btn-small" onClick={() => restore(copy)}>
+                  Restore
+                </button>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </BookSection>
   );
 }
