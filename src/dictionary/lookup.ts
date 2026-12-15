@@ -175,6 +175,22 @@ function startLemmaEarly(language: string, word: string, limit: Limit, signal: A
   return early;
 }
 
+/**
+ * The printed word as a form of the dictionary form the table of forms gives it, when the word has no page of its
+ * own: Finnish vauvaa is vauva's, parvekkeelle parveke's. The dictionary form was already being fetched
+ * (startLemmaEarly), so this costs no request. Before, such a word showed "No definition found" with the answer in
+ * hand (29 of 38 Finnish blanks on new text, root-cause check of 14 Dec 2026). Not found when the dictionary form has
+ * no definitions either, so that the word's other ways in (search, compound parts) still follow.
+ */
+async function tableFormLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined, early: EarlyAnswers): Promise<LookupResult> {
+  const lemma = early.keys().next().value;
+  if (lemma === undefined) return { ok: false, reason: 'not-found' };
+  const entry: DictionaryEntry = { word, phonetic: '', lemma, definitions: [{ partOfSpeech: '', text: `form of ${lemma}`, formOf: true, lemma }] };
+  const missed = await addLemmaDefinitions(language, entry, limit, signal, early);
+  if (missed) return { ok: false, reason: missed };
+  return hasMeanings(entry) ? { ok: true, entry } : { ok: false, reason: 'not-found' };
+}
+
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined, early: EarlyAnswers = new Map()): Promise<'offline' | 'timeout' | null> {
   const [lemma, ...others] = lemmasToAdd(language, entry);
   if (!lemma) return null;
@@ -667,6 +683,9 @@ async function findAsAlone(
   }
   if (notFound(result) && !template && !exact) {
     result = await joinedLookup(language, word, limit, signal);
+  }
+  if (notFound(result) && !template && !exact) {
+    result = await tableFormLookup(language, word, limit, signal, early);
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);

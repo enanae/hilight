@@ -29,6 +29,8 @@ const PARTS_OF_SPEECH = new Set([
   'Adnominal',
   // Korean sound and manner words (살금살금 "stealthily"), which Wiktionary heads Ideophone.
   'Ideophone',
+  // Finnish tullut, voinut: "past active participle of tulla" is all their page says (root-cause check, 14 Dec 2026).
+  'Participle',
   'Kanji',
   'Definitions',
 ]);
