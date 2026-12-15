@@ -903,6 +903,9 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   // Inside an expression the expression's meaning comes first, whatever sense was picked for the word alone (Ane, 11
   // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
   if (phrase.length > 0 && !expression?.uncertain) return { senses, here: 0, chosen: true };
+  // A compound with no entry of its own is shown by its parts side by side: the sentence fitting one part's meaning
+  // made that part's look like the word's (Norwegian utslag "outcome" showed "slag: a hit", round 15 check, 14 Dec 2026).
+  if (picked === null && !entry && (popup.partEntries?.length ?? 0) > 1) return { senses, here: 0, chosen: false };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   // The verb beside "sie" says whether it is she, they or the polite you, more surely than the translation's
   // reading of a word it may leave unmarked (pronoun-person.ts); an object's sense the translation chose stays.

@@ -1,0 +1,5 @@
+# Danish: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). English Wiktionary has no
+# entries for the pointing pairs of spoken Danish (den her "this"), so their words were read one by one.
+de her	these
+den her	this (one)
+det her	this

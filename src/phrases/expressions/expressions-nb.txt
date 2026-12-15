@@ -683,6 +683,7 @@ de fire verdenshjørnene	the four points of the compass
 de fleste	most
 de gamle er eldst	older people know best
 de gamle guttene	the old boys; the veterans
+de her	these
 de høyere regioner	the higher regions; the upper echelons
 de katolske brev	the General Epistles
 de lærde strides	the experts disagree
@@ -751,6 +752,7 @@ den gemene hop	the common herd; the masses
 den harde kjerne	the hard core
 den hellige gral	the Holy Grail
 den hellige treenighet	the Holy Trinity
+den her	this (one)
 den jevne mann og kvinne	the ordinary man and woman; ordinary people
 den julianske kalenderen	the Julian calendar
 den kaledonske fjellkjede	the Caledonian mountain range
@@ -819,6 +821,7 @@ det grøvste	the main part; the bulk
 det gylne snitt	the golden section
 det går flere tog	there will be other chances
 det hele	the whole thing; everything
+det her	this
 det hevner seg	it will backfire; you'll pay for it
 det hvite i øynene	the whites of one's eyes
 det hvite lerretet	the silver screen; film
