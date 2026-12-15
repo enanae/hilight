@@ -47,19 +47,28 @@ export function languageAssumed(read: AsRead): boolean {
   return read.source === 'script' || read.source === 'words' || read.source === 'current';
 }
 
-/** Placeholder text, for the writer: why the language differs from the label ("The book said English."). */
+/**
+ * Placeholder text, for the writer: why HiLight chose the language it did, in plain words about the file and the text
+ * (Ane, 15 Dec: no object acts or speaks, never "the book said" or "the file says"; HiLight's own acts go without a subject, "Opened the book…").
+ */
 export function saidLanguage(read: AsRead): string {
   const said = labelName(read.tag);
-  return said ? `The book said ${said}.` : 'The book did not say its language.';
+  if (read.source === 'current') {
+    return said
+      ? `Marked as ${said} in the file, a language HiLight cannot read yet, so used the language you have set.`
+      : 'Could not read the book’s language from the file, so used the language you have set.';
+  }
+  return said ? `Marked as ${said} in the file, but the text looks like ${languageName(read.language)}.` : 'Could not read the book’s language from the file, so guessed from the text.';
 }
 
 /**
- * Placeholder text, for the writer: "Skipped 9 pages before it.", in the pages Contents counts (`charsPerPage`, the
- * reader's screen where measured): each section passed over at least one, as Contents gives each entry.
+ * Placeholder text, for the writer: "Skipped the 9 pages before it.", in the pages Contents counts
+ * (`charsPerPage`, the reader's screen where measured): each section passed over at least one, as Contents gives each
+ * entry.
  */
 export function skippedPages(start: FoundStart, charsPerPage: number): string {
   const pages = start.skippedChars.reduce((sum, chars) => sum + wholePages(chars / charsPerPage), 0);
-  return pages === 1 ? 'Skipped 1 page before it.' : `Skipped ${formatCount(pages)} pages before it.`;
+  return pages === 1 ? 'Skipped the page before it.' : `Skipped the ${formatCount(pages)} pages before it.`;
 }
 
 /**
@@ -75,6 +84,6 @@ export function assumedSlip(read: AsRead, charsPerPage: number): { message: stri
   const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');
   // A label that ends a sentence itself ("Jeg kan lide at læse!") takes no full stop after it.
   const end = /[.!?…。！？]$/.test(at) ? '' : '.';
-  const message = `Opened${inLanguage}${at}${end}`;
+  const message = `Opened the book${inLanguage}${at}${end}`;
   return read.start?.label ? { message, detail, bookWords: read.start.label } : { message, detail };
 }

@@ -337,6 +337,31 @@ export function setDictionaryForm(
   change(language, { removed, added: [make(lemma)] }, `${word}: looked up as ${lemma}${where}`);
 }
 
+/**
+ * A dictionary form already chosen, moved to another reach: from this sentence to every time the word is printed, or
+ * back (promise A-012: changing "Change it for" after picking a form changed nothing). One change, one Undo.
+ */
+export function moveDictionaryForm(
+  language: string,
+  printed: string,
+  form: string,
+  from: readonly [before: string, after: string] | undefined,
+  to: readonly [before: string, after: string] | undefined,
+): void {
+  const word = normalizeWord(printed, language);
+  const lemma = normalizeWord(form, language);
+  if (!word || !lemma) return;
+  const placeOf = (at: typeof from) => (at ? ([normalizeWord(at[0], language), normalizeWord(at[1], language)] as const) : undefined);
+  const fromPlace = placeOf(from);
+  const toPlace = placeOf(to);
+  const at = (c: Extract<Correction, { kind: 'form' }>, place: typeof fromPlace) => (place ? c.at?.[0] === place[0] && c.at?.[1] === place[1] : !c.at);
+  const forms = correctionList(language).filter((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word);
+  const removed = forms.filter((c) => at(c, fromPlace) || at(c, toPlace));
+  const added: Correction = toPlace ? { kind: 'form', printed: word, form: lemma, at: toPlace } : { kind: 'form', printed: word, form: lemma };
+  // Placeholder text, for the writer.
+  change(language, { removed, added: [added] }, toPlace ? `${word}: looked up as ${lemma} here` : `${word}: looked up as ${lemma} every time`);
+}
+
 /** The popup's Undo of the correction a word came from; the message says which kind is gone. */
 export function removeCorrection(language: string, correction: Correction): void {
   const message =
