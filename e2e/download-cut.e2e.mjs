@@ -50,7 +50,7 @@ export async function aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt(ctx) {
   await page.openBook(KOREAN, { timeout: 30_000 });
 
   const said = await page.waitFor(() => document.querySelector('.error-toast')?.textContent ?? null, { timeout: 60_000, message: 'the message that the download failed' });
-  assert.match(said, /Could not download the Korean language pack\. Check your internet connection\./);
+  assert.match(said, /Could not download the Korean language pack\. Check your internet connection, then press Try again\./);
   assert.ok(cut.count >= 1, 'the model file was cut off');
   // The book is still there to read, split more simply.
   assert.ok((await page.evaluate(() => window.__e2e.words().length)) > 50, 'the page has words');

@@ -50,19 +50,15 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
-import { analyserBookText, type LoadedAnalyser } from './index';
-import { download } from './download';
-import { chineseWords, loadChineseWords, resplit, setBookNames } from './chinese-words';
-import { bookNames, commonCharacters } from './chinese-names';
-import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
+import { chinesePlaces } from './chinese-places';
+import { field, place, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
-import { hanziTable, readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
+import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
-import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
 export { pinyinWithToneMarks };
 
@@ -162,7 +158,7 @@ export function chineseTokens(text: string, pieces: readonly LinderaPiece[], tab
 }
 
 /** Tokens from pieces already placed in the text (see chineseTokens). */
-function placedTokens(text: string, placed: readonly Placed[], table?: HanziTable): Token[] {
+export function placedTokens(text: string, placed: readonly Placed[], table?: HanziTable): Token[] {
   const tokens: Token[] = [];
   let position = 0;
   for (const { start, end, piece } of placed) {
@@ -180,33 +176,7 @@ export function chineseAnalyser(tokenizer: LinderaTokenizer, table?: HanziTable)
   return {
     tokenize(text) {
       // Once the word counts are loaded, runs of characters are split again by them (chinese-words.ts).
-      const placed = place(text, readPieces(tokenizer, text));
-      const words = chineseWords();
-      return placedTokens(text, words ? resplit(text, placed, tokenizer, words) : placed, table);
+      return placedTokens(text, chinesePlaces(tokenizer, text), table);
     },
   };
-}
-
-/** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
-export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const tablePromise = hanziTable();
-  // Without the counts (offline before they were ever fetched), lindera's own split is used.
-  const wordsPromise = loadChineseWords();
-  const bytes = await download(wasmUrl, onProgress);
-  const lindera = await import('lindera-wasm-cc-cedict-web');
-  await lindera.default({ module_or_path: bytes });
-  const builder = new lindera.TokenizerBuilder();
-  builder.setDictionary('embedded://cc-cedict');
-  builder.setMode('normal');
-  // build() consumes the builder, so only the tokenizer needs freeing.
-  const tokenizer = builder.build();
-  const table = await tablePromise;
-  await wordsPromise;
-  // The names of the book shown, and of each book shown after it (chinese-names.ts).
-  const prepare = async (texts: string[]) => {
-    const list = chineseWords();
-    setBookNames(list ? bookNames(texts, tokenizer, commonCharacters(list)) : []);
-  };
-  await prepare(await analyserBookText.blocks().catch(() => []));
-  return { analyser: chineseAnalyser(tokenizer, table), release: () => tokenizer.free(), prepare };
 }

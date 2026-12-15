@@ -9,7 +9,12 @@ type PiecesOf = ConstructorParameters<typeof PreparedAnalyser<string>>[0];
 const splitLetters: PiecesOf = { analyse: async (texts: string[]) => texts.map((text) => text.match(/\p{L}+/gu) ?? []) };
 
 /** A stand-in analyser whose pieces are the text's runs of letters, each a word saved in lower case. */
-function letterWords(refined: (texts: readonly string[]) => void = () => {}, backend: PiecesOf = splitLetters, lemmaOf = (piece: string) => piece.toLowerCase()): PreparedAnalyser<string> {
+function letterWords(
+  refined: (texts: readonly string[]) => void = () => {},
+  backend: PiecesOf = splitLetters,
+  lemmaOf: (piece: string) => string = (piece) => piece.toLowerCase(),
+  remakeable = false,
+): PreparedAnalyser<string> {
   const tokens = (text: string, pieces: readonly string[]): Token[] => {
     const out: Token[] = [];
     let position = 0;
@@ -25,7 +30,7 @@ function letterWords(refined: (texts: readonly string[]) => void = () => {}, bac
   const segments = function* (text: string) {
     for (const match of text.matchAll(/\p{L}+/gu)) yield { index: match.index, segment: match[0] };
   };
-  return new PreparedAnalyser(backend, refined, { name: 'test', tokens, segments });
+  return new PreparedAnalyser(backend, refined, { name: 'test', tokens, segments, remakeable });
 }
 
 describe('PreparedAnalyser', () => {
@@ -42,6 +47,18 @@ describe('PreparedAnalyser', () => {
       ['Noch', 'noch'],
       ['einer', 'einer'],
     ]);
+  });
+
+  it('makes the words again from the same pieces once a setting they follow changes, without asking the worker (Chinese script)', async () => {
+    let upper = false;
+    const analyse = vi.fn(splitLetters.analyse);
+    const analyser = letterWords(() => {}, { analyse }, (piece) => (upper ? piece.toUpperCase() : piece.toLowerCase()), true);
+    await analyser.prepare(['Ein Satz']);
+    expect(analyser.tokenize('Ein Satz').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['ein', 'satz']);
+    upper = true;
+    analyser.remake();
+    expect(analyser.tokenize('Ein Satz').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['EIN', 'SATZ']);
+    expect(analyse).toHaveBeenCalledTimes(1);
   });
 
   it('keeps characters outside the basic plane in place', async () => {
