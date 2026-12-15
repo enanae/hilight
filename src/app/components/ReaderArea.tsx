@@ -24,7 +24,7 @@ import { VerticalFoot } from './VerticalFoot';
 export const OPENING_STEPS: Record<OpeningStep, string> = {
   unpack: 'Book opened',
   start: 'Finding where the story starts',
-  mark: 'Marking the words you know',
+  mark: 'Showing your marks',
 };
 /** How far the bar is along at each step. */
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };

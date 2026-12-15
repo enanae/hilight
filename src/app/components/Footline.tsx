@@ -301,7 +301,7 @@ function Position() {
 const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
   unpack: 'Opening the book…',
   start: 'Finding where the story starts…',
-  mark: 'Marking the words you know…',
+  mark: 'Showing your marks…',
 };
 
 /**

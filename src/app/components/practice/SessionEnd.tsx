@@ -109,6 +109,15 @@ function shareChange(before: Readiness, after: Readiness): string {
   return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
 }
 
+/**
+ * The button that gives every word offered a new level its offer. Not "up a level": a word that passed Produce is
+ * offered the last level, past any in between (promise C-053). Once some moved one by one, it names the rest.
+ */
+export function moveAllLabel(offered: number, notMoved: number): string {
+  if (notMoved === 0 || notMoved === offered) return `Move all ${formatCount(offered)} up`;
+  return notMoved === 1 ? 'Move the other word up' : `Move the other ${formatCount(notMoved)} up`;
+}
+
 /** "2 words moved up a level, 1 moved down."; nothing when none moved. */
 function movesText(up: number, down: number): string | null {
   const words = (n: number) => (n === 1 ? 'One word' : `${formatCount(n)} words`);
@@ -167,7 +176,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
     setChosen(after);
     const moved = [...notMoved];
     const count = moved.length === 1 ? '1 word' : `${formatCount(moved.length)} words`;
-    showUndo(`${count}: Moved up`, async () => {
+    showUndo(`${count} moved up.`, async () => {
       for (const row of moved) onLevel(row, before.get(row.item) ?? row.level);
       setChosen(before);
     });
@@ -210,7 +219,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
         {offered.length > 1 && (
           <button ref={moveAllButton} type="button" class="btn-secondary practice-move-all" disabled={notMoved.length === 0} onClick={moveAll}>
             <Icon name="arrow-up" size={16} />
-            Move all {formatCount(offered.length)} up a level
+            {moveAllLabel(offered.length, notMoved.length)}
           </button>
         )}
         <ul class="practice-end-rows">
