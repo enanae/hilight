@@ -114,8 +114,8 @@ const surfaces = (page, sel) =>
     };
   }, sel);
 
-/** On a phone every page covers the whole screen on the desk tone, square, with its handle (Contents and Sort sit low
- * instead, with rounded tops); its body and Close's row are paper. */
+/** On a phone every page covers the whole screen on the desk tone, square, with no handle (Contents and Sort sit low
+ * instead, with rounded tops and a handle); its body and Close's row are paper. */
 export async function phonePagesAreFullPages(ctx) {
   const problems = [];
   for (const theme of THEMES) {
@@ -140,11 +140,10 @@ export async function phonePagesAreFullPages(ctx) {
         if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
         if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
       }
-      // Every place on a phone opens with its handle: a swipe down from it closes the place (full pages open pulled up, PR 414).
-      // Not Vocabulary: only its Close closes it, as a pull down there was meant as a scroll up (Ane, 10 Dec).
-      // Nor Practice, a whole place closed with its own buttons (Ane, 10 Dec).
-      const noHandle = name === 'Vocabulary' || name === 'Practice';
-      if (noHandle ? s.handleShown : !s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle with no swipe' : 'no handle'}`);
+      // A low sheet has its handle, to pull it up or down; a full page has none (style guide 2.10, Ane 15 Dec: a sheet
+      // is low or a page). A swipe down from a full page's title still closes it (close-and-frame).
+      const handle = LOW_SHEETS.has(name);
+      if (handle !== s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle on a full page' : 'no handle on a low sheet'}`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
       // Layer look A: the body is the paper sheet. The bands at its foot, Close's row with them, are a darker card lying
       // on it (Ane, 15 Dec: the card on the page, not the same colour as the page).
