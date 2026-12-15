@@ -10,7 +10,9 @@
  * Where it is an idiom whose words also make a plain phrase (a verb and a noun: "bajar la cabeza", to follow orders,
  * is also to lower one's head; "bussare alla porta", to come closer, also to knock at the door; 14 Dec comparison):
  * its words' own meanings come first and the idiom after them (`uncertain`), unless the sentence's translation has a
- * word of the idiom's definition ("vale la pena": "it's worth it"). An idiom is never left out: it is still offered.
+ * word of the idiom's definition ("vale la pena": "it's worth it"). A preposition and its noun ("dans un coin",
+ * somewhere) comes after the words' own meanings only where the translation has the noun as it stands ("in a corner of
+ * the corridor"). An idiom is never left out: it is still offered.
  *
  * Nothing is downloaded or asked: only a translation this device can already make.
  */
@@ -64,6 +66,37 @@ function plainWords(expression: ExpressionAt, from: string): string[] {
   return nouns;
 }
 
+/**
+ * The nouns of a phrase of a preposition and a noun ("dans un coin", somewhere; "in punto", sharp; "em casa", at home;
+ * "в курсе", in the know), which a sentence may also mean as they stand: "dans un coin du couloir" is in a corner of the
+ * corridor, "in punto di morte" at the point of death (held-out novels, 15 Dec). Not a verb's idiom (plainWords).
+ */
+function placeNouns(expression: ExpressionAt, from: string): string[] {
+  if (expression.pattern || expression.machine || /^(?:\(not\) )?to\s/iu.test(expression.definition)) return [];
+  const lists = grammarLists(from);
+  const grammar = grammarWords(from);
+  const words = expression.printed.toLocaleLowerCase(from).replaceAll('’', "'").split(/\s+/u);
+  const first = words[0]!.replace(/'$/u, '');
+  if (!lists.has('prepositions', first) && !lists.has('joined', words[0]!)) return [];
+  return words
+    .slice(1)
+    .map((word) => word.replace(/^[\p{L}]+'/u, '').replace(/[^\p{L}\p{M}-]/gu, ''))
+    .filter((word) => word.length > 2 && !grammar(word) && !lists.has('prepositions', word));
+}
+
+/**
+ * Whether the sentence's translation `whole` has the noun of a preposition-and-noun phrase as its words after the
+ * preposition translate on their own ("un coin": a corner; "punto": point): then they are meant as they stand. The noun
+ * goes with its article, as the engine reads a lone noun less well ("coin" alone came out as "cornes"). A word the
+ * idiom's definition also has proves nothing ("at home": casa as home).
+ */
+async function nounInTranslation(expression: ExpressionAt, whole: string, from: string, to: string): Promise<boolean> {
+  const defined = new Set(contentWords(expression.definition));
+  const rest = expression.printed.split(/\s+/u).slice(1).join(' ');
+  const own = await translate(rest, from, to).catch(() => '');
+  return contentWords(own ?? '').some((word) => !defined.has(word) && standsIn(word, whole));
+}
+
 /** Whether the idiom may be meant word by word: then its words' own meanings come first until its sentence says. */
 export function mayBeLiteral(expression: ExpressionAt, from: string): boolean {
   return plainWords(expression, from).length > 0;
@@ -76,13 +109,22 @@ export function mayBeLiteral(expression: ExpressionAt, from: string): boolean {
  * True for an idiom that cannot be meant word by word; null where this device cannot translate.
  */
 export async function idiomInSentence(expression: ExpressionAt, sentence: string | null, from: string): Promise<boolean | null> {
-  if (!mayBeLiteral(expression, from)) return true;
-  if (!sentence) return null;
+  const verbIdiom = mayBeLiteral(expression, from);
+  if (!verbIdiom && placeNouns(expression, from).length === 0) return true;
+  // A preposition-and-noun phrase stays the idiom unless its sentence shows otherwise.
+  const unknown = verbIdiom ? null : true;
+  if (!sentence) return unknown;
   const to = targetLanguage(from);
-  if ((await translationSupport(from, to)) !== 'ready') return null;
+  if ((await translationSupport(from, to)) !== 'ready') return unknown;
   const whole = await translate(sentence, from, to);
-  if (!whole) return null;
-  return contentWords(expression.definition.replace(/^\(not\) /u, '')).some((word) => standsIn(word, whole));
+  if (!whole) return unknown;
+  if (contentWords(expression.definition.replace(/^\(not\) /u, '')).some((word) => standsIn(word, whole))) return true;
+  return verbIdiom ? false : !(await nounInTranslation(expression, whole, from, to));
+}
+
+/** Whether a sentence's translation may still say the expression is meant word by word (see idiomInSentence). */
+function readInItsSentence(expression: ExpressionAt, from: string): boolean {
+  return expression.machine === true || mayBeLiteral(expression, from) || placeNouns(expression, from).length > 0;
 }
 
 /**
@@ -103,7 +145,7 @@ export function useExpressionForSentence<T extends ExpressionAt>(expression: T |
   const [read, setRead] = useState<{ key: string; expression: ExpressionAt } | null>(null);
   const key = expression ? `${from}\n${expression.printed}\n${expression.definition}\n${sentence ?? ''}` : '';
   useEffect(() => {
-    if (!expression || (!expression.machine && !mayBeLiteral(expression, from))) return;
+    if (!expression || !readInItsSentence(expression, from)) return;
     let live = true;
     void expressionForSentence(expression, sentence, from).then((found) => live && setRead({ key, expression: found }));
     return () => void (live = false);
