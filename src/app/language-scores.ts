@@ -33,6 +33,7 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   zh: { fit: 90, misleading: 6, measured: '2026-12-15' },
   nl: { fit: 88, misleading: 3, measured: '2026-12-15' },
   it: { fit: 89, misleading: 3, measured: '2026-12-15' },
+  tr: { fit: 88, misleading: 3, measured: '2026-12-15' },
   fr: { fit: 88, misleading: 5, measured: '2026-12-15' },
   ru: { fit: 86, misleading: 4, measured: '2026-12-15' },
   sv: { fit: 86, misleading: 4, measured: '2026-12-15' },
@@ -44,9 +45,8 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   ja: { fit: 82, misleading: 5, measured: '2026-12-15' },
   th: { fit: 81, misleading: 4, measured: '2026-12-15' },
   fi: { fit: 80, misleading: 1, measured: '2026-12-15' },
-  ar: { fit: 71, misleading: 11, measured: '2026-12-15' },
+  ar: { fit: 73, misleading: 12, measured: '2026-12-15' },
   en: { fit: 68, misleading: 16, measured: '2026-12-15' },
-  tr: { fit: 65, misleading: 3, measured: '2026-12-15' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */
