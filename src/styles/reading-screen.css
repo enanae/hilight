@@ -54,6 +54,11 @@
   cursor: pointer;
 }
 
+/* The name alone is centred, over the progress bar under it (Ane, 15 Dec): the caret after it takes no room in the
+   centring, its width and gap given back by a negative margin. The head's side padding keeps it on screen. */
+.running-head-title > .running-head-caret {
+  margin-inline-end: calc(-1em - 0.25em - 6px);
+}
 .running-head-name {
   overflow: hidden;
   color: var(--text);
@@ -117,6 +122,106 @@
 .book-strip.known-share-bar.all-known::after {
   display: none;
 }
+/* Where a pointer can rest (a laptop), the strip can be pointed at: a band of 8 px over and under it catches the
+   pointer, and resting there shows it larger under it with each level's share (Ane, 15 Dec: "a bigger more
+   informative version of it pop up that lists the levels in percentages"). A press opens the shelf, as the name does.
+   On a touch screen it stays a picture, under the name's own button, so a tap never leaves the card showing. */
+.book-strip-detail {
+  display: none;
+}
+.book-strip.known-share-bar.known-share-bar {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.book-strip.known-share-bar::before {
+  content: '';
+  position: absolute;
+  inset: -8px -12px;
+}
+.book-strip:hover + .book-strip-detail {
+  display: grid;
+}
+@media (pointer: coarse) {
+  .book-strip.known-share-bar.known-share-bar {
+    pointer-events: none;
+  }
+}
+.book-strip-detail {
+  position: absolute;
+  top: calc(2rem + 12px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  gap: var(--space-3);
+  width: 16rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+.book-strip-detail-title {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.book-strip-big.known-share-bar {
+  gap: 3px;
+  height: 12px;
+  margin: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+.book-strip-big.known-share-bar i,
+.book-strip-key-row > i {
+  flex: 0 1 auto;
+  min-width: 12px;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--level-band) 50%, var(--level-text));
+}
+.book-strip-big.known-share-bar i[data-level='2'],
+.book-strip-key-row[data-level='2'] > i {
+  background-color: currentColor;
+}
+.book-strip-big.known-share-bar i[style*='width: 0%'] {
+  display: none;
+}
+.book-strip-big.known-share-bar::after,
+.book-strip-key-row[data-level='0'] > i {
+  background: color-mix(in oklab, var(--unknown) 40%, var(--desk));
+}
+.book-strip-big.known-share-bar::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 12px;
+  border-radius: 6px;
+}
+.book-strip-big.known-share-bar.all-known::after {
+  display: none;
+}
+.book-strip-key {
+  display: grid;
+  gap: var(--space-2);
+}
+.book-strip-key-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.book-strip-key-row > i {
+  height: 12px;
+}
+.book-strip-key-share {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 /* A mark grows its level's part (motion rule: it shows what changed), gently, once the strip has been drawn. */
 .book-strip.growing i {
   transition: width var(--dur-trail) var(--ease-arrive);
