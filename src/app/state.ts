@@ -9,7 +9,7 @@ import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
 import type { JapaneseWordData } from '../text/analysers/index';
-import { onSavingRecovered, onStorageProblem, readStored, storageFull, unsavedThings, writeStored, type SavedThing, type StorageProblem } from '../storage';
+import { RETRY_SAVING_MS, onSavingRecovered, onStorageProblem, readStored, storageFull, unsavedThings, writeStored, type SavedThing, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import type { SavedPhrase } from '../phrases/db';
@@ -1028,7 +1028,11 @@ export function unsavedMessage(things: readonly SavedThing[], full: boolean): { 
   const list = names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and other changes`;
   return {
     message: `Your ${list || 'changes'} ${names.length === 1 && (things[0] === 'diary' || things[0] === 'place') ? 'is' : 'are'} not saved.`,
-    detail: full ? 'This device is full. Back up now, then make room in Settings.' : 'Back up now to keep them. HiLight will try again.',
+    // What happened, what HiLight does about it and when, and what the reader can do (Ane, 15 Dec: "HiLight will try
+    // again" said neither what nor when).
+    detail: full
+      ? 'This device is full. Back up now, then make room in Settings, on the Data tab.'
+      : `HiLight could not write to this device's storage. It tries again every ${RETRY_SAVING_MS / 1000} seconds. If this message stays, back up now, then reload the page.`,
   };
 }
 

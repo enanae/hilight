@@ -44,10 +44,10 @@ afterEach(() => {
 describe('unsavedMessage', () => {
   it('names what was not saved, why, and what to do, in a short line', async () => {
     const { state } = await fresh();
-    expect(state.unsavedMessage(['words'], true)).toEqual({ message: 'Your words are not saved.', detail: 'This device is full. Back up now, then make room in Settings.' });
+    expect(state.unsavedMessage(['words'], true)).toEqual({ message: 'Your words are not saved.', detail: 'This device is full. Back up now, then make room in Settings, on the Data tab.' });
     expect(state.unsavedMessage(['words', 'notes'], true).message).toBe('Your words and notes are not saved.');
     expect(state.unsavedMessage(['words', 'notes', 'place'], true).message).toBe('Your words, notes and other changes are not saved.');
-    expect(state.unsavedMessage(['diary'], false)).toEqual({ message: 'Your reading log is not saved.', detail: 'Back up now to keep them. HiLight will try again.' });
+    expect(state.unsavedMessage(['diary'], false)).toEqual({ message: 'Your reading log is not saved.', detail: "HiLight could not write to this device's storage. It tries again every 20 seconds. If this message stays, back up now, then reload the page." });
   });
 });
 
@@ -106,5 +106,44 @@ describe('saveFailed', () => {
     expect(localStorage.getItem('hilight-diary')).toBe('[]');
     expect(state.unsavedWarning.value).toBeNull();
     expect(state.toasts.value.map((t) => t.message)).toEqual([state.SAVED_AGAIN]);
+  });
+});
+
+describe('a database connection Safari dropped (Ane, 15 Dec)', () => {
+  const lost = () => new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError');
+
+  it('is told apart from a full device and from other failures', async () => {
+    const { storage } = await fresh();
+    expect(storage.isLostConnection(lost())).toBe(true);
+    expect(storage.isLostConnection(new DOMException("Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.", 'InvalidStateError'))).toBe(true);
+    expect(storage.isLostConnection(quota())).toBe(false);
+    expect(storage.isLostConnection(new TypeError('boom'))).toBe(false);
+  });
+
+  it('forgets the connection and writes again at once, saying nothing when that works', async () => {
+    const { storage, state } = await fresh();
+    let forgotten = 0;
+    storage.onConnectionLost(() => forgotten++);
+    let attempts = 0;
+    storage.onRetrySaving(async () => {
+      attempts++;
+      return true;
+    });
+    storage.saveFailed('diary', lost());
+    await new Promise((r) => setTimeout(r, 10));
+    expect(forgotten).toBe(1);
+    expect(attempts).toBe(1);
+    expect(state.unsavedWarning.value).toBeNull();
+  });
+
+  it('tells the reader when the write on a fresh connection fails too', async () => {
+    const { storage, state } = await fresh();
+    storage.onRetrySaving(async () => {
+      storage.saveFailed('place', lost());
+      return false;
+    });
+    storage.saveFailed('place', lost());
+    await new Promise((r) => setTimeout(r, 10));
+    expect(state.unsavedWarning.value?.message).toBe('Your place in the book is not saved.');
   });
 });

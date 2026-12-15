@@ -225,7 +225,7 @@ function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting
     const found = await findText(book, line, section);
     if (reader.book.peek() !== book) return;
     modal.value = null;
-    if (!found) return showNotice('Could not find this line in the book.', 'The file open now may be another edition.');
+    if (!found) return showNotice('Could not find this line in the book.', 'The book open now may be another edition of it. Open the copy you read then, and try again.');
     const { goKeepingPlace } = await import('../../back-to-place');
     await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }), chapter ?? null);
   };

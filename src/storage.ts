@@ -61,7 +61,45 @@ export function storageFull(): boolean {
  */
 export function saveFailed(thing: SavedThing, error?: unknown): void {
   if (isQuotaError(error)) lastFailureFull = true;
+  // Safari drops a page's database connection when the phone puts the page away, and every write on the old connection
+  // fails from then on (Ane's iPhone, 15 Dec: reading log and place "not saved"). Open the databases afresh and write
+  // again at once; only if that fails too is the reader told.
+  if (isLostConnection(error) && !reconnected.has(thing)) {
+    reconnected.add(thing);
+    for (const listener of [...lostListeners]) listener();
+    keepRetrying();
+    setTimeout(() => void retrySaving(), 0);
+    return;
+  }
   reportStorageProblem(`${thing}-not-saved`);
+}
+
+/** The things written again on a fresh connection since saving last worked: a second failure is said. */
+const reconnected = new Set<SavedThing>();
+const lostListeners = new Set<() => void>();
+
+/** Hear when a database connection was lost: forget the open connection, so that the next write opens a new one. */
+export function onConnectionLost(listener: () => void): () => void {
+  lostListeners.add(listener);
+  return () => {
+    lostListeners.delete(listener);
+  };
+}
+
+/**
+ * A write refused because the database connection went away, not for want of room: Safari's "Connection to Indexed
+ * Database server lost", a connection closed under the page ("The database connection is closing"), or a transaction
+ * that cannot start on it.
+ */
+export function isLostConnection(error: unknown): boolean {
+  for (let e = error, depth = 0; e && depth < 3; e = (e as { cause?: unknown; error?: unknown }).cause ?? (e as { error?: unknown }).error, depth++) {
+    if (typeof e !== 'object') return false;
+    const { name, message } = e as { name?: unknown; message?: unknown };
+    const text = typeof message === 'string' ? message : '';
+    if (/Indexed ?D(ata)?B(ase)? server lost|connection is clos(ing|ed)|connection was lost/i.test(text)) return true;
+    if (name === 'InvalidStateError' && /transaction|database/i.test(text)) return true;
+  }
+  return false;
 }
 
 /** The things whose changes wait for room now. */
@@ -136,6 +174,7 @@ async function retryAll(): Promise<void> {
     // No document.
   }
   for (const problem of UNSAVED) reported.delete(problem);
+  reconnected.clear();
   lastFailureFull = false;
   for (const listener of [...recoveredListeners]) listener();
 }

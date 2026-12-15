@@ -21,6 +21,7 @@ export const timeouts = {
   largestTextWithPhoneTextAt200Fits: 120_000,
   largestTextWithPhoneTextAt200ContentsOfABookWithParts: 120_000,
   laptopFits: 240_000,
+  whatsNewFitsOnASmallPhone: 90_000,
 };
 
 const settle = (page, ms = 400) => page.settled({ atLeast: ms });
@@ -119,6 +120,28 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
 
 export async function smallPhoneFits(ctx) {
   assert.deepEqual(await checkEverything(ctx, { width: 320, height: 568 }), [], 'everything fits on a 320 px phone');
+}
+
+/**
+ * The "What's new" card a reader from before sees, with both its rows, on a 320 px phone: each small picture of a bar
+ * fits the box drawn round it ("2 pages left · ⋯" ran out of a 64 px box on Ane's iPhone, 15 Dec).
+ */
+export async function whatsNewFitsOnASmallPhone(ctx) {
+  const page = await ctx.newPage({ width: 320, height: 568 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBookKept();
+  await page.evaluate(() => {
+    localStorage.removeItem('hilight-told-quieter-screen');
+    localStorage.removeItem('hilight-told-known-hidden');
+  });
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => document.querySelectorAll('.what-changed .what-changed-picture').length >= 4 || null, { message: 'the card with both rows' });
+  await settle(page, 300);
+  const problems = shown(await fitProblems(page)).filter((p) => p.where.includes('what-changed'));
+  assert.deepEqual(problems.map((p) => describe("What's new", p)), [], "everything on What's new fits on a 320 px phone");
+  await page.close();
 }
 
 export async function phoneFits(ctx) {
