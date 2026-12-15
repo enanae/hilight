@@ -28,9 +28,9 @@ export function privacyPage({ icon, contactFoot }) {
   ${service('Wiktionary', 'dictionary', 'HiLight sends words from your book to Wiktionary to get their definitions: each word you look up, and, if “Download definitions ahead” is on in Settings, a few of the new words on your page. You can choose a different dictionary in Settings.')}
   ${service('GoatCounter', 'visitor count', 'Once a day, HiLight tells GoatCounter that it was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to “Do Not Track”.')}
   ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs and its translation files from there, like any website.')}
-  ${service('Google Translate', 'only if you ask', 'Only if you tap a Google Translate button: the sentence or phrase is then opened on Google’s website.', true)}
-  ${service('Online voices', 'only if you ask', 'Only if you tap Listen and your browser has no voice for the language on your device, as happens in Chrome on some computers: the word is then sent to the company that runs the voice. HiLight uses a voice on your device whenever there is one.', true)}
-  ${service('An app you choose', 'only if you ask', 'Only if you send a backup from a phone or tablet, or tap “Open in a translation app on this phone”: your device’s share sheet hands the file or the sentence to the app you pick.', true)}
+  ${service('Google Translate', 'only if you ask', 'Only when you use a Google Translate link. HiLight then opens the sentence or phrase on Google’s website.', true)}
+  ${service('Online voices', 'only if you ask', 'HiLight uses a voice on your device whenever there is one. If your browser has none for the language, as in Chrome on some computers, pressing Listen sends the word to the company that runs the online voice.', true)}
+  ${service('An app you choose', 'only if you ask', 'Only when you send a backup from a phone or tablet, or choose “Open in a translation app on this phone”. You then pick an app, and only that app gets the file or the sentence.', true)}
 </div>
 
 <section class="block">
