@@ -24,7 +24,7 @@ import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE, openCopyFile } from '../copies';
-import { deviceHere } from '../device-kind';
+import { riskClues, riskToWords, whereWordsAre } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -490,17 +490,19 @@ function useLanguageLoaded(): void {
 
 /**
  * When a backup was last made, where the reader already looks (story KW6), with Back up now beside the state (story
- * GS2, findings-practice-sort 3): "Your words are only on this phone." or "Your last backup was 9 days ago. Since
- * then, 46 words have changed." No coloured dot: readers took one for a level's colour.
+ * GS2, findings-practice-sort 3): "Your words are only in Safari on this Mac." or "Your last backup was 9 days ago.
+ * Since then, 46 words have changed." While some words are in no backup, the one real risk to them in this browser
+ * (backup-risk.ts), so that the reader knows why to back up. No coloured dot: readers took one for a level's colour.
  */
 function CopiesLine() {
   void vocabularyVersion.value;
   void copySavedVersion.value;
   const saved = lastCopySaved();
   const changed = changesSinceBackup();
+  const clues = riskClues();
   const text =
     saved === undefined
-      ? `Your words are only on ${deviceHere()}.`
+      ? whereWordsAre(clues)
       : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
@@ -509,6 +511,12 @@ function CopiesLine() {
         Backups
       </h2>
       <p class="start-copies-text">{text}</p>
+      {(saved === undefined || changed > 0) && (
+        <p class="start-copies-risk">
+          <Icon name="alert" size={20} />
+          <span>{riskToWords(clues)}</span>
+        </p>
+      )}
       <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
         Back up now
       </button>

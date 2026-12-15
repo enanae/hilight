@@ -478,6 +478,7 @@ depois de	after (subsequent; following in time; later than)
 depois de amanhã	on the day after tomorrow
 descansar em paz	to rest in peace (blessing or expression of hope)
 desde então	ever since; since then (continuously since a specified time or event)
+desde já	right away, from now on
 desde que	since; ever since (from the time that); as long as (if, assuming)
 detrás de	behind (at the back of)
 dever até as calças	to be extremely indebted
@@ -647,6 +648,7 @@ fazer das tripas coração	to bend over backwards, to move heaven and earth (to 
 fazer de conta	to pretend, to make believe
 fazer de tudo	to bend over backwards (to make a great effort)
 fazer em postas	to destroy, to annihilate
+fazer frente a	to stand up to, to face; to rival
 fazer jus a	to deserve
 fazer o diabo	to make or cause a disorderly situation, ruckus, turmoil
 fazer o pino	to do a handstand
@@ -939,7 +941,7 @@ pode apostar	you bet (indicates that something is certainly true)
 pode pá	that's right; you bet
 poder com	to be able to beat, overperform, or at least be equal in power with someone
 podia dormir sem essa	said of an avoidable, unpleasant situation
-pois não	Can I help you? (used when attending customers)
+pois não	^ Can I help you? (used when attending customers)
 pois sim	"Yeah, sure!", "Yeah, yeah!"
 pois é	^ yeah, agreed, indeed (used to show agreement, confirmation or resignation)
 ponte que partiu	minced oath of puta que pariu

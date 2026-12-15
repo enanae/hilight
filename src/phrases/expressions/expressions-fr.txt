@@ -742,7 +742,7 @@ de main d'homme	by man
 de main de maître	masterfully
 de main en main	from hand to hand
 de mal en pis	from bad to worse, worse and worse
-de malade	unbelievable, incredible
+de malade	^ unbelievable, incredible
 de manière générale	generally speaking, generally
 de manière que	in such a way that; so as to, in order to
 de manière à	in order to
@@ -1354,6 +1354,7 @@ faire du bruit	to make a lot of noise, to be noisy; to make waves, to cause a st
 faire du mal	to do someone harm
 faire durer le plaisir	to draw out the pleasure, to prolong the pleasure; to play hard to get
 faire en sorte	to see to it, make sure
+faire face à	to face, to deal with, to cope with
 faire fi de	to turn one's nose up at, to thumb one's nose at; to pay no heed to
 faire l'économie de	to do without, to forgo
 faire l'éloge de	to extol

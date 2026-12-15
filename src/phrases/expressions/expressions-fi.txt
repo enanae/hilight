@@ -90,7 +90,7 @@ ei voisi vähempää kiinnostaa	couldn't care less
 ei vähimmässäkään määrin	not in the least
 eipä kestä	you're welcome, don't mention it, my pleasure, no problem, not at all
 eipä mitään	it's nothing, you're welcome, no problem, not at all
-elämä on	A response to someone who complains about how expensive something or everything is.
+elämä on	^ A response to someone who complains about how expensive something or everything is.
 elää itsensä kanssa	to live with oneself
 elää ja hengittää	to breathe (to be very passionate about a thing)
 elää yli varojensa	to live beyond one's means
@@ -188,7 +188,7 @@ hyvin tehty	well done, good job
 hyvissä ajoin	in good time (before an appointed time, with time to spare)
 hyvissä käsissä	in good hands
 hyvä huomio	good point, good catch, well spotted
-hyvä on	fine, all right, very well (expression of (possibly reluctant) agreement)
+hyvä on	^ fine, all right, very well (expression of (possibly reluctant) agreement)
 hyvän sään aikana	before it's too late, while one still can
 hyvänen aika	^ oh my goodness, good heavens
 hyvät naiset ja herrat	ladies and gentlemen
@@ -939,8 +939,10 @@ totta töriset	absolutely, you can say that again
 tottahan toki	^ Polite response to a request; sure, of course, no problem.
 tuhannen taalan	golden (advantageous or very favourable)
 tuhat ja yksi	thousand one (great number)
+tuli mitä tuli	come what may
 tuli on irti	fire! (said to report a fire)
 tuli vapaa	fire at will
+tulkoon mitä tulee	come what may
 tumput suorina	idling, doing nothing of value, twiddling one's thumbs
 tuntea kuin omat taskunsa	to know like the back of one's hand
 tuoda voita leivän päälle	to pay the bills

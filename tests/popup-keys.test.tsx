@@ -519,6 +519,11 @@ describe('the keys in help and in the popup', () => {
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],
+      ['L', 'Listen to the word'],
+      ['T', 'Translate the sentence'],
+      ['W', 'Show the whole phrase, when the word is part of one'],
+      ['+', 'Add to your lists'],
+      ['V', 'Open the word in Vocabulary'],
       ['A', 'Choose whether Next word skips known words'],
       ['Esc', 'Close the definition'],
     ]);

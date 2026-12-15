@@ -28,7 +28,7 @@ export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top') || null, { message: 'the page of debajo' });
   await page.settled({ atLeast: 600 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/debajo-open.png`);
-  await page.clickButton('History', { within: '#vocab-panel .vt-tabs' });
+  await page.clickButton('Origin', { within: '#vocab-panel .vt-tabs' });
   const parts = await page.waitFor(
     () => {
       const drawn = [...document.querySelectorAll('#vocab-panel .vt-history-part')].map((p) => [

@@ -516,6 +516,7 @@ allo scoperto	in the open
 allo spiedo	cooked on a spit
 allo stato brado	leading a free, outdoor life, ignoring social obligations; wild, natural, off the grid
 allo stato grezzo	in the rough; in the raw
+allo stesso modo	in the same way
 allo stesso tempo	at the same time, together, at once, simultaneously
 altro che	so much for
 alzare i tacchi	to take to one's heels
@@ -593,7 +594,7 @@ avere le tasche piene	to have had it up to here
 avere le traveggole	to be seeing things
 avere per le mani	to have on one's plate; to have on one's hands
 bagnato come un pulcino	wetter than an otter's pocket (wet, drenched, soaked)
-basta che	synonym of purché
+basta che	^ synonym of purché
 bastare e avanzare	to be more than enough
 battere i pezzi	to court, woo, romance
 battere i piedi	to stamp the ground; to feel or express great anger
@@ -852,7 +853,7 @@ de facto	de facto
 de iure	de jure
 de posta	immediately
 degno di nota	worthy of note
-del caso	necessary, relevant
+del caso	^ necessary, relevant
 del cuore	favorite, best, bosom
 del doppio binario	twin-track
 del genere	like that; this kind of; that kind of
@@ -877,7 +878,7 @@ di certo	certainly, of course, surely, definitely
 di circostanza	formally suitable for an occasion; suitable
 di classe mondiale	world-class
 di coccio	earthenware; stubborn
-di colore	coloured/colored, black (of a person)
+di colore	^ coloured/colored, black (of a person)
 di colpo	suddenly, all of a sudden, out of the blue, short, cold turkey
 di conseguenza	consequently, therefore, accordingly
 di continuo	continually
@@ -886,7 +887,7 @@ di corsa	quickly, hurriedly
 di cuore	willingly
 di dentro	inner, interior; internal, inside
 di diritto	as a right; by right
-di faccia	synonym of di fronte
+di faccia	^ synonym of di fronte
 di fatto	effectively, de facto
 di fiducia	trusted
 di fila	in a row
@@ -1841,6 +1842,7 @@ per poco	by a little, by a small margin, just; almost, nearly, just, narrowly (f
 per prima cosa	first of all
 per primo	first
 per quanto	as far as, much as, as much as, however much
+per quanto riguarda	as regards, as for, as far as … is concerned
 per quanto si sa	as far as one knows
 per questo	for this reason; for that reason; for this; this is why
 per sbaglio	mistakenly, by mistake, in error, wrongly
@@ -2242,7 +2244,9 @@ trattare con i guanti	to handle with kid gloves
 tratto tratto	synonym of a tratti
 troppi galli nel pollaio	too many cooks spoil the broth
 tutt'al più	at most, at worst
+tutte e due	both
 tutti e	all (of them)
+tutti e due	both
 tutti i giorni	daily (all days)
 tutto bene	all very well, well and good
 tutto d'un colpo	suddenly, all of a sudden, out of the blue; cold turkey

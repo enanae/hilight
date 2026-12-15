@@ -469,7 +469,9 @@ export async function panelKeysWithAPopupOpenDoNothing(ctx) {
   await define(page, 'casa');
   const index = await pressedIndex(page);
   const counts = await page.counts();
-  for (const key of ['t', 'v', '?', 'f', 'k', 'w', 'r']) await page.key(key);
+  // The page's own letters (Contents, Mark the chapter known, a second book) do nothing while a word is open. T, V, F
+  // and W press the panel's own buttons since 15 Dec (keyboard.e2e.mjs keyboardPressesTheWordPanelButtonsAndOpensSort).
+  for (const key of ['?', 'k', 'r']) await page.key(key);
   await settle(page);
   const s = await snap(page);
   assert.ok(s.popup && s.pressed === index, 'the popup is on its word');
