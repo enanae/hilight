@@ -1,0 +1,176 @@
+/* === The joined row: pick one of these (CS1, rule A1) ===
+   A row (or, with .joined-column, a column) of cells with no gaps always means "pick one". Picking changes a
+   setting in place and never takes the reader anywhere; anything that opens, starts or leaves is a separate button.
+   Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 5/12/20,
+   the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
+
+   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
+
+   Drawn as an iPhone segmented control (round "iPhone-native", locked 6 Dec, IN4 and IN9): a soft grey track with
+   no outline. The chosen cell has no fill: a 2 px outline in ink drawn inside it (--chosen-cell, --chosen-cell-shadow),
+   its label in ink and bold, and no tick since 10 Dec (Ane: redundant beside the outline). (Word panel focus group, 9 Dec, 102 simulated readers: outline with a tick
+   2.29, a raised cell with a tick 1.96 but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec); the ink fill of
+   6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it). The cell sits --track-inset inside the
+   track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
+   neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
+
+   Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
+   same row. */
+.joined-row {
+  display: grid;
+  grid-auto-flow: column;
+  /* Equal cells while they fit; a cell is never narrower than its longest word, so on a 320 px phone a short choice
+     ("Off") gives room to a long one ("Recognise") instead of the long one running out of its cell. */
+  grid-auto-columns: minmax(min-content, 1fr);
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
+  /* Not clipped: the keyboard's ring stands outside the cell it is on (below). */
+  overflow: visible;
+}
+
+.joined-row.joined-column {
+  grid-auto-flow: row;
+}
+
+/* A row of a few short names (Vocabulary's order, Practice's Words and phrases / Phrases): each name keeps one line,
+   and the longest takes the room the others give up. Equal cells still where every name fits in an equal share. Laptop
+   walkthrough, 14 Dec: in the laptop's column, narrower than a phone, "Most frequent" and "Words and phrases" broke in
+   two. Not for rows whose cells hold pictures or may take two lines by design (the Text sheet's "Same as device"). */
+.joined-row.one-line-names {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+
+.joined-row > :is(button, label) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
+  min-height: calc(var(--control-h) - 2 * var(--track-inset));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), --hover-wash var(--dur-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .joined-row > :is(button, label) {
+    min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  }
+}
+
+.joined-row.joined-column > :is(button, label) {
+  align-items: flex-start;
+  padding: var(--space-5) var(--space-5);
+  text-align: start;
+}
+
+/* A divider between two cells that are not chosen: a short line in the middle of the edge between them. */
+.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: center top;
+  background-size: calc(100% - 2 * var(--space-5)) 1px;
+  background-repeat: no-repeat;
+}
+
+/* The radio button covers its cell: a click anywhere on it chooses it. */
+.joined-row > label > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The chosen cell: outlined, above its neighbours. No tick: the outline already shows the choice (Ane, 10 Dec, "a bit
+   redundant"). Choosing changes no cell's size, so the row stays where it is under the finger. */
+.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
+  z-index: 1;
+  background-color: var(--chosen-cell);
+  background-image: none;
+  box-shadow: var(--chosen-cell-shadow);
+  color: var(--text);
+  font-weight: 700;
+}
+/* A level's mark keeps its own look on the raised cell. */
+.joined-row > :is(button[aria-pressed='true'], .current) .level-mark {
+  padding-inline: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* Press: the cell takes the same tint as every other control under the finger (native-touch.css). It was --fill, the
+   row's own colour, so no press showed; and a cell with a divider drew the divider instead (press audit, 9 Dec). */
+.joined-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
+  --hover-wash: var(--surface-hover-strong);
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
+  background-size: 100% 100%;
+  transition-duration: 0s;
+}
+.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):active:not(:disabled),
+.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):active:not(:disabled) {
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+@media (hover: hover) {
+  .joined-row > :is(button, label):hover:not(:disabled) {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-size: 100% 100%;
+  }  /* A cell with a divider draws the divider as its background image: under the pointer the wash takes its place,
+     else every cell after the first had no hover (hover audit, 8 Dec). */
+  .joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled),
+  .joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
+    background-size: 100% 100%;
+  }
+}
+
+.joined-row.icon-cells > :is(button, label)::after {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* The chosen cell of a row of level samples does not show the level's name when held (iphone-controls.css). */
+.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
+  content: none;
+}
+
+/* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */
+
+/* The keyboard's ring stands outside the cell, over the track and its neighbours, as it does round any control: the
+   chosen cell's ink line is on the cell's own edge, so the two are never alike (R23 daniel-2). Drawn inside the cell
+   until then, the ring looked like a second chosen cell in dark. */
+.joined-row > button:focus-visible,
+.joined-row > label:has(> input:focus-visible) {
+  z-index: 2;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+

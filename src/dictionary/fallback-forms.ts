@@ -1,0 +1,394 @@
+/**
+ * Other forms of a word to look up when the dictionary has no entry for the
+ * form found in the text: per language, most likely first.
+ */
+import { ARABIC_MARKS } from '../text/word-key';
+import { analysedHead } from '../text/tokenizer';
+import { koreanForms } from './korean-particles';
+
+const MIN_ARABIC_LETTERS = 2;
+/** The fewest letters a stem keeps once a particle, a joined pronoun or an ending is taken off: Arabic roots have three. */
+const MIN_ARABIC_STEM = 3;
+
+/** The conjunctions و and ف written onto the word. */
+const ARABIC_CONJUNCTION = /^[وف]/;
+/** A first و or ف and the marks printed on it. */
+const FIRST_WAW_OR_FA = /^[وف]([\u064B-\u0652\u0670]*)/u;
+/** The fatha: the conjunctions are always وَ and فَ. */
+const FATHA = '\u064E';
+
+/**
+ * The word without its marks and without a conjunction و or ف written onto it. A printed word shows whether its first
+ * و or ف is one: the conjunctions carry a fatha (وَ, فَ), so one with another vowel is the word's own first letter
+ * (R23 youssef-4: فِيلٌ "elephant" was looked up as يل, and Vocabulary's search for فيل found "يل"). An unvowelled
+ * word cannot tell, and loses it.
+ */
+function withoutConjunction(word: string): string {
+  const printed = word.normalize('NFC');
+  const bare = printed.replace(ARABIC_MARKS, '');
+  const first = FIRST_WAW_OR_FA.exec(printed);
+  if (!first) return bare;
+  const marks = first[1] ?? '';
+  return marks === '' || marks.includes(FATHA) ? bare.replace(ARABIC_CONJUNCTION, '') : bare;
+}
+/** The article ال, alone or after one of the particles و ب ف ك; ل followed by ال is written لل. */
+const ARABIC_ARTICLE = /^(?:[وبفك]?ال|لل)/;
+/** A preposition written onto a word without the article (بِبُطْءٍ, لِنَفْسِي, كَطِفْلٍ), or the future's سَ before a verb's present (سَأَقْرَأُ). */
+const ARABIC_PARTICLE = /^(?:[بلك]|س(?=[أاتين]))/;
+/** Pronouns written onto the end of a word (أُخْتِي "my sister", شَعْرُهَا "her hair", أَجَابَتْهُ "she answered him"), longest first. */
+const ARABIC_PRONOUNS = ['هما', 'كما', 'هم', 'هن', 'كم', 'كن', 'ها', 'نا', 'ني', 'ه', 'ك', 'ي'];
+/** Dual, plural and feminine endings, and the alef of a written tanween (سَعِيدًا), each with what the dictionary form ends in. */
+const ARABIC_ENDINGS: [RegExp, string][] = [
+  [/(?:تان|تين)$/, 'ة'],
+  [/ات$/, 'ة'],
+  [/(?:ان|ين|ون)$/, ''],
+  [/ة$/, ''],
+  [/ا$/, ''],
+];
+
+const letters = (word: string) => [...word].length;
+
+/** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
+const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
+
+/**
+ * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ.
+ * Some last letters are written otherwise before a pronoun, so the stem is also given as the dictionary writes it:
+ * - a feminine ending ة is written ت (صَدِيقَتِي), so a stem ending in ت is also given with ة;
+ * - a final ى is written ي (عَلَيْهِ is عَلَى with ـهِ), and with the pronoun ـي the two are one doubled ي (عَلَيَّ).
+ */
+function withoutPronoun(word: string, doubledYa = false): string[] {
+  // The longest pronoun that leaves a stem: مِنِّي is مِنْ with ـي, not م with ـنِي.
+  const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
+  if (!pronoun) return [];
+  const stem = word.slice(0, -pronoun.length);
+  if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
+  if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
+  // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
+  if (pronoun === 'ي') return doubledYa ? [`${stem}ى`, stem] : [stem, `${stem}ى`];
+  return [stem];
+}
+
+/**
+ * The one-letter preposition of a word that is only a preposition and a joined pronoun (لَهُمْ "for them", بِهَا
+ * "with it", كَهُوَ is not written so): Wiktionary has the preposition under the letter's own page.
+ */
+function prepositionOnly(word: string): string[] {
+  const [first = '', ...rest] = [...word];
+  return /^[بل]$/.test(first) && ARABIC_PRONOUNS.includes(rest.join('')) ? [first] : [];
+}
+
+/** The word without its first dual, plural or feminine ending, or the word. */
+function withoutEnding(word: string): string {
+  for (const [ending, replacement] of ARABIC_ENDINGS) {
+    const stem = word.replace(ending, replacement);
+    if (stem !== word && letters(stem) >= MIN_ARABIC_STEM) return stem;
+  }
+  return word;
+}
+
+/** The word without the article, or else without a preposition or the future's س; the word when neither is there. */
+function withoutFront(word: string): string {
+  if (ARABIC_ARTICLE.test(word)) return word.replace(ARABIC_ARTICLE, '');
+  const stem = word.replace(ARABIC_PARTICLE, '');
+  return letters(stem) >= MIN_ARABIC_STEM ? stem : word;
+}
+
+/** The word, then its forms without a joined pronoun and without an ending, most likely first. */
+function withoutBack(word: string, doubledYa = false): string[] {
+  const forms = [word, ...withoutPronoun(word, doubledYa)];
+  const ended = withoutEnding(forms[forms.length - 1]!);
+  return ended === forms[forms.length - 1] ? forms : [...forms, ended];
+}
+
+/**
+ * Other forms of an Arabic word, most likely first: without its marks and a conjunction, then without what else is
+ * written onto its end (a pronoun, then an ending), and then the same again without the article, a preposition or
+ * the future's س at its front. A word in a book is often several of these at once (وَسَتَدْفَعِينَ, لِأَنَّهَا,
+ * زَرَافَتَانِ), and Wiktionary has a page for the bare word and many of its inflections, rarely for the word with what
+ * is written onto it (first-page check, 8 Dec 2026: 50 of the Arabic starter's first 230 words had no definition).
+ * The end goes before the front: كَلاَمَهَا is كلام with ـها, not ك with لامها.
+ */
+function arabicForms(word: string): string[] {
+  const doubledYa = DOUBLED_YA_END.test(word.normalize('NFC'));
+  const bare = word.replace(ARABIC_MARKS, '');
+  const unjoined = withoutConjunction(word);
+  const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
+  const front = withoutFront(base);
+  const forms = [bare, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
+}
+
+/**
+ * Whether `form` is the Arabic word without the future's سَ (and a conjunction before it): the verb after سَ is in
+ * the present and ends in -u, which tells it from a past written with the same letters (سَأَقْرَأُ, see arabic-vowels.ts).
+ */
+export function arabicAfterFuture(word: string, form: string): boolean {
+  const unjoined = withoutConjunction(word);
+  return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
+}
+
+/**
+ * Whether `form` is the Arabic word without ـي "my" (and what is written onto its front): أُمِّي is أم, جَدَّتِي is
+ * جدة. "My" is written onto nouns and prepositions only, so the form's page is read without its verbs.
+ */
+export function arabicWithMy(word: string, form: string): boolean {
+  const unjoined = withoutConjunction(word);
+  return [unjoined, withoutFront(unjoined)].some((base) => {
+    if (!base.endsWith('ي')) return false;
+    const stem = base.slice(0, -1);
+    return form === stem || (stem.endsWith('ت') && form === `${stem.slice(0, -1)}ة`) || form === `${stem}ى`;
+  });
+}
+
+/** The word with its first letter in upper case: German nouns are written so, and Wiktionary's page names are case-sensitive. */
+function capitalised(word: string): string[] {
+  const [first = '', ...rest] = [...word];
+  return [first.toLocaleUpperCase('de') + rest.join('')];
+}
+
+/** The fewest letters a German stem keeps once an ending is taken off. */
+const MIN_GERMAN_STEM = 3;
+
+/**
+ * German endings a noun takes in the genitive (-es, -s) and the plural or dative (-en, -n, -e), each with the
+ * endings to take off, likeliest first: Hases is Hase + s, Flußpferdes is Flußpferd + es (Flußpferde, its plural, is tried first and leads there too), Löwen is Löwe + n.
+ */
+const GERMAN_ENDINGS: [ending: string, ...cuts: string[]][] = [
+  ['es', 's', 'es'],
+  ['en', 'n', 'en'],
+  ['s', 's'],
+  ['n', 'n'],
+  ['e', 'e'],
+];
+
+/**
+ * A German word's other forms: capitalised (German nouns are written so, and Wiktionary's page names are
+ * case-sensitive), then the noun with its case or plural ending taken off (first-page check of 8 Dec: Hases and
+ * Flußpferde had no definition while Hase and Flußpferd had one). Wiktionary has pages for most plurals, so the
+ * stems matter mostly for genitives and old spellings.
+ */
+function germanForms(word: string): string[] {
+  const [capital = word] = capitalised(word);
+  const rule = GERMAN_ENDINGS.find(([ending]) => capital.endsWith(ending));
+  const stems = (rule?.slice(1) ?? []).map((cut) => capital.slice(0, -cut.length)).filter((stem) => [...stem].length >= MIN_GERMAN_STEM);
+  return [capital, ...stems];
+}
+
+const MIN_NORDIC_LETTERS = 3;
+
+/**
+ * An ending and what to put after the rest of the word, most likely first: ''
+ * for nothing, '~' for an e before the last letter (Swedish fönstret →
+ * fönster). The order matters only when both forms are words, since the first
+ * one found wins: snakker could be snakk "talk" or snakke "to talk".
+ *
+ * Endings that are mostly verb endings try the verb's infinitive first (stem +
+ * e, Swedish stem + a). Many Scandinavian verbs have a noun that is their bare
+ * stem (snakk, kast, svar, rop, smil; Swedish tal, mål, svar, skratt), while a
+ * plural or definite noun whose stem + e is another word is rarer (Norwegian
+ * huset and huse "to house", ganger and gange). Endings that are mostly noun
+ * endings keep the bare stem first. Chosen from how the words are formed, not
+ * from counts.
+ */
+type NordicRule = [ending: string, ...adds: string[]];
+
+/**
+ * Norwegian Bokmål. Longer endings first. -ene/-ane definite plural, -en/-et/-a
+ * definite singular, -er/-e plural, -te/-de/-t/-et verb forms and neuter
+ * adjectives. Nouns in -e and verbs in -e lose it, so the stem + e is tried too
+ * (jentene → jente, snakket → snakke). -er (present tense and plural), -et
+ * (past tense and neuter definite) and -a (past tense and feminine definite)
+ * try stem + e first: told in the past tense, a Norwegian book has its -et
+ * verbs on every page.
+ */
+const NB_RULES: NordicRule[] = [
+  ['ene', '', 'e'],
+  ['ane', '', 'e', 'a'],
+  ['en', '', 'e'],
+  ['et', 'e', ''],
+  ['er', 'e', ''],
+  ['te', 'e', ''],
+  ['de', 'e', ''],
+  ['a', 'e', ''],
+  ['t', ''],
+  ['e', ''],
+];
+
+/**
+ * Danish. -erne/-ene/-en/-et definite, -er/-e/-r plural, -ede/-te/-de past; a
+ * doubled consonant before the ending is single in the base (katten → kat).
+ * -er is also the present tense of every verb, so it tries stem + e first
+ * (taler → tale, piger → pige); -et keeps the bare stem first, since the
+ * Danish past tense is -ede and -et is mostly the neuter definite (vandet → vand).
+ */
+const DA_RULES: NordicRule[] = [
+  ['erne', '', 'e'],
+  ['ene', '', 'e'],
+  ['en', '', 'e'],
+  ['et', '', 'e'],
+  ['er', 'e', ''],
+  ['ede', 'e', ''],
+  ['te', 'e', ''],
+  ['de', 'e', ''],
+  ['t', ''],
+  ['e', ''],
+  ['r', ''],
+];
+
+/**
+ * Swedish. -arna/-erna/-orna/-na definite plural, -an/-en/-et/-n/-t definite
+ * singular, -ar/-er/-or plural and present, -ade/-de/-te past. Base forms end
+ * in -a (flickorna → flicka, talade → tala) or -e. -ar and -er try stem + a
+ * first, for the present tense (talar → tala, not tal "number"; säger → säga).
+ */
+const SV_RULES: NordicRule[] = [
+  ['arna', '', 'e', 'a'],
+  ['erna', '', 'e'],
+  ['orna', 'a', ''],
+  ['an', 'a'],
+  ['en', '', 'e'],
+  ['et', '', 'e', '~'],
+  ['ar', 'a', '', 'e'],
+  ['or', 'a', ''],
+  ['er', 'a', '', 'e'],
+  ['ade', 'a', ''],
+  ['de', 'a', ''],
+  ['te', 'a', ''],
+  ['na', '', 'en'],
+  ['n', ''],
+  ['t', ''],
+  ['a', ''],
+];
+
+/**
+ * Whether a doubled final consonant of the stem is made single, and where the
+ * single form goes. 'm' is Norwegian: a word never ends in mm, so stem mm (rem
+ * + me, from remmene) has the base rem, and rem comes first. The other doubled
+ * consonants stay: the Norwegian base keeps them (venn, katt, buss, topp).
+ */
+type NordicLanguage = { rules: NordicRule[]; undouble?: 'before' | 'after' | 'm' };
+
+const NORDIC: Record<string, NordicLanguage> = {
+  nb: { rules: NB_RULES, undouble: 'm' },
+  da: { rules: DA_RULES, undouble: 'before' },
+  sv: { rules: SV_RULES, undouble: 'after' },
+};
+
+const VOWELS = 'aeiouyåæøäö';
+
+/** The stem with a final doubled consonant made single, or null when it does not end in one. */
+function undoubled(stem: string): string | null {
+  const [a, b] = [stem.at(-1), stem.at(-2)];
+  return a !== undefined && a === b && !VOWELS.includes(a) ? stem.slice(0, -1) : null;
+}
+
+/** The stem followed by one added ending, each placed as the language's undoubling setting says. */
+function withAdd(stem: string, add: string, undouble: NordicLanguage['undouble']): string[] {
+  if (add === '~') return [`${stem.slice(0, -1)}e${stem.slice(-1)}`];
+  if (add !== '') return [stem + add];
+  const single = undoubled(stem);
+  if (single === null || !undouble) return [stem];
+  if (undouble === 'm') return stem.endsWith('mm') ? [single, stem] : [stem];
+  return undouble === 'before' ? [single, stem] : [stem, single];
+}
+
+/** Base forms for the word read as an inflected form, one rule after another so the commonest reading comes first. */
+function nordicBases(language: NordicLanguage, word: string): string[] {
+  const forms: string[] = [];
+  for (const [ending, ...adds] of language.rules) {
+    if (!word.endsWith(ending)) continue;
+    const stem = word.slice(0, -ending.length);
+    if (stem.length < MIN_NORDIC_LETTERS) continue;
+    for (const add of adds) forms.push(...withAdd(stem, add, language.undouble));
+  }
+  return forms.filter((form) => form.length >= MIN_NORDIC_LETTERS);
+}
+
+/**
+ * Forms of a Norwegian, Danish or Swedish word without its definite or plural
+ * ending. A genitive -s is read off first when what remains still has such an
+ * ending: mannens → mannen → mann; the base of the remainder comes first, the
+ * remainder itself second.
+ */
+function nordicForms(language: string, word: string): string[] {
+  const config = NORDIC[language];
+  if (!config) return [];
+  const lower = word.toLocaleLowerCase();
+  if (lower.endsWith('s')) {
+    const rest = lower.slice(0, -1);
+    const bases = hasEnding(config, rest) ? nordicBases(config, rest) : [];
+    if (bases.length > 0) return [bases[0] as string, rest, ...bases.slice(1)];
+  }
+  return nordicBases(config, lower);
+}
+
+/** Whether the word ends in one of the language's endings of two letters or more. */
+function hasEnding(language: NordicLanguage, word: string): boolean {
+  return language.rules.some(([ending]) => ending.length >= 2 && word.endsWith(ending));
+}
+
+/** The language's endings of 3 letters or more (ene, erne, arna), which are never a word's second part. Empty for other languages. */
+export function longEndings(language: string): string[] {
+  return (NORDIC[language]?.rules ?? []).map(([ending]) => ending).filter((ending) => ending.length >= 3);
+}
+
+/**
+ * Portuguese infinitives lose their final r before a pronoun joined with a hyphen, and take an accent: pegá-los,
+ * mantê-la, perseguí-lo, compô-lo. The page splits the word at the hyphen, and the dictionary seldom has "pegá" or
+ * "mantê", so the infinitive is tried: the accented vowel unaccented, then r.
+ */
+const PORTUGUESE_CLIPPED: Record<string, string> = { á: 'ar', ê: 'er', í: 'ir', ô: 'or' };
+
+function portugueseForms(word: string): string[] {
+  const last = word.slice(-1);
+  const stem = word.slice(0, -1);
+  const ending = PORTUGUESE_CLIPPED[last];
+  return ending && stem.length > 0 ? [stem + ending] : [];
+}
+
+/**
+ * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
+ * check, 9 Dec: babam "my father" and meşguller "they are busy" had no definition while baba and meşgul had one).
+ */
+const TURKISH_ENDINGS = [
+  'ımız', 'imiz', 'umuz', 'ümüz', 'ınız', 'iniz', 'unuz', 'ünüz', 'ları', 'leri', 'lar', 'ler',
+  'sı', 'si', 'su', 'sü', 'ım', 'im', 'um', 'üm', 'm', 'ı', 'i', 'u', 'ü',
+];
+const MIN_TURKISH_STEM = 2;
+
+/** The Turkish word without one ending, then without a plural before it (kitaplarım: kitaplar, kitap). */
+function turkishForms(word: string): string[] {
+  const cut = (w: string) => {
+    const ending = TURKISH_ENDINGS.find((e) => w.endsWith(e) && [...w].length - [...e].length >= MIN_TURKISH_STEM);
+    return ending ? w.slice(0, -ending.length) : null;
+  };
+  const once = cut(word);
+  if (once === null) return [];
+  const twice = /l[ae]r$/u.test(once) && [...once].length - 3 >= MIN_TURKISH_STEM ? once.slice(0, -3) : null;
+  return twice ? [once, twice] : [once];
+}
+
+const FORMS: Record<string, (word: string) => string[]> = {
+  ar: arabicForms,
+  da: (word) => nordicForms('da', word),
+  de: germanForms,
+  ko: koreanForms,
+  nb: (word) => nordicForms('nb', word),
+  pt: portugueseForms,
+  sv: (word) => nordicForms('sv', word),
+  tr: turkishForms,
+};
+
+/** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
+/** The most other forms to look up for a word; Arabic writes up to five things onto a word, each taken off in turn. */
+export function fallbackLimit(language: string): number {
+  return language === 'ar' ? 5 : 3;
+}
+
+export function fallbackForms(language: string, word: string): string[] {
+  // The analyser's own reading of the word comes first: it knows 해님 is 해 + 님, where a list of endings guesses.
+  const head = analysedHead(word, language);
+  const forms = [...(head ? [head] : []), ...(FORMS[language]?.(word) ?? [])];
+  return [...new Set(forms)].filter((form) => form !== word);
+}

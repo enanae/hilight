@@ -1,0 +1,50 @@
+HiLight word-family files (files <language>.json.gz)
+
+The word families, short meanings, etymology lines, word parts and Hanja in these files are derived from
+English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through
+the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+Structured Data", LREC 2022), export of 2026-12.
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+(https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: only single words were kept; for each word, the words built from it (read from the structured
+etymology and the lists of derived and related terms), the first meaning cut short, the first step of the
+etymology, the parts the word is built from, and for Korean the Hanja of each word and the reading and
+meaning of each character, and for native Korean words (which have no Hanja) the words their entry lists as
+derived from them or whose etymology names them as a part; the relatives were ranked by how often other entries point to them; stress marks
+were taken out of Russian words; words whose every meaning Wiktionary tags as a slur, offensive or derogatory
+were left out, and so were vulgar words; names of people and places, letters, contractions, spellings and
+inflected forms of other words, and Italian and Portuguese verbs with a pronoun attached were left out; a
+word defined only as a synonym of another takes that word's definition; where words spelt the same have
+different origins, only the origin with the most definitions was kept; Finnish and Italian keep only families of two relatives or more, and English keeps its 6,000
+most used families with at most 8 relatives each. Built by tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
+
+Korean (ko.json.gz) also holds the Hanja of about 8,000 words English Wiktionary writes with none (such as
+기초적 基礎的 "basic"), with their first English meaning, from the Korean Learners' Dictionary (한국어기초사전) of the
+National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR
+(https://creativecommons.org/licenses/by-sa/2.0/kr/): only words written all in Hanja were kept, a spelling whose
+earliest entries have different Hanja was left out, and where two Hanja spellings are given the first was kept.
+
+Arabic (ar.json.gz) holds root families instead: for each root, as Wiktionary's categories "Arabic terms
+belonging to the root …" and its entries' root boxes name it, the words of that root, each with its first
+meaning cut short and its spelling with vowels. Where an entry names no root, the word takes the root of the
+word its definition says it is a form of, if the word's letters fit that root; a word whose page names two
+roots equally was left out.
+
+Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its open data
+(https://ord.uib.no/bm/fil/article.json.gz), by Språkrådet and the University of Bergen
+(https://ordbokene.no/eng/about/open-data): for each compound, its first and last part were read from the
+article and the compound was added to the family of each part of at least three letters. Licence: Creative Commons
+Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), as for the Bokmålsordboka data in
+../forms/NOTICE.txt.
+
+Chinese (zh.json.gz) and Japanese (ja.json.gz) hold character families instead (story WF6): for each
+character, the words of two to four characters written with it, each with its first meaning cut short and
+its reading (Chinese pinyin from Wiktionary's Standard Mandarin pronunciation, Japanese kana from the entry's
+ruby), and the reading of each character in that word; and for each character the meaning from its
+Wiktionary entry that the most of its family's definitions share a word with, kept only when enough of them
+do. Chinese words are kept in both Traditional and Simplified spelling (the Simplified spelling from the
+entry, else character by character from the CC-CEDICT table the app already ships), each marked with its
+script where the two differ. Only common words were kept, in the order of how often they are used: for
+Chinese by the word counts in words/zh.txt.gz (see its own notice); for Japanese by the word list of
+wordfreq (Robyn Speer, https://github.com/rspeer/wordfreq, data CC BY-SA 4.0), of which only the order of
+the words was used; neither list is part of these files. Built by tools/build-character-families.mjs.

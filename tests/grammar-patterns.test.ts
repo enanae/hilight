@@ -1,0 +1,229 @@
+// Grammar patterns (Ane, 12 Dec 2026): a pattern in any of its forms is one phrase, and the word it is built around stays its own word.
+import { describe, expect, it, vi } from 'vitest';
+import { isPatternWord, parsePatterns, patternAt, patternsIn, patternWords, type PatternWord } from '../src/phrases/grammar-patterns';
+
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+
+/** Words as an analyser gives them: printed form and dictionary form, separated by nothing, or by spaces where written so. */
+function words(...pairs: [printed: string, form?: string, before?: string][]): PatternWord[] {
+  return pairs.map(([printed, form, before], i) => ({ printed, forms: form ? [form] : [], before: i === 0 ? '' : (before ?? '') }));
+}
+const spaced = (...pairs: [string, string][]) => words(...pairs.map(([printed, form]): [string, string, string] => [printed, form, ' ']));
+
+const japanese = parsePatterns('〜なければならない\tmust, have to\t-なければ|-なきゃ は? =なる|=いける\n〜てもいい\tmay\t-て|-で も =いい\n');
+const korean = parsePatterns('-고 싶다\twant to\t-고 =싶다\n-을 수 있다\tcan\t-ㄹ 수 =있다\n');
+const chinese = parsePatterns('要……了\tabout to\t=要|=快要 …4 =了\n雖然……但是……\talthough\t=雖然|=虽然 …,8 =但是\n');
+
+describe('a grammar pattern on the page', () => {
+  it('is found in any form of its last word, and the word it is built around is not one of its own', () => {
+    const page = words(['行かなければ', '行く'], ['なりませんでした', 'なる']);
+    const found = patternAt(page, 1, japanese);
+    expect(found).toMatchObject({ first: 0, last: 1, own: [1], printed: '行かなければなりませんでした' });
+    expect(found?.pattern.shown).toBe('〜なければならない');
+    // The verb it is built around keeps its own meaning when tapped.
+    expect(patternAt(page, 0, japanese)).toBeNull();
+  });
+
+  it('takes a word a step may leave out, and the particles it is written with', () => {
+    expect(patternAt(words(['行かなきゃ', '行く'], ['は', 'は'], ['いけない', 'いける']), 2, japanese)?.own).toEqual([1, 2]);
+    expect(patternAt(words(['帰って', '帰る'], ['も', 'も'], ['いいです', 'いい']), 1, japanese)?.pattern.shown).toBe('〜てもいい');
+  });
+
+  it('reads a lone Korean consonant as the last sound of a syllable (할, 먹을)', () => {
+    expect(patternAt(spaced(['할', '하다'], ['수', '수'], ['있어요', '있다']), 2, korean)?.pattern.shown).toBe('-을 수 있다');
+    expect(patternAt(spaced(['먹을', '먹다'], ['수', '수'], ['있다', '있다']), 1, korean)?.own).toEqual([1, 2]);
+    expect(patternAt(spaced(['나무', '나무'], ['수', '수'], ['있다', '있다']), 2, korean)).toBeNull();
+    expect(patternAt(spaced(['먹고', '먹다'], ['싶어요', '싶다']), 1, korean)?.printed).toBe('먹고 싶어요');
+  });
+
+  it('takes an end written "-도=다" only on a word whose dictionary form ends so: 가도 되다, not 밤도 되다', () => {
+    const may = parsePatterns('-아도 되다\tmay\t-도=다 =되다\n');
+    expect(patternAt(spaced(['가도', '가다'], ['돼요', '되다']), 1, may)?.pattern.shown).toBe('-아도 되다');
+    expect(patternAt(spaced(['밤도', '밤'], ['되게', '되다']), 1, may)).toBeNull();
+    expect(patternWords(may[0]!)).toEqual(['-도', '되다']);
+  });
+
+  it('needs an end that has a word before it: 고 alone is not -고', () => {
+    expect(patternAt(spaced(['고', '고'], ['싶다', '싶다']), 1, korean)).toBeNull();
+  });
+
+  it('finds the words around which it is built between its own, in either script', () => {
+    const page = words(['天', '天'], ['要', '要'], ['下雨', '下雨'], ['了', '了']);
+    expect(patternAt(page, 3, chinese)).toMatchObject({ first: 1, last: 3, own: [1, 3], printed: '要下雨了' });
+    expect(patternAt(page, 2, chinese)).toBeNull();
+    // 要 and 了 side by side ("he asked for") are not the pattern: the words between are at least one.
+    expect(patternAt(words(['他', '他'], ['要', '要'], ['了', '了'], ['茶', '茶']), 1, chinese)).toBeNull();
+  });
+
+  it('runs across a comma only where written so, and never across the end of a sentence', () => {
+    const across = words(['虽然', '雖然'], ['很', '很'], ['累', '累'], ['但是', '但是', '，'], ['好', '好']);
+    expect(patternAt(across, 3, chinese)?.pattern.shown).toBe('雖然……但是……');
+    expect(patternAt(words(['要', '要'], ['走', '走'], ['了', '了', '，']), 2, chinese)).toBeNull();
+    expect(patternAt(words(['虽然', '雖然'], ['累', '累'], ['但是', '但是', '。']), 2, chinese)).toBeNull();
+  });
+
+  it('is one at a place: the one with the most own words, then the first', () => {
+    const page = words(['要', '要'], ['走', '走'], ['了', '了'], ['要', '要'], ['来', '来'], ['了', '了']);
+    expect(patternsIn(page, chinese).map((at) => [at.first, at.last])).toEqual([[0, 2], [3, 5]]);
+  });
+
+  it('serves a language with spaces and conjugated verbs as well (Spanish "ir a" + infinitive)', () => {
+    const spanish = parsePatterns('ir a + infinitive\tgoing to\t=ir a -ar|-er|-ir\n');
+    const page = spaced(['vas', 'ir'], ['a', 'a'], ['estar', 'estar']);
+    expect(patternAt(page, 0, spanish)).toMatchObject({ first: 0, last: 2, own: [0, 1] });
+    expect(patternAt(spaced(['vas', 'ir'], ['a', 'a'], ['casa', 'casa']), 0, spanish)).toBeNull();
+  });
+});
+
+describe('the Spanish and Norwegian patterns', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('find "ir a" + infinitive in its present forms, not "fue a" (went to)', () => {
+    const es = file('es');
+    expect(patternAt(spaced(['Vas', 'ir'], ['a', 'a'], ['estar', 'estar']), 0, es)?.pattern.shown).toBe('ir a + infinitive');
+    expect(patternAt(spaced(['voy', 'ir'], ['a', 'a'], ['decírselo', 'decir']), 1, es)?.printed).toBe('voy a decírselo');
+    expect(patternAt(spaced(['fue', 'ir'], ['a', 'a'], ['vivir', 'vivir']), 0, es)).toBeNull();
+    expect(patternAt(spaced(['tenía', 'tener'], ['que', 'que'], ['hacer', 'hacer']), 1, es)?.pattern.shown).toBe('tener que + infinitive');
+    expect(patternAt(spaced(['estaba', 'estar'], ['arañando', 'arañar']), 0, es)?.pattern.shown).toBe('estar + gerund');
+  });
+
+  it('take haber of a compound tense in, and name the verb that was read (Ane, 13 Dec)', () => {
+    const es = file('es');
+    const page = spaced(['he', 'haber'], ['vuelto', 'volver'], ['a', 'a'], ['perder', 'perder']);
+    expect(patternAt(page, 1, es)).toMatchObject({ first: 0, last: 3, own: [0, 1, 2], pattern: { shown: 'volver a + infinitive' } });
+    expect(patternAt(spaced(['comenzó', 'comenzar'], ['a', 'a'], ['empujar', 'empujar']), 0, es)?.pattern.shown).toBe('comenzar a + infinitive');
+    expect(patternAt(spaced(['se', 'se'], ['ha', 'haber'], ['puesto', 'poner'], ['a', 'a'], ['llorar', 'llorar']), 2, es)?.printed).toBe('se ha puesto a llorar');
+    expect(patternAt(spaced(['ha', 'haber'], ['ido', 'ir'], ['a', 'a'], ['comprar', 'comprar']), 1, es)).toBeNull();
+  });
+
+  it('give each verb its own pattern, so the one read is the one named (comenzó a: comenzar a, not empezar a)', () => {
+    for (const language of ['es', 'nb']) {
+      for (const pattern of file(language)) {
+        for (const step of pattern.steps) if (step.kind === 'words') expect([pattern.shown, step.shapes.filter((shape) => shape.kind === 'form').length <= 1]).toEqual([pattern.shown, true]);
+      }
+    }
+    expect(patternAt(spaced(['fortsatte', 'fortsette'], ['å', 'å'], ['lese', 'lese']), 0, file('nb'))?.pattern.shown).toBe('fortsette å + verb');
+  });
+
+  it('find a Norwegian verb with å and the verb after it, in any form', () => {
+    const nb = file('nb');
+    const page = spaced(['Han', 'han'], ['holdt', 'holde'], ['på', 'på'], ['å', 'å'], ['lese', 'lese']);
+    expect(patternAt(page, 1, nb)).toMatchObject({ first: 1, last: 4, own: [1, 2, 3] });
+    expect(patternAt(spaced(['huset', 'hus'], ['sitt', 'sitte'], ['og', 'og'], ['bodde', 'bo']), 1, nb)).toBeNull();
+  });
+});
+
+describe('a saved grammar pattern', () => {
+  it('is kept under words no page holds, so it is never drawn as an ordinary phrase', () => {
+    expect(patternWords(japanese[0]!)).toEqual(['〜なければ', 'なる']);
+    expect(patternWords(korean[0]!)).toEqual(['-고', '싶다']);
+    expect(patternWords(chinese[0]!)).toEqual(['要', '…', '了']);
+    expect(['〜なければ', '-고', '…'].every(isPatternWord)).toBe(true);
+    expect(isPatternWord('なる')).toBe(false);
+  });
+});
+
+describe('Korean patterns that look alike but say the opposite', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-ko.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(words(...tokens), file).map((at) => at.pattern.shown);
+
+  it('reads -ㄹ 수밖에 없다 as "have no choice but to", not -을 수 없다', () => {
+    expect(found(['갈', '가다'], ['수밖에', '수'], ['없었다', '없다'])).toEqual(['-을 수밖에 없다']);
+    expect(found(['갈', '가다'], ['수', '수'], ['없었다', '없다'])).toEqual(['-을 수 없다']);
+  });
+
+  it('reads 데다(가) as "on top of", after a noun with 이다 or a verb, not as -는 데 "in doing"', () => {
+    expect(found(['머글인', '머글'], ['데다', '데'], ['마법에', '마법'])).toEqual(['-ㄴ 데다']);
+    expect(found(['오는', '오다'], ['데다가', '데'])).toEqual(['-ㄴ 데다']);
+    expect(found(['가는', '가다'], ['데', '데'])).toEqual(['-는 데']);
+  });
+
+  it('reads 사이 after a verb as "while", and 사이 after a noun as itself', () => {
+    expect(found(['감탄하는', '감탄하다'], ['사이', '사이'])).toEqual(['-는 사이']);
+    expect(found(['자는', '자다'], ['사이에', '사이'])).toEqual(['-는 사이']);
+    expect(found(['친구', '친구'], ['사이', '사이'])).toEqual([]);
+  });
+
+  it('reads 단 before 한 or 하나 as "just one, a single" (단 한마디 말도 … 없다)', () => {
+    expect(found(['단', '단'], ['한마디', '한마디'], ['말도', '말'])).toEqual(['단 한마디']);
+    expect(found(['단', '단'], ['한', '한'], ['번도', '번'])).toEqual(['단 한 …']);
+    expect(found(['단', '단'], ['하나뿐인', '하나'])).toEqual(['단 하나']);
+  });
+
+  it('reads 뿐만 아니라 as "not only … but also", not -을 뿐이다', () => {
+    expect(found(['할', '하다'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['-을 뿐만 아니라']);
+    expect(found(['그것', '그것'], ['뿐만', '뿐'], ['아니라', '아니다'])).toEqual(['뿐만 아니라']);
+    expect(found(['할', '하다'], ['뿐이다', '뿐'])).toEqual(['-을 뿐이다']);
+  });
+});
+
+describe('Chinese patterns found where the word list splits a word, or only where they mean what they say', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const named = (shown: string) => file.filter((pattern) => pattern.shown === shown);
+
+  it('finds 對……來說 though 來說 is two words', () => {
+    expect(patternsIn(words(['對'], ['他'], ['來'], ['說']), named('對……來說'))).toHaveLength(1);
+  });
+
+  it('finds 一……也…… "(not) at all" only before a no', () => {
+    expect(patternsIn(words(['一'], ['顆'], ['糖'], ['也'], ['沒有']), named('一……也……'))).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['年'], ['也'], ['考']), named('一……也……'))).toHaveLength(0);
+  });
+
+  it('finds 要……了 "about to" where 了 ends its clause, and not where 要 is "want" or "if"', () => {
+    expect(patternsIn(words(['要'], ['下雨'], ['了'], ['他', undefined, '，']), named('要……了'))).toHaveLength(1);
+    expect(patternsIn(words(['要'], ['到'], ['了'], ['吗']), named('要……了'))).toHaveLength(1);
+    expect(patternsIn(words(['要'], ['杀'], ['了'], ['她']), named('要……了'))).toHaveLength(0);
+    expect(patternsIn(words(['要'], ['真是'], ['离家'], ['出走'], ['了']), named('要……了'))).toHaveLength(0);
+    expect(patternWords(named('要……了')[0]!)).toEqual(['要', '…', '了']);
+  });
+});
+
+describe('a step of words a pattern must not have (一……就……)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const soonAs = file.filter((pattern) => pattern.shown === '一……就……');
+
+  it('is found with a verb after 一, and not with a measure word', () => {
+    expect(patternsIn(words(['他'], ['一'], ['看'], ['就'], ['懂']), soonAs)).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['到'], ['家'], ['就'], ['睡']), soonAs)).toHaveLength(1);
+    expect(patternsIn(words(['一'], ['隻'], ['狗'], ['就'], ['跑']), soonAs)).toHaveLength(0);
+  });
+
+  it('keeps the words a saved 一……就…… is kept under', () => {
+    expect(patternWords(soonAs[0]!)).toEqual(['一', '…', '就', '…']);
+  });
+});
+
+describe('set phrases (Korean, read as patterns are, opened as phrases)', () => {
+  const phrases = parsePatterns(readFileSync('src/phrases/patterns/patterns-ko-phrases.txt', 'utf8'));
+
+  it('finds 어이가 없다 in any form of 없다 (Ane, 14 Dec: 어이 showed "a way")', () => {
+    const found = patternAt(spaced(['어이가', '어이'], ['없었는지', '없다']), 0, phrases);
+    expect(found?.pattern.shown).toBe('어이가 없다');
+    expect(found?.pattern.setPhrase).toBe(true);
+    expect(patternAt(spaced(['화가', '화'], ['나서', '나다']), 1, phrases)?.pattern.definition).toMatch(/angry/u);
+  });
+
+  it('leaves out words that are mostly their own words written apart: 물이 드는 is water going in', () => {
+    expect(patternAt(spaced(['물이', '물'], ['드는', '들다']), 0, phrases)).toBeNull();
+    expect(patternAt(spaced(['수가', '수'], ['없다', '없다']), 0, phrases)).toBeNull();
+  });
+});
+
+describe('the files of patterns', () => {
+  it('ko: the patterns and the set phrases, as the app reads them together, have names of their own', () => {
+    const patterns = parsePatterns(`${readFileSync('src/phrases/patterns/patterns-ko.txt', 'utf8')}\n${readFileSync('src/phrases/patterns/patterns-ko-phrases.txt', 'utf8')}`);
+    expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
+  });
+
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb']) {
+    it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
+      const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
+      const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
+      const patterns = parsePatterns(text);
+      expect(patterns.length).toBe(lines.length);
+      expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
+      expect(new Set(patterns.map((p) => patternWords(p).join(' '))).size).toBe(patterns.length);
+    });
+  }
+});

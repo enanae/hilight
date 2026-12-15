@@ -1,0 +1,1920 @@
+{
+ "lang": "pl",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Lubię",
+   "key": "lubię",
+   "sentence": "Lubię czytać!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "czytać",
+   "key": "czytać",
+   "sentence": "Lubię czytać!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "Poziom",
+   "key": "poziom",
+   "sentence": "Poziom 1"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 5,
+   "printed": "Komu",
+   "key": "komu",
+   "sentence": "Komu mogę poczytać?"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 6,
+   "printed": "mogę",
+   "key": "mogę",
+   "sentence": "Komu mogę poczytać?"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 7,
+   "printed": "poczytać",
+   "key": "poczytać",
+   "sentence": "Komu mogę poczytać?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 8,
+   "printed": "Moja",
+   "key": "moja",
+   "sentence": "Moja siostra już śpi."
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 9,
+   "printed": "siostra",
+   "key": "siostra",
+   "sentence": "Moja siostra już śpi."
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 10,
+   "printed": "już",
+   "key": "już",
+   "sentence": "Moja siostra już śpi."
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 11,
+   "printed": "śpi",
+   "key": "śpi",
+   "sentence": "Moja siostra już śpi."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 15,
+   "printed": "Mama",
+   "key": "mama",
+   "sentence": "Mama i babcia są zajęte."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 16,
+   "printed": "i",
+   "key": "i",
+   "sentence": "Mama i babcia są zajęte."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 17,
+   "printed": "babcia",
+   "key": "babcia",
+   "sentence": "Mama i babcia są zajęte."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 18,
+   "printed": "są",
+   "key": "są",
+   "sentence": "Mama i babcia są zajęte."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 19,
+   "printed": "zajęte",
+   "key": "zajęte",
+   "sentence": "Mama i babcia są zajęte."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 23,
+   "printed": "Tata",
+   "key": "tata",
+   "sentence": "Tata i dziadek są zajęci."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 25,
+   "printed": "dziadek",
+   "key": "dziadek",
+   "sentence": "Tata i dziadek są zajęci."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 27,
+   "printed": "zajęci",
+   "key": "zajęci",
+   "sentence": "Tata i dziadek są zajęci."
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 33,
+   "printed": "sobie",
+   "key": "sobie",
+   "sentence": "Komu mogę poczytać? Mogę poczytać sobie sam!"
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 34,
+   "printed": "sam",
+   "key": "sam",
+   "sentence": "Komu mogę poczytać? Mogę poczytać sobie sam!"
+  },
+  {
+   "n": 21,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Liczymy",
+   "key": "liczymy",
+   "sentence": "Liczymy zwierzęta"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 1,
+   "printed": "zwierzęta",
+   "key": "zwierzęta",
+   "sentence": "Liczymy zwierzęta"
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 3,
+   "printed": "Jeden",
+   "key": "jeden",
+   "sentence": "Jeden słoń będzie pić wodę."
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 4,
+   "printed": "słoń",
+   "key": "słoń",
+   "sentence": "Jeden słoń będzie pić wodę."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 5,
+   "printed": "będzie",
+   "key": "będzie",
+   "sentence": "Jeden słoń będzie pić wodę."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 6,
+   "printed": "pić",
+   "key": "pić",
+   "sentence": "Jeden słoń będzie pić wodę."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 7,
+   "printed": "wodę",
+   "key": "wodę",
+   "sentence": "Jeden słoń będzie pić wodę."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 8,
+   "printed": "Dwie",
+   "key": "dwie",
+   "sentence": "Dwie żyrafy będą pić wodę."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 9,
+   "printed": "żyrafy",
+   "key": "żyrafy",
+   "sentence": "Dwie żyrafy będą pić wodę."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 10,
+   "printed": "będą",
+   "key": "będą",
+   "sentence": "Dwie żyrafy będą pić wodę."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 13,
+   "printed": "Trzy",
+   "key": "trzy",
+   "sentence": "Trzy bawoły i cztery ptaki również będą pić wodę."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 14,
+   "printed": "bawoły",
+   "key": "bawoły",
+   "sentence": "Trzy bawoły i cztery ptaki również będą pić wodę."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 16,
+   "printed": "cztery",
+   "key": "cztery",
+   "sentence": "Trzy bawoły i cztery ptaki również będą pić wodę."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 17,
+   "printed": "ptaki",
+   "key": "ptaki",
+   "sentence": "Trzy bawoły i cztery ptaki również będą pić wodę."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 18,
+   "printed": "również",
+   "key": "również",
+   "sentence": "Trzy bawoły i cztery ptaki również będą pić wodę."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 22,
+   "printed": "Pięć",
+   "key": "pięć",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 23,
+   "printed": "antylop",
+   "key": "antylop",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 25,
+   "printed": "sześć",
+   "key": "sześć",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 26,
+   "printed": "guźców",
+   "key": "guźców",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 27,
+   "printed": "podchodzi",
+   "key": "podchodzi",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 28,
+   "printed": "do",
+   "key": "do",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 29,
+   "printed": "wodopoju",
+   "key": "wodopoju",
+   "sentence": "Pięć antylop i sześć guźców podchodzi do wodopoju."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 30,
+   "printed": "Siedem",
+   "key": "siedem",
+   "sentence": "Siedem zebr biegnie to wodopoju."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 31,
+   "printed": "zebr",
+   "key": "zebr",
+   "sentence": "Siedem zebr biegnie to wodopoju."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 32,
+   "printed": "biegnie",
+   "key": "biegnie",
+   "sentence": "Siedem zebr biegnie to wodopoju."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 33,
+   "printed": "to",
+   "key": "to",
+   "sentence": "Siedem zebr biegnie to wodopoju."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 35,
+   "printed": "Osiem",
+   "key": "osiem",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 36,
+   "printed": "żab",
+   "key": "żab",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 38,
+   "printed": "dziewięć",
+   "key": "dziewięć",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 39,
+   "printed": "ryb",
+   "key": "ryb",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 40,
+   "printed": "pływa",
+   "key": "pływa",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 41,
+   "printed": "w",
+   "key": "w",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 42,
+   "printed": "wodzie",
+   "key": "wodzie",
+   "sentence": "Osiem żab i dziewięć ryb pływa w wodzie."
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 44,
+   "printed": "lew",
+   "key": "lew",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 45,
+   "printed": "ryczy",
+   "key": "ryczy",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 46,
+   "printed": "On",
+   "key": "on",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 48,
+   "printed": "chce",
+   "key": "chce",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 49,
+   "printed": "napić",
+   "key": "napić",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 50,
+   "printed": "się",
+   "key": "się",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 51,
+   "printed": "wody",
+   "key": "wody",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 61,
+   "chapter": 1,
+   "index": 52,
+   "printed": "Kto",
+   "key": "kto",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 62,
+   "chapter": 1,
+   "index": 54,
+   "printed": "boi",
+   "key": "boi",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 63,
+   "chapter": 1,
+   "index": 55,
+   "printed": "lwa",
+   "key": "lwa",
+   "sentence": "Jeden lew ryczy. On również chce napić się wody. Kto się boi lwa?"
+  },
+  {
+   "n": 64,
+   "chapter": 1,
+   "index": 60,
+   "printed": "piją",
+   "key": "piją",
+   "sentence": "Jeden słoń i lew piją razem wodę."
+  },
+  {
+   "n": 65,
+   "chapter": 1,
+   "index": 61,
+   "printed": "razem",
+   "key": "razem",
+   "sentence": "Jeden słoń i lew piją razem wodę."
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Ogień",
+   "key": "ogień",
+   "sentence": "Ogień"
+  },
+  {
+   "n": 67,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Spójrz",
+   "key": "spójrz",
+   "sentence": "Spójrz – ogień!"
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 5,
+   "printed": "płonie",
+   "key": "płonie",
+   "sentence": "Ogień płonie."
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 7,
+   "printed": "gotuje",
+   "key": "gotuje",
+   "sentence": "Ogień gotuje."
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 9,
+   "printed": "ogrzewa",
+   "key": "ogrzewa",
+   "sentence": "Ogień ogrzewa."
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 11,
+   "printed": "daje",
+   "key": "daje",
+   "sentence": "Ogień daje światło."
+  },
+  {
+   "n": 72,
+   "chapter": 2,
+   "index": 12,
+   "printed": "światło",
+   "key": "światło",
+   "sentence": "Ogień daje światło."
+  },
+  {
+   "n": 73,
+   "chapter": 2,
+   "index": 16,
+   "printed": "jest",
+   "key": "jest",
+   "sentence": "Ogień jest wspaniały."
+  },
+  {
+   "n": 74,
+   "chapter": 2,
+   "index": 17,
+   "printed": "wspaniały",
+   "key": "wspaniały",
+   "sentence": "Ogień jest wspaniały."
+  },
+  {
+   "n": 75,
+   "chapter": 2,
+   "index": 20,
+   "printed": "potężny",
+   "key": "potężny",
+   "sentence": "Ogień jest potężny."
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 0,
+   "printed": "Głodny",
+   "key": "głodny",
+   "sentence": "Głodny krokodyl"
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 1,
+   "printed": "krokodyl",
+   "key": "krokodyl",
+   "sentence": "Głodny krokodyl"
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 3,
+   "printed": "Był",
+   "key": "był",
+   "sentence": "Był sobie bardzo głodny krokodyl."
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 5,
+   "printed": "bardzo",
+   "key": "bardzo",
+   "sentence": "Był sobie bardzo głodny krokodyl."
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 8,
+   "printed": "Szukał",
+   "key": "szukał",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 9,
+   "printed": "jedzenia",
+   "key": "jedzenia",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 10,
+   "printed": "powoli",
+   "key": "powoli",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 12,
+   "printed": "po",
+   "key": "po",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 13,
+   "printed": "cichu",
+   "key": "cichu",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 14,
+   "printed": "Gdy",
+   "key": "gdy",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 15,
+   "printed": "nagle",
+   "key": "nagle",
+   "sentence": "Szukał jedzenia powoli i po cichu. Gdy nagle…"
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 16,
+   "printed": "MACH",
+   "key": "mach",
+   "sentence": "MACH!!! Krokodyl atakuje!"
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 18,
+   "printed": "atakuje",
+   "key": "atakuje",
+   "sentence": "MACH!!! Krokodyl atakuje!"
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 19,
+   "printed": "Teraz",
+   "key": "teraz",
+   "sentence": "Teraz nie jest już głodny. Jest szczęśliwy."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 20,
+   "printed": "nie",
+   "key": "nie",
+   "sentence": "Teraz nie jest już głodny. Jest szczęśliwy."
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 25,
+   "printed": "szczęśliwy",
+   "key": "szczęśliwy",
+   "sentence": "Teraz nie jest już głodny. Jest szczęśliwy."
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 26,
+   "printed": "Aż",
+   "key": "aż",
+   "sentence": "Aż do następnego razu, gdy znów zgłodnieje."
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 28,
+   "printed": "następnego",
+   "key": "następnego",
+   "sentence": "Aż do następnego razu, gdy znów zgłodnieje."
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 29,
+   "printed": "razu",
+   "key": "razu",
+   "sentence": "Aż do następnego razu, gdy znów zgłodnieje."
+  },
+  {
+   "n": 95,
+   "chapter": 3,
+   "index": 31,
+   "printed": "znów",
+   "key": "znów",
+   "sentence": "Aż do następnego razu, gdy znów zgłodnieje."
+  },
+  {
+   "n": 96,
+   "chapter": 3,
+   "index": 32,
+   "printed": "zgłodnieje",
+   "key": "zgłodnieje",
+   "sentence": "Aż do następnego razu, gdy znów zgłodnieje."
+  },
+  {
+   "n": 97,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Co",
+   "key": "co",
+   "sentence": "Co robisz?"
+  },
+  {
+   "n": 98,
+   "chapter": 4,
+   "index": 1,
+   "printed": "robisz",
+   "key": "robisz",
+   "sentence": "Co robisz?"
+  },
+  {
+   "n": 99,
+   "chapter": 4,
+   "index": 3,
+   "printed": "Ja",
+   "key": "ja",
+   "sentence": "Ja śpiewam."
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 4,
+   "printed": "śpiewam",
+   "key": "śpiewam",
+   "sentence": "Ja śpiewam."
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 5,
+   "printed": "Ona",
+   "key": "ona",
+   "sentence": "Ona macha."
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 6,
+   "printed": "macha",
+   "key": "macha",
+   "sentence": "Ona macha."
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 8,
+   "printed": "klaszczę",
+   "key": "klaszczę",
+   "sentence": "Ja klaszczę."
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 11,
+   "printed": "rozciąga",
+   "key": "rozciąga",
+   "sentence": "Ona się rozciąga."
+  },
+  {
+   "n": 105,
+   "chapter": 4,
+   "index": 13,
+   "printed": "kogoś",
+   "key": "kogoś",
+   "sentence": "On kogoś woła."
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 14,
+   "printed": "woła",
+   "key": "woła",
+   "sentence": "On kogoś woła."
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 16,
+   "printed": "odpowiadam",
+   "key": "odpowiadam",
+   "sentence": "Ja odpowiadam."
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 18,
+   "printed": "słucha",
+   "key": "słucha",
+   "sentence": "Ona słucha."
+  },
+  {
+   "n": 109,
+   "chapter": 4,
+   "index": 19,
+   "printed": "A",
+   "key": "a",
+   "sentence": "A Ty, co robisz?"
+  },
+  {
+   "n": 110,
+   "chapter": 4,
+   "index": 20,
+   "printed": "Ty",
+   "key": "ty",
+   "sentence": "A Ty, co robisz?"
+  },
+  {
+   "n": 111,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Dlaczego",
+   "key": "dlaczego",
+   "sentence": "Dlaczego hipopotamy nie mają włosów"
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 1,
+   "printed": "hipopotamy",
+   "key": "hipopotamy",
+   "sentence": "Dlaczego hipopotamy nie mają włosów"
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 3,
+   "printed": "mają",
+   "key": "mają",
+   "sentence": "Dlaczego hipopotamy nie mają włosów"
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 4,
+   "printed": "włosów",
+   "key": "włosów",
+   "sentence": "Dlaczego hipopotamy nie mają włosów"
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 6,
+   "printed": "Pewnego",
+   "key": "pewnego",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 7,
+   "printed": "dnia",
+   "key": "dnia",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 8,
+   "printed": "Zając",
+   "key": "zając",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 9,
+   "printed": "skakał",
+   "key": "skakał",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 11,
+   "printed": "brzegiem",
+   "key": "brzegiem",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 12,
+   "printed": "rzeki",
+   "key": "rzeki",
+   "sentence": "Pewnego dnia, Zając skakał sobie brzegiem rzeki."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 13,
+   "printed": "Hipcio",
+   "key": "hipcio",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 14,
+   "printed": "też",
+   "key": "też",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 15,
+   "printed": "tam",
+   "key": "tam",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 17,
+   "printed": "przechadzał",
+   "key": "przechadzał",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 20,
+   "printed": "podjadał",
+   "key": "podjadał",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 21,
+   "printed": "zieloną",
+   "key": "zieloną",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 22,
+   "printed": "trawę",
+   "key": "trawę",
+   "sentence": "Hipcio też tam był, przechadzał się i podjadał zieloną trawę."
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 25,
+   "printed": "zauważył",
+   "key": "zauważył",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 26,
+   "printed": "Zająca",
+   "key": "zająca",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 28,
+   "printed": "przez",
+   "key": "przez",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 29,
+   "printed": "przypadek",
+   "key": "przypadek",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 30,
+   "printed": "stanął",
+   "key": "stanął",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 31,
+   "printed": "Zającowi",
+   "key": "zającowi",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 32,
+   "printed": "na",
+   "key": "na",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 33,
+   "printed": "łapce",
+   "key": "łapce",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 35,
+   "printed": "zaczął",
+   "key": "zaczął",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 36,
+   "printed": "krzyczeć",
+   "key": "krzyczeć",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 37,
+   "printed": "Hipciu",
+   "key": "hipciu",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 38,
+   "printed": "czy",
+   "key": "czy",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 40,
+   "printed": "widzisz",
+   "key": "widzisz",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 41,
+   "printed": "że",
+   "key": "że",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 42,
+   "printed": "stoisz",
+   "key": "stoisz",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 43,
+   "printed": "mi",
+   "key": "mi",
+   "sentence": "Hipcio nie zauważył Zająca i przez przypadek stanął Zającowi na łapce. Zając zaczął krzyczeć: „Hipciu, czy nie widzisz, że stoisz mi na łapce?”"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 47,
+   "printed": "cię",
+   "key": "cię",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 48,
+   "printed": "przepraszam",
+   "key": "przepraszam",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 49,
+   "printed": "rzekł",
+   "key": "rzekł",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 52,
+   "printed": "widziałem",
+   "key": "widziałem",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 54,
+   "printed": "proszę",
+   "key": "proszę",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 55,
+   "printed": "przebacz",
+   "key": "przebacz",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 57,
+   "printed": "Ale",
+   "key": "ale",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 60,
+   "printed": "chciał",
+   "key": "chciał",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 61,
+   "printed": "tego",
+   "key": "tego",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 62,
+   "printed": "słuchać",
+   "key": "słuchać",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 64,
+   "printed": "krzyczał",
+   "key": "krzyczał",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 66,
+   "printed": "Hipcia",
+   "key": "hipcia",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 67,
+   "printed": "Zrobiłeś",
+   "key": "zrobiłeś",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 69,
+   "printed": "specjalnie",
+   "key": "specjalnie",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 70,
+   "printed": "Kiedyś",
+   "key": "kiedyś",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 71,
+   "printed": "za",
+   "key": "za",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 73,
+   "printed": "zapłacisz",
+   "key": "zapłacisz",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 74,
+   "printed": "zobaczysz",
+   "key": "zobaczysz",
+   "sentence": "„Bardzo cię przepraszam” – rzekł Hipcio, „Nie widziałem cię, proszę przebacz mi!”. Ale Zając nie chciał tego słuchać i krzyczał na Hipcia: „Zrobiłeś to specjalnie! Kiedyś za to zapłacisz, zobaczysz!”"
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 76,
+   "printed": "poszedł",
+   "key": "poszedł",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 77,
+   "printed": "poprosić",
+   "key": "poprosić",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 79,
+   "printed": "o",
+   "key": "o",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 80,
+   "printed": "pomoc",
+   "key": "pomoc",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 83,
+   "printed": "mnie",
+   "key": "mnie",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 85,
+   "printed": "Spal",
+   "key": "spal",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 88,
+   "printed": "wyjdzie",
+   "key": "wyjdzie",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 89,
+   "printed": "z",
+   "key": "z",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 91,
+   "printed": "aby",
+   "key": "aby",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 92,
+   "printed": "zjeść",
+   "key": "zjeść",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 172,
+   "chapter": 5,
+   "index": 95,
+   "printed": "ma",
+   "key": "ma",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 173,
+   "chapter": 5,
+   "index": 96,
+   "printed": "problemu",
+   "key": "problemu",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 174,
+   "chapter": 5,
+   "index": 97,
+   "printed": "przyjacielu",
+   "key": "przyjacielu",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 175,
+   "chapter": 5,
+   "index": 98,
+   "printed": "zrobię",
+   "key": "zrobię",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 176,
+   "chapter": 5,
+   "index": 99,
+   "printed": "jak",
+   "key": "jak",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 177,
+   "chapter": 5,
+   "index": 100,
+   "printed": "chcesz",
+   "key": "chcesz",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 178,
+   "chapter": 5,
+   "index": 101,
+   "printed": "odparł",
+   "key": "odparł",
+   "sentence": "Zając poszedł poprosić Ogień o pomoc: „Hipcio na mnie stanął!” „Spal Hipcia, gdy wyjdzie z wody, aby zjeść trawę”. „Nie ma problemu przyjacielu, zrobię jak chcesz” – odparł Ogień."
+  },
+  {
+   "n": 179,
+   "chapter": 5,
+   "index": 103,
+   "printed": "Później",
+   "key": "później",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 180,
+   "chapter": 5,
+   "index": 106,
+   "printed": "jadł",
+   "key": "jadł",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 181,
+   "chapter": 5,
+   "index": 108,
+   "printed": "daleko",
+   "key": "daleko",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 182,
+   "chapter": 5,
+   "index": 109,
+   "printed": "od",
+   "key": "od",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 183,
+   "chapter": 5,
+   "index": 111,
+   "printed": "płomienie",
+   "key": "płomienie",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 184,
+   "chapter": 5,
+   "index": 112,
+   "printed": "ognia",
+   "key": "ognia",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 185,
+   "chapter": 5,
+   "index": 113,
+   "printed": "zaczęły",
+   "key": "zaczęły",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 186,
+   "chapter": 5,
+   "index": 114,
+   "printed": "palić",
+   "key": "palić",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 187,
+   "chapter": 5,
+   "index": 115,
+   "printed": "jego",
+   "key": "jego",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 188,
+   "chapter": 5,
+   "index": 116,
+   "printed": "włosy",
+   "key": "włosy",
+   "sentence": "Później gdy Hipcio jadł trawę daleko od rzeki, płomienie ognia zaczęły palić jego włosy!"
+  },
+  {
+   "n": 189,
+   "chapter": 5,
+   "index": 118,
+   "printed": "rozpłakał",
+   "key": "rozpłakał",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 190,
+   "chapter": 5,
+   "index": 121,
+   "printed": "szybko",
+   "key": "szybko",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 191,
+   "chapter": 5,
+   "index": 122,
+   "printed": "pobiegł",
+   "key": "pobiegł",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 192,
+   "chapter": 5,
+   "index": 126,
+   "printed": "spalił",
+   "key": "spalił",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 193,
+   "chapter": 5,
+   "index": 127,
+   "printed": "wszystkie",
+   "key": "wszystkie",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 194,
+   "chapter": 5,
+   "index": 130,
+   "printed": "płakał",
+   "key": "płakał",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 195,
+   "chapter": 5,
+   "index": 133,
+   "printed": "Moje",
+   "key": "moje",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 196,
+   "chapter": 5,
+   "index": 134,
+   "printed": "piękne",
+   "key": "piękne",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 197,
+   "chapter": 5,
+   "index": 137,
+   "printed": "zniszczone",
+   "key": "zniszczone",
+   "sentence": "Hipcio rozpłakał się i szybko pobiegł do wody. Ogień spalił wszystkie włosy. Hipcio płakał: „O nie! Moje piękne włosy! Wszystkie zniszczone!”"
+  },
+  {
+   "n": 198,
+   "chapter": 5,
+   "index": 139,
+   "printed": "cieszył",
+   "key": "cieszył",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 199,
+   "chapter": 5,
+   "index": 141,
+   "printed": "nieszczęściem",
+   "key": "nieszczęściem",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 200,
+   "chapter": 5,
+   "index": 145,
+   "printed": "dzisiejszego",
+   "key": "dzisiejszego",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 201,
+   "chapter": 5,
+   "index": 149,
+   "printed": "obawie",
+   "key": "obawie",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 202,
+   "chapter": 5,
+   "index": 150,
+   "printed": "przed",
+   "key": "przed",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 203,
+   "chapter": 5,
+   "index": 151,
+   "printed": "ogniem",
+   "key": "ogniem",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 204,
+   "chapter": 5,
+   "index": 152,
+   "printed": "nigdy",
+   "key": "nigdy",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 205,
+   "chapter": 5,
+   "index": 154,
+   "printed": "oddalają",
+   "key": "oddalają",
+   "sentence": "Zając cieszył się nieszczęściem Hipcia. I do dzisiejszego dnia, hipopotamy w obawie przed ogniem, nigdy nie oddalają się od wody."
+  },
+  {
+   "n": 206,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Dzieci",
+   "key": "dzieci",
+   "sentence": "Dzieci z wosku"
+  },
+  {
+   "n": 207,
+   "chapter": 6,
+   "index": 2,
+   "printed": "wosku",
+   "key": "wosku",
+   "sentence": "Dzieci z wosku"
+  },
+  {
+   "n": 208,
+   "chapter": 6,
+   "index": 4,
+   "printed": "Dawno",
+   "key": "dawno",
+   "sentence": "Dawno, dawno temu, żyła sobie szczęśliwa rodzina."
+  },
+  {
+   "n": 209,
+   "chapter": 6,
+   "index": 6,
+   "printed": "temu",
+   "key": "temu",
+   "sentence": "Dawno, dawno temu, żyła sobie szczęśliwa rodzina."
+  },
+  {
+   "n": 210,
+   "chapter": 6,
+   "index": 7,
+   "printed": "żyła",
+   "key": "żyła",
+   "sentence": "Dawno, dawno temu, żyła sobie szczęśliwa rodzina."
+  },
+  {
+   "n": 211,
+   "chapter": 6,
+   "index": 9,
+   "printed": "szczęśliwa",
+   "key": "szczęśliwa",
+   "sentence": "Dawno, dawno temu, żyła sobie szczęśliwa rodzina."
+  },
+  {
+   "n": 212,
+   "chapter": 6,
+   "index": 10,
+   "printed": "rodzina",
+   "key": "rodzina",
+   "sentence": "Dawno, dawno temu, żyła sobie szczęśliwa rodzina."
+  },
+  {
+   "n": 213,
+   "chapter": 6,
+   "index": 14,
+   "printed": "kłócili",
+   "key": "kłócili",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 214,
+   "chapter": 6,
+   "index": 15,
+   "printed": "Pomagali",
+   "key": "pomagali",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 215,
+   "chapter": 6,
+   "index": 16,
+   "printed": "swoim",
+   "key": "swoim",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 216,
+   "chapter": 6,
+   "index": 17,
+   "printed": "rodzicom",
+   "key": "rodzicom",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 217,
+   "chapter": 6,
+   "index": 19,
+   "printed": "domu",
+   "key": "domu",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 218,
+   "chapter": 6,
+   "index": 22,
+   "printed": "polu",
+   "key": "polu",
+   "sentence": "Nigdy się nie kłócili. Pomagali swoim rodzicom w domu i w polu."
+  },
+  {
+   "n": 219,
+   "chapter": 6,
+   "index": 24,
+   "printed": "wolno",
+   "key": "wolno",
+   "sentence": "Nie wolno im było jednak zbliżać się do ognia."
+  },
+  {
+   "n": 220,
+   "chapter": 6,
+   "index": 25,
+   "printed": "im",
+   "key": "im",
+   "sentence": "Nie wolno im było jednak zbliżać się do ognia."
+  },
+  {
+   "n": 221,
+   "chapter": 6,
+   "index": 26,
+   "printed": "było",
+   "key": "było",
+   "sentence": "Nie wolno im było jednak zbliżać się do ognia."
+  },
+  {
+   "n": 222,
+   "chapter": 6,
+   "index": 27,
+   "printed": "jednak",
+   "key": "jednak",
+   "sentence": "Nie wolno im było jednak zbliżać się do ognia."
+  },
+  {
+   "n": 223,
+   "chapter": 6,
+   "index": 28,
+   "printed": "zbliżać",
+   "key": "zbliżać",
+   "sentence": "Nie wolno im było jednak zbliżać się do ognia."
+  },
+  {
+   "n": 224,
+   "chapter": 6,
+   "index": 32,
+   "printed": "Byli",
+   "key": "byli",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 225,
+   "chapter": 6,
+   "index": 33,
+   "printed": "zrobieni",
+   "key": "zrobieni",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 226,
+   "chapter": 6,
+   "index": 36,
+   "printed": "więc",
+   "key": "więc",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 227,
+   "chapter": 6,
+   "index": 37,
+   "printed": "musieli",
+   "key": "musieli",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 228,
+   "chapter": 6,
+   "index": 38,
+   "printed": "wykonywać",
+   "key": "wykonywać",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 229,
+   "chapter": 6,
+   "index": 40,
+   "printed": "prace",
+   "key": "prace",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  },
+  {
+   "n": 230,
+   "chapter": 6,
+   "index": 42,
+   "printed": "nocy",
+   "key": "nocy",
+   "sentence": "Byli zrobieni z wosku, więc musieli wykonywać wszystkie prace w nocy."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": []
+}

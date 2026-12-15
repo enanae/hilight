@@ -1,0 +1,248 @@
+# Polish: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/pl.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+i	Conjunction	and
+i	Particle	also, too, even
+a	Conjunction	and, but (a contrast)
+ale	Conjunction	but
+lub	Conjunction	or
+albo	Conjunction	or
+oraz	Conjunction	and, as well as
+ani	Conjunction	nor, not even
+lecz	Conjunction	but
+jednak	Conjunction	however, but
+więc	Conjunction	so, therefore
+że	Conjunction	that
+bo	Conjunction	because
+ponieważ	Conjunction	because
+żeby	Conjunction	in order to, so that
+żeby	Conjunction	that (after want, ask)
+aby	Conjunction	in order to, so that
+jeśli	Conjunction	if
+jeżeli	Conjunction	if
+gdyby	Conjunction	if (would)
+gdy	Conjunction	when
+kiedy	Conjunction	when
+kiedy	Adverb	when (in a question)
+chociaż	Conjunction	although
+choć	Conjunction	although
+niż	Conjunction	than
+jakby	Conjunction	as if
+aż	Conjunction	until
+jak	Adverb	how
+jak	Conjunction	as, like
+jako	Preposition	as (in the role of)
+czy	Particle	(makes a question)
+czy	Conjunction	or (in a question)
+czy	Conjunction	whether, if
+nie	Particle	not
+nie	Interjection	no
+nie	Pronoun	them (after a preposition)
+się	Pronoun	(part of the verb, as in śmiać się: laugh)
+się	Pronoun	oneself, himself, herself, themselves
+się	Pronoun	each other
+w	Preposition	in, at
+w	Preposition	into, to
+we	Preposition	in, at
+we	Preposition	into, to
+na	Preposition	on, onto
+na	Preposition	at, to (a place or event)
+na	Preposition	for (a time or purpose)
+z	Preposition	with
+z	Preposition	from, out of, of
+ze	Preposition	with
+ze	Preposition	from, out of, of
+do	Preposition	to, into
+do	Preposition	until, up to
+o	Preposition	about
+o	Preposition	at (a time, as in o piątej: at five)
+po	Preposition	after
+po	Preposition	around, all over, along
+po	Preposition	(a way or language, as in po polsku: in Polish)
+od	Preposition	from
+od	Preposition	since
+od	Preposition	than (as in większy od: bigger than)
+dla	Preposition	for
+przez	Preposition	through, across
+przez	Preposition	for (a time)
+przez	Preposition	by (who did it)
+przy	Preposition	at, by, near
+przed	Preposition	in front of, before
+przed	Preposition	ago (as in przed rokiem: a year ago)
+za	Preposition	for (in exchange for)
+za	Preposition	behind, beyond
+za	Adverb	too (as in za dużo: too much)
+za	Preposition	in (a time from now)
+pod	Preposition	under, below
+nad	Preposition	above, over
+nad	Preposition	by (a river, lake or sea)
+między	Preposition	between, among
+bez	Preposition	without
+u	Preposition	at (someone's place), with
+według	Preposition	according to
+wśród	Preposition	among
+podczas	Preposition	during
+około	Preposition	about, around
+ja	Pronoun	I
+mnie	Pronoun	me
+mi	Pronoun	me, to me
+ty	Pronoun	you (one person)
+cię	Pronoun	you
+ciebie	Pronoun	you
+ci	Pronoun	you, to you
+ci	Determiner	these (as in ci ludzie)
+on	Pronoun	he, it
+ona	Pronoun	she, it
+ono	Pronoun	it
+my	Pronoun	we
+wy	Pronoun	you (several people)
+oni	Pronoun	they (a group with men)
+one	Pronoun	they (women, children or things)
+go	Pronoun	him, it
+mu	Pronoun	him, to him
+jego	Determiner	his, its
+jego	Pronoun	him, it
+jej	Determiner	her, its
+jej	Pronoun	her, to her
+ją	Pronoun	her, it
+nią	Pronoun	her, it
+nim	Pronoun	him, it
+nich	Pronoun	them
+nas	Pronoun	us
+nam	Pronoun	us, to us
+was	Pronoun	you (several people)
+wam	Pronoun	you, to you (several people)
+ich	Determiner	their
+ich	Pronoun	them
+im	Pronoun	them, to them
+je	Pronoun	them, it
+siebie	Pronoun	oneself, himself, herself, themselves
+sobie	Pronoun	oneself, to oneself
+sobą	Pronoun	oneself (with oneself)
+sam	Pronoun	himself, oneself (alone, by himself)
+sama	Pronoun	herself, oneself (alone, by herself)
+pan	Noun	you (polite, to a man)
+pan	Noun	Mr, sir
+pan	Noun	man, gentleman
+pani	Noun	you (polite, to a woman)
+pani	Noun	Mrs, Ms, madam
+pani	Noun	woman, lady
+mój	Determiner	my
+moja	Determiner	my
+moje	Determiner	my
+twój	Determiner	your
+twoja	Determiner	your
+nasz	Determiner	our
+nasza	Determiner	our
+nasze	Determiner	our
+swój	Determiner	one's own (my, his, her, their)
+swoje	Determiner	one's own (my, his, her, their)
+swoją	Determiner	one's own (my, his, her, their)
+swojej	Determiner	one's own (my, his, her, their)
+swoich	Determiner	one's own (my, his, her, their)
+to	Pronoun	this, that, it
+to	Particle	is (between two nouns)
+ten	Determiner	this, that
+ta	Determiner	this, that
+te	Determiner	these, those
+tę	Determiner	this, that
+tego	Pronoun	this, that (of this)
+tej	Determiner	this, that
+tym	Pronoun	this, that (about or with this)
+tych	Determiner	these, those
+taki	Determiner	such, like that
+taka	Determiner	such, like that
+takie	Determiner	such, like that
+jaki	Determiner	what, what kind of
+co	Pronoun	what
+co	Pronoun	which, that (as in wszystko, co widzę: all that I see)
+co	Preposition	every (co roku: every year)
+kto	Pronoun	who
+który	Pronoun	which, who, that
+która	Pronoun	which, who, that
+które	Pronoun	which, who, that
+którzy	Pronoun	who, which
+którego	Pronoun	which, whom
+której	Pronoun	which, whom
+którą	Pronoun	which, whom
+którym	Pronoun	which, whom
+których	Pronoun	which, whom
+nic	Pronoun	nothing
+nikt	Pronoun	nobody
+coś	Pronoun	something
+ktoś	Pronoun	someone
+wszystko	Pronoun	everything, all
+wszyscy	Pronoun	everyone, all
+wszystkie	Determiner	all
+wszystkich	Pronoun	everyone, all
+każdy	Determiner	every, each
+każdy	Pronoun	everyone
+inny	Adjective	other, different
+inne	Adjective	other, different
+innych	Adjective	other, different
+jakiś	Determiner	some, a certain
+cały	Adjective	whole, all
+wiele	Determiner	many, much
+kilka	Numeral	a few, several
+ile	Adverb	how much, how many
+jeden	Numeral	one
+jedna	Numeral	one
+jedno	Numeral	one
+gdzie	Adverb	where
+dlaczego	Adverb	why
+dlatego	Adverb	therefore, that is why
+już	Adverb	already
+już	Adverb	any more, no longer (with nie)
+jeszcze	Adverb	still, yet
+jeszcze	Adverb	more, another (as in jeszcze raz: once more)
+tylko	Adverb	only, just
+też	Adverb	also, too
+także	Adverb	also, too
+również	Adverb	also, as well
+tak	Adverb	so, like this, thus
+tak	Interjection	yes
+bardzo	Adverb	very, very much
+teraz	Adverb	now
+wtedy	Adverb	then, at that time
+potem	Adverb	then, later
+tu	Adverb	here
+tutaj	Adverb	here
+tam	Adverb	there
+nawet	Particle	even
+właśnie	Adverb	exactly, just
+zawsze	Adverb	always
+nigdy	Adverb	never
+więcej	Adverb	more
+dużo	Adverb	a lot, much
+no	Particle	well, so (in speech)
+oto	Particle	here is, here are
+niech	Particle	let (as in niech idzie: let him go)
+by	Particle	would (with a past form)
+by	Conjunction	in order to, so that
+jest	Verb	is
+jest	Verb	there is
+są	Verb	are
+są	Verb	there are
+jestem	Verb	am
+jesteś	Verb	are (you, one person)
+jesteśmy	Verb	are (we)
+był	Verb	was
+była	Verb	was
+było	Verb	was
+było	Verb	there was
+byli	Verb	were
+były	Verb	were
+być	Verb	be
+będzie	Verb	will be
+będzie	Auxiliary	will
+ma	Verb	has
+mieć	Verb	have
+miał	Verb	had
+może	Verb	can, may
+może	Adverb	maybe, perhaps
+można	Adverb	one can, it is possible
+trzeba	Adverb	one must, it is necessary
+musi	Verb	must, has to
+chce	Verb	wants

@@ -1,0 +1,84 @@
+# The speed budget
+
+Ane reads long books on an iPhone. On 13 Dec 2026 the reading page got laggy again after a day of merges, and nothing
+had measured speed before those changes went out. The speed budget is that measurement. It runs on every pull request
+that changes the app, and the pull request does not merge while it fails.
+
+## What it measures
+
+One reader's minute, on a phone-sized screen, with the full-size 17-chapter book and the well-used reader (4,000 saved
+words, phrases, notes, practice) and the real tables of word forms:
+
+1. reopen the app on the book,
+2. tap a word,
+3. press Next word four times,
+4. press a level,
+5. close the panel,
+6. scroll the page three times with the finger,
+7. tap another word and open it in Vocabulary.
+
+For each step it keeps the **longest frame** (the longest time the page could not answer) and the **time blocked in
+all** (each long frame's time past 50 ms, added up: what a reader feels as lag).
+
+A second check in the same file scrolls the page with a laptop's wheel (`laptopWheelScrollingStaysSmooth`, 1440 × 900,
+the same book and reader). It fails when the page puts a wheel listener that can cancel the scroll on the book or above
+it (in text that runs across), because each turn of the wheel then waits for the page's code, and when 40 turns down
+and back up make the page work (script, style and layout) longer than `WHEEL_BUDGET` at 4x slower. To see where that
+time goes: `PROBE_PROFILE=1 node e2e/run.mjs --files=scroll-probe.e2e.mjs` (it also scrolls a long Korean book).
+
+It runs in two browsers, because Safari and Chrome are slow at different things:
+
+| Check | Where | How it judges |
+| --- | --- | --- |
+| `e2e/speed-budget.e2e.mjs` | Chrome, processor slowed 4x, Long Animation Frames | each step against a fixed budget (`BUDGETS` in the file) |
+| `tools/speed-budget-webkit.mjs` | WebKit (Safari's engine), gaps between frames | the pull request's build against its base's build, measured in turns on the same machine; a step may be at most 1.5x + 60 ms slower (frame) and 1.5x + 120 ms (blocked) |
+
+| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET`. Run three times beside three runs of an update that changes no code (the base build under a new service worker); the median passes within the budget, or up to 1,000 ms blocked above the no-change median (`--judge … --against …`): one run on a shared CI machine swung from 2.1 to 4.3 s, and a slower machine measured 4.8-5.1 s with no app change |
+
+All three run in `.github/workflows/speed-budget.yml` on every pull request that touches `src/`, `public/` or the build.
+
+## One-time work after an update
+
+A change that adds work to run once on the reader's existing data (giving levels back, moving words, splitting
+names) runs it on the first open after the update, while the reader is reading. That work must go in small pieces
+(`slicePauses`, `runSliced`) or touch only what it changes; it must never split, mark or scan the whole chapter or
+the whole vocabulary in one go. The update check above catches it. To try one by hand:
+`npx vite build --outDir /tmp/old` on the old commit, the same for the new one, then
+`node tools/update-probe.mjs --old /tmp/old --new /tmp/new --detail` (or `--profile p.cpuprofile`).
+
+## Every thread that changes the app
+
+- Before asking to merge, check that the **Speed budget** checks on the pull request passed. Do not merge while either fails.
+- Locally, in the cloud: `node e2e/run.mjs --files=speed-budget.e2e.mjs` (about 2 minutes). It prints each step's
+  numbers and the script that held the page longest.
+- `SPEED_DETAIL="scroll the page"` (or `all`) prints every long frame of that step with its scripts and their forced
+  layout, which is usually enough to find the cause.
+- WebKit cannot be installed in the cloud sessions; GitHub's machines run it. On Ane's Mac:
+  `node tools/speed-budget-webkit.mjs --app http://127.0.0.1:4173/hilight/ --out head.json` and `--compare base.json head.json`.
+
+## When a step fails
+
+Find the cause and fix it; the failure message names the step and the script that held the page longest. If a change
+really must make a step slower (a new feature that costs time), say so in the pull request and raise that step's budget
+in `BUDGETS` in the same pull request, with the reason in a comment beside it.
+
+## Found and fixed
+
+- 13 Dec 2026: a touch or key on a page that had not moved laid out the whole chapter (read-past.ts).
+- 13 Dec 2026: the first open after the update that gave back names glued to ordinary words split the whole chapter
+  into words again in one go: 2.3 s at 4x slower. A correction now splits again only the paragraphs that hold its
+  text (reader.ts `splitAgainWhere`), and an analyser that loads splits the chapter again a paragraph at a time, the
+  screen first (`freshBlock`).
+
+- 14 Dec 2026: laptop scrolling was a little laggy (Ane). A wheel listener meant for vertical text was on the
+  scroller for every book, so each turn of the wheel waited for the page's code (scroller-watch.ts now listens only in
+  vertical text). While scrolling, the bottom bar measured the whole chapter for "pages left" on every frame (now only
+  when the chapter's size, layout or laid-out paragraphs change), the message line looked for footers several times a
+  frame (now once a frame, and only when one can move), and finding the words on screen read the screen's size again for
+  each word. Work while scrolling: about 1,050 ms to 550-690 ms at 4x slower.
+
+## Known costs inside the budgets (13 Dec 2026)
+
+- The word family file (`families.ts`, `parseFamilies`) is read in one piece once the browser is idle after reopening:
+  about 400 ms at 4x slower. It often falls in the Next word step.
+- Closing the word panel with Escape runs the shortcuts' key handler for about 150 ms at 4x slower.

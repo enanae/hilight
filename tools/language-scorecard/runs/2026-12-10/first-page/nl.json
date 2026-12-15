@@ -1,0 +1,1920 @@
+{
+ "lang": "nl",
+ "keys": 230,
+ "words": [
+  {
+   "n": 1,
+   "chapter": 0,
+   "index": 0,
+   "printed": "Ik",
+   "key": "ik",
+   "sentence": "Ik hou van lezen!"
+  },
+  {
+   "n": 2,
+   "chapter": 0,
+   "index": 1,
+   "printed": "hou",
+   "key": "hou",
+   "sentence": "Ik hou van lezen!"
+  },
+  {
+   "n": 3,
+   "chapter": 0,
+   "index": 2,
+   "printed": "van",
+   "key": "van",
+   "sentence": "Ik hou van lezen!"
+  },
+  {
+   "n": 4,
+   "chapter": 0,
+   "index": 3,
+   "printed": "lezen",
+   "key": "lezen",
+   "sentence": "Ik hou van lezen!"
+  },
+  {
+   "n": 5,
+   "chapter": 0,
+   "index": 4,
+   "printed": "Niveau",
+   "key": "niveau",
+   "sentence": "Niveau 1"
+  },
+  {
+   "n": 6,
+   "chapter": 0,
+   "index": 9,
+   "printed": "Aan",
+   "key": "aan",
+   "sentence": "Aan wie kan ik voorlezen?"
+  },
+  {
+   "n": 7,
+   "chapter": 0,
+   "index": 10,
+   "printed": "wie",
+   "key": "wie",
+   "sentence": "Aan wie kan ik voorlezen?"
+  },
+  {
+   "n": 8,
+   "chapter": 0,
+   "index": 11,
+   "printed": "kan",
+   "key": "kan",
+   "sentence": "Aan wie kan ik voorlezen?"
+  },
+  {
+   "n": 9,
+   "chapter": 0,
+   "index": 13,
+   "printed": "voorlezen",
+   "key": "voorlezen",
+   "sentence": "Aan wie kan ik voorlezen?"
+  },
+  {
+   "n": 10,
+   "chapter": 0,
+   "index": 14,
+   "printed": "Mijn",
+   "key": "mijn",
+   "sentence": "Mijn zusje slaapt."
+  },
+  {
+   "n": 11,
+   "chapter": 0,
+   "index": 15,
+   "printed": "zusje",
+   "key": "zusje",
+   "sentence": "Mijn zusje slaapt."
+  },
+  {
+   "n": 12,
+   "chapter": 0,
+   "index": 16,
+   "printed": "slaapt",
+   "key": "slaapt",
+   "sentence": "Mijn zusje slaapt."
+  },
+  {
+   "n": 13,
+   "chapter": 0,
+   "index": 23,
+   "printed": "moeder",
+   "key": "moeder",
+   "sentence": "Mijn moeder en mijn oma zijn bezig."
+  },
+  {
+   "n": 14,
+   "chapter": 0,
+   "index": 24,
+   "printed": "en",
+   "key": "en",
+   "sentence": "Mijn moeder en mijn oma zijn bezig."
+  },
+  {
+   "n": 15,
+   "chapter": 0,
+   "index": 26,
+   "printed": "oma",
+   "key": "oma",
+   "sentence": "Mijn moeder en mijn oma zijn bezig."
+  },
+  {
+   "n": 16,
+   "chapter": 0,
+   "index": 27,
+   "printed": "zijn",
+   "key": "zijn",
+   "sentence": "Mijn moeder en mijn oma zijn bezig."
+  },
+  {
+   "n": 17,
+   "chapter": 0,
+   "index": 28,
+   "printed": "bezig",
+   "key": "bezig",
+   "sentence": "Mijn moeder en mijn oma zijn bezig."
+  },
+  {
+   "n": 18,
+   "chapter": 0,
+   "index": 35,
+   "printed": "vader",
+   "key": "vader",
+   "sentence": "Mijn vader en mijn opa zijn bezig."
+  },
+  {
+   "n": 19,
+   "chapter": 0,
+   "index": 38,
+   "printed": "opa",
+   "key": "opa",
+   "sentence": "Mijn vader en mijn opa zijn bezig."
+  },
+  {
+   "n": 20,
+   "chapter": 0,
+   "index": 49,
+   "printed": "mezelf",
+   "key": "mezelf",
+   "sentence": "Aan wie kan ik voorlezen? Ik kan aan mezelf voorlezen !"
+  },
+  {
+   "n": 21,
+   "chapter": 1,
+   "index": 0,
+   "printed": "Dieren",
+   "key": "dieren",
+   "sentence": "Dieren tellen"
+  },
+  {
+   "n": 22,
+   "chapter": 1,
+   "index": 1,
+   "printed": "tellen",
+   "key": "tellen",
+   "sentence": "Dieren tellen"
+  },
+  {
+   "n": 23,
+   "chapter": 1,
+   "index": 3,
+   "printed": "Een",
+   "key": "een",
+   "sentence": "Een olifant gaat water drinken."
+  },
+  {
+   "n": 24,
+   "chapter": 1,
+   "index": 4,
+   "printed": "olifant",
+   "key": "olifant",
+   "sentence": "Een olifant gaat water drinken."
+  },
+  {
+   "n": 25,
+   "chapter": 1,
+   "index": 5,
+   "printed": "gaat",
+   "key": "gaat",
+   "sentence": "Een olifant gaat water drinken."
+  },
+  {
+   "n": 26,
+   "chapter": 1,
+   "index": 6,
+   "printed": "water",
+   "key": "water",
+   "sentence": "Een olifant gaat water drinken."
+  },
+  {
+   "n": 27,
+   "chapter": 1,
+   "index": 7,
+   "printed": "drinken",
+   "key": "drinken",
+   "sentence": "Een olifant gaat water drinken."
+  },
+  {
+   "n": 28,
+   "chapter": 1,
+   "index": 8,
+   "printed": "Twee",
+   "key": "twee",
+   "sentence": "Twee giraffen gaan water drinken."
+  },
+  {
+   "n": 29,
+   "chapter": 1,
+   "index": 9,
+   "printed": "giraffen",
+   "key": "giraffen",
+   "sentence": "Twee giraffen gaan water drinken."
+  },
+  {
+   "n": 30,
+   "chapter": 1,
+   "index": 10,
+   "printed": "gaan",
+   "key": "gaan",
+   "sentence": "Twee giraffen gaan water drinken."
+  },
+  {
+   "n": 31,
+   "chapter": 1,
+   "index": 13,
+   "printed": "Drie",
+   "key": "drie",
+   "sentence": "Drie buffels en vier vogels gaan ook water drinken."
+  },
+  {
+   "n": 32,
+   "chapter": 1,
+   "index": 14,
+   "printed": "buffels",
+   "key": "buffels",
+   "sentence": "Drie buffels en vier vogels gaan ook water drinken."
+  },
+  {
+   "n": 33,
+   "chapter": 1,
+   "index": 16,
+   "printed": "vier",
+   "key": "vier",
+   "sentence": "Drie buffels en vier vogels gaan ook water drinken."
+  },
+  {
+   "n": 34,
+   "chapter": 1,
+   "index": 17,
+   "printed": "vogels",
+   "key": "vogels",
+   "sentence": "Drie buffels en vier vogels gaan ook water drinken."
+  },
+  {
+   "n": 35,
+   "chapter": 1,
+   "index": 19,
+   "printed": "ook",
+   "key": "ook",
+   "sentence": "Drie buffels en vier vogels gaan ook water drinken."
+  },
+  {
+   "n": 36,
+   "chapter": 1,
+   "index": 22,
+   "printed": "Vijf",
+   "key": "vijf",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 37,
+   "chapter": 1,
+   "index": 23,
+   "printed": "impala’s",
+   "key": "impala's",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 38,
+   "chapter": 1,
+   "index": 25,
+   "printed": "zes",
+   "key": "zes",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 39,
+   "chapter": 1,
+   "index": 26,
+   "printed": "wrattenzwijnen",
+   "key": "wrattenzwijnen",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 40,
+   "chapter": 1,
+   "index": 27,
+   "printed": "lopen",
+   "key": "lopen",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 41,
+   "chapter": 1,
+   "index": 28,
+   "printed": "naar",
+   "key": "naar",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 42,
+   "chapter": 1,
+   "index": 29,
+   "printed": "het",
+   "key": "het",
+   "sentence": "Vijf impala’s en zes wrattenzwijnen lopen naar het water."
+  },
+  {
+   "n": 43,
+   "chapter": 1,
+   "index": 31,
+   "printed": "Zeven",
+   "key": "zeven",
+   "sentence": "Zeven zebra’s rennen naar het water."
+  },
+  {
+   "n": 44,
+   "chapter": 1,
+   "index": 32,
+   "printed": "zebra’s",
+   "key": "zebra's",
+   "sentence": "Zeven zebra’s rennen naar het water."
+  },
+  {
+   "n": 45,
+   "chapter": 1,
+   "index": 33,
+   "printed": "rennen",
+   "key": "rennen",
+   "sentence": "Zeven zebra’s rennen naar het water."
+  },
+  {
+   "n": 46,
+   "chapter": 1,
+   "index": 37,
+   "printed": "Acht",
+   "key": "acht",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 47,
+   "chapter": 1,
+   "index": 38,
+   "printed": "kikkers",
+   "key": "kikkers",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 48,
+   "chapter": 1,
+   "index": 40,
+   "printed": "negen",
+   "key": "negen",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 49,
+   "chapter": 1,
+   "index": 41,
+   "printed": "vissen",
+   "key": "vissen",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 50,
+   "chapter": 1,
+   "index": 42,
+   "printed": "zwemmen",
+   "key": "zwemmen",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 51,
+   "chapter": 1,
+   "index": 43,
+   "printed": "in",
+   "key": "in",
+   "sentence": "Acht kikkers en negen vissen zwemmen in het water."
+  },
+  {
+   "n": 52,
+   "chapter": 1,
+   "index": 47,
+   "printed": "leeuw",
+   "key": "leeuw",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 53,
+   "chapter": 1,
+   "index": 48,
+   "printed": "brult",
+   "key": "brult",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 54,
+   "chapter": 1,
+   "index": 49,
+   "printed": "Hij",
+   "key": "hij",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 55,
+   "chapter": 1,
+   "index": 50,
+   "printed": "wil",
+   "key": "wil",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 56,
+   "chapter": 1,
+   "index": 54,
+   "printed": "is",
+   "key": "is",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 57,
+   "chapter": 1,
+   "index": 55,
+   "printed": "er",
+   "key": "er",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 58,
+   "chapter": 1,
+   "index": 56,
+   "printed": "bang",
+   "key": "bang",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 59,
+   "chapter": 1,
+   "index": 57,
+   "printed": "voor",
+   "key": "voor",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 60,
+   "chapter": 1,
+   "index": 58,
+   "printed": "de",
+   "key": "de",
+   "sentence": "Een leeuw brult. Hij wil ook drinken. Wie is er bang voor de leeuw?"
+  },
+  {
+   "n": 61,
+   "chapter": 1,
+   "index": 62,
+   "printed": "drinkt",
+   "key": "drinkt",
+   "sentence": "Een olifant drinkt water met de leeuw."
+  },
+  {
+   "n": 62,
+   "chapter": 1,
+   "index": 64,
+   "printed": "met",
+   "key": "met",
+   "sentence": "Een olifant drinkt water met de leeuw."
+  },
+  {
+   "n": 63,
+   "chapter": 2,
+   "index": 0,
+   "printed": "Vuur",
+   "key": "vuur",
+   "sentence": "Vuur"
+  },
+  {
+   "n": 64,
+   "chapter": 2,
+   "index": 2,
+   "printed": "Kijk",
+   "key": "kijk",
+   "sentence": "Kijk, vuur!"
+  },
+  {
+   "n": 65,
+   "chapter": 2,
+   "index": 5,
+   "printed": "brand",
+   "key": "brand",
+   "sentence": "Vuur brand."
+  },
+  {
+   "n": 66,
+   "chapter": 2,
+   "index": 7,
+   "printed": "kookt",
+   "key": "kookt",
+   "sentence": "Vuur kookt."
+  },
+  {
+   "n": 67,
+   "chapter": 2,
+   "index": 9,
+   "printed": "geeft",
+   "key": "geeft",
+   "sentence": "Vuur geeft warmte."
+  },
+  {
+   "n": 68,
+   "chapter": 2,
+   "index": 10,
+   "printed": "warmte",
+   "key": "warmte",
+   "sentence": "Vuur geeft warmte."
+  },
+  {
+   "n": 69,
+   "chapter": 2,
+   "index": 13,
+   "printed": "licht",
+   "key": "licht",
+   "sentence": "Vuur geeft licht."
+  },
+  {
+   "n": 70,
+   "chapter": 2,
+   "index": 18,
+   "printed": "wonderlijk",
+   "key": "wonderlijk",
+   "sentence": "Vuur is wonderlijk."
+  },
+  {
+   "n": 71,
+   "chapter": 2,
+   "index": 22,
+   "printed": "machtig",
+   "key": "machtig",
+   "sentence": "En het is machtig."
+  },
+  {
+   "n": 72,
+   "chapter": 3,
+   "index": 1,
+   "printed": "krokodil",
+   "key": "krokodil",
+   "sentence": "De krokodil die honger had"
+  },
+  {
+   "n": 73,
+   "chapter": 3,
+   "index": 2,
+   "printed": "die",
+   "key": "die",
+   "sentence": "De krokodil die honger had"
+  },
+  {
+   "n": 74,
+   "chapter": 3,
+   "index": 3,
+   "printed": "honger",
+   "key": "honger",
+   "sentence": "De krokodil die honger had"
+  },
+  {
+   "n": 75,
+   "chapter": 3,
+   "index": 4,
+   "printed": "had",
+   "key": "had",
+   "sentence": "De krokodil die honger had"
+  },
+  {
+   "n": 76,
+   "chapter": 3,
+   "index": 7,
+   "printed": "was",
+   "key": "was",
+   "sentence": "Er was eens een krokodil die erg honger had."
+  },
+  {
+   "n": 77,
+   "chapter": 3,
+   "index": 8,
+   "printed": "eens",
+   "key": "eens",
+   "sentence": "Er was eens een krokodil die erg honger had."
+  },
+  {
+   "n": 78,
+   "chapter": 3,
+   "index": 12,
+   "printed": "erg",
+   "key": "erg",
+   "sentence": "Er was eens een krokodil die erg honger had."
+  },
+  {
+   "n": 79,
+   "chapter": 3,
+   "index": 16,
+   "printed": "zocht",
+   "key": "zocht",
+   "sentence": "Hij zocht langzaam en zachtjes naar voedsel. En toen…"
+  },
+  {
+   "n": 80,
+   "chapter": 3,
+   "index": 17,
+   "printed": "langzaam",
+   "key": "langzaam",
+   "sentence": "Hij zocht langzaam en zachtjes naar voedsel. En toen…"
+  },
+  {
+   "n": 81,
+   "chapter": 3,
+   "index": 19,
+   "printed": "zachtjes",
+   "key": "zachtjes",
+   "sentence": "Hij zocht langzaam en zachtjes naar voedsel. En toen…"
+  },
+  {
+   "n": 82,
+   "chapter": 3,
+   "index": 21,
+   "printed": "voedsel",
+   "key": "voedsel",
+   "sentence": "Hij zocht langzaam en zachtjes naar voedsel. En toen…"
+  },
+  {
+   "n": 83,
+   "chapter": 3,
+   "index": 23,
+   "printed": "toen",
+   "key": "toen",
+   "sentence": "Hij zocht langzaam en zachtjes naar voedsel. En toen…"
+  },
+  {
+   "n": 84,
+   "chapter": 3,
+   "index": 24,
+   "printed": "POW",
+   "key": "pow",
+   "sentence": "POW!!! De krokodil slaat toe!"
+  },
+  {
+   "n": 85,
+   "chapter": 3,
+   "index": 27,
+   "printed": "slaat",
+   "key": "slaat",
+   "sentence": "POW!!! De krokodil slaat toe!"
+  },
+  {
+   "n": 86,
+   "chapter": 3,
+   "index": 28,
+   "printed": "toe",
+   "key": "toe",
+   "sentence": "POW!!! De krokodil slaat toe!"
+  },
+  {
+   "n": 87,
+   "chapter": 3,
+   "index": 29,
+   "printed": "Daarna",
+   "key": "daarna",
+   "sentence": "Daarna heeft hij geen honger meer en is hij gelukkig."
+  },
+  {
+   "n": 88,
+   "chapter": 3,
+   "index": 30,
+   "printed": "heeft",
+   "key": "heeft",
+   "sentence": "Daarna heeft hij geen honger meer en is hij gelukkig."
+  },
+  {
+   "n": 89,
+   "chapter": 3,
+   "index": 32,
+   "printed": "geen",
+   "key": "geen",
+   "sentence": "Daarna heeft hij geen honger meer en is hij gelukkig."
+  },
+  {
+   "n": 90,
+   "chapter": 3,
+   "index": 34,
+   "printed": "meer",
+   "key": "meer",
+   "sentence": "Daarna heeft hij geen honger meer en is hij gelukkig."
+  },
+  {
+   "n": 91,
+   "chapter": 3,
+   "index": 38,
+   "printed": "gelukkig",
+   "key": "gelukkig",
+   "sentence": "Daarna heeft hij geen honger meer en is hij gelukkig."
+  },
+  {
+   "n": 92,
+   "chapter": 3,
+   "index": 39,
+   "printed": "Totdat",
+   "key": "totdat",
+   "sentence": "Totdat hij weer honger krijgt."
+  },
+  {
+   "n": 93,
+   "chapter": 3,
+   "index": 41,
+   "printed": "weer",
+   "key": "weer",
+   "sentence": "Totdat hij weer honger krijgt."
+  },
+  {
+   "n": 94,
+   "chapter": 3,
+   "index": 43,
+   "printed": "krijgt",
+   "key": "krijgt",
+   "sentence": "Totdat hij weer honger krijgt."
+  },
+  {
+   "n": 95,
+   "chapter": 4,
+   "index": 0,
+   "printed": "Wat",
+   "key": "wat",
+   "sentence": "Wat ben jij aan het doen?"
+  },
+  {
+   "n": 96,
+   "chapter": 4,
+   "index": 1,
+   "printed": "ben",
+   "key": "ben",
+   "sentence": "Wat ben jij aan het doen?"
+  },
+  {
+   "n": 97,
+   "chapter": 4,
+   "index": 2,
+   "printed": "jij",
+   "key": "jij",
+   "sentence": "Wat ben jij aan het doen?"
+  },
+  {
+   "n": 98,
+   "chapter": 4,
+   "index": 5,
+   "printed": "doen",
+   "key": "doen",
+   "sentence": "Wat ben jij aan het doen?"
+  },
+  {
+   "n": 99,
+   "chapter": 4,
+   "index": 11,
+   "printed": "zingen",
+   "key": "zingen",
+   "sentence": "Ik ben aan het zingen."
+  },
+  {
+   "n": 100,
+   "chapter": 4,
+   "index": 12,
+   "printed": "Zij",
+   "key": "zij",
+   "sentence": "Zij zwaait."
+  },
+  {
+   "n": 101,
+   "chapter": 4,
+   "index": 13,
+   "printed": "zwaait",
+   "key": "zwaait",
+   "sentence": "Zij zwaait."
+  },
+  {
+   "n": 102,
+   "chapter": 4,
+   "index": 18,
+   "printed": "klappen",
+   "key": "klappen",
+   "sentence": "Ik ben aan het klappen."
+  },
+  {
+   "n": 103,
+   "chapter": 4,
+   "index": 20,
+   "printed": "strekt",
+   "key": "strekt",
+   "sentence": "Zij strekt zich uit."
+  },
+  {
+   "n": 104,
+   "chapter": 4,
+   "index": 21,
+   "printed": "zich",
+   "key": "zich",
+   "sentence": "Zij strekt zich uit."
+  },
+  {
+   "n": 105,
+   "chapter": 4,
+   "index": 22,
+   "printed": "uit",
+   "key": "uit",
+   "sentence": "Zij strekt zich uit."
+  },
+  {
+   "n": 106,
+   "chapter": 4,
+   "index": 24,
+   "printed": "roept",
+   "key": "roept",
+   "sentence": "Hij roept."
+  },
+  {
+   "n": 107,
+   "chapter": 4,
+   "index": 26,
+   "printed": "geef",
+   "key": "geef",
+   "sentence": "Ik geef antwoord."
+  },
+  {
+   "n": 108,
+   "chapter": 4,
+   "index": 27,
+   "printed": "antwoord",
+   "key": "antwoord",
+   "sentence": "Ik geef antwoord."
+  },
+  {
+   "n": 109,
+   "chapter": 4,
+   "index": 29,
+   "printed": "luistert",
+   "key": "luistert",
+   "sentence": "Zij luistert."
+  },
+  {
+   "n": 110,
+   "chapter": 5,
+   "index": 0,
+   "printed": "Kinderen",
+   "key": "kinderen",
+   "sentence": "Kinderen van was"
+  },
+  {
+   "n": 111,
+   "chapter": 5,
+   "index": 9,
+   "printed": "gezin",
+   "key": "gezin",
+   "sentence": "Er was eens een gelukkig gezin."
+  },
+  {
+   "n": 112,
+   "chapter": 5,
+   "index": 10,
+   "printed": "Ze",
+   "key": "ze",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 113,
+   "chapter": 5,
+   "index": 11,
+   "printed": "vochten",
+   "key": "vochten",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 114,
+   "chapter": 5,
+   "index": 12,
+   "printed": "nooit",
+   "key": "nooit",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 115,
+   "chapter": 5,
+   "index": 14,
+   "printed": "elkaar",
+   "key": "elkaar",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 116,
+   "chapter": 5,
+   "index": 16,
+   "printed": "hielpen",
+   "key": "hielpen",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 117,
+   "chapter": 5,
+   "index": 17,
+   "printed": "hun",
+   "key": "hun",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 118,
+   "chapter": 5,
+   "index": 18,
+   "printed": "ouders",
+   "key": "ouders",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 119,
+   "chapter": 5,
+   "index": 19,
+   "printed": "thuis",
+   "key": "thuis",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 120,
+   "chapter": 5,
+   "index": 21,
+   "printed": "op",
+   "key": "op",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 121,
+   "chapter": 5,
+   "index": 23,
+   "printed": "veld",
+   "key": "veld",
+   "sentence": "Ze vochten nooit met elkaar. Ze hielpen hun ouders thuis en op het veld."
+  },
+  {
+   "n": 122,
+   "chapter": 5,
+   "index": 24,
+   "printed": "Maar",
+   "key": "maar",
+   "sentence": "Maar ze mochten niet in de buurt van vuur komen."
+  },
+  {
+   "n": 123,
+   "chapter": 5,
+   "index": 26,
+   "printed": "mochten",
+   "key": "mochten",
+   "sentence": "Maar ze mochten niet in de buurt van vuur komen."
+  },
+  {
+   "n": 124,
+   "chapter": 5,
+   "index": 27,
+   "printed": "niet",
+   "key": "niet",
+   "sentence": "Maar ze mochten niet in de buurt van vuur komen."
+  },
+  {
+   "n": 125,
+   "chapter": 5,
+   "index": 30,
+   "printed": "buurt",
+   "key": "buurt",
+   "sentence": "Maar ze mochten niet in de buurt van vuur komen."
+  },
+  {
+   "n": 126,
+   "chapter": 5,
+   "index": 33,
+   "printed": "komen",
+   "key": "komen",
+   "sentence": "Maar ze mochten niet in de buurt van vuur komen."
+  },
+  {
+   "n": 127,
+   "chapter": 5,
+   "index": 35,
+   "printed": "moesten",
+   "key": "moesten",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 128,
+   "chapter": 5,
+   "index": 36,
+   "printed": "all",
+   "key": "all",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 129,
+   "chapter": 5,
+   "index": 38,
+   "printed": "werk",
+   "key": "werk",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 130,
+   "chapter": 5,
+   "index": 39,
+   "printed": "s",
+   "key": "s",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 131,
+   "chapter": 5,
+   "index": 40,
+   "printed": "nachts",
+   "key": "nachts",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 132,
+   "chapter": 5,
+   "index": 42,
+   "printed": "Want",
+   "key": "want",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 133,
+   "chapter": 5,
+   "index": 44,
+   "printed": "waren",
+   "key": "waren",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 134,
+   "chapter": 5,
+   "index": 45,
+   "printed": "gemaakt",
+   "key": "gemaakt",
+   "sentence": "Ze moesten all hun werk ‘s nachts doen. Want ze waren gemaakt van was!"
+  },
+  {
+   "n": 135,
+   "chapter": 5,
+   "index": 49,
+   "printed": "één",
+   "key": "één",
+   "sentence": "Maar één van de jongens wilde naar buiten in het zonlicht."
+  },
+  {
+   "n": 136,
+   "chapter": 5,
+   "index": 52,
+   "printed": "jongens",
+   "key": "jongens",
+   "sentence": "Maar één van de jongens wilde naar buiten in het zonlicht."
+  },
+  {
+   "n": 137,
+   "chapter": 5,
+   "index": 53,
+   "printed": "wilde",
+   "key": "wilde",
+   "sentence": "Maar één van de jongens wilde naar buiten in het zonlicht."
+  },
+  {
+   "n": 138,
+   "chapter": 5,
+   "index": 55,
+   "printed": "buiten",
+   "key": "buiten",
+   "sentence": "Maar één van de jongens wilde naar buiten in het zonlicht."
+  },
+  {
+   "n": 139,
+   "chapter": 5,
+   "index": 58,
+   "printed": "zonlicht",
+   "key": "zonlicht",
+   "sentence": "Maar één van de jongens wilde naar buiten in het zonlicht."
+  },
+  {
+   "n": 140,
+   "chapter": 5,
+   "index": 61,
+   "printed": "dag",
+   "key": "dag",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 141,
+   "chapter": 5,
+   "index": 64,
+   "printed": "verlangen",
+   "key": "verlangen",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 142,
+   "chapter": 5,
+   "index": 65,
+   "printed": "te",
+   "key": "te",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 143,
+   "chapter": 5,
+   "index": 66,
+   "printed": "sterk",
+   "key": "sterk",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 144,
+   "chapter": 5,
+   "index": 68,
+   "printed": "broers",
+   "key": "broers",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 145,
+   "chapter": 5,
+   "index": 69,
+   "printed": "waarschuwden",
+   "key": "waarschuwden",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 146,
+   "chapter": 5,
+   "index": 70,
+   "printed": "hem",
+   "key": "hem",
+   "sentence": "Op een dag was het verlangen te sterk. Zijn broers waarschuwden hem…"
+  },
+  {
+   "n": 147,
+   "chapter": 5,
+   "index": 75,
+   "printed": "laat",
+   "key": "laat",
+   "sentence": "Maar het was te laat! Hij smolt in de hete zon."
+  },
+  {
+   "n": 148,
+   "chapter": 5,
+   "index": 77,
+   "printed": "smolt",
+   "key": "smolt",
+   "sentence": "Maar het was te laat! Hij smolt in de hete zon."
+  },
+  {
+   "n": 149,
+   "chapter": 5,
+   "index": 80,
+   "printed": "hete",
+   "key": "hete",
+   "sentence": "Maar het was te laat! Hij smolt in de hete zon."
+  },
+  {
+   "n": 150,
+   "chapter": 5,
+   "index": 81,
+   "printed": "zon",
+   "key": "zon",
+   "sentence": "Maar het was te laat! Hij smolt in de hete zon."
+  },
+  {
+   "n": 151,
+   "chapter": 5,
+   "index": 83,
+   "printed": "wassen",
+   "key": "wassen",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 152,
+   "chapter": 5,
+   "index": 86,
+   "printed": "zo",
+   "key": "zo",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 153,
+   "chapter": 5,
+   "index": 87,
+   "printed": "verdrietig",
+   "key": "verdrietig",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 154,
+   "chapter": 5,
+   "index": 91,
+   "printed": "broer",
+   "key": "broer",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 155,
+   "chapter": 5,
+   "index": 92,
+   "printed": "zagen",
+   "key": "zagen",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 156,
+   "chapter": 5,
+   "index": 93,
+   "printed": "wegsmelten",
+   "key": "wegsmelten",
+   "sentence": "De wassen kinderen waren zo verdrietig toen ze hun broer zagen wegsmelten."
+  },
+  {
+   "n": 157,
+   "chapter": 5,
+   "index": 96,
+   "printed": "hadden",
+   "key": "hadden",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 158,
+   "chapter": 5,
+   "index": 98,
+   "printed": "plan",
+   "key": "plan",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 159,
+   "chapter": 5,
+   "index": 100,
+   "printed": "boetseerden",
+   "key": "boetseerden",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 160,
+   "chapter": 5,
+   "index": 102,
+   "printed": "gesmolten",
+   "key": "gesmolten",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 161,
+   "chapter": 5,
+   "index": 106,
+   "printed": "vorm",
+   "key": "vorm",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 162,
+   "chapter": 5,
+   "index": 109,
+   "printed": "vogel",
+   "key": "vogel",
+   "sentence": "Maar ze hadden een plan. Ze boetseerden de gesmolten was in de vorm van een vogel."
+  },
+  {
+   "n": 163,
+   "chapter": 5,
+   "index": 111,
+   "printed": "namen",
+   "key": "namen",
+   "sentence": "Ze namen hun vogelbroer mee naar een hoge berg."
+  },
+  {
+   "n": 164,
+   "chapter": 5,
+   "index": 113,
+   "printed": "vogelbroer",
+   "key": "vogelbroer",
+   "sentence": "Ze namen hun vogelbroer mee naar een hoge berg."
+  },
+  {
+   "n": 165,
+   "chapter": 5,
+   "index": 114,
+   "printed": "mee",
+   "key": "mee",
+   "sentence": "Ze namen hun vogelbroer mee naar een hoge berg."
+  },
+  {
+   "n": 166,
+   "chapter": 5,
+   "index": 117,
+   "printed": "hoge",
+   "key": "hoge",
+   "sentence": "Ze namen hun vogelbroer mee naar een hoge berg."
+  },
+  {
+   "n": 167,
+   "chapter": 5,
+   "index": 118,
+   "printed": "berg",
+   "key": "berg",
+   "sentence": "Ze namen hun vogelbroer mee naar een hoge berg."
+  },
+  {
+   "n": 168,
+   "chapter": 5,
+   "index": 123,
+   "printed": "opkwam",
+   "key": "opkwam",
+   "sentence": "En toen de zon opkwam vloog hij zingend het morgenlicht in."
+  },
+  {
+   "n": 169,
+   "chapter": 5,
+   "index": 124,
+   "printed": "vloog",
+   "key": "vloog",
+   "sentence": "En toen de zon opkwam vloog hij zingend het morgenlicht in."
+  },
+  {
+   "n": 170,
+   "chapter": 5,
+   "index": 126,
+   "printed": "zingend",
+   "key": "zingend",
+   "sentence": "En toen de zon opkwam vloog hij zingend het morgenlicht in."
+  },
+  {
+   "n": 171,
+   "chapter": 5,
+   "index": 128,
+   "printed": "morgenlicht",
+   "key": "morgenlicht",
+   "sentence": "En toen de zon opkwam vloog hij zingend het morgenlicht in."
+  },
+  {
+   "n": 172,
+   "chapter": 6,
+   "index": 0,
+   "printed": "Ting",
+   "key": "ting",
+   "sentence": "Ting-gi en de koeien"
+  },
+  {
+   "n": 173,
+   "chapter": 6,
+   "index": 1,
+   "printed": "gi",
+   "key": "gi",
+   "sentence": "Ting-gi en de koeien"
+  },
+  {
+   "n": 174,
+   "chapter": 6,
+   "index": 4,
+   "printed": "koeien",
+   "key": "koeien",
+   "sentence": "Ting-gi en de koeien"
+  },
+  {
+   "n": 175,
+   "chapter": 6,
+   "index": 8,
+   "printed": "leefde",
+   "key": "leefde",
+   "sentence": "Ting-gi leefde met zijn grootmoeder."
+  },
+  {
+   "n": 176,
+   "chapter": 6,
+   "index": 11,
+   "printed": "grootmoeder",
+   "key": "grootmoeder",
+   "sentence": "Ting-gi leefde met zijn grootmoeder."
+  },
+  {
+   "n": 177,
+   "chapter": 6,
+   "index": 12,
+   "printed": "Vroeger",
+   "key": "vroeger",
+   "sentence": "Vroeger zorgde hij samen met haar voor de koeien."
+  },
+  {
+   "n": 178,
+   "chapter": 6,
+   "index": 13,
+   "printed": "zorgde",
+   "key": "zorgde",
+   "sentence": "Vroeger zorgde hij samen met haar voor de koeien."
+  },
+  {
+   "n": 179,
+   "chapter": 6,
+   "index": 15,
+   "printed": "samen",
+   "key": "samen",
+   "sentence": "Vroeger zorgde hij samen met haar voor de koeien."
+  },
+  {
+   "n": 180,
+   "chapter": 6,
+   "index": 17,
+   "printed": "haar",
+   "key": "haar",
+   "sentence": "Vroeger zorgde hij samen met haar voor de koeien."
+  },
+  {
+   "n": 181,
+   "chapter": 6,
+   "index": 24,
+   "printed": "kwamen",
+   "key": "kwamen",
+   "sentence": "Op een dag kwamen de soldaten."
+  },
+  {
+   "n": 182,
+   "chapter": 6,
+   "index": 26,
+   "printed": "soldaten",
+   "key": "soldaten",
+   "sentence": "Op een dag kwamen de soldaten."
+  },
+  {
+   "n": 183,
+   "chapter": 6,
+   "index": 28,
+   "printed": "haalden",
+   "key": "haalden",
+   "sentence": "Ze haalden de koeien weg."
+  },
+  {
+   "n": 184,
+   "chapter": 6,
+   "index": 31,
+   "printed": "weg",
+   "key": "weg",
+   "sentence": "Ze haalden de koeien weg."
+  },
+  {
+   "n": 185,
+   "chapter": 6,
+   "index": 37,
+   "printed": "renden",
+   "key": "renden",
+   "sentence": "Ting-gi en zijn grootmoeder renden weg en verstopten zich."
+  },
+  {
+   "n": 186,
+   "chapter": 6,
+   "index": 40,
+   "printed": "verstopten",
+   "key": "verstopten",
+   "sentence": "Ting-gi en zijn grootmoeder renden weg en verstopten zich."
+  },
+  {
+   "n": 187,
+   "chapter": 6,
+   "index": 47,
+   "printed": "bush",
+   "key": "bush",
+   "sentence": "Ze verstopten zich in de bush tot het avond was."
+  },
+  {
+   "n": 188,
+   "chapter": 6,
+   "index": 48,
+   "printed": "tot",
+   "key": "tot",
+   "sentence": "Ze verstopten zich in de bush tot het avond was."
+  },
+  {
+   "n": 189,
+   "chapter": 6,
+   "index": 50,
+   "printed": "avond",
+   "key": "avond",
+   "sentence": "Ze verstopten zich in de bush tot het avond was."
+  },
+  {
+   "n": 190,
+   "chapter": 6,
+   "index": 56,
+   "printed": "terug",
+   "key": "terug",
+   "sentence": "Toen kwamen de soldaten terug."
+  },
+  {
+   "n": 191,
+   "chapter": 6,
+   "index": 58,
+   "printed": "verstopte",
+   "key": "verstopte",
+   "sentence": "Grootmoeder verstopte Ting-gi onder de bladeren."
+  },
+  {
+   "n": 192,
+   "chapter": 6,
+   "index": 61,
+   "printed": "onder",
+   "key": "onder",
+   "sentence": "Grootmoeder verstopte Ting-gi onder de bladeren."
+  },
+  {
+   "n": 193,
+   "chapter": 6,
+   "index": 63,
+   "printed": "bladeren",
+   "key": "bladeren",
+   "sentence": "Grootmoeder verstopte Ting-gi onder de bladeren."
+  },
+  {
+   "n": 194,
+   "chapter": 6,
+   "index": 68,
+   "printed": "stond",
+   "key": "stond",
+   "sentence": "Een van de soldaten stond met zijn voet bovenop hem, maar hij hield zich stil."
+  },
+  {
+   "n": 195,
+   "chapter": 6,
+   "index": 71,
+   "printed": "voet",
+   "key": "voet",
+   "sentence": "Een van de soldaten stond met zijn voet bovenop hem, maar hij hield zich stil."
+  },
+  {
+   "n": 196,
+   "chapter": 6,
+   "index": 72,
+   "printed": "bovenop",
+   "key": "bovenop",
+   "sentence": "Een van de soldaten stond met zijn voet bovenop hem, maar hij hield zich stil."
+  },
+  {
+   "n": 197,
+   "chapter": 6,
+   "index": 76,
+   "printed": "hield",
+   "key": "hield",
+   "sentence": "Een van de soldaten stond met zijn voet bovenop hem, maar hij hield zich stil."
+  },
+  {
+   "n": 198,
+   "chapter": 6,
+   "index": 78,
+   "printed": "stil",
+   "key": "stil",
+   "sentence": "Een van de soldaten stond met zijn voet bovenop hem, maar hij hield zich stil."
+  },
+  {
+   "n": 199,
+   "chapter": 6,
+   "index": 81,
+   "printed": "veilig",
+   "key": "veilig",
+   "sentence": "Toen het veilig was, kwamen Ting-gi en zijn grootmoeder tevoorschijn."
+  },
+  {
+   "n": 200,
+   "chapter": 6,
+   "index": 89,
+   "printed": "tevoorschijn",
+   "key": "tevoorschijn",
+   "sentence": "Toen het veilig was, kwamen Ting-gi en zijn grootmoeder tevoorschijn."
+  },
+  {
+   "n": 201,
+   "chapter": 6,
+   "index": 91,
+   "printed": "slopen",
+   "key": "slopen",
+   "sentence": "Ze slopen heel zachtjes naar huis."
+  },
+  {
+   "n": 202,
+   "chapter": 6,
+   "index": 92,
+   "printed": "heel",
+   "key": "heel",
+   "sentence": "Ze slopen heel zachtjes naar huis."
+  },
+  {
+   "n": 203,
+   "chapter": 6,
+   "index": 95,
+   "printed": "huis",
+   "key": "huis",
+   "sentence": "Ze slopen heel zachtjes naar huis."
+  },
+  {
+   "n": 204,
+   "chapter": 7,
+   "index": 0,
+   "printed": "Straf",
+   "key": "straf",
+   "sentence": "Straf"
+  },
+  {
+   "n": 205,
+   "chapter": 7,
+   "index": 5,
+   "printed": "kreeg",
+   "key": "kreeg",
+   "sentence": "Op een dag kreeg mama veel fruit."
+  },
+  {
+   "n": 206,
+   "chapter": 7,
+   "index": 6,
+   "printed": "mama",
+   "key": "mama",
+   "sentence": "Op een dag kreeg mama veel fruit."
+  },
+  {
+   "n": 207,
+   "chapter": 7,
+   "index": 7,
+   "printed": "veel",
+   "key": "veel",
+   "sentence": "Op een dag kreeg mama veel fruit."
+  },
+  {
+   "n": 208,
+   "chapter": 7,
+   "index": 8,
+   "printed": "fruit",
+   "key": "fruit",
+   "sentence": "Op een dag kreeg mama veel fruit."
+  },
+  {
+   "n": 209,
+   "chapter": 7,
+   "index": 9,
+   "printed": "Wij",
+   "key": "wij",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 210,
+   "chapter": 7,
+   "index": 10,
+   "printed": "vragen",
+   "key": "vragen",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 211,
+   "chapter": 7,
+   "index": 11,
+   "printed": "Wanneer",
+   "key": "wanneer",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 212,
+   "chapter": 7,
+   "index": 12,
+   "printed": "mogen",
+   "key": "mogen",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 213,
+   "chapter": 7,
+   "index": 16,
+   "printed": "krijgen",
+   "key": "krijgen",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 214,
+   "chapter": 7,
+   "index": 17,
+   "printed": "We",
+   "key": "we",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 215,
+   "chapter": 7,
+   "index": 21,
+   "printed": "vanavond",
+   "key": "vanavond",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 216,
+   "chapter": 7,
+   "index": 22,
+   "printed": "eten",
+   "key": "eten",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 217,
+   "chapter": 7,
+   "index": 23,
+   "printed": "antwoorde",
+   "key": "antwoorde",
+   "sentence": "Wij vragen “Wanneer mogen wij wat fruit krijgen?” “We gaan het fruit vanavond eten”, antwoorde mama."
+  },
+  {
+   "n": 218,
+   "chapter": 7,
+   "index": 27,
+   "printed": "Rahim",
+   "key": "rahim",
+   "sentence": "Mijn broer Rahim is gulzig. Hij proeft al het fruit. Hij eet er veel van."
+  },
+  {
+   "n": 219,
+   "chapter": 7,
+   "index": 29,
+   "printed": "gulzig",
+   "key": "gulzig",
+   "sentence": "Mijn broer Rahim is gulzig. Hij proeft al het fruit. Hij eet er veel van."
+  },
+  {
+   "n": 220,
+   "chapter": 7,
+   "index": 31,
+   "printed": "proeft",
+   "key": "proeft",
+   "sentence": "Mijn broer Rahim is gulzig. Hij proeft al het fruit. Hij eet er veel van."
+  },
+  {
+   "n": 221,
+   "chapter": 7,
+   "index": 32,
+   "printed": "al",
+   "key": "al",
+   "sentence": "Mijn broer Rahim is gulzig. Hij proeft al het fruit. Hij eet er veel van."
+  },
+  {
+   "n": 222,
+   "chapter": 7,
+   "index": 36,
+   "printed": "eet",
+   "key": "eet",
+   "sentence": "Mijn broer Rahim is gulzig. Hij proeft al het fruit. Hij eet er veel van."
+  },
+  {
+   "n": 223,
+   "chapter": 7,
+   "index": 44,
+   "printed": "gedaan",
+   "key": "gedaan",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 224,
+   "chapter": 7,
+   "index": 45,
+   "printed": "schreeuwt",
+   "key": "schreeuwt",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 225,
+   "chapter": 7,
+   "index": 47,
+   "printed": "broertje",
+   "key": "broertje",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 226,
+   "chapter": 7,
+   "index": 50,
+   "printed": "stout",
+   "key": "stout",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 227,
+   "chapter": 7,
+   "index": 52,
+   "printed": "egoïstisch",
+   "key": "egoïstisch",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 228,
+   "chapter": 7,
+   "index": 53,
+   "printed": "zeg",
+   "key": "zeg",
+   "sentence": "“Kijk wat Rahim heeft gedaan!” schreeuwt mijn broertje. “Rahim is stout en egoïstisch”, zeg ik."
+  },
+  {
+   "n": 229,
+   "chapter": 7,
+   "index": 57,
+   "printed": "boos",
+   "key": "boos",
+   "sentence": "Moeder is boos op Rahim."
+  },
+  {
+   "n": 230,
+   "chapter": 7,
+   "index": 70,
+   "printed": "spijt",
+   "key": "spijt",
+   "sentence": "Wij zijn ook boos op Rahim. Maar Rahim heeft geen spijt."
+  }
+ ],
+ "phrases": [],
+ "missing": [
+  "https://en.wiktionary.org/api/rest_v1/page/definition/once",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=once&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/upon",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/p%C3%A4ssi",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/ja",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=p%C3%A4ssi&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%E3%81%B2%E3%82%8D%E3%81%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88%EB%8F%84",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88%EB%8F%84&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B8%88",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B8%88&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AC%B4%EA%BE%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AC%B4%EA%BE%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%95%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%95%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C%EC%9D%B4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C%EC%9D%B4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80%EC%97%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%82%AC%EB%9E%8C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%82%AC%EB%9E%8C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0%EB%AA%BB",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%ED%81%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0%EB%AA%BB&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%ED%81%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%82%98%EB%AC%B4%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%82%98%EB%AC%B4%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%97%B0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%97%B0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%AA%BB%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%AA%BB%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4%EA%B0%80",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4%EA%B0%80&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%88%EC%A9%8D",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%88%EC%A9%8D&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%B2%A0%EB%8B%A4",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%B2%A0%EB%8B%A4&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%93%A0",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%93%A0&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%8F%84%EB%81%BC%EB%A5%BC",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%8F%84%EB%81%BC%EB%A5%BC&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93%EC%B3%90",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93%EC%B3%90&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%84%9C",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EB%86%93&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EB%86%93",
+  "https://en.wiktionary.org/w/api.php?action=parse&page=%EC%B3%90%EC%84%9C&prop=sections&redirects=1&format=json&origin=*",
+  "https://en.wiktionary.org/api/rest_v1/page/definition/%EC%B3%90%EC%84%9C"
+ ],
+ "untranslated": [],
+ "errors": []
+}

@@ -1,0 +1,3183 @@
+ac	Symbol	actinium (symbol)
+action	Noun	action, excitement
+actionfilm	Noun	action film, action movie
+adapter	Noun	adapter
+adaptiv	Adjective	adaptive
+adelig	Adjective	noble, aristocratic
+adhd	Noun	ADHD
+adjunkt	Noun	secondary school teacher (with a bachelor's degree)
+adjutant	Noun	adjutant, aide-de-camp
+adkomst	Noun	access, approach	title, legal claim
+admiralitet	Noun	admiralty
+adonis	Noun	Adonis, handsome young man	pheasant's eye (plant genus Adonis)
+adskillig	Adjective	considerable, quite a lot of	several, quite a few
+advokatfullmektig	Noun	associate lawyer, trainee lawyer
+afp	Abbreviation	contractual early retirement pension (avtalefestet pensjon)
+ag	Symbol	silver (symbol)
+agere	Verb	to act (as), to play the part of	to act, to take action
+aggregat	Noun	aggregate	generator, generating set	unit (of machines working together)
+aggregere	Verb	to aggregate, to combine
+aggressivitet	Noun	aggressiveness, aggression
+agitasjon	Noun	agitation, campaigning
+air	Noun	air, manner, bearing	air (slow melodious piece)
+akkreditere	Verb	to accredit (an envoy or reporter)	to accredit, to certify officially
+akkreditering	Noun	accreditation, authorization	accreditation
+akkumulere	Verb	to accumulate
+akryl	Noun	acrylic	acrylic paint
+aksjonist	Noun	activist, protester
+aktor	Noun	prosecutor
+aktorat	Noun	prosecution
+aktsomhet	Noun	care, caution, diligence
+akustikk	Noun	acoustics
+albin	Adjective	albino
+alen	Noun	ell (old measure of length)
+alias	Adverb	alias, also known as
+alias	Noun	alias, pseudonym
+alibi	Noun	alibi	pretext, cover
+allemannseie	Noun	common property
+allfarvei	Noun	highway, beaten track
+allround	Adjective	all-round, versatile
+alltids	Adverb	surely, always (can)
+aloe	Noun	aloe
+alpin	Adjective	alpine	alpine (skiing)
+alpinanlegg	Noun	ski resort, ski slope
+alpint	Noun	alpine skiing	alpine events
+altruisme	Noun	altruism
+alzheimer	Noun	Alzheimer's disease
+ambivalent	Adjective	ambivalent
+americana	Noun	Americana
+amfi	Noun	amphitheatre	tiered seating
+amor	Noun	love, Cupid
+amputasjon	Noun	amputation
+amt	Noun	county (historical)
+anal	Adjective	anal
+analfabet	Noun	illiterate	ignoramus (in a subject)
+analsex	Noun	anal sex
+anarkisme	Noun	anarchism
+anarkistisk	Adjective	anarchist, anarchistic
+anbringe	Verb	to place, to put	to invest
+anførselstegn	Noun	quotation mark
+angå	Verb	to concern, to regard
+anholde	Verb	to arrest, to apprehend
+animal	Adjective	animal
+ank	Noun	moan, complaint	worry, anxiety
+anke	Noun	appeal	complaint, objection
+anke	Verb	to appeal	to complain
+ankesak	Noun	appeal case
+anliggende	Noun	matter, affair, concern
+annonsør	Noun	advertiser
+anomali	Noun	anomaly
+anordning	Noun	device, mechanism	regulation, ordinance
+anoreksi	Noun	anorexia
+anrop	Noun	call	hail, signal
+ans	Noun	attention, heed
+ans	Abbreviation	general partnership (ansvarlig selskap)
+anseelse	Noun	reputation, esteem, standing
+anselig	Adjective	considerable, sizeable	impressive
+ansettelse	Noun	employment, appointment, hiring
+ansiennitet	Noun	seniority
+anspent	Adjective	tense, strained
+anstalt	Noun	institution	fuss, preparations
+ansvarlighet	Noun	sense of responsibility, accountability
+ansvarsfraskrivelse	Noun	disclaimer, evasion of responsibility
+ansvarshavende	Adjective	responsible, in charge
+anti	Adjective	against, opposed
+anti	Preposition	anti, against
+antidepressiv	Adjective	antidepressant
+antidepressiv	Noun	antidepressant
+antioksidant	Noun	antioxidant
+antisemitt	Noun	antisemite
+antisemittisk	Adjective	antisemitic
+antisemittisme	Noun	antisemitism
+antisosial	Adjective	antisocial, unsociable	antisocial (against society's norms)
+antivirus	Noun	antivirus software	antiviral drug
+antologi	Noun	anthology
+antydning	Noun	hint, suggestion, insinuation	trace, touch
+anus	Noun	anus
+anvendelig	Adjective	usable, useful, applicable
+anvisning	Noun	instruction, direction	payment order
+aorta	Noun	aorta
+apati	Noun	apathy
+apatisk	Adjective	apathetic
+apokalyptisk	Adjective	apocalyptic
+apollo	Noun	Apollo (butterfly)
+app	Noun	app
+appellere	Verb	to appeal (to)	to appeal (against a ruling)
+applaudere	Verb	to applaud	to applaud, to welcome (support)
+applikasjon	Noun	application, app	appliqué	application, use
+apport	Noun	retrieving, fetching	fetch! (command to a dog)
+apropos	Adverb	apropos, speaking of	opportunely
+apropos	Noun	apropos, relevant remark
+arbeidsavklaringspenger	Noun	work assessment allowance
+arbeidsgiveravgift	Noun	employer's national insurance contribution, payroll tax
+arbeidsmoral	Noun	work ethic
+argon	Noun	argon
+armageddon	Noun	Armageddon, the end of the world
+arrangør	Noun	organizer
+arrogant	Adjective	arrogant
+arsenal	Noun	arsenal
+arsenikk	Noun	arsenic
+artium	Noun	upper secondary school leaving exam (examen artium)
+arveavgift	Noun	inheritance tax
+arvtaker	Noun	heir	successor
+asparges	Noun	asparagus
+aspirin	Noun	aspirin	aspirin tablet
+assist	Noun	assist
+atlet	Noun	athlete	strongman, muscular person
+atletisk	Adjective	athletic
+atskillelse	Noun	separation
+attributt	Noun	attribute	symbol, emblem
+atv	Noun	ATV, quad bike
+audition	Noun	audition
+autist	Noun	autistic person
+auto	Noun	auto, motor (in names)
+automasjon	Noun	automation
+automatikk	Noun	automatic mechanism	automatic process
+automatisering	Noun	automation
+autovern	Noun	crash barrier, guardrail
+avansement	Noun	promotion	advancement (in a tournament)
+avbrytelse	Noun	interruption, break
+avduking	Noun	unveiling
+avec	Noun	after-dinner liqueur or brandy
+avfyring	Noun	firing, discharge
+avgift	Noun	fee, duty, charge
+avisutklipp	Noun	newspaper clipping
+avkjøring	Noun	exit, turn-off	driving off the road
+avkjørsel	Noun	exit, turn-off
+avklaring	Noun	clarification
+avlastning	Noun	relief, respite
+avlat	Noun	indulgence	penance
+avleiring	Noun	deposit, sediment	deposition
+avlesning	Noun	reading (of a meter)
+avliving	Noun	putting down, euthanasia, culling
+avokado	Noun	avocado
+avrusning	Noun	detoxification, sobering up
+avsides	Adjective	remote, out-of-the-way	aside, apart
+avsidesliggende	Adjective	remote, isolated
+avsindig	Adjective	frantic, insane	insanely, madly
+avskjedige	Verb	to dismiss, to fire
+avskrekking	Noun	deterrence, deterrent
+avsløring	Noun	exposure, disclosure	revelation
+avspasering	Noun	time off in lieu
+avspilling	Noun	playback
+avstikker	Noun	detour, side trip
+avstraffelse	Noun	punishment
+avtagende	Adjective	decreasing, waning
+avtroppende	Adjective	outgoing, retiring
+avveining	Noun	weighing up, consideration
+avvenning	Noun	weaning, breaking a habit	rehabilitation, detox
+avvikling	Noun	winding up, closing down	phase-out
+avvisning	Noun	rejection, dismissal
+axel	Noun	axel (figure skating jump)
+babel	Noun	babel, confusion	Babylon, den of iniquity
+back	Noun	full-back, back
+backstage	Adverb	backstage
+backup	Noun	backup (copy of files)	backup, support	backup, reserve
+bagatell	Noun	trifle, triviality
+bagatellisere	Verb	to play down, to trivialize
+bagler	Noun	Bagler (member of a medieval Norwegian faction)
+bakenforliggende	Adjective	underlying	hidden, underlying
+bakholdsangrep	Noun	ambush
+baksnakking	Noun	backbiting, talking behind someone's back
+bakvendtland	Noun	topsy-turvy land, upside-down world
+balle	Noun	bale
+balle	Verb	to bundle, to wrap up	to fumble, to fiddle
+balle	Noun	scrotum, ball
+balsam	Noun	balm, balsam	conditioner
+baluba	Noun	racket, commotion, uproar
+banal	Adjective	banal, trite
+bande	Noun	gang
+bande	Verb	to tie, to bind
+bandy	Noun	bandy
+bang	Interjection	bang
+bange	Adjective	afraid, anxious
+banning	Noun	swearing, cursing
+barrel	Noun	barrel (unit of volume)
+bas	Noun	foreman, boss	the best, champion
+basal	Adjective	basic, fundamental
+basketak	Noun	struggle, scuffle	hard work, toil
+bassist	Noun	bassist, bass player
+basta	Interjection	enough, that's that
+bastant	Adjective	massive, bulky	categorical, adamant
+bastard	Noun	hybrid, cross	hybrid, mixture
+batch	Noun	batch
+bate	Noun	benefit, use
+bayer	Noun	dark lager (beer)
+bdsm	Abbreviation	BDSM
+bearbeiding	Noun	processing, working	adaptation
+beat	Noun	beat	beat music
+bebreide	Verb	to reproach, to blame
+bebygge	Verb	to build on, to develop
+bedrag	Noun	fraud, deceit	illusion
+bedrager	Noun	fraudster, swindler, impostor
+befaring	Noun	inspection, site visit
+befatning	Noun	dealings, contact, involvement
+befestning	Noun	fortification	fortress, fortifications
+begeistret	Adjective	delighted, excited	enthusiastic
+begjære	Verb	to desire, to covet	to petition for, to request (legal)
+begravelsesbyrå	Noun	funeral home, undertaker's
+begrensing	Noun	limitation, restriction
+begunstige	Verb	to favour, to benefit
+behag	Noun	pleasure, comfort	discretion, pleasure (as one pleases)
+behage	Verb	to please
+beholdning	Noun	stock, supply, holdings
+behørig	Adjective	due, proper
+bekjempelse	Noun	fight (against), combating
+bekjenne	Verb	to confess, to admit	to profess (one's faith)	to follow suit (in cards)
+bekjennelse	Noun	confession	creed, confession of faith
+bekjent	Adjective	known, familiar	acquaintance
+bekjentskap	Noun	acquaintance (knowing someone or something)	acquaintance (person)
+bekoste	Verb	to pay for, to fund
+bekvem	Adjective	comfortable, convenient
+beleilig	Adjective	convenient, opportune, timely
+bemanning	Noun	staffing, crew
+bemerkning	Noun	remark, comment	objection
+bene	Verb	to run, to leg it	to kick wildly
+benevnelse	Noun	name, designation, term
+benjamin	Noun	youngest child, favourite
+benke	Verb	to seat oneself, to sit down
+benke	Verb	to straighten	to improve, to set right
+benådning	Noun	pardon, amnesty
+beredt	Adjective	prepared, ready
+beret	Noun	beret
+berettige	Verb	to entitle, to justify
+berikelse	Noun	enrichment
+bero	Verb	to rest, to remain pending	to be due to	to depend on
+berolige	Verb	to calm, to reassure, to soothe
+beruselse	Noun	intoxication
+berømme	Verb	to praise, to commend
+berømmelse	Noun	fame, renown
+besegle	Verb	to seal, to settle
+beslaglegge	Verb	to seize, to confiscate	to occupy, to take up
+bestekompis	Noun	best friend, best mate
+bestikkelse	Noun	bribery	bribe
+bestrebelse	Noun	effort, endeavour
+besynderlig	Adjective	strange, peculiar, odd
+beta	Noun	beta (Greek letter)	beta version
+beta	Verb	to captivate, to impress	to deprive of
+betenkelig	Adjective	worrying, alarming, risky
+betenkelighet	Noun	misgiving, scruple, doubt
+betenkningstid	Noun	time to think it over
+betent	Adjective	inflamed, infected	controversial, heated
+betimelig	Adjective	appropriate, timely
+betinge	Verb	to require, to stipulate, to presuppose
+betinget	Adjective	conditional, dependent	conditional, qualified
+beviselig	Adjective	provable, demonstrable	demonstrably
+bevokte	Verb	to guard, to watch over
+bevoktning	Noun	guard, surveillance
+bi	Adverb	by, beside
+bi	Symbol	bismuth (symbol)
+biceps	Noun	biceps
+bidig	Adjective	whole, entire (hele bidige dagen)
+bifall	Noun	approval, assent	applause
+bihulebetennelse	Noun	sinusitis
+bikke	Verb	to tip, to tilt	to tip over	to pass, to tip over (a limit)
+bilag	Noun	voucher, receipt	supplement, insert
+bilavgift	Noun	car tax, vehicle tax
+bilkjøring	Noun	driving
+billedbok	Noun	picture book
+billedkunstner	Noun	visual artist
+billion	Noun	trillion (a million millions)	billion (US)
+binge	Noun	bin, pen, enclosure	pen, stall (for animals)	bed (slang)
+bioenergi	Noun	bioenergy
+biogass	Noun	biogas
+biokjemisk	Adjective	biochemical
+biopsi	Noun	biopsy
+bioteknologi	Noun	biotechnology
+biovitenskap	Noun	life sciences, bioscience
+biovitenskapelig	Adjective	bioscientific, life science
+bipolar	Adjective	bipolar (having bipolar disorder)	bipolar (in both polar regions)	bipolar, with two opposites
+birdie	Noun	birdie (in golf)
+birolle	Noun	supporting role, minor role
+bis	Adverb	twice, repeat
+biseksuell	Adjective	bisexual
+bisettelse	Noun	funeral service (before cremation)
+bison	Noun	bison
+bistro	Noun	bistro
+bitte	Adverb	tiny, teeny (bitte liten)
+bjeffe	Verb	to bark, to yap	to snap, to bark
+bk	Symbol	berkelium (symbol)
+bla	Verb	to leaf, to turn the pages
+blackout	Noun	blackout, memory lapse	blackout, fainting	power failure
+blaff	Noun	flicker, flare-up	gust, puff of wind	flash in the pan
+blass	Adjective	pale, wan
+blazer	Noun	blazer
+blende	Verb	to dazzle, to blind	to impress, to dazzle	to screen, to dim (a light)
+blende	Noun	blende (mineral)
+blendende	Adjective	dazzling, brilliant	stunning, impressive
+bling	Noun	bling, glitz
+blond	Adjective	blond, fair	fair-haired
+blues	Noun	blues
+bluetooth	Noun	Bluetooth
+bluss	Noun	flame, blaze	flare
+blusse	Verb	to blaze, to flare	to blush	to signal with flares
+bmi	Noun	BMI, body mass index
+bob	Noun	bob (haircut)
+bob	Noun	bobsleigh, bobsled
+bodega	Noun	wine bar, tavern
+bohem	Noun	bohemian circles, bohemia	bohemian
+bokføring	Noun	bookkeeping, accounting
+boligbyggelag	Noun	housing cooperative
+bolsjevik	Noun	Bolshevik
+bonanza	Noun	boom, bonanza
+boogie	Noun	boogie-woogie
+boom	Noun	boom
+booster	Noun	booster (dose)	booster (machine)
+boots	Noun	boots, ankle boots
+bordeaux	Noun	Bordeaux (wine)
+borettslag	Noun	housing cooperative
+borge	Verb	to guarantee, to vouch for	to buy or sell on credit
+boring	Noun	drilling, boring	bore (of a cylinder)
+borre	Noun	burdock	bur
+borre	Noun	cockchafer
+bortvisning	Noun	expulsion, sending away
+bowl	Noun	bowl (skate park)	bowl (skateboarding event)
+bowle	Verb	to bowl (play bowling)
+bowle	Noun	punch (drink)
+bowler	Noun	bowler hat
+bowler	Noun	bowler (bowling player)
+bowling	Noun	bowling, tenpin bowling
+boyband	Noun	boy band
+br	Symbol	bromine (symbol)
+bragd	Noun	feat, exploit, achievement
+brak	Noun	crash, bang, roar	huge, crushing (in compounds)
+brandy	Noun	brandy
+brass	Noun	brass section	brass music
+bravo	Interjection	bravo
+bravo	Noun	cheer, shout of bravo
+brekning	Noun	vomiting, retching
+brenning	Noun	burning
+brenning	Noun	breaker, surf
+brie	Noun	brie
+briljant	Adjective	brilliant, excellent
+briljant	Noun	brilliant (cut diamond)
+briljere	Verb	to shine, to excel, to show off
+brink	Noun	steep slope, brow of a hill
+bruksanvisning	Noun	instructions for use, user manual
+brunst	Noun	heat, rut	oestrus
+bråke	Verb	to make a noise, to make a fuss
+bråke	Verb	to break (flax)
+brøyte	Verb	to plough, to clear (snow)
+buddha	Noun	Buddha	Buddha figure
+buffer	Noun	buffer	cushion, buffer	reserve
+bulk	Noun	dent, bump
+bulk	Noun	bulk
+bulke	Verb	to dent	to collide
+bungalow	Noun	bungalow
+burrito	Noun	burrito
+bush	Noun	bush, scrubland	the back of beyond
+business	Noun	business	matter, affair
+butler	Noun	butler
+byantikvar	Noun	city heritage officer
+bypass	Noun	bypass	bypass surgery
+byte	Noun	byte
+bytting	Noun	swapping, exchange
+bytting	Noun	changeling
+bånn	Noun	bottom
+bår	Noun	stretcher, barrow
+bås	Noun	stall (in a barn)	booth (in a restaurant)
+båse	Verb	to stall (cattle)	to pigeonhole, to put in a box
+bølget	Adjective	wavy	undulating, rolling
+bøte	Verb	to mend, to patch	to make amends	to pay a fine, to pay compensation
+bøyes	Verb	to bend, to be bent	to be inflected
+ca	Symbol	calcium (symbol)
+cal	Symbol	calorie (symbol)
+calypso	Noun	calypso
+camp	Noun	camp
+camp	Noun	camp (style)
+camp	Adjective	camp
+campe	Verb	to camp, to go camping
+camper	Noun	camper
+campus	Noun	campus
+cancer	Noun	cancer
+cannabis	Noun	cannabis
+canyon	Noun	canyon
+caravan	Noun	caravan, camper
+cargo	Noun	cargo
+casanova	Noun	Casanova, womanizer
+cash	Noun	cash
+cash	Adjective	cash, in cash
+caste	Verb	to cast (for a role)
+casting	Noun	casting (of actors)	cast
+casting	Noun	casting (sport fishing)
+catering	Noun	catering	caterer
+cava	Noun	cava
+ce	Symbol	cerium (symbol)
+celest	Adjective	celestial
+cellulose	Noun	cellulose	wood pulp
+celsius	Noun	Celsius
+cent	Noun	cent
+cerebral	Adjective	cerebral
+cg	Symbol	centigram (symbol)
+chablis	Noun	Chablis
+champion	Noun	champion
+chardonnay	Noun	Chardonnay (grape)	Chardonnay (wine)
+charleston	Noun	Charleston (dance)
+charter	Noun	charter
+cheddar	Noun	cheddar
+cheerleader	Noun	cheerleader
+cheerleading	Noun	cheerleading
+cherokee	Noun	Cherokee
+chianti	Noun	Chianti
+chic	Adjective	chic, stylish
+chief	Noun	chief engineer (on a ship)
+chihuahua	Noun	chihuahua
+chip	Noun	chip, microchip
+chuck	Noun	chuck (of a drill or lathe)
+ci	Abbreviation	cochlear implant (kokleaimplantat)
+ci	Symbol	curie (symbol)
+cis	Adjective	cis, cisgender
+citadell	Noun	citadel
+city	Noun	city centre, downtown
+cl	Symbol	centilitre (symbol)
+cl	Symbol	chlorine (symbol)
+cm	Symbol	centimetre (symbol)
+cm	Symbol	curium (symbol)
+co	Symbol	cobalt (symbol)
+co2	Noun	carbon dioxide, CO2
+co2	Symbol	carbon dioxide (chemical formula)
+coach	Noun	coach, trainer	coach, life coach
+coaching	Noun	coaching
+cola	Noun	cola	a cola (bottle or glass)
+collage	Noun	collage
+college	Noun	college
+collie	Noun	collie
+collier	Noun	necklace
+computer	Noun	computer
+cookie	Noun	cookie	cookie (on a website)
+copyright	Noun	copyright
+corner	Noun	corner kick, corner
+cos	Symbol	cosine (symbol)
+country	Noun	country music
+cover	Noun	cover (song), cover version
+cover	Noun	cover, case, sleeve
+covre	Verb	to cover (a song)
+cox	Noun	cox, coxswain
+coyote	Noun	coyote
+cr	Symbol	chromium (symbol)
+crack	Noun	crack (cocaine)
+crazy	Adjective	crazy, wild
+crew	Noun	crew	crew, team
+cricket	Noun	cricket (sport)
+cross	Noun	cross-country race, motocross
+cru	Noun	cru (wine-growing area or quality grade)
+cruiser	Noun	cruise ship	cabin cruiser
+cs	Symbol	caesium (symbol)
+ct	Noun	CT, computed tomography
+cu	Symbol	copper (symbol)
+curie	Noun	curie
+curle	Verb	to curl, to bend (a ball)	to play curling
+curling	Noun	curling
+cyan	Noun	cyan	cyanogen
+cyberspace	Noun	cyberspace
+dab	Abbreviation	DAB, digital radio
+dage	Verb	to dawn
+dagsrevy	Noun	evening news (NRK television)
+dalte	Verb	to toddle, to trot along
+dansing	Noun	dancing
+dask	Noun	slap, smack
+db	Symbol	decibel (symbol)
+db	Symbol	dubnium (symbol)
+deadline	Noun	deadline
+dedikasjon	Noun	dedication
+defensiv	Adjective	defensive
+defensiv	Noun	defensive
+definitiv	Adjective	definitive, final	definitely
+deflasjon	Noun	deflation
+degradere	Verb	to degrade, to downgrade	to demote
+dehydrering	Noun	dehydration	dehydration (lack of body fluid)
+dekadent	Adjective	decadent
+dekan	Noun	dean
+dekanus	Noun	dean
+deksel	Noun	cover, lid, cap
+deltagende	Adjective	participating	sympathetic, compassionate
+demping	Noun	damping, dampening, reduction
+deng	Noun	beating, thrashing
+depot	Noun	depot, store	safe deposit	pit (in motor racing)
+deppa	Adjective	down, depressed
+deppe	Verb	to be down, to mope	to depress
+depressiv	Adjective	depressing	depressive
+deprimerende	Adjective	depressing, discouraging
+deprimert	Adjective	depressed, dejected
+derby	Noun	derby (local match)	Derby (horse race)
+desentralisering	Noun	decentralization
+desibel	Noun	decibel
+desiliter	Noun	decilitre
+desk	Noun	news desk
+desperasjon	Noun	desperation
+destroyer	Noun	destroyer
+destruktiv	Adjective	destructive
+devon	Noun	Devonian
+dg	Symbol	decigram (symbol)
+diagnostikk	Noun	diagnostics
+diagonal	Noun	diagonal
+diagonal	Adjective	diagonal	diagonally
+dias	Noun	slide, transparency
+didaktikk	Noun	didactics, teaching methods
+diett	Noun	diet
+diett	Noun	subsistence allowance, per diem
+differensiering	Noun	differentiation
+digge	Verb	to dig, to love, to be into
+diktatorisk	Adjective	dictatorial
+dikte	Verb	to write poetry, to compose	to make up, to invent
+dilemma	Noun	dilemma
+diligence	Noun	stagecoach
+dipp	Noun	dip
+direktesending	Noun	live broadcast
+direktorat	Noun	directorate
+disiplinere	Verb	to discipline
+diske	Verb	to serve up (food and drink)
+diske	Verb	to disqualify
+disko	Noun	disco
+diskresjon	Noun	discretion
+display	Noun	display, screen	display (of goods)
+dissens	Noun	dissent, dissenting opinion
+dissident	Noun	dissident
+dissonans	Noun	dissonance	discord, disagreement
+distraksjon	Noun	absent-mindedness, distraction
+distributør	Noun	distributor
+dit	Adverb	there (to that place)	where (to which)
+dj	Noun	DJ, disc jockey
+dl	Symbol	decilitre (symbol)
+dm	Symbol	decimetre (symbol)
+doctor	Noun	doctor (in academic titles)
+dolce	Adverb	dolce, softly
+domfellelse	Noun	conviction
+dominant	Adjective	dominant
+dominant	Noun	dominant
+don	Noun	Don (title)
+don	Noun	contraption, gadget
+donkey	Noun	donkey engine
+donor	Noun	donor
+dont	Noun	task, work, business
+dop	Noun	dope, drugs
+dopamin	Noun	dopamine
+dope	Verb	to dope	to drug, to sedate
+doping	Noun	doping
+dopingmiddel	Noun	performance-enhancing drug
+dor	Noun	drift, punch (tool)
+dore	Verb	to drift, to punch (with a drift)
+dory	Noun	dory (small fishing boat)
+double	Noun	doubles
+dragning	Noun	attraction, pull, longing
+drasse	Verb	to drag, to lug
+dreining	Noun	turn, rotation, shift
+drektig	Adjective	pregnant (of animals)
+dressing	Noun	dressing, salad dressing
+dressur	Noun	dressage	training (of animals)
+dreven	Adjective	experienced, skilled, practised
+drifte	Verb	to run, to operate
+driftig	Adjective	enterprising, go-ahead
+drikking	Noun	drinking
+drink	Noun	drink, cocktail
+dristig	Adjective	daring, bold	audacious, risqué
+dristighet	Noun	daring, boldness, courage
+drivstofforbruk	Noun	fuel consumption
+drops	Noun	boiled sweet, hard candy
+drukning	Noun	drowning
+dry	Adjective	dry (of wine)
+drøfting	Noun	discussion, deliberation	consultation, meeting
+drøss	Noun	load, heap, crowd
+ds	Abbreviation	steamship (dampskip)
+ds	Symbol	darmstadtium (symbol)
+dubbe	Verb	to dub
+dubbe	Verb	to nod off, to doze
+duett	Noun	duet
+dugelig	Adjective	capable, competent	considerable, ample
+dulle	Verb	to fuss over, to pamper	to potter about	to trot along
+dummy	Noun	dummy, mock-up	dummy (in bridge)
+dumping	Noun	dumping (of goods)	social dumping
+dumping	Noun	dumping (of waste)
+dunker	Noun	Dunker (Norwegian hound)
+dur	Noun	major (key)	upbeat mood
+dur	Noun	drone, hum, rumble
+dure	Verb	to drone, to hum, to roar	to charge ahead
+dusk	Noun	tassel, tuft
+dusk	Noun	drizzle
+dustete	Adjective	silly, stupid	dusty
+dusør	Noun	reward, finder's fee
+dy	Noun	mire, mud, bog
+dy	Symbol	dysprosium (symbol)
+dykking	Noun	diving
+dynamo	Noun	dynamo, generator
+dynke	Verb	to sprinkle, to dampen
+dysfunksjonell	Adjective	dysfunctional
+dyst	Noun	contest, match, clash
+dystopisk	Adjective	dystopian
+dømming	Noun	judging, refereeing	sentencing, conviction
+eagle	Noun	eagle (in golf)
+ebbe	Noun	ebb, low tide
+ebbe	Verb	to ebb
+ebola	Noun	Ebola
+ecstasy	Noun	ecstasy (drug)
+edruelig	Adjective	sober, temperate	sober, level-headed
+eeg	Abbreviation	EEG, electroencephalography	EEG, electroencephalogram
+egge	Verb	to egg on, to incite
+ego	Noun	ego
+ego	Adjective	selfish
+egoisme	Noun	selfishness, egoism
+egoist	Noun	egoist
+eia	Interjection	oh (expressing longing)
+eiendommelig	Adjective	peculiar, strange	strangely
+eire	Verb	to corrode, to tarnish
+ekg	Abbreviation	ECG, electrocardiogram (elektrokardiogram)	electrocardiography (elektrokardiografi)
+eksistensiell	Adjective	existential
+ekskludering	Noun	exclusion
+ekskrement	Noun	excrement
+eksponentiell	Adjective	exponential
+ekspropriasjon	Noun	expropriation, compulsory purchase
+eksteriør	Noun	exterior	appearance, conformation (of animals)	exterior shot
+ekstremistisk	Adjective	extremist
+ekvivalent	Adjective	equivalent
+ekvivalent	Noun	equivalent
+elavgift	Noun	electricity tax
+eldorado	Noun	paradise, El Dorado
+elektroingeniør	Noun	electrical engineer
+elektrolytt	Noun	electrolyte
+elektronika	Noun	electronica, electronic music
+elektroteknikk	Noun	electrical engineering
+elite	Noun	elite, top
+eliteserie	Noun	premier league, top division
+elitesoldat	Noun	elite soldier, special forces soldier
+elling	Noun	counting out	counting-out rhyme
+elskov	Noun	love, passion	lovemaking
+embetseksamen	Noun	professional university degree (historical)
+embetsverk	Noun	civil service
+emeritus	Noun	emeritus
+emo	Noun	emo (music)	emo (subculture)	emo (person)
+emo	Adjective	emo
+emoji	Noun	emoji
+empire	Noun	Empire style
+empiri	Noun	empirical knowledge, empiricism	empirical data
+ener	Noun	units digit, ones	number one (bus, grade, contestant)	ace, outstanding person
+energisk	Adjective	energetic, vigorous
+enes	Verb	to agree, to come to an agreement
+engasjement	Noun	commitment, dedication, enthusiasm	involvement, participation	temporary position, engagement
+enigma	Noun	enigma, mystery, riddle
+enkeltmannsforetak	Noun	sole proprietorship
+ensartet	Adjective	uniform, homogeneous
+ensidig	Adjective	one-sided	unilateral	monotonous, unvaried	biased, narrow-minded
+enveiskjørt	Adjective	one-way
+ep	Noun	EP, extended play (record)
+epidemiologi	Noun	epidemiology
+epistemologi	Noun	epistemology
+epo	Abbreviation	EPO, erythropoietin
+epos	Noun	epic, epic poem	epic narrative, saga	epic poetry
+erfaringsmessig	Adjective	empirical, based on experience
+ergerlig	Adjective	annoying, irritating	annoyed, irritated
+ergo	Adverb	ergo, therefore, consequently
+erindring	Noun	memory, recollection	remembrance	memoirs
+erkeengel	Noun	archangel
+ernæringsfysiolog	Noun	nutritionist, clinical nutrition physiologist
+eros	Noun	eros, sensual love, desire
+erte	Verb	to tease, to provoke
+ertet	Adjective	teasing, fond of teasing
+eskalering	Noun	escalation
+eskortere	Verb	to escort
+espresso	Noun	espresso
+esprit	Noun	wit, esprit
+establishment	Noun	establishment, the powers that be
+etat	Noun	government agency, public service department
+eterisk	Adjective	volatile, ethereal (of liquids)	ethereal, otherworldly
+etikette	Noun	etiquette
+etterfølgelse	Noun	emulation, following	succession
+ettergivende	Adjective	yielding, pliable	compliant, indulgent, lenient
+etterlysning	Noun	missing person notice, wanted notice, appeal for information
+etterpåklokskap	Noun	hindsight
+ettertrykkelig	Adjective	emphatic, forceful, thorough
+eugenikk	Noun	eugenics
+eutanasi	Noun	euthanasia
+ev	Symbol	electronvolt (symbol)
+event	Noun	event
+eventyrlig	Adjective	adventurous, daring	fabulous, fairy-tale, magical
+ex	Preposition	out of, from (in Latin phrases)	excluding, ex
+exit	Noun	exit, departure
+exit	Adverb	exit, out (stage direction)
+fadder	Noun	godparent, sponsor (at baptism)	mentor, buddy (for a newcomer)
+fadderuke	Noun	freshers' week
+fagmessig	Adjective	professional, skilled
+fair	Adjective	fair, sporting, honest
+fait	Noun	fight, hard struggle
+fake	Adjective	fake, counterfeit
+fake	Noun	fake, bluff
+fake	Verb	to fake, to pretend
+faks	Noun	fax
+faks	Noun	mane	shaggy hair, mop of hair	brome (grass)
+fakturere	Verb	to invoice, to bill
+familiær	Adjective	family, domestic	familiar, overfamiliar
+fanatisme	Noun	fanaticism
+fane	Noun	banner, flag	tab (in a web browser)	tab (on an index card)
+farging	Noun	dyeing, colouring
+farm	Noun	farm (in English-speaking countries)	farm (for breeding animals)
+farm	Noun	cargo, freight
+fascinasjon	Noun	fascination
+fascist	Noun	fascist
+fascistisk	Adjective	fascist, fascistic
+fasit	Noun	answer key, correct answer	answer section, key (in a book)	result, conclusion
+fasitsvar	Noun	definitive answer, right answer
+fastfood	Noun	fast food
+fatning	Noun	composure, self-possession
+favør	Noun	favour, advantage
+feedback	Noun	feedback, response	feedback (audio)
+feile	Verb	to be wrong, to fail	to err	to ail, to be wrong with
+feilslått	Adjective	failed, unsuccessful
+feilsøking	Noun	troubleshooting, fault-finding
+feiltagelse	Noun	mistake, misunderstanding
+feiltakelse	Noun	mistake, misunderstanding
+felling	Noun	felling, cutting down, killing (of game)	joint, seam
+fellingstillatelse	Noun	hunting licence (for big game)
+feltmarskalk	Noun	field marshal
+femmer	Noun	number five	five (card, die)	five-kroner coin	grade five
+femårig	Adjective	five-year	five-year-old
+fenrik	Noun	second lieutenant, ensign
+ferdigstillelse	Noun	completion
+fetaost	Noun	feta cheese
+fetisj	Noun	fetish (object of worship)	fetish (sexual)	obsession, fetish
+ff	Abbreviation	fortissimo, very loud (abbreviation)
+fibromyalgi	Noun	fibromyalgia
+fibrose	Noun	fibrosis
+fiendskap	Noun	enmity, hostility
+fiffig	Adjective	clever, smart, crafty
+fight	Noun	fight, hard struggle
+fighter	Noun	fighter (determined competitor)
+fiksere	Verb	to fix, to make permanent	to fix (photographic film)	to determine, to fix	to fixate, to focus on
+filantrop	Noun	philanthropist
+filial	Noun	branch, branch office
+filming	Noun	filming
+finesse	Noun	finesse, subtlety, nice touch
+finish	Noun	finish, final touch	finish, final sprint
+finurlig	Adjective	clever, ingenious, crafty
+firkantet	Adjective	square, quadrangular	rigid, inflexible, black-and-white
+fiskeoppdrett	Noun	fish farming
+fjas	Noun	nonsense, silliness	trinkets, junk
+fjellklatring	Noun	mountain climbing, rock climbing
+fjols	Noun	fool, idiot
+fjott	Noun	fool, idiot, wimp
+fjærkre	Noun	poultry, fowl
+fl	Abbreviation	florin, guilder (abbreviation)
+fl	Symbol	flerovium (symbol)
+flagge	Verb	to fly a flag, to have the flag up	to signal with flags	to display, to make known
+flanke	Noun	flank, side	flank (of an army)	wing (of a football pitch)	wing (of a party)
+flaps	Noun	flaps (on an aircraft)
+flash	Noun	flash (of light)	flash, sudden thought	flash (camera)
+flashback	Noun	flashback
+flerfoldig	Adjective	numerous, many
+flette	Verb	to braid, to plait, to weave	to weave in, to fit in
+flette	Noun	braid, plait
+flette	Verb	to flay, to tear
+fletting	Noun	braiding, plaiting, weaving
+flid	Noun	diligence, industry, hard work
+flik	Noun	corner, flap, tip	small part, glimpse	lobe (of a leaf)
+flint	Noun	chip, splinter	flint
+flire	Verb	to grin, to snigger, to smirk
+flire	Noun	white bream
+flor	Noun	bloom, flowering	flourishing, heyday
+flor	Noun	gauze, veil, crape
+flor	Noun	cowshed
+florere	Verb	to flourish, to abound, to be rife
+fluffy	Adjective	fluffy, light and airy
+flush	Noun	flush (in poker)
+flust	Adverb	plenty, in abundance
+flygning	Noun	flying, aviation	flight
+flying	Noun	running around, rushing about	flying, air travel
+flyktig	Adjective	volatile	fleeting, superficial, brief	fickle, changeable
+flyvertinne	Noun	stewardess, flight attendant
+flyving	Noun	air wing (military unit)
+flyving	Noun	aircraft wing
+fm	Noun	FM, frequency modulation
+fm	Symbol	fermium (symbol)
+fn	Abbreviation	UN, United Nations (De forente nasjoner)
+fnugg	Noun	fleck, speck, fluff	trace, bit
+fogd	Noun	bailiff, reeve (historical)
+forankring	Noun	anchoring, mooring	grounding, roots, attachment
+forarge	Verb	to annoy, to anger	to offend, to scandalize
+forargelse	Noun	indignation, outrage
+forbannelse	Noun	curse	curse, bane
+forbauselse	Noun	surprise, astonishment
+forbikjøring	Noun	overtaking, passing
+fordervelse	Noun	ruin, destruction, corruption
+fordrer	Noun	haulage worker (in a mine)
+fordøyelse	Noun	digestion
+fordøyelsessystem	Noun	digestive system
+foredling	Noun	refinement, processing	breeding, improvement
+foreldelse	Noun	limitation, statute of limitations
+forenelig	Adjective	compatible, consistent
+forenlig	Adjective	compatible, consistent
+forfengelighet	Noun	vanity
+forferdelse	Noun	horror, dismay
+forfjamset	Adjective	flustered, confused, taken aback
+forflytning	Noun	transfer, relocation, movement
+forgodtbefinnende	Noun	discretion, pleasure
+forgude	Verb	to idolize, to worship
+forhenværende	Adjective	former, ex-
+forkjøpsrett	Noun	right of first refusal, pre-emption right
+forkynnelse	Noun	proclamation, announcement	preaching
+forlatelse	Noun	forgiveness	pardon, excuse
+forlegenhet	Noun	predicament, quandary	embarrassment, shyness
+forliksråd	Noun	conciliation board
+formelig	Adverb	virtually, almost, literally
+formere	Verb	to reproduce, to propagate
+formere	Verb	to form, to arrange
+formidling	Noun	communication, dissemination, mediation	agency, service
+forming	Noun	forming, shaping	arts and crafts (school subject)
+formålsparagraf	Noun	objects clause, statement of purpose
+formålstjenlig	Adjective	expedient, appropriate, useful
+fornøyelig	Adjective	amusing, entertaining, delightful
+forringelse	Noun	deterioration, impairment
+forråtnelse	Noun	decay, putrefaction, rot
+forseggjort	Adjective	elaborate, carefully made
+forskrekke	Verb	to frighten, to scare
+forskriftsmessig	Adjective	regulation, according to the rules, proper
+forskyvning	Noun	displacement, shift	shift, gradual change
+forsoning	Noun	reconciliation	atonement
+forsuring	Noun	acidification
+forsømme	Verb	to neglect, to miss
+forsømmelse	Noun	neglect, omission
+forsøpling	Noun	littering, pollution	degradation
+fortapelse	Noun	damnation, perdition	ruin, downfall
+fortegnelse	Noun	list, register, catalogue
+fortrinnsrett	Noun	priority, preferential right
+fortvilelse	Noun	despair, distress
+forurensing	Noun	pollution
+foruroligende	Adjective	alarming, disturbing, worrying
+forutgående	Adjective	preceding, previous
+forutinntatt	Adjective	prejudiced, biased
+forvandling	Noun	transformation, change	metamorphosis
+forvaring	Noun	safekeeping, custody	detention, custody	preventive detention (indefinite sentence)
+forverring	Noun	deterioration, worsening
+forvikling	Noun	complication, entanglement, confusion
+forvrengning	Noun	distortion	misrepresentation, twisting
+forward	Noun	forward (in ball games)
+fostring	Noun	fostering, upbringing
+fou	Abbreviation	R&D, research and development (forskning og utvikling)
+foundation	Noun	foundation (make-up)
+fr	Abbreviation	franc (abbreviation)
+fr	Symbol	francium (symbol)
+framføring	Noun	performance, presentation, delivery
+franchise	Noun	franchise, franchising	excess, deductible (insurance)
+fredning	Noun	protection, conservation, preservation
+freestyle	Noun	freestyle (skiing)
+fremadstormende	Adjective	up-and-coming, rising
+fremkomstmiddel	Noun	means of transport, vehicle
+fremlegge	Verb	to present, to put forward
+fremmedgjøring	Noun	alienation, estrangement
+fremragende	Adjective	excellent, outstanding
+fremtoning	Noun	appearance, manner	figure, being
+fremvisning	Noun	showing, display, viewing
+frier	Noun	suitor, wooer
+frihetsberøvelse	Noun	deprivation of liberty, imprisonment
+frisbee	Noun	Frisbee, flying disc	frisbee (sport)
+fromhet	Noun	piety, devoutness
+fronte	Verb	to front, to be the public face of	to oppose, to confront publicly	to spearhead, to lead
+fryde	Verb	to delight, to please
+fryktinngytende	Adjective	terrifying, fearsome, formidable
+frynsete	Adjective	frayed, fringed	worn, battered	dubious, shady
+fullendt	Adjective	perfect, consummate, accomplished
+fullkommenhet	Noun	perfection
+fulltidsjobb	Noun	full-time job
+fundamentalistisk	Adjective	fundamentalist
+fundere	Verb	to base, to found	to ponder, to muse, to brood
+funksjonshemming	Noun	disability, impairment
+funksjonsnedsettelse	Noun	disability, impairment
+funksjonær	Noun	white-collar worker, clerk, official	official, steward (at sports events)
+funky	Adjective	funky
+furore	Noun	furore, sensation, great success
+futt	Noun	pep, energy, zip
+futuristisk	Adjective	futuristic	futurist
+fylde	Noun	abundance, fullness	fullness, richness (of sound)
+fylkestingsvalg	Noun	county council election
+fyllekjøring	Noun	drink-driving, drunk driving
+fyring	Noun	heating, firing
+fysioterapeut	Noun	physiotherapist, physical therapist
+fysioterapi	Noun	physiotherapy, physical therapy
+fæl	Adjective	awful, horrible, nasty	tremendous, terrible
+fæle	Noun	fear, dread
+fæle	Verb	to be afraid, to dread
+fôring	Noun	feeding	feed, ration
+fôring	Noun	lining
+føring	Noun	guiding, steering, conducting	keeping, entering (records)	lead (in a race)	guideline, guidance
+førskolelærer	Noun	preschool teacher, kindergarten teacher
+førstegangskjøper	Noun	first-time buyer
+førstegangstjeneste	Noun	initial military service, national service
+førstelektor	Noun	senior lecturer
+gagn	Noun	benefit, use, good
+gagne	Verb	to benefit, to help, to serve
+galla	Noun	gala	formal dress, white tie	full dress
+gallup	Noun	opinion poll
+gambit	Noun	gambit
+gamble	Verb	to gamble	to take risks
+gambler	Noun	gambler	risk-taker
+game	Adjective	game, up for it, willing
+game	Noun	game (in tennis, cards, video games)	game, contest
+game	Verb	to game, to play video games
+gamer	Noun	gamer
+gamet	Noun	gamete
+gaming	Noun	gaming
+gamling	Noun	old person, old-timer	parents, old folks
+gamma	Noun	gamma
+gammen	Noun	joy, merriment
+gane	Noun	palate, roof of the mouth	palate, taste
+gane	Verb	to gut, to clean (fish)
+gant	Noun	fun, joking, banter
+garde	Noun	guard (military unit)	circle, crowd
+garde	Noun	guard (stance in combat sports)
+garde	Noun	pen, stall (in a barn)
+gartneri	Noun	market gardening, horticulture	market garden, nursery
+gatt	Noun	hole, opening (on a boat)	small compartment (on a vessel)	stern (of a vessel)	anus (of an animal)
+gb	Symbol	gigabyte (symbol)
+gd	Symbol	gadolinium (symbol)
+ge	Symbol	germanium (symbol)
+gedigen	Adjective	genuine, pure	solid, sterling	massive, huge, proper
+geistlig	Adjective	clerical, ecclesiastical, spiritual	clergyman, cleric
+gel	Noun	gel
+gemen	Adjective	common, general, ordinary	mean, base, vile
+gene	Noun	inconvenience, bother, trouble
+generalmajor	Noun	major general
+generalstab	Noun	general staff
+genetikk	Noun	genetics
+genitiv	Noun	genitive
+genom	Noun	genome
+gentleman	Noun	gentleman
+ghb	Noun	GHB
+ghz	Symbol	gigahertz (symbol)
+gid	Adverb	if only, I wish
+gid	Interjection	gosh, gee
+gif	Noun	GIF	GIF file
+gig	Noun	gig
+gigabit	Noun	gigabit
+gigabyte	Noun	gigabyte
+gigolo	Noun	gigolo	paid dance partner
+gikt	Noun	gout, rheumatism
+gilje	Noun	lookout stand, scaffold (for fishing)
+gimmick	Noun	gimmick
+gimpe	Verb	to do hairpin lace (crochet)
+gin	Noun	gin
+gitter	Noun	grating, grille, bars	lattice, grid	grid (electronics)
+giv	Noun	deal (in cards)
+givende	Adjective	rewarding, worthwhile, fruitful
+gjenfødelse	Noun	rebirth, revival	rebirth, being born again
+gjengjeldelse	Noun	return, reciprocation	retaliation, revenge
+gjengs	Adjective	common, usual, conventional
+gjenklang	Noun	echo, resonance	response, sympathy
+gjenkomst	Noun	return
+gjennomførbar	Adjective	feasible, practicable
+gjennomkjøring	Noun	driving through, passing through	hard workout	run-through	thoroughfare
+gjenoppliving	Noun	resuscitation	revival
+gjenopptakelse	Noun	resumption	retrial, reopening (of a case)
+gjensyn	Noun	reunion, seeing again
+gjentagelse	Noun	repetition	repeat, recurrence
+gjetning	Noun	guess, guesswork
+gjøn	Noun	mockery, ridicule
+gjørs	Noun	zander, pikeperch
+gladelig	Adverb	gladly, happily, with pleasure
+glam	Noun	glamour, glam
+glam	Noun	barking	loud noise, din
+gledelig	Adjective	gratifying, encouraging, welcome
+glipp	Noun	slip (of skis)	slip, slip-up, lapse
+glippe	Verb	to slip, to come loose	to fail, to go wrong
+glippe	Verb	to blink
+glitter	Noun	glitter, sparkle	glitter, tinsel	tinsel, empty show
+glukose	Noun	glucose
+gluten	Noun	gluten
+gmt	Abbreviation	GMT, Greenwich Mean Time
+goal	Noun	goal
+gokart	Noun	go-kart
+gon	Noun	gon, grad (angle unit)
+gonzo	Noun	gonzo journalism
+gospel	Noun	gospel (music)
+gourmet	Noun	gourmet
+gps	Noun	GPS
+gradering	Noun	grading	classification (of secret information)	grading (in martial arts)
+gramse	Verb	to grope, to grab, to paw
+granat	Noun	pomegranate	garnet	grenade, shell
+grand	Adjective	grand, great, fine
+grand	Noun	grand (bid in card games)
+graving	Noun	digging, excavation
+gray	Noun	gray (unit of radiation dose)
+grilling	Noun	grilling, barbecuing	grilling, tough questioning
+grizzly	Noun	grizzly bear
+groove	Noun	groove
+groove	Verb	to groove
+gross	Noun	gross (144)
+gross	Noun	bulk, majority
+grundere	Verb	to prime, to size (a canvas)
+grunnlovsstridig	Adjective	unconstitutional
+gryn	Noun	groats, grits, meal	grain, granule	tiny tot	money, cash
+guacamole	Noun	guacamole
+gudfryktig	Adjective	God-fearing, pious
+gulag	Noun	gulag
+gump	Noun	rump (of a bird)
+gunst	Noun	favour, goodwill	favour, advantage
+gw	Symbol	gigawatt (symbol)
+gwh	Symbol	gigawatt hour (symbol)
+gåing	Noun	walking
+gærning	Noun	madman, lunatic	daredevil, wild person
+gørr	Adjective	boring, dull
+gørr	Adverb	extremely, terribly
+gørr	Noun	mud, slime	chyme
+habil	Adjective	capable, competent	qualified, impartial (law)
+habilitet	Noun	competence, ability	impartiality, qualification (law)
+hacke	Verb	to hack (into a computer)	to hack (create IT solutions)
+hacker	Noun	hacker
+hacking	Noun	hacking
+hadith	Noun	hadith
+hal	Noun	haul, pull
+halal	Adjective	halal
+half	Noun	halfback, midfielder
+halle	Verb	to slope, to lean
+halling	Noun	person from Hallingdal	halling (folk dance)	halling tune
+halloween	Noun	Halloween
+halse	Verb	to chase and bark (of a dog)	to rush, to hurry
+halse	Verb	to haul down the tack (of a sail)
+handikappet	Adjective	disabled, handicapped	handicapped, at a disadvantage
+handy	Adjective	handy, good with one's hands
+hansa	Noun	Hanseatic League, Hansa
+happening	Noun	happening (performance)	event, happening
+hardcore	Adjective	hardcore, dedicated, extreme
+hardrock	Noun	hard rock
+hardware	Noun	hardware
+harem	Noun	harem
+hark	Noun	clearing one's throat, hacking cough	rasping sound
+harm	Adjective	angry, indignant
+harm	Noun	grief, sorrow	anger, indignation
+harme	Noun	anger, indignation, outrage
+harme	Verb	to anger, to outrage, to annoy
+harnisk	Noun	armour, harness, cuirass
+hastig	Adjective	hasty, quick, rapid	hot-tempered, abrupt
+hatsk	Adjective	hateful, spiteful
+hauge	Verb	to heap, to pile up
+haugevis	Adverb	in heaps	heaps, loads
+havregryn	Noun	rolled oats, oatmeal
+healer	Noun	healer, faith healer
+healing	Noun	healing (alternative treatment)
+heat	Noun	heat (in sports)
+heder	Noun	honour, credit, praise
+hederlig	Adjective	honest, honourable	creditable, decent
+hederspris	Noun	honorary award, award of honour
+hedgefond	Noun	hedge fund
+heftig	Adjective	intense, violent	hot-tempered, vehement
+heine	Verb	to whet, to hone
+heksejakt	Noun	witch hunt	witch-hunt (persecution)
+helbredelse	Noun	cure, healing, recovery
+heleri	Noun	receiving stolen goods
+helleristning	Noun	rock carving, petroglyph
+helling	Noun	slope, incline	inclination, tendency
+helling	Noun	pouring, tilting
+helomvending	Noun	about-turn	U-turn, about-face
+hemming	Noun	restraint, inhibition	hindrance, obstacle	inhibition
+henging	Noun	hanging
+hengiven	Adjective	devoted, affectionate, loyal
+hengivenhet	Noun	devotion, affection
+hengning	Noun	hanging
+henlegge	Verb	to locate, to place, to set	to shelve, to drop (a case)
+henleggelse	Noun	dropping (of a case), dismissal
+henry	Noun	henry (unit of inductance)
+henvendelse	Noun	inquiry, request, approach
+henvisning	Noun	reference, referral
+herjing	Noun	ravaging, havoc	romping, horseplay
+herk	Noun	junk, rubbish	nuisance	riffraff
+hero	Noun	hero, demigod	hero
+heroin	Noun	heroin
+herr	Noun	Mr, Mister
+herskapshus	Noun	mansion, manor house
+heteroseksuell	Adjective	heterosexual
+hf	Symbol	hafnium (symbol)
+hg	Symbol	hectogram (symbol)
+hg	Symbol	mercury (symbol)
+hige	Verb	to strive, to yearn, to long
+himling	Noun	ceiling
+himling	Noun	rolling of the eyes
+hind	Noun	hind, female deer
+hinduistisk	Adjective	Hindu
+hinsidig	Adjective	otherworldly, of the hereafter
+hipe	Verb	to long, to yearn
+hiphop	Noun	hip hop (culture)	hip hop (music)
+hipster	Noun	hipster
+hipster	Noun	hipsters, low-rise trousers or briefs
+hissig	Adjective	eager, keen	hot-tempered, quick-tempered	fierce, heated	inflamed, angry (of a wound)
+hjemlig	Adjective	domestic, native	homely, homelike, cosy
+hjernehinnebetennelse	Noun	meningitis
+hjernesvulst	Noun	brain tumour
+hjertelig	Adjective	hearty, cordial, sincere	heartily, very
+hjertens	Adjective	heartfelt, sincere
+hk	Symbol	horsepower (symbol)
+hl	Symbol	hectolitre (symbol)
+hm	Interjection	hmm, ahem
+hms	Abbreviation	HSE, health, safety and environment (helse, miljø og sikkerhet)
+hodde	Noun	handle, loop
+hogst	Noun	logging, felling, cutting	clearing, cutting area
+holden	Adjective	intact, in good condition	well-off, well-to-do
+holding	Noun	holding
+holdingselskap	Noun	holding company
+holocaust	Noun	holocaust	the Holocaust
+homse	Noun	gay man, gay
+hook	Noun	hook (punch)
+hopping	Noun	jumping, ski jumping
+hor	Noun	adultery, fornication
+horribel	Adjective	horrible, terrible, appalling
+horror	Noun	horror (genre)	horror, fear
+horst	Noun	horst (geology)
+hospital	Noun	hospital
+hott	Adjective	hot, trendy	hot, sexy	hot, spicy	intense
+hpa	Symbol	hectopascal (symbol)
+hpv	Noun	HPV, human papillomavirus
+hr	Noun	HR, human resources	HR department
+hs	Symbol	hassium (symbol)
+hub	Noun	hub	hub (network device)
+hui	Interjection	whee, whoosh
+hui	Noun	whoop, shout
+hulk	Noun	sob
+humaniora	Noun	the humanities
+humanist	Noun	humanist (Renaissance)	humanist	humanities scholar
+humbug	Noun	humbug, deception, fraud
+hummus	Noun	hummus
+humør	Noun	mood, humour	temper, temperament	good spirits, good mood
+hundekjøring	Noun	dog sledding, mushing
+hurra	Interjection	hurrah, hooray
+hurra	Noun	cheer, hurrah
+husflid	Noun	handicraft, home crafts
+husholderske	Noun	housekeeper
+hut	Interjection	shoo, shut up
+hv	Abbreviation	Home Guard (Heimevernet)
+hy	Noun	down, fuzz, fine hair
+hydra	Noun	Hydra (mythology)	hydra, intractable evil	hydra (freshwater polyp)
+hydrogenperoksid	Noun	hydrogen peroxide
+hyklersk	Adjective	hypocritical, sanctimonious
+hyle	Verb	to howl, to scream, to shriek
+hylekor	Noun	chorus of protest
+hype	Noun	hype
+hype	Verb	to hype, to hype up
+hypp	Adjective	eager, keen
+hypp	Interjection	giddy-up, gee-up
+hyrde	Noun	shepherd, herdsman	shepherd, guardian	pastor, shepherd (church leader)
+hysj	Interjection	hush, shh
+hysj	Noun	shush
+hyssing	Noun	string, twine
+hyssing	Noun	shushing, hushing
+hz	Symbol	hertz (symbol)
+hån	Noun	scorn, mockery, contempt
+håndgranat	Noun	hand grenade
+håne	Verb	to mock, to scorn, to ridicule
+hånlig	Adjective	scornful, sneering, contemptuous
+håpløshet	Noun	hopelessness, despair
+høgskolelektor	Noun	university college lecturer
+høring	Noun	hearing	consultation
+høsting	Noun	harvesting
+høyfrekvent	Adjective	high-frequency	very frequent
+høyreback	Noun	right back
+høyrepopulistisk	Adjective	right-wing populist
+høyst	Adverb	highly, most, extremely	at most, maximum
+høystbydende	Adjective	highest bidding	highest bidder
+idealist	Noun	idealist
+idealistisk	Adjective	idealistic, selfless	idealist (philosophy)
+identifisering	Noun	identification
+idest	Verb	to bother, to be bothered
+idioti	Noun	idiocy, stupidity
+idke	Verb	to toil, to be busy
+idke	Noun	restlessness, unease
+idol	Noun	idol, hero	idol, graven image
+idyll	Noun	idyll (poem)	idyll, harmony	idyllic place
+igangsetting	Noun	start, launch
+ihuga	Adjective	ardent, keen, dedicated
+imam	Noun	imam
+imitasjon	Noun	imitation, impersonation	imitation, fake
+imperial	Adjective	imperial
+imperial	Noun	imperial (paper size)	imperial (six-litre wine bottle)
+implikasjon	Noun	implication, consequence	implication (logic)	implication, aspect
+imøtegå	Verb	to counter, to refute, to contradict
+imøtekomme	Verb	to meet, to accommodate, to comply with
+imøtekommende	Adjective	accommodating, obliging, helpful
+incentiv	Noun	incentive, stimulus
+incest	Noun	incest
+inderlig	Adjective	heartfelt, sincere, fervent	deeply, really
+indie	Noun	indie	indie music
+indie	Adjective	indie, independent
+indignasjon	Noun	indignation, outrage
+indigo	Noun	indigo (dye)
+indigo	Adjective	indigo, deep blue
+individualisme	Noun	individualism
+individualitet	Noun	individuality, personality
+indusere	Verb	to induce, to infer	to induce (electricity, magnetism)	to induce, to trigger (biology)
+ineffektiv	Adjective	inefficient, ineffective
+infarkt	Noun	infarction, heart attack
+infiltrasjon	Noun	infiltration
+info	Noun	info, information
+informant	Noun	informant, source
+informatikk	Noun	computer science, informatics
+ingress	Noun	lead, standfirst, introduction (of an article)
+inhabil	Adjective	disqualified, biased (law)	incompetent, unfit
+initiativtaker	Noun	initiator, instigator
+inkarnasjon	Noun	embodiment, personification	incarnation
+inkasso	Noun	debt collection
+inkludering	Noun	inclusion
+inklusiv	Adverb	including, inclusive of
+inklusiv	Adjective	inclusive
+inkompetanse	Noun	incompetence
+inkonsekvent	Adjective	inconsistent
+inkvisisjon	Noun	inquisition, interrogation	the Inquisition
+innabords	Adjective	inboard, on board	inside, in one's stomach
+innbydende	Adjective	inviting, tempting
+inndragning	Noun	confiscation, seizure	withdrawal, revocation
+innebandy	Noun	floorball, indoor hockey
+innenriks	Adjective	domestic, internal
+innhøsting	Noun	harvesting, harvest
+innkalling	Noun	summons, call-up	notice of meeting
+innkreving	Noun	collection (of money owed)
+innkvartere	Verb	to accommodate, to lodge, to quarter
+innlevelse	Noun	empathy, feeling, involvement
+innlogging	Noun	login, logging in
+innreiseforbud	Noun	entry ban
+innrømmelse	Noun	admission, confession	concession
+innsettelse	Noun	installation, inauguration, appointment
+innsigelse	Noun	objection, protest
+innskrenke	Verb	to restrict, to reduce, to curtail
+innskrenkning	Noun	restriction, reduction, cutback
+innsparing	Noun	saving, cutback	saving, savings
+innstendig	Adjective	urgent, earnest, insistent
+innstramming	Noun	tightening, austerity
+innstramning	Noun	tightening, austerity
+inntrenging	Noun	intrusion, penetration
+innviklet	Adjective	complicated, intricate
+input	Noun	input, ideas, feedback	input (data)
+insentiv	Noun	incentive, stimulus
+insider	Noun	insider
+inspirator	Noun	inspirer, source of inspiration
+instrumental	Adjective	instrumental
+integritet	Noun	sovereignty, territorial integrity	dignity, inviolability	integrity, independence of mind	data integrity
+intelligent	Adjective	intelligent, clever	smart (of devices)
+interaktiv	Adjective	interactive
+interferens	Noun	interference (physics)	interference, interaction
+interkommunal	Adjective	intermunicipal
+internasjonalisering	Noun	internationalization
+internat	Noun	boarding school, boarding house
+intervenere	Verb	to intervene, to mediate
+intervensjon	Noun	intervention
+intimitet	Noun	intimacy	intimate act	intimate atmosphere
+intro	Noun	intro, introduction
+introduksjon	Noun	introduction	introduction (of a speaker or performer)	intro (music)
+introduksjonsprogram	Noun	introduction programme
+introvert	Adjective	introverted, introvert
+invalid	Noun	disabled person, invalid (dated)
+invalid	Adjective	disabled, invalid (dated)
+inventar	Noun	furniture, fittings, fixtures
+involvering	Noun	involvement
+ionisere	Verb	to ionize
+ipa	Noun	IPA, India pale ale
+iq	Abbreviation	IQ, intelligence quotient
+ir	Symbol	iridium (symbol)
+ir	Noun	restlessness, eagerness, anxiety
+irettesette	Verb	to reprimand, to rebuke
+isbn	Abbreviation	ISBN
+ising	Noun	icing, ice formation
+ising	Noun	shiver, chill
+islamofobi	Noun	Islamophobia
+isolat	Noun	isolation cell, isolation ward	retreat, place of seclusion
+ispedd	Adjective	mixed with, interspersed with	containing, with
+isteden	Adverb	instead
+item	Adverb	likewise, furthermore
+ivre	Verb	to be eager, to show enthusiasm
+jacket	Noun	jacket (platform substructure)
+jade	Noun	jade
+jaha	Interjection	I see, oh right	well, well
+jalla	Adjective	shoddy, sloppy, poor quality
+jam	Noun	jam session, jam
+jammen	Adverb	really, indeed, sure enough
+jamming	Noun	jamming (playing music)	jamming (radio signals)
+japp	Noun	yuppie
+jeans	Noun	jeans
+jeep	Noun	jeep, four-wheel drive
+jekke	Verb	to jack up	to pass (in poker)
+jet	Noun	jet, jet plane
+jett	Noun	jet, jet plane
+jevnbyrdig	Adjective	equal, evenly matched
+jihad	Noun	jihad, holy war	jihad, striving
+jingle	Noun	jingle
+jippi	Interjection	yippee, hooray
+jobbing	Noun	working
+jogging	Noun	jogging
+joner	Noun	Ionian
+joule	Noun	joule
+journalistikk	Noun	journalism
+journalistisk	Adjective	journalistic
+judas	Noun	traitor, Judas
+judo	Noun	judo
+jule	Verb	to beat up, to thrash
+julebord	Noun	Christmas dinner table	Christmas party, office Christmas party
+julefeiring	Noun	Christmas celebration
+juleferie	Noun	Christmas holidays
+julefest	Noun	Christmas party	Christmas festival
+julekalender	Noun	Advent calendar
+julepynt	Noun	Christmas decorations
+julesang	Noun	Christmas carol
+julestjerne	Noun	Star of Bethlehem	star on top of a Christmas tree	poinsettia
+jump	Noun	jump, hop
+jumper	Noun	jumper, sweater, pullover
+junior	Noun	junior (young athlete)	junior, son of the family	junior (in rank or experience)
+junior	Adjective	junior, Jr.
+juniorklasse	Noun	junior class (in sports)
+juniorlag	Noun	junior team
+jurisdiksjon	Noun	jurisdiction
+jøye	Interjection	oh my, goodness
+kabal	Noun	solitaire, patience (card game)	puzzle, tricky situation to sort out
+kabaret	Noun	cabaret	dish of fish or meat in aspic
+kagge	Noun	keg, small cask	float for a fishing net	small double-ended boat
+kal	Noun	coil of rope, length of rope
+kala	Noun	calla lily
+kalas	Noun	party, feast	great, terrific
+kali	Noun	potash, potassium
+kalifat	Noun	caliphate
+kapabel	Adjective	capable
+kapitulasjon	Noun	capitulation, surrender
+kappes	Verb	to compete, to vie
+karaoke	Noun	karaoke
+karat	Noun	carat	karat
+karikere	Verb	to caricature, to parody
+kaserne	Noun	barracks	tenement building
+kat	Noun	khat
+kategorisk	Adjective	categorical, absolute	categorically
+kausjon	Noun	surety, guarantee	bail
+kausjonist	Noun	guarantor
+kb	Symbol	kilobyte (symbol)
+kb	Symbol	kilobit (symbol)
+kcal	Symbol	kilocalorie (symbol)
+keeper	Noun	goalkeeper
+kelvin	Noun	kelvin
+kennel	Noun	kennel (for breeding dogs)	boarding kennel
+ketchup	Noun	ketchup
+keyboard	Noun	keyboard (instrument)
+kg	Symbol	kilogram (symbol)
+khmer	Noun	Khmer (people)	Khmer (person)
+khmer	Noun	Khmer (language)
+khz	Symbol	kilohertz (symbol)
+kick	Noun	kick, thrill, buzz	rush, high (from drugs)
+kickboksing	Noun	kickboxing
+kickoff	Noun	kick-off	kick-off event, launch
+kickstarter	Noun	kick-starter
+kildesortering	Noun	waste sorting (at source), recycling
+kille	Interjection	here, goat (call to goats)
+kink	Noun	kink, twist	crick, twinge (in back or neck)
+kinky	Adjective	kinky
+kite	Noun	kite (for kitesurfing)
+kite	Verb	to kitesurf
+kj	Symbol	kilojoule (symbol)
+kjefte	Verb	to scold, to tell off
+kjeltring	Noun	crook, scoundrel, rogue
+kjemoterapi	Noun	chemotherapy
+kjetteri	Noun	heresy
+kjønnskvotering	Noun	gender quotas, gender-based quota system
+kjønnslemlestelse	Noun	genital mutilation
+kjøring	Noun	driving
+klaff	Noun	flap, hinged leaf	valve	flap (on clothing)
+klaff	Noun	success, perfect fit
+klaffe	Verb	to work out, to click, to succeed
+klaging	Noun	complaining
+klammeri	Noun	quarrel, brawl
+klamydia	Noun	chlamydia
+klander	Noun	blame, criticism, reproach
+klandre	Verb	to blame, to criticize
+klapping	Noun	clapping, applause	patting
+klausul	Noun	clause, proviso
+kledning	Noun	clothing, attire	cladding, panelling
+klekking	Noun	hatching
+klepp	Noun	lump (in flour food)	rocky outcrop (for drying fish)	gaff (for fish)
+kleppe	Verb	to become lumpy	to gaff (fish)	to split fish for klippfisk
+klerk	Noun	cleric, clergyman	clerk, scribe
+klientell	Noun	clientele
+klin	Adverb	completely, utterly
+klin	Noun	smear, sticky stuff
+klinkende	Adverb	perfectly, absolutely, crystal clear
+klipping	Noun	cutting, clipping	editing (film, audio, images)	cutting (text in a computer)	blinking
+klister	Noun	paste, glue	klister (sticky ski wax)
+klone	Verb	to clone
+kloning	Noun	cloning
+kloning	Noun	clone
+klore	Verb	to scratch, to claw	to scrawl
+klore	Verb	to chlorinate	to bleach with chlorine
+klå	Verb	to itch, to scratch	to paw, to finger	to beat, to thrash
+km	Symbol	kilometre (symbol)
+km	Noun	district championship (abbreviation of kretsmesterskap)
+knappe	Verb	to button
+knappe	Verb	to reduce, to shorten
+knele	Verb	to kneel	to give way, to buckle
+knert	Noun	dram, drop	little bit	little fellow
+knippe	Noun	bunch, bundle	selection
+knippe	Verb	to bundle, to tie together
+knipse	Verb	to snap one's fingers	to flick	to snap (a photo)
+knivstikking	Noun	stabbing
+knocke	Verb	to knock out
+knockout	Noun	knockout
+knockout	Adjective	knocked out	exhausted, wiped out
+knoll	Noun	tuber, bulb	head, noggin
+knot	Noun	stilted language, affected speech
+knull	Noun	fuck, shag (vulgar)
+knulling	Noun	fucking
+knusing	Noun	crushing, smashing
+koala	Noun	koala
+koda	Noun	coda
+koding	Noun	coding, programming	encoding
+kofte	Noun	cardigan, knitted jacket	gákti (Sami tunic)	long jacket, frock
+kognisjon	Noun	cognition
+koking	Noun	boiling, cooking
+kolibri	Noun	hummingbird
+kolikk	Noun	colic
+kolli	Noun	package, item of luggage
+kolonnekjøring	Noun	convoy driving
+kols	Noun	COPD, chronic obstructive pulmonary disease
+komikk	Noun	comedy, humour
+kommersialisering	Noun	commercialization
+komp	Noun	accompaniment	rhythm section, backing band
+kompatibilitet	Noun	compatibility
+kompis	Noun	pal, buddy, friend
+komprimering	Noun	compression
+kompromittere	Verb	to compromise, to discredit
+kondensat	Noun	condensate
+konditori	Noun	patisserie, café selling cakes
+konfetti	Noun	confetti
+konformitet	Noun	conformity
+konkurransefortrinn	Noun	competitive advantage
+konkurranseutsetting	Noun	competitive tendering, outsourcing of public services
+konsekvensutredning	Noun	impact assessment
+konsentrat	Noun	summary	concentrate
+konsern	Noun	group (of companies), corporation
+konsernsjef	Noun	CEO, group chief executive
+konservator	Noun	curator, conservator
+konsolidering	Noun	consolidation
+konstabel	Noun	constable	seaman (naval rank)
+kontra	Preposition	versus, against
+kontra	Adjective	contra (below or above the normal register)
+koordinering	Noun	coordination
+koran	Noun	Koran, Quran	copy of the Koran
+koreograf	Noun	choreographer
+koreografi	Noun	choreography
+korka	Adjective	stupid, dense	extremely
+korona	Noun	corona (of the sun)	corona discharge	coronavirus	COVID-19
+korrespondent	Noun	correspondent	correspondence clerk
+korrigering	Noun	correction
+kortison	Noun	cortisone
+kosmos	Noun	cosmos, universe
+krag	Noun	Krag rifle
+krakke	Verb	to crack (oil or gas)
+kred	Noun	cred, credibility
+kredittverdighet	Noun	creditworthiness
+kremt	Noun	clearing of the throat, ahem
+krenkelse	Noun	violation, offence, insult
+krenking	Noun	violation, offence, insult
+kriminalomsorg	Noun	correctional service, prison and probation service
+kriminalsak	Noun	criminal case
+kris	Noun	kris (dagger)
+kristelig	Adjective	Christian	decent, proper
+kristus	Proper noun	Christ
+kroppslig	Adjective	bodily, physical
+kruse	Verb	to curl, to ripple	to be curly	to flatter, to make a fuss of
+kryptering	Noun	encryption
+kryptografi	Noun	cryptography
+ks	Abbreviation	limited partnership (abbreviation of kommandittselskap)
+kt	Symbol	kiloton (symbol)
+kudos	Noun	kudos, credit
+kulisse	Noun	scenery, set	wings (of a stage)	backdrop, setting
+kundeservice	Noun	customer service
+kunngjøring	Noun	announcement	public notice
+kupert	Adjective	hilly, undulating
+kuppe	Verb	to seize power in a coup	to take over
+kusk	Noun	coachman, driver
+kut	Noun	run, dash
+kv	Symbol	kilovolt (symbol)
+kvalifikasjon	Noun	qualification
+kvalifisering	Noun	qualification, qualifying	qualifying round
+kvalmende	Adjective	nauseating, sickening
+kvasi	Adjective	quasi, pseudo, sham
+kvensk	Noun	Kven (language)
+kvensk	Adjective	Kven
+kverne	Verb	to grind, to mill	to turn, to spin	to go on, to drone on
+kw	Symbol	kilowatt (symbol)
+kwh	Symbol	kilowatt hour (symbol)
+kybernetikk	Noun	cybernetics
+kyssing	Noun	kissing
+kåring	Noun	selection, election, naming (of a winner)
+kødde	Verb	to kid, to joke, to mess around
+lab	Noun	lab, laboratory
+laban	Noun	lout, rascal
+labrador	Noun	Labrador (dog)	labradorite
+lading	Noun	charging	loading
+ladning	Noun	charge (of explosive)	charge (electrical)	load, cargo
+ladning	Noun	loading, charging
+lady	Noun	Lady (title)	lady
+lakseoppdrett	Noun	salmon farming
+lale	Verb	to sing, to chant, to warble
+lambda	Noun	lambda
+landskapsvernområde	Noun	protected landscape area
+langveisfra	Adverb	from far away
+lappe	Verb	to patch, to mend
+larm	Noun	noise, din, racket
+lass	Noun	load	lots, heaps
+lasso	Noun	lasso
+latent	Adjective	latent, hidden
+latino	Noun	Latino	Latin music
+latterliggjøring	Noun	ridicule
+lavkarbo	Noun	low-carb diet
+lavkostland	Noun	low-cost country
+layout	Noun	layout
+lease	Verb	to lease
+legal	Adjective	legal, lawful
+legalisering	Noun	legalization
+legemsbeskadigelse	Noun	bodily harm, bodily injury
+legitimitet	Noun	legitimacy
+legning	Noun	disposition, nature	orientation, inclination
+leietaker	Noun	tenant, lessee
+leninistisk	Adjective	Leninist
+lenk	Noun	link (in a chain)
+lesjon	Noun	lesion
+lessing	Noun	loading
+leukemi	Noun	leukaemia
+levelig	Adjective	livable, bearable
+leven	Noun	noise, racket, commotion	fun, larks
+lex	Noun	law, act (in names of special laws)
+lhbt	Noun	LGBT
+liberalisering	Noun	liberalization
+liberalist	Noun	liberal, libertarian
+liberalistisk	Adjective	liberalist, libertarian
+libido	Noun	libido, sex drive
+lidenskapelig	Adjective	passionate	passionately
+lied	Noun	lied, art song
+lift	Noun	lift, ride	lift, elevator
+liga	Noun	league, alliance	gang	league
+likne	Verb	to resemble, to look like	to compare	to assess tax
+likviditet	Noun	liquidity
+limbo	Noun	limbo (dance)
+limbo	Noun	limbo	limbo, state of uncertainty
+limerick	Noun	limerick
+limousin	Noun	limousine
+linde	Noun	swaddling band
+linde	Verb	to swaddle
+lingvistisk	Adjective	linguistic
+link	Noun	link, connection	radio link
+lm	Symbol	lumen (symbol)
+lobby	Noun	lobby, foyer	lobby, pressure group
+lobbyist	Noun	lobbyist
+location	Noun	location (for filming)
+lockout	Noun	lockout
+loddtrekning	Noun	draw, drawing of lots
+loe	Verb	to shed lint	to make fluffy
+logg	Noun	log (speed instrument)	log, logbook	log (computer)
+logge	Verb	to log (speed)	to log, to record
+logistisk	Adjective	logistic, logistical
+logos	Noun	logos, appeal to reason
+lokalisering	Noun	localization, locating	location, siting
+loop	Noun	loop (the loop)
+lord	Noun	lord
+lotto	Noun	lotto, lottery
+lotus	Noun	lotus	Egyptian lotus	bird's-foot trefoil
+lovnad	Noun	promise, pledge
+lovstridig	Adjective	illegal, unlawful
+lp	Noun	LP, long-playing record
+lr	Symbol	lawrencium (symbol)
+lsd	Noun	LSD
+ludo	Noun	ludo
+lufte	Verb	to air, to ventilate	to walk (a dog)	to air, to vent	to float (an idea)
+lufting	Noun	airing, ventilation
+lumen	Noun	lumen
+lupus	Noun	lupus
+lureri	Noun	trickery, deceit	cunning trick
+luring	Noun	sly one, clever one
+luring	Noun	trickery, fooling
+lux	Noun	lux
+lv	Symbol	livermorium (symbol)
+lynne	Noun	temperament, disposition	mood
+lynsjing	Noun	lynching
+lyrisk	Adjective	lyrical, lyric
+lysestake	Noun	candlestick, candle holder
+lysne	Verb	to grow light, to dawn	to fade	to brighten, to improve	to light up
+lysning	Noun	brightening, improvement	clearing, glade
+lysning	Noun	announcement	banns
+lærerinne	Noun	female teacher, schoolmistress
+løfting	Noun	lifting
+løfting	Noun	poop deck, stern deck
+løgnaktig	Adjective	lying, dishonest	false, untrue
+lønne	Verb	to reward	to pay
+lønnet	Adjective	paid	salaried
+lønning	Noun	pay, payday	wages
+lønning	Noun	gunwale, rail
+løping	Noun	running
+løpsk	Adjective	runaway, out of control
+løslatelse	Noun	release
+m2	Symbol	square metre (symbol)
+m3	Symbol	cubic metre (symbol)
+ma	Abbreviation	MA, Master of Arts
+mach	Noun	Mach number
+macho	Adjective	macho
+macho	Noun	macho man
+madame	Noun	madame
+mademoiselle	Noun	mademoiselle, miss
+maestro	Noun	maestro
+magenta	Noun	magenta
+magiker	Noun	magician, sorcerer	magician, conjurer
+magnum	Noun	magnum (bottle)
+mail	Noun	email
+mainstream	Adjective	mainstream
+major	Noun	major (military rank)
+mak	Noun	ease, leisure
+makaroni	Noun	macaroni
+makeup	Noun	make-up
+makker	Noun	mate, partner	partner (in cards)
+maks	Adjective	max, top, the best	at most, maximum	maximum, max
+maktelite	Noun	power elite
+makthaver	Noun	ruler, person in power	the authorities
+mambo	Noun	mambo (dance)	mambo (music)
+mammon	Noun	mammon, wealth
+management	Noun	management
+manager	Noun	manager, agent
+mane	Verb	to urge, to exhort	to conjure, to invoke
+maner	Noun	manner, way	style, mannerism	manners
+manga	Noun	manga
+mango	Noun	mango
+manipulasjon	Noun	manipulation (therapy)	manipulation, trickery
+manipulering	Noun	manipulation
+manko	Noun	shortfall, deficit
+mantra	Noun	mantra
+manus	Noun	manuscript, script
+mappe	Noun	folder, file	briefcase	folder (computer)
+marihuana	Noun	marijuana
+markant	Adjective	marked, distinctive, prominent
+marskalk	Noun	marshal (military)	marshal (of a court)	master of ceremonies, steward
+martini	Noun	martini (cocktail)	Martini, vermouth
+marxist	Noun	Marxist
+maskulinitet	Noun	masculinity
+masseødeleggelsesvåpen	Noun	weapon of mass destruction
+materialistisk	Adjective	materialist	materialistic
+mating	Noun	feeding
+matrikkel	Noun	land register, cadastre
+maure	Noun	bedstraw
+maure	Verb	to toil	to tingle, to itch	to laze
+maya	Noun	Mayan language	Maya (person)
+mayday	Noun	mayday
+mb	Symbol	megabyte (symbol)
+mb	Symbol	millibar (symbol)
+mc	Noun	motorcycle, motorbike
+mc	Symbol	moscovium (symbol Mc)
+md	Symbol	mendelevium (symbol)
+medaljong	Noun	locket, medallion	medallion (ornament)	medallion (of meat)
+meddelelse	Noun	message, notice, announcement
+medgjørlig	Adjective	accommodating, compliant, easy-going
+median	Noun	median (line)	median (statistics)
+mediehus	Noun	media house, media company
+medieoppslag	Noun	media coverage, news story
+medievitenskap	Noun	media studies
+medio	Adverb	in the middle of (a month or year), mid-	the 15th of the month
+medisinere	Verb	to medicate
+medley	Noun	medley (swimming)	medley (music)
+medlidenhet	Noun	pity, compassion, sympathy
+medmenneskelighet	Noun	humanity, compassion
+medsammensvoren	Adjective	conspiring	fellow conspirator
+medynk	Noun	pity, compassion
+megawatt	Noun	megawatt
+megle	Verb	to mediate	to broker
+megling	Noun	mediation	brokerage, broking
+meie	Noun	runner (of a sledge or rocking chair)
+meie	Verb	to mow, to reap
+meitemark	Noun	earthworm
+mekling	Noun	mediation	brokerage, broking
+melankoli	Noun	melancholy
+melankolsk	Adjective	melancholy, melancholic
+melatonin	Noun	melatonin
+melis	Noun	icing sugar, powdered sugar
+mem	Noun	meme
+memo	Noun	memo
+mere	Adjective	more	longer
+meridian	Noun	meridian
+merking	Noun	marking, labelling
+merle	Verb	to marl
+messias	Noun	Messiah	messiah, saviour
+mesterliga	Noun	Champions League
+mestringsfølelse	Noun	sense of achievement, sense of mastery
+metabolisme	Noun	metabolism
+metabolsk	Adjective	metabolic
+metadon	Noun	methadone
+metro	Noun	metro, underground, subway
+mg	Symbol	milligram (symbol)
+mg	Symbol	magnesium (symbol)
+mhz	Symbol	megahertz (symbol)
+midd	Noun	mite	mould
+midi	Adjective	midi (medium size)
+mikkel	Noun	Reynard, the fox	sly fellow
+mikro	Noun	microwave oven
+mikrobryggeri	Noun	microbrewery
+mikroplast	Noun	microplastics
+mile	Noun	mile
+mile	Noun	charcoal pile, charcoal kiln
+militant	Adjective	militant
+milits	Noun	militia
+milligram	Noun	milligram
+mimre	Verb	to quiver (of the lips), to mumble	to reminisce
+mini	Adjective	mini, tiny	smallest (size)	miniskirt
+minibank	Noun	cash machine, ATM
+minigolf	Noun	minigolf, crazy golf
+minimalistisk	Adjective	minimalist, minimalistic
+miserabel	Adjective	miserable, wretched
+misfornøyd	Adjective	dissatisfied, discontented
+mislighold	Noun	default, breach (of an obligation)
+mislykka	Adjective	unsuccessful, failed
+mistro	Noun	distrust, suspicion
+mistro	Verb	to distrust, to mistrust
+ml	Symbol	millilitre (symbol)
+mn	Symbol	manganese (symbol)
+mobb	Noun	mob, rabble
+mobbe	Verb	to bully
+mobber	Noun	bully
+mobbing	Noun	bullying
+mobilisering	Noun	mobilization
+modem	Noun	modem
+modul	Noun	module (unit of length)	module, unit	modulus
+mohawk	Noun	Mohawk
+momentum	Noun	momentum
+monitor	Noun	monitor	monitoring device
+monitorere	Verb	to monitor
+mono	Noun	mono
+monsieur	Noun	gentleman	Monsieur, Mr
+monstrum	Noun	monster, monstrosity
+montering	Noun	assembly, installation, mounting
+moral	Noun	morals, morality	moral (of a story)	morale
+mos	Noun	mash, purée
+motbakkeløp	Noun	uphill race, hill run
+motocross	Noun	motocross
+motorikk	Noun	motor skills
+motorisk	Adjective	motor	kinaesthetic (learner)
+motpart	Noun	opposing party, other side, opponent
+mottager	Noun	recipient	receiver, addressee	receiver (device)
+mozzarella	Noun	mozzarella
+mp	Abbreviation	military police (abbreviation of militærpoliti)
+mr	Noun	MRI, magnetic resonance imaging
+ms	Abbreviation	multiple sclerosis (abbreviation)
+ms	Abbreviation	motor ship (abbreviation of motorskip)
+mt	Symbol	megaton (symbol)
+mt	Abbreviation	motor tanker (abbreviation of motortankskip)
+mt	Symbol	meitnerium (symbol)
+mtb	Noun	motor torpedo boat	missile torpedo boat
+muffens	Noun	something fishy, foul play
+mulla	Noun	mullah
+mulle	Verb	to mumble, to murmur	to hum
+multippel	Adjective	multiple
+multitasking	Noun	multitasking
+musikant	Noun	musician
+musikkorps	Noun	brass band, marching band
+musketer	Noun	musketeer
+must	Noun	must, necessity
+mutere	Verb	to mutate
+mv	Symbol	megavolt (symbol)
+mv	Symbol	millivolt (symbol)
+mw	Symbol	megawatt (symbol)
+mw	Symbol	milliwatt (symbol)
+mø	Interjection	moo
+mø	Noun	moo
+møblere	Verb	to furnish
+møl	Noun	rubbish, junk, nonsense
+møysommelig	Adjective	laborious, painstaking	laboriously
+nachos	Noun	nachos, tortilla chips
+nachspiel	Noun	after-party
+nag	Noun	grudge, resentment
+naivitet	Noun	naivety
+nan	Noun	naan
+nanoteknologi	Noun	nanotechnology
+napalm	Noun	napalm
+narko	Noun	drugs, narcotics
+narkose	Noun	anaesthesia, general anaesthetic
+narr	Noun	jester, fool	fool, laughing stock	fun, joke
+narrativ	Adjective	narrative
+narrativ	Noun	narrative, story
+nasjonalgarde	Noun	National Guard (France)	National Guard (US)
+nasjonalistisk	Adjective	nationalist, nationalistic
+nasking	Noun	pilfering, shoplifting
+nato	Abbreviation	NATO
+natteravn	Noun	night owl	night patrol volunteer
+nattesøvn	Noun	night's sleep
+nattevakt	Noun	night watch, night duty	night watchman
+nautilus	Noun	nautilus
+navigasjon	Noun	navigation	navigation (digital)
+navigatør	Noun	navigator
+navne	Noun	namesake
+navne	Verb	to mark with a name
+navnebytte	Noun	name change
+nd	Symbol	neodymium (symbol)
+nedadgående	Adjective	downward, descending	declining
+nedbemanning	Noun	downsizing, staff cuts
+nedbrytbar	Adjective	degradable, biodegradable
+nedentil	Adverb	below, at the bottom	down below (genitals)
+nedenunder	Preposition	below, under, beneath	downstairs
+negativitet	Noun	negativity
+neglisjere	Verb	to neglect	to ignore, to disregard
+nelson	Noun	nelson (wrestling hold)
+nemesis	Noun	nemesis, retribution	nemesis, arch-enemy
+nepotisme	Noun	nepotism
+nervepirrende	Adjective	nerve-racking, thrilling
+nette	Verb	to score, to net
+nevrologi	Noun	neurology
+nevrotisk	Adjective	neurotic
+newton	Noun	newton
+nh	Symbol	nihonium (symbol)
+nikotin	Noun	nicotine
+ninja	Noun	ninja
+nippe	Verb	to sip	to doze, to nap
+nirvana	Noun	nirvana	paradise, bliss
+nja	Interjection	well, hmm, sort of
+nn	Abbreviation	N.N., so-and-so, unnamed person
+nobel	Adjective	noble, generous
+nokk	Noun	yardarm, boom end
+nonsens	Noun	nonsense
+nonstop	Adverb	nonstop
+nordkalotten	Proper noun	Nordkalotten, the North Calotte (Arctic Scandinavia)
+normalisere	Verb	to normalize
+normalisering	Noun	normalization	normalizing (of steel)
+normativ	Adjective	normative
+nors	Noun	smelt (fish)
+notasjon	Noun	notation
+notis	Noun	note	news item, notice
+nova	Noun	nova
+novelle	Noun	short story
+novellesamling	Noun	short story collection
+np	Symbol	neptunium (symbol)
+nrf	Abbreviation	Norwegian Red (cattle breed)
+ns	Abbreviation	Nasjonal Samling (Norwegian Nazi party)	member of NS
+nyansere	Verb	to nuance, to differentiate
+nyhus	Noun	new house
+nykter	Adjective	sober
+nylon	Noun	nylon
+nyskaping	Noun	innovation, creation of something new
+nådig	Adjective	merciful, gracious	gracious, kind
+nødetat	Noun	emergency service
+nødig	Adverb	reluctantly, rather not	eager, keen
+nødt	Adjective	forced, obliged, having to
+nøling	Noun	hesitation
+nøytralitet	Noun	neutrality
+oasis	Noun	floral foam, Oasis
+obduksjon	Noun	autopsy, post-mortem
+obduksjonsrapport	Noun	autopsy report
+objektivitet	Noun	objectivity
+obligasjon	Noun	obligation	bond
+obskur	Adjective	shady, dubious	obscure, little-known	obscure, cryptic
+ocd	Noun	OCD, obsessive-compulsive disorder
+odd	Noun	point, tip	sting, barb
+ode	Noun	ode
+offentliggjøring	Noun	publication, disclosure
+offline	Adjective	offline
+offset	Noun	offset (printing)
+offside	Noun	offside
+offside	Adverb	offside
+oi	Interjection	oh, oops, whoa
+okkult	Adjective	occult, mysterious
+ola	Noun	typical Norwegian man, Norwegian
+oljeboring	Noun	oil drilling
+olympiade	Noun	Olympics, Olympic Games
+omega	Noun	omega
+omgjøring	Noun	reversal, change, conversion
+omkostning	Noun	additional charge, expense	cost	cost, consequence
+omskolering	Noun	retraining
+omstrukturering	Noun	restructuring
+omveltning	Noun	upheaval, revolution
+omvendelse	Noun	conversion, repentance
+omvisning	Noun	showing around	guided tour
+online	Adjective	online
+opal	Noun	opal
+opioid	Noun	opioid
+oppdiktet	Adjective	made-up, fictitious
+oppdrett	Noun	fish farming, aquaculture	breeding, rearing
+oppdretter	Noun	breeder, fish farmer
+oppdrettsanlegg	Noun	fish farm
+oppdrettsfisk	Noun	farmed fish
+oppdrettslaks	Noun	farmed salmon
+oppdrettsnæring	Noun	fish farming industry, aquaculture
+oppfølgning	Noun	follow-up
+oppføring	Noun	performance, staging	construction, erection
+oppføring	Noun	entry, listing
+oppgradering	Noun	upgrade, upgrading	modernization, renovation
+opphopning	Noun	accumulation, build-up	pile, mass
+oppkjøring	Noun	driving test	build-up, preparation (for competitions)
+oppkjørsel	Noun	driveway
+oppklaring	Noun	clarification, solving	reconnaissance
+oppnåelig	Adjective	attainable, achievable
+opportunistisk	Adjective	opportunistic
+oppreisning	Noun	redress, rehabilitation	restoration of a time limit
+opprørsk	Adjective	rebellious, seditious	defiant, rebellious
+oppskytning	Noun	launch
+oppstandelse	Noun	commotion, stir	resurrection
+opptegnelse	Noun	note, record
+opptrapping	Noun	escalation, stepping up
+oppvigleri	Noun	sedition, agitation
+optimal	Adjective	optimal	optimally
+opus	Noun	opus	work
+orakel	Noun	oracle	oracle (all-knowing person)
+oral	Adjective	oral
+oralsex	Noun	oral sex
+orde	Verb	to say, to mention
+ordelag	Noun	wording, phrasing
+organisator	Noun	organizer
+orgie	Noun	orgy	orgy, profusion
+orient	Noun	east	the Orient, the East
+originalitet	Noun	originality
+ork	Noun	toil, drudgery	energy, strength
+orlov	Noun	leave, furlough
+ort	Noun	adit, gallery (in a mine)
+ort	Noun	ort (old unit of weight or coin)
+ortopedisk	Adjective	orthopaedic
+ostepop	Noun	cheese puffs
+ottomansk	Adjective	Ottoman
+output	Noun	output, yield	output (data)
+outsider	Noun	outsider	outsider, underdog
+outsourcing	Noun	outsourcing
+oven	Adverb	above, from above
+ovenpå	Preposition	on top of, on	upstairs
+ovenstående	Adjective	above-mentioned, foregoing
+overall	Noun	dungarees, bib overalls	overalls, boiler suit
+overensstemmelse	Noun	agreement, accordance, conformity
+overgivelse	Noun	surrender, capitulation
+overhaling	Noun	overhaul	heeling over	telling-off, dressing-down
+overlapping	Noun	overlap, overlapping
+overmanne	Verb	to overpower, to overwhelm
+overraskelse	Noun	surprise
+overrumple	Verb	to take by surprise, to catch off guard
+overskuelig	Adjective	clear, manageable	foreseeable
+overtalelse	Noun	persuasion
+overtalelse	Noun	persuasive words, arguments
+overveielse	Noun	consideration, deliberation
+overvåking	Noun	surveillance, monitoring
+overvåkning	Noun	surveillance, monitoring
+overvåkningskamera	Noun	surveillance camera, CCTV camera
+pa	Symbol	pascal (symbol)	protactinium (symbol)
+pace	Noun	pace	pacing, pacemaking
+pace	Verb	to pace, to set the pace
+padling	Noun	paddling	canoeing, kayaking
+paintball	Noun	paintball	paintball (pellet)
+pakking	Noun	packing
+panda	Noun	panda, giant panda
+pang	Interjection	bang
+pang	Noun	bang
+panisk	Adjective	panic, panicky
+papaya	Noun	papaya
+paranoid	Adjective	paranoid
+parat	Adjective	ready, prepared	willing
+pare	Verb	to pair, to match	to mate	to combine, to join
+parere	Verb	to parry	to save (a shot)	to counter, to retort
+parere	Verb	to obey
+pari	Noun	par
+pari	Adjective	at par
+paring	Noun	mating	pairing
+part	Noun	part, portion	party (to a dispute)	share
+pasifist	Noun	pacifist
+passelig	Adjective	suitable, just right	moderately, suitably
+passiv	Adjective	passive	passive (voice)
+passiv	Noun	passive (voice)
+passivitet	Noun	passivity, inactivity
+passé	Adjective	passé, outdated
+pater	Noun	Father (Catholic priest), padre
+patriark	Noun	patriarch, founding father	patriarch (head of an Orthodox church)	patriarch (venerable head of a family)
+patriarkat	Noun	patriarchy	patriarchate (office of a patriarch)
+patriotisk	Adjective	patriotic
+patrulje	Noun	patrol	patrol (group of soldiers or guards)	patrol (smallest unit of scouts)
+pb	Symbol	Pb (symbol for lead)
+pc	Noun	PC, personal computer
+pd	Symbol	Pd (symbol for palladium)
+pdf	Noun	PDF	PDF file
+peg	Noun	tee, golf tee
+pegasus	Noun	Pegasus, winged horse
+peiling	Noun	clue, idea, knowledge	taking a bearing, sounding
+pelagisk	Adjective	pelagic, of the open sea
+pell	Noun	fine cloth, silk (archaic)
+pelle	Verb	to pick, to poke	to pick, to pull off	to pick (berries)
+pelsdyroppdrett	Noun	fur farming
+pendling	Noun	commuting	swinging, oscillation	wavering
+penetrering	Noun	penetration
+pepperoni	Noun	pepperoni
+performance	Noun	performance art
+pers	Noun	personal best (short for personlig rekord)
+pers	Noun	pressure, press	pressed crease
+pers	Noun	pole (for acrobatics)
+personal	Adjective	personal	personal (narration)
+personalsjef	Noun	HR manager, personnel manager
+pesto	Noun	pesto
+petit	Noun	small type, brevier	short column article
+petroleum	Noun	petroleum, oil and gas	kerosene, paraffin (dated)
+petroleumsvirksomhet	Noun	petroleum industry, oil and gas activity
+pf	Abbreviation	pfennig (abbreviation)
+ph	Noun	pH, acidity
+phishing	Noun	phishing
+pi	Noun	pi (Greek letter)	pi (mathematical constant)
+pickup	Noun	pickup truck	pickup (of a record player)	pickup (on a baler)	helicopter pickup, winching up
+pidestall	Noun	pedestal, plinth	pedestal (elevated position)	tall narrow china cabinet
+pidgin	Noun	pidgin
+piece	Noun	short play, piece	short piece of writing, pamphlet
+piece	Noun	large graffiti piece
+pierce	Verb	to pierce (a body part)
+piercing	Noun	piercing
+pill	Adverb	completely, utterly (as in pill råtten, rotten through)
+pir	Noun	pier, jetty
+pir	Noun	small mackerel
+pirke	Verb	to poke, to pick (at)	to fiddle, to fidget	to nitpick, to find fault
+pirre	Verb	to stimulate, to excite, to tease	to tickle
+pisking	Noun	whipping, flogging	whisking
+pita	Noun	pitta, pita bread
+pitbull	Noun	pit bull
+pitch	Noun	pitch
+placebo	Noun	placebo
+pladask	Adverb	flat, headlong, all at once
+plagiat	Noun	plagiarism
+plank	Noun	planking, planks
+planmessig	Adjective	planned, systematic, according to plan
+plantevernmiddel	Noun	pesticide
+plastisk	Adjective	plastic, pliable	three-dimensional, sculptural	expressive, vivid	plastic (surgery)
+platonisk	Adjective	platonic	Platonic (of Plato)
+platt	Adjective	vulgar, crass, tasteless	flat out, completely	before the wind (sailing)
+platte	Noun	decorative wall plate
+playboy	Noun	playboy
+plenty	Adverb	plenty, in abundance
+pliktig	Adjective	obliged, bound, duty-bound	compulsory, mandatory
+pling	Noun	ping, ding, tinkle
+pling	Interjection	ping, ding
+plugge	Verb	to plug, to stop up	to plug in
+pm	Noun	memorandum, memo (promemoria)
+pm	Symbol	Pm (symbol for promethium)
+po	Symbol	Po (symbol for polonium)
+pode	Noun	little boy, kid
+pode	Verb	to graft	to inoculate
+podkast	Noun	podcast
+poesi	Noun	poetry	poetic mood, poetry
+poker	Noun	poker	gamble
+pokerspill	Noun	game of poker	gamble, gamble with high stakes
+pokerspiller	Noun	poker player
+pokker	Noun	the devil, hell (mild oath)
+polarisering	Noun	polarization
+polaroid	Adjective	polarizing (of a lens or filter)
+policy	Noun	policy
+polio	Noun	polio
+polis	Noun	police, policeman (Swedish)
+polis	Noun	polar ice, pack ice
+polish	Noun	polish
+polyester	Noun	polyester
+pomp	Noun	bottom, bum (childish)	mopey, sullen person
+pool	Noun	pool (cartel)	sponsorship pool	pool (billiards game)
+pop	Noun	pop, pop music
+pop	Adjective	popular
+poppe	Verb	to pop
+populist	Noun	populist
+populistisk	Adjective	populist, populistic
+pors	Noun	bog myrtle, sweet gale
+portal	Noun	portal (doorway)	web portal
+posisjonere	Verb	to position	to position oneself
+positur	Noun	pose, posture
+poste	Verb	to post, to mail	to post (online)
+pot	Noun	pot, marijuana
+potent	Adjective	potent, powerful	potent (sexually)
+pott	Noun	pot (in games), stake	pot, pool of money	pot, small vessel	quart (old measure)
+pp	Abbreviation	pianissimo (abbreviation)
+pr	Noun	PR, publicity, public relations
+pr	Symbol	Pr (symbol for praseodymium)
+praktikant	Noun	trainee, intern
+prange	Verb	to be conspicuous, to stand out, to shine
+prange	Verb	to haggle, to barter	to peddle
+prating	Noun	chatting, talking
+pre	Noun	advantage, edge
+predator	Noun	predator
+predikant	Noun	preacher
+prefekt	Noun	prefect
+prek	Noun	empty talk, nonsense
+preke	Verb	to preach	to preach, to lecture	to chat, to talk
+preke	Noun	sermon
+prekestol	Noun	pulpit
+prektig	Adjective	splendid, magnificent	excellent, fine	goody-goody, prim (ironic)
+presens	Noun	present tense
+present	Adjective	present (in one's mind)
+prestere	Verb	to achieve, to accomplish, to perform	to manage (something unimpressive)
+preventiv	Adjective	preventive
+preventiv	Noun	contraceptive
+pride	Noun	Pride (LGBT celebration)
+prikke	Verb	to prick, to prickle	to tingle, to sting	to dot	to nitpick, to find fault
+prim	Noun	brown whey cheese spread
+prim	Noun	tonic, first note of a scale	prime (canonical hour)	prime (fencing parry)
+prim	Noun	nonsense, drivel
+primer	Noun	primer (paint)	primer (make-up)
+primo	Adverb	early (in the month or year), at the beginning of
+primo	Noun	primo, first part
+primo	Adjective	first (voice or part)
+primus	Noun	Primus stove, camping stove
+printe	Verb	to print
+printer	Noun	printer
+prior	Noun	prior
+prisantydning	Noun	asking price
+prising	Noun	pricing
+prising	Noun	praising, praise
+prisutdeling	Noun	prize-giving, awards ceremony
+privilegere	Verb	to privilege, to grant a privilege
+pro	Preposition	for, pro
+pro	Interjection	whoa (to a horse)
+problematikk	Noun	problems, set of issues
+problematisere	Verb	to problematize, to question
+profesjonalitet	Noun	professionalism
+profeti	Noun	prophecy
+prog	Noun	prog rock
+progresjon	Noun	progression, progress	progressive taxation	progression (mathematics)
+progressiv	Adjective	progressive	progressive, increasing
+prolaps	Noun	prolapse
+proletariat	Noun	proletariat, working class
+prolog	Noun	prologue	prologue (in cycling)
+promenade	Noun	stroll, walk	promenade
+promille	Noun	per mille, per thousand	blood alcohol level	drink-driving level
+promillekjøring	Noun	drink-driving, drunk driving
+promillekontroll	Noun	sobriety checkpoint, breath test
+prominent	Adjective	prominent, leading, distinguished
+promp	Noun	fart
+proporsjon	Noun	proportion	proportion (equation)
+proporsjonere	Verb	to proportion
+prorektor	Noun	pro-rector, deputy vice-chancellor
+prosjektere	Verb	to plan, to design
+prosjektil	Noun	projectile
+protese	Noun	prosthesis	dentures
+prove	Verb	to prove
+provokasjon	Noun	provocation
+prøvelse	Noun	ordeal, trial, hardship	burden, trial
+prøveløslatelse	Noun	parole, release on probation
+prøvet	Adjective	tried, sorely tested
+prøving	Noun	testing, trial, examination
+ps	Abbreviation	PS, postscript
+ps	Noun	postscript, PS
+psoriasis	Noun	psoriasis
+pst	Interjection	psst
+psykopati	Noun	psychopathy
+psykopatisk	Adjective	psychopathic
+psykososial	Adjective	psychosocial
+psykoterapi	Noun	psychotherapy
+pt	Noun	personal trainer
+pt	Symbol	Pt (symbol for platinum)
+pu	Symbol	Pu (symbol for plutonium)
+publisering	Noun	publication, publishing
+puck	Noun	puck
+pudding	Noun	pudding, mousse, loaf	wimp, softie
+puff	Noun	push, shove, nudge	puff (of smoke or steam)	boost, stimulus
+puff	Noun	pouf, footstool	ottoman, padded chest
+puff	Noun	puff (on clothing)
+puff	Interjection	puff, poof
+puh	Interjection	phew
+pukk	Noun	crushed stone, gravel
+pulje	Noun	group, pool	heat (in sports)	pot, stake
+pulp	Noun	pulp, wood pulp	pulp (fruit)
+punch	Noun	punch	punch, power, energy
+puppe	Noun	pupa, chrysalis
+pur	Adjective	pure, sheer	very, completely
+push	Noun	push, encouragement
+pushe	Verb	to push, to encourage	to push, to deal drugs
+pvc	Abbreviation	PVC (polyvinyl chloride)
+pyse	Noun	wimp, coward
+pyton	Adverb	awful, terrible, really bad
+pyton	Noun	python
+pågangsmot	Noun	drive, initiative, determination
+påkledning	Noun	dressing, getting dressed	clothes, outfit
+pålogget	Adjective	logged in, online
+påmeldingsfrist	Noun	registration deadline
+påpasselig	Adjective	attentive, careful, conscientious
+påtalemakt	Noun	prosecuting authority	power to prosecute
+påtalemyndighet	Noun	prosecuting authority, prosecution	right to prosecute
+påtroppende	Adjective	incoming
+påvisning	Noun	detection, demonstration
+qi	Noun	qi, life force
+quarterback	Noun	quarterback
+queer	Adjective	queer
+quiz	Noun	quiz
+ra	Symbol	Ra (symbol for radium)
+ra	Noun	moraine, gravel ridge
+rabalder	Noun	uproar, commotion, racket
+rabbi	Noun	rabbi
+rabiat	Adjective	rabid, fanatical, furious
+rabies	Noun	rabies
+race	Noun	race	race, competition
+racer	Noun	racer (racing bike, car or boat)	ace, whiz
+racerbil	Noun	racing car
+radikaler	Noun	radical
+radikalisering	Noun	radicalization
+raffinering	Noun	refining	refinement
+raid	Noun	raid
+rakke	Noun	cur, dog
+rakke	Noun	parrel (sailing)
+rakker	Noun	scoundrel, rascal	hangman's assistant (historical)	the devil
+rallycross	Noun	rallycross
+ramadan	Noun	Ramadan
+ramaskrik	Noun	outcry, uproar
+ramen	Noun	ramen
+rams	Noun	ramsons, wild garlic
+ramse	Verb	to rattle off, to reel off
+ramse	Noun	rhyme, jingle, string of words
+ranch	Noun	ranch
+rank	Adjective	upright, straight	crank, unstable (of a boat)
+ranking	Noun	ranking
+ransaking	Noun	search, searching
+rapid	Adjective	rapid, fast
+rapp	Noun	rap (music)
+rapp	Adjective	quick, swift
+rapp	Noun	blow, smack
+rapp	Noun	meadow grass
+rapp	Interjection	quack
+rapper	Noun	rapper
+raps	Noun	rapeseed, oilseed rape
+rapsolje	Noun	rapeseed oil, canola oil
+rasjonalitet	Noun	rationality	efficiency
+ratio	Noun	reason, rationale
+rave	Noun	rave
+rave	Verb	to stagger, to totter
+razzia	Noun	raid
+rb	Symbol	Rb (symbol for rubidium)
+reaksjonær	Adjective	reactionary
+realisasjon	Noun	realization, implementation	clearance sale
+realist	Noun	realist	science student, scientist
+reality	Noun	reality TV
+redelig	Adjective	honest, decent
+redigering	Noun	editing
+redusering	Noun	reduction
+reel	Noun	reel (dance)
+reell	Adjective	real, actual	honest, fair
+referat	Noun	report, account, minutes
+refundere	Verb	to refund, to reimburse
+refusjon	Noun	refund, reimbursement
+refusjon	Noun	refusal, rejection
+reggae	Noun	reggae
+regresjon	Noun	regression
+regulator	Noun	regulator
+regulær	Adjective	regular, normal	proper, real
+rehabilitere	Verb	to rehabilitate	to renovate, to restore	to restore someone's reputation
+reinkarnasjon	Noun	reincarnation
+reisning	Noun	raising, erection	uprising, revolt	upright bearing, posture	erection
+reklamasjon	Noun	complaint, claim
+reklamasjonsrett	Noun	right to complain, right of complaint (consumer)
+rekommandere	Verb	to register (mail)	to recommend
+rekst	Noun	cattle track
+rekvirere	Verb	to requisition, to order	to request
+rekvisitt	Noun	prop, equipment
+rekyl	Noun	recoil
+religiøsitet	Noun	religiosity, religiousness
+remington	Noun	Remington typewriter
+remington	Noun	Remington rifle
+renommé	Noun	reputation, renown
+renselse	Noun	purification, cleansing
+rensing	Noun	cleaning, purification
+renske	Verb	to clean, to clear	to empty
+rensning	Noun	cleaning, purification
+research	Noun	research
+reservasjon	Noun	reservation, objection	reservation, booking
+reservasjonsrett	Noun	right to opt out, right of conscientious objection
+resident	Noun	resident (colonial representative)
+resirkulering	Noun	recycling
+resistens	Noun	resistance
+resistent	Adjective	resistant
+resonnement	Noun	reasoning, argument
+resonnere	Verb	to reason
+respektabel	Adjective	respectable	decent, fairly good
+respirator	Noun	respirator, ventilator
+respondent	Noun	respondent
+respondere	Verb	to respond
+restituere	Verb	to restore	to recover, to recuperate
+restitusjon	Noun	recovery
+restriktiv	Adjective	restrictive
+retriever	Noun	retriever
+retro	Adjective	retro
+rettighetshaver	Noun	rights holder
+rettskaffen	Adjective	upright, honest, righteous
+revne	Verb	to tear, to crack, to split
+revne	Noun	tear, rip	crack, crevice
+revy	Noun	revue	review, parade	review (journal)
+rex	Noun	king
+rf	Symbol	rutherfordium (symbol)
+rg	Symbol	roentgenium (symbol)
+rib	Noun	RIB, rigid inflatable boat
+riff	Noun	riff
+rigid	Adjective	rigid, inflexible, strict
+rikholdig	Adjective	rich, ample, extensive
+rikke	Verb	to budge, to move	to sway, to make someone change their mind
+riks	Noun	creak, scraping sound
+riks	Noun	long-distance telephone (historical)
+riksadvokat	Noun	Director of Public Prosecutions, attorney general
+riksantikvar	Noun	Director General of Cultural Heritage
+riksarkiv	Noun	national archives
+riksdaler	Noun	rixdollar (old coin)
+riksdekkende	Adjective	nationwide, national
+riksforsamling	Noun	national assembly
+riksrett	Noun	court of impeachment
+riksvåpen	Noun	national coat of arms
+rille	Noun	groove
+ringing	Noun	ringing, calling
+risk	Noun	risk
+riske	Noun	milk cap (mushroom)
+risotto	Noun	risotto
+riss	Noun	outline, sketch	scratch, line	outline, summary
+risse	Verb	to scratch, to sketch, to engrave	to mark
+ritt	Noun	ride	cycle race
+riviera	Noun	riviera
+riving	Noun	demolition, tearing down
+rivning	Noun	friction, conflict
+rn	Symbol	Rn (symbol for radon)
+rna	Noun	RNA
+roaming	Noun	roaming
+robotikk	Noun	robotics
+rock	Noun	rock, rock music
+rocka	Adjective	rock, rocky, rock-style	cool, edgy
+rocke	Verb	to rock (dance or play rock)
+rocket	Adjective	rock, rocky, rock-style	cool, edgy
+rodeo	Noun	rodeo	freestyle kayaking
+roll	Noun	roll (of an aircraft)
+romani	Noun	Romani (language of the Norwegian Romani people)
+romservice	Noun	room service
+romslig	Adjective	roomy, spacious	tolerant, broad-minded
+rong	Noun	stem or stern frame (of a boat)	forepeak, afterpeak
+roping	Noun	shouting
+rough	Noun	rough (in golf)
+rov	Noun	robbery, plunder	hunting, preying	prey, loot
+rover	Noun	rover scout
+rover	Noun	wide river mouth
+rubbe	Verb	to rub, to scrub
+rubbe	Verb	to roughen (a ski base)
+rugby	Noun	rugby
+ruge	Verb	to brood, to sit on eggs	to hang over, to loom	to guard, to brood over
+ruinere	Verb	to ruin, to destroy	to bankrupt, to ruin
+rule	Verb	to rule, to dominate, to be the best
+runner	Noun	crimp, runner (luring sailors ashore, historical)
+rutete	Adjective	checked, chequered	squared
+rutinert	Adjective	experienced, seasoned
+rydding	Noun	tidying, clearing up	clearing (of land)
+rynket	Adjective	wrinkled
+rådgiving	Noun	counselling, advice
+rådgivning	Noun	counselling, advice
+råskap	Noun	brutality, roughness
+rødme	Verb	to blush, to redden
+rødme	Noun	blush, flush, redness
+rømning	Noun	escape, flight
+rønne	Noun	hovel, shack
+røpe	Verb	to reveal, to give away	to betray, to show
+røske	Verb	to yank, to jerk, to tear
+sabla	Adjective	damn, bloody, darn
+safe	Adjective	safe, secure
+safe	Noun	safe
+safe	Verb	to play it safe
+safir	Noun	sapphire
+sagnomsust	Adjective	legendary
+saksomkostning	Noun	legal costs
+salmonella	Noun	salmonella
+saloon	Noun	saloon (bar)
+salutt	Noun	salute, gun salute
+samba	Noun	samba
+sambo	Noun	cohabitant, partner
+sambo	Noun	cohabitation, living together
+sambo	Adjective	monoecious
+sameie	Noun	joint ownership, co-ownership	jointly owned property	condominium, owners' association
+sameier	Noun	co-owner
+samfunnsdebattant	Noun	public debater, commentator
+samfunnsengasjement	Noun	social engagement, civic involvement
+samfunnsmessig	Adjective	social, societal
+samhandle	Verb	to interact, to cooperate
+samhandling	Noun	interaction, cooperation
+samhold	Noun	solidarity, unity
+samhørighet	Noun	sense of belonging, togetherness
+samkjøre	Verb	to coordinate
+samkjøring	Noun	coordination
+samlag	Noun	intercourse	association, society	municipal liquor monopoly (historical)
+samliv	Noun	living together, relationship
+samlivsbrudd	Noun	breakup, separation
+sammenfatning	Noun	summary	summarizing
+sammensvergelse	Noun	conspiracy, plot
+sample	Verb	to sample
+sams	Adjective	common, shared	agreed	mixed, unsorted
+sams	Noun	common store, shared provisions
+samstemme	Verb	to agree, to concur	to harmonize, to match
+samsvare	Verb	to correspond, to match
+samurai	Noun	samurai
+samvittighet	Noun	conscience
+samvittighetsfull	Adjective	conscientious	thorough, scrupulous
+san	Noun	San (person of the San people of southern Africa)
+sanere	Verb	to restructure, to put in order	to redevelop, to clear (slums)
+sanering	Noun	restructuring	redevelopment, clearance
+sanitet	Noun	sanitation, health care	medical corps
+sanitetsforening	Noun	women's public health association
+sankt	Adjective	saint
+sannelig	Adverb	truly, indeed, really
+sarin	Noun	sarin
+sars	Noun	SARS
+sart	Adjective	delicate, sensitive, tender
+satans	Adjective	damn, damned, bloody	damn, bloody (as an intensifier)
+satse	Verb	to invest, to stake, to bet	to take off (before a jump)
+sauna	Noun	sauna
+sb	Symbol	Sb (symbol for antimony)
+sc	Symbol	Sc (symbol for scandium)
+scientologi	Noun	Scientology
+scoop	Noun	scoop	great find, bargain
+scoring	Noun	scoring, goal
+scratch	Noun	scratch (starting without handicap)
+screene	Verb	to screen (for disease)
+screening	Noun	screening
+sec	Adjective	dry (of wine)
+sedan	Noun	saloon car, sedan
+seede	Verb	to seed
+segregering	Noun	segregation	separation into groups
+seipe	Verb	to cut sipes in (tyres)
+sek	Symbol	SEK, Swedish krona
+sek	Abbreviation	second (abbreviation of sekund)
+sekretariat	Noun	secretariat	secretariat staff
+sekser	Noun	six	sixth place, sixth-placed finisher	top grade, six (school)	six (card or die)
+seksualforbrytelse	Noun	sexual offence, sex crime
+seksualundervisning	Noun	sex education
+selfie	Noun	selfie
+selvbedrag	Noun	self-deception
+selveiende	Adjective	self-owning, independent	freehold, owner-occupied
+selvfølgelighet	Noun	matter of course	truism
+selvmedlidenhet	Noun	self-pity
+selvmotsigelse	Noun	self-contradiction	contradiction in terms
+semantisk	Adjective	semantic
+sending	Noun	consignment, shipment	broadcast, transmission	sending	food gift (historical)
+senior	Noun	senior (sports)	senior, elder	senior citizen, pensioner
+senior	Adjective	senior, the elder	senior
+seniorrådgiver	Noun	senior adviser
+senking	Noun	lowering, reduction	sinking
+senna	Noun	senna
+sensitivitet	Noun	sensitivity
+sensuell	Adjective	sensual
+separasjon	Noun	separation	legal separation
+sepsis	Noun	sepsis, blood poisoning
+septer	Noun	sceptre
+serotonin	Noun	serotonin
+serum	Noun	serum	antiserum
+serveringssted	Noun	eating place, restaurant, café
+service	Noun	service, customer service	service, servicing
+setre	Verb	to run a summer mountain farm
+sexolog	Noun	sexologist
+sg	Symbol	Sg (symbol for seaborgium)
+sg	Abbreviation	very good (old school grade, særs godt)
+shabby	Adjective	shabby
+shake	Noun	shake (dance)
+shake	Verb	to dance the shake
+shaker	Noun	shaker, cocktail shaker
+sharia	Noun	sharia, Islamic law
+sheriff	Noun	sheriff
+sherry	Noun	sherry
+shipping	Noun	shipping, shipping industry
+shop	Noun	shop
+shoppe	Verb	to shop, to go shopping
+shopping	Noun	shopping
+sic	Adverb	sic
+siemens	Noun	siemens (unit)
+siesta	Noun	siesta
+sigma	Noun	sigma (Greek letter)	sigma (summation sign)
+sikkerhetsklarering	Noun	security clearance
+sikle	Verb	to drool, to slobber	to trickle	to drool over, to covet
+sikle	Verb	to polish with a cabinet scraper
+siktelse	Noun	charge, indictment
+sil	Noun	strainer, sieve, colander
+sil	Noun	sand eel
+sile	Verb	to strain, to filter	to pour, to stream
+simulator	Noun	simulator
+sinke	Verb	to delay, to hold up	to lose time (of a clock)
+sinke	Noun	slow learner, laggard
+sinke	Noun	dovetail
+sinke	Verb	to dovetail
+sioux	Noun	Sioux
+sioux	Noun	Siouan languages
+sir	Noun	sir
+sir	Noun	ornament, decoration
+sira	Noun	sir (title of a priest, historical)
+sirene	Noun	siren	siren (mythology)
+sjekking	Noun	checking	flirting, chatting up
+sjenanse	Noun	shyness, embarrassment	inconvenience, bother
+sjetong	Noun	chip, token
+skadelidende	Adjective	injured, aggrieved, suffering loss
+skadeomfang	Noun	extent of damage
+skalkeskjul	Noun	pretext, cover
+skanning	Noun	scanning, scan
+skanse	Noun	entrenchment, redoubt	quarterdeck
+skapelse	Noun	creation
+skarpskytter	Noun	sharpshooter, marksman
+skarve	Adjective	wretched, worthless, miserable
+skarve	Verb	to scarf (join with a bevelled cut)
+skateboard	Noun	skateboard
+skattefradrag	Noun	tax deduction
+skattemessig	Adjective	tax, for tax purposes
+skattepliktig	Adjective	liable to tax	taxable
+skatteunndragelse	Noun	tax evasion
+skavank	Noun	defect, flaw, fault
+skeis	Adverb	wrong, awry, badly
+skikket	Adjective	fit, suitable
+skjefte	Noun	handle, stock (of a gun)
+skjefte	Verb	to fit a handle to
+skjeggkre	Noun	long-tailed silverfish
+skjellig	Adjective	reasonable, just	clear, obvious
+skjelving	Noun	shaking, trembling, shivering
+skjenk	Noun	sideboard, drinks cabinet	drink (offered to someone)
+skjerp	Noun	prospect, mining claim
+skjerp	Noun	rasping call (of a capercaillie)
+skjerpe	Verb	to sharpen	to tighten, to tighten up	to heighten, to sharpen (attention)	to increase, to intensify
+skjerpe	Verb	to prospect (for ore)
+skjøte	Noun	deed, title deed
+skjøte	Verb	to splice, to join, to extend	to increase, to improve
+skjøte	Verb	to convey (property) by deed
+skranke	Noun	counter, desk	bar	parallel bars	barrier, limit
+skravle	Verb	to chatter, to babble
+skravle	Noun	chatterbox
+skredder	Noun	tailor
+skrent	Noun	steep slope, bluff
+skriking	Noun	screaming, shrieking
+skrøpelig	Adjective	frail, rickety, shabby	sickly, feeble	fragile, flimsy
+skumle	Verb	to spread insinuations, to gossip maliciously
+skumlese	Verb	to skim (read)
+skunk	Noun	skunk
+skup	Noun	scoop	great find, bargain
+skurk	Noun	villain, crook, rogue
+skurre	Verb	to grate, to jar	to go wrong, to jar
+skyts	Noun	artillery, guns
+skytshelgen	Noun	patron saint
+skytter	Noun	shooter, marksman	hunter	goalscorer
+skyttergrav	Noun	trench
+skytterlag	Noun	rifle club, shooting club
+sl	Abbreviation	sales cooperative (abbreviation of salgslag)
+sladde	Verb	to skid, to slide
+sladde	Verb	to redact, to black out
+slager	Noun	hit (song)	hit, craze
+slager	Noun	drummer, percussionist
+slagg	Noun	slag, cinders	dross, waste
+slakk	Adjective	slack, loose
+slakk	Noun	slack	leeway, give
+slakke	Verb	to slacken, to loosen	to reduce, to ease
+slant	Noun	small coin, a bit of money	a nice sum of money	drop, dregs (of a drink)
+sleike	Verb	to lick	to flatter, to suck up
+slettes	Adverb	at all (with a negative)
+slure	Verb	to slip
+slurk	Noun	sip, gulp, mouthful	drop (of drink)
+slurv	Noun	carelessness, sloppiness
+slurv	Noun	sloppy person
+slurvete	Adjective	sloppy, careless
+sly	Noun	slime	algae, green slime
+slåssing	Noun	fighting
+slør	Noun	veil	haze, mist	veil, cloud (that obscures)
+slør	Noun	reach (sailing with the wind abeam)
+sløret	Adjective	blurred, hazy, veiled
+sløseri	Noun	waste, extravagance
+sløsing	Noun	waste, wasting
+sløyd	Noun	woodwork, handicraft	woodwork room
+sm	Symbol	Sm (symbol for samarium)
+smash	Noun	smash
+smelting	Noun	melting, smelting
+smertelig	Adjective	painful
+smette	Verb	to slip, to slip through	to slip on, to slip off
+smette	Noun	narrow opening, gap
+smi	Verb	to forge	to devise, to concoct
+smiley	Noun	smiley
+smiske	Verb	to suck up, to fawn, to curry favour
+smoothie	Noun	smoothie
+sms	Noun	text message	SMS, text messaging
+smule	Noun	crumb	bit, grain
+smule	Verb	to crumble
+smuss	Noun	dirt, grime
+smutthull	Noun	loophole	gap, hole
+småtteri	Noun	small things, bits and pieces	trifle
+snadder	Noun	treat, titbit	delight, real treat
+snadder	Noun	quacking, chattering	chatter, gossip
+snakking	Noun	talking, chatter
+snapp	Adjective	quick, brisk
+snappe	Verb	to snatch, to grab	to gasp
+snarlig	Adjective	imminent, early, prompt
+snedig	Adjective	cunning, sly, clever	handy, neat
+snekre	Verb	to do carpentry, to make (from wood)	to knock together, to put together
+snelle	Noun	reel, spool	horsetail	lively little girl
+snelle	Verb	to reel, to wind
+snert	Noun	touch, hint	lash, flick	tip, end	sting, punch
+snev	Noun	hint, touch, trace
+snikskytter	Noun	sniper	poacher
+snitt	Noun	cut, incision	section, cross section	average
+snitt	Noun	small glass of beer
+snodig	Adjective	odd, funny, curious
+snoke	Verb	to snoop, to nose around
+snoker	Noun	snoop, freeloader
+snurre	Verb	to spin, to twirl	to whirr, to hum
+snurt	Adjective	huffy, sulky, offended
+snurt	Noun	glimpse, glimmer
+snuse	Verb	to sniff	to snoop, to pry	to use snus	to be close to (achieving)
+snusk	Noun	dirt, rubbish	dishonesty, sleaze
+snåle	Verb	to pinch, to sneak
+sober	Adjective	sober, restrained	proper, correct
+soft	Adjective	soft, mild, gentle
+softball	Noun	softball
+software	Noun	software
+solid	Adjective	solid, sturdy	substantial, hearty	reliable, sound	thorough, well-founded
+solidarisk	Adjective	loyal, in solidarity, supportive
+somali	Noun	Somali (language)
+sonar	Noun	sonar
+sonar	Adjective	sonic
+soning	Noun	serving a sentence
+sortiment	Noun	assortment, range
+sos	Noun	SOS
+sosialisering	Noun	socialization
+sosionom	Noun	social worker
+soul	Noun	soul (music)	soul, feeling
+sound	Noun	sound (characteristic musical style)
+soya	Noun	soy sauce
+spaltist	Noun	columnist
+spam	Noun	spam
+spamme	Verb	to spam
+spandere	Verb	to treat, to buy (for someone)	to spend, to spare
+spane	Verb	to watch, to keep a lookout, to surveil
+spaniel	Noun	spaniel
+sparre	Verb	to spar	to bounce ideas off, to discuss
+spartaner	Noun	Spartan
+spe	Verb	to dilute, to thin
+spe	Noun	mockery, scorn
+sped	Adjective	slender, slight, thin	weak, frail	early, tender (age)	poor, meagre
+spedalsk	Adjective	leprous
+speed	Noun	speed, pace	speed (amphetamine)
+speider	Noun	scout	scout (member of the scouting movement)
+spekulant	Noun	speculator
+spenst	Noun	spring, bounce
+spenstig	Adjective	springy, athletic, agile	vigorous, lively	fresh, lively
+spesialisering	Noun	specialization
+spilling	Noun	playing (a game or sport)	playing (music)
+spinal	Adjective	spinal
+spinat	Noun	spinach
+spinning	Noun	spinning (indoor cycling)
+spinning	Noun	spinning	wheelspin	purring
+spirit	Noun	spirit, drive
+spiritualitet	Noun	spirituality
+spising	Noun	eating
+spleise	Verb	to chip in, to club together	to splice	to pair off, to bring together
+splid	Noun	discord, strife
+splinter	Adverb	stark, utterly
+splittelse	Noun	division, split, rift
+spoiler	Noun	spoiler (plot)	spoiler (on a car)	spoiler (on an aircraft wing)
+sporty	Adjective	sporty, athletic	sporty, casual (of clothes)	fast and stylish (of vehicles)	sporting, fair
+spotlight	Noun	spotlight
+spotte	Verb	to mock, to ridicule, to scorn
+spredning	Noun	spreading, dispersal	spread, distribution, prevalence
+sprell	Noun	wriggle, kick, jerky movement	prank, antic
+sprell	Adverb	completely, very (as in sprell levende, alive and kicking)
+sprint	Noun	sprint, short dash	sprint (race over a short distance)
+sprinter	Noun	sprinter
+sprite	Verb	to disinfect with alcohol, to swab
+sprudle	Verb	to gush, to well up	to bubble, to fizz, to sparkle	to bubble over (with joy), to sparkle
+spurter	Noun	sprinter, runner with a strong finish
+sputnik	Noun	sputnik (Soviet satellite)
+spydig	Adjective	sarcastic, snide, mocking
+spørres	Verb	to become known, to get around (of news)
+squaw	Noun	squaw (dated, offensive term for a Native American woman)
+sr	Symbol	strontium (symbol Sr)
+ss	Abbreviation	tablespoon (abbreviation of spiseskje)
+ss	Abbreviation	steamship (abbreviation of dampskip)
+stab	Noun	staff (military headquarters)	staff, administrative staff	staff, personnel
+stag	Noun	stay (rope or wire bracing a mast), brace
+stagge	Verb	to stop, to check, to curb	to calm, to soothe
+stake	Noun	pole, stake	pole used as a sea mark, spar buoy	candlestick	beanpole (tall, thin person)
+stake	Verb	to mark out with stakes	to unblock (a pipe) with a drain snake	to push oneself along with poles, to double-pole
+stakkarslig	Adjective	pitiful, wretched, miserable	petty, contemptible
+standby	Adverb	on standby	on standby (of an appliance)
+standhaftig	Adjective	steadfast, resolute, unwavering
+standup	Noun	stand-up comedy	stand-up comedian
+stane	Verb	to stop, to halt
+staple	Verb	to stack, to pile up
+stapp	Adverb	completely, utterly (as in stapp full)
+starr	Noun	sedge
+startup	Noun	startup
+stas	Noun	finery, splendour, decoration	festivity, fun, a treat
+staselig	Adjective	splendid, magnificent, stately
+statsobligasjon	Noun	government bond
+statsviter	Noun	political scientist
+staude	Noun	perennial (plant)
+steady	Adjective	steady, stable
+stede	Verb	to hire, to engage (as a servant)
+stede	Verb	to bring, to lead
+stedlig	Adjective	local
+steking	Noun	frying, roasting
+stell	Noun	care, looking after, upkeep	order, state of things	set (of things that belong together)
+stella	Noun	star
+stemmeberettiget	Adjective	entitled to vote, eligible to vote
+stemmegivning	Noun	voting, casting of votes
+stemple	Verb	to stamp, to postmark	to brand, to label (someone as something)
+stereo	Noun	stereo system	stereo (sound)
+stereotype	Noun	stereotype, cliché	stereotype plate (printing)
+stereotypisk	Adjective	stereotypical	monotonous, unvarying
+sterilisering	Noun	sterilization
+sterling	Noun	sterling (British pound)	sterling silver
+steroid	Noun	steroid
+stevning	Noun	summons, lawsuit (bringing a case to court)	writ of summons
+steward	Noun	steward, flight attendant	ship's steward
+stigma	Noun	stigma, mark of disgrace	stigmata (wounds of Christ)
+stigmatisere	Verb	to stigmatize, to brand
+stigmatisering	Noun	stigmatization
+stilne	Verb	to calm down, to die down, to subside	to silence, to quiet	to fall silent
+stimulans	Noun	stimulant	stimulus, incentive, encouragement
+stinn	Adjective	stuffed, full to bursting	thick, dense
+stipendiat	Noun	research fellow, PhD candidate (on a grant)
+stjeling	Noun	stealing, theft
+storartet	Adjective	splendid, magnificent, wonderful	hugely, immensely
+stordriftsfordel	Noun	economy of scale
+storpart	Noun	the greater part, the majority
+storslått	Adjective	grand, magnificent, spectacular
+story	Noun	story, plot
+straffeutmåling	Noun	sentencing
+straight	Adjective	straight, conventional, ordinary	straight, heterosexual	straight, without improvisation (in music)
+straight	Noun	straight (in poker)	straight (in Yahtzee)
+strass	Noun	rhinestone, paste
+strateg	Noun	strategist
+streame	Verb	to stream
+streaming	Noun	streaming
+strebe	Verb	to strive, to aspire, to strain (for)	to rise, to tower
+streben	Noun	striving, aspiration, ambition
+streber	Noun	careerist, social climber, go-getter
+streif	Noun	light touch, brush	streak, gleam (of light)	hint, trace
+streit	Adjective	straight, conventional, ordinary	straight, heterosexual	straight, without improvisation (in music)
+stretch	Noun	stretch fabric	stretch, elasticity
+strikking	Noun	knitting
+stripet	Adjective	striped	collaborationist (during the German occupation of Norway)
+stripete	Adjective	striped	collaborationist (during the German occupation of Norway)
+stritte	Verb	to stick out, to bristle
+strømlinjeformet	Adjective	streamlined	streamlined, efficient, smooth
+strømming	Noun	streaming (of audio or video)
+strømming	Noun	flow, streaming, current
+strømming	Noun	Baltic herring
+studentsamskipnad	Noun	student welfare organization
+studiespesialisering	Noun	general academic studies (upper secondary programme)
+stupid	Adjective	stupid, foolish
+sture	Verb	to mope, to brood, to be downcast	to fail to thrive (of plants)
+stusse	Verb	to be puzzled, to stop and wonder	to bounce slightly	to give a little nudge
+stusse	Verb	to trim, to clip	to smarten up, to spruce up
+style	Verb	to style, to do up
+stylist	Noun	stylist
+styrking	Noun	strengthening, reinforcement
+støkk	Noun	fright, start, scare
+stønad	Noun	benefit, allowance, financial support
+stønne	Verb	to groan, to moan, to pant
+støping	Noun	casting, moulding
+subjekt	Noun	subject (in grammar)	subject (the knowing self, in philosophy)
+subkultur	Noun	subculture
+sublim	Adjective	sublime, exalted
+subsidiere	Verb	to subsidize
+subsidiær	Adjective	alternative, secondary, fallback
+substitutt	Noun	substitute, stand-in, deputy	substitute, replacement
+subway	Noun	subway, underground, metro
+suicidal	Adjective	suicidal
+summere	Verb	to add up, to sum up
+sumo	Noun	sumo
+super	Adjective	super, great, terrific
+superb	Adjective	superb, excellent, magnificent
+superior	Noun	superior (head of a monastery or religious order)
+supporter	Noun	supporter, fan
+supporterklubb	Noun	supporters' club
+surfe	Verb	to surf	to ride on, to take advantage of	to surf (the internet)
+surre	Verb	to buzz, to hum	to fry gently, to sizzle	to whirl around, to bustle about	to dither, to muddle, to be confused
+surre	Verb	to lash, to tie down, to bind	to tie together
+survey	Noun	survey, questionnaire
+sushi	Noun	sushi
+sutre	Verb	to whine, to whimper, to sulk
+sutrete	Adjective	whiny, sulky, grumpy
+sutring	Noun	whining, whingeing	whimpering
+suv	Noun	SUV
+sv	Symbol	sievert (symbol Sv)
+sva	Noun	smooth rock slope (by the sea)
+svaberg	Noun	smooth, bare rock slope (especially by the sea)
+svada	Noun	empty talk, waffle, hot air
+sve	Noun	slash-and-burn clearing (in a forest)
+sveipe	Verb	to sweep, to sweep over, to swipe	to sweep (for mines)
+sverte	Verb	to blacken	to slander, to smear	to swear, to curse
+sverte	Noun	blacking, black dye
+sverte	Noun	prop, shore (slanting support plank)
+svimlende	Adjective	dizzying, giddy	staggering, overwhelming
+svimmel	Adjective	dizzy, giddy
+svindle	Verb	to swindle, to cheat, to defraud
+svineri	Noun	mess, filth	smut, indecency	nuisance
+svirre	Verb	to whizz, to whir	to flit about	to spin, to whirl	to swirl, to circulate (of rumours)
+svulst	Noun	tumour, growth
+swing	Noun	swing (jazz)	swing (dance)
+sykelig	Adjective	sickly, frail	morbid, unhealthy, abnormal
+sykkelritt	Noun	cycle race
+sylte	Noun	brawn, head cheese	jam
+sylte	Verb	to pickle, to preserve	to make jam, to preserve (fruit)	to bury, to shelve (an issue)
+symbiose	Noun	symbiosis
+symbolikk	Noun	symbolism
+sympatisere	Verb	to sympathize
+symptomatisk	Adjective	symptomatic, typical
+synde	Verb	to sin, to do wrong
+synging	Noun	singing
+synkronisere	Verb	to synchronize	to dub, to sync (sound to film)	to sync (data)
+synkronisering	Noun	synchronization	dubbing, sound synchronization	syncing (of IT systems)
+synliggjøring	Noun	making visible, highlighting
+synsing	Noun	speculation, opinionating, guesswork
+systematikk	Noun	systematics, system, systematic approach
+systemisk	Adjective	systemic
+syt	Noun	whining, complaining
+syting	Noun	whining, complaining
+syver	Noun	seven	seven (card)
+såfremt	Conjunction	provided that, if
+særegenhet	Noun	peculiarity, distinctive feature
+søking	Noun	searching	applying (for a job, grant)
+sønder	Adverb	to pieces, apart, broken
+sørgelig	Adjective	sad, regrettable	pitiful, poor, sorry	sadly, woefully
+tabloid	Adjective	tabloid, sensationalist	tabloid (format)
+tabloid	Noun	tabloid (newspaper)
+tabuere	Verb	to make taboo
+tafatt	Adjective	passive, ineffectual, at a loss
+taft	Noun	taffeta
+tagge	Verb	to tag (graffiti)	to tag (in social media or data)
+tagge	Verb	to put tags on
+tagger	Noun	tagger, graffiti writer
+tagget	Adjective	jagged, spiky
+tagging	Noun	tagging, graffiti	tag, graffiti tag	tagging
+tagning	Noun	take (in filming)
+tai	Noun	Tai (language group of Southeast Asia)
+takeoff	Noun	takeoff
+takling	Noun	tackle, tackling (in sport)	tackling, handling (of a problem)	whipping (of a rope end)	rigging (of a ship)
+talkshow	Noun	talk show
+tampe	Verb	to thrash, to flog (with a rope end)
+tampong	Noun	tampon
+tan	Symbol	tangent (symbol tan)
+tan	Noun	sprint, dash	stretch
+tandem	Noun	tandem (bicycle)	tandem engine
+tandem	Noun	tandem (two working together), duo	tandem jump (parachuting)	tandem (team of animals harnessed in file)
+tango	Noun	tango (music)	tango (dance)
+tanne	Noun	snuff (burnt end of a wick)
+tantra	Noun	tantra
+tantrisk	Adjective	tantric
+tapas	Noun	tapas
+tapp	Noun	tap, spigot
+tapp	Noun	peg, plug, bung	tenon, pin	pivot, journal (of a shaft)	cone (in the retina)
+tappe	Verb	to draw off, to tap, to pour	to drain, to deplete	to tap (a phone or data line)	to join with a tenon
+tapper	Adjective	brave, courageous, valiant
+tapper	Noun	tapster, bottler
+tapperhet	Noun	bravery, courage, valour
+tapping	Noun	tapping, drawing off, bottling	bottling, vintage batch	form, version
+tara	Noun	tare (weight of packaging)
+target	Noun	target (in physics)
+tass	Noun	little one, little thing (small person or creature)	plodder (one who pads along)	paw
+taxfree	Noun	duty-free goods	duty-free shop
+taxfree	Adjective	duty-free
+tc	Symbol	technetium (symbol Tc)
+teak	Noun	teak
+teddy	Noun	teddy bear
+teft	Noun	scent (of animals or people)	hunch, inkling	instinct, nose, flair
+teit	Adjective	stupid, dumb, silly	taut, tight (of a rope)
+teite	Verb	to tighten, to make taut	to become taut
+tekniker	Noun	technician	skilled performer, technician
+telugu	Noun	Telugu
+tematikk	Noun	themes, subject matter
+tematisk	Adjective	thematic
+temp	Noun	temperature (short for temperatur)
+tequila	Noun	tequila
+tese	Noun	thesis, proposition	tenet, doctrine
+tesla	Noun	tesla (unit of magnetic flux density)
+tex	Noun	tex (unit of yarn thickness)
+th	Symbol	thorium (symbol Th)
+thorn	Noun	thorn (the letter þ)
+thriller	Noun	thriller	nail-biter, thrilling event
+tiara	Noun	tiara, diadem	papal tiara
+tilbakeholden	Adjective	reserved, restrained, reticent
+tilbakeholdenhet	Noun	restraint, reserve, reticence
+tilbakekomst	Noun	return, comeback
+tilbakevending	Noun	return
+tilbedelse	Noun	worship, adoration
+tilegnelse	Noun	acquisition, learning (of knowledge)	dedication
+tilfredsstillelse	Noun	satisfaction, gratification
+tilføyelse	Noun	addition, adding	addition, addendum
+tilholdssted	Noun	haunt, hangout, abode
+tilintetgjørelse	Noun	annihilation, destruction
+tilknytting	Noun	connection, affiliation, attachment
+tilpassing	Noun	adaptation, adjustment	adapting, fitting in
+tilregnelig	Adjective	of sound mind, sane, accountable
+tilrettelegging	Noun	facilitation, adaptation, arrangement
+tilrådelig	Adjective	advisable
+tilstedeværende	Adjective	present, in attendance
+tiltagende	Adjective	increasing, growing
+timeout	Noun	timeout	break, time to think
+timing	Noun	timing	scheduling
+tinnitus	Noun	tinnitus
+tippeliga	Noun	Tippeligaen (Norway's top football division, 1990-2016)	football league on the pools coupon
+tipping	Noun	guess, prediction	football pools, betting
+title	Verb	to title, to address by title
+titt	Noun	peek, glance, look
+titt	Adverb	often, frequently
+titte	Verb	to peek, to peep, to glance
+titter	Noun	viewer
+tjenesteyting	Noun	provision of services, services
+tjommi	Noun	mate, buddy, pal
+tl	Symbol	thallium (symbol Tl)
+tm	Symbol	thulium (symbol Tm)
+tnt	Abbreviation	TNT (trinitrotoluene)	TNT equivalent (unit of explosive power)
+toer	Noun	two, number two	runner-up, second place	two (playing card)	pair (two-person rowing boat)
+tofu	Noun	tofu
+toksisk	Adjective	toxic, poisonous
+tolking	Noun	interpreting (oral translation)	interpretation	interpretation, reading
+tolletat	Noun	customs service
+toms	Adjective	-inch	one inch long
+toneangivende	Adjective	leading, influential, trendsetting
+tonic	Noun	tonic water	toner (for skin)
+toppe	Verb	to top (a list, ranking)	to top, to beat, to outdo	to top off, to put on top	to top (a tree), to lop
+toppidrettsutøver	Noun	elite athlete
+topping	Noun	topping	fielding the best players	topping (of a tree)
+tory	Noun	Tory (British Conservative)
+tosidig	Adjective	bilateral	two-sided, double-sided
+tosifret	Adjective	two-digit, double-digit
+toto	Noun	tote (totalizator betting)
+touch	Noun	touch, light contact	touch, hint, tinge	touch typing
+tov	Noun	tangle, matted hair or fibres
+tove	Verb	to felt (wool)	to tangle, to mat
+tove	Noun	tangle, mat
+toårig	Adjective	two-year	two-year-old
+trace	Verb	to trace (a drawing)	to trace (with a tracer substance)
+trade	Noun	trade, occupation, business	shipping trade
+trafikal	Adjective	traffic, relating to traffic
+trafikant	Noun	road user
+trafikkontroll	Noun	traffic check, roadside check
+trailer	Noun	articulated lorry, semi-trailer truck	trailer (for a lorry or van)	trailer (for a film)
+trans	Adjective	trans, transgender
+transformere	Verb	to transform, to convert	to transform (electric current)
+transplantasjon	Noun	transplant, transplantation
+transportør	Noun	carrier, haulier	conveyor	protractor
+travers	Noun	crossbeam, traverse	traverse, traversing
+treer	Noun	three, number three
+treig	Adjective	slow, sluggish	slow, sluggish (of machines)	slow-witted, dense	dull, boring
+trekking	Noun	pulling	drawing (of lots)
+trekning	Noun	draw, drawing (of lots)	twitch, spasm
+treårig	Adjective	three-year	three-year-old
+triade	Noun	triad, trio	trinity
+trial	Noun	trials (motorcycle sport)
+trigge	Verb	to trigger, to set off
+trigger	Noun	trigger, release mechanism	trigger
+trigonometri	Noun	trigonometry
+trim	Noun	exercise, keeping fit	shape, condition, fitness	trim (balance of a boat or aircraft)
+trimme	Verb	to exercise, to work out	to tune, to soup up	to put in good order	to trim
+trimmer	Noun	fitness enthusiast, recreational exerciser
+trine	Verb	to step, to stride (solemnly)
+triviell	Adjective	trivial, banal, commonplace
+trolle	Verb	to troll (on the internet)
+trolle	Verb	to bewitch, to conjure, to work magic
+trolling	Noun	trolling (online)
+trolling	Noun	witchcraft, sorcery
+trosbekjennelse	Noun	confession of faith	creed	creed, credo (political or ideological)
+trubadur	Noun	singer-songwriter, balladeer	troubadour
+trumf	Noun	trumps, trump suit	trump card	trump card, winning argument
+trumfe	Verb	to trump (in cards)	to force, to push through	to outdo, to trump
+trump	Noun	trump (in cards)	trump card, winning argument	sulky, contrary person
+truse	Noun	knickers, panties, briefs
+trust	Noun	trust, cartel
+trykkeri	Noun	printing works, printer's
+tryne	Noun	snout	mug, face
+tryne	Verb	to fall flat on one's face, to take a tumble
+trøe	Noun	treadle, pedal
+trøe	Noun	fenced field, enclosure
+trøe	Noun	fishing rod
+tub	Noun	TB, tuberculosis (short for tuberkulose)
+tuba	Noun	tuba
+tube	Noun	tube (e.g. of toothpaste)	Fallopian tube	Eustachian tube	tube (medical instrument)
+tulle	Verb	to joke, to kid, to fool around	to mess about, to dither	to be mistaken, to talk nonsense	to wrap, to swaddle
+tulle	Noun	little girl
+tumor	Noun	tumour	swelling
+tune	Verb	to tune (with a tuner)
+turbo	Noun	turbo (turbocharger)
+ture	Verb	to party, to carouse, to booze	to celebrate	to carry on recklessly, to go about loudly
+ture	Noun	tap hole tube (in a barrel)
+turing	Noun	partying, carousing
+turnus	Noun	rotation, shift rota
+turné	Noun	tour (by performers)
+tusenårsskifte	Noun	turn of the millennium
+tutti	Noun	tutti (all voices or instruments)
+tutti	Adjective	tutti (with all voices or instruments)
+tvekamp	Noun	duel, single combat, head-to-head contest
+tverr	Adjective	sulky, grumpy, contrary	abrupt, sudden	blunt, square (at the end)
+tverrfaglig	Adjective	interdisciplinary
+tverrgående	Adjective	transverse, cross, crosswise
+tverrligger	Noun	crossbar (of a goal)	crossbeam, transverse bar
+tverrpolitisk	Adjective	cross-party, bipartisan
+tvert	Adverb	abruptly, instantly, flatly	across, crosswise	flatly, completely (as in tvert imot, on the contrary)
+tw	Symbol	terawatt (symbol TW)
+tweed	Noun	tweed
+twh	Symbol	terawatt hour (symbol)
+twist	Noun	twist (dance)
+tyn	Noun	harsh criticism, flak	bullying, harassment
+tyne	Verb	to destroy, to kill, to finish off	to torment, to bully	to push to the limit, to max out
+tynge	Verb	to weigh down, to burden	to weigh on, to trouble, to oppress	to make hard to follow, to weigh down (a text)
+tyrannisk	Adjective	tyrannical, domineering
+tysse	Verb	to hush, to shush
+tømming	Noun	emptying
+tørking	Noun	drying	wiping
+tøyle	Noun	rein	reins, control
+tøyle	Verb	to rein in (a horse)	to curb, to restrain, to control
+tøyse	Verb	to fool around, to joke, to mess about	to do or say something silly
+tøyse	Noun	silly person, joker
+ubekvem	Adjective	uncomfortable, awkward	inconvenient, impractical
+uberettiget	Adjective	unauthorized, unentitled	unjustified, unwarranted
+ubestridelig	Adjective	indisputable, undeniable
+ubetalelig	Adjective	priceless, hilarious, invaluable	incredibly, hugely
+ubetinget	Adjective	unconditional, absolute
+ubrukelig	Adjective	useless, unusable
+udugelig	Adjective	incompetent, useless, inept	unusable, useless
+uendelighet	Noun	infinity, endlessness
+ufaglært	Adjective	unskilled
+ufeilbarlig	Adjective	infallible
+uforbeholden	Adjective	unreserved, unconditional	frank, sincere
+uforenlig	Adjective	incompatible, irreconcilable
+uforskammet	Adjective	impudent, insolent, rude	outrageously, shamelessly (lucky etc.)
+ufravikelig	Adjective	absolute, invariable, inflexible
+ugjenkallelig	Adjective	irrevocable, final
+uhyrlig	Adjective	outrageous, monstrous, grotesque
+ukas	Noun	ukase, decree, edict
+ultimat	Adjective	ultimate, final	ultimate, optimal, best possible
+ultraløp	Noun	ultramarathon, ultra running
+umoral	Noun	immorality
+umåtelig	Adjective	immense, enormous, tremendous	immensely, enormously
+underkastelse	Noun	submission, subjugation
+underlegen	Adjective	inferior
+underlig	Adjective	strange, odd, peculiar
+undres	Verb	to wonder, to be surprised	to wonder, to ponder
+undring	Noun	wonder, wonderment
+unektelig	Adjective	undeniable, indisputable
+universal	Adjective	universal
+unyansert	Adjective	simplistic, one-sided, crude
+uomtvistelig	Adjective	indisputable, incontestable
+uoppklart	Adjective	unsolved, unexplained
+uopprettelig	Adjective	irreparable, irreversible
+uoverensstemmelse	Noun	disagreement, dispute	discrepancy, inconsistency
+uredelig	Adjective	dishonest, fraudulent
+uregelmessighet	Noun	irregularity, unevenness	irregularity, malpractice
+url	Noun	URL, web address
+urolighet	Noun	unrest, disturbance, riot
+usb	Noun	USB	USB cable
+uskikket	Adjective	unfit, unsuitable
+usmakelig	Adjective	distasteful, tasteless, offensive	unpalatable, bad-tasting
+ussel	Adjective	wretched, miserable, poor	mean, contemptible, despicable	poorly, sickly
+ustanselig	Adjective	incessant, unceasing, constant	constant, repeated
+ustoppelig	Adjective	unstoppable	incessant, nonstop
+utadvendt	Adjective	outgoing, extrovert
+utagere	Verb	to act out
+utarbeidelse	Noun	preparation, drafting, drawing up
+utarte	Verb	to degenerate, to get out of hand
+utbytting	Noun	exploitation
+utbytting	Noun	replacement, exchange, swap
+utdrikningslag	Noun	stag party, hen party, bachelor party
+uteservering	Noun	outdoor seating, outdoor dining area
+utestengelse	Noun	exclusion, being shut out	exclusion, ostracism
+utfasing	Noun	phasing out, phase-out
+utfoldelse	Noun	expression, development, scope (for activity)
+utforkjøring	Noun	downhill skiing, downhill run	driving off the road	downhill slope, descent
+utførlig	Adjective	detailed, thorough, comprehensive
+utilregnelig	Adjective	not responsible for one's actions, insane, of unsound mind
+utilsiktet	Adjective	unintended, unintentional, accidental
+utjevningsmandat	Noun	leveling seat, adjustment seat (in parliament)
+utkjøring	Noun	exit, driveway (where one drives out)	driving out, delivery
+utnytting	Noun	utilization, use	exploitation
+utpressing	Noun	blackmail, extortion	squeezing, pressing (of juice)
+utprøving	Noun	testing, trial
+utsettelse	Noun	postponement, delay, extension
+utskeielse	Noun	excess, debauchery
+utskifting	Noun	replacement, change	land consolidation, redistribution of land
+utskiftning	Noun	replacement, change	land consolidation, redistribution of land
+utslagsgivende	Adjective	decisive, deciding
+utslettelse	Noun	annihilation, extermination
+utsmykning	Noun	decoration, ornamentation
+utsnitt	Noun	section, excerpt, detail
+utstedelse	Noun	issue, issuing
+utukt	Noun	indecency, sexual misconduct, lewdness
+utviklingshemming	Noun	intellectual disability
+utvisning	Noun	expulsion, deportation	sending-off, penalty (in sport)
+uunnværlig	Adjective	indispensable, essential
+uv	Abbreviation	UV, ultraviolet
+vagabond	Noun	vagabond, tramp, drifter
+vakthavende	Adjective	on duty, duty (officer, doctor)
+valentinsdag	Noun	Valentine's Day
+valgkomité	Noun	nominating committee, nomination committee
+valium	Noun	Valium
+vamp	Noun	vamp, femme fatale
+vanke	Verb	to frequent, to hang out, to come and go	to be had, to be in store (as in det vanker premier)
+varetektsfengsle	Verb	to remand in custody
+varetektsfengsling	Noun	custody, remand in custody
+varians	Noun	variance, variation
+vasking	Noun	washing, cleaning	panning (for gold)	laundering, whitewashing
+vater	Noun	spirit level	level position (as in i vater, level)
+vedfyring	Noun	wood burning, wood heating
+vegetarisk	Adjective	vegetarian
+veilede	Verb	to guide, to advise, to counsel	to supervise, to tutor
+vekkelse	Noun	revival, religious awakening
+vektlegge	Verb	to emphasize, to attach importance to
+velbehag	Noun	pleasure, contentment, well-being
+velde	Noun	might, power, dominion	rule, government
+velde	Noun	abundance, wealth, overwhelming force
+velgjører	Noun	benefactor, philanthropist
+velkomst	Noun	welcome, reception
+vemmelig	Adjective	disgusting, nasty, revolting	unpleasant, horrid
+vemodig	Adjective	wistful, melancholy, sad
+vending	Noun	turn, turning	turn, lap, round	turn, change, turning point	expression, turn of phrase
+vennskapelig	Adjective	friendly, amicable
+venstreback	Noun	left back
+ventilasjon	Noun	ventilation
+verdenselite	Noun	world elite, world's best
+verft	Noun	shipyard
+vernepliktig	Adjective	liable for military service, conscripted
+veronika	Noun	speedwell (plant)
+vertinne	Noun	hostess	landlady	host, presenter (on TV or radio)
+verving	Noun	recruitment, recruiting
+vesla	Noun	little one, little girl (used to or about a small girl)
+vestlandsk	Adjective	of Western Norway, West Norwegian
+vestlandsk	Noun	West Norwegian dialect
+viden	Adverb	far and wide (as in viden om)
+vikariat	Noun	temporary post, substitute position	period as a substitute
+vikariere	Verb	to substitute, to stand in, to temp
+viktoriansk	Adjective	Victorian
+ving	Noun	wing (player)	wing, flank (of a pitch)	flight (part of a squadron)
+ving	Noun	wing
+vinyl	Noun	vinyl (record)	vinyl (plastic)	vinyl flooring
+vip	Noun	VIP
+viral	Adjective	viral (caused by a virus)	viral (spreading fast online)	virally
+virtuell	Adjective	virtual	virtual, potential (in physics)
+visning	Noun	showing, screening, display	viewing (of a home for sale), open house	view, display (on a screen)
+visning	Noun	withering, wilting
+visualisere	Verb	to visualize, to picture	to visualize, to illustrate
+visualisering	Noun	visualization
+vitneutsagn	Noun	witness statement, testimony
+vitse	Verb	to joke, to crack jokes
+vokte	Verb	to guard, to watch over, to protect
+volley	Noun	volley
+volt	Noun	volt
+votering	Noun	vote, voting
+vrang	Adjective	inside out	purl (in knitting)	wrong, false	difficult, contrary, awkward
+vrangforestilling	Noun	misconception	delusion
+vrede	Noun	wrath, anger
+vrenge	Verb	to turn inside out	to twist, to wrench	to bare, to reveal (one's feelings)	to distort, to twist (facts)
+vridning	Noun	twist, torsion	shift, distortion
+vugge	Noun	cradle	cradle, birthplace
+vugge	Verb	to rock, to sway	to rock, to cradle
+vådeskudd	Noun	accidental shot, accidental discharge
+vårpart	Noun	spring, springtime
+water	Noun	toilet, WC
+wb	Symbol	weber (symbol Wb)
+web	Noun	web, World Wide Web, internet
+webdesign	Noun	web design
+weber	Noun	weber (unit of magnetic flux)
+webside	Noun	web page
+weekend	Noun	weekend
+wiener	Noun	Viennese (person from Vienna)	wiener, Vienna sausage
+wifi	Noun	Wi-Fi	Wi-Fi network
+wok	Noun	wok	stir-fry
+workshop	Noun	workshop
+wow	Interjection	wow
+yang	Noun	yang
+yankee	Noun	Yankee (American)	Yankee (Northerner in the American Civil War)
+yard	Noun	yard (unit of length)
+yatzy	Noun	Yahtzee (dice game)
+yin	Noun	yin
+ynde	Noun	grace, charm
+ynde	Verb	to be fond of, to love
+yndling	Noun	favourite, darling
+yngling	Noun	youth, young man
+yngling	Noun	breeding, spawning
+youtuber	Noun	YouTuber
+yppersteprest	Noun	high priest
+ytterdør	Noun	front door, outer door
+ytterliggående	Adjective	extreme, radical, extremist
+zen	Noun	Zen (Buddhism)	zen, calm state of mind
+zero	Determiner	zero
+zoo	Noun	zoo
+zulu	Noun	Zulu (person)
+zulu	Noun	Zulu (language)
+åke	Verb	to end up, to land (in)	to slide, to glide
+åndedrett	Noun	breathing, respiration
+åpenhjertig	Adjective	frank, candid, open
+årsavgift	Noun	annual fee	annual vehicle tax
+ærbødighet	Noun	reverence, respect, deference
+ærekrenkelse	Noun	defamation, libel, slander
+økokrim	Noun	economic crime, white-collar crime
+øm	Adjective	sore, tender	tender, loving	sentimental
+ømhet	Noun	soreness, tenderness	tenderness, affection
+østen	Proper noun	the East, the Orient
+østerriksk	Adjective	Austrian
+østlandsområde	Noun	Eastern Norway area

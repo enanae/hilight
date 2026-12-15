@@ -1,0 +1,112 @@
+// The Help page: how to open a book, what the highlights mean, how to look up and mark words, flashcards, keyboard
+// shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
+// schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
+export function helpPage({ icon, section, contactFoot }, shortcuts) {
+  const parts = [
+    { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
+    { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
+    { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp() },
+    { id: 'flashcards', ic: 'practice', title: 'Flashcards and spaced repetition', body: flashcards() },
+    { id: 'keyboard-shortcuts', ic: 'tab-keys', title: 'Keyboard shortcuts', body: keys(shortcuts) },
+    { id: 'install', ic: 'add-square', title: 'Install HiLight as an app', body: install() },
+    { id: 'backup', ic: 'back-up', title: 'Backup and restore', body: backup() },
+  ];
+  return {
+    title: 'Help: how to read books and learn words with HiLight',
+    description: 'How to open an EPUB or PDF book, look up and mark words, use flashcards with spaced repetition, keyboard shortcuts, and install HiLight as an app.',
+    body: `
+<h1>Help</h1>
+<p class="lead">How to read a book in HiLight, look up words, and practise them.</p>
+<nav class="toc" aria-label="On this page">${parts.map((p) => `<a href="#${p.id}">${icon(p.ic, 20)}${p.title}</a>`).join('')}</nav>
+${parts.map(section).join('\n')}
+${contactFoot('Something wrong, or missing?')}
+`,
+  };
+}
+
+function importBook() {
+  return `<ol class="steps">
+  <li>Open HiLight and choose the language you are learning.</li>
+  <li>Tap <b>Open a book</b> and pick a book file, or drop it on the page. No book yet? Start with the free book HiLight offers.</li>
+  <li>HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) that are not locked, plain text files (.txt) and subtitles (.srt, .vtt). A PDF needs real text: scanned pages are only pictures of text.</li>
+  <li>Your books are stored on your device. HiLight remembers where you stopped in each book.</li>
+</ol>`;
+}
+
+function highlights() {
+  const look = (sample, name, says) => `<li><span class="book">${sample}</span><span><b>${name}</b>: ${says}</span></li>`;
+  return `<p>Each word is highlighted to show how well you know it.</p>
+<ul class="looks" lang="es">
+  ${look('<span class="u">perro</span>', 'Unknown', 'underlined, until you mark it')}
+  ${look('<span class="l">mesa</span>', 'Learning', 'highlighted in yellow')}
+  ${look('casa', 'Known', 'no highlight')}
+  ${look('<span class="ig">Marta</span>', 'Ignored', 'names and words in other languages, shown with a dotted underline and left out of your word counts')}
+  ${look('<span class="ph">echar de menos</span>', 'Saved phrase', 'the whole phrase is underlined as one')}
+</ul>
+<p>You can add levels between Learning and Known, up to six in all, and choose their names and colours in Settings.</p>`;
+}
+
+function lookUp() {
+  return `<div class="ways">
+  <div class="card"><h3>On a phone or tablet</h3><ul>
+    <li>Tap a word for its definition.</li>
+    <li>Long-press a word and slide up to pick its level.</li>
+    <li>Long-press and slide along the line to select a phrase.</li>
+    <li>You can change this in Settings, so that a tap marks the word instead.</li>
+  </ul></div>
+  <div class="card"><h3>On a laptop</h3><ul>
+    <li>Click a word to change its level.</li>
+    <li>Right-click a word for its definition.</li>
+    <li>Drag across several words to select a phrase.</li>
+    <li>Or use the keyboard shortcuts below.</li>
+  </ul></div>
+</div>
+<p>Definitions come from Wiktionary. In a word's definition you also find its other forms, a button to hear it and, in Spanish, Korean and Norwegian, its word family.</p>`;
+}
+
+function flashcards() {
+  return `<p>Practice shows the words and phrases you are learning as flashcards, in three steps:</p>
+<ol class="steps">
+  <li><b>Recognise</b>: pick the right definition out of three.</li>
+  <li><b>Remember</b>: recall the definition yourself.</li>
+  <li><b>Produce</b>: recall the word from its definition.</li>
+</ol>
+<p>When you answer correctly, the word moves on to the next step; when you get it wrong, it moves back a step. Each word is shown again after 1, 3, 7, 16 or 35 days (spaced repetition). Practice never changes a word's level on its own. When you are ready, it suggests moving the word to the next level.</p>`;
+}
+
+function keys(shortcuts) {
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<p>On a computer, you can use HiLight without the mouse.</p>
+<div class="ways">${shortcuts
+    .map(
+      ({ section, keys: list }) =>
+        `<div class="card"><h3>${section}</h3><table class="keys">${list
+          .map(({ label, help }) => `<tr><td><kbd>${escape(label)}</kbd></td><td>${escape(help)}</td></tr>`)
+          .join('')}</table></div>`,
+    )
+    .join('')}</div>`;
+}
+
+function install() {
+  return `<div class="ways">
+  <div class="card"><h3>iPhone and iPad</h3><ol class="steps">
+    <li>Open HiLight in Safari.</li>
+    <li>Tap Share, then <b>Add to Home Screen</b>.</li>
+    <li>The Home Screen app does not share your words and books with Safari. To move them over, save a backup file in Safari first, then open it in the Home Screen app.</li>
+  </ol></div>
+  <div class="card"><h3>Android, Mac and Windows</h3><ol class="steps">
+    <li>Open HiLight in Chrome or Edge.</li>
+    <li>Choose <b>Install app</b> in the browser's menu or address bar.</li>
+    <li>HiLight then opens in its own window and also works offline.</li>
+  </ol></div>
+</div>`;
+}
+
+function backup() {
+  return `<p>Your words and books are stored in your browser on this device only. Save a backup file from time to time. You can restore it if you clear your browser data, or use it to move to a new device.</p>
+<ol class="steps">
+  <li>On Home, open <b>Backups</b> and save a backup file.</li>
+  <li>To restore a backup, open the file in the same place. HiLight shows you what will change before anything is changed.</li>
+</ol>
+<p>Read more about what is stored on your device on the <a href="../privacy/">Privacy</a> page.</p>`;
+}

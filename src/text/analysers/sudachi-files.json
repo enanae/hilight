@@ -1,0 +1,8 @@
+{
+  "about": "The files the app downloads for the Sudachi Japanese language pack: the WebAssembly of sudachi.rs from sudachi-wasm333 and SudachiDict core (both Apache licence 2.0). tools/sudachi-files.mjs puts them in public/sudachi/<version>/; version is the dictionary's; bytes are for download progress and checked by the tool.",
+  "version": "20250825",
+  "files": [
+    { "name": "sudachi.wasm", "bytes": 1748411 },
+    { "name": "system-dic-gzip.bin", "bytes": 75965005 }
+  ]
+}

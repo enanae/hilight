@@ -1,0 +1,197 @@
+/**
+ * Making room for the Contents or Vocabulary column (story W1, Ane's pick 1B, 3 Dec 2026).
+ *
+ * Wider than a phone the column lies over the page's right margin. When that margin is narrower than the
+ * column, the whole page slides left, once, to the middle of the room the column leaves, so that no line end
+ * is covered. The page moves as one piece (a transform), so no line rewraps and the text keeps its size.
+ * Closing the column slides the page back.
+ */
+import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
+import { WIDER_THAN_PHONE } from '../screen-size';
+
+/** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
+const WIDE = WIDER_THAN_PHONE;
+/** The least the page keeps from the window's left edge when the room is too small for page and column both. */
+const MIN_LEFT_GAP = 16;
+/** The CSS property the host's transform reads (reading-screen.css). */
+export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
+/**
+ * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.
+ * Not the host's: the host would inherit it and move twice.
+ */
+export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
+/**
+ * The width the text may take, set on the host while Vocabulary shows a word's page (VT10, WP13): that column is too
+ * wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
+ * mockup drew it. The reader keeps its first word on screen through the rewrap.
+ */
+export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
+/** Narrower than this the text is not rewrapped: it slides, and the column covers line ends, as before. */
+const MIN_ROOM = 260;
+
+export interface Room {
+  /** The left edge of the reading area, in screen pixels. */
+  roomLeft: number;
+  /** The right edge of the window, where the column is anchored. */
+  roomRight: number;
+  /** The text's left and right edges as laid out with no shift. */
+  textLeft: number;
+  textRight: number;
+  /** The column's width; 0 when no column is open. */
+  column: number;
+}
+
+/**
+ * How far to move the page, in pixels (0 or less): none when the column fits in the margin, else enough to
+ * centre the text in the room left of the column, never closer than MIN_LEFT_GAP to the window's edge.
+ */
+export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: Room): number {
+  if (column <= 0) return 0;
+  const columnLeft = roomRight - column;
+  if (textRight <= columnLeft) return 0;
+  const width = textRight - textLeft;
+  const centred = roomLeft + (columnLeft - roomLeft - width) / 2;
+  const left = Math.max(roomLeft + MIN_LEFT_GAP, centred);
+  return Math.round(Math.min(0, left - textLeft));
+}
+
+/**
+ * The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). Two
+ * can be open, one over the other (Help opened from Vocabulary): the widest, which the page must clear (R23 youssef-2:
+ * the page made room for Vocabulary under Help, and Help covered the starts of the Arabic lines).
+ */
+function openColumn(doc: Document): HTMLElement | null {
+  const open = [...doc.querySelectorAll<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]')];
+  return open.reduce<HTMLElement | null>((widest, column) => (widest && widest.offsetWidth >= column.offsetWidth ? widest : column), null);
+}
+
+/**
+ * The columns the text rewraps beside, rather than slide under: Vocabulary showing a word's page, beside its list (VT10)
+ * or alone in the column, as on an iPad (story WP13), where the reader goes between the word's sentences and the book;
+ * and Sort, wide on purpose to show its list beside the card (sorting pile, B2), which no laptop margin clears: the page
+ * slid under it and was cut mid-word (R19 hana-7, and the laptop walkthrough of 14 Dec). Other columns (Contents,
+ * Settings) are a phone's width or a little more, keep sliding and may cover line ends, which saves rewrapping a long
+ * chapter for them.
+ */
+function rewrapsBeside(column: HTMLElement): boolean {
+  return column.classList.contains('side-by-side') || column.classList.contains('showing-entry') || column.classList.contains('sort-column');
+}
+
+/**
+ * The text's left and right edges, without the page's padding, as laid out with no shift. Worked out from
+ * sizes, which a transform leaves alone, so a measure taken while the page slides is right too: the page is
+ * centred in the scroller (book-theme.css, .book-content).
+ */
+function textBox(scroller: HTMLElement, host: HTMLElement): { left: number; right: number } | null {
+  const content = host.shadowRoot?.querySelector<HTMLElement>('.book-content');
+  if (!content) return null;
+  const style = getComputedStyle(content);
+  const pageLeft = scroller.getBoundingClientRect().left + Math.max(0, (scroller.clientWidth - content.offsetWidth) / 2);
+  return {
+    left: pageLeft + parseFloat(style.paddingLeft),
+    right: pageLeft + content.offsetWidth - parseFloat(style.paddingRight),
+  };
+}
+
+/**
+ * The block of vertical columns (story V5): the scroller's left and right edges as laid out with no shift. From
+ * offsets, which a transform leaves alone.
+ */
+function blockBox(scroller: HTMLElement): { left: number; right: number } | null {
+  const parent = scroller.offsetParent;
+  if (!(parent instanceof HTMLElement)) return null;
+  const left = parent.getBoundingClientRect().left + scroller.offsetLeft;
+  return { left, right: left + scroller.offsetWidth };
+}
+
+/**
+ * Keep the page clear of the open column while `columnOpen` says one is open: measures again when the
+ * window, the column (dragged wider) or the text (a new size) changes. Returns the cleanup, which slides
+ * the page back.
+ */
+export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, holdPlace: () => void = () => {}): () => void {
+  const doc = host.ownerDocument;
+  const win = doc.defaultView!;
+  let shift = 0;
+  let frame = 0;
+  let watched: HTMLElement | null = null;
+  const resize = new ResizeObserver(() => schedule());
+
+  /** What moves: the page in horizontal text, the block of columns in vertical text. */
+  let moved: { element: HTMLElement; property: string } = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const apply = (next: number, target = moved) => {
+    if (next === shift && target === moved) return;
+    if (target !== moved) moved.element.style.removeProperty(moved.property);
+    moved = target;
+    shift = next;
+    if (shift === 0) moved.element.style.removeProperty(moved.property);
+    else moved.element.style.setProperty(moved.property, `${shift}px 0`);
+  };
+  let roomWidth = 0;
+  /** Rewrap the text to this many pixels (0: its own measure), keeping the reader's place. */
+  const rewrap = (width: number) => {
+    if (width === roomWidth) return;
+    holdPlace();
+    roomWidth = width;
+    if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
+    else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
+  };
+  const pageTarget = moved;
+  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
+
+  const measure = () => {
+    frame = 0;
+    // While an edge is dragged the text is not rewrapped at each move: a rewrap lays out the whole chapter, which in a
+    // long one took the browser longer than a frame (thread "Find why dragging feels laggy", 8 Dec 2026). The page
+    // slides clear of the column meanwhile, and rewraps once, when the edge is let go (PANEL_RESIZED).
+    const dragging = doc.documentElement.classList.contains(RESIZING_CLASS);
+    const column = openColumn(doc);
+    // The column is lazy: it may take a few frames to arrive.
+    if (!column) return schedule();
+    if (column !== watched) {
+      if (watched) resize.unobserve(watched);
+      // Its outer width, which is what the room is worked out from: with a word open beside Vocabulary's list (VT10)
+      // the panel widens by its padding alone, and its content box keeps the list's width.
+      resize.observe(column, { box: 'border-box' });
+      watched = column;
+    }
+    const vertical = host.dataset.writing === 'vertical-rl';
+    const target = vertical ? blockTarget : pageTarget;
+    const scrollerLeft = scroller.getBoundingClientRect().left;
+    const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
+    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && rewrapsBeside(column) && space >= MIN_ROOM ? Math.floor(space) : 0);
+    const text = vertical ? blockBox(scroller) : textBox(scroller, host);
+    if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
+    // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.
+    const room = (vertical ? scroller.offsetParent : scroller)?.getBoundingClientRect().left ?? 0;
+    apply(
+      pageShift({
+        roomLeft: room,
+        roomRight: doc.documentElement.clientWidth,
+        textLeft: text.left,
+        textRight: text.right,
+        column: column.offsetWidth,
+      }),
+      target,
+    );
+  };
+
+  function schedule() {
+    if (!frame) frame = win.requestAnimationFrame(measure);
+  }
+
+  const content = host.shadowRoot?.querySelector('.book-content');
+  if (content) resize.observe(content);
+  win.addEventListener('resize', schedule);
+  win.addEventListener(PANEL_RESIZED, schedule);
+  schedule();
+
+  return () => {
+    if (frame) win.cancelAnimationFrame(frame);
+    resize.disconnect();
+    win.removeEventListener('resize', schedule);
+    win.removeEventListener(PANEL_RESIZED, schedule);
+    apply(0);
+    rewrap(0);
+  };
+}

@@ -1,0 +1,36 @@
+/** @vitest-environment jsdom */
+// A gap at a line's end keeps the punctuation touching it on its line (Ane, 10 Dec: a full stop alone on the next line).
+import { cleanup, render } from '@testing-library/preact';
+import { afterEach, describe, expect, it } from 'vitest';
+import { CardSentence, PhraseSentence, withHidden } from '../src/app/components/practice/card-parts';
+
+afterEach(cleanup);
+
+describe('a gap and the punctuation touching it', () => {
+  it('stand together in one unbroken piece, the rest of the sentence as it was', () => {
+    const { container } = render(<CardSentence text="contemplando el brillo de su piel." word="piel" lang="es" level={1} blank />);
+    const kept = container.querySelector('.practice-kept')!;
+    expect(kept.querySelector('.practice-blank')).not.toBeNull();
+    expect(kept.textContent).toBe('___.');
+    expect(container.querySelector('.practice-sentence')!.textContent).toBe('contemplando el brillo de su ___.');
+  });
+
+  it('take an opening mark before it and a closing one after it, up to the spaces', () => {
+    const { container } = render(<CardSentence text='Dijo: «¿Piel?» y se fue.' word="piel" lang="es" level={1} blank />);
+    expect(container.querySelector('.practice-kept')!.textContent).toBe('«¿___?»');
+    expect(container.querySelector('.practice-sentence')!.textContent).toBe('Dijo: «¿___?» y se fue.');
+  });
+
+  it('hold in a phrase sentence and in a definition with the word hidden too', () => {
+    const phrase = render(<PhraseSentence text="Lo hizo de nuevo." phrase="de nuevo" lang="es" level={1} blank />).container;
+    expect(phrase.querySelector('.practice-kept')!.textContent).toBe('___.');
+    const definition = render(<p>{withHidden('to look at a piel.', ['piel'])}</p>).container;
+    expect(definition.querySelector('.practice-kept')!.textContent).toBe('___.');
+  });
+
+  it('leave a gap between spaces as it was', () => {
+    const { container } = render(<CardSentence text="la piel blanca" word="piel" lang="es" level={1} blank />);
+    expect(container.querySelector('.practice-kept')).toBeNull();
+    expect(container.querySelector('.practice-sentence')!.textContent).toBe('la ___ blanca');
+  });
+});

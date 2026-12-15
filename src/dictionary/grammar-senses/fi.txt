@@ -1,0 +1,200 @@
+# Finnish: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/fi.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+ja	Conjunction	and
+on	Verb	is, are
+on	Verb	has, have (minulla on: I have)
+että	Conjunction	that
+ei	Verb	not, does not
+ei	Interjection	no
+oli	Verb	was, were
+oli	Verb	had (hänellä oli: he had)
+se	Pronoun	it, that
+se	Pronoun	he, she (in speech)
+tai	Conjunction	or
+hän	Pronoun	he, she
+mutta	Conjunction	but
+sen	Pronoun	its, of it
+sen	Pronoun	it, that (as object)
+kuin	Conjunction	than
+kuin	Conjunction	as, like
+kun	Conjunction	when
+kun	Conjunction	as, since, because
+ovat	Verb	are
+joka	Pronoun	who, which, that
+joka	Determiner	every (joka päivä: every day)
+ole	Verb	be (ei ole: is not)
+jos	Conjunction	if
+sekä	Conjunction	and, as well as
+voi	Verb	can, may
+voi	Interjection	oh
+sitä	Pronoun	it, that (as object)
+mukaan	Postposition	according to
+mukaan	Adverb	along (with)
+olisi	Verb	would be
+olisi	Auxiliary	would have
+olla	Verb	be, to be
+kanssa	Postposition	with
+siitä	Pronoun	of it, about it, from it
+tämä	Pronoun	this
+tämän	Pronoun	this, of this
+tätä	Pronoun	this (as object)
+tässä	Adverb	here, in this
+tästä	Pronoun	from this, about this
+tähän	Pronoun	here, into this
+tällä	Pronoun	with this, on this
+en	Verb	I do not, I am not
+et	Verb	you do not, you are not
+emme	Verb	we do not, we are not
+eivät	Verb	they do not, they are not
+ollut	Verb	been, was (ei ollut: was not)
+olleet	Verb	been (plural)
+mitä	Pronoun	what
+jotka	Pronoun	who, which, that (plural)
+ne	Pronoun	they, those
+hänen	Pronoun	his, her
+hänet	Pronoun	him, her
+häntä	Pronoun	him, her
+hänelle	Pronoun	to him, to her
+hänellä	Pronoun	he has, she has
+jälkeen	Postposition	after
+sillä	Pronoun	with it, on it, it has
+sillä	Conjunction	for, because
+kaikki	Pronoun	all, everything, everyone
+kaiken	Pronoun	everything, all
+kaikkea	Pronoun	everything, all
+kaikkien	Pronoun	of all, everyone's
+jonka	Pronoun	whose, which, whom
+vaikka	Conjunction	although, even if
+vaikka	Adverb	for example
+jossa	Pronoun	where, in which
+joissa	Pronoun	where, in which (plural)
+minä	Pronoun	I
+mä	Pronoun	I (in speech)
+ennen	Postposition	before
+ennen	Adverb	before, earlier
+olivat	Verb	were
+eikä	Conjunction	and not, nor
+enkä	Conjunction	and I do not, nor I
+koska	Conjunction	because
+koska	Adverb	when (asking)
+niiden	Pronoun	their, of them
+niitä	Pronoun	them, those (as object)
+niistä	Pronoun	of them, about them
+vaan	Conjunction	but (rather), instead
+voidaan	Verb	can be, one can
+olen	Verb	I am
+olen	Auxiliary	I have (olen tehnyt: I have done)
+eli	Conjunction	that is, in other words
+he	Pronoun	they
+siinä	Pronoun	in it, there
+siihen	Pronoun	to it, into it, on it
+meidän	Pronoun	our
+mikä	Pronoun	what, which
+minkä	Pronoun	which, what
+vuoksi	Postposition	because of, for the sake of
+mitään	Pronoun	anything, nothing (with not)
+mikään	Pronoun	anything, nothing (with not)
+vastaan	Postposition	against
+jota	Pronoun	which, whom (as object)
+joita	Pronoun	which, whom (plural, as object)
+jotta	Conjunction	so that, in order to
+jotain	Pronoun	something
+jokin	Pronoun	something, some
+heidän	Pronoun	their
+me	Pronoun	we
+olin	Verb	I was
+olin	Auxiliary	I had (olin tehnyt: I had done)
+pitäisi	Verb	should, ought to
+minun	Pronoun	my
+minua	Pronoun	me
+minut	Pronoun	me
+minulle	Pronoun	to me, for me
+minulla	Pronoun	I have, with me
+mun	Pronoun	my, me (in speech)
+voisi	Verb	could, might
+ilman	Preposition	without
+kautta	Postposition	through, via
+joku	Pronoun	someone, somebody
+nämä	Pronoun	these
+näiden	Pronoun	of these
+näitä	Pronoun	these (as object)
+joiden	Pronoun	whose, of which (plural)
+onko	Verb	is ...?, are ...?
+olemme	Verb	we are
+olemme	Auxiliary	we have (before a past form)
+välillä	Postposition	between
+välillä	Adverb	sometimes, at times
+muita	Pronoun	other, others
+muuta	Pronoun	else, other
+muut	Pronoun	others, the other
+voivat	Verb	can, may (they)
+jolla	Pronoun	who has, with which
+kohti	Postposition	towards
+kohti	Postposition	per
+vai	Conjunction	or (in questions)
+sijaan	Postposition	instead of
+puolesta	Postposition	for, on behalf of
+josta	Pronoun	from which, about which
+meillä	Pronoun	we have, with us
+meille	Pronoun	to us, for us
+mukana	Adverb	along, with, included
+piti	Verb	had to
+piti	Verb	liked
+varten	Postposition	for
+missä	Adverb	where
+mistä	Adverb	from where, about what
+täytyy	Verb	must, have to
+kukaan	Pronoun	anyone, no one (with not)
+saattaa	Verb	may, might
+tänä	Determiner	this (tänä vuonna: this year)
+huolimatta	Postposition	despite
+sinä	Pronoun	you (one person)
+sä	Pronoun	you (in speech)
+lähtien	Postposition	since, from
+asti	Postposition	until, up to, as far as
+takia	Postposition	because of
+sama	Adjective	same
+itsensä	Pronoun	himself, herself, itself
+muutaman	Determiner	a few
+muutama	Determiner	a few
+päälle	Postposition	onto, on
+alla	Postposition	under, below
+kuka	Pronoun	who
+olet	Verb	you are
+olet	Auxiliary	you have (before a past form)
+joko	Conjunction	either (joko ... tai)
+voinut	Verb	could, been able (ei voinut: could not)
+tarvitse	Verb	need (ei tarvitse: does not need)
+eräs	Determiner	a, a certain
+myös	Adverb	also, too
+vain	Adverb	only, just
+jo	Adverb	already
+vielä	Adverb	still, yet
+nyt	Adverb	now
+niin	Adverb	so
+niin	Interjection	yes, right
+sitten	Adverb	then
+kuitenkin	Adverb	however
+aina	Adverb	always
+ehkä	Adverb	maybe, perhaps
+siis	Adverb	so, therefore
+kyllä	Adverb	yes, certainly
+miksi	Adverb	why
+miten	Adverb	how
+milloin	Adverb	when
+paljon	Adverb	a lot, much, many
+liian	Adverb	too
+täällä	Adverb	here
+siellä	Adverb	there
+tuo	Pronoun	that
+sinun	Pronoun	your (one person)
+sinua	Pronoun	you (as object)
+sinulle	Pronoun	to you, for you
+te	Pronoun	you (plural or polite)
+teidän	Pronoun	your (plural or polite)
+meitä	Pronoun	us
+heitä	Pronoun	them
+heille	Pronoun	to them

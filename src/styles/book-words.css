@@ -1,0 +1,547 @@
+/* Word spans, marked by data-level, and the outline of the word in focus (its
+   definition open). Marks take no room: no padding, border or margin, only a
+   text decoration, a background or a text colour, so marking a word never
+   moves a glyph. Each level's mark comes from custom properties that the
+   generated level rules set per data-level (src/levels/marks.ts): a line, a
+   tint, coloured text or nothing. The rules here draw them for each script;
+   a name has dots whatever its level. With the default levels: unknown a
+   line, learning a tint, known nothing. */
+.book-content {
+  -webkit-tap-highlight-color: var(--tap-highlight);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Latin, Greek, Cyrillic, Korean, Arabic: a line under the word that skips
+   descenders; a tint over the word's lower 60 %; the text in the level's
+   colour (colour only: the word keeps its width). With strong marks
+   (theme-tokens.css) a line of the level's text colour runs along the tint's
+   lower edge; otherwise that line is 0 px. */
+#hilight-book .hl-word {
+  --mark-line-paint: var(--mark-line);
+  cursor: pointer;
+  color: var(--mark-text, var(--text)) !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: auto;
+  background: none no-repeat;
+  background-image: var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: 100% var(--mark-edge-width), 100% 60%;
+  background-position: 0 100%, 0 100%;
+  /* A word that wraps onto the next line is marked on each piece. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Arabic, Hindi and Thai have marks below the letters (dots and kasra; u and uu; the lower vowels and the tail of ญ):
+   the line runs unbroken below them all, so one word never reads as two pieces (font study, 9 Dec). */
+#hilight-book .hl-word:is(:lang(ar), :lang(hi), :lang(th)) {
+  text-decoration-skip-ink: none;
+}
+#hilight-book .hl-word:lang(ar) {
+  text-underline-offset: 0.36em;
+}
+#hilight-book .hl-word:lang(hi) {
+  text-underline-offset: 0.38em;
+}
+#hilight-book .hl-word:lang(th) {
+  text-underline-offset: 0.44em;
+}
+/* A name or another word the reader ignores is set aside whatever its level: dots, the text's own colour (one Ignore,
+   Ane 6 Dec). */
+#hilight-book .hl-word:is([data-name], [data-skip]) {
+  --mark-text: var(--text);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--name);
+  text-decoration-thickness: 1px;
+  background-image: none;
+  cursor: default;
+}
+/* A grammar word (a Japanese particle) has no mark at all. */
+#hilight-book .hl-word[data-grammar] {
+  --mark-text: var(--text);
+  text-decoration: none;
+  background-image: none;
+  cursor: default;
+}
+
+/* Chinese, Japanese and Thai have no spaces between words, so the line and
+   the tint stop 0.1em short of each end: neighbouring words show a break.
+   Drawn as backgrounds, since a text decoration runs on across the gap. */
+#hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)) {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em) var(--mark-edge-width), calc(100% - 0.2em) 60%;
+  background-position: 50% 100%, 50% 100%, 50% 100%;
+}
+#hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)):is([data-name], [data-skip]) {
+  text-decoration: none;
+  background-image: repeating-linear-gradient(to right, var(--name) 0 1px, transparent 1px 3px);
+  background-size: calc(100% - 0.2em) 1px;
+  background-position: 50% 100%;
+}
+#hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th))[data-grammar] {
+  background-image: none;
+}
+
+/* Vertical text (story V3, study 3B): the line beside the column on its left, away from the furigana, 2 px and at
+   full strength in the unknown colour, so that it shows next to dense characters; the tint over the column's width. */
+:host([data-writing='vertical-rl']) #hilight-book .hl-word {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
+  background-position: 0 50%, 0 50%, 50% 50%;
+}
+/* Vertical Chinese (story VR5): the line on the column's right, since a line on the left traditionally marks a name;
+   back on the left where the word carries a reading (zhuyin or pinyin as ruby), which takes the right. */
+:host([data-writing='vertical-rl']) #hilight-book .hl-word:lang(zh):not(:has(rt)) {
+  background-position: 100% 50%, 100% 50%, 50% 50%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]) {
+  text-decoration: none;
+  background-image: repeating-linear-gradient(to bottom, var(--name) 0 1px, transparent 1px 3px);
+  background-size: 1px calc(100% - 0.2em);
+  background-position: 0 50%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-grammar] {
+  background-image: none;
+}
+
+/* The reader's setting "Mark unknown words" off: unknown words have no mark, whatever its style. */
+:host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name], [data-skip]) {
+  --mark-text: var(--text);
+  text-decoration: none;
+  background-image: none;
+}
+
+/* A word a finger has held for the hold time (gestures.ts): lifting opens its definition, sliding the ring of
+   levels. Once its definition is open (.hl-pressed) it wears the soft ink fill of the selection instead
+   (outline.ts, .hl-word-fill below; selection story SL3). */
+.hl-word.hl-held {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+/* A word Open in book led to (reader.ts, revealWord): the same outline in ink, until the reader's next press on the page. */
+.hl-word.hl-found {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+/* Chinese, Japanese and Thai words have no space beside them: closer, so the box clears the next character. */
+.hl-word.hl-held:is(:lang(zh), :lang(ja), :lang(th)) {
+  outline-offset: 1px;
+}
+/* The app's focus ring does not reach into the shadow root: the book's links get their own. */
+.book-content :focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+/* A word a finger slid from and lifted away from every level (actions.ts, fix story S14): it shakes its
+   head once, so the reader sees the slide set nothing. Readers who asked for less motion see a dashed box. */
+.hl-word.hl-unchanged {
+  position: relative;
+  animation: hl-unchanged 0.4s ease-in-out;
+}
+@keyframes hl-unchanged {
+  20% { left: -3px; }
+  40% { left: 3px; }
+  60% { left: -2px; }
+  80% { left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-unchanged {
+    animation: none;
+    outline: 2px dashed var(--text);
+    outline-offset: 2px;
+  }
+}
+
+/* The word a tip on the page suggests trying (TipLine.tsx, tips.ts): a ring in ink that swells and
+   settles (round 6 mockup 1A), a glow rather than the solid box of a word chosen (fix story S14). Readers who
+   asked for less motion get it still. */
+@keyframes hl-tip-word {
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 25%, transparent); }
+}
+
+/* Forced colours (Windows high contrast): the browser drops background colours
+   and gradients and replaces other colours, so a tint, coloured text and every
+   mark drawn as a gradient would vanish. Every mark becomes a text decoration
+   in a system colour, for every script, told apart by its place in the order
+   (--mark-forced-*): unknown a solid line in CanvasText, the next level a
+   double line in Highlight, then dashed, wavy, dotted; a name dots; the
+   outlines take system colours. */
+@media (forced-colors: active) {
+  #hilight-book .hl-word:not([data-name], [data-grammar], [data-skip]),
+  #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)):not([data-name], [data-grammar], [data-skip]),
+  :host([data-writing='vertical-rl']) #hilight-book .hl-word:not([data-name], [data-grammar], [data-skip]) {
+    text-decoration-line: var(--mark-forced-line, none);
+    text-decoration-style: var(--mark-forced-style, solid);
+    text-decoration-color: var(--mark-forced-colour, CanvasText);
+    text-decoration-thickness: var(--mark-forced-width, 1px);
+  }
+  #hilight-book .hl-word:is([data-name], [data-skip]):not([data-grammar]),
+  #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)):is([data-name], [data-skip]):not([data-grammar]),
+  :host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]):not([data-grammar]) {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: CanvasText;
+    text-decoration-thickness: 1px;
+  }
+  /* "Mark unknown words" off still hides the line (the vertical rule above is as specific). */
+  :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name], [data-skip]) {
+    text-decoration: none;
+  }
+  .hl-word.hl-held {
+    outline-color: CanvasText;
+  }
+}
+
+/* === Saved phrases drawn as chunks (src/phrases/chunks.ts) === */
+/* A saved phrase where it occurs: one mark in the phrase's level (its
+   data-level gives the same custom properties as a word's) over all its
+   words and the spaces between them. The words inside draw no mark of their
+   own, whatever their levels, names included; their outline when in focus
+   stays. A level whose mark is a line gets one unbroken line under the whole
+   phrase, spaces included, where a row of words has a gap at each space; a
+   tint, one tint; coloured text, the whole phrase coloured; a level with no
+   mark, nothing, and the words inside lose their marks too. Like a word's
+   mark it takes no room. The rules below repeat the word rules above for
+   each script and writing mode, with the gaps between words left out. */
+#hilight-book .hl-chunk {
+  --mark-line-paint: var(--mark-line);
+  color: var(--mark-text, var(--text)) !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: auto;
+  background: none no-repeat;
+  background-image: var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: 100% var(--mark-edge-width), 100% 60%;
+  background-position: 0 100%, 0 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+#hilight-book .hl-chunk:lang(ar) {
+  text-underline-offset: 0.28em;
+}
+#hilight-book .hl-chunk .hl-word {
+  color: inherit !important;
+  text-decoration-line: none !important;
+  background-image: none !important;
+}
+#hilight-book .hl-chunk:is(:lang(zh), :lang(ja)) {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: 100% var(--unknown-line-width), 100% var(--mark-edge-width), 100% 60%;
+  background-position: 0 100%, 0 100%, 0 100%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+}
+@media (forced-colors: active) {
+  #hilight-book .hl-chunk,
+  #hilight-book .hl-chunk:is(:lang(zh), :lang(ja)),
+  :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
+    text-decoration-line: var(--mark-forced-line, none);
+    text-decoration-style: var(--mark-forced-style, solid);
+    text-decoration-color: var(--mark-forced-colour, CanvasText);
+    text-decoration-thickness: var(--mark-forced-width, 1px);
+  }
+}
+
+/* === Phrase selection (src/phrases/, gestures.ts) === */
+/* A finger scrolls the page only across the lines: a finger moving along a
+   line from a word is left to the page, which selects a phrase with it. In
+   vertical text the lines run down, so the page scrolls sideways. Pinch zoom
+   stays. */
+.book-content {
+  touch-action: pan-y pinch-zoom;
+}
+:host([data-writing='vertical-rl']) .book-content {
+  touch-action: pan-x pinch-zoom;
+}
+/* The selection (Ane's Study 3, 7 Dec; stories SL1-SL7): the phrase being chosen, or whose sheet is open, and
+   the one word whose definition is open, wear a soft ink fill around all of it, spaces included, with no stroke,
+   drawn as an SVG over the text by src/phrases/outline.ts. The fill is the text colour at the scheme's
+   --selection-alpha, set on the whole SVG so that pieces that overlap never darken twice, and blended
+   (--selection-blend: multiply on paper, screen at night) so that the glyphs and level highlights under it keep
+   their hue. The overlay's box has no size and takes no room; the scroller is its containing block, so it
+   scrolls with the text. */
+.hl-phrase-outline,
+.hl-word-fill,
+.hl-word-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.book-content :is(.hl-phrase-outline, .hl-word-fill) svg {
+  max-width: none !important;
+  max-inline-size: none !important;
+  max-height: none !important;
+  position: absolute;
+  overflow: visible;
+  fill: var(--text);
+  stroke: none;
+  opacity: var(--selection-alpha);
+  mix-blend-mode: var(--selection-blend);
+}
+/* A word whose panel closed at a page turn after its Vocabulary word page went back low (word panel story WP9): a
+   thin line in the text colour until the next tap, so the eye finds the word again. */
+.book-content .hl-word-ring svg {
+  max-width: none !important;
+  max-inline-size: none !important;
+  max-height: none !important;
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+/* One of the phrase's words is open (SL4): the phrase's fill at half strength, the word's own at full. */
+.book-content .hl-phrase-outline-quiet svg {
+  opacity: calc(var(--selection-alpha) / 2);
+}
+/* A name of several words that the word's line guesses (NM3, SL5): a suggestion, not a selection, so a dashed,
+   muted line around all of it, the word in focus keeping its own fill inside. */
+.book-content .hl-name-guess svg {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+/* Forced colours (SL6): an SVG cannot recolour the text under it, so the selection is a 2 px line in CanvasText. */
+@media (forced-colors: active) {
+  .book-content :is(.hl-phrase-outline, .hl-word-fill) svg {
+    forced-color-adjust: none;
+    fill: none;
+    stroke: CanvasText;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
+}
+
+/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): not drawn (Ane, 7 Dec
+   2026: no ink bars or dots on the selection). The overlay only lays out where the fill's two ends are, so that
+   end-handles.ts can tell which presses take an end: at each end a box as tall as the line, and a 13 px box centred
+   4 px past the line's edge, above it at the start and below it at the end. In vertical text the boxes lie across
+   the line and the knobs sit beside it, the start's on the side of the line before (SL7). It takes no room, no
+   press, and scrolls with the text, as the fill's. */
+.hl-end-handles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 1;
+}
+.hl-end-handle {
+  position: absolute;
+  width: 0;
+}
+.hl-end-handle-knob {
+  position: absolute;
+  left: -6.5px;
+  width: 13px;
+  height: 13px;
+}
+.hl-end-handle-start .hl-end-handle-knob {
+  bottom: calc(100% - 2.5px);
+}
+.hl-end-handle-end .hl-end-handle-knob {
+  top: calc(100% - 2.5px);
+}
+.hl-end-handles-vertical .hl-end-handle {
+  width: auto;
+  height: 0;
+}
+.hl-end-handles-vertical .hl-end-handle-knob {
+  top: -6.5px;
+  bottom: auto;
+}
+.hl-end-handles-vertical .hl-end-handle-start .hl-end-handle-knob {
+  left: calc(100% - 2.5px);
+}
+.hl-end-handles-vertical .hl-end-handle-end .hl-end-handle-knob {
+  left: auto;
+  right: calc(100% - 2.5px);
+}
+
+/* A long section's paragraphs off screen are not laid out until near the screen; without scroll anchoring (Safari),
+   those before the reader's place are (data-hl-laid). See reader/late-layout.ts. */
+#hilight-book[data-hl-long] p:not([data-hl-laid]) { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
+/* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
+#hilight-book [data-hl-later] { display: none !important; }
+
+/* A word just marked while the word panel moves on (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and
+   afterimage", first or second for 30 of 66 readers, best average place 2.9 of 8; today's settling wash came seventh).
+   The word takes its level at once and is struck down 5 px and springs back, like a typebar striking the paper, so the
+   finger feels it landed; the fill of the word in focus jumps to the next word at once and leaves a fading copy of
+   itself on the word just marked (.hl-word-trail below, outline.ts leaveWordFillTrail), so the eye sees which word
+   was marked and where it went next. Nothing waits for either. Moved with `top`, as .hl-unchanged is: a transform does
+   not move an inline word, and inline-block would change where the line breaks. With reduced motion there is none:
+   the mark itself shows the change (style guide 2.13). */
+/* Struck down 5 px in the first quarter and sprung back, over --dur-knock: Ane (9 Dec, second board) found the first
+   2 px knock over 0.15 s too small to see, and liked this one. The strike itself is started from code (word-mode.ts,
+   knock), beside the mark's stroke (.hl-word-drawn below): two CSS animations on one word replace each other. This
+   class only lets the word move while it is struck. */
+.hl-word.hl-word-knock {
+  position: relative;
+}
+.book-content .hl-word-trail svg {
+  animation: hl-word-trail var(--dur-trail) var(--ease-arrive) 1 forwards;
+}
+@keyframes hl-word-trail {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word-trail {
+    display: none;
+  }
+}
+/* The place a reader comes back to (motion round 3 done wide, place-mark.ts): a short ribbon in --ribbon, like the
+   silk one in a hardback, under the start of its line, hanging into the margin. It is drawn out of the margin over
+   --dur-notice, then lies still until the reader scrolls on. With reduced motion it is simply there. */
+.hl-place-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.hl-place-mark > span {
+  position: absolute;
+  border-radius: 0 3px 3px 0;
+  /* Drawn as an inset shadow: the book's colour reset (book-theme.css) takes every background away. */
+  box-shadow: inset 0 0 0 6px var(--ribbon);
+}
+.hl-place-mark > span.hl-place-ribbon-in {
+  animation: hl-place-ribbon-in var(--dur-notice) var(--ease-arrive) 1;
+}
+@keyframes hl-place-ribbon-in {
+  from {
+    transform: scale(0, 1);
+  }
+}
+:host([data-writing='vertical-rl']) .hl-place-mark > span.hl-place-ribbon-in {
+  animation-name: hl-place-ribbon-down;
+}
+@keyframes hl-place-ribbon-down {
+  from {
+    transform: scale(1, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-place-mark > span.hl-place-ribbon-in {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .hl-place-mark > span {
+    box-shadow: none;
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+/* The word under a laptop's pointer wears the level a click will give it, faintly (reader.ts, previewNextLevel; R21
+   design A): the next level's generated --next-* look in place of its own mark, over the pointer's wash, so a click,
+   the third one back to Unknown too, is never a surprise. Only with a mouse that hovers, only under the pointer. */
+@media (hover: hover) {
+  #hilight-book .hl-word[data-next]:hover {
+    color: var(--next-text) !important;
+    text-decoration-line: var(--next-decoration);
+    text-decoration-color: var(--next-line);
+    background-image: none, var(--next-tint-image);
+    outline: 1px solid var(--next-edge);
+    outline-offset: 0;
+    border-radius: var(--radius-sm);
+  }
+  #hilight-book .hl-word[data-next]:is(:lang(zh), :lang(ja), :lang(th)):hover,
+  :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-next]:hover {
+    text-decoration-line: none;
+    background-image: var(--next-line-image), none, var(--next-tint-image);
+  }
+}
+
+/* A word whose level the reader just changed (reader.ts, drawMarks; R21 design A): its new mark draws itself on in one
+   --dur-fast stroke, left to right like a highlighter, and a line fades in, so the eye sees where the change happened.
+   A level with no mark (Known) has nothing to draw: the message line names it. Nothing moves with reduced motion. */
+#hilight-book .hl-word.hl-word-drawn {
+  animation: hl-word-draw var(--dur-fast) var(--ease-arrive) 1;
+}
+@keyframes hl-word-draw {
+  from {
+    background-size: 0% var(--mark-edge-width), 0% 60%;
+    text-decoration-color: transparent;
+  }
+}
+#hilight-book .hl-word.hl-word-drawn:is(:lang(zh), :lang(ja), :lang(th)) {
+  animation-name: hl-word-draw-spaceless;
+}
+@keyframes hl-word-draw-spaceless {
+  from {
+    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), 0% 60%;
+  }
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word.hl-word-drawn {
+  animation-name: hl-word-draw-down;
+}
+@keyframes hl-word-draw-down {
+  from {
+    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hilight-book .hl-word.hl-word-drawn {
+    animation: none;
+  }
+}
+
+/* A phrase being dragged past its limit (12 words, or the paragraph's end) shows a firm line just beyond the word
+   it stopped at, on the side away from where the drag began, while the finger stays past it (motion round 4,
+   study 2B; selection.ts showStop). A shadow, as the book's colour reset takes backgrounds and borders. */
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='right'] {
+  box-shadow: 4px 0 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='left'] {
+  box-shadow: -4px 0 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='bottom'] {
+  box-shadow: 0 4px 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='top'] {
+  box-shadow: 0 -4px 0 -1px var(--text);
+}

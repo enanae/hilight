@@ -1,0 +1,205 @@
+# Hindi: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/hi.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+का	Postposition	of, 's (before a masculine word)
+की	Postposition	of, 's (before a feminine word)
+की	Verb	did (feminine)
+के	Postposition	of, 's (before a plural or polite word)
+के	Postposition	(joins words like लिए, साथ, बाद: के लिए = for)
+में	Postposition	in, into, among
+पर	Postposition	on, at
+पर	Conjunction	but
+से	Postposition	from, with, by
+से	Postposition	than, since
+को	Postposition	(marks the object)
+को	Postposition	to
+ने	Postposition	(marks who did it, in the past)
+तक	Postposition	until, up to, as far as
+लिए	Postposition	for (के लिए)
+साथ	Postposition	with (के साथ)
+बाद	Postposition	after (के बाद)
+पहले	Adverb	before, first, earlier
+बारे	Postposition	about (के बारे में)
+द्वारा	Postposition	by, through
+ओर	Postposition	towards, side (की ओर)
+तरह	Postposition	like, way (की तरह)
+बिना	Postposition	without
+पास	Postposition	near, with (मेरे पास: I have)
+और	Conjunction	and
+और	Adverb	more, other, else
+लेकिन	Conjunction	but
+मगर	Conjunction	but
+या	Conjunction	or
+कि	Conjunction	that
+क्योंकि	Conjunction	because
+तो	Conjunction	then, so
+तो	Particle	(adds emphasis)
+अगर	Conjunction	if
+यदि	Conjunction	if
+जब	Conjunction	when
+तब	Adverb	then
+जबकि	Conjunction	while, whereas
+इसलिए	Conjunction	so, therefore
+फिर	Adverb	then, again
+भी	Particle	also, too, even
+ही	Particle	only, just, (adds emphasis)
+नहीं	Adverb	not
+नहीं	Interjection	no
+न	Adverb	not
+न	Particle	(asks for agreement) isn't it, right
+ना	Particle	(asks for agreement) isn't it, right
+ना	Adverb	not, no
+बल्कि	Conjunction	but rather
+एवं	Conjunction	and
+तथा	Conjunction	and
+व	Conjunction	and
+जैसे	Adverb	like, as, as if
+मैं	Pronoun	I
+मुझे	Pronoun	me, to me
+मेरा	Pronoun	my
+मेरी	Pronoun	my (before a feminine word)
+मेरे	Pronoun	my (before a plural, or before में, से...)
+मैंने	Pronoun	I (in the past)
+हम	Pronoun	we
+हमें	Pronoun	us, to us
+हमारा	Pronoun	our
+हमारी	Pronoun	our (before a feminine word)
+हमारे	Pronoun	our (before a plural, or before में, से...)
+हमने	Pronoun	we (in the past)
+तुम	Pronoun	you (familiar)
+तुम्हें	Pronoun	you, to you (familiar)
+तुम्हारा	Pronoun	your (familiar)
+आप	Pronoun	you (polite)
+आपका	Pronoun	your (polite)
+आपकी	Pronoun	your (polite, before a feminine word)
+आपके	Pronoun	your (polite, before a plural)
+आपको	Pronoun	you, to you (polite)
+आपने	Pronoun	you (polite, in the past)
+वह	Pronoun	he, she, it
+वह	Determiner	that
+वे	Pronoun	they
+वे	Pronoun	he, she (polite)
+वो	Pronoun	he, she, that, they
+यह	Pronoun	this, it
+यह	Determiner	this
+ये	Pronoun	these, they
+ये	Determiner	this, these
+उस	Determiner	that (before में, से, को...)
+उस	Pronoun	him, her, it (before में, से...)
+उन	Pronoun	them (before में, से, को...)
+उन	Determiner	those (before में, से, को...)
+इस	Determiner	this (before में, से, को...)
+इन	Determiner	these (before में, से, को...)
+उसे	Pronoun	him, her, it
+उन्हें	Pronoun	them, him, her (polite)
+इसे	Pronoun	this, it (as object)
+उसका	Pronoun	his, her, its
+उसकी	Pronoun	his, her, its (before a feminine word)
+उसके	Pronoun	his, her, its (before a plural)
+उनका	Pronoun	their, his, her (polite)
+उनकी	Pronoun	their, his, her (polite, before a feminine word)
+उनके	Pronoun	their, his, her (polite, before a plural)
+इसका	Pronoun	its, of this
+इसकी	Pronoun	its, of this (before a feminine word)
+इसके	Pronoun	its, of this (before a plural)
+उसने	Pronoun	he, she (in the past)
+उन्होंने	Pronoun	they, he, she (polite, in the past)
+इसमें	Pronoun	in this, in it
+अपना	Pronoun	own, my own, his own
+अपनी	Pronoun	own (before a feminine word)
+अपने	Pronoun	own (before a plural, or before में, से...)
+खुद	Pronoun	oneself, himself, herself
+कौन	Pronoun	who
+क्या	Pronoun	what
+क्या	Particle	(makes a yes/no question)
+कैसे	Adverb	how
+कैसा	Adjective	what kind of, how
+क्यों	Adverb	why
+कब	Adverb	when
+कहाँ	Adverb	where
+कहां	Adverb	where
+कोई	Pronoun	someone, anyone
+कोई	Determiner	some, any
+कुछ	Pronoun	something, anything
+कुछ	Determiner	some, a few
+सब	Pronoun	all, everyone, everything
+सभी	Pronoun	all, everyone
+हर	Determiner	every, each
+जो	Pronoun	who, which, that
+जिस	Pronoun	which (before में, से, को...)
+जिसे	Pronoun	whom, which
+जिन	Pronoun	which, whom (plural)
+वही	Pronoun	the same, that very
+यही	Pronoun	this very, this same
+ऐसा	Adjective	such, like this
+ऐसे	Adverb	like this, in this way
+एक	Determiner	a, an
+एक	Numeral	one
+अधिक	Adverb	more, much
+बहुत	Adverb	very, a lot
+बहुत	Determiner	many, much
+ज़्यादा	Adverb	more, too much
+ज्यादा	Adverb	more, too much
+सबसे	Adverb	most (before an adjective)
+है	Verb	is
+हैं	Verb	are
+हूँ	Verb	am
+हूं	Verb	am
+हो	Verb	are (with तुम)
+हो	Verb	be, become
+था	Verb	was
+थी	Verb	was (feminine)
+थे	Verb	were
+होता	Verb	is (usually), happens
+होती	Verb	is (usually), happens (feminine)
+होते	Verb	are (usually), happen
+होगा	Verb	will be
+होगी	Verb	will be (feminine)
+हुआ	Verb	happened, was
+हुई	Verb	happened, was (feminine)
+हुए	Verb	happened, were
+रहा	Auxiliary	(with है or था: is ...-ing, was ...-ing)
+रही	Auxiliary	(with है or था: is ...-ing, feminine)
+रहे	Auxiliary	(with है or थे: are ...-ing)
+गया	Verb	went
+गया	Auxiliary	(after a verb) was ...-ed (किया गया: was done)
+गई	Verb	went (feminine)
+गयी	Verb	went (feminine)
+गए	Verb	went (plural)
+दिया	Verb	gave
+दी	Verb	gave (feminine)
+किया	Verb	did, made
+कर	Verb	having done (after a verb stem)
+कर	Verb	do
+करने	Verb	to do, doing
+करता	Verb	does (usually)
+करते	Verb	do (usually)
+सकता	Auxiliary	can, be able to
+सकती	Auxiliary	can, be able to (feminine)
+सकते	Auxiliary	can, be able to (plural)
+चाहिए	Verb	should, need, must
+जाता	Auxiliary	is ...-ed (किया जाता है: is done)
+जाता	Verb	goes
+जाती	Auxiliary	is ...-ed (feminine)
+अब	Adverb	now
+अभी	Adverb	right now, just, still
+यहाँ	Adverb	here
+यहां	Adverb	here
+वहाँ	Adverb	there
+वहां	Adverb	there
+जहाँ	Adverb	where
+जहां	Adverb	where
+सिर्फ	Adverb	only
+सिर्फ़	Adverb	only
+केवल	Adverb	only
+बस	Adverb	just, only, enough
+शायद	Adverb	maybe, perhaps
+हाँ	Interjection	yes
+हां	Interjection	yes
+जी	Particle	(adds respect)
+जी	Interjection	yes
+वाला	Particle	the one who, -er
+वाले	Particle	the ones who, -er
+वाली	Particle	the one who, -er (feminine)

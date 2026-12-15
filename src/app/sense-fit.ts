@@ -1,0 +1,355 @@
+/**
+ * Which of a word's meanings fits its sentence, read off the sentence's
+ * translation (follow-up F1): the meaning whose words the translation uses.
+ * "La señora Potter era hermana…" → "Mrs Potter was the sister…": "was" is a
+ * form of "be", so "to be" fits and "era, age" does not.
+ *
+ * Words are compared by their base form: for English, the irregular forms of
+ * common verbs and the usual endings (-s, -es, -ies, -ed, -ing) are taken off;
+ * for other languages the words are compared as they are, in lower case.
+ */
+
+import { englishBase, sameBase as same } from './english-forms';
+import { MOST_WORDS } from './word-by-translation';
+import { isLetterName } from '../dictionary/letter-names';
+import type { Definition } from '../types';
+
+export { englishBase } from './english-forms';
+
+/** English words that say nothing about which meaning fits. */
+const FILLER = new Set(
+  'a an the to of in on at by for with from as or and but not no be is it its this that these those one someone something sb sth etc'.split(' '),
+);
+
+/** An English contraction's second part, a word of its own: "it's" is "it" and "'s" (is), "they're" "they" and "'re". */
+const CONTRACTED = /^(\p{L}+)('(?:s|re|m|ve|ll|d))$/u;
+
+function words(text: string): string[] {
+  return (text.toLowerCase().replace(/’/g, "'").match(/[\p{L}']+/gu) ?? []).flatMap((w) => {
+    const parts = w.match(CONTRACTED);
+    return parts ? [parts[1]!, parts[2]!] : [w];
+  });
+}
+
+/** Whether one of a meaning's glosses, between commas and semicolons, is "be" alone: "to be (as a result of something)". */
+function beAlone(meaning: string): boolean {
+  return meaning
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;]/)
+    .some((gloss) => {
+      const said = words(gloss);
+      return said.includes('be') && said.every((w) => FILLER.has(w) || w === 'there');
+    });
+}
+
+/** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler, as base forms. */
+function meaningWords(meaning: string, english: boolean): string[] {
+  // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
+  const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
+  const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
+  // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
+  const own = telling.length > 0 ? telling : outside;
+  return own.map((w) => (english ? englishBase(w) : w));
+}
+
+/**
+ * The index of the meaning the translation fits best: the one with most of its words in the translation; the
+ * dictionary's order breaks a tie. -1 when no meaning shares a word with it. `target`: the translation's language.
+ */
+export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string, helperBe = 0.5): number {
+  const english = target === 'en';
+  const said = words(translation).map((w) => (english ? englishBase(w) : w));
+  let best = -1;
+  let bestScore = 0;
+  meanings.forEach((meaning, i) => {
+    const own = new Set(meaningWords(meaning, english));
+    let score = 0;
+    // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched
+    // every "is" or "are": "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different" (first-
+    // page check of 14 Dec). It counts half there, so that any word of the word's own wins; alone it still chooses
+    // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
+    const helper = english && !beAlone(meaning) ? helperBe : 1;
+    for (const w of own) if (said.some((s) => same(s, w))) score += w === 'be' ? helper : 1;
+    if (score > bestScore) {
+      best = i;
+      bestScore = score;
+    }
+  });
+  return best;
+}
+
+/**
+ * The index of the first meaning that says all of `named`, one short sense in another dictionary ("can", "(bound form)
+ * time"): every word of it outside brackets is among the meaning's own words. -1 when none does, or when `named` has
+ * no word outside brackets. English only.
+ */
+export function meaningNaming(meanings: readonly string[], named: string): number {
+  const wanted = meaningWords(named, true);
+  if (wanted.length === 0) return -1;
+  return meanings.findIndex((meaning) => {
+    const own = meaningWords(meaning, true);
+    return wanted.every((w) => own.some((o) => same(o, w)));
+  });
+}
+
+/**
+ * Word classes whose words often turn into no word of their own in a translation: they mark how other words relate
+ * (的, の, 了, -님, a case ending), count (三頭: 頭) or point (the). As Wiktionary names its sections.
+ */
+const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner', 'conjunction', 'preposition']);
+
+/** A sense as the dictionary gives it: its definition and the word class of the section it is in ('' when unknown). */
+export interface SenseLine {
+  text: string;
+  partOfSpeech: string;
+  /** Set when the sense says what the word does instead of giving words for it (Definition.describes). */
+  describes?: true;
+  /** Set when the sense is an editor's note on the word's use (Definition.note): a sentence never picks it. */
+  note?: true;
+  /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
+  ownSense?: true;
+  /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
+  fromAnalyser?: true;
+  /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
+  of?: string;
+}
+
+/** The translation of a word's sentence, and the words the word itself turned into. */
+export interface SentenceTranslations {
+  whole: string;
+  /**
+   * The word's own words in the translation: by the engine's word alignment, else the words a translation without
+   * the word lacks. [] when it turned into no word of its own; null when this device cannot tell.
+   */
+  own: string[] | null;
+  /** The language the translation is in. */
+  to: string;
+  /**
+   * The word's own words in a translation of its clause alone (the words between the punctuation marks around it),
+   * when the clause is not the whole sentence: a second reading, which comes first (see fittingSense). Absent when
+   * there is no such clause, or it is not translated yet.
+   */
+  clause?: string[] | null;
+  /**
+   * Set when the engine's mark around the word came back empty but the word adds words to the translation, which
+   * are then `own`: the word is read by them first, and as a grammar word when they fit no sense.
+   */
+  emptyMark?: true;
+}
+
+/** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
+const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
+  noun: ['noun', 'proper noun'],
+  pronoun: ['pronoun'],
+  numeral: ['numeral', 'number'],
+  verb: ['verb'],
+  adjective: ['adjective', 'adjectival noun'],
+  adverb: ['adverb'],
+  // After a word such as muy or très (degree-words.ts).
+  'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
+  determiner: ['determiner', 'adnominal', 'prenoun'],
+  particle: ['particle', 'postposition'],
+  auxiliary: ['auxiliary', 'suffix', 'copula'],
+  // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
+  conjunction: ['conjunction', 'adverb'],
+  interjection: ['interjection'],
+  prefix: ['prefix'],
+  suffix: ['suffix'],
+};
+
+/** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
+function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
+  const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
+  if (!sections) return null;
+  // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
+  const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
+  return places.length > 0 ? places : null;
+}
+
+/**
+ * The sense that fits the word in its sentence; -1 when nothing tells.
+ * When the language's analyser gave the word's class in this sentence (`wordClass`, see Token.wordClass), only the
+ * senses of that class are weighed, and the first of them is taken when the translation tells no more: Korean 이
+ * before a noun is the determiner "this", not the noun "tooth". Then, read off the translation (when there is one):
+ * 1. The word's own words in the translation choose: húmedo is "damp", era is "was" (ser, "to be"). Its words in
+ *    the translation of its clause alone, when they say something, come before its words in the whole sentence's:
+ *    a small translation model reads a word in a long sentence wrongly more often than in its own clause ("Ni que iba
+ *    a pasar las próximas semanas…" came back "it was going to happen the next few weeks", its clause "he was going
+ *    to spend the next few weeks", check of 10 Dec 2026).
+ * 2. A word that turned into no word of its own (or only into "the", "of") does a grammar job: its first grammar
+ *    sense (的 in 美味的野草: the particle, not the adjective "bright; clear"). So does one whose empty mark was
+ *    checked against the translation without it, when the words it adds there fit no sense.
+ * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
+ */
+export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
+  // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
+  // Nor is an editor's note on the word's use, when its words happen to be the translation's.
+  const usable = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
+  // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
+  // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
+  // time sense, English to "towards" (round 8, 14 Dec 2026).
+  const own = usable.filter((i) => senses[i]!.ownSense);
+  const words = own.length > 0 ? own : usable;
+  const named = translations ? ownSenseNamed(senses, words, translations) : -1;
+  if (named >= 0) return named;
+  const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
+  const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
+  const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
+  if (fit >= 0) return places[fit]!;
+  if (inClass && inClass.length > 0) return inClass[0]!;
+  return own.length > 0 ? own[0]! : -1;
+}
+
+/**
+ * The first of the app's own grammar-word senses (grammar-senses.ts) that gives one of the word's own words in the
+ * translation, as it gives it: -1 when none does. The words that say nothing about a content word's sense ("by",
+ * "to", "of", "I") are exactly what a grammar word turns into, and its own senses are short lists of them, so Swedish
+ * av is "by" in a passive sentence and att "to (before a verb)" before an infinitive, where the dictionary order gave
+ * "of" and "that" (held-out check, 14 Dec 2026). Before the analyser's word class: Chinese 我 tagged as a noun was
+ * "a surname". Only a short reading counts, as in step 1.
+ */
+function ownSenseNamed(senses: readonly SenseLine[], places: readonly number[], translations: SentenceTranslations): number {
+  const readings = [translations.clause, translations.own].filter((own): own is string[] => !!own && own.length > 0 && own.length <= MOST_WORDS);
+  for (const reading of readings) {
+    const said = new Set(reading.map((word) => word.toLowerCase()));
+    for (const i of places) {
+      const sense = senses[i]!;
+      if (!sense.ownSense) continue;
+      const given = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase().split(/[\s,;/]+/u);
+      if (given.some((word) => word && said.has(word))) return i;
+    }
+  }
+  return -1;
+}
+
+/** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */
+const CONTENT_CLASSES = new Set([
+  'noun', 'proper noun', 'adjective', 'adverb', 'numeral', 'number', 'abbreviation', 'initialism', 'acronym', 'letter', 'symbol', 'interjection',
+]);
+
+/**
+ * For a grammar word of the language (grammar-words.ts) when nothing else tells: its first sense outside the classes
+ * of content words, as the word is far more often used as the grammar word. Dutch kan is "can", not the noun "jug";
+ * Swedish min is "my", not the abbreviation "minute"; för is "for", not the adverb "too"; Portuguese um is "a", not
+ * the numeral "one". -1 when the first sense is already one, or when every sense is a content word's.
+ * `follows`: the word whose level the word shows (its usual dictionary form), where the table of forms knows it. Only
+ * the word's own senses and that word's count: the grammar word is that word, never another word it is also a form
+ * of. Else another word spelled the same won with a verb's sense, the first outside the content classes: French plus
+ * showed plaire "to please", Swedish här the rare verb hä (round 7 check, 14 Dec 2026). A verb sense of the word's
+ * own after a content sense is not taken either: English why showed "to ask (someone) the question why", well "to
+ * issue forth, as water".
+ */
+export function grammarWordSense(senses: readonly SenseLine[], follows?: string): number {
+  const followed = follows?.toLowerCase();
+  // The word's own senses always count (Norwegian dens: its own line "it; that", though its level word is den).
+  const ofFollowed = (sense: SenseLine) => followed === undefined || sense.of === undefined || sense.of.toLowerCase() === followed;
+  // A verb sense of the word's own, listed after its content senses, is a rare use made from it ("to why", "to
+  // well up"), not its grammar job; a verb's sense counts when the word is a form of that verb (kan: kunnen).
+  const rareOwnVerb = (sense: SenseLine) => sense.of === undefined && sense.partOfSpeech.toLowerCase() === 'verb';
+  const content = (sense: SenseLine) => CONTENT_CLASSES.has(sense.partOfSpeech.toLowerCase());
+  if (senses[0] && !content(senses[0])) return -1;
+  const at = senses.findIndex((sense) => ofFollowed(sense) && !rareOwnVerb(sense) && !content(sense));
+  return at > 0 ? at : -1;
+}
+
+/**
+ * Words that, alone, say nothing about a word's sense: a clause translated alone often gains a subject or a helping
+ * verb ("tocó" alone is "he touched", "passait sur la route" "was on the road"), and those must not choose.
+ */
+const SAYS_NOTHING = new Set([
+  ...FILLER,
+  ...'i you he she we they me him her us them my your his our their was were are been have has had do did will would can could shall should may might must'.split(' '),
+]);
+
+/** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
+function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
+  if (senses.length === 0) return -1;
+  const { whole, own, to, clause } = translations;
+  // A description of the word's use is matched by no words while a sense gives words for it: krijgen's "Used to form a
+  // passive sentence with…" and não's "used to emphasise…" shared words with any sentence (first-page check, 14 Dec).
+  // It is still the grammar sense of step 2.
+  const glossed = senses.some((sense) => !sense.describes);
+  const meanings = senses.map((sense) => (glossed && sense.describes ? '' : sense.text));
+  if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
+    const fit = senseFittingTranslation(meanings, clause.join(' '), to);
+    if (fit >= 0) return fit;
+  }
+  const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
+  if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
+    const fit = senseFittingTranslation(meanings, own.join(' '), to);
+    if (fit >= 0) return fit;
+  }
+  if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
+  // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
+  // There a helper "be" counts for nothing: it is most often another clause's ("She went to the big chair… and said:
+  // 'This chair is not comfortable'" chose aller's "to be going (to)" over "to go"; re-measure of 14 Dec).
+  return own === null ? senseFittingTranslation(meanings, whole, to, 0) : -1;
+}
+
+/** Labels of a sense the language hardly uses now. */
+const RARE = /^(?:uncommon|rare|obsolete|archaic|dated|nonstandard)$/i;
+
+/** Whether every one of the meanings is marked as hardly used now: "(uncommon) bend, turn", all través has alone. */
+export function onlyRareSenses(definitions: readonly Definition[]): boolean {
+  const meanings = definitions.filter((d) => !d.formOf);
+  const rare = (d: Definition) => (d.labels ?? []).some((label) => RARE.test(label.trim())) || /^\((?:uncommon|rare|obsolete|archaic|dated)\b/i.test(d.text);
+  return meanings.length > 0 && meanings.every(rare);
+}
+
+/**
+ * Whether the word's own words in its sentence's translation fit none of its senses, where they say something: the
+ * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when).
+ */
+export function translationFitsNoSense(senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
+  if (!translations || senses.length === 0 || translations.emptyMark) return false;
+  const { own, clause, to } = translations;
+  const telling = own?.filter((w) => !SAYS_NOTHING.has(w.toLowerCase())) ?? [];
+  if (!own || telling.length === 0 || own.length > MOST_WORDS) return false;
+  const meanings = senses.map((sense) => sense.text);
+  if (senseFittingTranslation(meanings, own.join(' '), to) >= 0) return false;
+  return !(clause && clause.length <= MOST_WORDS && senseFittingTranslation(meanings, clause.join(' '), to) >= 0);
+}
+
+/**
+ * Whether the sentence's translation reads the word as a name: it keeps the word as printed, capital and all, and
+ * none of the dictionary's senses fits it there (round 9 of the root-cause check, 14 Dec: Spanish "Baba" in "Baba
+ * tiene hambre" is "Baba is hungry", not "drool"). The word's own words in the translation say it where this device
+ * has them; else the whole translation, where any sense found in it keeps the dictionary's reading ("il Nord": "the
+ * North" fits "north"). Never for a word printed without a capital, or in capitals throughout (an abbreviation).
+ */
+export function translationKeepsName(printed: string, senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
+  if (!translations || translations.emptyMark || senses.length === 0) return false;
+  const first = [...printed][0] ?? '';
+  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
+  const { whole, own, to } = translations;
+  const kept = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u');
+  if (!kept.test(whole)) return false;
+  const meanings = senses.map((sense) => sense.text);
+  if (own && own.length > 0) return own.includes(printed) && senseFittingTranslation(meanings, own.join(' '), to) < 0;
+  return senseFittingTranslation(meanings, whole, to) < 0;
+}
+
+/**
+ * A sense that says what a word does rather than what it means: one in a grammar word class, one that gives no
+ * English word, only a description in brackets (CC-CEDICT's "(used before a verb to indicate an action in progress)"),
+ * or Wiktionary's description in place of a gloss (地: "Particle indicating the preceding word is used as an adverb").
+ */
+function grammarSense(sense: SenseLine): boolean {
+  return GRAMMAR_CLASSES.has(sense.partOfSpeech.toLowerCase()) || /^\([^()]*\)$/.test(sense.text.trim()) || sense.describes === true;
+}
+
+/**
+ * The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when
+ * unknown. Words that say nothing at either end are a slip of the alignment, not part of the word (Ane, 14 Dec: 콧등
+ * "bridge of the nose" showed "nose and", 주르르 "with"): they are left off, and when nothing else is left the
+ * translation stands in for nothing, since no definition is better than a wrong one.
+ */
+export function ownWords(translations: SentenceTranslations | null): string | null {
+  const own = translations?.own;
+  if (!own || own.length === 0 || own.length > MOST_WORDS) return null;
+  const says = (word: string) => !SAYS_NOTHING.has(word.toLowerCase());
+  const first = own.findIndex(says);
+  if (first < 0) return null;
+  const last = own.length - 1 - [...own].reverse().findIndex(says);
+  return own.slice(first, last + 1).join(' ');
+}

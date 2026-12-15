@@ -1,0 +1,2205 @@
+{
+ "a bit": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "somewhat; slightly; a small amount"
+ },
+ "a few": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a good deal": {
+  "uses": 3,
+  "meant": 0
+ },
+ "a great deal": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a little": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "a small amount (of); slightly"
+ },
+ "a little bit": {
+  "uses": 4,
+  "meant": 4
+ },
+ "a treat": {
+  "uses": 3,
+  "meant": 0
+ },
+ "a world of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "abide by": {
+  "uses": 4,
+  "meant": 4
+ },
+ "above all": {
+  "uses": 4,
+  "meant": 4
+ },
+ "above and beyond": {
+  "uses": 4,
+  "meant": 4
+ },
+ "according to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "across the board": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ahead of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all around": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all day": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all night": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all over the place": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all right": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all set": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all the time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all the way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "all together": {
+  "uses": 4,
+  "meant": 4
+ },
+ "almost all": {
+  "uses": 4,
+  "meant": 4
+ },
+ "along the way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "also known as": {
+  "uses": 4,
+  "meant": 4
+ },
+ "and such": {
+  "uses": 4,
+  "meant": 4
+ },
+ "and whatnot": {
+  "uses": 4,
+  "meant": 4
+ },
+ "answer to": {
+  "uses": 4,
+  "meant": 0
+ },
+ "any good": {
+  "uses": 3,
+  "meant": 0
+ },
+ "anywhere else": {
+  "uses": 4,
+  "meant": 4
+ },
+ "apart from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "around the corner": {
+  "uses": 4,
+  "meant": 4
+ },
+ "around the world": {
+  "uses": 4,
+  "meant": 4
+ },
+ "arrive at": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as a result": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as a whole": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as follows": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as much": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as one": {
+  "uses": 4,
+  "meant": 0
+ },
+ "as opposed to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as soon as possible": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as such": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as though": {
+  "uses": 4,
+  "meant": 4
+ },
+ "as you know": {
+  "uses": 4,
+  "meant": 4
+ },
+ "aside from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ask for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at a minimum": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at best": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at first": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at issue": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at large": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at last": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at least": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at most": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at night": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at odds": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at one": {
+  "uses": 3,
+  "meant": 0
+ },
+ "at one time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at peace": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at present": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at risk": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at some point": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at the expense of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at the moment": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at the same time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at this point": {
+  "uses": 4,
+  "meant": 4
+ },
+ "at times": {
+  "uses": 4,
+  "meant": 4
+ },
+ "back home": {
+  "uses": 4,
+  "meant": 4
+ },
+ "based on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be able to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be around": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be based on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be called": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be careful": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be like": {
+  "uses": 4,
+  "meant": 4
+ },
+ "be right": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bear in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "before long": {
+  "uses": 4,
+  "meant": 4
+ },
+ "best of": {
+  "uses": 3,
+  "meant": 0
+ },
+ "best wishes": {
+  "uses": 4,
+  "meant": 4
+ },
+ "beyond belief": {
+  "uses": 4,
+  "meant": 4
+ },
+ "book on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "bottom line": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bound to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "bring in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "build up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "by hand": {
+  "uses": 4,
+  "meant": 4
+ },
+ "by mistake": {
+  "uses": 4,
+  "meant": 4
+ },
+ "by the time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "by the way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "call back": {
+  "uses": 4,
+  "meant": 4
+ },
+ "call for": {
+  "uses": 3,
+  "meant": 0
+ },
+ "call in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "call it": {
+  "uses": 4,
+  "meant": 0
+ },
+ "call on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "call to": {
+  "uses": 4,
+  "meant": 0
+ },
+ "can wait": {
+  "uses": 3,
+  "meant": 0
+ },
+ "care for": {
+  "uses": 3,
+  "meant": 0
+ },
+ "care of": {
+  "uses": 4,
+  "meant": 0
+ },
+ "carry on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "carry out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "catch up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "chances are": {
+  "uses": 4,
+  "meant": 4
+ },
+ "check in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "check out": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to look at; to examine"
+ },
+ "checked out": {
+  "uses": 3,
+  "meant": 0
+ },
+ "close to": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "near; nearly"
+ },
+ "come back": {
+  "uses": 4,
+  "meant": 4
+ },
+ "come from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "come in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "consist of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "could use": {
+  "uses": 4,
+  "meant": 4
+ },
+ "cut off": {
+  "uses": 4,
+  "meant": 4
+ },
+ "dead on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "depending on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "do business": {
+  "uses": 4,
+  "meant": 4
+ },
+ "do not want": {
+  "uses": 4,
+  "meant": 4
+ },
+ "do the job": {
+  "uses": 4,
+  "meant": 4
+ },
+ "do the work": {
+  "uses": 3,
+  "meant": 0
+ },
+ "don't worry": {
+  "uses": 4,
+  "meant": 4
+ },
+ "done for": {
+  "uses": 3,
+  "meant": 0
+ },
+ "draw on": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to make use of"
+ },
+ "eat in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "either way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "end up": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to finally be in a place or state; to finally do"
+ },
+ "engage in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "enter into": {
+  "uses": 4,
+  "meant": 4
+ },
+ "even though": {
+  "uses": 4,
+  "meant": 4
+ },
+ "every day": {
+  "uses": 4,
+  "meant": 4
+ },
+ "every single": {
+  "uses": 4,
+  "meant": 4
+ },
+ "every time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "face off": {
+  "uses": 3,
+  "meant": 0
+ },
+ "fact is": {
+  "uses": 4,
+  "meant": 4
+ },
+ "factor in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "fall into": {
+  "uses": 4,
+  "meant": 4
+ },
+ "fill in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "find out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "first of all": {
+  "uses": 4,
+  "meant": 4
+ },
+ "first thing": {
+  "uses": 3,
+  "meant": 0
+ },
+ "fit in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "follow up on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "followed by": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for example": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for free": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for good": {
+  "uses": 3,
+  "meant": 0
+ },
+ "for hours": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for instance": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for long": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for one": {
+  "uses": 4,
+  "meant": 1
+ },
+ "for real": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for some reason": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for sure": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for the best": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for the most part": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for the present": {
+  "uses": 3,
+  "meant": 0
+ },
+ "for the rest": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for the sake of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "for the world": {
+  "uses": 3,
+  "meant": 0
+ },
+ "force in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "forget about": {
+  "uses": 4,
+  "meant": 4
+ },
+ "from start to finish": {
+  "uses": 4,
+  "meant": 4
+ },
+ "from time to time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get along": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get at": {
+  "uses": 3,
+  "meant": 0
+ },
+ "get back": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get back to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get by": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get in touch": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get into": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get out of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get over": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get rid of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get there": {
+  "uses": 4,
+  "meant": 4
+ },
+ "get this": {
+  "uses": 3,
+  "meant": 0
+ },
+ "get to": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "to reach; to have the chance to"
+ },
+ "get up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "give up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "given that": {
+  "uses": 3,
+  "meant": 0
+ },
+ "given to": {
+  "uses": 3,
+  "meant": 0
+ },
+ "go about": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go after": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go away": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to leave; to disappear"
+ },
+ "go back": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go by": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go for it": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "go through": {
+  "uses": 4,
+  "meant": 4
+ },
+ "going forward": {
+  "uses": 4,
+  "meant": 4
+ },
+ "going on": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "happening"
+ },
+ "good afternoon": {
+  "uses": 4,
+  "meant": 4
+ },
+ "good evening": {
+  "uses": 4,
+  "meant": 4
+ },
+ "good job": {
+  "uses": 4,
+  "meant": 4
+ },
+ "good luck": {
+  "uses": 4,
+  "meant": 4
+ },
+ "good morning": {
+  "uses": 4,
+  "meant": 4
+ },
+ "good thing": {
+  "uses": 4,
+  "meant": 4
+ },
+ "great job": {
+  "uses": 4,
+  "meant": 4
+ },
+ "grow up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hand in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "hand in hand": {
+  "uses": 4,
+  "meant": 4
+ },
+ "have a couple": {
+  "uses": 3,
+  "meant": 0
+ },
+ "have a few": {
+  "uses": 4,
+  "meant": 0
+ },
+ "have a look": {
+  "uses": 4,
+  "meant": 4
+ },
+ "have fun": {
+  "uses": 4,
+  "meant": 4
+ },
+ "have here": {
+  "uses": 3,
+  "meant": 0
+ },
+ "have in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "have it": {
+  "uses": 4,
+  "meant": 0
+ },
+ "have no idea": {
+  "uses": 4,
+  "meant": 4
+ },
+ "have on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "have to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "heads up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hear from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "help out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "hold on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "hold up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "home in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "hot dog": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "a sausage in a bun"
+ },
+ "how long": {
+  "uses": 4,
+  "meant": 4
+ },
+ "how many": {
+  "uses": 4,
+  "meant": 4
+ },
+ "how much": {
+  "uses": 4,
+  "meant": 4
+ },
+ "if possible": {
+  "uses": 4,
+  "meant": 4
+ },
+ "if you like": {
+  "uses": 3,
+  "meant": 0
+ },
+ "imagine that": {
+  "uses": 3,
+  "meant": 0
+ },
+ "in a row": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in a way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in addition": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in addition to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in advance": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in agreement": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in bed": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in business": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in case": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in charge": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in common": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in comparison": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in deep": {
+  "uses": 3,
+  "meant": 0
+ },
+ "in detail": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in effect": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in error": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in essence": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in every way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in exchange for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in fact": {
+  "uses": 4,
+  "meant": 3,
+  "definition": "actually; in truth"
+ },
+ "in front": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in front of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in full": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in general": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in light of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in line with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in love": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in love with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in mind": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in my opinion": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in need": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in office": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in one": {
+  "uses": 4,
+  "meant": 1
+ },
+ "in order": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in order for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in order to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in part": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in particular": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in passing": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in peace": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in person": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in place": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in power": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in protest": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in public": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in question": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in relation to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in return": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in school": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in short": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in spite of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the air": {
+  "uses": 3,
+  "meant": 0
+ },
+ "in the end": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the first place": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the future": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the hands of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the hospital": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the light of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the long run": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the meantime": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the midst of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the money": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the near future": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the process": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "in the course of doing it"
+ },
+ "in the right": {
+  "uses": 3,
+  "meant": 0
+ },
+ "in the way": {
+  "uses": 4,
+  "meant": 0
+ },
+ "in the wild": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in the world": {
+  "uses": 4,
+  "meant": 0
+ },
+ "in time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in total": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in touch": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in town": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in trouble": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in turn": {
+  "uses": 4,
+  "meant": 4
+ },
+ "in two": {
+  "uses": 4,
+  "meant": 1
+ },
+ "in ways": {
+  "uses": 3,
+  "meant": 0
+ },
+ "in writing": {
+  "uses": 4,
+  "meant": 4
+ },
+ "inside of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "instead of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "join in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "just in case": {
+  "uses": 4,
+  "meant": 4
+ },
+ "keep an eye on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "keep from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "keep in mind": {
+  "uses": 4,
+  "meant": 4
+ },
+ "kind of": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "a type of; (before an adjective or verb) somewhat"
+ },
+ "last night": {
+  "uses": 4,
+  "meant": 4
+ },
+ "last thing": {
+  "uses": 3,
+  "meant": 0
+ },
+ "last time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "lay in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "let's go": {
+  "uses": 4,
+  "meant": 4
+ },
+ "let's say": {
+  "uses": 4,
+  "meant": 4
+ },
+ "light on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "like so": {
+  "uses": 3,
+  "meant": 0
+ },
+ "like that": {
+  "uses": 4,
+  "meant": 4
+ },
+ "like to": {
+  "uses": 4,
+  "meant": 0
+ },
+ "line up": {
+  "uses": 3,
+  "meant": 0
+ },
+ "live on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "long ago": {
+  "uses": 4,
+  "meant": 4
+ },
+ "look at": {
+  "uses": 4,
+  "meant": 4
+ },
+ "look for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "look forward to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "look over": {
+  "uses": 4,
+  "meant": 4
+ },
+ "make up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "many thanks": {
+  "uses": 4,
+  "meant": 4
+ },
+ "many times": {
+  "uses": 4,
+  "meant": 4
+ },
+ "mean to": {
+  "uses": 3,
+  "meant": 0
+ },
+ "meant to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "meet with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "messed up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "more and more": {
+  "uses": 4,
+  "meant": 4
+ },
+ "most of the time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "move on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "move up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "moving forward": {
+  "uses": 4,
+  "meant": 4
+ },
+ "my friend": {
+  "uses": 4,
+  "meant": 0
+ },
+ "name for": {
+  "uses": 3,
+  "meant": 0
+ },
+ "need to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "next door": {
+  "uses": 4,
+  "meant": 4
+ },
+ "next to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "nice and": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no doubt": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no longer": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no matter": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no matter what": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no more": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no need": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no problem": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no such thing": {
+  "uses": 4,
+  "meant": 4
+ },
+ "no way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "north of": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to the north of; more than"
+ },
+ "not bad": {
+  "uses": 4,
+  "meant": 4
+ },
+ "not done": {
+  "uses": 3,
+  "meant": 0
+ },
+ "not necessarily": {
+  "uses": 4,
+  "meant": 4
+ },
+ "not one": {
+  "uses": 4,
+  "meant": 4
+ },
+ "not to mention": {
+  "uses": 4,
+  "meant": 4
+ },
+ "of age": {
+  "uses": 3,
+  "meant": 0
+ },
+ "of choice": {
+  "uses": 4,
+  "meant": 4
+ },
+ "of color": {
+  "uses": 4,
+  "meant": 4
+ },
+ "of course": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "naturally; certainly"
+ },
+ "of interest": {
+  "uses": 4,
+  "meant": 4
+ },
+ "of old": {
+  "uses": 3,
+  "meant": 0
+ },
+ "of service": {
+  "uses": 3,
+  "meant": 0
+ },
+ "of use": {
+  "uses": 3,
+  "meant": 0
+ },
+ "oh man": {
+  "uses": 4,
+  "meant": 4
+ },
+ "oh no": {
+  "uses": 4,
+  "meant": 4
+ },
+ "oh yeah": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on a regular basis": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on average": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on behalf of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on board": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on command": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on earth": {
+  "uses": 3,
+  "meant": 0
+ },
+ "on high": {
+  "uses": 3,
+  "meant": 0
+ },
+ "on line": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "online"
+ },
+ "on paper": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on television": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the air": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the basis of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the beach": {
+  "uses": 3,
+  "meant": 0
+ },
+ "on the couch": {
+  "uses": 3,
+  "meant": 0
+ },
+ "on the job": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the market": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the merits": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the one hand": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the other hand": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the phone": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the side": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on the way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on top": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on top of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "on trial": {
+  "uses": 4,
+  "meant": 4
+ },
+ "one by one": {
+  "uses": 4,
+  "meant": 4
+ },
+ "one or two": {
+  "uses": 4,
+  "meant": 4
+ },
+ "one side": {
+  "uses": 3,
+  "meant": 0
+ },
+ "other than": {
+  "uses": 4,
+  "meant": 4
+ },
+ "ought to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "out of business": {
+  "uses": 4,
+  "meant": 4
+ },
+ "out of town": {
+  "uses": 4,
+  "meant": 4
+ },
+ "outside of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "over medium": {
+  "uses": 3,
+  "meant": 0
+ },
+ "over time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "park in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "part with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "pick it up": {
+  "uses": 3,
+  "meant": 0
+ },
+ "pick up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "plan on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "please find attached": {
+  "uses": 4,
+  "meant": 4
+ },
+ "prior to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "prone to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "put in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "put off": {
+  "uses": 4,
+  "meant": 4
+ },
+ "put up with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "quite a bit": {
+  "uses": 4,
+  "meant": 4
+ },
+ "quite a few": {
+  "uses": 4,
+  "meant": 4
+ },
+ "rather than": {
+  "uses": 4,
+  "meant": 4
+ },
+ "read in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "regardless of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "result in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "right away": {
+  "uses": 4,
+  "meant": 4
+ },
+ "right here": {
+  "uses": 4,
+  "meant": 4
+ },
+ "right now": {
+  "uses": 4,
+  "meant": 4
+ },
+ "right on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "right out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "roll up": {
+  "uses": 3,
+  "meant": 0
+ },
+ "room in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "run away": {
+  "uses": 4,
+  "meant": 4
+ },
+ "run into": {
+  "uses": 4,
+  "meant": 4
+ },
+ "run on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "save up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "say what": {
+  "uses": 3,
+  "meant": 0
+ },
+ "search for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "see how": {
+  "uses": 4,
+  "meant": 0
+ },
+ "see in": {
+  "uses": 4,
+  "meant": 0
+ },
+ "set out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "set to": {
+  "uses": 3,
+  "meant": 0
+ },
+ "set up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "show up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "sit in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "so long as": {
+  "uses": 4,
+  "meant": 4
+ },
+ "so many": {
+  "uses": 4,
+  "meant": 4
+ },
+ "so much": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "such a lot (of); to such a degree"
+ },
+ "so much for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "something like": {
+  "uses": 4,
+  "meant": 4
+ },
+ "somewhere else": {
+  "uses": 4,
+  "meant": 4
+ },
+ "sooner or later": {
+  "uses": 4,
+  "meant": 4
+ },
+ "speak to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "spread out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "spread the word": {
+  "uses": 4,
+  "meant": 4
+ },
+ "stand for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "stand on": {
+  "uses": 3,
+  "meant": 0
+ },
+ "step in": {
+  "uses": 3,
+  "meant": 0
+ },
+ "step into": {
+  "uses": 3,
+  "meant": 0
+ },
+ "step to": {
+  "uses": 3,
+  "meant": 0
+ },
+ "stop in": {
+  "uses": 4,
+  "meant": 4
+ },
+ "stressed out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "stuck up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "such as": {
+  "uses": 4,
+  "meant": 4
+ },
+ "suffer from": {
+  "uses": 4,
+  "meant": 4
+ },
+ "sure enough": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take a look": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take advantage of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take care": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take care of": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take into account": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take off": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take the time": {
+  "uses": 4,
+  "meant": 4
+ },
+ "take to": {
+  "uses": 3,
+  "meant": 0
+ },
+ "take up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "talked about": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "discussed"
+ },
+ "that much": {
+  "uses": 4,
+  "meant": 4
+ },
+ "that one": {
+  "uses": 4,
+  "meant": 1
+ },
+ "that said": {
+  "uses": 3,
+  "meant": 0
+ },
+ "that way": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "in that way; in that direction"
+ },
+ "that's why": {
+  "uses": 4,
+  "meant": 4
+ },
+ "the day before": {
+  "uses": 4,
+  "meant": 4
+ },
+ "the devil": {
+  "uses": 3,
+  "meant": 0
+ },
+ "the next day": {
+  "uses": 4,
+  "meant": 4
+ },
+ "the one": {
+  "uses": 4,
+  "meant": 4
+ },
+ "the other day": {
+  "uses": 4,
+  "meant": 4
+ },
+ "the same": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "identical; not different"
+ },
+ "the way": {
+  "uses": 4,
+  "meant": 2,
+  "definition": "how; the manner in which"
+ },
+ "the whole world": {
+  "uses": 4,
+  "meant": 4
+ },
+ "these days": {
+  "uses": 4,
+  "meant": 4
+ },
+ "think about": {
+  "uses": 4,
+  "meant": 4
+ },
+ "think again": {
+  "uses": 4,
+  "meant": 4
+ },
+ "this evening": {
+  "uses": 4,
+  "meant": 4
+ },
+ "this one": {
+  "uses": 4,
+  "meant": 3,
+  "definition": "this thing or person"
+ },
+ "this way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "this year": {
+  "uses": 4,
+  "meant": 4
+ },
+ "through the ceiling": {
+  "uses": 3,
+  "meant": 0
+ },
+ "throw away": {
+  "uses": 4,
+  "meant": 4
+ },
+ "thus far": {
+  "uses": 4,
+  "meant": 4
+ },
+ "time in": {
+  "uses": 4,
+  "meant": 0
+ },
+ "to begin with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "to come": {
+  "uses": 4,
+  "meant": 1
+ },
+ "to date": {
+  "uses": 4,
+  "meant": 4
+ },
+ "to death": {
+  "uses": 4,
+  "meant": 4
+ },
+ "to let": {
+  "uses": 4,
+  "meant": 0
+ },
+ "to order": {
+  "uses": 3,
+  "meant": 0
+ },
+ "to some extent": {
+  "uses": 4,
+  "meant": 4
+ },
+ "to this day": {
+  "uses": 4,
+  "meant": 4
+ },
+ "together with": {
+  "uses": 4,
+  "meant": 4
+ },
+ "too bad": {
+  "uses": 4,
+  "meant": 4
+ },
+ "too many": {
+  "uses": 4,
+  "meant": 4
+ },
+ "too much": {
+  "uses": 4,
+  "meant": 4
+ },
+ "turn out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "turn to": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to begin doing; to go to for help"
+ },
+ "turn up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "turned on": {
+  "uses": 4,
+  "meant": 4
+ },
+ "turned out": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "proved to be; ended up"
+ },
+ "under way": {
+  "uses": 4,
+  "meant": 4
+ },
+ "up and down": {
+  "uses": 4,
+  "meant": 4
+ },
+ "up and running": {
+  "uses": 4,
+  "meant": 4
+ },
+ "up front": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "in advance; open and honest"
+ },
+ "used to": {
+  "uses": 4,
+  "meant": 2,
+  "definition": "did habitually in the past; accustomed to"
+ },
+ "very good": {
+  "uses": 4,
+  "meant": 0
+ },
+ "very much": {
+  "uses": 4,
+  "meant": 4
+ },
+ "vice versa": {
+  "uses": 4,
+  "meant": 4
+ },
+ "wait for": {
+  "uses": 4,
+  "meant": 4
+ },
+ "wake up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "want to know": {
+  "uses": 4,
+  "meant": 4
+ },
+ "watch out": {
+  "uses": 4,
+  "meant": 4
+ },
+ "way out": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "a way to leave; an escape"
+ },
+ "way to go": {
+  "uses": 3,
+  "meant": 0
+ },
+ "welcome back": {
+  "uses": 4,
+  "meant": 4
+ },
+ "well done": {
+  "uses": 4,
+  "meant": 4
+ },
+ "what's up": {
+  "uses": 4,
+  "meant": 4
+ },
+ "when it comes to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "with regard to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "with respect to": {
+  "uses": 4,
+  "meant": 4
+ },
+ "with young": {
+  "uses": 3,
+  "meant": 0
+ },
+ "worth every penny": {
+  "uses": 4,
+  "meant": 4
+ },
+ "worth it": {
+  "uses": 4,
+  "meant": 4
+ },
+ "would like": {
+  "uses": 4,
+  "meant": 4
+ },
+ "you guys": {
+  "uses": 4,
+  "meant": 4
+ }
+}

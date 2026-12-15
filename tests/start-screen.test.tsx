@@ -1,0 +1,238 @@
+/**
+ * The start screen (plan A6, D1, D6): a new reader is asked which language
+ * they are learning and offered a starter book; a returning reader gets the
+ * recent books first, and the practice that is due.
+ */
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
+import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
+import { shelf } from '../src/app/shelf';
+import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
+import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts } from '../src/app/state';
+import type { ShelfBook } from '../src/vocab/db';
+import { writeStored } from '../src/storage';
+
+vi.mock('../src/app/later-actions', () => ({
+  changeLanguage: vi.fn(async () => {}),
+  openBookFile: vi.fn(async () => {}),
+  openShelfBook: vi.fn(async () => {}),
+  removeFromShelf: vi.fn(async () => {}),
+}));
+
+const book = (id: string, title: string): ShelfBook => ({
+  id,
+  name: `${id}.epub`,
+  title,
+  author: 'Someone',
+  language: 'es',
+  sectionIndex: 2,
+  scrollFraction: 0.5,
+  openedAt: 1,
+});
+
+beforeEach(() => {
+  localStorage.removeItem('hilight-book-text-lengths');
+  shelf.value = [];
+  language.value = 'es';
+  learningAsked.value = false;
+  toasts.value = [];
+  vi.clearAllMocks();
+});
+
+afterEach(cleanup);
+
+describe('guessing the language a new reader is learning', () => {
+  it('takes the first language listed after the reader’s own', () => {
+    expect(guessLearningLanguage(['en-GB', 'en', 'es-ES', 'fr'])).toBe('es');
+  });
+
+  it('takes the reader’s own language when it is the only one, and English when none is known', () => {
+    expect(guessLearningLanguage(['nb-NO'])).toBe('nb');
+    expect(guessLearningLanguage(['xx'])).toBe('en');
+    expect(guessLearningLanguage([])).toBe('en');
+  });
+
+  it('skips languages HiLight has no entry for', () => {
+    expect(guessLearningLanguage(['en-US', 'xx', 'no'])).toBe('nb');
+  });
+});
+
+describe('a new reader', () => {
+  it('is told what HiLight does and asked which language they are learning', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Language you are learning: / }).closest('p')?.textContent).toMatch(/^I am learning /);
+    expect(screen.queryByRole('heading', { name: 'Keep reading' })).toBeNull();
+  });
+
+  it('answers the question by choosing a language, which is asked no more', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Language you are learning: / }));
+    expect(screen.getByRole('menu', { name: 'Which language are you learning?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'French' }));
+    expect(changeLanguage).toHaveBeenCalledWith('fr');
+    expect(learningAsked.value).toBe(true);
+  });
+
+  it('is pointed to free books in the chosen language', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
+    expect(freeBooksUrl('nb')).toBe('https://www.gutenberg.org/browse/languages/no');
+  });
+
+  it('can still open their own epub, and reach what HiLight sends and the two ways to write', () => {
+    const browse = vi.fn();
+    render(<StartScreen hidden={false} onBrowse={browse} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open a book' }));
+    expect(browse).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
+    // Without books there are no tiles, so the links are the way to saved words and practice.
+    expect(screen.getByRole('button', { name: 'Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Practice' })).toBeTruthy();
+  });
+
+  it('is told where the idea comes from', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Vocab Tracker' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'LingQ' })).toBeTruthy();
+  });
+});
+
+describe('a returning reader', () => {
+  beforeEach(() => {
+    learningAsked.value = true;
+    shelf.value = [book('a', 'Niebla'), book('b', 'Marianela')];
+  });
+
+  it('lists Your books, the one read last first, with Continue reading alone at the foot, in place of the introduction (SP4, GS2)', () => {
+    const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(Array.from(container.querySelectorAll('.start-recent-list .start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
+    expect(screen.getByRole('heading', { name: 'Recent books' })).toBeTruthy();
+    // The band does not name the book again: it is the first row just above (GS2).
+    expect(container.querySelector('.start-band .start-current')?.textContent).toBe('Continue reading');
+    expect(screen.getByRole('button', { name: 'Open a book' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeNull();
+  });
+
+  it('goes on with the book read last with one tap, and reopens another from its row', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
+    expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
+    fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
+    expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
+  });
+
+  it('keeps the language picked under "I am learning", and Continue reading opens its last book (R22 hana-3)', () => {
+    const norwegian = { ...book('n', 'Fiskeren'), language: 'nb', openedAt: 2_000, story: 0.3, progress: 0.3 };
+    const french = { ...book('f', 'Le poisson'), language: 'fr', openedAt: 1_000, story: 0.2, progress: 0.2 };
+    shelf.value = [norwegian, french];
+    language.value = 'fr';
+    learningLanguage.value = 'fr';
+    // French was picked after the Norwegian book was last opened.
+    chooseLearningLanguage(3_000);
+    expect(languageInProgress(shelf.value, learningChosenAt.value)).toBeNull();
+    expect(lastBookIn(shelf.value, 'fr')).toBe(french);
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(changeLanguage).not.toHaveBeenCalled();
+    expect(learningLanguage.value).toBe('fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
+    expect(openShelfBook).toHaveBeenCalledWith(french);
+    // A book read after the pick is followed again.
+    expect(languageInProgress([{ ...norwegian, openedAt: 4_000 }, french], learningChosenAt.value)).toBe('nb');
+    // With no book in the language, the book read last, unless the language was picked after it was opened.
+    expect(goOnWith([norwegian], 'de', 0)).toBe(norwegian);
+    expect(goOnWith([norwegian], 'de', 3_000)).toBeNull();
+    chooseLearningLanguage(0);
+  });
+
+  it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Vocabulary/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
+  });
+
+  it('is still pointed to free books in their language', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
+  });
+
+  it('makes no guess from the count of its parts when its text was never measured (R21: 51% there, 44% in the book)', () => {
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByText(/% read/)).toBeNull();
+  });
+
+  it('counts how far as the book does, from the place kept and the text measured, whatever was kept before (R21)', () => {
+    // Eleven parts; the first two hold no text, the rest 1,000 characters each. Part 3 of 11 by files would be 22%.
+    writeStored('hilight-book-text-lengths', JSON.stringify([{ book: 'a', lengths: [0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] }]));
+    // An old share kept from another place does not count: the place does.
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11, sectionIndex: 4, scrollFraction: 0.5, story: 0.9 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    // 2,500 of 9,000 characters: 27%.
+    expect(screen.getAllByText('27% read').length).toBeGreaterThan(0);
+  });
+
+  it('gives the same share of the story as the footline did, not the share of the parts', () => {
+    // Part 3 of 7 by files, but the first two files are a cover and a title page: no text read yet.
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0, story: 0 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getAllByText('0% read').length).toBeGreaterThan(0);
+  });
+
+  it('never says a share of the whole file, front matter counted, for a book kept before its story was', () => {
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0.12 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByText(/% read/)).toBeNull();
+  });
+
+  it('is offered the starter book only while it is not one of their books', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Start with this book' })).toBeTruthy();
+    cleanup();
+    shelf.value = [...shelf.value, { ...book('c', 'Ratón Pérez'), name: 'es.epub' }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Start with this book' })).toBeNull();
+  });
+
+  it('can take a book off the list', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from recent books' }));
+    expect(removeFromShelf).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('opening a starter book', () => {
+  const starter: StarterBook = { language: 'es', title: 'Leyendas', author: 'Bécquer', file: 'es.epub' };
+
+  it('opens the copy on the shelf when there is one, where it was left', async () => {
+    shelf.value = [{ ...book('Leyendas\nBécquer', 'Leyendas'), name: 'es.epub' }];
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    await openStarterBook(starter);
+    expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
+    expect(fetch).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('fetches the file shipped with the app and opens it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('epub bytes')));
+    await openStarterBook(starter);
+    const [file, lang] = vi.mocked(openBookFile).mock.calls[0]!;
+    expect(lang).toBe('es');
+    expect(file.name).toBe('es.epub');
+    expect(await file.text()).toBe('epub bytes');
+    vi.unstubAllGlobals();
+  });
+
+  it('says so when the file cannot be fetched', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    await openStarterBook(starter);
+    expect(openBookFile).not.toHaveBeenCalled();
+    expect(toasts.value.map((t) => t.message)).toContain(STARTER_FAILED);
+    vi.unstubAllGlobals();
+  });
+});

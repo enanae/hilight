@@ -1,0 +1,364 @@
+/**
+ * The optional word analysers: the reader's answer per language, loading an
+ * analyser in the background, and moving saved words to their dictionary
+ * forms the first time one is in use. The page follows through wordSplitting
+ * (see actions.ts).
+ */
+import { effect, signal } from '@preact/signals';
+import { readStored, writeStored } from '../storage';
+import { setChineseReading, setChineseScript } from '../text/chinese-script';
+import {
+  analyserFor,
+  analyserTimings,
+  analyserWasStarted,
+  isAnalyserDownloaded,
+  isAnalyserLoaded,
+  loadAnalyser,
+  analyserBookText,
+  analyserRefined,
+  otherAnalyserHeld,
+  prepareAnalyser,
+  removeAnalyserData,
+  removeOtherLanguagePacks,
+  setLanguagePack,
+  unloadAnalyser,
+  type ChoiceLanguage,
+  type LanguagePackChoices,
+} from '../text/analysers/index';
+import { levelRank } from '../levels/config';
+import { conversionEntries, planConversion } from '../vocab/convert';
+import { undoSet, vocabulary } from '../vocab/vocabulary';
+import {
+  ANALYSER_TIMINGS_KEY,
+  analyserDownloaded,
+  analyserHeld,
+  analyserTimes,
+  analyserQuestion,
+  storedTimings,
+  analyserStates,
+  chineseReadingStyle,
+  chineseVariant,
+  japaneseWordData,
+  languageName,
+  levels,
+  modal,
+  showError,
+  showUndo,
+  wordSplitting,
+  type AnalyserState,
+} from './state';
+
+const ANSWERS_KEY = 'hilight-analysers';
+const CONVERTED_KEY = 'hilight-analysers-converted';
+
+type Answer = 'yes' | 'no';
+
+function storedAnswers(): Record<string, Answer> {
+  try {
+    const parsed: unknown = JSON.parse(readStored(ANSWERS_KEY) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, Answer] => e[1] === 'yes' || e[1] === 'no'));
+  } catch {
+    return {};
+  }
+}
+
+/** The reader's answer to whether to use the language's analyser; null when never asked. */
+export function analyserAnswer(language: string): Answer | null {
+  return storedAnswers()[language] ?? null;
+}
+
+function setState(language: string, state: AnalyserState): void {
+  analyserStates.value = { ...analyserStates.value, [language]: state };
+}
+
+function setHeld(language: string, held: boolean): void {
+  if ((analyserHeld.value[language] ?? false) !== held) analyserHeld.value = { ...analyserHeld.value, [language]: held };
+}
+
+/** Keep how long the last start took, for Settings to show after a reload too. */
+function saveTimings(language: string): void {
+  const timing = analyserTimings(language);
+  if (!timing) return;
+  // Added to what is stored now, so that another tab's timings are kept.
+  analyserTimes.value = { ...analyserTimes.value, ...storedTimings(), [language]: timing };
+  // Not kept when storage is refused: the number shows until the page is closed.
+  writeStored(ANALYSER_TIMINGS_KEY, JSON.stringify(analyserTimes.value));
+}
+
+/** Check whether the language's analyser file is stored on this device and record the answer. */
+export async function refreshAnalyserDownloaded(language: string): Promise<void> {
+  const stored = await isAnalyserDownloaded(language);
+  analyserDownloaded.value = { ...analyserDownloaded.value, [language]: stored };
+}
+
+/** Turn the analyser off, as the switch does, and delete its stored file. */
+export async function removeAnalyserFile(language: string): Promise<void> {
+  setAnalyserEnabled(language, false);
+  await removeAnalyserData(language);
+  await refreshAnalyserDownloaded(language);
+}
+
+/** What the language's analyser is doing. */
+export function analyserState(language: string): AnalyserState {
+  return analyserStates.value[language] ?? { kind: 'off' };
+}
+
+/**
+ * For a book shown in this language: load the analyser if the reader said
+ * yes, ask if they were never asked, else nothing. Does not wait for the load.
+ */
+export function offerAnalyser(language: string): void {
+  if (!analyserFor(language)) return;
+  if (isAnalyserLoaded(language)) {
+    void prepareShownBook(language);
+    return;
+  }
+  const answer = analyserAnswer(language);
+  void refreshAnalyserDownloaded(language);
+  if (answer === 'yes') void startAnalyser(language);
+  else if (answer === null) {
+    analyserQuestion.value = language;
+    modal.value = 'analyser';
+  }
+}
+
+/** A book opening that waits for the reader's answer about its language's word list (story O3); null while none does. */
+export interface WordListQuestion {
+  language: string;
+  title: string;
+  author: string;
+  answer(enabled: boolean): void;
+}
+export const wordListQuestion = signal<WordListQuestion | null>(null);
+
+/** Whether opening a book in this language asks first about its word list: it has one, not in use, never answered. */
+export function asksForWordList(language: string): boolean {
+  return analyserFor(language) !== null && !isAnalyserLoaded(language) && analyserAnswer(language) === null;
+}
+
+/** Ends the question asked now, with the reader's answer, or null when it went unanswered. */
+let endQuestion: ((enabled: boolean | null) => void) | null = null;
+
+/**
+ * Ask, in the page's place before the book's first page, whether to download its language's word list (story O3);
+ * resolves with the answer, which is kept, or null when another book opened meanwhile. The word list itself starts
+ * once the book is shown (see offerAnalyser).
+ */
+export function askForWordList(language: string, book: { title: string; author: string }): Promise<boolean | null> {
+  dropWordListQuestion();
+  void refreshAnalyserDownloaded(language);
+  return new Promise((resolve) => {
+    endQuestion = (enabled) => {
+      endQuestion = null;
+      wordListQuestion.value = null;
+      if (enabled !== null) keepAnswer(language, enabled);
+      resolve(enabled);
+    };
+    wordListQuestion.value = { language, ...book, answer: (enabled) => endQuestion?.(enabled) };
+  });
+}
+
+/** Another book opened while the question was asked: it goes, unanswered. */
+export function dropWordListQuestion(): void {
+  endQuestion?.(null);
+}
+
+function keepAnswer(language: string, enabled: boolean): void {
+  writeStored(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
+}
+
+/** Keep the reader's answer, then load or unload the analyser to match it. */
+export function setAnalyserEnabled(language: string, enabled: boolean): void {
+  keepAnswer(language, enabled);
+  if (enabled) {
+    setHeld(language, false);
+    void startAnalyser(language);
+  } else {
+    const wasLoaded = isAnalyserLoaded(language);
+    // Also cancels a load in progress, which then rejects.
+    unloadAnalyser(language);
+    attempts.delete(language);
+    setState(language, { kind: 'off' });
+    setHeld(language, analyserWasStarted(language) && !isAnalyserLoaded(language));
+    if (wasLoaded) splittingChanged(language);
+  }
+}
+
+/** For an analyser that splits ahead of time (Kiwi): split a newly shown book in the background, then split the page again. */
+async function prepareShownBook(language: string): Promise<void> {
+  try {
+    await prepareAnalyser(language, await analyserBookText.blocks());
+    if (isAnalyserLoaded(language)) splittingChanged(language);
+  } catch (error) {
+    console.error('[hilight] could not split the book ahead of time:', error);
+  }
+}
+
+analyserRefined.notify = (language, texts) => {
+  if (isAnalyserLoaded(language)) splittingChanged(language, texts);
+};
+
+/** The shown section is split again: only the blocks that hold one of `texts`, when given. */
+function splittingChanged(language: string, texts?: readonly string[]): void {
+  wordSplitting.value = texts ? { count: wordSplitting.value.count + 1, language, texts } : { count: wordSplitting.value.count + 1, language };
+}
+
+/**
+ * A page holds one analyser at a time (safety epic, S13). Japanese, Chinese
+ * and Korean analysers are WebAssembly, whose memory (100 to 300 MB) cannot
+ * be given back without a reload; an iPhone closes a tab that holds two.
+ * So when another language's analyser has started in this page, the page
+ * reloads instead, once the book shown is kept, and the book opens again
+ * where it was with only this language's analyser. When the book could not
+ * be kept (no room), the analyser starts here, as before.
+ */
+export const reloadForAnalyser = {
+  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by actions.ts). */
+  shownBookKept: (): Promise<boolean> => Promise.resolve(true),
+  reload: (): void => location.reload(),
+};
+
+/** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
+const attempts = new Map<string, object>();
+
+/** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
+async function startAnalyser(language: string): Promise<void> {
+  if (isAnalyserLoaded(language)) {
+    setState(language, { kind: 'on' });
+    return;
+  }
+  if (attempts.has(language)) return;
+  if (otherAnalyserHeld(language) !== null && (await reloadForAnalyser.shownBookKept().catch(() => false))) {
+    reloadForAnalyser.reload();
+    return;
+  }
+  if (attempts.has(language) || isAnalyserLoaded(language)) return;
+  const attempt = {};
+  attempts.set(language, attempt);
+  const current = () => attempts.get(language) === attempt;
+  setState(language, { kind: 'loading', progress: 0 });
+  try {
+    await loadAnalyser(language, (progress) => {
+      if (current()) setState(language, { kind: 'loading', progress });
+    });
+  } catch (error) {
+    if (!current()) {
+      // Cancelled; an analyser that got as far as starting keeps its memory until a reload, unless a new load is under way.
+      if (!attempts.has(language)) setHeld(language, analyserWasStarted(language) && !isAnalyserLoaded(language));
+      return;
+    }
+    attempts.delete(language);
+    console.error('[hilight] could not load the word analyser:', error);
+    setState(language, { kind: 'failed' });
+    // A file that is not on the device failed to download, most often for want of a connection.
+    const name = languageName(language);
+    showError(
+      (await isAnalyserDownloaded(language))
+        ? `Could not load the ${name} language pack. Words are split more simply for now.`
+        : `Could not download the ${name} language pack. Check your internet connection.`,
+      () => setAnalyserEnabled(language, true),
+    );
+    return;
+  }
+  if (!current()) return;
+  attempts.delete(language);
+  setState(language, { kind: 'on' });
+  setHeld(language, false);
+  saveTimings(language);
+  void refreshAnalyserDownloaded(language);
+  await convertSavedWords(language);
+  splittingChanged(language);
+}
+
+function convertedLanguages(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(readStored(CONVERTED_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((l): l is string => typeof l === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The entry that says a language's saved words were converted. Chinese words
+ * are saved in the script the reader chose, so its entry names the script
+ * (zh-tw, zh-cn): a new choice converts them again.
+ */
+function conversionKey(language: string): string {
+  return language === 'zh' ? `zh-${chineseVariant.peek()}` : language;
+}
+
+function conversionMessage(language: string, count: number): string {
+  const words = count === 1 ? 'word' : 'words';
+  if (language === 'zh') return `Changed ${count} Chinese ${words} to ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters`;
+  return count === 1 ? `Updated ${count} ${languageName(language)} word to dictionary form` : `Updated ${count} ${languageName(language)} words to dictionary forms`;
+}
+
+/** Once per language (and per script for Chinese): move words saved under another splitting to the keys the analyser gives, with undo. */
+async function convertSavedWords(language: string): Promise<void> {
+  const key = conversionKey(language);
+  if (convertedLanguages().includes(key)) return;
+  try {
+    await vocabulary.load(language);
+    const saved = vocabulary.saved(language);
+    const plan = planConversion(saved, language);
+    const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved, (level) => levelRank(levels.value, level))) : [];
+    // Read again: another tab may have converted a language meanwhile.
+    const others = convertedLanguages().filter((l) => l !== language && !l.startsWith(`${language}-`));
+    writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
+    // A change of script in Settings is said under that choice (MA4).
+    const inSettings = language === 'zh' && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
+    if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous), inSettings);
+  } catch (error) {
+    console.error('[hilight] converting saved words failed:', error);
+    showError('Could not update your saved words to their dictionary forms. Your existing list was left unchanged.');
+  }
+}
+
+/** Chinese words follow the reader's choice of script: when it changes, saved words move to the new script and the text is split again. */
+effect(() => {
+  setChineseScript(chineseVariant.value === 'tw' ? 'traditional' : 'simplified');
+  // Saved Chinese words are shown in this script, so drawn in its face (book-lang-faces.css).
+  if (typeof document !== 'undefined') document.documentElement.dataset.chineseScript = chineseVariant.value === 'tw' ? 'traditional' : 'simplified';
+  if (isAnalyserLoaded('zh')) void convertSavedWords('zh').then(() => splittingChanged('zh'));
+});
+
+/** Chinese readings follow the reader's choice of pinyin, Zhuyin or both: when it changes, the text is split again to show it. */
+effect(() => {
+  setChineseReading(chineseReadingStyle.value);
+  if (isAnalyserLoaded('zh')) splittingChanged('zh');
+});
+
+/**
+ * The Japanese language pack follows the reader's pick in
+ * Settings. A new pick unloads the one in use, deletes the other's stored
+ * files, and starts the new one if the reader uses that language's pack;
+ * that reloads the page when the old one's memory is held (see
+ * reloadForAnalyser).
+ */
+followLanguagePackPick('ja', japaneseWordData);
+
+function followLanguagePackPick<L extends ChoiceLanguage>(language: L, pick: { value: LanguagePackChoices[L]; peek(): LanguagePackChoices[L] }): void {
+  let current = pick.peek();
+  setLanguagePack(language, current);
+  effect(() => {
+    const kind = pick.value;
+    if (kind === current) return;
+    current = kind;
+    void switchLanguagePack(language, kind);
+  });
+}
+
+async function switchLanguagePack<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): Promise<void> {
+  const wasLoaded = isAnalyserLoaded(language);
+  unloadAnalyser(language);
+  attempts.delete(language);
+  setState(language, { kind: 'off' });
+  setLanguagePack(language, kind);
+  setHeld(language, false);
+  if (wasLoaded) splittingChanged(language);
+  await removeOtherLanguagePacks(language);
+  await refreshAnalyserDownloaded(language);
+  if (analyserAnswer(language) === 'yes') await startAnalyser(language);
+}

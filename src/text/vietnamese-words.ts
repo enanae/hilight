@@ -1,0 +1,162 @@
+/**
+ * Vietnamese words of more than one syllable. Vietnamese writes a space
+ * between syllables, not between words, so the browser's splitter gives "xe
+ * đạp" (bicycle) as the two words "xe" and "đạp". With the word list in use,
+ * syllables that together make a word of the list become one word: "xe đạp"
+ * is one word, saved and looked up on Wiktionary under that form. Where words
+ * of the list overlap ("học sinh" student, "sinh học" biology), the split is
+ * the one whose words are the most usual in the UD Vietnamese treebank, not
+ * the longest first (best-split.ts).
+ *
+ * The list (vietnamese-words-list.ts, about 20,000 words with counts, about 100 kB compressed) is
+ * its own chunk, loaded when a Vietnamese book opens; until then, and if it
+ * fails to load, each syllable is a word as before. Levels saved for single
+ * syllables stay where they are: a joined word is a new word.
+ *
+ * Matching ignores case and how the marks are stored (NFC or NFD); the
+ * printed text is kept as it is.
+ */
+import { bestSplit, parseWordCounts, type WordCounts } from './best-split';
+import { wordKeyOf } from './word-key';
+import type { Token } from './tokenizer';
+
+/** The most syllables a word of the list has. */
+const MAX_SYLLABLES = 4;
+/** Two syllables of one word are separated by one space (a line break or no-break space in some books). */
+const BETWEEN_SYLLABLES = /^[  \t\r\n]$|^\r\n$/u;
+
+/** A space other than the plain one. */
+const OTHER_SPACE = /[^\S ]/u;
+
+let words: WordCounts | null = null;
+let loading: Promise<boolean> | null = null;
+
+/** Use this word list from now on; null goes back to one word per syllable. */
+export function setVietnameseWords(list: WordCounts | null): void {
+  words = list;
+}
+
+/** Whether the word list is in use. */
+export function hasVietnameseWords(): boolean {
+  return words !== null;
+}
+
+/** The list's text: one word per line, with its count in the corpus after a tab when known (best-split.ts). */
+export function parseVietnameseWords(text: string): WordCounts {
+  // The treebank counted only some of the listed words (ba hoa has no count): the rest still join (best-split.ts),
+  // except after a title, which stays a word of its own ("Cô ấy": she, as in "Cô Lan").
+  return { ...parseWordCounts(text), listedJoins: joinsAfterNoTitle };
+}
+
+function joinsAfterNoTitle(pieces: readonly string[]): boolean {
+  return !TITLES.has(pieces[0]!.toLowerCase());
+}
+
+/**
+ * Load the word list from its chunk and use it. Resolves true when it was
+ * newly put in use (the page should split its words again), false when it
+ * already was or could not be loaded.
+ */
+export function loadVietnameseWords(): Promise<boolean> {
+  if (words) return Promise.resolve(false);
+  loading ??= import('./vietnamese-words-list')
+    .then((module) => {
+      setVietnameseWords(parseVietnameseWords(module.default));
+      return true;
+    })
+    .catch((error: unknown) => {
+      console.warn('[hilight] the Vietnamese word list did not load; each syllable stays a word', error);
+      return false;
+    })
+    .finally(() => {
+      loading = null;
+    });
+  return loading;
+}
+
+const keyOf = (text: string) => wordKeyOf(text, 'vi').replace(/\s+/gu, ' ');
+
+/** Whether the token joins the syllable before it to the one after it: one space between two syllables. */
+const isGapInRun = (tokens: readonly Token[], index: number): boolean => {
+  const gap = tokens[index]!;
+  return !gap.isWord && BETWEEN_SYLLABLES.test(gap.text) && tokens[index - 1]?.isWord === true && tokens[index + 1]?.isWord === true;
+};
+
+/** How many tokens from `start` belong to its run of syllables: syllables and the single spaces between them. */
+function runLength(tokens: readonly Token[], start: number): number {
+  let end = start + 1;
+  while (end + 1 < tokens.length && isGapInRun(tokens, end)) end += 2;
+  return end - start;
+}
+
+/** One word token of syllables and the spaces between them. */
+function wordOf(parts: readonly Token[]): Token {
+  const text = parts.map((part) => part.text).join('');
+  if (parts.length === 1) return parts[0]!;
+  // Saved and looked up with one plain space between the syllables, however the book spaces them.
+  return OTHER_SPACE.test(text) ? { text, isWord: true, lemma: keyOf(text) } : { text, isWord: true };
+}
+
+/** A syllable written with a capital and the rest in small letters ("Hà", "Nội"), as each syllable of a name is. */
+const TITLE_CASE = /^\p{Lu}[\p{Ll}\p{M}]*$/u;
+
+/** Words that stand before a person's name as a title or as kin: Mr, Mrs, Miss, uncle, older brother... */
+const TITLES = new Set(['ông', 'bà', 'cô', 'chú', 'bác', 'anh', 'chị', 'em', 'cháu', 'thầy', 'cậu', 'mợ', 'dì', 'chàng', 'nàng', 'con', 'bé', 'thằng', 'lão', 'cụ']);
+
+/**
+ * The sizes of the words of a run's syllables: a row of two or more syllables written with a capital is one name
+ * ("Hà Nội", "Nguyễn Chí Thanh"), as Vietnamese writes each syllable of a name; the list has no names, so they were
+ * cut into syllables (held-out UD Vietnamese VTB, 14 Dec: Hà Nội cut 17 times). The rest is split the best way the
+ * list allows (best-split.ts).
+ */
+function wordSizes(texts: readonly string[], syllables: readonly string[], list: WordCounts): number[] {
+  const sizes: number[] = [];
+  for (let start = 0; start < texts.length; ) {
+    let end = start;
+    while (end < texts.length && TITLE_CASE.test(texts[end]!)) end++;
+    // A title or kinship word before a name is a word of its own ("Ông Chương": Mr Chương), also at a sentence's start.
+    if (end - start >= 2 && TITLES.has(syllables[start]!)) {
+      sizes.push(1);
+      start++;
+      continue;
+    }
+    if (end - start >= 2) {
+      sizes.push(end - start);
+      start = end;
+      continue;
+    }
+    let plain = Math.max(end, start + 1);
+    while (plain < texts.length && !(TITLE_CASE.test(texts[plain]!) && TITLE_CASE.test(texts[plain + 1] ?? ''))) plain++;
+    const part = syllables.slice(start, plain);
+    sizes.push(...bestSplit(part.length, MAX_SYLLABLES, (from, to) => part.slice(from, to).join(' '), list));
+    start = plain;
+  }
+  return sizes;
+}
+
+/** The words of a run of syllables (and the spaces between them): see wordSizes. */
+function splitRun(run: readonly Token[], list: WordCounts): Token[] {
+  const printed = run.filter((_, index) => index % 2 === 0).map((token) => token.text);
+  const sizes = wordSizes(printed, printed.map(keyOf), list);
+  const out: Token[] = [];
+  let syllable = 0;
+  for (const size of sizes) {
+    if (syllable > 0) out.push(run[syllable * 2 - 1]!);
+    out.push(wordOf(run.slice(syllable * 2, (syllable + size) * 2 - 1)));
+    syllable += size;
+  }
+  return out;
+}
+
+/** The tokens with the syllables of each word of the list joined into one word token. */
+export function joinVietnameseWords(tokens: Token[], list: WordCounts | null = words): Token[] {
+  if (!list) return tokens;
+  const out: Token[] = [];
+  for (let i = 0; i < tokens.length; ) {
+    const count = tokens[i]!.isWord ? runLength(tokens, i) : 1;
+    if (count === 1) out.push(tokens[i]!);
+    else out.push(...splitRun(tokens.slice(i, i + count), list));
+    i += count;
+  }
+  return out;
+}

@@ -1,0 +1,129 @@
+/**
+ * Build step for offline use: lists the files the build emitted that the app
+ * needs to open (the page, scripts, styles, manifest and icons), and writes
+ * the service worker (src/service-worker.js) with that list and a cache name
+ * derived from the files' contents. A build that changes any listed file
+ * gives a new worker with a new cache; an identical build gives the same one.
+ */
+import type { Plugin } from 'vite';
+
+/** Prefix of the worker's caches. The analyser files are in 'hilight-word-data', which this must not match. */
+export const APP_CACHE_PREFIX = 'hilight-app-';
+
+const WORKER_SOURCE = 'src/service-worker.js';
+const WORKER_FILE = 'sw.js';
+
+/**
+ * The files the worker stores at install, sorted: the page, scripts,
+ * styles and the book font (about 0.8 MB, so books look the same offline),
+ * and from `public/` the manifest and icons. Not the analyser WASM
+ * files (12 to 38 MB, optional, stored by the page itself), not the tables of
+ * word forms in public/forms/ (about 1 MB per language, fetched and kept by
+ * the page, see src/forms/download.ts), not source maps, not the test epub,
+ * not the worker itself.
+ */
+export function precacheFiles(bundleFiles: string[], publicFiles: string[] = []): string[] {
+  const shell = bundleFiles.filter((name) => /\.(html|m?js|css|woff2)$/.test(name) && name !== WORKER_FILE);
+  // Not preview.png: the picture for link previews, which the app never shows.
+  const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name) && name !== 'preview.png');
+  return [...new Set([...shell, ...extras])].sort();
+}
+
+/**
+ * Of the files kept for offline use, those only some readers need, stored by the worker when first used rather than
+ * at install: other languages' analysers and word lists (Chinese, Japanese, Korean, Vietnamese), the translation
+ * engine, each language's fixed expressions, the readers for PDFs and Kindle books, the book font's Cyrillic, Greek and Vietnamese letters, and the book faces of other scripts (only the slices
+ * a book's characters need). A first visit on a slow line then downloads
+ * about half as much in the background while the reader starts reading (felt speed, 9 Dec).
+ */
+const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
+
+/**
+ * `imports`: each script's static imports, as the bundle names them. A file that a script stored at install imports
+ * statically is stored at install too: the page cannot load that script without it. Otherwise a file the shell needs
+ * on a first visit, fetched before the worker controlled the page and so never stored, made the book fail to open
+ * offline (storage:offlineReload, 14 Dec: the sentence translator imports the simplified-Chinese table).
+ */
+export function laterFiles(files: string[], imports: ReadonlyMap<string, readonly string[]> = new Map()): string[] {
+  const later = new Set(files.filter((name) => LATER.test(name)));
+  const needed = new Set<string>();
+  const visit = (name: string) => {
+    for (const imported of imports.get(name) ?? []) {
+      if (needed.has(imported)) continue;
+      needed.add(imported);
+      visit(imported);
+    }
+  };
+  for (const name of files) if (!later.has(name)) visit(name);
+  return files.filter((name) => later.has(name) && !needed.has(name));
+}
+
+/** The cache name for these files: the prefix and a hash of each file's name and contents, in order. */
+export async function cacheName(files: [name: string, contents: string | Uint8Array][], worker: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const parts = [encoder.encode(worker), ...files.flatMap(([name, contents]) => [encoder.encode(`\0${name}\0`), typeof contents === 'string' ? encoder.encode(contents) : contents])];
+  const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    joined.set(part, offset);
+    offset += part.length;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', joined));
+  const hex = [...digest.slice(0, 6)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return APP_CACHE_PREFIX + hex;
+}
+
+/** The worker source with the cache name and file list filled in. */
+export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files)): string {
+  const values: [placeholder: string, value: unknown][] = [
+    ["'__CACHE_NAME__'", cache],
+    ["'__CACHE_PREFIX__'", APP_CACHE_PREFIX],
+    ['[/* __FILES__ */]', files],
+  ];
+  // Optional: a worker written before files were stored on first use (the emergency worker in the recovery note)
+  // stores every file at install.
+  const optional: [placeholder: string, value: unknown][] = [['[/* __LATER__ */]', later]];
+  const withOptional = optional.reduce((filled, [placeholder, value]) => filled.replace(placeholder, JSON.stringify(value)), source);
+  return values.reduce((filled, [placeholder, value]) => {
+    if (!filled.includes(placeholder)) throw new Error(`${WORKER_SOURCE}: the placeholder ${placeholder} is missing`);
+    return filled.replace(placeholder, JSON.stringify(value));
+  }, withOptional);
+}
+
+/** Emits sw.js at the root of the build. Build only: the dev server registers no worker. */
+export function offline(): Plugin {
+  let root = '';
+  let publicDir = '';
+  return {
+    name: 'hilight-offline',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root;
+      publicDir = config.publicDir;
+    },
+    generateBundle: {
+      // After Vite has added index.html to the bundle.
+      order: 'post',
+      async handler(_options, bundle) {
+        const contents = new Map<string, string | Uint8Array>();
+        const imports = new Map<string, readonly string[]>();
+        for (const [name, item] of Object.entries(bundle)) {
+          contents.set(name, item.type === 'chunk' ? item.code : item.source);
+          if (item.type === 'chunk') imports.set(name, item.imports);
+        }
+        const publicFiles = publicDir ? await this.fs.readdir(publicDir) : [];
+        const files = precacheFiles([...contents.keys()], publicFiles);
+        if (!files.includes('index.html')) throw new Error('offline plugin: index.html is not in the bundle');
+        for (const name of files) {
+          if (!contents.has(name)) contents.set(name, await this.fs.readFile(`${publicDir}/${name}`));
+        }
+        const source = await this.fs.readFile(`${root}/${WORKER_SOURCE}`, { encoding: 'utf8' });
+        const cache = await cacheName(
+          files.map((name) => [name, contents.get(name) ?? '']),
+          source,
+        );
+        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, laterFiles(files, imports)) });
+      },
+    },
+  };
+}

@@ -1,0 +1,814 @@
+/* === Start screen: a desk of tiles (StartScreen.tsx) ===
+   Each part of the screen is a tile: a panel on the page with a fine edge,
+   as in Settings. The one main button (ink) is the way into a book. */
+
+.start-tile {
+  box-sizing: border-box;
+  padding: var(--space-7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+.upload-content > * + *,
+.start-books > * + * {
+  margin-top: var(--space-5);
+}
+
+/* A tile's small heading: what the tile is about. */
+.start-label {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.start-tile-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.start-tile-text {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.start-wide {
+  width: 100%;
+}
+
+/* A book's title in the book face, and who wrote it. */
+.start-book-name {
+  display: block;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.start-book-meta {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* --- A book's cover (BookCover.tsx): a board in the book's own soft colour with a darker spine. --- */
+.book-cover {
+  --cover-ink: hsl(var(--cover-hue) 35% 48%);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  aspect-ratio: 2 / 3;
+  padding: 0.8em 0.7em 0.7em 1.05em;
+  overflow: hidden;
+  border-radius: 3px 6px 6px 3px;
+  background: color-mix(in oklab, var(--cover-ink) 22%, var(--surface));
+  color: color-mix(in oklab, var(--cover-ink) 45%, var(--text));
+  box-shadow:
+    inset 4px 0 0 color-mix(in oklab, var(--cover-ink) 45%, var(--surface)),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+  text-align: start;
+}
+
+.book-cover-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-book);
+  font-weight: 500;
+  line-height: 1.15;
+  /* A long word is hyphenated by the title's language ("Story-books"), not cut at any letter ("Storybook s", R18). */
+  hyphens: auto;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.book-cover-author {
+  overflow: hidden;
+  font-size: 0.65em;
+  opacity: 0.85;
+}
+
+.book-cover-large {
+  width: 112px;
+  font-size: 15px;
+}
+
+.book-cover-medium {
+  width: 84px;
+  font-size: 12px;
+}
+
+/* A small cover is too small for words: its colour and spine say which book it is. */
+.book-cover-small {
+  width: 36px;
+  font-size: 6px;
+}
+
+.book-cover-small > * {
+  visibility: hidden;
+}
+
+/* --- New reader: the four steps drawn as one small page with numbered markers (GS1, Ane's option E), the steps in
+   words under it. The drawing is a picture: its sizes are in px, so it keeps its size at every text size and only the
+   captions grow. --- */
+.start-how {
+  margin-top: var(--space-5);
+}
+
+.start-drawing {
+  position: relative;
+  /* The page, and the word cards over its right edge. */
+  width: min(100%, 330px);
+  padding: 12px 0 0 10px;
+  box-sizing: border-box;
+}
+
+.start-drawn-page {
+  position: relative;
+  width: calc(100% - 64px);
+  min-height: 128px;
+  box-sizing: border-box;
+  padding: 26px 18px 18px;
+  border-radius: 6px;
+  background: var(--paper);
+  /* Two more pages under it: a book, not a card. */
+  box-shadow:
+    3px 3px 0 -0.5px var(--paper),
+    3px 3px 0 0 var(--separator),
+    6px 6px 0 -0.5px var(--paper),
+    6px 6px 0 0 var(--separator),
+    0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.start-drawn-text {
+  margin: 0;
+  font: 400 16px / 1.75 var(--font-book);
+  color: var(--text);
+  text-align: start;
+}
+
+/* Step 2: the underlined word with a small definition over it, as the word panel shows it. */
+.start-drawn-looked-up {
+  position: relative;
+  display: inline-block;
+}
+.start-drawn-definition {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px 1px 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0, 0, 0, 0.1);
+  font: 400 13px / 20px var(--font-ui);
+  white-space: nowrap;
+  color: var(--text);
+}
+.start-drawn-definition > .start-marker {
+  margin-inline-start: -10px;
+}
+
+/* Step 3: the number stays on its word's line. */
+.start-drawn-marked {
+  white-space: nowrap;
+}
+.start-drawn-marked > .start-marker {
+  margin-inline-start: 4px;
+  vertical-align: 1px;
+}
+
+/* Step 4: two word cards over the page's edge, the second in its level's mark. */
+.start-drawn-cards {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.start-drawn-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0, 0, 0, 0.12);
+  font: 400 17px / 1.2 var(--font-book);
+  color: var(--text);
+  transform: rotate(-4deg);
+}
+.start-drawn-card + .start-drawn-card {
+  transform: rotate(3deg);
+  margin-inline-end: -2px;
+}
+.start-drawn-card > .start-marker {
+  position: absolute;
+  top: -9px;
+  inset-inline-end: -9px;
+}
+
+/* The page's number sits at its top corner. */
+.start-marker-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* A step's number: a small ink circle, in the drawing and before each step's words. */
+.start-marker,
+.start-step::before {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font: 600 12px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The steps in words, two by two, under the drawing; these grow with the text size. */
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.start-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text);
+  counter-increment: step;
+}
+
+.start-step::before {
+  content: counter(step);
+  margin-top: 0.1em;
+}
+
+.start-first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.start-language {
+  align-self: stretch;
+}
+
+.start-starter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.start-starter-text {
+  min-width: 0;
+}
+
+.start-starter-text .start-label {
+  margin-bottom: var(--space-3);
+}
+
+.start-tile .upload-gutenberg {
+  margin-top: 0;
+}
+
+.start-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.start-own .start-tile-text {
+  margin-top: var(--space-2);
+}
+
+.start-tile .upload-browse {
+  margin-top: 0;
+}
+
+/* A way back from an empty start (KW7): one compact row on the desk at the top of a new reader's page, the question
+   and its line at the start, Restore from backup at the end; on a narrow phone the button goes under them (R22 priya).
+   A bigger gap under it than inside it keeps it apart from the headline. */
+.start-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.start-welcome > .start-back + * {
+  margin-top: var(--space-8);
+}
+.start-back-text {
+  flex: 1 1 14rem;
+}
+.start-back-note {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.start-back-button {
+  flex: none;
+}
+
+/* --- Returning reader --- */
+
+.start-book-remove {
+  flex: none;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: var(--text-muted);
+}
+
+.start-progress-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.start-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--text-muted);
+}
+
+/* Practice and words side by side; each tile is a button into its screen. */
+
+
+/* The other recent books: a row each, the whole row opens the book. */
+.start-recent-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-recent-book {
+  display: flex;
+  align-items: center;
+}
+
+.start-recent-book + .start-recent-book {
+  border-top: 1px solid var(--border);
+}
+
+.start-recent-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.start-recent-text {
+  min-width: 0;
+}
+
+.start-recent-text .start-book-name {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .start-recent-open:hover .start-book-name {
+    text-decoration: underline;
+  }
+}
+
+.start-another {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* The free book's Start is a row of its card, as on the cards above: a hairline over it, the full width of the card. */
+.start-another-row {
+  position: relative;
+  margin-inline: calc(-1 * var(--space-7));
+  width: calc(100% + 2 * var(--space-7));
+  padding-inline: var(--space-7);
+}
+
+.start-another-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: var(--space-7) 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+/* --- Where the idea comes from, and the links: quiet, under the tiles. --- */
+.start-footer {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+}
+
+.start-about-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.start-about {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.start-about a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.start-links {
+  margin-top: var(--space-6);
+}
+
+.start-links .upload-links:first-child {
+  margin-top: 0;
+}
+
+
+/* --- Moving words between Safari and the Home Screen app on an iPhone or iPad (HomeScreenMove.tsx) --- */
+.home-screen-move {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.home-screen-note .start-tile-title {
+  padding-inline-end: var(--target-min);
+}
+
+.home-screen-note-hide {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.home-screen-steps {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.home-screen-steps > li + li {
+  margin-top: var(--space-2);
+}
+
+/* --- The Home Screen app's first open (story O6, mockup 3B), in the start page's place --- */
+.home-screen-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  line-height: 1.45;
+}
+.home-screen-welcome-title {
+  margin: 0;
+  font: 600 var(--text-2xl) / 1.25 var(--font-book);
+}
+.home-screen-welcome-card {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--space-5) + var(--space-1));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.home-screen-welcome-card > p {
+  margin: 0 0 var(--space-4);
+}
+.home-screen-welcome-card > .btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* A book just removed keeps its row, faded, with Undo where its × was (round A, MA4). */
+.start-removed-book .start-recent-open {
+  cursor: default;
+}
+
+.start-removed-book :is(.book-cover, .start-book-title) {
+  opacity: 0.5;
+}
+
+.start-removed-undo {
+  flex: none;
+}
+
+/* A book not started yet, compared with the book being read now (story PG6), and what the comparison is by. */
+.start-compared {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+/* Under "Start another book" the cover draws the comparison (R21 C): green up to how much of its text the reader knows,
+   a dashed line at the book being read; held or pointed at, the two numbers on them. Drawn at a fixed size, as a
+   picture, so it reads the same at every text size, and the same size before the comparison is ready (nothing moves). */
+.start-compared-cover {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 56px;
+  height: 84px;
+  border-radius: 3px 6px 6px 3px;
+}
+/* The cover is drawn in plain paper tones here, not the title's own hue, so that only the fill is green. */
+.start-compared-cover > .book-cover {
+  --cover-ink: var(--text);
+  width: 56px;
+  height: 84px;
+  background: color-mix(in oklab, var(--text) 9%, var(--surface));
+  box-shadow:
+    inset 4px 0 0 color-mix(in oklab, var(--text) 22%, var(--surface)),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.start-compared-drawing {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.start-compared-fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: color-mix(in oklab, var(--known) 62%, transparent);
+}
+.start-compared-mark {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+  border-top: 2px dashed var(--text);
+}
+.start-compared-number {
+  position: absolute;
+  inset-inline-start: 7px;
+  height: 15px;
+  font: 600 12px / 15px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* The book being read: its number at the cover's far edge, by its line. */
+.start-compared-now {
+  inset-inline: auto 3px;
+}
+/* On the green the number takes the desk's ink, which reads on it in every scheme. */
+:root[data-theme='dark'] .start-compared-number.on-fill,
+:root:not([data-theme]) .start-compared-number.on-fill {
+  color: var(--desk);
+}
+.start-starter,
+.start-recent-open {
+  -webkit-touch-callout: none;
+}
+
+/* === The returning reader's start page (shared parts SP4, drawing 01): grouped rows on cards, as Settings ===
+   "I am learning …", Your books as rows with their covers and a thin line of how far, then Open a book; Vocabulary
+   and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
+.start-group-title {
+  margin: 0 0 7px 16px;
+  font: 600 15px / 18px var(--font-ui);
+  color: var(--text);
+}
+.start-group-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper);
+  list-style: none;
+}
+.start-group-card > * {
+  position: relative;
+}
+.start-group-card > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 0.5px;
+  background: var(--separator);
+  pointer-events: none;
+}
+.start-books .start-recent-list {
+  margin: 0;
+}
+nav.start-group-card {
+  margin-bottom: 0;
+}
+.start-books .start-recent-book {
+  padding-inline: 16px 4px;
+}
+.start-books .start-recent-book + .start-recent-book {
+  border-top: 0;
+}
+.start-books .start-recent-text {
+  flex: 1;
+}
+.start-books .start-recent-text .start-progress-bar {
+  height: 3px;
+  margin-top: 7px;
+  background: var(--fill-strong);
+}
+/* How far, as the book's chapters with those read filled (R21 B), where the bar was. */
+.start-books .start-recent-text .start-strip {
+  display: block;
+}
+.start-books .start-recent-text .start-strip .chapter-strip {
+  margin-top: 7px;
+}
+.start-books .start-recent-text .start-progress-bar > span {
+  background: var(--text);
+}
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px / 22px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.start-row-label {
+  flex: 1;
+  min-width: 0;
+}
+.start-row .row-go {
+  flex: none;
+  margin-inline-end: -6px;
+  color: var(--ink2);
+}
+.start-row:active {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .start-row:hover {
+    background: var(--surface-hover-strong);
+  }
+}
+/* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
+.start-books .start-tile {
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+}
+/* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
+   it, on the desk tone of the page, the whole width of the screen. Pinned and faded as every band (pinned-band.css). */
+.start-band {
+  --band-bg: var(--desk);
+  margin-inline: calc(-1 * var(--space-8));
+  padding: var(--space-5) var(--space-8) max(var(--space-5), env(safe-area-inset-bottom));
+}
+@media (max-width: 600px) {
+  .start-band {
+    margin-inline: calc(-1 * var(--space-6));
+    padding-inline: var(--space-6);
+  }
+}
+.start-current {
+  margin: 0;
+}
+
+/* Backups (GS2): what is kept where, with Back up now beside it. */
+.start-copies {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+}
+.start-copies-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.start-copies-text {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+.start-copies-now {
+  margin-top: var(--space-3);
+}
+
+/* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */
+.hi-mark {
+  display: inline-block;
+  padding: 0 7px 0 5px;
+  border-radius: 3px 8px 4px 9px;
+  background: linear-gradient(transparent 36%, var(--hi) 36%, var(--hi) 90%, transparent 90%);
+  font: 600 32px / 1.05 var(--font-book);
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+/* The mark as the sign for home (R21 D): the menu's Start page row and the shelf's first tile. Its "Hi" is drawn from
+   its attribute, so that the row's text is its name alone. */
+.hi-mark-small {
+  font-size: 15px;
+  text-align: center;
+}
+.hi-mark-small::before {
+  content: attr(data-mark);
+}
+.desk-icon.hi-mark-small {
+  /* As wide as the other rows' icons, so that the names line up. */
+  width: 22px;
+  height: auto;
+  padding: 0;
+  border-radius: 2px 4px 2px 4px;
+}
+.shelf-home .hi-mark-small {
+  font-size: 28px;
+}
+/* The returning reader's page lies on the desk, so that its paper cards stand out (as Settings and Help do). */
+body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)),
+body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-header {
+  background: var(--desk);
+}
+#upload-area:has(:is(.start-books, .start-welcome)) {
+  background: var(--desk);
+}
+/* A new reader's page lies on the desk too (GS1), its parts on paper cards without an edge. */
+.start-welcome .start-tile {
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.start-welcome > * + * {
+  margin-top: var(--space-5);
+}
+
+/* A copy of a book with the same title as another (R22, graham-2): its file's name, on its own line, cut if long. */
+.start-book-copy {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.start-tile {
+  border-color: transparent;
+  background-color: var(--control);
+}

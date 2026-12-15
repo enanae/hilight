@@ -1,0 +1,68 @@
+/**
+ * The app's own English definitions of common words English Wiktionary has no entry for: for Norwegian, about 3,000
+ * of the 50,000 most used spellings (nødt, dit, tvert, samvittighet, km), written from Bokmålsordboka's explanations
+ * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
+ * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"). A word Wiktionary does not have, in any form, is found here by itself
+ * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
+ */
+import type { Definition, DictionaryEntry } from '../types';
+import { primary } from '../forms/table';
+
+/** The languages with a file of definitions, each loaded only when one of its words is missing. */
+const FILES: Readonly<Record<string, () => Promise<string>>> = {
+  nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
+  // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
+  // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs.
+  ko: async () => {
+    const [own, learners] = await Promise.all([import('./glosses/glosses-ko.txt?raw'), import('./glosses/glosses-ko-learners.txt?raw')]);
+    return `${own.default}\n${learners.default}`;
+  },
+};
+
+/** A file's lines: word to its definitions, most useful first. */
+export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
+  const found = new Map<string, Definition[]>();
+  for (const line of text.split('\n')) {
+    const [word, partOfSpeech = '', ...glosses] = line.split('\t');
+    if (!word || glosses.length === 0) continue;
+    const definitions = found.get(word) ?? [];
+    for (const text of glosses) definitions.push({ partOfSpeech, text });
+    found.set(word, definitions);
+  }
+  return found;
+}
+
+const loaded = new Map<string, Promise<ReadonlyMap<string, Definition[]> | null>>();
+
+/** A language's definitions, read once; null for a language without a file, or when it cannot be read. */
+function glossesOf(language: string): Promise<ReadonlyMap<string, Definition[]> | null> {
+  const key = primary(language);
+  const file = FILES[key];
+  if (!file) return Promise.resolve(null);
+  let glosses = loaded.get(key);
+  if (!glosses) {
+    glosses = file().then(parseGlosses, () => {
+      loaded.delete(key);
+      return null;
+    });
+    loaded.set(key, glosses);
+  }
+  return glosses;
+}
+
+/** Whether a language has definitions of its own. */
+export const hasWordGlosses = (language: string): boolean => primary(language) in FILES;
+
+/**
+ * The entry of a word from the language's own definitions: the word itself, else the first of `dictionaryForms` (its
+ * dictionary forms, usual one first) that has some, with that dictionary form as the entry's word. Null when none has.
+ */
+export async function glossEntry(language: string, word: string, dictionaryForms: readonly string[] = []): Promise<DictionaryEntry | null> {
+  const glosses = await glossesOf(language);
+  if (!glosses) return null;
+  for (const form of [word, ...dictionaryForms]) {
+    const definitions = glosses.get(form.toLowerCase());
+    if (definitions) return { word: form, phonetic: '', definitions: definitions.map((d) => ({ ...d })) };
+  }
+  return null;
+}

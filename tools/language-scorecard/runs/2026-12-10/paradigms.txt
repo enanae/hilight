@@ -1,0 +1,17 @@
+{"language":"da","fileKB":125,"bookWords":9453,"wordsInTable":"65%","differentWordsInTable":"75%","cards":150,"cardsWithChoose":"87%"}
+{"language":"de","fileKB":694,"bookWords":9342,"wordsInTable":"70%","differentWordsInTable":"79%","cards":150,"cardsWithChoose":"93%"}
+{"language":"en","fileKB":260,"bookWords":27530,"wordsInTable":"72%","differentWordsInTable":"81%","cards":150,"cardsWithChoose":"69%"}
+{"language":"es","fileKB":610,"bookWords":9988,"wordsInTable":"70%","differentWordsInTable":"85%","cards":150,"cardsWithChoose":"85%"}
+{"language":"fi","fileKB":608,"bookWords":15340,"wordsInTable":"55%","differentWordsInTable":"45%","cards":150,"cardsWithChoose":"91%"}
+{"language":"fr","fileKB":428,"bookWords":43385,"wordsInTable":"64%","differentWordsInTable":"52%","cards":150,"cardsWithChoose":"89%"}
+{"language":"hi","fileKB":94,"bookWords":11209,"wordsInTable":"72%","differentWordsInTable":"77%","cards":150,"cardsWithChoose":"92%"}
+{"language":"it","fileKB":594,"bookWords":9247,"wordsInTable":"62%","differentWordsInTable":"82%","cards":150,"cardsWithChoose":"90%"}
+{"language":"ja","fileKB":235,"verbsAndAdjectivesInTable":"95%","bookWords":1695,"wordsInTable":"33%","differentWordsInTable":"32%","cards":150,"cardsWithChoose":"100%"}
+{"language":"ko","fileKB":291,"verbsAndAdjectivesInTable":"99%","bookWords":7139,"wordsInTable":"88%","differentWordsInTable":"78%","cards":150,"cardsWithChoose":"94%"}
+{"language":"nb","fileKB":124,"bookWords":9552,"wordsInTable":"64%","differentWordsInTable":"75%","cards":150,"cardsWithChoose":"91%"}
+{"language":"nl","fileKB":312,"bookWords":1120,"wordsInTable":"70%","differentWordsInTable":"71%","cards":150,"cardsWithChoose":"95%"}
+{"language":"pl","fileKB":775,"bookWords":7784,"wordsInTable":"59%","differentWordsInTable":"83%","cards":150,"cardsWithChoose":"95%"}
+{"language":"pt","fileKB":354,"bookWords":9870,"wordsInTable":"70%","differentWordsInTable":"86%","cards":150,"cardsWithChoose":"89%"}
+{"language":"ru","fileKB":661,"bookWords":3278,"wordsInTable":"63%","differentWordsInTable":"79%","cards":150,"cardsWithChoose":"93%"}
+{"language":"sv","fileKB":328,"bookWords":9373,"wordsInTable":"68%","differentWordsInTable":"78%","cards":150,"cardsWithChoose":"93%"}
+{"language":"tr","fileKB":243,"bookWords":7352,"wordsInTable":"52%","differentWordsInTable":"51%","cards":150,"cardsWithChoose":"15%"}

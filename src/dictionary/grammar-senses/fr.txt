@@ -1,0 +1,267 @@
+# French: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/fr.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+de	Preposition	of
+de	Preposition	from
+de	Article	some, any
+de	Preposition	to (before a verb)
+à	Preposition	to
+à	Preposition	at, in
+en	Preposition	in, into
+en	Pronoun	of it, of them, some
+en	Preposition	while, by (before an -ant verb)
+dans	Preposition	in, into
+pour	Preposition	for
+pour	Preposition	to, in order to
+par	Preposition	by
+par	Preposition	through
+par	Preposition	per, a (par jour: a day)
+sur	Preposition	on
+sur	Preposition	about
+sur	Preposition	out of (deux sur trois)
+avec	Preposition	with
+sans	Preposition	without
+sous	Preposition	under
+entre	Preposition	between, among
+vers	Preposition	towards
+vers	Preposition	around, about (time)
+chez	Preposition	at the home of, at
+après	Preposition	after
+après	Adverb	afterwards, later
+avant	Preposition	before
+avant	Adverb	before, earlier
+depuis	Preposition	since, for
+pendant	Preposition	during, for
+durant	Preposition	during
+contre	Preposition	against
+selon	Preposition	according to
+devant	Preposition	in front of
+derrière	Preposition	behind
+parmi	Preposition	among
+malgré	Preposition	despite
+dès	Preposition	from, as soon as
+jusque	Preposition	until, up to
+sauf	Preposition	except
+envers	Preposition	towards
+du	Preposition	of the, from the
+du	Article	some, any
+des	Article	some
+des	Preposition	of the, from the
+au	Preposition	to the, at the, in the
+aux	Preposition	to the, at the, in the
+le	Article	the
+le	Pronoun	him, it
+la	Article	the
+la	Pronoun	her, it
+les	Article	the
+les	Pronoun	them
+un	Article	a, an
+un	Numeral	one
+une	Article	a, an
+une	Numeral	one
+et	Conjunction	and
+ou	Conjunction	or
+où	Adverb	where
+où	Pronoun	when (le jour où)
+mais	Conjunction	but
+ni	Conjunction	nor, neither
+car	Conjunction	because, for
+donc	Conjunction	so, therefore
+puis	Adverb	then
+si	Conjunction	if
+si	Adverb	so, such
+si	Conjunction	whether
+si	Interjection	yes (to a negative question)
+que	Conjunction	that
+que	Pronoun	which, that, whom
+que	Conjunction	than, as
+que	Pronoun	what
+qui	Pronoun	who, which, that
+qui	Pronoun	who (in a question)
+quoi	Pronoun	what
+dont	Pronoun	of which, whose, about which
+lequel	Pronoun	which
+laquelle	Pronoun	which
+lesquels	Pronoun	which
+lesquelles	Pronoun	which
+comme	Conjunction	as, like
+comme	Conjunction	since, as
+comme	Adverb	how (comme c'est beau)
+quand	Conjunction	when
+lorsque	Conjunction	when
+puisque	Conjunction	since
+pourquoi	Adverb	why
+comment	Adverb	how
+combien	Adverb	how much, how many
+quel	Determiner	which, what
+quelle	Determiner	which, what
+quels	Determiner	which, what
+quelles	Determiner	which, what
+je	Pronoun	I
+tu	Pronoun	you
+il	Pronoun	he, it
+il	Pronoun	it, there (il y a, il faut)
+elle	Pronoun	she, it
+elle	Pronoun	her (after a preposition)
+on	Pronoun	we
+on	Pronoun	one, people, they
+nous	Pronoun	we
+nous	Pronoun	us, to us
+nous	Pronoun	ourselves
+vous	Pronoun	you
+vous	Pronoun	to you
+vous	Pronoun	yourself, yourselves
+ils	Pronoun	they
+elles	Pronoun	they
+elles	Pronoun	them (after a preposition)
+me	Pronoun	me, to me
+me	Pronoun	myself
+te	Pronoun	you, to you
+te	Pronoun	yourself
+se	Pronoun	himself, herself, itself, themselves
+se	Pronoun	each other
+lui	Pronoun	to him, to her
+lui	Pronoun	him
+leur	Determiner	their
+leur	Pronoun	to them
+leurs	Determiner	their
+moi	Pronoun	me
+toi	Pronoun	you
+eux	Pronoun	them
+soi	Pronoun	oneself
+y	Pronoun	there
+y	Pronoun	to it, about it, in it
+ce	Determiner	this, that
+ce	Pronoun	it, this, that (c'est)
+ce	Pronoun	what (ce qui, ce que)
+cet	Determiner	this, that
+cette	Determiner	this, that
+ces	Determiner	these, those
+ça	Pronoun	that, it, this
+cela	Pronoun	that, it
+ceci	Pronoun	this
+celui	Pronoun	the one
+celle	Pronoun	the one
+ceux	Pronoun	those, the ones
+celles	Pronoun	those, the ones
+mon	Determiner	my
+ma	Determiner	my
+mes	Determiner	my
+ton	Determiner	your
+ta	Determiner	your
+tes	Determiner	your
+son	Determiner	his, her, its
+son	Noun	sound
+sa	Determiner	his, her, its
+ses	Determiner	his, her, its
+notre	Determiner	our
+nos	Determiner	our
+votre	Determiner	your
+vos	Determiner	your
+tout	Determiner	all, the whole, every
+tout	Pronoun	everything, all
+tout	Adverb	quite, very
+toute	Determiner	all, the whole, every
+tous	Determiner	all, every
+tous	Pronoun	everyone, all
+toutes	Determiner	all, every
+chaque	Determiner	each, every
+chacun	Pronoun	each one, everyone
+plusieurs	Determiner	several
+quelques	Determiner	a few, some
+quelque	Determiner	some
+certains	Determiner	some, certain
+certains	Pronoun	some people
+certaines	Determiner	some, certain
+autre	Determiner	other, another
+autres	Determiner	other
+autres	Pronoun	others
+même	Adverb	even
+même	Adjective	same
+même	Adjective	self, very (after a noun or pronoun)
+rien	Pronoun	nothing, anything
+personne	Pronoun	nobody, anyone
+personne	Noun	person
+aucun	Determiner	no, not any, none
+aucune	Determiner	no, not any, none
+ne	Adverb	not (with pas, plus, jamais)
+ne	Adverb	only (ne... que)
+pas	Adverb	not
+pas	Noun	step
+plus	Adverb	more, most
+plus	Adverb	no longer, no more (with ne)
+moins	Adverb	less, least
+très	Adverb	very
+trop	Adverb	too, too much
+peu	Adverb	little, not much
+peu	Adverb	a little (un peu)
+beaucoup	Adverb	a lot, much, many
+bien	Adverb	well
+bien	Adverb	really, very, indeed
+aussi	Adverb	also, too
+aussi	Adverb	as (aussi grand que)
+encore	Adverb	still, yet
+encore	Adverb	again, more
+déjà	Adverb	already
+jamais	Adverb	never
+jamais	Adverb	ever
+toujours	Adverb	always
+toujours	Adverb	still
+alors	Adverb	so, then
+ainsi	Adverb	thus, like this, so
+seulement	Adverb	only
+ici	Adverb	here
+là	Adverb	there
+maintenant	Adverb	now
+oui	Interjection	yes
+non	Adverb	no
+non	Adverb	not
+voici	Adverb	here is, here are
+voilà	Adverb	there is, here is
+est	Verb	is
+sont	Verb	are
+suis	Verb	am
+suis	Verb	follow
+es	Verb	are
+sommes	Verb	are
+êtes	Verb	are
+était	Verb	was
+étaient	Verb	were
+étais	Verb	was
+fut	Verb	was
+furent	Verb	were
+été	Verb	been
+été	Noun	summer
+être	Verb	to be
+soit	Verb	is, be
+soit	Conjunction	either, or, that is
+soient	Verb	are, be
+sera	Verb	will be
+seront	Verb	will be
+serait	Verb	would be
+étant	Verb	being
+a	Verb	has
+ai	Verb	have
+as	Verb	have
+avons	Verb	have
+avez	Verb	have
+ont	Verb	have
+avait	Verb	had
+avaient	Verb	had
+avais	Verb	had
+avoir	Verb	to have
+aurait	Verb	would have
+ait	Verb	has, have
+ayant	Verb	having
+eu	Verb	had
+va	Verb	goes, is going
+va	Auxiliary	is going to (va faire)
+vais	Verb	am going
+vont	Verb	go, are going
+peut	Verb	can, may
+peuvent	Verb	can, may
+faut	Verb	must, it is necessary (il faut)
+fait	Verb	does, makes
+fait	Noun	fact

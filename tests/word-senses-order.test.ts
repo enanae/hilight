@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import { wordSenses } from '../src/app/components/word-panel/senses';
+import type { DictionaryEntry } from '../src/types';
+
+describe("the word panel's meanings, in the dictionary's order", () => {
+  const lemmaDefinitions = [{ partOfSpeech: 'Verb', text: 'to be' }];
+
+  it('puts the dictionary form\'s meanings first when the entry starts with the form ("era" is mostly ser)', () => {
+    const era: DictionaryEntry = {
+      word: 'era',
+      phonetic: '',
+      lemma: 'ser',
+      lemmaDefinitions,
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'first/third-person singular imperfect indicative of ser', formOf: true, lemma: 'ser' },
+        { partOfSpeech: 'Noun', text: 'era, age' },
+      ],
+    };
+    expect(wordSenses(era).map((s) => s.text)).toEqual(['to be', 'era, age']);
+  });
+
+  it("keeps the word's own meanings first when the form comes after them", () => {
+    const entry: DictionaryEntry = {
+      word: 'vino',
+      phonetic: '',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to come' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'wine' },
+        { partOfSpeech: 'Verb', text: 'third-person singular preterite indicative of venir', formOf: true, lemma: 'venir' },
+      ],
+    };
+    expect(wordSenses(entry).map((s) => s.text)).toEqual(['wine', 'to come']);
+  });
+
+  it('puts the dictionary form\'s meanings first when its line comes first: Spanish va is ir\'s "to go", then "okay"', () => {
+    const va: DictionaryEntry = {
+      word: 'va',
+      phonetic: '',
+      lemma: 'ir',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'third-person singular present indicative of ir', formOf: true, lemma: 'ir' },
+        { partOfSpeech: 'Interjection', text: 'okay', qualified: true },
+      ],
+    };
+    expect(wordSenses(va).map((s) => s.text)).toEqual(['to go', 'okay']);
+  });
+
+  it('lists the name of a letter after the word\'s other senses: Spanish a is "to"', () => {
+    const a: DictionaryEntry = {
+      word: 'a',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'Name of the letter A.' },
+        { partOfSpeech: 'Preposition', text: 'to' },
+      ],
+    };
+    expect(wordSenses(a).map((s) => s.text)).toEqual(['to', 'Name of the letter A.']);
+    const e: DictionaryEntry = { word: 'e', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'The name of the Latin script letter E/e.' }, { partOfSpeech: 'Conjunction', text: 'and' }] };
+    expect(wordSenses(e)[0]?.text).toBe('and');
+  });
+
+  it('keeps a labelled first sense first: Turkish kuş is "bird", though its line has a label ("zoology")', () => {
+    const kus: DictionaryEntry = {
+      word: 'kuş',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'bird, fowl', qualified: true },
+        { partOfSpeech: 'Noun', text: 'a triangular piece of fabric added to the underarm' },
+      ],
+    };
+    expect(wordSenses(kus)[0]?.text).toBe('bird, fowl');
+  });
+
+  describe('with the word its level follows (Ane, 10 Dec: the colour and the definition are about one word)', () => {
+    const vino: DictionaryEntry = {
+      word: 'vino',
+      phonetic: '',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to come' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'wine' },
+        { partOfSpeech: 'Verb', text: 'third-person singular preterite indicative of venir', formOf: true, lemma: 'venir' },
+      ],
+    };
+    const van: DictionaryEntry = {
+      word: 'van',
+      phonetic: '',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'van (vehicle)' },
+        { partOfSpeech: 'Verb', text: 'third-person plural present indicative of ir', formOf: true, lemma: 'ir' },
+      ],
+    };
+
+    it('puts the followed dictionary form\'s meanings first, though the dictionary lists the word\'s own first', () => {
+      expect(wordSenses(van, undefined, [], 'ir').map((s) => s.text)).toEqual(['to go', 'van (vehicle)']);
+      expect(wordSenses(vino, undefined, [], 'venir').map((s) => s.text)).toEqual(['to come', 'wine']);
+    });
+
+    it("keeps the word's own meanings first when its level is its own", () => {
+      expect(wordSenses(vino, undefined, [], 'vino').map((s) => s.text)).toEqual(['wine', 'to come']);
+    });
+  });
+
+  it("puts HiLight's own short definition of a grammar word first, before its dictionary form's (round 8: Italian Il is \"the\", not lo's \"it\")", () => {
+    const il: DictionaryEntry = {
+      word: 'il',
+      phonetic: '',
+      lemma: 'lo',
+      lemmaDefinitions: [{ partOfSpeech: 'Pronoun', text: 'it, this or that thing', of: 'lo' }],
+      definitions: [
+        { partOfSpeech: 'Article', text: 'the (before a masculine singular word)', ownSense: true },
+        { partOfSpeech: 'Article', text: 'masculine singular of lo', formOf: true, lemma: 'lo' },
+      ],
+    };
+    expect(wordSenses(il, undefined, [], 'lo').map((s) => s.text)).toEqual(['the (before a masculine singular word)', 'it, this or that thing']);
+  });
+});
+

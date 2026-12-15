@@ -1,0 +1,239 @@
+# Danish: HiLight's own short definitions of the most used grammar words, written 14 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/da.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+i	Preposition	in, at
+i	Preposition	for (a length of time)
+i	Pronoun	you (more than one person)
+og	Conjunction	and
+at	Conjunction	that
+at	Particle	to (before a verb)
+er	Verb	is, are, am
+det	Pronoun	it
+det	Determiner	that
+det	Article	the (before an adjective and a noun)
+en	Article	a, an
+en	Numeral	one
+en	Pronoun	one, you (people in general)
+til	Preposition	to
+til	Preposition	for
+til	Adverb	more, another (en til: one more)
+på	Preposition	on, at
+på	Preposition	in (på dansk: in Danish)
+af	Preposition	of
+af	Preposition	by
+af	Preposition	from, off
+med	Preposition	with
+de	Pronoun	they
+de	Article	the (before an adjective and a noun)
+de	Determiner	those
+de	Pronoun	you (polite, written De)
+for	Preposition	for
+for	Adverb	too (for meget: too much)
+for	Conjunction	because, for
+der	Adverb	there (der er: there is)
+der	Pronoun	who, which, that
+den	Pronoun	it
+den	Determiner	that
+den	Article	the (before an adjective and a noun)
+har	Verb	has, have
+har	Auxiliary	has, have (before a past form)
+som	Pronoun	who, which, that
+som	Conjunction	as, like
+et	Article	a, an
+et	Numeral	one
+om	Preposition	about
+om	Conjunction	if, whether
+om	Preposition	in (om et år: in a year)
+han	Pronoun	he
+jeg	Pronoun	I
+men	Conjunction	but
+var	Verb	was, were
+kan	Auxiliary	can, is able to
+kan	Auxiliary	may, might
+kan	Verb	knows (kan dansk: knows Danish)
+vi	Pronoun	we
+fra	Preposition	from
+man	Pronoun	one, you (people in general)
+sig	Pronoun	himself, herself, itself, themselves
+skal	Auxiliary	will, is going to
+skal	Auxiliary	has to, is supposed to
+ved	Preposition	at, by, near
+ved	Verb	know, knows
+vil	Auxiliary	will
+vil	Auxiliary	wants to, want to
+hun	Pronoun	she
+være	Verb	be
+efter	Preposition	after
+efter	Preposition	for (lede efter: look for)
+blev	Auxiliary	was, were (before a past form: was done)
+blev	Verb	became, got
+eller	Conjunction	or
+over	Preposition	over, above
+over	Preposition	across
+havde	Verb	had
+da	Conjunction	when (in the past)
+da	Adverb	then
+da	Conjunction	since, as
+selv	Pronoun	myself, himself, herself, themselves
+selv	Adverb	even
+kunne	Auxiliary	could
+kunne	Verb	be able to
+sin	Pronoun	his, her, its, their (own)
+sit	Pronoun	his, her, its, their (own)
+sine	Pronoun	his, her, its, their (own)
+noget	Pronoun	something, anything
+noget	Determiner	some, any
+noget	Adverb	somewhat, rather
+når	Conjunction	when
+du	Pronoun	you (one person)
+været	Verb	been
+andre	Pronoun	other, others
+hvad	Pronoun	what
+hvis	Conjunction	if
+hvis	Pronoun	whose
+mig	Pronoun	me, myself
+ham	Pronoun	him
+deres	Pronoun	their, theirs
+deres	Pronoun	your, yours (polite, written Deres)
+end	Conjunction	than
+mod	Preposition	against
+mod	Preposition	toward, towards
+dem	Pronoun	them
+dem	Pronoun	you (polite, written Dem)
+må	Auxiliary	must, has to
+må	Auxiliary	may, is allowed to
+hans	Pronoun	his
+uden	Preposition	without
+denne	Determiner	this
+anden	Pronoun	other, another
+anden	Adjective	second
+fordi	Conjunction	because
+skulle	Auxiliary	would, was going to
+skulle	Auxiliary	should, had to
+ville	Auxiliary	would
+ville	Auxiliary	wanted to
+ingen	Pronoun	no one, nobody
+ingen	Determiner	no, not any
+under	Preposition	under, below
+under	Preposition	during
+nogle	Determiner	some, a few
+os	Pronoun	us, ourselves
+før	Preposition	before
+før	Adverb	before, earlier
+hende	Pronoun	her
+min	Pronoun	my, mine
+mit	Pronoun	my, mine
+mine	Pronoun	my, mine
+mellem	Preposition	between, among
+andet	Pronoun	other, else
+hendes	Pronoun	her, hers
+hos	Preposition	at (someone's place), with
+hver	Determiner	each, every
+hvert	Determiner	each, every
+omkring	Preposition	around, about
+inden	Preposition	before, within
+mens	Conjunction	while
+nogen	Pronoun	someone, anyone
+nogen	Determiner	any, some
+dette	Pronoun	this
+gennem	Preposition	through
+én	Numeral	one
+ét	Numeral	one
+blandt	Preposition	among
+vores	Pronoun	our, ours
+måtte	Auxiliary	had to
+måtte	Auxiliary	might, was allowed to
+bag	Preposition	behind
+dig	Pronoun	you, yourself (one person)
+disse	Determiner	these
+hinanden	Pronoun	each other
+samt	Conjunction	and, as well as
+ifølge	Preposition	according to
+din	Pronoun	your, yours (one person)
+dit	Pronoun	your, yours (one person)
+dine	Pronoun	your, yours (one person)
+begge	Pronoun	both
+trods	Preposition	despite
+vore	Pronoun	our, ours
+vor	Pronoun	our, ours
+foran	Preposition	in front of
+indtil	Preposition	until
+enhver	Pronoun	everyone, anyone
+ligesom	Conjunction	like, just as
+bør	Auxiliary	should, ought to
+burde	Auxiliary	should, ought to
+imod	Preposition	against
+hvilket	Pronoun	which
+hvilke	Pronoun	which, what
+hvilken	Pronoun	which, what
+hvem	Pronoun	who
+intet	Pronoun	nothing
+intet	Determiner	no, not any
+dens	Pronoun	its
+dets	Pronoun	its
+langs	Preposition	along
+uanset	Preposition	regardless of, no matter
+selvom	Conjunction	even though, although
+jer	Pronoun	you (more than one person)
+ikke	Adverb	not
+så	Adverb	then, so
+så	Verb	saw
+så	Conjunction	so (and therefore)
+også	Adverb	also, too
+hvor	Adverb	where
+hvor	Adverb	how (hvor meget: how much)
+nu	Adverb	now
+ud	Adverb	out
+meget	Adverb	very, much
+meget	Determiner	a lot, much
+op	Adverb	up
+ind	Adverb	in, into
+ned	Adverb	down
+mere	Adverb	more
+helt	Adverb	completely, quite
+godt	Adverb	well
+godt	Adjective	good
+kun	Adverb	only
+her	Adverb	here
+sammen	Adverb	together
+jo	Adverb	you know, after all
+jo	Interjection	yes (answering a question with not)
+lige	Adverb	just, right
+lidt	Adverb	a little, a bit
+derfor	Adverb	therefore, that's why
+nok	Adverb	probably, I suppose
+nok	Adverb	enough
+igen	Adverb	again
+bare	Adverb	just, only
+sådan	Adverb	like this, so
+sådan	Determiner	such
+både	Conjunction	both (både ... og: both ... and)
+først	Adverb	first
+endnu	Adverb	yet, still
+måske	Adverb	maybe, perhaps
+aldrig	Adverb	never
+altid	Adverb	always
+tilbage	Adverb	back
+stadig	Adverb	still
+heller	Adverb	either (after not)
+heller	Adverb	rather
+dog	Adverb	however
+næsten	Adverb	almost
+bliver	Verb	becomes, gets, will be
+bliver	Auxiliary	is, are (before a past form: is done)
+blive	Verb	become, be, get
+have	Verb	have
+får	Verb	gets, receives
+fik	Verb	got, received
+gør	Verb	does, do, makes
+gjorde	Verb	did, made
+hvorfor	Adverb	why
+hvordan	Adverb	how
+hvornår	Adverb	when
+ja	Interjection	yes
+nej	Interjection	no
+mange	Determiner	many
+flere	Determiner	more, several
+mest	Adverb	most

@@ -1,0 +1,19 @@
+prepositions: de em por para com como entre sobre até segundo sem contra desde durante após sob perante ao eis desta
+articles: um uma uns umas
+articles-or-pronouns: a o os as
+before-noun: primeiro maior primeira novo grande nova grandes último mesma última segunda últimos bom passada boa principal novas novos actual único próxima possível anterior forte principais terceiro única difícil melhores simples maiores livre terceira antigo seguinte menor pequenos recente pequena enorme mau últimas presente necessários 1º pequeno velha atual pequenas próximos necessária bons excelente antigas primeiras próximas boas eventual eventuais velho quarta antigos tradicionais estranho mesmos futura duro verdadeira quinto autêntica má ótimo plena actuais permanente verdadeiro longa mesmas urgente curta maus inevitável falsa antiga mesmo outra outro
+degree: tão
+infinitive-before: vai pode deve vão podem poderá quer deverá devem conseguiu poderia pretende tentar irá querem
+between: 
+joined: das=de+as na=em+a pelo=por+o do=de+o ao=a+o no=em+o às=a+as da=de+a dos=de+os à=a+a pela=por+a numa=em+uma pelas=por+as aos=a+os desta=de+esta pelos=por+os nos=em+os nesta=em+esta num=em+um nas=em+as neste=em+este deste=de+este nesse=em+esse
+grammar: de a o em que e os as por um para se uma com é como foi mas ser sua seu entre sobre ou este está são ele até segundo esta sem vai foram onde era seus porque isso todos lhe quem estão contra será suas desde tudo outros durante esse nem eles sido me cada ela qualquer outro essa eu após todo seja alguns estava seria nada qual outra outras toda vão embora estes isto algumas muitos todas nos pois estar serão tal próprio sendo estas sob vários ninguém tenha tendo meu quais esses nós aquele aquela estavam elas for essas várias muitas você nosso lo porém nossa esteve alguma uns minha teria eram nossos si estamos ambos algo irá la fosse sejam aqueles serem nenhuma algum terem nenhum lhes aquilo fui cuja cujo estará estou estarão perante mim ao poucos alguém ia vamos esteja certa tinham vou poucas tantos umas sou tais haviam nossas aquelas conforme dezenas seriam estiveram los estaria estejam tantas tenham eis contudo somos iria minhas portanto ambas muita certas forem cujas irão disso quantos fomos meus certos estivesse fossem desta pouca cujos não mais já também ainda ontem só quando muito depois agora hoje antes apenas bem sempre cerca além assim pouco enquanto apesar quase quanto fora através tão nunca aqui logo aí lá dentro então talvez mal junto longe sobretudo ali
+personal: a o os as um se uma ele lhe eles me ela eu nos nós elas você lo uns si la lhes mim umas los
+common: ter fazer dizer poder ano haver dia novo primeiro dever dar ser grande país presidente estar último ver empresa vez ficar passar mesmo pessoa chegar estado bom querer grupo mês ponto tempo parte conseguir público ir vir governo maior caso
+reflexive: se me=eu te=tu nos=nós vos=vós
+negation: não
+bare-infinitive: poder conseguir dever querer precisar procurar preferir pretender ameaçar tentar decidir
+subject: você ele ela eu eles nós
+conjunctions: e mas ou porque embora pois porém contudo portanto
+noun-after: um uma com sua seu entre sobre há três mil seus maior primeira novo suas duas grande esse quatro nova cada qualquer cinco outra outras grandes último teve algumas mesma muitos última seis segunda próximo últimos dez próprio vários boa principal meu sete novas novos actual aquele aquela próxima essas várias muitas nosso nossa alguma melhores oito minha nossos
+verb-after: que se não já está quando presidente vai foram porque isso pode hoje lhe quem pessoas será governo me deve qual vão isto podem nunca poderá quer deverá serão sendo ninguém devem poderia
+pronouns: se ela você ele eles me eu mim lo los elas nós nos lhe la si lhes

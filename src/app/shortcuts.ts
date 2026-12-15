@@ -1,0 +1,494 @@
+/**
+ * The keyboard shortcuts. One table drives both the keyboard and the help
+ * dialog: a shortcut runs while reading; the keys of an open definition
+ * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
+ * keeps a shortcut from running while a side panel is open.
+ */
+import { sectionNoun } from '../reader/reader';
+import { closeBook, markChapterKnown, reader } from './actions';
+import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { focusedByKeyboard } from './input-modality';
+import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
+import { startWordMode, stopAtKnown } from './word-mode';
+import { closePopup, shownPhrase } from '../phrases/selection';
+import { lowerName } from '../levels/config';
+import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
+
+/** Placeholder text, for the writer. */
+export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
+
+export interface Shortcut {
+  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open (and undo-key.ts Z). */
+  mode: 'reading' | 'popup';
+  section: ShortcutSection;
+  /** KeyboardEvent.key values that trigger it. */
+  keys: string[];
+  /** How the help dialog writes the keys. */
+  label: string;
+  help: string;
+  /** A letter key: ignored with Ctrl or Cmd, so browser shortcuts keep working. */
+  letter?: boolean;
+  needsClosedPanels?: boolean;
+  /** Keeps running while the key is held (moving keys). Any other shortcut runs once per press: key repeats are ignored. */
+  repeats?: boolean;
+  /** Does nothing while no book is open. */
+  needsBook?: boolean;
+  run(event: KeyboardEvent): unknown;
+}
+
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'In a definition', 'General'];
+
+/** "1 / 2 / 3": one digit per configured level. */
+const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
+
+/** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
+const vertical = () => reader.vertical?.value === true;
+
+/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text (a stand-in reader may lack the signals). */
+function forwardArrow(): string {
+  return reader.rtl?.value === true || vertical() ? 'ArrowLeft' : 'ArrowRight';
+}
+
+/** The other arrow, back against the text. */
+const backArrow = (): string => (forwardArrow() === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft');
+
+/** How the help writes an arrow key. */
+const arrowSign = (key: string): string => (key === 'ArrowLeft' ? '←' : '→');
+
+export const SHORTCUTS: Shortcut[] = [
+  // One row per arrow, each naming the arrow the book's direction gives it (R23 youssef-7: "← →" beside "Previous page,
+  // or select the first word" never said which was which, and in a right-to-left book → goes back).
+  {
+    mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'],
+    get label() {
+      return arrowSign(backArrow());
+    },
+    help: 'Previous page', needsClosedPanels: true, needsBook: true, repeats: true,
+    // Runs for both arrows, so that the table drives the keys as before; the row below, listed in Help only, names the forward arrow.
+    run: (e) => {
+      if (e.key !== forwardArrow()) return reader.pageBack();
+      // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
+      return (!textSheetOpen.value && startWordMode()) || reader.pageForward();
+    },
+  },
+  {
+    mode: 'popup', section: 'Reading', keys: [],
+    get label() {
+      return arrowSign(forwardArrow());
+    },
+    help: 'Select the first word on the page, or on the next page if this one has no words',
+    run: () => {},
+  },
+  {
+    mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
+    help: 'Next page (Shift+Space: previous page)', needsClosedPanels: true, needsBook: true, repeats: true,
+    run: (e) => {
+      e.preventDefault();
+      return e.shiftKey ? reader.pageBack() : reader.pageForward();
+    },
+  },
+  {
+    mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
+    help: 'Select the first word on the page, then move between words with the arrow keys (Shift+Tab: go to the buttons)', needsClosedPanels: true, needsBook: true,
+    run: (e) => {
+      // Shift+Tab is left to the browser, so the buttons can be reached from the text.
+      if (e.key === 'Tab' && e.shiftKey) return;
+      // Past the last word on screen, the buttons at the chapter's end are next.
+      if (e.key === 'Tab' && tabToChapterEnd()) return e.preventDefault();
+      // With no word to stop at (a cover), Tab moves focus as usual.
+      if (startWordMode() || e.key !== 'Tab') e.preventDefault();
+    },
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [],
+    get label() {
+      return levelDigits();
+    },
+    get help() {
+      return `Mark word as ${levels.value.map(lowerName).join(' / ')}`;
+    },
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [],
+    get label() {
+      return `Shift+${levelDigits()}`;
+    },
+    help: 'Mark the word, then go to the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Space',
+    help: 'Mark with the same level as last time, then go to the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [],
+    // Next first, as the help says it, by the book's direction (popup-keys.ts, arrowMove).
+    get label() {
+      return `${arrowSign(forwardArrow())} ${arrowSign(backArrow())} / N / P`;
+    },
+    help: 'Next or previous word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: '↓ ↑',
+    get help() {
+      // In vertical text ↓ and ↑ go along the column (popup-keys.ts, arrowMove); the row above says so.
+      return vertical() ? 'Next or previous word, down or up the column' : 'Word on the line below or above';
+    },
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [],
+    get label() {
+      return `Shift+${arrowSign(forwardArrow())} ${arrowSign(backArrow())}`;
+    },
+    help: 'Add the next or previous word, to make a phrase you can translate or save',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'S',
+    help: 'Select the whole sentence',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'I',
+    help: 'Ignore the word (for example a name), then go to the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'F',
+    help: 'Fix the word: change where it starts and ends, or which word it is looked up as',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'A',
+    get help() {
+      return `Choose whether the next word skips ${lowerName(levels.value.at(-1)!)} words`;
+    },
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Esc',
+    help: 'Close the definition',
+    run: () => {},
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
+    help: 'Open contents', letter: true, needsBook: true,
+    run: () => togglePanel('toc'),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
+    get help() {
+      return `Mark the current ${sectionNoun(reader.book.value)} as known`;
+    },
+    letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => markChapterKnown(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V',
+    help: 'Open vocabulary', letter: true,
+    run: () => togglePanel('vocab'),
+  },
+  {
+    // Placeholder text, for the writer.
+    mode: 'reading', section: 'General', keys: ['l', 'L'], label: 'L',
+    help: 'Practise your saved words', letter: true,
+    run: () => openPractice(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
+    help: 'Open or close a second book or PDF beside this one', letter: true, needsBook: true,
+    run: () => {
+      referenceOpen.value = !referenceOpen.value;
+    },
+  },
+  {
+    // The menu's Start page row (R21 D): the book keeps its place, as with W.
+    mode: 'reading', section: 'General', keys: ['h', 'H'], label: 'H',
+    help: 'Go to Home', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => closeBook(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
+    help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => closeBook(),
+  },
+  {
+    // Pressed by undo-key.ts, wherever an Undo button is shown (R23 daniel-5).
+    mode: 'popup', section: 'General', keys: [], label: 'Z',
+    help: 'Undo the last change, when an Undo button is shown',
+    run: () => {},
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['?'], label: '?',
+    help: 'Open help',
+    run: () => {
+      modal.value = modal.value === 'help' ? null : 'help';
+    },
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc',
+    help: 'Close open panels and dialogs',
+    run: () => {
+      panel.value = null;
+      modal.value = null;
+    },
+  },
+];
+
+/**
+ * What has the key. A key pressed inside the book's shadow root (the buttons at a chapter's end) reaches the document
+ * at the root's host; this is the element inside.
+ */
+function deepTarget(event: KeyboardEvent): EventTarget | null {
+  return event.composedPath()[0] ?? event.target;
+}
+
+/**
+ * Tab from the page while the end of the chapter or book is in view and no word to stop at is on screen: its first
+ * button takes focus. Returns whether it did. Words on screen come first: Tab opens the first of them, and Tab from
+ * its definition's last control comes here (tabInsidePopup).
+ */
+function tabToChapterEnd(): boolean {
+  const first = reader.endControls(true)[0];
+  if (!first || reader.firstStop(stopAtKnown.value)?.onScreen) return false;
+  first.focus({ preventScroll: true });
+  return true;
+}
+
+/**
+ * Tab and Shift+Tab on a button at the chapter's end: along the end's buttons; Tab after the last goes on
+ * to the footline, as does Shift+Tab before the first (as from the text). The buttons are out of the browser's Tab
+ * order (reader.ts, endControls), so the order is kept here. Returns whether the key was taken.
+ */
+function tabAlongChapterEnd(event: KeyboardEvent): boolean {
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || !reader.book.value) return false;
+  const controls = reader.endControls();
+  const at = controls.indexOf(deepTarget(event) as HTMLElement);
+  if (at < 0) return false;
+  const to = controls[at + (event.shiftKey ? -1 : 1)] ?? document.getElementById('btn-desk');
+  if (!to) return false;
+  event.preventDefault();
+  // A button below the screen (the end grew when Hide was pressed, or the definition closed) is scrolled to.
+  to.focus();
+  return true;
+}
+
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
+}
+
+/** The field of a view for writing (a note, the Fix tab) open in the popup, if one is. */
+function openWritingField(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.hl-popup textarea, .hl-popup input[type="text"], .hl-popup input[type="search"]');
+}
+
+/** A key that types a character: one character, with no Ctrl or Cmd held. */
+function typesCharacter(event: KeyboardEvent): boolean {
+  return [...event.key].length === 1 && !event.ctrlKey && !event.metaKey;
+}
+
+/**
+ * A key pressed while a writing view is open but its field does not have focus
+ * (iOS does not always give it focus, and a hardware keyboard then types onto
+ * the page). It must never reach the reader: a key that types a character
+ * from the page moves focus into the field, so that what follows is written
+ * there; Tab and Escape keep their usual meaning; Enter and Space on the
+ * view's own buttons press them; anything else does nothing.
+ * Returns whether the key was dealt with here.
+ */
+function keepKeyForWritingField(event: KeyboardEvent): boolean {
+  if (isTextEntry(event.target)) return false;
+  const field = openWritingField();
+  if (!field) return false;
+  if (event.key === 'Tab' || event.key === 'Escape') return false;
+  const onPopupControl = event.target instanceof Element && event.target.closest('.hl-popup') !== null;
+  if (typesCharacter(event) && !onPopupControl) field.focus({ preventScroll: true });
+  return true;
+}
+
+/** Keys a focused button or link uses itself: Tab moves focus on, Enter and Space press it. */
+const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
+
+/**
+ * A button or link focused from the keyboard. One focused by a click keeps
+ * focus too, but the reader is not working it with keys: Space still pages.
+ */
+function isKeyboardControl(event: KeyboardEvent): boolean {
+  if (!(event.target instanceof Element) || !focusedByKeyboard(event.target)) return false;
+  // Focus inside the book's shadow root is seen at its host (input-modality.ts): the control is the element inside.
+  const control = deepTarget(event);
+  return control instanceof Element && control.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
+}
+
+/** A control on the desk, the shelf or the Text sheet: its first place takes focus when the desk opens from the keyboard. */
+function isLightSurfaceControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('#desk, #shelf, #text-sheet') !== null && target.closest('button, input, select, a[href]') !== null;
+}
+
+/** The footline's or the book name's button: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
+function isToolbarButton(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('.footline-row, .running-head-title') !== null;
+}
+
+/**
+ * Tab and Shift+Tab between the page and its two bars (stories RT7 and M1): Shift+Tab from the page goes to the
+ * footline's Desk button, from there to the book's name, and from the book's name round to the footline; Tab from
+ * the book's name goes to the footline. The browser would otherwise walk through the links in the book's text (a
+ * footnote far down, the end of the book) and scroll the page there. Returns whether the key was taken.
+ */
+function tabAmongBars(event: KeyboardEvent): boolean {
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || !reader.book.value) return false;
+  const title = document.getElementById('btn-shelf');
+  const footline = document.getElementById('btn-desk');
+  if (!title || !footline) return false;
+  const target = event.target instanceof Element ? event.target : null;
+  let to: HTMLElement | null = null;
+  if (target === title && !shelfOpen.value) to = footline;
+  else if (event.shiftKey && target === footline && !deskOpen.value) to = title;
+  // Inside Contents or Vocabulary beside the page, Shift+Tab goes back along the panel's own controls.
+  else if (event.shiftKey && !onABar(target) && !target?.closest('#toc-panel, #vocab-panel')) to = footline;
+  if (!to) return false;
+  event.preventDefault();
+  to.focus({ preventScroll: true });
+  return true;
+}
+
+/** Whether the target is on one of the page's bars or the surfaces they open (the desk, the shelf, the Text sheet). */
+function onABar(target: Element | null): boolean {
+  return target !== null && target.closest('#footline, .running-head, #shelf, #text-sheet') !== null;
+}
+
+/**
+ * Enter or Space on the footline's or the book name's button while its focus ring shows: the button is pressed
+ * (story M1). Without the ring (focus the app gave back after a dialog, not seen), the keys still mean the page.
+ */
+function pressesBarButton(event: KeyboardEvent): boolean {
+  if (event.key !== 'Enter' && event.key !== ' ') return false;
+  const target = event.target instanceof Element ? event.target : null;
+  return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
+}
+
+function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
+  // With Caps Lock on, a letter arrives in upper case although Shift is not held.
+  const key = shortcut.letter && !event.shiftKey ? event.key.toLowerCase() : event.key;
+  return shortcut.keys.includes(key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
+}
+
+/** Keys that only modify another: pressing one alone does nothing, so that Shift+Tab can reach the popup. */
+const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
+
+/** The popup's controls in Tab order. */
+function popupControls(popup: Element): HTMLElement[] {
+  return [...popup.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')].filter(
+    (control) => !(control as HTMLButtonElement).disabled,
+  );
+}
+
+/**
+ * Tab inside the definition popup: from the last control back to the first,
+ * and with Shift from the first control (or the popup itself) to the last.
+ */
+function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
+  const controls = popupControls(popup);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (!first || !last) return event.preventDefault();
+  const target = event.target;
+  if (event.shiftKey && (target === first || target === popup)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && target === last) {
+    event.preventDefault();
+    // Past the definition, on to the chapter's end when it is in view (its buttons come after the words); else round.
+    const end = reader.endControls(true)[0];
+    if (!end) return first.focus();
+    closePopup();
+    end.focus({ preventScroll: true });
+  }
+}
+
+/**
+ * Apply a key press, in order. While a view for writing is open in the popup,
+ * keys go to its field only (keepKeyForWritingField). While a word's definition is open (the
+ * word-by-word mode), its keys (popup-keys.ts) come first, wherever focus is,
+ * except in a text field. Inside the popup: Tab and Shift+Tab go round its
+ * controls, Escape closes it, Enter and Space work its buttons, and keys typed
+ * into its field are left alone. Keys typed into another form field are left
+ * alone. While the popup or a phrase's sheet is open, Tab and Shift+Tab move
+ * into it, Escape closes it, and any other key does nothing: the mode ends
+ * only when the reader ends it. An open dialog only reacts to Escape (and
+ * ? for help). Escape in a side panel's field closes the panel. Tab, Enter
+ * and Space on a button or link focused from the keyboard are left to it. Otherwise the
+ * shortcut of the current mode runs.
+ */
+export function handleKeydown(event: KeyboardEvent): void {
+  if (MODIFIERS.has(event.key)) return;
+  // Held down, Escape would close one layer after another. Taken already (an open place's step back, Modal.tsx): done.
+  if (event.key === 'Escape' && (event.repeat || event.defaultPrevented)) return;
+  if (keepKeyForWritingField(event)) return;
+  const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
+  if (popup) {
+    if (isTextEntry(event.target)) clearPopupStep();
+    else if (handlePhraseKey(event) || handlePopupKey(event)) return;
+    if (event.key === 'Tab') tabInsidePopup(event, popup);
+    else if (event.key === 'Escape') closePopup();
+    return;
+  }
+  if (isTextEntry(event.target)) {
+    if (event.key === 'Escape' && (event.target as Element).closest('#toc-panel, #vocab-panel')) panel.value = null;
+    return;
+  }
+  // An item of an open menu (the ink pill's, InkPill.tsx) handles its own keys, and Enter and Space press the item.
+  if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
+  // The definition popup, or a phrase's sheet in its place.
+  if (definition.value || shownPhrase()) {
+    if (handlePhraseKey(event) || handlePopupKey(event)) return;
+    const shown = document.querySelector<HTMLElement>('.hl-popup');
+    if (event.key === 'Tab' && shown) {
+      event.preventDefault();
+      shown.focus();
+      return;
+    }
+    if (event.key === 'Escape') closePopup();
+    return;
+  }
+  if (modal.value) {
+    if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) {
+      // Handled here only: the dialog's own cancel would land on whatever dialog this one gave way to (Help, back from Settings).
+      event.preventDefault();
+      if (event.key === 'Escape') escapeDialog();
+      else closeDialog();
+    }
+    return;
+  }
+  // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
+  if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event) || isToolbarButton(event.target))) (deepTarget(event) as HTMLElement).blur();
+  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event)) return;
+  if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event) || isLightSurfaceControl(event.target))) return;
+  const mode = 'reading';
+  const panelOpen = panel.value !== null;
+  const hasBook = reader.book.value !== null;
+  const shortcut = SHORTCUTS.find(
+    (s) => s.mode === mode && matches(s, event) && !(s.needsClosedPanels && panelOpen) && !(s.needsBook && !hasBook),
+  );
+  if (!shortcut) return;
+  // Held down, a key that is not a moving key runs once: a toggle would flicker, K would mark the chapter again.
+  if (event.repeat && !shortcut.repeats) return;
+  // The desk, the shelf and the Text sheet close before what a key opens, and a key into the words (Tab, Enter, and
+  // the forward arrow but behind the Text sheet, where the arrows turn the page) with one open only closes it.
+  if ((deskOpen.value || shelfOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
+    const forward = event.key === forwardArrow() && !textSheetOpen.value;
+    const wordsKey = (event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter' || forward;
+    if (wordsKey || deskOpen.value || shelfOpen.value) closeLightSurfaces();
+    if (wordsKey) {
+      event.preventDefault();
+      return;
+    }
+  }
+  shortcut.run(event);
+}
