@@ -170,7 +170,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'A',
     get help() {
-      return `Choose whether the next word skips ${lowerName(levels.value.at(-1)!)} words`;
+      return `Choose whether Next word skips ${lowerName(levels.value.at(-1)!)} words`;
     },
     run: () => {},
   },
@@ -194,7 +194,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V',
-    help: 'Open vocabulary', letter: true,
+    help: 'Open Vocabulary', letter: true,
     run: () => togglePanel('vocab'),
   },
   {

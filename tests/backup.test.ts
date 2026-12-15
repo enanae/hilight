@@ -201,7 +201,7 @@ describe('a backup', () => {
     expect(await saved('es')).toEqual({ casa: 2, luna: 2, sol: 1, mar: 2 });
     expect(summary.words).toBe(2);
     expect(summary.kept).toBe(2);
-    expect(describeRestore(summary)).toBe('Added from the backup: 2 words in 1 language. 2 words you changed here since stay as they are.');
+    expect(describeRestore(summary)).toBe('Added from the backup: 2 words in 1 language. 2 words you changed here after this backup was made stay as they are.');
     // The file's date comes with its level.
     expect(vocabulary.changedAt('es', 'casa')).toBe(set + 1000);
   });
@@ -476,10 +476,10 @@ describe('custom dictionary addresses in a backup', () => {
     const summary = await restoreBackup({ ...file, settings: { ...file.settings, fontSize: 18 } });
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(summary.dictionariesSkipped).toBe(true);
-    expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size. Custom dictionary links were skipped. Set them in Settings.');
-    expect(describeRestore({ ...summary, settings: 0, settingNames: [] })).toBe('Nothing new to add from this backup. Custom dictionary links were skipped. Set them in Settings.');
+    expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size. Your own dictionary links were not restored. To use them here, add them again in Settings.');
+    expect(describeRestore({ ...summary, settings: 0, settingNames: [] })).toBe('Nothing new to add from this backup. Your own dictionary links were not restored. To use them here, add them again in Settings.');
     expect(describeRestore({ ...summary, reload: true })).toBe(
-      'Settings changed to match the backup: text size. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
+      'Settings changed to match the backup: text size. Reload the page to apply settings. Your own dictionary links were not restored. To use them here, add them again in Settings.',
     );
   });
 });
@@ -590,7 +590,7 @@ describe('restoring a file can be undone', () => {
     vi.spyOn(phraseStore, 'importRows').mockRejectedValueOnce(new Error('the disk is full'));
     await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
-    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. Nothing in your vocabulary was changed.' });
+    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. None of your words were changed. Try again, or choose another backup.' });
     vi.restoreAllMocks();
   });
 

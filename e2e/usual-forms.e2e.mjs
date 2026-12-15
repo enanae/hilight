@@ -481,7 +481,7 @@ export async function phoneAWordWronglyJoinedUnderAnotherGetsItsLevelBack(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(NORWEGIAN, { timeout: 60_000 });
   await page.waitFor(() => performance.getEntriesByName('hilight forms nb', 'measure').length > 0, { timeout: 60_000, message: 'the Norwegian tables in use' });
-  await page.waitFor(() => /“å” is a word of its own again/.test(document.body.textContent ?? ''), { message: 'the message says å is back', timeout: 15_000 });
+  await page.waitFor(() => /“å” is a separate word again/.test(document.body.textContent ?? ''), { message: 'the message says å is back', timeout: 15_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/a-back.png`);
   assert.deepEqual(await page.evaluate(savedWords), [['å', 1]], 'the level moved back from åe to å');
 }
