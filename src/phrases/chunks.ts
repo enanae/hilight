@@ -38,6 +38,7 @@ import { expressionOf } from './aside';
 import { commonWords, grammarWords } from './grammar-words';
 import { partsOf as joinedPartsOf } from '../text/joined-words';
 import { holdsStop } from '../text/sentence-stops';
+import { scratchRange } from '../text/scratch-range';
 import { isPatternWord, knownPatterns, patternsIn, patternWords, type GrammarPattern, type PatternWord } from './grammar-patterns';
 
 /** The most grammar words in a row that may stand between two words of an expression. */
@@ -443,7 +444,7 @@ function siblings(from: Node | null, to: Node | null): Node[] {
  * more when markup begins or ends between them.
  */
 function siblingRuns(first: Node, last: Node): Node[][] {
-  const range = first.ownerDocument!.createRange();
+  const range = scratchRange(first.ownerDocument!);
   range.setStartBefore(first);
   range.setEndAfter(last);
   const common = range.commonAncestorContainer;
@@ -543,7 +544,7 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
 
 /** The text from the end of one word piece to the start of a later one. */
 function textBetween(before: Node, after: Node): string {
-  const range = before.ownerDocument!.createRange();
+  const range = scratchRange(before.ownerDocument!);
   range.setStartAfter(outerOf(before as Element));
   range.setEndBefore(outerOf(after as Element));
   return range.toString();
