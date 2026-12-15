@@ -115,6 +115,7 @@ a intermittenza	intermittently
 a iosa	in plenty, in abundance, galore, in great quantity
 a lato di	next to, besides
 a letto	in bed
+a luci rosse	X-rated, red-light
 a lume di candela	in a romantic setting; candlelit
 a lume di naso	by the rule of thumb
 a lungo	for a long time, at length
@@ -372,6 +373,7 @@ ad ogni modo	anyway, in any case, either way
 ad oltranza	to the bitter end; until the end or conclusion
 ad opera di	by means of; through the action of; due to; of
 ad personam	ad personam
+ad un tratto	suddenly
 ad unguem	ad unguem
 adagiarsi sugli allori	to rest on one's laurels
 affare fatto	agreed!; it's a deal!; sure!; OK!
@@ -1074,6 +1076,7 @@ fare al caso	to suit [with di ‘someone’]; to be one's thing
 fare atto di presenza	to put in an appearance
 fare castelli in aria	to build castles in the air
 fare come lo struzzo	bury one's head in the sand
+fare da	to act as
 fare da paravento	to cover up or paper over the mistakes or irregularities
 fare del proprio meglio	to do one's best [with per (+ infinitive) ‘to’]; to put one's best foot forward
 fare di cognome	to have a particular last name
@@ -1531,6 +1534,7 @@ inter pocula	inter pocula
 intorbidare le acque	to muddy the waters
 intorno a	round, around; about, around, approximately
 intorno intorno	all around
+invece di	instead of
 invertire le parti	to reverse roles
 ipso facto	immediately; by that very fact itself; automatically, ipso facto
 l'altro ieri	the day before yesterday

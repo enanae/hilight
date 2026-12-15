@@ -106,6 +106,7 @@ ennemmin tai myöhemmin	sooner or later
 ennen aikaan	in the days of yore, in the olden days
 ennen aikojaan	ahead of time; untimely, prematurely, before someone's time
 ennen ajanlaskun alkua	before Common Era (after a number representing a year)
+ennen kaikkea	above all
 ennen kokematon	not experienced before, unprecedented
 ennen muinoin	in the olden days
 ennen pitkää	before long
@@ -688,6 +689,7 @@ panna vastaan	to resist
 parane pian	get well soon
 paraskin puhuja	look who's talking; you're the one to talk
 parasta ennen	best before, best by
+paremman puutteessa	for lack of anything better
 parhaansa mukaan	as best one can
 parhain terveisin	best regards (used as a polite closing of a letter)
 pari kertaa	once or twice (a small, indefinite number of times)
@@ -752,6 +754,7 @@ puukoin ja puntarein	by hook or by crook
 puun ja kuoren välissä	between a rock and a hard place
 puurot ja vellit	apples and oranges (two incompatible, different things)
 puuta heinää	malarkey, rubbish, poppycock
+puuttua peliin	to step in, to intervene
 pyyntösi on käskyni	your wish is my command
 pyörällä päästään	baffled, bewildered, confused, perplexed
 päivästä päivään	day in, day out
@@ -830,9 +833,12 @@ sen näkee sitten	time will tell
 sen puoleen	for that matter, at that
 sen sellainen	suchlike
 sen seurauksena	consequently, as a consequence
+sen sijaan	instead
 sen tähden	therefore, consequently, thence, thus, for the sake (of)
 sen verran	so much, that much, at least that much (to a certain degree or extent)
+sen vuoksi	therefore, for that reason
 siellä täällä	here and there (in one place and another)
+sielunsa kyllyydestä	to one's heart's content
 siihen aikaan	at that time
 siinä mielessä	in the sense; in that sense
 siinä määrin kuin	insofar as, inasmuch as, in that (to the extent that)
@@ -969,6 +975,7 @@ tällä välin	in the meantime, meanwhile; currently
 tältä osin	for this part (as far as this specific issue is concerned)
 tämän tuostakin	synonym of tuon tuostakin (“every now and then”)
 tämän vakuudeksi	in witness whereof
+tämän vuoksi	therefore, for this reason
 tänä päivänä	synonym of tänään (“today”); today, in this day and age
 tästä lähin	synonym of vastedes (“from now on, henceforth”)
 tätä menoa	at this rate
