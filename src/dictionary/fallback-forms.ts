@@ -369,11 +369,37 @@ function turkishForms(word: string): string[] {
   return twice ? [once, twice] : [once];
 }
 
+/** Dutch words shorter than this are not cut: their ending is likely part of the word (bede, rede). */
+const MIN_DUTCH_STEM = 3;
+
+/**
+ * Base forms of a Dutch adjective or participle with its ending: reizende is reizen ("travelling", a present
+ * participle), geplande is gepland, witte is wit, grote is groot. Wiktionary has the plural and verb forms but few of
+ * these, and without them a compound split reads reizende as rei + zende (sprint 2, 15 Dec 2026).
+ */
+function dutchForms(word: string): string[] {
+  const lower = word.toLocaleLowerCase('nl');
+  const forms: string[] = [];
+  if (lower.endsWith('ende')) forms.push(`${lower.slice(0, -4)}en`);
+  else if (lower.endsWith('end') && lower.length > 5) forms.push(`${lower.slice(0, -3)}en`);
+  if (lower.endsWith('e')) {
+    const stem = lower.slice(0, -1);
+    const single = undoubled(stem);
+    if (single) forms.push(single);
+    forms.push(stem);
+    // A long vowel is written double in a closed syllable: grote is groot, gele is geel.
+    const longVowel = /^(.*[^aeiou])([aeou])([^aeiouy])$/.exec(stem);
+    if (longVowel) forms.push(`${longVowel[1]}${longVowel[2]}${longVowel[2]}${longVowel[3]}`);
+  }
+  return forms.filter((form) => form.length >= MIN_DUTCH_STEM && form !== lower);
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: germanForms,
   ko: koreanForms,
+  nl: dutchForms,
   nb: (word) => nordicForms('nb', word),
   pt: portugueseForms,
   sv: (word) => nordicForms('sv', word),
