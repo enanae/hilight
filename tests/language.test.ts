@@ -176,7 +176,7 @@ describe('opening a book', () => {
     await openBookFile(epubFile());
     expect(language.value).toBe('ko');
     // A line in the book says it, with Change (stories O2 and MA5); nothing over the page.
-    expect(assumedLine.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^Opened in Korean\b/), detail: expect.stringMatching(/The book said English\.$/) }));
+    expect(assumedLine.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^This book opened in Korean\b/), detail: expect.stringMatching(/The file says English, but the text looks like Korean\.$/) }));
     expect(actionToast.value).toBeNull();
   });
 

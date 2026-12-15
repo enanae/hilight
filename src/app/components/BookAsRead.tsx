@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
 import { changeLanguage, reader, renameOpenBook, saveReadingPosition } from '../actions';
-import { asRead, choosingEdge, labelName, languageAssumed, type AsRead } from '../book-as-read';
+import { asRead, choosingEdge, languageAssumed, saidLanguage, type AsRead } from '../book-as-read';
 import { readingOf, updateReading, type StoryEdge } from '../book-reading';
 import { entriesIn } from '../../reader/parts';
 import type { Book } from '../../types';
@@ -34,12 +34,9 @@ function endName(book: Book, end: Exclude<StoryEdge, 'file'>): string {
   return end.textOffset > 0 ? 'Before the licence' : FOUND_END;
 }
 
-/** Why the language differs from the book's label, under the language row: "The book says English; its text is Spanish." */
+/** Why HiLight chose the language, under the language row: "The file says English, but the text looks like Spanish." */
 export function languageHint(read: AsRead): string | null {
-  if (!languageAssumed(read)) return null;
-  const said = labelName(read.tag);
-  const textLanguage = languageName(read.language);
-  return said ? `The book says ${said}; its text is ${textLanguage}.` : `The book does not say its language; it is read as ${textLanguage}.`;
+  return languageAssumed(read) ? saidLanguage(read) : null;
 }
 
 /**

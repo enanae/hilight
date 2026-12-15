@@ -1414,15 +1414,17 @@ button.settings-row {
   white-space: normal;
 }
 .try-on-note {
-  padding: var(--space-1) var(--space-2) 0;
+  padding: var(--space-3) var(--book-gutter) 0;
   font-size: var(--text-sm);
 }
 .level-left-out-hint {
   margin-top: var(--space-1);
 }
-.choice-row-hint {
-  display: block;
-  margin-top: 2px;
+/* The hint goes under the name, not beside it: beside it, both squeezed into narrow columns on a phone. */
+.settings-row-label.with-hint {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .settings-row-choice > .joined-row {
   flex: 1 0 196px;

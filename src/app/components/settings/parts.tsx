@@ -138,7 +138,7 @@ export function ChoiceRow<T extends string>(props: {
   const { label, hint, options, value, onChange } = props;
   return (
     <div class="settings-row settings-row-choice">
-      <span class="settings-row-label">
+      <span class={hint ? 'settings-row-label with-hint' : 'settings-row-label'}>
         <span id={id}>{label}</span>
         {hint && <span class="settings-row-hint choice-row-hint">{hint}</span>}
       </span>
