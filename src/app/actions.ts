@@ -957,7 +957,7 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
 }
 
 /** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
-export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it.';
+export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it. Download the book again, or try another copy of it.';
 
 
 /** A file chosen after one that could not be read: what was said about that one no longer applies. */
