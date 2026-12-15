@@ -405,7 +405,7 @@ billigend in kauf nehmen	to condone or permit in a reckless manner
 bis auf weiteres	until further notice
 bis bald	see you soon
 bis dann	see you then, see you later
-bis dauern	to take time, to take a while
+bis dauern	^ to take time, to take a while
 bis in die puppen	until all hours, late into the night
 bis jetzt	so far (until now; previously; yet); to date (until now; until present time)
 bis später	see you later
@@ -431,6 +431,7 @@ das eis brechen	to break the ice
 das fell gerben	to tan someone's hide
 das gesicht verlieren	to lose face
 das gesicht wahren	to save face
+das gibt sich	it will pass, it will sort itself out
 das handtuch werfen	to throw in the towel
 das heißt	that is, that is to say
 das jawort geben	agree to marriage, to marry
@@ -439,6 +440,7 @@ das kraut fett machen	to make a difference, to matter
 das kriegsbeil ausgraben	to dig up the hatchet
 das kriegsbeil begraben	bury the hatchet
 das letzte sein	to be outrageous; to be the last thing one would want to experience
+das lässt sich hören	that sounds good, that is worth hearing
 das rad neu erfinden	to reinvent the wheel
 das wasser reichen können	to hold a candle
 das weite suchen	to take to one's heels
@@ -482,6 +484,7 @@ den weg ebnen	to pave the way
 denn je	than ever
 denn je zuvor	than ever before
 denn man tau	Let's get to work; said to encourage or announce work after a period of idleness.
+der ansicht sein	to be of the opinion
 der zahn der zeit	the ravages of time
 des weiteren	furthermore, in addition
 des öfteren	many times
@@ -555,6 +558,8 @@ ein exempel statuieren	to set a warning example
 ein fass aufmachen	to make a fuss, to make a big thing out of the matter at hand; to open a can of worms
 ein frühes grab finden	to find an early grave, to die young
 ein für alle mal	once and for all
+ein für allemal	once and for all
+ein gut stück	a good deal, a fair way
 ein händchen haben	to have a way with
 ein hühnchen rupfen	to take to task; to have a rebuking talk with; to have a bone to pick with
 ein liedchen singen können	to know from experience
@@ -612,8 +617,10 @@ erst recht	all the more; a fortiori; not less, but indeed more; even more defini
 erstunken und erlogen	completely made up
 es ernst meinen	to mean business, to mean it, to be serious; to be serious about something
 es gibt	there is, there are
+es handelt sich um	it is about, it is a matter of
 es sei denn	unless
 es sich richten	to get in a good position, to evade consequences, to escape responsibility
+es tut nichts	never mind, it does not matter
 etwas am hals haben	to have something on one's hands
 etwas auf eis legen	to put something on hold; to put something on the back burner
 etwas im keim ersticken	to nip (something) in the bud
@@ -627,6 +634,7 @@ ex nunc	ex nunc
 ex post	after the fact
 ex tunc	ex tunc
 fehl am platz	misplaced, out of place
+fertig werden mit	to cope with, deal with
 feucht hinter den ohren	wet behind the ears
 fit wie ein turnschuh	fit as a fiddle (perfectly fit, in perfect health)
 fix und fertig	bushed, burnt out
@@ -835,6 +843,7 @@ in berufung gehen	to appeal
 in beschlag nehmen	to seize, to confiscate, to take away in the course of execution of law
 in betracht kommen	to come into consideration
 in betracht ziehen	to take into consideration
+in bewegung setzen	to set in motion
 in bezug auf	in regard to, in respect of
 in bälde	soon, relatively soon, as soon as feasible
 in dem maße	to the extent that, insofar as
@@ -958,6 +967,8 @@ jemanden zur schnecke machen	to reprimand, to give someone an earful
 jetzt schlägt's dreizehn	enough is enough!
 just for fun	just for fun
 kaiserlich und königlich	an official designation referring to the court, government
+kaum dass	hardly, no sooner than
+kaum daß	hardly, no sooner than
 kein ding	synonym of keine Ursache (“don’t mention it, never mind”, reply to thanks or apology)
 kein jota	not one iota; not a jot
 kein kommentar	no comment
@@ -1026,6 +1037,7 @@ mit der zeit gehen	to keep up with the times
 mit deutschem gruß	A way to close a note or letter.
 mit drin steckend	involved, complicit, complicitous
 mit einem körnchen salz	with a grain of salt
+mit einem mal	suddenly, all at once
 mit einhalten	to desist from, to discontinue, to stop doing
 mit einhergehen	to accompany
 mit einrechnen	to include, to count, to factor in
@@ -1070,6 +1082,7 @@ mit schimpfen	to tell off, to scold, to yell at
 mit schlafen	to sleep with; to have sex
 mit schäkern	to banter, to dally, to jest
 mit sich bringen	to entail, to implicate, to bring about
+mit sich reden lassen	to be open to reason
 mit sozialistischem gruß	A politically correct way to close a note or letter.
 mit spielen	to play (engage in some activity for fun or entertainment)
 mit stand	as of
@@ -1146,6 +1159,7 @@ null und nichtig	null and void
 nulla poena sine lege	nulla pœna sine lege
 nun einmal	just, simply
 nun ja	synonym of na ja
+nun mal	simply, just (that is how it is)
 nur für den fall	just in case
 nur so	for no special reason; just like that
 nur über meine leiche	over my dead body, never
@@ -1572,6 +1586,7 @@ sich gruseln	to feel fear, horror
 sich grämen	to feel sorrow; to worry; to be unhappy
 sich gründen	to form (intransitively), to be founded
 sich halten	to stay, to manage to keep oneself, to persist (in a position or role when faced with challenges)
+sich handeln um	to be about, be a matter of (es handelt sich um)
 sich heben	to rise; to lift
 sich heimtrauen	to dare to go home
 sich herablassen	to condescend
@@ -2220,6 +2235,7 @@ weh mir	woe is me
 weigern sich zu	to refuse
 weit und breit	far and wide
 weiter so	keep it up
+wenn auch nicht	even if not
 wenn nicht	unless; if not
 wenn überhaupt	if at all, if ever, if anything; if any
 wer auch immer	whoever

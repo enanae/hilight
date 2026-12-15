@@ -2,7 +2,7 @@
 # follows English Wiktionary's entries (hålla på att, komma att, bruka; CC BY-SA 4.0) and the common ones of beginner
 # textbooks, in plain English.
 # @INF is an infinitive.
-@INF	-a|gå|stå|få|nå|se|be|ge|le|ta|dra|bli|bo|tro|dö|sy|ske|ha
+@INF	-a|gå|stå|få|nå|se|be|ge|le|ta|dra|bli|bo|tro|dö|sy|ske|ha|!nya|!sina|!mina|!dina|!hela|!andra|!samma|!stora|!gamla|!unga|!långa|!korta|!första|!sista|!bästa|!enda|!egna|!våra|!era|!vissa|!flera|!båda|!alla|!många|!varenda|!svenska|!goda|!vackra|!fina|!små
 hålla på att + verb	be (doing), be about to	=hålla på att @INF
 komma att + verb	will, come to (do)	=komma att @INF
 bruka + verb	usually (do)	=bruka @INF
@@ -21,3 +21,4 @@ gå och + verb	go around (doing), keep (doing)	=gå och @INF
 utan att + verb	without (doing)	utan att @INF
 i stället för att + verb	instead of (doing)	i stället för att @INF
 för att + verb	in order to; also "of (doing)" after a word such as fear or interest	för att @INF
+dels … dels …	partly … partly …	=dels …,8 =dels

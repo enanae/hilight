@@ -68,6 +68,7 @@ a troco de nada	apropos of nothing (without any apparent reason or purpose)
 a troco de quê	for what reason?
 a trouxe-mouxe	helter-skelter (in confused, disorderly haste)
 a título de	for; as to
+a um tempo	at the same time
 a ver navios	disappointed, disillusioned
 abaixo de	under; below; underneath; less than; a lower value or amount than
 abram alas	gangway (make way)
@@ -280,6 +281,7 @@ começar do zero	to wipe the slate clean (to make a fresh start)
 como assim	how so?; what do you mean?
 como por exemplo	such as; e.g.
 como queira	as you wish (use to comply with a request)
+como quem	like someone who, as if
 como se	as though (as to suggest that); as if (ironically denoting something unlikely)
 como se quer	as one likes, as one wishes
 como vai	how are you? (a greeting)
@@ -395,7 +397,7 @@ de jeito nenhum	no way
 de jure	de jure (according to the law)
 de lambuja	additionally, unexpectedly and desirably
 de letra	rabona
-de lua	mercurial (having a volatile or lively character)
+de lua	^ mercurial (having a volatile or lively character)
 de luto	in mourning, grieving
 de mal	not on speaking terms or unhappy with something or someone
 de maneira alguma	no way
@@ -510,6 +512,7 @@ dormir com as galinhas	to sleep early
 dormir como uma pedra	to sleep like a log (to sleep well, without disturbance)
 dormir sobre os louros	to rest on one's laurels
 dos vera	truly, really, seriously
+dá cá	give it here, hand it over
 e assim por diante	and so on; and so forth (indicates that a list continues)
 e daí	so what?
 e lá vai fumaça	used to fill in an unknown number or year
@@ -521,7 +524,7 @@ elevado a	to the power of (indicates an exponent)
 elevar-se às alturas	to skyrocket (to increase suddenly and extremely)
 em andamento	ongoing; occurring (presently or currently happening; being in progress)
 em antemão	synonym of de antemão
-em baixo	European Portuguese standard spelling of embaixo
+em baixo	below, underneath; downstairs
 em boas mãos	in good hands (under guidance)
 em bom português	candidly, frankly
 em brancas nuvens	unscathed; to emerge from a situation unharmed
@@ -860,6 +863,10 @@ nunca digas nunca	never say never
 nunca mais	never again, nevermore
 nunca vi mais gordo	I don't know that person
 não brinca	no kidding (exclamation of amazement)
+não deixava de	did not fail to
+não deixe de	do not fail to
+não deixes de	do not fail to
+não deixou de	did not fail to
 não deu outra	phrase used when a situation previously expected as undesirable actually occurs
 não estar com nada	to be worthless, useless; to be uncool
 não está no gibi	said of very surprising things or situations
@@ -979,6 +986,7 @@ por conseguinte	consequently (as a result or consequence)
 por conta de	due to; because of; on (paid for by)
 por conta própria	by oneself, on one's own
 por defeito	by default
+por dentro e por fora	inside and out
 por emquanto	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of por enquanto
 por enquanto	for now, for the time being (at the moment; until later)
 por entre	through or among; surrounded by
@@ -1076,6 +1084,7 @@ que seja	^ whatever
 que tal	^ what about; how about (used to ask for an opinion about a suggestion)
 que vem	next (nearest following, as in dates)
 que vou te contar	excessive
+que é feito de	what has become of
 quebrar a cabeça	to rack one's brain (struggle to think of something)
 quebrar a cara	to fail
 quebrar o galho	to be a mediocre substitute for someone or something
@@ -1099,6 +1108,7 @@ resumindo e concluindo	long story short
 rumo a	toward (in the direction of)
 rumo ao hexa	An expression of encouragement of Brazil's sixth title at the FIFA World Cup.
 saber de coração	to know by heart
+saber novas de	to hear news of
 sabes que mais	you know what?
 sair do armário	to come out of the closet
 sair do papel	to be implemented, to advance from the planning phase

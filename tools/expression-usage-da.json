@@ -33,5 +33,18 @@
  "skrive af": {
   "uses": 3,
   "meant": 0
+ },
+ "være ved": {
+  "uses": 3,
+  "meant": 0
+ },
+ "vare ved": {
+  "uses": 3,
+  "meant": 0
+ },
+ "glæde sig": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to be pleased, be glad (glæde sig over); to look forward to (glæde sig til)"
  }
 }

@@ -7,6 +7,7 @@ ad hoc	ad hoc (created for a particular purpose)
 ad åre	at some point (in the future), in the course of years
 adskille sig	to differ
 af lave	messed up, upside down
+af slagsen	of that kind
 af sted	going, off, literally out of or from (a) place.
 af syne	out of sight
 affinde sig	to resign oneself, come to terms with, accept
@@ -15,6 +16,7 @@ afholde sig	to abstain
 afhænge af	to depend
 afklæde sig	to undress
 al landsens	all sorts of
+al ære værd	deserving full credit
 aldrig i livet	^ never ever! never in a million years!
 alfa og omega	alpha and omega
 alle gode gange tre	third time is the charm.
@@ -84,6 +86,7 @@ den er god nok	it's true
 den gang	then, at that time, at the time
 den her	this (one)
 den herre	Used to address a male.
+der er tale om	it is a matter of
 der var engang	once upon a time
 det her	this
 det tynde øl	^ inessential or subordinate person or things
@@ -105,6 +108,7 @@ efter sigende	according to hearsay
 efterhånden som	gradually, little by little
 ellers tak	^ no thank you
 en gang imellem	once in a while, now and then
+en hel del	quite a lot, a good deal
 en heldig kartoffel	a person who has good luck
 en ordentlig trykseksten	powerful push
 en passant	en passant
@@ -172,6 +176,7 @@ få lov at	to be allowed to
 få lov til	to be allowed to
 få lov til at	to be allowed to
 få sin vilje	to have one's way; to have one's will and wish fulfilled
+få tag i	to get hold of
 fæste sig	to notice
 føje sig	to submit, comply
 føle sig	to feel
@@ -187,7 +192,7 @@ give op	give up
 give pokker i	not give a damn about, disregard
 give råt for usødet	be merciless in criticism or retort
 give sig til at	to start to, to begin to
-glæde sig	to look forward to
+glæde sig	to be pleased, be glad (glæde sig over); to look forward to (glæde sig til)
 glædelig jul	^ Merry Christmas
 god bedring	get well soon
 god eftermiddag	^ good afternoon
@@ -228,7 +233,9 @@ have brug for	need, require
 have bukserne på	to be in charge, in control, to wear the trousers
 have det	be in a certain state (e.g. emotionally, physically)
 have drukket af natpotten	to have lost one's mind; to have gone crazy
+have fat i	to get hold of
 have i sinde	intend, have in mind
+have lyst til	to feel like, want to
 have noget på samvittigheden	guilty conscience
 hej hej	^ bye
 held i uheld	blessing in disguise
@@ -289,6 +296,7 @@ i ellevte time	at the eleventh hour
 i en nøddeskal	in a nutshell
 i farten	while hurrying, without stopping
 i fjor	last year
+i forbindelse med	in connection with
 i forfjor	the year before last year
 i forgårs	day before yesterday
 i forhold til	compared with, in relation to
@@ -334,8 +342,10 @@ i øvrigt	besides, moreover; by the way
 ikke desto mindre	nevertheless
 ikke en pind	not at all
 ikke kunne fordrage	to strongly dislike; to not be able to stand
+ikke meget bevendt	not much good
 ikke sandt	right?, isn't it so?, no?
 in mente	in mind; remembered
+ind imellem	now and then, in between
 indbilde sig	to imagine
 indleve sig	to empathize with; to identify with
 ingen ko på isen	the coast is clear; there is no cause for concern.
@@ -363,6 +373,7 @@ klæde ud	to dress up
 klø sig	to scratch
 knald i låget	synonym of kuk i låget
 kold tyrker	cold turkey (the sudden and complete withdrawal of a dependent substance)
+komme godt ud af det med	to get along well with
 komme i gang	to get started, get going
 komme i klemme	get squeezed; to come into a pinch; to come into a sticky situation
 komme sammen	be together, be a couple, be an item
@@ -385,6 +396,7 @@ lade til	to seem, to appear
 lakke til	to beat, thrash, batter; to treat someone harshly
 lakket til	drunk
 lange ud	strike (often with arms); criticize
+langt hen ad vejen	to a large extent
 langt ude	far out; crazy
 lave om på	change (something else)
 led og ked	sick and tired
@@ -489,6 +501,7 @@ på ingen måde	by no means, in no way
 på klem	ajar, slightly open
 på kommando	on command; of conscious volition
 på kryds og tværs	crisscross (in all directions)
+på længere sigt	in the longer run
 på må og få	arbitrarily, randomly, inconsistently, not adhering to any thought-out scheme
 på rad	in a row (successively, one after the other)
 på risten	on the grill; criticized; put on the spot
@@ -602,6 +615,7 @@ sænke sig	to fall, descend
 sætte ild til	set fire to, set on fire
 sætte lighedstegn mellem	to identify; to regard as identical or equivalent
 sætte pris på	to appreciate
+sætte sig i bevægelse	to start moving
 søge om	to apply for (oto file a formal request for something)
 sømme sig	to be proper, befit
 tage på	put on (clothing); put on, gain (body weight)
@@ -644,6 +658,7 @@ tro om igen	think again (cf. have another think coming)
 trods alt	in spite of everything, despite everything; after all
 træde i kraft	to come into force
 træde i spinaten	put a foot wrong (see Thesaurus:make a mistake)
+træde tilbage	to resign, step down
 trække det korteste strå	lose
 trække fra	subtract
 trække sig	to withdraw, stand down, step down (give up a pursuit)
@@ -678,7 +693,7 @@ undslå sig	to indicate that one is against or opposed to something
 vande høns	cry
 vant til	used to; accustomed to
 vare sig	to beware of, to restrain oneself, to pay attention to
-vare ved	to persist, continue
+vare ved	^ to persist, continue
 vaske op	do the dishes
 vaske sine hænder	to wash one's hands; to absolve oneself of guilt; to (successfully) evade consequences
 ved gud	^ by God
@@ -688,6 +703,7 @@ vederkvæge sig	to refresh
 veje af	to measure something out by weighing it
 vel at mærke	Used to encourage the interlocutor to pay attention to a particular detail.
 vice versa	vice versa
+vinde terræn	to gain ground
 vise sig	to turn out (to be); to appear, show up; to show off
 vogte sig	to beware of, to watch out for, to pay attention to
 vokse op	to grow up
@@ -704,7 +720,7 @@ være i gære	to be afoot, to be about to happen, to be brewing
 være ked af	feel sorry about
 være på færde	be going on
 være på lakridserne	be energetic, determined and set to do one's best.
-være ved	to be at; to be about to (være ved at)
+være ved	^ to be at; to be about to (være ved at)
 være ved at	to be about to; to be busy (doing)
 à la	a la
 ånde ud	to exhale, to breathe out

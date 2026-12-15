@@ -84,6 +84,7 @@ au chaud	in the warm, warm as toast, warm and cosy
 au choix	as one wants, as one prefers
 au chômage	unemployed
 au clair	clear (free of doubt, who has understood the situation clearly)
+au clair de lune	in the moonlight
 au coin	on the naughty step, in the corner (of a student)
 au coin du feu	by the fireside
 au complet	in its entirety, all together, out in force
@@ -128,6 +129,7 @@ au jugé	by ear, by the seat of one's pants, by guesswork, at first glance
 au large	offshore, out to sea
 au large de	off the coast of
 au lendemain de	after, (soon) following
+au lieu de	instead of
 au long de	during; throughout
 au maximum	at most, a maximum; to the maximum, maximally (as much as possible)
 au meurtre	murder! murderer!
@@ -426,6 +428,7 @@ c'est du chinois	it's all Greek to me (a phrase indicating that something is imp
 c'est du russe	it's all Greek to me (a phrase indicating that something is impossible to understand)
 c'est mort	said when an gathering, party, etc. fails to meet one's expectations; no longer functional
 c'est pourquoi	that is why, this is why, which is why, for this reason, therefore
+c'est que	the thing is, it is that
 c'est ça	Confirmation of a question: that's right; that's the one
 c'est-à-dire	that is to say, in other words
 caca boudin	a childish expression with a large range of meanings, from disgust to anger
@@ -874,6 +877,7 @@ des fois	sometimes
 deux ou trois	one or two
 devoir une fière chandelle	to owe (someone) one
 diable vauvert	a million miles away, to the ends of the earth
+dieu sait	God knows
 dieux du ciel	ye gods! good heavens!
 digne de ce nom	worth one's salt, decent, to speak of
 digne de foi	trustworthy; credible
@@ -1125,6 +1129,7 @@ en lice	in the game, in the running
 en lieu sûr	in a secure location, in a safe place, safe
 en ligne	online
 en ligne directe	straight, direct, lineal
+en ligne droite	in a straight line
 en main propre	personally, in person
 en mal	negatively, unfavorably
 en mal de	lacking (something), missing (something), in need of (something)
@@ -1723,6 +1728,7 @@ le vôtre	yours (the one belonging to you, plural or formal)
 lentement mais sûrement	slowly but surely
 les bras ballants	sitting by, standing idly by, not doing anything
 les mains vides	emptyhandedly
+les uns après les autres	one after another
 les yeux fermés	with one's eyes closed, hands down
 lever le camp	to break camp (to pack up a campsite and move on); to move out, to leave
 lever le coude	to bend one's elbow
@@ -2256,6 +2262,7 @@ prendre au mot	to take someone literally, to take someone at their word
 prendre au piège	to trap, to snare, to hook, to entrap, to ensnare
 prendre au sérieux	to take seriously
 prendre au tragique	to take something as a tragedy, to consider something tragic
+prendre congé de	to take leave of
 prendre dans ses filets	to seduce
 prendre de court	to blindside, take somebody unawares
 prendre de haut	to look down on someone, to look down one's nose on someone; to talk down, to patronize
@@ -2392,6 +2399,7 @@ qu'est-ce qu'il y a	what's happening? what's the matter?
 qu'est-ce que	what, what is it that; what is
 qu'est-ce que c'est	what is that? what is this? what is it? what does that mean?
 qu'est-ce qui	what (used as an interrogative for a subject)
+qu'importe	what does it matter
 qu'à cela ne tienne	no matter! no big deal! so be it! fair enough! never mind that!
 quand bien même	even if, even though
 quand même	anyway, anyhow, just the same, all the same, regardless
@@ -2557,6 +2565,7 @@ régner en maître	to reign supreme
 réinventer la roue	to reinvent the wheel
 répondre au nom de	to be called (something)
 s'arracher les cheveux	to despair, to tear one's hair out
+s'en douter	to suspect as much
 s'en prendre une	to get slapped or punched on the face
 s'en prendre à	to blame; to lash out at, to lay into
 s'en rapporter à	to refer oneself about it to
@@ -2627,6 +2636,7 @@ sans relâche	relentlessly, tirelessly
 sans rire	no joke; seriously
 sans réserve	wholehearted, unreserved, total; ready to fight
 sans souci	carefree; without worry
+sans sourciller	without flinching
 sans suite	disjointed, incoherent; with no further action taken
 sans tambour ni trompette	without fanfare, without fuss, unheralded
 sans vergogne	shameless, unblushing, ruthless; shamelessly, unblushingly, ruthlessly
@@ -2695,7 +2705,7 @@ se mettre en frais	to spare no expense, to go to great expense; to spare no effo
 se mettre en route	to set off, to set out
 se mettre en train	to get started
 se mettre en tête	to get something into one's head
-se mettre à	to start; to start (to do something); to take up
+se mettre à	to start (doing); to take up a place at (se mettre à la fenêtre)
 se mettre à dos	to antagonise someone, to get on someone's bad side
 se mettre à l'ouvrage	to get down to work, to get to work
 se mettre à l'œuvre	to get down to work, to get to work
@@ -3065,6 +3075,7 @@ tête baissée	headlong (with the head first or down); recklessly, rashly, impet
 têtu comme une mule	stubborn as a mule
 tôt ou tard	sooner or later
 un autre	another, a different; another one, a different one
+un bout de causette	a little chat
 un coup	^ used to soften an order; once, one time
 un jour	one day, someday (at unspecified time in the past or future)
 un jour ou l'autre	one day, one of these days
