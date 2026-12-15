@@ -1,0 +1,112 @@
+/* === A row's mark: one rounded shape for every row of a list or grouped card (Ane, 15 Dec) ===
+   Whatever marks a row (the pointer over it, the place you are, the entry looked at, the word open beside the list)
+   is one rounded shape set in from the row's edges by the same margin on every side, its corners following the
+   card's (the card's 12 px less the margin), as a chosen cell sits in its track (style guide, the joined row). A
+   square fill ran into the card's edge on one side and stopped at a × on the other, and read as unfinished.
+
+   A row of a list is any of ROWS below. It shows its mark through --row-mark-fill (a soft fill) and
+   --row-mark-edge (the chosen outline, as a box-shadow), set by its state:
+   - hovered, with a mouse: the soft ink wash (hover.css' look), fading in;
+   - where you are (Contents' "You are here"): the soft fill;
+   - chosen (the entry looked at after a jump, the saved phrase pointed at, the word open beside the list): the chosen
+     outline, --chosen-cell-shadow, over the chosen tint where it had one;
+   - the word you came back from (Vocabulary): the chosen tint.
+   A new kind of row joins by being added to ROWS; a new state by setting the two properties and .row-mark-lit's
+   rules. The mark is the row's ::after; a row's ::before stays free for the hairline between rows. */
+
+:root {
+  --row-mark-inset: 4px;
+  --row-mark-radius: calc(var(--radius-lg) - var(--row-mark-inset));
+}
+
+/* ROWS. */
+:is(.card-section-card, .start-group-card) > *,
+.start-another-row,
+.toc-list .toc-entry > .toc-row,
+.vocab-panel .vb-list > .vb-row {
+  --row-mark-fill: var(--surface-hover-strong);
+  --row-mark-edge: none;
+}
+:is(.card-section-card, .start-group-card) > *::after,
+.start-another-row::after,
+.toc-list .toc-entry > .toc-row::after,
+.vocab-panel .vb-list > .vb-row::after {
+  content: '';
+  position: absolute;
+  inset: var(--row-mark-inset);
+  z-index: -1;
+  border-radius: var(--row-mark-radius);
+  background-color: var(--row-mark-fill);
+  box-shadow: var(--row-mark-edge);
+  opacity: 0;
+  transition: opacity var(--dur-hover, var(--dur-fast)) ease-out;
+  pointer-events: none;
+}
+
+/* The states that mark a row whatever the pointer does. */
+.toc-list .toc-entry.here > .toc-row {
+  --row-mark-fill: var(--fill);
+}
+.toc-list .toc-entry.now > .toc-row {
+  --row-mark-fill: transparent;
+  --row-mark-edge: var(--chosen-cell-shadow);
+}
+.vocab-panel .vb-list > .vb-row:is(.open, .shown) {
+  --row-mark-fill: var(--selected);
+  --row-mark-edge: var(--chosen-cell-shadow);
+}
+.vocab-panel .vb-list > .vb-row.came-back {
+  --row-mark-fill: var(--selected);
+}
+:is(.toc-list .toc-entry:is(.here, .now) > .toc-row, .vocab-panel .vb-list > .vb-row:is(.open, .shown, .came-back)) {
+  isolation: isolate;
+}
+:is(.toc-list .toc-entry:is(.here, .now) > .toc-row, .vocab-panel .vb-list > .vb-row:is(.open, .shown, .came-back))::after {
+  opacity: 1;
+  transition: none;
+}
+/* The square fills and ink edges these states had, which the shape replaces. */
+.toc-list .toc-entry:is(.here, .now) > .toc-row,
+.vocab-panel .vb-list > .vb-row:is(.open, .shown),
+.vocab-panel .vb-list > .vb-row.came-back > .vb-row-btn {
+  background: none;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  /* Hovered: the row is lit when it is the control, or when its first button is (a book's row is the book and its ×;
+     a Contents row is its link). A × or other small button at a row's end keeps its own hover. Vocabulary's rows
+     keep the hover of their own (the definition's side lights, vocab-panel.css). The row takes its own layer only
+     while lit, so that nothing in it (a level's name bubble, a menu) is held under the rows after it otherwise. */
+  :is(.card-section-card, .start-group-card) > :is(button, label:has(> input)):not(:disabled, [aria-pressed='true']):hover,
+  :is(.card-section-card, .start-group-card) > :has(> :is(button, a[href]):first-child:not(:disabled):hover),
+  .start-another-row:hover,
+  .toc-list .toc-entry > .toc-row:has(> .toc-link:enabled:hover) {
+    isolation: isolate;
+  }
+  :is(.card-section-card, .start-group-card) > :is(button, label:has(> input)):not(:disabled, [aria-pressed='true']):hover::after,
+  :is(.card-section-card, .start-group-card) > :has(> :is(button, a[href]):first-child:not(:disabled):hover)::after,
+  .start-another-row:hover::after,
+  .toc-list .toc-entry > .toc-row:has(> .toc-link:enabled:hover)::after {
+    opacity: 1;
+  }
+  /* A marked row keeps its mark under the pointer, with the wash in it. */
+  .toc-list .toc-entry.here > .toc-row:has(> .toc-link:enabled:hover) {
+    --row-mark-fill: var(--fill-strong);
+  }
+  .toc-list .toc-entry.now > .toc-row:has(> .toc-link:enabled:hover) {
+    --row-mark-fill: var(--surface-hover-strong);
+  }
+  /* The square wash of hover.css, which the shape replaces. */
+  :is(.card-section-card, .start-group-card) > :is(button, label):hover,
+  :is(.card-section-card, .start-group-card) > * > :is(button, a[href]):first-child:hover,
+  .start-another-row:hover,
+  .toc-list .toc-entry > .toc-row > .toc-link:hover {
+    background-image: none;
+  }
+}
+
+/* The keyboard's ring on a Contents row follows the mark's rounded corners. */
+.toc-list .toc-entry > .toc-row > .toc-link:focus-visible {
+  border-radius: var(--row-mark-radius);
+}

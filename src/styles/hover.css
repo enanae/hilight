@@ -54,41 +54,7 @@
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 
-  /* A row of a grouped card (Settings, Help, the start page, and the free book's Start row): the wash is a rounded
-     shape inset 4 px from the row's edges on every side, its corners following the card's (12 px less the 4), so that it reads as drawn on purpose,
-     not as a box cut off by the card (Ane, 15 Dec). It belongs to the row, not to the button under the pointer: a
-     book's row is two buttons, the book and its ×, and the wash on the first alone ran into the card's edge on one
-     side and stopped at the × on the other. The row is lit when it is the control, or when its first button is (the
-     book); a × or other small button at its end keeps its own hover. */
-  /* Its own layer while lit, so that the shape sits under the row's words; only then, so that nothing in a row
-     (a level's name bubble, a menu) is held under the rows after it the rest of the time. */
-  :is(.card-section-card, .start-group-card) > :hover,
-  .start-another-row:hover {
-    isolation: isolate;
-  }
-  :is(.card-section-card, .start-group-card) > *::after,
-  .start-another-row::after {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    z-index: -1;
-    border-radius: 8px;
-    background-color: var(--surface-hover-strong);
-    opacity: 0;
-    transition: opacity var(--dur-hover) ease-out;
-    pointer-events: none;
-  }
-  :is(.card-section-card, .start-group-card) > :is(button, label:has(> input)):not(:disabled, [aria-pressed='true']):hover::after,
-  :is(.card-section-card, .start-group-card) > :has(> button:first-child:not(:disabled):hover)::after,
-  .start-another-row:hover::after {
-    opacity: 1;
-  }
-  /* The square wash of the rule above, which the shape replaces. */
-  :is(.card-section-card, .start-group-card) > :is(button, label):hover,
-  :is(.card-section-card, .start-group-card) > * > button:first-child:hover,
-  .start-another-row:hover {
-    background-image: none;
-  }
+  /* A row of a list or grouped card takes the rounded mark of row-mark.css instead of this wash. */
 
   /* A word in the book. The level's own mark is drawn as background images, which sit above this colour. */
   #hilight-book .hl-word:hover {
