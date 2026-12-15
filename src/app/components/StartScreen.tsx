@@ -272,7 +272,7 @@ function LanguageQuestion() {
         />
       </p>
       {/* Must 4.9: a language whose definitions fall short of the measured rule says so, in one line. */}
-      {isBeta(language.value) && <p class="start-language-beta">{languageName(language.value)} is in beta: some definitions will be wrong.</p>}
+      {isBeta(language.value) && <p class="start-language-beta">Still in beta, so some definitions may be wrong.</p>}
     </div>
   );
 }

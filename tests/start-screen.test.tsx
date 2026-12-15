@@ -78,7 +78,7 @@ describe('a new reader', () => {
   it('sees which languages are in beta in the menu, and one line under the question when such a language is chosen (Must 4.9)', () => {
     language.value = 'tr';
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByText('Turkish is in beta: some definitions will be wrong.')).toBeTruthy();
+    expect(screen.getByText('Still in beta, so some definitions may be wrong.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Language you are learning: / }));
     const options = screen.getAllByRole('menuitemradio').map((option) => option.textContent);
     expect(options).toContain('Turkish Beta');

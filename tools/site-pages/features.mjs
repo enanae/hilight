@@ -37,12 +37,12 @@ export function featuresPage({ icon, feature, contactFoot }, languages) {
     { ic: 'reference', title: 'Parallel text on a laptop', line: 'Open a translation (EPUB or PDF) next to your book.', vis: '<span style="display:flex;gap:6px"><span class="mini book" style="font-size:13px">El perro…</span><span class="mini book" style="font-size:13px">The dog…</span></span>' },
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
-    { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested; ${beta.length} are in beta, where more definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
+    { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested. ${beta.length} are in beta, so more of their definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
     { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
 
   const roadmap = [
-    { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is measured again on new text, and leaves beta once its definitions are good enough.', state: 'planned' },
+    { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once its definitions are good enough.', state: 'planned' },
     { ic: 'copies', title: 'Sync across devices', line: 'Keep your words in step between your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },
