@@ -125,11 +125,13 @@ export async function scrollBy(page, at, distance) {
       left -= step;
     }
   } else {
-    // The wheel in steps, as a mouse's wheel or a trackpad sends it.
-    const step = Math.sign(distance) * 120;
-    for (let moved = 0; Math.abs(moved) < Math.abs(distance); moved += step) {
+    // The wheel in steps, as a mouse's wheel or a trackpad sends it; the last step only what is left, so the page moves
+    // by `distance` and not by the next multiple of a step (up to 119 px more, which took a choice under the header).
+    for (let left = distance; Math.abs(left) > 0; ) {
+      const step = Math.sign(left) * Math.min(120, Math.abs(left));
       await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: step });
       await sleep(16);
+      left -= step;
     }
   }
   await page.scrollSettled().catch(() => {});

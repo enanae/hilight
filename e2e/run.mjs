@@ -429,6 +429,14 @@ function linkTree(from, to, ownCopy) {
 }
 
 /**
+ * Whether a test file asks to run alone (`export const runsAlone = true`): its tests time the app at a slowed
+ * processor against fixed budgets, and beside other runs, which share the machine's processors, their times swung
+ * past those budgets with no change to the app (full runs of 15 Dec 2026: the speed budget, Vocabulary's opening,
+ * reopening a long book). Such files run one after another once the side-by-side runs are done.
+ */
+const runsAlone = (file) => /^export const runsAlone = true;/m.test(readFileSync(join(E2E, file), 'utf8'));
+
+/**
  * Deal the test files out to JOBS runs of this script, longest first (by line count, a stand-in for time), and
  * run them at once. Each run gets its own Chrome, server and port, and its own copy of the build: a test may
  * change a file in the build (storage.e2e.mjs rewrites sw.js) or stop the server (offline), which would reach
@@ -438,7 +446,9 @@ async function runSideBySide(tests, runStarted) {
   if (flags.has('--dist')) throw new Error('--jobs works on the e2e build; leave out --dist');
   if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
   writeFormTables(join(BUILD, 'e2e-forms'));
-  const files = [...new Set(tests.map((t) => t.file))];
+  const all = [...new Set(tests.map((t) => t.file))];
+  const alone = all.filter(runsAlone);
+  const files = all.filter((file) => !alone.includes(file));
   const weight = (file) => readFileSync(join(E2E, file), 'utf8').split('\n').length;
   const shares = Array.from({ length: Math.min(JOBS, files.length) }, () => ({ files: [], weight: 0 }));
   for (const file of files.sort((a, b) => weight(b) - weight(a))) {
@@ -446,9 +456,10 @@ async function runSideBySide(tests, runStarted) {
     lightest.files.push(file);
     lightest.weight += weight(file);
   }
-  console.log(`${tests.length} tests in ${files.length} files, in ${shares.length} runs side by side.\n`);
+  const afterwards = alone.length === 0 ? '' : `, then ${alone.length === 1 ? '1 timing file' : `${alone.length} timing files`} alone`;
+  console.log(`${tests.length} tests in ${all.length} files, in ${shares.length} runs side by side${afterwards}.\n`);
 
-  const children = shares.map((share, i) => {
+  const startRun = (share, i) => {
     const dir = join(ARTIFACTS, `build-${i + 1}`);
     rmSync(dir, { recursive: true, force: true });
     // Files a test or the run writes (sw.js, e2e-forms/) get copies of their own, so a write does not reach the other copies.
@@ -476,8 +487,9 @@ async function runSideBySide(tests, runStarted) {
     child.stdout.on('data', onData);
     child.stderr.on('data', onData);
     return new Promise((done) => child.on('exit', (code) => done({ code, summary })));
-  });
-  const runs = await Promise.all(children);
+  };
+  const runs = await Promise.all(shares.map(startRun));
+  if (alone.length > 0) runs.push(await startRun({ files: alone }, shares.length));
   const sum = (key) => runs.reduce((n, r) => n + r.summary[key], 0);
   console.log(
     `\n${sum('passed')} passed, ${sum('failed')} failed, ${sum('known')} failing on a known app defect, ` +

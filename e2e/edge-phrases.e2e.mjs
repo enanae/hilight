@@ -218,9 +218,11 @@ export async function phraseSheetThenEscapeThenTab(ctx) {
   await define(page, 'casa', 1);
   await page.key('ArrowRight', { shift: true });
   await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'phrase' });
-  for (const key of ['t', 'v', 'k', 'f']) await page.key(key);
+  // The page's letters (K Contents, S Sort, R a second book, H Home) do nothing while a phrase is open. T, V and F are the panel's own
+  // keys since PR 989 (they press its Translate, Open in Vocabulary and Fix buttons), so they are not among them.
+  for (const key of ['k', 's', 'r', 'h']) await page.key(key);
   const s = await snap(page);
-  assert.ok(s.popup && !s.toc && !s.vocab && !s.focusMode, `letters do nothing with a phrase open: ${JSON.stringify(s)}`);
+  assert.ok(s.popup && !s.toc && !s.vocab && !s.focusMode && !s.dialog, `letters do nothing with a phrase open: ${JSON.stringify(s)}`);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'the outline is gone');

@@ -100,9 +100,10 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   assert.match(row, /Learning/, `${learning} wears the level chosen on its card`);
   assert.match(end, /Ignored/);
 
-  // Undo this sort asks once more, then puts every word back and returns to the start.
-  await page.clickButton('Undo this round');
-  await page.clickButton('Press again to undo these 5');
+  // Undo this sort asks once more, then puts every word back and returns to the start. It is the end page's last
+  // button: since the phone's full pages (PR 1000) it opens under the Close bar, and a reader scrolls it up first.
+  await page.clickButton('Undo this round', { reveal: true });
+  await page.clickButton('Press again to undo these 5', { reveal: true });
   await onScreen(page, ['Which words'], 'the start screen after undoing the sort');
   await page.close();
 }
