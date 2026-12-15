@@ -285,12 +285,17 @@ for (const expression of contentWords) found.delete(expression);
 for (const [expression, definition] of examples) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of moreExpressions()) if (!found.has(expression) && !plain.has(expression)) found.set(expression, definition);
 for (const [expression, definition] of Object.entries(OUR_OWN[language] ?? {})) found.set(expression, definition);
-/** A language's own file of expressions written for HiLight (tools/expressions-own-<lang>.txt), where it has one. */
-const ownFile = `tools/expressions-own-${language}.txt`;
-if (existsSync(ownFile)) {
-  for (const line of readFileSync(ownFile, 'utf8').split('\n')) {
+/**
+ * A language's own file of expressions written for HiLight (tools/expressions-own-<lang>.txt), where it has one. And
+ * the verbs with the preposition they take and reflexive verbs from Wiktionary's senses
+ * (tools/wiktionary-verb-pairs.mjs), where an expression of their words is not listed already.
+ */
+for (const file of [`tools/expressions-own-${language}.txt`, `tools/verb-pairs-${language}.txt`].filter(existsSync)) {
+  const pairs = file.includes('verb-pairs');
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
     const [expression, definition] = line.split('\t');
-    if (expression && definition && !expression.startsWith('#')) found.set(expression.trim(), definition.trim());
+    if (!expression || !definition || expression.startsWith('#') || (pairs && found.has(expression.trim()))) continue;
+    found.set(expression.trim(), definition.trim());
   }
 }
 /**
