@@ -238,6 +238,10 @@ export async function noteOnASavedPhrase(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-open'), { message: 'Open in Vocabulary' });
   await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-open').click());
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: "the phrase's page" });
+  // The page's head settles first: its definition line arrives a moment after the page and moved "Add a note" under
+  // the pointer, so the press could land on "Get definition" instead (1 run in 8, and in the full run of 15 Dec).
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase .phrase-definition-line'), { message: "the phrase's definition line" });
+  await page.settled({ atLeast: 300 });
   await page.clickButton('Add a note', { within: '#vocab-panel .vt-sheet-phrase' });
   await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   const text = 'where she lived 2';

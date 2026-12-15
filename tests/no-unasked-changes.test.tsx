@@ -122,12 +122,15 @@ describe('A-002: a definition picked for a word says it reaches every sentence a
     { text: 'to have lunch', partOfSpeech: 'verb' },
   ];
 
-  it('says nothing before a pick, and where the pick reaches after', () => {
+  it('says nothing before a pick (the line keeps its room, unseen), and where the pick reaches after', () => {
     const view = () => <MeaningsView word="comer" entry={null} result={{ ok: false, reason: 'not-found' }} senses={senses as never} here={0} />;
     const { rerender } = render(view());
-    expect(screen.queryByText(/HiLight shows it for this word everywhere/)).toBeNull();
+    const line = () => screen.getByText('You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.');
+    expect(line().classList.contains('not-yet')).toBe(true);
+    expect(line().getAttribute('aria-hidden')).toBe('true');
     pickSense('es', 'comer', 'to have lunch');
     rerender(view());
-    expect(screen.getByText('You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.')).toBeTruthy();
+    expect(line().classList.contains('not-yet')).toBe(false);
+    expect(line().getAttribute('aria-hidden')).toBeNull();
   });
 });

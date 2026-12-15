@@ -59,6 +59,10 @@
   -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
+/* Focus the app moved after a tap wears no ring (input-modality.ts, style.css). */
+[data-focus-quiet] {
+  outline-color: transparent !important;
+}
 /* Ragged on phones, justified from 600 px with hyphenation limited to long
    words; Chinese and Japanese justified at every size. */
 @media (min-width: 600.02px) {

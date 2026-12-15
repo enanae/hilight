@@ -11,8 +11,10 @@
  * did not press: pressing it (Enter or Space) opens something, and when that
  * closes and focus returns, Tab means the page again.
  *
- * The same input is written on <html> as data-input ("keyboard" or "pointer"), so that the focus ring shows only
- * after a key press (round B, S3: a ring on Close after a tap read as "this is the main one"). See style.css.
+ * The same input is written on <html> as data-input ("keyboard" or "pointer"). The focus ring shows only after a key
+ * press (round B, S3: a ring on Close after a tap read as "this is the main one"): while a pointer was last, the focused
+ * element (inside the book's shadow root too) carries data-focus-quiet, which clears its outline (style.css). Only that
+ * element is marked, and only its outline changes: a style changed on <html> restyled every word of the book.
  */
 let last: 'keyboard' | 'pointer' = 'pointer';
 /** The element that last took focus while the keyboard was in use; null after a pointer focused something. */
@@ -26,8 +28,32 @@ export function lastInput(): 'keyboard' | 'pointer' {
   return last;
 }
 
+/** Fields a reader types into keep their ring after a tap, to show where the letters go. */
+const TYPED_INTO = "textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'])";
+/** The element that carries data-focus-quiet now, if any. */
+let quiet: HTMLElement | null = null;
+
+/** The focused element, looking inside shadow roots. */
+function deepFocused(): Element | null {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  return at;
+}
+
+/** Mark `target`, the element that has focus, as wearing no ring while a pointer was used last; unmark the one before. */
+function quietRing(target: EventTarget | null): void {
+  if (quiet) delete quiet.dataset.focusQuiet;
+  quiet = null;
+  if (last !== 'pointer' || !(target instanceof HTMLElement) || target.matches(TYPED_INTO)) return;
+  target.dataset.focusQuiet = '';
+  quiet = target;
+}
+
 function use(input: 'keyboard' | 'pointer'): void {
-  last = input;
+  if (last !== input) {
+    last = input;
+    quietRing(deepFocused());
+  }
   if (document.documentElement.dataset.input !== input) document.documentElement.dataset.input = input;
 }
 use(last);
@@ -61,6 +87,7 @@ window.addEventListener(
 window.addEventListener(
   'focusin',
   (event) => {
+    quietRing(event.composedPath()[0] ?? event.target);
     if (last === 'keyboard' && tabbed) tabTarget = event.target;
     keyboardFocused = last === 'keyboard' && event.target === tabTarget ? event.target : null;
   },

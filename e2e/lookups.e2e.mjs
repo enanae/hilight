@@ -7,6 +7,7 @@
  * every other word is answered "not found".
  */
 import assert from 'node:assert/strict';
+import { BUDGETS } from './speed-budget.e2e.mjs';
 
 export const knownDefects = {};
 
@@ -109,7 +110,9 @@ export async function fetchAheadFillsTheCache(ctx) {
   assert.equal(await page.evaluate(() => window.__dict.count), 0, 'nothing before the page has been still for 1.5 s');
   await page.waitFor(() => window.__dict.count > 0, { timeout: 5000, message: 'fetch-ahead starts' });
   await page.settled({ atLeast: 6000 });
-  const stats = await page.evaluate(() => ({ count: window.__dict.count, words: window.__dict.words.size, peak: window.__dict.peak }));
+  // A word is counted once however it was spelled: a name at a sentence's start ("Marta") with no entry of its own
+  // is asked for again in small letters ("marta"), one word and two requests.
+  const stats = await page.evaluate(() => ({ count: window.__dict.count, words: new Set([...window.__dict.words].map((w) => w.toLowerCase())).size, peak: window.__dict.peak }));
   ctx.measure('fetch-ahead | words looked up on the first page (Spanish test book, phone)', stats.words, 'words');
   ctx.measure('fetch-ahead | dictionary requests for them (a word with no entry costs two)', stats.count, 'requests');
   ctx.measure('fetch-ahead | most requests at once', stats.peak, '');
@@ -164,13 +167,21 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
     window.__lifted = null;
     // Timed from the events themselves: the test's own messages to the browser take some milliseconds each, so the
     // finger lifts a little later than the hold it was asked for.
-    window.addEventListener('pointerup', (event) => (window.__lifted = event.timeStamp), { capture: true, once: true });
+    window.addEventListener(
+      'pointerup',
+      (event) => {
+        window.__lifted = event.timeStamp;
+        window.__requestsAtLift = window.__dict.count;
+      },
+      { capture: true, once: true },
+    );
     window.addEventListener(
       'pointerdown',
       (event) => {
         const pressed = event.timeStamp;
         const step = () => {
           const p = window.__e2e.popup();
+          if (p?.querySelector('.hl-popup-loading')) window.__waited = true;
           if (p && !p.querySelector('.hl-popup-loading') && /house/.test(p.textContent)) window.__shown = { fromPress: performance.now() - pressed, fromLift: performance.now() - window.__lifted };
           else requestAnimationFrame(step);
         };
@@ -188,7 +199,16 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
   ctx.measure('fetch-ahead target | long press to definition shown, slowed phone, word on screen 6 s (includes the long-press hold of 1,200 ms)', Math.round(shown.fromPress), 'ms');
   ctx.measure('fetch-ahead target | the same, from the finger lifting', lift, 'ms');
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  assert.ok(lift < 100, `under 100 ms after the finger lifts (was ${lift} ms)`);
+  // What fetch-ahead decides: the definition was already on the device, so the lift asks the dictionary nothing and
+  // the panel never shows its waiting lines.
+  const { requests, waited } = await page.evaluate(() => ({ requests: window.__dict.count - window.__requestsAtLift, waited: window.__waited === true }));
+  assert.equal(requests, 0, 'no dictionary request after the finger lifts');
+  assert.equal(waited, false, 'the panel never waits for the definition');
+  // What is left is drawing the panel, which the speed budget judges for every tap on a word (on its own budget, at
+  // the same 4x slower processor). The old fixed 100 ms here measured that drawing, not fetch-ahead: it held on a
+  // fast Mac and failed on every cloud machine (145-363 ms) with the definition already cached.
+  const budget = BUDGETS['tap a word'].frame;
+  assert.ok(lift < budget, `the definition shows within the speed budget's ${budget} ms for opening a word after the finger lifts (was ${lift} ms)`);
 }
 
 /**

@@ -48,6 +48,11 @@ async function inTheLongSection(ctx) {
   await page.openBook(ctx.books.large);
   await page.goToChapter('La parte larga');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 25_000, { timeout: 60_000, message: 'the long section marked' });
+  // Once marked, the section's far paragraphs are laid out a slice a frame in the background (late-layout.ts
+  // layOutSome; the speed budget judges that work). The presses and the scroll below are timed after it, so that what
+  // is measured is their own work: timed while it ran, the scroll's count swung from 0.3 to 1.7 s with how many
+  // slices fell inside it.
+  await page.waitFor(() => window.__e2e.root().querySelector('.book-content p:not([data-hl-laid])') === null, { timeout: 60_000, message: 'the long section laid out' });
   await sleep(1000);
   return page;
 }

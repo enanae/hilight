@@ -37,13 +37,14 @@ export async function phoneTheFirstPracticeAfterTimeAwayIsFive(ctx) {
   await settle(page);
   const away = await practiceStart(page);
   assert.equal(away.chosen?.replace(/\W/g, ''), '5', `5 is chosen after two months away (${JSON.stringify(away)})`);
-  assert.equal(away.button, 'Start with 5 words');
+  // The well-used reader has saved phrases, which Words due today takes in too (PR 960: the count says so).
+  assert.equal(away.button, 'Start with 5 words and phrases');
   // The reader picks All: theirs from now on, also after the page opens again.
   await page.clickButton('All', { within: 'dialog.modal[open] .practice-size' });
   await settle(page);
   const picked = await practiceStart(page);
-  assert.match(picked.button, /^Start with [\d,]+ words$/);
-  assert.notEqual(picked.button, 'Start with 5 words');
+  assert.match(picked.button, /^Start with [\d,]+ words and phrases$/);
+  assert.notEqual(picked.button, 'Start with 5 words and phrases');
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-practice-size')), 'all');
 }
 

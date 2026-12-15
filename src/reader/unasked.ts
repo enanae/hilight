@@ -14,6 +14,7 @@
  *   while every word on the page wore a mark). The same word met outside the phrase still counts.
  */
 import { capitalsShowNames, startsWithCapital } from '../text/name-guess';
+import { scratchRange } from '../text/scratch-range';
 import { CHUNK_CLASS } from '../phrases/chunks';
 import { isVocabularySpan } from './highlighter';
 
@@ -55,7 +56,7 @@ const BLOCKS = 'p, li, dd, dt, td, th, blockquote, h1, h2, h3, h4, h5, h6, figca
 export function insideSentence(span: HTMLElement): boolean {
   const block = span.closest(BLOCKS) ?? span.parentElement;
   if (!block) return false;
-  const range = span.ownerDocument.createRange();
+  const range = scratchRange(span.ownerDocument);
   range.setStart(block, 0);
   range.setEndBefore(span);
   const before = range.toString().replace(/[\s"'“”‘’«»„‹›¿¡(\[—–-]+$/u, '');

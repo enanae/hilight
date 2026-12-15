@@ -176,7 +176,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   // bajó (Learning) and bajar (Known) had different levels, so they join at once with their own message and Undo
   // (PR 742, 10 Dec); the message about the forms listed under their dictionary forms waits behind it, never dropped.
   const levels = await page.waitFor(() => document.body.innerText.match(/[^\n]*Forms of “bajar” had different levels[^\n]*/)?.[0] ?? null, { message: 'the forms of bajar joined' });
-  assert.match(levels, /the one further along/);
+  assert.match(levels, /They are now all Known, the higher level\./);
   await page.evaluate(() => document.querySelector('.message-line-close')?.click());
   const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under (its|their) dictionary forms?[^\n]*/)?.[0] ?? null, { message: 'the join said' });
   // preguntaba and preguntó under preguntar, bajó under bajar.
