@@ -24,7 +24,7 @@ import { VerticalFoot } from './VerticalFoot';
 export const OPENING_STEPS: Record<OpeningStep, string> = {
   unpack: 'Book opened',
   start: 'Finding where the story starts',
-  mark: 'Marking the words you know',
+  mark: 'Showing your marks',
 };
 /** How far the bar is along at each step. */
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
@@ -60,7 +60,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
   const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
   // In the same frame as the column comes in or goes, so that the page moves together with it (motion.css 1).
-  useLayoutEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, () => reader.holdPlace()) : undefined), [columnOpen]);
+  useLayoutEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, { onScreen: () => reader.placeOnScreen(), hold: (at) => reader.holdPlace(at) }) : undefined), [columnOpen]);
   // A place opened over another (Help over Vocabulary), or closed back to it: the page makes room for the widest again.
   useLayoutEffect(() => {
     if (columnOpen) window.dispatchEvent(new Event(PANEL_RESIZED));

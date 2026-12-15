@@ -87,6 +87,19 @@ async function expectTheReadersData(app: App, version: string): Promise<void> {
   }
   expect(app.state.rememberedPosition('Libro\nAutora')).toMatchObject({ sectionIndex: 2, scrollFraction: 0.5 });
   expect(app.state.theme.value).toBe('sepia');
+  // Kept since 14 Dec: a definition picked by hand and forms left as they are.
+  if (fixture<{ settings: Record<string, unknown> }>(version, 'backup.json').settings.sensePicks) {
+    const { pickedSense } = await import('../src/app/sense-picks');
+    const { formsLeft } = await import('../src/vocab/forms-left');
+    expect(pickedSense('es', 'banco')).toBe('bench');
+    expect([...formsLeft('es')]).toEqual(['casas']);
+  }
+}
+
+/** The words this version kept on the device, as rows of its words store. */
+function storedWords(dump: DeviceDump): unknown[] {
+  const words = dump.databases.find((db) => db.name === 'hilight-vocab')?.stores.find((store) => store.name === 'words');
+  return words?.rows.map((row) => row.value) ?? [];
 }
 
 describe.each(VERSIONS)('data saved by the version of %s', (version) => {
@@ -99,6 +112,16 @@ describe.each(VERSIONS)('data saved by the version of %s', (version) => {
     await expectTheReadersData(app, version);
   });
 
+  it('goes into a backup made by today\'s code with every word, and that backup restores every word', async () => {
+    const dump = fixture<DeviceDump>(version, 'device.json');
+    const app = await freshDevice(dump);
+    const made = JSON.parse(JSON.stringify(await app.backup.makeBackup())) as { words: unknown[] };
+    expect(made.words).toHaveLength(storedWords(dump).length);
+    const again = await freshDevice();
+    await again.backup.restoreBackup(made);
+    await expectTheReadersData(again, version);
+  });
+
   it('restores from its backup file into an empty browser', async () => {
     const app = await freshDevice();
     const file = new File([readFileSync(`${FOLDER}/${version}/backup.json`, 'utf8')], 'backup.json', { type: 'application/json' });
@@ -108,7 +131,8 @@ describe.each(VERSIONS)('data saved by the version of %s', (version) => {
   });
 });
 
-it('has fixtures from the first version and from one with a sealed backup', () => {
+it('has fixtures from the first version, from one with a sealed backup and from 15 Dec', () => {
   expect(VERSIONS[0]).toBe('2026-11-30-1-6b2b060');
+  expect(VERSIONS).toContain('2026-12-15-1-4641556');
   expect(VERSIONS.some((v) => 'check' in fixture<object>(v, 'backup.json'))).toBe(true);
 });

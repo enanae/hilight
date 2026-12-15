@@ -3,13 +3,14 @@ import './delete-everything';
 // The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
+// Its stand-in while it loads, with its line heights, so that nothing moves when it arrives.
+import './styles/literata-fallback.css';
 import './styles/style.css';
 import './styles/panel-tap-hint.css';
 import './styles/known-share.css';
 import './styles/reading-screen.css';
 import './styles/start-screen.css';
 import './styles/pinned-band.css';
-import './styles/edge-fade.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sort.css';
@@ -82,6 +83,8 @@ async function start(): Promise<void> {
   const returning = expectLastBook();
   const reading = returning ? loadReadingPart() : null;
   render(<App />, root);
+  // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
+  window.__hilightStarted?.();
   refreshShelf();
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;

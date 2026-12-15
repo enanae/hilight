@@ -36,7 +36,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
   assert.deepEqual(finding, {
     title: 'Ratón Pérez: cuento infantil',
     from: 'from Files · 477 KB',
-    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Marking the words you know'],
+    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Showing your marks'],
   });
   await page.waitForBook();
 }
@@ -77,8 +77,8 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.openBook(ctx.books.messy);
   // Opened at once, past the title and copyright pages, in the language of its text, with its own title.
   assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the line in the book' }), {
-    message: 'Opened in Spanish at Capítulo I.',
-    detail: 'Skipped 2 pages before it. The book said English.',
+    message: 'Opened the book in Spanish at Capítulo I.',
+    detail: 'Skipped the 2 pages before it. Marked as English in the file, but the text looks like Spanish.',
     change: 'Change',
   });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
@@ -92,7 +92,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
     title: 'El reloj de la montaña',
     language: ['*Spanish', 'English'],
     other: 'Other…',
-    hint: 'The book says English; its text is Spanish.',
+    hint: 'Marked as English in the file, but the text looks like Spanish.',
     start: ['*Capítulo I', 'The first page'],
     choose: 'Choose…',
   });
@@ -374,9 +374,13 @@ export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
         }
       }).observe({ type: 'layout-shift', buffered: true });`,
   });
+  // A phone 4x slower: the book's face (Literata) then arrives after the first frames, as on a busy phone, and its swap
+  // moved the start page's "Hi" up 6 px until its stand-in took its line heights (literata-fallback.css, 15 Dec).
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.reload();
-  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 15_000, message: 'the stored book shown' });
+  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 30_000, message: 'the stored book shown' });
   await page.settled({ atLeast: 1000 });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const shifts = await page.evaluate(() => window.__shifts);
   const jumps = shifts.filter((s) => Math.abs(s.moved) > 2 || Math.abs(s.grew) > 2);
   assert.deepEqual(jumps, [], `nothing moved up or down while the book opened: ${JSON.stringify(shifts)}`);

@@ -18,6 +18,8 @@ export interface PillOption<T extends string> {
   label: string;
   /** Options are split into groups by a band (style guide part 7, Menus): a new group starts where this changes. */
   group?: number;
+  /** A short word after the option's label in the menu, in the muted colour ("Beta"). The pill itself does not show it. */
+  tag?: string;
 }
 
 /** The pill whose menu is open, by its id. */
@@ -121,6 +123,7 @@ export function InkPill<T extends string>(props: {
                 onClick={() => choose(option.value)}
               >
                 <span class="ink-menu-label cell-label">{option.label}</span>
+                {option.tag && <span class="ink-menu-tag"> {option.tag}</span>}
               </button>
             </Fragment>
           ))}

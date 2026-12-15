@@ -25,32 +25,7 @@
   }
 
   /* --- The book: a paper card with four rounded corners --- */
-  /* The running head already rounds the page's top (reading-screen.css). The footline joins the desk, and hangs the
-     page's two bottom corners over the page's last 20 px. */
-  .footline {
-    --foot-tone: var(--desk);
-    background: var(--foot-tone);
-  }
-  :root[data-book-end-in-view] .footline {
-    --foot-tone: var(--desk-deep);
-  }
-  .footline::before,
-  .footline::after {
-    content: '';
-    position: absolute;
-    bottom: 100%;
-    width: var(--layers-radius);
-    height: var(--layers-radius);
-    pointer-events: none;
-  }
-  .footline::before {
-    left: 0;
-    background: radial-gradient(circle at 100% 0, transparent calc(var(--layers-radius) - 0.5px), var(--foot-tone) var(--layers-radius));
-  }
-  .footline::after {
-    right: 0;
-    background: radial-gradient(circle at 0 0, transparent calc(var(--layers-radius) - 0.5px), var(--foot-tone) var(--layers-radius));
-  }
+  /* The running head rounds the page's top; the footline lies over its foot as a darker card (reading-screen.css). */
 
   /* --- A place: a card laid over the book's card, like the next card of a deck (Ane, 8 Dec: overlapping, not side by
      side). It sits 12 px in from the screen's right edge and from the book's top and foot, rounded at all four corners,

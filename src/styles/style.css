@@ -292,14 +292,15 @@ input[type='range'] {
 
 /* === Upload Area === */
 /* The start screen: one left-aligned column about as wide as a book's, the whole area takes a dropped file. */
-/* The column starts near the top rather than in the middle; on a phone right under the header. */
+/* The column starts right under the header on every screen, with only the column's own padding above it: a gap kept
+   above it on a laptop (10% of the screen's height) left a band of empty desk and pushed the cards under the pinned
+   Continue reading button (Ane, 15 Dec). */
 .upload-area {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   box-sizing: border-box;
   height: 100%;
-  padding-top: clamp(1.5rem, 10vh, 6rem);
   overflow-y: auto;
 }
 
@@ -1647,6 +1648,11 @@ kbd,
 .help-buttons .btn {
   text-decoration: none;
 }
+.help-buttons .help-card-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
 
 .help-content h3:not(.card-section-title) {
   margin: 0 0 var(--space-5);
@@ -1812,6 +1818,16 @@ kbd,
 @media (max-width: 600px) {
   .boot-toolbar .boot-title {
     display: none;
+  }
+}
+
+/* The book's progress strip under its name makes the reading screen's head taller by --hl-strip-room (reading-screen.css). */
+[data-boot-strip] .boot-toolbar {
+  height: calc(3.0625rem + var(--hl-strip-room));
+}
+@media (pointer: coarse), (max-width: 600px) {
+  [data-boot-strip] .boot-toolbar {
+    height: calc(3.3125rem + var(--hl-strip-room));
   }
 }
 
@@ -2101,11 +2117,8 @@ kbd,
 .hl-popup-controls {
   flex: none;
 }
-/* More of the scrolling part below its lower edge: its last lines fade out, and a hairline separates it from the controls. */
-.hl-popup-body.hl-popup-body-more {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
-}
+/* More of the scrolling part below its lower edge: a hairline separates it from the controls, and its lines are cut
+   there cleanly, with no fade (Ane, 15 Dec). */
 .hl-popup-body-more + .hl-popup-controls {
   box-shadow: 0 -1px 0 var(--border);
 }
@@ -2371,10 +2384,6 @@ kbd,
 
   .toc-panel {
     width: 100%;
-  }
-
-  .upload-area {
-    padding-top: 0;
   }
 
   .upload-content {
@@ -3015,8 +3024,8 @@ kbd,
 
 /* Why a greyed-out main button waits (round B, S4; ReasonLine.tsx): one short line just above it, the same in every
    place. The line keeps its room when there is nothing to say, so the button never moves. */
-/* Drawn over the fade at the top of a pinned band (pinned-band.css), which it sits in: the hint belongs to the band's
-   buttons, and the fade is only for the page scrolling under it (Ane, 10 Dec: "Choose a word first" was dimmed by it). */
+/* Drawn above the page that scrolls under a pinned band (pinned-band.css), which it sits in: the hint belongs to the
+   band's buttons (Ane, 10 Dec: "Choose a word first" was dimmed by the band's old fade). */
 .reason-line {
   position: relative;
   z-index: 2;

@@ -227,6 +227,9 @@ async function wordPageScrolls(ctx, size) {
   await page.clickButton('Most frequent', { within: '#vocab-panel' });
   await settle(page, 600);
   await openFirstWordPage(page);
+  // A word's page opens on Define (PR 722, 10 Dec); its long part, the sentences in every chapter, is on Context.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
+  await settle(page, 600);
   // The word's page: beside the list on a laptop, in its place on a phone. Its part of the panel is marked to be found.
   await page.evaluate(() => {
     let pane = document.querySelector('#vocab-panel .vt-word-head');

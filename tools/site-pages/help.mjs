@@ -1,9 +1,11 @@
 // The Help page: how to open a book, what the highlights mean, how to look up and mark words, flashcards, keyboard
 // shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
-export function helpPage({ icon, section, contactFoot }, shortcuts) {
+/** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
+export function helpPage({ icon, section, contactFoot }, shortcuts, languages) {
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
+    { id: 'languages', ic: 'language', title: 'Which languages work best', body: whichLanguages(languages) },
     { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
     { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp() },
     { id: 'flashcards', ic: 'practice', title: 'Flashcards and spaced repetition', body: flashcards() },
@@ -31,6 +33,29 @@ function importBook() {
   <li>HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) that are not locked, plain text files (.txt) and subtitles (.srt, .vtt). A PDF needs real text: scanned pages are only pictures of text.</li>
   <li>Your books are stored on your device. HiLight remembers where you stopped in each book.</li>
 </ol>`;
+}
+
+const ENGLISH_NAMES = {
+  es: 'Spanish', pt: 'Portuguese', da: 'Danish', zh: 'Chinese', it: 'Italian', fr: 'French', ru: 'Russian', sv: 'Swedish', nb: 'Norwegian',
+  vi: 'Vietnamese', de: 'German', ko: 'Korean', fi: 'Finnish', ja: 'Japanese', hi: 'Hindi', pl: 'Polish', nl: 'Dutch', th: 'Thai',
+  ar: 'Arabic', en: 'English', tr: 'Turkish',
+};
+
+/** Names in a sentence: "Spanish, Portuguese and Danish". */
+function list(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+function whichLanguages(languages) {
+  const names = (beta) => list(languages.filter((l) => l.beta === beta).map((l) => ENGLISH_NAMES[l.code] ?? l.code));
+  const tested = languages.filter((l) => !l.beta).length;
+  const beta = languages.length - tested;
+  const betaPart = beta
+    ? `<p>The other ${beta} are in beta: ${names(true)}. They work, but more of their definitions are wrong. If one is, choose <b>Fix</b> in the word panel to pick a better one.</p>`
+    : '';
+  return `<p>HiLight reads books in ${languages.length} languages. In ${tested} of them, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
+${betaPart}
+<p>Each language is checked again on new text and taken out of beta once its definitions are good enough.</p>`;
 }
 
 function highlights() {
