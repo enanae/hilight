@@ -496,6 +496,13 @@ describe('wiktionary page parsing', () => {
     expect(entry?.lemma).toBeUndefined();
   });
 
+  it('reads the senses nested under a line of labels only (Polish ziemia: "(Modern Standard Polish)", then "(countable)")', () => {
+    const label = (text: string) => `<span class="usage-label-sense"><span class="ib-brac label-brac">(</span><span class="ib-content label-content">${text}</span><span class="ib-brac label-brac">)</span></span>`;
+    const html = `${heading(2, 'Polish')}${heading(3, 'Noun')}<p><strong class="headword">ziemia</strong></p><ol><li>${label('Modern Standard Polish')}<ol><li>${label('countable')}<ol><li><a href="/wiki/earth">earth</a> (planet)<dl><dd>Synonym: glob</dd></dl></li><li><a href="/wiki/land">land</a>; country</li></ol></li><li>soil, ground</li></ol></li></ol>`;
+    const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'ziemia', undefined, 'pl');
+    expect(entry?.definitions.map((d) => d.text)).toEqual(['earth (planet)', 'land; country', 'soil, ground']);
+  });
+
   it('sets the lemma when the first definition is a form-of reference', () => {
     const html = `${heading(2, 'Spanish')}${heading(4, 'Noun')}<p><strong class="headword">casas</strong></p><ol><li><span class="form-of-definition use-with-mention">plural of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/casa#Spanish">casa</a></i></span></span></li></ol>`;
     const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'casas');

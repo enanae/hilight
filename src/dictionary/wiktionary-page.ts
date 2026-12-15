@@ -128,6 +128,32 @@ function definitionHtml(item: Element): string {
   return copy.innerHTML;
 }
 
+/** The labels a definition line may carry in place of a definition: "(Modern Standard Polish)", "(countable)". */
+const LABEL_ONLY = '.usage-label-sense, .qualifier-content, .label-content, .ib-content, .ib-brac';
+
+/** Whether a definition line holds only labels over the senses nested under it. */
+function isLabelsOver(item: Element): boolean {
+  const own = [...item.children].find((child) => child.tagName === 'OL');
+  if (!own) return false;
+  const copy = item.cloneNode(true) as Element;
+  for (const el of copy.querySelectorAll(`ul, ol, dl, style, script, link, ${LABEL_ONLY}`)) el.remove();
+  return !/\p{L}/u.test(copy.textContent ?? '');
+}
+
+/**
+ * The definition lines of a list. A line that holds only labels stands over the senses nested under it: Polish
+ * entries put every sense of ziemia under "(Modern Standard Polish)", then "(countable)" (sprint 2, 15 Dec 2026:
+ * ziemia, głowa and sprawa showed no definition). Those senses are the definitions.
+ */
+function definitionItems(list: Element): Element[] {
+  return [...list.children]
+    .filter((li) => li.tagName === 'LI')
+    .flatMap((li) => {
+      const nested = [...li.children].find((child) => child.tagName === 'OL');
+      return nested && isLabelsOver(li) ? definitionItems(nested) : [li];
+    });
+}
+
 /** The parsed content of a section answer, or null for an error answer. */
 export function sectionRoot(data: unknown): Element | null {
   if (!isRecord(data) || !isRecord(data.parse) || !isRecord(data.parse.text)) return null;
@@ -193,7 +219,7 @@ export function sectionsFromPageHtml(data: unknown): Section[] {
     } else if (element.matches(MANDARIN_READING)) {
       readings = [...new Set([...readings, ...mandarinReadings(element)])];
     } else if (partOfSpeech && element.tagName === 'OL') {
-      const definitions = [...element.children].filter((li) => li.tagName === 'LI').map(definitionHtml);
+      const definitions = definitionItems(element).map(definitionHtml);
       if (definitions.length > 0) sections.push({ partOfSpeech, definitions, ...(headword && { headword }), ...(readings.length > 0 && { readings }) });
       partOfSpeech = null;
     } else if (partOfSpeech && headword === undefined && element.tagName === 'STRONG') {
