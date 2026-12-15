@@ -1,0 +1,141 @@
+import { translationKeepsName } from '../src/app/sense-fit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { countWord, emptyCapitals, isBookName, namesOfBook, setBookNames } from '../src/text/book-names';
+import { lookupCasing, opensSentence, opensSentenceAt } from '../src/dictionary/casing';
+import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
+import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { useGrammarSenses } from '../src/dictionary/grammar-senses';
+
+vi.mock('../src/vocab/db', () => ({
+  getDefinition: vi.fn(async () => null),
+  putDefinition: vi.fn(async () => {}),
+  deleteDefinitionsFrom: vi.fn(async () => {}),
+}));
+
+/** The book's counts, from its words as [printed, opens a sentence]. */
+function countsOf(language: string, words: ([string, boolean] | [string, boolean, boolean])[]) {
+  const counts = emptyCapitals();
+  for (const [printed, opening, beside] of words) countWord(counts, language, printed, opening, beside);
+  return counts;
+}
+
+const never = () => false;
+
+describe("a book's names", () => {
+  it('is a word printed with a capital inside a sentence, never in lower case, twice or more', () => {
+    const book = countsOf('es', [
+      ['Baba', true],
+      ['Baba', false],
+      ['Thuli', false],
+      ['Thuli', false],
+      ['Hoy', true],
+      ['Hoy', false],
+      ['hoy', false],
+      ['Zama', false],
+      ['CASA', false],
+      ['CASA', false],
+    ]);
+    expect([...namesOfBook([book], never)].sort()).toEqual(['baba', 'thuli']);
+  });
+
+  it('adds up the sections: a lower-case use in another chapter still says it is a word', () => {
+    const one = countsOf('fr', [['Rose', false], ['Rose', false]]);
+    const two = countsOf('fr', [['rose', false]]);
+    expect(namesOfBook([one, two], never).has('rose')).toBe(false);
+  });
+
+  it('leaves out words the language calls ordinary (I, Monsieur)', () => {
+    const book = countsOf('en', [['I', false], ['I', false], ['Monsieur', false], ['Monsieur', true], ['Anna', false], ['Anna', true]]);
+    expect([...namesOfBook([book], (key) => key === 'monsieur')]).toEqual(['anna']);
+  });
+
+  it('leaves out a word seen only inside a name of several words (Российской Федерации)', () => {
+    const book = countsOf('ru', [['Российской', false, true], ['Российской', false, true], ['Анна', false, true], ['Анна', false]]);
+    expect([...namesOfBook([book], never)]).toEqual(['анна']);
+  });
+
+  it('counts nothing in scripts without capitals', () => {
+    const book = countsOf('ko', [['대전', false], ['대전', false]]);
+    expect(namesOfBook([book], never).size).toBe(0);
+  });
+
+  it('reads a word at a sentence start as opensSentence does', () => {
+    const text = 'Er sagte: „Baba kommt. Dann (Thuli) und Zama';
+    for (const word of ['Er', 'Baba', 'Dann', 'Thuli', 'und', 'Zama']) {
+      const at = text.indexOf(word);
+      expect(opensSentenceAt(text, at), word).toBe(opensSentence(text.slice(0, at)));
+    }
+  });
+});
+
+describe('looking up one of the book names', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  const PAGES: Record<string, unknown> = {
+    baba: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'drool' }] }] },
+    Dios: { es: [{ partOfSpeech: 'Proper noun', language: 'Spanish', definitions: [{ definition: 'God' }] }] },
+  };
+  beforeEach(() => {
+    useGrammarSenses('es', '');
+    vi.stubGlobal('fetch', fetchMock);
+    fetchMock.mockReset().mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      const page = decodeURIComponent(url.pathname.split('/definition/')[1] ?? '');
+      if (PAGES[page]) return new Response(JSON.stringify(PAGES[page]));
+      if (url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+      return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+    });
+    forgetMisses();
+    forgetCompounds();
+    forgetRemembered();
+    setBookNames('es', new Set(['baba', 'dios']));
+  });
+  afterEach(() => setBookNames(null, null));
+
+  it('asks for the capitalised page first, also at the start of a sentence', () => {
+    expect(isBookName('es', 'Baba')).toBe(true);
+    expect(isBookName('es', 'baba')).toBe(false);
+    expect(isBookName('fr', 'Baba')).toBe(false);
+    expect(lookupCasing('es', 'baba', 'Baba', true)).toEqual({ casing: 'capital', capital: 'Baba' });
+    expect(lookupCasing('es', 'baba', 'baba', false)).toBeNull();
+  });
+
+  it('falls back to the lower-case word when the name has no page (the panel then reads the translation)', async () => {
+    const result = await lookupWord('es', 'baba', { printed: 'Baba', opening: true });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['drool']);
+  });
+
+  it('shows the name\'s own page when it has one', async () => {
+    const result = await lookupWord('es', 'dios', { printed: 'Dios', opening: true });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['God']);
+  });
+
+  it('leaves the same word in lower case an ordinary word', async () => {
+    const result = await lookupWord('es', 'baba', { printed: 'baba', opening: false });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['drool']);
+  });
+});
+
+describe('a name the sentence translation keeps', () => {
+  const drool = [{ text: 'drool, slobber', partOfSpeech: 'Noun' }];
+  const north = [{ text: 'north', partOfSpeech: 'Noun' }];
+  const read = (whole: string, own: string[] | null = null) => ({ whole, own, to: 'en' });
+
+  it('is a name when the translation keeps it and no sense fits', () => {
+    expect(translationKeepsName('Baba', drool, read('Baba is hungry.'))).toBe(true);
+    expect(translationKeepsName('Baba', drool, read('Baba is hungry.', ['Baba']))).toBe(true);
+  });
+
+  it('keeps the dictionary where a sense fits the translation', () => {
+    expect(translationKeepsName('Nord', north, read('He went to the North.'))).toBe(false);
+    expect(translationKeepsName('Nord', north, read('Nord said north.', ['north']))).toBe(false);
+  });
+
+  it('needs the word as printed, with its capital, in the translation', () => {
+    expect(translationKeepsName('Baba', drool, read('Babar is hungry.'))).toBe(false);
+    expect(translationKeepsName('baba', drool, read('baba is hungry.'))).toBe(false);
+    expect(translationKeepsName('ONU', drool, read('The ONU met.'))).toBe(false);
+    expect(translationKeepsName('Baba', drool, null)).toBe(false);
+    expect(translationKeepsName('Baba', [], read('Baba is hungry.'))).toBe(false);
+  });
+});

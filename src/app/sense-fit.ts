@@ -311,6 +311,25 @@ export function translationFitsNoSense(senses: readonly SenseLine[], translation
 }
 
 /**
+ * Whether the sentence's translation reads the word as a name: it keeps the word as printed, capital and all, and
+ * none of the dictionary's senses fits it there (round 9 of the root-cause check, 14 Dec: Spanish "Baba" in "Baba
+ * tiene hambre" is "Baba is hungry", not "drool"). The word's own words in the translation say it where this device
+ * has them; else the whole translation, where any sense found in it keeps the dictionary's reading ("il Nord": "the
+ * North" fits "north"). Never for a word printed without a capital, or in capitals throughout (an abbreviation).
+ */
+export function translationKeepsName(printed: string, senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
+  if (!translations || translations.emptyMark || senses.length === 0) return false;
+  const first = [...printed][0] ?? '';
+  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
+  const { whole, own, to } = translations;
+  const kept = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u');
+  if (!kept.test(whole)) return false;
+  const meanings = senses.map((sense) => sense.text);
+  if (own && own.length > 0) return own.includes(printed) && senseFittingTranslation(meanings, own.join(' '), to) < 0;
+  return senseFittingTranslation(meanings, whole, to) < 0;
+}
+
+/**
  * A sense that says what a word does rather than what it means: one in a grammar word class, one that gives no
  * English word, only a description in brackets (CC-CEDICT's "(used before a verb to indicate an action in progress)"),
  * or Wiktionary's description in place of a gloss (地: "Particle indicating the preceding word is used as an adverb").

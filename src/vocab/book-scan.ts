@@ -7,6 +7,8 @@ import type { SectionWords } from '../pile/scan';
 import { slicePauses } from '../reader/slices';
 import { stopsAfterWords } from '../text/sentence-stops';
 import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
+import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
+import { opensSentenceAt } from '../dictionary/casing';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
 const MIN_EXAMPLE_WORDS = 2;
@@ -79,6 +81,8 @@ export interface SectionRead extends SectionWords {
   sentences: IndexedSentence[];
   /** Every word of the section in reading order, for finding saved phrases in the whole book (book-phrases.ts). */
   stream: WordStream;
+  /** How the section prints its words with capitals, for finding the book's names (text/book-names.ts). */
+  capitals: CapitalCounts;
 }
 
 /** Read one section's blocks of text. What is not the book's text (another language, initials) is left out by tokenizeBlock. */
@@ -98,7 +102,7 @@ async function readSectionInSlices(blocks: readonly string[], language: string, 
   return read;
 }
 
-const emptyRead = (): SectionRead => ({ keys: [], ends: [], length: 0, counts: new Map(), sentences: [], stream: { words: [], counted: [], stops: [], blocks: [] } });
+const emptyRead = (): SectionRead => ({ keys: [], ends: [], length: 0, counts: new Map(), sentences: [], stream: { words: [], counted: [], stops: [], blocks: [] }, capitals: emptyCapitals() });
 
 function readBlockInto(block: string, language: string, read: SectionRead): void {
   readBlock(block, language, read);
@@ -115,10 +119,15 @@ function readBlock(block: string, language: string, read: SectionRead): void {
   const { stream } = read;
   stream.blocks.push(stream.words.length);
   stream.stops.push(...stopsAfterWords(tokens));
+  const words = tokens.filter((token) => token.isWord);
+  let nth = -1;
   for (const token of tokens) {
     const start = at;
     at += token.text.length;
     if (token.isWord) {
+      nth++;
+      const beside = capitalised(words[nth - 1]?.text ?? '') || capitalised(words[nth + 1]?.text ?? '');
+      countWord(read.capitals, language, token.text, opensSentenceAt(block, start), beside);
       stream.words.push(wordKey(token, language));
       stream.counted.push(isVocabulary(token));
     }
