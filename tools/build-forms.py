@@ -29,6 +29,11 @@ SKIP = {'table-tags', 'inflection-template', 'class', 'romanization', 'obsolete'
         'multiword-construction', 'auxiliary', 'diminutive', 'augmentative', 'alternative'}
 # Letters only: forms with an apostrophe, a hyphen or a space ("dell'", "dar-se", "ha fatto") are not one printed word.
 WORD = re.compile(r'^[^\W\d_]+$')
+# Hindi vowel signs and the nasal marks are combining marks, which [^\W\d_] leaves out: Devanagari letters and signs,
+# without the danda (।) and the digits.
+WORD_OF = {'hi': re.compile('^[\u0900-\u0963\u0971-\u097F]+$')}
+# Hindi books often print the nasal dot (ं) where Wiktionary writes the moon-dot (ँ): पहुंचेंगे is पहुँचना's.
+NASAL_DOT = {'hi': ('\u0901', '\u0902')}
 # Words some exports put in a form's place (a table's label).
 NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund', 'infinitive', 'subjunctive', 'indicative',
                     'conditional', 'present', 'past', 'future', 'imperfect', 'preterite', 'singular', 'plural', 'masculine',
@@ -102,11 +107,14 @@ def main():
 
     def add(form, lemma, tags=()):
         if not seldom(tags): common_reading.add((form, lemma))
-        if form in NOT_FORMS or not WORD.match(form) or not WORD.match(lemma) or lemma in lemmas_of[form]: return
+        word = WORD_OF.get(language, WORD)
+        if form in NOT_FORMS or not word.match(form) or not word.match(lemma) or lemma in lemmas_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
         lemmas_of[form].append(lemma)
         # Russian books mostly print ё as е (еще, режиссера), which dictionaries write ё (ещё, режиссёра).
         if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags)
+        moon, dot = NASAL_DOT.get(language, ('', ''))
+        if moon and moon in form: add(form.replace(moon, dot), lemma, tags)
 
     with open(path, encoding='utf-8') as fh:
         marks = STRESS_MARKS.get(language)
