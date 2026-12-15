@@ -8,6 +8,14 @@
  */
 import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
 import { WIDER_THAN_PHONE } from '../screen-size';
+import type { PlaceOnScreen } from '../reader/reader';
+
+/** The reader's place, taken and held through a rewrap (the reader's placeOnScreen and holdPlace). */
+export interface PlaceKeeper {
+  onScreen(): PlaceOnScreen | null;
+  hold(at?: PlaceOnScreen): void;
+}
+const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {} };
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
 const WIDE = WIDER_THAN_PHONE;
@@ -109,7 +117,7 @@ function blockBox(scroller: HTMLElement): { left: number; right: number } | null
  * window, the column (dragged wider) or the text (a new size) changes. Returns the cleanup, which slides
  * the page back.
  */
-export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, holdPlace: () => void = () => {}): () => void {
+export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, place: PlaceKeeper = NO_PLACE): () => void {
   const doc = host.ownerDocument;
   const win = doc.defaultView!;
   let shift = 0;
@@ -128,10 +136,24 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
     else moved.element.style.setProperty(moved.property, `${shift}px 0`);
   };
   let roomWidth = 0;
+  /**
+   * The place as it was before the first rewrap, kept until the reader moves the page. Each rewrap holds this same
+   * place, not the first word on screen at the time: in the narrower lines another word was first, and holding that one
+   * through the rewrap back left the page half a line off where the reader had it (place-events, tablet, Sort looked
+   * at, 15 Dec).
+   */
+  let before: PlaceOnScreen | null = null;
+  const moves = ['wheel', 'pointerdown', 'touchstart', 'keydown'] as const;
+  const forget = () => {
+    before = null;
+  };
+  for (const kind of moves) scroller.addEventListener(kind, forget, { passive: true });
   /** Rewrap the text to this many pixels (0: its own measure), keeping the reader's place. */
   const rewrap = (width: number) => {
     if (width === roomWidth) return;
-    holdPlace();
+    if (roomWidth === 0) before = place.onScreen();
+    place.hold(before ?? undefined);
+    if (width === 0) before = null;
     roomWidth = width;
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
     else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
@@ -189,6 +211,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
   return () => {
     if (frame) win.cancelAnimationFrame(frame);
     resize.disconnect();
+    for (const kind of moves) scroller.removeEventListener(kind, forget);
     win.removeEventListener('resize', schedule);
     win.removeEventListener(PANEL_RESIZED, schedule);
     apply(0);

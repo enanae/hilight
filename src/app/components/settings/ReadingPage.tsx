@@ -12,6 +12,7 @@ import { canVibrate } from '../../../sound/vibration';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
+import { firstLevelName } from '../../level-order';
 import type { SettingsPage } from '../../settings-book';
 import { fontSize, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
@@ -55,6 +56,8 @@ function TapsRow(): JSX.Element {
   return (
     <ChoiceRow
       label="When you tap a word"
+      // What Set level does, said the same whichever is chosen (promise F-006).
+      hint={`Set level makes a new word ${firstLevelName()} and any other word ${knownName()}.`}
       options={[
         { value: 'definition', label: 'Show definition' },
         { value: 'level', label: 'Set level' },
@@ -70,6 +73,8 @@ function ClicksRow(): JSX.Element {
   return (
     <ChoiceRow
       label="When you click a word"
+      // What Set level does with each click, the same whichever is chosen (promise F-007); a right-click does the other.
+      hint={`Set level moves a word up one level with each click, and ${knownName()} back to Unknown.`}
       options={[
         { value: 'level', label: 'Set level' },
         { value: 'definition', label: 'Show definition' },
@@ -79,6 +84,9 @@ function ClicksRow(): JSX.Element {
     />
   );
 }
+
+/** The last level's name: Known, unless the reader renamed it. */
+const knownName = (): string => levels.value.at(-1)?.name ?? 'Known';
 
 /** Sound's play button: hear the marker on paper a level makes. */
 function PlaySound(): JSX.Element {

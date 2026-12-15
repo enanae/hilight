@@ -77,6 +77,10 @@ export function PracticeStart({ level }: { level: LevelDef }): JSX.Element {
           </button>
         ))}
       </div>
+      {/* Left out reaches further than practice (promise F-036): said under the row, so nothing above it moves. */}
+      {start === LEFT_OUT && (
+        <p class="settings-row-hint level-left-out-hint">{`${level.name} words are also left out of how much of a book you know, and a tap or click that changes a level passes over ${level.name}.`}</p>
+      )}
     </div>
   );
 }

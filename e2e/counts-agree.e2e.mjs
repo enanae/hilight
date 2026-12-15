@@ -173,8 +173,14 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   await page.clickButton('Continue reading');
   await page.waitForBook();
   await tableInUse(page);
+  // bajó (Learning) and bajar (Known) had different levels, so they join at once with their own message and Undo
+  // (PR 742, 10 Dec); the message about the forms listed under their dictionary forms waits behind it, never dropped.
+  const levels = await page.waitFor(() => document.body.innerText.match(/[^\n]*Forms of “bajar” had different levels[^\n]*/)?.[0] ?? null, { message: 'the forms of bajar joined' });
+  assert.match(levels, /the one further along/);
+  await page.evaluate(() => document.querySelector('.message-line-close')?.click());
   const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under (its|their) dictionary forms?[^\n]*/)?.[0] ?? null, { message: 'the join said' });
-  assert.match(notice, /preguntaba under preguntar/);
+  // preguntaba and preguntó under preguntar, bajó under bajar.
+  assert.match(notice, /^3 saved Spanish words are now listed under their dictionary forms, such as (preguntaba under preguntar|preguntó under preguntar|bajó under bajar)\./);
   // It stays through the reader's next steps, until put away, and names no place: its button opens the words (R23 nina-3).
   assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /Backups, under Recent changes/);
   await page.key('ArrowDown');
@@ -183,19 +189,20 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   assert.match(await page.evaluate(() => document.body.innerText), /listed under their dictionary forms/, 'the message stays after a step');
   await page.clickButton('Show the words');
   await page.waitFor(() => document.querySelector('.copies-change [aria-expanded="true"]') || null, { message: 'Backups open at the change, its words shown' });
-  assert.match(await page.evaluate(() => document.querySelector('.copies-change')?.textContent ?? ''), /listed under their dictionary forms|listed under its dictionary form/);
+  assert.match(await page.evaluate(() => document.querySelector('.copies-change:has([aria-expanded="true"])')?.textContent ?? ''), /listed under their dictionary forms|listed under its dictionary form/);
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'the message went with its button');
   await page.escapeOut();
   await toStartPage(page);
 
   const after = await readVocabulary(page);
   agree('after the book', after, await backupCount(page));
-  // preguntar, bajar (bajó kept apart under it, at the level further along), perro, gato, mesa.
+  // preguntar, bajar (bajó joined to it, at the level further along), perro, gato, mesa.
   assert.deepEqual(after.totals, { Learning: 2, Known: 3 });
   assert.ok(after.found.includes('preguntar'), `a search for preguntó finds preguntar (${after.found})`);
   const duesAfter = await practiceDue(page);
-  // 1 due and 1 never practised: the two forms of preguntar are one word now.
-  assert.equal(duesAfter.five, 'Start with 2 words');
+  // 1 due, perro: the two forms of preguntar are one word now, its turn tomorrow (preguntaba's), and bajó, never
+  // practised, joined bajar at Known (PR 742), which is not practised.
+  assert.equal(duesAfter.five, 'Start with 1 word');
   assert.deepEqual(problems, [], 'every screen counts the same words');
   await page.close();
 }

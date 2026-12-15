@@ -6,8 +6,8 @@ export function formatCount(n: number): string {
 }
 
 /** "Start with 4 words", "Start with 1 phrase"; with nothing to practise, the verb alone (story M8). */
-export function startLabel(verb: string, count: number, unit: 'words' | 'phrases'): string {
+export function startLabel(verb: string, count: number, unit: 'words' | 'phrases' | 'words and phrases'): string {
   if (count === 0) return verb;
-  const noun = count === 1 ? unit.slice(0, -1) : unit;
+  const noun = count !== 1 ? unit : unit === 'words and phrases' ? 'word or phrase' : unit.slice(0, -1);
   return `${verb} with ${formatCount(count)} ${noun}`;
 }
