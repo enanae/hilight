@@ -1,0 +1,6 @@
+# Italian: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). Longer expressions that
+# English Wiktionary lacks, whose shorter part was found in their place ("allo stesso modo" read as "lo stesso").
+allo stesso modo	in the same way
+per quanto riguarda	as regards, as for, as far as … is concerned
+tutti e due	both
+tutte e due	both

@@ -61,15 +61,12 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
-import type { LoadedAnalyser } from './index';
-import { download } from './download';
 import { withDrawnDashes } from './japanese-dashes';
 import { keepKanaWords } from './japanese-kana-words';
 import { japaneseWordClass } from './japanese-word-class';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 export type { LinderaPiece, LinderaTokenizer };
-import wasmUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 
 const CONJUNCTIVE = new Set(['て', 'で', 'ば', 'ちゃ', 'じゃ']);
 /** The nominaliser の and the explanatory ん (名詞-非自立); こと, もの, ところ stay vocabulary. */
@@ -452,17 +449,4 @@ export function japaneseAnalyser(tokenizer: LinderaTokenizer): Analyser {
       return japaneseTokens(text, keepKanaWords(mendUnknownKana(tokenize(withDrawnDashes(text)), tokenize), tokenize));
     },
   };
-}
-
-/** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
-export async function loadJapanese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const bytes = await download(wasmUrl, onProgress);
-  const lindera = await import('lindera-wasm-ipadic-web');
-  await lindera.default({ module_or_path: bytes });
-  const builder = new lindera.TokenizerBuilder();
-  builder.setDictionary('embedded://ipadic');
-  builder.setMode('normal');
-  // build() consumes the builder, so only the tokenizer needs freeing.
-  const tokenizer = builder.build();
-  return { analyser: japaneseAnalyser(tokenizer), release: () => tokenizer.free() };
 }

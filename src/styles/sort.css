@@ -29,7 +29,7 @@
   padding: var(--space-4) var(--practice-pad) var(--space-5);
   /* A bar that stays put, on the same paper sheet with no line (layer look A, guidelines GB2); a long check scrolls
      under it and is cut at its hairline (pinned-band.css), and the band stays in the thumb's reach. */
-  --band-bg: var(--paper);
+  --band-bg: var(--desk);
   --band-bottom: calc(-1 * var(--practice-pad));
 }
 .sort-wide {

@@ -192,3 +192,33 @@ export async function topStripGrowsWhenAPhraseIsMarked(ctx) {
   const levels = await page.evaluate(() => window.__e2e.levelsOf('casa'));
   assert.ok(levels.every((level) => level === '0'), `the words keep their own level (${levels})`);
 }
+
+/** On a laptop, a pointer resting on the strip shows it larger with each level's share (Ane, 15 Dec), and the name
+ * over it is centred on the strip, its caret aside (Ane, 15 Dec). */
+export async function topStripShowsEachLevelsShareUnderThePointer(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await scanned(page);
+  for (const word of ['la', 'casa', 'del']) {
+    await page.markWord(word, word === 'casa' ? 'Learning' : 'Known');
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== undefined, { message: `"${word}" marked` }, word);
+  }
+  await page.settled({ atLeast: 500 });
+  const at = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const name = r(document.querySelector('#book-title'));
+    const strip = r(document.querySelector('.book-strip'));
+    return { nameMid: name.left + name.width / 2, stripMid: strip.left + strip.width / 2, x: strip.left + strip.width / 2, y: strip.top + strip.height / 2 };
+  });
+  assert.ok(Math.abs(at.nameMid - at.stripMid) < 1, `the name centred over the strip (${at.nameMid} / ${at.stripMid})`);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.book-strip-detail')).display), 'none', 'no card before the pointer comes');
+  await page.mouse('mouseMoved', at.x, at.y);
+  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).display !== 'none', { message: 'the larger strip under the pointer' });
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.book-strip-key-row')].map((row) => row.textContent));
+  assert.ok(rows.some((row) => /^Unknown\d+%$/.test(row)), `Unknown with its share: ${JSON.stringify(rows)}`);
+  assert.ok(rows.some((row) => /^Known\d+%$/.test(row)) && rows.some((row) => /^Learning\d+%$/.test(row)), `Known and Learning with theirs: ${JSON.stringify(rows)}`);
+  if (process.env.SHOT) await page.screenshot(process.env.SHOT);
+  await page.mouse('mouseMoved', at.x, at.y + 200);
+  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).display === 'none', { message: 'gone when the pointer leaves' });
+}

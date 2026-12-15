@@ -1,5 +1,7 @@
 // The Features page: what HiLight does today, then the roadmap. Every card names something the app has now;
 // check the app's code before adding one.
+import { ENGLISH_NAMES, list } from './language-names.mjs';
+
 const READING_LOG_DAYS = [2, 3, 5, 9, 10, 11, 15, 17, 18];
 /** Each reading language by its own name, in the order the chips show them. */
 const NATIVE_NAMES = {
@@ -8,10 +10,12 @@ const NATIVE_NAMES = {
   ar: 'العربية', en: 'English', tr: 'Türkçe',
 };
 
-/** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
+/** `languages`: every reading language, `{ code, beta, phraseHelp }`, from src/app/language-scores.ts. */
 export function featuresPage({ icon, feature, contactFoot, starFoot }, languages) {
   const tested = languages.filter((l) => !l.beta);
   const beta = languages.filter((l) => l.beta);
+  // Only the languages that pass the rule for expression and grammar help (hasPhraseHelp), by English name.
+  const phraseHelp = languages.filter((l) => l.phraseHelp).map((l) => ENGLISH_NAMES[l.code] ?? l.code);
   const chip = (l) => `<span class="chip book" lang="${l.code}">${NATIVE_NAMES[l.code] ?? l.code}${l.beta ? ' <small>Beta</small>' : ''}</span>`;
   const pill = (text, extra = '') => `<span class="pill"${extra}>${text}</span>`;
   const swatch = (bg, ring = false) =>
@@ -25,11 +29,12 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     { ic: 'text', title: 'Sentence translation', line: 'Translate the whole sentence. When your browser supports it, the translation happens on your device.', vis: '<div class="mini" style="font-size:13px"><span class="book" style="font-size:15px;color:var(--text)">Mi hermana está durmiendo.</span><br/>My sister is sleeping.</div>' },
     { ic: 'play', title: 'Pronunciation', line: 'Hear how a word or phrase is pronounced.', vis: pill(`${icon('play', 16)}<span class="book">perro</span>`, ' style="display:inline-flex;gap:6px;align-items:center"') },
     { ic: 'tab-phrase', title: 'Save words and phrases', line: 'Save single words, or select several words to save a phrase.', vis: '<div class="mini"><b class="book"><span class="l">echar de menos</span></b>to miss</div>' },
+    phraseHelp.length && { ic: 'tab-words', title: 'Expressions and grammar', line: `Common expressions are marked as one, with what they mean together, and grammar such as “tener que” + verb is explained. In ${list(phraseHelp)} now, and in more languages soon.`, vis: '<span class="book" lang="es" style="font-size:19px">Ella <span class="l">tiene que</span> irse.</span>' },
     { ic: 'sort', title: 'Most common words in the book', line: 'Before you start a book, go through its most common words and mark the ones you already know.', vis: '<div class="mini"><b class="book">casa</b></div><span class="pill ink">Know it</span><span class="pill">Not sure</span>' },
     { ic: 'practice', title: 'Flashcards with spaced repetition', line: 'Review your saved words. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days. A word you miss comes back in your next session.', vis: '<div class="dots"><span><i class="dot" style="background:#cfc6b4"></i>Recognise</span><span><i class="dot" style="background:#9d927c"></i>Remember</span><span><i class="dot" style="background:var(--text)"></i>Produce</span></div>' },
     { ic: 'tab-forms', title: 'Verb conjugation tables', line: 'See all forms of a word, with the ones you have seen in your books marked. Available for 17 languages, including Spanish, French, German, Japanese and Korean.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:15px">hablar</b> hablo · hablas · <span class="l book">habla</span></div>' },
     { ic: 'tab-family', title: 'Word families and etymology', line: 'See related words and, for many words, where they come from. Available for 19 languages, including Spanish, German, Japanese, Korean and Norwegian.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:16px">hacer</b> deshacer · rehacer · <span class="l book">satisfacer</span></div>' },
-    { ic: 'vocabulary', title: 'Vocabulary list and known-word count', line: 'See all the words you have saved, from every book, in one list, and how many words you know.', vis: '<div class="levelbar"><i style="flex:46;background:var(--known)"></i><i style="flex:14;background:var(--learning-bg)"></i><i style="flex:40;background:#d9cff5"></i></div><div class="counts"><span><b style="color:var(--known)">1,240</b> known</span><span><b style="color:var(--learning)">380</b> learning</span></div>' },
+    { ic: 'vocabulary', title: 'Vocabulary list', line: 'See all the words you have saved, from every book, in one list, and how many words you know.', vis: '<div class="levelbar"><i style="flex:46;background:var(--known)"></i><i style="flex:14;background:var(--learning-bg)"></i><i style="flex:40;background:#d9cff5"></i></div><div class="counts"><span><b style="color:var(--known)">1,240</b> known</span><span><b style="color:var(--learning)">380</b> learning</span></div>' },
     { ic: 'diary', title: 'Reading log', line: 'See which new words you saw each time you read.', vis: `<div class="cal">${Array.from({ length: 21 }, (_, i) => `<i${READING_LOG_DAYS.includes(i) ? ' class="r"' : ''}></i>`).join('')}</div>` },
     { ic: 'tab-word', title: 'Japanese, Korean and Chinese', line: 'Text is split into words automatically, with readings for Japanese and pinyin for Chinese.', vis: '<div class="mini"><b class="book">食べなかった</b> → 食べる</div>' },
     { ic: 'mark-known', title: 'Custom word levels', line: 'Use up to six levels, and choose their names and colours.', vis: `<span class="book" style="font-size:19px;display:flex;gap:10px"><span class="u">Aa</span>${levelSample('#f8d7c8')}<span class="l">Aa</span>${levelSample('#d4ecd9')}<span>Aa</span></span>` },
@@ -68,7 +73,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 </section>
 
 <div class="grid">
-  ${cards.map(feature).join('\n  ')}
+  ${cards.filter(Boolean).map(feature).join('\n  ')}
 </div>
 
 <h2 id="roadmap">Roadmap</h2>

@@ -155,7 +155,7 @@ export async function helpNamesTheBooksArrows(ctx) {
   const page = await openArabic(ctx);
   await page.key('?');
   await page.waitFor(() => document.querySelector('dialog.modal[open].help-content'), { message: 'help' });
-  await page.clickButton('Keys', { within: 'dialog.modal[open]' });
+  await page.clickButton('Keyboard', { within: 'dialog.modal[open]' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keys'), { message: 'the keys' });
   const keys = await page.evaluate(() => [...document.querySelectorAll('.help-keys dt, .help-keys kbd')].map((k) => k.textContent.trim()));
   // In a right-to-left book ← goes forward: it is named first, and → turns back a page.

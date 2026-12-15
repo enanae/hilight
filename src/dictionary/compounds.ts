@@ -1,6 +1,6 @@
 /**
  * Ways to read a word as two dictionary words, for the languages that write
- * compounds as one word: Norwegian, Danish, Swedish and German. Wiktionary
+ * compounds as one word: Norwegian, Danish, Swedish, German and Dutch. Wiktionary
  * lacks most compounds (krigsakademiet, Modalkategorie) but has their parts.
  */
 import { fallbackForms, longEndings } from './fallback-forms';
@@ -13,6 +13,10 @@ const MIN_PART = 3;
  * the Nordic ones come from its rules (see compoundSplits).
  */
 const GERMAN_ENDINGS = ['e', 'en', 'em', 'er', 'es', 'n', 's', 'ern', 'ens'];
+/** Dutch endings, for the same check: kat|ten is kat + ten, the plural of kat, not kat + ten. */
+const DUTCH_ENDINGS = ['e', 'en', 'er', 'ere', 'st', 'ste', 's'];
+/** The endings that may follow a doubled consonant, for languages whose base forms fallback-forms.ts does not give. */
+const ENDINGS_AFTER_DOUBLE: Record<string, string[]> = { de: GERMAN_ENDINGS, nl: DUTCH_ENDINGS };
 const VOWELS = 'aeiouyåæøäöü';
 /** How many of the word's base forms give a head (see compoundSplits). */
 const MAX_BASES = 2;
@@ -23,6 +27,8 @@ const LINKERS: Record<string, string[]> = {
   da: ['s', 'e'],
   sv: ['s', 'e'],
   de: ['es', 's', 'en', 'n', 'e'],
+  // enkelspel + toernooi, stad-s-park, boek-en-kast, zonn-e-bloem (sprint 2, 15 Dec 2026: Dutch compounds had no definition).
+  nl: ['s', 'en', 'e'],
 };
 
 export interface CompoundSplit {
@@ -75,8 +81,8 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   /** Whether the word is its first `at` letters, one more of the doubled consonant, and an inflectional ending (kat|t|en). */
   const doubledBeforeEnding = (at: number): boolean =>
     insideDouble(at) &&
-    (language === 'de'
-      ? GERMAN_ENDINGS.includes(lower.slice(at + 1))
+    (ENDINGS_AFTER_DOUBLE[language]
+      ? ENDINGS_AFTER_DOUBLE[language].includes(lower.slice(at + 1))
       : allBases.includes(lower.slice(0, at)) || allBases.includes(lower.slice(0, at + 1)));
 
   const linked: { first: string; at: number; linker: string }[] = [];

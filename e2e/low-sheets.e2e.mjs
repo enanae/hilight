@@ -1,9 +1,12 @@
 /**
  * Things opened while reading lie low over the page (guidelines round, GR1 to GR3): Contents and Sort rise only as
- * high as what they hold, with a handle, the page in view above them; pulled up from the handle they take the full
- * height, and a swipe down brings them back to their own height before it closes them.
+ * high as what they hold, with a handle, the page in view above them; pulled up from the handle they become a page
+ * that covers the screen, with no handle, and a swipe down brings them back to their own height before it closes them.
+ * A sheet is never in between (Ane, 15 Dec: "how come it's not either a low card or a full page?"): low, it is at most
+ * three quarters of the screen, also with a long Contents in the Home Screen app.
  */
 import assert from 'node:assert/strict';
+import { openFullReader, openPlace } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 
@@ -50,7 +53,8 @@ export async function contentsIsALowSheetWithNumbersAndPullsUp(ctx) {
   await page.waitFor(() => document.querySelector('#toc-panel.pulled-up'), { message: 'pulled up' });
   await page.settled({ atLeast: 300 });
   const up = await box(page, '#toc-panel');
-  assert.ok(Math.abs(up.top - (await headBottom(page))) <= 2, `pulled up, it starts under the book's name (${Math.round(up.top)} px)`);
+  assert.ok(up.top <= 1, `pulled up, it is a page that covers the screen (top at ${Math.round(up.top)} px)`);
+  assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#toc-panel > .frame-handle')).display === 'none'), 'a page has no handle');
   await drag(page, '#toc-panel > .frame-head', 150);
   await page.waitFor(() => !document.querySelector('#toc-panel.pulled-up'), { message: 'back to its own height' });
   assert.ok(await page.evaluate(() => document.querySelector('#toc-panel.open') !== null), 'the first swipe down does not close it');
@@ -88,6 +92,65 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   await drag(page, 'dialog.practice-content > .frame-head', -120);
   await page.waitFor(() => document.querySelector('dialog.practice-content.pulled-up'), { message: 'pulled up' });
   await page.settled({ atLeast: 300 });
-  assert.ok((await box(page, 'dialog.practice-content')).top < 80, 'pulled up, it takes the full height');
+  assert.ok((await box(page, 'dialog.practice-content')).top <= 1, 'pulled up, it is a page that covers the screen');
+  await page.close();
+}
+
+/** A long Contents in the app opened from the iPhone's Home Screen, where iOS blurs the top 24 px (--top-blur). */
+export async function aLongContentsIsALowSheetOrAPageNeverInBetween(ctx) {
+  const page = await openFullReader(ctx, { width: 393, height: 852 });
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = ':root { --top-blur: 24px !important; }';
+    document.head.append(style);
+  });
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  await page.settled({ atLeast: 600 });
+  const low = await box(page, '#toc-panel');
+  const screen = await page.evaluate(() => innerHeight);
+  assert.ok(low.height <= screen * 0.75 + 1, `low, the sheet is at most three quarters of the screen (${Math.round(low.height)} of ${screen} px)`);
+  assert.ok(low.top - (await headBottom(page)) >= 150, `the page stays clearly in view above it, not a sliver (${Math.round(low.top - (await headBottom(page)))} px)`);
+  // The chapter you are in is in the middle of the list, the chapters read above it, the next ones below.
+  const [list, here] = await page.evaluate(() => ['#toc-panel .toc-list', '#toc-panel .toc-entry.here > .toc-row'].map((s) => window.__e2e.rect(document.querySelector(s))));
+  assert.ok(here.top >= list.top && here.bottom <= list.bottom, 'the chapter you are in is wholly in view');
+  assert.ok(Math.abs(here.y - list.y) < list.height / 4, `in the middle of the list (${Math.round(here.y - list.y)} px off)`);
+
+  await drag(page, '#toc-panel > .frame-head', -120);
+  await page.waitFor(() => document.querySelector('#toc-panel.pulled-up'), { message: 'pulled up' });
+  await page.settled({ atLeast: 300 });
+  const up = await box(page, '#toc-panel');
+  assert.ok(up.top <= 1 && up.bottom >= screen - 1, `pulled up, it covers the screen (${Math.round(up.top)} to ${Math.round(up.bottom)} px)`);
+  await drag(page, '#toc-panel > .frame-head', 150);
+  await page.waitFor(() => !document.querySelector('#toc-panel.pulled-up'), { message: 'a swipe down from the title brings it back to its own height' });
+  await page.close();
+}
+
+/** Chapters read keep their pages beside their tick, and the book says how many of its pages are read (Ane, 15 Dec). */
+export async function contentsCountsThePagesRead(ctx) {
+  const page = await openFullReader(ctx, { width: 393, height: 852 });
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  await page.settled({ atLeast: 600 });
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('#toc-panel .toc-entry')].map((e) => ({
+      read: e.classList.contains('read'),
+      here: e.classList.contains('here'),
+      parent: e.querySelector(':scope > ul') !== null,
+      pages: e.querySelector(':scope > .toc-row .toc-pages')?.textContent.trim() ?? '',
+      note: e.querySelector(':scope > .toc-row .toc-note')?.textContent.trim() ?? '',
+    })),
+  );
+  const count = (text) => Number(text.match(/^([\d,]+) pages?/)?.[1].replace(/,/g, '') ?? NaN);
+  const read = rows.filter((r) => r.read && !r.parent);
+  assert.ok(read.length > 0, 'the reader has chapters read');
+  assert.ok(read.every((r) => count(r.pages) > 0), `every chapter read shows its pages: ${read.map((r) => r.pages).join(', ')}`);
+  const here = rows.find((r) => r.here);
+  const book = rows.find((r) => r.parent);
+  const [, done, all] = book.note.match(/^([\d,]+) of ([\d,]+) pages read$/) ?? [];
+  assert.ok(done, `the book says how many of its pages are read: "${book.note}"`);
+  const sumRead = read.reduce((sum, r) => sum + count(r.pages), 0);
+  const pagesRead = Number(done.replace(/,/g, ''));
+  // The chapters read and the pages before the place in the chapter you are in (whose length the row does not show).
+  assert.ok(pagesRead > sumRead, `the pages read are more than the chapters read alone hold, the place being past the chapter's start (${pagesRead} against ${sumRead})`);
+  assert.ok(Number(all.replace(/,/g, '')) >= pagesRead, 'no more pages read than the book has');
   await page.close();
 }

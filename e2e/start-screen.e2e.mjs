@@ -254,3 +254,28 @@ export async function starterBookReloadedAfterAMarkStaysAtItsFirstPage(ctx) {
   assert.deepEqual(after, { first: 'Me', top: 0 }, 'the book reopens at the top of the page that was read');
   await page.close();
 }
+
+/** One place at a time (Ane, 15 Dec): on a laptop, Practice opened from the start page took Vocabulary's place rather
+ * than lying over it, and Vocabulary takes Practice's. */
+export async function aPlaceOpenedFromTheStartPageTakesTheOpenOnesPlace(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await closeBook(page);
+  const row = (name) =>
+    page.evaluate((name) => [...document.querySelectorAll('.start-row')].find((b) => b.querySelector('.start-row-label')?.textContent.trim() === name)?.click(), name);
+  const open = () =>
+    page.evaluate(() => ({
+      vocabulary: document.querySelector('#vocab-panel')?.classList.contains('open') ?? false,
+      practice: document.querySelector('dialog.practice-content')?.open ?? false,
+    }));
+  await row('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary open' });
+  await row('Practice');
+  await page.waitFor(() => document.querySelector('dialog.practice-content')?.open, { message: 'Practice open' });
+  assert.deepEqual(await open(), { vocabulary: false, practice: true }, 'Practice in Vocabulary’s place');
+  await row('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary open again' });
+  await page.waitFor(() => !document.querySelector('dialog.practice-content')?.open, { message: 'Practice closed' });
+  assert.deepEqual(await open(), { vocabulary: true, practice: false }, 'Vocabulary in Practice’s place');
+}

@@ -887,7 +887,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Help open' });
       let part = await captureScrolled(page, ctx, 'help');
       // Each tab of Help (SP2), then the reading screen one step in, numbered on.
-      for (const tab of ['Your words', 'Keys']) {
+      for (const tab of ['Your words', 'Keyboard']) {
         await page.clickButton(tab, { within: '.help-content' });
         part = await captureScrolled(page, ctx, 'help', part);
       }

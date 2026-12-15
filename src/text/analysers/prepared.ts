@@ -64,6 +64,8 @@ export interface PreparedOptions<Piece> {
    * korean-names.ts): `observe` is given each batch's pieces as the worker answers, `settle` is called once all are
    * in, and returns what it learnt that a text split before may hold, so that those texts are split again.
    */
+  /** Keep each text's pieces as well as its words, so that the words can be made again (PreparedAnalyser.remake). */
+  remakeable?: boolean;
   book?: {
     observe(texts: readonly string[], pieces: readonly (readonly Piece[])[]): void;
     settle(): readonly string[];
@@ -99,6 +101,8 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Where what the worker splits is kept for the book shown. */
   private keptBook: KeptBook<Piece> | null = null;
   private readonly words = new Map<string, Token>();
+  /** Each text's pieces, when the words may be made again (options.remakeable). */
+  private readonly pieces = new Map<string, readonly Piece[]>();
   private readonly waiting = new Set<string>();
   /** What the page was given for each text sent to the worker, until the worker answers. */
   private readonly guessed = new Map<string, Token[]>();
@@ -267,14 +271,29 @@ export class PreparedAnalyser<Piece> implements Analyser {
   private forgetTextsWith(words: readonly string[]): void {
     if (words.length === 0) return;
     const forgotten = [...this.texts.keys()].filter((text) => words.some((word) => text.includes(word)));
-    for (const text of forgotten) this.texts.delete(text);
+    for (const text of forgotten) {
+      this.texts.delete(text);
+      this.pieces.delete(text);
+    }
     for (const [printed, token] of [...this.words]) if (words.some((word) => printed.includes(word) || token.lemma?.includes(word))) this.words.delete(printed);
     if (forgotten.length > 0) this.refined(forgotten);
   }
 
+  /** Make every text's words again from its pieces, as each is next asked for (options.remakeable). */
+  remake(): void {
+    for (const [text, pieces] of this.pieces) if (!this.unread.has(text)) this.unread.set(text, [...pieces]);
+    this.texts.clear();
+    this.words.clear();
+  }
+
   private store(text: string, pieces: readonly Piece[]): void {
     const tokens = this.options.tokens(text, pieces);
-    if (this.texts.size >= MAX_TEXTS) this.texts.delete(this.texts.keys().next().value!);
+    if (this.texts.size >= MAX_TEXTS) {
+      const oldest = this.texts.keys().next().value!;
+      this.texts.delete(oldest);
+      this.pieces.delete(oldest);
+    }
+    if (this.options.remakeable) this.pieces.set(text, pieces);
     this.texts.set(text, tokens);
     for (const token of tokens) if (token.isWord && !this.words.has(token.text)) this.words.set(token.text, token);
   }

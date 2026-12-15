@@ -40,7 +40,7 @@ describe('the start page line (story KW6)', () => {
   it('says when no backup was made, with Back up now beside it (story GS2)', async () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     const card = screen.getByRole('region', { name: 'Backups' });
-    expect(card.textContent).toContain('Your words are only on this computer.');
+    expect(card.textContent).toContain('Your words are only in this browser on this computer.');
     expect(card.textContent).not.toContain('No backup yet');
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await vi.waitFor(() => expect(saveCopy).toHaveBeenCalled());
@@ -51,6 +51,17 @@ describe('the start page line (story KW6)', () => {
     countChanges(46, () => true, () => {});
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Your last backup was 9 days ago. Since then, 46 words have changed.');
+  });
+
+  it('says the risk to words in no backup, and not once every word is in one (Ane, 15 Dec)', () => {
+    backupMade(Date.now() - 9 * 86_400_000);
+    countChanges(46, () => true, () => {});
+    const { container, unmount } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(container.querySelector('.start-copies-risk')?.textContent).toBe('This browser may delete them when this computer runs short of space.');
+    unmount();
+    backupMade(Date.now());
+    const after = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(after.container.querySelector('.start-copies-risk')).toBeNull();
   });
 
   it('counts days by the calendar', () => {

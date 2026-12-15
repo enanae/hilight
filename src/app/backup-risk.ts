@@ -1,0 +1,63 @@
+/**
+ * What can happen to words that are in no backup, said on the start page's Backups card (Ane, 15 Dec: "the words
+ * being on the computer sounds very safe, but i'm in safari and the words will be gone in a week"). The card names
+ * where the words are and the one real risk for this browser, so that the reader knows why to back up.
+ *
+ * - Safari, on a Mac or in an iPhone or iPad tab, deletes a site's stored data after seven days of use without a
+ *   visit to the site, whatever the site asks. A web app on the Home Screen or in the Mac's Dock is not affected.
+ * - Other browsers on an iPhone or iPad share Safari's engine and its seven-day rule.
+ * - Elsewhere, a browser that did not promise to keep the data (navigator.storage.persist) may delete it when the
+ *   device runs short of space.
+ * - Where the data is kept, the words are still lost with the device.
+ */
+import { signal } from '@preact/signals';
+import { deviceHere, deviceKindOf, type DeviceKind } from './device-kind';
+import { currentPlace, type HomeScreenPlace } from './home-screen';
+
+/** Whether the browser promised to keep this site's data: undefined until it answered (persist.ts). */
+export const dataKeptByBrowser = signal<boolean | undefined>(undefined);
+
+export interface RiskClues {
+  userAgent: string;
+  place: HomeScreenPlace;
+  device: DeviceKind;
+  /** Opened as an installed app (Home Screen, Dock), not in a browser tab. */
+  standalone: boolean;
+  /** The browser's answer to navigator.storage.persist(); undefined while not known. */
+  kept: boolean | undefined;
+}
+
+/** Safari itself: other browsers name themselves in the description too, and so does every browser on Android. */
+export function isSafari(userAgent: string): boolean {
+  return /Safari\//.test(userAgent) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|Firefox|Android|SamsungBrowser/.test(userAgent);
+}
+
+/** Where the words are: "Your words are only in Safari on this Mac." */
+export function whereWordsAre({ userAgent, place, device, standalone }: RiskClues): string {
+  const here = deviceHere(device);
+  if (place === 'ios-home-screen' || standalone) return `Your words are only on ${here}.`;
+  return `Your words are only in ${isSafari(userAgent) ? 'Safari' : 'this browser'} on ${here}.`;
+}
+
+/** The one risk to words that are in no backup, in this browser. */
+export function riskToWords({ userAgent, place, device, standalone, kept }: RiskClues): string {
+  const here = deviceHere(device);
+  const sevenDays = place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
+  if (sevenDays) return `${isSafari(userAgent) ? 'Safari deletes' : 'This browser deletes'} them if you don’t open HiLight for seven days.`;
+  if (place === 'elsewhere' && kept !== true) return `This browser may delete them when ${here} runs short of space.`;
+  return `If ${here} is lost or breaks, they are gone.`;
+}
+
+/** This page's clues. */
+export function riskClues(): RiskClues {
+  let userAgent = '';
+  let device: DeviceKind = 'computer';
+  try {
+    userAgent = navigator.userAgent;
+    device = deviceKindOf(userAgent, navigator.maxTouchPoints ?? 0, Math.min(screen.width, screen.height));
+  } catch {
+    // No navigator: a computer with an unknown browser.
+  }
+  const standalone = typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches;
+  return { userAgent, place: currentPlace(), device, standalone, kept: dataKeptByBrowser.value };
+}

@@ -99,7 +99,7 @@ export function TocPanel() {
     const entry = list.current?.querySelector('[aria-current="true"]');
     if (!list.current || !entry) return;
     scrollPending.current = false;
-    scrollWithin(list.current, entry);
+    scrollWithin(list.current, entry, { centre: true });
   });
 
   const toggle = (key: string) => {
@@ -309,15 +309,36 @@ function entryPlace(facts: EntryFacts | undefined, label: string, title: string,
 
 /**
  * At the row's end, in grey (open points P3, Ane 7 Dec): "3 pages left" in the entry the reader is in, or the entry's
- * length, "11 pages". A read entry has none: its tick says it (GR1). Null while the length is unknown.
+ * length, "11 pages", read or not: a read chapter keeps its length beside its tick, for the pages a reader has behind
+ * them (Ane, 15 Dec: "i want to brag about pages read"). An entry that holds chapters, a book in a collection, says how
+ * many of its pages are read under its name instead (pagesReadText). Null while the length is unknown.
  */
 function entryPages(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
-  if (role !== 'looking') {
-    if (facts.state === 'read') return null;
-    if (facts.state === 'here') return facts.pagesLeft === null ? null : pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l');
-  }
+  if (role !== 'looking' && facts.state === 'here') return facts.pagesLeft === null ? null : pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l');
   return facts.pages ? pagesText(facts.pages) : null;
+}
+
+/** Under the name of an entry that holds chapters, once any of their pages are read: "142 of 574 pages read". */
+function pagesReadText(facts: EntryFacts | undefined, pagesRead: number): string | null {
+  if (!facts?.pages || pagesRead <= 0) return null;
+  return `${formatCount(Math.min(pagesRead, facts.pages))} of ${pagesText(facts.pages)} read`;
+}
+
+/**
+ * The pages read in the chapters under an entry: every page of a chapter read, and in the chapter the reader is in, the
+ * pages before the place (its length less the pages left that the row shows, so the two add up).
+ */
+function pagesReadUnder(items: readonly TocItem[], path: string, facts: ReadonlyMap<string, EntryFacts>): number {
+  return items.reduce((sum, item, i) => {
+    const key = path + i;
+    if (item.children.length > 0) return sum + pagesReadUnder(item.children, `${key}/`, facts);
+    const about = facts.get(key);
+    if (!about?.pages) return sum;
+    if (about.state === 'read') return sum + about.pages;
+    if (about.state === 'here' && about.pagesLeft !== null) return sum + Math.max(0, about.pages - about.pagesLeft);
+    return sum;
+  }, 0);
 }
 
 /** Names that start with their own number ("IX. El reloj", "3 The bridge", "Chapter 3"): the list adds none. */
@@ -380,8 +401,9 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const about = facts.get(key);
         const state = key === placeKey ? 'here' : (about?.state ?? 'ahead');
         const role = key === lookingKey ? 'looking' : key === placeKey && placeKey !== currentKey ? 'place' : null;
-        const place = entryPlace(about, label, title, role);
-        const pages = entryPages(about, role);
+        const pagesRead = item.children.length > 0 ? pagesReadUnder(item.children, `${key}/`, facts) : 0;
+        const place = entryPlace(about, label, title, role) ?? pagesReadText(about, pagesRead);
+        const pages = pagesRead > 0 ? null : entryPages(about, role);
         const read = state === 'read' && role === null;
         // How far into the entry the reader is, as a thin bar under the row, where its length is known (P3).
         const done = state === 'here' && role !== 'looking' && about && about.pages !== null ? about.done : null;

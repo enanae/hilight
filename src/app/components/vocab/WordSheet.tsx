@@ -136,7 +136,7 @@ export function WordSheet(props: Props): JSX.Element {
     ['context', 'Context'],
     ['forms', 'Forms'],
     ...(family ? [['family', 'Family'] as [WordTab, string]] : []),
-    ...(history ? [['history', 'History'] as [WordTab, string]] : []),
+    ...(history ? [['history', 'Origin'] as [WordTab, string]] : []),
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.

@@ -92,3 +92,27 @@ export async function phoneSlidingOffTheRowPicksNothing(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), before, 'the level is as it was');
   await page.close();
 }
+
+/**
+ * Every cell of the level row shows one tooltip, and never an empty one (Ane, 15 Dec: an empty dark bubble stood over
+ * Ignore, and over a level both the dark bubble and the browser's own title showed). A cell with a name has the bubble
+ * and no title; a cell without one (Ignore) has no bubble.
+ */
+export async function laptopEachLevelCellHasOneTooltip(ctx) {
+  const page = await openCasa(ctx, { width: 1280, height: 800, mobile: false });
+  const found = await page.evaluate(() =>
+    [...window.__e2e.popup().querySelectorAll('.level-band-row > button')].map((b) => ({
+      text: b.dataset.name ?? b.textContent.replace(/^I(?=Ignore)/, '').trim(),
+      bubble: getComputedStyle(b, '::after').content,
+      title: b.getAttribute('title'),
+    })),
+  );
+  assert.ok(found.some((c) => c.text === 'Ignore'), 'the row has Ignore');
+  for (const cell of found) {
+    const hasBubble = cell.bubble !== 'none' && cell.bubble !== 'normal';
+    if (hasBubble) assert.notEqual(cell.bubble, '""', `${cell.text}: its bubble is not empty`);
+    assert.ok(hasBubble !== Boolean(cell.title), `${cell.text}: one tooltip, the bubble or the title (${JSON.stringify(cell)})`);
+  }
+  await shot(page, 'laptop-level-row');
+  await page.close();
+}

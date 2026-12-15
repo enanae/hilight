@@ -617,6 +617,15 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
+/* One place at a time: a place opened while Contents or Vocabulary is open takes its place, rather than lying over it
+   (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings is the one
+   place opened from inside another (the word list's "Find names in this book") that goes back to it, so it leaves
+   what is open; so does the analyser's question, a small dialog. */
+effect(() => {
+  const opened = modal.value;
+  if (opened !== null && opened !== 'analyser' && opened !== 'settings' && panel.peek() !== null) panel.value = null;
+});
+
 /** What Settings goes back to, one step back, when it was opened from inside something else: Escape and the phone's
  * back return to that place and task. Its Close closes, to the book or the page under it (R23 sam-6, margit-12: Close
  * from Settings opened in the Text sheet gave the sheet back, and a second Close was needed to read on). */
@@ -676,6 +685,8 @@ export const vocabFilter = signal<'all' | Level>('all');
 
 /** Open the vocabulary panel showing one level's words, or all of them. */
 export function openVocabulary(filter: 'all' | Level = 'all'): void {
+  // One place at a time (see the effect after openPractice): Vocabulary takes the place of an open one.
+  if (modal.value !== null && modal.value !== 'analyser') closeDialog();
   vocabFilter.value = filter;
   panel.value = 'vocab';
 }

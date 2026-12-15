@@ -18,6 +18,7 @@ import {
   analyserRefined,
   otherAnalyserHeld,
   prepareAnalyser,
+  remakeWords,
   removeAnalyserData,
   removeOtherLanguagePacks,
   setLanguagePack,
@@ -323,13 +324,19 @@ effect(() => {
   setChineseScript(chineseVariant.value === 'tw' ? 'traditional' : 'simplified');
   // Saved Chinese words are shown in this script, so drawn in its face (book-lang-faces.css).
   if (typeof document !== 'undefined') document.documentElement.dataset.chineseScript = chineseVariant.value === 'tw' ? 'traditional' : 'simplified';
-  if (isAnalyserLoaded('zh')) void convertSavedWords('zh').then(() => splittingChanged('zh'));
+  if (isAnalyserLoaded('zh')) {
+    remakeWords('zh');
+    void convertSavedWords('zh').then(() => splittingChanged('zh'));
+  }
 });
 
 /** Chinese readings follow the reader's choice of pinyin, Zhuyin or both: when it changes, the text is split again to show it. */
 effect(() => {
   setChineseReading(chineseReadingStyle.value);
-  if (isAnalyserLoaded('zh')) splittingChanged('zh');
+  if (isAnalyserLoaded('zh')) {
+    remakeWords('zh');
+    splittingChanged('zh');
+  }
 });
 
 /**

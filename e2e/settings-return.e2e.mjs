@@ -194,10 +194,9 @@ export async function practiceSettingsFoldOutInPractice(ctx) {
       await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the practice start' });
       // A choice made before: it must still be chosen with the settings open and shut again.
       await page.clickButton('Words due today', { within: '.practice-content', partial: true });
-      // Brought into view first, as a reader scrolls to it: on an 800 px laptop the column's foot band covers its lower
-      // half at rest since the bottom bar became a card (PR 969), and a press there lands on the band.
-      await page.evaluate(() => window.__e2e.button('Practice settings', document.querySelector('.practice-content')).scrollIntoView({ block: 'nearest' }));
-      await page.settled({ atLeast: 300 });
+      // On a laptop 800 px tall the start page is longer than its column: the page scrolls under the pinned band, so
+      // bring the button out from under it, as a reader would.
+      await page.evaluate(() => window.__e2e.button('Practice settings', '.practice-content').scrollIntoView({ block: 'center' }));
       const before = await buttonRect(page, 'Practice settings', '.practice-content');
       await page.clickButton('Practice settings', { within: '.practice-content' });
       await page.waitFor(() => document.querySelector('#practice-settings .level-practice'), { message: `${size}: the practice choices folded out` });

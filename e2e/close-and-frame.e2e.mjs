@@ -267,7 +267,11 @@ export async function phoneBackToTheListMarksTheRowYouCameFrom(ctx) {
   await settle(page, 400);
   const marked = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row.came-back')].map((r) => r.dataset.key));
   assert.deepEqual(marked, [opened], 'the row of the word just left keeps its fill');
-  const fill = await page.evaluate(() => getComputedStyle(document.querySelector('#vocab-panel .vb-row.came-back > .vb-row-btn')).backgroundColor);
+  // The fill is the row's rounded mark (row-mark.css), drawn as its ::after.
+  const fill = await page.evaluate(() => {
+    const mark = getComputedStyle(document.querySelector('#vocab-panel .vb-row.came-back'), '::after');
+    return mark.opacity === '1' ? mark.backgroundColor : 'rgba(0, 0, 0, 0)';
+  });
   assert.notEqual(fill, 'rgba(0, 0, 0, 0)', 'the fill is seen');
   const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-scroll')));
   await page.mouse('mouseWheel', list.x, list.y, { deltaX: 0, deltaY: 120 });
