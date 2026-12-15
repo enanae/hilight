@@ -1,5 +1,6 @@
 /** Grouping of words by dictionary form, for the vocabulary panel. */
 import type { WordLevel } from '../types';
+import { nameOrder, type NameOrder } from './name-order';
 
 export interface WordGroup {
   /** The dictionary form the words share, or the word itself. */
@@ -22,12 +23,11 @@ export interface Counts {
  * Group words by dictionary form (the word itself when its form is unknown), sorted as the panel shows them.
  * Without counts: largest group first, words alphabetical. With counts and 'frequency': most occurrences first,
  * for groups by the sum of their words. With counts and 'alphabetical': groups and words alphabetical.
- * Ties break alphabetically.
+ * Ties break alphabetically, by `compare`: give it the language's order (nameOrder), Norwegian Å after Z, not with A
+ * (R17, Kasia). Without it, the words are put in order once here.
  */
-export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, counts?: Counts, language?: string): WordGroup[] {
-  // In the language's own alphabet order: Norwegian Å after Z, not with A (R17, Kasia).
-  const collator = new Intl.Collator(language);
-  const compare = (a: string, b: string): number => collator.compare(a, b);
+export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, counts?: Counts, compare?: NameOrder): WordGroup[] {
+  compare ??= nameOrder(wordsAndForms(words, lemmas));
   const byKey = new Map<string, WordLevel[]>();
   for (const entry of words) {
     const key = lemmas.get(entry.word) ?? entry.word;
@@ -49,4 +49,14 @@ export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, strin
     count: members.reduce((sum, w) => sum + countOf(w.word), 0),
   }));
   return groups.sort((a, b) => (byFrequency ? b.count - a.count : 0) || compare(a.key, b.key));
+}
+
+/** Every word a grouping of `words` compares: the words themselves and their dictionary forms. */
+export function wordsAndForms(words: readonly WordLevel[], lemmas: ReadonlyMap<string, string | null>): string[] {
+  const all = words.map((entry) => entry.word);
+  for (const entry of words) {
+    const form = lemmas.get(entry.word);
+    if (form) all.push(form);
+  }
+  return all;
 }
