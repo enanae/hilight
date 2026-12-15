@@ -38,6 +38,11 @@ export interface PagesAhead {
   kind: 'next' | 'rest';
   /** For the rest of a chapter: the reader's pages the span fills (practice/ahead.ts, nextPages), "next 4 pages". */
   pages: number | null;
+  /**
+   * For a long next chapter: the pages at its start that were counted (practice/ahead.ts, chapterPages), so that the
+   * figures say they are about those pages, not the whole chapter (B2 leftover). Null when the whole chapter counts.
+   */
+  firstPages?: number | null;
   scan: AheadScan;
 }
 
@@ -82,8 +87,10 @@ async function scanNextChapter(book: Book, language: string, after: number, patt
   const index = await sectionWithWords(book, language, after + 1);
   if (index === null) return null;
   const blocks = await book.textBlocks(index).catch(() => []);
-  const span = chapterPages(charCount(blocks), pageChars);
-  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', pages: null, scan: scanAhead(sliceSpan(blocks, span), language, patterns) };
+  const chars = charCount(blocks);
+  const span = chapterPages(chars, pageChars);
+  const firstPages = span.to < chars ? wholePages(span.to / pageChars) : null;
+  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', pages: null, firstPages, scan: scanAhead(sliceSpan(blocks, span), language, patterns) };
 }
 
 /**
@@ -166,7 +173,7 @@ export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases:
 
 /** Where a figure about the pages ahead counts, for its label (FS7): "in Capítulo III", or "on the next pages". */
 export function scopeOf(ahead: PagesAhead): string {
-  if (ahead.kind === 'next') return `in ${ahead.label ?? 'the next chapter'}`;
+  if (ahead.kind === 'next') return ahead.firstPages ? `on the first ${formatCount(ahead.firstPages)} pages of ${ahead.label ?? 'the next chapter'}` : `in ${ahead.label ?? 'the next chapter'}`;
   return ahead.pages === 1 ? 'on the next page' : ahead.pages === null ? 'on the next pages' : `on the next ${formatCount(ahead.pages)} pages`;
 }
 

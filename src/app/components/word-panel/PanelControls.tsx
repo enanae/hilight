@@ -6,13 +6,13 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { UNKNOWN, type Level } from '../../../types';
+import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
 import { levelHere } from '../../context-word';
-import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
+import { markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../actions';
 import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
@@ -35,7 +35,7 @@ export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = nu
       // Unknown puts a word back as it was, a correction: the panel stays on it. Pressed on a word that is already
       // Unknown it changes nothing, so it moves on as every other level does: the level a word has, pressed again, keeps
       // it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb already is).
-      onChoose={(chosen) => markWith(chosen, moveAfterMark.value && (chosen !== UNKNOWN || level === UNKNOWN), 'button')}
+      onChoose={(chosen) => markWith(chosen, marksMoveOn(chosen, level), 'button')}
       step={step}
     />
   );

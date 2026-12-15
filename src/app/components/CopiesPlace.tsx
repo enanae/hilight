@@ -17,7 +17,7 @@ import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile 
 import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
 import { formatCount } from '../format';
 import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
-import { changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
+import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
 import { changedWords, namesOf } from '../../vocab/word-count';
 import { vocabulary } from '../../vocab/vocabulary';
 import { Modal } from './Modal';
@@ -153,7 +153,7 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Recent changes">
-      <p class="try-hint">These are changes that touched many words at once. You can undo each one for 30 days, except forms of words listed under their dictionary form, which are one word.</p>
+      <p class="try-hint">These are changes that touched many words at once. You can undo each one for {formatCount(KEEP_DAYS)} days, except forms of words listed under their dictionary form, which are one word.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
       {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
       {shown && shown.length > 0 && (
@@ -379,6 +379,9 @@ function UndoQuestion({
   );
 }
 
+/** How many days a change can be undone, as the changes store keeps them (B2 leftover: the text said 30 on its own). */
+export const KEEP_DAYS = Math.round(KEEP_CHANGES_MS / (24 * 60 * 60 * 1000));
+
 const knownName = (): string => levels.value.at(-1)!.name;
 /** A level's name as the reader set it, for any stored id (one the levels leave out has the level it is shown at). */
 const levelName = (id: Level): string => nameOfLevel(levels.value, id);
@@ -393,8 +396,9 @@ export function changeTitle(record: ChangeRecord): string {
       if (cause.replace) return `Words replaced with the ${cause.savedAt !== undefined ? `${shortDay(cause.savedAt)} ` : ''}backup`;
       return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} backup` : 'Added from a backup';
     case 'forms':
-      if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}`;
-      return `Forms of ${words} now listed under one word each`;
+      // The levels changed too (promise D-048): the line says so, not only that the listing changed.
+      if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}, at one level`;
+      return `Forms of ${words} now listed under one word each, at one level`;
     case 'joined':
       return n === 1 ? '1 saved form of a word now listed under its dictionary form' : `${formatCount(n)} saved forms of words now listed under their dictionary forms`;
     case 'read-past':
@@ -423,7 +427,8 @@ export function changeDetail(record: ChangeRecord, now = Date.now()): string {
     }
     case 'forms':
       if (cause.into && n === 1)
-        parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set' : ', the one further along'}`);
+        parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set last' : ', the higher level'}`);
+      else parts.push(cause.kept === 'set' ? 'each kept the level you set last' : cause.kept === 'further' ? 'each kept the higher level' : 'each kept the level you set last, or else the higher one');
       break;
     case 'joined':
       if (cause.example) parts.push(`such as ${cause.example.from} under ${cause.example.to}`);

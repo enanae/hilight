@@ -23,6 +23,13 @@
   border-radius: var(--radius-lg);
   background: var(--paper, var(--surface));
 }
+/* What "New to …" holds back, said under the answer once it is chosen (promise C-091). */
+.before-new-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font: 400 15px / 1.45 var(--font-ui);
+  color: var(--text-muted);
+}
 /* What each answer means, drawn: the same words, all underlined for a new reader, fewer for one who knows some. */
 .before-samples {
   display: flex;

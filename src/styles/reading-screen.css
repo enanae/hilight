@@ -1231,13 +1231,13 @@
 .level-band-row > :first-child {
   border-left: none;
 }
-/* The level's name wears its tint as a whole rounded box, as in the locked mockup and the vocabulary panel, not the
-   book's lower 60%: a button's word stands alone, not in running text. */
+/* The level's name wears its tint over its whole box, as in the locked mockup and the vocabulary panel, not the
+   book's lower 60%: a button's word stands alone, not in running text. Its ends are the book highlight's round ends. */
 .level-band .level-mark {
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
-  border-radius: var(--radius-sm);
+  border-radius: var(--mark-ends);
   padding: 0 3px;
 }
 .level-band-row > button[aria-pressed='true'] {

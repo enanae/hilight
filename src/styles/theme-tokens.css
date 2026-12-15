@@ -61,18 +61,18 @@
      book in that script (book-fonts.ts), and only the slices for the letters shown. Text that says its language
      (lang) takes its own script's list instead (book-lang-faces.css), so Chinese and Japanese characters are not
      drawn in each other's face. */
-  --font-book-any: 'Literata Variable', 'Zen Old Mincho', 'Noto Serif SC', 'Noto Serif TC', 'Noto Serif KR', 'Scheherazade New', 'Eczar', 'Noto Sans Thai Looped', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  --font-book-any: 'Literata Variable', 'Literata Fallback', 'Zen Old Mincho', 'Noto Serif SC', 'Noto Serif TC', 'Noto Serif KR', 'Scheherazade New', 'Eczar', 'Noto Sans Thai Looped', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
   --font-book: var(--font-book-any);
   /* The book's face per script (font study, 9 Dec): each comes with the app and is fetched only for a book in that
      script (book-fonts.ts), slice by slice for Chinese, Japanese and Korean. Latin letters inside these books stay in
      Literata, which pairs with them; the device's own faces follow for any character a face lacks. */
-  --font-book-ja: 'Zen Old Mincho', 'Literata Variable', 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
-  --font-book-zh: 'Noto Serif SC', 'Literata Variable', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-  --font-book-zh-hant: 'Noto Serif TC', 'Noto Serif SC', 'Literata Variable', 'Songti TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
-  --font-book-ko: 'Noto Serif KR', 'Literata Variable', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
-  --font-book-ar: 'Scheherazade New', 'Literata Variable', 'Noto Naskh Arabic', 'Times New Roman', 'Geeza Pro', serif;
-  --font-book-hi: 'Literata Variable', 'Eczar', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif;
-  --font-book-th: 'Literata Variable', 'Noto Sans Thai Looped', 'Sarabun', Thonburi, 'Leelawadee UI', serif;
+  --font-book-ja: 'Zen Old Mincho', 'Literata Variable', 'Literata Fallback', 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --font-book-zh: 'Noto Serif SC', 'Literata Variable', 'Literata Fallback', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --font-book-zh-hant: 'Noto Serif TC', 'Noto Serif SC', 'Literata Variable', 'Literata Fallback', 'Songti TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  --font-book-ko: 'Noto Serif KR', 'Literata Variable', 'Literata Fallback', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  --font-book-ar: 'Scheherazade New', 'Literata Variable', 'Literata Fallback', 'Noto Naskh Arabic', 'Times New Roman', 'Geeza Pro', serif;
+  --font-book-hi: 'Literata Variable', 'Literata Fallback', 'Eczar', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif;
+  --font-book-th: 'Literata Variable', 'Literata Fallback', 'Noto Sans Thai Looped', 'Sarabun', Thonburi, 'Leelawadee UI', serif;
   /* Arabic is set larger than other scripts at the same size: Scheherazade New is drawn small for its body. */
   --book-scale-ar: 1.2;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
@@ -155,6 +155,11 @@
   --unknown-line-width: 1.5px;
   /* The line along the bottom of a tint: none unless the marks are strong (below). */
   --mark-edge-width: 0px;
+  /* A highlight's round ends (Ane's pick, 15 Dec: like a marker's stroke, not a box). In running text each end is a
+     half-ellipse --mark-cap wide (book-words.css); a highlight over a whole box takes --mark-ends as its border-radius,
+     the same half-ellipse. In em, so the ends grow with the text. */
+  --mark-cap: 0.2em;
+  --mark-ends: 0.2em / 50%;
 }
 @media (pointer: coarse), (max-width: 600px) {
   :root {

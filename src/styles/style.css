@@ -226,9 +226,12 @@ input[type='range'] {
   text-decoration-color: var(--mark-line, transparent);
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
+  /* The book's highlight: a band over the lower 60 % with round ends (book-words.css). */
   background:
-    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
-    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+    var(--mark-edge-image, none) left var(--mark-cap) bottom 0 / calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap) 60% no-repeat,
+    var(--mark-tint-image, none) left calc(var(--mark-cap) - 1px) bottom 0 / calc(100% - 2 * var(--mark-cap) + 2px) 60% no-repeat;
   color: var(--mark-text, inherit);
 }
 
@@ -242,7 +245,7 @@ input[type='range'] {
     background: var(--next-tint-image, none) 0 100% / 100% 60% no-repeat;
     outline: 1px solid var(--next-edge);
     outline-offset: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--mark-ends);
   }
 }
 
@@ -253,7 +256,9 @@ input[type='range'] {
 }
 @keyframes level-mark-draw {
   from {
-    background-size: 0% var(--mark-edge-width), 0% 60%;
+    background-size: 0% var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%, 0% 60%;
+    background-position: left var(--mark-cap) bottom 0, 0 100%, left var(--mark-cap) bottom 0,
+      left calc(var(--mark-cap) - 1px) bottom 0;
     text-decoration-color: transparent;
   }
 }
@@ -1523,7 +1528,7 @@ kbd,
 .help-map-learning {
   color: var(--text);
   background: var(--hl-learning-bg, var(--learning-bg));
-  border-radius: 3px;
+  border-radius: var(--mark-ends);
 }
 .help-map-foot {
   flex: none;

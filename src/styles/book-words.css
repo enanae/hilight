@@ -3,7 +3,9 @@
    text decoration, a background or a text colour, so marking a word never
    moves a glyph. Each level's mark comes from custom properties that the
    generated level rules set per data-level (src/levels/marks.ts): a line, a
-   tint, coloured text or nothing. The rules here draw them for each script;
+   tint, coloured text or nothing. A tint is a band with rounded ends, like a
+   marker's stroke (Ane's pick, 15 Dec): two half-ellipse caps --mark-cap wide
+   and the band between them. The rules here draw them for each script;
    a name has dots whatever its level. With the default levels: unknown a
    line, learning a tint, known nothing. */
 .book-content {
@@ -31,10 +33,14 @@
   text-underline-offset: 0.22em;
   text-decoration-skip-ink: auto;
   background: none no-repeat;
-  background-image: var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: 100% var(--mark-edge-width), 100% 60%;
-  background-position: 0 100%, 0 100%;
-  /* A word that wraps onto the next line is marked on each piece. */
+  /* The edge line, the left and right round ends, and the band between them (overlapping each end by a pixel, so
+     no seam shows). */
+  background-image: var(--mark-edge-image, none), var(--mark-cap-left-image, none), var(--mark-cap-right-image, none),
+    var(--mark-tint-image, none);
+  background-size: calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
+    calc(100% - 2 * var(--mark-cap) + 2px) 60%;
+  background-position: left var(--mark-cap) bottom 0, 0 100%, 100% 100%, left calc(var(--mark-cap) - 1px) bottom 0;
+  /* A word that wraps onto the next line is marked on each piece, each with its own round ends. */
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -76,9 +82,12 @@
    Drawn as backgrounds, since a text decoration runs on across the gap. */
 #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)) {
   text-decoration-line: none;
-  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em) var(--mark-edge-width), calc(100% - 0.2em) 60%;
-  background-position: 50% 100%, 50% 100%, 50% 100%;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-left-image, none),
+    var(--mark-cap-right-image, none), var(--mark-tint-image, none);
+  background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em - 2 * var(--mark-cap)) var(--mark-edge-width),
+    var(--mark-cap) 60%, var(--mark-cap) 60%, calc(100% - 0.2em - 2 * var(--mark-cap) + 2px) 60%;
+  background-position: 50% 100%, left calc(0.1em + var(--mark-cap)) bottom 0, left 0.1em bottom 0, right 0.1em bottom 0,
+    left calc(0.1em + var(--mark-cap) - 1px) bottom 0;
 }
 #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)):is([data-name], [data-skip]) {
   text-decoration: none;
@@ -91,17 +100,21 @@
 }
 
 /* Vertical text (story V3, study 3B): the line beside the column on its left, away from the furigana, 2 px and at
-   full strength in the unknown colour, so that it shows next to dense characters; the tint over the column's width. */
+   full strength in the unknown colour, so that it shows next to dense characters; the tint over the column's width,
+   its round ends at the top and bottom. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word {
   text-decoration-line: none;
-  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
-  background-position: 0 50%, 0 50%, 50% 50%;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-top-image, none),
+    var(--mark-cap-bottom-image, none), var(--mark-tint-image, none);
+  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em - 2 * var(--mark-cap)),
+    100% var(--mark-cap), 100% var(--mark-cap), 100% calc(100% - 0.2em - 2 * var(--mark-cap) + 2px);
+  background-position: 0 50%, 0 50%, left 0 top 0.1em, left 0 bottom 0.1em, left 0 top calc(0.1em + var(--mark-cap) - 1px);
 }
 /* Vertical Chinese (story VR5): the line on the column's right, since a line on the left traditionally marks a name;
    back on the left where the word carries a reading (zhuyin or pinyin as ruby), which takes the right. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word:lang(zh):not(:has(rt)) {
-  background-position: 100% 50%, 100% 50%, 50% 50%;
+  background-position: 100% 50%, 100% 50%, left 0 top 0.1em, left 0 bottom 0.1em,
+    left 0 top calc(0.1em + var(--mark-cap) - 1px);
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]) {
   text-decoration: none;
@@ -228,9 +241,11 @@
   text-underline-offset: 0.22em;
   text-decoration-skip-ink: auto;
   background: none no-repeat;
-  background-image: var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: 100% var(--mark-edge-width), 100% 60%;
-  background-position: 0 100%, 0 100%;
+  background-image: var(--mark-edge-image, none), var(--mark-cap-left-image, none), var(--mark-cap-right-image, none),
+    var(--mark-tint-image, none);
+  background-size: calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
+    calc(100% - 2 * var(--mark-cap) + 2px) 60%;
+  background-position: left var(--mark-cap) bottom 0, 0 100%, 100% 100%, left calc(var(--mark-cap) - 1px) bottom 0;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -244,15 +259,20 @@
 }
 #hilight-book .hl-chunk:is(:lang(zh), :lang(ja)) {
   text-decoration-line: none;
-  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: 100% var(--unknown-line-width), 100% var(--mark-edge-width), 100% 60%;
-  background-position: 0 100%, 0 100%, 0 100%;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-left-image, none),
+    var(--mark-cap-right-image, none), var(--mark-tint-image, none);
+  background-size: 100% var(--unknown-line-width), calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width),
+    var(--mark-cap) 60%, var(--mark-cap) 60%, calc(100% - 2 * var(--mark-cap) + 2px) 60%;
+  background-position: 0 100%, left var(--mark-cap) bottom 0, 0 100%, 100% 100%,
+    left calc(var(--mark-cap) - 1px) bottom 0;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
   text-decoration-line: none;
-  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) 100%, 100% 100%;
-  background-position: 0 0, 0 0, 0 0;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-top-image, none),
+    var(--mark-cap-bottom-image, none), var(--mark-tint-image, none);
+  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) calc(100% - 2 * var(--mark-cap)),
+    100% var(--mark-cap), 100% var(--mark-cap), 100% calc(100% - 2 * var(--mark-cap) + 2px);
+  background-position: 0 0, left 0 top var(--mark-cap), 0 0, 0 100%, left 0 top calc(var(--mark-cap) - 1px);
 }
 @media (forced-colors: active) {
   #hilight-book .hl-chunk,
@@ -484,27 +504,32 @@
     color: var(--next-text) !important;
     text-decoration-line: var(--next-decoration);
     text-decoration-color: var(--next-line);
-    background-image: none, var(--next-tint-image);
+    /* The faint band alone, without round ends, inside an outline with the highlight's round ends. */
+    background-image: none, none, none, var(--next-tint-image);
     outline: 1px solid var(--next-edge);
     outline-offset: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--mark-ends);
   }
   #hilight-book .hl-word[data-next]:is(:lang(zh), :lang(ja), :lang(th)):hover,
   :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-next]:hover {
     text-decoration-line: none;
-    background-image: var(--next-line-image), none, var(--next-tint-image);
+    background-image: var(--next-line-image), none, none, none, var(--next-tint-image);
   }
 }
 
 /* A word whose level the reader just changed (reader.ts, drawMarks; R21 design A): its new mark draws itself on in one
    --dur-fast stroke, left to right like a highlighter, and a line fades in, so the eye sees where the change happened.
+   The stroke starts as a dot the width of its two round ends and stretches to the word's end; in vertical text it grows
+   down the column.
    A level with no mark (Known) has nothing to draw: the message line names it. Nothing moves with reduced motion. */
 #hilight-book .hl-word.hl-word-drawn {
   animation: hl-word-draw var(--dur-fast) var(--ease-arrive) 1;
 }
 @keyframes hl-word-draw {
   from {
-    background-size: 0% var(--mark-edge-width), 0% 60%;
+    background-size: 0% var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%, 0% 60%;
+    background-position: left var(--mark-cap) bottom 0, 0 100%, left var(--mark-cap) bottom 0,
+      left calc(var(--mark-cap) - 1px) bottom 0;
     text-decoration-color: transparent;
   }
 }
@@ -513,7 +538,10 @@
 }
 @keyframes hl-word-draw-spaceless {
   from {
-    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), 0% 60%;
+    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
+      0% 60%;
+    background-position: 50% 100%, left calc(0.1em + var(--mark-cap)) bottom 0, left 0.1em bottom 0,
+      left calc(0.1em + var(--mark-cap)) bottom 0, left calc(0.1em + var(--mark-cap) - 1px) bottom 0;
   }
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word.hl-word-drawn {
@@ -521,7 +549,8 @@
 }
 @keyframes hl-word-draw-down {
   from {
-    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% 0%;
+    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% var(--mark-cap),
+      100% 0%, 100% 0%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

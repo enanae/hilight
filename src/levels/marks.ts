@@ -12,6 +12,9 @@
  *   --mark-line         the line's colour
  *   --mark-line-image   the line as a background layer, for Chinese, Japanese and vertical text; none without one
  *   --mark-tint-image   the tint as a background layer; none without one
+ *   --mark-cap-left-image, --mark-cap-right-image   the tint's round ends in running text, as background layers drawn
+ *                       --mark-cap wide (the highlight's shape: a band with rounded ends, like a marker's); none without a tint
+ *   --mark-cap-top-image, --mark-cap-bottom-image  the same round ends at the top and bottom of a vertical column
  *   --mark-edge-image   a line along the tint's lower edge, drawn --mark-edge-width tall (0 unless the marks are strong); none without a tint
  *   --mark-text         the word's text colour with the "coloured text" style; initial (the text colour) otherwise
  *   --mark-forced-*     forced colours: a text decoration whose style, colour and width depend on the level's place in the order
@@ -35,6 +38,15 @@ export function colourValues(color: LevelColour): { line: string; tint: string; 
   return { line: color, tint: `color-mix(in srgb, ${color} ${CUSTOM_TINT_PERCENT}%, var(--bg))`, text: color };
 }
 
+/**
+ * One round end of a tint: half an ellipse filling its layer, centred on the edge that meets the band (centre given as
+ * a background position), so a --mark-cap wide layer the height of the band rounds that end off. The last 0.6 px is
+ * soft so the curve is not jagged; a blur or fade would be wider than that.
+ */
+function roundEnd(tint: string, centre: string): string {
+  return `radial-gradient(farthest-side at ${centre}, ${tint} calc(100% - 0.6px), transparent)`;
+}
+
 function rule(levels: LevelConfig, id: Level): string {
   const level = levelOf(levels, id);
   const rank = levelRank(levels, id);
@@ -47,6 +59,10 @@ function rule(levels: LevelConfig, id: Level): string {
     ['--mark-line', has('underline') ? line : 'transparent'],
     ['--mark-line-image', has('underline') ? 'linear-gradient(var(--mark-line-paint, var(--mark-line)), var(--mark-line-paint, var(--mark-line)))' : 'none'],
     ['--mark-tint-image', has('highlight') ? `linear-gradient(${tint}, ${tint})` : 'none'],
+    ['--mark-cap-left-image', has('highlight') ? roundEnd(tint, '100% 50%') : 'none'],
+    ['--mark-cap-right-image', has('highlight') ? roundEnd(tint, '0 50%') : 'none'],
+    ['--mark-cap-top-image', has('highlight') ? roundEnd(tint, '50% 100%') : 'none'],
+    ['--mark-cap-bottom-image', has('highlight') ? roundEnd(tint, '50% 0') : 'none'],
     ['--mark-edge-image', has('highlight') ? `linear-gradient(${text}, ${text})` : 'none'],
     ['--mark-text', has('text') ? text : 'initial'],
     ['--mark-forced-line', has('none') ? 'none' : 'underline'],

@@ -3,6 +3,8 @@ import './delete-everything';
 // The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
+// Its stand-in while it loads, with its line heights, so that nothing moves when it arrives.
+import './styles/literata-fallback.css';
 import './styles/style.css';
 import './styles/panel-tap-hint.css';
 import './styles/known-share.css';

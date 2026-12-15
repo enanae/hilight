@@ -15,7 +15,7 @@ import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
-import { correctionBehind, describeCorrection, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
+import { correctionBehind, describeCorrection, joinWords, moveDictionaryForm, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
 import { definitionsFromFix, fixOpensOn, panelStepBack, wordTab } from '../../panel-state';
 import { useBackCloses } from '../../back-closes';
 import { ReasonLine } from '../ReasonLine';
@@ -259,8 +259,19 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
   const [where, setWhere] = useState<'here' | 'every'>('here');
   const [typed, setTyped] = useState('');
   const inputId = useId();
-  const at = where === 'here' ? ([context.previous?.printed ?? '', context.next?.printed ?? ''] as const) : undefined;
-  const use = (form: string) => act(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at }));
+  // The form picked in this tool, if any: a later change of "Change it for" moves it (promise A-012).
+  const [picked, setPicked] = useState<string | null>(null);
+  const placeOf = (reach: 'here' | 'every') => (reach === 'here' ? ([context.previous?.printed ?? '', context.next?.printed ?? ''] as const) : undefined);
+  const at = placeOf(where);
+  const use = (form: string) => {
+    setPicked(normalizeWord(form, lang) === plain ? null : form);
+    act(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at }));
+  };
+  const reach = (next: 'here' | 'every') => {
+    if (next === where) return;
+    setWhere(next);
+    if (picked !== null) act(() => moveDictionaryForm(lang, printed, picked, placeOf(where), placeOf(next)));
+  };
   return (
     <div class="fix-tool">
       <div class="fix-part">
@@ -271,7 +282,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
           labelledBy={`${inputId}-where`}
           class="fix-where"
           value={where}
-          onChange={setWhere}
+          onChange={reach}
           options={[
             { value: 'here' as const, label: 'This sentence' },
             {
