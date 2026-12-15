@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (46) | 20 | 8 | 15 | 3 |
+| Musts (46) | 20 | 8 | 16 | 2 |
 
 The work left falls into three groups: tests that pass on `main` again (three Musts that were done went back between 13 and 15 December, part 8), checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), and the six-week plan's measures (each lane's last story).
 
@@ -32,7 +32,7 @@ The work left falls into three groups: tests that pass on `main` again (three Mu
 | 1.10 | A reader's device keeps the previous version of the app until the new one has started well once, and the safe start screen can open it | Still to do (threat 1) | A browser test: a new version that fails to start, then the previous one opens with the words |
 | 1.11 | Data written by every earlier storage format still opens, and a change of format without a new golden copy fails the tests | Still to do: the golden copies stop at 3 Dec (threats 3 and 5) | `tests/golden-data.test.ts` with a copy from 15 Dec, `tests/format-fingerprint.test.ts`, `tests/stored-deletes.test.ts` |
 | 1.12 | Before a new version first runs on a device, a copy of the reader's words, phrases, notes, places and settings is kept there, and Backups offers to go back to it | Still to do (threat 4) | A browser test: an update that damages words, then going back to the copy from before it |
-| 1.13 | HiLight launches at the web address it will keep for good: browsers keep a site's data under its address, so a later move would leave every reader's words behind | Only Ane can decide (with 5.7 and 6.2) | The address in `index.html` is the one readers will keep |
+| 1.13 | A change of web address never leaves words behind: before any move, the old address hands every reader's words, places and settings to the new one. HiLight launches at `enanae.github.io/hilight/` (Ane, 15 Dec), so this is built before a move, not before launch | Still to do, before any move | A browser test: words saved at one address arrive at another through the hand-over page |
 
 ## 2. The reader is never stuck
 
@@ -96,7 +96,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 | # | What | Why it waits on Ane | By when |
 |---|---|---|---|
 | 6.1 | **The app's name.** The last list from the naming round (12 Dec) is Brillig, Runcible, Inkhorn, Ignota and Wet Ink, with Inkhorn the one Ane asked to keep an eye on; keeping HiLight is also an option. Domain names still need a check on the Mac | A name is personal, and the readers' test was skipped at Ane's request | Before the web address |
-| 6.2 | **The web address.** Stay at `enanae.github.io/hilight/`, or buy a domain. A domain lets the site have its own `robots.txt`; it means changing the address in `index.html`, the sitemap and the visit count together. It must be settled before launch and never changed after (Must 1.13): readers' words stay at the address they were saved under, and every Pages project on `enanae.github.io` shares that address's storage | It costs money and is tied to the name | Week 5, before launch |
+| 6.2 | **The web address.** Stay at `enanae.github.io/hilight/`, or buy a domain. A domain lets the site have its own `robots.txt`; it means changing the address in `index.html`, the sitemap and the visit count together. Ane chose on 15 Dec to launch at `enanae.github.io/hilight/` and move later if wanted: a move needs the hand-over of Must 1.13 first, since readers' words stay at the address they were saved under | It costs money and is tied to the name | Any time, after the hand-over is built |
 | 6.3 | **Three iPhone sessions of about 15 minutes**, weeks 2, 4 and 6, with `docs/phone-test-script.md`. The checks gathered so far: opening from the Home Screen in Norway (1.2), the offline steps (2.7), double-tap zoom (3.2), turning the phone (3.3), the three loss-matrix cells only a phone shows (1.1), backups downloaded in Safari ("If Safari asks, tap Download"), smooth reopening with a long book (PR 834) and no jump in long chapters (PR 474) | Only a real phone shows touch and Safari as they are | Weeks 2, 4, 6 |
 | 6.4 | **The Mac awake with Remote Control** on the days of step D3: iOS simulators, the Android emulator, Safari and Firefox, three full browser runs, and the domain check | The cloud has only Chrome | Days 6 and 7 of the plan |
 | 6.5 | **Real learners** (optional): who could try the app for an hour (step D4) | Only Ane knows them | Week 3 |

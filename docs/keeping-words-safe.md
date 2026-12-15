@@ -8,7 +8,7 @@ Ane's first promise to readers (15 December 2026): HiLight will keep changing, b
 2. **A database version only goes up, and an upgrade only adds** stores and indexes. It never deletes a store or rewrites rows.
 3. **A change to how anything is stored adds a golden copy** (`tests/fixtures/golden/`, made with `scripts/make-golden-fixture.ts`). `tests/format-fingerprint.test.ts` fails until it does.
 4. **Backup files stay `backup: 1` and only gain fields**, so that an older version of the app still opens a file made by a newer one, leaving out what it does not know.
-5. **The web address never changes after launch.** Browsers keep each site's data under its address: a move leaves every reader's words behind at the old one.
+5. **The web address changes only through a hand-over.** Browsers keep each site's data under its address, so a move would leave every reader's words behind at the old one. HiLight launches at `enanae.github.io/hilight/` (Ane, 15 Dec). Before any move, the old address must hand every reader's words, places and settings to the new one, and that hand-over must be tested.
 
 ## Threats and guards
 
@@ -17,7 +17,7 @@ Worst first, by how many readers each could hurt.
 | # | Threat | Guards |
 |---|---|---|
 | 1 | An update breaks the app for everyone | Type check and unit tests on every pull request and before every deploy. The built app is opened in a browser before it is deployed, and the live site is checked after; a failed live check puts the last good version back. If HiLight cannot start, a plain screen offers Try again and Save my words to a file (safe start, in `index.html`, needs none of the app's code). The device keeps the previous version until the new one has started once |
-| 2 | The web address changes after launch | Rule 5. Settle the address before launch (launch checklist 5.7 and 6.2). Every GitHub Pages project on `enanae.github.io` shares that address's storage, which an own domain avoids |
+| 2 | The web address changes after launch | Rule 5 and Must 1.13: a tested hand-over page before any move. Every GitHub Pages project on `enanae.github.io` shares that address's storage, so no other project there may clear or fill it |
 | 3 | A new version cannot read the old version's data | Rules 1 to 3. `tests/golden-data.test.ts` loads every golden copy into today's code, from the device and from its backup file |
 | 4 | A buggy update damages words | Before a new version first runs, a copy of the reader's data is kept on the device (the last three versions), listed in Backups. Recent changes with Undo. Database writes are all or nothing |
 | 5 | An old backup file no longer opens | Rule 4. Every golden copy's backup file is restored into an empty browser in `tests/golden-data.test.ts` |
