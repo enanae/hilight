@@ -2,7 +2,7 @@
 // shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
 /** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
-export function helpPage({ icon, section, contactFoot }, shortcuts, languages) {
+export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts, languages) {
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
     { id: 'languages', ic: 'language', title: 'Which languages work best', body: whichLanguages(languages) },
@@ -22,6 +22,7 @@ export function helpPage({ icon, section, contactFoot }, shortcuts, languages) {
 <nav class="toc" aria-label="On this page">${parts.map((p) => `<a href="#${p.id}">${icon(p.ic, 20)}${p.title}</a>`).join('')}</nav>
 ${parts.map(section).join('\n')}
 ${contactFoot('Is something wrong or missing here?')}
+${starFoot()}
 `,
   };
 }

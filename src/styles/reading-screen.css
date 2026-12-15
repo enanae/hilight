@@ -62,23 +62,60 @@
   white-space: nowrap;
 }
 
-/* The top strip (BookStrip.tsx): the whole book's text in its levels, thin, above the book's name and inside the
-   head's own height (Ane: the head must not grow), as wide as a short line so it does not read as a page-loading bar.
-   Drawn as the chapter end's bar (known-share.css): Known in ink, each middle level bright, over the Unknown tint. */
+/* The top strip (BookStrip.tsx): the whole book's text in its levels, thin, under the book's name, as wide as a short
+   line so it does not read as a page-loading bar (Ane, 15 Dec: the shorter bar under the name).
+   Under the name, not above it: in an app opened from the iPhone's Home Screen, iOS blurs the top of the page down to
+   about 30 px under the status bar, and the strip above the name sat inside that blur (Ane, 15 Dec, her iPhone
+   screenshots; sharp in a Safari tab). The head grows by --hl-strip-room for it, and the name stays where it was
+   measured sharp (PR 184).
+   Each level is a rounded piece with a small gap between pieces, as the Practice dots are, so a thin middle level
+   never runs into the next one; a level with any text is at least a dot wide. The middle levels take a strong form of
+   their colour, halfway between the highlight and the level's text colour, the same in every theme (Ane, 15 Dec: "the
+   color that would show on sepia and not on light mode"). Known is in ink. Unknown is the last piece, a lighter violet.
+   Centred by its margins, with no transform. */
+.main-area:has(> .reader-area > .running-head.with-strip) {
+  --hl-head-h: calc(2rem + var(--hl-strip-room));
+}
+:root {
+  --hl-strip-room: 10px;
+}
 .book-strip.known-share-bar {
   position: absolute;
-  top: 4px;
-  left: 50%;
+  top: calc(2rem - 1px);
+  left: 0;
+  right: 0;
   z-index: 1;
-  width: min(20rem, 100% - 2 * var(--space-6));
-  height: 4px;
-  margin: 0;
-  transform: translateX(-50%);
+  gap: 2px;
+  width: min(10rem, 100% - 2 * var(--space-6));
+  height: 6px;
+  margin: 0 auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
   color: var(--text);
   pointer-events: none;
 }
+.book-strip.known-share-bar i {
+  flex: 0 1 auto;
+  min-width: 6px;
+  border-radius: 3px;
+  background-color: color-mix(in oklab, var(--level-band) 50%, var(--level-text));
+}
 .book-strip.known-share-bar i[data-level='2'] {
   background-color: currentColor;
+}
+.book-strip.known-share-bar i[style*='width: 0%'] {
+  display: none;
+}
+.book-strip.known-share-bar::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--unknown) 40%, var(--desk));
+}
+.book-strip.known-share-bar.all-known::after {
+  display: none;
 }
 /* A mark grows its level's part (motion rule: it shows what changed), gently, once the strip has been drawn. */
 .book-strip.growing i {
@@ -89,9 +126,9 @@
     transition: none;
   }
 }
-/* The name moves down by the strip's room and the head keeps its height. */
+/* The name keeps its place; the strip's room is under it. */
 .running-head.with-strip .running-head-title {
-  padding-top: 8px;
+  padding-bottom: var(--hl-strip-room);
 }
 
 /* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
@@ -120,8 +157,29 @@
   }
 }
 
+/* The shelf lies under the page's card: as the card slides down, the books show above its top edge, and as it slides
+   back up they go under it (Ane, 15 Dec: "the text card is sliding down to reveal the books, not like it just jumps
+   down"). The books were drawn at once over the top of the card, so the slide under them could not be seen. The shelf
+   is cut from below in step with the card, at the card's own speed and curve. */
+.shelf {
+  clip-path: inset(0);
+  transition:
+    clip-path var(--dur-panel) var(--ease-arrive),
+    display var(--dur-panel) allow-discrete;
+}
+@starting-style {
+  .shelf {
+    clip-path: inset(0 0 100% 0);
+  }
+}
 .shelf[hidden] {
   display: none;
+  clip-path: inset(0 0 100% 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf {
+    transition: none;
+  }
 }
 
 .shelf-row {
@@ -203,21 +261,37 @@
   text-align: center;
 }
 
-/* --- The footline: where you are, the book's words, ⋯; the desk opens above it, over the page. --- */
+/* --- The footline: where you are, the book's words, ⋯; the desk opens above it, over the page. ---
+   A darker card lying on the page's card, as the word panel does: rounded at its top, with the short shadow of a card
+   on a card, and the page going on under it (Ane, 15 Dec: "the bottom menu bar is a darker card lying on top of the
+   light card of the text, not like the text is lying on top of the bottom bar"). Phone and laptop alike. The page's
+   last lines are cut cleanly by its edge, with no fade.
+   The footline's own box is the page's paper, so the page shows round the card's corners; the card is drawn under its
+   contents (::before). The page keeps its height: nothing in the text moves or rewraps. */
 .footline {
+  --foot-tone: var(--desk);
+  --foot-radius: 20px;
   /* Last on the screen, though second in the document (ReaderArea.tsx). */
   order: 1;
   position: relative;
   z-index: var(--z-menu);
   flex: none;
-  /* The foot of the page's paper sheet: no line above it (layer look A). */
   background: var(--bg);
+}
+.footline::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--foot-radius) var(--foot-radius) 0 0;
+  background: var(--foot-tone);
+  box-shadow: var(--shadow-up);
+  pointer-events: none;
 }
 
 /* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
 :root[data-book-end-in-view] .footline {
-  background: var(--desk-deep);
-  border-top-color: transparent;
+  --foot-tone: var(--desk-deep);
 }
 
 .footline-row {
@@ -454,7 +528,7 @@
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + var(--hl-foot-h)));
     visibility: hidden;
     transition: transform var(--dur-leave) var(--ease-leave), visibility 0s linear var(--dur-leave);
@@ -743,7 +817,7 @@
   border-top: 1px solid var(--border);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-up);
   font: 15px/1.4 var(--font-ui);
   color: var(--text);
   /* One picture column for every row, as wide as the widest picture, so the words of all rows start at one edge. */
@@ -850,7 +924,7 @@
 }
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-up);
   padding: var(--top-row) 0 0;
 }
 /* ‹ Close › at the height of every other Close row (round E): 4 px under it, as in the frame's last row (panel-frame.css).

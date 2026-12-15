@@ -109,7 +109,7 @@ describe('"Marked while reading" in Sort (QM6)', () => {
   });
 
   it('names the reader\'s first level', () => {
-    expect(tappedDetail('New')).toBe('Words you tapped as New that don’t have a level yet');
+    expect(tappedDetail('New')).toBe('Words you marked New while reading, still waiting for you to choose their level');
   });
 
   it('goes straight to a card per word, with no first pass', () => {

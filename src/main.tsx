@@ -11,7 +11,6 @@ import './styles/known-share.css';
 import './styles/reading-screen.css';
 import './styles/start-screen.css';
 import './styles/pinned-band.css';
-import './styles/edge-fade.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sort.css';
@@ -84,6 +83,8 @@ async function start(): Promise<void> {
   const returning = expectLastBook();
   const reading = returning ? loadReadingPart() : null;
   render(<App />, root);
+  // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
+  window.__hilightStarted?.();
   refreshShelf();
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;

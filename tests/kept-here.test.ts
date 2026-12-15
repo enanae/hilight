@@ -18,7 +18,7 @@ describe('where the words are kept', () => {
   });
 
   it('says what a backup is for on a phone and on a computer', () => {
-    expect(keptHereMessage('iPhone')).toBe('Your words are kept on this iPhone, in this browser, not online. Back up to keep them if you change phones.');
+    expect(keptHereMessage('iPhone')).toBe('Your words are kept on this iPhone, in this browser, not online. Back up to keep them if you get a new phone.');
     expect(keptHereMessage('Mac')).toContain('if this computer is lost or the browser is cleared');
   });
 });

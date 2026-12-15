@@ -20,6 +20,10 @@
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
 }
+/* The book's progress strip under the name makes the head taller (reading-screen.css). */
+:root:has(.reader-area.open > .running-head.with-strip) {
+  --frame-top: calc(var(--top-blur, 0px) + 2rem + var(--hl-strip-room));
+}
 
 /* --- The parts --- */
 
@@ -154,7 +158,7 @@
   border-width: 1px 0 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface);
-  box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+  box-shadow: var(--shadow-up);
 }
 .modal.frame-modal::backdrop {
   background: transparent;
@@ -251,7 +255,7 @@
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+    box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + 24px));
     visibility: hidden;
     transition: transform var(--dur-leave) var(--ease-leave), visibility 0s linear var(--dur-leave);
@@ -302,7 +306,7 @@
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+    box-shadow: var(--shadow-up);
   }
 }
 
@@ -353,13 +357,6 @@
   font-size: var(--text-base);
 }
 
-/* The keyboard up (writing a note, a Fix): the tab bar and the last row stand on the keyboard with a clear edge, and
-   the field and Save above them stay whole: no fade at the foot of the body, which made them melt into the tab bar
-   (round E, CF13; Fix tab simulator walk, 6 Dec). */
-.word-panel-over-keyboard .hl-popup-body.hl-popup-body-more {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
 .word-panel-over-keyboard .hl-popup-body {
   scroll-padding-bottom: var(--space-6);
 }
@@ -526,7 +523,7 @@
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+    box-shadow: var(--shadow-up);
   }
   .frame-page.frame-low > .frame-handle {
     display: flex;
