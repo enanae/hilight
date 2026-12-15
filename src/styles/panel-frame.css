@@ -302,7 +302,7 @@
   .reader-area .text-sheet.frame-sheet {
     bottom: 0;
     z-index: calc(var(--z-menu) + 1);
-    max-height: calc(100% - var(--hl-head-h));
+    max-height: min(var(--low-sheet-max), calc(100% - var(--hl-head-h)));
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -509,8 +509,14 @@
 
 /* --- Low sheets over the page (guidelines round, GR1 and GR2): things opened while reading that hold a few rows ---
    On a phone, Contents and Sort rise from the bottom only as high as what they hold, with a handle, and the page
-   stays in view above them (BEFORE/DURING/AFTER, Ane 8 Dec). A long list stops short of the book's name and scrolls
-   inside. On a computer they stay the column beside the book. */
+   stays in view above them (BEFORE/DURING/AFTER, Ane 8 Dec). A sheet is never taller than --low-sheet-max: what does
+   not fit scrolls inside it, and the page keeps a clear part of the screen above it. Pulled up, it becomes a page
+   (below). Grown to just under the book's name, a long Contents was neither a low sheet nor a page, a sliver of the
+   page showing above its handle (Ane, 15 Dec: "how come it's not either a low card or a full page?"). On a computer
+   they stay the column beside the book. */
+:root {
+  --low-sheet-max: 75%;
+}
 @media (max-width: 600px), (max-height: 500px) {
   .reader-area.open ~ .toc-panel.frame.frame-low,
   .reader-area.open ~ .toc-panel.frame.frame-low[dir='rtl'],
@@ -518,7 +524,7 @@
   .modal.frame-modal.frame-page.frame-low {
     inset: auto 0 0 0;
     height: auto;
-    max-height: calc(100% - var(--frame-top));
+    max-height: var(--low-sheet-max);
     padding-top: 0;
     border: solid var(--border);
     border-width: 1px 0 0;
@@ -552,13 +558,30 @@
   display: contents;
 }
 
-/* Pulled all the way up (pull-up.ts): the full height under the book's name, the handle kept to pull it back down. */
+/* Pulled all the way up (pull-up.ts): a page, as Settings or Practice is. It covers the whole screen, the desk tone
+   running up behind the status bar, with square corners, no shadow and no handle (style guide 2.10: no sheet handle
+   on a full page). A swipe down from its title brings it back to its own height (swipe-close.ts). */
 @media (max-width: 600px), (max-height: 500px) {
   .reader-area.open ~ .toc-panel.frame.frame-low.pulled-up,
+  .reader-area.open ~ .toc-panel.frame.frame-low.pulled-up[dir='rtl'],
   .toc-panel.frame.frame-low.pulled-up,
   .modal.frame-modal.frame-page.frame-low.pulled-up {
-    top: var(--frame-top);
+    position: fixed;
+    inset: 0;
+    max-height: none;
+    padding-top: var(--top-blur, 0px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
+  .frame-page.frame-low.pulled-up > .frame-handle {
+    display: none;
+  }
+  /* Without the handle, the title row keeps the height a page's title row has. */
+  .frame-page.frame-low.pulled-up:not(.vocab-panel) > .frame-head {
+    min-height: 52px;
+  }
+  .toc-panel.frame-low.pulled-up > .toc-list,
   .modal.frame-low.pulled-up > .frame-body {
     flex: 1 1 auto;
   }
