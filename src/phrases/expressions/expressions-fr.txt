@@ -93,6 +93,7 @@ au courant	up to date, abreast; aware, informed, in the loop
 au cours de	during, throughout, in the course of
 au dedans	dated spelling of au-dedans (“inside”)
 au dehors	dated spelling of au-dehors (“outside”)
+au delà	beyond
 au demeurant	moreover; for that matter, as it happens
 au diable	to hell with
 au diable-vauvert	far away
@@ -105,6 +106,7 @@ au feu	fire! (A cry of distress indicating that something is on fire)
 au figuré	figuratively, in the figurative sense
 au fil de	in the course of, over the course of
 au fil de l'eau	as one goes along
+au final	in the end
 au four	in the oven
 au galop	at a gallop; at a gallop, quickly
 au goût de	in line with someone's tastes
@@ -187,12 +189,14 @@ au vol	while an object is still moving through the air, in flight; on the fly
 au volant	behind the wheel, at the wheel (driving a car); drive-in
 au voleur	stop thief!
 au vu de	in view of, in light of, considering that, seeing that; in full view of (someone)
+au-delà	beyond
 au-dessus de	above
 au-dessus de la mêlée	above the fray
 au-dessus de tout soupçon	above suspicion, beyond suspicion
 au-dessus du lot	superior to the others
 auprès de	near to, by, close to; compared to, in comparison to
 auquel cas	in which case; then
+aussi bien	as well, just as well
 aussi sec	at once, right away
 aussitôt que	once, as soon as
 autant dire	in other words; suffice to say; needless to say
@@ -572,7 +576,10 @@ céder le pas	to give way, to yield
 côte à côte	side by side, cheek by jowl
 d'abord et avant tout	first and foremost (primarily; most importantly)
 d'abord que	as long as, since
+d'accord	OK, agreed; in agreement
+d'ailleurs	besides, moreover; incidentally
 d'année en année	from year to year
+d'après	according to
 d'autant moins	even less; all the less
 d'autant moins que	all the less ... that, even less so because
 d'autant plus	even more; all the more
@@ -580,6 +587,9 @@ d'autant plus que	all the more reason that, even more so because, especially giv
 d'autant que	because of the fact that, since, as
 d'autre part	besides, additionally, furthermore, what's more; for another thing
 d'autre que	else, besides, other than
+d'avance	in advance, beforehand
+d'emblée	straight away, from the outset
+d'entre	of, among (d'entre eux: of them)
 d'entrée de jeu	right from the start, from the get-go, straightaway, at the outset
 d'heure en heure	from one hour to the next, by the hour, from hour to hour, increasingly, progressively
 d'homme à homme	man-to-man (directly, forthrightly and honestly); one-on-one, one-to-one
@@ -587,6 +597,7 @@ d'ici là	by then
 d'ici peu	soon, shortly, in a moment
 d'ici à ce que	until
 d'ores et déjà	right now, already, from now on
+d'où	hence; from where
 d'un autre côté	on the other hand (from another point of view)
 d'un commun accord	by mutual agreement, by common consent, consensually
 d'un coup	^ in one go
@@ -1320,6 +1331,7 @@ et des poussières	or thereabouts; and change
 et encore moins	much less, let alone
 et patati et patata	blah blah blah; yada yada
 et patin-couffin	and so forth, et cetera
+et puis	and then; and besides
 et qu'elles durent toujours	bless you (said after the third sneeze)
 eu égard à	given, in view of, in light of
 ex aequo	equal; in an equal state; jointly

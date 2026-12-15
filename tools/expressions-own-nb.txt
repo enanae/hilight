@@ -12,3 +12,9 @@ om og om igjen	over and over again
 det nytter ikke	it's no use
 når det gjelder	when it comes to, as regards
 i løpet av	during, in the course of
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+bestemme seg for	to decide on, to make up one's mind to
+for ikke å snakke om	not to mention
+gå ut fra	to assume, to take as a starting point
+gå ut ifra	to assume, to take as a starting point

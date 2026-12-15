@@ -247,6 +247,13 @@ describe('the core patterns of Portuguese, French, Italian, German, Swedish, Dan
     expect(patternAt(spaced(['foi', 'ir'], ['quando', 'quando']), 0, pt)).toBeNull();
   });
 
+  it('take no word named with "!" for an infinitive: il faisait noir, ça fait plaisir', () => {
+    const fr = file('fr');
+    expect(patternAt(spaced(['faisait', 'faire'], ['noir', 'noir']), 0, fr)).toBeNull();
+    expect(patternAt(spaced(['fait', 'faire'], ['plaisir', 'plaisir']), 0, fr)).toBeNull();
+    expect(patternAt(spaced(['fait', 'faire'], ['venir', 'venir']), 0, fr)?.pattern.shown).toBe('faire + infinitive');
+  });
+
   it('take no French noun ending as a verb does for an infinitive ("faut autre")', () => {
     expect(patternAt(spaced(['faut', 'falloir'], ['autre', 'autre']), 0, file('fr'))).toBeNull();
   });
@@ -260,6 +267,13 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['是', '是'], ['不', '不'], ['算', '算'], ['偷', '偷'], ['的', '的']), 0, zh)?.pattern.shown).toBe('是……的');
     expect(patternAt(spaced(['是', '是'], ['我', '我'], ['的', '的']), 0, zh)).toBeNull();
     expect(patternAt(spaced(['被', '被'], ['驅逐', '驅逐']), 0, zh)?.pattern.shown).toBe('被 + verb');
+  });
+
+  it('zh: 將 as the written 把, 還是……的好 and 一面……一面 across commas', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['將', '將'], ['書名', '書名'], ['忘卻', '忘卻']), 0, zh)?.pattern.shown).toBe('將 + object + verb');
+    expect(patternAt(spaced(['將', '將'], ['要', '要'], ['走', '走']), 0, zh)).toBeNull();
+    expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
   });
 
   it('zh: 把 after a number is a measure word, and 是 … 家的 says whose', () => {

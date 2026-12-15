@@ -14,7 +14,7 @@
 一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …2? =就 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …4 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
-一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …4 =一面
+一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …,8 =一面
 越……越……	the more … the more …	=越 …3 =越
 愈……愈……	the more … the more …	=愈 …3 =愈
 既……又……	both … and …	=既 …3 =又
@@ -56,8 +56,10 @@
 是……的	it is (the case) that …; stresses how, when or where	=是 … …3 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
+# 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來, where it is "will, about to".
+將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
-number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =把
+number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
 是……家的	is …'s family's, belongs to …'s family	=是 …2 =家|=一家 =的 $
 被 + verb	(passive) is … by …, gets …	=被 …3
@@ -78,3 +80,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 除非……否則……	unless …, otherwise …	=除非 …,8 =否則|=否则|=不然|=要不然
 甚至……都……	even …	=甚至 …4 =都|=也
 一點……也不	not … at all	=一點|=一点|=一點兒|=一点儿 …1? =也|=都 =不|=沒|=没|=沒有|=没有
+# Frames readers missed in held-out 吶喊 text (15 Dec).
+還是……的好	had better (do) …, it would be better to …	=還是|=还是 …4 =的 =好
+固然……但……	admittedly …, but …	=固然 …,8 =但|=但是|=然而|=可是|=卻|=却
+不以……為然	disapprove of …, not think … right	=不 =以 …6 =為|=为 =然

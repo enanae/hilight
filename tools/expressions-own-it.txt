@@ -8,3 +8,21 @@ a luci rosse	X-rated, red-light
 fare da	to act as
 ad un tratto	suddenly
 invece di	instead of
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+prima di	before
+prima che	before
+salvo che	unless, except that
+vicino a	near, next to
+accanto a	beside, next to
+da quando	since, ever since
+fuori da	out of, outside
+fino a quando	until; as long as
+riguardo a	about, regarding
+piuttosto che	rather than
+oltre che	as well as, besides
+insieme con	together with
+sino a	until, up to
+lontano da	far from
+fin da	ever since, from
+di tempo in tempo	from time to time

@@ -357,6 +357,7 @@ a primera luz	at daybreak; at first light
 a primera sangre	to the first blood
 a primera vista	at first glance, at the first look
 a primeros	at the beginning (of the month, week etc.)
+a primeros de	at the beginning of (a month)
 a principios	at the beginning of, early in (a period)
 a priori	a priori; in principle, on the face of it; beforehand
 a proporción	proportionally; in proportion
@@ -603,8 +604,10 @@ al exterior	outside, outwards (without a certain confine; outside the house); ab
 al favor	please
 al filo de	around (a time)
 al fin	at last; finally; in the end
+al fin y al cabo	after all, when all is said and done
 al final	in the end; at the end (of)
 al frente	at the head of, in charge of; in front; forward
+al frente de	at the head of, in charge of
 al fresco	al fresco (outdoors)
 al grano	to the point
 al gusto	to taste (depending on personal taste)
@@ -625,6 +628,7 @@ al lote	rugged (not neat or regular)
 al margen	on the sidelines, left out; outside of; apart from (al margen de)
 al menos	at least, at minimum (at any rate)
 al mismo tiempo	at the same time
+al mismo tiempo que	at the same time as, while
 al momento	immediately, at once, on the spot
 al momento en que	at the moment when, when
 al momento que	at the moment when, when
@@ -777,6 +781,7 @@ ay ay ay	used to acknowledge a mistake or surprise; whoops-a-daisy
 ay de mí	woe is me
 ay ve vos	it's up to you
 añadir leña al fuego	synonym of echar leña al fuego
+aún así	even so
 bailar en un tusero	to be in a pickle; to be in a jam
 bajar al pozo	to perform cunnilingus
 bajar el telón	to pull down the curtain
@@ -971,6 +976,7 @@ como anillo al dedo	fit like a glove; perfectly
 como bestias	like a Trojan
 como burro sin mecate	out of control
 como caído del cielo	out of the blue
+como consecuencia de	as a result of
 como el viento	like the wind
 como en misa	totally silent; quiet as a grave
 como es debido	properly; aptly; the right way; how it should be done; in check
@@ -2267,6 +2273,7 @@ en volá	maybe
 en voz alta	aloud, out loud
 en voz baja	quietly, under one's breath; secretly
 en vías de	on the road to; on the way to
+en vísperas de	on the eve of
 en zaga	lagging behind
 en última instancia	at the end of the day, ultimately; in short; in brief;
 en último término	as last resort
@@ -3063,8 +3070,10 @@ no saber ni papa	to know nothing, to not have a clue
 no ser nada	to be no big deal
 no ser para tanto	to not be that great, that important
 no ser plan	to be not on; to be no fair
+no solo	not only
 no soltar prenda	to keep one's mouth shut, to keep one's lips sealed, to not utter a single word
 no sé	I don't know
+no sólo	not only
 no tener abuela	to have a high opinion of oneself; to be full of oneself
 no tener corazón	to be heartless; to have no compassion or conscience
 no tener ni chapa	to be skint
@@ -3094,6 +3103,7 @@ nunca mejor dicho	you said it; I couldn't have said it better myself; damn strai
 nunca mucho cuesta poco	you get what you pay for
 nunca más	never again, nevermore
 o bien	either; or
+o sea	that is, I mean, in other words
 ochenta y cinco	eighty-five
 ochenta y cuatro	eighty-four
 ochenta y dos	eighty-two
@@ -3346,6 +3356,7 @@ por debajo de tierra	underground (in secret)
 por decirlo así	so to speak
 por defecto	by default; down
 por delante	forward, ahead, remaining, to go; in/at the front
+por delante de	in front of, ahead of
 por demás	by the way, by and by; in vain
 por dentro	inwardly; inside; within
 por descontado	on course, naturally
@@ -3369,6 +3380,7 @@ por ensalmo	as if by magic
 por entero	all-round; completely
 por escrito	in writing; written down
 por ese entonces	back then
+por eso	that's why, for that reason
 por etapas	step by step; little by little
 por excelencia	par excellence
 por exceso	^ excessively; up
@@ -3460,6 +3472,7 @@ por siempre	for ever and ever
 por sistema	systematically
 por su cuenta	on one's own, by oneself
 por su orden	in order
+por su parte	for his or her part, for their part
 por su persona	in person
 por suerte	luckily
 por supuesto	of course, for sure, certainly (affirmative answer)
@@ -3596,6 +3609,8 @@ relamerse de gusto	to lick one's lips
 remachar el clavo	to make matters worse; to rub it in
 renovar la herida	to reopen old wounds
 renovar la memoria	to jog someone's memory
+respecto a	regarding, with respect to
+respecto de	regarding, with respect to
 revolver la feria	to set the cat among the pigeons
 reír a boca llena	to laugh one's head off
 reírse a carcajadas	to laugh out loud, to be in stitches
@@ -3768,6 +3783,8 @@ sin un cinco	moneyless
 sin venir a cuento	for no reason whatever; for the sake of it
 sin ánimo de ofender	no offense
 sine die	sine die (indefinitely)
+sino que	but (rather), after a "not"
+sino también	but also
 so capa de	under the pretense of
 so color de	under the pretext/guise of
 so pena de	on punishment of; on pain of
@@ -3812,8 +3829,11 @@ tal día como hoy	on this very day (but another year)
 tal para cual	like two peas in a pod, like two of a kind
 tal que	^ for example
 tal vez	maybe, perhaps
+tal y como	just as, exactly as
 tan pronto	as soon as; no sooner
 tan pronto como	as soon as
+tan solo	only, just
+tan sólo	only, just
 tanto gusto	synonym of mucho gusto
 tanto mejor	so much the better
 tanto que mejor	so much the better
@@ -3950,6 +3970,7 @@ una pasada	loads; big time
 una que otra vez	now and again; every now and then
 una vez	once, as soon as; one time; once (in the past)
 una vez más	once again
+una vez que	once, as soon as
 uno mismo	oneself
 uno que otro	one or two (a small number)
 unos cuantos	a few
@@ -4018,6 +4039,7 @@ ya era hora	about time, it was high time
 ya está	^ that's it; that's all; it's done
 ya ni modo	That's too bad! Oh well! alas
 ya no digamos	not to mention
+ya que	since, because, as
 ya que estoy	while one is at it
 ya veremos	we'll see; let's see
 ábrete sésamo	open sesame!

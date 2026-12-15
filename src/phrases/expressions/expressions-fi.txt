@@ -16,6 +16,7 @@ aikojen alusta	since the dawn of time (for a very long time)
 aikojen hämärässä	in the mists of time
 aikojen saatossa	with time, over time, as time passes
 aikuisten oikeesti	seriously for real
+aina vain	ever more, still more and more
 ainoa laatuaan	only one of its kind, one of a kind
 ainoa oikea	one and only
 aivan heti	just now, right away
@@ -400,6 +401,7 @@ kummin tahansa	either way (of two options)
 kummin vain	either way (of two options)
 kun helvetti jäätyy	when Hell freezes over
 kun lehmät lentävät	when pigs fly (never)
+kun taas	whereas, while
 kunnes toisin ilmoitetaan	until further notice
 kunnes toisin todistetaan	until proven otherwise
 kurkku suorana	at the top of one's lungs, screaming one's head off
@@ -486,10 +488,13 @@ milloin mikäkin	Used to indicate randomness, especially when describing actions
 milloin missäkin	in any which part, in any which place (in a random location)
 milloin tahansa	whenever
 milloin vain	whenever, any time
+millä tahansa	any, whatever (with, by)
 minkä ikäinen olet	how old are you?
+minkä tahansa	anything, whatever
 minkä tähden	what for
 minkäs teet	that's life
 minähän sanoin	I told you so, I told you
+missä määrin	to what extent
 missä on vessa	where is the toilet
 missä pippuri kasvaa	faraway (most remote)
 mistä kenkä puristaa	where the shoe pinches
@@ -502,12 +507,14 @@ mitä kello on	synonym of paljonko kello on (what's the time).
 mitä kuuluu	what's up?; how are you?
 mitä sanotaan	^ what do you say (used when a child forgets to say a polite phrase in response)
 mitä sattuu	without rhyme or reason, all over the place
+mitä tahansa	anything, whatever
 mitä tulee	as for, as to, as regards, as far as something is concerned (regarding; about; concerning)
 mitä väliä	so what, who cares; what's the difference
 molemmin puolin	on both sides; mutually, reciprocally, bilaterally
 monin paikoin	at many places (occurring in a number of locations)
 moninaisuudessaan yhtenäinen	united in diversity (motto of the European Union)
 monta kertaa	synonym of monesti (“many times”)
+muiden muassa	among others
 muina miehinä	negligently, in passing; minding one's own business
 muissa maailmoissa	away with the fairies, out of touch with reality, not with it, dreaming, not all there
 muistoa kunnioittaen	in memoriam, in memory of
@@ -519,6 +526,7 @@ mullin mallin	topsy-turvy (disorderly; chaotically)
 munata itsensä	to make a spectacle of oneself, make an exhibition of oneself, make a show of oneself
 mustaa valkoisella	something written, a written record
 mutatis mutandis	mutatis mutandis (having changed what needs to be changed)
+muun muassa	among other things
 muurahaisia housuissa	ants in one's pants
 muut esille tulevat asiat	any other business (last item on the agenda of a meeting)
 muuten vain	just because, for no (real) reason, for the sake of it
@@ -675,6 +683,7 @@ paikan päällä	on the spot
 paikan päältä	(from) on location or on site, (from) on the spot
 painaa kuin synti	to weigh a ton
 paisua kuin pullataikina	to bloat (greatly), balloon (increase, expand rapidly)
+paitsi jos	unless, except if
 pala kurkussa	frog in one's throat
 pala palalta	bit by bit, little by little, gradually (in small quantities)
 paljain käsin	barehanded (with no covering on the hands); barehanded (without using a tool or weapon)
@@ -843,6 +852,7 @@ siihen aikaan	at that time
 siinä mielessä	in the sense; in that sense
 siinä määrin kuin	insofar as, inasmuch as, in that (to the extent that)
 siinä paikassa	on the spot, right away (at that very moment)
+siinä sivussa	on the side, at the same time
 siinä tapauksessa	in that case; in case (that)
 siipiensä alla	under one's wing
 siipiensä alle	(to) under one's wing

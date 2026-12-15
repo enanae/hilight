@@ -276,7 +276,9 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
   const printed = word.printed.toLowerCase();
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
-  return candidatesFor(step, printed).find((shape) => fits(shape, printed, word.forms)) ?? null;
+  // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
+  if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms))) return null;
+  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms)) ?? null;
 }
 
 /** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
