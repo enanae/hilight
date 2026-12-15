@@ -22,5 +22,14 @@
  "im namen": {
   "uses": 3,
   "meant": 1
+ },
+ "auch so": {
+  "uses": 3,
+  "meant": 0
+ },
+ "sorgen für": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to look after, to provide for; to bring about, to cause"
  }
 }

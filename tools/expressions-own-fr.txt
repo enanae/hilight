@@ -1,0 +1,3 @@
+# French: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). Longer expressions that
+# English Wiktionary lacks, whose shorter part was found in their place ("faire face à" read as "face à").
+faire face à	to face, to deal with, to cope with

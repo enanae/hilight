@@ -149,6 +149,7 @@ et cetera	et cetera (and so on)
 falla av	to fall off
 falla mellan två stolar	to be outside of everyone's responsibility, slip through the cracks
 falla på	to strike, to fall (come to occur)
+falla på knä	to fall to one's knees
 falla på läppen	to appeal to
 falla på målsnöret	to fall at the last hurdle (fall just short of succeeding)
 falla till föga	give in, yield, submit
@@ -202,6 +203,7 @@ få skylla sig själv	to have oneself to blame, to have brought something on one
 få slut på	to run out of
 få stryka på foten	to have to give in, to lose out (to someone or something)
 få syn på	to suddenly see (some object or person or animal that attracts one's attention)
+få tag i	to get hold of
 få tag på	get hold of
 få till	to do or manage successfully, to get right
 få tummen ur	to pull one's finger out (stop stalling and get to working on something)
@@ -1222,7 +1224,7 @@ strula till	to mess up (create problems) or make messier
 strunt samma	^ Milder synonym of skit samma; never mind; it doesn't matter
 strunta i	to not care about, to ignore, to skip
 stryka med	to die; to perish, to be killed; to be destroyed, especially in an accident or disaster
-sträcka sig	to reach for; to pull a muscle or tendon
+sträcka sig	to stretch (out); to reach (for)
 strö salt i såren	to rub salt in the wounds
 stup i ett	synonym of stup i kvarten
 stup i kvarten	every five minutes, constantly (very often)
@@ -1368,7 +1370,7 @@ tagen ur luften	made up
 tala för	to suggest that something is true, to indicate
 tala i tungor	to speak in tongues
 tala med kluven tunga	speak with a forked tongue
-tala om	to tell (pass information orally)
+tala om	to talk about; to tell
 tala om trollen	speak of the devil/talk of the devil
 tala ur skägget	to speak clearly; to speak frankly
 tappad bakom en vagn	stupid, idiotic

@@ -455,8 +455,13 @@ export function expressionAt(
   });
   const byFirst = indexed(expressions, language);
   let best: (ExpressionAt & { own: number }) | null = null;
+  let longestNotAlone = 0;
   for (let start = 0; start < parts.length && parts[start]!.from <= index; start++) {
     const part = parts[start]!;
+    // Never from the second half of a printed word whose first half is a preposition joined to an article ("do que":
+    // de + o, "nello stesso": in + lo) or an elided article ("l'altro che"): that half belongs to the word after it
+    // ("mais preocupante do que" is than, not "o que", what; held-out Portuguese and Italian, 15 Dec).
+    if (startsInsideWord(parts, start, language)) continue;
     // An expression that starts with a joined word is listed under it ("al principio"), and read through it as the
     // page is: "Al principio" never matched (Ane, 12 Dec), nor did "al menos", "au moins" or "zum Beispiel".
     const candidates = new Set([part.word, ...part.forms, ...(part.joined ? [part.joined] : [])].flatMap((form) => byFirst.get(form) ?? []));
@@ -466,7 +471,8 @@ export function expressionAt(
       // A reflexive verb written joined ("darse cuenta de"): its pronoun joined to the printed verb ("dándose"), or
       // standing before it ("me he dado cuenta de"), which then begins the expression.
       let pronounAt: number | null = null;
-      const reflexive = part.word === pattern[0] ? null : reflexiveStart(pattern, language);
+      const reflexiveExpression = reflexiveStart(pattern, language) !== null;
+      const reflexive = part.word === pattern[0] ? null : reflexiveExpression ? reflexiveStart(pattern, language) : null;
       const verb = reflexive?.verb;
       if (reflexive) {
         if (!part.forms.includes(reflexive.verb) && part.word !== reflexive.verb) continue;
@@ -511,11 +517,15 @@ export function expressionAt(
       // Nor where its last word is the first half of a joined word ("all'": a + l') under which a longer expression,
       // with two words of its own, goes on past it ("stare all'aria aperta" is all'aria aperta, not stare a). Only a
       // joined word: "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" says.
+      // Nor where a word of its own inside a clause is printed with a capital the expression does not have: a name
+      // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
+      if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
       const tail = found.own.at(-1)!;
       if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
-      // cuenta, to realise, not dar cuenta de, to finish off).
-      const own = found.own.length + (verb ? 0.5 : 0);
+      // cuenta, to realise, not dar cuenta de, to finish off), also where the verb alone takes one more word of its own
+      // ("al darse cuenta de su soledad": held-out Spanish novel, 15 Dec).
+      const own = found.own.length + (reflexiveExpression ? 1.5 : 0);
       if (best && own <= best.own) continue;
       const stored = expressions.get(asWritten)!;
       const first = parts[found.own[0]!]!.from;
@@ -525,7 +535,12 @@ export function expressionAt(
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primary(language)]?.has(word))) continue;
       const alone = stored.startsWith(ALONE);
-      if (alone && !standsAlone(words, first, last, language)) continue;
+      // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
+      // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
+      if (alone && !standsAlone(words, first, last, language)) {
+        longestNotAlone = Math.max(longestNotAlone, own);
+        continue;
+      }
       const written = alone ? stored.slice(ALONE.length) : stored;
       const machine = written.startsWith(MACHINE);
       const definition = machine ? written.slice(MACHINE.length) : written;
@@ -540,7 +555,7 @@ export function expressionAt(
       };
     }
   }
-  if (!best) return null;
+  if (!best || best.own < longestNotAlone) return null;
   const { own: _, ...expression } = best;
   return expression;
 }
@@ -551,6 +566,36 @@ function neverFormOf(spelling: string, word: string, language: string): boolean 
   if (types === null && hasWordTypes(language)) void loadWordTypes(language);
   const uses = types?.get(spelling);
   return uses !== undefined && !uses.some((use) => use.endsWith(`@${word}`));
+}
+
+/** Whether the part at `start` is the second half of a contraction ("do": de + o) or follows an elided article ("l'"). */
+function startsInsideWord(parts: readonly Part[], start: number, language: string): boolean {
+  const before = parts[start - 1];
+  if (!before || before.from !== parts[start]!.from) return false;
+  // An elided word ("qu'", "d'", "l'") is marked joined too: of those, only the article "l'" keeps the next to itself.
+  if (!before.word.endsWith("'")) return before.joined !== undefined;
+  return grammarLists(language).has('articles-or-pronouns', before.word);
+}
+
+/** The polite "you", in languages that write every noun with a capital, today (German) or in older books (Danish before 1948). */
+const POLITE_YOU: Readonly<Record<string, string>> = { de: 'sie', da: 'de' };
+
+/**
+ * Whether a word of an expression's own, after the first word of its clause, is printed with a capital that the
+ * expression as written does not have: then it is a name, or a word the capital sets apart. Where nouns take a capital,
+ * only the polite "you" does ("De", "Sie"). Not in a clause written all or mostly in capitals (a heading, a shout), nor
+ * for one letter.
+ */
+function namedInside(words: readonly string[], own: readonly number[], written: string, language: string): boolean {
+  if (written !== written.toLocaleLowerCase(language)) return false;
+  const lower = (word: string) => word.toLocaleLowerCase(language);
+  const polite = POLITE_YOU[primary(language)];
+  const capital = (word: string) => word.length > 1 && word[0] !== lower(word[0]!);
+  if (words.every((word) => word === word.toLocaleUpperCase(language))) return false;
+  const capitals = words.slice(1).filter(capital).length;
+  if (capitals >= 2 && capitals * 2 > words.length - 1) return false;
+  const apart = (word: string) => capital(word) && (polite === undefined || lower(word) === polite);
+  return own.some((at) => at > 0 && apart(words[at]!));
 }
 
 /** Whether an expression listed under the joined word at `at`, with two words of its own after it, goes on past `end`. */
