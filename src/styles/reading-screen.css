@@ -1406,7 +1406,9 @@
   font-weight: 600;
   line-height: 1;
 }
-.level-band-samples .level-band-row > button::after {
+/* A level's name in a dark bubble above it, while it is hovered or held. Only a button with a name to show has one
+   (Ignore and Forget say their word already, so they have none), and such a button has no title: one tooltip each. */
+.level-band-samples .level-band-row > button[data-name]::after {
   position: absolute;
   bottom: calc(100% + var(--space-3));
   left: 50%;
@@ -1424,11 +1426,11 @@
   content: attr(data-name);
   display: none;
 }
-.level-band-samples .level-band-row > button:active:not(:disabled)::after {
+.level-band-samples .level-band-row > button[data-name]:active:not(:disabled)::after {
   display: block;
 }
 @media (hover: hover) {
-  .level-band-samples .level-band-row > button:hover:not(:disabled)::after {
+  .level-band-samples .level-band-row > button[data-name]:hover:not(:disabled)::after {
     display: block;
   }
 }
@@ -1441,7 +1443,7 @@
 .level-band-samples .level-band-row.sliding > button:active:not(.held)::after {
   display: none;
 }
-.level-band-samples .level-band-row > button.held:not(:disabled)::after {
+.level-band-samples .level-band-row > button[data-name].held:not(:disabled)::after {
   display: block;
 }
 .level-band-samples .level-band-row.sliding > button:active:not(.held) {

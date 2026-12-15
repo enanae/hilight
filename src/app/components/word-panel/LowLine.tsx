@@ -205,6 +205,8 @@ export function LowLine(props: {
         <button
           type="button"
           class="panel-button word-panel-low-phrase-button"
+          title="Show the whole phrase (W)"
+          aria-keyshortcuts="W"
           onClick={(event) => {
             event.stopPropagation();
             expression.onShow();
@@ -228,7 +230,8 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
       type="button"
       class="panel-button word-panel-low-listen"
       aria-label="Listen"
-      title="Listen"
+      title="Listen (L)"
+      aria-keyshortcuts="L"
       onClick={(event) => {
         event.stopPropagation();
         speak(say, lang);
@@ -277,6 +280,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             aria-pressed={translating}
             aria-busy={busy}
             aria-label="Translate the sentence"
+            title="Translate the sentence (T)"
+            aria-keyshortcuts="T"
             style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
             onClick={() => {
               if (!translating) onHold?.();
@@ -311,7 +316,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
           )}
           {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
           {onFix && (
-            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
+            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix (F)" aria-keyshortcuts="F" onClick={onFix}>
               <Icon name="tab-fix" />
             </button>
           )}
@@ -321,7 +326,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
               type="button"
               class="panel-button word-panel-low-lists"
               aria-label="Add to your lists"
-              title="Add to your lists"
+              title="Add to your lists (+)"
+              aria-keyshortcuts="+"
               aria-pressed={picking}
               onClick={() => {
                 if (!picking) onHold?.();
@@ -349,7 +355,8 @@ function OpenInVocabulary({ onPress }: { onPress: () => void }) {
       type="button"
       class="panel-button word-panel-low-open"
       aria-label="Open in Vocabulary"
-      title="Open in Vocabulary"
+      title="Open in Vocabulary (V)"
+      aria-keyshortcuts="V"
       onClick={(event) => {
         event.stopPropagation();
         onPress();

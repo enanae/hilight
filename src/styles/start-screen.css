@@ -710,11 +710,6 @@ nav.start-group-card {
 .start-row:active {
   background: var(--fill);
 }
-@media (hover: hover) {
-  .start-row:hover {
-    background: var(--surface-hover-strong);
-  }
-}
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
 .start-books .start-tile {
   border: 0;
