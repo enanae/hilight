@@ -38,6 +38,12 @@
    "stores": [
     "sittings"
    ]
+  },
+  "hilight-copies": {
+   "version": 1,
+   "stores": [
+    "copies"
+   ]
   }
  },
  "golden": "2026-12-15-1-4641556",
@@ -68,6 +74,7 @@
   "hilight-chinese-reading",
   "hilight-chinese-variant",
   "hilight-column-width-",
+  "hilight-copies",
   "hilight-corrections",
   "hilight-default-lang",
   "hilight-delete-everything",
@@ -155,6 +162,7 @@
   "hilight-translation-invite",
   "hilight-use-record",
   "hilight-use-record-",
+  "hilight-version-seen",
   "hilight-vertical-order-seen",
   "hilight-vibration",
   "hilight-visit-count",

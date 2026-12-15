@@ -255,11 +255,41 @@
           buttons[i].addEventListener('click', act);
         }
         document.body.appendChild(screen);
+        // Where this device still keeps a version that started well, a way to open it.
+        askWorker('previous-version').then(function (answer) {
+          if (!answer || !answer.available || !screen) return;
+          var earlier = document.createElement('button');
+          earlier.type = 'button';
+          earlier.setAttribute('data-do', 'previous');
+          earlier.textContent = 'Open the previous version';
+          earlier.style.cssText = buttons[0].style.cssText;
+          earlier.addEventListener('click', act);
+          buttons[0].after(earlier);
+        });
+      }
+
+      /** Ask the service worker; null when there is none or it does not answer. */
+      function askWorker(type) {
+        return new Promise(function (resolve) {
+          var worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+          if (!worker || typeof MessageChannel !== 'function') return resolve(null);
+          var channel = new MessageChannel();
+          channel.port1.onmessage = function (event) {
+            resolve(event.data);
+          };
+          worker.postMessage({ type: type }, [channel.port2]);
+          setTimeout(function () {
+            resolve(null);
+          }, 3000);
+        });
       }
 
       function act(event) {
         var what = event.currentTarget.getAttribute('data-do');
         if (what === 'again') location.reload();
+        else if (what === 'previous') askWorker('use-previous').then(function () {
+          location.reload();
+        });
         else if (what === 'report') window.open(REPORT, '_blank', 'noopener');
         else saveWords(screen.querySelector('[data-said]'));
       }

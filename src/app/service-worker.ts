@@ -31,6 +31,8 @@ export function registerServiceWorker(): void {
 
 export const UPDATE_MESSAGE = 'A new version of HiLight is ready.';
 export const UPDATE_LABEL = 'Reload to update';
+/** Said in every other open tab once one tab moved to a new version. */
+export const UPDATED_ELSEWHERE = 'HiLight was updated in another tab. Reload this tab to keep using it.';
 
 /**
  * Offer the reader a new version once its worker is installed and waiting
@@ -63,9 +65,32 @@ export function watchForUpdate(
       if (worker.state === 'installed' && container.controller) offer(worker);
     });
   });
+  // A page that already had a worker when it opened: a new worker taking over it without its own click means another
+  // tab of HiLight pressed Reload to update. This page still runs the old version's code on the new version's data,
+  // so it asks to be reloaded too (docs/keeping-words-safe.md, threat 7).
+  const hadController = container.controller !== null;
+  let reloading = false;
   container.addEventListener('controllerchange', () => {
-    if (!updating) return;
-    updating = false;
-    reload();
+    if (reloading) return;
+    if (updating) {
+      updating = false;
+      reloading = true;
+      reload();
+      return;
+    }
+    if (!hadController) return;
+    updateOffer.value = { message: UPDATED_ELSEWHERE, label: 'Reload', run: () => reload() };
   });
+}
+
+/**
+ * Tell the worker this version started well (the book from last time is open, or the start page is drawn): it keeps
+ * this version from now on as the one to go back to, if a later version cannot start (docs/keeping-words-safe.md).
+ */
+export function reportStarted(): void {
+  try {
+    navigator.serviceWorker?.controller?.postMessage({ type: 'started' });
+  } catch {
+    // No worker: nothing to keep.
+  }
 }
