@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Idioms whose words also make a plain phrase ("bajar la cabeza": to follow orders, or to lower one's head; 14 Dec 2026
 // before/after comparison): they come after the word's own meanings unless the sentence's translation shows the idiom.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const engine = vi.hoisted(() => ({ ready: true, translations: new Map<string, string>() }));
 vi.mock('../src/translate/translator', async (actual) => ({
@@ -14,6 +14,7 @@ vi.mock('../src/translate/translator', async (actual) => ({
 import { expressionForSentence, mayBeLiteral } from '../src/app/expression-meaning';
 import { withExpressionFirst } from '../src/app/sentence-help';
 import type { ExpressionAt } from '../src/phrases/expressions';
+import { loadGrammarLists } from '../src/text/grammar-lists';
 import type { DictionaryEntry } from '../src/types';
 
 const idiom = (printed: string, text: string, definition: string): ExpressionAt => ({ text, definition, first: 0, last: printed.split(' ').length - 1, printed });
@@ -48,5 +49,40 @@ describe('an idiom that may be meant word by word', () => {
     expect(read.uncertain).toBe(true);
     const entry: DictionaryEntry = { word: 'cabeza', definitions: [{ partOfSpeech: 'noun', text: 'head' }] } as DictionaryEntry;
     expect(withExpressionFirst(entry, read).definitions.map((d) => d.text)).toEqual(['head', 'bajar la cabeza: to follow orders; to suck it up']);
+  });
+});
+
+describe('a preposition and its noun, which a sentence may mean as they stand (held-out novels, 15 Dec)', () => {
+  const coin = idiom('dans un coin', 'dans un coin', 'somewhere, in an indefinite or unknown place');
+  const casa = idiom('em casa', 'em casa', 'home; at home');
+
+  beforeAll(async () => {
+    await loadGrammarLists('fr');
+    await loadGrammarLists('pt');
+  });
+  beforeEach(() => {
+    engine.ready = true;
+    engine.translations.clear();
+  });
+
+  it('comes after the words\' own meanings where the translation has the noun as it stands', async () => {
+    engine.translations.set('Il la cacha dans un coin du passage.', 'He hid it in a corner of the passage.');
+    engine.translations.set('un coin', 'a corner');
+    expect(mayBeLiteral(coin, 'fr')).toBe(false);
+    expect((await expressionForSentence(coin, 'Il la cacha dans un coin du passage.', 'fr')).uncertain).toBe(true);
+  });
+
+  it('stays first where the translation has its definition, or not the noun', async () => {
+    engine.translations.set('Estou em casa.', 'I am at home.');
+    engine.translations.set('casa', 'house');
+    expect((await expressionForSentence(casa, 'Estou em casa.', 'pt')).uncertain).toBeUndefined();
+    engine.translations.set('Il attendait dans un coin.', 'He was waiting somewhere.');
+    engine.translations.set('un coin', 'a corner');
+    expect((await expressionForSentence(coin, 'Il attendait dans un coin.', 'fr')).uncertain).toBeUndefined();
+  });
+
+  it('stays first where this device cannot translate', async () => {
+    engine.ready = false;
+    expect((await expressionForSentence(coin, 'Il la cacha dans un coin du passage.', 'fr')).uncertain).toBeUndefined();
   });
 });
