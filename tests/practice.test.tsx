@@ -975,7 +975,7 @@ describe('phrases in practice (P9)', () => {
     saveRecord('es', 'de vez', { box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
     await open();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Phrases' })));
-    expect(screen.getByRole('status').textContent).toBe('You knew all 2 today.');
+    expect(screen.getByRole('status').textContent).toBe('You knew all 2 of your saved phrases today.');
   });
 
   it('Vocab\'s Practice button opens My phrases chosen while the list shows them (FS4)', async () => {

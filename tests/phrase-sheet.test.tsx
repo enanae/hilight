@@ -155,7 +155,7 @@ describe('the phrase sheet', () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme.');
     fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
-    await screen.findByText(/Download size: 42 MB/);
+    await screen.findByText(/The download is 42 MB/);
     expect(route.translate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Download and translate'));
     await screen.findByText('[El gato]');

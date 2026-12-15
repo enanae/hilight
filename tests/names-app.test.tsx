@@ -144,7 +144,7 @@ describe('names on the Fix page', () => {
 
   it('says so when nothing is found', async () => {
     await search([]);
-    expect(screen.getByText('No likely names found.')).toBeTruthy();
+    expect(screen.getByText('HiLight found no likely names in this book.')).toBeTruthy();
   });
 });
 
@@ -176,7 +176,7 @@ describe('name suggestions from the vocabulary panel', () => {
     await act(() => void (panel.value = 'vocab'));
     fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
     await act(async () => finish([]));
-    expect(screen.getByText('No likely names found.')).toBeTruthy();
+    expect(screen.getByText('HiLight found no likely names in this book.')).toBeTruthy();
   });
 
   it('opens Settings when the search cannot run (no word data)', async () => {

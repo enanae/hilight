@@ -107,7 +107,7 @@ async function readPanel(page, dictionary) {
     }
     out[key] = await settledBody(page, dictionary);
   }
-  if ((await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'None fit?'))) {
+  if ((await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'If no definition fits'))) {
     out.fixForm = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);

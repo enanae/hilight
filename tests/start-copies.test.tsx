@@ -50,7 +50,7 @@ describe('the start page line (story KW6)', () => {
     backupMade(Date.now() - 9 * 86_400_000);
     countChanges(46, () => true, () => {});
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Last backup 9 days ago. 46 words changed since.');
+    expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Your last backup was 9 days ago. Since then, 46 words have changed.');
   });
 
   it('counts days by the calendar', () => {

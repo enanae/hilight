@@ -269,7 +269,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
       said: null,
     };
   }
-  if (search.names.length === 0) return { body: <p class="try-hint">No likely names found.</p>, said: 'No likely names found.' };
+  if (search.names.length === 0) return { body: <p class="try-hint">HiLight found no likely names in this book.</p>, said: 'HiLight found no likely names in this book.' };
   const named = new Set(correctionsOf(lang).names);
   const kept = search.names.filter((name) => named.has(name.text) && !search.rejected.has(name.text));
   const places = kept.reduce((sum, name) => sum + name.count, 0);

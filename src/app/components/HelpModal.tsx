@@ -45,19 +45,19 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
   const known = config.at(-1)?.name ?? 'Known';
   const marks = (
     <>
-      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own. Every look is listed below.
+      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own. Each way a word can look is shown below.
     </>
   );
   const word: Pin = mouse
-    ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it for its definition, drag across words for a phrase.{marks}</> }
+    ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
     : tapMarks
-      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and again for {known}. Long-press it for its definition, and slide along the line for a phrase.{marks}</> }
-      : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
+      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see its definition, and slide along the line to select a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
     { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, under Reading, then Text, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Text, you can also have it show how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Reading log, Backups, Contents, Text, Settings, Help and Sort words. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and this book keeps its place. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
@@ -160,7 +160,7 @@ function WordLooks(): JSX.Element {
           <span class="help-look-ignored">{first}</span>
         </span>
         <span>
-          <b>Ignored</b>: a name or a word in another language, dotted and not counted
+          <b>Ignored</b>: a name or a word in another language. It has a dotted underline and is left out of how much of the book you know.
         </span>
       </li>
       <li>
@@ -228,12 +228,11 @@ function Credits(): JSX.Element {
           {info.name} language pack: {info.credit}
         </li>
       ))}
-      <li>Tables of word forms: see Settings, "Sources and licences"</li>
       <li>
         Conjugation and declension tables (a word's Forms tab, and the words to choose from in Practice): built from{' '}
         <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a> through the Wiktextract export (
         <a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
-        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps the forms of the usual grammar-book tables, without stress marks.
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps the forms of the usual grammar-book tables, without stress marks. The full credits and changes for each language are in Settings, under Data, in "Sources and licences".
       </li>
       <li>
         Vietnamese words of more than one syllable (so that "xe đạp" is one word): the Vietnamese headwords of{' '}
@@ -442,18 +441,18 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       {/* The drawing lies on the desk with its own cards; the sentence and the row under it are on one card. */}
       <section class="card-section help-data" aria-labelledby="help-data-title">
         <h3 id="help-data-title" class="card-section-title">
-          Kept on this device
+          Where your data goes
         </h3>
         <WhereDataGoes />
         <div class="card-section-card">
-          <p class="help-card-text">Words from your book go to Wiktionary to get their definitions. Once a day, HiLight also counts that the app was opened.</p>
+          <p class="help-card-text">HiLight sends words from your book to Wiktionary to get their definitions. If you allow it, HiLight also tells GoatCounter once a day that it was opened, to count how many people use it.</p>
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>
       <CardSection title="Practice">
         <PageRow label="Practice and your levels" value={null} onClick={() => onGo('practice')} />
       </CardSection>
-      <CardSection title="Something wrong, or missing?">
+      <CardSection title="Is something wrong or missing?">
         <div class="help-card-text help-buttons">
           <ContactButtons />
         </div>

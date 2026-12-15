@@ -236,8 +236,8 @@ async function openFailing(ctx, viewport, file) {
 export async function phoneEachFailureNamesItsCause(ctx) {
   const cases = [
     { file: ctx.books.scannedPdf, heading: 'This PDF has no text to read', badge: 'PDF', name: 'escaneado.pdf' },
-    { file: ctx.books.kindle, heading: 'This book is locked', badge: 'AZW3', name: 'La casa del rio.azw3', note: 'Locked by the shop' },
-    { file: ctx.books.locked, heading: 'This book is locked', badge: 'EPUB', name: 'locked.epub', note: 'Locked by the shop' },
+    { file: ctx.books.kindle, heading: 'This book is locked', badge: 'AZW3', name: 'La casa del rio.azw3', note: 'Copy-protected (DRM)' },
+    { file: ctx.books.locked, heading: 'This book is locked', badge: 'EPUB', name: 'locked.epub', note: 'Copy-protected (DRM)' },
     { file: ctx.books.pictures, heading: 'This book has no text to read', badge: 'EPUB', name: 'pictures.epub', note: '5 pictures, no text' },
   ];
   for (const expected of cases) {
@@ -333,8 +333,8 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   );
   assert.deepEqual(sheet, {
     title: 'HiLight on your Home Screen',
-    steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open HiLight from your Home Screen, and restore your words from the backup file HiLight saves now'],
-    button: 'Back up my words',
+    steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open HiLight from your Home Screen, and restore your words from the backup file you make with the button below'],
+    button: 'Back up now',
   });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
@@ -351,7 +351,7 @@ export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {
     },
     { message: 'the welcome' },
   );
-  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Open the file from Safari', 'Go to Home'], start: false });
+  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Choose the backup file', 'Go to Home'], start: false });
   await page.clickButton('Go to Home');
   await page.waitFor(() => !document.querySelector('.home-screen-welcome') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
 }
