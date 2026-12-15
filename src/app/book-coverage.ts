@@ -70,10 +70,21 @@ export function openBookStripCoverage(): Coverage | null {
 }
 
 function tallyOf(words: ReadonlyMap<string, number>, lang: string, config: LevelConfig, aside: ReadonlySet<Level>): Live {
-  const levelOf = (word: string) => vocabulary.level(lang, word);
+  // Both tallies look up every word of the book when they are made: each level is looked up once for the two (on
+  // reopening a long book that was one 250 ms task at 4x slower, reopen-smoothness). Later recounts ask the vocabulary.
+  const firstLevels = new Map<string, Level>();
+  let making = true;
+  const levelOf = (word: string): Level => {
+    if (!making) return vocabulary.level(lang, word);
+    let level = firstLevels.get(word);
+    if (level === undefined) firstLevels.set(word, (level = vocabulary.level(lang, word)));
+    return level;
+  };
   const inside = phrasesFound.value;
   const cover = inside && inside.words === words && inside.language === lang ? { inside: inside.inside, levelOf: (id: string) => phraseStore.get(lang, id)?.level ?? UNKNOWN } : null;
-  return { language: lang, words: new CoverageTally(words, levelOf, config, aside), strip: new CoverageTally(words, levelOf, config, aside, cover) };
+  const made = { language: lang, words: new CoverageTally(words, levelOf, config, aside), strip: new CoverageTally(words, levelOf, config, aside, cover) };
+  making = false;
+  return made;
 }
 
 function show(): void {
