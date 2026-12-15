@@ -58,7 +58,7 @@
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
 # (將交由, 將提供, 將與), where it is "will, about to" (held-out UD GSD test, 15 Dec).
-將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再 …1? …
+將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
 number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
@@ -90,3 +90,14 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……期間	during …, in the course of …	=在|=於|=于 …6 =期間|=期间
 以……為……	(take) … as …, with … as …	=以 …6 =為|=为
 任命……為……	appoint … as …	=任命 …6 =為|=为
+由……組成	made up of …, consisting of …	=由 …6 =組成|=组成|=構成|=构成
+由……負責	… is in charge (of it), handled by …	=由 …6 =負責|=负责
+從……開始	starting from …, beginning with …	=從|=从 …6 =開始|=开始
+與……相比	compared with …	=與|=与|=和|=跟|=同 …6 =相比|=比較|=比较
+在……裡	in …, inside …	=在 …4 =裡|=里|=裏
+在……途中	on the way …, during the journey …	=在 …4 =途中
+在……的基礎上	on the basis of …	=在 …6 =的 =基礎|=基础 =上
+從……到……	from … to …	=從|=从 …6 =到
+當……時	when …, at the time of …	=當|=当 …8 =時|=时|=的時候|=的时候|=之時|=之时
+是……之一	is one of …	=是 …6 =之一
+

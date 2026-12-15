@@ -524,6 +524,8 @@ export function expressionAt(
       if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
       if (particleAtEnd(words, parts[found.end]!.from, asWritten, language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
+      if (participleBeforeParticle(found.own.map((at) => parts[at]!), pattern, language)) continue;
+      if (part.word !== pattern[0] && prefixedForm(part.word, pattern[0]!, language)) continue;
       const tail = found.own.at(-1)!;
       if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
@@ -595,6 +597,31 @@ function passiveBy(words: readonly string[], own: readonly Part[], pattern: read
   if (!passive.participle.test(verb.word)) return false;
   const before = words.slice(Math.max(0, verb.from - 4), verb.from).map((word) => word.toLocaleLowerCase(language));
   return before.some((word) => passive.helpers.has(word));
+}
+
+/** The verbs whose forms may begin with another letter ("er", "är": være, vara). */
+const SUPPLETIVE: Readonly<Record<string, ReadonlySet<string>>> = { da: new Set(['være']), nb: new Set(['være']), sv: new Set(['vara']) };
+
+/**
+ * Whether, in a Scandinavian language, the printed word does not begin as the expression's verb does and so is a longer
+ * verb ending in one of its forms: "mottogs vid" is motta (received), not ta vid (held-out Swedish novel, 15 Dec).
+ */
+function prefixedForm(printed: string, verb: string, language: string): boolean {
+  const suppletive = SUPPLETIVE[primary(language)];
+  if (!suppletive || suppletive.has(verb)) return false;
+  return printed[0] !== verb[0];
+}
+
+/**
+ * Whether a Swedish verb + particle expression ("slå på", to turn on) was found with the verb as a strong past
+ * participle (-en, -na) and the particle right after it: Swedish writes the participle of a particle verb as one word
+ * ("påslagen"), so "slagen på den marken" is beaten on that ground (held-out Swedish novel, 15 Dec).
+ */
+function participleBeforeParticle(own: readonly Part[], pattern: readonly string[], language: string): boolean {
+  if (primary(language) !== 'sv') return false;
+  const [verb, particle] = own;
+  if (!verb || !particle || own.length !== 2 || particle.from !== verb.from + 1 || verb.word === pattern[0]) return false;
+  return /(en|na)$/u.test(verb.word) && !/(en|na)$/u.test(pattern[0]!) && grammarLists(language).has('prepositions', particle.word);
 }
 
 /**

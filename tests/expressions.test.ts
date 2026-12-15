@@ -595,3 +595,25 @@ describe('a verb before "by" and a verb mood that change what a phrase means (15
     expect(expressionAt(['som', 'man', 'inte', 'sett', 'på', 'år', 'och', 'dag'], 3, 'sv', list('sv'), (word) => (word === 'sett' ? ['se'] : []))).toBeNull();
   });
 });
+
+describe('Swedish participles and longer verbs (held-out Swedish novel, 15 Dec)', () => {
+  const list = (language: string) => parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
+  const forms = (map: Record<string, string>) => (word: string) => (map[word] ? [map[word]!] : []);
+
+  it('does not read a strong participle before a preposition as the particle verb, which Swedish writes as one word', () => {
+    const sv = forms({ slagen: 'slå', slog: 'slå' });
+    expect(expressionAt(['han', 'blev', 'slagen', 'på', 'marken'], 2, 'sv', list('sv'), sv)?.text).not.toBe('slå på');
+    expect(expressionAt(['han', 'slog', 'på', 'lampan'], 1, 'sv', list('sv'), sv)?.text).toBe('slå på');
+  });
+
+  it('does not read a longer verb ending in a form of the expression\'s verb as that verb', () => {
+    expect(expressionAt(['han', 'mottogs', 'vid', 'dörren'], 1, 'sv', list('sv'), forms({ mottogs: 'ta' }))).toBeNull();
+  });
+
+  it('finds common phrases that were missing', () => {
+    expect(expressionAt(['au', 'lieu', 'de', 'partir'], 0, 'fr', list('fr'))?.definition).toBe('instead of');
+    expect(expressionAt(['en', 'hel', 'del', 'penge'], 0, 'da', list('da'))?.definition).toBe('quite a lot, a good deal');
+    expect(expressionAt(['mit', 'einem', 'mal', 'war', 'er', 'da'], 0, 'de', list('de'))?.definition).toBe('suddenly, all at once');
+    expect(expressionAt(['det', 'var', 'som', 'om', 'han', 'sov'], 2, 'nb', list('nb'))?.definition).toBe('as if, as though');
+  });
+});

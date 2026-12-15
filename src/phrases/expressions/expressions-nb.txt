@@ -432,6 +432,7 @@ bli truffet av amors piler	to be struck by Cupid's arrow; to fall in love
 bli uforlikt om #	to fall out over; to disagree about
 bli uforlikt om *	to fall out over; to disagree about
 bli utsatt for hets	be exposed to persistent agitation
+bli var	to notice, become aware of
 bli varm i trøya	to warm up; to settle in
 bli ved #	to keep on; to continue
 bli ved sin lest	to stick to what one knows
@@ -1204,6 +1205,7 @@ ese ut	to swell; to grow fat
 et annet	another
 et avsluttet kapittel	a closed chapter
 et dårlig papir	a person with a bad reputation
+et eller annet	something or other
 et gjennomgående tog	a through train
 et glass vin	a glass of wine
 et godt formål	a good cause
@@ -3287,6 +3289,8 @@ hundrevis av år	hundreds of years
 huske * fra skoletiden	to remember someone from school
 hute seg	to clear off
 hutle seg	to struggle along
+hva angår	as regards, as for
+hva for en	what kind of, which
 hva i granskauen	what on earth
 hva skjer	^ what happens; what's going on; what's up
 hvem som helst	anyone; anybody
@@ -4390,6 +4394,7 @@ komme * i møte	to meet halfway; to accommodate
 komme * til gode	to benefit
 komme an på #	to depend on
 komme av #	to come from; to be due to
+komme av flekken	to get going, get anywhere
 komme bort i #	to touch; to get mixed up in
 komme en for øre	to come to one's ears; to hear about
 komme en i forkjøpet	to beat someone to it
@@ -6355,6 +6360,7 @@ se skimten av *	to catch a glimpse of
 se spottende på #	to look mockingly at
 se spottende på *	to look mockingly at
 se spøkelser ved høylys dag	to be afraid without reason
+se stjerner	to see stars
 se stort på #	to take a broad view; to be lenient
 se strengt på #	to look sternly at
 se strengt på *	to look sternly at
@@ -6910,6 +6916,7 @@ slå an på #	to make a pass at; to flirt with
 slå av #	to turn off; to switch off
 slå av en prat	to have a chat
 slå av marka	to beat; to outdo
+slå av marken	to beat, outdo
 slå av på #	to reduce; to lower
 slå en bolt	to tell a tall tale, make up a story
 slå en bresje i #	to make a breach in
@@ -7163,6 +7170,7 @@ som lus på en tjærekost	at a snail's pace
 som lyn fra klar himmel	like a bolt from the blue
 som naglet fast	rooted to the spot
 som oftest	usually; in most cases
+som om	as if, as though
 som ordet går	so they say
 som perler på en snor	one after another
 som plommen i egget	in clover; as snug as a bug in a rug
@@ -7241,6 +7249,7 @@ spille ballen over til #	to leave the next move to
 spille en rolle	to play a part; to matter
 spille et høyt spill	to play for high stakes
 spille for galleriet	to play to the gallery
+spille fremmed	to pretend not to know
 spille med #	to play a part in; to be involved in
 spille med sordin	to keep a low profile; to hold back
 spille med åpne kort	to put one's cards on the table

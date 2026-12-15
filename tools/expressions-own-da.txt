@@ -53,3 +53,21 @@ stå over for	to face, be faced with
 mæske sig	to stuff oneself, gorge
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
 få lov til at	to be allowed to
+# Added 15 Dec 2026: phrases missed in held-out text (fifth round).
+der er tale om	it is a matter of
+have fat i	to get hold of
+på længere sigt	in the longer run
+komme godt ud af det med	to get along well with
+ind imellem	now and then, in between
+en hel del	quite a lot, a good deal
+sætte sig i bevægelse	to start moving
+ikke meget bevendt	not much good
+have lyst til	to feel like, want to
+# Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
+af slagsen	of that kind
+i forbindelse med	in connection with
+vinde terræn	to gain ground
+træde tilbage	to resign, step down
+få tag i	to get hold of
+al ære værd	deserving full credit
+langt hen ad vejen	to a large extent

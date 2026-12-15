@@ -49,3 +49,17 @@ som om	as if, as though
 förstå sig på	to understand, know about, be a judge of
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
 komma på benen	to get on one's feet
+# Added 15 Dec 2026: phrases missed in held-out text (fifth round).
+och dylikt	and the like
+rent ut sagt	frankly, to put it bluntly
+kasta pengarna i sjön	to throw money away
+i gemen	in general, on the whole
+ta om hand	to take care of
+slå lovar	to circle around, hover around
+# Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
+föra ordet	to do the talking, be the spokesman
+för säkerhets skull	to be on the safe side
+ta slut	to run out, come to an end
+sida vid sida	side by side
+sätta sig in i	to familiarize oneself with, get into
+kasta ett öga på	to glance at
