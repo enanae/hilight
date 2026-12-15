@@ -1,9 +1,18 @@
 // The Features page: what HiLight does today, then the roadmap. Every card names something the app has now;
 // check the app's code before adding one.
 const READING_LOG_DAYS = [2, 3, 5, 9, 10, 11, 15, 17, 18];
-const LANGUAGES = ['English', 'Español', 'Français', 'Deutsch', 'Italiano', '日本語', '한국어', '中文', 'Norsk'];
+/** Each reading language by its own name, in the order the chips show them. */
+const NATIVE_NAMES = {
+  es: 'Español', pt: 'Português', da: 'Dansk', zh: '中文', it: 'Italiano', fr: 'Français', ru: 'Русский', sv: 'Svenska', nb: 'Norsk',
+  vi: 'Tiếng Việt', de: 'Deutsch', ko: '한국어', fi: 'Suomi', ja: '日本語', hi: 'हिन्दी', pl: 'Polski', nl: 'Nederlands', th: 'ไทย',
+  ar: 'العربية', en: 'English', tr: 'Türkçe',
+};
 
-export function featuresPage({ icon, feature, contactFoot }) {
+/** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
+export function featuresPage({ icon, feature, contactFoot }, languages) {
+  const tested = languages.filter((l) => !l.beta);
+  const beta = languages.filter((l) => l.beta);
+  const chip = (l) => `<span class="chip book" lang="${l.code}">${NATIVE_NAMES[l.code] ?? l.code}${l.beta ? ' <small>Beta</small>' : ''}</span>`;
   const pill = (text, extra = '') => `<span class="pill"${extra}>${text}</span>`;
   const swatch = (bg, ring = false) =>
     `<i style="width:34px;height:44px;border-radius:5px;background:${bg}${ring ? ';box-shadow:inset 0 0 0 1px var(--border)' : ''}"></i>`;
@@ -28,12 +37,12 @@ export function featuresPage({ icon, feature, contactFoot }) {
     { ic: 'reference', title: 'Parallel text on a laptop', line: 'Open a translation (EPUB or PDF) next to your book.', vis: '<span style="display:flex;gap:6px"><span class="mini book" style="font-size:13px">El perro…</span><span class="mini book" style="font-size:13px">The dog…</span></span>' },
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
-    { ic: 'language', title: 'Supported languages', line: 'These languages are fully tested. More languages are coming.', vis: `<div class="chips">${LANGUAGES.map((l) => `<span class="chip book">${l}</span>`).join('')}</div>`, size: 'full' },
+    { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested; ${beta.length} are in beta, where more definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
     { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
 
   const roadmap = [
-    { ic: 'language', title: 'More languages fully tested', line: 'Other languages already work, but have not been fully tested yet.', state: 'planned' },
+    { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is measured again on new text, and leaves beta once its definitions are good enough.', state: 'planned' },
     { ic: 'copies', title: 'Sync across devices', line: 'Keep your words in step between your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },

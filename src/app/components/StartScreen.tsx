@@ -4,6 +4,7 @@ import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, type ShelfBook } from '../../vocab/db';
 import { orderLanguages } from '../language-order';
+import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
@@ -266,10 +267,12 @@ function LanguageQuestion() {
           name="Language you are learning"
           question="Which language are you learning?"
           value={language.value}
-          options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group }))}
+          options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group, tag: isBeta(l.code) ? 'Beta' : undefined }))}
           onChange={choose}
         />
       </p>
+      {/* Must 4.9: a language whose definitions fall short of the measured rule says so, in one line. */}
+      {isBeta(language.value) && <p class="start-language-beta">{languageName(language.value)} is in beta: some definitions will be wrong.</p>}
     </div>
   );
 }
