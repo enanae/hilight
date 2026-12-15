@@ -58,5 +58,15 @@
   "bli av": {
     "uses": 3,
     "meant": 0
+  },
+  "tala om": {
+    "uses": 3,
+    "meant": 3,
+    "definition": "to talk about; to tell"
+  },
+  "sträcka sig": {
+    "uses": 3,
+    "meant": 3,
+    "definition": "to stretch (out); to reach (for)"
   }
 }

@@ -1,0 +1,7 @@
+# Spanish: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). Longer expressions that
+# English Wiktionary lacks, whose shorter part was found in their place ("al momento que" read as "al momento").
+al momento en que	at the moment when, when
+al momento que	at the moment when, when
+en el momento en que	at the moment when, when
+dar una vuelta de campana	to flip over, to somersault
+vuelta de campana	somersault; (of a car) rollover

@@ -659,7 +659,7 @@ bøte dyrt for *	to pay dearly for
 bøte for #	to pay for; to suffer for
 bøye av #	to give way; to back down
 bøye kne for #	to bow down to
-bøye seg	to give in; to submit; to bow
+bøye seg	to bend (down), to bow; to give in
 bøye seg i støvet for #	to grovel before
 bøye under seg	to subjugate; to crush
 da skal du ha takk	well, that's that; so much for that
@@ -8446,6 +8446,7 @@ unnse seg	to be ashamed; to be reluctant
 unnslå seg	to decline; to refuse
 unnta fra #	to exempt from
 unnta fra *	to exempt from
+ut av det blå	out of the blue
 ut av ledd	out of joint; dislocated
 ut i felten	out in the field
 ut med språket	out with it; spit it out

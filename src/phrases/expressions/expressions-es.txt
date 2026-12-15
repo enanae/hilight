@@ -626,6 +626,8 @@ al margen	on the sidelines, left out; outside of; apart from (al margen de)
 al menos	at least, at minimum (at any rate)
 al mismo tiempo	at the same time
 al momento	immediately, at once, on the spot
+al momento en que	at the moment when, when
+al momento que	at the moment when, when
 al monazo	immediately; right away
 al ojo	up close
 al opósito	opposite, oppositely, opposedly
@@ -1162,7 +1164,7 @@ cágate lorito	holy cow! (exclamation of astonishment)
 cómo así	how so?; what do you mean?
 cómo demonios	what the heck; how the heck
 cómo dices	sorry?, pardon?
-cómo está	how are you?
+cómo está	^ how are you?
 cómo no	^ sure thing; sure; of course; you bet
 cómo va todo	how's tricks?
 dado que	given that, since
@@ -1251,6 +1253,7 @@ dar un voltio	synonym of dar una vuelta
 dar un vuelco	to take a turn; to skip a beat
 dar una vista	To have a whistle-stop tour
 dar una vuelta	to go for a stroll, to take a spin; to take a ride
+dar una vuelta de campana	to flip over, to somersault
 darle a la lengua	to jabber away; to prattle
 darle a la zambomba	to jerk off, spank the monkey (of males, masturbate)
 darle en la nariz	to tell (have a suspicion)
@@ -2029,6 +2032,7 @@ en el bote	in the bag (virtually guaranteed)
 en el candelero	in the limelight
 en el día	during the day, as opposed to at night; on this/that very day
 en el fondo	^ deep down; in the background
+en el momento en que	at the moment when, when
 en el nombre de	in the name of
 en el paro	unemployed
 en el trabajo	at work, on the job
@@ -3997,6 +4001,7 @@ volver por sus fueros	to show one's worth, after losing reputation in the past
 volverse atrás	to back out, to renege
 volverse contra	to turn against (“to oppose”)
 voy y vengo	I'll be right back
+vuelta de campana	somersault; (of a car) rollover
 vérselas y deseárselas	to have a tough time (doing something); to find it tough going (to do something)
 vérsele el plumero	to be blindingly obvious
 y así sucesivamente	and so forth

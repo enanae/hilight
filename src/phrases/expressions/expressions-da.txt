@@ -58,7 +58,7 @@ den her	this (one)
 den herre	Used to address a male.
 der var engang	once upon a time
 det her	this
-det tynde øl	inessential or subordinate person or things
+det tynde øl	^ inessential or subordinate person or things
 det vil sige	i.e., that is, that is to say
 drikke sig i hegnet	get drunk
 du gamle	Used to address a close friend.
@@ -198,7 +198,7 @@ i alt	in total, in all
 i alverden	in the world
 i bagklogskabens klare lys	seen in retrospect
 i behold	intact; unharmed
-i byen	on the town, out on the tiles
+i byen	^ on the town, out on the tiles
 i dag	today; currently, the present (as opposed to the past)
 i den lange ende	in a longer perspective; in the long run
 i det mindste	Points out something good in an otherwise bad situation.
@@ -295,6 +295,7 @@ lukke af	cast off, bind off
 lukke op	to open; to answer the door
 lægge an på	hit on, flirt with
 lægge til	add
+lægge til side	to put aside
 lægge vægt på	to consider important
 løbe ud i sandet	die on the vine, come to nothing
 løfte i flok	to solve some problem in cooperation with others; to cooperate
@@ -513,6 +514,7 @@ være i gære	to be afoot, to be about to happen, to be brewing
 være ked af	feel sorry about
 være på færde	be going on
 være på lakridserne	be energetic, determined and set to do one's best.
+være ved at	to be about to; to be busy (doing)
 à la	a la
 ånde ud	to exhale, to breathe out
 år og dag	for a (very) long time
