@@ -15,6 +15,7 @@ import { reader } from '../actions';
 import { openBookStripCoverage } from '../book-coverage';
 import { offPath } from '../level-order';
 import { percentText } from '../percent';
+import { shelfOpen } from '../light-surfaces';
 import { levels } from '../state';
 import { levelName } from './LevelMark';
 
@@ -35,11 +36,40 @@ export function BookStrip(): JSX.Element | null {
   // Unknown is the last piece, drawn by the strip itself (reading-screen.css); none when the whole book is further along.
   const allKnown = parts.reduce((sum, part) => sum + part.share, 0) > 0.9995;
   const classes = ['book-strip', 'known-share-bar', drawn && 'growing', allKnown && 'all-known'].filter(Boolean).join(' ');
+  const pieces = parts.map(({ level, share }) => <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />);
   return (
-    <span class={classes} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'}>
-      {parts.map(({ level, share }) => (
-        <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />
-      ))}
+    <>
+      {/* A pointer that rests on it shows it larger, with each level's share (Ane, 15 Dec); a press opens the shelf,
+          as the name over it does. */}
+      <span class={classes} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'} onClick={() => (shelfOpen.value = !shelfOpen.value)}>
+        {pieces}
+      </span>
+      <StripDetail parts={parts} allKnown={allKnown} dir={fromRight ? 'rtl' : 'ltr'} pieces={pieces} />
+    </>
+  );
+}
+
+/** The strip drawn large under it, with a line for each level: its colour, its name and its share of the book's text. */
+function StripDetail({ parts, allKnown, dir, pieces }: { parts: Part[]; allKnown: boolean; dir: 'rtl' | 'ltr'; pieces: JSX.Element[] }): JSX.Element {
+  const config = levels.value;
+  const unknown = Math.max(0, 1 - parts.reduce((sum, part) => sum + part.share, 0));
+  // Every level, at 0% too, so the card names them all.
+  const rows: Part[] = [...parts, { level: UNKNOWN as Level, share: unknown }];
+  return (
+    <span class="book-strip-detail" aria-hidden="true">
+      <span class="book-strip-detail-title">This book’s text</span>
+      <span class={allKnown ? 'book-strip-big known-share-bar all-known' : 'book-strip-big known-share-bar'} dir={dir}>
+        {pieces}
+      </span>
+      <span class="book-strip-key">
+        {rows.map(({ level, share }) => (
+          <span key={level} class="book-strip-key-row" data-level={level}>
+            <i />
+            <span class="book-strip-key-name">{levelName(config, level)}</span>
+            <span class="book-strip-key-share">{percentText(share)}</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

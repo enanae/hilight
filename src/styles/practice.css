@@ -872,7 +872,7 @@
   padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
      GB2): it is the same paper sheet, with no line; what scrolls under it is cut at its hairline (pinned-band.css). */
-  --band-bg: var(--paper);
+  --band-bg: var(--desk);
   --band-bottom: calc(-1 * var(--practice-pad));
 }
 .practice-content .practice-actions > button {
@@ -997,7 +997,7 @@
 @media (max-height: 500px) {
   /* Its negative margin reaches the dialog's edge; the same offset keeps it there while it sticks. */
   .practice-content .practice-actions {
-    --band-bg: var(--surface);
+    --band-bg: var(--desk);
   }
   .practice-choices {
     flex-direction: row;
@@ -1308,8 +1308,8 @@
 }
 
 /* On a phone, Practice's buttons sit apart from the page they answer (Ane, 10 Dec: the page ran on under the band and
-   was cut off there). The page is a paper card on the desk, as under the title: the band and the Close row are on the
-   desk, and the paper ends above them in rounded corners, as it starts under the title (panel-frame.css). What scrolls
+   was cut off there). The band and the Close row are one darker card lying on the page (pinned-band.css; Ane, 15 Dec:
+   the card lies on the page, not the page on the bar). What scrolls
    on the page is cut cleanly at its edge. */
 .practice-content.frame-page:not(.frame-low) .practice-actions {
   --band-bg: var(--desk);
@@ -1324,12 +1324,6 @@
 }
 .practice-content.frame-page:not(.frame-low) > .frame-last {
   background: var(--desk);
-}
-.practice-content.frame-page:not(.frame-low) .practice-actions::before {
-  height: var(--layer-radius, 20px);
-  background:
-    radial-gradient(circle at 100% 0, transparent calc(var(--layer-radius, 20px) - 0.5px), var(--desk) var(--layer-radius, 20px)) left bottom / var(--layer-radius, 20px) var(--layer-radius, 20px) no-repeat,
-    radial-gradient(circle at 0 0, transparent calc(var(--layer-radius, 20px) - 0.5px), var(--desk) var(--layer-radius, 20px)) right bottom / var(--layer-radius, 20px) var(--layer-radius, 20px) no-repeat;
 }
 
 /* Produce's one hint (tense-hint round, 10 Dec): a small ordinary button under the sentence; once pressed, the
