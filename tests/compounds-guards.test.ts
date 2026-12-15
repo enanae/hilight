@@ -19,9 +19,18 @@ describe('compound splits that are inflection, not compounds', () => {
     });
   }
 
-  it('also holds in Danish and German', () => {
+  it('also holds in Danish, German and Dutch', () => {
     expect(read('da', 'kattene')).toEqual([]);
     expect(read('de', 'Betten')).toEqual([]);
+    expect(read('nl', 'katten')).toEqual([]);
+    expect(read('nl', 'bussen')).toEqual([]);
+  });
+
+  it('reads Dutch compounds, with and without a linking letter', () => {
+    expect(read('nl', 'privévlak')).toContain('privé+vlak');
+    expect(read('nl', 'dubbelslag')).toContain('dubbel+slag');
+    expect(read('nl', 'stadspark')).toContain('stad+park');
+    expect(read('nl', 'boekenkast')).toContain('boek+kast');
   });
 });
 
@@ -103,5 +112,16 @@ describe('a linking s gives way to a head that starts with s (tableSplit)', () =
 
   it('a first part that always takes a linking s keeps it: forsamlingshus', () => {
     expect(tableSplit('nb', 'forsamlingshus', formOf)).toEqual({ first: 'forsamling', head: 'hus' });
+  });
+});
+
+describe('Dutch base forms come before a compound split', () => {
+  it('reads reizende as reizen, geplande as gepland, grote as groot and witte as wit', async () => {
+    const { fallbackForms } = await import('../src/dictionary/fallback-forms');
+    expect(fallbackForms('nl', 'reizende')[0]).toBe('reizen');
+    expect(fallbackForms('nl', 'opspelende')[0]).toBe('opspelen');
+    expect(fallbackForms('nl', 'geplande')).toContain('gepland');
+    expect(fallbackForms('nl', 'grote')).toContain('groot');
+    expect(fallbackForms('nl', 'witte')[0]).toBe('wit');
   });
 });
