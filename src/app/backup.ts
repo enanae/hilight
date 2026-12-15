@@ -4,6 +4,7 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
 import { DIARY_KEY, cleanSittings, loadSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
@@ -44,6 +45,7 @@ import {
   type Lookups,
   type PracticeRecords,
   RECORD_KEYS,
+  LOOKUPS_KEY,
 } from './backup-records';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
@@ -806,6 +808,33 @@ const SETTINGS: Setting[] = [
 /** The localStorage keys a backup holds: each setting's, and those of the records kept in the file's own fields. */
 export const BACKED_UP_KEYS: readonly string[] = [...SETTINGS.map(({ key }) => key), ...RECORD_KEYS];
 
+/** The stored values a file saved by the safe start screen holds (index.html): HiLight's own keys with string values. */
+function rawStorage(value: unknown): Record<string, string> {
+  if (!isObject(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => entry[0].startsWith('hilight') && typeof entry[1] === 'string'));
+}
+
+/** JSON text read, or undefined where it is not JSON. */
+function parsed(text: string | undefined): unknown {
+  if (text === undefined) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Each setting by its name in a backup, read from stored values as they were; each is cleaned as any setting is. */
+function settingsFrom(raw: Record<string, string>): Record<string, unknown> {
+  const settings: Record<string, unknown> = {};
+  for (const { name, key, format } of SETTINGS) {
+    if (raw[key] === undefined) continue;
+    const value = format === 'json' ? parsed(raw[key]) : raw[key];
+    if (value !== undefined) settings[name] = value;
+  }
+  return settings;
+}
+
 /** Rows in one of the app's languages; the vocabulary drops the rest of what is malformed (see importRows). */
 function inKnownLanguage(rows: unknown[]): unknown[] {
   return rows.filter((row) => isObject(row) && isLanguage(row.language));
@@ -947,7 +976,9 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
   if (data.backup !== 1) throw new BackupError(NEWER_BACKUP);
 
-  const given = isObject(data.settings) ? data.settings : {};
+  // A file saved by the safe start screen (index.html) holds the stored values as they were, under `storage`.
+  const raw = rawStorage(data.storage);
+  const given = { ...settingsFrom(raw), ...(isObject(data.settings) ? data.settings : {}) };
   await loadSittings();
   const summary: RestoreSummary = {
     kind: 'backup',
@@ -958,8 +989,10 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     // Notes are joined to the notes here: a word with a different note keeps both texts.
     notes: await notes.importRows(Array.isArray(data.notes) ? inKnownLanguage(data.notes) : []),
     // Likewise for what was kept later: a file without the field has nothing to merge.
-    lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
-    practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)),
+    lookups: mergeLookups(cleanLookups(data.lookups ?? parsed(raw[LOOKUPS_KEY]), isLanguage)),
+    practice:
+      mergePractice(cleanPractice(data.practice ?? parsed(raw[PRACTICE_KEY]), isLanguage)) +
+      mergePhrasePractice(cleanPractice(data.phrasePractice ?? parsed(raw[PHRASE_PRACTICE_KEY]), isLanguage)),
     ...(await restoreShelf(cleanBackupBooks(data.books, isLanguage))),
     corrections: 0,
     settings: 0,
