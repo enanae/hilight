@@ -39,3 +39,6 @@ ja vist	yes indeed, certainly
 beslutte sig for	to decide on, to make up one's mind to
 bestemme sig for	to decide on, to make up one's mind to
 for ikke at tale om	not to mention
+# Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
+komme i gang	to get started, get going
+være ved	to be at; to be about to (være ved at)

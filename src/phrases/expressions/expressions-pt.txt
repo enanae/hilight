@@ -193,7 +193,7 @@ baseado em baseados	baseless; untrue
 bater a caçoleta	to die
 bater com as doze	to die
 bater na tecla	to repeatedly insist on expressing some opinion or point of view
-bater o pé	to insist (to demand continually)
+bater o pé	to stamp one's foot; to insist (to demand continually)
 bater à porta errada	to bark up the wrong tree (to take the wrong approach)
 beber como uma esponja	to drink like a fish (to drink a lot of alcohol)
 beber uma	synonym of tomar uma
@@ -280,6 +280,7 @@ como assim	how so?; what do you mean?
 como por exemplo	such as; e.g.
 como queira	as you wish (use to comply with a request)
 como se	as though (as to suggest that); as if (ironically denoting something unlikely)
+como se quer	as one likes, as one wishes
 como vai	how are you? (a greeting)
 como veio ao mundo	in one’s birthday suit; nakedness
 comprar gato por lebre	to be sold a pup
@@ -1110,7 +1111,7 @@ sem dúvida	certainly; surely; without doubt; undeniably; unambiguously (emphati
 sem eira nem beira	destitute; penniless (extremely poor)
 sem fio	wireless (communicating without wired connections)
 sem fios	European Portuguese standard form of sem fio
-sem futuro	unprepared; irresponsible
+sem futuro	with no future, hopeless; unprepared, irresponsible
 sem igual	unique; without an equivalent
 sem jeito	gawky, clumsy; awkward; embarrassed
 sem mais delongas	with no further ado, with no further delay
@@ -1131,6 +1132,7 @@ ser de comer rezando	to be exceptionally delicious
 ser um livro aberto	to be frank, loyal; to not to have secrets about something
 ser unha com carne	to be like two peas in a pod
 servir como uma luva	to fit like a glove
+servir de nada	to be of no use
 sessenta e cinco	sixty-five
 sessenta e dois	sixty-two
 sessenta e nove	sixty-nine

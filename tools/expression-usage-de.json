@@ -41,5 +41,27 @@
   "uses": 3,
   "meant": 3,
   "definition": "unless; if not"
+ },
+ "an kommen": {
+  "uses": 3,
+  "meant": 0
+ },
+ "von daher": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "from there; so, therefore, by that token"
+ },
+ "auf kommen": {
+  "uses": 3,
+  "meant": 0
+ },
+ "auf treten": {
+  "uses": 3,
+  "meant": 0
+ },
+ "auf lunge": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "(of the lungs, the chest); into the lungs (of smoking)"
  }
 }

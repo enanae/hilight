@@ -9,3 +9,18 @@ im laufe	in the course of, during
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
 nach wie vor	still, as before
 nichts gutes verheißen	to bode ill
+# Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
+so etwas wie	something like, a kind of
+# Added 15 Dec 2026: phrases missed in held-out novels (Effi Briest, Hemsöborna).
+lange nicht	not nearly, far from
+zur stelle sein	to be on hand, be there
+zur stelle	on the spot, present
+zum mindesten	at least
+das kann ich mir denken	I can imagine (that)
+auf die finger sehen	to keep a close eye on (someone)
+auf die finger schauen	to keep a close eye on (someone)
+seinen grund haben in	to be due to, have its reason in
+nicht im geringsten	not in the least
+immer noch	still
+# Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
+gar nicht zu reden von	not to mention, let alone

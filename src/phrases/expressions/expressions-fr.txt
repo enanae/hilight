@@ -582,7 +582,7 @@ d'abord que	as long as, since
 d'accord	OK, agreed; in agreement
 d'ailleurs	besides, moreover; incidentally
 d'année en année	from year to year
-d'après	according to
+d'après	according to; after, following (la semaine d'après)
 d'autant moins	even less; all the less
 d'autant moins que	all the less ... that, even less so because
 d'autant plus	even more; all the more
@@ -1618,6 +1618,7 @@ huitante et un	eighty-one
 hélas non	hell no, absolutely not, definitely not
 hérisser le poil	to rub (someone) the wrong way, to get (someone's) back up
 ici et là	here and there, hither and thither
+il faut bien que	(one) simply must, (one) really has to
 illico presto	pronto, right away
 in fine	ultimately, in the end
 in memoriam	in memoriam
@@ -1956,7 +1957,7 @@ ne faire aucun doute	to be a certainty, to be clear
 ne faire qu'un	to be one and the same, to be as one
 ne faire qu'une bouchée	to make short work of; to eat in one go, voraciously
 ne faire que	For non-idiomatic uses: see faire (“do”) and ne...que (“nothing but”); only, merely, just
-ne fût-ce que	synonym of ne serait-ce que (“not least because”)
+ne fût-ce que	if only, even if only; not least because
 ne m'en parlez pas	tell me about it
 ne pas dater d'hier	not to be a recent development, not to be recent, not to be new
 ne pas dire non	not to refuse
@@ -2623,7 +2624,7 @@ sans relâche	relentlessly, tirelessly
 sans rire	no joke; seriously
 sans réserve	wholehearted, unreserved, total; ready to fight
 sans souci	carefree; without worry
-sans suite	with no further action taken; not subject to further action
+sans suite	disjointed, incoherent; with no further action taken
 sans tambour ni trompette	without fanfare, without fuss, unheralded
 sans vergogne	shameless, unblushing, ruthless; shamelessly, unblushingly, ruthlessly
 sans voix	speechless, tongue-tied
@@ -2649,7 +2650,7 @@ se brûler les ailes	to get burnt as a result of flying too close to the sun
 se cogner	to bump oneself
 se compliquer la vie	to make life difficult for oneself, to make things difficult for oneself
 se croire tout permis	to think one can do whatever one likes
-se croiser les bras	to sit back and do nothing
+se croiser les bras	to fold one's arms; to sit back and do nothing
 se curer le nez	to pick one's nose
 se donner du mal	to bend over backwards, go to a lot of effort
 se donner la mort	to commit suicide
@@ -2728,7 +2729,7 @@ se serrer les coudes	to back one another up, to stick together, to help one anot
 se souvenir	remember (to recall one's memory)
 se sustenter	Pronominal version of sustenter: to eat, to take sustenance
 se taper des délires	to have a blast, to have fun
-se tirer	bail out; shooting oneself
+se tirer	to get out (of), get away (se tirer de); to clear off
 se tirer d'affaire	to get out of a bind
 se tirer d'un mauvais pas	to get out of a bind
 se tordre de douleur	to writhe in pain
@@ -3004,6 +3005,7 @@ tout de suite	immediately, right away
 tout droit	to the front; straight ahead
 tout est dit	everything has been said, there's nothing left to say
 tout haut	aloud, out loud
+tout le long de	all through, throughout (tout le long du jour: all day long)
 tout le monde	everyone, everybody
 tout le temps	all the time; (very) often; constantly; all the time
 tout ou rien	all or nothing

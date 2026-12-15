@@ -186,5 +186,30 @@
  "de malade": {
   "uses": 3,
   "meant": 0
+ },
+ "d'après": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "according to; after, following (la semaine d'après)"
+ },
+ "se tirer": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to get out (of), get away (se tirer de); to clear off"
+ },
+ "sans suite": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "disjointed, incoherent; with no further action taken"
+ },
+ "ne fût-ce que": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "if only, even if only; not least because"
+ },
+ "se croiser les bras": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to fold one's arms; to sit back and do nothing"
  }
 }

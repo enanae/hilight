@@ -563,5 +563,8 @@ describe('grammar-word expressions a treebank marks fixed (15 Dec)', () => {
     expect(expressionAt(['après', 'tout', 'ce', 'temps'], 0, 'fr', list('fr'))?.definition).toBe('after all this time');
     expect(expressionAt(['vida', 'differente', 'não', 'quer', 'dizer', 'vida', 'peor'], 3, 'pt', list('pt'))?.definition).toBe('does not mean');
     expect(expressionAt(['la', 'meg', 'være', 'i', 'fred'], 0, 'nb', list('nb'))?.definition).toBe('to leave (someone) alone, let (someone) be');
+    expect(expressionAt(['men', 'hon', 'ville', 'inte', 'ta', 'i', 'hand', 'på', 'det'], 4, 'sv', list('sv'))?.definition).toBe('to shake hands (on something)');
+    expect(expressionAt(['inte', 'servir', 'de', 'nada'], 2, 'pt', list('pt'))?.definition).toBe('to be of no use');
+    expect(expressionAt(['ist', 'so', 'etwas', 'wie', 'unsere'], 1, 'de', list('de'))?.definition).toBe('something like, a kind of');
   });
 });
