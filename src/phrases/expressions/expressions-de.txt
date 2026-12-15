@@ -61,7 +61,7 @@ an sein	To be on, shortening of angeschaltet sein as well as of eingeschaltet se
 angst und bange	very frightened
 arm wie eine kirchenmaus	poor as a church mouse
 arm wie eine laus	poor as a rat
-auch so	likewise!, same to you!, you too!
+auch so	^ likewise!, same to you!, you too!
 auf allen vieren	on all fours
 auf anhieb	first time, at first go, instantly
 auf biegen und brechen	by hook or by crook
@@ -890,7 +890,7 @@ so gut wie	almost, as good as; pretty much
 so lala	so-so
 so weit	^ thus far; ready
 sonst was	something else, anything else
-sorgen für	to care for, take care of; to provide for
+sorgen für	to look after, to provide for; to bring about, to cause
 stehenden fußes	on the spot
 steif wie ein stock	stiff as a poker / stiff as a board
 stinken wie ein iltis	to stink like a polecat (have a bad smell, mostly of human body odor)

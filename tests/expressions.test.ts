@@ -482,3 +482,42 @@ describe('expressions in English (14 Dec)', () => {
     expect(english.get('burn the midnight oil')).toMatch(/^To work/);
   });
 });
+
+describe('wrong marks found in held-out news and novels (15 Dec)', () => {
+  it('never starts inside a contraction or after an elided article', () => {
+    const pt = parseExpressions('o que\twhat\n');
+    expect(expressionAt(['mais', 'do', 'que', 'parece'], 2, 'pt', pt)).toBeNull();
+    expect(expressionAt(['e', 'o', 'que', 'disse'], 2, 'pt', pt)?.text).toBe('o que');
+    const it = parseExpressions('lo stesso\tanyway\naltro che\tso much for\n');
+    expect(expressionAt(['nello', 'stesso', 'anno'], 1, 'it', it)).toBeNull();
+    expect(expressionAt(["l'altro", 'che', 'resta'], 1, 'it', it)).toBeNull();
+  });
+
+  it('keeps an expression after an elided word that is no article', () => {
+    expect(expressionAt(["d'un", 'autre', 'côté'], 1, 'fr', parseExpressions('un autre\tanother\n'))?.text).toBe('un autre');
+  });
+
+  it('takes no name inside a clause, but keeps a heading in capitals', () => {
+    const fr = parseExpressions('à la place de\tinstead of\nça suffit\tthat will do\n');
+    expect(expressionAt(['victoire', 'à', 'la', 'Place', 'des', 'Victoires'], 3, 'fr', fr)).toBeNull();
+    expect(expressionAt(['il', 'vient', 'à', 'la', 'place', 'de', 'Paul'], 3, 'fr', fr)?.text).toBe('à la place de');
+    expect(expressionAt(['ÇA', 'SUFFIT'], 1, 'fr', fr)?.text).toBe('ça suffit');
+  });
+
+  it('reads a capital in Danish and German as a noun, but the polite "De" as itself', () => {
+    const da = parseExpressions('de her\tthese\nved siden af\tnext to\n');
+    expect(expressionAt(['Bliver', 'De', 'her'], 2, 'da', da)).toBeNull();
+    expect(expressionAt(['hun', 'stod', 'ved', 'Siden', 'af', 'ham'], 3, 'da', da)?.text).toBe('ved siden af');
+  });
+
+  it('lets a reflexive verb win over the verb alone with one more word', () => {
+    const es = parseExpressions('darse cuenta\tto realise\ndar cuenta de\tto finish off\n');
+    expect(expressionAt(['al', 'darse', 'cuenta', 'de', 'su', 'soledad'], 2, 'es', es)?.definition).toBe('to realise');
+  });
+
+  it('lets a longer expression found only standing alone keep a shorter one inside it away', () => {
+    const nb = parseExpressions('så godt som\t^ as good as\nså som\tsuch as\n');
+    expect(expressionAt(['var', 'så', 'godt', 'som', 'ingenting'], 1, 'nb', nb)).toBeNull();
+    expect(expressionAt(['så', 'godt', 'som'], 1, 'nb', nb)?.text).toBe('så godt som');
+  });
+});
