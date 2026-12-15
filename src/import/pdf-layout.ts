@@ -321,6 +321,9 @@ function columnShapes(lines: Line[]): Map<string, ColumnShape> {
   return shapes;
 }
 
+/** A line that starts with a list item's label: (1), 1., a), i), or a bullet or dash, then its text. */
+const LIST_LABEL = /^(?:\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]|[•·▪–—-])\s+\S/u;
+
 /** The lines in paragraphs: a new one after a wide gap, an indented line, a short line that ends a sentence, or a heading. */
 function paragraphs(lines: Line[], bodySize: number, chapterPages: Set<number> = new Set()): Paragraph[] {
   const shapes = columnShapes(lines);
@@ -343,7 +346,9 @@ function paragraphs(lines: Line[], bodySize: number, chapterPages: Set<number> =
       } else if (sameColumn) {
         const gap = previous.line - line.line;
         const indented = line.start > shape.start + line.size * 0.8 && previous.start <= shape.start + line.size * 0.4;
-        starts = gap > shape.gap * 1.45 || indented || endedShort;
+        // A numbered point's own lines are indented under its text, past its number: they carry on the point.
+        const hanging = indented && LIST_LABEL.test(previous.text);
+        starts = gap > shape.gap * 1.45 || (indented && !hanging) || endedShort;
       } else {
         // A new column or page carries on the paragraph, unless the last line ended one.
         const indented = line.start > shape.start + line.size * 0.8;
