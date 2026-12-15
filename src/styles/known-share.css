@@ -85,7 +85,7 @@
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 100% / 100% 100% no-repeat;
-  border-radius: var(--radius-sm, 3px);
+  border-radius: var(--mark-ends, 3px);
   color: var(--mark-text, inherit);
 }
 /* In a chosen (ink) cell a mark sits on a small piece of page (joined-row.css); Known has no mark, so its "Aa" is the

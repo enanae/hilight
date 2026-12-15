@@ -328,13 +328,14 @@
   color: var(--text-muted);
 }
 
-/* A highlighted word in the panel wears its tint as a whole rounded box, as in the locked mockup, not the book's lower
-   60%: the panel's words are set apart one by one, not read in running text. */
+/* A highlighted word in the panel wears its tint over its whole box, as in the locked mockup, not the book's lower
+   60%: the panel's words are set apart one by one, not read in running text. Its ends are the book highlight's round
+   ends. */
 .vocab-panel .level-mark {
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
-  border-radius: 3px;
+  border-radius: var(--mark-ends);
   padding: 0 2px;
   margin: 0 -2px;
   -webkit-box-decoration-break: clone;
