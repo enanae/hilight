@@ -102,7 +102,7 @@ coûte que coûte	at all costs
 dag in dag uit	day after day
 dag moeder	^ an interjection indicating indignation
 dames gaan voor	ladies first
-dan wel	or, or else (often used in the combination “ of ... dan wel”.)
+dan wel	^ or, or else (often used in the combination “ of ... dan wel”.)
 dat belooft	^ that bodes well!
 dat wil zeggen	that is to say, that is, i.e.
 de benen nemen	to run away, to make a run for it, to escape by running
@@ -548,7 +548,7 @@ niet verwijtbaar werkloos	unemployed due to events not under one's control, such
 noblesse oblige	noblesse oblige
 nodig hebben	to need
 noem maar op	you name it
-nog lang	so far
+nog lang	^ so far
 nooit ofte nimmer	never ever
 normaal gezien	normally (under normal conditions or circumstances; usually; most of the time)
 nota bene	nota bene (used to add an aside or warning to a text)
@@ -835,7 +835,7 @@ uit zijn stekker gaan	to go crazy
 uitgaan van	to assume, to reason from
 uitstel is geen afstel	postponement doesn't mean definitive cancellation
 vallen onder	to fall under
-vallen op	to be romantically or sexually attracted to, to fancy
+vallen op	^ to be romantically or sexually attracted to, to fancy
 van alle markten thuis	of all trades, having an answer to any request, well-versed in any subject
 van binnenuit	ab intra, from inside, from within
 van de daken schreeuwen	to shout from the rooftops
@@ -846,7 +846,7 @@ van de grond komen	(figuratively) to take off, to become successful
 van de koude grond	cultivated in the open air while rooted in the soil; amateurish; ill-considered; worthless
 van de leg	Not laying eggs due to stress, disease or some other factor.
 van de oude stempel	of the old school, pertaining to an old-fashioned style or way of thinking
-van de partij	Present, involved.
+van de partij	^ Present, involved.
 van de week	this week (during the current week, whether past or future)
 van de weeromstuit	as a result; in response, promptly
 van de wijs	Distraught, confused or upset.

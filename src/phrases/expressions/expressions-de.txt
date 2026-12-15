@@ -39,7 +39,7 @@ am laufenden band	incessantly
 am längeren hebel sitzen	to be in a dominant or more powerful position, to have the upper hand
 am offenen herzen	open-heart (in the context of medical operations)
 am rad drehen	to go crazy
-am tag	daily, a day, per day; in the daytime
+am tag	^ daily, a day, per day; in the daytime
 am werk	at work
 an boden gewinnen	to gain ground
 an bord	aboard, on board
@@ -532,7 +532,7 @@ im engeren sinne	stricto sensu
 im ernst	in earnest, seriously
 im fall	just to let you know; by the way
 im feld bleiben	for non-idiomatic use, see the individual lemmas; to fall; to be killed in a war
-im freien	outdoors, outside
+im freien	^ outdoors, outside
 im gange	in progress, underway
 im gebälk knacken	trouble is brewing
 im gebälk knirschen	trouble is brewing
@@ -552,7 +552,7 @@ im herzen	at heart
 im kopf haben	to remember, to know by heart
 im moment	at the moment
 im nachhinein	afterwards; after the fact; in hindsight
-im namen	on behalf of
+im namen	^ on behalf of
 im notfall	in case of emergency; if necessary, at a pinch/in a pinch
 im nu	in no time
 im nullkommanichts	in no time
@@ -888,7 +888,7 @@ so gedacht	meant to be like this
 so gut sein	to be so kind (as to), to be good enough (to)
 so gut wie	almost, as good as; pretty much
 so lala	so-so
-so weit	thus far; ready
+so weit	^ thus far; ready
 sonst was	something else, anything else
 sorgen für	to care for, take care of; to provide for
 stehenden fußes	on the spot
@@ -919,7 +919,7 @@ um weiten	by far
 und ob	you bet, and how
 und so weiter	et cetera, and so on, and so forth
 und was nicht alles	and whatnot
-und wie	and then some
+und wie	^ and then some
 und zwar	introduces a clarification; namely, that is to say
 unten genannt	mentioned below, undermentioned
 unter aller kanone	dreadful, abysmal
@@ -1057,7 +1057,7 @@ zu füßen	at the feet of
 zu gesicht bekommen	to set eyes on
 zu grabe tragen	to bury; to give up, to bury, to write off (e.g., an idea, a wish, etc.)
 zu guter letzt	finally, last but not least
-zu haben	available
+zu haben	^ available
 zu hause	home, at home (stationary); at home, at ease, comfortable
 zu herzen	to (the) heart; affecting someone’s heart, mind, soul
 zu herzen nehmen	take to heart

@@ -29,6 +29,8 @@ export function mostlyWordByWord(usage) {
 
 /** The definition as written in the file, with ALONE before it where its words are mostly meant one by one, and the better definition where usage gives one. */
 export function withUsage(written, usage) {
+  // Nothing read: keep the line as the build wrote it (interjections and lone grammar words are ALONE already).
+  if (usage === undefined) return written;
   const bare = written.startsWith(ALONE) ? written.slice(ALONE.length) : written;
   const definition = usage?.definition ? usage.definition : bare;
   return mostlyWordByWord(usage) ? `${ALONE}${definition}` : definition;

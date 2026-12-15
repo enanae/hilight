@@ -27,7 +27,7 @@ a justo título	fairly, rightfully
 a longo prazo	in the long term (in the far future)
 a menos que	unless
 a milhão	at high speed
-a minha	the missus (one's wife)
+a minha	^ the missus (one's wife)
 a não ser	besides (other than; except for)
 a não ser que	unless (except on a specified condition)
 a partir de	from; beginning; starting; at least
@@ -132,7 +132,7 @@ ao menos	at least (at a lower limit)
 ao mesmo tempo	at the same time; simultaneously
 ao meu ver	in my opinion; for me
 ao passo que	whereas (but in contrast; whilst on the contrary…)
-ao ponto	medium (not rare nor well done)
+ao ponto	^ medium (not rare nor well done)
 ao pé	near, next
 ao pé da letra	to the letter (exactly; literally)
 ao pé de	next to
@@ -367,7 +367,7 @@ de certa forma	in a way
 de chofre	suddenly
 de cor	by heart (knowing completely)
 de costume	typical, usual
-de dia	during daytime, by day
+de dia	^ during daytime, by day
 de direita	right, right-wing (pertaining to the political right; conservative)
 de então	from the specified time
 de envolta com	mixed with; together with (especially in a disorderly way)
@@ -377,7 +377,7 @@ de forma alguma	no way
 de forma nenhuma	no way
 de gatas	on all fours
 de gema	O.G., born, pure, authentic
-de graça	free, free of charge, gratis; unjustified, unwarranted, gratuitous, uncalled for
+de graça	^ free, free of charge, gratis; unjustified, unwarranted, gratuitous, uncalled for
 de grátis	free of charge (not requiring any payment)
 de hoje em diante	from this moment; from now on
 de homem para homem	man-to-man (sincerely and directly)
@@ -422,7 +422,7 @@ de papel passado	official
 de par em par	wide open
 de permeio	mixed among something; in between something
 de perto	closely (from a small distance); closely; intimately
-de ponta	high-tech, cutting-edge (of highly advanced technology)
+de ponta	^ high-tech, cutting-edge (of highly advanced technology)
 de ponta cabeça	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of de ponta-cabeça
 de ponta-cabeça	upside down (inverted)
 de pontacabeça	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of de ponta-cabeça
@@ -440,7 +440,7 @@ de qualquer forma	anyway regardless; in any case
 de qualquer jeito	nevertheless (in spite of what preceded)
 de qualquer maneira	anyway (regardless)
 de qualquer modo	anyway (used to indicate change of subject)
-de quatro	on all fours (on hands and knees); doggy style
+de quatro	^ on all fours (on hands and knees); doggy style
 de que forma	how
 de que jeito	how
 de que maneira	how
@@ -458,7 +458,7 @@ de soslaio	askance, sideways, obliquely
 de supetão	suddenly, unexpectedly
 de tempos em tempos	from time to time; every once in a while; occasionally
 de tirar o fôlego	breathtaking (very surprising, shocking or beautiful)
-de todo	entirely, completely; all in all
+de todo	^ entirely, completely; all in all
 de todo modo	in any case; at any rate
 de uma penada	at one stroke; at once
 de vento em popa	having favourable winds; to be thriving, to be successful
@@ -492,7 +492,7 @@ dizem por aí	rumour has it (there is a rumor that...)
 do avesso	inside out
 do dia pra noite	syncopic form of do dia para a noite
 do fundo do coração	from the bottom of one's heart
-do mundo	non-religious
+do mundo	^ non-religious
 do zero	from scratch (from the beginning)
 doces ou travessuras	synonym of gostosuras ou travessuras
 doer em	to pain; to grieve
@@ -623,7 +623,7 @@ estar-se a cagar	to not give a shit
 estar-se nas tintas	to not care, to not give a damn
 esticar as canelas	to die
 esticar o cambito	to die
-está bem	all right (used to affirm, indicate agreement, or consent)
+está bem	^ all right (used to affirm, indicate agreement, or consent)
 está bom	all right (used to affirm, indicate agreement, or consent)
 et cetera	et cetera; and so on
 evitar como uma praga	to avoid like the plague
@@ -776,9 +776,9 @@ mãos ao alto	hands up! (put your hands in the air)
 mãos ao ar	hands up! (put your hands in the air)
 na de alguém	to be minding one's own business, to stay in one's lane
 na estica	neat and tidy
-na faixa	for free; freebie
+na faixa	^ for free; freebie
 na frente de	in front of (at or near the front part of)
-na hora	in the right moment
+na hora	^ in the right moment
 na marra	forcibly
 na moda	in fashion; fashionable
 na moral	honestly
@@ -816,7 +816,7 @@ no limiar de	imminently, about to happen
 no mais	otherwise (in all other respects)
 no máximo	at most (at a maximum or upper limit)
 no mínimo	at a lower limit, at least
-no papel	on paper, in theory only; in law only, de jure
+no papel	^ on paper, in theory only; in law only, de jure
 no relento	abandoned, left aside
 no vermelho	in the red; buried in debts (having many debts to pay)
 no volante	behind the wheel (driving a vehicle); behind the wheel (in control of something)
@@ -855,7 +855,7 @@ não é não	no means no
 não és transparente	you make a better door than a window
 nós outros	we (masculine plural); ourselves
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
-o máximo	great
+o máximo	^ great
 o qual	which; whom (relative pronoun)
 o quanto	how much time, money or effort
 o quanto antes	as soon as possible
@@ -941,7 +941,7 @@ poder com	to be able to beat, overperform, or at least be equal in power with so
 podia dormir sem essa	said of an avoidable, unpleasant situation
 pois não	Can I help you? (used when attending customers)
 pois sim	"Yeah, sure!", "Yeah, yeah!"
-pois é	yeah, agreed, indeed (used to show agreement, confirmation or resignation)
+pois é	^ yeah, agreed, indeed (used to show agreement, confirmation or resignation)
 ponte que partiu	minced oath of puta que pariu
 ponto final	full stop, period (and nothing less)
 por a mais bê	(to prove, explain etc.) with basis on consistent evidence or arguments; irrefutably
@@ -1044,13 +1044,13 @@ quarenta e sete	forty-seven
 quarenta e três	forty-three
 quarenta e um	forty-one
 que diabos	what the hell
-que foi	what's the matter? (what's wrong?, what's the problem?)
+que foi	^ what's the matter? (what's wrong?, what's the problem?)
 que horas são	what time is it?; what's the time?
-que isso	what's that? (often used in shock or dismay)
+que isso	^ what's that? (often used in shock or dismay)
 que meda	used to dismiss a threat
 que nada	not at all; on the contrary (indicates that a previous statement is completely mistaken)
-que seja	whatever
-que tal	what about; how about (used to ask for an opinion about a suggestion)
+que seja	^ whatever
+que tal	^ what about; how about (used to ask for an opinion about a suggestion)
 que vem	next (nearest following, as in dates)
 que vou te contar	excessive
 quebrar a cabeça	to rack one's brain (struggle to think of something)
@@ -1276,7 +1276,7 @@ zé fini	it is over, it has finished/ended
 à risca	to the letter, strictly (following rules exactly as they’re written)
 à solta	on the loose (not under control); on the loose (not in captivity)
 à toa	aimlessly, out of the blue
-à venda	for sale (being offered for purchase)
+à venda	^ for sale (being offered for purchase)
 à ventura	at random
 à vista	(payment) in full, as opposed to in installments; in sight; in view
 à vontade	comfortable, at ease, free (feeling comfortable)

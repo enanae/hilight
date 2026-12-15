@@ -304,7 +304,7 @@ do jasnej anielki	^ expression of anger, dismay, surprise, or shock; dammit!
 do jimienia	synonym of do czysta
 do kaduka	^ damn, darn it, rats, crud
 do kitu	useless, hopeless, dud, for the birds
-do końca	full throttle; altogether, absolutely, strictly
+do końca	until the end; fully, completely
 do kuni	synonym of do końca
 do kupy	all together, in tandem, together
 do kwadratu	squared, to the square of; mighty, so, very
@@ -943,7 +943,7 @@ na szkodę	to the detriment of
 na sztorc	endways, endwise (upright, or standing on end)
 na tagielkę	for daily earnings, for a day's work
 na tapecie	on the table (open for discussion)
-na temat	on point, to the point, relevant
+na temat	about, on the subject of
 na tertoka	synonym of szybko
 na trwogę	in order to warn somebody against some danger
 na tuziny	by the dozen (large amount)
@@ -1775,7 +1775,7 @@ w dubelt	synonym of podwójnie
 w dubelt razy	synonym of dwakroć więcej
 w dwójnasób	twice, doubly
 w dół	down, downwards (from a high to a low position)
-w formie	in shape, fit
+w formie	in the form of
 w galopy	synonym of pędem
 w gorącej wodzie kąpany	impatient, impulsive, hotheaded
 w gotowości	at the ready, on one's toes
@@ -1810,7 +1810,7 @@ w mgnieniu oka	in the blink of an eye, in a flash, in no time
 w miarę	relatively, quite (to a certain degree)
 w miarę możliwości	as far as possible, viably
 w miejsce	in place of
-w miejscu	in place (without progress)
+w miejscu	^ in place (without progress)
 w mig	in a flash, in a jiffy, in no time, pronto, quickly
 w międzyczasie	in the meantime
 w najgorszym wypadku	worst-case scenario, worst comes to worst
