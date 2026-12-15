@@ -62,12 +62,14 @@ export async function phoneEveryNumberAgrees(ctx) {
   // RK1: a jump in Contents ticks nothing it passes over.
   await page.goToChapter('La montaña');
   let notes = await contentsNotes(page);
-  assert.notEqual(notes['La casa del río'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+  assert.doesNotMatch(notes['La casa del río'], /^Read/, `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+  // Its length, to compare with what Contents says of it once it is read.
+  const firstChapterPages = notes['La casa del río'].match(/\d+ pages?$/)?.[0];
   // The bottom bar and Contents count the pages left in the chapter the same way.
   const pagesLeft = (text) => text.match(/(\d+) pages? left|last page/i)?.[0].toLowerCase();
   foot = await footline(page);
   assert.equal(pagesLeft(foot.place), pagesLeft(notes['La montaña'] ?? ''), `the same pages left (bottom bar ${foot.place}, Contents ${notes['La montaña']})`);
-  assert.notEqual(notes['El puente'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+  assert.doesNotMatch(notes['El puente'], /^Read/, `a chapter jumped over is not read (${JSON.stringify(notes)})`);
 
   // A chapter read to its end, page by page, is ticked.
   await page.goToChapter('La casa del río');
@@ -92,7 +94,8 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'El puente' });
   await page.settled({ atLeast: 400 });
   notes = await contentsNotes(page);
-  assert.equal(notes['La casa del río'], 'Read', `the chapter read to its end is ticked (${JSON.stringify(notes)})`);
+  // Ticked, keeping the length it had before it was read (Ane, 15 Dec: "i want to brag about pages read").
+  assert.equal(notes['La casa del río'], `Read · ${firstChapterPages}`, `the chapter read to its end is ticked, with its pages (${JSON.stringify(notes)})`);
   assert.match(notes['El puente'], /^You are here/, 'the chapter after it is where you are, not read');
 
   // RK3: "% known" in the bottom bar is the Vocabulary's "N% of this book's text you marked Known".
