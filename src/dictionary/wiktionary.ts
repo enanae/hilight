@@ -472,6 +472,8 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         if (!/\p{L}/u.test(line.text)) continue;
         // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined.
         if (/^[^\s:]+\s*:$/u.test(line.text)) continue;
+        // A short heading over the senses nested under it ("As an auxiliary verb:" under English be, 14 Dec 2026).
+        if (!line.formOf && /:\s*$/u.test(line.text) && line.text.split(/\s+/u).length <= 6) continue;
         // Wiktionary's request for a definition ("This term needs a translation to English. Please help out…
         // {{rfdef}}", Ane, 14 Dec 2026, under Korean 소식): an editors' note, in any language's entry.
         if (REQUESTS_DEFINITION.test(line.text)) continue;

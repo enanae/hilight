@@ -27,7 +27,8 @@ const codeOf = (language: string) => language.split('-')[0] ?? language;
 /** Whether the language's low line shows a head fact of a word of this part of speech (null: not known). */
 const wanted = (language: string, partOfSpeech: string | null) => {
   const code = codeOf(language);
-  const noun = partOfSpeech === null || /noun/i.test(partOfSpeech);
+  // "Pronoun" is no noun: Norwegian han, French ils had an article before them ("en han", "les ils"; 14 Dec 2026).
+  const noun = partOfSpeech === null || /\bnoun\b/i.test(partOfSpeech);
   if (code === 'ar') return true;
   if (code === 'pl') return noun || /verb/i.test(partOfSpeech ?? '');
   return noun && (ARTICLE_LANGUAGES.has(code) || code === 'ko');

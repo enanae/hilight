@@ -1,0 +1,54 @@
+/**
+ * Arabic news text often writes a bare alif where the dictionary writes alif with hamza: الى for إلى "to", انتاج for
+ * إنتاج "production", الاعوام for الأعوام "the years". Ten words on 14 Dec 2026's held-out Arabic text showed nothing
+ * for this alone. A word the table of forms does not know is tried with hamza on its first alif, at the word's start or
+ * after the letters joined before a word (the article, and, so, with, for, like). A word the table knows is never
+ * changed.
+ *
+ * Which spelling is meant (round 15 check on new text, 15 Dec 2026):
+ *  - A spelling that is a dictionary word of its own comes first: الى is إلى, not ألى, a form of ألوة "aloe".
+ *  - Spellings that are forms of different words leave the word as it is: الاخرين is الآخرين "the others", but the table
+ *    also has الأخرين from أخر "to delay", and a wrong definition is worse than none.
+ *  - A word of three letters or fewer is too short to guess at: اير in "اير فرانس" (Air France) would be أير. Only the
+ *    common short words in SHORT are read, with أن "that" + a pronoun (انه, اننا), which could be read both ways.
+ */
+
+/** What may be joined before a word: the article and the one-letter words, alone or together. */
+const JOINED_BEFORE = ['', 'ال', 'و', 'ف', 'ب', 'ل', 'ك', 'وال', 'فال', 'بال', 'كال', 'لل', 'وب', 'ول', 'فب', 'فل', 'وبال', 'وكال', 'ولل', 'فلل'];
+
+/** The alif with hamza a bare alif may stand for, likeliest first. */
+const HAMZA_ALIFS = ['أ', 'إ', 'آ'];
+
+/** Common words news text writes without hamza, short or read both ways (أنه "that he" and إنه "indeed he"). */
+const SHORT: Readonly<Record<string, string>> = {
+  'الى': 'إلى', 'اذا': 'إذا', 'اذ': 'إذ', 'او': 'أو', 'اي': 'أي', 'اى': 'أي', 'اين': 'أين', 'انا': 'أنا', 'ام': 'أم', 'اول': 'أول', 'امس': 'أمس', 'الا': 'إلا',
+  'انه': 'أنه', 'انها': 'أنها', 'اننا': 'أننا', 'انهم': 'أنهم',
+};
+
+/** The spellings with hamza `key` may stand for, in the order to try them. */
+export function hamzaSpellings(key: string): string[] {
+  const spellings: string[] = [];
+  for (const before of JOINED_BEFORE) {
+    if (!key.startsWith(before) || key[before.length] !== 'ا') continue;
+    const after = key.slice(before.length + 1);
+    // The alif of the article itself is no hamza: "ال" + word.
+    if (before === '' && after.startsWith('ل') && after.length > 2) continue;
+    for (const alif of HAMZA_ALIFS) spellings.push(before + alif + after);
+  }
+  return spellings;
+}
+
+/**
+ * The spelling with hamza the table reads `key` as, or null. `forms` gives the table's dictionary forms of a spelling
+ * (null when it does not know it, [] when it is a dictionary word with no other).
+ */
+export function withHamza(key: string, forms: (spelling: string) => string[] | null): string | null {
+  const short = SHORT[key];
+  if (short !== undefined) return forms(short) !== null ? short : null;
+  if ([...key].length <= 3) return null;
+  const known = hamzaSpellings(key).filter((spelling) => forms(spelling) !== null);
+  const own = known.find((spelling) => { const found = forms(spelling)!; return found.length === 0 || found.includes(spelling); });
+  if (own !== undefined) return own;
+  const lemmas = new Set(known.map((spelling) => forms(spelling)![0]));
+  return lemmas.size === 1 ? known[0]! : null;
+}

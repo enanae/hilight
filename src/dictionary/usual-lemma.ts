@@ -1,4 +1,5 @@
 import { formTable, lookUpForms } from '../forms/registry';
+import { primary } from '../forms/table';
 import type { DictionaryEntry } from '../types';
 
 /**
@@ -29,9 +30,17 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   // Nor one that explains less of the word than the page's: Turkish "kazanı" (the pot, accusative) is kazan, though the
   // table also lists it under the commoner kaza, "accident" (round 7 check, 14 Dec 2026).
   const asLong = sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
-  const knownAsBoth = sameCase && asLong && answer.candidates.includes(entry.lemma);
+  const knownAsBoth = sameCase && asLong && !WRITTEN_WITHOUT_VOWELS.has(primary(language)) && answer.candidates.includes(entry.lemma);
   return named || knownAsBoth ? { ...entry, lemma: usual } : entry;
 }
+
+/**
+ * Languages written without their short vowels, where one spelling stands for several words and the table's order of
+ * them says nothing about which is usual: Arabic الشركات, "the companies", is listed first under شرك, "trap", and
+ * العشرين, "twenty", first under عشرة, "ten" (seen after round 7, 15 Dec 2026). The dictionary page read the same
+ * spelling, so there only a page that names the table's choice gives way to it.
+ */
+const WRITTEN_WITHOUT_VOWELS = new Set(['ar']);
 
 /** How many letters two words share at their start, case ignored. */
 function sharedStart(a: string, b: string): number {

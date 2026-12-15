@@ -53,4 +53,11 @@ describe('withUsualLemma', () => {
     expect(withUsualLemma('tr', kazani).lemma).toBe('kazan');
     setFormTable('tr', null);
   });
+
+  it('keeps the page\'s dictionary form in Arabic, where the table\'s order of words spelled alike means nothing', () => {
+    const sharikat: DictionaryEntry = { word: 'الشركات', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'definite plural of شَرِكَة', formOf: true, lemma: 'شركة' }], lemma: 'شركة' };
+    setFormTable('ar', parseFormTable('#hilight-forms 1 lemma-edits\nشرك 0الشركات|0\nشركة 0الشركات|1\n'));
+    expect(withUsualLemma('ar', sharikat).lemma).toBe('شركة');
+    setFormTable('ar', null);
+  });
 });
