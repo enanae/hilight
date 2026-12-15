@@ -1,0 +1,155 @@
+# da: verbs with the preposition they take, and reflexive verbs, from English Wiktionary (Wiktextract,
+# credited in public/forms/NOTICE.txt). Written by tools/wiktionary-verb-pairs.mjs; do not edit by hand.
+adskille sig	to differ
+affinde sig	to resign oneself, come to terms with, accept
+afholde sig	to abstain
+afhænge af	to depend
+afklæde sig	to undress
+anstå sig	to be proper or suitable
+appellere til	to satisfy, please, make an impact (on someone)
+arte sig	to behave
+barbere sig	to shave oneself
+befinde sig	to be located
+beklage sig	to complain
+bekymre sig	to worry (be worried)
+bestemme sig	to decide on a topic; to make up one's mind
+bestræbe sig	to attempt, endeavour, strive
+bestå af	to consist
+besvære sig over	to complain (about), moan, groan
+bevæge sig	to move (oneself)
+blotte sig	to blunder, give oneself away
+blære sig	to show off, to swank, boast
+brede sig	to spread
+bryde sig	to care for, like
+brække sig	to throw up, vomit (to regurgitate the contents of a stomach). See Thesaurus:vomit, Thesaurus:regurgitate
+bugte sig	to wind in and out, meander
+bøje sig	to bow
+dreje sig	to be a matter of
+dy sig	to restrain oneself, to help oneself
+ernære sig	to make a living, support oneself
+fiksere på	to fixate (on); to become obsessed (with)
+fjerne sig	to retreat, remove oneself (from a certain setting)
+flugte med	to be aligned, to be lined up
+flytte sig	to move, move away (move oneself)
+forbarme sig	to take pity (on someone) (and help them)
+forbedre sig	to improve oneself
+forbeholde sig	to reserve, retain (e.g. a right)
+forberede sig	to prepare oneself
+forelske sig	to fall in love
+forestille sig	to imagine (something)
+forgribe sig	to infringe upon, trespass, (sexually) assault or violate
+forholde sig	to behave, conduct oneself
+forlige sig	to become reconciled
+forlyste sig	to divert oneself, have one's pleasure
+forlæse sig	to misread (due to overreading)
+formulere sig	to phrase one's thoughts
+forpuppe sig	to pupate
+forsikre sig	to make sure
+forstille sig	to pretend, feign
+forsyne sig	to help oneself
+fortale sig	to make a Freudian slip
+frabede sig	to decline, to reject
+frigøre sig	to free, liberate (oneself)
+fæste sig	to notice
+føje sig	to submit, comply
+føle sig	to feel
+gemme sig	to hide, conceal (oneself)
+genere sig	to be ashamed, shy (to feel embarrassed)
+glæde sig	to look forward to
+hengive sig	to devote, dedicate time to; to be absorbed in something
+henvende sig	to contact
+henvise til	to refer (to)
+hygge sig	to have a good time, enjoy oneself
+hytte sig	to seek shelter, watch out
+indbilde sig	to imagine
+indleve sig	to empathize with; to identify with
+interessere sig	to be interested
+ise til	to become covered in ice; to freeze to ice
+kede sig	to be bored
+kere sig	to care about
+klumpe sig	to become lumpy
+klø sig	to scratch
+konfirmere sig	to affirm the covenant of one's baptism
+krumme sig	to curl up, cower
+kvie sig	to equivocate, hesitate; to be reluctant
+kvæge sig	to refresh
+lakke til	to beat, thrash, batter; to treat someone harshly
+legitimere sig	to identify (oneself)
+lukke sig	to shut oneself
+lønne sig	to pay off, be worthwhile
+løse sig	to solve itself, sort itself out
+mave sig	to bellycrawl
+more sig	to have fun; to enjoy oneself
+mærke sig	to note, bear in mind (to observe something)
+nedlade sig	to condescend, deign; to stoop to
+nedværdige sig	to stoop to (something); demean, lower oneself
+nærme sig	to approach (physically and abstractly)
+ombestemme sig	to change one's mind
+opføre sig	to behave a particular way
+ophobe sig	to mount up, pile up
+opløse sig	to disappear, disband
+oppe sig	to try one's best; try to improve
+orientere sig	to orient, orientate
+overgive sig	to surrender, capitulate, give in
+prelle af	to bounce (off something)
+påtage sig	to accept (e.g. responsibility)
+redegøre for	to expound, account for, go over
+rejse sig	to rise
+retfærdiggøre sig	to vindicate (oneself)
+rotte sig	to band together; to form a conspiracy; to gang up
+rømme sig	to cough lightly (making sound with the throat to attract attention)
+sande til	to sprinkle with sand; to strew (with) sand
+sikre sig	to ensure, make sure
+skabe sig	to fuss, make a scene (usually of children, otherwise highly pejorative)
+skamme sig	to be ashamed
+skille sig	to separate, divide (to be divided in separate parts)
+skodde til	to shutter
+skynde sig	to hurry
+slange sig	to snake, to slither
+slanke sig	to lose weight, slim down (go on a diet)
+sminke sig	to put on makeup, to apply cosmetics
+smyge sig	to sneak, move stealthily
+snige sig	to sneak, creep
+sole sig	to bask in the sun; to sunbathe
+strække sig	to stretch (to extend one's limbs)
+styre sig	to restrain oneself
+styrke sig	to refresh, strengthen oneself (by eating or drinking)
+styrte sig	to jump
+støde sig	to hurt oneself, knock oneself
+støtte sig	to lean on (to use as support)
+sunde sig	to collect oneself
+sænke sig	to fall, descend
+sømme sig	to be proper, befit
+te sig	to behave
+tilkendegive sig	to reveal, expose (one's identity)
+tilpasse sig	to adapt, adjust
+tilslutte sig	to agree to (some opinion, view), to support (some deal, treaty, law etc.)
+trække sig	to withdraw, stand down, step down (give up a pursuit)
+trænge sig	to push, intrude
+tvivle på	to doubt
+udbrede sig	to propagate
+uddanne sig	to pursue a degree; to educate oneself
+udmærke sig	to excel, stand out
+udsætte for	to subject to
+udvikle sig	to evolve
+unddrage sig	to evade, shirk
+underkaste sig	to acquiesce, submit (to), subject oneself, undergo; to let oneself be subjugated by someone or something
+underordne sig	to submit, yield (to)
+undre sig	to wonder, be surprised
+undse sig	to be reluctant; refrain from doing something (due to modesty, tact etc.)
+undsige sig	to denounce; to condemn
+undslå sig	to indicate that one is against or opposed to something
+vare sig	to be careful, beware
+vederkvæge sig	to refresh
+veje af	to measure something out by weighing it
+vise sig	to show off
+vogte sig	to beware
+vokse sig	to grow into, become
+vove sig	to venture
+vånde sig	to pain, suffering, anguish, pang (regarding the body, mind or just the everyday hardships, difficulties etc. in general)
+væbne sig	to arm oneself, to take arms
+vægre sig	to refuse, decline
+vælte sig	to roll, wallow
+vænne sig	to get used to, get accustomed to
+ærgre sig	to be disgruntled or annoyed
+øve sig	to practise

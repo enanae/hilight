@@ -521,3 +521,26 @@ describe('wrong marks found in held-out news and novels (15 Dec)', () => {
     expect(expressionAt(['så', 'godt', 'som'], 1, 'nb', nb)?.text).toBe('så godt som');
   });
 });
+
+describe('verbs with the preposition they take, and reflexive verbs (German, Swedish, Danish)', () => {
+  it('finds a German pair written with the verb last, with the verb first too', () => {
+    const de = parseExpressions('auf warten\tto wait for\n');
+    expect(expressionAt(['man', 'wartet', 'auf', 'mich'], 1, 'de', de, () => ['warten'])?.text).toBe('auf warten');
+  });
+
+  it('takes no German preposition with nothing after it to govern: a separable verb\'s part', () => {
+    const de = parseExpressions('auf stehen\tto fancy\n');
+    expect(expressionAt(['er', 'stand', 'gleich', 'auf', 'und', 'sah'], 1, 'de', de, () => ['stehen'])).toBeNull();
+    expect(expressionAt(['er', 'steht', 'auf', 'Musik'], 1, 'de', de, () => ['stehen'])?.text).toBe('auf stehen');
+  });
+
+  it('reads a capitalised German word as a noun, not as a form of the verb', () => {
+    const de = parseExpressions('an arbeiten\tto work on\n');
+    expect(expressionAt(['meine', 'Arbeit', 'an', 'dem', 'Buch'], 1, 'de', de, () => ['arbeiten'])).toBeNull();
+  });
+
+  it('reads a preposition as itself, never as a form of a verb', () => {
+    const sv = parseExpressions('föra sig\tto behave\n');
+    expect(expressionAt(['sade', 'han', 'för', 'sig', 'själv'], 2, 'sv', sv, () => ['för', 'föra'])).toBeNull();
+  });
+});
