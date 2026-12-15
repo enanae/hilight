@@ -12,6 +12,7 @@ import type { Definition, DictionaryEntry } from '../types';
 import { getDefinition, getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { withGrammarSenses } from './grammar-senses';
+import { withUsualSenses } from './usual-senses';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
@@ -109,8 +110,9 @@ const entryListeners = new Set<(language: string, word: string, entry: Dictionar
 
 export function remember(key: string, given: DictionaryEntry): void {
   const [, language, word] = key.split('\n');
-  // As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), for a peek at the memory too.
-  const entry = language !== undefined && word !== undefined ? withGrammarSenses(language, word, given) : given;
+  // As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), then a word's usual sense
+  // (usual-senses.ts), for a peek at the memory too.
+  const entry = language !== undefined && word !== undefined ? withUsualSenses(language, word, withGrammarSenses(language, word, given)) : given;
   remembered.delete(key);
   remembered.set(key, entry);
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
