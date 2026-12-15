@@ -11,6 +11,7 @@ import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { moveAfterMark, startWordMode, stopAtKnown } from './word-mode';
 import { shownLevels } from './level-order';
+import { openSort } from './sort';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
@@ -167,6 +168,32 @@ export const SHORTCUTS: Shortcut[] = [
     help: 'Fix the word: change where it starts and ends, or which word it is looked up as',
     run: () => {},
   },
+  // The word panel's buttons (Ane, 15 Dec): each key presses the open panel's button that carries it (popup-keys.ts).
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'L',
+    help: 'Listen to the word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'T',
+    help: 'Translate the sentence',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'W',
+    help: 'Show the whole phrase, when the word is part of one',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: '+',
+    help: 'Add to your lists',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'V',
+    help: 'Open the word in Vocabulary',
+    run: () => {},
+  },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'A',
     get help() {
@@ -196,6 +223,11 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V',
     help: 'Open Vocabulary', letter: true,
     run: () => togglePanel('vocab'),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['s', 'S'], label: 'S',
+    help: 'Sort words: go through the words you read past without marking', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => openSort(),
   },
   {
     // Placeholder text, for the writer.

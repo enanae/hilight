@@ -91,8 +91,6 @@ export function LevelBand({
   const off = offPath.value;
   const chosen = current === null ? null : displayLevel(levels.value, current);
   const isOff = (level: LevelDef) => off.has(level.id);
-  // With the app's own levels, each button says what its level is for (study D3-A, on a computer).
-  const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
   // In a Japanese or Chinese book each level wears its mark on 字, and in vertical text the line beside it, on the side
   // the book draws it (VR4).
   const lang = language.value;
@@ -119,8 +117,9 @@ export function LevelBand({
               class={isOff(level) ? 'level-band-off' : undefined}
               aria-pressed={level.id === chosen}
               aria-label={level.name}
+              // Its name shows in the dark bubble above it (reading-screen.css), so it has no title: a title would
+              // put the browser's own tooltip beside the bubble. What the chosen level is for shows under the row.
               data-name={level.name}
-              title={purpose?.[level.id] ? `${level.name}: ${purpose[level.id]}` : level.name}
               aria-keyshortcuts={keys ? String(key) : undefined}
               disabled={disabled}
               onClick={() => onChoose(level.id)}
@@ -185,7 +184,7 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
     <button
       type="button"
       class={`level-band-ignore ${extra}`.trim()}
-      title="Ignore names and words in other languages. Ignored words are not counted, and Next word skips them."
+      title={`Ignore names and words in other languages. Ignored words are not counted, and Next word skips them.${keys ? ' (I)' : ''}`}
       aria-keyshortcuts={keys ? 'I' : undefined}
       disabled={disabled || onIgnore === null}
       onClick={() => onIgnore?.()}

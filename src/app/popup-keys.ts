@@ -8,7 +8,9 @@
  * - N / P and the arrows that run along the text go to the next / previous
  *   word; the other pair of arrows to the line after / before;
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
- * - I says the word is a name; A switches between every word and words not known.
+ * - I says the word is a name; A switches between every word and words not known;
+ * - L, T, W, + and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
+ *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */
 import { wordTab } from './panel-state';
 import { shownLevels } from './level-order';
@@ -116,6 +118,19 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   return true;
 }
 
+/**
+ * The open word panel's button that carries this key (its aria-keyshortcuts), pressed as a click would press it, so
+ * that the key does exactly what the button does and the button shows it was pressed. True when there was one.
+ */
+function pressPanelButton(key: string, event: KeyboardEvent): boolean {
+  const popup = document.querySelector('.hl-popup[role="dialog"]:not(.leaving)');
+  const button = popup?.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts="${key}"]:not(:disabled)`);
+  if (!button) return false;
+  event.preventDefault();
+  if (!event.repeat) button.click();
+  return true;
+}
+
 /** Enter and Space on a control inside the popup press the control. */
 function onControl(event: KeyboardEvent): boolean {
   const target = event.target;
@@ -155,6 +170,8 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     else stepLine(arrow.line);
     return true;
   }
+  // + takes Shift on many keyboards; = is the same key without it.
+  if (event.key === '+' || event.key === '=') return pressPanelButton('+', event);
   if (event.shiftKey) return false;
   switch (event.key.toLowerCase()) {
     case 'n':
@@ -170,8 +187,14 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       clearWordModeNote();
       toggleName();
       return true;
+    case 'l':
+    case 't':
+    case 'w':
+    case 'v':
+      return pressPanelButton(event.key.toUpperCase(), event);
     case 'f':
-      // The word's Fix step (story FX1); a phrase has none.
+      // The low panel's Fix button where it shows one; else the word's Fix step (story FX1); a phrase has none.
+      if (pressPanelButton('F', event)) return true;
       if (!definition.value?.context) return false;
       event.preventDefault();
       wordTab.value = 'fix';

@@ -365,3 +365,44 @@ export async function keyboardReachesTheChapterAndBookEnd(ctx) {
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'Enter on Choose your next book opened the start page' });
 }
+
+/**
+ * The word panel's buttons by key (Ane, 15 Dec): T Translate the sentence, + Add to your lists, V Open in Vocabulary,
+ * each pressing the panel's own button; every such button names its key in its tooltip. S opens Sort from the page.
+ */
+export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the popup for casa' });
+
+  const keyed = await page.evaluate(() =>
+    [...window.__e2e.popup().querySelectorAll('button[aria-keyshortcuts]')].map((b) => ({ key: b.getAttribute('aria-keyshortcuts'), title: b.getAttribute('title') })),
+  );
+  for (const { key, title } of keyed) {
+    if (title) assert.ok(title.endsWith(`(${key})`), `the tooltip "${title}" names its key ${key}`);
+  }
+  assert.ok(['T', '+', 'V'].every((key) => keyed.some((b) => b.key === key)), `the panel has T, + and V (${JSON.stringify(keyed)})`);
+
+  const pressedIs = (key, value, message) =>
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+  await page.key('t');
+  await pressedIs('T', 'true', 'T pressed Translate the sentence');
+  await page.key('+', { shift: true });
+  await pressedIs('+', 'true', '+ pressed Add to your lists');
+  await pressedIs('T', 'false', 'the translation gave way to the lists, as a click does');
+  await page.key('v');
+  await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('#vocab-panel') !== null, { message: 'V opened casa in Vocabulary' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closed Vocabulary' });
+  // Closing Vocabulary gives the word back (its panel opens again): Escape closes that too, back to the page.
+  await page.waitFor(() => !document.querySelector('.hl-popup.leaving'), { message: 'the panel settled' });
+  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'back on the page' });
+
+  await page.key('s');
+  await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
+  await page.close();
+}
