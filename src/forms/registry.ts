@@ -4,7 +4,7 @@
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
-import { withHamza } from './arabic-hamza';
+import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
 import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
@@ -181,7 +181,16 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
+  // A common word news text writes without hamza is that word, whatever rarer word the table has for the spelling.
+  const short = !piece && primary(language) === 'ar' ? shortSpelling(key) : undefined;
+  if (short !== undefined) {
+    const spelled = table.candidates(short) ?? [];
+    return { self: short, candidates: spelled.length > 0 ? spelled : [short], genitive: true };
+  }
   const found = table.candidates(key);
+  const ya = found === null && !piece && primary(language) === 'ar' ? withFinalYa(key) : null;
+  const spelledWithYa = ya !== null ? table.candidates(ya) : null;
+  if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
   if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
   const hamza = !piece && primary(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
   if (hamza !== null) {

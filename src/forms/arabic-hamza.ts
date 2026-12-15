@@ -22,8 +22,18 @@ const HAMZA_ALIFS = ['أ', 'إ', 'آ'];
 /** Common words news text writes without hamza, short or read both ways (أنه "that he" and إنه "indeed he"). */
 const SHORT: Readonly<Record<string, string>> = {
   'الى': 'إلى', 'اذا': 'إذا', 'اذ': 'إذ', 'او': 'أو', 'اي': 'أي', 'اى': 'أي', 'اين': 'أين', 'انا': 'أنا', 'ام': 'أم', 'اول': 'أول', 'امس': 'أمس', 'الا': 'إلا',
-  'انه': 'أنه', 'انها': 'أنها', 'اننا': 'أننا', 'انهم': 'أنهم',
+  'انه': 'أنه', 'انها': 'أنها', 'اننا': 'أن', 'انهم': 'أن', 'ان': 'أن', 'فى': 'في', 'احدى': 'إحدى',
 };
+
+/**
+ * The dictionary's spelling of one of the common words news text writes without hamza (SHORT), or undefined. It is
+ * read before the table of forms, which takes some of them for rarer words: امس "yesterday" for a form of مسى "to
+ * become evening", ام "or" for ال, انه "that he" for نهى (new text, 15 Dec 2026). فى is في "in", written with the
+ * dotless ya.
+ */
+export function shortSpelling(key: string): string | undefined {
+  return Object.hasOwn(SHORT, key) ? SHORT[key] : undefined;
+}
 
 /** The spellings with hamza `key` may stand for, in the order to try them. */
 export function hamzaSpellings(key: string): string[] {
@@ -51,4 +61,13 @@ export function withHamza(key: string, forms: (spelling: string) => string[] | n
   if (own !== undefined) return own;
   const lemmas = new Set(known.map((spelling) => forms(spelling)![0]));
   return lemmas.size === 1 ? known[0]! : null;
+}
+
+/**
+ * The spelling with ي for a word news text ends with the dotless ى, as Egyptian print does: البريطانى for البريطاني
+ * "the British", الذى for الذي "who, which" (new text, 15 Dec 2026: six such words in 150 showed nothing). Null for a
+ * word that does not end so.
+ */
+export function withFinalYa(key: string): string | null {
+  return key.length > 2 && key.endsWith('ى') ? `${key.slice(0, -1)}ي` : null;
 }
