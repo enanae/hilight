@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/app/sense-fit';
 import { clauseAround, entryFittingSentence, splitAtWord, translationsFrom } from '../src/app/sentence-help';

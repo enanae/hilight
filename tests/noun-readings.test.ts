@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { afterArticle, nounFormOf } from '../src/app/noun-readings';
 import type { DictionaryEntry } from '../src/types';

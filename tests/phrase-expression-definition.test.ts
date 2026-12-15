@@ -1,3 +1,4 @@
+// @vitest-environment node
 // A saved phrase that is a fixed expression in one of its forms gets the expression's definition (Norwegian sprint
 // N6, 12 Dec): "gikk seg vill" is "gå seg vill", get lost. Wiktionary has no entry for it; the list on the device does.
 import { beforeEach, describe, expect, it, vi } from 'vitest';

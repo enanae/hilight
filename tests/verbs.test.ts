@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { reflexiveListLine, verbFacts } from '../src/text/verbs';
 import { isInfinitive, reflexiveOf } from '../src/dictionary/joined-pronouns';

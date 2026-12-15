@@ -1,3 +1,4 @@
+// @vitest-environment node
 // R23 nina-1: the start page's "I am learning" menu lists the reader's own languages first, the one used last at the
 // top, then the rest in the app's order.
 import { describe, expect, it } from 'vitest';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** Launch checklist 5.5: the release has a version number and a short list of what it contains, and Help shows both (tests/app.test.tsx). */
 import { describe, expect, it, vi } from 'vitest';
 

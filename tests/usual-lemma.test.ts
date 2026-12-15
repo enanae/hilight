@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import { setFormTable } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';

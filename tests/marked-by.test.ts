@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** Who marked a word (stories KW11, KW12): the app's changes, while the word keeps the level they gave it. */
 import { describe, expect, it } from 'vitest';
 import { indexChanges, markedByIn, type LevelsNow, type MarkedBy } from '../src/vocab/marked-by';

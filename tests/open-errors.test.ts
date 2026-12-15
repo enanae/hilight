@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { BROKEN_INSIDE, COULD_NOT_OPEN, NOT_AN_EPUB, PACKED_ODDLY, whyNotOpened } from '../src/app/open-errors';
 

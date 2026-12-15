@@ -1,3 +1,4 @@
+// @vitest-environment node
 // R21 B (lucia-8): "when you began" is taken before the first mark. A book's start is kept once its words are read,
 // which can be after a first round of Sort or a first mark: each word then counts at the level it had at the book's
 // first opening, rebuilt from the diary, so that a reader who began with nothing marked begins at 0%.

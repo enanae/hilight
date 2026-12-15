@@ -1,3 +1,4 @@
+// @vitest-environment node
 // B2, one source for every number: a reading session's marks, the words due for practice and a sort's round are each
 // counted by one function, and every screen that says the number reads it.
 import { describe, expect, it } from 'vitest';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../src/types';
 import { bookReadNow, countsFrom, readBook, scanBookIndex, scanBookWords, wordsInSentencesWith } from '../src/vocab/book-scan';

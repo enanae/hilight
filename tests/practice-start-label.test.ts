@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The practice start button names the number it will give (story M8).
 import { describe, expect, it } from 'vitest';
 import { startLabel } from '../src/app/format';

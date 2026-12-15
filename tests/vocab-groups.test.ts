@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { groupWords } from '../src/vocab/groups';
 import type { WordLevel } from '../src/types';

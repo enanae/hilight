@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { endingMeaning, shownEndings } from '../src/text/analysers/korean-endings';
 

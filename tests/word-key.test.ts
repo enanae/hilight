@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Golden tests of the one same-word rule (RC1, src/text/word-key.ts): a real sample sentence per language, with the
 // keys its tricky words are saved under. Every language of LANGUAGES (src/app/state.ts) has a row.
 import { describe, expect, it } from 'vitest';

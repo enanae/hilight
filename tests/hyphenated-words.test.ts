@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import { parseHyphenatedWords, setHyphenatedWords } from '../src/text/hyphenated-words';
 import { tokenize } from '../src/text/tokenizer';

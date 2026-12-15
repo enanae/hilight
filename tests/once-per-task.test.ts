@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { oncePerTask } from '../src/reader/once-per-task';
 

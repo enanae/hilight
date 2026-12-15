@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { contrastRatio, parseColour } from '../src/levels/marks';
 

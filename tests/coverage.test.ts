@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { bookCoverage, CoverageTally, knownShare } from '../src/vocab/coverage';

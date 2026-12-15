@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { sentenceWithout, wordFromTranslations } from '../src/app/word-by-translation';
 

@@ -355,17 +355,3 @@ export function patternNamed(language: string, shown: string): GrammarPattern | 
   return knownPatterns(language)?.find((pattern) => pattern.shown === shown) ?? null;
 }
 
-/** A tokenizer's words as the matcher reads them: each word's dictionary form is its key. */
-export function patternWordsOf(tokens: readonly { text: string; isWord: boolean; lemma?: string }[]): PatternWord[] {
-  const words: PatternWord[] = [];
-  let before = '';
-  for (const token of tokens) {
-    if (!token.isWord) {
-      before += token.text;
-      continue;
-    }
-    words.push({ printed: token.text, forms: token.lemma ? [token.lemma] : [], before: words.length === 0 ? '' : before });
-    before = '';
-  }
-  return words;
-}

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { pronominalSenses, pronounBefore } from '../src/dictionary/pronominal';
 import { entryWithPronominal } from '../src/app/pronominal-senses';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // On an iPhone or iPad the Home Screen app keeps storage apart from Safari's; HiLight tells which of the two it runs in.
 import { describe, expect, it } from 'vitest';
 import { homeScreenPlace } from '../src/app/home-screen';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { sectionNames, sectionsFor } from '../src/dictionary/wiktionary';
 import { languageSectionIndex } from '../src/dictionary/wiktionary-page';

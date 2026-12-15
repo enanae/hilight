@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import { hamzaSpellings } from '../src/forms/arabic-hamza';
 import { lookUpForms, setFormTable, tableForm } from '../src/forms/registry';

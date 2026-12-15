@@ -1,3 +1,4 @@
+// @vitest-environment node
 // @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 // @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.

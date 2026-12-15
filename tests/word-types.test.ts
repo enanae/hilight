@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** Word types by use (src/dictionary/word-types.ts): the most used first, a form of another word named with it. */
 import { describe, expect, it } from 'vitest';
 import { loadWordTypes, parseWordTypes, typeRank } from '../src/dictionary/word-types';

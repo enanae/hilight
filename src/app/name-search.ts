@@ -38,15 +38,6 @@ export function startNameSearch(book: Book, lang: string): void {
     .catch(() => set({ kind: 'idle' }));
 }
 
-/** Stop a running search; it goes back to not started. */
-export function stopNameSearch(): void {
-  if (!running) return;
-  const search = nameSearch.value;
-  running.abort();
-  running = null;
-  if (search?.state.kind === 'running') nameSearch.value = { ...search, state: { kind: 'idle' } };
-}
-
 /** Remember that the reader said a suggested name is not one. */
 export function rejectName(book: Book, lang: string, text: string): void {
   const state = nameSearchOf(book, lang);

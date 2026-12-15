@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** A phrase's translation read off its sentence's (src/phrases/translate-phrase.ts): Ane, 10 Dec, "Quita de en medio". */
 import { describe, expect, it, vi } from 'vitest';
 
