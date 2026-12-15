@@ -877,7 +877,7 @@ function sortTheRest(part: number | undefined, where: string): void {
 /**
  * "These words have forms at different levels" (R21 design A): the words whose forms kept levels of their own, each
  * row the dictionary form then its forms, every one wearing its level and answering a tap as in the book (a level set
- * on any gives them all that level). "Give each the level set last" matches them all, with Undo in the card; "Leave them
+ * on any gives them all that level). "Give each the level you set last" matches them all, with Undo in the card; "Leave them
  * as they are" is not asked again. Answered, the card keeps its room, with what came of it and its ×, so that nothing
  * below slides up under the finger (press in place). Nothing of this happens on opening the book.
  */
@@ -961,7 +961,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
               }
             }}
           >
-            {setLast ? 'Give each the level set last' : 'Give each the level further along'}
+            {setLast ? 'Give each the level you set last' : 'Give each the higher level'}
           </button>
           <button
             type="button"
@@ -1215,12 +1215,12 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
 
 /**
  * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
- * "When you began, 12% of this book’s text was marked Known. Today, 41%." Only today's when the start is not
+ * "When you began, 12% of this book’s text was marked Known. Today, 41% is marked Known." Only today's when the start is not
  * known or the same.
  */
 export function knownSaid(start: number | null, now: number): string {
   if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of this book’s text Known.`;
-  return `When you began, ${percentOf(start)}% of this book’s text was marked Known. Today, ${percentOf(now)}%.`;
+  return `When you began, ${percentOf(start)}% of this book’s text was marked Known. Today, ${percentOf(now)}% is marked Known.`;
 }
 
 /**
@@ -1290,7 +1290,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
 function readFirstPageAgain(edge: StoryEdge | null): Promise<void> {
   const place = !edge || edge === 'file' ? { sectionIndex: 0, scrollFraction: 0 } : { sectionIndex: edge.sectionIndex, scrollFraction: edge.share, textOffset: edge.textOffset };
   // Loaded when used: back-to-place.ts watches the reader from its first import, which this module comes before.
-  return import('./back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(place), 'the first page'));
+  return import('./back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) => goKeepingPlace(() => reader.returnTo(place), FIRST_PAGE));
 }
 
 /**
@@ -1316,18 +1316,18 @@ function HowMarked(props: { marked: number; bulk: number; phrases: number }): JS
 }
 
 /**
- * "8 words marked and 2 phrases saved while you read it, and 793 with Mark the rest known." Words marked all at once
+ * "You marked 8 words and saved 2 phrases while you read it, and marked 793 words Known with “Mark them Known”." Words marked all at once
  * are not counted as marked while reading (Bjørn, Priya: "I didn't read 793 of them"), but said apart.
  */
 function whileReadingLine(marked: number, bulk: number, phrases: number): string | null {
   const byHand = Math.max(0, marked - bulk);
-  const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
-  const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark them Known”`;
+  const count = (n: number) => (n === 1 ? '1 word' : `${formatCount(n)} words`);
+  const words = byHand === 0 ? null : `marked ${count(byHand)}`;
+  const saved = phrases === 0 ? null : `saved ${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`}`;
+  const all = bulk === 0 ? null : `marked ${count(bulk)} Known with “Mark them Known”`;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
-  const line = [read, all].filter(Boolean).join(', and ');
-  return `${line.charAt(0).toUpperCase() + line.slice(1)}.`;
+  return `You ${[read, all].filter(Boolean).join(', and ')}.`;
 }
 
 /**

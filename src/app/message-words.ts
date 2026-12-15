@@ -7,7 +7,7 @@ import type { LevelConfig } from '../levels/config';
 import type { Level } from '../types';
 
 /** What a correction did to a word, said as the end of a full sentence: "Albus is now one word" (Ane, 8 Dec). */
-const CORRECTION_SAID = /^(.+?) (is now one word|is no longer one word|is now looked up as itself here|now has its own level|is no longer split|is no longer ignored)$/u;
+const CORRECTION_SAID = /^(.+?) (is now one word|is no longer one word|is now looked up as it is written, but only here|now has its own level|is no longer split|is no longer ignored)$/u;
 
 /**
  * "hermana: Learning" split at its colon, or a correction's sentence ("Albus is now one word") split before what

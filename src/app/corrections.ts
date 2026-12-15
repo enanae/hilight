@@ -326,7 +326,7 @@ export function setDictionaryForm(
   if (itself && lemma === word) {
     if (existing?.form === word) return;
     // Placeholder text, for the writer.
-    change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as itself here` : `${word} now has its own level`);
+    change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as it is written, but only here` : `${word} now has its own level`);
     return;
   }
   if (!lemma || lemma === word) {
@@ -557,6 +557,7 @@ export function splitMixedNames(language: string, isOrdinary: (word: string) => 
   const added: Correction[] = [];
   const givenBack: string[] = [];
   const kept: string[] = [];
+  const names: string[] = [];
   for (const name of correctionsOf(language).names) {
     const words = name.split(/\s+/u).filter((word) => word !== '');
     if (words.length < 2 || words.some((word) => linking.has(word.toLowerCase()))) continue;
@@ -569,17 +570,21 @@ export function splitMixedNames(language: string, isOrdinary: (word: string) => 
       kept.push(word);
     }
     givenBack.push(...ordinary);
+    names.push(name);
   }
   if (givenBack.length === 0) return [];
-  change(language, { removed, added }, givenBackMessage(givenBack, kept), false, { place: 'what-changed', key: `${language}-names-split` });
+  change(language, { removed, added }, givenBackMessage(givenBack, kept, names), false, { place: 'what-changed', key: `${language}-names-split` });
   return givenBack;
 }
 
 const quoted = (words: readonly string[]) => words.slice(0, 3).map((word) => `“${word}”`).join(', ');
 
-function givenBackMessage(givenBack: readonly string[], kept: readonly string[]): string {
+/** Placeholder text, for the writer: which ordinary words were ignored as part of a name, and are not any more. */
+function givenBackMessage(givenBack: readonly string[], kept: readonly string[], names: readonly string[]): string {
   if (givenBack.length === 1 && kept.length === 1) {
-    return `Ignoring “${kept[0]}” had also ignored “${givenBack[0]}”. “${givenBack[0]}” is back, and “${kept[0]}” is still ignored.`;
+    return `“${givenBack[0]}” was ignored as part of the name “${names[0]}”. It is no longer ignored, and “${kept[0]}” still is.`;
   }
-  return `Ignoring names had also ignored ${givenBack.length} ordinary words (${quoted(givenBack)}). They are back, and the names are still ignored.`;
+  const one = givenBack.length === 1;
+  const oneName = names.length === 1;
+  return `${one ? '1 ordinary word was' : `${givenBack.length} ordinary words were`} ignored as part of ${oneName ? 'a name' : 'names'} (${quoted(givenBack)}). ${one ? 'It is' : 'They are'} no longer ignored, and the rest of ${oneName ? 'the name' : 'each name'} still is.`;
 }

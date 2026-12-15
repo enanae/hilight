@@ -19,6 +19,7 @@ import { correctionBehind, describeCorrection, joinWords, moveDictionaryForm, re
 import { definitionsFromFix, fixOpensOn, panelStepBack, wordTab } from '../../panel-state';
 import { useBackCloses } from '../../back-closes';
 import { ReasonLine } from '../ReasonLine';
+import { pressWord } from '../../input-modality';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
 import { keepWordAfter } from '../../word-mode';
 import { formChoices } from './form-choices';
@@ -81,7 +82,7 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [view]);
   const context = popup.context;
-  if (!context) return <p class="fix-tab-none">This word cannot be fixed here.</p>;
+  if (!context) return <p class="fix-tab-none">Could not find where this word stands in the text, so it cannot be fixed here.</p>;
   // Shown whole: a phone's sheet grows to the rows (up to its grow share), rather than to its large height (Ane, 6 Dec).
   if (view !== 'list') {
     return (
@@ -176,7 +177,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
     <div class="fix-tool">
       {chars.length > 1 && (
         <div class="fix-part" role="group" aria-label="Split it">
-          <p class="fix-label">Split it: tap between the letters</p>
+          <p class="fix-label">{`Split it: ${pressWord().toLowerCase()} between the letters`}</p>
           <div class="fix-chars book-lang" lang={lang}>
             {chars.map((char, i) => (
               <Fragment key={i}>
@@ -208,7 +209,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
             <span class="fix-preview-around">{after}</span>
             <span class="fix-preview-says">{cut ? 'After the change' : 'As it is now'}</span>
           </p>
-          <ReasonLine id={hintId} reason={cut ? null : 'Tap a gap first'} />
+          <ReasonLine id={hintId} reason={cut ? null : `${pressWord()} between two letters first`} />
           <div class="fix-actions">
             <button type="button" class="btn btn-primary fix-split" disabled={!cut} aria-describedby={cut ? undefined : hintId} onClick={() => act(() => splitWord(lang, printed, parts))}>
               Split
@@ -228,7 +229,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
           </div>
         </div>
       )}
-      {chars.length <= 1 && offered.length === 0 && <p class="fix-hint">One letter, and nothing next to it to join.</p>}
+      {chars.length <= 1 && offered.length === 0 && <p class="fix-hint">This word is one letter, and there is no word next to it to join it with.</p>}
     </div>
   );
 }
@@ -259,7 +260,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
   const [where, setWhere] = useState<'here' | 'every'>('here');
   const [typed, setTyped] = useState('');
   const inputId = useId();
-  // The form picked in this tool, if any: a later change of "Change it for" moves it (promise A-012).
+  // The form picked in this tool, if any: a later change of "Change it in" moves it (promise A-012).
   const [picked, setPicked] = useState<string | null>(null);
   const placeOf = (reach: 'here' | 'every') => (reach === 'here' ? ([context.previous?.printed ?? '', context.next?.printed ?? ''] as const) : undefined);
   const at = placeOf(where);
@@ -276,7 +277,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
     <div class="fix-tool">
       <div class="fix-part">
         <p class="fix-label" id={`${inputId}-where`}>
-          Change it for
+          Change it in
         </p>
         <PickOne
           labelledBy={`${inputId}-where`}
