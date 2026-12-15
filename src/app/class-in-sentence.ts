@@ -16,10 +16,22 @@ function untranslated(lang: string): boolean {
   return targetLanguage(lang) === lang.toLowerCase().split('-')[0];
 }
 
+/**
+ * An Arabic word that carries the article al- (الـ, also after و, ف, ب, ك, ل, and لل) is a noun or an adjective: a
+ * verb never takes the article. Written without vowels, الطلب "demand" showed the verb "to set out", الاكبر "the
+ * largest" the verb "to grow" (sprint 2, 15 Dec 2026). In UD Arabic PADT train sentences 4001-4800 (never used for a
+ * check before), 7,474 of 7,761 such words are nouns or adjectives, most of the rest names, 2 verbs (التزم).
+ */
+const ARABIC_ARTICLE = /^[وف]?[بكل]?(?:ال|لل)\p{L}{2}/u;
+/** Words that start with ال but carry no article: "to", "except", "now", and the relative pronouns. */
+const ARABIC_NOT_ARTICLE = new Set(['الى', 'إلى', 'الا', 'إلا', 'الآن', 'الان', 'الذي', 'التي', 'الذين', 'اللذان', 'اللتان', 'اللذين', 'اللتين', 'اللاتي', 'اللواتي', 'اللائي']);
+export const NOUN_OR_ADJECTIVE = 'noun or adjective';
+
 /** The class of `word` (as printed) after `before` (the sentence's text before it), when the words tell; else undefined. */
 export function classInSentence(before: string, lang: string, word: string): string | undefined {
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
+  if (lang.split('-')[0] === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
   return classFromWordBefore(before, lang, grammarWord, lower) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 
