@@ -296,7 +296,7 @@ type HelpPage = HelpTab | 'looks' | 'map' | 'practice' | 'sources';
 const TABS: readonly PlaceTab<HelpTab>[] = [
   { id: 'reading', label: 'Reading', icon: 'tab-reading' },
   { id: 'words', label: 'Your words', icon: 'vocabulary' },
-  { id: 'keys', label: 'Keys', icon: 'tab-keys' },
+  { id: 'keys', label: 'Keyboard', icon: 'tab-keys' },
 ];
 
 /** The title of each inner page, and the tab it is one step in from. */

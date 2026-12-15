@@ -1,6 +1,7 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
 import { currentPlace } from './home-screen';
+import { dataKeptByBrowser } from './backup-risk';
 import { ask, isWaiting, type RequestAnswerAt } from './requests';
 
 /**
@@ -11,6 +12,12 @@ import { ask, isWaiting, type RequestAnswerAt } from './requests';
  * by the browser.
  */
 export async function keepStoredData(): Promise<boolean> {
+  const kept = await askToKeep();
+  dataKeptByBrowser.value = kept;
+  return kept;
+}
+
+async function askToKeep(): Promise<boolean> {
   try {
     const storage = navigator.storage;
     if (typeof storage?.persist !== 'function') return false;

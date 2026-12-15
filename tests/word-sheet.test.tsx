@@ -219,9 +219,9 @@ describe('the last row', () => {
 
   it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {
     sheet({ book: null, group: { key: 'hacer', words: [{ word: 'hacer', level: 1 as const }] } });
-    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms', 'History']));
+    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms', 'Origin']));
     expect(document.querySelector('.vt-word-top .vt-history')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'History' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Origin' }));
     expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['facere', 'hacer']);
     expect(screen.getByRole('link', { name: 'Read more on Wiktionary' })).toBeTruthy();
   });

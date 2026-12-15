@@ -31,8 +31,9 @@ try {
     keys: SHORTCUTS.filter((s) => s.section === section).map((s) => ({ label: s.label, help: s.help })),
   }));
   // Which languages are in beta follows their measured scores (Must 4.9), as in the app's language menu.
-  const { LANGUAGE_SCORES, isBeta } = await server.ssrLoadModule('/src/app/language-scores.ts');
-  const languages = Object.keys(LANGUAGE_SCORES).map((code) => ({ code, beta: isBeta(code) }));
+  // So does which languages are promised expression and grammar help (hasPhraseHelp).
+  const { LANGUAGE_SCORES, isBeta, hasPhraseHelp } = await server.ssrLoadModule('/src/app/language-scores.ts');
+  const languages = Object.keys(LANGUAGE_SCORES).map((code) => ({ code, beta: isBeta(code), phraseHelp: hasPhraseHelp(code) }));
   const kit = makeKit(icons);
   const bodies = { features: featuresPage(kit, languages), compare: comparePage(kit, languages), help: helpPage(kit, shortcuts, languages), privacy: privacyPage(kit) };
   for (const { slug } of PAGES) {

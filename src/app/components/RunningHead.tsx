@@ -170,7 +170,7 @@ function StarterTile({ book }: { book: StarterBook }) {
       >
         <BookCover title={book.title} author="" language={book.language} size="shelf" />
         {/* Placeholder text, for the writer. */}
-        <small class="shelf-tile-text">Starter book · {book.author}</small>
+        <small class="shelf-tile-text">Free book · {book.author}</small>
       </button>
     </li>
   );

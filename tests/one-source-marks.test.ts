@@ -41,7 +41,7 @@ describe('sittingMarks', () => {
 });
 
 describe('withBulk', () => {
-  it('keeps every word of a bulk mark, in notes of BULK_NOTE_WORDS; Sort ("Marked known in bulk"), Vocabulary\'s days and the chapter end read them', () => {
+  it('keeps every word of a bulk mark, in notes of BULK_NOTE_WORDS; Sort ("Marked Known at a chapter end"), Vocabulary\'s days and the chapter end read them', () => {
     const s = withBulk(sitting(), { at: AT, level: 2, words: many(793) });
     expect(s.bulk!.map((note) => note.words.length)).toEqual([BULK_NOTE_WORDS, 793 - BULK_NOTE_WORDS]);
     // Sort's source takes every note's words: all 793, the number "You can look these 793 over in Sort" says.

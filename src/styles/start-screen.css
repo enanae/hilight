@@ -710,11 +710,6 @@ nav.start-group-card {
 .start-row:active {
   background: var(--fill);
 }
-@media (hover: hover) {
-  .start-row:hover {
-    background: var(--surface-hover-strong);
-  }
-}
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
 .start-books .start-tile {
   border: 0;
@@ -759,6 +754,20 @@ nav.start-group-card {
 }
 .start-copies-now {
   margin-top: var(--space-3);
+}
+/* The risk to words in no backup (Ane, 15 Dec): a warning, so in the warning colour, with the alert icon. */
+.start-copies-risk {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--danger);
+}
+.start-copies-risk .icon {
+  flex: none;
+  margin-top: 1px;
 }
 
 /* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */

@@ -441,7 +441,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Name | What it is |
 |---|---|
 | Vocabulary | Your words and phrases as a list, with Words and Phrases at the top. |
-| Vocabulary word page | One word's full page, opened from the Vocabulary list. Its tabs are Define (every definition, grouped by word type, with the note at the top), Context (every sentence with the word), Forms, Family and History. |
+| Vocabulary word page | One word's full page, opened from the Vocabulary list. Its tabs are Define (every definition, grouped by word type, with the note at the top), Context (every sentence with the word), Forms, Family and Origin. |
 | Vocabulary phrase page | The same for one phrase. |
 | Practice | Practising your words with cards. |
 | Sort words | Going through the words you read past without marking, a few at a time. |

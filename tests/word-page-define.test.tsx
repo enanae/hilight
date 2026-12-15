@@ -114,14 +114,14 @@ describe('the Define tab', () => {
   it('a choice that changes the definition fades a fill over the line under the word and the tabs that follow it', async () => {
     page();
     await waitFor(() => expect(chosenRow()).toBe('under'));
-    await screen.findByRole('tab', { name: 'History' });
+    await screen.findByRole('tab', { name: 'Origin' });
     fireEvent.click(screen.getByRole('button', { name: 'under' }));
     expect(document.querySelector('.vt-changed')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'to go down' }));
     expect(document.querySelector('.vt-word-def .vt-changed')).not.toBeNull();
-    await screen.findByRole('tab', { name: 'History' });
+    await screen.findByRole('tab', { name: 'Origin' });
     const changedTabs = [...document.querySelectorAll('[role="tab"]')].filter((tab) => tab.querySelector('.vt-changed')).map((tab) => tab.textContent);
-    expect(changedTabs).toEqual(['Forms', 'History']);
+    expect(changedTabs).toEqual(['Forms', 'Origin']);
   });
 
   it('a long group shows five definitions and the chosen one further down, with "Show 2 more"', async () => {
@@ -141,11 +141,11 @@ describe('the Define tab', () => {
     expect(pickedSense('es', 'bajo')).toBe('to go down');
     expect(chosenRow()).toBe('to go down');
     expect(headLine()).toBe('to go down · verb · bajar');
-    fireEvent.click(await screen.findByRole('tab', { name: 'History' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Origin' }));
     await waitFor(() => expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['baxar', 'bajar']));
     fireEvent.click(screen.getByRole('tab', { name: 'Define' }));
     fireEvent.click(screen.getByRole('button', { name: 'under' }));
-    fireEvent.click(await screen.findByRole('tab', { name: 'History' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Origin' }));
     await waitFor(() => expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['bassus', 'bajo']));
   });
 

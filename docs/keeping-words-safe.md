@@ -22,7 +22,7 @@ Worst first, by how many readers each could hurt.
 | 4 | A buggy update damages words | Before a new version first runs, a copy of the reader's data is kept on the device (the last three versions), listed in Backups. Recent changes with Undo. Database writes are all or nothing |
 | 5 | An old backup file no longer opens | Rule 4. Every golden copy's backup file is restored into an empty browser in `tests/golden-data.test.ts` |
 | 6 | The browser deletes the site's data | `navigator.storage.persist()`, a note with Back up now when the browser makes no promise, the backup reminder, the Home Screen invitation on iPhone, an empty start page that offers to open a backup |
-| 7 | An old tab keeps running after an update | Other open tabs reload once another tab has moved to the new version |
+| 7 | An old tab keeps running after an update | Other open tabs ask the reader to reload once another tab has moved to the new version, with a Reload button |
 | 8 | Storage full or refused | Changes wait in memory and are tried again every 20 seconds; the reader is told what was not saved; a warning when the device is nearly full |
 | 9 | Two tabs or two devices disagree | Two tabs share each word as it is marked; the newer change wins and a date in the future never wins; a list of clashes when a copy is opened |
 | 10 | A crash in the middle of saving, or a clock change | Each word is one all-or-nothing write; dates from the future never win a clash; changes are saved when Safari puts the page away |

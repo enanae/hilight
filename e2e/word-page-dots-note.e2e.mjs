@@ -81,7 +81,7 @@ export async function aWordPageDrawsItsHistoryAsSteps(ctx) {
     return key;
   });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top') || null, { message: `the page of ${word}` });
-  await page.clickButton('History', { within: '#vocab-panel .vt-tabs' });
+  await page.clickButton('Origin', { within: '#vocab-panel .vt-tabs' });
   const drawn = await page.waitFor(
     () => {
       const steps = [...document.querySelectorAll('#vocab-panel .vt-history-step')];

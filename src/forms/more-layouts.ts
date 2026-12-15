@@ -692,12 +692,12 @@ const POLISH: KindLayouts = {
           ['past.3f', 'ona'],
         ]),
         listCard('Past, neuter', [['past.3n', 'ono']]),
-        listCard('Past, virile plural', [
+        listCard('Past, plural (oni)', [
           ['past.1v', 'my'],
           ['past.2v', 'wy'],
           ['past.3v', 'oni'],
         ]),
-        listCard('Past, non-virile plural', [
+        listCard('Past, plural (one)', [
           ['past.1nv', 'my'],
           ['past.2nv', 'wy'],
           ['past.3nv', 'one'],
@@ -976,7 +976,7 @@ const TURKISH: KindLayouts = {
         { title: 'Past (-di)', rows: personRows('past', TURKISH_PERSONS) },
         { title: 'Future', rows: personRows('fut', TURKISH_PERSONS) },
         { title: 'Habitual (-ir)', rows: personRows('aor', TURKISH_PERSONS) },
-        { title: 'Heard or found out (-miş)', rows: personRows('inf', TURKISH_PERSONS) },
+        { title: 'Reported past (-miş)', rows: personRows('inf', TURKISH_PERSONS) },
       ],
     },
     {
