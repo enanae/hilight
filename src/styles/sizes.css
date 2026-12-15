@@ -11,9 +11,6 @@
 /* --- A phone on its side: little height --- */
 @media (max-height: 500px) {
   /* The start screen's column starts right under the header, and its button is on the first screen. */
-  .upload-area {
-    padding-top: var(--space-2);
-  }
   .upload-content {
     padding-block: var(--space-5);
   }
