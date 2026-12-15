@@ -59,7 +59,7 @@ describe('Vietnamese words of more than one syllable', () => {
 
   it('keeps a name of several capitalised syllables whole, and a title before it apart (Round 5, 14 Dec)', () => {
     expect(words('Họ đến Hà Nội vào mùa hè.')).toContain('Hà Nội');
-    expect(words('Ông Nguyễn Văn Chương đi làm.')).toEqual(['Ông', 'Nguyễn Văn Chương', 'đi', 'làm']);
+    expect(words('Ông Nguyễn Văn Chương đi làm.')).toEqual(['Ông', 'Nguyễn Văn Chương', 'đi làm']);
     expect(words('Chị Lan về nhà.')).toEqual(['Chị', 'Lan', 'về', 'nhà']);
   });
 

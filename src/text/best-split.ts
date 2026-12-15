@@ -26,6 +26,15 @@ export interface WordCounts {
    * more usual apart (chinese-words.ts).
    */
   readonly perWord?: number;
+  /**
+   * Whether a listed word of several pieces that the corpus never counted is joined wherever its pieces stand side by
+   * side, unless a split into counted words scores better. For Thai and Vietnamese, whose corpora count fewer
+   * compounds than the dictionary lists: the Thai National Corpus writes ความ apart, so ความรัก (love) has no count
+   * and was cut into ความ "affair" + รัก, and the Vietnamese treebank (50,000 words) never has ba hoa (blowhard) or
+   * nụ hôn (a kiss). Scored as rare, such a word always lost to its common pieces. A function says, from the word's
+   * pieces, which such words join.
+   */
+  readonly listedJoins?: boolean | ((pieces: readonly string[]) => boolean);
 }
 
 /** Added to a word's count, so that a word the corpus lacks still scores as a rare word. */
@@ -75,6 +84,38 @@ function scoreOf(key: string, list: WordCounts): number {
   return Math.log(((list.counts.get(key) ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
 }
 
+/** What a listed word the corpus never counted scores more than its pieces apart: just enough to be joined. */
+const JOINED = 0.01;
+
+/** Whether the listed word of the pieces from start to end joins though the corpus never counted it (listedJoins). */
+function joinsUncounted(start: number, end: number, keyOf: (start: number, end: number) => string, list: WordCounts): boolean {
+  const joins = list.listedJoins;
+  // A list without counts has none to miss.
+  if (list.total <= NO_TOTAL) return false;
+  if (typeof joins !== 'function') return joins === true;
+  const pieces: string[] = [];
+  for (let at = start; at < end; at++) pieces.push(keyOf(at, at + 1));
+  return joins(pieces);
+}
+
+/**
+ * The best score of the pieces from start to end split into counted words alone: an uncounted listed word must beat
+ * every such split of its own pieces ("trường trung học", high school, over trường + trung học), not only the pieces
+ * one by one.
+ */
+function piecesScore(start: number, end: number, keyOf: (start: number, end: number) => string, list: WordCounts): number {
+  const best = new Array<number>(end - start + 1).fill(-Infinity);
+  best[0] = 0;
+  for (let to = 1; to <= end - start; to++) {
+    for (let size = 1; size <= to && size < end - start; size++) {
+      const key = keyOf(start + to - size, start + to);
+      if (size > 1 && !list.counts.get(key)) continue;
+      best[to] = Math.max(best[to]!, best[to - size]! + scoreOf(key, list));
+    }
+  }
+  return best[end - start]!;
+}
+
 /**
  * The best split of a run of `count` pieces, as the number of pieces in each
  * word, in order. `keyOf(start, end)` gives the key under which pieces start to
@@ -92,7 +133,7 @@ export function bestSplit(count: number, maxPieces: number, keyOf: (start: numbe
     for (let size = 1; size <= Math.min(maxPieces, end); size++) {
       const key = keyOf(end - size, end);
       if (size > 1 && !list.counts.has(key)) continue;
-      const score = best[end - size]! + scoreOf(key, list);
+      const score = best[end - size]! + (size > 1 && !list.counts.get(key) && joinsUncounted(end - size, end, keyOf, list) ? piecesScore(end - size, end, keyOf, list) + JOINED : scoreOf(key, list));
       const better = score > best[end]! || (score === best[end]! && words[end - size]! + 1 < words[end]!);
       if (!better) continue;
       best[end] = score;

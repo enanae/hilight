@@ -28,6 +28,13 @@ const words = (text: string, morphemes: KiwiMorpheme[]) =>
     .map((t) => (t.parts ? [t.text, t.lemma, t.parts] : [t.text, t.lemma]));
 
 describe('kiwiTokens', () => {
+  it('gives a particle cut off by a quote mark its own meaning, not a noun spelled the same', () => {
+    const text = '“것”도';
+    const morphemes = [...word(0, ['“', 'SS']), ...word(1, ['것', 'NNB']), ...word(2, ['”', 'SS']), ...word(3, ['도', 'JX'])];
+    const particle = kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!;
+    expect([particle.text, particle.gloss]).toEqual(['도', 'also; even']);
+  });
+
   it('covers the text exactly, breaking words at spaces and punctuation', () => {
     const text = '금도끼를 주었다.';
     const morphemes = [...word(0, ['금', 'NNG'], ['도끼', 'NNG'], ['를', 'JKO']), ...word(5, ['주', 'VV'], ['었', 'EP'], ['다', 'EF']), ...word(8, ['.', 'SF'])];

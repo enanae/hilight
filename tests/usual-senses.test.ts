@@ -4,6 +4,7 @@ import type { DictionaryEntry } from '../src/types';
 
 const entry = (word: string, texts: string[], more: Partial<DictionaryEntry> = {}): DictionaryEntry => ({
   word,
+  phonetic: '',
   definitions: texts.map((text) => ({ text, partOfSpeech: 'Verb' })),
   ...more,
 });
@@ -23,6 +24,7 @@ describe('usual senses', () => {
   it('keeps own short definitions and form lines where they were', () => {
     const given: DictionaryEntry = {
       word: 'Aufnahme',
+      phonetic: '',
       definitions: [
         { text: 'admission', partOfSpeech: 'Noun', ownSense: true },
         { text: 'plural of Aufnahm', partOfSpeech: 'Noun', formOf: true },

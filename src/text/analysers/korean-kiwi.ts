@@ -40,7 +40,7 @@
 import { boundNounGloss } from './korean-bound-nouns';
 import { senseBeforeVerb } from './korean-collocations';
 import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
-import { isEndingTag } from './korean-endings';
+import { endingMeaning, isEndingTag } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -197,6 +197,13 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
   if (parts && normalizeWord(parts.join(''), 'ko') === token.lemma) token.parts = parts;
   const endings = endingsOf(joined);
   if (endings.length > 0) token.endings = endings;
+  // A particle cut off from its word by a quote mark ("…것"도) means what the particle means, not the noun spelled the
+  // same: 도 showed "degree of temperature", 로 "rho" (root-cause check, 14 Dec).
+  const particle = onlyGrammar ? joined.map((morpheme) => endingMeaning(morpheme.surface, morpheme.tag)) : [];
+  if (particle.length > 0 && particle.every((meaning) => meaning !== undefined)) {
+    token.gloss = particle.join(' + ');
+    return { token };
+  }
   const usual = usualSense(token.lemma!, wordClass);
   if (usual) {
     token.gloss = usual.english;

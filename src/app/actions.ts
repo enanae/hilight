@@ -31,6 +31,7 @@ import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { loadVietnameseWords } from '../text/vietnamese-words';
+import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { KNOWN, UNKNOWN, type Book, type DictionaryEntry, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
@@ -1017,9 +1018,13 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
   return section?.html.replace(/<[^>]*>/gu, '') ?? '';
 }
 
-/** Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts). Resolves true when it newly came into use. */
-function loadWordList(code: string): Promise<boolean> {
-  return code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : Promise.resolve(false);
+/**
+ * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
+ * list of words written with a hyphen (text/hyphenated-words.ts). Resolves true when one newly came into use.
+ */
+async function loadWordList(code: string): Promise<boolean> {
+  const [syllables, hyphens] = await Promise.all([code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : false, loadHyphenatedWords(code)]);
+  return syllables || hyphens;
 }
 
 /** For a Thai book: fetch the Thai word list, then split the page again with the compounds it lists joined (thai-words.ts). */
