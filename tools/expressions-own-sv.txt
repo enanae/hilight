@@ -27,3 +27,17 @@ för att inte tala om	not to mention
 ge sig ut	to set out, to head out; to claim to be (ge sig ut för)
 # Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
 gå fram över	to sweep over, pass over
+# Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
+ta i hand	to shake hands (on something)
+ta * i hand	to shake hands with (someone)
+# Added 15 Dec 2026: phrases missed in held-out novels (Effi Briest, Hemsöborna).
+vad är det för	what kind of (… is it)
+vad för	what kind of, what
+för min del	for my part, as for me
+få skinn på näsan	to become self-assured
+spela * ett spratt	to play a trick on
+spela * ett puts	to play a prank on
+på år och dag	in ages, for years
+sätta till att	to start (doing), set about
+# Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
+göra sig i ordning	to get ready

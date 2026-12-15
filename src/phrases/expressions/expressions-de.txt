@@ -86,7 +86,7 @@ an hängen	to hang, to be suspended
 an kauen	to chew, to gnaw
 an kleben	to glue
 an kokettieren	to toy
-an kommen	to touch inadvertently
+an kommen	^ to touch inadvertently
 an kratzen	to mar, to undermine (an established quality)
 an küren	to elect someone (something honourable); to present someone
 an leiden	to suffer
@@ -195,6 +195,8 @@ auf der stelle treten	to make no progress, to tread water
 auf der strecke bleiben	to fall by the wayside
 auf die barrikaden gehen	to protest
 auf die beine stellen	to set up, to mount
+auf die finger schauen	to keep a close eye on (someone)
+auf die finger sehen	to keep a close eye on (someone)
 auf die nase binden	to reveal (i.e. a secret)
 auf die palme bringen	to drive someone up the wall
 auf die schippe nehmen	to send up, satirise, mock
@@ -241,12 +243,12 @@ auf hören	to listen (to pay attention to a sound or speech; to accept advice or
 auf ihre gesundheit	to your health
 auf jeden fall	definitely, absolutely; anyway, in any case, at any rate
 auf keinen fall	under no circumstances, no way, by no means, no chance, absolutely not
-auf kommen	to be statistically equivalent to; to be there for
+auf kommen	^ to be statistically equivalent to; to be there for
 auf kriegsfuß	on the warpath; at loggerheads
 auf lasten	to weigh on, to bear on
 auf limitieren	to limit
 auf links	inside out
-auf lunge	into the lungs (in the context of smoking)
+auf lunge	(of the lungs, the chest); into the lungs (of smoking)
 auf messers schneide	on the line
 auf niederblicken	to look down (to lower one's eyes; to direct one's look downwards.)
 auf nimmerwiedersehen	never to be seen again
@@ -276,7 +278,7 @@ auf taube ohren stoßen	to fall on deaf ears
 auf teufel komm raus	by hook or by crook
 auf touren	revved up; active, fast, possibly also shortbreathed
 auf trab halten	to keep someone on the run
-auf treten	to step
+auf treten	^ to step
 auf trimmen	to give the appearance, look or air (of); to decorate (as); to make (someone/something) up (as)
 auf und ab	up and down
 auf verzichten	to give up, to go without, to live without, to make do without, to do without, to forgo, to dispense with
@@ -430,6 +432,7 @@ das gesicht wahren	to save face
 das handtuch werfen	to throw in the towel
 das heißt	that is, that is to say
 das jawort geben	agree to marriage, to marry
+das kann ich mir denken	I can imagine (that)
 das kraut fett machen	to make a difference, to matter
 das kriegsbeil ausgraben	to dig up the hatchet
 das kriegsbeil begraben	bury the hatchet
@@ -667,6 +670,7 @@ gang und gäbe	commonplace, usual
 ganz und gar	completely, utterly
 ganz zu schweigen von	not to mention, to say nothing of
 gar nicht	not at all, not one bit, no way, never, in no manner
+gar nicht zu reden von	not to mention, let alone
 gegen anfahren	to drive, go against
 gegen ankommen	to be a match for, to stand a chance against
 gegen ankämpfen	to battle against
@@ -806,6 +810,7 @@ im zuge	in the course of
 im übertragenen sinne	figurative, figuratively, in the figurative sense
 im übrigen	as for the rest, apart from that; otherwise, besides
 immer feste druff	bring it on
+immer noch	still
 immer wenn	every time, whenever
 immer wieder	over and over, again and again, time and again
 in abdriften	to lapse, to fall into, to get caught up in a state or environment framed as negative
@@ -965,6 +970,7 @@ kopieren und einfügen	to copy and paste
 kreuz und quer	crisscross, zigzag
 kurz ab	curt; brief; blunt (especially over the telephone)
 kurz vor knapp	just in time, at the last minute, at the eleventh hour
+lange nicht	not nearly, far from
 leb wohl	farewell, goodbye
 leben und leben lassen	live and let live (be tolerant)
 letzten endes	in the end; ultimately; at the end of the day
@@ -1115,6 +1121,7 @@ nach wie vor	still, as before
 neigen zu	to be inclined, to tend towards, to have a preference for
 nein danke	no thank you (polite way of saying no)
 nicht einmal	not even
+nicht im geringsten	not in the least
 nicht wahr	right?; is it?; is it not?
 nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
@@ -1179,6 +1186,7 @@ schön und gut	well and good
 sehr gerne	synonym of gerne (“you're most welcome”)
 sei's drum	whatever, never mind, so be it
 seinen augen nicht trauen	to not believe one's eyes
+seinen grund haben in	to be due to, have its reason in
 shit happens	shit happens
 sich abarbeiten	to work hard, to slave away
 sich abdachen	to slope (to exhibit a slope)
@@ -2029,6 +2037,7 @@ siehe auch	see also
 siehe da	lo and behold!
 so bald wie möglich	as soon as possible
 so etwas	this kind of thing, suchlike
+so etwas wie	something like, a kind of
 so gedacht	meant to be like this
 so gut sein	to be so kind (as to), to be good enough (to)
 so gut wie	almost, as good as; pretty much
@@ -2135,7 +2144,7 @@ von anfang an	from the get-go, from the start
 von anfangen	to start; to keep talking about
 von ausgehen	to start, to begin; to come, to stem, to lead off, to radiate (to originate (at or from a certain location))
 von da an	thenceforth
-von daher	so, accordingly, therefore, by that token
+von daher	from there; so, therefore, by that token
 von der pike auf	from the ground up, from scratch
 von erzählen	to talk
 von etwas wind bekommen	to get wind of something
@@ -2290,6 +2299,7 @@ zum fick	the fuck
 zum geier	the hell
 zum glück	fortunately, luckily
 zum himmel stinken	to stink to high heaven
+zum mindesten	at least
 zum narren halten	to fool
 zum ritter schlagen	to knight (to confer a knighthood upon)
 zum saufüttern	in abundance, plentiful
@@ -2316,6 +2326,8 @@ zur schau stellen	to show, to display
 zur schau tragen	to flaunt, to show off, to sport, to put on display
 zur seite	aside; to the side
 zur sprache kommen	to come up for discussion
+zur stelle	on the spot, present
+zur stelle sein	to be on hand, be there
 zur strecke bringen	to hunt down
 zur verfügung stellen	to supply; to provide; to allocate; to make available (for use)
 zur welt kommen	to come into the world (be born)

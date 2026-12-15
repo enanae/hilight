@@ -15,5 +15,23 @@
  "fortale sig": {
   "uses": 3,
   "meant": 0
+ },
+ "i gang": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "going, under way, started"
+ },
+ "tale over": {
+  "uses": 3,
+  "meant": 0
+ },
+ "vise sig": {
+  "uses": 3,
+  "meant": 3,
+  "definition": "to turn out (to be); to appear, show up; to show off"
+ },
+ "skrive af": {
+  "uses": 3,
+  "meant": 0
  }
 }

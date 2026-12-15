@@ -25,3 +25,6 @@ a tempo	in time
 # Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
 não quer dizer	does not mean
 querer dizer	to mean
+# Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
+como se quer	as one likes, as one wishes
+servir de nada	to be of no use
