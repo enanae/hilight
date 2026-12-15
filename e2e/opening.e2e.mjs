@@ -321,7 +321,7 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
     },
     { message: 'the invitation at the chapter end' },
   );
-  assert.deepEqual(card, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', buttons: ['Show me how', 'Not now'] });
+  assert.deepEqual(card, { message: 'Add HiLight to your Home Screen?', detail: 'It opens like an app and keeps your words safer.', buttons: ['Show me how', 'Not now'] });
   const how = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-request button')));
   await page.click(how.x, how.y);
   const sheet = await page.waitFor(

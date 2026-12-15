@@ -1,6 +1,6 @@
 /**
  * The Home Screen invitation (story O5). On an iPhone or iPad in Safari, once the reader has saved 50 words, the next
- * chapter end asks "Keep HiLight on your Home Screen?" with How and Not now (story MA6). How opens a sheet with the three steps and the button that
+ * chapter end asks "Add HiLight to your Home Screen?" with How and Not now (story MA6). How opens a sheet with the three steps and the button that
  * makes the file the Home Screen app opens (HomeScreenHow.tsx). Not now (or ×): it asks again after another 500 saved
  * words, and never a third time. The count is kept in localStorage, so it survives reloads.
  */
@@ -18,7 +18,7 @@ export const ASK_AGAIN_AFTER = 500;
 const MOST_ASKS = 2;
 
 /** Placeholder text, for the writer. */
-export const INVITE = 'Keep HiLight on your Home Screen?';
+export const INVITE = 'Add HiLight to your Home Screen?';
 const INVITE_DETAIL = 'It opens like an app and keeps your words safer.';
 const HOW = 'Show me how';
 

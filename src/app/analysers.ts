@@ -255,8 +255,8 @@ async function startAnalyser(language: string): Promise<void> {
     const name = languageName(language);
     showError(
       (await isAnalyserDownloaded(language))
-        ? `Could not load the ${name} language pack. Words are split more simply for now.`
-        : `Could not download the ${name} language pack. Check your internet connection.`,
+        ? `Could not load the ${name} language pack, so HiLight finds words in a simpler way for now. Press Try again to load it.`
+        : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
       () => setAnalyserEnabled(language, true),
     );
     return;
@@ -290,9 +290,11 @@ function conversionKey(language: string): string {
 }
 
 function conversionMessage(language: string, count: number): string {
-  const words = count === 1 ? 'word' : 'words';
-  if (language === 'zh') return `Changed ${count} Chinese ${words} to ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters`;
-  return count === 1 ? `Updated ${count} ${languageName(language)} word to dictionary form` : `Updated ${count} ${languageName(language)} words to dictionary forms`;
+  const are = count === 1 ? 'word is' : 'words are';
+  if (language === 'zh') return `${count} saved Chinese ${are} now written in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters.`;
+  return count === 1
+    ? `${count} saved ${languageName(language)} word is now listed under its dictionary form.`
+    : `${count} saved ${languageName(language)} words are now listed under their dictionary forms.`;
 }
 
 /** Once per language (and per script for Chinese): move words saved under another splitting to the keys the analyser gives, with undo. */

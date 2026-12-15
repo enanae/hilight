@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const UNAVAILABLE = "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.";
 const NOT_SAVED = 'Your words are not saved.';
 const SETTINGS_NOT_SAVED = 'Your settings are not saved.';
-const BLOCKED = 'Close any other open HiLight tabs, then reload this page to load your saved words.';
+const BLOCKED = 'HiLight is open in another tab, so this tab cannot load your saved words. Close the other HiLight tabs, then reload this page.';
 
 const ownLocalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
 
