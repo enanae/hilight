@@ -90,10 +90,15 @@ export async function withAWordBesideTheListTheTextRewrapsOnceTheEdgeIsLetGo(ctx
   await page.settled({ atLeast: 500 });
   const room = () => page.evaluate(() => document.querySelector('.book-host').style.getPropertyValue('--hl-room-width'));
   const before = await room();
+  const panelWidth = () => page.evaluate(() => document.querySelector('#vocab-panel').getBoundingClientRect().width);
+  const panelBefore = await panelWidth();
   const during = await dragEdge(page, '#vocab-panel .panel-resizer', 160, { during: () => document.querySelector('.book-host').style.getPropertyValue('--hl-room-width') });
   assert.equal(during, before, 'the text keeps its width while the edge moves');
   await page.waitFor((was) => document.querySelector('.book-host').style.getPropertyValue('--hl-room-width') !== was, { message: 'the text rewrapped after the release' }, before);
   const after = parseFloat(await room());
-  assert.ok(after > parseFloat(before) + 100, `the text took the room the narrower panel left (${before} → ${after}px)`);
+  // The panel stops at its narrowest (42.1875rem, panel-width.ts) before the whole drag is used: the text gains what the panel gave.
+  const given = panelBefore - (await panelWidth());
+  assert.ok(given > 50, `the panel got narrower (by ${given}px)`);
+  assert.ok(after >= parseFloat(before) + given - 2, `the text took the room the narrower panel left (${before} → ${after}px, the panel gave ${given}px)`);
   await page.close();
 }

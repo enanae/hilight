@@ -26,10 +26,17 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top') || null, { message: `the page of ${word}` });
   await settle(page, 400);
   const dots = await page.evaluate(() =>
-    [...document.querySelectorAll('#vocab-panel .vt-word-top .vt-word-dots .practice-dot')].map((d) => ({ missed: d.classList.contains('missed'), size: Math.round(d.getBoundingClientRect().width) })),
+    [...document.querySelectorAll('#vocab-panel .vt-word-top .vt-word-dots .practice-dot')].map((d) => ({
+      missed: d.classList.contains('missed'),
+      size: Math.round(d.getBoundingClientRect().width),
+      filled: getComputedStyle(d).getPropertyValue('--dot-part').trim() !== '0%',
+    })),
   );
   assert.deepEqual(dots.map((d) => (d.missed ? 'm' : 'r')).join(''), 'rmr', `the dots under ${word}'s definition`);
-  assert.ok(dots[1].size > dots[0].size, `a miss is a larger ring (${JSON.stringify(dots)})`);
+  // Answered dots are all one size and carry no colour (Ane, 10 Dec, PR 733): a right answer is a filled ink dot, a
+  // miss an empty ink ring.
+  assert.deepEqual(dots.map((d) => d.filled), [true, false, true], `a miss is an empty ring, a right answer filled (${JSON.stringify(dots)})`);
+  assert.ok(dots.every((d) => d.size === dots[0].size), `every dot is one size (${JSON.stringify(dots)})`);
   await shot(page, 'word-page-dots');
 
   // The note is at the top of Define, the page's first tab (10 Dec): "Add a note" opens the field; what is typed there
