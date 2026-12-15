@@ -79,8 +79,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      # The runner's own Chrome: Playwright's download does not support every runner image.
-      - run: npm install --no-save --no-package-lock playwright-core@1.57.0
+      # The runner's own Chrome: Playwright's download does not support every runner image. Installed in a folder of its
+      # own: without the lock file, an install here resolved all of the app's packages afresh and failed whenever one of
+      # them was published before what it needs (15 Dec 2026: @babel/core 7.29.20 asked for @babel/helpers 7.29.20,
+      # not yet out). Linked into node_modules so that tools/live-check.mjs finds it.
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --no-package-lock playwright-core@1.57.0
+          mkdir -p node_modules
+          ln -s "$RUNNER_TEMP/playwright/node_modules/playwright-core" node_modules/playwright-core
       - name: The live site as a new reader
         id: site
         env:
