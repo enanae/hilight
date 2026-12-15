@@ -1,0 +1,11 @@
+# ru: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs): common set phrases that
+# English Wiktionary lacks, missed in held-out text by the phrase and grammar check.
+хотя бы	at least; if only
+своими силами	on one's own, without outside help
+так или иначе	one way or another
+во всяком случае	in any case, at any rate
+с другой стороны	on the other hand
+как будто	as if
+так как	since, because
+для того чтобы	in order to
+вместо того чтобы	instead of

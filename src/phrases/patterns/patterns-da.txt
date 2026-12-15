@@ -1,0 +1,21 @@
+# Danish grammar patterns: a verb with "at" and the verb after it (see src/phrases/grammar-patterns.ts). The list
+# follows English Wiktionary's entries (være ved at, komme til at, plejer; CC BY-SA 4.0) and the common ones of beginner
+# textbooks, in plain English.
+# @INF is an infinitive (not "de", "det", "den", which end the same).
+@INF	-re|-le|-ne|-ge|-ke|-te|-de|-be|-me|-pe|-se|-ve|-je|-ie|gå|stå|få|nå|se|bo|tro|dø|ske|have|være|blive|tage|give
+være ved at + verb	be (doing), be about to	=være ved at @INF
+komme til at + verb	will, happen to, end up (doing)	=komme til at @INF
+pleje at + verb	usually (do)	=pleje at @INF
+prøve at + verb	try to	=prøve at @INF
+holde op med at + verb	stop (doing)	=holde op med at @INF
+begynde at + verb	start to, begin to	=begynde at @INF
+blive ved med at + verb	keep (doing), go on (doing)	=blive ved med at @INF
+være nødt til at + verb	have to	=være nødt til at @INF
+have lyst til at + verb	feel like (doing), want to	=have lyst til at @INF
+sidde og + verb	sit (doing), be (doing)	=sidde og @INF
+stå og + verb	stand (doing), be (doing)	=stå og @INF
+ligge og + verb	lie (doing), be (doing)	=ligge og @INF
+gå og + verb	go around (doing), keep (doing)	=gå og @INF
+uden at + verb	without (doing)	uden at @INF
+i stedet for at + verb	instead of (doing)	i stedet for at @INF
+for at + verb	in order to; also "of (doing)" after a word such as fear or suspicion	for at @INF

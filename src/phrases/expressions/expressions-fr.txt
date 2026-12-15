@@ -254,6 +254,7 @@ avoir en tête	to have in mind; to remember
 avoir fait son temps	to have seen one's day, to have had one's day
 avoir force de loi	to be legally binding, to have the force of law
 avoir fort à faire	to have a lot to do; to have one's work cut out
+avoir l'air	to seem, to look
 avoir la berlue	to see things
 avoir la conscience tranquille	to have a clear conscience, to have a clean conscience, to have an easy conscience
 avoir la cuisse accueillante	synonym of avoir la cuisse légère
@@ -298,6 +299,7 @@ avoir les dents longues	to aim high, to set one's sights high
 avoir les mains liées	to have one's hands tied
 avoir les reins solides	to be in a strong enough position, to be on a firm footing
 avoir les épaules solides	to be in a strong enough position, to be on a firm footing
+avoir lieu	to take place
 avoir lieu de	^ have reason to
 avoir maille à partir	to have scores to settle with, to have a bone to pick with
 avoir mangé du lion	to be full of energy
@@ -1356,6 +1358,7 @@ faire durer le plaisir	to draw out the pleasure, to prolong the pleasure; to pla
 faire en sorte	to see to it, make sure
 faire face à	to face, to deal with, to cope with
 faire fi de	to turn one's nose up at, to thumb one's nose at; to pay no heed to
+faire l'objet de	to be the subject of
 faire l'économie de	to do without, to forgo
 faire l'éloge de	to extol
 faire la belle	to play the decider, to play a tiebreaker
@@ -1482,6 +1485,7 @@ ficher la paix	minced oath of foutre la paix
 fidèle au poste	always there, always there when needed
 fier comme un paon	proud as a peacock
 fier comme un pou	proud as a peacock
+fil rouge	common thread
 filer entre les doigts	to slip through someone's fingers, to slip away
 filer par le bout	to slip the anchor
 filer à l'anglaise	to take French leave

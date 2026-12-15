@@ -2,3 +2,10 @@
 # English Wiktionary lacks, whose shorter part was found in their place ("tulkoon mitä tulee" read as "mitä tulee").
 tulkoon mitä tulee	come what may
 tuli mitä tuli	come what may
+paremman puutteessa	for lack of anything better
+puuttua peliin	to step in, to intervene
+sielunsa kyllyydestä	to one's heart's content
+ennen kaikkea	above all
+sen sijaan	instead
+sen vuoksi	therefore, for that reason
+tämän vuoksi	therefore, for this reason

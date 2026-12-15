@@ -132,9 +132,11 @@
 взять на откуп	to claim, to take exclusive control over (a project, etc.)
 взять на себя смелость	to take the liberty of doing something
 взять себя в руки	to pull oneself together, to get oneself together
+вместо того чтобы	instead of
 во благо	in favor of, for the sake of, for the benefit of
 во время	during (within a given time interval)
 во всеуслышание	publicly
+во всяком случае	in any case, at any rate
 во всё горло	at the top of one's lungs (very loudly)
 во всём мире	around the world, in the world
 во имя	in the name of
@@ -198,6 +200,7 @@
 держать за яйца	to get by the balls
 держать кулачки	fingers crossed (certainly)
 держать на коротком поводке	to keep someone on a short leash
+для того чтобы	in order to
 днём и ночью	day and night (all the time)
 до встречи	^ see you (later), goodbye (farewell)
 до завтра	until tomorrow; see you tomorrow
@@ -293,6 +296,7 @@
 к счастью	fortunately (it is fortunate that)
 каждый раз	every time
 казалось бы	apparently, seemingly; it would seem
+как будто	as if
 как говорится	as they say
 как грибы после дождя	like mushrooms, all over the place
 как дела	how are you?; how is it going?
@@ -599,6 +603,7 @@
 с глазу на глаз	tête-à-tête, privately
 с днём рождения	^ happy birthday
 с добрым утром	^ good morning
+с другой стороны	on the other hand
 с каких пор	since when
 с какого перепугу	why on earth, why the hell
 с какой стати	why on earth
@@ -631,6 +636,7 @@
 сводить концы с концами	to make ends meet (get by financially; get through the pay period)
 сводить с ума	to drive someone crazy
 своего рода	kind of, (a) sort of, some kind of, some sort of, somewhat of
+своими силами	on one's own, without outside help
 сделай сам	do-it-yourself
 седьмая вода на киселе	very distant family member (literally, “the seventh water after kissel”)
 семи пядей во лбу	highly intelligent, rocket scientist
@@ -676,6 +682,8 @@
 сыграть в ящик	to kick the bucket (to die)
 сыпать соль на рану	rub salt in the wound, to add insult to injury, to rub it in
 так держать	^ steady as you go, keep her so; keep it up, way to go
+так или иначе	one way or another
+так как	since, because
 так называемый	so-called (with or without any connotation)
 так сказать	so to speak (in a manner of speaking)
 таким образом	thus, therefore, in this way
@@ -716,6 +724,7 @@
 хоть ложись и умирай	nothing to do; no way out
 хоть убей	for the life of me
 хоть умри	no matter what
+хотя бы	at least; if only
 целый день	all day
 чаще всего	most of the time, usually
 чем чёрт не шутит	you never know

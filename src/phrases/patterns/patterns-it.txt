@@ -1,0 +1,29 @@
+# Italian grammar patterns: a verb with an infinitive or a gerund after it (see src/phrases/grammar-patterns.ts). The
+# list follows English Wiktionary's entries (stare per, stare + gerund, smettere di; CC BY-SA 4.0) and the common ones
+# of beginner textbooks, in plain English.
+# @INF is an infinitive, with the pronouns it may take (farlo, andarsene); @GER a gerund.
+@INF	-are|-ere|-ire|-rre|-arsi|-ersi|-irsi|-arlo|-erlo|-irlo|-arla|-erla|-irla|-arli|-erli|-irli|-arle|-erle|-irle|-arne|-erne|-irne|-argli|-ergli|-irgli|-armi|-ermi|-irmi|-arti|-erti|-irti|-arci|-erci|-irci|-arsene|-ersene|-irsene
+@GER	-ando=are|-endo=ere|-endo=ire|-endo=rre|-andosi|-endosi|-andolo|-endolo
+stare per + infinitive	be about to	=stare per @INF
+stare + gerund	be (doing)	=stare @GER
+andare + gerund	keep (doing), gradually (do)	=andare @GER
+cominciare a + infinitive	start to, begin to	=cominciare a @INF
+iniziare a + infinitive	start to, begin to	=iniziare a @INF
+mettersi a + infinitive	start to, set about	=mettere a @INF
+continuare a + infinitive	keep (doing), go on (doing)	=continuare a @INF
+smettere di + infinitive	stop (doing)	=smettere di @INF
+finire di + infinitive	finish (doing)	=finire di @INF
+finire per + infinitive	end up (doing)	=finire per|col @INF
+tornare a + infinitive	(do) again	=tornare a @INF
+riuscire a + infinitive	manage to	=riuscire a @INF
+cercare di + infinitive	try to	=cercare di @INF
+provare a + infinitive	try to	=provare a @INF
+avere da + infinitive	have to, have (things) to do	=avere da @INF
+fare + infinitive	have (something) done, make (someone) do	=fare @INF
+lasciare + infinitive	let (someone do)	=lasciare @INF
+essere sul punto di + infinitive	be about to	=essere sul punto di @INF
+essere in grado di + infinitive	be able to	=essere in grado di @INF
+prima di + infinitive	before (doing)	prima di @INF
+invece di + infinitive	instead of (doing)	invece di @INF
+senza + infinitive	without (doing)	senza @INF
+stare a + infinitive	be (doing), stay (doing)	=stare a @INF

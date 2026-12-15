@@ -1,0 +1,23 @@
+# Swedish grammar patterns: a verb with "att" and the verb after it (see src/phrases/grammar-patterns.ts). The list
+# follows English Wiktionary's entries (hålla på att, komma att, bruka; CC BY-SA 4.0) and the common ones of beginner
+# textbooks, in plain English.
+# @INF is an infinitive.
+@INF	-a|gå|stå|få|nå|se|be|ge|le|ta|dra|bli|bo|tro|dö|sy|ske|ha
+hålla på att + verb	be (doing), be about to	=hålla på att @INF
+komma att + verb	will, come to (do)	=komma att @INF
+bruka + verb	usually (do)	=bruka @INF
+försöka + verb	try to	=försöka att? @INF
+sluta + verb	stop (doing)	=sluta att? @INF
+börja + verb	start to, begin to	=börja att? @INF
+hinna + verb	have time to, manage to	=hinna @INF
+råka + verb	happen to	=råka @INF
+vara tvungen att + verb	have to	=vara tvungen|tvungna att @INF
+vara på väg att + verb	be about to	=vara på väg att @INF
+ha lust att + verb	feel like (doing), want to	=ha lust att @INF
+sitta och + verb	sit (doing), be (doing)	=sitta och @INF
+stå och + verb	stand (doing), be (doing)	=stå och @INF
+ligga och + verb	lie (doing), be (doing)	=ligga och @INF
+gå och + verb	go around (doing), keep (doing)	=gå och @INF
+utan att + verb	without (doing)	utan att @INF
+i stället för att + verb	instead of (doing)	i stället för att @INF
+för att + verb	in order to; also "of (doing)" after a word such as fear or interest	för att @INF

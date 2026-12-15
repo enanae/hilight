@@ -51,7 +51,20 @@
 一旦……就……	once … , (then) …	=一旦 …,8 =就
 既然……就……	since … , (then) …	=既然 …,8 =就
 先……再……	first … , then …	=先 …4 =再
-在……上	on …, in terms of …	=在 …4 =上
+# 是……的 stresses a fact, or when, where or how something was done (我是昨天來的); with one word between it is mostly "is …'s"
+# (是我的), so at least two words stand between, and 的 ends the clause.
+是……的	it is (the case) that …; stresses how, when or where	=是 … …3 =的 $
+# 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
+把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
+# After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
+number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =把
+# 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
+是……家的	is …'s family's, belongs to …'s family	=是 …2 =家|=一家 =的 $
+被 + verb	(passive) is … by …, gets …	=被 …3
+包括……在內	including …	=包括 …6 =在內|=在内
+與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
+因為……而……	because of …, … (as a result)	=因為|=因为 …,8 =而
+在……上	on …; in terms of …, as far as … goes	=在 …4 =上
 在……中	in …, among …, during …	=在 …4 =中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
