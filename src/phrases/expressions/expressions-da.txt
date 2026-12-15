@@ -36,8 +36,10 @@ bedre sent end aldrig	better late than never
 befinde sig	to be located
 beklage sig	to complain
 bekymre sig	to worry (be worried)
+beslutte sig for	to decide on, to make up one's mind to
 bestemme over	have authority over; be in charge of
 bestemme sig	to decide on a topic; to make up one's mind
+bestemme sig for	to decide on, to make up one's mind to
 bestræbe sig	to attempt, endeavour, strive
 bestå af	consist of
 besvære sig over	to complain (about), moan, groan
@@ -45,6 +47,7 @@ bevæge sig	to move (oneself)
 bilde ind	to convince (to make someone believe that something false is true); to imagine
 binde op	untie, undo; tie up (secure with rope, string, etc.)
 binde på ærmet	to tell (a falsehood) (to someone)
+blandt andet	among other things
 blive til	become, turn into; come into existence; commence existing
 blive ved	to persist, to keep (doing something)
 blive ved med	keep (doing something)
@@ -56,6 +59,7 @@ blød i bolden	stupid
 bogstavelig talt	Literally; Strictly speaking
 bordet fanger	cards put on the table during a card game is irrevocably in play
 borge for	guarantee, vouch for
+bortset fra	apart from, except for
 bramme med	to brim with; to possess in great quantity
 brede sig	to spread
 bryde ind	to break in; to interrupt
@@ -103,6 +107,7 @@ en gang imellem	once in a while, now and then
 en heldig kartoffel	a person who has good luck
 en ordentlig trykseksten	powerful push
 en passant	en passant
+ende med at	to end up (doing)
 endnu en gang	once again, again
 enes om	agree, reach a consensus
 ernære sig	to make a living, support oneself
@@ -132,7 +137,10 @@ for dælen	dammit
 for eksempel	for example, for instance
 for en sikkerheds skyld	to be on the safe side
 for helvede	^ damn it, for fuck's sake
+for ikke at tale om	not to mention
+for nylig	recently
 for så vidt	insofar as, to the extent that
+for tiden	at present, currently
 forbarme sig	to take pity (on someone) (and help them)
 forbedre sig	to improve oneself
 forbeholde sig	to reserve, retain (e.g. a right)
@@ -173,6 +181,7 @@ give en kurv	to reject, to decline
 give op	give up
 give pokker i	not give a damn about, disregard
 give råt for usødet	be merciless in criticism or retort
+give sig til at	to start to, to begin to
 glæde sig	to look forward to
 glædelig jul	^ Merry Christmas
 god bedring	get well soon
@@ -233,6 +242,7 @@ hjælpes ad	to help each other
 hobe op	to heap up; to mount up, pile up
 hold kæft	^ shut up
 holde af	care for, harbour positive feelings towards
+holde fast på	to hold on to, to insist on
 holde i hævd	to keep up, preserve, uphold, maintain
 holde op	stop (doing something)
 holde snor i	keep a tab on
@@ -257,6 +267,8 @@ hytte sig	to seek shelter, watch out
 håret i postkassen	to wind up in a difficult situation
 hænge sammen	to connect, be connected; to interrelate, be related
 høre til	belong
+i aften	tonight, this evening
+i aftes	last night, yesterday evening
 i alt	in total, in all
 i alverden	in the world
 i bagklogskabens klare lys	seen in retrospect
@@ -264,6 +276,7 @@ i behold	intact; unharmed
 i byen	^ on the town, out on the tiles
 i dag	today; currently, the present (as opposed to the past)
 i den lange ende	in a longer perspective; in the long run
+i det hele taget	at all; on the whole
 i det mindste	Points out something good in an otherwise bad situation.
 i dyre domme	expensively
 i ellevte time	at the eleventh hour
@@ -273,6 +286,7 @@ i fjor	last year
 i forfjor	the year before last year
 i forgårs	day before yesterday
 i forhold til	compared with, in relation to
+i forvejen	already, beforehand
 i fuldt firspring	at a gallop; at full pelt, at full tilt
 i gang	active
 i givet fald	if so, in that case.
@@ -307,6 +321,9 @@ i søvne	while sleeping
 i tide	in time, not too late
 i tillæg til	in addition to
 i virkeligheden	really, in reality
+i år	this year
+i årevis	for years
+i øvrigt	besides, moreover; by the way
 ikke desto mindre	nevertheless
 ikke en pind	not at all
 ikke kunne fordrage	to strongly dislike; to not be able to stand
@@ -318,6 +335,7 @@ ingen ko på isen	the coast is clear; there is no cause for concern.
 ingen årsag	^ think nothing of it (said in response to thanks)
 interessere sig	to be interested
 ise til	to become covered in ice; to freeze to ice
+ja vist	yes indeed, certainly
 jokke i spinaten	synonym of træde i spinaten
 kalde på	to call for, to summon by shouting
 kamme over	to slip; to get out of control
@@ -456,6 +474,7 @@ på gensyn	^ see you
 på grund af	because of, on account of, owing to
 på grund af at	because, on account of, owing to
 på havsens bund	located at the bottom of the sea
+på højde med	on a level with
 på højkant	placed such that the long axis is vertical; in a good state (after a period of difficulty)
 på ingen måde	by no means, in no way
 på klem	ajar, slightly open
@@ -496,6 +515,7 @@ sandheden er ilde hørt	the truth hurts
 sat sapienti	^ enough said
 se ud	look, appear, seem
 seksuel ydelse	sexual favour
+selv om	even if, although
 selv tak	^ thank you as well
 sidde lårene af	to spend too much time with somebody
 siderisk år	sidereal year (the orbital period of the Earth)
@@ -532,6 +552,7 @@ snakke trusserne af	persuade a woman to sexual activity
 snige sig	to sneak, creep
 sole sig	to bask in the sun; to sunbathe
 som bekendt	as is known
+som om	as if
 som regel	as a rule, usually
 som sagt	as I have previously said
 sove over sig	sleep too long

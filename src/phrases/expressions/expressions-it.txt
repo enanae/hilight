@@ -349,6 +349,7 @@ ab antico	formerly
 abbandonare al proprio destino	to become disinterested in one's fate, hardships, etc.; to let go of
 abbassare la cresta	to swallow one's pride
 abbassare la guardia	to lower one's guard
+accanto a	beside, next to
 accusare il colpo	to be visibly shaken or affected
 acqua e sapone	without makeup; fresh and natural; girl-next-door
 acqua in bocca	an injunction to keep a secret; mum's the word;under one's hat
@@ -773,6 +774,7 @@ da parte di	from, by, of (someone), on someone's part; on behalf of (someone)
 da piangere	pitiful; relating to the genre of drama
 da piccolo	when one was a child; as a kid
 da poco	trivial, trifling, insignificant
+da quando	since, ever since
 da quattro soldi	two-bit
 da remoto	remote
 da sempre	since or for a long time; all the time, always, since time immemorial
@@ -986,6 +988,7 @@ di stucco	astonished, dumbfounded
 di successo	brilliant, successful
 di taglio	edgeways, edgewise
 di tanto in tanto	occasionally, sometimes, now and then, every now and then, from time to time
+di tempo in tempo	from time to time
 di torno	around
 di tratto in tratto	synonym of a tratti
 di traverso	obliquely, askew, crookedly
@@ -1158,6 +1161,7 @@ felice anno nuovo	Happy New Year
 ficcare il naso	to stick one's nose; to sniff around
 fin allora	until then; until that point
 fin d'ora	already, yet
+fin da	ever since, from
 fin dove	until the point at which; as far as; up to which point; to what extent; how far
 fin lì	up to that point; so far
 fin qui	up to here; up to this point; until now; so far
@@ -1166,6 +1170,7 @@ fin verso	at about (a time)
 finché avrò fiato	as long as I live; so long as I can breathe
 fino a	up to (no more than); till, until, to (time)
 fino a prova contraria	until proven otherwise
+fino a quando	until; as long as
 fino al collo	up to one's eyes, knee-deep
 fino al midollo	to the bone
 fino all'ultimo respiro	with one's dying breath; until one's dying day; until the last gasp; to the last
@@ -1185,6 +1190,7 @@ fuori chiave	out of key
 fuori commercio	not for sale
 fuori concorso	at a competition, but not aiming to win a prize
 fuori controllo	out of control
+fuori da	out of, outside
 fuori dai coglioni	synonym of fuori dai piedi
 fuori dai piedi	scram!
 fuori dal cilindro	out of thin air
@@ -1529,6 +1535,7 @@ incrociare le dita	to cross one's fingers; to keep one's fingers crossed
 incrociare le spade	start a fight, battle, etc.; to cross swords
 ingoiare il rospo	to swallow a bitter pill; to bite the bullet
 insieme a	with, together with, along with
+insieme con	together with
 inter nos	in confidence, in private, between ourselves, inter nos
 inter pocula	inter pocula
 intorbidare le acque	to muddy the waters
@@ -1565,6 +1572,7 @@ levarsi in volo	to flush (to take suddenly to flight, especially from cover)
 levati di torno	clear off; used to tell somebody to go away or leave one alone
 lisciare il pelo	to pet; to flatter brazenly; to court; to fawn
 lo stesso	all the same, just the same, the same, anyway
+lontano da	far from
 loro stesse	themselves
 loro stessi	themselves
 lupus in fabula	speak of the devil
@@ -1765,6 +1773,7 @@ oggi a quindici	in 14 days; two weeks today
 ogni giorno	daily (every day)
 ogni tanto	occasionally, sometimes
 oltre a	in addition to, beyond
+oltre che	as well as, besides
 ope legis	by law
 or ora	just now, just
 ora come ora	for the time being, at the moment
@@ -1892,6 +1901,7 @@ pigliare a cottimo	to misuse someone
 piovere a catinelle	to rain buckets, to rain cats and dogs (to rain very heavily)
 piovere dal cielo	to fall into someone's lap
 pisciarsi sotto	to piss oneself
+piuttosto che	rather than
 più che altro	mainly, above all, mostly
 più che mai	more than ever; even more; more than (used for emphasis)
 più e più volte	time and time again
@@ -1953,7 +1963,9 @@ prendersi un accidente	to catch one's death
 preparare il terreno	to lay the groundwork; to prepare the ground
 prestare il fianco	to lay oneself open or vulnerable
 presto o tardi	sooner or later
+prima che	before
 prima del tempo	early, in advance; prematurely
+prima di	before
 prima di tutto	first of all; in the first place
 prima o poi	sooner or later
 privo di sensi	unconscious, senseless
@@ -2004,6 +2016,7 @@ rientrare in argomento	to begin speaking again on the same topic
 rientrare in gioco	to get back in the game
 rientrare in sé	to regain composure; to get hold of oneself
 rifarsi una vita	to make a new life for oneself; to start a new life; to get a new lease of life
+riguardo a	about, regarding
 rimboccare la coperta	to tuck in (to bed)
 rimboccarsi le maniche	to roll up one's sleeves, pull up one's socks; to roll one's sleeves up
 rimettere in piedi	to get (someone or something) back on one's feet
@@ -2035,6 +2048,7 @@ saltare il fosso	to take the plunge
 saltare in aria	to blow up; to explode; to be eliminated or destroyed; to end badly
 saltare in mente	to pop into (someone's) head; to spring to mind (to)
 salvare la faccia	to save face
+salvo che	unless, except that
 salvo errore	unless there is an unintentional mistake; subject to correction; if I'm not mistaken
 sano e salvo	safe and sound
 santi numi	good heavens; my goodness
@@ -2101,6 +2115,7 @@ siamo alle solite	here we go again
 sic et sempliciter	as it is, as is, as it stands, without any change
 signore e signori	ladies and gentlemen
 sine die	sine die (indefinitely)
+sino a	until, up to
 sognare ad occhi aperti	to daydream
 sogni d'oro	sweet dreams!
 sollevare un polverone	synonym of creare un polverone
@@ -2306,6 +2321,7 @@ vestirsi a festa	to dress up
 via da	away from
 via via	gradually
 via via che	as soon as
+vicino a	near, next to
 visto che	seeing that
 vita natural durante	lifetime; for life
 vivo e vegeto	alive and kicking

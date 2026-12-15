@@ -55,7 +55,9 @@ bero på	depend; depend on (to be conditioned)
 berusa sig	to get drunk (drink and make oneself drunk)
 besinna sig	to calm (oneself) down
 besluta sig	to make up one's mind
+besluta sig för	to decide on, to make up one's mind to
 bestämma sig	to decide (as an individual or group)
+bestämma sig för	to decide on, to make up one's mind to
 bestå av	(with av (“of”)) to consist (of), to be made of
 betacka sig	to reject, refuse, decline
 betala sig	to pay; to be profitable
@@ -180,6 +182,7 @@ dyka upp	to show up, to appear
 dämma upp	dam up; suppress
 där borta	over there, yonder
 där omkring	synonym of däromkring (“around there, thereabouts”)
+därför att	because
 då och då	now and then
 dö knall och fall	to die suddenly and unexpectedly
 dö ut	to die out (go extinct, or figuratively)
@@ -288,6 +291,7 @@ följa med	to come with, to come along, to join; to accompany, to come with
 följas åt	to go together, to accompany each other
 för all del	^ by all means, certainly, (when followed by "inte") by no means
 för alltid	forever
+för att inte tala om	not to mention
 för en gångs skull	for once
 för evigt	forever
 för fan	^ hell (yes); damnit
@@ -369,6 +373,7 @@ ge sig fan på	to set one's mind to; to bet, to bet one's ass
 ge sig på	to attack; to try to find a solution to a problem; to attack a problem
 ge sig till känna	to make oneself known
 ge sig till tåls	to be patient
+ge sig ut	to set out, to head out; to claim to be (ge sig ut för)
 ge upp	give up (surrender); quit
 ge upp andan	to give up the ghost (to die)
 ge ut	to spend (to pay out)
@@ -674,6 +679,8 @@ i morse	this (past) morning
 i måndags	last Monday
 i natt	tonight (during the night), this night; last night (during the night)
 i närheten	nearby, in close proximity
+i och för sig	in itself, as such; admittedly
+i och med	with, because of, as a result of
 i onsdags	last Wednesday
 i onödan	unnecessarily, needlessly
 i otid	at a bad time, inopportunely
@@ -1812,6 +1819,7 @@ vara tal om	to be talk of; to be what one is dealing with, to be what one is tal
 vara till lags	See vara någon till lags (“to please someone”)
 vara ute och cykla	to be utterly mistaken, to be way off the mark
 varannan dag	every other day
+vare sig	either; whether
 varje gång	every time; at each occasion
 varje vecka	weekly (every week)
 varken hackat eller malet	neither fish nor fowl

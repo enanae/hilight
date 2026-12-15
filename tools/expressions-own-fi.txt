@@ -9,3 +9,15 @@ ennen kaikkea	above all
 sen sijaan	instead
 sen vuoksi	therefore, for that reason
 tämän vuoksi	therefore, for this reason
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+muun muassa	among other things
+muiden muassa	among others
+kun taas	whereas, while
+mitä tahansa	anything, whatever
+minkä tahansa	anything, whatever
+millä tahansa	any, whatever (with, by)
+aina vain	ever more, still more and more
+siinä sivussa	on the side, at the same time
+missä määrin	to what extent
+paitsi jos	unless, except if

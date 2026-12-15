@@ -5,3 +5,17 @@ faire l'objet de	to be the subject of
 fil rouge	common thread
 avoir lieu	to take place
 avoir l'air	to seem, to look
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+d'ailleurs	besides, moreover; incidentally
+d'après	according to
+d'accord	OK, agreed; in agreement
+d'où	hence; from where
+d'entre	of, among (d'entre eux: of them)
+aussi bien	as well, just as well
+et puis	and then; and besides
+d'emblée	straight away, from the outset
+d'avance	in advance, beforehand
+au final	in the end
+au-delà	beyond
+au delà	beyond

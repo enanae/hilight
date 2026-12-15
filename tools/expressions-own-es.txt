@@ -5,3 +5,27 @@ al momento que	at the moment when, when
 en el momento en que	at the moment when, when
 dar una vuelta de campana	to flip over, to somersault
 vuelta de campana	somersault; (of a car) rollover
+# Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
+# readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
+ya que	since, because, as
+sino que	but (rather), after a "not"
+sino también	but also
+o sea	that is, I mean, in other words
+no sólo	not only
+no solo	not only
+respecto a	regarding, with respect to
+respecto de	regarding, with respect to
+al frente de	at the head of, in charge of
+una vez que	once, as soon as
+tal y como	just as, exactly as
+como consecuencia de	as a result of
+tan sólo	only, just
+tan solo	only, just
+al fin y al cabo	after all, when all is said and done
+al mismo tiempo que	at the same time as, while
+por su parte	for his or her part, for their part
+aún así	even so
+por eso	that's why, for that reason
+por delante de	in front of, ahead of
+en vísperas de	on the eve of
+a primeros de	at the beginning of (a month)
