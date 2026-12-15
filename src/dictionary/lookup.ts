@@ -10,7 +10,7 @@ import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
 import { printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
-import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
+import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
@@ -581,7 +581,8 @@ async function find(
   if (vowelled) return findAs(language, word, null, { ...options, vowelled });
   const casing = lookupCasing(language, word, options.printed, options.opening);
   if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, options);
-  // At the start of a sentence a capitalised German word may be either word (see casing.ts): both are looked up.
+  // At the start of a sentence a capitalised German word may be either word, and so may an English word with a
+  // capital inside a sentence (see casing.ts): both are looked up.
   const { fresh = false, signal, onRequest } = options;
   const source = casingSource(sourceOf(language).source, 'either');
   const key = memoryKey(source, language, word);
@@ -592,9 +593,12 @@ async function find(
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
-  const [lower, capital] = await Promise.all([findAs(language, word, null, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
+  const german = language.toLowerCase().split('-')[0] === 'de';
+  const lowerAs = german ? null : { first: word, source: 'inside' as const };
+  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
-  const entry = bothCasings(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
+  const combine = german ? bothCasings : ordinaryOrName;
+  const entry = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
   if (!entry) return lower.ok || !capital.ok ? lower : capital;
   remember(key, entry);
   putDefinition(language, word, source, entry).catch(() => {});
@@ -648,7 +652,7 @@ async function findAsAlone(
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
   const early = exact || vowelled ? new Map() : startLemmaEarly(language, word, limit, signal);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
-  const firstForms = withStraightApostrophes(first ? [first.first, word] : [word]);
+  const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
     result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
