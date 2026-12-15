@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { parseWordCounts } from '../src/text/best-split';
-import { loadThaiWords, setThaiWords } from '../src/text/thai-words';
+import { loadThaiWords, setThaiWords, thaiParts } from '../src/text/thai-words';
 import { tokenize, wordsOf } from '../src/text/tokenizer';
 
 const LIST = new Uint8Array(readFileSync(new URL('../public/words/th.txt.gz', import.meta.url)) as ArrayLike<number>);
@@ -91,5 +91,27 @@ describe('loading the Thai word list', () => {
     setThaiWords(null);
     expect(await loadThaiWords(async () => new Response('', { status: 404 }))).toBe(false);
     expect(await loadThaiWords(async () => new Response(LIST))).toBe(true);
+  });
+});
+
+describe('the words a Thai word with no entry is made of (sprint 2, 15 Dec 2026)', () => {
+  beforeAll(() => setThaiWords(listed()));
+  afterEach(() => setThaiWords(listed()));
+
+  it('splits a listed compound into the listed words inside it', () => {
+    for (const word of ['ความแตกต่าง', 'ยุ้งฉาง', 'ห้วยหนอง', 'ก่อให้เกิด', 'เสียงดัง']) {
+      const parts = thaiParts(word);
+      // Recorded so a reviewer sees the splits; each must rebuild the word from two or more pieces.
+      expect(parts?.join(''), word).toBe(word);
+      expect(parts!.length, word).toBeGreaterThan(1);
+    }
+    expect(thaiParts('ความแตกต่าง')).toEqual(['ความ', 'แตกต่าง']);
+  });
+
+  it('gives nothing for one piece, for other scripts, or without the word list', () => {
+    expect(thaiParts('ยุ้ย')).toBeUndefined();
+    expect(thaiParts('hello')).toBeUndefined();
+    setThaiWords(null);
+    expect(thaiParts('ความแตกต่าง')).toBeUndefined();
   });
 });
