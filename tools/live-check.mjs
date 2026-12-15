@@ -8,15 +8,16 @@
  *   3. starts the starter book, which opens with its words marked;
  *   4. reloads: the book opens again, still without the safe start screen.
  *
- * Exits 1 on any failure, so that the workflow can put the last good version back.
+ * Exits 1 when the live site is broken, so that the workflow puts the last good version back. Exits 2 when the
+ * check could not be made (no browser, or the site never served this commit, so the earlier version is still live):
+ * that fails the workflow without a roll back.
  *
  *   node tools/live-check.mjs --url https://enanae.github.io/hilight/ --commit <sha> [--shots <dir>]
- * Needs Playwright (`npm install --no-save playwright` and `npx playwright install chromium`).
+ * Needs Playwright (`npm install --no-save playwright-core`) and Chrome: CHROME_PATH, or Playwright's own Chromium.
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
 const value = (name, fallback = null) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -27,6 +28,9 @@ if (!url || !commit) {
   console.error('usage: node tools/live-check.mjs --url <site> --commit <sha> [--shots <dir>]');
   process.exit(2);
 }
+
+/** The check could not be made: no roll back. */
+class CouldNotCheck extends Error {}
 
 const SERVE_WAIT_MS = 10 * 60_000;
 const STEP_MS = 60_000;
@@ -48,13 +52,20 @@ async function waitUntilServed() {
     if (served === commit) return;
     await sleep(10_000);
   }
-  throw new Error(`the site still serves ${served ?? 'no version.json'}, not ${commit}, after ${SERVE_WAIT_MS / 60_000} minutes`);
+  throw new CouldNotCheck(`the site still serves ${served ?? 'no version.json'}, not ${commit}, after ${SERVE_WAIT_MS / 60_000} minutes`);
 }
 
 async function main() {
   await waitUntilServed();
   console.log(`The site serves ${commit}.`);
-  const browser = await chromium.launch();
+  const { chromium } = await import('playwright-core').catch((error) => {
+    throw new CouldNotCheck(`no Playwright: ${error.message}`);
+  });
+  const browser = await chromium
+    .launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
+    .catch((error) => {
+      throw new CouldNotCheck(`no browser: ${error.message}`);
+    });
   const errors = [];
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -102,6 +113,10 @@ async function main() {
 main().then(
   () => console.log('Live check passed.'),
   (error) => {
+    if (error instanceof CouldNotCheck) {
+      console.error(`Live check COULD NOT RUN: ${error.message}`);
+      process.exit(2);
+    }
     console.error(`Live check FAILED: ${error.message}`);
     process.exit(1);
   },

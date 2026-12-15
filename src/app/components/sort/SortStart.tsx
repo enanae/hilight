@@ -61,12 +61,12 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           </div>
         )}
         {draft && source && <h3 class="sort-heading">Or start a new sort</h3>}
-        {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
+        {sitting && source && <p class="sort-note">This sort has only the words from your reading session on {sitting}.</p>}
         {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
         {!source ? (
           <EmptyPage
             drawing="sort"
-            line={everyWordHasALevel() ? 'Every word in this book has a level, so there is nothing to sort.' : 'Words you often read past come here.'}
+            line={everyWordHasALevel() ? 'Every word in this book has a level, so there is nothing to sort.' : 'There are no words to sort yet. As you read, HiLight adds words you see often or look up more than once.'}
             button={{ label: 'Continue reading', onClick: onBack }}
           />
         ) : (
@@ -139,7 +139,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
 }
 
 function carryLine(draft: Sort): string {
-  if (draft.step === 'check') return 'You stopped at the check, before anything was saved.';
+  if (draft.step === 'check') return 'You stopped at the review, before anything was saved.';
   const left = wordsLeft(draft);
   return left === 1 ? 'You stopped with 1 word left.' : `You stopped with ${left} words left.`;
 }

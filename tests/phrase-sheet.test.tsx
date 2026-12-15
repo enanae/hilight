@@ -155,7 +155,7 @@ describe('the phrase sheet', () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme.');
     fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
-    await screen.findByText(/Download size: 42 MB/);
+    await screen.findByText(/The download is 42 MB/);
     expect(route.translate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Download and translate'));
     await screen.findByText('[El gato]');
@@ -334,7 +334,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     coverLearning.value = true;
     onTestFinished(() => void (coverLearning.value = false));
     open(0, 1, 'El gato duerme mucho.');
-    fireEvent.click(await screen.findByRole('button', { name: 'Show translation' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show definition' }));
     await screen.findByText('[El gato]');
     await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]'));
   });

@@ -115,7 +115,7 @@ export async function lookedUpAsCanHoldOnlyHere(ctx) {
   await openWord(page, 'era');
   await openFix(page);
   await page.clickButton('Definition', { within: '.hl-popup', partial: true });
-  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
+  await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-where') !== null, { message: 'the Where row' });
   const pressed = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.joined-row button[aria-pressed="true"]')].map((b) => b.textContent.trim()));
   assert.deepEqual(await pressed(), ['This sentence', 'era'], 'This sentence and the form in use are picked');
@@ -169,7 +169,7 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
   await shot(page, 'desktop-2-fix-low-word');
   await page.clickButton('Definition', { within: '.hl-popup', partial: true });
-  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
+  await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
   await page.settled({ atLeast: 300 });
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');

@@ -38,7 +38,7 @@ export function comparePage({ icon, contactFoot }, languages) {
   ${row('open-book', 'Import EPUB books', [yes, yes, yes, no])}
   ${row('open-book', 'Import PDF and Kindle books', [yes, yes, no, no])}
   ${row('open-book', 'Import text and subtitle files', [yes, yes, say('Text files only'), no])}
-  ${row('tab-context', 'Known words highlighted', [yes, yes, no, yes])}
+  ${row('tab-context', 'Words marked by how well you know them', [yes, yes, no, yes])}
   ${row('tab-definitions', 'Dictionary lookup', [yes, yes, yes, yes])}
   ${row('search', 'Browser extension', [no, yes, yes, yes])}
   ${row('practice', 'Flashcards (spaced repetition)', [yes, yes, yes, yes])}

@@ -60,9 +60,10 @@ const FETCH_OPTIONS: { value: FetchAheadValue; label: string }[] = [
   { value: 'off', label: 'never' },
 ];
 
-export function FetchAheadPill(): JSX.Element {
+export function FetchAheadPill({ then }: { then?: string } = {}): JSX.Element {
   return (
     <InkPill
+      then={then}
       name="Download definitions ahead"
       question="When should HiLight download definitions ahead?"
       options={FETCH_OPTIONS}

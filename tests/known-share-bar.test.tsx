@@ -40,7 +40,7 @@ describe('the Known bar key (R21 B)', () => {
     expect([...middle!.querySelectorAll('.level-mark')].map((mark) => mark.getAttribute('data-level'))).toEqual(['1', '3', '4', '5']);
     // A screen reader still hears what each total counts.
     expect(known!.textContent).toBe('Aa79% Known');
-    expect(middle!.textContent).toBe('AaAaAaAa83% with the Learning, Seen before, Familiar and Almost known words you got right');
+    expect(middle!.textContent).toBe('AaAaAaAa83% if you count the Learning, Seen before, Familiar and Almost known words you got right');
   });
 
   it('has one row of Known alone when the reader has no middle level on the path', () => {

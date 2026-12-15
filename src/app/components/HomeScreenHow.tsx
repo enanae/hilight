@@ -9,13 +9,13 @@ import { useBackCloses } from '../back-closes';
 /** Placeholder text, for the writer. WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
  * site's stored data after seven days of use without a visit; a Home Screen web app counts only the days it is used. */
 const TITLE = 'HiLight on your Home Screen';
-const WHY = "It opens like an app, full screen. Safari can clear a site's data when it hasn't been opened for a while; the Home Screen app keeps it.";
+const WHY = "On the Home Screen, HiLight opens full screen, like an app. Safari can delete a website's saved data after seven days without a visit, but HiLight on the Home Screen keeps it.";
 const STEPS: { icon: IconName; text: string }[] = [
   { icon: 'share', text: 'In Safari, tap Share' },
   { icon: 'add-square', text: 'Choose Add to Home Screen' },
-  { icon: 'move', text: 'Open HiLight from your Home Screen, and restore your words from the backup file HiLight saves now' },
+  { icon: 'move', text: 'Open HiLight from your Home Screen, and restore your words from the backup file you make with the button below' },
 ];
-export const MAKE_THE_FILE = 'Back up my words';
+export const MAKE_THE_FILE = 'Back up now';
 
 /** The backup code is fetched only when the button needs it; the file holds the books too, for the move. */
 const makeTheFile = () => void import('../backup').then((m) => m.downloadBackup({ withBooks: true }));

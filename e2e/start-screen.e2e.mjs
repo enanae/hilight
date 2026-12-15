@@ -231,3 +231,26 @@ export async function restoreFromBackupIsInSightOnAFirstVisit(ctx) {
     if (bookInSight) assert.ok(at.book.bottom <= (at.band?.top ?? at.view.height), `the free book's title is in sight above the band ${where}: ${JSON.stringify(at)}`);
   }
 }
+
+/**
+ * Must 4.3 (15 Dec, thread "Guarantee readers never lose their words"): a new reader opened the starter book, marked a
+ * word on its first page and reloaded, and the book came back at the end of "¡Me gusta leer!", its chapter end card on
+ * screen, instead of at the top where it was left.
+ */
+export async function starterBookReloadedAfterAMarkStaysAtItsFirstPage(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'es', { within: '.start-language' });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Me', { timeout: 10_000, message: 'the book open on "¡Me gusta leer!"' });
+  await page.markWord('gusta');
+  await page.settled({ atLeast: 500 });
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.settled({ atLeast: 1500 });
+  const after = await page.evaluate(() => ({ first: window.__e2e.firstVisible()?.textContent ?? null, top: Math.round(window.__e2e.scroller().scrollTop) }));
+  assert.deepEqual(after, { first: 'Me', top: 0 }, 'the book reopens at the top of the page that was read');
+  await page.close();
+}

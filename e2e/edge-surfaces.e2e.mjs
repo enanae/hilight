@@ -409,7 +409,7 @@ export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx)
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('Definition', { within: '.hl-popup', partial: true });
   // Under the definitions, below the card's fold on a laptop: scrolled to first.
-  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input'), { message: 'the field' });
   await page.evaluate(() => {
     const input = window.__e2e.popup().querySelector('.word-fix-input');

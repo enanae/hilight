@@ -1,20 +1,22 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { PreparedAnalyser, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
+import { analyserBookText } from '../src/text/analysers/index';
+import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
+import { PreparedAnalyser, readyForBook, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
 import type { Token } from '../src/text/tokenizer';
 
 type PiecesOf = ConstructorParameters<typeof PreparedAnalyser<string>>[0];
 const splitLetters: PiecesOf = { analyse: async (texts: string[]) => texts.map((text) => text.match(/\p{L}+/gu) ?? []) };
 
 /** A stand-in analyser whose pieces are the text's runs of letters, each a word saved in lower case. */
-function letterWords(refined: (texts: readonly string[]) => void = () => {}, backend: PiecesOf = splitLetters): PreparedAnalyser<string> {
+function letterWords(refined: (texts: readonly string[]) => void = () => {}, backend: PiecesOf = splitLetters, lemmaOf = (piece: string) => piece.toLowerCase()): PreparedAnalyser<string> {
   const tokens = (text: string, pieces: readonly string[]): Token[] => {
     const out: Token[] = [];
     let position = 0;
     for (const piece of pieces) {
       const at = text.indexOf(piece, position);
       if (at > position) out.push({ text: text.slice(position, at), isWord: false });
-      out.push({ text: piece, isWord: true, lemma: piece.toLowerCase() });
+      out.push({ text: piece, isWord: true, lemma: lemmaOf(piece) });
       position = at + piece.length;
     }
     if (position < text.length) out.push({ text: text.slice(position), isWord: false });
@@ -157,5 +159,94 @@ describe('SleepingWorker', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+/** A shelf in memory, standing in for the browser's file cache. */
+function memoryShelf(): SplitShelf & { stored: Map<string, string> } {
+  const stored = new Map<string, string>();
+  return {
+    stored,
+    read: async (key) => stored.get(key) ?? null,
+    write: async (key, value) => void stored.set(key, value),
+    keys: async () => [...stored.keys()],
+    remove: async (key) => void stored.delete(key),
+  };
+}
+
+describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at every launch)', () => {
+  const BOOK = ['Ein Satz. Noch einer hier.', 'Der zweite Absatz.'];
+  const SHARES = { downloaded: 0.8, started: 0.9 };
+
+  /** One launch of the app with the book shown: how often the worker started, and what it was asked to split. */
+  async function launch(shelf: SplitShelf, book: readonly string[] = BOOK) {
+    analyserBookText.blocks = async () => [...book];
+    const asked: string[] = [];
+    let starts = 0;
+    const worker = new SleepingWorker<string>(async () => {
+      starts++;
+      return { worker: { terminate() {} } as unknown as Worker, backend: { analyse: async (texts) => (asked.push(...texts), splitLetters.analyse(texts)) } };
+    });
+    // A dictionary form whose own dictionary form is another word again, as some of Kiwi's are (내주다 → 내주).
+    const analyser = letterWords(() => {}, worker, (piece) => [...piece].reverse().join(''));
+    const progress: number[] = [];
+    const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), SHARES, (fraction) => progress.push(fraction));
+    await analyser.prepareDictionaryForms();
+    return { analyser, loaded, asked, starts: () => starts, progress };
+  }
+
+  it('opens without starting the language pack, from the splits kept the first time', async () => {
+    const shelf = memoryShelf();
+    const first = await launch(shelf);
+    expect(first.starts()).toBe(1);
+    expect(first.asked).toContain('Der zweite Absatz.');
+    first.loaded.release();
+
+    const again = await launch(shelf);
+    expect(again.starts()).toBe(0);
+    expect(again.asked).toEqual([]);
+    expect(again.progress).toEqual([1]);
+    // The page's words are the same as the first time: a paragraph, a sentence of one, a dictionary form.
+    expect(again.analyser.tokenize('Der zweite Absatz.')).toEqual(first.analyser.tokenize('Der zweite Absatz.'));
+    expect(again.analyser.tokenize('Noch einer hier.').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['hcoN', 'renie', 'reih']);
+    expect(again.analyser.tokenize('ztaS').map((t) => t.lemma)).toEqual(['Satz']);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(again.starts()).toBe(0);
+    again.loaded.release();
+  });
+
+  it('starts the language pack only for what was never split', async () => {
+    const shelf = memoryShelf();
+    (await launch(shelf)).loaded.release();
+    // The same text is the same book; a book with another paragraph is another book, split afresh.
+    const changed = await launch(shelf, [...BOOK, 'Ganz neu.']);
+    expect(changed.starts()).toBe(1);
+    changed.loaded.release();
+    const third = await launch(shelf, [...BOOK, 'Ganz neu.']);
+    expect(third.starts()).toBe(0);
+    third.loaded.release();
+  });
+
+  it('keeps the last few books opened, and none split by another version of the language pack', async () => {
+    const shelf = memoryShelf();
+    for (let i = 0; i <= KEPT_BOOKS; i++) (await launch(shelf, [`Buch ${'a'.repeat(i + 1)}`])).loaded.release();
+    const books = (version: string) => new Set([...shelf.stored.keys()].filter((key) => key.startsWith(`de/${version}/`)).map((key) => key.split('/')[2]));
+    expect(books('test-1').size).toBe(KEPT_BOOKS);
+    await shelf.write('de/test-0/old/0', JSON.stringify({ texts: [], pieces: [] }));
+    (await launch(shelf)).loaded.release();
+    expect(books('test-0').size).toBe(0);
+  });
+});
+
+describe('SleepingWorker without a first worker', () => {
+  it('starts asleep and starts the worker when woken or asked', async () => {
+    const start = vi.fn(async () => ({ worker: { terminate() {} } as unknown as Worker, backend: { analyse: async (texts: string[]) => texts.map((text) => [text]) } }));
+    const worker = new SleepingWorker<string>(start);
+    expect(worker.running).toBe(false);
+    await worker.wake();
+    expect(worker.running).toBe(true);
+    expect(await worker.analyse(['a'])).toEqual([['a']]);
+    expect(start).toHaveBeenCalledTimes(1);
+    worker.stop();
   });
 });

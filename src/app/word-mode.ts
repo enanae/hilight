@@ -319,7 +319,7 @@ async function crossBack(from: HTMLElement): Promise<void> {
     return;
   }
   // Placeholder text, for the writer.
-  if (reader.sectionIndex.value !== section || found.label) showNotice(found.label ? `Moved to “${found.label}”` : 'Moved to the previous chapter');
+  if (reader.sectionIndex.value !== section || found.label) showNotice(found.label ? `Moved to “${found.label}”.` : 'Moved to the previous chapter.');
   stepTo(found.span, isOnScreen(found.span));
 }
 

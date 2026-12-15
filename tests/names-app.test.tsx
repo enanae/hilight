@@ -103,7 +103,7 @@ describe('names on the Fix page', () => {
     expect(corrections.value.zh?.names).toEqual(['骆闻舟', '费渡', '燕城']);
     expect(toasts.value).toEqual([]);
     expect(screen.getByText('3 names found')).toBeTruthy();
-    expect(screen.getByText("822 places in the book are no longer unknown words. Tap a name that isn't one.")).toBeTruthy();
+    expect(screen.getByText('822 places in the book are no longer counted as unknown words. Tap any of these that is not a name.')).toBeTruthy();
     // Shown once: as chips under Names in this book, which comes before Word corrections, and not again there as corrections.
     expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Language', 'Names in this book', 'Word corrections']);
     expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
@@ -144,7 +144,7 @@ describe('names on the Fix page', () => {
 
   it('says so when nothing is found', async () => {
     await search([]);
-    expect(screen.getByText('No likely names found.')).toBeTruthy();
+    expect(screen.getByText('HiLight found no likely names in this book.')).toBeTruthy();
   });
 });
 
@@ -176,7 +176,7 @@ describe('name suggestions from the vocabulary panel', () => {
     await act(() => void (panel.value = 'vocab'));
     fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
     await act(async () => finish([]));
-    expect(screen.getByText('No likely names found.')).toBeTruthy();
+    expect(screen.getByText('HiLight found no likely names in this book.')).toBeTruthy();
   });
 
   it('opens Settings when the search cannot run (no word data)', async () => {

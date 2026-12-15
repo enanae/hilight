@@ -28,7 +28,7 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 };
 /** How far the bar is along at each step. */
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
-const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'from the starter books' };
+const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'a free book from HiLight' };
 
 /** "1.4 MB", "640 KB": a file's size as the page says it. */
 export function fileSize(bytes: number): string {

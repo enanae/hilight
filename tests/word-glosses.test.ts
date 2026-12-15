@@ -36,4 +36,11 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect((await glossEntry('ko', '능청스럽다'))?.definitions[0]).toEqual({ partOfSpeech: 'Adjective', text: 'sly' });
     expect((await glossEntry('ko', '잡아먹히다'))?.definitions[0]?.text).toBe('be hunted and preyed on');
   });
+
+  it('has words neither Wiktionary nor the learners\' dictionary has, from Kengdic (Ane, 15 Dec: 천운 showed "good", 부지하다 nothing)', async () => {
+    expect((await glossEntry('ko', '천운'))?.definitions[0]?.text).toBe('destiny, fortune');
+    expect((await glossEntry('ko', '부지하다'))?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'to stick it out, to endure something' });
+    // Rows turned around from an English-Korean dictionary are left out: 보여주다 is not "approve".
+    expect(await glossEntry('ko', '헌옷')).toBeNull();
+  });
 });

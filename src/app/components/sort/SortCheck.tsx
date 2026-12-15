@@ -127,7 +127,7 @@ function cutCount(sort: Sort): number {
 }
 
 /**
- * "2 known, 1 learning, 1 ignored. 2 to sort next." A word once sorted as "A name" counts as ignored; a word given
+ * "2 known, 1 learning, 1 ignored. 2 words are left to sort next." A word once sorted as "A name" counts as ignored; a word given
  * another level on its strip counts under that level.
  */
 export function summaryLine(count: Record<Answer, number>, cut = 0, chosen: readonly Level[] = []): string {
@@ -138,8 +138,9 @@ export function summaryLine(count: Record<Answer, number>, cut = 0, chosen: read
     known > 0 && `${known} ${levelWord(levels.value, 2)}`,
     ...others,
     skipped > 0 && `${skipped} ignored`,
-    cut > 0 && `${cut} not a word`,
+    cut > 0 && `${cut} ${cut === 1 ? 'not a word' : 'not words'}`,
   ].filter(Boolean);
-  const saved = parts.length > 0 ? parts.join(', ') : 'Nothing saved yet';
-  return count.unsure > 0 ? `${saved}. ${count.unsure} to sort next.` : `${saved}.`;
+  const saved = parts.length > 0 ? parts.join(', ') : 'No words to save yet';
+  const left = count.unsure === 1 ? '1 word is' : `${count.unsure} words are`;
+  return count.unsure > 0 ? `${saved}. ${left} left to sort next.` : `${saved}.`;
 }

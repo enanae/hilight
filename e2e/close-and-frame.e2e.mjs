@@ -153,9 +153,9 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(page, 400);
-  // The word's sheet ends with Back to list alone: no stepping to the words before and after it (Ane, 8 Dec).
+  // The word's sheet ends with Back to the list alone: no stepping to the words before and after it (Ane, 8 Dec).
   const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => b.textContent.trim()));
-  assert.deepEqual(row, ['Back to list'], "the word's last row");
+  assert.deepEqual(row, ['Back to the list'], "the word's last row");
 
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('#vocab-panel.open:not(.showing-entry)'), { message: 'back: the list again, the panel open' });
@@ -262,7 +262,7 @@ export async function phoneBackToTheListMarksTheRowYouCameFrom(ctx) {
   });
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(page, 400);
-  await page.clickButton('Back to list', { within: '#vocab-panel' });
+  await page.clickButton('Back to the list', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.showing-entry'), { message: 'the list again' });
   await settle(page, 400);
   const marked = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row.came-back')].map((r) => r.dataset.key));

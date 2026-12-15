@@ -252,7 +252,7 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
     forms.readAs(lang, printed, other);
     const previous = await vocabulary.set(lang, [{ word: other, level, ...(changed !== undefined && { changed }) }, { word, level: 0 }], { exact: true, dated: true });
     const undo = undoSet(vocabulary, lang, previous);
-    showUndo(`“${printed}” is now saved as ${other}.`, async () => {
+    showUndo(`HiLight now reads “${printed}” as a form of ${other}.`, async () => {
       forms.readAs(lang, printed, word);
       await undo();
     }, { place: 'practice-card', key: word });
@@ -261,7 +261,7 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
   return (
     <div class="practice-sheet-others">
       <p class="practice-sheet-others-title">
-        Or is <span lang={lang}>{printed}</span> another word?
+        Or is <span lang={lang}>{printed}</span> a form of another word?
       </p>
       <div class="practice-sheet-others-words">
         {others.map((other) => (

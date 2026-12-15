@@ -14,7 +14,7 @@ const WHY: Record<string, { why: string; to: string }> = {
 export const START_WITH_IT = 'Download and start reading';
 export const START_WITH_IT_KEPT = 'Start reading with it';
 export const START_WITHOUT_IT = 'Start without it';
-const OLDER_PHONE = 'Long books open slower on older phones';
+const OLDER_PHONE = 'With the language pack, long books may take longer to open on an older phone.';
 
 /**
  * The word list question as part of opening (story O3): the first Japanese, Chinese or Korean book asks before its

@@ -13,6 +13,14 @@ describe('meaningParts', () => {
     expect(meaningParts('(colloquial) mate')).toEqual({ gloss: '(colloquial) mate', explanation: '' });
     expect(meaningParts('a sort (of) thing')).toEqual({ gloss: 'a sort (of) thing', explanation: '' });
   });
+
+  it('keeps a short bracket that is part of the meaning, and splits off only the explanation after it', () => {
+    // Korean 날아오다 read "to fly", which is 날다 (Ane, 15 Dec 2026).
+    expect(meaningParts('to fly (here) (towards a destination)')).toEqual({ gloss: 'to fly (here)', explanation: 'towards a destination' });
+    expect(meaningParts('to fly (here)')).toEqual({ gloss: 'to fly (here)', explanation: '' });
+    expect(meaningParts('father (parent)')).toEqual({ gloss: 'father', explanation: 'parent' });
+    expect(meaningParts('to put (something) on (so that it covers)')).toEqual({ gloss: 'to put (something) on', explanation: 'so that it covers' });
+  });
 });
 
 describe('wordSenses with the senses the gloss leaves out', () => {

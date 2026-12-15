@@ -108,7 +108,7 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
       const shown = (s) => [...p.querySelectorAll(s)].some((el) => el.getClientRects().length > 0);
       return {
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
-        // By their names: Translate the sentence also holds its hidden "Translating..." label, to keep its width (PR 625).
+        // By their names: Translate the sentence also holds its hidden "Translating…" label, to keep its width (PR 625).
         buttons: [...p.querySelectorAll('.word-panel-low-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
         named: shown('.level-band-chosen'),
       };

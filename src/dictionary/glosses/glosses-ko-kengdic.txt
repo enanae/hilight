@@ -1,0 +1,5446 @@
+# Korean words neither English Wiktionary nor the Korean Learners' Dictionary has, with English from Kengdic, the open
+# Korean-English dictionary by Joe Speigle and its contributors (https://github.com/garfieldnate/kengdic), used under the
+# Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/). Hand-written rows only, cleaned: built by
+# tools/build-korean-kengdic-glosses.mjs.
+가계야치		disparaging yourself (the chicken) and being awed by others (a pheasant)
+가공과		the manufacturing division
+가극장		opera, opera house
+가금티푸스		fowl typhoid
+가급		to give more money
+가기		go, going
+가까움		nearness, propinquity, shortness
+가냘픈		birdlike, faint, gossamer, infirm, slight, slim, sylphlike, thin, thready
+가느다란		gracile, slender, thinnish
+가늘게		finely, thinly
+가능해지다	Verb	to become possible
+가담자		an accomplice, a conspirator
+가담항설		a rumor which has spread across the streets and a story which has spread across the harbor
+가도사벽		similarly as to how a house is only made of 4 walls, it is a metaphor for an empty house with no furniture, and especially an empty fridge, and so a very poor household
+가두시위		a street demonstration
+가득차다	Verb	to cover, to fill with
+가득찬		brimming with, full with
+가라앉은		subdued, sunken
+가라앉음		sinkage, subsidence
+가려운		itching, itchy
+가려움		itch, itching, pruritus
+가로로		abeam, broadwise, crossly, crosswise
+가로장		bar, crossbar, crossrail, lateral, rail, railing, rung, spoke, traverse
+가로채기		sniffing
+가맹		joining, affiliation
+가무러치다	Verb	to lose concentration for a while and become like a dead person
+가무리다	Verb	to hide from people
+가뭇하다	Adjective	to be black
+가버리다		skidooing away, walking away
+가벼운		bantam, ethereal, feathery, light, mild, scratchy, summerweight
+가볍게		light, lightly
+가부장재도		the patriarchical system
+가부장제도		patriarchical system
+가분성		divisivility, separability
+가사의		domestic, household
+가상화		virtualization
+가선		border, edging, hem, wiring
+가설의		assumptive, hypothetic
+가수분해효소		hydrolase
+가스등		gas lamp, gaslight
+가슴의		chested, pectoral, thoracic
+가신		rear vassal, retainer, vassal
+가압류		forfeiture, seizure
+가액		the amount of money
+가야하다	Verb	to have to go
+가엄하다		very strict and stern
+가연물		combustible, inflammable
+가엾은		bitter, commiserable, deplorable, lugubrious, pitiable, regrettable, rueful, sorry
+가외의		excrescent, extra, supererogatory, supernumerary
+가인박명		pretty women have a short life
+가일층		trying even harder
+가입시키다		affiliate, incorporate, initiate into a group
+가장먼		farthest, utmost
+가장적게		least, leastways, leastwise
+가정과		homemaking, housecraft
+가정극		a play about the unfoldings of a house
+가정소설		a fiction book based on some family life/story
+가정적인		domestic, homely
+가정학습		studying to be done at home
+가증스러운		cursed, hateable, hateful
+가지급금		a source of a proviosonal payment before a check clears
+가지치다	Verb	to spread out the branches (like those of a tree)
+가짜의		adulterine, adulterous, bastard, bastardly, bogus, charlatanic, colorable, counterfeit, dummy, fake, false, got-up, hypedup, larry, mimic, pseudo, quack, shoddy, snide, spurious, straw, supposititious
+가차없는		relentless, ruthless, merciless
+가차없다	Adjective	to be merciless
+가치세		value-added tax
+가치적		valuable
+가치중립적		neutral
+가치화		changing into something valuable
+가타부터		right or wrong. like it or hate it
+가택연금		house arrest
+가파른		bold, rapid, sheer, steep
+가혹한		acidic, austere, dour, Draconian, exacting, harsh, inclement, meatax, oppressive
+각섬석		an amphibole
+각의		a Cabinet meeting
+각자각자		each and every individual
+각호		each one, each individual one
+간결		brevity, briefness, concision, laconicism
+간결한		brief, compact, compendious, compressed, concise, condensed, laconic, laconical, laconically, neat, nervous, pithy, sententious, streamlined, succinct, summary
+간결화		compaction, condensation
+간균의		bacillary, bacukkary
+간담상조		refers to friendship and sharing without formalities or worries about perception
+간략		simplicity, conciseness
+간만에		for the first time in a long time
+간사한		crafty, cunning, guileful, insinuating, insinuative
+간색		demitint, half tint, halftone
+간악하게		blackly, evilly
+간악한		iniquitous, nasty, wicked
+간원		entreaty, prayer, solicitation
+간원하다		pray, press
+간이역		a train stop with no facilities
+간접으로		instrumentally, mediately
+간접의		indirect, oblique, roundabout, secondhand
+간접적인		backhanded, circuitous, circular, indirect
+간지러움		tickle, titilation
+간질환		liver disease
+간통의		adulterine, adulterous, extramarital
+간편		convenience
+간편성		convenience
+간헐열		intermitent, intermittent fever
+간호대		the nursing corps
+간호대학		a nursing school (university)
+간호인		a carer of the sick
+간호학과		the nursing department
+갈라내다	Verb	to divide up
+갈변		a peeled vegetable turning brown after being peeled
+갈채하다	Verb	to acclaim, to cheer (for)
+갈퀴덩굴		cleavers, goose grass
+갈파		scolding
+감격성		a personality moved easily, as by thanks or gratefulness
+감금당		imprisoned
+감금죄		illegally imprisoning someone
+감돈		(medical) there is a hole in the uterus and stuff is leaking out
+감동성		emotionality, emotivity
+감동적인		affecting, touching
+감리교회		the Methodist church
+감리자		superintendant
+감사관		comptroller, controller, corrector
+감시관		inspector, surveyor, warden
+감시선		guard boat
+감시소		detection station, observatory, watchhouse
+감시정		guard ship
+감언		flattery, sweettalk, unction
+감으로써		really
+감정사		inspector
+감정적인		affective, emotional, intense, passionate, visceral
+감화원		a reformatory, a penitentiary
+갑종		a rare or special kind
+갑판원		deck boy, deckhand
+값비싼		costly, valuable
+값싼		cheap, el cheapo, lowcost
+갓갓		sundry, of various kinds
+갓난애기		a new-born baby
+갓돌		capstone, coping, coping stone, tabling
+강경외교론자		a jingo (one who supports a policy for war)
+강광제		steel pipes
+강구연월		beautiful scenery
+강도단		a band of thieves
+강력한		forcible, hardhitting, powerful
+강모		acicula, bristle, seta
+강변도로		a riverside road
+강삭		cable, wire rope
+강세의		bullish, long, stiff
+강인		tenacity
+강제징집		forcing to serve in the army
+강직		ankylosis, inflexibility, rigidity
+강철제품		something made of steel, steelwork
+강해지다	Verb	to grow, increase, strengthen
+강호연파		mist above a lake or river
+개구쟁이의		bratty
+개더		english: gather (gathering)
+개똥지빠귀		a robin, a thrush
+개략의		a rough, sketchy summary
+개략적으로		roughly, schematically speaking, generally
+개막경기		the starting game
+개머리		buttstock, gunstock, stock
+개부심		a second big rainfall in the rainy season
+개선안		an improvement plan
+개성화		individualization
+개소식		an opening ceremony
+개시자		inaugurator, opener
+개심시키다		convert, reclaim, recover, reform, regenerate
+개심자		a convert, a reformed person
+개심하다		amend, reform, regenerate
+개양귀비		corn poppy
+개운		to have a good fate happen
+개운해지다	Verb	to have a good feeling about
+개인적인		individual, personal, private
+개인주의적		individualistic
+개종시키다		convert, proselyte, proselytize
+개종자		convert, convertite, proselyte
+개주하다	Verb	to remint/recast a coin
+개체적		individual
+개체화		individualization
+개축공사		reconstruction, restoration
+개헌안		a reform of the constitution
+객담		phlegm (from the throat)
+객원교수		a visiting professor
+갯벌이		tidal flats
+갯지렁이		a clam worm, a lugworm, a nereid, a sandworm
+갱의실		changing room
+갸우둥		leaning to one side
+갹양		every, various ways
+거간		banian, brokerage, commission
+거골		astragalus, hucklebone, talus, the anklebone
+거기다		and in addition to that, additionally (spoken Korean)
+거기다가		and what's more, and in addition
+거기서		thereat, whereupon
+거기서부터		therefrom, from there
+거기에다	Verb	to that place
+거꾸로의		backwards, upsidedown
+거나한		elevated, merry
+거니다		wander around outside some designated place while staying close to it and not wandering far
+거두어들다	Verb	to collect, to amass
+거래세		sales tax
+거래자		the sales guy
+거래점		a store
+거룡		megalosaur, megalosaurus
+거룩한		ambrosial, celestial, grand, heavenly, holy, religious, reverend, saintly
+거룩함		heavenliness, saintliness, venerability
+거만한		domineering, grand, haughty, imperious, overbearing, proud, proudhearted, stuckup, supercilious, superior
+거미집		cobweb, web
+거부자		challenger, naysayer
+거붓하다		lightly, gently
+거선		a big ship
+거스러지다		grow wild, become unmangeable
+거시경제		macro economics
+거어		a big fish
+거자일소		out of sight, out of mind
+거절결정		a final decision to reject
+거절당		to be rejected, to suffer a rejection
+거절자		refuser, rejector, -jecter, repudiator
+거지반		almost nearly
+거짓의		deceitful, false, feigned, fictitious, pretended, pretending, untruthful
+거칠게		rough, roughly, rudely, wildly
+거칠어지다		coarsened, rough
+거칡		crudity, rawness, roughness
+거침		an obstacle, a hindrance
+거트		catgut, gut
+걱정스러운		anxious, concerned, insecure
+걱정하는		solicitous
+걱정하여		concernedly, fearful, uneasily
+건너뜀		jumping, skipping
+건당		on a case-by-case basis
+건방지게		cheekily, peremtorily
+건방진		arrogant, cocky, impertinent, overbearing, pompous, presumptuous
+건방짐		assumption, cheekiness, impertinence, impudence, smartleckism
+건사시키다		keep up
+건실		healthy, brave
+건어		dried fish
+건장		healthy and full of vigor
+건장한		beefy, hunky (said of a person), robust
+건조지		a dry lake
+건현		floatage, flotage
+걷어내다		clear off the top, skim off
+걷이		~harvest
+검사관		examiner, viewer
+검사자		checker, inspector, scrutator, scrutineer
+검사측		the prosecutor's side
+검수		counting, adding up
+검신		a knife blade
+검약가		a penny pincher, someone who is not profligate
+검역기		a quarantine flag
+검유기		lactometer (guages the quality of milk), lactoscope
+검찰관		a prosecuting attorney, a prosecutor, a public prosecutor
+겁내어		shrinkingly, shyly, in an afraid manner
+겁많은		coward, craven, yellow
+겁많음		pusillanimity, shy, timid
+겁먹은		frightened, terrified
+것이다		it is
+겅성드뭇하다		spread out very thin
+겉꾸밈		dog, makebelieve, pose, semblance
+겉어차다	Verb	to stomp on, to step on
+겉치레하다		gloss, varnish, veneer
+겉치례		pageantry, pretense, pretension, all for show
+게걸스러운		greedy, like a pig
+게걸스럽게		greedily, hungrily
+게릴라병		guerilla, guerrilla fighter
+게재수		number of times mentioned
+겨울의		wintery
+격노한		fighting mad, furious, raging, unglued
+격리된		insulated, isolated, segregated
+격리시키다		insulate, isolate
+격막		the diaphragm, the septum
+격물치지		to learn and understand properly
+격발		blaze, ebullience, ebullition, flareup, paroxysm, rush, wave
+격벽		bulkhead, partition wall, septum
+격심한		very bitter, very sore
+격앙		excitement, frenzy, irritation
+격자무늬		plaid
+격통		pang, shooting, smart, sting
+격한		acerb, heated, hot
+견고		adamancy, firmness, hardness, impregnability, solidity, substantiality, tightness
+견골		the shoulder bone
+견본책		a book showing exemplary examples
+견사생풍		doing work quickly, processing work right away
+견실한		consistent, constant, solid, steadfast
+견적가		a paper where is written down the results of a guesstimate; an estimated price
+견적하다	Verb	to estimate, quote, valuate
+견주어		compare
+견치		canine tooth, eyetooth
+결백함		behavior that is clean and without fault
+결산일		account day, closing date, the cutoff date
+결속력		the strength of solidarity
+결심시키다	Verb	to decide, determine, resolve
+결절성		nodosity, tuberosity
+결절성의		nodular
+결정적인		conclusive, critical, decisive, final
+결정형		a crystalline form, a form of a crystal
+결핍한		destitute, scarce, unprovided
+결합성의		combinative, connective
+결합적인		incorporative, unitive
+결합하는		associative, combinative, conjuctive
+결합한		conjoint, conjugate, conjunct, united
+결혼도우미		wedding planner
+결혼생활		married life
+겸손하게		modestly, reverently
+겸손한		humble, modest, unassuming, unpretentious
+겸연쩍어		to be embarrassed or ashamed
+겸용선		a shared line (the phone?)
+겸인지용		being very courageous
+겹출		a side-by-side pair of tracks
+겹침		clashing, overlapping
+경건		godliness, pietism, piety
+경건한		religious or just respectful, reverential
+경과보고		a report on the course/progress of something
+경기구		a hot-air balloon
+경기병		light cavalry, a light horseman
+경기자		an athlete, contestant, contestee, player
+경력사원		experienced personnel; career employee
+경련적인		convulsionary, jerky
+경리부		the accounting department
+경마대회		race, race meeting
+경모		adoration, respect, worship
+경묘하다		facile, witty
+경박한		flippant, light, frivolous
+경범죄자		a slight offender
+경부고속		the Seoul-busan freeway
+경북대학		A university in Daegu
+경북도		a southern province of Korea
+경비대대		the security squadron
+경사계		clinometer, inclinometer
+경사진		cant, sloping
+경상수지		the current account
+경솔하게		carelessly, hastily
+경솔한		brash, careless, harebrained, heedless, imprudent, incautious, indiscreet, rash
+경악스럽다		surprising
+경연대회		a contest
+경쟁상대		the competition, competitor, concurrent, contestant
+경제급전		provided the consumer with the cheapest electricity supply
+경제면		the finance page of a newspaper
+경제요소		~~
+경주마		racehorse
+경찰대		the police force
+경찰서장		chief constable, police chief
+경천애인		respect the sky, loving people
+경쾌하게		light, lightly, swingingly
+경쾌한		airy, buoyant, light, springy
+경험적인		empirical, experiential
+경험주의적		empirical, experiential
+경호관		a guard
+경화된		indurate, scleroid
+경화제		hardener, hardening, sclerotic
+경화한		hardened, scierosed, sclerous
+곁눈질로		askant, asquint
+곁눈질하는		leering, leery-eyed
+곁에		alongside, beside, by
+계구우후		It's better to be the mouth of a chicken (a small animal [read: organization]) than a cow's ass (read: a big organization)
+계량화		measuring something as a process
+계면		a boundary
+계면활성제		a surfectant
+계몽기		the period of the Enlightenment
+계몽적인		enlightening, illuminative
+계산값		the calculated value
+계산도표		a nomogram
+계산자		a slide rule
+계수화하다	Verb	to digitalize, digitize
+계시원		a clocker, a timer (person keeping time)
+계시의		apocalyptic, revelatory
+계약사		contractor, esp. one making a contract for a media star ("talent")
+계열형		the type of category
+계좌이체		bank transfer
+계지		the pinkie
+계창		a study, a room for studying
+계청		(historical) petition the king for sanction
+계층론		heirarchical theory
+계통수		genealogical tree, a family tree
+계획없이		with no planning whatsoever
+계획적인		calculative, intentional, premeditative, willful
+고감각		heightened perception
+고객사		the client, the customer
+고결		nobility of character, integrity, nobleness, virtue
+고공비행		flying at a high altitude
+고과		evaluation of one's merits
+고굉지신		a loyal, faithful servant
+고귀한		dignified, exalted, great, noble
+고급의		highclass, high grade
+고급장교		brass, a high-ranking general
+고깔모자		a hat in the shape of a cone
+고도성장		fast growth
+고된		burdensome, exacting, hard, rugged, toilsome, tough
+고리쇠		bushing, latch
+고립성		insularism
+고마운		grateful, thankful
+고무시키다	Verb	to encourage, inspire
+고무풀		gum, mucilage, rubber cement
+고문받다	Adjective	to be tortured
+고물에		abaft, astern
+고별의		parting, valedictory
+고부가가치		at production, added value
+고비용		high-price
+고삐리		a high school student
+고사포병		anti-aircraft troops
+고상		nobleness, refinement, sublimity
+고상한		courtly, elevated, exalted, sublime, tasty
+고상함		couth, decorum, elegance, grace, style
+고색창연		an old building is in a peaceful, archaic state
+고생스러운		painstaking, taxing, toilful
+고성낙일		stranded
+고수모리		curly hair
+고안자		contriver, creator, deviser
+고압스팀		high-pressure steam
+고압적인		coercive, overbearing
+고요한		calm, restful, serene, still
+고요함		quietism, tranquility
+고욕		hardship, rough times, troubles
+고의로		deliberately, on purpose, wittingly
+고자쟁이		taleteller, tattle-teller
+고자질꾼		a sneak, a squeeler, a tattle-taler
+고정시키다	Verb	to fix (down, to), immobilize, rivet, set (fix solid)
+고집센		incompliant, pigheaded, selfopinionated, unbending
+고집하는		assertive, persistent, tenacious
+고참자		a longtimer, an oldtimer
+고통거리		sore, soreness
+고해신부		father confessor (Catholic church, listens to confessions)
+고행의		ascetic, mortificationing, mortifying
+고행자		an ascetic
+고혹		to be so enthralled as to be out of one's normal wits
+고황		between the heart and the diaphragm
+고황지질		a difficult to heal disase (between the diaphragm and the heart)
+곡구		a screwball, a twister
+곡두		appearance, phantasm, shadow
+곡마장		a circle, a hippodrome, a ring
+곡예비행		aerobatics, stunts
+곤두선		brisling, bristly, the hair is standing on its end
+곧은		ramrod, straight, unbent, upright
+곧추세다	Verb	to perk up
+골격계		the skeletal system
+골밀도		bone density
+골자로		being centered on, focusing on
+골잡이		the goalkeeper
+골짝골짝		sniffling, crying
+골파		chive, green onion, scallion
+골허하다		empty, hollow, without meaning
+곱사등이의		bowback, crookbacked, hucklebacked, rickety
+곱슬털		a curl, a tress (of hair)
+공간의		local, spatial
+공갈빵		empty kind of bread filled with nothing but air on the inside
+공공적		public
+공공행정		public administration
+공교롭게도		by luck, unluckily or luckily, unexpectedly
+공급소		a supply station
+공도동망		to fall together
+공돌다	Verb	to put a lot of effort into something
+공돌이다	Verb	to work hard to bring something about, to accomplish something
+공들인		painstakingly trying to accomplish
+공론가		doctrinaire, ideologist, ideologue, pedant, talker
+공매		a public sale, a forced sale
+공변량		covariance (a measure of statistical variability)
+공부시간		study time
+공산당원		red, commie, -my
+공상의		fancied, phantasmal, unreal
+공상적인		cloud-built, dreamy, romantic, Utopian
+공성		a siege, a besiegement
+공수단		air defense force
+공압		air pressure
+공연단		an actor's stage
+공연예술		the performing arts
+공연자		co-star, ensemble
+공옥		to become knowledge and virtuous
+공용지		common land for the public
+공유권		common rights
+공익자금		money from the govt. for companies providing public benefit
+공인된		accredited, approved, authorized
+공인회계사		C.P.A
+공정도		a manufacturing process
+공평한		detached, dispassionate, evenhanded, impartial, square
+공해병		a disease caused by pollution
+공허한		airy, blank, empty, hollow, inane, vacuous
+공회당		a public hall, a town hall
+과감		resolution, determination
+과격론		bolshevist, ultimatism, ultraism
+과격주의		bolshevism, extremism
+과격한		extreme, radical, ultra
+과단하다	Verb	to decide quickly
+과대한		bombastic, hyperbolic
+과민증		hypersensitivity
+과민한		highstrung, hypersensitive, supersensitive
+과사		an article (a, the)
+과장된		blownup, exaggerated, inflated, pompous
+과장한		colored, magniloquent, Ossianic, overcolored
+과즙기		juicer, reamer
+관계없는		extraneous, indifferent, of no relation, not important
+관광단		excursion, tourist party
+관구		precinct, region
+관대한		charitable, generous, greathearted, indulgent, liberalminded, tolerant
+관록파		the person at the top
+관리원		the managing person
+관리학과		management science
+관모		aigrette, crest, pappus, topknot
+관변		official govt. circles
+관용표현		idiomatic expressions
+관재인		assignee, committee, depositary, trustee
+관청식		bureaucratic red tape
+관통하는		penetrating, perforative
+관한하다		extending the time
+광기의		brainsick, insane, maddening
+광무제		a Chinese emperor about 67 AD
+광범		of a wide variety
+광변		the changing color of light
+광열		photothermal, photothermic
+광유		mineral oil, petrolatum
+광전관		a photoelectric cell, a phototube
+광차		a tram/trolley for hauling ore from a mine
+광통신		optical communications
+광활		spaciousness, extensiveness
+광희		exultation, gale, rapture
+괘씸한		cotton-picking, flipping, invidious, offenseful, outrageous, reprehensible
+괴경		corm, tuber
+괴기한		antick, bizarre, romantic
+괴로운		hard, painful, tough
+괴로워하는		afflicting/pestering
+괴롭히는		distressing, harassing
+괴롭힘		harassment, vexation
+괴리율		a disparate ratio
+괴상한		oddlooking
+괴이		strange
+괴팍스럽다		cranky and picky and without friends as a result, oddball, wacky
+굄목		a chock, a wooden support
+굉장한		amazing, bitching, eyepopping, fabulous, incredible, stupendous, terrific
+교구비		expenses for teaching materials
+교구제		parochialism, parochiality
+교단생활		working as a teacher
+교대시키다		interchange, rotate
+교대의		alternant, rotational
+교대제		working in shifts
+교만한		overweening, prideful
+교반기		agitator, shaker, stirrer
+교부학		patrology ( stuff studied by the catholic priests)
+교언영색		sweet words and flattery
+교역국		a trade partner
+교역량		the amount of trade
+교육적인		educational, informative, instructive
+교육제		the educational system
+교의의		doctrinal, dogmatic
+교전국의		of a belligerent country
+교전자		belligerent
+교전중의		in a state of belligerency
+교정법		cure, remedy
+교정쇄		proof, proof sheet
+교정의		emendatory, reformatory, revisory
+교정자		corrector, proof reader, reviser, revisor
+교제비		expense account, swindle sheet
+교차타당성		cross-validity
+교착성의		agglutinative, adhesive, conglutinative
+교통부		the Ministry of Transportation
+교통사고율		the rate of traffic accidents
+교통안전		traffic safety
+교통차단		blockade, isolation, quarantine
+교화된		civilized, cultured
+교환무역		exchange, trading good
+교활하게		crafty, foxily, slick
+교활한		artful, crafty, cunning, guileful, insidious, rascally, scheming, sly
+교황권		the Vatican
+교훈적인		didactic, instructive, moral
+구경각		enlightenment (of Buddha)
+구동		to drive, to apply power and move
+구두로		verbally, vocally, by word of mouth
+구릿핓		copper color
+구밀복검		the words are nice and sweat, but he is hiding a sword in his bosom
+구비서류		the required documents
+구상유취		the words are so childish it smells like baby's milk coming from the mouth
+구성요소		a constituent, an ingredient
+구성자		a constitutor, a former
+구성적인		constructional
+구속복		a strait jacket
+구슬선		beading, beadwork
+구식사람		dodo, oldtimer
+구식의		obsolete, oldfashioned, outmoded
+구식인		someone living in a previous time, outmoded, victorian
+구십춘광		old, yet so young
+구애행동		mating behavior
+구우일모		one piece of hair among 9 cows; a metaphor for a needle in a haystack
+구워지다		bake, cook, grill, roast
+구의		spheral, spheric, spherical
+구잠정		a subchaser, a submarine chaser
+구적법		quadrature, stereometry
+구절양장		a very dangerous path
+구제금융		a bailout plan
+구제약		expellant, insecticide
+구제의		redemptive, rescueing
+구조도		a structural diagram (patents, specific English)
+구조부		parts of the construction, constructive elements (of a bldg)
+구조자		a deliverer, rescuer, saver
+구차		stupid, awkward, a feeble attempt
+구첩반상		a table set with 9 side dishes; a set of bowls for these side dishes
+구축업		a construction company
+구출조		rescue team
+구치소장		prison warden
+구해내다		deliver, extricate, save
+구형체		globoid, spheroid
+국가계획		the national plan, the plan for the nation
+국가고시		a national exam
+국가론		nationalism
+국가사		national history
+국경지대		the borderlands
+국고보조금		govt subsidies
+국내에서		domestically, inland, internally
+국내의		domestic, internal to a country
+국내탄		domestic coal
+국무총리실		the Prime Minister's Office, the Office of the Prime Minister
+국민연금		the national pension
+국방장관		the minister of defense
+국사무쌍		someone who is so excellent that he has no pair (nobody can compete with him)
+국수주의적		nationalistic
+국외자		a bystander, an outlander, a outsider
+국제성		internationalism, being international
+국제주의자		an internationalist, a oneworlder
+국체		national debt
+국토부		The Ministry of Land, Transport and Maritime Affairs
+군가산점제		a system whereby a discharged soldier extra points in national examinations or employment examinations
+군견병		security or watchforces
+군단장님		the general in charge of an army legion
+군림자		a ruler
+군모		a service cap for the military
+군사분계선		the line between N. and S. Korea
+군생하다		animals clump together, cluster
+군세		military power
+군악제		military music
+군자불기		a talented person is a jack-of-all-trades, not like a container that just has one use
+군주의		monarchal, monarchic
+군주주의		monarchal, monarchism
+굳센		tough-minded, unbending
+굳어진		callous, hardened
+굴곡부		a bend, a turn, hook
+굴대		a (wheel) axle
+굴절성		anaclastic
+굴절율		refractive index
+굶주린		ravenous, starved
+굼뜬		a procedure, motion or progress is so slow as cause one distress
+굽기		baking, roasting
+굽은		bent, bowed
+굽음		flex, incurvation
+굽이치는		flexuose, flexuous, gyrose
+궁경		an impasse, a predicament, a quandary
+궁구하다	Verb	to thoroughly investigate
+궁깃		the feathers of an arrow
+궁핍한		distressed, indigent, necessitous
+권고의		hortative, recommendatory
+권리침해		an injustice, damaging the authority of
+권불십년		might/influence doesn't last 10 years
+권위주의화		a change to authoritarianism
+권투선수		boxer, fighter, mauler
+권표		mace, rod, staff, truncheon
+권화		avatar, impersonation, incarnation
+궛가		edge of the ear
+궤변가		sophister, sophist
+궤조		a rail, a train rail
+궤주		a rout, people running helter skelter for their lives, a stampede
+귀관		(usually in a letter) a way of speaking highly of the recipient
+귀리씨		oat seeds
+귀에지		cerumen, earwax
+귀의자		convert, devotee
+귀족다운		lordly
+귀족의		aristocratic, noble
+귀중한		dear, precious, valuable
+귀찮은		bothersome, burdensome, nettlesome, pesky, tiresome
+귀통		a piece or part
+귀환명령		a request to leave the country
+규중		a woman's boudoir, make-up room
+균세		counterpoise, of the same power
+균일요금		a flat rate
+균주		bacteria
+균형잡힌		well-proportioned, symmetric, well-balanced
+그대로이다	Adjective	to be just like that
+그래야		and so or and then
+그런다고		because of having done that
+그렇겠지		sounds about right
+그릇된		fiefie
+그릇받침		doylies
+그물모양의		netty, reticular, retivulate
+그물세공		net, netting
+그위에		besides, farther, then, thereupon
+그윽히		secluded, deep, secret
+그을은		dingy, smoky, smutty, sooty
+극단론자		an extremist
+극도로		consumedly, to the utmost
+극도의		consummate, extreme, unmeasurable
+극명		prominent, sticking out
+극상의		extra special, select, super-duper
+극성떨다	Verb	to to extremes
+극소플랑크톤화석		a nanofossil
+극지		to stop at the end
+극진		hospitality, friendliness
+극한적		being of/at the extremity
+근래에		as of late, recently
+근묵자흑		birds of a feather flock together
+근본의		basic, primal, ultimate
+근사		closeness, nearness, propinquity
+근소		exiguity, fewness, littleness, nip, very very small
+근시의		nearsighted, shortsighted
+근엄		rigor, rigour, sobriety
+근육마비		muscular paralysis
+근절시키다		uproot
+근질		to feel itchy
+근채류		an edible root, a root crop
+근해역		the area of the neighboring waters
+글루탐산		glutamic acid
+글짱		a master at writing
+긁적		scrape, scratch
+금고털이		a safebreaker, a safecracker
+금기담		a forbidden topic
+금란지계		friendship is as beautiful as an orchid
+금련화		a nasturtium (any tropical American plant of the genus Tropaeolum having pungent juice and long-spurred yellow to red flower)
+금렵기		closed season, the off season
+금성탕지		some place which is well defended
+금시		exactly right now
+금욕의		stoical, self-repressed
+금욕적으로		monastically
+금욕적인		abstinent, ascetic
+금융기관		financial institution
+금융업계		the world of finance
+금의		auric, aurous, gold, golden
+금전의		dollars and cents, moneyed/monied, pecuniary
+금전적		monetary
+금제의		illicit, interdictory, prohibitory
+금주법		dry law, prohibition law
+금주자		a non-drinker
+금지의		forbidden, interdictory, proscriptive
+금지자		a forbidder, a prohibitor, a suppressor
+금지환		a gold ring
+급박히		exigency, imminence, press, urgency
+급부		payment, cheque
+급사장		bell captain, captain, headwaiter, maitre dhotel
+급성병		an acute illness
+급성적		rapid growth
+급수기		drinker, feeder, waterer; a device supplying water
+급전소		power station, electricity feeder station
+급한		hasty, presto, rapid, rush
+긍정의		affirmative, affirmatory
+기갑부대		armor, armoured forces
+기계로		instrumentally, mechanically
+기계실		a machine room
+기계적인		automatic, routine
+기계체조		gymnastics using equipment (rings, parallel bars, etc.)
+기괴한		baroque, grotesque, monstrous
+기교파		(art) emphasizing expression of the form over the content
+기권자		a non-voter, stay at home
+기나수		cinchona, quinquina
+기나피		bark, china bark, cinchona, quinquina
+기념의		commemorative, monumental
+기능어		fuctionword, function word
+기다란		longsome, longspun, longer than thought
+기다림		wait, waiting
+기동대원		a member of the movable units
+기득권자		a vested rights holder
+기록물		something documented
+기록원		registrar, scorekeeper
+기름진		well-oiled, greasy
+기름치다	Verb	to add oil to something, to add grease to a job
+기린아		an infant prodigy
+기마의		ahorse, equestrian, mounted
+기명의		nominal, registered
+기명하다		inscribe, register
+기묘한		bizarre, fantastic, queer, quizzical, squirrelly, weird
+기민한		astute, cute, dexterous, incisive, sagacious, shrewd
+기밀실		pressure cabin, pressure hull
+기반암		bedrock, the foundation
+기반하다	Adjective	to be based on
+기발한		fanciful, fantasmo, vagarious
+기법적		related to a technical skill
+기본의		capital, elementary, essential, foundational, rudimentary
+기본재산		~ tangible assets
+기본적인		cardinal, meatandpotatoes, nutsandbolts
+기부자		contributor, donor
+기분전환		change of mood
+기분좋게		cheerfully, cheerily
+기분좋은		balmy, caressive, heartwarming, nice, pleasurable
+기뻐하는		gratified, happy
+기사다운		cavalier, knightly
+기사답다	Adjective	to be like a knight
+기사지경		staring death in the face
+기생물의		parasitic, parasitical
+기생병학		the study of parasites
+기생의		parasite, parasitic, parasitical
+기생적인		parasitic, parasitical
+기생체의		parasitic, parasitical
+기생충병		helminthiasis, vermination, verminosis, worms
+기성사실		a pre-existing fact
+기성품인		off the rack, off the shelf, store bought
+기술영업팀		the technical sales department
+기승떨다		have an unyielding spirit
+기승부리다	Verb	to have an unyielding spirit
+기어오르는		climbing up, running up, scandent
+기억의		mnemonic, recollective
+기여보비		to help out where needed
+기운찬		animated, bouncing, cheerful, chipper, dashing, pert, sprightly, vigorous, zippy
+기울어		decline, declining
+기울어진		cockeyed, tipsy
+기욺		declension, decline, lean
+기음		aspiration, ground note, base note
+기입장		a ledger
+기작		mechanism (of destruction and creation)
+기재학		the study of something
+기저대역		baseband
+기저상태		the ground state
+기절시키다	Verb	to cause to faint, to cause to swoon
+기정		a fixed (period), an established (period)
+기준면		baselevel, datum plane
+기증물		a contribution, something which is donated
+기질적		of the temperament
+기체의		aerial, aeriform, gaseous, gasiform
+기초의		basal, basic, basilar
+기초자산		the underlying valuable or security
+기초적인		foundational, radical
+기출		(already asked) test questions
+기출문제		(already asked) test questions
+기침약		antitussive, cough mixture, cough syrup
+기통		cylinder, steamcylinder
+기틀로		as a basis/foundation
+기폭약		detonator, initiator
+기항		call, calling
+기행담		a travelogue
+기혼녀		a married lady
+기화시키다		vaporize, volatilize
+기획기사		a documentary, expose
+기획전		a temporary exhibition
+긴급한		emergency, imperative, pressing
+긴긴		very very long
+긴밀		close in terms of trusting eachother
+긴박		exigency, instancy
+긴의자		chaise longue, sofa
+길게		long, lengthways
+길다라다		long, narrow
+길든		accustomed to something and no longer like a wild animal, broken, tamed
+길마		packsaddle, saddlebags
+길쌈하다	Verb	to weave string into clothes
+길흉사		good and bad events
+김나지움		a gymnasium
+김말이		a California roll (sushi minus the meat)
+김빠진		flat, stale, vapid
+김포공항		KimPo Domestic (sometimes international) airport
+깃촉		quill
+깊숙히		deep or far
+까끌까끌		rough to the touch
+까다로움		daintiness, particularity, prigishness
+까다롭게		annoyingly, sourly
+까마귀자리		corvus, crow
+까무러치게		faint, swoon, pass out
+까바치다	Verb	to tell sbs secret to someone else to get that person in trouble, sqeel on someone
+까부는		frisky, frollicking, sportive
+까불기		vivacity
+깍다		chip, whittle
+깍아지르다		steep
+깎음		clipping, shaving
+깔쭉깔쭉		not smooth, rough
+깜보		a kid with a dark tan
+깡체질		tenaciousness
+깨잎		salted
+깨진		broken, cracked
+깽판치다		excel and be better than others
+꺼꾸로		backwards, flipped around
+꺼다		352271214353213244
+껄껄한		harsh, rough, rugged
+꼬박걸리다	Verb	to nod off, fall asleep
+꼬박대다	Verb	to nod off, fall asleep
+꼴똘히		thinking intensely about something
+꼴사나운		clumpy, clumsy, overgrown (too large), ungraceful, unseemly, unsightly
+꼼꼼한		exact, precise
+꽁지깃		a rudder, the tail feathers of a bird
+꽃부리		the corolla of a flower
+꽉찬		filled to capacity, absolutely full
+꽤나		really, really good
+꽤병		to be playing sick
+꾀까다로운		finical, splenetic, squeamish, waspish
+꾀많은		smart
+꾀어내다	Verb	to seduce
+꾸며낸		fictive, contrived, madeup
+꾸밈없는		homely and unadorned, natural, unvarnished
+꾸불꾸불함		sinuosity, twisting here and there
+꾸지나무		a paper mulberry tree
+꾸짖음		a scolding, getting rebuked
+꿀컥		a gulping sound
+꿈틀기리다		wringle, squirm
+꿍꿍이셈		a secret plan
+꿍심		one's undivulged secret plan
+꿰찌르다		pierce, pierce with a skewer, stick
+끄집어		go out and discover
+끈끈함		pastiness, viscidity
+끈덕진		sticktoitive, unvaried
+끈덕짐		importunity, indefatigability, pertinacity, sticktoitiveness
+끈질긴		importunate, nagging, pertinacious, unremitting, untiring
+끊임없는		ceaseless, continuous, incessantly, uninterrupted
+끝까지		to the very very end
+끝송		closing eulogy
+끝없는		endless, everlasting, infinite, interminable, unlimited
+끼리		between/amongst themselves
+끼워넣다		infix, inlay, insert, introduce
+나노입자		nanoparticles
+나눔		sharing
+나무등걸		a tree stump
+나무마개		firewood, shrubs used for firewood
+나무말미		a break in the rain in the rainy season
+나무못		a nog, a peg, a tree nail, treenail
+나무판지		wood planks, wood boards
+나뭇		wood (special adjective form)
+나부		a painting of a nude woman
+나쁘게		badly, evil, ill
+나사산		the threads (of a bolt)
+나약한		nambypamby, sissyish, unmanly
+나이차		an age gap, a difference in age
+나작굴서		to be stuck in the worst situation
+나중에		later
+나체주		naturism, nudism
+나크		a nark (informant to the police about drug things)
+나타		laziness, sloth
+나흘째		for the fourth day
+낙관적인		optimistic, rosy, upbeat
+낙농장		creamery, dairy, dary farm, milk-ranch
+낙담시키다	Verb	to dampen the spirits of, discourage, dishearten
+낙도		an isolated island
+낙마		falling from a horse, toss
+낙마시키다		unhorse, unsaddle, unseat
+낙목한월		the cold season when the leaves are falling down/off
+낙목한천		a feeling like, or actually, the cold and chilly autumn with no leaves on the trees
+낙성		completion, being completed
+낙양지가귀		a bestselling book (literally: the price of paper in Luoyang has increased)
+낙제시키다	Verb	to fail someone in a class
+낙천적인		optimistic
+낙하산병		a paratrooper
+낙화유수		mutual love
+낚시찌		a bobber, a cork
+난로불		firelight
+난류권		an area with turbulence in the atmosphere
+난리통		after a long period of confusion/war
+난상토론		to have discussed enough/a lot
+난잡		clutter, disarray, pellmell
+난층운		nimbostratus clouds
+난폭자		bruiser, hellion, troublemaker
+난해		abstruse, hard to make out
+날랜		catlike, rapid, nimble, agile
+날씬한		birdlike, skinny, streamlined, svelte
+날카롭게		sharp
+낡아빠진		fusty, hackneyed, tired or worn-out (expression, thing)
+남가일몽		one dream dreamt on the branches of a southern tree. Refers to someone dreaming about a Southern tree, inside which he got rich and prestigious position, etc. Used as a metaphor for a dream of the good life that vanishes
+남대문시장		shopping center in seoul
+남들		ordinary people
+남부여대		a poor person leaves his/her house and tries to find a place to stay
+남서로		southwesterly, southwestwardly
+남자다운		manful, masculine, red-blooded
+납세공		waxworks
+납잡하다		low, not tall, "relatively flat"
+납치당		to be kidnapped
+낭독자		bookteller, reader
+낭랑한		resonant, rich, sonorous
+낭비가		scattergood, spender, spendthrift, unthrift
+낭비자		high roller, prodigal, waster, wastrel
+낭비적인		lavish
+낭비하는		extravagant, prodigal, thriftless, wasteful
+낭송회		reading from a book (as, an author reading from his own works)
+낭중지추		even if someone hides their greatness it is apparent to others
+낮은		inward (low in the stomach), low, still
+낯가죽		facial skin
+낯설음		being unfamilar with, seeming strange
+낱낱으로		one by one, individually
+내가격		out-of-the-money
+내구		persistence, durability
+내담		come to talk about something
+내던짐		hurling out
+내도		arrival
+내락		secret permission
+내려가는		descending, going downward, going lower
+내리누리다		press, force down
+내리받이의		facing/going downward
+내림손		passed down from previous generations
+내무장관		interior minister
+내물이다	Adjective	to be driven out
+내밀		secret, private
+내박치다	Verb	to throw hard against
+내반족		clubfoot
+내배엽		endoblast, endoderm, hypoblast
+내버려두다	Verb	to let something run its own course, to leave something be, leave something alone
+내분비계		effects on the endocrine system
+내분비샘		the endocrine gland
+내성적인		introspective, introverted
+내송		wickedness, treachery
+내솥		the metal part that holds the rice in an electric rice cooker
+내압		withstands pressure
+내인성		endogenous, internal
+내장형		embedded
+내재가치		an option's intrinsic value
+내재적인		immanent, internal
+내재하는		immanent, implicit, resident
+내적인		inner, internal, inward
+내전압		the amount of electrical pressure that can be withstood
+내정자		a candidate, not yet selected as such
+내직		a side line job (for housemothers)
+내질		endoplasm, endosarc
+내쫓음		freezing out, locking out, shutting out
+내처		throughout, continuously, without a pause
+내친걸음		having set about to do something
+내친김에		having started and for the continuation
+내포적인		comprehensive, connotative
+냉각장치		chiller, refrigerator
+냉각제		coolant, refrigerant
+냉난방기		an air conditioner
+냉담하게		callous, coldly, coolly, frostily
+냉담한		chill, chilling, chilly, cold, cool, icecold, icy	callous, cold-livered, coldblooded, coldhearted, indifferent, standoffish
+냉랭		cold, chilly
+냉랭한		chilly
+냉습		cold and damp
+냉전시대		the cold war
+냉정하게		coldly, coolly, philosophically, stoically
+냉정한		clinical, dispassionate, levelheaded, unemotional
+냉철		cool and calm, businesslike
+너글너글하다		very generious
+너나할것없이		everybody without exception
+넌더리나는		to be a villainous thought, to hate very much
+넌센스		nonsense
+넓음		broadness, expanse
+넓이뛰기		broad jump, long jump
+넘쳐흐르는		brimming, ebullient, inundant, profluent
+네이비		the Navy
+네째로		fourthly
+네프		NEF, New Economic Policy
+노곤		languid, weary
+노골작		not hidden, just simply out there
+노골화		to become noticeable
+노동당원		a Labourite, a socialist
+노련		experienced, skilled
+노련가		expert, old bird, old hand, past master
+노련한		experienced, expert, salted, veteran
+노마지지		wise people, like old horses, simply know where to go when the others are lost
+노망한		anile, doited, doting
+노반		roadbed, subgrade (for a road or railway)
+노받이		oarlock, pin, rowlock
+노쇠한		decrepit, effete, senescent, superannuated
+노예선		slave ship
+노예의		bond, like a slave
+노예적인		slavish
+노예해방		freeing the slaves
+노점상인		a street vendor
+노출된		bare, exposed, open, uncovered
+노호		ranting, raving, roaring
+노호하는		fulminatory, roaring
+노후선		a very old ship, a rust bucket
+노후화		getting older, obsolescence
+녹반		copperas, ferric sulfate, green vitriol
+녹봉		stipend, salary
+녹음방초		beautiful scenery, eth is green
+녹청		aerugo, patina, verdigris
+녹청색		aerugo, patina, verdigris
+녹취		recording a news conference or program of some sort
+녹화장		a recording studio
+논문편수		the number of thesis papers published
+논쟁거리		cause for an argument
+놀란		amazed, astonished, startled, surprised
+놀랄만큼		fabulously, startlingly, wondrously
+농구선수		a basketball player
+농단		diabase
+농뗑이		a goofoff, a truant
+농병아리		a dabchick, a grebe (a diving bird, which like a duck often floats on lakes and rivers)
+농양		an abscess
+농와지경		means being happy because of having given birth to a daughter
+농포		a zit, a pustule
+농화		concentration, thickening
+농후		grossness, thickness (of color/flavor/ingredients)
+높음		highness, tallness
+뇌경색		cerebral infarction
+뇌기능		brain function
+뇌문		a fret, a key pattern, a meander
+뇌물죄		bribing a public official
+뇌조		fool hen, grouse, ptarmigan
+뇌파도		EEG, an electrocorticogram, an electroencephalogram
+뇌하수체		the pituitary gland
+누구도		anybody, anyone
+누디스트의		like a nudist
+누름새		the force used to push down
+누벽		bulwark, ramparts
+누설량		the amount leaked
+누심		a base umpire, a field umpire
+누우다	Adjective	to be lying down
+누적금액		accumulative costs
+누적적		cumulative
+누적채무		debt accumulation
+누추		raunch, squalid, dirty
+눈곱만큼		not in the slightest
+눈두덩이		an eyelid, the eyelids
+눈씨		a glare, the look in one's eyes
+눈엣가시처럼		very disagreable
+눌이다		stretch out, extend
+뉴스방송		a news bulletin, a newscast, newscasting
+느긋한		hanging loose, relaxed
+느긋해지다		become relaxed
+느끼기다	Adjective	to be felt
+느른하다		really tired and fatigued
+느리게		dilatorily, slowly
+느슨해지다		slack, loose
+느즈러지다	Adjective	to be slack, loosened
+는데다		not only, but also
+늘어진		drooping, floppy, pendulous, slack
+능란한		accomplished, dexterous, used to and skilled in
+능렬		efficiency
+능률적		efficient (streamlined, well-oiled)
+능소능대		good at everything
+능숙한		deft, good, workmanlike
+능아연광		calamine, smithsonite ( a mineral of zinc)
+능직		damask, twill
+능철		holding emotional concerns (things) in and still functioning well
+능청하다		having a big heart on the inside but not showing it, do dissemble or feign
+늦게		deep into the night;, late (opp. early)
+니트로글리세린		nitroglycerin
+다감		impressibility, sentiment
+다감한		impressible, sentimental
+다공질		porous, vesicular
+다국적군		a multinational army
+다기능		multi-function
+다년초		a perennial grass
+다름		difference, disparity, diversity, unlikeness
+다변의		manysided, multilateral
+다복		very happy
+다부지게		staunchly, determinedly
+다붓하다		quiet and peaceful
+다사다난		eventfulness, eventful
+다산의		fecund, luxuriant, prolific, teeming
+다색의		multicolored, polychromatic
+다양해지다	Adjective	to be various
+다음부터		from the next time
+다음에		next, subsequently
+다음에야		only after that
+다이다	Adjective	to be everything, to end it all
+다자간		bw many individuals
+다점포		opening up many diff. stores in diff. locations
+다정하게		fondly, kindly
+다정한		fond, genial, kindhearted (kindly, sympathetic)
+다중적		multiple
+다짜다짜		unexpectedly, surprisingly
+다채로운		colorful, colory, variegated
+다팔다팔		hair fluttering in the wind
+단기의		short-term
+단념시키다	Verb	to deter, to dissuade
+단단한		fast, hard, rigid, unyielding
+단단함		firmness, rigidity, stiffness
+단당		captain, colonel
+단동식의		singleacting, singleaction
+단두리		only two persons
+단발령		a magnate for short-cropped hair
+단방		one shot
+단색의		homochromatic (made of just one color), whole-colo(u)red
+단선도		a line diagram
+단세포적		of a single-celled organism
+단속관		the police agency
+단속기		an interrupter, ruptor, rheotome (Any instrument that interrupts an electric current)
+단속적인		catchy, fitful, intermittent, interrupted, snatchy, stop and go
+단수형		singular form
+단순호치		be simple-minded, rather undeveloped
+단언		with affirmation, assertion, dictum, predication
+단언적으로		affirmatively, categorically
+단언적인		categorical, declarative
+단열제		insulation
+단원자		a single atom
+단위테스트		unit-testing (IT and comp. sci)
+단일체		an individuality, a monad
+단정학		a type of crane
+단조로운		clocklike, humdrum, monotonous, unvaried
+단편적인		fractionary, scrappy, snippy
+단풍철		the time when the fall leaves are changing colors
+단하		a place beneath the stairs	the space below a roster or podium
+단호		firmness
+달구어지다	Verb	to become hot
+달귀지다	Verb	to make hot
+달라고		to beg or ask for something
+달래는		placatory, propitiative, propitiatory, conciliatory
+달련하다	Verb	to develop the skill of
+닳아빠지다		bare, frazzled, jaded, worn
+담담		serenity
+담당관실		the big wig room
+담당층		the people in charge
+담석		bilestone, gallstone
+담수어		a freshwater fish
+담임선생님		head teacher
+담청색		cambridge blue, ice blue, powder blue
+담홍색		carnation color, damask rose, rose-color
+담화실		locutory, parlor
+담황색		corn color, primrose yellow
+답다	Adjective	to be like something else
+답답한		close, oppressive, ponderous, stifling
+당규		the party line
+당랑거철		a person defying authority
+당명		party orders
+당산		a famous, respected hill/mountain
+당소		this, our
+당연한		deserved, just, matterofcourse, natural, righteous
+당장에		instantly, at once, straightway
+당치않다		undeserved, improper
+당파심		factionalism, partisanship, sectarianism
+당혹케하다	Verb	to confuse and embarrass
+당혹한		disconcerted, embarrassed, worried
+당황케하는		confusing, disconcerting
+당황케하다		annoy, bewilder, confound, demoralize, discomfit
+당황한		confounded, confused, flurried, muddleheaded, panicstricken
+대가로		in exchange
+대감층		the higher-class elders
+대강의		broad, general, rough
+대갚음		to get retaliation, an eye for an eye
+대규모의		extensive, on a grand scale, large-scale
+대금업		the business of lending money
+대기발령		to be waiting for a transfer
+대기전력		standby power
+대내적		dealing with the interior of a company or country
+대놓고		in front of a person
+대놓다	Verb	to talk about
+대단적		large-scale
+대단한		almighty, great, a hell of a, jolly, tremendous
+대담한		audacious, intrepid, venturesome
+대돌다	Verb	to defy, oppose
+대등한		to coordinate with, even steven, matchable
+대리의		acting, representative, substitute, vicarial, vicarious
+대머리의		bald-headed
+대면대화		a face-to-face dialogue
+대범한		liberal
+대변동		an earthquake, a great upheaval
+대변환		a great change in something
+대선거구제		the major electorate system
+대소동		a hoopla, make a ring-a-ding about, to storm about something
+대실패		a catastrophe
+대여금		the money that was lent
+대오리		a long piece of bamboo
+대외비		a secret from everybody else
+대용의		ersatz, makedo, substitutional
+대우주		the macrocosm
+대우탄금		trying to teach an idiot
+대의멸친		contra-
+대전차		anti-tank
+대전환		a big or major change
+대조법		antithesis, contrast
+대주가		an alcoholic
+대중화주의		populism
+대척지		antipodal, antipodes, down under
+대초원		a prairie, a savanna, a steppe
+대충대충되다	Verb	to get done roughly, partially, incompletely or with mistakes
+대충만들다	Verb	to roughcast, to roughhew something
+대칭성		symmetry
+대통령령		a presidential order
+대통령직		the office of the president
+대통령학		presidential studies
+대표이사		c.e.o., CEO
+대피선		a soft shoulder (to stop runaways?), a siding, a turnout
+대피호		a dugout, a funk hole
+대학간		intercollegiate, interuniversity
+대항책		counter measures, the counter plot
+더껑이		cream, scum
+더딘		late, slow, tardy
+더렵혀지다	Verb	to become soiled, dirty
+더벅더벅		cludge cludge
+더부룩		to grow in thick tangles (the hair)
+더이상		from this point forward, from that time on
+덕특하다		unique
+던져넣다	Verb	to throw into
+던짐		casting, hurling, pitching
+덜어내다		take out, take away
+덜컥거리는		ramshackle, rattletrap, rattly
+덜컹거림		jolt, jolty, jouncy
+덤벙덤벙되다	Verb	to get done roughly, partially, incompletely or with mistakes
+덧거칠다	Verb	to have many problems (with)
+덧없는		evanescent, temporary, transient, transitory, volatile
+덧없음		ephemerality, evanescence, impermanence, -nency, temporality
+덧옷		overclothes
+덩굴손		clasper, tendril
+덩지		physique
+데미지		damage
+데서		from that place
+데이지		daisy
+데이타베이스		database
+도금층		a plating layer
+도당의		cliquish, factional
+도래인		a foreigner
+도련		cutting the edge, trimming
+도렷하다	Adjective	to be clear and not confused (pupil appearance)
+도로결빙		ice forming on the road
+도루왕		a master base stealer
+도망친		fugitive, runaway
+도박대		a game table, a tableboard
+도발행위		fomentation
+도붓장수		an itinerant peddler
+도상		on the surface of a road
+도시간		between cities
+도움글		an explanatory note
+도움닫기		with a run-up, a running start
+도원결의		brotherly or sisterly love
+도저		very deeply
+도전적인		challenging, defiant
+도짐		having a relapse, taking a turn for the worse
+도취된		enraptured, intoxicated
+도토		potters clay
+도희풍		urban or city mannered
+독가스		phosgenite, poison gas
+독나방		some kind of Asian moth
+독단론		dogma, dogmatism
+독단적인		cocksure, dogmatic, opinionated
+독립식		each one, each individual one
+독립한		autocephalous, go-it-alone, independent, self-contained
+독보		truly excellent and better than others
+독불장군식		someone who solves problems on his own
+독살설		rumors of being poisoned
+독서삼여		the 3 seasons which are good for reading: winter, night, when it is raining
+독선적인		egotistic, self-contentment, selfrighteous, selfsatisfied
+독설가		a meanie, a real s.o.b
+독설의		invective, sharptongued
+독소량		the amount of toxin
+독수리자리		aquila, the eagle constellation
+독순술		lip reading
+독신의		celibate, single, unwed, wifeless
+독신주의자		celibatarian, celibate, a bachelor for life
+독심술		mental telepathy, mind reading, thought reading
+독아		a poisonous fang
+독안룡		a one-eyed person with a lot of courage
+독야청청		to be as pure as the purest blue
+독일사람		a German
+독창적으로		creatively, originally
+독창적인		creative, ingenious, inventive, original, unborrowed
+독한술		really strong alcohol
+돈궤		cashbox, coffer, moneybox
+돌결		grain, vein
+돌고으름		a stalactite
+돌발변수		a sudden, abrupt change
+돌발적인		sporadic
+돌출물		outthrust, prominency, rising
+동가식서가숙		a wandering person who has a lots of desires
+동갈치		a gar, a hornfish, a needlefish
+동강나다	Verb	to break into pieces
+동강동강		broken into pieces
+동기화		to synchronize
+동란		agitation, convulsion, fermentation, turbulence (involving people, not like just a chemical reaction)
+동량지재		a pivotal figure with superior ability
+동맹파업		a combined demonstration/protest
+동물상의		of or related to fauna
+동반구		the Eastern hemisphere, the Old World
+동방화촉		the first night together after the wedding
+동산고와		to have retreated to the mountains to avoid the anxieties of life
+동생권		the right to co-exist
+동선하로		winter fan, summer stove
+동시발생		co-occurrence, synchronicity
+동시성		simultaneity, synchronicity, synchronism
+동시에		concurrently, at the same time, together
+동시의		coinstantaneous, simultaneously
+동양사학과		Dept. of Asian history
+동어반복		just coming up with a definition for something, nothing more than just that
+동요하는		fluctuating, seesaw, vacillating
+동위상		in-phase
+동의의		equivalent, synonymous with something
+동의자		an assentor, someone who consents
+동점골		the tying goal
+동정적인		compassionate, sympathetic
+동정하여		enrapport, sympathetically
+동족의		akin, consanguineous, related by native country or blood
+동종요법의사		a homeopath, a homeopathist
+동창회장		head of the alumni
+동취		a money-grubber
+동판		a chalcograph, copper, copperplate
+돛배		sail, sailing ship, windjammer
+돼지새끼		a little pig, a piglet
+되갚다	Verb	to repay, get even
+되돌아감		regression, reversion or going back
+되새		a brambling, a junco (a bird species)
+되어가다		how the work is progressing
+되젊어지다	Verb	to re-juvenesce, become young again
+되질하다	Verb	to measure rice or flour
+되찌르기		a counter thrust, return, riposte
+되튀다		rebound, recoil
+되튐		bounce, rebound, recoil
+될성부르다	Adjective	to be promising
+두두러기		a kind of skin disease
+두둑히		to give out generously
+두드러지게		notably, noticeably, outstandingly, remarkably
+두드러진		conspicuous, prominent, remarkable, striking
+두상화		a compound flower, a flower head
+두서없다		meandering, rambling, wandering
+둔감한		dull (senses), insensitive, thickskinned
+둔갑되다	Verb	to change, transform
+둔기		a blunt weapon
+둔한		dim, dull, lamebrained, slow
+둘러싸기		circumambience-ency, surrounding
+둘레에		around, circum-
+둘로		in two's
+뒤로		aback, back, behind (2) after that
+뒤버터		after that
+뒤얽힌		complicated, involute, involved
+뒤업다	Verb	to upset a plan
+뒤에		on the backside, behind
+뒤에서		from behind; in the later stages
+뒤적다	Verb	to write down
+뒤지		toilet paper
+뒤집힌		upset, upturned
+뒷받쳐주다	Verb	to support
+뒷배		invisible support from behind
+뒷짐지다		putting the hands behind the back
+뒹구		wallow
+듀공		dugong, a sea cow, a seapig
+드러렁		the sound of loud snoring
+드문		rare, scarce, uncommon
+드문드문하다		rarely, infrequent
+들뜬		happy and giddy, flippant
+들마		shop closing-time
+들어도아		to come into some money
+들어옴		incoming, ingoing
+들어찬		fitted in like sardines
+들음		audience, audition, auscultation
+등가격		the price of an option and the price of the underlying security are the same
+등각		angles of the same degree
+등귀하다		climb, rise
+등록부		a register, a roster
+등록자		a recorder, a registrant
+등반가		a climber
+등속성		having the same attributes (?)
+등심선		a contour line, an isobath
+등압선		isobar, line of equal pressure
+등제		having succeeded or passed a test in the past
+등화가친		fall is cold and a good time to snuggle up by a light to read
+등화관제		using lights to warn of an enemy attack
+디딤널		a footboard, a plank/board for stepping on, a treadboard
+디딤판		a footboard, a plank/board for stepping on, a treadboard
+따라죽다	Verb	to die in line, to be the next to die
+따분한		bored, hohum
+딱이다	Adjective	to be right on, to be exactly correct
+딴판이다		a completely different situation, a completely different story
+딸깍발이		a poor scholar
+땅떵어리		the size of the land
+때리기		belting, goingover, thrashing
+때림		beating, clout, licking
+때에		at, when
+떠돌아		adrift, afloat
+떠들썩함		being rowdy (a class of kids)
+떠버리		a blabber, a big mouth
+떠버리다		a rumor spreads widely
+떨리는		quavering, quivering, trembling
+떨림		quake, quiver, trembling, tremor, vibration
+떨어져서		detachedly, distantly
+떳떳하게		to be above board, to be fair and clean
+떼어낸		disbound, unfixed
+떼어놓다		unglue, unhinge
+떼어지다	Verb	to separate, become separate from
+뗑그렇다		looking lonely
+똑똑한		clever, smart
+똑바른		direct, right, straightforward
+뚜껑문		trapdoor
+뚜렷하게		distinctly, notably, visibly
+뚱한		dour, dumpy, saturnine
+뜨끈		suitably warm
+뜨음하다	Adjective	to be widely spaced apart
+뜯겨지다	Verb	to rise, come up, and be visible
+뜯어가다	Adjective	to be plucked away, stripped from
+뜸들이다	Verb	to buy time
+띄엄띄엄하다		skipping spaces between them
+라미노스		hero of the story here. Raminos. Master of the Universe
+락제		failing a test
+런칭		launching
+레커차		a wrecker, a tow truck
+례시		by way of illustration
+로고마크		a corporate logo
+로망스말		romance languages
+로케이		location
+로큰롤		rock'n'roll
+록음악		rock music
+론자		~phist, a believer in something
+류트		a lute
+리사는		Lisa (did something)
+리성		being rational
+리탈		to end the relationship, to cut off ties
+마감재		(construction) finishing for materials
+마구류		harnessry, saddlery
+마구상		harnessry (sells horse supplies), saddleless, saddlery
+마도위		a horse coper/copper/broker
+마름모꼴		the mineralogocial shape of a diamond, lozenge
+마무리지다	Verb	to end
+마무리짓다	Verb	to end or finish
+마물		a monster
+마부석		coach box, driving box
+마비된		numb, palsy
+마사지사		a masseur, a masseuse (gives massages)
+마상이		canoe, dugout
+마아가린		margarine
+마이크로소프트사		microsoft corporation
+마이크로피시		microfiche
+마지근하다		lukewarm
+마직물		hemp cloth
+마찬가지로		ditto, likewise, in the same manner
+마초		chaff, fodder, forage, stover
+마취시키다		drug, narcotize, stupefy
+마피아단		the Maffia
+막구름		storm clouds
+막급		at an extreme level
+막다름		an impasse, a stalemate
+막론		to go without question, no need for words
+막론하고		to go without question, certainly
+막막궁산		a lonely, quiet place in the mountains
+막막히		lonely, solitary
+막벌이		a day laborer
+막사기		stone
+막역지우		best friends which never go against each other
+막연		vague, not clear
+막힘		a deadlock, a standstill
+만건곤		absolutely full of
+만곡		curvature, incurvation, an incurve, sinuosity
+만곡부		a bight, a bilge, a bow or curve, sinuosity
+만곡시키다		curve, incurvate
+만들기		making
+만듦새		the way something is built or made
+만민평등		all people are equal
+만보		meandering, a rambling stroll
+만사태평		completely calm
+만족한		gratified, pleased, satisfied
+만취한		crashed, sozzled, tanked
+많음		gob, a lot, plenty
+맏물		the first fruits/crop of the season (veggies, fruits)
+말고		without
+말라다	Verb	to wither, to dry up
+말라빠진		barebones, scrawny
+말려두다	Verb	to let dry out
+말림		curling, dehortation, dissuasion
+말마따나		just as he said
+말미암아		to be caused by, to result from
+말뿐인		honey-mouthed, the lips move but nothing's coming out
+말쑥한		clean-cut, neat, spiffy, spruce
+말았다	Verb	to finish by
+말없는		inexpressive, taciturn, wordless
+말이라고		to believe that it's possible
+말총머리		with the hair tied behind the head making a long tail
+말파리		botfly, gadfly, horse fly
+맑음		lucidity, clearness, clear (weather)
+맛없는		insipid, of bad or no flavor
+맛좋은		flavorful, flavorsome, tasty
+망국지음		boring music. the sound that ruins a country
+망념		delusions, fantasies
+망대		obversation platform
+망망		wide, spacious
+망상조직		a network, a plexus, a reticulum (reticulation)
+망설임		diffidence, hesitance, hesitancy, vacillation
+망성		an illusion, a misconception
+망유리		fish-net embedded glass
+맞스치다	Verb	to grind, to rub
+맞아죽다		being reckless
+맞춤의		custom, custom made
+매끄러운		lubricious, slick, slippery, smooth
+매뉴얼화		writing up a manual
+매도오퍼		a selling offer
+매도자		the seller (of, e.g. an option)
+매도헤지		condemnation, denunciation
+매력있는		bewitch, charming, gripping
+매력적인		appealing, charming, eyeappealing, wantable
+매료		appeal, being charming
+매만져지다	Verb	to pat something down (a pillow) and make it soft, better, to give it a good shape
+매상고		proceeds, sales
+매수세		buying power
+매수자		the buyer (e.g. of an option)
+매슥매슥하다	Adjective	to be nauseated (as on chemotherapy)
+매암돌다		spin oneself around in circles
+매약		a patented medicine
+매업		selling
+매일의		daily, everyday
+매입비		the cost of buying something
+매입자		the person buying something
+매점자		cornerer, cornerman
+매점하여		hoarding, hoardingly
+매지근하다		it feels a little unclean, dirty
+매출량		sales amount
+매혹적인		alluring, captivating, enchanting, ravishing
+맥박계		pulsimeter (A scale on a chronograph watch for measuring the pulse rate), sphygmometer (measures blood pressure
+맥반삭		elvan
+맥수지탄		after the defeat of a country, only the barley grows well and nothing else
+맥주홀		a beer hall, a beer house, bierkeller
+맥파		a pulse
+맨뒤의		hind, rearmost
+맨발의		barefoot, barefooted, discalced ((used of certain religious orders) barefoot or wearing only sandals; "discalced friars")
+맨손으로		barehanded, emty-handed, with the bare hands
+맨손체조		free exercises in gymnastics, floor exercises
+맨처음에		imprimis, primely, at the very beginning
+맵시꾼		coxcomb, jackadandy, Johnny
+맵싸		pungent, peppery
+맹금		accipiter, raptorial
+맹금류		a raptor
+맹모단기		billyoh, fiercely, great guns, violently
+맹모삼천		billyoh, fiercely, great guns, violently
+맹목적인		eyeless, implicit, blind
+맹타		a hard hit (~ a hammer blow), hammering/hitting something hard
+맺어주다	Verb	to tie together, to unite
+머리말의		prefatorial, prefatory
+먼지잼		an extremely fine rain
+멀떠구니		craw, crop, proventriculus
+멀리서		from far away, from far off
+멋부리는		dandyish, excessively concerned with appearance
+멋부리다		adonize, to pimp o.s. out
+멋부린		dandified, dashing, swellish
+멋부림		dandyism, strutting
+멋있는		artistic, cunning, tasty
+멋쟁이의		dandyish, dudish, stylish
+멋지게		fascinatingly well, gloriously
+멋진		farout, grand, lovely, royal, stylish
+멋진사람		beau, a beauty
+멍청한		fatwitted, stupid
+멍한		absentminded look/stare, glassyeyed, vacant
+멍해지다	Verb	to become spaced out
+메모장		note pad, tablet
+메스꺼운		disgusting, qualmish, squeamish, revolting
+메시징		messenging
+메주라다		not good
+메틸알코올		methanol, methyl alcohol, wood alcohol
+며느리발톱		calcar, spur, hind claw; a horny projection on the back of the legs of males such as chickens and pheasants used as a weapon in battle
+면밀한		close, elaborate, indepth
+면벽참선		the path to becomoing a Buddhist
+면세품		a duty free item
+면역학습		immune tolerance
+면제된		exempt, immune
+면죄		absolution, exoneration, pardon
+면직시키다		dismiss, unseat from a job
+면허장		charter, diploma, a permit/certificate
+면허하다		approbate, charter, license
+면화약		cotton powder, guncotton, nitrocotton, pyroxylin
+명랑하게		cheerfully, merrily, sprightly
+명랑한		cheerful, cheery, good humored, merry, sunshiny, upbeat
+명령받다	Verb	to receive orders
+명령법의		imperatival, imperative
+명령서		precept, requisition, order
+명령자		bidder, dictator
+명령적인		authoritative, dictatorial, imperative
+명목상		nominal, token, in name only
+명목소득		income expressed as the numerical value of a currency
+명목으로		in the name of; on the pretense of
+명문화		stipulation, stipulating
+명민한		clear-eyed, discerning, perspicacious, sagacious
+명백한		apparent, clear, distinct, evident, explicit, glaring, incontrovertible, unambiguous, unequivocal
+명백함		indisputability, obviosity
+명사수		deadeye, marksman, rifleshot, sharpshooter
+명상실		time-out room in a psych hospital
+명석		clearness, lucidity
+명예로운		honorable, honored
+몇십		in the tens
+모난		to be angled, angular
+모년		a person getting old
+모던		modern
+모독자		blasphemer, violator
+모래찜질		a sand bath, sometimes hot
+모로고로		on the sly, so that he doesn't know
+모방자		copier, copycat, copyist
+모방적		imitative
+모순당착		a contradiction
+모순되는		conflicting, irreconcilable
+모심		a gathering together
+모욕적인		insulting, opprobrious
+모자걸이		a hall tree, a hat rack, a hat tree
+모진목숨		one's miserable, wretched life
+모처럼만에		after a long time, waiting, said of something much-awaited
+모험주의자		a die-hard adventurer
+모회사		holding company, parent company, proprietary company
+목가		bucolic, idyll
+목마른		parched, thirsty
+목베다	Verb	to decapitate, take off someone's head
+목본		a tree
+목뼈		the neck bone
+목사관		living quarters for a priest
+목사리		a horse or ox bridle
+목살하다	Verb	to take no notice of
+목상		a wooden image of Buddha, a saint, somebody special
+목석심장		someone with no feelings, cold ice
+목쉰		croaky, hoarse, roupy, throaty
+목쉰소리로		rustily, with a rusty sound
+목양		sheep raising
+목양업자		a pastoralist, sheepfarmer
+목장주		a cattle-man, a pasturer, a rancher
+목적의식		consciousness of the goal
+목조르기		a (full/half) nelson, a strangle hold
+목축업자		stock farmer, stockman
+목털		hackle, mane
+몰아대다	Verb	to rush, to urge on
+몰입되다		immersion, devotion
+몸수색		frisking, a patdown search
+몹쓸병		a nasty fucking disease; cancer
+못난		dastardly, illfavored
+못마당하다		disagreeable, offensive
+못매		to take a beating, to get pummelled
+못박다	Verb	to fix, peg the date down
+못했다		didn't do it
+못했다면		if we did not
+몽롱한		obscured, faint, hazy, misty
+몽상적인		romantic, visional
+몽유		1) a wet dream 2) sleepwalking
+몽유병자		a sleepwalker
+몽환경		faerieland, disneyland
+묘상		a plant nursery, nursery garden, a seedbed
+묘항현령		hanging a bell from a cat's neck (the mice just talk and talk and talk about it but nobody does anything)
+무가치		insignificance, for naught, nullity and worthlessness
+무개화차		a flatcar, a flatbed truck, a hauling wagon
+무거움		heaviness, ponderosity, weightiness
+무결성		integrity
+무관계		impertinence, irrelevance
+무관심의		aloof, indifferentism
+무관의		uncrown, uncrowned
+무관한		unceremonious, unconcerned
+무교육		uneducated, rude
+무균		axenic ((used of cultures of microorganisms) completely free from other organisms; "an axenic culture"), germfree
+무기류		hardware, weaponry
+무너짐		collapse, crash, dilapidation
+무노조		with no labor organization
+무능자		crock, incapable, weak sister
+무능한		incapable, incompetent, inefficient
+무단하다		good enough, to let it pass, to give it the green
+무더운		sticky, sultry, sweltering
+무도병		chorea, dancing mania, Saint Vituss dance, tarantism
+무도회장		a ballroom
+무두질하다		tan
+무딘		dull, edgeless, pointless
+무뚝뚝함		coolness, inattentive, inelegant, short of words
+무력한		impotent, incapable, ineffective, ineffectual
+무력화		disablement, emasculation, paralyzation
+무례한		discourteous, disrespectful, impertinent, impolite, insulting
+무료로		free, gratis
+무른		breakable, flimsy, tender
+무명골		the hipbone
+무모		daredevilry, temerity, wildness
+무모하게		headlong, rashly, recklessly
+무모한		daredevil, foolhardy, heady, rash, reckless
+무무한		uncouth, unmannerly, unpolished, untutored
+무미		tasteless
+무방		do a person no harm
+무법천지		chaos, chaos political system
+무법한		flagitious, rambunctious, unruly
+무보수의		unrewarded
+무부하		unloaded, without a load
+무불통지		a savante, a person who knows everything
+무서운		awful, dreadful, fearful, fearsome, horrendous, scary
+무서운것		bete noire, bugaboo, bugbear, horror
+무섭게		frightfully
+무성음의		voiceless
+무성음화하다		devocalize, devoice, unvoice
+무성한		exuberant, luxuriant, rank
+무식한		ignorant, unread, untaught, knownothing
+무신앙		infidelity, irreligion, unfaith
+무야		between 3 and 5 in the morning
+무언의		mute, silent, wordless
+무엇보다		more than anything
+무엇보다도		more than anything
+무연의		leadfree, leadless, nonleaded, unleaded
+무예인		a soldier
+무익		disutility, ineffectuality, inutility, vanity
+무익하게		idly, unnecessarily, uselessly
+무익한		infructuous, resultless, unavailing, useless
+무장한		armored
+무적의		invincible, matchless, undefeatable
+무정하게		callous, unkindly
+무정한		coldhearted, cruel, hardhearted, ruthless, unsympathetic
+무조건의		absolute, no strings attached, unconditional
+무지개빛의		prismatic, prismical, prismy
+무지르다	Verb	to interrupt/cut someone off
+무지한		clueless, ignorant, uneducated, unintelligent
+무찔리다	Adjective	to be killed off, mowed down
+무참		cruel, merciless
+무한경쟁		unfettered competition
+무한한		endless, infinite, measureless, unlimited
+무활동		inactivity
+무효력		inefficacy, inefficiency
+무효로하다		annul, neutralize, repeal, rescind, revoke
+무효의		ineffective, futile, null, unavailable
+묵객		a person creating art or writing with ink
+묵묵		silence, no words
+묵상적인		contemplative, reflective
+묵작하다		serious, of grave importance
+묵중		reluctance to speak
+묵직한		more heavy, massive, ponderous than it looks
+문맹의		cannot read, unlettered
+문어발식		spreading out like an octopus (excessively, recklessly)
+문제되다		become a problem
+문제의		problem, problematic, problematical
+문지르기		scouring, rubbing
+문향		smelling something
+문화간		between cultures
+문화물		something of cultural value, a relic
+문화재적		something of cultural value
+물렁살		macerated flesh
+물류비		the delivery cost
+물류비용		the delivery cost
+물벼락		splashing a person with water
+물성		property
+물품세		commodity tax, excise tax, sales tax
+미개간의		unbroken, uncultivated, waste
+미개한		barbarian, heathen, uncivil, uncivilized
+미괄식		when writing, put the important stuff at the end
+미광		glimmer, glimmering
+미끄러짐		gliding, sliding
+미달로		for shortage, lack, deficiency of something, for want of something
+미래파의		futurist, futuristic
+미려		beautiful and fine
+미륵불		a stone image of Buddha
+미발달의		embryonic, rudimentary, in a seminal state
+미셀		a micelle
+미소경제		micro economics
+미수매매		a margin transaction
+미심쩍게		interrogatively, questioningly
+미약		aphrodisiac, love potion
+미완성의		immature, incomplete, unaccomplished, unfinished
+미인박복		beautiful women have bad luck
+미정의		dubious, problematic, undecided
+미지의		unbeknown, uncharted, undiscovered, unknown
+미치		up until now
+미혼녀		an unmarried woman
+미흡		insufficiency, coming up short
+민감한		delicate, impressionable, responsive, sensitive, susceptible
+민관		private and public
+민속하다		prompt, speedy
+민청학련		a student organization
+민회		a meeting by the townspeople
+밀고자		betrayal, finger man, rat, whistle blower
+밀막다	Verb	to stop someone from doing/getting in somewhere
+밀수입		smuggling
+밀어넣다		crush
+밀집한		close-packed, compact
+밀펴		shut tightly
+밋밋한		flat and smooth
+밑그름		fertilizer from manure
+밑으로		down
+밑칠		basecoat, first coat, undercoat, undercoating
+바깥쪽의		outside, outwards of
+바꺝		outside of
+바르게		correctly, justly, rightly
+바르집다	Verb	to expose, unearth, uncover
+바보같은		foolish, goofy, jerky, ludicrous
+바보같이		foolishly, like an idiot
+바질바질		frustrated, in emotional pain of some kind
+박공		(construction of a roof) a gable, a pediment
+박람회장		fairground, the expo center
+박리		to peel off a layer from on top
+박식		erudition, learning, omniscience; or a person with those qualities
+박아넣다	Verb	to inlay
+박약자		a weak person
+박제화		to turn it into a stuffed animal
+박해받다	Adjective	to be done a disservice
+반감기		the half life, halflife period
+반당		anti-party
+반당적		anti-party
+반대로		contrariwise, rather, thereagainst
+반대론		a counterargument
+반대매매		closing of a position (buying back a short, selling a long position)
+반대자		dissenter, naysayer, objector, opposer
+반대좀		bristletail, silverfish, silvertail
+반동력		reaction, reactivity
+반동적		reactive in nature, reactionary
+반동하다		react, retroact
+반드러운		glossy, silky, smooth
+반드러워지다	Verb	to become smooth, to become soft
+반력		reactive force
+반복어구		repititive/duplicate words/expressions
+반복하는		reiterative, repeating, repetitional
+반사광		reflection, -flexion, reflex, reverberation
+반사로		reverberating furnace, reverberator, reverberatory, reverberatory furnace
+반사성의		reflexible, reflexive
+반사적인		kneejerk, reflex, seatofthepants
+반사하는		reflective, reverberant, reverberative
+반소		countercharge, counterclaim, cross action, recrimination
+반소경의		, pur-blind (half-blind)
+반소설		an anti-novel
+반소하다		countercharge, counterclaim, recriminate
+반역의		rebel, traitorous, treasonable
+반월		half a month
+반응성		reactivity, responsiveness
+반응하는		irritable, responsive, sensitive
+반장화		half boots, short boots
+반지랍다		shiny because of steam or oil
+반짝임		flickering, glittering, shining, twinkling
+반항자		defier, mutineer, rebel, recalcitrant
+반항적인		contumacious, mutinous
+반항하는		insubordinate, rebellious
+반향시키다		rebound, reverberate, revoice
+반향음		reflection, -flexion, reverberation
+반향하다		echo, reflect, reply, reverberate
+받음		receipt, receiving, reception
+발겋다		bright red
+발견자		the detector, a discoverer, the finder
+발기불능		erectile dysfunction
+발단의		germinant, incipient
+발대		forming a group for some purpose or other
+발동기선		motorboat, power boat
+발랄한		sparkly, vivacious, sporty
+발생기		generator
+발생물		a growth
+발생학		embryology
+발신지		the place of dispatch
+발육부전		agenesis, hypotrophy
+발작적인		convulsive, fitful, spasmodic
+발정한		rooty, rutting, ruttish, must have sex
+발포제		something that causes foaming
+발한		diaphoresis, hidrosis, sweating
+발행부수		circulation, issue
+발화점		burning point, firing point, flash point
+밤도둑		burglar, cat burglar
+밤마다		nightly, nights, every night
+밤에		nightly, nights, at night
+밥먹듯이		to do a lot, very often
+방랑성의		rambling, rangy, vagabond, vagrant
+방랑하는		roving, vagabond, vagrant
+방물		fancy goods, haberdashery, notion, smallwares
+방범대원		a crime fighter
+방범망		an anti-crime net
+방법론적		methodological
+방불		almost the same as
+방비대		troops holding the line of defense
+방비선		the line of defense
+방사체		an emitter, a radiator
+방안지		graph paper, plotting paper
+방어용		for defensive use
+방자		license, indulgence, rudeness
+방종한		reinless, unlicensed
+방중		visiting
+방직기		a weaving machine
+방축		banishment, ejection, ejectment
+방치된		unattended, unkept
+방탕아		somebody living life completely on the loose
+방탕자		a libertine, a rake, a profligate
+방폭		explosion-proof
+방폭형		explosion-proof type
+방해자		interrupter, ruptor, obstructor, opposer, violator
+방해하는		deterrent, interceptive, obstructive, retardative
+방혈		bleedering, bloodletting, phlebotomy, venesection
+방화대		a fire belt, firebreak
+배게		pillow
+배당체		glucoside, glycoside
+배동바지		when the rice is ripening
+배란기		period of ovulation
+배반하는		double crossing, treacherous
+배상와		a calicle, the cotyledon
+배서		endorsement (of a check), signing the back of, writing on the back of something (a book)
+배설의		excretive, excretory
+배설제		a medicine promoting excretion
+배신당		to be betrayed
+배심관		a member of the jury
+배아줄기세포		embryonic stem cells
+배양기		culture medium, medium, substrate
+배움		learning
+배출권		emissions rights
+배출권거래제		an emissions trading system
+배출량		the amount of emissions, the emissions amount
+배치군		stationed troops
+배타적인		cliquish, exclusive
+배화교		fire worship, pyrolatry, Zoroastrianism
+백담사		a famous temple
+백만명		a million people
+백면서생		a nerd, someone with book knowledge and no experience
+백설공주		snow white and the seven dwarfs
+백악질		cement, chalk
+백열의		glowing, incandescent
+백화난만		all sorts of flowers are blooming in the field
+뱃대끈		a bellyband, a belt for the girth
+버릇없음		ill breeding, incivility, indecorum
+버림받은		castaway, castoff, forsaken, outcast
+버턴		english: Button
+버티기		resistance against something, fighting against, holding out
+번개족		a violent gang
+번득임		coruscation, flash (of talent), flicker, sparkle
+번식시키다		multiply, propagate
+번식하는		progenitive, proliferous, reproductive
+번역협회		translator's association
+번져가다	Adjective	to be spreading out
+번쩍이는		flashing, blinking
+번쩍임		playing of light, scintillation, sparkling
+번철		a frypan
+벌벌떨다	Verb	to shiver, tremble
+벌채업		forestry
+범문자		ancient writings
+범부라		an average, ordinary person
+범상		common
+범절하다	Adjective	to be proper, to have proper etiquette
+법과		the legal department
+법무관		judge advocate, law officer, solicitor
+법무사		a legal proxy who can do paperwork
+법인체		a legal entity, a legal being
+법정의		forensic, lawful, statutory
+법치국가		a country of law and order
+법학도		juristic, juristical
+벗겨짐		abrasion, excoriation, exfoliation
+벗삼다		become friends with
+벗어남		deviation, swerve
+벗어내다	Verb	to get away from, extricate oneself from
+벙어리의		dumb, mute (tongueless, voiceless, wordless)
+베기		a cut, an incision
+베어내다		cut the grass, mow down
+베어들이다	Verb	to crop, to reap
+베이시스		basis
+벼룻돌		inkslab, ink stone
+벼베기		husking a cereal grain
+벽토		plaster wall, stucco
+변경선		the international date line
+변경식		hydrolectricity generation, energy transformation (gravity from being high to electricity)
+변덕스러운		capricious, erratic, fickle, fluky, quirky, skittish, whimsical
+변덕스런		cranky, fanciful, notional
+변류기		a deflector, a rheotrope
+변명자		apologist, excuser, justifier, vindicator
+변명적인		deprecatory, vindicative
+변명하는		exculpatory, palliative
+변변찮은		rough, vagabond, vile
+변별적		different
+변색시키다		change the color of something
+변설		a speech about right and wrong
+변성하다		change, crack, denature a protein
+변속장치		a derailleur, a gearbos, a gearshift
+변수간		amongst/between the variables
+변위		(physics) displacement
+변장술		the art of disguises
+변절한		recreant, renegade, betrayor to a cause
+변함		a change, something changing
+변형시키다		metamorphose, transform, transmogrify
+변화요구		the changing demands
+변환기		a converter, a D/A converter, a transducer
+별난		eccentric, freak, oddball, offthewall
+별난사람		an eccentric
+별다방		Starbucks (the star coffee shop)
+병걸리다	Verb	to get sick, to get a disease
+병력자		a person with a history of that illness
+병약한		cranky, invalid, sickly, weak
+병자호란		a Korean war between 1636 and 1637
+병참부		the (military) commissary
+보건과		the health division
+보건소장		head of the health center
+보급창		a storage depot
+보더라인		borderline personality disorder
+보도원		mediaperson, newshound, press agent
+보드지		cardboard
+보람줄		the string that marks the page in the book, like a bookmark
+보름누름		when the moon is becoming full
+보무당당		to walk with a steady, proud and sure step
+보살상		a statue of Buddha
+보석공		lapidary, lapidist
+보석류		bijouterie, jewelery, jewelry
+보선공		a lineman, a surfaceman, a tracklayer, a trackman
+보수주의자		a right-wing, a rightist
+보안대		security forces
+보완적		complementary
+보완책		a supplemental policy
+보유국		a country holding them
+보육시설		day-care (for babies)
+보인		a Chosun position in the govt
+보장적		guaranteed, ensured
+보조변수		a parameter
+보조의		adjuvant, ancillary, auxiliary, subsidiary
+보조익		an aileron, a flap
+보조자		a secondary (person), a subsidiary (person)
+보좌역		adjuvant, second fiddle to an officer
+보좌의		assistant, ministrant
+보충병		a recruit, a replacement
+보충역		a recruit, a replacement
+보통의		average, common, normal, ordinary, unexceptional
+보편자		someone who generalizes
+보합권		prices fluctuating inside a narrow range
+보행인		a pedestrian
+보호제		a preservative
+보화난수		it is difficult to sell a priceless jewel
+복권주의자		a resinstatement ideologist
+복귀권		regress, reversion, escheatage (reversion of an estate in the absence of legal heirs)
+복마		draft horse, Galloway, packhorse, shire horse
+복무규정		service regulations
+복본위제		bimetallism (using 2 metals as a currency standard)
+복소변수		a complex variable, "i"
+복수개		a plurality
+복위		rehabilitation, reinstatement, restoration, restitution
+복자		a fortune teller
+복주감투		a hat worn by old people to keep out the cold
+복지학과		the social welfare department
+복풍		the North wind
+복합성		a composite nature
+복호화		decoding
+본국행		homeward bound
+본기		a record of the king's achievements
+본말전도		what is important and not important about something have reversed
+본부장		main office head honcho
+본새		the first-place appearance or basic nature
+봉박기		filling with mortar
+봉축		to give heartfelt congratulations
+봉토		a feudal estate, a fief
+봉함		a seal, sealing
+부가가치세		VAT, value added tax
+부가물		an addition, an affixture, an annexation
+부가적		additional, additive, adjunct
+부교		a floating bridge, a pontoon bridge
+부교감		parasympathetic nerves
+부교장		vice principal
+부국장		the vice
+부귀공명		to have amassed a fortune
+부끄러운		dishonorable, shameful, unworthy
+부끄러워하는		coy, shamefaced
+부단장		assistant to the head (top man)
+부대사업		supplemental, related business
+부대적인		collateral, incident
+부동의		immobile, steadfast, unmovable, unmoving
+부두세		pierage, quayage (paid by the ship owner)
+부둥켜		embrace, hug
+부드러운		cushiony, smooth, soft, tender, velvety
+부드러움		downiness, gentleness, softness
+부러쥐다	Verb	to clench the fist
+부루퉁하다	Adjective	to be sulky
+부루퉁함		sulkiness, sullenness
+부르지다	Verb	to break
+부본		a duplicate, a copy in case of damage to the original
+부상당		to be injured
+부속의		accessory, adjunctive, appurtenant, attached
+부숴지다	Verb	to get broken into small pieces
+부식성의		caustic, corrodible, corrosive
+부식제		caustic, corrosive
+부싯깃		spunk, tinder
+부어오름		intumescence, tumescence
+부연설명		expanded explanation
+부유물		a floating something
+부유생물		a life form that floats on the water
+부유선광		flotation
+부자연스러운		artificial, contrived, a labored faking, strained
+부재지주		absentee, nonresident
+부적당		impropriety, inadequacy, unsuitability
+부적임		ineligibility, unsuitability
+부절		everlasting, never-ending
+부정이득		loot, looting
+부존자원		natural resources
+부지기수이다		innumerable
+부지사		a deputy governor, a vice-governor
+부지하다	Verb	to stick it out, to endure something
+부처장		the head of a govt department
+부탁이다		i have a favor
+부패물		putrefaction, rotting something
+부패성		corruptibility, perishability
+부패시키다		corrupt, empoison, cause to rot
+부패한		putrid, rank, rotten
+부푼		puffed, puffy, swollen
+부풂		puff, puffiness
+부호기		codec, encoder
+북구		Northern Europe (Nordic)
+북미산		produced in north america
+북서부		the northwest part
+북엔드		a book end
+북한강변		the north side of the Han river
+북한군		the North Korean People's Army
+분개하여		indignantly, resentfully
+분개한		indignant, resentful
+분견대		contingent, detachment, detail, party
+분광학적		related to the analysis of a spectrum
+분기시키다		bestir, wake, waken
+분단당		to be divided
+분단장		section chief
+분대원		a member of the squad
+분대장		the squad chief
+분류자		classifier, systematizer
+분리기		a segregator
+분리시키다		segregate, unsolder, disconnect from
+분말기		a powder-producing machine
+분명해지다	Verb	to become clear
+분발시키다		arouse, muster, rouse
+분배의		dispensatory, distributing, distributive
+분배자		dispenser, distributor, divider
+분별없는		illconsideread, injudicious, irrational, undiscerning
+분별있는		level, responsible, wise
+분석기		an analyzer
+분쇄자		pulverizer, smasher
+분수계		a divide, water parting, watershed
+분양아파트		condominiums
+분열식		a ceremonial march, marching past
+분자시계		a molecular clock
+분출시키다		erupt, spritz
+분출하는		gushing, gushy, sluicy
+분탄		coal-dust
+분풀이로		out of spite
+분해자		analyst, decomposer
+분화능		differentiability
+불가사의론		agnosticism
+불가산		a non-countable (a noun)
+불가지론자		agnostic, nescient
+불거지		a fire
+불건강		not healthy
+불계		to not be keeping score
+불구하고		even though, despite
+불당		table with Buddha's statue on it
+불라치다		the wind blows
+불랙홀		blackhole
+불량률		the defective rate
+불량자산		toxic assets
+불러일어키다	Verb	to summon
+불려가다	Adjective	to be summoned by the police
+불록거리다	Verb	to swell, be distended
+불록하다	Adjective	to be swollen/distended
+불립문자		true virtue is taught not in writings and by words but through the heart
+불만인		malcontented, unpleased, unsatisfied
+불멸성		imperishability, indestructibility
+불명예스러운		disreputable, ignoble, infamous
+불명예스럽게		disgracefully, unworthily
+불모지지		a wasteland, a barren area
+불문과		french literature
+불문하고		regardless of
+불문학		french studies (literature)
+불미		uncouth, not pretty
+불미지설		not-pretty words, a bad rumor
+불생불멸		cannot be destroyed as its not living
+불시의		surprising, unexpected
+불심		Buddha's merciful heart
+불언		wordless
+불여일견		seeing is believing. seeingis believing. seeingis believing
+불원천리		no matter how far it is, to walk it with glee
+불착		miscarriage, nondelivery
+불측		immeasurable
+불탑		a tower in a temple
+불투수		impermeability to water
+불편부당		neutrality, impartiality
+불평가		someone who just bitches, grumbler, grump
+불평거리		a complaint, a grievance
+불평분자		people unhappy with society
+불평쟁이		someone who is always complaining
+불평투성이		someone who is always complaining
+불포화지방		unsaturated lipids
+불포화지방산		unsaturated fatty acid
+불학무식		unlearned, uneducated
+불합리하게		illogically, unreasonably
+불협화		discordance, disharmony, dissonance
+불혹지년		the age of 40
+불확정		indetermination, uncertainty
+불활발		lifelessness, inexertion
+붐빔		crush, jam, squeeze
+브릿지		bridge
+비가		lament, requiem
+비감		a sad feeling
+비겁한		cowardly, craven
+비결정론적		indeterministic
+비관론		a pessimistic philosophy
+비관론자		a gloomster, a pessimist
+비관적인		blue, dim, depressed
+비국교도		a nonconformant, nonconformity to the official religion
+비굴한		someone with no courage who is despicable
+비금속		a nonmetal
+비껴보다	Verb	to look askance at
+비꼬는		cynic, ironic, mordacious
+비꼼		irony, sarcasm, satire
+비난의		accusatory, condemnatory, damnatory, dyslogistic
+비난조로		reproachingly, reprovingly
+비난하는		denunciatory, detractive, disparaging, reproachful
+비난하여		disapprovingly, disparagingly, reflectingly, scandalously
+비논리적인		illogical
+비단의		silken, silky
+비대		corpulence, grossness, obesity
+비대증		part of the body is bigger that it is supposed to be
+비대칭의		asymmetric, skew
+비대화		becoming bigger and more powerful
+비둘기장		a dovehouse (for raising doves)
+비뚤게		crooked, slanty
+비뚤어진		crooked
+비뚤어짐		deflection, being skewed, warp
+비례적		proportional
+비룡		a flying dragon
+비밀의		clandestine, private, secret, undercover, underground
+비밀히		privately, secretly
+비방의		detractor, maledictory
+비방하는		defamatory, libellous
+비사교적인		anti-social, dissociable, unsociable
+비상계엄령		martial law
+비상한		remarkable, surpassing
+비소로		not until, only then
+비스름하다	Verb	to resemble each other
+비실제적인		romantic, unbusinesslike, unrealistic
+비싸게		expensively, dearly
+비싼		expensive, pricey
+비아그라		viagra
+비양심적인		unconscionable, unscrupulous
+비역쟁이		a bugger, a queer, a fag
+비열하게		dirtily, pettily
+비열한		abject, base, contemptible, despicable, motherfucking nasty, unworthy
+비열함		abjection, squalidity
+비영리적		non-profit
+비예술적인		unartistic
+비옥한		fecund, fruitful, productive, rich
+비유담		an allegory, a parable
+비음악적인		unmelodious, unmusical
+비인간적인		infernal, inhuman
+비장병		a spleen disease
+비정규병		guerrilla fighters, irregulars
+비정상시장		the futures are priced lower than the underlying
+비조		the founder, the originator
+비좁은		cramped, incommodious
+비직업적인		amateur, nonprofessional, unprofessional
+비참여		so pathetic
+비참하게		bitterly, miserably, tragically, unhappily
+비참함		bitterness, doggone
+비천한		humble, person of lower position, lowly, pitiable
+비쳐지다		see TO SHINE bichuda
+비취빛		of the color of jade
+비탈면		a slope, a face (of a mt.)
+비통한		grievous, heartrending, lachrymose
+비틀거리는		doddering, staggering, tipsy, tottery
+비틀거리며		falteringly, reelingly, shakily
+비틀거림		falter, stumble, totter, wobble
+비틀기		contortion
+비틀림		kinky, tortuosity, being twisty
+비평계		the critics
+비평적		critical
+비행체		an air craft
+비현실적인		impractical, notional, quixotic, viewy
+빈곳		vacancy, vacuity, void
+빈궁		beggarliness, destitution, penury
+빈민가의		deadend, slummy (like a slum)
+빈번한		continual, with a steady frequency
+빈부귀천		the rich and the poor
+빈정거림		quirk, sting
+빈정대는		cynical, ironic, sardonic
+빈정대는말		innuendo, sarcasm
+빈정댐		irony, lash, sarcasm, stinger
+빈정되다	Adjective	to be turned into the brunt of jokes
+빈천지교		a friend in need is a friend indeed
+빈틈없는		astute, canny, shrewd, smart, tactical
+빌려가다	Verb	to loan something out
+빗댐		to perjure oneself
+빗살		the teeth of a comb
+빙빙돌다		swirl around, to whirl around
+빙상경기		ice sports
+빙원		a floe, an ice field, an ice floe
+빙탄지간		fire and ice (describes a relationship bw people, or being incompatible)
+빙퉁그러지다	Verb	to go awry, to have a perverse mind
+빛남		brilliance, glisten, glow, luster
+빠름		being fast, speediness, swiftness
+빠지지다	Verb	to fall into bad wasys
+빨려들다	Adjective	to be sucked into
+빼짱		to get saucy
+뻐기는		huffish, swashbuckling
+뻔뻔스러운		audacious, brazen, cheeky, unabashed
+뻔뻔스러움		audacity, cheek, nerve, presumption
+뻔뻔스럽게		boldly, cheekily
+뻣대다	Adjective	to be tolerating something
+뻬찌		benders, pencers
+뼈째		with the bones
+뼌뼌하다		decent in appearance
+뽐내는		blustering, chesty, conceited, cocky, jaunty, pretentious
+뽑내다		glory, vapor
+뽑아냄		extraction
+뾰로통해지다	Verb	to become swollen up
+뿌리깊은		deepseated, ingrained, inveterate, rooted
+뿌리째		take up the roots and eth, uproot, enracinate
+뿔나다		mad, angry
+뿜어지다		spout, spurt out
+삐걱거림		creak, jarring, stridency
+삐걱이다	Verb	to squeek
+삐루		beer, in the Japn. pron
+사고가		a thinker (?)
+사고사		an accidental death
+사고율		fatality rate
+사교가		a mixer (someone who likes to be around people)
+사교적으로		sociably, socially
+사교적인		gregarious, sociable
+사교적임		smoothness, sociability
+사그러들다	Verb	to become all used up, to become exhausted
+사그러지다	Verb	to become all used up, to become exhausted
+사금석		aventurine, gold stone
+사기진작		boosting morale
+사기치다		flimflam, frig, grift, racket, racquet, snook
+사나운		ferocious, fierce, rough, savage
+사나움		fierceness
+사납게		in a berserk manner, fiercely, rough, savagely
+사내다운		manly
+사당패		travelling around, selling dances and singing entertainment, those kinds of people in days gone past
+사대부가		the high class people
+사들다		go out and purchase
+사뜻하다		smart in appearance
+사랑스러운		endearing, loving (adj), lovesome
+사랑스러움		amiability, loveliness, sweetness
+사려있는		judicious
+사로잡힌		bond, captive, prepossessd
+사류		willow trees
+사립대학		a private university
+사립학교		a private school
+사못		from beginning to end, all the way
+사법관		a civil servant in the justice department
+사법기관		the institutions creating the law
+사분사분		softly, gently
+사불여의		not going as planned
+사색가		meditator, speculator, thinker
+사소한		insignificant, petty, piddling, trifling
+사송		a civil petition in the days of Chosun dynasty
+사업보국		serving the country through business
+사업상거래		a business partner
+사업소		business office
+사용시		when used
+사위다	Verb	to burn up, use all up
+사육자		a breeder of animals which are to be slaughtered and eaten
+사이버		cyber, of the internet
+사자코		a pug nose
+사전편집		lexicography
+사절단장		the head of the delegation
+사제관		parsonage, pastorium
+사제의		parsoness, sacerdotal
+사찰단		the thought police
+사천이백구십일		4290 days
+사출		ejection pod, jet, projection, shooting
+사취하다		cheat, crook, rip-off, swindle
+사친이효		the good son takes care of his parents
+사탕과자		candy
+사팔눈의		squinteyed
+사회하다	Adjective	to be the chairman and chair something, officiate, preside
+사후약방문		finally going to the pharmacy, but after the person has already died, too late
+사훈		business motto
+삭구		cordage (used on a boat), gear, rigging for the sail
+삯바느질		getting paid for sewing work
+삯일		a job, work that pays
+산가지		sticks for counting
+산개		to spread out
+산꼬대		a wind blows at night and makes the mountain very cold
+산도		degree of acidity, acidity
+산림녹화		greening, planting forests
+산림욕		a healthy practice of spending time in deepwoods to imbibe the atmosphere
+산만		diffuseness, diffusion
+산만한		diffuse, diffusive, incompact
+산모퉁이		the corner coming around a mountain or hill
+산발적		sporadical
+산악회		a mountain climbing group
+산업군		an industrial field
+산울타리		a quick hedge, a quickset, a living (of bushes) hedge
+산자수명		beautiful scenery; purple mountains and clear water
+산재시키다		intersperse, spot, scatter
+산책길		an esplanade, a walk
+산출물		a product
+산탄		canister, shot, slug
+산학연		industrial and academic research
+산학연과		industrial and academic research
+산협		a valley in the mountains
+살깃		the feathers of an arrow
+살생부		a book in which is recorded the name of a dead person
+살수		sprinkling water, watering
+살수차		water cart, watering cart
+살인과		homicide department
+살포기		diffuser, disseminator, spreader
+삼각돛		a triangular sail
+삼각법		trigonometry
+삼각지대		a triangular region/area of the Earth
+삼다도		Jeju: women, wind, rocks
+삼등분		divide into 3 equal parts
+삼림지		bush, forestland, forestry, timberland
+삼발이		spider, trivet (for cooking over a fire)
+삼천세계		the entire universe, all things
+삼첩반상		A table set with 3 side dishes: raw and boiled vegetables and a grilled or stewed dish; the set of bowls for these side dishes
+삼출		exudation, percolation, seepage
+삼칠일		rules to follow for the 3 days after giving birth
+삼킴		swallowing
+삼투압		osmotic pressure
+삽입광고		an insert advertisement
+삽입물		something inserted, something interposed
+상거하다	Adjective	to be separated by a distance
+상과		a commercial course/department
+상관적		correlative, relational, relative
+상궁지조		once bitten, twice shy
+상냥하게		graciously, kindly, sociably, tenderly
+상냥한		affable, agreeable, amiable, goodtempered, gracious
+상냥함		amiability, complaisance, kindness
+상대자		person on the receiving end
+상대적인		comparative, relative
+상류의		distinguished, upperclass
+상무부		office of export Administration or Board of Trade
+상무이사		executive director
+상부상조적		mutual (inter)dependence
+상비		always ready
+상상의		fancied, fantastic, fictive, imaginary
+상선		a merchant ship
+상속받다	Verb	to inherit
+상속재산		the inheritance
+상쇄		to offset and counterbalance
+상스러운		coarse, indelicate, opprobrious, vulgar
+상스러움		impropriety, indelicacy, vulgarity
+상스럽게		dirtily, grossly, spicily
+상습적인		chronic, inveterate
+상승의		anabatic (going uphill), ascensional
+상승하는		ascendant, ascensive, climbing, upward
+상영관		a theater
+상영실		projector room
+상영작		production work
+상용화		to commercialize
+상장사		a stock listed on the exchange
+상조		interdependence, mutual aid
+상징의		emblematic, symbolic
+상징적인		iconic, figurative, symbolic
+상처받다	Adjective	to be injured by
+상쾌한		breezy, fragrant, fresh, refreshing
+상표명		trade name
+상피		cuticle, epithelium, superfixed on top
+상하좌우		up and down, left and right
+상형문자		a hieroglyph
+상호적		commutative, two-way
+상호주의		reciprocity
+상호지원		mutual support
+새겨지다	Adjective	to be shaped
+새까만		coal-black, jetblack, pitchblack
+새끼공장		ropework, a rope yard
+새끼양		a lamb (baby sheep)
+새된		high toned, piping, sharp, treble
+새로움		freshness, newness, recency
+새새끼		chick, chicken, chickling
+새집증후군		sick house syndrome
+새초롬히		to be priggish
+새콤		sour
+색골		a lewd person, sex addict
+색다름		fantasticism, whims(e)y
+생각해내다		bethink/remember/puzzle over and then make a conclusion
+생경한		crude, immature
+생령		doppelganger, wraith
+생례		omitting the usual proprieties
+생로		the way of staying alive
+생명자원		natural resources
+생명학		bionomics, bionomy
+생물기후학		bioclimatology, bioclimatics
+생사고락		life and death, suffering and pleasure
+생사실		vivid reality
+생사육골		attaching flesh to bones; repaying honor
+생상하다	Verb	to produce
+생소		alienation, to be a stranger/new to
+생식선		germen, gonad
+생식체		gamete, gonophore
+생장기		the period of growing
+생장물		growth, outgrowth
+생태적		ecological
+생화학과		the biochemistry dept
+생화학적		biochemical
+생활수준		the standard of living
+생활환경		life environment
+샹냥하다		gentle, tender, sweet
+서글품		sadness, sorrow
+서기의		clerical, scribal
+서답형		fill-in the blank type questions
+서당식		instruction in the schoolhouse
+서두름		haste, hurry, hustle
+서명자		the signer
+서무		general affairs
+서브프라임		subprime
+서술적		declarative, descriptive, predicative
+서약자		a pledgor
+서울시		the city of Seoul
+서울외곽순환고속		the freeway belt surrounding Seoul in a circle
+서임자		an investor
+서정		artistic writing which describes feelings, lyricism
+서투르게		awkwardly, inexpertly, unaptly
+서투른		awkward, blundering, bungling, clumsy, gauche, unskillful
+서투름		gaucherie, inaptitude, inexperience
+서학		knowledge of the West
+서훈		conferment of a decoration, receiving an honor
+석간주		red ocher, ruddle, a kind of clay
+석대		the concrete embankment on the side of freeways
+석사학위		a master's degree
+석연		a doubt-free explanation
+석자		a wire ladle with holes between the wires for scooping up fried food
+석좌		an evening class
+석탄차		a coal car
+석탄통		a coalbin, a coal scuttle
+석회화		calcification, travertine, tufa
+섞음질		adulteration, alloy
+섞음질하다		adulterate, alloy, mix with s.th.else
+선객		a passenger
+선경		fairyland, a metaphor for a place with beautiful scenery
+선광		concentration of ore, cradling
+선교론		evangelism
+선교용		for proselytization purposes
+선도거래		a contract for future delivery
+선량한		good, virtuous
+선량함		good, goodness
+선례후학		politeness is the most important thing of all
+선명도		definition, resolution
+선명하게		vividly
+선물환		a forward contract
+선민		the first people (generation-wise), the chosen people
+선보		the first to give the news
+선서시키다		attest, swear
+선서한		sacramental, sworn
+선언자		declarer, enunciator, proclaimer
+선언적인		proclamatory
+선월세		prepayment of monthly rent
+선의의		well-disposed, well-intentioned, meaning well
+선장님		a ship's captain
+선재		antecedence, anteriority, preexistence
+선전자		disseminator, propagandist
+선정작		related to the choosing/selection of something
+선진국형		as they do in the first world
+선창자		a precentor (a choirmaster), cantor, the leader of the chorus
+선척적		heriditary
+선험		transcendent, being transcendent
+선험적		transcendental
+설교단		pulpit, rostrum
+설교사		homilist, pulpiteer
+설교의		homiletic
+설교적인		preachy, sermonic
+설구워지다		not fully done, half-done
+설득적		persuasive
+설립연도		the year it was founded
+설명자		expositor, interpreter
+설명적		explantatory
+설명회		an explanatory meeting/session
+설음		a sound made with the end of the tongue
+설익은		half-boiled, half-cooked, half-done, rare (steak), underdone
+설일		a snowy day
+설치동물		rodents
+설치물		something to be installed
+설치비		the cost of installation
+섬게		echinoid, echinus, sea urchin
+섬광등		flashlight
+섬세		fineness, detailed nicely
+섬세사다		delicate, fine
+섬세한		delicate, fine, finespun, like gossamer
+섬유질의		fibered, fibroid, thready or stringy
+섬의		insular, like an island/of an island
+섬조		filum (of metal), thread (of metal)
+성가대석		choir, choir loft, stall
+성가대원		a chanter, a choralist
+성가심		annoyance, bothersome
+성격적		of the personality
+성경전서		the holy book for a religion
+성과도		the degree of successful results
+성긴		scattered, sparse
+성내		inside the castle
+성동격서		invert
+성마른		bitchy, hotheaded, huffy, illtempered, irascible, petulant
+성마름		hot temper, short temper
+성만찬		the Last Supper
+성매		prostitution
+성모님		Mother Mary, the Virgin Mary
+성물		something holy
+성소		a holy place, a sacrarium, a sanctuary, a sanctum
+성수반		a bowl for holy water by the entrance into a church
+성실도		how sincere somebody is
+성심성의		of pure heart and mind
+성위		a configuration of stars, a constellation
+성장력		growing power
+성직복		canonical clothes, clerical clothes
+성직자단		hierarchical, hierarchy
+성직자들		the clergy
+성찬대		the altar, communion table
+성찬배		a chalice, a cup
+성폭행당		a victim of sexual assault
+성형외과의		plastic surgery
+성형외과학		plastic surgery
+세겹		in threeply, in triplicate
+세균학		bacteriology
+세금계산서		a receipt showing payment for services
+세레신		ceresin, sericin
+세련하다	Verb	to chasten, polish, rarefy, rarify, refine
+세면소		a lavatory, a rest room, a washroom
+세무관		the tax collector, or his job
+세밀		fineness, narrowness
+세속의		earthly, secular
+세속적인		profane, this worldly
+세시풍속		a time-immemorial custom
+세심한		cautious, conscientious, precise
+세액공제		a tax credit
+세전지물		things passed down
+세정력		cleansing power
+세정제		soap, detergent
+세종대왕		king sejong, who invented Hangul
+세차게		violently, energetically
+세탁부		a laundress, a washerwoman, a washwoman
+세평		comment, report, reputation, repute
+세포체		a cellular body
+센드위치		sandwich
+셀룰러		cellular
+소객		a poet or literary person
+소갯말		words of introduction
+소건머리		ability to accept ideas
+소귀나무		an arbutus, a waxberry, wax myrtle
+소규모의		mom and pop, petty, small scale
+소낭		crop, follicle, saccule, utricle, vesica
+소낭성의		vesicular, vesiculate
+소녀단		Girl Guides (England), the Girl Scouts
+소논문		pamphlet, small treatise
+소란스러운		boisterous, robustious, rude, stormy
+소란한		obstreperous
+소름끼치는		bloodcurdling, hellish, horrifically, horrifying
+소리의		phonic, sonant
+소매상인		a retailer, a merchant
+소면기		carder, carding machine, comb
+소모기		carder, carding machine, combing machine
+소모성		capable of being extinguished
+소박당		to be treated badly
+소배심		a petty jury, a trial jury
+소변량		the amount of urinal
+소비재		consumables, consumer(s') goods (items), consumption goods
+소선거구		an electorate system
+소수자		a few people
+소스라치게		be startled or alarmed
+소식자		a probe
+소심한		chicken-hearted, nervous, overcautious, trepid, white-livered
+소연		noisy, loud
+소요일		what is necessary, needed articles
+소용하다	Verb	to call and use someone
+소이탄		fire ball, fire bomb, incendiary
+소전제		a minor premise, a minor reason
+소주제		small topics
+소중한		important, precious
+소지주		yeoman (an official rank, as in a person working for the military or the British government)
+소지층		a base layer
+소집자		caller, convener, -venor, convocator
+소택지		moist land surrounded by a lake or pond, swampland
+소팅		sorting
+소함대		flotilla, squadron
+소해		minesweeping, clearing of mines
+속새		emery cloth, emery paper
+속으로		truthfully; into the middle of
+속인의		civil, lay
+속임		deception, dissemblance, flimflam, sham
+속임수의		disguised, hokey, manipulative
+속절		an ancestor-worship holiday
+손모가지		wrist or the hand
+손목뼈		the carpus
+손상시키다		damage, injure
+손쉬운		light work, easy to do
+손슴		palmistry, the lines of the palm
+손일		manual labour
+손절		to have the family line cut off/come to an end
+손절매		stop loss
+손절매도		stop loss (the play in the stop loss??)
+솔직함		burliness, directness
+솜망망이		the proverbial velvet hammer
+솜씨없는		inexpert, unskillful
+솜씨있게		beautifully, with great skill
+솜씨있는		apt, neathanded
+솜씨좋은		with good hand skill, lighthanded, neat
+솜털의		downy
+송기		the inner bark of the pine tree
+송달리		a server of process for the court
+송독		reading out loud
+송로		dew on a pine tree (2) a mushroom
+송수신자		the person(s) sending and receiving information
+송시		an ode, a poem
+송환자		a repatriate
+솨솨거리다		the sound of the wind going through something
+쇄석		detritus, rubble
+쇄석기		a crusher, a stone breaker
+쇄신책		reform policy
+쇠미		decadence, declination, fall, wane
+쇠미한		decadent
+쇠약한		asthenic, emaciated, reduced, wasted
+쇠약해지다		collapse, rot, sink, waste
+쇠주		Kyung-san-do dialect for SOJU
+쇠토막		fragments of iron
+쇠퇴한		lapsed, withered
+쇠파이프		an iron pipe
+수거함		collection box
+수검자		examinee
+수경법		aquiculture, hydroponics, tray agriculture
+수금원		a bill collector, a money gatherer, a runner
+수납자		accepter, recipient
+수납함		a reception drop box
+수녀적인		conventual, religious, sisterly, vestal
+수단화		converting into a means
+수더분		good-natured, good-tempered
+수도원장		an abbot, a rector
+수런		gather together
+수레국화		cornflower (bluebottle) [native to Eastern Europe ]
+수령자		receiptor
+수매가		purchase price
+수매량		purchase amount
+수문지기		lock keeper, locksman (canal lock)
+수방		flood prevention
+수범		making an example of
+수북		in heaps
+수사국		national investigation division
+수사대		army criminal investigations
+수상록		a collection of essays
+수상술		chirognomy, palmist, palmistry
+수상실		the prime minister's room
+수상작		a work which wins prizes
+수상쩍게		shadily, suspiciously
+수상한		dubious, shady, strange
+수상화서		a spike
+수세공		handicraft, handiwork, handwork
+수소화		hydrogenation
+수송기관		conveyance means
+수송나물		barilla, saltwort (Chenopodiaceae)
+수송부문		the transportation sector
+수송함		a transportation boat/ship
+수습중		in training
+수식적인		figural, figurative
+수신자부담전화		a toll free call
+수어지교		a friendship as close as a fish and water
+수업시간		a school period, during lecture
+수여자		conferrer, grantor, bestower
+수요처		a demand for, a demander/asker for something
+수유아		a breast-fed (ing) baby
+수율		percent yield of a chemical reaction
+수익구조		profit structure
+수인		a prisoner
+수입량		the amount of imports
+수입물		an imported thing
+수정의		crystal, quartz, seminiferous
+수정점		crystal gazing (into the crystal ball)
+수줍게		retiring, shyly
+수줍어하는		bashful, coy, timid
+수줍은		bashful, diffident, modest, sheepish
+수중의		submerged, underwater
+수직선		a number line (mathematics, negative numbers on the left, positive on the right)
+수직으로		erectly, vertical/perpendicular
+수직의		normal, perpendicular
+수직적		straight
+수치예보		weather prediction by the numbers
+수탁고		warehouse
+수태고지		the Annunciation
+수태일		date of conception
+수평보행기		a horizontal escalator, a walker
+수평의		even, horizontal, level
+수포음		a rale, rhonchus (lungs)
+수회자		a boodler accepting bribes, a bribee, a grafter
+숙고자		contemplator, deliberator, reflector
+숙식비		room and boarding expenses/fee
+숙영		military quarters/bunking
+숙제물		the homework
+숙직자		the security guard who sleeps on the grounds
+숙취의		of a hangover, crapulent
+순결한		chaste, innocent
+순경음		a sound from between the lips
+순망치한		if Iose my lips, my teeth will hurt; if 2 people are in a boat (marriage), if one rocks the boat both feel it; about the closeness of people and impacts on those close to someone
+순살		thinly sliced
+순수주의		purism
+순수주의적		puritanical
+순식간에		rapidly, like winking
+순열		change, permutable, permutation
+순응성		adaptability
+순응적		accommodative
+순응주의		policy of accommodation
+순이론적인		pure, speculative
+순장		joint burial of beloved pet/people
+순전한		proper, regular, right-down, stark, unmitigated, very
+순조로운		favo(u)ring, propitious
+순종의		fullblooded, pedigreed, purebred, thoroughbred
+순종의말		bloodhorse, bloodstock
+순종하는		obedient, submissive, yielding
+순차입금		net borrowings
+순환도로		belt highway, ring road
+순환소수		recurring decimal, repeating decimal
+순환의		endless, recursive; rotational
+순환하는		circulating, recurring, repeating
+순회단		a patrol
+순회자		circulator, perambulater, a person going around
+술기		intoxication
+술렁		to make a fuss about, create a stir about; to be anxious, uneasy
+술시		between 7 and 9 PM
+술잔치		beerup, boozeup, revel
+술취한		canned, drunk, gassed, intoxicated
+술친구		a drinking buddy
+숨겨놓다		hidden, secret, kept away
+숨겨진		hidden, submerged, veiled
+숨고르기		a big-ass body movement
+숨김		coverup, secretion
+숨막히는		choked, smoothered/smothering
+숨막힘		to be short of breath, have difficulty breathing
+숨은		covert, hidden, secret
+숨찬		puffing, out of breath, hard to breathe/difficulty breathing
+숫눈길		a road covered in fresh snow
+숫되다		green, naive, simple, uncomplicated
+숭고한		exalted, lofty, magnificent
+숯가마		charcoal burner, coalpit
+쉬움		ease, easiness, facility
+스로틀		throttle
+스며나오다		ooze, transude
+스물한		21
+스스럽다		a relationship on thin ice/with scruples
+스크립트		script
+스탠드어론		standalone
+스트리퍼		exotic dancer, strip teaser
+슬관절		knee joint
+슬로룩		in slow motion
+슬퍼하는		grieved, sad
+슬픈		grieved, heavyhearted, mournful, plaintive, sorrowful
+습곡		a flexure, a fold
+습관성의		addictive, habitforming
+습관적으로		out of habit
+습관적인		customary, habitual
+습포		a wet compress
+승강로		the elevator shaft
+승강이		a quarrel or dispute
+승용마		a horse for riding
+승우		the name of the main actor in the story here
+승합마차		an omnibus, a stagecoach
+시간가치		an option's time value
+시골의		bucolic, rustic
+시공간		time and space
+시공사		a kind of construction company
+시꺼멓게		to be jet-black, dark
+시끄러운		clamorous, noisy, vociferous
+시끄러움		noise, noisiness
+시끈가오리		an electric ray
+시니컬하다	Adjective	to be cynical
+시다리다	Adjective	to be afflictd, troubled
+시답지않다	Verb	be unsatisfactory
+시든		faded, sapless, withered, wizen(ed)
+시료		the thing being sampled
+시맥		rib, vein, venation
+시방세계		the infinitude of the Buddha
+시봉		serve one's parents faithfully
+시비재		consumer goods, articles
+시쁘다		unsatisfied, discontent
+시사적		related to social events of the time
+시상식장		a prize-winning restaurant
+시세표		current price tag, price list
+시시덕거리는		flirtatious, flirting, flirty
+시시덕거림		carryingon, flirtation, jesting
+시시한		cheap, crappy, rubbishy, sixpenny, smalltime, trashy, trifling
+시엠		commercial, commercial message
+시우쇠		pig iron
+시원		the beginning of something
+시원적		inceptive
+시위운동		a demonstration, a rally
+시의회		the city council, town council
+시정신		a poetic spirit
+시정요구		an administrative request
+시종여일		from beginning to end without change
+시준		collimation (of a telescope)
+시중은행		a commercial bank, a bank with a main branch in the city and branches all over the country
+시초의		germinant, inchoative, initial
+시커매지다		concluding, ending
+시커멓게		jet-black
+시커메지다		concluding, ending
+시트지		the sheet on the back of a product
+시푸드		seafood
+시행령		an enforcement order
+시행일		date of enactment/adoption
+시행자		an enforcer
+시형		verse, versification
+시화년풍		A country is at peace and things are abundant
+식객		freeloader, sponger
+식기대		a coach/wagon selling food
+식기류		dinnerware, dishware, tableware
+식림하다	Verb	to create a forest by planting trees
+식수난		the problem of not having potable water
+식수원		a spring providing water for drinking
+식염제		saline, salinity
+식욕부진		anorexia, inappetency, lack of appetite
+식육		flesh, the packing industry, eating meat
+식이		a dietary regime
+식이섬유		dietary fiber
+식자공		a compositor, a typesetter, a typographer
+식자하다		compose, typeset
+식장업체		a company specializing in buffets
+식전방장		a ton of food (at a banquet)
+신경과민		the jitters, nervousness, to be nervy; being over-sensitive
+신경쇠약		crack-up, nervous breakdown(prostration), neurasthenia
+신경종말		a nerve-ending
+신고서		a declaration form
+신기한		magical, novel, unprecedented
+신들		the gods (plural of a god)
+신랄		acuity, pepperiness, pungency
+신랄한		acidic, acrimonious, blistering, caustic, piquant, stinging
+신랄함		acerbity, acrimony, causticity, saltness, virulence
+신망도		popularity rating
+신문계		newspaperdom(journalism), the print press
+신문기자		a newspaper reporter
+신문지상		newspapers, the press
+신봉주의자		someone who believes in that thing
+신분증명서		an ID card, an identity card
+신비적		mystifying
+신비적인		cabalistic, cryptic, -tical, occult
+신비주의자		a mystic
+신비학		study of theoccult, occultism
+신빙		trust, faith
+신사록		a social register
+신선함		greenness, verdure
+신성화		consecration, sanctification
+신심		faith
+신용거래		margin transaction
+신용카드		credit card
+신원보증		a guarantee of character/identity
+신음하다		complain, groan, moan
+신인상		a rookie performer
+신임자		an incomer, new man
+신입사원		a fresh company recruit
+신장성		extensibility, the capability of being extended
+신장암		cancer on the heart
+신종플루		the new influenza virus
+신중한		cautious, circumspect, conscientious, considerate, deliberate, measured, scrupulous
+신참자		neophyte, a newbie, tyro
+신청곡		a requested song, a song request
+신축적		something that makes something longer then shorter
+신통		wonderful, absolutely fantastic
+신학교		a divinity school, a seminary
+신호수		signalman, flagman
+신혼여행지		place for the honeymoon
+실개천		brook, brooklet
+실내등		a light in a room
+실내온도		the internal temperature
+실랑감		seems like would make a good husband
+실리주의		utilitarianism
+실물경제		an object-based economical model
+실사자		examiner
+실수투성이		someone who is always making mistakes
+실시예		an embodiment of the invention
+실어주다	Verb	to put (energy) into something
+실연주의		live performance related
+실용적인		applicative, practical, utilitarian
+실잣다	Verb	to spin thread
+실장하다	Verb	to mount a device on a substrate
+실재론		essentialism, realism
+실재의		objective, actual
+실재적인		real, realistic
+실제적인		down to earth, nuts and bolts, pragmatic
+실증용		for collaborative purposes
+실증주의론자		a positivist (a school of philosophy)
+실증주의적		positivistic (philosophy school)
+실질상		practically, substantially
+실질소득		actual, real income (income compared to the price of goods)
+실체화하다		substantialize, substantiate
+실크해트		a boxer, highhat, stovepipe
+실팍지다		husky, strong, firm
+실핏		thin and loose
+실행자		executioner, performer
+싫증나다	Verb	to turn someone off
+싫증난		tired, wearied
+심각해지다	Verb	to become serious
+심기증		hypochondria
+심도있게		deeply
+심령의		psychic, psychical, spiritualistic
+심문자		interrogator, questioner
+심사원		juror
+심사위원회		the review board
+심산		intention;purpose;calculation;a design
+심상찮다	Verb	to not be ordinary, to not be usual
+심상하다	Adjective	to be normal, usual
+심술궂게		contrariwise, crosswise, sourly
+심술궂은		badtempered, bitchy, cantankerous, doggish, wicked
+심심		very deep
+심의중에		one's inner thoughts
+심축		heartfelt congratulations
+심층적		in-depth
+심판자		a judge, an umpire
+심하게		violently, harshly, sharply and with force
+심한		appalling, bad, bloody, grievous, woeful
+심해지다		become deep and serious
+심혈관		cardiovascular
+심황		(a) turmeric (a rhizomatous herbaceous perennial plant of the ginger family)
+십분무의		no room for doubt
+십자로		a crossroads
+십자수		a heart made by drawing crosses, lots of crosses, in a heart shape
+십지부동		lazy, doesn't work at all
+싶어지다	Verb	to come to want
+싸들다	Verb	to pack luggage
+싸지다	Verb	to become expensive
+싹틈		budding, germ, germination
+쌀쌀한		chilling, frigid, standoffish, unapproachable
+쌀쌀함		a chill, frigidity
+쌍두		two animals, two heads
+쌍방이		both parties
+쌍생의		bigeminal, binate, didymous, twinned
+썩음		rot, the state of being rotted
+썰렁		chilly, cold
+쏟아내다	Verb	to swell up, rise
+쑤석거리다		ransack, stir up, poke about
+쓸데없는		rubbish
+쓸모없는		ineffective, unuseful, useless, a waste
+쓸쓸한		bleak, disconsolate, joyless, lonely
+씁쓸하게		bitterly
+씌어지다	Adjective	to be written
+씌우개		overlay, sheath
+씨감자		a seed potato
+씩씩하게		gallantly, with vigoroso
+씩씩한		red-blooded, spunky, valorous
+씻어내다		rinse, wash, clear away
+아교목		medium-sized trees
+아낌		stinginess
+아노미		separation and fighting among social elements
+아늑		cozy
+아늑한		homey, snug
+아늑히		warm and cozy
+아니라는		why not?
+아니지		i really hope not
+아닌게아니라		just as one had expected
+아동용품		a product for children
+아동주졸		a child with bad behavior or foolish people
+아득히		far-away, far-off, distant
+아랑		sediment after a flood
+아래목		floorboards
+아래에		below, hereunder, under
+아래쪽에		beneath, down, infra
+아름다운		beautiful, pretty
+아름답게		beautifully, finely, flowerily
+아마옷		clothes made of flax
+아마포		cambric, linen
+아메바증		amebiasis, amoebiasis
+아무렇게나		haphazard, offhand
+아무짝에도		nowhere, not from any side
+아삭아삭하는		crunchy, crispy
+아삭하다		crunchy
+아슥하다		well into, late (in the night)
+아슴하다		unclear, vague, not clear
+아웃소싱		outsourcing
+아주버님		my husband's older brother
+아첨쟁이		asskisser, suckup, sycophant, toady
+아첨하는		adulatory, fawning, flattering, kissass, sycophantic, toadeating
+아틀째		for the second day
+아편쟁이		junkie, opium eater, opium smoker
+아한대		the sub-arctic
+악기상		A seller of musical instruments
+악다구니		vicious fighting
+악마같은		devilish, fiendish
+악보대		canterbury, music stand
+악사천리		bad news spreads fast
+악선전		spreading false rumors, bad propaganda, a spam war
+악재		a bearish outlook
+악정		maladministration, misgovernment, misrule
+악제		an evil system
+악취나는		malodorant, malodorous
+안거하다		a quiet, peaceful life
+안겨주다	Verb	to torment
+안내전화		call center
+안달이		someone who worries a lot
+안보국		the US National Security Agency
+안빈낙도		to find happiness though poor, happiness in poverty
+안시성		the name of an ancient fortress
+안심입명		to have a settled heart unruffled by little things
+안에		intra, within
+안이		being easy, easygoing
+안전수칙		safety regulations
+안전한		secure, sound
+안절부절못하는		nervous, twitchy
+안정성		stability
+안출하다		create, devise
+안팍		about, within a certain price range
+않았다		did not
+알권리		the right to know
+알뜰한		frugal, provident, thrifty
+알랑거리는		adulatory, fawning, flattering, sycophantic
+알랑쇠		a sycophant
+알량하다		trivial and inconsequential
+알러젠		allergen
+알른거리다		get a glimpse of
+알른알른		to get a glimpse of
+알맞게		right, appropriate for some measure/degree of something
+알면서		knowing all the time
+알차게		to be filled with something of substance
+알차고		very good and full
+알현실		the presence chamber (for greeting royalty)
+알현하다	Verb	to have an audience with the king
+암거		a channel, conduit, culvert
+암띠다		a person who has a lot of secrets or likes to spread and listen to them
+암록색		dark green
+암목적		tacit
+암상		bedrock, hardpan, rock
+암석학		lithology, petrology
+암시적인		allusive, implicit, implied, suggestive
+암장		a secret burial
+암투		veiled enmity
+암호문		ciphertext, cryptogram, cryptography
+암혹		very dark and black
+암혹기		a dark age, an age with no hope
+압력밥솥		a pressure cooker
+압박된		downtrodden, heavyladen
+압연기		a roller, rolling mill
+압제자		an oppressor
+압제적인		hardhanded, heavyhanded, iron handed, oppressive, tyrannic
+압착기		a press, a presser, a squeezer
+앙증		miniature size
+앙큼		to proceed ahead with steady footsteps
+애꾸눈		cyclops, a one-eyed person
+애달파		heartbreaking
+애락		grief and joy
+애마르다	Adjective	to be eager in anticipation
+애벌칠		roughcast, rough coat
+애써		diligently, painfully
+애원견		a pet
+애원동물		a pet, a house pet
+애잔하다		sad, crying (fig.)
+애처로운		deplorable, mournful, piteous, regrettable, sorrowful
+애티		childish
+액면가액		face-value, par-value
+액화하다		condense, liquefy, liquidize
+야경화		a night piece, a nightscape
+야궁		archery
+야근자		someone working late/overtime
+야드자		a yard measure, a yardstick
+야만스런		heathenish, truculent
+야만의		barbarous, rude, uncivilized, wild
+야만적인		barbaric, savage, uncivil
+야무주다	Adjective	to be hard and firm in actions and behavior
+야바위		a double cross, a hoax, scam
+야바위꾼		grifter, racketeer, con man
+야박		cold and heartless
+야비		coarseness, inurbanity, meanness, smuttiness, uncourtliness
+야사		the un-official version of history
+야생조		a wild bird
+야아		heigh, hey, hi, wow
+야영지		camp, campsite, encampment
+야윈		lean, scrawny, thin
+야포		field artillery, field gun, fieldpiece
+야함		glare, glitz, pazazz, razzmatazz
+야회복		an evening dress, formal wear, an evening gown, a penguin suit
+약리		changes resulting from use of a medicine
+약분하다		cancel
+약빠르다		sharpwitted, shrewd, smart
+약삭빠른		clever, smart
+약세의		bearish, weakish
+약속어음		mercantile paper, a promissory note
+약수통		a container for mineral water
+약음기		a mute, a sordino
+약종		medicinal stuff, materia medica
+약종상		apothecary, pharmacy
+약탈품		the spoils of a raid
+약혼한		affianced, betrothed
+약효과		medicinal effects
+얌전빼는		niminypiminy, prim
+얌전한		gentle, peaceable, quiet
+양계		raising chickens
+양계업		raising chickens
+양고추		green pepper
+양극선		an anode ray, positive rays
+양도인		assignor, conveyer, -or, grantor, releasor
+양도자		granter, transmitter
+양방향		interactive
+양병설		~~
+양수인		assignee, endorsee, grantee, transferee
+양어		aquaculture, fish culture, fishfarming
+양어장		an aquafarm, a fish farm
+양이온		cations, positive ions
+양재사		dressmaker, a tailor
+양철장이		tinman, tinner, tinsmith
+양피		lambskin
+양해각서		MOU memorandum of understanding
+얕아지다	Verb	to fill up
+어김		breach, violation
+어깻죽지		the shoulders
+어께너머로		looking over the shoulder
+어두운		dark, tenebrous, unsunny
+어디로		whereto, whither
+어디서건		everywhere
+어디서나		everywhere
+어디선가		sometime, somewhere
+어디에다가		where
+어딘지		someplace, somewhere
+어려워지다	Verb	to become difficult
+어리둥질하다		stupefied, dazzled, dazed
+어리석게		greenly, innocently and impudently
+어리석게도		fondly, foolishly
+어리석은		absurd, asinine, imbecilic, inane, lamebrained, silly
+어리석음		asininity, betise, fatuity, folly, foolishness, inanity, ineptitude, stupidity
+어릿광대역		harlequin, pantaloon or clown
+어묵공장		a boiled fish paste factory
+어문		linguistics and literature
+어분		fish flour, fish meal
+어살		a fishpound, a kiddle, a weir (a fish trap of wooden stakes)
+어수록하다		simple, naive
+어스		a ground, a ground connection, a ground wire
+어슬프다		lazy
+어업권		fishing rights
+어여뻐지다		become beautiful
+어유		fish oil
+어이가		sense (making sense)
+어정거리다		a large person or animal traipses/saunters about
+어중간		about half-way
+어진		the King's portrait
+어쩌구		for some reason or other
+억겁		for a very long time
+억세게		persistently, unwieldy, tenacious
+억센		hefty, stout, sturdy
+억압적인		repressive
+억제자		inhibitor, restrainer, suppressor
+억지스러운		intractable (stubborn)
+억지의		compelled, forced, strained
+억척스러움		sticktoitiveness, tenacity
+언어관		the point of view from inside a language
+언재쯤		approximately when	about when
+언제나처럼		as much as ever, the same as it always is
+언짢음		to be(feel) spleenful/feel bad/squeemish
+얹어주다		throw something in for good measure
+얼근히		moistened, wettened
+얼떨결에		in a moment of confusion
+얼뜨기		a dummy, a halfwit, a meathead
+얼룩진		blotched, dappled, mottled, pecky, skewbald
+얼마든지		some, a certain number of
+얼빠진		dazed, gawky, goofy, with a vacuous look
+얼얼한		sore, stinging, tingly
+얽힘		entanglement
+엄격함		exactitude, grimness
+엄단하다	Verb	to punish severely
+엄밀		closeness, rigidity, strict secrecy, confidentiality
+엄밀한		critical, exact, mathematicial, severe
+엄살스럽다	Adjective	to be fussy
+엄정한		religious, Rhadamanthine, rigid
+엄중한		handandfast, strict and stern, straitjacket
+엄하게		grimly, hardly, rigorous, searchingly, sternlu
+엄한		grueling, hardhanded, harsh, rigorous, severe, strict
+업션		option
+없어서		since someone doesn't have something
+없음		absence of something
+엇지다		a little off-target
+엉겨붙다		condensation
+엉길다	Verb	to freeze
+엉클어짐		kinky, snarled, twined
+엉큼한		reptile, venomous
+엎질르다	Verb	to spill (some liquid)
+에어포켓		an air pocket
+에에		ahem; er, that is; haw
+에테르화하다		etherealize, etherify, etherize
+엑셀레이터		the car accelerator
+엑츄에이터		an actuator
+여과지		filter bed, filter paper
+여기에		here, herein, herewith
+여단수족		the important person/object is missing and so everything has been made difficult
+여러가지의		divers, manifold, sundry
+여론조사		canvassing, taking a head count, taking an opinion poll
+여론화		something becomes public opinion
+여물통		feeder, trough
+여분의		what's left over, superfluous
+여시여시하다	Adjective	to be so and so, such and such
+여왕다운		queenly, reginal
+여우사냥		fox hunting
+여울목		a (river) shoal
+여윈		emaciated, gaunt, haggard
+여유로움		leisure, looseness, stress-free stuff
+여의하다	Verb	to meet or fulfill expectations
+여인들		girls, women
+여자다운		feminine, womanlike, womanly
+여자다움		femiminity, like a woman
+여점원		saleslady, saleswoman, shopgirl
+여좌침석		anxious, as if sitting on a seat cushion of pins and needles
+여차여차하다		such and such, so and so
+여태것		up until now
+여합부절		things have to cooincide, being harmonious
+여행가다	Verb	to take a vacation
+여행권		a passport, a free pass
+여행단		a travel troupe
+역겨운		icky, disgusting, snotty
+역동성		moving with power
+역마차		a coach, a stagecoach
+역사서		historical chronicles
+역사시대		the age of written history
+역사의식		an awareness of history
+역의		adverse, inverse, opposite, wrong
+역전골		a goal that reverses the game
+역접		a conflictual relationship, antagonism
+역참		post town, relay, stage
+역학자		someone studying mechanics
+역학적		mechanical, dynamic
+역회전		a counter turn, reverse
+연강		yearly rainfall
+연결기		a connector, a coupling
+연고자		a relative
+연골세포		chondrocytes
+연구가		student, researcher
+연기나다		fume, reek, smolder
+연대적		solidarity, sticking together
+연도별도		based on the year, by the year
+연두빛		light green (close to yellow), pea green
+연로		to be old, to be up there in years
+연료유		bunker oil, fuel oil
+연료전지		a fuel cell
+연루시키다		implicate, inculpate, involve
+연립주택		tenement house, duplex house, row house
+연막탄형		a smoke grenade
+연면		(1) in a connected line (2) connected for a long time, not severable
+연면적		total floor space
+연목구어		fateful connection + a tree + saving a fish = saving a fish from a tree. If the means doesn't match the goal the plan will never work. If the plan goes wrong, many bad things could happen. Don't follow a bad plan. (2) Don't try to do the impossible
+연발총		magazine gun, a repeating firearm(rifle)
+연백		white silver, white lead
+연서인		a cosignatory, a cosigner
+연설가		someone giving a speech
+연속적인		consecutive, successive
+연쇄점		chain store
+연안국		a country with a coastline
+연애자		lover
+연약		weak, flaccidity, infirmity
+연이다		repeatedly, one after another, in a connected fashion
+연이어		as a continuation, repeatedly, one after another, in a connected fashion
+연접		connction, nexion, junction, syzygy
+연주대		bandstand, stage for dancing for a performance
+연합시키다		associate tog., combine, consociate, federate
+연합체		commonwealth, confederation
+연합회		an alliance
+연행가		a type of recital poetry
+열개		cleavage, dehiscence (fruit, plants), divulsion, fission
+열광한		bananas, stoked
+열렬한		ardent, fervent, glowing, impassioned, passionate
+열망하는		aspiring, craving, solicitous
+열망하여		eager, eagerly, thirstily
+열분해		cracking, pyrolysis, thermolysis
+열상		a laceration
+열성가		devotee, giving one's all
+열심인		ardent, devout, earnest, zestful
+열악		inferior, not as good as
+열의없는		listless, lukewarm
+열정적인		intense, vehement
+열중시키다		craze, immerse, intoxicate, involve
+염두하다	Verb	to stay mindful of, to be aware of
+염병할		gorblimey, heck, shit
+염증반응		an inflammatory reaction
+염화수소		hydrochloric acid
+엽상체		thallus
+엿보기		peek around, look for
+영구한		eternal, everlasting, perpetual
+영국풍		anglicism, Englishism
+영락한		down and out, reduced
+영롱		clear, bright
+영리주의		commercialization
+영매		a psychic medium
+영속하는		agelong, immortal, longlived, permanent
+영양학		dietetics, nutrition
+영업소		a place of business
+영원한		endless, eternal, everlasting, neverending, perennial
+영은		a common girl's name
+영일		a peaceful, quiet day
+영장주의		a system requiring a legal warrant
+영적인		ghost, ghostly, incorporate, spiritual
+영정사진		a portrait of the deceased
+영지의		domanial, feudal
+영창하다		a cantillate, chant, intone
+영치		detention or holding in custody
+영토적		territorial
+영특		wise
+영향권		scope of power or influence
+영향받다	Adjective	to be influenced by
+영화롭다		prosperous, thriving
+영화팬		cinema fan (goer), filmgoer
+영화화하다	Verb	to turn into a film
+예나제나		as before, same now
+예도		propriety
+예민한		keen intuition, of penetrative insight, perceptive
+예배식		divine service, liturgy, ritual, service
+예비고사		a college entrance exam
+예비령		an order to get ready
+예술과		the art department
+예술관		an art gallery
+예술단		an artistic group
+예시도		an illustration in a patent application
+예언의		augural, prophetic
+예언적인		fatidic, mantic, prophetical
+예외적인		anomalous, outside the norm, special
+예의바다		civil, decorous, gentlemanly, presentable
+예의바르다		well-behaved, with manners
+예의적		courteous, polite
+옛것		the old ways of doing things
+옛나라		an old name for a country
+옛날에		in time gone past, erstwhile
+오구		a draftsman's pen
+오남용		mis-application, abuse
+오늘따라		today
+오돌오돌		tough, lumpy, grisly
+오래간만에		after a long time, waiting, said of something much-awaited
+오려		old korean for GU DUN
+오륙		five or six
+오르라지다		the ends of an object become thinner
+오르막이되다		ascend, uprise
+오만하게		arrogantly
+오만한		haughty, imperious, insolent
+오목함		concavity, indent, indentation
+오묘		deepness, profundity
+오발탄		a misfire
+오버		overexaggerating
+오버하다		overexxagerate
+오식		corrigendum, erratum, misprint, printer's error
+오입질		womanizing, whoring, chasing the girls
+오죽하면		very much, a lot
+오줌누다		micturate, pee
+오줌싸다		take a piss, take a leak
+오줌의		urinary
+오지그릇		crock, crockery, earthenware
+오차율		the degree of error
+오첩반상		a meal set with 5 side dishes; the set of bowls for these side dishes
+오톨이		a loner by force
+옥수수가루		corn flour, corn meal
+옥외의		in the open air, outside
+옥자		person's name
+온건한		central, moderate, temperate
+온당		reasonable, suitable
+온순		docility, gentleness, mansuetude, tameness
+온화		amiability, benignity, clemency, geniality
+온화한		amiable, genial, lenient, moderate, pacific, serene, soft
+올챙이배		paunch, potbelly
+옹이		a burl, a gnarl, a node
+옹졸한		illiberal, intolerant, petty
+와지끈		sound made when an otherwise sound object is smashed
+왁자하다		boisterous, loud
+완강하게		stubbornly, persistently
+완강한		obstinate, stubborn
+완결감		completion
+완고하게		stiffly, stubbornly
+완고한		bigoted, bullheaded, headstrong, inflexible, obstinate, pertinacious, uncompromising
+완고함		standout, steeliness, stiffness
+완곡		circumambulation, in a roundabout/indirect way, euphemism
+완곡어		a euphemism, a nice Nellyism
+완상		enjoyment
+완성자		a finisher, someone who finishes eth (has finished?)
+완전한		complete, consummate, entire, exhaustive, whole
+완화된		subdued, tempered
+완화성의		lenitive, relaxative
+완화시키다		numb, soothe
+완화적인		alleviatory, mitigative
+완화제		mitigator, palliative, relaxant
+완화하는		emollient, relaxant, relaxative
+왔다		come, to have come, to be here now
+왔음으로		because it came
+왕다운		kingly, royal
+왕당원		a loyalist, a royalist ( a member of the loyal party), Tory
+왕당주의		royalism, Toryism
+왕의		kingly, regal
+왜된장		japanese toenjang, miso
+외교통상부		the Ministry of Foreign Affairs and Trade
+외국계		a foreign (company)
+외국적		exotic
+외눈박이		a one-eyed person
+외로운		lonely, lonesome, solitary
+외반슬		knocknee, rickets
+외발		with one leg only
+외발뛰기		hopping on one leg, limping
+외사촌		a cousin on one's mother's side
+외산		foreign-produced
+외삽법적		extrapolatory
+외우기		memorizing something
+외판		direct-selling
+요란한		brawling, jazzedup, noisy
+요람지		cradle
+요법사		therapist
+요약서		patent specification
+요약한		capsule, condensed, tabloid
+요염한		amorous, coquettish, kittenish, lovesome
+요인분석		factorial analysis
+요정의		faerie, faery, fairy
+욕설하다		bespatter, inveigh
+욕지거리하다		curse, swear
+용감하게		bravely, gallantly
+용감한		ballsy, courageous, gallant, undaunted, valiant
+용기백배		filled with courage
+용봉탕		Young-bong soup
+용선하다	Verb	to use a ship (for shipping)
+용설란		an agave, American aloe, century plant
+용의주도		carefulness, preparedness for all eventualities
+용장		verbalism, verbosity
+용제		solvent
+우거		to temporarily reside
+우계		the rainy season
+우대권		a courtesy ticket, a free ticket
+우두종		vaccine, vaccinia
+우둔한		clueless, cuckoo, unintelligent, witless
+우람		big and magnificent
+우량한		bluechip, superior
+우러러		to respect to the utmost
+우렁찬		rotund, rotundity
+우리같이		like us
+우매		stupidity, foolishness
+우미		daintiness, delicacy, elegance, grace
+우미한		airy, exquisite, graceful
+우발적인		contingent, facultative, happenstantial
+우선적		preferential
+우선주		a preference share (stock), preferential stock
+우성인자		superior genetics
+우세한		predominant, prevailing, regnant, superior
+우수상		a prize for excellence
+우스운		amusing, funny, hummorous
+우승열패		the strong win and the weak fail
+우아하게		courtly, delicately, graciously
+우아한		dainty, elegant, ladylike
+우아함		to be classy
+우연의		casual because of being accidental, haphazard, inadvertent
+우연한		by chance, fortuitous, by happenchance
+우우하다		approaching and gathering
+우족이나		very
+우천		a rainy day or sky
+우편낭		mail, mail bag, postbag
+우편환		a postal money order
+우호적인		amicable, couthie, good-neighborly, outgiving
+운동가답다		sportsmanlike, sporty
+운동비		fee for the health gym
+운동자		political activist
+운명의		weird, destined
+운명짓다		destine, doom
+운반부		a laborer doing the loading
+운반인		carrier, conveyer, -or, porter
+운율학의		prosodic, prosodical
+운항권		right of passage
+울려퍼지는		resonant, resounding, reverberant, vibrant
+울려퍼지다		reecho, resonate, resound, reverberate
+울적		sadness, dreariness; melancholy
+울혈		congestion, stasis of blood
+움푹해지다	Verb	to make a dish or crater shape
+웅대		grandeur, grandness, greatness, sublimity
+웅대한		grand, magnificent
+웅변대회		a speech contest
+웅변술		the style/art of elocution, rhetoric
+웅성		people's voices
+웅지		aspiring to
+원격검침		remote measuring
+원격교육		distance education
+원격제어		remote control
+원기회복		a full recovery from an illness
+원래대로		back to how things were, back to the original state
+원로원		curia, senate, senatus
+원로원의원		father, senator
+원무과		hospital admissions
+원서대		application fee
+원시수프		primordial broth, primordial soup
+원시의		archeo, primeval, primordial
+원용		claim, quotation
+원유가		the price of crude oil
+원일점		aphelion, apsis, higher apsis
+원자가		atomic value, valence
+원자량		atomic weight
+원자론		atomic theory, atomism
+원조자		a helper, a supporter
+원주의		columnar, columned
+원진		a circle
+원초적본능		basic instinct
+원화절상		appreciation of the korean won
+월남어		Vietnamese (language)
+월남전		the Vietnam war
+월면차		a moon buggy, a moon crawler
+웟자리		the topmost spot
+위구		fear, being afraid
+위무자		ancient Chinese king
+위반행위		contravention, infraction
+위상궤적		phase trajectory
+위서		a forgery, a pseudograph
+위선의		hypocritical, Janusfaced, pharisaic
+위선적인		doublefaced, hypocritical
+위안물		refuge, sojourn, solace
+위안자		comforter, helper, refuge, reliever
+위에		superior, supra, hereinbefore
+위조문서		a fabrication
+위조의		counterfeit, fake
+위조품		an imitation
+위주적		first in importance
+위중		a critical state of a disease
+위축병		a stunting disease
+위층에		upstairs
+위탁관리		third party management
+위탁자		a bailor, a consignor
+위태		so very dangerous
+위태위태		insecure, shaky
+위험선호자		risk-taker
+위험한		chancy, dangerous, hazardous, risky, venturesome
+위험회피자		a hedger
+위협감		a feeling of being threatened
+위협적인		threatening
+유공해운		SK Shipping Co., Ltd
+유관속		a bundle of blood vessels
+유권해석		the analysis by an official, government organization
+유기용제		organic solvents
+유대목		a marsupial
+유대사람		an Israelite, levite
+유도물		a mutagen
+유도체		a derivative
+유동성의		fluid, fluxional
+유동체		a fluid, a liquid
+유동하는		floating, running (water)
+유동화		fluidization, fluidize
+유랑자		exile, rover
+유래지풍		a tradition that has been handed down
+유령같은		ghostlike, ghostly, phantom, spookish
+유령의		ghost, ghostly, phantasmal, specter
+유류세		a tax put on petroleum products
+유리같은		glazy, vitreous
+유리질		glassy, vitreous, vitrescent
+유만부동		each one different
+유망한		hopeful, promising, prospective, rosy
+유물론적		materialistic
+유백색		being lacteous, lactescent, milk white
+유별나게		especially, extraordinarily, unusually
+유보적		preservational
+유복한		wealthy, well-off, well-to-do
+유비쿼터스		ubiquitous
+유사물		analogue, parallel, representative, resemblance
+유산염		a lactate, an oleate
+유세전		a campaign war
+유순		docility, pliability, tameness
+유순한		complaisant, corrigible, docile, obedient, pliable, submissive
+유심론		mentalism, spiritualism
+유아의		infantile
+유약한		emasculate, sissified
+유언자		testator
+유의수준		significance level (statistical analysis term)
+유익한		benignant, edifying, informing, profitable, salutary
+유일한		the one, the only, the sole one, unique
+유죄자		a convicted person
+유증		bequest, devisal, testation
+유증하다		bequeath, devise, will
+유지보수		maintenance
+유착시키다	Verb	to agglutinate, conglutinate
+유착한		coalescent, conglutinate
+유출량		flow, running
+유출물		effluent
+유출성의		diffluent, excurrent
+유칼리나무		the eucalyptus tree
+유쾌하게		agreeably, entertainingly, gaily
+유쾌한		delectable, entertaining, jaunty, jovial, merry
+유통업		distribution (of goods)
+유통업계		the distribution industry
+유폐		confinement, imprisonment, incarceration
+유포시키다	Verb	to circularize, diffuse, issue
+유풍		a cultural relic, cultural remains passed down
+유해성		the harmful effects, being harmful
+유행하는		current, rampant, rife, popular
+유형별로		by different type or category
+유형재산		tangible assets
+유혹물		allurement, bait
+유혹자		betrayal, Mephistopheles, serpent, tempter, undoer
+유혹적인		enticing, inviting, suggestive
+유화하다	Adjective	to be meek, timid
+유회		a deep thought
+육각		a hexagon
+육감적인		bitchy, carnal, fleshly, Lydian(sensuous)
+육군성		the War Department/Office
+육욕의		fleshly, sensual
+육욕적인		brutish, carnal
+육종		breeding of plants and animals
+윤리학자		an ethicist, a moralist
+윤번		rotation
+윤전		revolve around
+윤창		a troll, a circular song
+윤회전생		transmigration of the soul
+율동감		a sense of rhythm
+율동미		the beauty of the rhythm
+융착		fusion (thermal fusion)
+융해		melting
+윽박다	Verb	to severely oppress
+은닉처		a cache, hiding spot
+은둔한		private, reclusive, secluded
+은밀한		clandestine, covert, furtive, sly
+은사슬		a silver chain
+은사시		a silver spoon
+은사시나무		populus tomentiglandulosa
+은숙		a common girl's name
+은연중의		implied, impliedly
+은의		of silver
+은전		benefit, privilege
+은테		of a silver-frame (glasses)
+은퇴시키다		retire, retreat, seclude, seclusive, sequester
+은퇴한		retired, in seclusion
+음도		pitch, musical pitch
+음란한		immoral, indecent, prurient
+음료수병		a bottle for drinking
+음모가		designer, hatcher, schemer
+음모단		cabal, conspiracy, junto
+음모의		cloak-and-dagger, conspiratorial
+음산한		dreary, desolate, ghostlike, sullen, sunless
+음성의		phonetic, phonic, vocal
+음성학적		of phonetics/phonology
+음식인		happy
+음식재료		food used for cooking
+음전하다		affable, good-looking, beautiful words or behavior
+음차		tuning fork
+음향학		acoustics, phonics
+음험한		left-handed, serpentine, sinister, tricky
+음흉한		disingenuous, insidious, viperous on the inside nice on the outside
+음흉함		jesuitism, subtlety, disingenuity
+읍민		town, townsfolk, townsman
+응결시키다		concretize, congeal, precipitate
+응당히		adapting well
+응석부리다	Verb	to cajoole someone for something
+의견일치		a consensus
+의구		same as in the old days
+의뜻		ect-, techno, vario-
+의로운		righteous
+의료관광		medical tourism
+의료실		medical treatment room
+의문시		to think suspiciously about something
+의문지망		a mother waiting at the door for her son
+의미심장		very meaningful
+의붓동생		half-brother
+의사결정		decision-making
+의식의		ceremonial, ceremonious, ritual, ritualistic
+의식적인		ceremonial, ceremonious
+의원회		a committee
+의인법		personification, impersonation
+의전관		master of ceremonies
+의태		mimesis, mimicry, protective mimicry
+의협적		chivalrous, knightly
+의회법		Parliament Act, parliamentary procedure(pracitce)
+이겨내다		overcome, surmount
+이격		an offset, a distance of separation
+이골나다	Verb	to get used to
+이국풍		exotic, outlandish
+이극광		calamine, hemimorphite, smithsonite, minerals
+이기적인		egotistic, selfish, self-serving
+이기종		heterogeneous
+이기주의자		egoist, individualist
+이기죽이기죽		like a smart alec
+이념성		the idealogical nature
+이념형		in the form of an ideology
+이념화		transforming into an ideology
+이라면		supposing that to be true
+이래봬도		if we see it like this, still
+이러지저러니		like this and like that
+이력도		a career
+이론상		theoretically speaking, in terms of theory
+이모상마		judging things by their appearances
+이므로		because, seeing that, since
+이번에		this time; soon; recently
+이법		the rules and principles of a thing
+이불솜		cotton batting, cotton wool
+이사관		a level 2 public service position
+이사국		a member nation of the board of an international organization
+이사오다	Verb	to move into a place
+이사장직		head of the board of directors
+이사직		an executive director
+이상론		idealism
+이성지합		marriage (a union of two different last names)
+이성체		an isomer, a metamer
+이세진		the hero of the story BOSS
+이어매다	Verb	to unite, connect together
+이역		a strange, an alien land
+이염		an ear inflammation
+이염화물		bichloride, dichloride
+이외에		besides, in addition to
+이외에도		additionally, furthermore
+이웃의		adjoining, neighboring
+이윤율		profitability, profitableness
+이의신청		a formal objection filed in court
+이의어		of different meaning
+이장님		the head of a village
+이적단체		an organization that aids the enemy
+이전에		erstwhile, formerly, previously
+이전정		~~
+이전투구		a dog fighting in a field == a rough and ready type of person
+이질의		foreign, heterogeneous
+이쪽으로		this way, in this direction
+이쯤하면		given that, taking that into consideration
+이참에		at this stage, presently
+이크		eek, great guns, whoops
+이탈리아산		made in Italy
+이틀째		this is the second day
+이틑날		the following dy
+이하다	Adjective	to be beneficial, good for
+익산		a south korean city
+익살극		farce, skit, slapstick
+익살맞은		facetious, hummorous, jocose
+익은		mature, ripe, seasoned
+인간임		humanity, manhood
+인간화		hominization, humanization
+인격화		personification, anthropomorphization
+인과적		cause and effect relationship
+인구통계		demographics
+인내성		stamina, staying power, stickability
+인도대마		cannabis, Indian hemp
+인두세		capitation, head money, poll tax
+인두의		pharyngal
+인민공사		a commune belonging to the people, a peoples commune
+인민군		the North Korean army
+인민군복		the North Korean army uniform
+인발		drawing (of steel pipe)
+인사법		manner of greeting
+인사장		greeting, a greeting card
+인상적인		impressive, striking
+인솔자		tour guide
+인쇄공		pressman, printer, typographer
+인식의		cognitional, cognitive
+인용구		excerpt, extract, quote
+인육		human flesh
+인의예지		benevolence and righteousness
+인작자원		human resources
+인접하는		adjacent, adjoining, contiguous
+인접한		abutting, close-by, coadjacent
+인정많은		beneficent, benign, benignant, tenderhearted
+인지적		cognitive, intellectual
+인천공항		incheon international airport
+인체공학		ergonomics
+인콰이어리		enquiry
+일거		in a single movement
+일격필살		a decisive and fatal blow
+일과성		fleeting, transient, not permanent
+일과하다	Verb	to pass/go by
+일년초		an annual, a plant that lives just one year
+일념삼천		the heart is unfathomable
+일도		one time
+일러주다	Verb	to inform someone, tell someone; to teach someone something, to teach someone a new way
+일렁		sway, toss
+일레로		as one example
+일만		10, 000
+일만이천		12, 000
+일반대중		commonality, general public
+일배		one cupful
+일변도		whole-hearted devotion, one-sided devotion
+일부로서		as part of
+일부분은		partially, partly, partway
+일상어		language used every day
+일상의		usual, daily, everyday, regular, routine
+일생일대		a lot, very much
+일습		one suit of clothes
+일실시예		the first embodiment (example) OR an embodiment (example)
+일엽		one leaf; a small boat (figuratively)
+일엽지추		anticipating the start of fall from seeing a single leaf
+일예시		one illustration/example of
+일예시도		a/one illustration in a patent application
+일이천		one or two thousand
+일자순		chronological order
+일전에		a few days ago
+일제강점기		the Japanese occupation
+일처다부		polyandry
+일체성		cohesiveness, integrity
+일체유심조		the heart creates everything (Buddhism)
+일체적		cohesive
+일치하는		concordant, concurrent, congruous
+일치한		agreed, consentaneous, consentient
+일컬어지다		see ILkUtDA
+일통		unification, agreement
+읽기쉬운		legible, easy to read
+임검		a surprise visit (for an inspection), an official inspection conducted unawares
+임산부복		clothes for a pregnant female
+임시로		casually, protempore, makeshift
+임시의		extemporaneous, nonscheduled, provisional
+임신한		pregnant
+임의로		at will without any restrictions
+임진왜란도		a serial publication in the 1950's about Korean history
+임차		renting, tenancy
+임치		a deposit
+임파구		a lymphocyte
+입멸		entering Nirvana, death of a saint
+입목		living/standing timber, stumpage
+입법례		legal precedents
+입소문		word of mouth
+입수구		the entrance port
+입안자		draftsman, mastermind
+입영자		an army recruit
+입찰하다		bid
+입체경		stereopticon, stereoscope
+입체음향		stereophony, stereopticon
+입체의		solid, solidly, steric, threedimemsional
+입학원서		an application to attend the school
+입항세		groundage, keelage, port charges (duty)
+잇단		rapid-fire, to come in sequence
+잇따른		backtoback, successive
+있는		present-tense adjective or adjective for an ongoing action
+잉여의		redundant, residual
+자극물		excitant, invigorator, stimulative, stimulus
+자기의식		self-consciousness
+자기집		one's own house
+자기편		a friend, someone one's side, a supporter
+자기효능		self-efficacy
+자단		sandalwood (a plant), red sanders, rosewood
+자돈		a piglet
+자동전화		an automatic telephone
+자란		a kind of plant
+자랑꾼		a boaster, a braggart
+자랑하는		boastful, boasting, vaunty
+자리잡다	Verb	to take its place, to be seated
+자막대기		a measuring stick
+자만하는		self-affected, vaunty
+자매어		sister, sisterly
+자문위원		a consultant
+자발적으로		spontaneously, voluntarily, of one's own accord, by its own power
+자발적인		spontaneous, unforced, unprompted, voluntary
+자생의		selfbegotten, selfsown, spontaneogenesis
+자선시		bazaar, fair, kermes
+자선의		charitable, eleemosynary
+자아도취		self-intoxication
+자애로운		affectionately, softhearted
+자양물		alimentation, nourishment, nutrimentation
+자연력		one's natural force (2) natural energy sources
+자연보호		environmental protectionism
+자연주의		naturalism, naturism (like Rousseau)
+자오선		the meridian (astronomy)
+자유로운		free, liberalistic, unconstrained, uncontrolled, unfettered
+자유의사		freedom of will, self-determination
+자유주의의		liberal, liberalistic
+자율권		autonomy
+자재난		difficulty procuring resources
+자적		spontaneous, free
+자주가다	Verb	to frequent, haunt (a place)
+자주개자리		alfalfa, lucern, Purple medic
+자주적인		emancipated, free
+자처		to think about y.s. as a certain kind of person
+자취생		living alone
+자치기		a type of children's game
+자포자기의		desperate, selfabandoned
+자혜		charity, benevolence
+자홍색		claret, red and purple/violet mixed
+작곡과		music composition department (univ.)
+작시법		composition, metrics, prosody
+잔글씨		small print
+잔물결		wavelets, ripples on water
+잔손금		faint lines of the palm (when they are faint)
+잔여의		residual, residuary
+잔인하게		cruelly, felly, grimly
+잔인한		barbaric, brutal, cruel, unmerciful
+잔잔하게		quietly, placidly
+잔잔한		calm, peaceful, smooth
+잔존기간		the remaining time period
+잔존물		a holdover, a remnant, a surviving artifact
+잔지름		fine wrinkles
+잘생긴		dead attractive, goodlooking
+잠복처		cover, retreat
+잠수기		diving equipment
+잠잠해지다	Adjective	to be still, to subside
+잠함		a caisson, a cofferdam, a pontoon
+잠함병		decompression sickness, nitrogen narcosis
+잡낭		barracks bag, catchall, ditty bag, kitbag
+잡다한		miscellaneous, motley, sundry
+잡도리하다	Verb	to manage, to supervise
+잡록		miscellany
+잡목숲		a coppice, a thicket (shrubs, trees)
+잡색의		mottled, pied, varicolored, variegated
+잡시다	Verb	to eat (respectable form)
+잡아당김		grabbing and pulling towards oneself
+잡역		general, various work and small jobs, busy work
+잡역부		general laborer, someone doing various sundry duties depending on day and time, manofallwork
+잡이		something for grabbing and holding, a tool
+잡종개		mutt, pooch
+잡종의		coldblooded, cross, halfbred, hybrid
+장갑한		armored, belted, cuirassed
+장갑함		ironclad
+장기의		long-dated, of long-term
+장난꾸러기의		naughty
+장난치는		joking, mischievous, tricksy
+장남감		a toy
+장당		per page
+장려한		glorious, magnificent, superb
+장로파		a presbyterian
+장루		a roundtop, the top
+장맞이		waiting on the road to meet somebody
+장미나무		a rose bush
+장미빛		rosaceous, rose-red, rosy	rose, rose color
+장방형		oblong, a rectangle
+장비류		proboscidean, proboscidian (e.g. the elephant)
+장비하다	Verb	to equip, rig
+장색		armorer, artificer, artisan (someone who makes ath with his hands)
+장선		catgut, catling, gut
+장식띠		a sash
+장악력		the power for wielding over
+장음계		the major scale
+장인장모		future mother- and father-in-law (fiance's parents)
+장지문		a sliding paper door
+장탄수		the person who loads the gun
+장탄식		a long sigh
+장품		stolen property
+장황		long and tedious, prolixity, verbosity
+장황한		lengthy, redundant, tedious, wordy (a speech)
+재결합시키다		recombine, reunite (with a former spouse)
+재교육하다		reeducate, reorient, retrain
+재깍거리다		with a constant clickety-clack
+재량관		the right of discretion/decision
+재무성		exchequer, treasury, Treasury Department
+재무장		rearmament, remilitarizatino
+재미나는		amusing, fun
+재미있게		entertainingly, funny
+재발행		reissue, republication
+재배자		cultivator, culturist, grower (of plants)
+재빠른		agile, fast, nimble, spry
+재빠름		forwardness, readiness
+재산관		management with the goal of turning a profit
+재생시키다	Verb	to regenerate
+재생의		feedback, palingenetic, reproductive
+재생타이어		a recap tire, a remold, a retread
+재송		forwarding again, re-sending
+재수입		reimport, reimportation
+재연소		afterburning, reheat, reheating
+재정지출		expenditures for national projects
+재정하다		adjudicate, award, rule
+재중		contained inside; used for letters, as "picture is inside"
+재즈팬		a cool cat, a hipster, a fan of jazz
+재충		rebuilding (up)
+재탄생		a rebirth, being reborn
+재택		at home, in the house
+재투성이		an ashtray
+재허가		readmission, readmittance
+재협상		re-negotiating
+쟁이		(suffix) someone who does something a lot or has some special skill
+저격병		marksman, sharpshooter, sniper
+저능		imbecile, imbecility
+저돌성		impulsive, not thinking before acting, jumping first then looking
+저문하다	Adjective	to be widely known
+저속화		vulgarization
+저수조		water put aside for in case of a fire
+저염		low in salt
+저작하다	Verb	to write
+저장기		a cistern, a preservatory, a reservoir
+저장실		store room
+저주받은		accursed, blasted, condemned, damned
+저주의		damnatory, execratory, maledictory
+저지제		an arrestant
+저쪽에		across, fro, thither
+저탄		saving (storing up on) coal
+저탄소		low-carbon
+저항자		someone who is being resistant, a resister
+적갈색의		auburn, coppery, russet
+적극화		to make active
+적복		filled with happiness
+적실성		precision, accuracy
+적응성		adaptability, applicability, flexibility
+적전		immediately in front of the enemy	meeting and fighting with the enemy
+적절		applicability, aptness, fitness, relevance, -vancy
+적절성		the appropriateness
+적합도		goodness of fit
+적합한		adaptive, conformable, congruous, consentaneous
+전거		a basis in, foundation of
+전국대회		the National Convention
+전국적으로		nationally, nationwide
+전국적인		coast-to-coast, countrywide, nationwide
+전기문		a biography
+전기선		a power cord, an electrical line
+전기통신		telecommunications
+전남편		ex-husband
+전도성		conductance, conductivity
+전동휠체어		electric wheelchair
+전력량계		power meter
+전력망		power grid
+전렴		concentration, engrossment (thoughts)
+전류계		ammeter, amperemeter
+전립선암		prostate cancer
+전매도		liquidation of a long
+전반적인		general, overall
+전방으로		frontward, frontwards, onward
+전별		to say goodbye with a banquet
+전별금		so-long money
+전부하다	Verb	to fall down
+전산학부		the computer science department
+전성어미		an ending that makes an adjective into a noun
+전세대		all generations
+전술한		aforementioned
+전승자		the conqueror, the winner
+전신기		a telegraph
+전에		formerly, before, precedently
+전염성의		communicable, contagious, infectious
+전용성		exclusivity
+전용차		a car exclusively in use as/for
+전위성		the quality of being in the lead (an avant-guarde)
+전인교육		a generalized education
+전인미답		a place where nobody has gone before
+전자기학		electromagnetism, magnetoelectricity
+전자빔		electron beam
+전적으로		completely, entirely
+전제론자		caesarean, despotism
+전제정치		autarchy, autocracy, czarism
+전철망		subway coverage
+전철하다	Verb	to shunt, to switch
+전청		asking a favor through somebody else
+전체주의자		absolutist, totalitarian
+전투적인		warlike
+전항		all the enumerated detailed sections
+전화국		the telephone company
+전화망		the telephone network
+전환로		converter, converter reactor
+전환사채		a convertible bond
+절개선		the surgical incision
+절대적인		categorical, strictly, unconditional, unquestioning
+절름발이의		gimpy (said of someone with one leg shorter than the other), lame
+절박		imminence, pressure, (something is very rushed and there's no time for anything else), urgency
+절삭		machine cutting
+절실성		sincere, earnest
+절약가		an economizer, a saver
+절약적		economical
+절약책		a savings policy
+절연저항		the resistance of electrical insulation
+절연체		dielectric, an insulator, non-conductor
+절체		body and soul
+절충주의적		eclectic
+절취하다	Verb	to steal
+점감하다	Verb	to diminish gradually
+점결탄		caking coal, coking coal
+점유자		occupier, possessor, seizor
+점의		augural, divinatory
+점잔빼는		miminy piminy, mincing, twee
+점잔뺌		solemnity
+점잖은		seemly, svelte, urbane, well-mannered
+점장이		a prognosticator, a soothsayer
+점착성		glutinosity, gumminess, viscidity, viscosity
+점착성의		adhesive
+점화구		fire door, touchhole
+점화기		an igniter, a lighter, a sparker
+접지		ground, ground connection, ground wire
+접착식		a method of fixation using glue
+접합적인		agglutinative, conjuctive
+젓갈로		using the chopsticks
+정격전압		the rated voltage
+정기총회		a regularly scheduled general meeting
+정남		a bachelor
+정당적		related to the political party
+정량적		quantitatively
+정력가		dynamo, hot stuff
+정력적인		driving, energetic, harddriving, tireless, vigorous
+정력제		viagra, cialis, levitra, "the blue pill"
+정련하다		beneficiate, purify, refine
+정렬시키다		array, parade, range, rank
+정례화		becoming standardized/normalized
+정류기		a commutator, a rectifier
+정말의		really, something that is true
+정면으로		right, smack in the front, squarely
+정면의		frontal, full-face, right on/head on
+정밀하게		accurately, nicely
+정밀한		accurate, finely drawn or detailed, minute and exact
+정박세		berthage, groundage, keelage (mar. law. The consideration paid for standing a ship in a port.)
+정박시키다	Verb	to berth, moor a ship
+정박지		mooring ground, place for throwing down the anchor
+정보제공자		contact man, informant, informer, intelligencer
+정보통신		telecommunications
+정분나다		friendship, friendly affection
+정상상태		the normal state, normal conditions
+정상시장		the futures are priced higher than the underlying
+정상적인		order, regular, right, undistorted
+정상회의		economic leader's meeting
+정성들여		elaborately, with care and attention
+정식으로		as formally required
+정신병원		mental asylum, nuthouse
+정신병학		psychiatry
+정신이상		irresponsible behavior
+정신적인		of the psyche's interior, nonmaterial, mental
+정업원		waiter
+정연한		measured - regular, ordered, systematic
+정열적인		hotblooded, impassioned
+정유업체		an oil refinery
+정자법		orthography, the art of writing corretly
+정적의		having an equal area
+정정보도청구권		the rights of someone damaged by false reports in the press to request the issuance of the truth
+정정자		corrector, reviser, revisor
+정제솜		cotton batting
+정제수		distilled water
+정중한		civil, courteous, fair, respectful
+정지한		motionless, static, stationary, still, unmoving
+정직하게		honestly, squarely
+정직한		guileless, honest, purehearted, truthful, upright
+정진력		self improvement, going forward
+정착한		rooted, stable
+정찰대		guide, patrol, reconnaissance
+정찰정		a scouting, reconnaisance ship
+정체성론		theory of identity
+정충		sperm, spermatozoon
+정치주의		a form of government that has an emperor
+정치주의자		a believer in a form of govt with an emperor
+정통으로		cleanly, to get socked with something
+정통한		acquaint, conversant, studied
+정판공		justifier, a maker-up, stoneman
+정품		the real thing, the real product
+정학		a school suspension
+정합		conformity, conformation, coordination, matching
+정합성		meeting, flush to eachother, adapted to e.o
+정현파		AC current, a sine wave
+정형화		standardization
+정화기		air/water clarifier, filter machine
+정확함		correctness, fidelity
+제가봐도		from my perspective
+제당		manufacturing sugar
+제분기		flour mill, a mill
+제안사		a company proposing a solution, a contractor
+제약회사		a pharmaceutical company
+제염소		salina, saltern, saltworks
+제왕의		purple, regal
+제우다		additionally, too much
+제일동포		fellow countrymen	fellow countrymen residing in Japan
+제일의		prima (Buddhism: the best, most moral), primus
+제적생		an expelled student
+제조소		factory
+제지소		paper manufacturing
+제지업체		a paper making business operation
+제지하는		deterrent, inhibitory, repressive
+제쳐두다	Verb	to put aside for the moment
+제촉하다	Adjective	to be pressed, hurried
+제판		engraving on plates
+제판공		engraving on plates
+제품군		product lines
+제호		a book title
+젠체하는		conceited, jaunty, strutting
+조각사		engraver, graver
+조각술		carving, chiselling
+조강		crude steel
+조건부의		conditional, with strings attached, qualificatory
+조그만		small
+조금은		little, partly
+조급성		the temperament or quality of being impatient
+조급한		rash
+조롱거리		ridicule, taunt
+조리없이		without any order to it
+조립공장		assembly hall, assembly plant
+조마사		horsebreaker, horsemaster
+조사자		investigator, inspector
+조상하다	Verb	to mourn together
+조선대		shipway, slipway (a platform used when shipmaking)
+조세범죄		tax evasion
+조악		baseness, inferiority, meanness
+조야		inurbanity, provincialism, uncourtliness
+조야한		provincial, rustic
+조영		a building, a constructed building
+조용하게		softly
+조용한		calm, peaceful, quiet, tranquil
+조작반		the control panel
+조작적		operation, operational
+조잡하게		coarsely, grossly, rudely
+조잡한		coarse, coarse-grained, rough
+조재		logging, handling timber
+조절기		adjuster, governor, moderator, regulator
+조제의		pharmaceutic, pharmaceutical
+조종간		a control stick, a joy stick
+조준기		a firearm sight
+조직된		institutional, organized
+조직적인		architectonic, methodical, systematic
+조철봉		a guy's name, the main character of the story
+조치법		method of dealing with problem
+조합주의		congregationalism
+존경받는		considered, hallowed, well thought of
+졸렬		inaptitude, poorness
+졸린		sleepy, soporific
+졸세		finishing the year
+좁은길		a (narrow) pathway
+종결부		coda, postlude
+종계		a breeding hen, a hen for breeding
+종두		inoculation, vaccination
+종래기술		prior art (patent application lingo)
+종말관		the end of the world
+종말기관		the terminating organ of a nerve
+종복		someone tending on a man, a servant
+종사		prosecution, pursuit of a certain job, career
+종사시키다		engage, occupy o.s. with something (a job)
+종속국		a client country, a dependent state
+종속변수		a dependent variable
+종속적인		ministerial, subordinative, subsidiary
+종악		carillon, chime, peal (a bell)
+종양내과		the oncology department
+종업식		a graduation ceremony
+종지뼈		kneecap, kneepan, patella
+종창		tumor, tumorifacient
+종파주의		a religious cult
+좋아함		inclination, liking, predilection
+좌골		the hipbone, the ischium
+좌담가		a conversationalist, a person who likes talking
+좌초시키다	Verb	to run aground, to strand
+좌판		the street-level display at a street vendor stand
+죄많은		sinful, ungodly, unrighteous
+죄없는		innocent
+죄있는		culpable, sinful
+죔쇠		a clamp, a clasp, a buckle
+주가지수		a stock index
+주각		perigon, plinth, round angle
+주거환경		living environment
+주관주의		subjectivity
+주관화		subjectivization
+주낙		a trawl line (for fishing)
+주도국		a leading country (e.g. in terms of exports, etc.)
+주도면밀		carefully (chosen), scrupilously (done)
+주도형		main, principle
+주독		alcohol poisoning
+주류사회		mainstream society
+주름잡기		frillery, pleating
+주름지다		crease, crinkle, rimple, wrinkle
+주름진		crimpy, wrinkled, wrinkley
+주부코		a bottlenose
+주사모		meeting jesus
+주상복합		mixed-use
+주선율		canto, motif, theme
+주수기		syringe, something for inserting
+주술행위		making an incantation
+주신		principal deity
+주요부		the chief/main part, the trunk
+주요한		central, chief, key, major, ruling
+주위의		ambient, peripheral, in the surrounding area
+주의깊은		attentive, careful, observant, precautious
+주의회		county council, Gerneral Court, Landtag, regional council
+주입구		an insertion hole for liquid oil
+주입기		filler, infuser
+주장자		advocate, claimant, urger
+주전론자		a jingo, a warmonger
+주전산기		the main computer, the central computer
+주제발표		presentations
+주조공		a foundry
+주조물		a case, molding
+주조소		a foundry
+주조자		a caster, a founder
+주주환원		a stock dividend
+주춤거림		be boggled/taken aback, hesitancy
+주춤함		flinching, wincing
+주택차		a home on wheels
+주트족		a Jute, Jutish
+주행성능		a performance test done in motion, a running performance test
+주행세		a tax
+주현절		the Epiphanies
+주혈흡충병		bilharziasis (an infestation with or a resulting infection caused by a parasite of the genus Schistosoma;), schistosomiasis
+주홍색의		coral, vermilion
+죽배		celebratory drink
+준걸		a man of great or special talent
+준공년		the year construction was completed
+준동		to be pulling the strings
+준보다	Verb	to fix 352265220354240225353263264353213244
+준설기		dredge, dredging
+줄기세포		stem cells
+중간물		an intermediate object
+중간의		intermediary, medial, mid~~, midterm
+중간자		meson, mesotron (an atomic subparticle)
+중계기		a relay, a repeater
+중계무역		trade with an intermediary
+중고교		middle and high school
+중고교생		a high- or middle-school student
+중고선		a used boat
+중기계		heavy machinery
+중노난범		difficult to control the anger of a crowd/group
+중도실용		taking the middle of the road and pursuing things practical: impartial practicalism
+중도의		halfway, middle of the road, midway
+중도적인		central
+중동의		Middle Eastern, Mideastern
+중립의		indifferent, neutral, noncommitted
+중상적인		injurious, libellous, scandalous
+중상주의		mercantile system, mercantilism
+중상하다		calumniate, defame, libel, slander
+중석몰촉		an arrow has deeply penetrated a rock so that ... to be deeply in concentration
+중순경		around the middle 10 days of the month
+중심임		centrality, centricity
+중요인물		the big man, the kingpin, the real cheese
+중용적		the very important position of
+중위도		mid-latitude (e.g. Australia)
+중장기		mid- to long-term
+중장기적		mid- to long-term
+중재의		arbitral, intercessory, mediatorial
+중정석		barite, baryte, heavy spar
+중퇴자		dropout
+중한		serious, severe, of severity
+중합수		orthowater, polywater
+중후		of stately importance
+쥐이다		passive of clutch/grasp
+쥬라기		the Jurassic period
+즈크		canvas, -vass, dyck, sackcloth, sailcloth
+즉물적		to be practical, based in reality
+즉석에서		extemporarily, impromptu, offhand
+즉시로		immediately, instantly
+즉시불		prompt cash, immediate cash
+즉시성		immediateness
+즉흥시인		improvisator, improviser
+즉흥적인		impromptu
+즐거운		amusing, cheerful, delightful, enjoyable, happy, joyous
+즐겁게		joyfully, merrily
+증과		(buddhism) the mental state resulting from intense Buddhist training of the heart and mind
+증기압		steam pressure, water pressure
+증류기		a distiller, a retort, a still
+증명된		attested, proven
+증명자		certifier, demonstrator, verifier
+증명하는		evincive, probative, probatory
+증발계		evaporimeter
+증속		a slowing down of something
+증정본		a desk copy, giftbook, presentation copy
+증폭기		an amplifier, a booster
+증후학		semeiotics, semiology
+지각없는		indiscreet, injudicious, rash
+지각없음		inconsideration, indiscretion
+지각의		sensorial, sensory
+지각하는		perceptive, percipient
+지구여행		travelling around the world
+지금까지		heretofore, until now, yet/still
+지급일		payment disbursement date
+지껄거리다	Verb	to incessantly talk in a loud voice
+지껄여대기		gabble, gabbler, someone who prats
+지껄여대다		blather, clack
+지나간		departed time, gone, lapsed
+지나침		an excess, overshooting
+지능형		intelligent
+지당한		just, justness, righteous
+지대공		ground-to-air
+지독		very bad and nasty
+지둔		torpor, slow, being slow
+지득		gaining knowledge
+지루한		dreary, dull, repetitious, tedious, tiresome
+지맥		branch, offshoot, ramificaton
+지문학		the study of physical geography
+지방적인		local, localized, parochial, regional
+지방주의		regionalism, sectionalism, territorialism
+지배권		ascendancy, command, hegemony, jurisdiction
+지배하는		hegemonic, regnant, ruling
+지복		bliss, felicity
+지불정지		failure, suspension
+지불필의		paid, paid in
+지성소		a religious sanctuary, sanctum sanctorum
+지속력		durability, ability to last a long time
+지속하는		durable, persistent, lasting
+지스러기		dregs, remnant, trash odds-and-ends
+지옥의		infernal, hellish
+지워지다	Adjective	to be erased
+지원병제		system of voluntary enlistment
+지재권		patent, trademark rights
+지저귐		song, trill, twitter, warble
+지저깨비		a chip of wood/a tree, a splinter
+지적인		intellective, mental
+지적재산권		patent, trademark rights; intellectual property generally
+지주계급		the landocracy, the proprietary classes
+지지나다		the time before the last time
+지진머리		with crimped/frizzled hair
+지질연대		the geological period
+지질학과		geology
+지질학적		geological
+지책		to a very close distance
+지천이다		(1) humble, despicable (2) superabundant
+지쳐버린		dead (worn out), exhausted, spent
+지켜주다		tio watch or look after
+지향성		directionality
+지향적		directional
+지형학의		geomorphic, topographic, topographical
+직각의		orthographic, right-angled
+직각적인		intuitional
+직공장		foreman, master mechanic
+직교성		orthogonality
+직권남용		abuse of authority
+직무상의		functional, official
+직물류		dry goods, soft goods
+직속상관		immediate supervisor
+직업적인		career, professional
+직원실		the break room
+직장생활		the life of a working person
+진귀		rareness, rarity
+진나라		an ancient kingdom
+진남색		deep purple
+진동하는		oscillatory, quivering, vibrant, vibratory
+진디		an aphid
+진무른데		to be necrotized, to have undergone necrosis
+진보당		the Progressive Party
+진보론자		a progressionist, a progressive
+진보적인		forward-looking, progressional
+진실의		genuine, truthful, veracious
+진압군		the repressing army
+진압봉		a stick to beat demonstrators with
+진압책		strategy to repress
+진열창		display window, show window
+진일		a chore that involves using water (washing dishes or clothes, etc.)
+진정한		true, proper, real
+진주빛		pear
+진중		inside the army or the troops
+진통의		analgesic, painkilling
+진행시키다		carry on with
+진형		in a formation ready for battle
+진회색		charcoal gray
+진흙탕의		muddy, slushy
+진흥국		agency
+진흥국장		head of the agency
+질문자		interrogator, questioner
+질산은		silver nitrate AgOH
+질산칼륨		potassium nitrate
+질의응답		question and answer
+질환자		a patient suffering from a disease
+짐말		a draft horse, a pack animal, a packhorse
+짐싣기		loading of the freight/goods/luggage
+짐임		being a burden to somebody else
+집게발		chela, a claw (claws), pincers (a pincer)
+집광기		a lens that concentrates light
+집달리		a bailiff, a process server
+집약도		intensity, degree of
+집어놓다	Verb	to put inside of
+집으로		home, homeward
+집정관		archon, consul, praetor
+집총		holding a gun
+집필자		an editor
+집합성		aggregative, collective
+집합적인		collective, congregative
+짓이가다		knead, smash, mash
+징세관		a tax collector
+징세리		a tax collecotr
+짙게하다		inspissate (thicken: make viscous or dense)
+짜기		embed from dying process
+짝궁		best friend
+짝의		one side of a pair
+짝패		a pal, a sidekick
+짧음		brevity, briefness, shortness
+째깍거리다	Verb	to repeatedly make a clicking sound
+째깍째깍		sound of small objects clinking together
+쩢꼭지		nipple
+쫓아버리다		repel, scatter, send off
+쭈꾸미		octopus
+쭈볏하다		hair-raising, blood curdling
+찌거지		residue left after the liquid is gone
+찌르기		stab, pierce
+찌름		a poke, a prick, a puncture, a stab
+찌브덩		to feel itchy (the body)
+찌짝		a gecko in Indonesian language
+찔찔		a trickling sound
+찜질약		a cataplasm, a fomentation, a poultice
+차가인		a renter, a tenant, tenantry
+차관보		assistant secretary
+차구스족		a race of aliens from some planet which is helping Raminos
+차꼬		chains, fetters, shackles
+차내등		courtesy light, dome light
+차익거래		trying to buy one and sell another of securities which are the same but in different markets
+차장님		the depute manager, somewhere in the echelons of the corporate ladder
+차지인		landholder, lessee, tenant
+차폐		cover, covering, masking
+차환하다	Verb	to convert, to reinvest or buy the original stock again, get a refund and invest it
+착륙장치		landing gear, undercarriage
+착유기		a milking machine (for cows)
+착의		the clothes one is wearing
+착찹		sad
+착취당		to be the target of exploitation
+착취자		caterpillar, flayflint, horseleech
+착취적인		exploitative, extortionary
+착탈식		separable
+찬란한		bright, radiant, refulgent, resplendent, splendorous
+찬란함		floweriness, refulgence, resplendence
+찬미의		encomiastic, eulogistic
+찬미자		eulogist, glorifier, lover
+찬성자		approver, someone giving endorsement, supporter
+찰나적		transient, momentary, of/for a moment
+참관인단		a group of people who have come/go to see
+참따랗게		faithful, sincere
+참배객		a visitor to a grave or memorial
+참사람		a person of real character/ability
+참소		a false accusation
+참소하다	Verb	to falsely accuse
+참피나무		bass wood, lime tree
+찻잡		a teahouse
+창고업		the storage business
+창기병		a soldier who fights with a spear
+창난		pollack intestines
+창자루		pikestaff, shaft
+창조력		imagination
+창피한		inglorious, opprobrious, shameful
+채굴장		a pit
+채질		a whipping, a beating
+채화		starting a fire by concentrating rays of the sun using a lens
+책략가		the brains behind, schemer
+책사		gamesman, strategist, tactician
+책잡다	Verb	to blame
+처녀다운		maidenlike, maidenly, virgin
+처리법		a way/method of dealing with
+처연		pathetically
+처연하게		pathetically
+처음으로		for the first time
+척골		ulna (arm bone)
+척주		the spinal column
+척추염		spondylitis
+천문학상의		astronomical, Uranian
+천문학자		an astronomer, Galileo, a stargazer
+천박한		flimsy, shallow, skindeep, superficial
+천연고무		natural rubber
+천우신조		with the help of heaven
+천운		destiny, fortune
+천이		migration, movement to a different place; displacement
+천일염		sun-dried salt
+천지신		the Creator of heaven and Earth
+천진난만		innocence
+천진한		childlike, disarming, silly, simple
+천차대		a transfer table
+천하게		badly, cheaply, commonly, lowly
+천한		base, coarse, rotten, slavish, squalid
+천함		baseness, meanness, uncourtliness
+철단		red oxide (protects steel)
+철장		a metal cage
+철창문		a prison door, a barred door
+철통		a steel barrel, container
+철펜		a quill pen
+철회자		abrogator, retractor
+첨가어		an agglutinative language (most words are formed by joining morphemes together.)
+첨단적		high-tech
+첨병		the avante guarde
+첨예		sharp
+첨전고후		to prudently hesitate and think twice
+첩보기관		black chamber, intelligence
+첫번째		the first one
+청각의		auditive, auditory, aural
+청구물		a claim (demand), a request
+청구항		a claim in a patent application
+청동색		bronze-colored
+청띠신선		*Kaniska canace* (a type of butterfly with a blue band on the wings)
+청력계		acoumeter, audiometer, sonometer
+청류		a clear stream
+청사유수		blueprint
+청산소		financial futures clearing house
+청산염		cyanide, prussiate
+청산회사		a company that's being liquidated
+청양고추		~~
+청어알		pollack eggs, salmon eggs
+청우계		barometer
+청정화		abstersion, sanctification
+청초하게		neat, tidy and trim
+체납액		the amount of money not paid
+체납자		a tax evader, someone late with their taxes
+체성분		body composition (nutritional factors)
+체질하다	Verb	to sift
+쳐놓다	Verb	to jot down
+초극		to overcome some hardship
+초기화		initialization
+초다중		broadband
+초다중분광		hyperspectral
+초벌칠		first coat, priming, undercoating with paint
+초벽		a first coat (of paint)
+초보적인		entry level
+초분광		hyperspectral
+초서체의		cursive
+초인적인		bionic, Herculean, inhuman, superhuman
+초자연의		supernatural, weird
+초자연적인		preternatural, supernatural, psychic
+초자연주의		supernaturalism, preternaturalism
+초잡다	Verb	to grasp the point (of a written paper)
+초절		better than other things
+초점거리		focal distance, focal length
+초조한		antsy, edgy, twitchy, uptight
+초조해하다		jitter, jittery
+초청객		an invited guest
+촌스러운		redneck style of dress, countrylike, inurbane, rural
+촌충		cestoid, taenia, tapeworm
+총독부		korean govt under the Japanese
+총명한		brainy, intellective, intelligent
+총안		a crenel, an embrasure, a gunport
+총탄환		a bullet
+최고급의		Grade A, superchic, first class
+최고만		only the best
+최고참		the longest serving person
+최근세		recent trends
+최근에		lately, recently
+최근작		a new release
+최루		causing tears
+최면상태		hypnosis, hypnotism
+최면성의		narcotic, somnifacient
+최면의		somniferous, soporiferous, soporific
+최상의		frontrank, optimal, sovereign, topmost
+최신식의		uptodate, uptotheminute, the latest style
+최신의		contemporary, the latest and greatest, up to date
+최저의		the bottom-most, at the rock-bottom
+최정상급		at the topmost level
+최종결과		the final denouement
+최초로		first
+최초에		originally, in the beginning
+최하점		ambsace, nadir, zero
+최하층민		depressed classes, pariah, residuum
+추가시		when an extra is asked for
+추겨세우다	Verb	to raise above the eyebrows
+추격기		pursuit plane
+추격정		a space ship pursuing another
+추격포		chase gun, chaser
+추근		tenacity
+추단		an inference, a deduction
+추론의		deductive, rational
+추방당		to be banished, excommunicated
+추방자		an expatriate, an outcast
+추상적인		abstract, abstractive, transcendental
+추상파		abstract
+추심		bank issuing a check based on credit
+추운		cold
+추잡		coarseness, filth, sleaze
+추적자		a pursuer, a tracker
+추종자		a hanger on, a lackey
+추종적인		obsequious
+추진기		a propeller, a screw propeller
+추진자		animateur, an instigitor a person propelling
+추천사		the preface, introduction to a book
+추천의		commendatory, recommendatory
+추출액		an extract, the extracted material
+축어역		construe, metaphrase (do a literal translation)
+축어적인		verbatim, word for word
+축연		a feast, a potlatch
+축우		cattle, cows
+축전지		an accumulator, storage battery, storage cell
+축하자		a celebrant, a celebrator, a congratulator
+축하합니다		cheerio
+출고일		date of release
+출비		disbursement, drain, expenditure, outgoing money
+출생의		natal, native
+출석자		an attendant, an attendee, the turnout
+출수구		exit port, outlet
+출시사		the company putting a product out onto the market
+출중		predominance, predominancy, preeminence
+출판업자		a publisher
+출품작		for exhibition purposes
+충고의		advisory, expostulatory, hortative, remonstrative
+충만감		feeling of being filled to the top
+충만시키다		inundate, perfuse
+충분한		adequate, ample, enough, plenty, sufficient
+충실한		duteous, dutiful, loyal
+충심으로		devoutly, warmly
+충주댐		the dam for the Han river
+취관		a blowgun, a blowpipe
+취득권		the right of possession
+취득자		the taker
+취미삼다	Verb	to take up as a hobby
+취사실		a galley, the kitchen
+취사차		the car/coach where the cooking is done
+취업난		trying to find work, it being hard to find work
+취임시키다		induct
+취주자		someone who plays a wind instrument
+취지문		a prospectus
+측선		a sidetrack, siding (a side line, track)	side lines, touchline
+측연		plumb, plumb bob, sounding lead
+측연선		fathom line, sounding line
+측은한		compasionate
+층당		per floor
+층적운		cumulostratus, stratocumulus
+치겨세우다	Verb	to raise above the eyebrows
+치관		the crown of a tooth, crownwork
+치국평천하		good governance and peace
+치레		embellish, decorate
+치료약		medicine used in the treatment of
+치료의		curative, healing, therapeutic
+치마살		flesh from the flank
+치받이		acclivity, upgrade
+치사상		fatality
+치안관		peace officer
+치지도외		to let something run its course, leave something alone
+치찰음		a hissing sound, sibilant
+친구들		companionship, company
+친구의		companionate, friendly, matey
+친밀하게		close, near
+친숙성		intimacy, closeness
+친위		elite fighting force
+친위군		a special army for protection of the king/viceroy
+친절하게		decently, friendlily, gallantly, genially, kindlily
+친절한		benevolent, courteous, friendly, humane, kindhearted, warmhearted
+친정엄마		a woman's real mother, after the woman has gotten married
+친한		close, familiar, friendly
+친화감		a feeling of fraternity
+친화적		fraternal
+칠보지재		someone who can write poetry really fast (in 7 footsteps)
+칠자		the author doing the writer, me
+칠첩반상		a table set with 7 side dishes; a set of bowls for these side dishes
+침골		a spicule
+침노하다	Verb	to invade another country
+침수생		submerged, submersed
+침습		invasive
+침윤		infiltration, interfusion, saturation
+침전제		precipitant, precipitator
+침침		dark
+침투성		penetrability, permeability
+칫솔모		a toothbrush bristle
+카톨릭교		catholicism, Romanism
+캐내다		dig, lift, delve into
+캐물다	Verb	to ask
+커나가다		the best, the everything
+커다래지다	Verb	to become bigger
+컨텐츠		contents
+케케묵은		behind the times, musty, stale, tired
+코넷		cornet (brass musical instrument like the trumpet)
+코스터		a coaster
+코퍼마인		coppermine
+쾌락주의		hedonism, sensualism
+쾌락주의자		a hedonist
+쾌적		gemutlichkeit, geniality
+쾌활		buoyancy, cheer, gaiety, vivacity
+쾌활하게		bouncily, breezily, cheerfully, sunnily
+쾌활한		bouncy, bright, cheerful, chipper, jaunty, jovial, sprightly
+쿨럭거리다	Verb	to cough really deeply, to have a deep cough
+크리에이티브		creativeness
+큰박쥐		a fruit bat
+큰소란		an uproar
+큰조아재비		phleum pratense, the Timothy plant (the grass)
+클럽회관		a club, a clubhouse
+키드득거리다		uncontrollable laughter, one laugh that slips by
+키코		a specific kind of foreign exchange contract with a window within the exchange rate can happily vary itself
+타격대		an attack squad
+타격전		a hitfest, a slugfest
+타결책		a strategy to come to an agreement
+타구		a cuspidor, a gaboon, a spittoon
+타구봉		club, hurlbat
+타기		to detest, hate
+타인기		a punch, a stamp
+타협적인		amicable, tending towards compromise
+탁마		polishing a stone
+탁마하다	Verb	to polish (stone)
+탁트이다		an open/wide view
+탄갱		a coal mine, a coal pit
+탄광업체		coal mining
+탄띠		a bandolier, a bandoleer, cartridge belt
+탄성고무		gum, Indian rubber, natural rubber
+탄원자		pleader, supplicator
+탄원하는		imploratory, imploring, supplicatory
+탄층		coal-bed, coal measures, coal seam
+탄화칼슘		calcium carbide
+탈당자		a defector, a deserter
+탈영수		desertion (military term)
+탈옥자		an escapee, a prison breaker
+탈원		freeing, liberating
+탈장		hernia, rupture
+탈저		mortification, necrosis
+탈주		breakaway, runaway, making a go for it
+탈지		removal of fat or grease
+탈착		attaching and detaching, attaching and separating
+탈토지세		as fast as a speeding rabbit
+탐색기		a search airplane
+탐심		lusting, coveting
+탐욕스러운		avaricious, covetous, esurient, insatiable
+탐욕한		concupiscent, rapacious, really wanting
+탐침		probe, searcher, stylet
+탐탁		desirable, pleasant
+탕녀		a woman with strong sex drive
+탕파		footpan, foot warmer, hot water bag
+태고의		before time started, in time immemorial, primeval
+태만한		inadvertent, inobservant, neglectful, remiss
+태수		viceroy
+태양광		sunlight
+태연하게		calmly, collectedly, unconcernedly
+태연한		cool, rocky, unblinking, undismayed
+태음월		a lunar month, one moon month
+태터툴즈		datatools
+터무니없는		colossal, excessive, exorbitant, unreasonable
+터주		a house spirit
+털복숭이		shagginess, shaggy
+털털한		not abrasive, not formal and relaxed
+텅빈		hollow, empty
+텔레비젼		the boob tube, the teevee
+토목과		civil engineering
+토민		the native people of a region
+토벌군		the repressing army
+토벌하다	Verb	to put down, to suppress
+토의문제		discussion problems, problems for discussion
+토지의		acred, agrarian, praedial, terrene, territorial
+토착민		aborigines, the natives
+톨스토이		tolstoi, Tolstoy
+통명		a name which is widely known, an alias one is known by
+통사적		communicatively
+통상금지		embargo, trade interdiction
+통속적인		common, vulgar
+통신규약		communication protocol
+통신사업자		telecommunication providers
+통지자		informant, informer
+통치령		dominion
+통치하는		governing, regnant
+통탄할		lamentably, regrettably
+통풍관		airduct, ventiduct, ventilator
+통풍구멍		air way, air well, intake
+통해서		through, throughout
+통행세		a toll, tollage, transit duty
+통화선물		a future currency contract
+통화쌍		currency pairs
+퇴거시키다		evacuate, retire
+퇴짜놓다		kick, reject, repel, repulse
+퇴폐시키다		debauch, demoralize
+퇴행과정		de-evolution
+퇴행적		regressive
+퇴화하는		anaplastic, retrograde, retrogressive
+투기심		a speculative mindset
+투기자		a speculator
+투덜거림		carping, griping (about something), complaining
+투명도		pellucidity, transparence
+투명한		clear, diaphanous, pellucid, transparent
+투미한		blundering, stupid, soft-headed, timber-headed
+투성이다		completely covered with
+투수판		mound
+투실투실하다	Adjective	to be fat, plumpy
+투영법		projection
+투쟁적		confrontational
+투표수		poll, vote
+투호		the korean traditional game of throwing arrows into a kim chi jar
+툭하다		at the slightest provocation
+퉁명스러움		asperity, burliness
+퉁방울눈		goggleeyed, lobstereyed, popeyed
+트랜잭션		transaction
+트집쟁이		a carper, a cavilier, a faultfinder
+특가		firesale price, cut rate
+특대		outsize, oversize
+특별석		baignoire, balcony, gallery
+특별한		exceptional, peculiar, special
+특수한		distinctive, particular, specific
+특이성		idiosyncrasy, particularity, specificity, being different and what makes it so
+특제품		a speciality, a specialty
+특출		special, extraordinary
+특허장		a charter
+특허증		a certificate of patent registration
+특허출원		a patent application
+특히나		especially
+틀림		error, falsity, inaccuracy
+틀어놓다	Verb	to switch (a radio channel to)
+틀톱		a saw with a person at each end, a bucksaw, a whipsaw
+티없다		without a single mote or speck on it
+파격적인		farout, unorthodox
+파급효과		a ripple effect
+파동하다		fluctuate, roll
+파렴치다		shameless, brazen
+파리의		parisian, parisienne
+파멸적인		catastrophic, -ical, damnatory, damning
+파멸한		busted, fallen, ruined, undone
+파문하다		anathematize, excommunicate
+파벌주의		factionalism, partyism, sectionalism
+파생상품		a financial derivative
+파손물		breakage, defacement
+파쇄		crack-up, fragmentation
+파존		the sowing of seeds
+파종기		planter, seeder, seeding machine, sower
+파출		dispatch
+파편화		fragmentation
+파형		a waveform
+판벽널		paneling
+판별법		a method of discrimination
+판사석		a bench (for sitting)
+판시		to give a legal ruling
+판화가		a woodblock artist, an engraver
+팔당호		the lake that gives Seoul it's drinking water
+팔심		the strength of the lower arm
+패가		a broke household
+패주		flight, rout
+패퇴		to be defeated, defeat
+팽개쳐지다		throw or cast aside
+팽창력		dilatability, expansivility
+팽창성의		dilatable, distensible, expansitile
+팽창한		bellied, expanded, inflated
+퍼덕퍼덕하며		flipflap, flipflop
+퍼올리다		draw, scoop up
+퍼짐		reach, scope, stretch
+펀더멘털		fundamentals, fundamental
+펀둥		not working, messing around and not working
+펀둥거리다		not working, messing around and not working
+펀둥펀둥		not working, messing around and not working
+펑퍼짐하게		flushed out and round
+펴활량		lung capacity
+편도의		oneway
+편리한		commodious, convenient, handy
+편문		listening to only part of what was said
+편물		crocheting, knitting, knitwear
+편안한		easy, restful, unconstrained
+편의상		for purposes of convenience
+편의성		convenience, expediency
+편의적		convenient, expedient
+편의주의적		opportunistic
+편제하다	Verb	to form an organization
+편협한		bigoted, illiberal, intolerant, narrowminded, oneideaed, parochial
+평가받다	Adjective	to be appraised/evaluated as being so-and-so
+평가의		appreciatory, estimative
+평가자		estimator, (e)valuator
+평균의		average, normal
+평등하게		equally, evenly
+평등화		democratization, equalization, leveling
+평면으로		flatways, flatwise
+평상복의		casual, informal
+평소대로		as per the usual
+평소의		accustomed, habitual
+평온한		calm, peaceful, reposeful, tranquil
+평의		council, talking opinions
+평의원		councilor, -cillor, curator, fellow, private member, regent
+평의원회		board, congress, council, senate
+평평하게		flatways, flatly, flatwise, flush
+평형력		counterbalance, counterpoise, equilibrant
+평화스러운		halcyon, pacific, peaceful
+평화협정		a peace treaty
+폐결액		tuberculosis
+폐물의		refuse, rubbishy, waste
+폐병환자		consumptive, someone suffering from a lung disease
+폐쇄적인		clamped down and locked up, closed
+폐점막액		lung mucosa
+포괄적인		all inclusive, comprehensive
+포교용		for proselytization purposes
+포기자		abdicator, a person who gives up, repudiator
+포도송이		a bunch of grapes
+포도원		grapery, vineyard
+포도주의		vinal, vinic, vinous, winy
+포뮬러		formula
+포병대		the artillery (forces)
+포복지		runner
+포상휴가		time off as a reward
+포스트		post-, after
+포용적		embrasiveness
+포유동물		mammal, suckler
+포유하다	Verb	to suckle, to give the breast to
+포장재료		something used for packaging something else: an envelope, a separate cover, etc
+포졸		a policeman
+포좌		a gun chassis
+포착률		capture rate
+포토샵		photoshop digital image editing program
+포함시키다	Verb	to include in, to count into the total
+포화수증기량		the density of a gas
+포획물		booty, capture, prize, taking
+폭동의		insurrectionary, mutinous, riotous
+폭력단원		a hoodlum, a racketeer, an underworldling, member of a criminal gang
+폭력행위		thuggery, gangsterism
+폭삭하다		a building crumbles down
+폭팔		a blowup, an explosion, an outburst
+폭풍우의		rugged, stormy, tornadic
+폭행당		to be the victim of violence
+폴리아데닐산		polyadenylic acid
+퐁력배		gangsters
+표류물		driftage, something floating or drifting
+표면상		officially, outwardly, seemingly
+표본적		exemplary
+표본추출		sampling
+표시기		a machine for displaying
+표시하는		showing, indicative, representative, significative
+표연		in a vacant brain state, in a brain-dead fashion
+표연하다		in a vacant brain state, in a brain-dead fashion
+표적자		targets
+표절자		cribber, plagiarist
+표준안		a standard
+푸근해지다		something that is soft, warm, and fluffy
+풀림		looseness, unraveling, relaxation
+풀솜		floss, floss silk
+품바		someone wandering around
+풍력계		anemometer (a gauge for recording the speed and direction of wind), windgauge
+풍부하게		generously, profusely
+풍부한		bountiful, copious, hearty, lush, teeming, voluminous
+풍성학려		the wind carries the cry of a crane
+풍수지리설		mountains/earth/water determine all human events
+풍수지탄		a father misses his child
+풍어		catching lots of fish
+풍자시		epigram, lampoon, satire
+풍찬노숙		suffering many hardships
+프러그		the plug (of an electrical appliance)
+프로게스테론		progesterone
+프로야구		professional baseball
+프리캉도		fricando (a dance?)
+플랜		a plan
+피도		percent of coverage of the area by that plant species
+피병		moving house to avoid a disease
+피보증인		a vouchee, a warrantee
+피보호자		an almsman, a protege
+피사귀		leaves
+피사리하다	Verb	to weed, to remove the weeds
+피상적인		external, onedimensional, skindeep, superficial
+피새		the kind of temperament that gets angry easily
+피안적		like being enlightened
+피억류자		intern, internee
+피임법		a method of contraception
+피정		a religious retreat
+피정복		clothes for a religious retreat
+피폐화		to become beaten and weak
+필마		going alone on horseback
+필수과목		a required class
+필연적인		certain, inevitable, necessitous
+필요로하다		entail, necessitate, need
+필요물		a requirement (person, thing), requisite
+하계의		aestival, Stygian
+하나도		not at all, not in the slightest
+하나씩		one-by-one
+하단부		the bottom portion
+하대세월		a metaphor for waiting for something that will never happen
+하락폭		the size of the drop
+하로동선		a fire in the summer and a fan in the winter. A metaphor for a worthelss skill
+하리놀다	Verb	to sell someone out
+하마평		rumors or claims about suitability of someone running for office for a post
+하부구조		undercarriage, understructure
+하부시스템		a sub-system
+하석상대		a house built on sand
+하여튼간에		anyways
+하원의원		a congressman, a representative, a speaker of the house
+하이파이		hifi, high fidelity
+하자마자		immediately, instantly, just as soon as
+하제		a cathartic, a purgative
+하찮은		foolish, frivolous, immaterial, inconsequential, negligiable, rinky-dink, valueless
+하찮음		insignificance, pettiness, unimportance
+하층계급		the lower classes, the underclass, the ragtag mob
+하치		of lower quality
+하필이면		why on earth
+학과목		subjects, classes
+학구적인		academic
+학력도		scholarship
+학생감		a censor, a proctor
+학자연하는		bookish, professorial, scholastic
+학회지		a report made by an organization
+한가한		free, idle, leisured, unoccupied
+한개		a piece, a single unit
+한달		one month
+한들		a wide plain
+한랭전선		a cold front
+한번쯤		just one time
+한북		north and South
+한산		stress-free
+한설		snow from a cold fierce weather
+한소끔		the state of having boiled for a while
+한없는		boundless, interminable, unmeasured
+한우충동		innumerable books (literally: a cow sweats [when loaded pulling the cart-full of books] and they reach the beams [when stacked in a room])
+한장		one piece (of paper/cards)
+한적		tranquility
+한적한		restful, unfrequented
+한정된		limited, qualified, restricted
+한통		a barrelful, a cask of something
+한패		someone close, mate
+할당액		quota
+함사사영		sucker punching someone
+함수관계		functional relationship
+함수성		of salt water
+함초롬하다		a neat and sharp appearance, when a person is wet
+함축적인		implicative, implicit
+합계하다	Verb	to total something up
+합동적인		amalgamative, incorporative
+합법칙성		according to legal rules
+합법칙적		according to legal rules
+합성물		a complex, a composite, a composition, a compound
+합성보존료		synthesized preservatives
+합성사진		a composite photograph, a montage
+항렬인		family members at the same level of the family tree
+항산항심		only with money is the heart happy
+항시적		unchanging, always
+항의의		remonstrative
+항의자		remonstrator, remonstrant (one who issues protests
+항해장		a ship's navigating officer
+해뜰		when the sun comes up
+해로움		something harmful, something bad
+해리하다	Verb	to dissociate, un-associate
+해박한		encyclopedic, of wide berth/stretch
+해방시키다	Verb	to redeliver, release
+해방자		emancipator, liberator
+해병대원		grunt, jarhead, leatherneck
+해부학적		related to the study of anatomy
+해소시키다	Verb	to dissolve
+해손		a loss
+해쓱해지다		pale, palid
+해외여행지		an overseas travel destination
+해의추식		being nice to people
+해작이다	Verb	to rummage through looking for something
+해저면		seafloor, seabed
+해적기		blackflag, blackjack, Jolly Roger
+해직당		to get fired (from a job)
+해직자		someone who was fired from their job
+해포		a little longer than a year
+해포석		meerschaum, seafoam
+해표		a seal
+핵과		a drupe, a stone fruit
+핵종		an isotope, a nucleide
+행동반경		the distance of a daily patrol
+행동주의		activism, behaviorism
+행락지		a holiday camp, a resort
+행려자		a person fallen sick on the road
+행불유경		taking the long road and not the shortcuts
+행사가격		option strike price
+행상인		a hawker, peddler, vendor
+행상하다	Verb	to cadge, peddle, vend
+행선		the destination
+행위자		an actor, an agent, the doer
+행정관		an administrator, an executive officer
+행하		giving gifts or money to the workers
+향락적인		apolaustic, hedonic, hedonistic
+향락주의		epicureanism, hedonism
+향상시키다		elevate, lift up
+향연장		a banquet hall, a feast hall
+향유고래		a sperm whale
+허가장		letter of permission
+허기증		starvation symptoms
+허리통		beltline, torso, waistline
+허섭쓰레기		an odd assortment of junk, rummage
+허세부리다		ostentatious, showy
+허약자		very weak, sickly, impotent
+허여		allowing to pass certification
+허옇게		very white
+허위의		fallacious, feigned, truthless
+허위적거리다		flounce, flounder
+허접		banal, commonplace
+허풍떨다		brag, exaggerate
+허황		the opposite of the truth, being false
+헌병대		gendarmerie, military police, provost guard
+헐렁한		baggy, loose-fitting
+험난		dangerous and difficult
+헛된		unavailing, unproductive, vain
+헛소리하는		delirious, crazy talk
+헛소리하다		rave, babble worthlessly about something
+헝클어진		dishevelled, matted, rough
+헤르니아		hernia, herniation
+헬리오트로프		heliotrope (a kindof flower)
+혁명당원		a revolutionary, a revolutionist
+혁신자		innovator, renovator
+혁신파		left wing
+혁지		razor strap, strap
+현기증나는		dizzy, giddy
+현대적인		new, uptodate
+현두자고		studying very hard
+현란한		flaming, flaring, glitzy, glorious
+현명하게		advisably, sagely, wise
+현명한		judicious, sagacious, wise
+현물환		spot exchange
+현삼과		figwort
+현실적인		downtoearth, hardboiled, meatandpotatoes, realistic
+현실주의의		bottomline, realistic
+현실주의자		actualist, realist
+현혹시키는		blinding, illusive, illusory, misleading
+현혹시키다		bedaze, daze
+혈거인		caveman, a troglodyte (someone living in a cave)
+혈액순환계		the circulatory system
+혈우		raining blood
+혈행		the blood circulation
+협동자		coagent, copartner
+협력적인		collaborative, cooperative, coop-
+협응		working together harmoniously
+협조적인		cooperative
+협화음		concord, concert, consonancy (of a sound)
+형상론		hylomorphism
+형상론적		hylomorphic
+형설지공		studying in the midst of hardships to become successful
+형식주의		academism, formalism
+형식주의자		formalist, pharisee
+형용사적		adjectival
+호구지계		don't invite the scorn of other people
+호된		very severe, very deep
+호됨		rigor, rigour, acrimony, being very sharp and severe
+호들갑떨다		rant and raise a fuss about, rave about something
+호르몬제		a hormone
+호민관		the ancient Roman tribunate, the Roman tribune
+호분		aleurone, chalk, Paris White
+호사유피		just as a tiger dies and leaves a skin, so a person dies and leaves behind his name
+호색가		lech, sensualist, whoremaster, whoremonger
+호위병		bodyguard, lifeguard
+호응도		responsiveness
+호전성		bellgerence, bellicism, bellicosity, belligerency
+호전적인		belligerent, warlike
+호주가		a lover of alcohol
+호콩		a peanut
+호혜성		reciprocity; public sharing as a social institution
+호화로운		deluxe, posh, ritzy
+혹설		one person's opinion
+혹평가		critic
+혹평적인		critical
+혼내주다		chastise, maul, punish
+혼성곡		a fantasia of mixed music, a pastiche, a potpourri
+혼성어		a blended word, a non-pure word, a mixed language word
+혼수감		trousseau (the personal outfit of a bride; clothes and accessories and linens)
+혼의		psychical, of the spiritual dimension
+혼인의		conjugal, hymeneal, marital, nuptial
+혼합주		a mixed drink
+홀애비		an old bachelor, a single father
+홅다	Verb	to reach into a space to take out what is stuck there
+홈룸		home room, homeroom
+홍등		a red lamp, a red light
+홍보과		the PR department
+홍보비		advertising expenses
+홍보실		the press or newsroom
+홍보실장		newsroom chief
+홍보지		a PR brochure/pamphlet
+홍옥수		carnelian, sard, of calcedony
+화강		granite
+화강석		granite
+화경		a flower stalk, a peduncle
+화관		anadem, chaplet, coronal, crown
+화구호		a lake in a volcano crater
+화기애애		peaceful, calm
+화난		pissed off, steamed up and angry
+화농성		to be purulent, suppurative
+화다닥		to be surprised all of a sudden
+화려하게		bravely, grandly, ornately, ostentatiously, showily
+화려함		dressiness, flamboyance, floweriness, pazazz
+화무십일홍		every up has its down; might does not last forever
+화물자동차		a truck for hauling stuff
+화미		glitz, luxe
+화복		fortune and poverty, the good and the bad
+화살비		a hail of arrows
+화서지몽		a good dream is that (like this one) which is dreamed together
+화성행궁		hwaesong palace
+화승총		a flintlock, a matchlock
+화씨지벽		a superior person
+화이부실		a beautiful flower with no fruit. All show, no substance
+화일		file konglish
+화장로		a cremator, an incinerator
+화장복		bathrobe, gown, negligee
+화장수		a facial lotion
+화장옷		a dressing gown, peignoir
+화파		school of painting
+확산성		diffusible, diffusive
+확산적		diffusible, diffusive
+확신하는		for certain, for sure, positive, undoubting
+확실한		certain, hundredpercent, positive, undoubted
+확실함		positivity, sureness
+확연		clear, abrupt
+확장성		dilatant, expansionary
+확증적인		confirmative, corroborative
+확충안		an expansion plan, a plan to expand and widen
+환경보호론자		an environmentalist
+환골탈태		ecocide
+환난상휼		to evoke (stir up), to rouse, to wake
+환류		backflow, convection, reflow
+환매		repurchase, buying back, re-buying
+환매수		short-covering
+환상가		fantast, illusionst
+환시세		a foreign exchange company
+환원제		a reducing agent (hydrazine)
+환위험		the dangers of changes in exchange rates
+환전상		a money changer
+환전업		the money exchange business
+환차익		profit derived from favorable exchange rate changes
+환투기		speculation on foreign currency
+환한		beamy, bright, clear, unclouded
+환헤지		a foreign-exchange hedge (lessen foreign exchange risk exposure)
+활기있는		brisk, lively
+활동시키다	Verb	to exercise, to put to use
+활동적인		active, bouncy
+활량		capacity
+활발해지다	Verb	to become lively
+활수한		bounteous/ generous, handsome (gift), unguarding, unstinted
+활어조		a crawl (for holding fish)
+활인화		a tableau vivant, a living picture
+활주부		glissando, a runner
+활주하는		gliding, traveling
+활화산		a live volcano
+황갈색		sienna (a yellowish-brown color), tan, tawny
+황급		precipitance, precipitation, precipitancy
+황달병		jaundice
+황동광		copper pyrites, fool's gold
+황량한		bleak, dreary, godforsaken
+황록색		fairy green, yellow green
+황산동		copper sulfate
+황산염		a sulfate, a vitriol
+황소좌		Taurus (constellation)
+황아		various, sundry goods
+황철광		fool's gold, iron pyrites
+황첨길		the road to death
+황홀한		delirious, ecstatic
+황홀해진		enrapt, twisted
+회갑연회장		a 61st birthday party
+회계연도		financial year, fiscal year
+회고의		reminiscent, retrospective
+회기적		epochal, epoch-making
+회로		chain, circuit, circuitry
+회목		the wrists or ankles
+회반죽		plaster
+회백색		grayish-white, ash pale
+회장석		the President's chair
+회전수		number of rotations
+회전익		a blade of a fan/rotor
+회전하는		revolving, rotary, rotatory
+회절		diffraction
+회춘		greening, rejuvenation
+회피적인		aversive, evasive
+획득자		captor, gainer, procurer
+획책하다		contrive, scheme
+횡령자		appropriator, embezzler
+횡보		go sideways
+횡포한		despotic, domineering, overbearing
+효력있는		effective, operative
+효용성		usefulness, utility
+효율화		efficiency
+후견		custody, tutelage, ward, wardship
+후두개		epiglottis
+후로는		thereafter
+후무리다		sneak, steal, snitch
+후부		back, rear, rear end
+후불제		the system of paying after
+후안		being bold, impudacious, saucy
+후퇴하는		regressive, retrograde, retrogressive
+후회하는		remorseful, repentant, rueful, sorry
+훈계의		cautionary, monitory
+훈련법		training method
+훈장감		a village teacher
+훈훈		to be comfortably warm; to have a warm heart
+훌기다		look at disapprovingly of
+훌륭하게		capable, finely, nicely, ripping, successfuly
+훌륭한		splendid, worthy, good
+훌륭함		brilliance, fineness, magnificence, splendiferous
+훔치기		swiping, stealing, thievery
+훼손죄		libel or slander
+휘바람		a heavy wind
+휘바람새		a warbler
+휘청거		to totter, wobble
+휴대용의		portable
+휴장		a red day, a holiday
+흉벽		battlement, breast wall, breastwork
+흉악한		atrocious, cutthroat, felonious, ferocious, flagitious
+흉장		a breast-high wall, as for fighting behind
+흉조의		ill-omened, threatening
+흉해		murder, assisination
+흐느김		weakly sobbing
+흐리터부다	Adjective	to be faint
+흐린		clouded, foggy, turbid
+흐림		cloud, cloudiness, turbidity (film, tarnish)
+흐트러짐		the state of being scattered, strewn about
+흑수병		smut (any fungus of the order Ustilaginales .. infecting corn, etc)
+흑인임		negritude, Negroness, niggerdom
+흑책질하다	Verb	to scheme against
+흔들거리는		crazy rocking motion, swinging, waggly
+흔들림		nod, quake, shaking, vacillation
+흔들흔들하는		rickety, rocky, tittuppity
+흔해빠진		bromidic, gardenvariety, very common
+흠내다		deface, mar
+흠없는		clean, clear, immaculate, innocent
+흠잡기		criticism, faultfinding
+흠치다	Verb	to wipe (a table) clean
+흡수제		absorbefacient, absorbent, sorbent
+흡수하는		absorbing, absorptive
+흡입기		an inhaler
+흡착제		an immunoadsorbent, a sorbent
+흥분성		excitability, inflammability, irritability, mercuriality
+흥분시키는		exciting, incitant, rousing, stimulative
+흥분하여		agitato, athrill, atingle, hotly, warmly
+흥분한		agitated, excited
+흥청거림		a bender, like at a carnival (wild and crazy), on a spree
+희가극		comic opera, a musical comedy
+희게하다		blanch, blench, whiten
+희극작가		a comedian, a comedist, a comedywright
+희라		very, very sad
+희롱당하다	Verb	to subject to derision
+희롱하는		bantering, hummorous, quizzical
+희미		faint, not clear
+희박		rarefaction, rareness, sparsity, tenuity
+희백		the air getting thin
+희뿌연		white and smoky (fog, smoke)
+흰구름		white clouds
+흰서리		hoarfrost, a white frost
+흰소스		white sauce
+히피족		flower people/children of the love generation, hippies
+힘들어하다	Adjective	to be exacting, tolling
+힘센		active, dynamic, potent
+힘없는		faint, forceless, washy, weak
+힘있는		cogent, forceful, powerful
+힘차게		con brio, forcibly, with all one's effort
+힘찬		dynamic, vigorous, virile

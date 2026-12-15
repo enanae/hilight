@@ -11,6 +11,6 @@ export async function phoneVocabularyOpensWithNoBoxAboutBackups(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   const said = await page.evaluate(() => document.querySelector('#vocab-panel')?.textContent ?? '');
-  assert.doesNotMatch(said, /No backup yet|Kept (only )?on this/, 'Vocabulary says nothing about where the words are kept');
+  assert.doesNotMatch(said, /[Nn]o backup yet|Kept (only )?on this/, 'Vocabulary says nothing about where the words are kept');
   await closeAll(page);
 }

@@ -336,7 +336,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end screen' });
   await shot(page, 'practice-end');
-  assert.match(await page.evaluate(() => document.querySelector('#practice-summary').textContent), /^2 phrases: /, 'the end names the phrases');
+  assert.match(await page.evaluate(() => document.querySelector('#practice-summary').textContent), /^You practised 2 phrases\. /, 'the end names the phrases');
   // No level changed by itself: the book's counts are as they were.
   await page.key('Escape');
   assert.deepEqual(await page.counts(), countsBefore, 'no word changed level');

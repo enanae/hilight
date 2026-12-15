@@ -30,6 +30,15 @@ describe('a row\'s short meaning', () => {
     expect(shortGloss(a)).toBe('to, at');
   });
 
+  it('keeps a bracket that is part of the meaning (here, a person), and drops explanations', () => {
+    // Korean 날아오다 showed "to fly", which is 날다 (Ane, 15 Dec 2026).
+    expect(shortGloss(entry([{ partOfSpeech: 'Verb', text: 'to fly (here) (towards a destination)' }]))).toBe('to fly (here)');
+    expect(shortGloss(entry([{ partOfSpeech: 'Adjective', text: 'short (of little height)' }]))).toBe('short');
+    expect(shortGloss(entry([{ partOfSpeech: 'Noun', text: 'rooster (male chicken)' }]))).toBe('rooster');
+    expect(shortGloss(entry([{ partOfSpeech: 'Verb', text: 'to fetch (a person)' }]))).toBe('to fetch (a person)');
+    expect(shortGloss(entry([{ partOfSpeech: 'Noun', text: '(colloquial) mate' }]))).toBe('mate');
+  });
+
   it('keeps the letter where it is all the entry has', () => {
     expect(shortGloss(entry([{ partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' }]))).toBe('The name of the Latin-script…');
   });
