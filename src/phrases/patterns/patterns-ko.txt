@@ -14,6 +14,9 @@
 # 수 as printed, not as its dictionary form: 수밖에 없다 "have no choice but to" (further down) says the opposite of 수 없다.
 -을 수 있다	can, be able to	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =있다
 -을 수 없다	cannot	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =없다
+# Written without the space (할수 있다), as books often print it.
+-을수 있다	can, be able to	-ㄹ수|-ㄹ수가|-ㄹ수도 =있다
+-을수 없다	cannot	-ㄹ수|-ㄹ수가|-ㄹ수도|-ㄹ순 =없다
 -을 것 같다	seem, look like, I think	-ㄹ|-ㄴ 것 =같다
 -을 것이다	will, probably	-ㄹ 것이다|것이에요|것입니다|것이야|거야|거예요|거에요|겁니다|거다|게다|것이었다|거였다|것이었어요|거였어요
 -고 있다	be (doing)	-고 =있다|=계시다
@@ -29,6 +32,8 @@
 -게 되다	come to (do), end up (doing)	-게=다 =되다
 -아 보다	try (doing)	@A =보다
 -아 주다	(do) for someone	@A =주다|=드리다
+# A question with -지 않았나 / -지 않은가 asks the listener to agree ("didn't I go and …, see?"), often in storytelling.
+-지 않았나	didn't (I) …?, isn't it …? (asking you to agree)	-지 않았나|않았나요|않았던가|않았는가|않은가|않던가
 -지 않다	not (do)	-지|-지도|-지는|-진|-지가|-지조차|-지만은 =않다
 -지 말다	don't (do)	-지|-지는|-진|-지도 =말다
 -고는 하다	usually (does), would (do)	-고는|-곤 =하다
@@ -86,7 +91,7 @@
 -아도 소용없다	(doing) is no use	-도=다 =소용없다
 -아도 소용이 없다	(doing) is no use	-도=다 =소용 =없다
 -ㄴ다 한들	even if	-다 한들
--다고 하다	say that	-다고|-라고 =하다
+-다고 하다	say that; (it is) said that	-다고|-라고 =하다
 -다고 말하다	say that	-다고|-라고 =말하다
 -냐고 묻다	ask whether, ask what	-냐고|-느냐고 =묻다
 -냐고 하다	ask whether, ask what	-냐고|-느냐고 =하다
