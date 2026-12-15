@@ -41,6 +41,48 @@ export function wiktionaryAnswer(url, fixtures) {
   return [404, fixtures.notFound];
 }
 
+/** What an answerer gives (see Page.answerOutside) to fail a request as a blocked address does. */
+export const UNREACHABLE = 'unreachable';
+
+/** The Action API's HTML for the canned entries of a word, under a heading per language and per part of speech. */
+function pageHtml(entry) {
+  const heading = (level, text) => `<div class="mw-heading mw-heading${level}"><h${level}>${text}</h${level}></div>`;
+  const sections = Object.values(entry).flat();
+  const languages = [...new Set(sections.map((s) => s.language))];
+  return languages
+    .map((language) =>
+      [
+        heading(2, language),
+        ...sections
+          .filter((s) => s.language === language)
+          .map((s) => `${heading(3, s.partOfSpeech)}<ol>${s.definitions.map((d) => `<li>${d.definition}</li>`).join('')}</ol>`),
+      ].join(''),
+    )
+    .join('');
+}
+
+/**
+ * The Action API's answer for a word's page (see src/dictionary/wiktionary-page.ts), made from the word's canned
+ * definition answer, so that the page says what the definition endpoint would: its section list, then a section's
+ * HTML. A number stands for an error answer with that status, as for the definition endpoint; a word without canned
+ * definitions has no page. [status, body].
+ */
+export function pageAnswer(url, fixtures) {
+  const params = url.searchParams;
+  const entry = fixtures.definitions[params.get('page') ?? ''];
+  if (typeof entry === 'number') return [entry, fixtures.notFound];
+  if (params.get('action') !== 'parse' || !entry) return [200, fixtures.missingPage];
+  const languages = [...new Set(Object.values(entry).flat().map((s) => s.language))];
+  const index = (language) => String(languages.indexOf(language) + 1);
+  if (params.get('prop') === 'sections') {
+    const sections = languages.map((line) => ({ toclevel: 1, level: '2', line, number: index(line), index: index(line), anchor: line }));
+    return [200, { parse: { title: params.get('page'), pageid: 1, sections } }];
+  }
+  const language = languages[Number(params.get('section')) - 1];
+  const html = language ? pageHtml({ [language]: Object.values(entry).flat().filter((s) => s.language === language) }) : '';
+  return [200, { parse: { title: params.get('page'), pageid: 1, text: { '*': `<div class="mw-parser-output">${html}</div>` } } }];
+}
+
 /** Live Wiktionary requests go out one at a time, this far apart (see `live` below). */
 const LIVE_SPACING_MS = 500;
 let liveQueue = Promise.resolve();
