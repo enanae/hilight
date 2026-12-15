@@ -2,3 +2,6 @@
 # English Wiktionary lacks, whose shorter part was found in their place ("fazer frente a" read as "frente a").
 fazer frente a	to stand up to, to face; to rival
 desde já	right away, from now on
+mais uma vez	once again
+presidente da câmara	mayor
+cada vez mais	more and more

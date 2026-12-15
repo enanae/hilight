@@ -83,6 +83,7 @@ der var engang	once upon a time
 det her	this
 det tynde øl	^ inessential or subordinate person or things
 det vil sige	i.e., that is, that is to say
+det vrimler med	it is swarming with
 dreje sig	to be a matter of
 drikke sig i hegnet	get drunk
 du gamle	Used to address a close friend.
@@ -93,6 +94,7 @@ dyrenes konge	king of beasts (a male lion)
 død som en sild	dead as a doornail, dead as a dodo (unquestionably dead)
 døgnet rundt	around the clock
 efter alle kunstens regler	according to Hoyle
+efter hånden	gradually; by now
 efter min mening	in my opinion
 efter sigende	according to hearsay
 efterhånden som	gradually, little by little
@@ -218,6 +220,7 @@ hej hej	^ bye
 held i uheld	blessing in disguise
 held og lykke	good luck (wish of fortune or encouragement)
 hele pivtøjet	the whole shebang; everything
+hele tiden	all the time
 hellere end gerne	very much; very gladly
 helvede bryder løs	hell breaks loose
 hen ad	along the (horizontal) surface of
@@ -269,6 +272,7 @@ i farten	while hurrying, without stopping
 i fjor	last year
 i forfjor	the year before last year
 i forgårs	day before yesterday
+i forhold til	compared with, in relation to
 i fuldt firspring	at a gallop; at full pelt, at full tilt
 i gang	active
 i givet fald	if so, in that case.
@@ -282,6 +286,7 @@ i kraft af	by virtue of; by the power or effect of
 i kroner og ører	money value; cost
 i lige måde	the same to you; to you too
 i live	alive
+i løbet af	during, in the course of
 i mands minde	for as long as anyone can remember
 i mangel af bedre	faute de mieux, for lack of a better alternative
 i medgang og modgang	in sickness and in health; in weal and woe; Commonly used in marital vows.
@@ -362,6 +367,7 @@ let og elefant	Such that something is avoided.
 lettere sagt end gjort	easier said than done (easy to propose, but difficult to accomplish)
 leve ud	to fulfill or give vent to one's desires or needs; to live out
 lide af	suffer from
+lidt efter lidt	little by little
 lidt til en side	deviating somewhat from social norms
 ligge på sinde	be important for someting
 lokummet brænder	shit hits the fan
@@ -411,6 +417,8 @@ no homo	^ no homo
 no offense	^ no offense
 no problemo	^ no problem
 non bis in idem	ne bis in idem
+nu og da	now and then
+når det gælder	when it comes to, as regards
 nærme sig	to approach (physically and abstractly)
 nødt til	obliged to
 og lignende	and the like
@@ -462,6 +470,7 @@ på sin plads	appropriate
 på spanden	to be in trouble
 på tide	about time
 på tro og love	Used to put weight behind a promise, statement etc.
+på trods af	in spite of
 på vrangen	inside out
 påtage sig	to accept (e.g. responsibility)
 rage frem	to protrude, stand out
@@ -555,6 +564,7 @@ svine til	to pollute, contaminate, soil, mess up
 syn for sagen	getting something confirmed
 synes om	like (enjoy, be pleased by)
 så at sige	so to speak
+så vidt	as far as; barely
 sådan er livet	^ such is life
 såvel som	as well as
 sænke sig	to fall, descend
@@ -588,6 +598,7 @@ til gengæld	on the other hand
 til hobe	in the phrase alle til hobe (“altogether”)
 til lands	on land
 til måde	placated; acceptable, good enough
+til sidst	in the end, at last
 til stede	present
 til søs	at sea
 til vejrs	up, into the air
