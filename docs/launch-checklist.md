@@ -242,5 +242,5 @@ If sprint 1 runs long, or the languages measure worse than on 14 December, the f
 | S8 (H6) | Tests that fail only under load made steady | Lane D, ongoing |
 | S9 (H7) | A public roadmap page | Done as the Features page's "Coming later" list; check that it is up to date in step D6 |
 | S10 | Every pull request runs the type check and the unit tests, and the full browser suite runs at least twice a week until launch | Still to do (part 8) |
-| S11 | Definitions keep coming if Wiktionary's REST definition address stops answering: a fallback through the Action API | Still to do (part 8) |
+| S11 | Definitions keep coming if Wiktionary's REST definition address stops answering: a fallback through the Action API | Done (15 Dec, sprint 2 story 2.3). When the REST address answers with an error or cannot be reached, the word's page is read through the Action API instead, one request at a time; once the page has answered, the REST address is left alone for 5 minutes. A timeout does not fall back, so a reader never waits more than 8 seconds for the slow message. `definition-fallback:phoneShowsDefinitionsWithTheRestAddressBlocked`, `tests/dictionary.test.ts` ("when the definition endpoint refuses") |
 | S12 | The PDF, Kindle, text and subtitle pilot works in Safari on an iPhone, or is hidden until after launch | Still to do (part 8) |

@@ -1,3 +1,4 @@
+import { ENDPOINT_PAUSE_MS, endpointPaused, resumeEndpoint } from '../src/dictionary/definition-endpoint';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
@@ -156,6 +157,7 @@ beforeEach(() => {
   vi.mocked(getDefinition).mockReset().mockResolvedValue(null);
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
   forgetMisses();
+  resumeEndpoint();
   forgetCompounds();
   forgetRemembered();
 });
@@ -1045,7 +1047,9 @@ describe('lookupWord', () => {
 
     it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
       vi.mocked(getDefinition).mockResolvedValue(structuredClone(stored));
-      fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(jsonResponse(manzana));
+      // The definition endpoint and the page both fail for the dictionary form.
+      const unreachable = new TypeError('Failed to fetch');
+      fetchMock.mockRejectedValueOnce(unreachable).mockRejectedValueOnce(unreachable).mockResolvedValue(jsonResponse(manzana));
       expect(await lookupWord('es', 'manzanas')).toMatchObject({ ok: true, entry: { definitions: stored.definitions } });
       expect(putDefinition).not.toHaveBeenCalled();
       expect(await lookupWord('es', 'manzanas')).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
@@ -1108,12 +1112,98 @@ describe('lookupWord', () => {
 });
 
 describe('a busy dictionary', () => {
-  it('reports rate limiting and server errors as a slow answer, without trying other forms', async () => {
+  it('reports rate limiting and server errors as a slow answer when the page cannot be read either, without trying other forms', async () => {
     for (const status of [429, 503]) {
       routeFetch({ rest: () => jsonResponse({}, status) });
       expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: false, reason: 'timeout' });
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // The definition endpoint, then the page's section list.
+      expect(fetchMock).toHaveBeenCalledTimes(2);
     }
+  });
+});
+
+describe('when the definition endpoint refuses', () => {
+  const spanishA = {
+    sections: (page: string) => jsonResponse(sectionsAnswer(page, [['1', 'English'], ['7', 'Spanish']])),
+    text: (page: string, index: string) => (page === 'a' && index === '7' ? jsonResponse(textAnswer(SPANISH_A_HTML)) : jsonResponse(MISSING_PAGE)),
+  };
+
+  it('reads the page instead, for an error status, a body that is not JSON, or no connection', async () => {
+    const refusals: (() => Response)[] = [
+      () => jsonResponse({}, 429),
+      () => jsonResponse({}, 503),
+      () => jsonResponse({}, 410),
+      () => new Response('<html>', { status: 200 }),
+      () => {
+        throw new TypeError('Failed to fetch');
+      },
+    ];
+    for (const rest of refusals) {
+      resumeEndpoint();
+      forgetRemembered();
+      routeFetch({ rest, ...spanishA });
+      expect(await lookupWord('es', 'a')).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
+    }
+  });
+
+  it('leaves the endpoint alone for 5 minutes once the page has answered in its place, then asks it again', async () => {
+    vi.useFakeTimers();
+    try {
+      routeFetch({ rest: () => jsonResponse({}, 503), ...spanishA });
+      expect((await lookupWord('es', 'a')).ok).toBe(true);
+      expect(requested('rest')).toHaveLength(1);
+
+      fetchMock.mockClear();
+      forgetRemembered();
+      expect((await lookupWord('es', 'a')).ok).toBe(true);
+      expect(requested('rest')).toEqual([]);
+      expect(requested('api')).toHaveLength(2);
+
+      vi.advanceTimersByTime(ENDPOINT_PAUSE_MS);
+      fetchMock.mockClear();
+      forgetRemembered();
+      routeFetch({ rest: () => jsonResponse(libroResponse) });
+      expect((await lookupWord('es', 'libro')).ok).toBe(true);
+      expect(requested('rest')).toHaveLength(1);
+      expect(requested('api')).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps asking the endpoint when the page could not be read either', async () => {
+    routeFetch({ rest: () => jsonResponse({}, 503) });
+    expect(await lookupWord('es', 'libro')).toEqual({ ok: false, reason: 'timeout' });
+    expect(endpointPaused()).toBe(false);
+  });
+
+  it('does not read the page after a timeout, so the reader waits 8 seconds at most', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(
+        (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+          }),
+      );
+      const pending = lookupWord('es', 'libro');
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(await pending).toEqual({ ok: false, reason: 'timeout' });
+      expect(requested('api')).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads the page for a word in a language whose page is asked for alongside (Korean)', async () => {
+    const html = `${heading(3, 'Noun')}<ol><li>book</li></ol>`;
+    routeFetch({
+      rest: () => jsonResponse({}, 503),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Korean']])),
+      text: () => jsonResponse(textAnswer(html)),
+    });
+    expect(await lookupWord('ko', '책')).toMatchObject({ ok: true, entry: { definitions: [{ text: 'book' }] } });
+    expect(endpointPaused()).toBe(true);
   });
 });
 
@@ -1243,7 +1333,8 @@ describe('lookupWord with fallback forms', () => {
   it('tries no other form when the dictionary cannot be reached', async () => {
     routeFetch({});
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: false, reason: 'offline' });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // The definition endpoint, then the page's section list.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('returns a cached fallback entry for the word asked for', async () => {
@@ -1331,7 +1422,7 @@ describe('compounds without an entry', () => {
   it('offers a retry when no split was found but a part lookup was refused as too many requests', async () => {
     routeFetch({
       rest: (word) => (word === 'krig' ? jsonResponse({}, 429) : jsonResponse({}, 404)),
-      sections: () => jsonResponse(MISSING_PAGE),
+      sections: (page) => (page === 'krig' ? jsonResponse({}, 429) : jsonResponse(MISSING_PAGE)),
     });
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual({ ok: false, reason: 'timeout' });
   });
@@ -1506,7 +1597,10 @@ describe('request order and count', () => {
 describe('fetchLemmas', () => {
   it('maps lemmas, the word itself and missing entries, and leaves failed words out', async () => {
     fetchMock.mockImplementation(async (url) => {
-      if (String(url).includes('/w/api.php')) return jsonResponse(MISSING_PAGE);
+      if (String(url).includes('/w/api.php')) {
+        const page = new URL(String(url)).searchParams.get('page');
+        return page === 'broken' || page === 'offline' ? jsonResponse({}, 503) : jsonResponse(MISSING_PAGE);
+      }
       const word = decodeURIComponent(String(url).split('/').pop() ?? '');
       if (word === 'desaparecerán') return jsonResponse(formOfResponse);
       if (word === 'libro') return jsonResponse(libroResponse);
