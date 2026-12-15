@@ -45,6 +45,12 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { japaneseWordClass } from './japanese-word-class';
 
+/**
+ * The form of what sudachi.worker.ts gives for a text, for the splits kept on the device (kept-splits.ts): raise it
+ * whenever the worker's analyse (or withDrawnDashes) changes what it gives, so that books are split afresh.
+ */
+export const SUDACHI_PIECES_VERSION = 1;
+
 /** One piece of Sudachi's output, with UniDic's tags. */
 export interface SudachiPiece {
   surface: string;

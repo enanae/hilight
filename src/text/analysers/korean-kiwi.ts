@@ -39,7 +39,9 @@
  */
 import { boundNounGloss } from './korean-bound-nouns';
 import { senseBeforeVerb } from './korean-collocations';
-import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
+import { KIWI_PIECES_VERSION, KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
+import { KeptSplits } from './kept-splits';
+import list from './kiwi-files.json';
 import { endingMeaning, isEndingTag } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
@@ -561,8 +563,9 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
 
 /**
  * Download Kiwi and its model, build it in a worker, split the shown book
- * there, and return the analyser; progress covers all three steps. The
- * worker ends when unused and is built again from the stored files when
+ * there, and return the analyser; progress covers all three steps. A book
+ * whose splits were kept on the device (kept-splits.ts) needs none of them.
+ * The worker ends when unused and is built again from the stored files when
  * needed (SleepingWorker).
  */
 export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
@@ -571,7 +574,8 @@ export async function loadKiwi(onProgress: (fraction: number) => void): Promise<
     const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
     return startWorker(wasm!, model, modelBytes);
   };
-  const worker = new SleepingWorker(() => start(), await start((fraction) => onProgress(fraction * DOWNLOAD_SHARE)));
+  const worker = new SleepingWorker(start);
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
-  return readyForBook(analyser, worker, DOWNLOAD_SHARE + START_SHARE, onProgress);
+  const kept = new KeptSplits<KiwiMorpheme>('ko', `kiwi-${list.version}-${KIWI_PIECES_VERSION}`);
+  return readyForBook(analyser, worker, kept, { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE }, onProgress);
 }

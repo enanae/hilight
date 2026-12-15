@@ -41,6 +41,12 @@ export interface KiwiAnswer {
   morphId?: number;
 }
 
+/**
+ * The form of what kiwiMorphemes gives, for the splits kept on the device (kept-splits.ts): raise it whenever
+ * kiwiMorphemes or unknownNoun changes what they give, so that books are split afresh.
+ */
+export const KIWI_PIECES_VERSION = 1;
+
 /** What tools read of a Kiwi morpheme (KiwiMorpheme, with `unknown` from Kiwi's own number for it). */
 export function kiwiMorphemes(kiwi: { tokenize(text: string): KiwiAnswer[] }, text: string): KiwiMorpheme[] {
   return kiwi.tokenize(text).map(({ str, tag, position, length, morphId }) => ({ str, tag, position, length, ...(morphId !== undefined && unknownNoun(morphId, tag, str) && { unknown: true as const }) }));
@@ -269,6 +275,16 @@ export class KoreanNames {
         }
       }
     });
+  }
+
+  /** The names found so far, to keep with a book's splits (kept-splits.ts). */
+  kept(): string[] {
+    return [...this.names];
+  }
+
+  /** Take back names kept with a book's splits. */
+  restore(kept: unknown): void {
+    if (Array.isArray(kept)) for (const name of kept) if (typeof name === 'string') this.names.add(name);
   }
 
   /** Keep the names the texts noted since the last call show; returns those new to this list. */
