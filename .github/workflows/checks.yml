@@ -1,0 +1,38 @@
+# The basic checks on every pull request (launch checklist S10 and sprint story 1.1, 15 Dec 2026). Until then pull
+# requests ran only the speed budget: a type error reached main on 15 Dec (the deploy of b4d1fd1 failed), and changes
+# that broke unit tests were only caught at deploy. Both checks here are the same ones deploy.yml runs before it
+# publishes, so a pull request that passes them will not stop the deploy.
+name: Checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The language packs (Kiwi's Korean model, Sudachi's Japanese dictionary) are fetched and checked by "pretest".
+      - run: npm test
