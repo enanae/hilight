@@ -54,6 +54,23 @@ describe('a PDF put back into paragraphs and chapters', () => {
     expect(text).toContain('nueva ley de enseñanza para todo el país.');
   });
 
+  it('keeps a numbered point whose lines hang under its text in one paragraph (EU Official Journal)', () => {
+    const items: PdfItem[] = [
+      { text: 'Considerando lo siguiente:', x: 67, y: 560, width: 100, size: 10 },
+      { text: '(1)', x: 67, y: 530, width: 10, size: 10 },
+      { text: 'El Reglamento establece, en aplicación de los resultados de las negociaciones', x: 94, y: 530, width: 434, size: 10 },
+      { text: 'comerciales multilaterales, los criterios para fijar los valores de importación', x: 94, y: 519, width: 434, size: 10 },
+      { text: 'de terceros países.', x: 94, y: 508, width: 80, size: 10 },
+      { text: '(2)', x: 67, y: 480, width: 10, size: 10 },
+      { text: 'De acuerdo con el artículo 136, el valor de importación se calcula cada día hábil', x: 94, y: 480, width: 434, size: 10 },
+      { text: 'teniendo en cuenta datos que varían diariamente.', x: 94, y: 469, width: 200, size: 10 },
+      ...filler(12).map((text, i) => ({ text, x: 67, y: 440 - i * 11, width: 434, size: 10 })),
+    ];
+    const paragraphs = pdfChapters([{ width: 595, height: 842, items }], [], 'Diario').flatMap((c) => c.paragraphs);
+    expect(paragraphs).toContain('(1) El Reglamento establece, en aplicación de los resultados de las negociaciones comerciales multilaterales, los criterios para fijar los valores de importación de terceros países.');
+    expect(paragraphs.some((p) => p.startsWith('(2) De acuerdo') && p.endsWith('diariamente.'))).toBe(true);
+  });
+
   it('reads two columns left, then right, and starts a paragraph after a wider gap', () => {
     const left = ['Erste Spalte, erste Zeile', 'und weiter im Text.', 'Zweiter Absatz links.'];
     const right = ['Rechte Spalte beginnt', 'hier mit mehr Text.', 'Und endet hier.'];
