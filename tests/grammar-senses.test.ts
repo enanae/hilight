@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
 import { entryFittingSentence } from '../src/app/sentence-help';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, type Morpheme } from '../src/text/analysers/korean-lemma';
 

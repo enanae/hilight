@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { asMet, languageParadigms, parseParadigms, spellingsOf } from '../src/forms/paradigms';
 

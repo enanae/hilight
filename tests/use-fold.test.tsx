@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { compactOpacity } from '../src/app/components/vocab/use-fold';
 

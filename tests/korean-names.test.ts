@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { KoreanNames, kiwiMorphemes, particlesOf } from '../src/text/analysers/korean-names';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';

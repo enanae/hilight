@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { asEngineReadsIt, asModelReadsIt } from '../src/translate/model-text';
 

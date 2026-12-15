@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Choose's options (stories CH3 and CH4): words in the same form as the answer, fair beside it and each other.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';

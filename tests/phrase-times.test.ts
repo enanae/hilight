@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { countedBefore, placesInBook, timesInBook } from '../src/phrases/also-seen';
 import type { SavedPhrase } from '../src/phrases/db';

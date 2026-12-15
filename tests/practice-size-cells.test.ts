@@ -1,3 +1,4 @@
+// @vitest-environment node
 // GP2 and R21 D: the How many row (5, 12, 20, All due) agrees with the start button when fewer words are waiting.
 import { describe, expect, it } from 'vitest';
 import { readPracticeSize, sizeCells, sizeCount, type PracticeSize } from '../src/practice/settings';

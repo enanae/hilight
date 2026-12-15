@@ -1,3 +1,4 @@
+// @vitest-environment node
 // B2, one source for every number: each count of the reader's words that a change, a restore or a level's removal says
 // comes from one function in src/vocab/word-count.ts (rule 8 in docs/numbers.md).
 import { afterEach, describe, expect, it, vi } from 'vitest';

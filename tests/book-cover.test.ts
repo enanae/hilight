@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { chunkPatterns } from '../src/phrases/chunks';
 import { phrasesInside } from '../src/phrases/book-cover';

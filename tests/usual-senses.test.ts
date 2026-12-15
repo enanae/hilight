@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseUsualSenses, useUsualSenses, withUsualSenses } from '../src/dictionary/usual-senses';
 import type { DictionaryEntry } from '../src/types';

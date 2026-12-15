@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The vocabulary when the database fails to read or write for a while and then works again.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

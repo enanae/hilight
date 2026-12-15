@@ -1,7 +1,7 @@
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vitest/config';
-import { csp } from './csp-plugin';
-import { offline } from './offline-plugin';
+import { csp } from './csp-plugin.ts';
+import { offline } from './offline-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({

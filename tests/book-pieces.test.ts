@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { definitionPieces, markWords } from '../src/app/book-pieces';
 

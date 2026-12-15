@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { layParadigm } from '../src/forms/paradigm-layout';
 import type { Paradigm } from '../src/forms/paradigms';

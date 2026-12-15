@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Every box that scrolls keeps its own bounce (src/styles/native-touch.css, part 3): a rule that lets a box scroll
  * either sets overscroll-behavior itself or names its selector in native-touch.css's list. Without it a pull past

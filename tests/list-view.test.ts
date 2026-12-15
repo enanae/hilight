@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { listView, type ListInput } from '../src/vocab/list-view';
 import type { Level } from '../src/types';

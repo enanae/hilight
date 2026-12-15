@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseParadigms } from '../src/forms/paradigms';
 import { nounFactsFromTable } from '../src/forms/noun-facts';

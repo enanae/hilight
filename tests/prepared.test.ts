@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { PreparedAnalyser, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
 import type { Token } from '../src/text/tokenizer';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { columnsOf, hiddenEdges, pageAt, pageStarts } from '../src/reader/vertical-pages';
 

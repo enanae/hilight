@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { numberedOf, zhuyinOf } from '../src/text/analysers/zhuyin';
 

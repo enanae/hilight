@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
 import { dropWords, forgetChange, KEEP_CHANGES_MS, listChanges, planUndo, recordChange, undoChange, type LevelsHere } from '../src/vocab/changes';
 import type { Level } from '../src/types';

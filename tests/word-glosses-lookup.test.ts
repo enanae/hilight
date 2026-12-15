@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * A Norwegian word English Wiktionary has no entry for (nødt, dit) is found in the app's own definitions
  * (word-glosses.ts): when Wiktionary answers it has no page, and when it cannot be reached at all.

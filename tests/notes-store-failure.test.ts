@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Notes when the database refuses to read or write: the session goes on from memory, the problem is said once, and the changes are written later.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

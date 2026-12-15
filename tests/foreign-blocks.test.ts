@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { isForeignBlock } from '../src/text/foreign-blocks';
 

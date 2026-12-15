@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The word list's keys on a computer (story W2).
 import { describe, expect, it } from 'vitest';
 import { listKeyAction, type ListView } from '../src/app/components/vocab/list-keys';

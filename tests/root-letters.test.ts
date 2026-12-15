@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fitsRoot, rootLetterPlaces, rootLetters } from '../src/families/root-letters';
 

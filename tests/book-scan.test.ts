@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book } from '../src/types';

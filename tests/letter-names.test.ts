@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { isLetterName, lettersLast } from '../src/dictionary/letter-names';
 import { fittingSense } from '../src/app/sense-fit';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * The app icon and the Home Screen (stories I1 to I4, locked 4 Dec 2026): the files index.html and the
  * manifest name are there, the iPhone's launch pictures come in light and dark for every screen, and the

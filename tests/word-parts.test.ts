@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { familyOf, type RootsData, type SyllablesData } from '../src/families/families';
 import { familyHanja, familyParts, plainMeaning, sharedSyllable, wordParts } from '../src/families/word-parts';

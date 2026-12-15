@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Grammar patterns (Ane, 12 Dec 2026): a pattern in any of its forms is one phrase, and the word it is built around stays its own word.
 import { describe, expect, it, vi } from 'vitest';
 import { isPatternWord, parsePatterns, patternAt, patternsIn, patternWords, type PatternWord } from '../src/phrases/grammar-patterns';

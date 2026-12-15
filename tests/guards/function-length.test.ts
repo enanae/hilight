@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Keeps functions in src from growing long. The giant functions shrank in December splits and grew back within days
  * (createReader 1,568 -> 1,676 lines, PracticeView 869 -> 975 between 11 and 14 Dec), because nothing stopped them.
@@ -12,7 +13,7 @@ const MAX_LINES = 300;
 
 /** The functions longer than MAX_LINES on 14 Dec 2026, by "file name", and their length then. */
 const LIMITS: Readonly<Record<string, number>> = {
-  'src/reader/reader.ts createReader': 1624,
+  'src/reader/reader.ts createReader': 1621,
   'src/app/components/VocabPanel.tsx VocabPanel': 1085,
   'src/app/components/PracticeView.tsx PracticeView': 836,
   'src/app/components/DefinitionPopup.tsx DefinitionPopup': 764,

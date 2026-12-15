@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { inOlderSpelling } from '../src/forms/older-spellings';
 import { noteBookSpelling, sampleWords } from '../src/forms/book-spelling';
