@@ -169,14 +169,13 @@ input[type='range'] {
 }
 
 /* The ring shows only after a key press (round B, S3). When a tap or a click was last, focus that the app moves (to
-   Close at the end of a practice, to Next after a pick) wears none: the ring's colour goes clear, also inside the
-   book's shadow root, which inherits it. A field typed into keeps its ring, so the reader sees where the letters go.
-   data-input is set by input-modality.ts. */
-:root[data-input='pointer'] {
-  --focus-ring: transparent;
-}
-:root[data-input='pointer'] :is(textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'])) {
-  --focus-ring: var(--accent);
+   Close at the end of a practice, to Next after a pick) wears none: input-modality.ts marks that one element, and its
+   outline goes clear. A field typed into is never marked, so the reader sees where the letters go. Only the outline's
+   own colour changes, never a value that is inherited: --focus-ring changed on <html>, or on a focused page that holds
+   the book, reached every word of it, and each switch between keys and taps restyled the whole chapter (up to 1.5 s
+   on a slowed phone in a long section). The book's shadow root has the same rule (book-theme.css). */
+[data-focus-quiet] {
+  outline-color: transparent !important;
 }
 
 /* For screen readers only: announced, not shown. */

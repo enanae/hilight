@@ -26,8 +26,8 @@ export interface Measure {
 }
 
 export interface PageMeasure {
-  /** Keep a measure: the first at a layout, then a longer one until one is SETTLED_SCREENS long. */
-  keep(perScreen: number, screens: number): void;
+  /** Keep a measure: the first at a layout, then a longer one until one is SETTLED_SCREENS long. Whether it was kept. */
+  keep(perScreen: number, screens: number): boolean;
   /** The measure kept for the book and layout on screen: the one stored when this one is for another; else the last. */
   kept(): Measure | null;
   /** Whether the measure kept is settled for the book and layout on screen: then nothing is measured again. */
@@ -60,12 +60,13 @@ export function createPageMeasure(book: () => Book | null, layout: () => string 
   return {
     keep(perScreen, screens) {
       const b = book();
-      if (!b) return;
+      if (!b) return false;
       const now = layout() ?? '';
       const before = kept();
-      if (before && before.book === b && before.layout === now && (before.screens >= SETTLED_SCREENS || screens <= before.screens)) return;
+      if (before && before.book === b && before.layout === now && (before.screens >= SETTLED_SCREENS || screens <= before.screens)) return false;
       measure = { book: b, layout: now, perScreen, screens };
       if (screens >= SETTLED_SCREENS) writeStored(PAGE_MEASURE_KEY, JSON.stringify({ book: bookKey(b), layout: now, perScreen, screens }));
+      return true;
     },
     kept,
     settled() {

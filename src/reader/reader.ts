@@ -167,6 +167,36 @@ export interface PlaceOnScreen {
   lineShift: number;
 }
 
+/** `run` once the browser is idle; asked again before then, it still runs once. */
+function onceIdle(run: () => void): () => void {
+  let pending = false;
+  return () => {
+    if (pending) return;
+    pending = true;
+    void whenIdle().then(() => {
+      pending = false;
+      run();
+    });
+  };
+}
+
+/**
+ * How many characters fill a screen in the section shown, and over how many screens it was measured: on the paragraphs
+ * drawn (guessed-text.ts), or on the whole text drawn in a book with its text in no paragraphs. Null when there is
+ * too little text, or a short section's headings and white space would make too large a share of it. Taken once the
+ * browser is idle, never inside a render: it reads every paragraph's size, and in a render while a long section was
+ * being laid out it forced the whole section's style and layout at once (over a second at 4x slower, mid-scroll).
+ */
+function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: number, total: number): { perScreen: number; screens: number } | null {
+  const screen = scroller.getBoundingClientRect().height;
+  if (chars <= 0 || total <= 0 || screen <= 0) return null;
+  const text = paragraphText(content);
+  const inParagraphs = text.drawn.chars + text.guessed.chars >= total / 2;
+  const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
+  const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
+  return drawnChars > 0 && screens >= MEASURED_SCREENS ? { perScreen: (drawnChars * chars) / total / screens, screens } : null;
+}
+
 /**
  * The text a place restored by its fraction holds: its word's, or the section's first character for a place kept at the
  * section's start (fraction 0, no word). Without it, a short section not yet drawn to its end is at its start and its
@@ -533,6 +563,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let releasePlace: (() => void) | null = null;
   /** The measure of charsPerScreen kept for the open book at the layout on screen. */
   const pageMeasure = createPageMeasure(() => book.value, () => (mounted ? layoutNow() : null));
+  /** Bumped when charsPerScreen is measured, once idle (perScreenMeasure): what counts pages works them out again. */
+  const pageMeasured = signal(0);
+  const measurePageLater = onceIdle(() => {
+    if (!mounted || !shown || busy.value || marking.value || vertical.value || pageMeasure.settled()) return;
+    const taken = perScreenMeasure(mounted.view.content, mounted.scroller, sectionLengths.value?.[sectionIndex.value] ?? 0, markedOffsets()?.total ?? 0);
+    if (taken && pageMeasure.keep(taken.perScreen, taken.screens)) pageMeasured.value++;
+  });
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -1852,19 +1889,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         return pageMeasure.kept()?.perScreen ?? null;
       }
       if (vertical.value) return null;
+      void pageMeasured.value;
       if (!mounted || !shown || busy.value || marking.value || pageMeasure.settled()) return pageMeasure.kept()?.perScreen ?? null;
-      const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
-      const total = markedOffsets()?.total ?? 0;
-      const screen = mounted.scroller.getBoundingClientRect().height;
-      if (chars <= 0 || total <= 0 || screen <= 0) return pageMeasure.kept()?.perScreen ?? null;
-      // Measured on the paragraphs drawn (guessed-text.ts); on the whole text drawn in a book with its text in no paragraphs.
-      const { content } = mounted.view;
-      const text = paragraphText(content);
-      const inParagraphs = text.drawn.chars + text.guessed.chars >= total / 2;
-      const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
-      const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
-      // A short section's headings and white space make too large a share of it to measure the text by.
-      if (drawnChars > 0 && screens >= MEASURED_SCREENS) pageMeasure.keep((drawnChars * chars) / total / screens, screens);
+      measurePageLater();
       return pageMeasure.kept()?.perScreen ?? null;
     },
 

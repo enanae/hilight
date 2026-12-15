@@ -3,7 +3,7 @@
  * word splits"; Ignore is on the panel already, and two rows that both read as "the definition is wrong" sent her to
  * the wrong one):
  *
- * - Definition: the word's definitions, to pick the one that fits. Under them, "None fit? Look it up as another word"
+ * - Definition: the word's definitions, to pick the one that fits. Under them, "If no definition fits, look it up as another word"
  *   opens the dictionary form tool: the forms the app knows as a pick-one row, a field for another, and whether that
  *   holds only here or for every time the word is printed.
  * - Word splits: cut the word between its letters, or take in the word next to it, with the text around it shown as
