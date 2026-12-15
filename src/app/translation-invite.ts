@@ -46,8 +46,8 @@ export function inviteMessage(language: string): string {
 
 /** Placeholder text, for the writer. */
 export function inviteDetail(support: 'download' | { downloadMb: number }): string {
-  const size = typeof support === 'object' ? ` It is ${support.downloadMb} MB and works offline.` : '';
-  return `Words then get the definition that fits their sentence.${size}`;
+  const size = typeof support === 'object' ? ` The download is ${support.downloadMb} MB.` : '';
+  return `HiLight then picks the definition that fits each word’s sentence.${size}`;
 }
 
 /**
@@ -92,7 +92,7 @@ async function download(language: string, at?: RequestAnswerAt): Promise<void> {
         say(`Downloading offline translation for ${name}: ${percentText(progress)}`);
       }
     });
-    say(`Offline translation for ${name} is downloaded. Words now get the definition that fits their sentence.`);
+    say(`Offline translation for ${name} is downloaded. HiLight now picks the definition that fits each word’s sentence.`);
     // Saved phrases waiting for a translation get one too, as after a download from a phrase's sheet (PD5).
     void fillInAfterDownload(language).catch(() => {});
   } catch (error) {

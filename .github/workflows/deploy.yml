@@ -1,9 +1,19 @@
 name: Deploy to GitHub Pages
 
+# Before a build goes live, the built files are opened in a browser (e2e/release-check.e2e.mjs and the safe start
+# screen's test). After it goes live, tools/live-check.mjs opens the live site as a new reader; if that fails, the
+# last commit whose deploy passed every check is deployed again, by itself (docs/keeping-words-safe.md, threat 1).
+# To put an earlier version back by hand: gh api -X POST repos/enanae/hilight/actions/workflows/deploy.yml/dispatches
+#   -f ref=main -f inputs[commit]=<sha>   (docs/recovery.md)
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Deploy this earlier commit again (a roll back). Its tests already passed when it first went live, so they are not run again
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -20,6 +30,8 @@ jobs:
     steps:
       # Actions are pinned to the commit a tag named when pinned, so a moved tag cannot change what runs; Dependabot updates them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -32,7 +44,15 @@ jobs:
       # Sudachi's Japanese dictionary (about 76 MB compressed) likewise, from PyPI and checked against its SHA-256 (tools/sudachi-files.mjs).
       - run: npm run sudachi-files
       - run: npm test
+        if: ${{ !inputs.commit }}
       - run: npm run build
+      # Which commit the site serves, for the live check below.
+      - run: echo "{\"commit\":\"$(git rev-parse HEAD)\"}" > dist/version.json
+      # The very files that go live, in Chrome: a new reader starts, marks a word and comes back; a broken script leaves
+      # the safe start screen. A roll back skips it: that commit passed when it first went live.
+      - name: The built app in a browser
+        if: ${{ !inputs.commit }}
+        run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
@@ -46,3 +66,38 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  live-check:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Playwright's Chrome
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: The live site as a new reader
+        run: node tools/live-check.mjs --url https://enanae.github.io/hilight/ --commit ${{ inputs.commit || github.sha }}
+
+  # The live site failed its check: deploy again the last commit whose deploy passed every check. Not after a roll
+  # back, so that a failing roll back does not go on to older and older versions; GitHub mails the owner either way.
+  roll-back:
+    needs: live-check
+    if: ${{ failure() && !inputs.commit }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy the last good commit again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          good=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=20" \
+            --jq '[.workflow_runs[] | select(.event == "push" and .head_sha != "${{ github.sha }}")][0].head_sha')
+          if [ -z "$good" ] || [ "$good" = "null" ]; then echo "No earlier good deploy found"; exit 1; fi
+          echo "Putting back $good"
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" -f ref=main -f "inputs[commit]=$good"

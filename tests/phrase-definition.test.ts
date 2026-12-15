@@ -156,16 +156,16 @@ describe("a phrase's dictionary forms (PD2)", () => {
 
 describe('why there is no translation (PD3)', () => {
   it('says why in plain words, and after saving what happens next', () => {
-    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('No definition yet: download needed (42 MB).');
-    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('No definition yet: download needed (42 MB). It is added after the download.');
-    expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('No definition yet: you are offline. It is added when you are back online.');
-    expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('No definition yet: no translator for Norwegian in this browser.');
+    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('There is no definition yet, because offline translation for Spanish needs a download (42 MB).');
+    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('There is no definition yet, because offline translation for Spanish needs a download (42 MB). HiLight adds it after the download.');
+    expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('There is no definition yet, because you are offline. HiLight adds it when you are back online.');
+    expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('There is no definition yet, because there is no translator for Norwegian in this browser.');
     // The small panel's line: short enough for one phone line beside Ignore.
     expect(shortLine({ kind: 'download', mb: 42.1 }, 'Spanish')).toBe('Download needed (42 MB)');
     expect(shortLine({ kind: 'download', mb: null }, 'Spanish')).toBe('Download needed');
-    expect(shortLine({ kind: 'offline' }, 'Spanish')).toBe('Offline: added when online');
+    expect(shortLine({ kind: 'offline' }, 'Spanish')).toBe('Added when you are online');
     expect(shortLine({ kind: 'none' }, 'Norwegian')).toBe('No translator for Norwegian');
-    expect(nothingFoundLine('Norwegian')).toBe('Not in the dictionary, and no translator for Norwegian in this browser.');
+    expect(nothingFoundLine('Norwegian')).toBe('This is not in the dictionary, and there is no translator for Norwegian in this browser.');
   });
 });
 

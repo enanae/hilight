@@ -495,10 +495,21 @@ describe('a name and a sentence in the word-by-word mode', () => {
 });
 
 describe('the keys in help and in the popup', () => {
+  it('say that a number alone moves on when "Go to the next word after marking" is on (promise E-034)', () => {
+    const was = moveAfterMark.value;
+    moveAfterMark.value = true;
+    try {
+      const rows = SHORTCUTS.filter((s) => s.section === 'In a definition').slice(0, 2).map((s) => s.help);
+      expect(rows).toEqual(['Mark the word as unknown / learning / known, then go to the next word (unknown stays on it)', 'The same as the number alone']);
+    } finally {
+      moveAfterMark.value = was;
+    }
+  });
+
   it('are listed in the shortcut table under the mode, with digits for the configured levels', () => {
     const rows = SHORTCUTS.filter((s) => s.section === 'In a definition').map((s) => [s.label, s.help]);
     expect(rows).toEqual([
-      ['1 / 2 / 3', 'Mark word as unknown / learning / known'],
+      ['1 / 2 / 3', 'Mark the word as unknown / learning / known'],
       ['Shift+1 / 2 / 3', 'Mark the word, then go to the next word'],
       ['Space', 'Mark with the same level as last time, then go to the next word'],
       // Next first, as the help says it: → in a left-to-right book (R23 youssef-7).
@@ -508,7 +519,7 @@ describe('the keys in help and in the popup', () => {
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],
-      ['A', 'Choose whether the next word skips known words'],
+      ['A', 'Choose whether Next word skips known words'],
       ['Esc', 'Close the definition'],
     ]);
   });

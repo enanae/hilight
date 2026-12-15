@@ -86,7 +86,7 @@ describe('a backup with books', () => {
     expect((await shelfBooks()).map((b) => b.id)).toEqual(['b0', 'b1', 'b2', 'b3', 'b4', 'b5']);
     expect(summary.booksLeft).toEqual(['Title b6', 'Title b7', 'Title b8', 'Title b9', 'Title b10', 'Title b11', 'Title b12']);
     expect(describeRestore(summary)).toContain(
-      '7 books were not put back, because HiLight keeps only 6 books on a device: “Title b6”, “Title b7”, “Title b8” and 4 more. Your words and your place in them are kept: open their files again to read them.',
+      '7 books were not restored (“Title b6”, “Title b7”, “Title b8” and 4 more), because HiLight keeps only 6 books on a device. Your words and your place in them are kept. To read them, open their files again.',
     );
     const { rememberedPosition } = await import('../src/app/state');
     expect(rememberedPosition('b12')).toEqual({ sectionIndex: 12, scrollFraction: 0.5 });

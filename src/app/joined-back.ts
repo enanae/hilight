@@ -56,8 +56,8 @@ export async function giveBackWronglyJoined(language: string): Promise<number> {
   const words = [...given];
   const message =
     words.length === 1
-      ? `“${words[0]}” is a word of its own again, with the level you gave it.`
-      : `${words.length} words are words of their own again (${words.slice(0, 3).map((w) => `“${w}”`).join(', ')}), with the levels you gave them.`;
+      ? `“${words[0]}” is a separate word again, with the level you gave it.`
+      : `${words.length} words are separate words again (${words.slice(0, 3).map((w) => `“${w}”`).join(', ')}), with the levels you gave them.`;
   showUndo(message, undoSet(vocabulary, language, previous), { place: 'what-changed', key: `${language}-joined-back` });
   return given.size;
 }

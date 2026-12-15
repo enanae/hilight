@@ -3,6 +3,8 @@ export const SITE = 'https://enanae.github.io/hilight/';
 export const REPOSITORY = 'https://github.com/enanae/hilight';
 export const SEND_FEEDBACK_URL = `${REPOSITORY}/discussions/new?category=say-hello`;
 export const REPORT_PROBLEM_URL = `${REPOSITORY}/issues/new`;
+/** The repository's own page, where its Star button is: GitHub has no address that stars it directly. */
+export const STAR_URL = REPOSITORY;
 
 /** The pages in the header's order: the folder each lives in and its name in the header. */
 export const PAGES = [
@@ -68,5 +70,9 @@ ${body.trim()}
       both ? `<a class="soft-btn" href="${REPORT_PROBLEM_URL}">${icon('alert', 18)}Report a problem</a>` : ''
     }</div>`;
 
-  return { icon, page, feature, section, contactFoot };
+  /** For readers who like HiLight, in the same band as the contact buttons: a line and one button, never a pop-up. */
+  const starFoot = () =>
+    `<div class="foot"><p>Do you like HiLight? A star on GitHub helps other people find it.</p><a class="soft-btn" href="${STAR_URL}">${icon('star', 18)}Star HiLight on GitHub</a></div>`;
+
+  return { icon, page, feature, section, contactFoot, starFoot };
 }

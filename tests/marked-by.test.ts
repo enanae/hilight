@@ -42,8 +42,8 @@ describe('who marked a word', () => {
   });
 
   it('says it in one plain line', () => {
-    expect(markedLineOf({ how: 'read-past', at: AT, level: 5 }, 'Known')).toBe('Known since 5 Dec, marked when you turned the page.');
-    expect(markedLineOf({ how: 'rest-of-chapter', at: AT, level: 5 }, 'Known')).toBe('Known since 5 Dec, marked with the rest of the chapter.');
+    expect(markedLineOf({ how: 'read-past', at: AT, level: 5 }, 'Known')).toBe('Known since 5 Dec. HiLight marked it when you turned the page.');
+    expect(markedLineOf({ how: 'rest-of-chapter', at: AT, level: 5 }, 'Known')).toBe('Known since 5 Dec, when you marked the rest of the chapter Known.');
   });
 
   it('gives a word from a backup the date it had there, not the restore’s, and names no backup (R21 design A, graham-5)', () => {

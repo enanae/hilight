@@ -8,7 +8,7 @@
  *   2. Copy this file to tests/ there, as make-golden.test.ts. If vitest
  *      refuses the linked node_modules, add server: { fs: { strict: false } }
  *      to that checkout's vite.config.ts.
- *   3. GOLDEN_OUT=/somewhere/backup-x.json npx vitest run tests/make-golden.test.ts
+ *   3. GOLDEN_OUT=/somewhere/backup-x.json GOLDEN_CREATED=<ISO date> npx vitest run tests/make-golden.test.ts
  *   4. Copy backup-x.json and device-x.json to
  *      tests/fixtures/golden/<date>-<n>-<commit>/backup.json and device.json.
  * Not run with the unit tests: it lives outside tests/ on purpose.
@@ -36,8 +36,17 @@ it('writes a golden backup', async () => {
   } catch {
     // Before notes existed.
   }
+  try {
+    // Since 14 Dec: a definition picked by hand and forms left as they are (backed up since then).
+    const picks = '../src/app/sense-picks';
+    const left = '../src/vocab/forms-left';
+    (await import(/* @vite-ignore */ picks)).pickSense('es', 'banco', 'bench');
+    (await import(/* @vite-ignore */ left)).leaveForms('es', ['casas']);
+  } catch {
+    // Before these were kept.
+  }
   const backup = (await makeBackup()) as unknown as Record<string, unknown>;
-  backup.created = '2026-12-03T12:00:00.000Z';
+  backup.created = process.env.GOLDEN_CREATED ?? '2026-12-03T12:00:00.000Z';
   let sealed: Record<string, unknown> = backup;
   try {
     const where = '../src/app/backup-check';
