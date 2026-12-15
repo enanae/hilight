@@ -32,12 +32,13 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
     setLoaded(false);
     if (!open) return;
     let stale = false;
-    setLemmas(new Map());
+    // A new map, even an empty one, groups the whole list again (VocabPanel): kept when nothing in it changes.
+    setLemmas(keptUnlessChanged(new Map()));
     getLemmas(lang)
       .catch(() => new Map<string, string | null>())
       .then((cached) => {
         if (stale) return;
-        setLemmas(cached);
+        setLemmas(keptUnlessChanged(cached));
         setLoaded(true);
       });
     return () => void (stale = true);
@@ -80,7 +81,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
         arrived.clear();
         // The saved levels follow the forms found (vocabulary.ts).
         for (const [word, lemma] of taken) if (lemma) forms.learn(lang, word, lemma);
-        setLemmas((current) => new Map([...current, ...taken]));
+        setLemmas((current) => keptUnlessChanged(new Map([...current, ...taken]))(current));
       });
     };
     const want = (row: Element) => {
@@ -137,4 +138,15 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
   }, [open, lang, loaded]);
 
   return { lemmas, loaded };
+}
+
+/** A state update to `next` that keeps the current map when it holds the same forms, so that nothing is grouped again. */
+function keptUnlessChanged(next: ReadonlyMap<string, string | null>) {
+  return (current: ReadonlyMap<string, string | null>): ReadonlyMap<string, string | null> => (sameForms(current, next) ? current : next);
+}
+
+function sameForms(a: ReadonlyMap<string, string | null>, b: ReadonlyMap<string, string | null>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [word, lemma] of a) if (b.get(word) !== lemma || !b.has(word)) return false;
+  return true;
 }

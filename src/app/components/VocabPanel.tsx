@@ -20,7 +20,8 @@ import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
-import { groupWords, type WordGroup } from '../../vocab/groups';
+import type { WordGroup } from '../../vocab/groups';
+import { useAllGroups } from './vocab/use-all-groups';
 import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './vocab/search-folds';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -321,6 +322,8 @@ export function VocabPanel(): JSX.Element {
   const names = correctionsOf(lang).names;
   // As in CorrectionSettings, which offers the search.
   const findNames = book !== null && suggestsNames(lang);
+  // A book's rows are its own words: a word pinned, named or noted adds none to them, so those are left out of what
+  // lists them again (the notes coming in on opening grouped the whole book's list again for nothing).
   const words = useMemo<WordLevel[]>(() => {
     if (!bookMode) {
       // A pinned word set back to unknown is no longer saved, but stays listed.
@@ -337,7 +340,7 @@ export function VocabPanel(): JSX.Element {
       return nameSet ? all.filter((w) => !nameSet.has(vocabulary.levelWord(lang, w.word))) : all;
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, listVersion, pinned, names, noteVer]);
+  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : noteVer]);
   // The reader's words in the language, counted once for the search field and the level totals (rule 8).
   const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, config]);
 
@@ -359,20 +362,7 @@ export function VocabPanel(): JSX.Element {
   // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
   const jumping = order === 'az' && kind === 'words' && search.trim() !== '';
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
-  const allGroups = useMemo(() => {
-    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them. The reader's
-    // own list (no book) is grouped by them alone: each row is one word as every count of the reader's words counts it
-    // (src/vocab/word-count.ts), so that "Search 855 words" and the level totals agree (R22 hana-2, lucia-2).
-    // Where a word's level is kept under another word, that word's row is its row, before the panel's own dictionary
-    // form: one saved word is one row, as the counts count it (R23 youssef-5: نَائِمَةٌ, kept under نام, made three
-    // rows, نام, نائم by its definition and تنام by its own, and "15 words" for 12 saved).
-    const known = new Map(bookMode ? lemmas : []);
-    for (const w of words) {
-      const key = vocabulary.levelWord(lang, w.word);
-      if (key !== w.word) known.set(w.word, key);
-    }
-    return groupWords(words, known, undefined, lang);
-  }, [words, lemmas, lang, bookMode]);
+  const { allGroups, byName } = useAllGroups(words, lemmas, lang, bookMode);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const { foldOf, foldsOfRow } = useSearchFolds(open, lang, allGroups);
@@ -405,7 +395,7 @@ export function VocabPanel(): JSX.Element {
   const pageOnly = cardPageComing || (entries.length > 0 && openedFromCard.current);
   const view = useMemo(
     () =>
-      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, collator: new Intl.Collator(lang) }) } :
+      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, compareNames: byName }) } :
       listView({
         rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
           (group) =>
@@ -423,7 +413,7 @@ export function VocabPanel(): JSX.Element {
         pinned: isPinned,
         hideUnmarked: bookMode && ((!query && !noteQuery) || jumping) && !notesOnly && !onShownList,
         neverMarked: shown.neverMarked,
-        collator: new Intl.Collator(lang),
+        compareNames: byName,
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
     [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],

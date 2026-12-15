@@ -20,8 +20,13 @@ export function useComesInFirstTime(open: boolean, panel: RefObject<HTMLElement 
 export function comeInFromClosed(panel: HTMLElement): void {
   panel.classList.remove(OPEN);
   panel.style.transition = 'none';
-  // Worked out closed, with nothing moving, before it opens again: the change the transition moves through.
+  // Worked out closed, with nothing moving, before it opens again: the change the transition moves through. Only the
+  // panel itself: its contents are skipped (content-visibility), so that they are worked out once, open, and not first
+  // closed and then all over again (a closed panel is hidden, and showing it restyles every row: Vocabulary's rows took
+  // 300 ms at 4x slower, twice).
+  panel.style.contentVisibility = 'hidden';
   void getComputedStyle(panel).transform;
+  panel.style.removeProperty('content-visibility');
   panel.style.removeProperty('transition');
   panel.classList.add(OPEN);
 }

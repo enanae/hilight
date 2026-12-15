@@ -76,6 +76,13 @@ in `BUDGETS` in the same pull request, with the reason in a comment beside it.
   when the chapter's size, layout or laid-out paragraphs change), the message line looked for footers several times a
   frame (now once a frame, and only when one can move), and finding the words on screen read the screen's size again for
   each word. Work while scrolling: about 1,050 ms to 550-690 ms at 4x slower.
+- 15 Dec 2026: Vocabulary's first open took 0.9-1.3 s at 4x slower, over the speed test's 1.2 s. Its rows were styled
+  twice: once closed and hidden, to give the slide-in a place to start from, then all over again when shown
+  (comes-in.ts now leaves the panel's contents out of the closed pass). The book's 7,800 words were sorted with the
+  language's collator, slow next to comparing numbers, once to group them and again for every order of the list and
+  each key typed in the search (name-order.ts now puts them in order once). The list was grouped again three to five
+  times while opening, for changes that changed nothing (an empty map of forms replaced by another, the notes coming
+  in), and each row's level was worked out up to three times. First open after: 620-815 ms.
 
 ## Known costs inside the budgets (13 Dec 2026)
 
