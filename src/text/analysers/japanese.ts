@@ -64,6 +64,7 @@ import { normalizeWord } from '../tokenizer';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
 import { withDrawnDashes } from './japanese-dashes';
+import { keepKanaWords } from './japanese-kana-words';
 import { japaneseWordClass } from './japanese-word-class';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
@@ -448,7 +449,7 @@ export function japaneseAnalyser(tokenizer: LinderaTokenizer): Analyser {
   const tokenize = (text: string) => readPieces(tokenizer, text);
   return {
     tokenize(text) {
-      return japaneseTokens(text, mendUnknownKana(tokenize(withDrawnDashes(text)), tokenize));
+      return japaneseTokens(text, keepKanaWords(mendUnknownKana(tokenize(withDrawnDashes(text)), tokenize), tokenize));
     },
   };
 }

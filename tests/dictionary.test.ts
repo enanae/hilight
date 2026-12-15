@@ -520,6 +520,18 @@ describe('wiktionary page parsing', () => {
     expect(be?.definitions.map((d) => d.text)).toEqual(['used to form the passive voice']);
   });
 
+  it('keeps a heading that defines, without its trailer: little "Small, not large, limited", farmer', () => {
+    const little = entryFrom([{ partOfSpeech: 'Adjective', definitions: ['Small, not large, limited, particularly:', 'Not much.'] }], 'little', undefined, 'en');
+    expect(little?.definitions.map((d) => d.text)).toEqual(['Small, not large, limited', 'Not much.']);
+    const farmer = entryFrom([{ partOfSpeech: 'Noun', definitions: ['Someone or something that farms, as:', 'One who takes taxes'] }], 'farmer', undefined, 'en');
+    expect(farmer?.definitions[0]?.text).toBe('Someone or something that farms');
+  });
+
+  it('leaves out a heading that names a use, long or short ("Mental senses related to determining…:")', () => {
+    const tell = entryFrom([{ partOfSpeech: 'Verb', definitions: ['Mental senses related to determining, reckoning, or perceiving:', 'To count.'] }], 'tell', undefined, 'en');
+    expect(tell?.definitions.map((d) => d.text)).toEqual(['To count.']);
+  });
+
   it('reads a Russian Predicative section (должен "must")', () => {
     const html = `${heading(4, 'Predicative')}<ol><li>must, have to</li></ol>`;
     expect(entryFrom(sectionsFromPageHtml(textAnswer(html)), 'должен', undefined, 'ru')?.definitions[0]?.text).toBe('must, have to');
