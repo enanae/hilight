@@ -1388,7 +1388,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   if (search.kind === 'running') return live(`Scanning the book for names… ${percentText(search.progress)}`, 'Scanning the book for names…');
   if (search.kind === 'done') {
     const n = search.names.length;
-    if (n === 0) return live('No likely names found.', 'No likely names found.');
+    if (n === 0) return live('HiLight found no likely names in this book.', 'HiLight found no likely names in this book.');
     // Placeholder text, for the writer's review.
     return (
       <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under Language" onClick={openCorrectionSettings}>

@@ -178,7 +178,7 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   assert.equal(asked.cover, '駅の地図');
   assert.equal(asked.lead, 'This book is in Japanese.');
   assert.match(asked.why, /^Japanese has no spaces between words\. HiLight needs a language pack \(a one-time download of about \d+ MB\) to find where each word begins and ends\.$/);
-  assert.equal(asked.note, 'Long books open slower on older phones');
+  assert.equal(asked.note, 'With the language pack, long books may take longer to open on an older phone.');
   assert.deepEqual(asked.buttons, ['Download and start reading', 'Start without it']);
   assert.equal(asked.words, 0, 'asked before the first page');
   await page.clickButton('Start without it', { within: '.word-list-question' });

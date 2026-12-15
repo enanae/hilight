@@ -22,6 +22,7 @@ import { LevelRow, SheetFrame } from './SheetFrame';
 import type { PhrasePlace } from '../../../phrases/also-seen';
 import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
+import { pressWord } from '../../input-modality';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
 import { PhraseSimilar } from './PhraseSimilar';
@@ -287,7 +288,7 @@ function PhraseWords({ row, onOpenWord, onForget }: { row: SavedPhrase; onOpenWo
           </li>
         ))}
       </ul>
-      <p class="vt-info">Tap a word to open it on its own.</p>
+      <p class="vt-info">{pressWord()} a word to open its own page.</p>
       {onForget && (
         <button type="button" class="btn btn-secondary btn-small vt-phrase-forget" onClick={onForget}>
           Forget this phrase

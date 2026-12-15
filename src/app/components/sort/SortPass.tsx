@@ -138,10 +138,10 @@ function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; lo
   return (
     <div class="sort-box sort-not-a-word" role="group" aria-label="Not a word">
       <p class="sort-heading book-lang">{word} looks like part of a longer word</p>
-      {longer === undefined && <p class="sort-note">Looking for it…</p>}
+      {longer === undefined && <p class="sort-note">Looking for the longer word…</p>}
       {longer && (
         <p class="sort-note">
-          Part of <b class="book-lang">{longer}</b>?
+          Is it part of <b class="book-lang">{longer}</b>?
         </p>
       )}
       <div class="sort-not-a-word-actions">

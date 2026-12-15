@@ -52,7 +52,7 @@ function shortMonth(month: string, thisYear: number): string {
   return year === thisYear ? name : `${name} ${year}`;
 }
 
-/** "In September you looked up 1 word in every 25 you read. This month, 1 in every 90." */
+/** "In September you looked up 1 word in every 25 you read. This month, you looked up 1 word in every 90." */
 export function compared(first: MonthCount, last: MonthCount, now = Date.now()): string {
   const firstSaid = rateSaid(first);
   const lastSaid = rateSaid(last);
@@ -62,6 +62,6 @@ export function compared(first: MonthCount, last: MonthCount, now = Date.now()):
       ? `${opening} you looked up 1 word in every ${formatCount(firstSaid.every)} you read.`
       : `${opening} you read ${formatCount(first.read)} words without looking any up.`;
   const when = last.month === monthOf(now) ? 'This month' : `In ${monthName(last.month)}`;
-  const lastText = lastSaid && 'every' in lastSaid ? `${when}, 1 in every ${formatCount(lastSaid.every)}.` : `${when}, none in ${formatCount(last.read)} words.`;
+  const lastText = lastSaid && 'every' in lastSaid ? `${when}, you looked up 1 word in every ${formatCount(lastSaid.every)}.` : `${when}, you read ${formatCount(last.read)} words without looking any up.`;
   return `${firstText} ${lastText}`;
 }

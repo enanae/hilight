@@ -40,7 +40,7 @@ describe('forgetting words on the Data page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, forget' }));
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     // Said once the change is made, a moment after the words are gone from the list.
-    await waitFor(() => expect(placedMessage.value?.message).toBe('Set 2 words back to Unknown'));
+    await waitFor(() => expect(placedMessage.value?.message).toBe('2 words were set back to Unknown.'));
     expect(placedMessage.value?.key).toBe('forget');
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
     await placedMessage.value?.undo?.();

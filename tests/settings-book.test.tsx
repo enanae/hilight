@@ -163,7 +163,7 @@ describe('what the pages say after the simulated readers (S10)', () => {
     expect(page).toContain('Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time');
     // jsdom has no Network Information API: it can't tell Wi-Fi apart.
     expect(page).toContain('so “on Wi-Fi” works like “always”');
-    expect(page).toContain('Sentences and phrases you translate are translated on this computer where it can.');
+    expect(page).toContain('HiLight translates sentences and phrases on this computer when it can.');
     // What the separate Privacy window said lives here now (story DD8).
     expect(page).toContain("Wikimedia's privacy policy");
     expect(page).toContain('GitHub sees that your device downloaded them, not what you read.');
@@ -202,10 +202,10 @@ describe('what the pages show, as the mockups draw them', () => {
     expect(new Set(words).size).toBe(words.length);
   });
 
-  it('asks on Language what books that don’t say their language are read as, and opens such books in it', () => {
+  it('asks on Language what books whose file names no language are read as, and opens such books in it', () => {
     requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
-    expect(dialog().textContent).toContain('Books that don\'t say their language are read as');
+    expect(dialog().textContent).toContain('Books whose file does not name a language are read as');
     act(() => void (defaultBookLanguage.value = 'fr'));
     expect(chooseBookLanguage({ remembered: null, tag: null, sample: '', current: defaultBookLanguage.value ?? 'es' })).toEqual({ language: 'fr', source: 'current' });
   });

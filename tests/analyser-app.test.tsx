@@ -181,7 +181,7 @@ describe('asking whether to download the word list (story O3)', () => {
     void openTestBook('ja', JAPANESE);
     const page = await question();
     expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a language pack (a one-time download of about 18 MB)');
-    expect(page.textContent).toContain('Long books open slower on older phones');
+    expect(page.textContent).toContain('With the language pack, long books may take longer to open on an older phone.');
     expect(loadAnalyser).not.toHaveBeenCalled();
     expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
   });
@@ -331,7 +331,7 @@ describe('word data on the Data page', () => {
     expect(row().textContent).toContain('Downloading 42%');
 
     act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
-    expect(row().textContent).toContain('Could not be loaded');
+    expect(row().textContent).toContain('Could not load it. Press Download to try again.');
     fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });

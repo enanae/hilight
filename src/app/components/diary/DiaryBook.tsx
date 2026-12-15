@@ -72,7 +72,7 @@ function DiaryList(): JSX.Element {
     <div class="diary">
       <PanelTapHint />
       <label class="diary-search">
-        <span class="visually-hidden">Find a word in your history</span>
+        <span class="visually-hidden">Find a word in your reading log</span>
         <Icon name="search" />
         <input type="search" placeholder="Find a word" lang={lang} dir="auto" value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
       </label>
@@ -396,22 +396,22 @@ function ClearDiary(): JSX.Element {
       <p class="diary-ornament" aria-hidden="true">
         ❦
       </p>
-      <p>Your history is kept on this device only, and goes into your backups with your words.</p>
+      <p>Your reading log is kept on this device only. Your backups include it unless you turn that off in Settings, under Data.</p>
       {asking ? (
-        <div class="diary-undo-ask" role="group" aria-label="Clear your history">
-          <p>Clear your whole history? Your words and their levels stay.</p>
+        <div class="diary-undo-ask" role="group" aria-label="Clear your reading log">
+          <p>Clear your whole reading log? Your words and their levels stay.</p>
           <div class="diary-undo-answers">
             <button type="button" class="btn btn-secondary" onClick={() => setAsking(false)}>
               Keep it
             </button>
             <button type="button" class="btn btn-danger" onClick={() => (clearDiary(), setAsking(false))}>
-              Clear your history
+              Clear your reading log
             </button>
           </div>
         </div>
       ) : (
         <button type="button" class="btn btn-secondary" onClick={() => setAsking(true)}>
-          Clear your history
+          Clear your reading log
         </button>
       )}
     </div>

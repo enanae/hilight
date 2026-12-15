@@ -244,7 +244,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
       const card = document.querySelector('.space-card');
       return card?.querySelector('.space-warning') && card.querySelector('.space-part') ? card.textContent : null;
     }, { message: 'the space card with its warning and parts' });
-    assert.match(space, /This phone is nearly full\. Remove something below to make room/, space);
+    assert.match(space, /The space HiLight can use on this phone is nearly full\. Remove something below to make room/, space);
     assert.match(space, /Reading log/, space);
     await closeSettings(page);
 

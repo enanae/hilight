@@ -28,7 +28,7 @@ export function KnownNote({ book }: { book: Book }): JSX.Element | null {
 
 /** "Sort this book's unknown words", from Vocabulary's ⋯: Sort with the words met in this book that are still unknown. */
 export function sortUnknown(book: Book, words: Set<string>): void {
-  openSort(words, null, `Only the unknown words you have seen in ${book.title}.`);
+  openSort(words, null, `This sort has only the unknown words you have seen in ${book.title}.`);
 }
 
 /** The words passed on screen in this book's sittings that are still unknown. */
@@ -43,7 +43,7 @@ export function unknownMetIn(lang: string, book: string): Set<string> {
 }
 
 /**
- * "In this book you look up about 1 word in every 90 you read. When you began it, 1 in every 25." A span with no
+ * "In this book you look up about 1 word in every 90 you read. When you began it, you looked up 1 word in every 25." A span with no
  * look-ups says how many words were read without any. "Earlier in this book" in place of "When you began it" when the
  * book was begun before its look-ups were counted (`fromStart` false). Null when either span's rate cannot be told
  * (rateSaid): half a comparison, or one against a number that does not count the same thing, would mislead.
@@ -58,6 +58,6 @@ export function lookUpLine(now: ReadCount, began: ReadCount, fromStart: boolean)
       : `Lately in this book you read ${formatCount(now.read)} words without looking any up.`;
   const then = fromStart ? 'When you began it' : 'Earlier in this book';
   const second =
-    'every' in beganSaid ? `${then}, 1 in every ${formatCount(beganSaid.every)}.` : `${then}, you read ${formatCount(began.read)} words without looking any up.`;
+    'every' in beganSaid ? `${then}, you looked up 1 word in every ${formatCount(beganSaid.every)}.` : `${then}, you read ${formatCount(began.read)} words without looking any up.`;
   return `${first} ${second}`;
 }

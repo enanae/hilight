@@ -81,11 +81,11 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   // Delete, with one confirmation.
   await scrollToButton(page, 'Delete the statistics');
   await page.clickButton('Delete the statistics');
-  await page.waitFor(() => /Delete every count/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question' });
+  await page.waitFor(() => /Delete all your usage statistics/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question' });
   assert.ok(Object.keys((await storedRecord(page)).days).length > 0, 'nothing is deleted before the answer');
   await scrollToButton(page, 'Delete');
   await page.clickButton('Delete', { within: '.modal' });
-  await page.waitFor(() => !/Delete every count/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question answered' });
+  await page.waitFor(() => !/Delete all your usage statistics/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question answered' });
   assert.deepEqual((await storedRecord(page)).days, {}, 'the record is empty');
   assert.equal((await storedRecord(page)).on, true, 'the switch stays on');
 }

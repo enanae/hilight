@@ -61,7 +61,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   for (const name of ['Know it', 'Not sure', 'Ignore', 'Know it', 'Not sure']) await page.clickButton(name);
 
   await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check');
-  assert.match(await text(page), /2 known, 1 ignored\. 2 to sort next\./i);
+  assert.match(await text(page), /2 known, 1 ignored\. 2 words are left to sort next\./i);
   await shot(page, 'sort-check');
   // A word wearing its level here answers as on the page (rule 1): held, its strip opens, and the level chosen is
   // its answer; nothing is saved before Save.
@@ -73,7 +73,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.longPress(known.x, known.y);
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip over the check' });
   await page.clickButton('Learning', { within: '.level-ring' });
-  await page.waitFor(() => /1 known, 1 learning, 1 ignored\. 2 to sort next\./i.test(document.querySelector('.sort-summary')?.textContent ?? ''), { message: 'the summary counts the word as learning' });
+  await page.waitFor(() => /1 known, 1 learning, 1 ignored\. 2 words are left to sort next\./i.test(document.querySelector('.sort-summary')?.textContent ?? ''), { message: 'the summary counts the word as learning' });
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-check-head.panel-word[data-level="1"]').length === 1), 'the word wears Learning');
 
   await page.clickButton('Save, then sort 2');
@@ -267,7 +267,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort these words', { within: '.diary-entry' });
-  await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');
+  await onScreen(page, ['Which words', 'This sort has only the words from your reading session on'], 'the start screen, naming the sitting');
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -330,7 +330,7 @@ export async function desktopSortWithKeys(ctx) {
   for (const key of ['ArrowRight', 'ArrowLeft', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
   await onScreen(page, ['Review before saving', 'Click a word, or press Enter on it, to switch'], 'the check');
   await shot(page, 'sort-desktop-keys-check');
-  assert.match(await text(page), /2 known, 1 ignored\. 2 to sort next\./i);
+  assert.match(await text(page), /2 known, 1 ignored\. 2 words are left to sort next\./i);
   await page.key('Enter');
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   // Each answer is covered in its own place, the definition under the word and the translation under the sentence, and
@@ -490,7 +490,7 @@ export async function phoneNotAWordInJapanese(ctx) {
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
   await onScreen(page, [`${word} looks like part of a longer word`, `Ignore ${word} in every book`], 'the sheet');
-  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
+  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for the longer word'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Ignore ${word} in every book`);
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not a word`, { message: 'the piece taken out, under its own name' }, word);
