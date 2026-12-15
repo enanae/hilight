@@ -70,7 +70,7 @@ setting, empty state, aria label and site page against them.
 | About HiLight | Where HiLight comes from |
 | Thicker underlines | Stronger marks |
 | Most overdue first, due now | Longest waiting first |
-| Marked known in bulk | Marked known in one go |
+| Marked Known at a chapter end (Sort list, Ane 15 Dec) | Marked known in one go, Marked known in bulk |
 | Privacy | What leaves this device, What HiLight sends |
 | Send feedback | Say hello |
 | What's new | What changed |

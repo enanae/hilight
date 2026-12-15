@@ -165,7 +165,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   const menu = await page.evaluate(() => document.querySelector('dialog.modal[open] .help-map-note').textContent);
   assert.match(menu, /opens the menu: Vocabulary, Practice/, 'Help says where Practice is: in the menu');
   await page.evaluate(() => document.querySelector('dialog.modal[open] .frame-back').click());
-  await page.clickButton('Keys', { within: 'dialog.modal[open]' });
+  await page.clickButton('Keyboard', { within: 'dialog.modal[open]' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keys'), { message: 'the keys' });
   const help = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
   assert.match(help, /Practise your saved words/, 'Help lists the key');

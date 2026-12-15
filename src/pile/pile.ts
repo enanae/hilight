@@ -18,7 +18,7 @@ export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] 
   { id: 'came-back', name: 'Seen most often', detail: 'Words you have seen three times or more in the pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Words you looked up more than once that are still unknown' },
   { id: 'coming-up', name: 'In the next pages', detail: 'Words that come up most in the next pages' },
-  { id: 'marked', name: 'Marked known in bulk', detail: 'Words you marked all at once at the end of a chapter' },
+  { id: 'marked', name: 'Marked Known at a chapter end', detail: 'Words you marked all at once at the end of a chapter' },
 ];
 
 /** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */

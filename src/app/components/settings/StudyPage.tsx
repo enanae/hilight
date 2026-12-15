@@ -54,7 +54,7 @@ export function StudyPage(): JSX.Element {
         <AfterMarkChoice />
         {/* Only the phone's low panel covers the definition, so the choice is offered on touch screens only (B1, F-030). */}
         {hasTouch() && <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />}
-        <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
+        <BookChoice label={hasTouch() ? 'I hold my phone in my' : 'I mostly use my'} options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
       </BookSection>
       <BookSection title="While you read">
