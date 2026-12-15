@@ -6,6 +6,7 @@
  */
 import { setAnalyser, type Analyser } from '../tokenizer';
 import { isDownloaded, pruneDownloads, removeDownload } from './download';
+import { removeKeptSplits } from './kept-splits';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
@@ -301,7 +302,7 @@ export async function removeAnalyserData(language: string): Promise<void> {
   const entry = entryOf(language);
   if (!entry) return;
   unloadAnalyser(language);
-  await Promise.all(entry.urls.map(removeDownload));
+  await Promise.all([...entry.urls.map(removeDownload), removeKeptSplits(language)]);
 }
 
 /** Delete the stored files of the language's packs the reader did not pick, if any. */

@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
-export const timeouts = { koreanPackGivesItsMemoryBackWhileReading: 300_000 };
+export const timeouts = { koreanPackGivesItsMemoryBackWhileReading: 300_000, koreanBookOpensAgainWithoutThePack: 300_000 };
 
 const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
 /** SLEEP_AFTER_MS in prepared.ts, and a little more. */
@@ -80,4 +80,45 @@ export async function koreanPackGivesItsMemoryBackWhileReading(ctx) {
     ctx.measure('page memory with Kiwi running', withPack, 'MB');
     ctx.measure('page memory once Kiwi has ended', asleep, 'MB');
   }
+}
+
+/** The words of the first spans on the page by their dictionary forms, as the language pack split them. */
+const firstWords = (page) => page.evaluate(() => window.__e2e.words().slice(0, 60).map((span) => span.dataset.word ?? ''));
+
+/**
+ * Every launch of the Home Screen app showed "Getting the Korean language pack ready" before the book, for as long as
+ * Kiwi took to start and split the whole book again (Ane, 15 Dec 2026). Opened again, a book the pack split before
+ * shows its page at once, with the same words, and the pack (its memory) is not started at all
+ * (kept-splits.ts, readyForBook in prepared.ts).
+ */
+export async function koreanBookOpensAgainWithoutThePack(ctx) {
+  const page = await ctx.newPage({ width: 393, height: 852 });
+  page.answerOutside(anEntryForEveryWord);
+  const analyserWorkers = await watchAnalyserWorkers(page);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(KOREAN, { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitForBookKept();
+  // The book's splits, then its dictionary forms', kept on the device.
+  await page.waitFor(
+    async () => {
+      const cache = await caches.open('hilight-book-splits');
+      return (await cache.keys()).filter((request) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(request.url)).length >= 2;
+    },
+    { timeout: 120_000, message: 'the book’s splits kept on the device' },
+  );
+  const before = await firstWords(page);
+
+  const started = Date.now();
+  await page.reload();
+  await page.waitFor(() => window.__e2e?.words?.().length > 0 && document.querySelector('.language-pack-progress') === null, { timeout: 30_000, message: 'the book’s page after the launch' });
+  const shownAfter = Date.now() - started;
+  ctx.measure('Korean book shown again after a launch', shownAfter, 'ms');
+  assert.deepEqual(await firstWords(page), before, 'the page’s words are split as the language pack split them');
+  await sleep(5_000);
+  assert.equal(analyserWorkers(), 0, 'the language pack is not started for a book it split before');
+  assert.ok(shownAfter < 10_000, `the book shows again in ${shownAfter} ms`);
 }
