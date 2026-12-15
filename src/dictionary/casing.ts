@@ -17,7 +17,12 @@
 import { isBookName } from '../text/book-names';
 import type { Definition, DictionaryEntry } from '../types';
 
-export type Casing = 'lower' | 'capital' | 'either';
+/**
+ * How a word is asked for: in lower case, capitalised first, both ways, or (`inside`) in lower case for an English
+ * word printed with a capital inside a sentence, kept apart from the plain lower-case answers so that it never makes
+ * the word look like an ordinary word of the book to the name guess (app/ordinary-word.ts): Pat in "Pat McGrath".
+ */
+export type Casing = 'lower' | 'capital' | 'either' | 'inside';
 
 /** Characters that end what comes before a sentence: its end, a colon, opening quotation marks and brackets, dashes. */
 const OPENS_AFTER = /[.!?…:;„“"«»‚‘(\[–—-]\s*$/u;
@@ -58,6 +63,9 @@ export function lookupCasing(language: string, word: string, printed: string | u
   // A name the whole book shows to be one is that name wherever it stands, also at a sentence's start (Anna, not "anna" a coin).
   if (isBookName(language, printed)) return { casing: 'capital', capital };
   if (locale === 'de') return { casing: opening === false ? 'capital' : 'either', capital };
+  // English gives ordinary words a capital in names of several words (Supreme Court, City Council, the Herald): both
+  // pages are looked up, and ordinaryOrName says which comes first.
+  if (locale === 'en' && opening === false) return { casing: 'either', capital };
   return opening === false ? { casing: 'capital', capital } : null;
 }
 
@@ -89,3 +97,33 @@ export function bothCasings(lower: DictionaryEntry | null, capital: DictionaryEn
   const definitions = [...first.definitions, ...[...meanings.filter(fresh), ...second.definitions.filter((d) => d.formOf).filter(fresh)].map(regroup)];
   return { ...first, definitions };
 }
+
+/**
+ * A dictionary line that only says the capitalised word is a name: a surname, a given name, a place ("A surname.",
+ * "A census-designated place in Sacramento County, California", "The City of London, the historic core of London").
+ */
+const NAME_LINE = /\b(?:surname|given name|nickname|diminutive|place|city|town|village|hamlet|community|county|municipality|parish|borough|township|suburb|neighbou?rhood|district|region|province|commune|locality|island|lake|river|mountain)s?\b/iu;
+
+const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper noun' && NAME_LINE.test(d.text);
+
+/**
+ * The entry of an English word printed with a capital inside a sentence (English words review, 15 Dec 2026). English
+ * prints ordinary words with a capital inside names of several words, and their capitalised pages tell only of people
+ * and places called so: Court showed "A surname" in "the Supreme Court", Council and Herald the same, President "A
+ * surname" before a president's name. On text never used before, the ordinary word was the help needed about three
+ * times in four where the capitalised page was only names (UD GUM, 1,100 words).
+ *
+ * - The capitalised page has other lines too (May "the fifth month", Lord, God), or none of its own: it alone, as before.
+ * - Its first line is a given name (Bill, Jean, Nick): a person far more often than the word, so it alone, as before.
+ * - Only names, and the lower-case page has definitions of its own: the lower-case word first (court "a tribunal"),
+ *   the names after it, so that a surname is still there for a person called Court.
+ *
+ * One of the open book's names never comes here: it is looked up by its capitalised page alone (see lookupCasing).
+ */
+export function ordinaryOrName(lower: DictionaryEntry | null, capital: DictionaryEntry | null): DictionaryEntry | null {
+  if (!capital || !lower) return capital ?? lower;
+  const own = capital.definitions.filter((d) => !d.formOf);
+  const onlyNames = own.length > 0 && own.every(nameLine) && !/given name/iu.test(own[0]!.text);
+  return onlyNames && ownMeanings(lower) ? bothCasings(lower, capital) : capital;
+}
+

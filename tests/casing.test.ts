@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bothCasings, lookupCasing, opensSentence } from '../src/dictionary/casing';
+import { bothCasings, lookupCasing, opensSentence, ordinaryOrName } from '../src/dictionary/casing';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
-import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { forgetRemembered, peekDefinition } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import type { DictionaryEntry } from '../src/types';
 
@@ -39,6 +39,10 @@ const PAGES: Record<string, unknown> = {
   mamma: { nb: [{ partOfSpeech: 'Noun', language: 'Norwegian Bokmål', definitions: [{ definition: 'mum' }] }] },
   feuer: german('Verb', formOf('feuern', 'inflection of')),
   feuern: german('Verb', 'to fire'),
+  Court: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A surname.' }] }] },
+  court: { en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a tribunal' }] }] },
+  May: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'the fifth month' }] }] },
+  may: { en: [{ partOfSpeech: 'Verb', language: 'English', definitions: [{ definition: 'to be able to' }] }] },
 };
 
 function routeFetch(): void {
@@ -134,3 +138,47 @@ describe('two casings put together', () => {
     expect(bothCasings(lower, capital)?.definitions.map((d) => d.text)).toEqual(['please', 'request']);
   });
 });
+
+describe('an English word printed with a capital inside a sentence', () => {
+  const entry = (word: string, ...definitions: DictionaryEntry['definitions']): DictionaryEntry => ({ word, phonetic: '', definitions });
+  const name = (text: string) => ({ partOfSpeech: 'Proper noun', text });
+  const texts = (e: DictionaryEntry | null) => e?.definitions.map((d) => d.text);
+  const court = entry('court', { partOfSpeech: 'Noun', text: 'A tribunal that hears legal cases.' });
+
+  it('asks for both pages inside a sentence, and only the lower-case one at its start', () => {
+    expect(lookupCasing('en', 'court', 'Court', false)).toEqual({ casing: 'either', capital: 'Court' });
+    expect(lookupCasing('en', 'court', 'Court', true)).toBeNull();
+  });
+
+  it('looks up both inside a sentence: the ordinary word before a page of names, a month before the verb', async () => {
+    expect(meanings(await lookupWord('en', 'court', { printed: 'Court', opening: false }))).toEqual(['a tribunal', 'A surname.']);
+    expect(meanings(await lookupWord('en', 'may', { printed: 'May', opening: false }))).toEqual(['the fifth month']);
+    expect(meanings(await lookupWord('en', 'may', { printed: 'May', opening: true }))).toEqual(['to be able to']);
+  });
+
+  it('keeps the lower-case answer apart, so a capitalised word is not taken for an ordinary word of the book (Pat McGrath)', async () => {
+    await lookupWord('en', 'court', { printed: 'Court', opening: false });
+    expect(peekDefinition('en', 'court')).toBeNull();
+  });
+
+  it('puts the ordinary word first when the capitalised page gives only names (the Supreme Court)', () => {
+    const capital = entry('Court', name('A surname from Middle English.'), name('A municipality in Bern canton, Switzerland.'));
+    expect(texts(ordinaryOrName(court, capital))).toEqual(['A tribunal that hears legal cases.', 'A surname from Middle English.', 'A municipality in Bern canton, Switzerland.']);
+    expect(ordinaryOrName(court, capital)?.word).toBe('court');
+  });
+
+  it('keeps the capitalised page alone when it says more than names, or starts with a given name', () => {
+    const may = entry('May', name('The fifth month of the Gregorian calendar.'), name('A female given name.'));
+    const bill = entry('Bill', name('A diminutive of the male given name William.'), name('A surname.'));
+    expect(ordinaryOrName(entry('may', { partOfSpeech: 'Verb', text: 'To be able to.' }), may)).toBe(may);
+    expect(ordinaryOrName(entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
+  });
+
+  it('keeps the capitalised page when the lower-case word is only a form of another, and either page when the other is missing', () => {
+    const goode = entry('Goode', name('A surname.'));
+    expect(ordinaryOrName(entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);
+    expect(ordinaryOrName(court, null)).toBe(court);
+    expect(ordinaryOrName(null, goode)).toBe(goode);
+  });
+});
+
