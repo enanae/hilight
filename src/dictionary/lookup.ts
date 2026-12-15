@@ -22,6 +22,7 @@ import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { loadGrammarSenses, withGrammarSenses } from './grammar-senses';
+import { loadUsualSenses, withUsualSenses } from './usual-senses';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -543,10 +544,11 @@ export async function lookupWord(
   const counts = options.background !== true;
   if (counts) changeForeground(1);
   try {
-    // The language's own definitions of its commonest grammar words go first in their entries (grammar-senses.ts).
-    // Loaded alongside the lookup, so the lookup starts at once.
-    const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language)]);
-    return result.ok ? { ...result, entry: withGrammarSenses(language, word, result.entry) } : result;
+    // The language's own definitions of its commonest grammar words go first in their entries (grammar-senses.ts),
+    // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
+    // lookup, so the lookup starts at once.
+    const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
+    return result.ok ? { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, result.entry)) } : result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();
