@@ -152,7 +152,7 @@ export async function aChineseCompoundWithNoHistoryOnItsPageShowsItsCharactersIn
   // Wiktionary tells no history for most everyday Chinese compounds (媽媽, 喜歡): the History tab draws the characters.
   const page = await openBook(ctx, ctx.books.chinese, 'zh');
   await openFamily(page, '老人');
-  await page.clickButton('History');
+  await page.clickButton('Origin');
   await page.waitFor(() => document.querySelector('.vt-history .vb-parts > button, .vt-history button') != null, { message: 'the characters in the History tab' });
   const drawn = await page.evaluate(() => ({
     characters: [...document.querySelectorAll('.vt-history button')].map((button) => button.textContent),
@@ -173,7 +173,7 @@ export async function aSinoKoreanWordShowsItsHanjaInTheFamilyAndHistoryTabs(ctx)
   assert.deepEqual(tab.parts.map((part) => [...part.text].find((c) => /\p{Script=Han}/u.test(c))), ['普', '通'], `a button for each syllable's Hanja: ${tab.parts.map((p) => p.text)}`);
   assert.ok(tab.relatives.length >= 5, `a full tree, got ${tab.relatives.length}`);
   await shot(page, 'ko-laptop-family');
-  await page.clickButton('History');
+  await page.clickButton('Origin');
   await page.waitFor(() => document.querySelector('.vt-history button') != null, { message: 'the Hanja in the History tab' });
   const drawn = await page.evaluate(() => [...document.querySelectorAll('.vt-history button')].map((button) => button.textContent));
   assert.deepEqual(drawn.map((text) => [...text].find((c) => /\p{Script=Han}/u.test(c))), ['普', '通'], `the Hanja: ${drawn}`);

@@ -242,7 +242,7 @@ describe('App', () => {
       expect(found.classList.contains('modal-frame')).toBe(false);
       return found;
     });
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Keys' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Keyboard' }));
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
     expect([...dialog.querySelectorAll('.card-section-title')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
     expect(dialog.querySelectorAll('.help-keys dt kbd').length).toBe(SHORTCUTS.length);
@@ -252,7 +252,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
-    expect([...dialog.querySelectorAll('.place-tab')].map((t) => t.textContent)).toEqual(['Reading', 'Your words', 'Keys']);
+    expect([...dialog.querySelectorAll('.place-tab')].map((t) => t.textContent)).toEqual(['Reading', 'Your words', 'Keyboard']);
     // Reading: a key of four marked sample words, the tips and their switch.
     expect([...dialog.querySelectorAll('.help-key-name')].map((n) => n.textContent)).toEqual(['Unknown', 'Learning', 'Known', 'Ignored']);
     expect(dialog.querySelectorAll('.help-tip').length).toBe(4);
