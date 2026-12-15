@@ -894,7 +894,7 @@ di fondo	underlying, basic, fundamental; background
 di fortuna	makeshift; jury
 di forza	forcefully
 di frequente	frequently, often
-di fronte	front, fore
+di fronte	in front of; faced with
 di getto	with haste and immediacy, without much thought; off the cuff
 di giorno in giorno	increasingly, progressively; any day now
 di già	already
@@ -998,7 +998,7 @@ di un balzo	quickly and unexpectedly
 di un'altra pasta	of a completely different kind or nature; completely different; being a different ballgame
 di vecchia data	long-standing
 di vetta	top, summit, etc.; top, peak
-di vista	by sight; only as a matter of impressions; superficially
+di vista	^ by sight; only as a matter of impressions; superficially
 di volta in volta	time after time; opportunistically, on an ad-hoc basis
 dietro front	about turn!
 dietro le quinte	behind the scenes
@@ -1229,7 +1229,7 @@ guardarsi le spalle	to watch one's back
 habemus papam	habemus papam
 hai voglia	you bet
 hip hip hip urrà	hip hip hooray
-i suoi	his (that which belongs to him)
+i suoi	^ his (that which belongs to him)
 ieri l'altro	day before yesterday
 igne migne magna mo	eeny, meeny, miny, moe
 il più presto possibile	as fast as possible
@@ -1548,7 +1548,7 @@ lasciarsi andare	to let oneself go (both senses); to let one's hair down
 lavarsene le mani	to wash one's hands
 lavorare ai fianchi	to overcome resistance with constant pressure or criticism; to pressure; to work over
 lavorare come un mulo	to work like a horse (mule)
-le sue	his (that which belongs to him)
+le sue	^ his (that which belongs to him)
 leccarsi i baffi	lick one's lips
 leggere tra le righe	to read between the lines
 lemme lemme	very slowly

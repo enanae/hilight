@@ -100,7 +100,7 @@ au dire de	according to
 au débotté	off the cuff, without preparation; unexpectedly, without warning
 au détour de	during, in the course of
 au détriment de	to the detriment of, at the expense of (someone), at the cost of (something)
-au fait	au fait
+au fait	^ au fait
 au feu	fire! (A cry of distress indicating that something is on fire)
 au figuré	figuratively, in the figurative sense
 au fil de	in the course of, over the course of
@@ -152,7 +152,7 @@ au plus tard	at the latest, at a push, no later than
 au plus tôt	at the earliest, at the soonest, no sooner than; as soon as possible
 au plus vite	ASAP
 au poil	perfect
-au point	ready, functional
+au point	^ ready, functional
 au point de	to the point of, so much so that
 au possible	extremely
 au pouvoir	in power
@@ -174,14 +174,14 @@ au reste	besides, moreover
 au revoir	goodbye
 au risque de	at the risk of
 au saut du lit	as soon as one wakes up, as soon as one gets up
-au secours	help! (a cry of distress)
+au secours	^ help! (a cry of distress)
 au sein de	within, inside, in the midst
 au sens large	in every sense of the word
 au sortir de	at the end of
 au sujet de	about
 au temps de	in the age of, in the era of, at a time when
 au total	in total, in all, all told
-au travail	get to work! let's get to work!
+au travail	^ get to work! let's get to work!
 au travers de	by way of, by means of, with, using, through
 au vol	while an object is still moving through the air, in flight; on the fly
 au volant	behind the wheel, at the wheel (driving a car); drive-in
@@ -298,7 +298,7 @@ avoir les dents longues	to aim high, to set one's sights high
 avoir les mains liées	to have one's hands tied
 avoir les reins solides	to be in a strong enough position, to be on a firm footing
 avoir les épaules solides	to be in a strong enough position, to be on a firm footing
-avoir lieu de	have reason to
+avoir lieu de	^ have reason to
 avoir maille à partir	to have scores to settle with, to have a bone to pick with
 avoir mangé du lion	to be full of energy
 avoir pignon sur rue	to be well established; to make oneself heard, to get oneself known
@@ -496,7 +496,7 @@ comme par enchantement	as if by magic
 comme par magie	as if by magic
 comme pas un	like no other
 comme personne	like nobody else, like no other, better than anyone
-comme pour	as if
+comme pour	^ as if
 comme prévu	according to plan
 comme quoi	it goes to show (this recent fact or result confirms what we always thought)
 comme s'il en pleuvait	in plenty, aplenty, galore, abundantly, in abundance
@@ -587,7 +587,7 @@ d'ici à ce que	until
 d'ores et déjà	right now, already, from now on
 d'un autre côté	on the other hand (from another point of view)
 d'un commun accord	by mutual agreement, by common consent, consensually
-d'un coup	in one go
+d'un coup	^ in one go
 d'un coup d'un seul	in one fell swoop
 d'un instant à l'autre	any minute now, any time now, momentarily, imminently, very soon
 d'un iota	not a bit, not at all (used with a negation to express lack of change)
@@ -615,7 +615,7 @@ dans la merde	in the shit, up shit creek, in deep shit
 dans la mesure de	according to, as far as … permits
 dans la mesure où	inasmuch as, insofar as, given that
 dans la même veine	in the same vein
-dans la nature	in the wind (at whereabouts unknown)
+dans la nature	^ in the wind (at whereabouts unknown)
 dans la pratique	in practice, for all practical purposes
 dans la réalité	in reality, in practice
 dans le bain	at ease; accustomed; in danger; in a pickle
@@ -632,7 +632,7 @@ dans le fond	back there, in the back; in the background
 dans le même temps	at the same time, at once, in the same breath, simultaneously
 dans le passé	in the past
 dans le rouge	in the red, overdrawn
-dans le temps	in the old days, back in the day, in the past
+dans le temps	^ in the old days, back in the day, in the past
 dans le vent	in vain (without result)
 dans le vide	in vain (without result); into space
 dans les clous	on a pedestrian crossing; abiding by the rules
@@ -682,28 +682,28 @@ de caractère	distinguished, full of character
 de ce fait	consequently, as a result, thereby, because of this
 de cette façon	that way, this way, as a result
 de cette manière	like that, in this way, in such a manner
-de choix	of choice, choice, select, excellent, prominent
+de choix	^ of choice, choice, select, excellent, prominent
 de circonstance	appropriate, suitable, suited to the occasion
 de commun	in common
 de compte à demi	fifty-fifty, half and half
 de concert	hand in hand, together, in concert
-de confiance	trustworthy, reliable; trusted
+de confiance	^ trustworthy, reliable; trusted
 de conserve	hand in hand, hand in glove, together, in concert
 de corvée	on fatigue duty
 de coutume	ordinarily, usually
-de cœur	kindhearted; noble-hearted; favourite, beloved
+de cœur	^ kindhearted; noble-hearted; favourite, beloved
 de dernière minute	last-minute
-de droit	de jure; by right, by rights; ex officio
+de droit	^ de jure; by right, by rights; ex officio
 de face	full-face
 de facto	de facto
 de fait	de facto (according to actual practice)
 de façon que	in order to, so that
 de façon à	in order to
-de fer	strong, resilient, iron
+de fer	^ strong, resilient, iron
 de fil en aiguille	one thing leading to another
-de fond	in-depth; background
+de fond	^ in-depth; background
 de fond en comble	from top to bottom, from wall to wall, thoroughly
-de force	by force, forcibly, against someone's will
+de force	^ by force, forcibly, against someone's will
 de fortune	makeshift, temporary, jury-rigged
 de fou	like crazy; like hell
 de front	directly; point-blank; abreast, side by side
@@ -752,14 +752,14 @@ de mauvais augure	inauspicious, which doesn't augur well
 de mauvais goût	in bad taste
 de mauvaise grâce	with bad grace, grudgingly, reluctantly, unwillingly
 de mieux en mieux	better and better
-de mise	proper, appropriate, conventional; required, necessary
+de mise	^ proper, appropriate, conventional; required, necessary
 de moins en moins	less and less
 de mère en fille	from mother to daughter
 de mémoire	from memory; if memory serves
 de mémoire d'homme	in living memory, within living memory
 de même	likewise; thus, that way
 de même que	just like, in the same way as, so too does; as well as, as does
-de naissance	by birth, by nature, natural-born
+de naissance	^ by birth, by nature, natural-born
 de nos jours	currently; nowadays
 de nouveau	again; once again
 de nuit	at night
@@ -775,11 +775,11 @@ de pied ferme	resolutely, standing firm
 de plain-pied	on one level; walk-in
 de plein fouet	With a direct or harsh hit, harshly
 de plein gré	willingly
-de plus	moreover, furthermore
+de plus	^ moreover, furthermore
 de plus belle	even more, even harder than before, with even greater intensity, with a vengeance
 de plus en plus	more and more (used to express a progressive increase)
 de poche	pocket; pocket-size
-de poids	weighty, that carries weight
+de poids	^ weighty, that carries weight
 de pointe	cutting-edge, state-of-the-art
 de premier choix	top-class, first-class, first-rate, of prime quality, of finest quality, of choice, choice
 de premier ordre	top, top-notch, first-rate, first-class
@@ -789,7 +789,7 @@ de première nécessité	essential
 de prime abord	at first sight, at first glance, at first
 de proche en proche	gradually, progressively
 de propos délibéré	deliberately, intentionally; by design
-de près	closely
+de près	^ closely
 de prédilection	preferred
 de préférence	preferably, ideally
 de père en fils	from father to son
@@ -804,7 +804,7 @@ de règle	customary, usual
 de sang froid	cold-blooded; cold-bloodedly; in cold blood
 de seconde main	secondhand
 de secours	backup, emergency
-de service	on duty
+de service	^ on duty
 de son choix	of one's choosing, of one's choice
 de son propre chef	of one's own accord, off one's own bat, on one's own initiative, at one's own instigation
 de son état	by trade, by profession
@@ -814,8 +814,8 @@ de source sûre	from good hands, from a reliable source
 de stock	in stock
 de suite	consecutively, in a row
 de surcroît	besides, moreover, furthermore
-de table	table
-de taille	major, significant, important, big, sizable; large or strong enough
+de table	^ table
+de taille	^ major, significant, important, big, sizable; large or strong enough
 de temps en temps	from time to time, once in a while
 de temps à autre	now and then, from time to time
 de toujours	lifelong, very old
@@ -1060,7 +1060,7 @@ en désespoir de cause	in desperation, out of desperation, as a last resort
 en détail	in detail
 en effet	indeed
 en entier	in full, in its entirety
-en face	opposite, in front of
+en face	^ opposite, in front of
 en face de	opposite, across
 en fait	actually; in fact (really)
 en fait de	with respect to, in regard to, in respect of, as regards, regarding, when it comes to
@@ -1075,7 +1075,7 @@ en flèche	sweptwing
 en foi de quoi	in witness whereof (words announcing the concluding clause in deeds)
 en fonction de	as a function of, in terms of; according to, depending on, based on
 en force	in force, in droves, in large numbers
-en forme	in form, on form; in the shape of
+en forme	^ in form, on form; in the shape of
 en friche	without culture; simple-minded, uncultivated
 en froid	on bad terms (with)
 en gang	with a group of friends
@@ -1091,7 +1091,7 @@ en haut de	at the top of
 en herbe	budding, in the making
 en instance	pending, in the process
 en interne	internally, within the company, in house, in-company
-en jeu	at stake, on the line
+en jeu	^ at stake, on the line
 en l'absence de	while … is absent; in the absence of, for want of
 en l'air	up in the air, up; empty, not backed by action
 en l'espace de	in the space of, in the span of
@@ -1117,7 +1117,7 @@ en masse	en masse; in large amounts, massively
 en matière de	with respect to, in regard to, in respect of, as regards, regarding, when it comes to
 en mauvaise part	unfavorably
 en mesure de	capable of, ready to, in the way of, in a position to do (something)
-en mode	a discursive filler: like
+en mode	^ a discursive filler: like
 en mouvement	in motion, moving
 en moyenne	on average
 en mémoire de	in memory of
@@ -1137,7 +1137,7 @@ en particulier	in particular, especially, particularly
 en partie	in part, partly
 en partie double	double-entry
 en partie simple	single-entry
-en passant	in passing; incidentally, by the way; en passant
+en passant	^ in passing; incidentally, by the way; en passant
 en passe de	on the brink (of); on the verge (of), on track to, about to
 en personne	in person, in the flesh (with one's own body and presence)
 en perspective	in the offing, in sight, on the horizon
@@ -1211,7 +1211,7 @@ en surface	on the surface, on the face of it
 en sus	in addition
 en sus de	in addition to, over and above
 en suspens	dangling, in mid-air; pending, outstanding, on hold, in abeyance
-en série	in series; serially
+en série	^ in series; serially
 en tailleur	cross-legged
 en tant que	in that, inasmuch as, insofar as
 en tant que tel	in essence, essentially, by nature, independent of circumstance; as such; per se
@@ -1690,7 +1690,7 @@ le moment venu	in good time, in due time, in due course
 le nôtre	ours (the one belonging to us)
 le ou vers le	on or about (a date).
 le sien	his; hers; its
-le temps de	by the time that
+le temps de	^ by the time that
 le temps que	by the time that; while
 le tien	yours; the one belonging to you (singular)
 le ventre vide	on an empty stomach
@@ -2069,7 +2069,7 @@ partir du principe	to work on the assumption that, to assume that
 partir à la dérive	drift, go adrift
 partir à vau-l'eau	to go downhill, to go down the drain, to go awry, to go pear-shaped
 parvenir à ses fins	to get one's way, to have one's way, to achieve one's goals, to achieve one's ends
-pas de problème	no problem!
+pas de problème	^ no problem!
 pas de souci	no problem!
 pas de ça	none of that; stop that!
 pas du tout	not at all, not in the least, by no means
@@ -3038,7 +3038,7 @@ tête baissée	headlong (with the head first or down); recklessly, rashly, impet
 têtu comme une mule	stubborn as a mule
 tôt ou tard	sooner or later
 un autre	another, a different; another one, a different one
-un coup	used to soften an order; once, one time
+un coup	^ used to soften an order; once, one time
 un jour	one day, someday (at unspecified time in the past or future)
 un jour ou l'autre	one day, one of these days
 un max	synonym of beaucoup (“a lot”)
@@ -3100,7 +3100,7 @@ vous autres	you, y'all, ye (second-person plural pronoun)
 voyons voir	let's see, let me see
 vu que	given that, seeing that, since
 y a-t-il	subject-inverted form of il y a; is there? are there?, there is, there are
-y avoir	there be
+y avoir	^ there be
 y compris	including (being part of the group or topic just mentioned)
 y laisser des plumes	not to come out of it unscathed, to come out of it battered and bruised
 zut alors	darn! dang! damn! (used to express mild surprise)
@@ -3151,7 +3151,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à cette heure	now, presently; immediately, at once
 à charge	incriminating, inculpatory; dependent
 à chaud	when the material is hot
-à cheval	by horse; on horseback; riding; with a fried egg on top
+à cheval	^ by horse; on horseback; riding; with a fried egg on top
 à cheval sur	straddling, on both sides of, overlapping; exigent, demanding about
 à ciel ouvert	open-air, alfresco; transparent, unhidden, open
 à cloche-pied	while hopping on one leg
@@ -3214,7 +3214,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à flot	afloat, buoyant; above water
 à flots	in torrents, abundantly, aplenty
 à foison	in plenty, aplenty, galore, abundantly, in abundance
-à fond	right to the bottom
+à fond	^ right to the bottom
 à fond de train	at full speed, at full throttle, hell-for-leather
 à fonds perdu	as a subsidy, being a performance without the expectation of consideration
 à force de	by repeated action of; because of, thanks to, due to
@@ -3240,7 +3240,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à jeun	on an empty stomach
 à jour	up-to-date, current
 à juste titre	justly, rightly (so), justifiably
-à l'abandon	derelict or dilapidated due to long-term neglect
+à l'abandon	^ derelict or dilapidated due to long-term neglect
 à l'abordage	on board!
 à l'abri	sheltered, under cover; in a safe place
 à l'abri de	safe from, sheltered from, secure from, out of; protected by
@@ -3248,7 +3248,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à l'adresse de	aimed at; intended for; for the attention of; to the benefit of
 à l'affiche	showing, playing
 à l'affût	on the lookout
-à l'aide	help! (A cry of distress or an urgent request for assistance)
+à l'aide	^ help! (A cry of distress or an urgent request for assistance)
 à l'aide de	by means of (by using the thing specified), with
 à l'air	naked, uncovered, out
 à l'air libre	in the open air, uncovered
@@ -3282,7 +3282,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à l'extrême	extremely
 à l'extérieur	outdoors, outside; Sports game: away
 à l'extérieur de	outside
-à l'heure	on time
+à l'heure	^ on time
 à l'heure actuelle	at this moment in time, at the moment, currently, presently
 à l'heure du laitier	early in the morning, at the crack of dawn
 à l'heure qu'il est	by now; at this moment in time, at this very moment
@@ -3302,7 +3302,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à l'inverse	conversely, by contrast
 à l'inverse de	contrary to, in contrast to
 à l'issue de	at the end of, at the conclusion of
-à l'occasion	occasionally, at times, on occasion
+à l'occasion	^ occasionally, at times, on occasion
 à l'occasion de	on the occasion of
 à l'oiseau royal	feathered, plumed, crested
 à l'ombre	in the shade
@@ -3337,7 +3337,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à la clé	as a reward, at stake, up for grabs; in the key signature
 à la coque	soft-boiled
 à la corde	staying close to the inside of a bend
-à la demande	on demand, on request, to order
+à la demande	^ on demand, on request, to order
 à la dernière minute	at the last minute
 à la différence de	as opposed to, unlike
 à la décharge de	in someone's defense
@@ -3352,7 +3352,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à la française	of or according to a French manner or style, like the French
 à la fraîche	in the cool of the morning, early in the morning; in the cool of the evening
 à la hausse	upwards
-à la hauteur	up to the task
+à la hauteur	^ up to the task
 à la hâte	in a hurry, hurriedly, hastily
 à la jardinière	Served with mixed vegetables.
 à la lettre	to the letter
@@ -3382,7 +3382,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à la régulière	by the book, fairly and squarely, according to the rules
 à la sauvette	hastily, hurriedly; on the sly (used especially of selling in the street or on the beach)
 à la serpe	coarsely, roughly, carelessly
-à la suite	in a row (successively)
+à la suite	^ in a row (successively)
 à la suite de	along with, accompanying; after
 à la turque	prepared by boiling ground coffee in a pot; used while squatting
 à la tâche	by the piece
@@ -3516,7 +3516,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à souhait	very, extremely, incredibly, as much as one could want
 à succès	best-selling
 à suffisance	sufficiently
-à suivre	to be continued
+à suivre	^ to be continued
 à supposer que	supposing that, assuming that
 à taille humaine	man-sized, human-sized, on a human scale
 à tel point que	so much so that
@@ -3563,7 +3563,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à tête reposée	in the cold light of day, with a clear head
 à un moment donné	at some point, at a certain point, at a given time; at one time or another
 à vau-l'eau	down the stream; down the drain, adrift
-à vendre	for sale
+à vendre	^ for sale
 à venir	to come, coming, upcoming, future, ahead
 à vie	for life; perpetual
 à vif	skinless, skinned, raw, bared; open
@@ -3629,7 +3629,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 être sur son départ	to be about to leave, to be on the way out
 être sur son trente-et-un	post-1990 spelling of être sur son trente et un
 être un homme mort	to be a dead man, to be as good as dead, to be dead meat
-être à	to pertain to; to belong to; to be one's
+être à	^ to pertain to; to belong to; to be one's
 être à la fête	to have a field day
 être à la porte	to be locked out (of a building)
 être à son avantage	to look good, to look one's best, to appear in one's best light

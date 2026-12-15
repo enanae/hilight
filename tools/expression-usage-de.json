@@ -1,0 +1,26 @@
+{
+ "zu haben": {
+  "uses": 4,
+  "meant": 1
+ },
+ "so weit": {
+  "uses": 4,
+  "meant": 0
+ },
+ "am tag": {
+  "uses": 4,
+  "meant": 1
+ },
+ "im freien": {
+  "uses": 4,
+  "meant": 1
+ },
+ "und wie": {
+  "uses": 3,
+  "meant": 1
+ },
+ "im namen": {
+  "uses": 3,
+  "meant": 1
+ }
+}
