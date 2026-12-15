@@ -41,3 +41,26 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(fittingSense(senses, null, classInSentence('This ', 'en', 'dress'))).toBe(1);
   });
 });
+
+describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
+  it('is a noun or an adjective, also after a joined preposition or "and"', () => {
+    expect(classInSentence('يرتفع ', 'ar', 'الطلب')).toBe('noun or adjective');
+    expect(classInSentence('الاحتياطات ', 'ar', 'الاكبر')).toBe('noun or adjective');
+    expect(classInSentence('', 'ar', 'وبالتالي')).toBe('noun or adjective');
+    expect(classInSentence('', 'ar', 'للطاقة')).toBe('noun or adjective');
+  });
+
+  it('is not read so where ال starts a word with no article', () => {
+    expect(classInSentence('', 'ar', 'الذي')).not.toBe('noun or adjective');
+    expect(classInSentence('', 'ar', 'إلى')).not.toBe('noun or adjective');
+    expect(classInSentence('', 'ar', 'طلب')).not.toBe('noun or adjective');
+  });
+
+  it('shows the noun sense before the verb sense the page lists first', () => {
+    const talab: SenseLine[] = [
+      { partOfSpeech: 'Verb', text: 'to set out, to get underway' },
+      { partOfSpeech: 'Noun', text: 'demand, request' },
+    ];
+    expect(fittingSense(talab, null, classInSentence('يرتفع ', 'ar', 'الطلب'))).toBe(1);
+  });
+});

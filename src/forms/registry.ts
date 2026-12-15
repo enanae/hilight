@@ -8,6 +8,7 @@ import { withHamza } from './arabic-hamza';
 import { OLDER_FIRST, modernSpelling } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
 import { grammarLists } from '../text/grammar-lists';
 
@@ -195,8 +196,15 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
-  const verb = primary(language) === 'tr' ? turkishVerb(key, (infinitive) => table.candidates(infinitive)?.length === 0) : null;
-  return verb ? { self: key, candidates: [verb] } : null;
+  if (primary(language) !== 'tr') return null;
+  const ownWord = (word: string) => table.candidates(word)?.length === 0;
+  const verb = turkishVerb(key, ownWord);
+  if (verb) return { self: key, candidates: [verb] };
+  // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
+  // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to).
+  const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
+  const noun = piece ? null : turkishNoun(key, (word) => ownWord(word) || dictionaryWord(word));
+  return noun ? { self: key, candidates: [noun] } : null;
 }
 
 /**

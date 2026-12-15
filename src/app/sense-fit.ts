@@ -145,6 +145,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   verb: ['verb'],
   adjective: ['adjective', 'adjectival noun'],
   adverb: ['adverb'],
+  // An Arabic word with the article al- (class-in-sentence.ts).
+  'noun or adjective': ['noun', 'proper noun', 'adjective', 'adjectival noun'],
   // After a word such as muy or très (degree-words.ts).
   'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
