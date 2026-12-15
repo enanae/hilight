@@ -220,12 +220,14 @@ Principles 12 to 15 are about **space, tidiness and mental effort**: how much a 
 - Pair a picture with a few words of label, not a picture alone and not words alone. Settings keep a few words beside every picture, because icons alone were misread by every reader.
 - Keep small grey text to one short line of about eight words.
 - Write the words that remain in full, plain sentences (2.9).
+- Let HiLight or the reader be the one who acts, or leave the subject out: "Opened the book on page 3." "Could not read the book's language from the file." (Ane, 15 Dec.)
 
 **Don't:**
 - Write a paragraph of small grey text. Readers skip it (Ane, 7 Dec).
 - Use a picture with no words where its meaning could be guessed wrong.
+- Write as if a thing had feelings or intentions. Books, files, words, dictionaries, settings and screens never say, want, wait, answer, decide or keep anything. "The book did not say its language" shipped and Ane caught it (15 Dec).
 
-**Check:** if the reader reads none of the small text, do they still get it right?
+**Check:** if the reader reads none of the small text, do they still get it right? And in each sentence, is the one doing something a person or HiLight, never a thing?
 
 **Style guide:** 2.9, 2.12.
 

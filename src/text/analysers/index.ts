@@ -68,7 +68,7 @@ const KOREAN_KIWI: Entry = {
     credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
     downloadShare: KIWI_DOWNLOAD_SHARE,
     benefit:
-      'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
+      'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
   load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
 };
@@ -84,7 +84,7 @@ const KOREAN_KIWI: Entry = {
 export type JapaneseWordData = 'ipadic' | 'sudachi';
 
 const JAPANESE_BENEFIT =
-  'Without this, Japanese text is split character by character. With it, conjugated verbs and adjectives are grouped into whole words and looked up by their base dictionary form.';
+  'Without this, HiLight uses your browser’s simpler word splitting, which often cuts verbs and adjectives into pieces. With it, HiLight keeps each verb and adjective whole and looks it up by its dictionary form.';
 
 const JAPANESE_SMALL: Entry = {
   urls: [japaneseUrl],
@@ -168,7 +168,7 @@ const ENTRIES = new Map<string, Entry>([
         memoryMb: 75,
         credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
         benefit:
-          'Without this, Chinese text is split character by character. With it, multi-character words are grouped properly, and pinyin plus a short definition appear immediately—even offline.',
+          'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
       load: async (onProgress) => (await import('./chinese')).loadChinese(onProgress),
     },
