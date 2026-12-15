@@ -41,3 +41,11 @@ på år och dag	in ages, for years
 sätta till att	to start (doing), set about
 # Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
 göra sig i ordning	to get ready
+# Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
+sätta värde på	to value, set store by
+ett gott stycke	a good way, a fair distance
+gå hädan	to pass away, depart this life
+som om	as if, as though
+förstå sig på	to understand, know about, be a judge of
+# Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
+komma på benen	to get on one's feet

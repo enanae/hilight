@@ -515,14 +515,15 @@ export function expressionAt(
       // An expression takes whole printed words, but for an article joined to its last ("a través del": de + el):
       // "bragt istand" (i stand, older spelling) is no bringe i, to bring into (Markens grøde, 14 Dec).
       if (endsInsideWord(parts, found.end, language)) continue;
-      // Nor where its last word is the first half of a joined word ("all'": a + l') under which a longer expression,
-      // with two words of its own, goes on past it ("stare all'aria aperta" is all'aria aperta, not stare a). Only a
-      // joined word: "je n'ai besoin de rien" is avoir besoin de, whatever "de rien" says.
+      // Nor where its last word begins a longer expression, with two words of its own that are no grammar words, that
+      // goes on past it ("stare all'aria aperta" is all'aria aperta, not stare a; "sett på år och dag" is for ages,
+      // not se på). "je n'ai besoin de rien" stays avoir besoin de: "de rien" is grammar words only.
       // Nor where a word of its own inside a clause is printed with a capital the expression does not have: a name
       // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
       if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
       if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
       if (particleAtEnd(words, parts[found.end]!.from, asWritten, language)) continue;
+      if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
       const tail = found.own.at(-1)!;
       if (tail > found.own[0]! && longerFrom(parts, tail, found.end, byFirst, anyForm, language)) continue;
       // Where a reflexive verb is found with its pronoun, it beats the verb alone ("me he dado cuenta de" is darse
@@ -537,6 +538,7 @@ export function expressionAt(
       // pied de l'escalier", "une bonne chance de s'en tirer"; Harry Potter in French, 14 Dec).
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primary(language)]?.has(word))) continue;
+      if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
       // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
@@ -561,6 +563,53 @@ export function expressionAt(
   if (!best || best.own < longestNotAlone) return null;
   const { own: _, ...expression } = best;
   return expression;
+}
+
+/**
+ * Each language's word for "by" after a passive, the verbs a passive is made with ("be", "become"), and how its past
+ * participles end. A passive in -s ("skrives af") needs no helping verb.
+ */
+const PASSIVE: Readonly<Record<string, { by: string; helpers: ReadonlySet<string>; participle: RegExp }>> = {
+  da: { by: 'af', helpers: new Set(['er', 'var', 'blev', 'bliver', 'blive', 'blevet', 'være', 'været']), participle: /(et|t|d)$/u },
+  nb: { by: 'av', helpers: new Set(['er', 'var', 'ble', 'blei', 'blir', 'bli', 'blitt', 'blev', 'blevet', 'vart', 'være', 'vært']), participle: /(et|t|d)$/u },
+  sv: { by: 'av', helpers: new Set(['är', 'var', 'blev', 'blir', 'bli', 'blivit', 'vara', 'varit']), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
+  de: {
+    by: 'von',
+    helpers: new Set(['ist', 'sind', 'bin', 'bist', 'seid', 'war', 'waren', 'wird', 'werden', 'wurde', 'wurden', 'worden', 'sein', 'gewesen']),
+    participle: /^(ge|be|er|ver|zer|ent|emp|miss).*(t|en)$/u,
+  },
+};
+
+/**
+ * Whether a verb + "by" expression ("skrive af", to copy) was found where the verb is a passive with the word for "by"
+ * right after it: "skrevet af komponister" is written by composers, "skrives av" is written by, for every verb (held-out
+ * Danish and Norwegian, 15 Dec). An expression whose definition is itself a passive with "by" ("fascinere av": to be
+ * fascinated by) is kept.
+ */
+function passiveBy(words: readonly string[], own: readonly Part[], pattern: readonly string[], definition: string, language: string): boolean {
+  const passive = PASSIVE[primary(language)];
+  const [verb, by] = own;
+  if (!passive || !verb || !by || pattern[1] !== passive.by || by.word !== passive.by || by.from !== verb.from + 1) return false;
+  if (verb.word === pattern[0] || /\bby\b/u.test(definition)) return false;
+  if (verb.word.endsWith('s') && !pattern[0]!.endsWith('s')) return true;
+  if (!passive.participle.test(verb.word)) return false;
+  const before = words.slice(Math.max(0, verb.from - 4), verb.from).map((word) => word.toLocaleLowerCase(language));
+  return before.some((word) => passive.helpers.has(word));
+}
+
+/**
+ * The expressions that mean what they list only before a verb in a given mood, with the shape of that verb: Portuguese
+ * "como se" is "as if" before the past subjunctive ("como se fosse"), but "how one …" before any other verb ("como se
+ * chamam", what they are called; held-out Portuguese novel, 15 Dec). One word may stand between ("como se ele fosse").
+ */
+const MOOD_AFTER: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
+  pt: { 'como se': /ss(e|es|em|emos|eis)$/u },
+};
+
+function wantsMoodAfter(expression: string, after: readonly string[], language: string): boolean {
+  const shape = MOOD_AFTER[primary(language)]?.[expression];
+  if (!shape) return false;
+  return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
 }
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
@@ -625,12 +674,15 @@ function particleAtEnd(words: readonly string[], last: number, written: string, 
   return next === undefined || lists.has('conjunctions', next);
 }
 
-/** Whether an expression listed under the joined word at `at`, with two words of its own after it, goes on past `end`. */
+/**
+ * Whether an expression that begins at `at` (the last word of a shorter one), with two words of its own that are no
+ * grammar words, goes on past `end`: "sett på år och dag" is "på år och dag", for ages, not se på (held-out Swedish
+ * novel, 15 Dec); "stare all'aria aperta" is all'aria aperta, not stare a.
+ */
 function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: ReadonlyMap<string, readonly string[]>, anyForm: boolean, language: string): boolean {
   const part = parts[at]!;
-  if (!part.joined) return false;
   const grammarWord = grammarWords(language);
-  for (const text of new Set(byFirst.get(part.joined) ?? [])) {
+  for (const text of new Set([part.word, ...(part.joined ? [part.joined] : [])].flatMap((word) => byFirst.get(word) ?? []))) {
     const pattern = readThroughJoined(text, language);
     if (pattern.length > MAX_WORDS) continue;
     const found = match(pattern, parts, at, anyForm, language);

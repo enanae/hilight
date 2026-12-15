@@ -28,3 +28,12 @@ querer dizer	to mean
 # Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
 como se quer	as one likes, as one wishes
 servir de nada	to be of no use
+# Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
+mandar chamar	to send for (someone)
+sabes que mais	you know what?
+a todo o galope	at full gallop
+ouvir dizer	to hear (it said)
+ter na conta de	to regard as, consider
+morrer de saudades	to miss terribly, long for
+# Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
+isto é que é	this really is, now this is

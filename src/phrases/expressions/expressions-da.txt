@@ -62,6 +62,7 @@ borge for	guarantee, vouch for
 bortset fra	apart from, except for
 bramme med	to brim with; to possess in great quantity
 brede sig	to spread
+brug for	need (have brug for: to need)
 bryde ind	to break in; to interrupt
 bryde sammen	to collapse; to break down
 bryde sig	to care for, like
@@ -164,8 +165,12 @@ frisk som en fisk	fit as a fiddle
 frisk som en havørn	fit as a fiddle
 fuld som en allike	drunk as a skunk (highly inebriated)
 fuldt hus	sold out, maxed out (at an event or a restaurant etc.); full house
+få * til at	to make (someone) do, get (someone) to
 få en kurv	to receive a rejection
 få galt i halsen	to choke on; to fail to properly ingest; to misunderstand, to misinterpret
+få lov at	to be allowed to
+få lov til	to be allowed to
+få lov til at	to be allowed to
 få sin vilje	to have one's way; to have one's will and wish fulfilled
 fæste sig	to notice
 føje sig	to submit, comply
@@ -278,6 +283,7 @@ i dag	today; currently, the present (as opposed to the past)
 i den lange ende	in a longer perspective; in the long run
 i det hele taget	at all; on the whole
 i det mindste	Points out something good in an otherwise bad situation.
+i det omfang	to the extent (that)
 i dyre domme	expensively
 i ellevte time	at the eleventh hour
 i en nøddeskal	in a nutshell
@@ -293,6 +299,7 @@ i givet fald	if so, in that case.
 i går	yesterday (the day before today)
 i hegnet	absurd, insane
 i henhold til	pursuant to
+i hobetal	in great numbers
 i hus	secured in a barn, stable or similar; secured, finished, successfully finalized
 i hvert fald	in any case, at any rate, anyhow
 i hænde	in/into somebody's possession
@@ -425,6 +432,7 @@ mod uret	anticlockwise
 mon dog	^ Expression of scepticism.
 more sig	to have fun; to enjoy oneself
 mærke sig	to note, bear in mind (to observe something)
+mæske sig	to stuff oneself, gorge
 møde op	arrive (at some place), appear, attend
 ne bis in idem	ne bis in idem
 nedlade sig	to condescend, deign; to stoop to
@@ -578,6 +586,7 @@ stå for	be responsible for; be an abbreviation of, stand for
 stå i mange år	to exist during many years
 stå inde for	vouch for
 stå op	to get up, to leave a place one has been sleeping; to appear above the horizon
+stå over for	to face, be faced with
 stå på mål for	to act as goalkeeper for; take responsibility for
 støde sig	to hurt oneself, knock oneself
 støtte sig	to lean on (to use as support)

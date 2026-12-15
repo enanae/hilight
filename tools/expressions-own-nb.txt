@@ -21,3 +21,9 @@ gå ut ifra	to assume, to take as a starting point
 # Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
 la * være	to leave (someone) alone, let (someone) be
 sitte i kroppen	to stay in the body, linger (of a feeling)
+# Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
+du store min	my goodness, good heavens
+høre med til	to be part of, belong to
+gjøre kort prosess	to make short work (of something)
+i grove trekk	in broad outline, roughly
+få ende på	to put an end to

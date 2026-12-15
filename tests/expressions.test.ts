@@ -568,3 +568,30 @@ describe('grammar-word expressions a treebank marks fixed (15 Dec)', () => {
     expect(expressionAt(['ist', 'so', 'etwas', 'wie', 'unsere'], 1, 'de', list('de'))?.definition).toBe('something like, a kind of');
   });
 });
+
+describe('a verb before "by" and a verb mood that change what a phrase means (15 Dec)', () => {
+  const list = (language: string) => parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
+  const formsOf = (forms: Record<string, string>) => (word: string) => forms[word] ?? [];
+
+  it('reads a passive with "af"/"av" as "by", for any verb, unless the expression itself means "be … by"', () => {
+    const da = formsOf({ brændt: 'brænde', brændte: 'brænde' });
+    expect(expressionAt(['huset', 'blev', 'brændt', 'af', 'soldaterne'], 2, 'da', list('da'), da)).toBeNull();
+    expect(expressionAt(['han', 'brændte', 'af', 'det', 'hele'], 1, 'da', list('da'), da)?.text).toBe('brænde af');
+    const nb = formsOf({ fascinert: 'fascinere' });
+    expect(expressionAt(['han', 'ble', 'fascinert', 'av', 'henne'], 2, 'nb', list('nb'), nb)?.text).toBe('fascinere av');
+  });
+
+  it('reads Portuguese "como se" as "as if" only before the past subjunctive', () => {
+    expect(expressionAt(['como', 'se', 'chamam'], 0, 'pt', list('pt'))).toBeNull();
+    expect(expressionAt(['como', 'se', 'fosse', 'rei'], 0, 'pt', list('pt'))?.text).toBe('como se');
+    expect(expressionAt(['como', 'se', 'ele', 'soubesse'], 0, 'pt', list('pt'))?.text).toBe('como se');
+  });
+
+  it('finds phrases missed in held-out novels', () => {
+    expect(expressionAt(['han', 'gjorde', 'som', 'om', 'intet', 'var'], 2, 'sv', list('sv'))?.text).toBe('som om');
+    expect(expressionAt(['was', 'in', 'aller', 'welt', 'ist', 'das'], 0, 'de', list('de'))?.definition).toBe('what on earth');
+    expect(expressionAt(['i', 'grove', 'trekk'], 0, 'nb', list('nb'))?.definition).toBe('in broad outline, roughly');
+    // A shorter phrase gives way where its last word begins a longer one: "sett på år och dag" is for ages, not se på.
+    expect(expressionAt(['som', 'man', 'inte', 'sett', 'på', 'år', 'och', 'dag'], 3, 'sv', list('sv'), (word) => (word === 'sett' ? ['se'] : []))).toBeNull();
+  });
+});
