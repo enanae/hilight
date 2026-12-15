@@ -22,7 +22,7 @@ import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktion
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
-import { loadGrammarSenses, withGrammarSenses } from './grammar-senses';
+import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
 import { loadUsualSenses, withUsualSenses } from './usual-senses';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
@@ -568,8 +568,8 @@ export async function lookupWord(
     if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, result.entry)) };
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
-    const own = result.reason === 'not-found' ? withGrammarSenses(language, word, { word, phonetic: '', definitions: [] }) : null;
-    return own && own.definitions.length > 0 ? { ok: true, entry: own } : result;
+    const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;
+    return own ? { ok: true, entry: own } : result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();
