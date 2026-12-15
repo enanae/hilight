@@ -21,6 +21,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: No node_modules committed
+        run: |
+          if [ -n "$(git ls-files node_modules)" ]; then
+            echo "node_modules is in the repository. Remove it with: git rm --cached node_modules"
+            exit 1
+          fi
       - run: npm ci
       - run: npm run typecheck
 
