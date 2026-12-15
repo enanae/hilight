@@ -32,3 +32,17 @@ il faut bien que	(one) simply must, (one) really has to
 il est vrai	it is true, admittedly
 c'est-à-dire	that is to say, in other words
 faire cercle	to form a circle
+# Added 15 Dec 2026: phrases missed in held-out text (fifth round).
+s'en douter	to suspect as much
+au lieu de	instead of
+çà et là	here and there
+qu'importe	what does it matter
+c'est que	the thing is, it is that
+# Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
+dieu sait	God knows
+prendre congé de	to take leave of
+sans sourciller	without flinching
+les uns après les autres	one after another
+un bout de causette	a little chat
+en ligne droite	in a straight line
+au clair de lune	in the moonlight

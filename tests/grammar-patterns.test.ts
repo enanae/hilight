@@ -286,6 +286,21 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['任命', '任命'], ['他', '他'], ['為', '為'], ['部長', '部長']), 0, zh)?.pattern.shown).toBe('任命……為……');
   });
 
+  it('zh: 由……組成, 從……開始, 與……相比 (held-out GSD train, 15 Dec)', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['由', '由'], ['五', '五'], ['人', '人'], ['組成', '組成']), 0, zh)?.pattern.shown).toBe('由……組成');
+    expect(patternAt(spaced(['從', '從'], ['明天', '明天'], ['開始', '開始']), 0, zh)?.pattern.shown).toBe('從……開始');
+    expect(patternAt(words(['與', '與'], ['去年', '去年'], ['相比', '相比'], ['今年', '今年', '，']), 0, zh)?.pattern.shown).toBe('與……相比');
+    expect(patternAt(spaced(['當', '當'], ['他', '他'], ['回家', '回家'], ['時', '時']), 0, zh)?.pattern.shown).toBe('當……時');
+    expect(patternAt(spaced(['將', '將'], ['出任', '出任'], ['新', '新'], ['職', '職']), 0, zh)).toBeNull();
+  });
+
+  it('sv: dels … dels, and a "-a" adjective after försöka is no infinitive', () => {
+    const sv = file('sv');
+    expect(patternAt(words(['dels', 'dels', ' '], ['roligt', 'rolig', ' '], ['dels', 'dels', ', '], ['sorgligt', 'sorglig', ' ']), 0, sv)?.pattern.shown).toBe('dels … dels …');
+    expect(patternAt(spaced(['försöka', 'försöka'], ['nya', 'ny'], ['funder', 'fund']), 0, sv)).toBeNull();
+  });
+
   it('zh: 只要 … 也就 is still "as long as … then"', () => {
     const zh = file('zh');
     expect(patternAt(spaced(['只要', '只要'], ['他', '他'], ['來', '來'], ['，', '，'], ['我', '我'], ['也就', '也就'], ['放心', '放心']), 0, zh)?.pattern.shown).toBe('只要……就……');

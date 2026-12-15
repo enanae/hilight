@@ -37,3 +37,15 @@ ter na conta de	to regard as, consider
 morrer de saudades	to miss terribly, long for
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
 isto é que é	this really is, now this is
+# Added 15 Dec 2026: phrases missed in held-out text (fifth round).
+a um tempo	at the same time
+saber novas de	to hear news of
+que é feito de	what has become of
+por dentro e por fora	inside and out
+como quem	like someone who, as if
+# Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
+dá cá	give it here, hand it over
+não deixe de	do not fail to
+não deixes de	do not fail to
+não deixou de	did not fail to
+não deixava de	did not fail to

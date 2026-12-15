@@ -32,3 +32,22 @@ am liebsten	best of all, most of all (like to do)
 zu allem anderen	on top of everything else
 zu allem andern	on top of everything else
 am wenigsten	least of all
+# Added 15 Dec 2026: phrases missed in held-out text (fifth round).
+in bewegung setzen	to set in motion
+der ansicht sein	to be of the opinion
+das lässt sich hören	that sounds good, that is worth hearing
+wenn auch nicht	even if not
+das gibt sich	it will pass, it will sort itself out
+mit sich reden lassen	to be open to reason
+# Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
+sich handeln um	to be about, be a matter of (es handelt sich um)
+es handelt sich um	it is about, it is a matter of
+kaum dass	hardly, no sooner than
+kaum daß	hardly, no sooner than
+mit einem mal	suddenly, all at once
+ein gut stück	a good deal, a fair way
+ein für allemal	once and for all
+ein für alle mal	once and for all
+es tut nichts	never mind, it does not matter
+nun mal	simply, just (that is how it is)
+fertig werden mit	to cope with, deal with

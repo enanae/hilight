@@ -31,3 +31,4 @@ avant de + infinitive	before (doing)	avant de|d' @INF
 afin de + infinitive	in order to	afin de|d' @INF
 au lieu de + infinitive	instead of (doing)	au lieu de|d' @INF
 ne faire que + infinitive	only (do), do nothing but	=faire que|qu' @INF
+tout en + -ant	while (doing), even while	=tout =en -ant

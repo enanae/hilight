@@ -313,10 +313,12 @@ för närvarande	at present, currently
 för ovanlighetens skull	for once
 för sent	too late
 för skojs skull	for fun (for fun's sake)
+för säkerhets skull	to be on the safe side
 för tillfället	at the moment, currently, for now
 föra bakom ljuset	to deceive by misleading or hiding the truth; to deceive, to keep in the dark
 föra in	to carefully insert; to enter
 föra någon till altaret	to lead someone to the altar
+föra ordet	to do the talking, be the spokesman
 föra sig	to behave (in a socially acceptable way (in some context))
 föra till	to include (in some group, in order to classify or the like)
 förbanne mig	damn well, sure as hell; damn it (in truth, emphasizing a statement)
@@ -650,6 +652,7 @@ i första hand	primarily; primarily, first
 i första taget	quickly or easily
 i förväg	in advance, beforehand; leaving before (someone)
 i gasen	drunk or upbeat and excited
+i gemen	in general, on the whole
 i genomsnitt	on average
 i god tid	in good time (well in advance, with time to spare)
 i godan ro	in a state of tranquility, in peace and quiet
@@ -784,6 +787,7 @@ kaka söker maka	each seeks his equal
 kasta ett getöga på	to quickly look at, to glance at
 kasta ett öga på	to glance at; to give something a quick check
 kasta in handduken	to throw in the towel (give up)
+kasta pengarna i sjön	to throw money away
 kasta pärlor för svin	cast pearls before swine
 kasta pärlor för svinen	cast pearls before swine
 kasta pärlor åt svin	cast pearls before swine
@@ -1094,6 +1098,7 @@ någon gång	someday, sometime
 något i hästväg	something extraordinary, something that makes an unusually strong impression
 nöja sig	to be satisfied, to content
 obehöriga äga ej tillträde	no unauthorized access
+och dylikt	and the like
 och därmed basta	^ end of discussion, and that's final, period (I'm not willing to argue anymore)
 och hör sen	^ And that's how it is!; That's it!; End of story!; Emphasizes the finality of a statement.
 och liknande	and the like, etc.
@@ -1248,6 +1253,7 @@ reda ut	to sort out, unravel; to find out
 redogöra för	to go over, to explain
 rekommendera sig	to bid farewell
 ren och skär	pure, sheer (as an intensifier)
+rent ut sagt	frankly, to put it bluntly
 repa upp	to unravel
 resa sig	to stand up, to become erect
 reta gallfeber på	to infuriate, to enrage, to majorly piss off
@@ -1313,6 +1319,7 @@ sent omsider	at long last, finally (after a long wait)
 ser man på	^ won't you look at that!, that is unexpected!
 shit pommes frites	^ An expression of amazement or surprise.
 si och så	not totally great (somewhat to fairly bad)
+sida vid sida	side by side
 sig själv	himself, herself, itself, oneself
 sig själva	they themselves
 sista lorten stänger porten	the last person to enter (a house or the like) should close the door
@@ -1395,6 +1402,7 @@ slå gul och blå	to beat black and blue
 slå i	to fasten by striking, to drive; to bump, to hit (with force, often of a body part)
 slå in	to wrap (gifts, etc.); to knock in, to break (for example a window or someone's teeth)
 slå klackarna i taket	to party or make merry in a boisterous manner
+slå lovar	to circle around, hover around
 slå mynt av	to capitalize on (take advantage of, for economic or other gain)
 slå om	to change suddenly; to switch
 slå på	to turn on (some device or appliance); to pour on
@@ -1583,6 +1591,7 @@ sätta någon på plats	to put someone in their place (humble or rebuke someone)
 sätta punkt för	to put an end to; to bring to a close
 sätta på	to turn on, to switch on; to put on (a piece of clothing, jewelry, etc.); to don
 sätta sig	to sit; to move oneself into a sitting position
+sätta sig in i	to familiarize oneself with, get into
 sätta sprätt på	to spend (money)
 sätta till alla klutar	pull out all the stops, stop at nothing
 sätta till att	to start (doing), set about
@@ -1629,6 +1638,7 @@ ta mig fan	Intensifies a statement; bloody, fucking
 ta miste på	to mistake
 ta mod till sig	to gather one's courage, to take one's courage in both hands
 ta någon på orden	to take somebody literally: to assume that someone meant what they said – literally
+ta om hand	to take care of
 ta på	to put on (a piece of clothing, jewelry, etc.); to don; to take on (assume)
 ta på allvar	to take (something or someone) seriously
 ta på bar gärning	to catch red-handed
@@ -1642,6 +1652,7 @@ ta sig för	to engage in some activity, to do (sometimes with disapproving conno
 ta sig för pannan	to facepalm; to be frustrated and disappointed and in disbelief or the like
 ta sig samman	to calm down; to pull oneself together
 ta sig till	to do (perform an activity)
+ta slut	to run out, come to an end
 ta tag i	to grab and hold onto; to start working on, to deal with
 ta till	^ to use, to employ
 ta till orda	to start speaking
