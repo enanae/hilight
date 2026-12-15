@@ -28,7 +28,10 @@ export type GrammarList =
   | 'conjunctions'
   | 'noun-after'
   | 'verb-after'
-  | 'pronouns';
+  | 'pronouns'
+  | 'mostly-noun'
+  | 'mostly-verb'
+  | 'mostly-adjective';
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;

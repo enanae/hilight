@@ -32,6 +32,10 @@
  *   that may be either (frykter: the noun frykt's plural, or "fears") is read as the noun after one.
  * - verb-after: words after which a word is a verb far more often than a noun ("har", "ble"): such a spelling is read
  *   as the verb ("har landet", has landed; not "the country").
+ * - mostly-noun, mostly-verb, mostly-adjective: words used as that class at least 80% of the times they are a noun,
+ *   verb, adjective or adverb ("dress", "playing", "little"). Where no translation can choose a sense (an English book
+ *   read in English), the word's senses of that class come first (src/text/degree-words.ts). No mostly-adverb list:
+ *   treebanks tag joining words such as "though" adverbs, which a reader takes as conjunctions.
  * - bare-infinitive: verbs, by dictionary form, that most often have an infinitive after them with no infinitive
  *   marker ("la", let: "la meg gå"). A spelling that is a form of such a verb and of another ("la": la, or the past of
  *   legge) is read as that verb only with an infinitive after it ("de la en plan" is legge) (src/app/frame-lemma.ts).
@@ -179,6 +183,10 @@ const MIN_VERB_USES = 10;
 const MIN_RULE = 20;
 /** For noun-after and verb-after: how many of the words after one, among nouns and verbs, must be of the class. */
 const CLASS_AFTER = 0.95;
+/** For mostly-<class>: how many of a word's uses as a noun, verb, adjective or adverb must be as the one class. */
+const MOSTLY = 0.8;
+/** The classes of words that carry meaning, as Universal Dependencies tags them, with the list each gives. */
+const MOSTLY_LISTS: Record<string, string> = { NOUN: 'mostly-noun', VERB: 'mostly-verb', ADJ: 'mostly-adjective' };
 
 interface Lists {
   [name: string]: string[];
@@ -343,6 +351,10 @@ function build(language: string, files: readonly string[]): Lists {
   // Subject pronouns are left to their own rule, which reads where they stand ("Hun lytter", but "sa han glad").
   const verbAfter = classAfter(nextVerbHere).filter((form) => !subjectForms.includes(form) && !ownRule.has(form));
   const common = [...lemmas].filter(([, n]) => n >= MIN).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([lemma]) => lemma);
+  const grammarSet = new Set(grammar);
+  const contentUses = (form: string) => [...Object.keys(MOSTLY_LISTS), 'ADV'].reduce((sum, upos) => sum + (byClass.get(form)?.get(upos) ?? 0), 0);
+  const mostly = (upos: string) =>
+    forms.filter((form) => !grammarSet.has(form) && contentUses(form) >= MIN && (byClass.get(form)?.get(upos) ?? 0) / contentUses(form) >= MOSTLY);
   return {
     prepositions,
     articles,
@@ -370,6 +382,7 @@ function build(language: string, files: readonly string[]): Lists {
     'noun-after': nounAfter,
     'verb-after': verbAfter,
     pronouns: pronounForms,
+    ...Object.fromEntries(Object.entries(MOSTLY_LISTS).map(([upos, name]) => [name, mostly(upos)])),
   };
 }
 

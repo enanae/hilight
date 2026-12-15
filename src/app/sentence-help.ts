@@ -19,8 +19,7 @@
  * reader anything or sends the text anywhere.
  */
 import { useEffect } from 'preact/hooks';
-import { classFromWordBefore } from '../text/degree-words';
-import { grammarWords } from '../phrases/grammar-words';
+import { classInSentence } from './class-in-sentence';
 import { normalizeWord, tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
@@ -53,7 +52,7 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .join('');
   const { text: word } = tokens[at]!;
   const before = text(0, at);
-  const wordClass = tokens[at]!.wordClass ?? classFromWordBefore(before, lang, grammarWords(lang)(word.toLowerCase()), word.toLowerCase());
+  const wordClass = tokens[at]!.wordClass ?? classInSentence(before, lang, word);
   return { sentence, before, word, after: text(at + 1), ...(wordClass && { wordClass }) };
 }
 

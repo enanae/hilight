@@ -72,7 +72,8 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
   if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
   if (!last || grammarWord) return undefined;
-  if (word !== undefined && isAdjectiveForm(word, lang)) return undefined;
+  // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
+  if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return AFTER_ARTICLE;
   // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
   if (lists.has('noun-after', last)) return AFTER_ARTICLE;
@@ -89,4 +90,20 @@ function isAdjectiveForm(word: string, lang: string): boolean {
   if (!tables) return false;
   const kinds = [...new Set([word, ...tables.lemmasOf(word)])].flatMap((lemma) => tables.of(lemma).filter((table) => everyForm(table).has(word) || table.word === word).map((table) => table.kind));
   return kinds.length > 0 && kinds.every((kind) => kind === 'adj');
+}
+
+/** The class each mostly-<class> list names a word by, in the names of SECTIONS_OF_CLASS in sense-fit.ts. */
+const MOSTLY: readonly [list: 'mostly-noun' | 'mostly-verb' | 'mostly-adjective', wordClass: string][] = [
+  ['mostly-noun', 'noun'],
+  ['mostly-verb', 'verb'],
+  ['mostly-adjective', 'adjective'],
+];
+
+/**
+ * The class the word is used as nearly always, in counted text (the mostly-<class> lists of tools/build-grammar-words.ts:
+ * English dress a noun, playing a verb); undefined when it is used as several, or the language has no such lists.
+ */
+export function usualClass(word: string, lang: string): string | undefined {
+  const lists = grammarLists(lang);
+  return MOSTLY.find(([list]) => lists.has(list, word))?.[1];
 }
