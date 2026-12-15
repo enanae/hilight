@@ -746,6 +746,13 @@
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
   font: 15px/1.4 var(--font-ui);
   color: var(--text);
+  /* One picture column for every row, as wide as the widest picture, so the words of all rows start at one edge. */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+}
+.what-changed > * {
+  grid-column: 1 / -1;
 }
 
 .what-changed-title {
@@ -755,7 +762,8 @@
 
 .what-changed-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  /* The card's columns ("2 pages left · ⋯" ran out of a fixed 64 px column on Ane's iPhone, 15 Dec). */
+  grid-template-columns: subgrid;
   gap: 12px;
   align-items: center;
   padding: 8px 0;
@@ -778,7 +786,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 64px;
   height: 40px;
+  padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);

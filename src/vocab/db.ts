@@ -6,7 +6,7 @@
  * vocabulary survives the rewrite.
  */
 import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
-import { isQuotaError, readStored, writeStored } from '../storage';
+import { isQuotaError, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 
 interface LemmaRow {
@@ -178,6 +178,9 @@ export async function open<T>(
   forget: () => void,
   stores: readonly string[],
 ): Promise<IDBPDatabase<T>> {
+  // A lost connection (storage.ts) is forgotten, so that the next write opens this database again.
+  forgetWhenLost.get(name)?.();
+  forgetWhenLost.set(name, onConnectionLost(forget));
   const repairedTo = Number(readStored(repairedKey(name))) || 0;
   const db = await openWithin<T>(name, Math.max(version, repairedTo), upgrade, forget);
   if (stores.every((store) => (db.objectStoreNames as DOMStringList).contains(store))) return db;
@@ -186,6 +189,9 @@ export async function open<T>(
   writeStored(repairedKey(name), String(repaired));
   return openWithin<T>(name, repaired, upgrade, forget);
 }
+
+/** For each database, how to stop forgetting its last connection when a connection is lost (one listener each). */
+const forgetWhenLost = new Map<string, () => void>();
 
 /** Where the version a database was repaired to is kept (see open). */
 const repairedKey = (name: string): string => `hilight-repaired-${name}`;

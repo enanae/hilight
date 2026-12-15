@@ -237,7 +237,7 @@ describe('saving words fails later', () => {
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(heard).toHaveBeenCalledTimes(1);
     expect(state.unsavedWarning.value?.message).toBe(NOT_SAVED);
-    expect(state.unsavedWarning.value?.detail).toBe('This device is full. Back up now, then make room in Settings.');
+    expect(state.unsavedWarning.value?.detail).toBe('This device is full. Back up now, then make room in Settings, on the Data tab.');
 
     // Put away, then another failed save of words: not shown again.
     state.putAwayUnsaved();

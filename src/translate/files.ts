@@ -24,9 +24,9 @@ export type DownloadFailure =
 export const DOWNLOAD_FAILURE_MESSAGES: Record<DownloadFailure, string> = {
   offline: 'This device is offline. Connect to the internet and try again.',
   unreachable: 'Could not reach the server that holds the translation files. Check your connection and try again.',
-  server: 'The server that holds the translation files could not send them. Try again later.',
+  server: 'The server that holds the translation files could not send them. Try again in a few minutes.',
   interrupted: 'The download stopped before it finished. Try again.',
-  mismatch: 'The downloaded files were not the ones expected. Try again later.',
+  mismatch: 'The downloaded files were not the ones expected, so HiLight did not keep them. Try again in a few minutes.',
 };
 
 /** A download of translation files that failed. `message` is for the reader; `detail` is for the console. */
