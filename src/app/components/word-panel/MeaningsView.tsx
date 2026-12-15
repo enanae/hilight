@@ -32,7 +32,7 @@ export function MeaningsView(props: {
     if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
     return (
       <>
-        <p class="panel-empty-line">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>
+        <p class="panel-empty-line">{result ? 'Could not find a definition for this word.' : 'Looking up…'}</p>
         {result && after}
       </>
     );

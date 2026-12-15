@@ -44,7 +44,7 @@ export function DefineTab(props: {
         result && !result.ok && result.reason !== 'not-found' ? (
           <LookupFailed reason={result.reason} />
         ) : (
-          <p class="vt-word-empty">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>
+          <p class="vt-word-empty">{result ? 'Could not find a definition for this word.' : 'Looking up…'}</p>
         )
       ) : (
         groups.map((group) => {

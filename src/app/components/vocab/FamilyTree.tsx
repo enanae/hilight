@@ -372,7 +372,7 @@ function CircleKey(): JSX.Element {
       </span>
       <span>
         <span class="vb-key-dot vb-key-ring" aria-hidden="true" />
-        not in this book or marked
+        not in this book and not marked
       </span>
     </p>
   );
@@ -681,7 +681,7 @@ function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; r
   const shown = all ? rest : rest.slice(0, FIRST_CHIPS);
   return (
     <>
-      <p class="vb-tp-label">{formatCount(rest.length)} more in the family. Tap one to look at it.</p>
+      <p class="vb-tp-label">{`${formatCount(rest.length)} more ${rest.length === 1 ? 'word' : 'words'} in the family. ${pressWord()} one to look at it.`}</p>
       <ul class="vb-chips">
         {shown.map((relative) => {
           const met = isMet(relative.word);
@@ -737,7 +737,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
     <>
       {backToMore > 0 && (
         <button type="button" class="vb-link vb-tp-back" onClick={onBackToMore}>
-          Back to all {formatCount(backToMore)} more
+          {`Back to the other ${formatCount(backToMore)} ${backToMore === 1 ? 'word' : 'words'}`}
         </button>
       )}
       <div class="vb-tp-head">
@@ -844,6 +844,6 @@ function lastMet(occurrences: readonly Occurrence[], readTo: number | null): num
 
 /** How a level is changed here: with a mouse a click, with a finger a hold, as in the book. */
 function changeHint(): string {
-  if (!pointsWithMouse()) return 'Hold the word to change its level, as in the book.';
-  return clickChangesLevel.value ? 'Click the word to change its level, as in the book.' : 'Right-click the word to change its level, as in the book.';
+  if (!pointsWithMouse()) return 'Hold the word to change its level, as you do while reading.';
+  return clickChangesLevel.value ? 'Click the word to change its level, as you do while reading.' : 'Right-click the word to change its level, as you do while reading.';
 }

@@ -99,9 +99,12 @@ export async function goBack(): Promise<void> {
   await reader.returnTo(kept.place);
 }
 
-/** "Now in El puente." / "You were 62% into La casa del río." with "Back to my place". */
+/** The place named for the book's first page, which the slip says "on" (a chapter is "in"). */
+export const FIRST_PAGE = 'the first page';
+
+/** "Now in El puente." / "Now on the first page." / "You were 62% into La casa del río." with "Back to my place". */
 export function slipText(to: string | null, kept: KeptPlace): { message: string; detail: string } {
-  const message = to ? `Now in ${to}.` : 'Now at another chapter.';
+  const message = to === FIRST_PAGE ? `Now on ${to}.` : to ? `Now in ${to}.` : 'Now at another chapter.';
   if (kept.done === null) return { message, detail: kept.label ? `You were in ${kept.label}.` : 'You were in the chapter you left.' };
   const percent = percentText(kept.done);
   return { message, detail: kept.label ? `You were ${percent} into ${kept.label}.` : `You were ${percent} into the chapter you left.` };

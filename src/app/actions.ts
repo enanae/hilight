@@ -725,7 +725,7 @@ function sayOtherEdition(book: Book, carried: CarriedPlace): void {
   const location = chapter.location;
   actionToast.value = {
     message: missing,
-    detail: `${was} In this edition it is ${chapter.label.trim()}.`.trim(),
+    detail: `${was} In this edition, the chapter you were in is ${chapter.label.trim()}.`.trim(),
     label: 'Go to that chapter',
     run: () => {
       if (reader.book.peek() !== book) return;
@@ -820,7 +820,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
  */
 export function roomMadeMessage(removed: string[]): string {
   const named = removed.length === 1 ? removed[0] : `${removed.slice(0, -1).join(', ')} and ${removed.at(-1)}`;
-  return `The browser was short of space, so ${named} ${removed.length === 1 ? 'was' : 'were'} taken off Recent books to keep this book.`;
+  return `The browser was short of space, so ${named} ${removed.length === 1 ? 'was' : 'were'} taken off Recent books to make room for this book.`;
 }
 /** Placeholder text, for the writer: what the reader keeps and how to get those books back. */
 export function roomMadeDetail(count: number): string {
@@ -854,7 +854,7 @@ export async function removeFromShelf(id: string): Promise<void> {
     // In the book's own row of Your books (MA4), which stays where the book was.
     removedFromShelf.value = { book: kept.entry, index: kept.index };
     showUndo(
-      `Removed ${kept.entry.title || kept.entry.name} from recent books`,
+      `Removed ${kept.entry.title || kept.entry.name} from Recent books.`,
       async () => {
         await putBackShelfBook(kept);
         refreshShelf();

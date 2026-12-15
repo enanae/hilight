@@ -7,17 +7,17 @@ const NOW = Date.UTC(2026, 11, 9, 12);
 describe('dueText (R22 hana-4: Practice after months away)', () => {
   it('names the language with the words', () => {
     expect(dueText(240, 0, 'Norwegian', NOW - DAY, NOW)).toBe('240 Norwegian words are due.');
-    expect(dueText(0, 3, 'French', null, NOW)).toBe('No French words are due. 3 you have not practised yet.');
+    expect(dueText(0, 3, 'French', null, NOW)).toBe('No French words are due. There are 3 French words you have not practised yet.');
   });
 
   it('says since when the oldest has waited, after two weeks or more', () => {
-    expect(dueText(240, 2, 'Norwegian', Date.UTC(2026, 8, 12, 12), NOW)).toBe('240 Norwegian words are due. Some have waited since 12 September. 2 more you have not practised yet.');
-    expect(dueText(1, 0, 'Norwegian', NOW - 20 * DAY, NOW)).toBe('1 Norwegian word is due. It has waited since 19 November.');
+    expect(dueText(240, 2, 'Norwegian', Date.UTC(2026, 8, 12, 12), NOW)).toBe('240 Norwegian words are due. Some have been due since 12 September. There are also 2 Norwegian words you have not practised yet.');
+    expect(dueText(1, 0, 'Norwegian', NOW - 20 * DAY, NOW)).toBe('1 Norwegian word is due. It has been due since 19 November.');
     expect(dueText(5, 0, 'Norwegian', NOW - 13 * DAY, NOW)).toBe('5 Norwegian words are due.');
   });
 
   it('gives the year for a wait from another year', () => {
-    expect(dueText(3, 0, 'Spanish', Date.UTC(2025, 4, 6, 12), NOW)).toBe('3 Spanish words are due. Some have waited since 6 May 2025.');
+    expect(dueText(3, 0, 'Spanish', Date.UTC(2025, 4, 6, 12), NOW)).toBe('3 Spanish words are due. Some have been due since 6 May 2025.');
   });
 });
 
