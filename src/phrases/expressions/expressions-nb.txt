@@ -836,6 +836,7 @@ det koster å være kar	it costs to show off
 det lovede land	the Promised Land
 det muliges kunst	the art of the possible
 det må gudene vite	God only knows; I have no idea
+det nytter ikke	it's no use
 det onde øyet	the evil eye
 det parasympatiske nervesystemet	the parasympathetic nervous system
 det perifere nervesystemet	the peripheral nervous system
@@ -851,6 +852,8 @@ det skrall i * utenfor #	there was a crash outside
 det skulle bare mangle	of course; don't mention it
 det springende punkt	the crux of the matter; the key point
 det spørs	it depends; that's doubtful
+det stemmer	that's right
+det stemmer ikke	that is not right
 det sterke kjønn	the stronger sex
 det store flertall	the vast majority
 det store gross	the great majority; the bulk
@@ -1882,6 +1885,7 @@ få lov på *	to be promised
 få lov til #	to be allowed to
 få lov til *	to be allowed to
 få med * å gjøre	to have to deal with; to get into trouble with
+få med seg	to take in, to catch, to notice
 få mersmak på #	to whet one's appetite for
 få mersmak på *	to whet one's appetite for
 få mistanke til #	to become suspicious of
@@ -3575,6 +3579,7 @@ i lovlig ærend	on official business; with honest intentions
 i lys lue	in flames; ablaze
 i lønn	in secret
 i lønndom	in secret; secretly
+i løpet av	during, in the course of
 i løs vekt	loose; not prepacked
 i løse lufta	out of thin air; unconnected; groundless
 i løvegapet	in the lion's mouth; in a dangerous spot
@@ -5368,6 +5373,7 @@ nå og da	now and then
 nå om dagen	nowadays; these days
 nå til dags	nowadays; these days
 når alt kommer til alt	when all is said and done
+når det gjelder	when it comes to, as regards
 når det kommer til stykket	when it comes down to it
 når det røyner på #	when it comes to the crunch
 når helvete fryser til is	when hell freezes over
@@ -5412,6 +5418,7 @@ om kull	over; upside down; in disarray
 om kvelden	in the evening
 om lag	about, circa, approximately
 om litt	in a little while; soon
+om og om igjen	over and over again
 om så bare	if only; even if only
 om så er	if that is the case
 om to strakser	in a jiffy
@@ -5707,6 +5714,7 @@ på den grønne gren	well off; comfortably off
 på det hvite lerretet	on the silver screen
 på det jevne	ordinary; average
 på det mest bestemte	most emphatically
+på det nærmeste	almost, practically
 på det rene	clear; settled
 på det rene med #	aware of
 på direkten	live; off the cuff; first time (of a pass or shot)

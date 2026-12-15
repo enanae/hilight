@@ -180,6 +180,7 @@ dyka upp	to show up, to appear
 dämma upp	dam up; suppress
 där borta	over there, yonder
 där omkring	synonym of däromkring (“around there, thereabouts”)
+då och då	now and then
 dö knall och fall	to die suddenly and unexpectedly
 dö ut	to die out (go extinct, or figuratively)
 döden i grytan	certain death, sure ruin
@@ -631,6 +632,7 @@ i folkmun	in popular parlance, in the vernacular
 i fredags	last Friday
 i fridens namn	in heaven's name
 i fråga	in question; under consideration
+i förhållande till	compared with, in relation to
 i förrgår	in, or during, the day before yesterday
 i förskott	in advance, upfront
 i första hand	primarily; primarily, first
@@ -919,6 +921,7 @@ listig som en räv	sly as a fox
 lita på	(with på (“on”)) to trust (have confidence in)
 lita till	(with till (“to”)) to rely on (trust in, in that sense)
 lite grann	a little (to a small extent or degree)
+lite i taget	little by little
 lite varstans	all over the place, here and there (in numerous different places)
 livnära sig	to acquire one's means of subsistence; to make a living, to sustain oneself
 logga in	to log in
@@ -1063,6 +1066,7 @@ nu är fan lös	^ now the trouble starts, now the shit has hit the fan
 nu är måttet rågat	I've had enough, enough is enough
 nyktra till	sober up
 när allt kommer omkring	come to think of it
+när det gäller	when it comes to, as regards
 när som helst	anytime, at any moment, anywhen, whenever
 nära ögat	very close (to something bad happening), a close call
 närma sig	to move closer (to), to approach
@@ -1086,6 +1090,7 @@ om och endast om	if and only if (implies and is implied by)
 om och om igen	over and over again, again and again
 om svar anhålles	^ RSVP
 om vartannat	without any order; by turns, in a jumble, etc.
+om än	albeit, even if
 ondgöra sig	to complain
 opponera sig	to object to (present objections against)
 oroa sig	to worry

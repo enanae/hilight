@@ -306,6 +306,7 @@ auf zutreffen	to apply to, be applicable to
 auf zuwachsen	to grow in a specific direction towards
 auf zählen	to count on, to rely on
 aufhören zu	to stop; to quit; to cease
+aufmerksam machen	to draw attention (to)
 aufraffen sich zu	to rouse oneself, to brace up, to pull oneself together
 aufrufen zu	to call on people to do something, to call for
 aufs geratewohl	at random, hit or miss
@@ -476,6 +477,7 @@ den weg ebnen	to pave the way
 denn je	than ever
 denn je zuvor	than ever before
 denn man tau	Let's get to work; said to encourage or announce work after a period of idleness.
+der zahn der zeit	the ravages of time
 des weiteren	furthermore, in addition
 des öfteren	many times
 dicht an dicht	very close together, tightly packed (e.g. of people in a crowded space)
@@ -772,6 +774,7 @@ im grunde	basically, in a fundamental sense
 im guten	amicably; on amicable terms
 im herzen	at heart
 im kopf haben	to remember, to know by heart
+im laufe	in the course of, during
 im moment	at the moment
 im nachhinein	afterwards; after the fact; in hindsight
 im namen	^ on behalf of
@@ -1106,6 +1109,7 @@ nach riechen	to smell
 nach rufen	to call for, to request the presence of
 nach sehen	to check on; to look after; to see to
 nach stinken	to stink
+nach und nach	little by little
 nach unten	down, downwards; downstairs
 neigen zu	to be inclined, to tend towards, to have a preference for
 nein danke	no thank you (polite way of saying no)
@@ -2279,6 +2283,7 @@ zum anlass nehmen	to use the occasion, to take the opportunity (to do something)
 zum ausdruck kommen	to be expressed.
 zum beispiel	for example, for instance
 zum besten geben	to perform, to regale, to offer (a song, story etc.)
+zum ersten mal	for the first time
 zum fick	the fuck
 zum geier	the hell
 zum glück	fortunately, luckily

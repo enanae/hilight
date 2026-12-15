@@ -1,0 +1,7 @@
+# de: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs): common set phrases that
+# English Wiktionary lacks, missed in held-out text by the phrase and grammar check.
+aufmerksam machen	to draw attention (to)
+der zahn der zeit	the ravages of time
+nach und nach	little by little
+zum ersten mal	for the first time
+im laufe	in the course of, during

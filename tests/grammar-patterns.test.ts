@@ -262,6 +262,13 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['被', '被'], ['驅逐', '驅逐']), 0, zh)?.pattern.shown).toBe('被 + verb');
   });
 
+  it('zh: 把 after a number is a measure word, and 是 … 家的 says whose', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['一', '一'], ['把', '把'], ['交椅', '交椅'], ['上', '上'], ['坐', '坐']), 1, zh)?.pattern.shown).toBe('number + 把');
+    expect(patternAt(spaced(['把', '把'], ['門', '門'], ['關上', '關上']), 0, zh)?.pattern.shown).toBe('把 + object + verb');
+    expect(patternAt(spaced(['是', '是'], ['你', '你'], ['家', '家'], ['的', '的']), 0, zh)?.pattern.shown).toBe('是……家的');
+  });
+
   it('ko: 할수 있다 written without its space, and the asking -지 않았나', () => {
     const ko = file('ko');
     expect(patternAt(spaced(['할수', '하다'], ['있다', '있다']), 1, ko)?.pattern.shown).toBe('-을수 있다');
