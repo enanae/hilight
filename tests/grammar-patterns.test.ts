@@ -251,3 +251,21 @@ describe('the core patterns of Portuguese, French, Italian, German, Swedish, Dan
     expect(patternAt(spaced(['faut', 'falloir'], ['autre', 'autre']), 0, file('fr'))).toBeNull();
   });
 });
+
+describe('Chinese frames and Korean gaps from the phrase and grammar check (15 Dec)', () => {
+  const file = (name: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8'));
+
+  it('zh: 是……的 with two words or more between, and 被 for the passive', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['是', '是'], ['不', '不'], ['算', '算'], ['偷', '偷'], ['的', '的']), 0, zh)?.pattern.shown).toBe('是……的');
+    expect(patternAt(spaced(['是', '是'], ['我', '我'], ['的', '的']), 0, zh)).toBeNull();
+    expect(patternAt(spaced(['被', '被'], ['驅逐', '驅逐']), 0, zh)?.pattern.shown).toBe('被 + verb');
+  });
+
+  it('ko: 할수 있다 written without its space, and the asking -지 않았나', () => {
+    const ko = file('ko');
+    expect(patternAt(spaced(['할수', '하다'], ['있다', '있다']), 1, ko)?.pattern.shown).toBe('-을수 있다');
+    expect(patternAt(spaced(['하지', '하다'], ['않았나', '않다']), 1, ko)?.pattern.shown).toBe('-지 않았나');
+    expect(patternAt(spaced(['하지', '하다'], ['않았다', '않다']), 1, ko)?.pattern.shown).toBe('-지 않다');
+  });
+});
