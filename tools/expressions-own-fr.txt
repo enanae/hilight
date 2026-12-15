@@ -19,3 +19,9 @@ d'avance	in advance, beforehand
 au final	in the end
 au-delà	beyond
 au delà	beyond
+# Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
+après tout ce temps	after all this time
+après tout cela	after all that
+après tout ça	after all that
+de trop près	too closely, from too close
+que trop bien	all too well

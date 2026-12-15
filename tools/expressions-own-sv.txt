@@ -25,3 +25,5 @@ besluta sig för	to decide on, to make up one's mind to
 bestämma sig för	to decide on, to make up one's mind to
 för att inte tala om	not to mention
 ge sig ut	to set out, to head out; to claim to be (ge sig ut för)
+# Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
+gå fram över	to sweep over, pass over

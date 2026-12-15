@@ -433,6 +433,7 @@
 на скорую руку	quickly, at once, immediately, without delay (e.g. make food or prepare for something)
 на славу	A-1, first rate, excellent; well done
 на случай	in case (in the event (of))
+на смену	to replace, to take the place of; for (one's) shift
 на смерть	to death; utterly
 на твоём месте	if I were you (advice introduction, informal)
 на широкую ногу	in a grand style, in opulence; on a large scale, in a big way
@@ -509,6 +510,7 @@
 одно целое	single whole
 одну минуточку	^ wait a minute, one moment, please
 око за око	eye for an eye, tit for tat
+опять же	then again, besides
 оставаться в дураках	to lose at durak; to be made a fool of
 оставить в покое	to leave alone, to leave in peace, to let be
 остаться в дураках	to lose at durak; to be made a fool of
@@ -643,6 +645,18 @@
 разве что	except perhaps, unless
 рано или поздно	sooner or later, eventually
 расскажи это кому-нибудь другому	tell it to Sweeney; tell it to the marines
+речь идет о	it is about, the matter in question is
+речь идет об	it is about, the matter in question is
+речь идёт о	it is about, the matter in question is
+речь идёт об	it is about, the matter in question is
+речь может идти о	it is about, the matter in question is
+речь о том	the point is that, it is about
+речь пойдет о	it is about, the matter in question is
+речь пойдет об	it is about, the matter in question is
+речь пойдёт о	it is about, the matter in question is
+речь пойдёт об	it is about, the matter in question is
+речь шла о	it is about, the matter in question is
+речь шла об	it is about, the matter in question is
 ровный как скатерть	very flat and smooth
 родиться в сорочке	to be born with a silver spoon in one's mouth
 ругаться как сапожник	to swear like a sailor, to swear like a trooper, to curse like a pagan
@@ -662,6 +676,7 @@
 с какого перепугу	why on earth, why the hell
 с какой стати	why on earth
 с лишком	a little over
+с лишним	odd, a little over (of a number)
 с лёгким паром	^ a friendly remark made to someone who's just got out of the shower or sauna
 с места в карьер	straight away, off the bat, without delay
 с места на место	from place to place
@@ -782,6 +797,7 @@
 финита ля комедия	^ finita la commedia, “the comedy is over”,
 фо па	incorrect movement, step
 ходить вокруг да около	to beat around the bush
+хорошо бы	it would be good to, if only
 хоть вешайся	what to do?; nothing to do
 хоть ложись и умирай	nothing to do; no way out
 хоть убей	for the life of me

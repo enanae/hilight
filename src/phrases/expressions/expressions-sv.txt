@@ -417,6 +417,7 @@ gå av för hackor	to not be bad at all, to be (very) good
 gå av stapeln	to take place (of a larger event)
 gå den breda vägen	To (tend to) choose an easy but immoral option
 gå fram	to walk (forth); to reach its destination
+gå fram över	to sweep over, pass over
 gå för sig	to be acceptable, to be okay
 gå händelserna i förväg	to get ahead of oneself
 gå i bastu	to take/have/go for a sauna, to sauna
@@ -834,7 +835,7 @@ koka upp	to bring to a boil (or simmer)
 kom igen	^ come on; an expression of encouragement.; come on, hurry up
 komma av sig	to lose the thread
 komma fram	to arrive; to arrive at a conclusion, to conclude
-komma fram till	to conclude (reach a conclusion)
+komma fram till	to reach, come up to; to conclude (reach a conclusion)
 komma på	to remember, figure out, or come up with; to catch someone doing something unsavory
 komma på skam	to turn out to not be fulfilled or to be wrong
 komma på tal	to come up, to be brought up (as a topic)

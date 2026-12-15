@@ -22,3 +22,6 @@ em grande parte	largely, to a great extent
 ao ponto de	to the point of
 nem por isso	even so, not for all that
 a tempo	in time
+# Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
+não quer dizer	does not mean
+querer dizer	to mean

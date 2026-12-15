@@ -554,5 +554,14 @@ describe('grammar-word expressions a treebank marks fixed (15 Dec)', () => {
     expect(expressionAt(['он', 'ушёл', 'потому', 'что', 'устал'], 2, 'ru', list('ru'))?.definition).toBe('because');
     expect(expressionAt(['no', 'vino', 'ya', 'que', 'llovía'], 2, 'es', list('es'))?.text).toBe('ya que');
     expect(expressionAt(['hun', 'lo', 'som', 'om', 'intet', 'var', 'hændt'], 2, 'da', list('da'))?.text).toBe('som om');
+    expect(expressionAt(['речь', 'идёт', 'о', 'деньгах'], 0, 'ru', list('ru'))?.text).toBe('речь идёт о');
+    expect(expressionAt(['сорок', 'с', 'лишним', 'лет'], 1, 'ru', list('ru'))?.text).toBe('с лишним');
+  });
+
+  it('reads a longer phrase before a shorter one inside it, as novels showed (15 Dec)', () => {
+    expect(expressionAt(['ne', 'se', 'souvenait', 'que', 'trop', 'bien'], 4, 'fr', list('fr'))?.definition).toBe('all too well');
+    expect(expressionAt(['après', 'tout', 'ce', 'temps'], 0, 'fr', list('fr'))?.definition).toBe('after all this time');
+    expect(expressionAt(['vida', 'differente', 'não', 'quer', 'dizer', 'vida', 'peor'], 3, 'pt', list('pt'))?.definition).toBe('does not mean');
+    expect(expressionAt(['la', 'meg', 'være', 'i', 'fred'], 0, 'nb', list('nb'))?.definition).toBe('to leave (someone) alone, let (someone) be');
   });
 });
