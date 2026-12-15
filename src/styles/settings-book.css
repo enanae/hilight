@@ -1046,7 +1046,7 @@
 }
 .data-word {
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--mark-ends);
   background: var(--learning-bg);
   font: 400 var(--text-base) var(--font-book);
 }

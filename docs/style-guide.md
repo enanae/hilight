@@ -596,6 +596,9 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 ## 8. Words on the page and level controls
 
 - **Word marks** take no room and differ in shape, not only colour: a line, a tint, nothing, dots. Details are in `design.md`.
+- **A highlight has rounded ends, like a marker's stroke** (Ane's pick, 15 Dec). The tint over a word is a band over its lower 60 % with half-ellipse ends 0.2 em wide (`--mark-cap`), not a plain box; in vertical text the ends are at the top and bottom of the column. A highlight over a whole box (the "Aa" samples, words in panels, Practice chips) takes the same ends as its corners (`--mark-ends`). The shape is the same for every level colour. It is drawn as background gradients only, so it costs no scrolling speed and moves no letter.
+  **Why:** the flat rectangle read as a plain box. Of 14 shapes drawn from markers, print, stamps and paper, five were drawn on the reading screen; Ane picked rounded ends. Slanted ends looked crooked in vertical Japanese, low bands looked like the Unknown line in dark mode, and an inked lower edge added a second line under the word.
+  **From:** highlight shape round, 15 Dec (project folder `highlight-look/`).
 - **Any word wearing its level highlight responds to tap and hold the same way everywhere,** including inside panels and form rows. A tap means one thing (Ane's rule, PR 253).
 - **Holding a level button shows its name, and the name follows the finger** as it slides along the row, as on an iPhone's keyboard: letting go on a level picks it, letting go off the row picks nothing (Ane, 11 Dec: she could read only the first name she held). Every level row works this way (`level-row-slide.ts`).
 - **Selection** (a word in focus, or a phrase being chosen):

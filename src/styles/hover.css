@@ -56,7 +56,7 @@
 
   /* A word in the book. The level's own mark is drawn as background images, which sit above this colour. */
   #hilight-book .hl-word:hover {
-    border-radius: var(--radius-sm);
+    border-radius: var(--mark-ends);
     background-color: var(--surface-hover-strong);
   }
 }

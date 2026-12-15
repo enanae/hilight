@@ -100,7 +100,7 @@
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
-  border-radius: var(--radius-sm);
+  border-radius: var(--mark-ends);
   margin-inline-end: 8px;
   /* The highlight hugs the letters evenly, cap height to baseline, instead of hanging below them. */
   padding-block: 3px;
