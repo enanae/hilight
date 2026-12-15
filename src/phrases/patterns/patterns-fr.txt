@@ -1,0 +1,32 @@
+# French grammar patterns: a verb with an infinitive after it (see src/phrases/grammar-patterns.ts). The list follows
+# English Wiktionary's entries (venir de, être en train de, être sur le point de; CC BY-SA 4.0) and the common ones of
+# beginner textbooks, in plain English.
+# @INF is an infinitive.
+@INF	-er|-ir|-dre|-oir|-oire|-ttre|-vre|-aître|-oître|-uire|-ure|-aincre|être|faire|dire|lire|rire|écrire|plaire|taire|croire|boire
+aller + infinitive	be going to; go and (do)	=aller @INF
+venir de + infinitive	have just (done)	=venir de|d' @INF
+être en train de + infinitive	be (doing), be in the middle of (doing)	=être en train de|d' @INF
+être sur le point de + infinitive	be about to	=être sur le point de|d' @INF
+commencer à + infinitive	start to, begin to	=commencer à @INF
+se mettre à + infinitive	start to, set about	=mettre à @INF
+continuer à + infinitive	keep (doing), go on (doing)	=continuer à|de|d' @INF
+finir par + infinitive	end up (doing)	=finir par @INF
+arrêter de + infinitive	stop (doing)	=arrêter de|d' @INF
+cesser de + infinitive	stop (doing)	=cesser de|d' @INF
+essayer de + infinitive	try to	=essayer de|d' @INF
+faillir + infinitive	almost (do)	failli|faillit|faillis|faillirent|faillir|faillira|faillirait @INF
+faire + infinitive	have (something) done, make (someone) do	=faire @INF
+laisser + infinitive	let (someone do)	=laisser @INF
+avoir à + infinitive	have to	=avoir à @INF
+il faut + infinitive	one has to, it is necessary to	=falloir @INF
+réussir à + infinitive	manage to, succeed in (doing)	=réussir à @INF
+parvenir à + infinitive	manage to	=parvenir à @INF
+chercher à + infinitive	try to, seek to	=chercher à @INF
+tenir à + infinitive	be keen to, insist on (doing)	=tenir à @INF
+refuser de + infinitive	refuse to	=refuser de|d' @INF
+décider de + infinitive	decide to	=décider de|d' @INF
+oublier de + infinitive	forget to	=oublier de|d' @INF
+avant de + infinitive	before (doing)	avant de|d' @INF
+afin de + infinitive	in order to	afin de|d' @INF
+au lieu de + infinitive	instead of (doing)	au lieu de|d' @INF
+ne faire que + infinitive	only (do), do nothing but	=faire que|qu' @INF

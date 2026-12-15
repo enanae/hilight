@@ -1,0 +1,32 @@
+# Portuguese grammar patterns: a verb with an infinitive or a gerund after it (see src/phrases/grammar-patterns.ts). The
+# list follows English Wiktionary's entries (ir, acabar de, estar a, ter de; CC BY-SA 4.0) and the common ones of
+# beginner textbooks, in plain English.
+# @INF is an infinitive, @GER a gerund.
+@INF	-ar|-er|-ir|-or|pôr|-á-lo|-ê-lo|-i-lo|-ar-se|-er-se|-ir-se
+@GER	-ando=ar|-endo=er|-indo=ir|-ondo=or|-pondo=pôr
+ir + infinitive	be going to	vou|vais|vai|vamos|ides|vão|ia|ias|íamos|iam|ir|indo @INF
+estar a + infinitive	be (doing)	=estar a @INF
+estar + gerund	be (doing)	=estar @GER
+ter de + infinitive	have to, must	=ter de @INF
+ter que + infinitive	have to, must	=ter que @INF
+haver de + infinitive	will, be to	=haver de @INF
+acabar de + infinitive	have just (done); finish (doing)	=acabar de @INF
+voltar a + infinitive	(do) again	=voltar a @INF
+deixar de + infinitive	stop (doing); after "não poder": can't help (doing)	=deixar de @INF
+começar a + infinitive	start to, begin to	=começar a @INF
+continuar a + infinitive	keep (doing), go on (doing)	=continuar a @INF
+continuar + gerund	keep (doing), go on (doing)	=continuar @GER
+costumar + infinitive	usually (do)	=costumar @INF
+estar para + infinitive	be about to	=estar para @INF
+chegar a + infinitive	get to, even (do), come to (do)	=chegar a @INF
+passar a + infinitive	go on to, start (doing)	=passar a @INF
+tratar de + infinitive	try to, see to it that	=tratar de @INF
+vir a + infinitive	come to, end up (doing)	=vir a @INF
+ficar a + infinitive	stay (doing), keep (doing)	=ficar a @INF
+ficar + gerund	stay (doing), keep (doing)	=ficar @GER
+andar a + infinitive	be (doing) lately, go around (doing)	=andar a @INF
+andar + gerund	be (doing) lately, go around (doing)	=andar @GER
+ir + gerund	gradually (do), go on (doing)	=ir @GER
+acabar por + infinitive	end up (doing)	=acabar por @INF
+antes de + infinitive	before (doing)	antes de @INF
+em vez de + infinitive	instead of (doing)	em vez de @INF

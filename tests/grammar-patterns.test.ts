@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -227,4 +227,27 @@ describe('the files of patterns', () => {
       expect(new Set(patterns.map((p) => patternWords(p).join(' '))).size).toBe(patterns.length);
     });
   }
+});
+
+describe('the core patterns of Portuguese, French, Italian, German, Swedish, Danish and Russian (15 Dec)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('find a verb with an infinitive after it', () => {
+    expect(patternAt(spaced(['vient', 'venir'], ['de', 'de'], ['sortir', 'sortir']), 0, file('fr'))?.pattern.shown).toBe('venir de + infinitive');
+    expect(patternAt(spaced(['stava', 'stare'], ['per', 'per'], ['passare', 'passare']), 0, file('it'))?.pattern.shown).toBe('stare per + infinitive');
+    expect(patternAt(spaced(['höll', 'hålla'], ['på', 'på'], ['att', 'att'], ['supa', 'supa']), 0, file('sv'))?.pattern.shown).toBe('hålla på att + verb');
+    expect(patternAt(spaced(['begyndte', 'begynde'], ['at', 'at'], ['læse', 'læse']), 0, file('da'))?.pattern.shown).toBe('begynde at + verb');
+    expect(patternAt(spaced(['нельзя', 'нельзя'], ['думать', 'думать']), 0, file('ru'))?.pattern.shown).toBe('нельзя + infinitive');
+    expect(patternAt(spaced(['um', 'um'], ['Ron', 'Ron'], ['zu', 'zu'], ['gratulieren', 'gratulieren']), 0, file('de'))?.pattern.shown).toBe('um … zu + infinitive');
+  });
+
+  it('take a gerund only where its dictionary form is a verb ("foi quando" is no ir + gerund)', () => {
+    const pt = file('pt');
+    expect(patternAt(spaced(['fui', 'ir'], ['andando', 'andar']), 0, pt)?.pattern.shown).toBe('ir + gerund');
+    expect(patternAt(spaced(['foi', 'ir'], ['quando', 'quando']), 0, pt)).toBeNull();
+  });
+
+  it('take no French noun ending as a verb does for an infinitive ("faut autre")', () => {
+    expect(patternAt(spaced(['faut', 'falloir'], ['autre', 'autre']), 0, file('fr'))).toBeNull();
+  });
 });
