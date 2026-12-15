@@ -2372,6 +2372,17 @@
 .language-pack-progress {
   z-index: 7;
 }
+/* A book whose splits were kept on the device opens in a moment (kept-splits.ts): the paper covers the page at once,
+   but the cover, bar and steps come only after --wait-shown, as every wait's words do, so a quick reopen shows none. */
+.language-pack-progress > * {
+  opacity: 0;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-pack-progress > * {
+    animation: hl-ph-show 1ms linear var(--wait-shown) forwards !important;
+  }
+}
 .language-pack-bar {
   height: 6px;
   margin-top: var(--space-2);
