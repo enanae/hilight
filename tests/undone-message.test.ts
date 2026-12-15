@@ -7,7 +7,7 @@ describe('undoneMessage (motion round 9)', () => {
     expect(undoneMessage('casa: Learning', 'Unknown')).toBe('casa: back to Unknown');
   });
   it('says the change was taken back when the old level is not known', () => {
-    expect(undoneMessage('casa: Learning')).toBe('casa: Learning taken back');
+    expect(undoneMessage('casa: Learning')).toBe('Undid Learning for casa.');
   });
   it('takes back a message about something else as a whole', () => {
     expect(undoneMessage('Marked 164 words Known.')).toBe('Taken back: Marked 164 words Known.');

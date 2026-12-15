@@ -1,6 +1,6 @@
 /**
- * The line a word the app marked shows in its panels (story KW11): "Known since 5 Dec, marked when you turned the
- * page." A word the reader marked shows none; one from a backup, the date it had there: "Learning since 22 Nov." The
+ * The line a word the app marked shows in its panels (story KW11): "Known since 5 Dec. HiLight marked it when you
+ * turned the page." A word the reader marked shows none; one from a backup, the date it had there: "Learning since 22 Nov." The
  * level counts like any other: there is no lesser kind of Known.
  */
 import { levelName } from './components/LevelMark';
@@ -19,8 +19,8 @@ function day(at: number): string {
  */
 export function markedLineOf(marked: MarkedBy, name: string, own?: number): string | null {
   if (marked.how === 'copy') return own === undefined ? null : `${name} since ${day(own)}.`;
-  const how = marked.how === 'read-past' ? 'marked when you turned the page' : 'marked with the rest of the chapter';
-  return `${name} since ${day(marked.at)}, ${how}.`;
+  if (marked.how === 'read-past') return `${name} since ${day(marked.at)}. HiLight marked it when you turned the page.`;
+  return `${name} since ${day(marked.at)}, when you marked the rest of the chapter ${name}.`;
 }
 
 /** The line for a word in a language, or null when the reader marked it (or nobody did). */

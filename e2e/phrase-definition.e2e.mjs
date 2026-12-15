@@ -87,7 +87,7 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
     const gloss = window.__e2e.popup().querySelector('.word-panel-low-gloss');
     const shown = gloss.textContent;
     const out = {};
-    for (const text of [shown, 'Offline: added when online', 'No translator for Portuguese']) {
+    for (const text of [shown, 'Added when you are online', 'No translator for Portuguese']) {
       gloss.textContent = text;
       out[text] = gloss.scrollWidth <= gloss.clientWidth;
     }
@@ -95,11 +95,11 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
     return { out, title: gloss.title };
   });
   assert.deepEqual(Object.values(fits.out), [true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
-  assert.match(fits.title, /^No definition yet: download needed \(\d+ MB\)\.$/, 'the whole line is kept as its title');
+  assert.match(fits.title, /^There is no definition yet, because offline translation for Spanish needs a download \(\d+ MB\)\.$/, 'the whole line is kept as its title');
   assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
   // Picking a level saves it at once, and the line adds what happens next.
   await pickLevel(page, 'Learning');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.title.endsWith('It is added after the download.'), {
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.title.endsWith('HiLight adds it after the download.'), {
     message: 'the line after saving',
   });
   const [row] = await stored(page);
@@ -165,7 +165,7 @@ export async function phoneOfflineSaysItIsAddedLater(ctx) {
   });
   try {
     await selectPhrase(page, 'carta', 2);
-    assert.equal(await lowLine(page), 'Offline: added when online');
+    assert.equal(await lowLine(page), 'Added when you are online');
     assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.phrase-low-actions button')].map((b) => b.textContent).join('|')), 'Add a definition');
   } finally {
     await page.setOffline(false);

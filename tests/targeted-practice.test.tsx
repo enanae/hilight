@@ -171,11 +171,11 @@ describe('kept sessions (TP6)', () => {
   it('says a session in a sentence and as a row name', () => {
     const list = (id: string) => (id === 'l' ? 'Market words' : '');
     const say = (pieces: ReturnType<typeof sessionSentence>) => nameText(pieces, levelName, list);
-    expect(say(sessionSentence({ level: 1 }, 'frequent', 20))).toBe('Practise 20 most frequent Learning words');
-    expect(say(sessionSentence({ list: 'l' }, 'newest', 12))).toBe('Practise 12 newest words from Market words');
-    expect(say(sessionSentence({ level: 1 }, 'waiting', 'all'))).toBe('Practise all Learning words, longest waiting first');
+    expect(say(sessionSentence({ level: 1 }, 'frequent', 20))).toBe('Practise the 20 most frequent Learning words');
+    expect(say(sessionSentence({ list: 'l' }, 'newest', 12))).toBe('Practise the 12 newest words from Market words');
+    expect(say(sessionSentence({ level: 1 }, 'waiting', 'all'))).toBe('Practise all Learning words, most overdue first');
     expect(say(sessionName({ level: 1 }, 'frequent'))).toBe('Most frequent Learning words');
-    expect(say(sessionName({ list: 'l' }, 'waiting'))).toBe('Longest waiting words from Market words');
+    expect(say(sessionName({ list: 'l' }, 'waiting'))).toBe('Most overdue words from Market words');
   });
 
   it('takes first the most frequent, the longest waiting or the newest', () => {
@@ -239,7 +239,7 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: '+ Make a session' })));
     await findDialog('Make a session');
     const sentence = () => document.querySelector('.practice-make-sentence')?.textContent;
-    expect(sentence()).toBe('Practise 5 most frequent New words');
+    expect(sentence()).toBe('Practise the 5 most frequent New words');
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /Familiar/ })));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Newest' })));
     // One Familiar word: the numbers are greyed out and All is chosen, as the start screen does (GP2).

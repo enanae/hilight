@@ -34,6 +34,6 @@ describe('savedAsList', () => {
     expect(savedAsList([['pobladas', 'poblado']])).toBe('“pobladas” is now saved as poblado');
     expect(savedAsList([['pobladas', 'poblado'], ['quejó', 'quejar']])).toBe('“pobladas” is now saved as poblado and “quejó” as quejar');
     expect(savedAsList([['a', 'A'], ['b', 'B'], ['c', 'C']], 'the noun ')).toBe('“a” is now saved as the noun A, “b” as B and “c” as C');
-    expect(savedAsList([['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E']])).toBe('“a” is now saved as A, “b” as B, “c” as C, and 2 more words were moved too');
+    expect(savedAsList([['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E']])).toBe('“a” is now saved as A, “b” as B, “c” as C, and 2 more words were changed the same way');
   });
 });

@@ -30,7 +30,7 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
   },
   unreadable: {
     heading: "This PDF's text can't be read",
-    what: () => "The file keeps its letters in a form that can't be turned back into text, so HiLight would only see symbols.",
+    what: () => "The letters in this file are stored in a form that can't be turned back into text, so HiLight would only see symbols.",
     next: 'Another copy of the book, or the same book as an epub, often works.',
   },
   password: {
