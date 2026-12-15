@@ -371,7 +371,7 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
   const rows = await page.evaluate(() =>
     Object.fromEntries(
       [...document.querySelectorAll('.settings-row-choice')].map((row) => [
-        row.querySelector('.settings-row-label').textContent.trim(),
+        row.querySelector('.settings-row-label > span').textContent.trim(),
         [...row.querySelectorAll('.joined-row button')].map((b) => `${b.textContent}: ${b.getAttribute('aria-pressed')}`),
       ]),
     ),

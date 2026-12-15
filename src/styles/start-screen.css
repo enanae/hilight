@@ -283,6 +283,16 @@
   align-self: stretch;
 }
 
+/* One line under "I am learning" when the language is in beta (src/app/language-scores.ts). */
+.start-language-beta {
+  /* Set close under the sentence, so the free book's title stays in sight above the band on a 375 x 812 phone. */
+  /* The pill's line is taller than its text, so the line under it can start a little into that space. */
+  margin: calc(-1 * var(--space-1)) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
 .start-starter {
   display: flex;
   align-items: center;

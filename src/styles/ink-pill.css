@@ -89,6 +89,18 @@
 .ink-menu-option[aria-checked='true'] {
   /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
 }
+/* A short word after an option's label ("Beta" after a language still being improved): smaller and muted, so the
+   label leads. */
+.ink-menu-tag {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* On the chosen row's dark fill, the muted colour would vanish: the tag takes the row's own colour, a little softer. */
+.ink-menu-option[aria-checked='true'] .ink-menu-tag {
+  color: inherit;
+  opacity: 0.75;
+}
 /* Groups of options split by an 8 px band, as in every menu (style guide part 7): the start page's languages, the
    reader's own first. */
 .ink-menu-gap {

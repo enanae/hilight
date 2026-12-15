@@ -292,14 +292,15 @@ input[type='range'] {
 
 /* === Upload Area === */
 /* The start screen: one left-aligned column about as wide as a book's, the whole area takes a dropped file. */
-/* The column starts near the top rather than in the middle; on a phone right under the header. */
+/* The column starts right under the header on every screen, with only the column's own padding above it: a gap kept
+   above it on a laptop (10% of the screen's height) left a band of empty desk and pushed the cards under the pinned
+   Continue reading button (Ane, 15 Dec). */
 .upload-area {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   box-sizing: border-box;
   height: 100%;
-  padding-top: clamp(1.5rem, 10vh, 6rem);
   overflow-y: auto;
 }
 
@@ -2371,10 +2372,6 @@ kbd,
 
   .toc-panel {
     width: 100%;
-  }
-
-  .upload-area {
-    padding-top: 0;
   }
 
   .upload-content {

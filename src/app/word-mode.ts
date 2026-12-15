@@ -51,6 +51,13 @@ export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
  * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
  */
 export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) !== 'off');
+/**
+ * Whether a level button moves on to the next word: with "Go to the next word" on, after any level but Unknown, and
+ * after Unknown on a word that was Unknown already (it is a way to pass it). The book and Settings' try-out share it.
+ */
+export function marksMoveOn(chosen: Level, current: Level | null, on: boolean = moveAfterMark.value): boolean {
+  return on && (chosen !== UNKNOWN || current === UNKNOWN);
+}
 effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
