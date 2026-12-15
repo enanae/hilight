@@ -77,6 +77,6 @@ export function levelInMessage(message: string, levels: LevelConfig): Level | nu
 export function undoneMessage(message: string, backTo?: string): string {
   const said = wordAndState(message);
   if (said && backTo) return `${said.word}: back to ${backTo}`;
-  if (said && said.joiner === ': ') return `${said.word}: ${said.state} taken back`;
+  if (said && said.joiner === ': ') return `Undid ${said.state} for ${said.word}.`;
   return `Taken back: ${message}`;
 }

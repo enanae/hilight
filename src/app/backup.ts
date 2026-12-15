@@ -542,7 +542,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practiceMovesLevels',
-    said: 'Practice moving words between levels',
+    said: 'let Practice move words between levels',
     key: PRACTICE_MOVES_LEVELS_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -710,7 +710,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'defaultBookLanguage',
-    said: 'the language of books that don\u2019t say theirs',
+    said: 'the language for books whose files do not name one',
     key: DEFAULT_BOOK_LANGUAGE_KEY,
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
@@ -730,7 +730,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practiceSize',
-    said: 'how many words a practice takes',
+    said: 'how many words each practice has',
     key: SESSION_SIZE_KEY,
     format: 'text',
     clean: (v) => (v === 'all' || SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
@@ -740,7 +740,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'sortSize',
-    said: 'how many words a sort takes',
+    said: 'how many words you sort at a time',
     key: SORT_SIZE_KEY,
     format: 'text',
     clean: (v) => (SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
@@ -750,7 +750,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'readPastKnown',
-    said: 'mark the words of a turned page Known',
+    said: 'mark a page\u2019s underlined words Known when you turn it',
     key: READ_PAST_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -1070,7 +1070,8 @@ function booksLeftText(left: readonly string[] | undefined): string {
   const named = left.length <= 3 ? left.map((t) => `“${t}”`) : [...left.slice(0, 3).map((t) => `“${t}”`), `${formatCount(left.length - 3)} more`];
   const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
   const books = left.length === 1 ? '1 book was' : `${formatCount(left.length)} books were`;
-  return ` ${books} not put back, because HiLight keeps only ${SHELF_MAX} books on a device: ${list}. Your words and your place in ${left.length === 1 ? 'it are' : 'them are'} kept: open ${left.length === 1 ? 'its file' : 'their files'} again to read ${left.length === 1 ? 'it' : 'them'}.`;
+  const one = left.length === 1;
+  return ` ${books} not restored (${list}), because HiLight keeps only ${SHELF_MAX} books on a device. Your words and your place in ${one ? 'it are' : 'them are'} kept. To read ${one ? 'it' : 'them'}, open ${one ? 'its file' : 'their files'} again.`;
 }
 
 /** "a", "a and b", "a, b and c". */
@@ -1096,13 +1097,13 @@ export function describeRestore(summary: RestoreSummary): string {
   // Which settings changed, by the names Settings gives them; none is said when none changed (R22, stefan-6).
   const names = summary.settingNames ?? [];
   const settings = names.length > 0 ? ` Settings changed to match the backup: ${joinAnd(names)}.` : '';
-  const skipped = (summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '') + booksLeftText(summary.booksLeft);
+  const skipped = (summary.dictionariesSkipped ? ' Your own dictionary links were not restored. To use them here, add them again in Settings.' : '') + booksLeftText(summary.booksLeft);
   const reload = (summary.reload || summary.language !== undefined) && (names.length > 0 || summary.settings > 0) ? ' Reload the page to apply settings.' : '';
   if (parts.length === 0) {
     if (settings) return settings.trimStart() + reload + skipped;
-    return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
+    return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here after this backup was made stay as they are.` : ''}${skipped}`;
   }
-  const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
+  const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here after this backup was made ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
   return `Added from the backup: ${joinAnd(parts)}.` + kept + settings + reload + skipped;
 }
 
@@ -1410,7 +1411,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     if (error instanceof BackupError) failure(error.message, at);
     else {
       console.error('[vocab] import failed:', error);
-      failure('Could not restore that file. Nothing in your vocabulary was changed.', at);
+      failure('Could not restore that file. None of your words were changed. Try again, or choose another backup.', at);
     }
     return false;
   }

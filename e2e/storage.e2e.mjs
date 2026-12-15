@@ -342,7 +342,7 @@ export async function aRestoreOfThirteenBooksSaysWhichWereNotPutBack(ctx) {
     message: 'the backup added',
   });
   assert.match(said, /6 books/, said);
-  assert.match(said, /7 books were not put back, because HiLight keeps only 6 books on a device: “Libro 7”, “Libro 8”, “Libro 9” and 4 more\./, said);
+  assert.match(said, /7 books were not restored \(“Libro 7”, “Libro 8”, “Libro 9” and 4 more\), because HiLight keeps only 6 books on a device\./, said);
   assert.match(said, /Your words and your place in them are kept: open their files again to read them\./, said);
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]').map((p) => p.book));
   assert.ok(kept.includes('Libro 13\nAutora'), `the place of a book not put back is kept (${JSON.stringify(kept)})`);

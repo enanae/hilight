@@ -1,0 +1,128 @@
+{
+ "app": "hilight",
+ "backup": 1,
+ "created": "2026-12-15T12:00:00.000Z",
+ "device": "computer",
+ "words": [
+  {
+   "language": "es",
+   "word": "casa",
+   "level": 1,
+   "changed": 1797337402612
+  },
+  {
+   "language": "es",
+   "word": "perro",
+   "level": 2,
+   "changed": 1797337402612
+  },
+  {
+   "language": "es",
+   "word": "gato",
+   "level": 3,
+   "changed": 1797337402612
+  },
+  {
+   "language": "es",
+   "word": "río",
+   "level": 4,
+   "changed": 1797337402612
+  },
+  {
+   "language": "fr",
+   "word": "chat",
+   "level": 2,
+   "changed": 1797337402616
+  }
+ ],
+ "phrases": [
+  {
+   "language": "es",
+   "id": "no mostraba señales",
+   "text": "no mostraba señales",
+   "words": [
+    "no",
+    "mostraba",
+    "señales"
+   ],
+   "translation": "showed no signs",
+   "sentence": "No mostraba señales.",
+   "book": "Libro",
+   "level": 1,
+   "saved": "2026-11-29T10:00:00.000Z"
+  }
+ ],
+ "notes": [
+  {
+   "language": "es",
+   "word": "casa",
+   "text": "a house, also home",
+   "updated": "2026-12-15T12:23:22.621Z"
+  }
+ ],
+ "lookups": {},
+ "practice": {},
+ "phrasePractice": {},
+ "settings": {
+  "corrections": {
+   "es": {
+    "joins": [
+     "casa blanca"
+    ],
+    "splits": [],
+    "forms": [],
+    "names": [
+     "Marta"
+    ]
+   }
+  },
+  "bookPositions": [
+   {
+    "book": "Libro\nAutora",
+    "sectionIndex": 2,
+    "scrollFraction": 0.5
+   }
+  ],
+  "lineSpacing": "normal",
+  "justify": "auto",
+  "markUnknown": "on",
+  "theme": "sepia",
+  "fetchAhead": "wifi",
+  "wordModeAllWords": "off",
+  "wordModeMoveOn": "on",
+  "wordSheetDefinition": "always",
+  "readingHand": "right",
+  "practicePhrases": "mixed",
+  "practiceMovesLevels": "on",
+  "showLastLookup": "on",
+  "wordParts": "on",
+  "coverLearning": "off",
+  "tapChangesLevel": "on",
+  "sensePicks": {
+   "es\u0000banco": "bench"
+  },
+  "formsLeft": {
+   "es": [
+    "casas"
+   ]
+  },
+  "sounds": "off",
+  "vibration": "on",
+  "chineseVariant": "tw",
+  "chineseReadings": "pinyin",
+  "practiceSize": "5",
+  "sortSize": "5",
+  "readPastKnown": "off",
+  "backupReminder": "on",
+  "backupNotes": "on",
+  "backupTimes": "on",
+  "language": "en",
+  "learningLanguage": "en"
+ },
+ "check": {
+  "words": 5,
+  "phrases": 1,
+  "notes": 1,
+  "sha256": "b55ae8539c8bc5a36bd44db9b8fff1c89a65cbd7b46bd5a8ad51f448516a8b3f"
+ }
+}

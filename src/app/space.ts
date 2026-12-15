@@ -134,7 +134,7 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
     parts.push({
       key: `book:${book.id}`,
       name: book.title || book.name,
-      hint: 'A book. Removing it keeps your words and your place: open its file again to read it.',
+      hint: 'Removing this book keeps your words and your place. To read it again, open its file.',
       bytes: file?.size ?? 0,
       freeLabel: 'Remove',
       free: async () => {
@@ -159,14 +159,14 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
     parts.push({
       key: copy.key,
       name: 'Older copy of your words',
-      hint: 'Kept in case an update had put a word under the wrong dictionary form. Your words stay as they are.',
+      hint: 'HiLight kept this copy in case an update put a word under the wrong dictionary form. Removing it does not change your words.',
       bytes: copy.bytes,
       freeLabel: 'Remove',
       free: () => void removeStored(copy.key),
     });
   }
   const notes = await storedNotes().catch(() => []);
-  if (notes.length > 0) parts.push({ key: 'notes', name: 'Notes', hint: 'Your own writing: kept.', bytes: jsonBytes(notes) });
+  if (notes.length > 0) parts.push({ key: 'notes', name: 'Notes', hint: 'Your own notes cannot be removed here.', bytes: jsonBytes(notes) });
   return parts.sort((a, b) => b.bytes - a.bytes);
 }
 

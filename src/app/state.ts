@@ -1004,7 +1004,7 @@ export const actionToast = signal<ActionToast | null>(null);
 export const STORAGE_MESSAGES: Record<Exclude<StorageProblem, `${SavedThing}-not-saved`>, string> = {
   unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.",
   full: 'This device is full, so new changes may not be saved. Back up now, then make room in Settings, on the Data tab.',
-  blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
+  blocked: 'HiLight is open in another tab, so this tab cannot load your saved words. Close the other HiLight tabs, then reload this page.',
   'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };
 

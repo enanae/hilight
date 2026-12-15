@@ -249,7 +249,7 @@ describe('Backups', () => {
       ]),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Add from this backup' }));
-    await waitFor(() => expect(said()).toBe('Added from the backup: 2 words in 1 language. 1 word you changed here since stays as it is.'));
+    await waitFor(() => expect(said()).toBe('Added from the backup: 2 words in 1 language. 1 word you changed here after this backup was made stays as it is.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(await screen.findByText('Added from a backup')).toBeTruthy();

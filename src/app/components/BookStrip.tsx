@@ -1,10 +1,10 @@
 /**
- * The top strip (Ane, 14 Dec): the whole book's text in its levels, as a thin bar above the book's name. Known from
- * the side the book starts on, then each middle level nearest Known first, over the Unknown tint, drawn as the chapter
- * end's bar (known-share.css). Counted by occurrence from the open book's tally (book-coverage.ts), with the words
- * inside saved phrases at the phrase's level where that is further along, so marking a common phrase grows it too. A
- * mark grows its level's part gently (motion rule: shows what changed); the first fill is at once, so opening a book
- * does not look like progress. It lies inside the running head, which keeps its height.
+ * The top strip (Ane, 14 Dec): the whole book's text in its levels, as a short bar of rounded pieces under the book's
+ * name (15 Dec). Known from the side the book starts on, then each middle level nearest Known first, then Unknown.
+ * Counted by occurrence from the open book's tally (book-coverage.ts), with the words inside saved phrases at the
+ * phrase's level where that is further along, so marking a common phrase grows it too. A mark grows its level's part
+ * gently (motion rule: shows what changed); the first fill is at once, so opening a book does not look like progress.
+ * It lies in the running head, under the name, which grows by the strip's room (reading-screen.css).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -32,8 +32,11 @@ export function BookStrip(): JSX.Element | null {
   const parts = stripParts(coverage);
   // In vertical text and right-to-left books it fills from the right, the way the book goes (as the bottom bar's, story V2).
   const fromRight = reader.vertical?.value === true || reader.rtl.value;
+  // Unknown is the last piece, drawn by the strip itself (reading-screen.css); none when the whole book is further along.
+  const allKnown = parts.reduce((sum, part) => sum + part.share, 0) > 0.9995;
+  const classes = ['book-strip', 'known-share-bar', drawn && 'growing', allKnown && 'all-known'].filter(Boolean).join(' ');
   return (
-    <span class={drawn ? 'book-strip known-share-bar growing' : 'book-strip known-share-bar'} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'}>
+    <span class={classes} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'}>
       {parts.map(({ level, share }) => (
         <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />
       ))}
@@ -46,7 +49,7 @@ interface Part {
   share: number;
 }
 
-/** Each level but Unknown with its share of the book's text, Known first; Unknown is the bar's own tint. */
+/** Each level but Unknown with its share of the book's text, Known first; Unknown is the strip's own last piece. */
 export function stripParts(coverage: Coverage): Part[] {
   const config = levels.value;
   const aside = offPath.value;

@@ -56,7 +56,7 @@ export async function phoneChapterEndOffersTheTranslationOnceAfterALookUp(ctx) {
   await page.settled({ atLeast: 300 });
   const asked = await page.waitFor(() => window.__e2e.root().querySelector('.hl-request')?.textContent ?? null, { message: 'the offer at the chapter end' });
   assert.match(asked, /Download offline translation for Spanish\?/);
-  assert.match(asked, /Words then get the definition that fits their sentence\./);
+  assert.match(asked, /HiLight then picks the definition that fits each word’s sentence\./);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-request').scrollIntoView({ block: 'center' }));
   await page.settled({ atLeast: 300 });
   await shot(page, 'chapter-end-asks');
