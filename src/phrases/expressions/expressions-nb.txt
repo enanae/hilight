@@ -2237,7 +2237,7 @@ gjøre business på *	to make money out of
 gjøre butikk på #	to make money out of; to cash in on
 gjøre det av med #	to do away with; to kill; to destroy
 gjøre det forbi #	to break up with
-gjøre det godt	to do well; to succeed
+gjøre det godt	to do well, succeed; to feel good (det gjorde godt)
 gjøre det skarpt	to do very well; to excel
 gjøre det slutt	to end a romantic relationship
 gjøre en forskjell	to make a difference
@@ -4629,6 +4629,7 @@ kåte seg	to be frisky and play around
 kåte seg opp	to become sexually aroused
 køe seg	to queue up; to back up
 køle på #	to step it up; to put one's foot down
+la * være	to leave (someone) alone, let (someone) be
 la * være usagt	to leave unsaid
 la deigen heve seg	let the dough rise
 la det skure	to let things slide
@@ -6583,6 +6584,7 @@ sitte i garnet	to be trapped; to be stuck
 sitte i glasshus	to live in a glass house
 sitte i hell	to be on a lucky streak
 sitte i klisteret	to be in a fix; to be stuck
+sitte i kroppen	to stay in the body, linger (of a feeling)
 sitte i regjeringskontorene	to be in government
 sitte i ryggmargen	to be second nature
 sitte i saksen	to be in a tight spot
@@ -6824,8 +6826,8 @@ skynde seg	to hurry; to hurry up
 skyte en hvit pinn etter #	to give up for lost
 skyte fra hofta	to shoot from the hip
 skyte hjertet opp i livet	to pluck up courage
-skyte i #	to chip in
-skyte i *	to chip in
+skyte i #	^ to chip in
+skyte i *	^ to chip in
 skyte i været	to shoot up; to soar
 skyte med løskrutt	to fire blanks; to make empty threats
 skyte med løst krutt	to make hollow claims
@@ -6928,7 +6930,7 @@ slå knockout på #	to knock out; to beat
 slå krøll på seg	to be difficult; to make trouble
 slå lag med #	to team up with
 slå mynt på #	to cash in on; to profit from
-slå ned	to suppress, put down; to knock down; to crack down (on, with på)
+slå ned	to suppress, put down; to knock down; to lower (one's eyes); to crack down (on, with på)
 slå ned i støvlene	to thrash; to beat soundly
 slå ned på #	to crack down on
 slå ned som et lyn	to come like a bolt from the blue

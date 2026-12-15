@@ -649,7 +649,8 @@
  },
  "gjøre det godt": {
   "uses": 3,
-  "meant": 2
+  "meant": 3,
+  "definition": "to do well, succeed; to feel good (det gjorde godt)"
  },
  "gjøre seg": {
   "uses": 5,
@@ -2074,7 +2075,7 @@
  "slå ned": {
   "uses": 5,
   "meant": 5,
-  "definition": "to suppress, put down; to knock down; to crack down (on, with på)"
+  "definition": "to suppress, put down; to knock down; to lower (one's eyes); to crack down (on, with på)"
  },
  "slå ned på": {
   "uses": 2,
@@ -2760,5 +2761,9 @@
   "uses": 3,
   "meant": 3,
   "definition": "to bend (down), to bow; to give in"
+ },
+ "skyte i": {
+  "uses": 3,
+  "meant": 0
  }
 }
