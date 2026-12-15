@@ -618,12 +618,13 @@ export function openPractice(source: 'phrases' | null = null): void {
 }
 
 /* One place at a time: a place opened while Contents or Vocabulary is open takes its place, rather than lying over it
-   (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings is the one
-   place opened from inside another (the word list's "Find names in this book") that goes back to it, so it leaves
-   what is open; so does the analyser's question, a small dialog. */
+   (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings and Help are
+   looked at and left, back to what was open (the word list's "Find names in this book" opens Settings; Escape out of
+   Help gives Contents back), so they leave it open; so does the analyser's question, a small dialog. */
+const LEAVES_THE_PANEL = new Set(['analyser', 'settings', 'help']);
 effect(() => {
   const opened = modal.value;
-  if (opened !== null && opened !== 'analyser' && opened !== 'settings' && panel.peek() !== null) panel.value = null;
+  if (opened !== null && !LEAVES_THE_PANEL.has(opened) && panel.peek() !== null) panel.value = null;
 });
 
 /** What Settings goes back to, one step back, when it was opened from inside something else: Escape and the phone's
