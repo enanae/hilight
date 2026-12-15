@@ -35,7 +35,7 @@ export const panelStepBack = signal<{ label: string; name: string; onBack(): voi
 export const fixStep = signal(false);
 
 /**
- * The definitions were opened from Fix's Definition row: under them, "None fit? Look it up as another word" opens
+ * The definitions were opened from Fix's Definition row: under them, "If no definition fits, look it up as another word" opens
  * Fix's dictionary form tool (Ane, 10 Dec: one way in to correct a definition, not two). Cleared with the tab.
  */
 export const definitionsFromFix = signal(false);

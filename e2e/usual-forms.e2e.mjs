@@ -430,7 +430,7 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
   await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { timeout: 15_000, message: 'the card' });
   await page.evaluate(() => document.querySelector('.practice-show').click());
   await page.clickButton('Check or fix the definition', { within: '.practice' });
-  await page.waitFor(() => /Or is botas another word\?/.test(document.querySelector('.practice-definitions-sheet')?.textContent ?? ''), { message: 'the other words offered' });
+  await page.waitFor(() => /Or is botas a form of another word\?/.test(document.querySelector('.practice-definitions-sheet')?.textContent ?? ''), { message: 'the other words offered' });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/botas-practice-sheet.png`);
   await page.clickButton('bota', { within: '.practice-sheet-others' });
   await page.settled({ atLeast: 500 });

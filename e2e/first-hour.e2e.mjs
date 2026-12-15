@@ -49,18 +49,19 @@ export async function phoneOpenTheBookSaysWhyItWaits(ctx) {
   });
 }
 
-export async function phoneStartPageBandFadesThePageUnderIt(ctx) {
+export async function phoneStartPageBandCutsThePageAtAHairline(ctx) {
   const page = await ctx.newPage({ firstVisit: true });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-band'), { message: 'the band' });
-  const fade = await page.evaluate(() => {
+  const edge = await page.evaluate(() => {
     const band = document.querySelector('.start-band');
     const before = getComputedStyle(band, '::before');
     return { position: getComputedStyle(band).position, image: before.backgroundImage, height: parseFloat(before.height) };
   });
-  assert.equal(fade.position, 'sticky');
-  assert.match(fade.image, /linear-gradient/, 'the page fades out above the band');
-  assert.ok(fade.height >= 12, `a fade of ${fade.height} px`);
+  assert.equal(edge.position, 'sticky');
+  // Hard edges since PR 969 (Ane, 15 Dec: the fade above the band looked blurred): a hairline, no gradient.
+  assert.equal(edge.image, 'none', 'no fade above the band');
+  assert.equal(edge.height, 1, 'a hairline along the band\'s top edge');
 }
 
 export async function phoneFreeBookOpensWithNoSkippedLineAndAnEmptyChapterEndOffersNothing(ctx) {
