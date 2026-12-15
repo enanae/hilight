@@ -42,7 +42,9 @@
   --track-inset: 2px;
   --primary-fill-hover: color-mix(in srgb, var(--primary-fill) 84%, var(--bg));
 
-  /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
+  /* === Shadows: short and close to the edge, never a long fade (Ane, 15 Dec: "more compact and short").
+     --shadow for what floats (menus, toasts); --shadow-up where a card lies over the page from below (the word panel,
+     a sheet, the bottom bar); a side panel's falls away from its edge. Each theme sets the three. === */
   --shadow-toast: var(--shadow);
   --shadow-popup: var(--shadow);
   --shadow-menu: var(--shadow);
@@ -193,32 +195,32 @@
   --greyed-opacity: 0.42;
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
-  --surface: #26221d;
+  --surface: #2e2822;
   /* What floats over the page: the popup, toasts, the level ring. */
-  --surface-raised: #302a23;
+  --surface-raised: #3a322a;
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
-  --desk: #1b1814;
+  --desk: #221e19;
   /* One step darker than the desk, under paper cards (book end, GE1). In dark, darker than the book's own page too,
      which is darker than the desk there: the end must still read as a darker area under the text. */
   --desk-deep: #0f0d0b;
-  --paper: #2a2520;
+  --paper: #332c25;
   /* Layer look A (guidelines GB2): a group of rows on the paper sheet, one tone off the paper; lighter at night. */
-  --layer-card: #332c25;
+  --layer-card: #3d352c;
   /* A card you can pick up (Sort's word card): in light and sepia the paper with a shadow is enough, at night a shadow
      hardly shows, so the card is lighter than the sheet it lies on (Ane, 10 Dec: "doesn't stand out"). */
-  --card-raised: #3d352d;
+  --card-raised: #4a4036;
   /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
-  --layer-tray: #302a23;
+  --layer-tray: #3a322a;
   /* Inside a control: fields, secondary buttons, key chips. */
-  --control: #2c2c31;
+  --control: #3b3731;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
-  --fill: rgba(255, 226, 186, 0.08);
-  --fill-strong: rgba(255, 226, 186, 0.14);
-  --thumb: #2c2c31;
-  --separator: rgba(255, 226, 186, 0.15);
+  --fill: rgba(255, 226, 186, 0.1);
+  --fill-strong: rgba(255, 226, 186, 0.17);
+  --thumb: #3b3731;
+  --separator: rgba(255, 226, 186, 0.18);
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
      drawn as an outline with a tick (--chosen-outline). */
-  --selected: #34343a;
+  --selected: #463f37;
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
@@ -230,14 +232,14 @@
      (#fbfaf7, round B) glared; a warm grey (#4a4236) and the softened greys before it read as greyed out. */
   --primary-fill: #cfc8b8;
   --on-primary: #1f1d1a;
-  --border: #2f2f35;
+  --border: #423c34;
   /* The edge of an ordinary button. --border was nearly the button's own grey at night, so the button had no edge
      (simulator walk, 6 Dec). */
   --border-button: #57565d;
   /* The line between the vocabulary panel's groups. */
   --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
-  --border-control: #706e76;
+  --border-control: #7c7a82;
   /* Ink blue: the keyboard focus ring only (open points P5). Never a fill behind text. */
   --accent: #93aef0;
   /* What a phone flashes on a tapped word. */
@@ -261,7 +263,7 @@
   --name: #77736c;
   /* Used as text only. */
   /* 4.5:1 on a soft-fill button over every surface, the desk tone included (open points P2: #f07a6e was 4.2:1). */
-  --danger: #f48a7f;
+  --danger: #fa9e94;
   /* Behind --danger text, on hover. */
   --danger-tint: rgba(240, 122, 110, 0.12);
   /* Text on the fill of the same name. */
@@ -274,9 +276,10 @@
   --picture-backing: #f5f3ee;
   /* Black-on-white drawings, shown as their ink alone (section-view.ts): the ink turned the text's light grey. */
   --line-art-filter: invert(0.88);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-panel-left: 8px 0 24px rgba(0, 0, 0, 0.45);
-  --shadow-panel-right: -8px 0 24px rgba(0, 0, 0, 0.45);
+  --shadow: 0 0 0 1px rgba(255, 226, 186, 0.07), 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.4);
+  --shadow-up: 0 -1px 0 rgba(255, 226, 186, 0.1), 0 -2px 5px rgba(0, 0, 0, 0.5);
+  --shadow-panel-left: 1px 0 0 rgba(255, 226, 186, 0.1), 2px 0 5px rgba(0, 0, 0, 0.5);
+  --shadow-panel-right: -1px 0 0 rgba(255, 226, 186, 0.1), -2px 0 5px rgba(0, 0, 0, 0.5);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
      learning words', green the known words'. */
@@ -368,9 +371,10 @@
   --picture-backing: #ffffff;
   /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
   --line-art-filter: none;
-  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
-  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
-  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow: 0 1px 2px rgba(40, 30, 10, 0.1), 0 3px 8px rgba(40, 30, 10, 0.1);
+  --shadow-up: 0 -1px 0 rgba(40, 30, 10, 0.06), 0 -1px 4px rgba(40, 30, 10, 0.1);
+  --shadow-panel-left: 1px 0 0 rgba(40, 30, 10, 0.06), 1px 0 4px rgba(40, 30, 10, 0.1);
+  --shadow-panel-right: -1px 0 0 rgba(40, 30, 10, 0.06), -1px 0 4px rgba(40, 30, 10, 0.1);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
   /* Word level colours: see the dark scheme. */
@@ -464,9 +468,10 @@
   --picture-backing: #f4ecd8;
   /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
   --line-art-filter: none;
-  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
-  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
-  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow: 0 1px 2px rgba(40, 30, 10, 0.1), 0 3px 8px rgba(40, 30, 10, 0.1);
+  --shadow-up: 0 -1px 0 rgba(40, 30, 10, 0.06), 0 -1px 4px rgba(40, 30, 10, 0.1);
+  --shadow-panel-left: 1px 0 0 rgba(40, 30, 10, 0.06), 1px 0 4px rgba(40, 30, 10, 0.1);
+  --shadow-panel-right: -1px 0 0 rgba(40, 30, 10, 0.06), -1px 0 4px rgba(40, 30, 10, 0.1);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
   /* Word level colours: see the dark scheme. */

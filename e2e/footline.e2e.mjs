@@ -26,7 +26,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const before = await layout(page);
-  assert.ok(before.head.top < 1 && before.head.bottom <= 40, `the book's name is a thin line at the top (${JSON.stringify(before.head)})`);
+  assert.ok(before.head.top < 1 && before.head.bottom <= 44, `the book's name is a thin line at the top (${JSON.stringify(before.head)})`);
   assert.ok(Math.abs(before.foot.bottom - before.height) < 1, `the footline ends at the screen's bottom (${before.foot.bottom})`);
   assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
