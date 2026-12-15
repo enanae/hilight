@@ -48,7 +48,8 @@ export async function subChaptersWearTheCardLookOfChapters(ctx) {
         border: style.borderTopStyle,
         margin: style.marginInlineStart,
         shadow: style.boxShadow,
-        background: style.backgroundColor,
+        // The place's shading is the row's rounded mark (row-mark.css), drawn as its ::after.
+        background: getComputedStyle(row, '::after').opacity === '1' ? getComputedStyle(row, '::after').backgroundColor : style.backgroundColor,
         hairline: getComputedStyle(row, '::before').content !== 'none',
       };
     }),
