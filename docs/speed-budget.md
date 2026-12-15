@@ -83,6 +83,9 @@ in `BUDGETS` in the same pull request, with the reason in a comment beside it.
   each key typed in the search (name-order.ts now puts them in order once). The list was grouped again three to five
   times while opening, for changes that changed nothing (an empty map of forms replaced by another, the notes coming
   in), and each row's level was worked out up to three times. First open after: 620-815 ms.
+  Then each of the first 300 rows read its definition in a transaction of its own, twice for a word with no entry
+  under the current key: the rows asked for at the same moment are now read in one transaction, once each, and handed
+  back a few at a time (db.ts `definitionRow`). "open Vocabulary" blocked: 782 to 514 ms.
 
 ## Known costs inside the budgets (13 Dec 2026)
 

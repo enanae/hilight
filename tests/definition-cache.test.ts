@@ -1,8 +1,11 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { openDB } from 'idb';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { closeDatabases, deleteDefinitionsFrom, getDefinition, putDefinition } from '../src/vocab/db';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { closeDatabases, deleteDefinitionsFrom, getDefinitionFrom, putDefinition } from '../src/vocab/db';
 import type { DictionaryEntry } from '../src/types';
+
+/** The entry kept under `source` alone, or null. */
+const getDefinition = async (language: string, word: string, source: string) => (await getDefinitionFrom(language, word, [source]))?.entry ?? null;
 
 const entry = (word: string): DictionaryEntry => ({ word, phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: word }] });
 
@@ -60,5 +63,22 @@ describe('entries kept under an earlier Wiktionary key', () => {
     expect(await cachedEntry('es', 'perro', WIKTIONARY_SOURCE)).toBeNull();
     await putDefinition('es', 'gato', 'wiktionary:8', entry('gato'));
     expect(await cachedEntry('es', 'gato', 'custom:https://example.org/{word}')).toBeNull();
+  });
+});
+
+describe('reading definitions', () => {
+  it('reads the words asked for at the same moment in one transaction, each with its own answer', async () => {
+    await putDefinition('es', 'libro', 'wiktionary:9', entry('libro'));
+    await putDefinition('es', 'casa', 'wiktionary:8', entry('casa'));
+    const db = await openDB('hilight-vocab');
+    const transaction = vi.spyOn(Object.getPrototypeOf(db), 'transaction');
+    const sources = ['wiktionary:9', 'wiktionary:8'];
+    const [libro, casa, perro] = await Promise.all(['libro', 'casa', 'perro'].map((word) => getDefinitionFrom('es', word, sources)));
+    expect(transaction).toHaveBeenCalledTimes(1);
+    transaction.mockRestore();
+    db.close();
+    expect(libro).toEqual({ entry: entry('libro'), source: 'wiktionary:9' });
+    expect(casa).toEqual({ entry: entry('casa'), source: 'wiktionary:8' });
+    expect(perro).toBeNull();
   });
 });

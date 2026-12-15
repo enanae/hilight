@@ -9,7 +9,7 @@ import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));

@@ -21,8 +21,11 @@ import {
   subpageFor,
   subpagesUrl,
 } from '../src/dictionary/wiktionary-page';
-import { getDefinition, putDefinition } from '../src/vocab/db';
+import { getDefinitionFrom, putDefinition } from '../src/vocab/db';
 import { setFormTable } from '../src/forms/registry';
+
+/** An entry as the cache gives it back: kept under the current Wiktionary key. */
+const kept = (entry: DictionaryEntry) => ({ entry, source: 'wiktionary:9' });
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
 for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
@@ -30,7 +33,7 @@ for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'j
 }
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
@@ -154,7 +157,7 @@ beforeEach(() => {
   localStorage.clear();
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
-  vi.mocked(getDefinition).mockReset().mockResolvedValue(null);
+  vi.mocked(getDefinitionFrom).mockReset().mockResolvedValue(null);
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
   forgetMisses();
   resumeEndpoint();
@@ -883,21 +886,21 @@ describe('lookupWord', () => {
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
-    vi.mocked(getDefinition).mockResolvedValue(entry);
+    vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:9');
+    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining(['wiktionary:9']));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('skips the cache when fresh is set', async () => {
-    vi.mocked(getDefinition).mockResolvedValue({ word: 'libro', phonetic: '', definitions: [] });
+    vi.mocked(getDefinitionFrom).mockResolvedValue(kept({ word: 'libro', phonetic: '', definitions: [] }));
     fetchMock.mockResolvedValue(jsonResponse(libroResponse));
     await lookupWord('es', 'libro', { fresh: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('survives a failing cache', async () => {
-    vi.mocked(getDefinition).mockRejectedValue(new Error('idb'));
+    vi.mocked(getDefinitionFrom).mockRejectedValue(new Error('idb'));
     vi.mocked(putDefinition).mockRejectedValue(new Error('idb'));
     fetchMock.mockResolvedValue(jsonResponse(libroResponse));
     expect((await lookupWord('es', 'libro')).ok).toBe(true);
@@ -964,7 +967,7 @@ describe('lookupWord', () => {
     });
 
     it('asks again for an entry stored when only one was asked for', async () => {
-      vi.mocked(getDefinition).mockResolvedValue({
+      vi.mocked(getDefinitionFrom).mockResolvedValue(kept({
         word: 'baja',
         phonetic: '',
         definitions: [
@@ -972,7 +975,7 @@ describe('lookupWord', () => {
           { partOfSpeech: 'Adjective', text: 'feminine singular of bajo', formOf: true, lemma: 'bajo' },
         ],
         lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go down, come down' }],
-      });
+      }));
       const result = await lookupWord('es', 'baja');
       expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to go down, come down', 'low', 'short']);
     });
@@ -1044,7 +1047,7 @@ describe('lookupWord', () => {
     const manzana = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'apple' }, { definition: 'city block' }] }] };
 
     it('fetches the dictionary form\'s definitions when it is read back, and stores them', async () => {
-      vi.mocked(getDefinition).mockResolvedValue(structuredClone(stored));
+      vi.mocked(getDefinitionFrom).mockResolvedValue(kept(structuredClone(stored)));
       fetchMock.mockResolvedValue(jsonResponse(manzana));
       const result = await lookupWord('es', 'manzanas');
       expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
@@ -1053,7 +1056,7 @@ describe('lookupWord', () => {
     });
 
     it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
-      vi.mocked(getDefinition).mockResolvedValue(structuredClone(stored));
+      vi.mocked(getDefinitionFrom).mockResolvedValue(kept(structuredClone(stored)));
       // The definition endpoint and the page both fail for the dictionary form.
       const unreachable = new TypeError('Failed to fetch');
       fetchMock.mockRejectedValueOnce(unreachable).mockRejectedValueOnce(unreachable).mockResolvedValue(jsonResponse(manzana));
@@ -1346,9 +1349,9 @@ describe('lookupWord with fallback forms', () => {
 
   it('returns a cached fallback entry for the word asked for', async () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
-    vi.mocked(getDefinition).mockResolvedValue(entry);
+    vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary:9');
+    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining(['wiktionary:9']));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

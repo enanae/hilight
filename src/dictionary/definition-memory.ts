@@ -9,7 +9,7 @@
 import { lettersLast } from './letter-names';
 import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
-import { getDefinition, getDefinitionFrom } from '../vocab/db';
+import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { withGrammarSenses } from './grammar-senses';
 import { withUsualSenses } from './usual-senses';
@@ -45,12 +45,9 @@ function earlierSources(source: string): string[] {
 
 /** The stored entry under the source's key, else under an earlier Wiktionary key (marked isEarlierShape). */
 async function storedEntry(language: string, word: string, source: string): Promise<{ entry: DictionaryEntry; earlier: boolean } | null> {
-  const entry = await getDefinition(language, word, source);
-  if (entry) return { entry, earlier: false };
-  const earlier = earlierSources(source);
-  if (earlier.length === 0) return null;
-  const found = await getDefinitionFrom(language, word, earlier).catch(() => null);
-  return found && { entry: found.entry, earlier: true };
+  // One read for the current key and the earlier ones: a word with no entry was read twice.
+  const found = await getDefinitionFrom(language, word, [source, ...earlierSources(source)]);
+  return found && { entry: found.entry, earlier: found.source !== source };
 }
 
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */

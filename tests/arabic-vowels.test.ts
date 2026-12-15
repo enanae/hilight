@@ -6,7 +6,7 @@ import { entryFrom, type Section } from '../src/dictionary/wiktionary';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 
 vi.mock('../src/vocab/db', () => ({
-  getDefinition: vi.fn(async () => null),
+  getDefinitionFrom: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
   deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
