@@ -1,22 +1,22 @@
 /* === A band pinned at the foot of a scrolling page: one look everywhere (style guide 2.4, first-hour walk 9 Dec) ===
-   The band stays in the thumb's reach while the page scrolls under it, on its own tone (--band-bg), with no line and no
-   shadow (layer look A, guidelines GB2). What scrolls under it is cut at a hairline along its top edge, so the page
-   reads as going on under the band. Edges are hard (Ane, 15 Dec): a fade above the band, as drawn from 9 to 15 Dec,
-   looked blurred. A band joins by being listed here and
+   The band stays in the thumb's reach while the page scrolls under it. It is a darker card lying on the page (--band-bg),
+   rounded at its top with the short shadow of a card on a card, as the reading screen's bottom bar (Ane, 15 Dec: where
+   a band was the page's own colour, the edge between the page and the band did not show). What scrolls goes on under
+   the card and shows round its corners. Edges are hard: no fade above the band. A band joins by being listed here and
    setting --band-bg (and --band-bottom when its page has padding at the foot). Loaded in the app and in the book. */
 :is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band) {
   position: sticky;
   bottom: var(--band-bottom, 0);
   z-index: 1;
-  background: var(--band-bg);
+  isolation: isolate;
 }
 :is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band)::before {
   content: '';
   position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--separator);
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--layer-radius, 20px) var(--layer-radius, 20px) 0 0;
+  background: var(--band-bg);
+  box-shadow: var(--shadow-up);
   pointer-events: none;
 }

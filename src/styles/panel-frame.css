@@ -208,6 +208,13 @@
 
 /* With no book open on a computer (the start page) a place is the same column, from the top, with its own Close row. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {
+  /* Vocabulary too: it lay in the page under the start page's header, and Practice, Settings and the rest from the top
+     of the window, so the two columns did not line up (Ane, 15 Dec: "the vocab page looks different from the practice
+     page"). One column for every place. */
+  .reader-area:not(.open) ~ .vocab-panel {
+    position: fixed;
+    inset: var(--frame-top) 0 0 auto;
+  }
   .modal.frame-modal {
     inset: var(--frame-top) 0 0 auto;
     width: var(--frame-w);
@@ -452,12 +459,37 @@
   right: 0;
   background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
-/* The bands under the paper's scrolling part are the same sheet: Close, the settings book's tabs, a diary sitting's
-   ‹ and ›, and Contents' rows between its title and its list. */
+/* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
+   ‹ and ›, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
+   bar is (reading-screen.css .footline): rounded at its top, with the short shadow of a card on a card, and the paper
+   going on under it (Ane, 15 Dec: where the list met the bar in the same colour, the edge did not show).
+   The first band draws the card under its contents (::before), on a box of the paper's colour, so the paper shows
+   round the card's corners; the bands under it are the card's tone. */
 .frame-page:not(.vocab-panel) > :is(.frame-last, .place-tabs, .diary-nav),
-.frame-sheet > .frame-last {
+.frame-sheet > .frame-last,
+.vocab-panel.frame > :is(.vt-bottom, .frame-last) {
   border-top: 0;
+  background: var(--desk);
+}
+.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav),
+.frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last,
+.vocab-panel.frame > .vt-bottom {
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
   background: var(--paper);
+}
+.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav)::before,
+.frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last::before,
+.vocab-panel.frame > .vt-bottom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--desk);
+  box-shadow: var(--shadow-up);
+  pointer-events: none;
 }
 /* The tabs keep their 6 px above them as paper, not as a gap the desk tone shows through (a seam above Settings' and
    Help's tabs). */

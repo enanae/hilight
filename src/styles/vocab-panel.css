@@ -2055,8 +2055,6 @@
 .vocab-panel > .vocab-scroll.vt-paper,
 .vocab-panel .vt-top,
 .vocab-panel .vt-day-head,
-.vocab-panel > .vt-bottom,
-.vocab-panel > .frame-last,
 .vt-word-page,
 .vocab-panel .vt-word-last {
   border-top: 0;
@@ -2269,6 +2267,7 @@
 .vocab-panel .vt-word > .vt-word-last {
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--layer-card);
+  box-shadow: var(--shadow-up);
 }
 
 /* A definition chosen on the word page's Define tab shows where it reached (thread "Show all definitions on the word

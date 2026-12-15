@@ -102,7 +102,9 @@ const surfaces = (page, sel) =>
       frame: css(frame),
       head: css(head),
       body: css(body),
-      last: css(last),
+      // The Close row is part of the darker card lying on the page's foot: its own tone, or, where it starts the card,
+      // the card drawn under it (::before) on a box of the paper's colour.
+      last: last && (getComputedStyle(last, '::before').content !== 'none' ? getComputedStyle(last, '::before').backgroundColor : css(last)),
       desk,
       paper,
       // What is at the very top of the screen, in the blur band: the page itself (its band), nothing of the book behind.
@@ -144,10 +146,10 @@ export async function phonePagesAreFullPages(ctx) {
       const noHandle = name === 'Vocabulary' || name === 'Practice';
       if (noHandle ? s.handleShown : !s.handleShown) problems.push(`${name}: ${s.handleShown ? 'a handle with no swipe' : 'no handle'}`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-      // Layer look A: the body is the paper sheet, and Close's row is the same sheet (Vocabulary too, vocab-panel.css).
+      // Layer look A: the body is the paper sheet. The bands at its foot, Close's row with them, are a darker card lying
+      // on it (Ane, 15 Dec: the card on the page, not the same colour as the page).
       if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
-      // Practice's buttons sit on the desk, apart from its paper page (Ane, 10 Dec).
-      if (s.last && s.last !== s.paper && name !== 'Practice') problems.push(`${name}: Close row ${s.last}, not ${s.paper}`);
+      if (s.last && s.last !== s.desk) problems.push(`${name}: Close row ${s.last}, not the desk card ${s.desk}`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
       await closeAll(page);
     }
