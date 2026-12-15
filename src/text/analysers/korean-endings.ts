@@ -234,7 +234,7 @@ const GLOSSES: Record<string, string> = {
   // Particles.
   '이/JKS': 'subject',
   '가/JKS': 'subject',
-  '께서/JKS': 'subject (honour)',
+  '께서/JKS': 'subject (polite)',
   '서/JKS': 'subject (counting people)',
   '이서/JKS': 'subject (counting people)',
   '을/JKO': 'object',
@@ -287,7 +287,7 @@ const GLOSSES: Record<string, string> = {
   '로/JKB': 'to; with; as',
   '에게/JKB': 'to',
   '한테/JKB': 'to',
-  '께/JKB': 'to (honour)',
+  '께/JKB': 'to (polite)',
   '더러/JKB': 'to',
   '에게서/JKB': 'from',
   '한테서/JKB': 'from',
@@ -314,8 +314,8 @@ const GLOSSES: Record<string, string> = {
   '가/JKC': 'become; not (with 되다, 아니다)',
   '야/JKV': 'calling someone',
   '아/JKV': 'calling someone',
-  '이여/JKV': 'O (calling)',
-  '여/JKV': 'O (calling)',
+  '이여/JKV': 'calling someone (poetic)',
+  '여/JKV': 'calling someone (poetic)',
 };
 
 /** 것 "thing", and its spoken spellings, which after -ㄹ and before 이다 make the future: 할 것이다, 할 거야. */

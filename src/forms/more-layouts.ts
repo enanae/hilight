@@ -766,7 +766,7 @@ const FINNISH_CASES = [
   ['abl', 'ablative (off, from)'],
   ['all', 'allative (onto, to)'],
   ['ess', 'essive (as)'],
-  ['tra', 'translative (into being)'],
+  ['tra', 'translative (becoming)'],
 ] as const;
 
 const FINNISH_CASE_TABLE: readonly GroupSpec[] = [{ name: 'Forms', cards: [namedGrid('Cases', FINNISH_CASES, SINGULAR_PLURAL)] }];
@@ -1014,7 +1014,7 @@ const TURKISH: KindLayouts = {
           ['poss.2p', 'your (plural)'],
           ['poss.3p', 'their'],
         ]),
-        listCard('His, her, its, in each case', [
+        listCard('His, her, its, by case', [
           ['poss3.acc', 'accusative (the …)'],
           ['poss3.dat', 'dative (to)'],
           ['poss3.loc', 'locative (in, at)'],

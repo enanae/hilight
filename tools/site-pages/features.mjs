@@ -20,20 +20,20 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 
   const cards = [
     { ic: 'open-book', title: 'Open your own books', line: 'Open your own EPUB, PDF or Kindle books, text files or subtitles, or start with a free book in your language.', vis: '<div class="cover">Cuentos</div><div class="cover b">Histoires</div>' },
-    { ic: 'tab-context', title: 'Known words highlighted', line: 'New words are underlined and words you are learning are highlighted, so you see at a glance what you know.', vis: '<span class="book" style="font-size:20px"><span class="u">perro</span> &nbsp;<span class="l">mesa</span> &nbsp;el</span>' },
-    { ic: 'tab-definitions', title: 'Tap a word for the definition', line: 'Tap any word to see its definition from Wiktionary.', vis: '<div class="mini"><b class="book">perro</b>dog</div>' },
+    { ic: 'tab-context', title: 'Words marked by how well you know them', line: 'New words are underlined and words you are learning are highlighted, so you see at a glance what you know.', vis: '<span class="book" style="font-size:20px"><span class="u">perro</span> &nbsp;<span class="l">mesa</span> &nbsp;el</span>' },
+    { ic: 'tab-definitions', title: 'Look up any word', line: 'Tap a word on a phone, or right-click it on a laptop, to see its definition from Wiktionary or a dictionary you choose.', vis: '<div class="mini"><b class="book">perro</b>dog</div>' },
     { ic: 'text', title: 'Sentence translation', line: 'Translate the whole sentence. When your browser supports it, the translation happens on your device.', vis: '<div class="mini" style="font-size:13px"><span class="book" style="font-size:15px;color:var(--text)">Mi hermana está durmiendo.</span><br/>My sister is sleeping.</div>' },
     { ic: 'play', title: 'Pronunciation', line: 'Hear how a word or phrase is pronounced.', vis: pill(`${icon('play', 16)}<span class="book">perro</span>`, ' style="display:inline-flex;gap:6px;align-items:center"') },
     { ic: 'tab-phrase', title: 'Save words and phrases', line: 'Save single words, or select several words to save a phrase.', vis: '<div class="mini"><b class="book"><span class="l">echar de menos</span></b>to miss</div>' },
     { ic: 'sort', title: 'Most common words in the book', line: 'Before you start a book, go through its most common words and mark the ones you already know.', vis: '<div class="mini"><b class="book">casa</b></div><span class="pill ink">Know it</span><span class="pill">Not sure</span>' },
-    { ic: 'practice', title: 'Flashcards with spaced repetition', line: 'Review your saved words. Each word is shown again after 1, 3, 7, 16 and 35 days.', vis: '<div class="dots"><span><i class="dot" style="background:#cfc6b4"></i>Recognise</span><span><i class="dot" style="background:#9d927c"></i>Remember</span><span><i class="dot" style="background:var(--text)"></i>Produce</span></div>' },
-    { ic: 'tab-forms', title: 'Verb conjugation tables', line: 'See all forms of a word, with the ones you have seen in your books marked. Full tables for Spanish so far.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:15px">hablar</b> hablo · hablas · <span class="l book">habla</span></div>' },
-    { ic: 'tab-family', title: 'Word families and etymology', line: 'See related words and where a word comes from. Available for Spanish, Korean and Norwegian.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:16px">hacer</b> deshacer · rehacer · <span class="l book">satisfacer</span></div>' },
-    { ic: 'vocabulary', title: 'Vocabulary list and known-word count', line: 'All the words you have saved, from every book, in one list.', vis: '<div class="levelbar"><i style="flex:46;background:var(--known)"></i><i style="flex:14;background:var(--learning-bg)"></i><i style="flex:40;background:#d9cff5"></i></div><div class="counts"><span><b style="color:var(--known)">1,240</b> known</span><span><b style="color:var(--learning)">380</b> learning</span></div>' },
+    { ic: 'practice', title: 'Flashcards with spaced repetition', line: 'Review your saved words. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days. A word you miss comes back in your next session.', vis: '<div class="dots"><span><i class="dot" style="background:#cfc6b4"></i>Recognise</span><span><i class="dot" style="background:#9d927c"></i>Remember</span><span><i class="dot" style="background:var(--text)"></i>Produce</span></div>' },
+    { ic: 'tab-forms', title: 'Verb conjugation tables', line: 'See all forms of a word, with the ones you have seen in your books marked. Available for 17 languages, including Spanish, French, German, Japanese and Korean.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:15px">hablar</b> hablo · hablas · <span class="l book">habla</span></div>' },
+    { ic: 'tab-family', title: 'Word families and etymology', line: 'See related words and, for many words, where they come from. Available for 19 languages, including Spanish, German, Japanese, Korean and Norwegian.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:16px">hacer</b> deshacer · rehacer · <span class="l book">satisfacer</span></div>' },
+    { ic: 'vocabulary', title: 'Vocabulary list and known-word count', line: 'See all the words you have saved, from every book, in one list, and how many words you know.', vis: '<div class="levelbar"><i style="flex:46;background:var(--known)"></i><i style="flex:14;background:var(--learning-bg)"></i><i style="flex:40;background:#d9cff5"></i></div><div class="counts"><span><b style="color:var(--known)">1,240</b> known</span><span><b style="color:var(--learning)">380</b> learning</span></div>' },
     { ic: 'diary', title: 'Reading log', line: 'See which new words you saw each time you read.', vis: `<div class="cal">${Array.from({ length: 21 }, (_, i) => `<i${READING_LOG_DAYS.includes(i) ? ' class="r"' : ''}></i>`).join('')}</div>` },
     { ic: 'tab-word', title: 'Japanese, Korean and Chinese', line: 'Text is split into words automatically, with readings for Japanese and pinyin for Chinese.', vis: '<div class="mini"><b class="book">食べなかった</b> → 食べる</div>' },
     { ic: 'mark-known', title: 'Custom word levels', line: 'Use up to six levels, and choose their names and colours.', vis: `<span class="book" style="font-size:19px;display:flex;gap:10px"><span class="u">Aa</span>${levelSample('#f8d7c8')}<span class="l">Aa</span>${levelSample('#d4ecd9')}<span>Aa</span></span>` },
-    { ic: 'settings', title: 'Dark mode and sepia', line: 'Change the text size and line spacing. Japanese books can be read in vertical text.', vis: `<span style="display:flex;gap:8px">${swatch('#fbfaf7', true)}${swatch('#f4ecd8')}${swatch('#26262b')}</span>` },
+    { ic: 'settings', title: 'Dark mode and sepia', line: 'Read in light, sepia or dark mode, and change the text size and line spacing. Japanese books can also be read in vertical text.', vis: `<span style="display:flex;gap:8px">${swatch('#fbfaf7', true)}${swatch('#f4ecd8')}${swatch('#26262b')}</span>` },
     { ic: 'reference', title: 'Parallel text on a laptop', line: 'Open a translation (EPUB or PDF) next to your book.', vis: '<span style="display:flex;gap:6px"><span class="mini book" style="font-size:13px">El perro…</span><span class="mini book" style="font-size:13px">The dog…</span></span>' },
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
@@ -43,7 +43,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 
   const roadmap = [
     { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once its definitions are good enough.', state: 'planned' },
-    { ic: 'copies', title: 'Sync across devices', line: 'Keep your words in step between your phone and your computer.', state: 'think' },
+    { ic: 'copies', title: 'Sync across devices', line: 'Have the same words on your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },
     { ic: 'settings', title: 'Theme gallery', line: 'Make your own colour themes for HiLight, share them, and use themes other readers have made.', state: 'far' },
@@ -54,12 +54,12 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 
   return {
     title: 'Features: a free e-book reader for learning languages | HiLight',
-    description: 'HiLight features: known words highlighted, pop-up dictionary, flashcards with spaced repetition, and a vocabulary list. Free, with no account.',
+    description: 'HiLight features: words marked by how well you know them, a pop-up dictionary, flashcards with spaced repetition, and a vocabulary list. Free, with no account.',
     body: `
 <section class="hero">
   <div>
     <h1>Features</h1>
-    <p class="lead">A free e-book reader for learning a language through comprehensible input and extensive reading, like LingQ: known words highlighted, tap a word for the definition, and flashcards with spaced repetition.</p>
+    <p class="lead">A free e-book reader for learning a language through comprehensible input and extensive reading, like LingQ: words marked by how well you know them, a definition for any word, and flashcards with spaced repetition.</p>
   </div>
   <div class="sample">
     <p class="book" lang="es">El <span class="u">perro</span> duerme bajo la <span class="l">mesa</span> de la <span class="u">cocina</span>.</p>
@@ -77,7 +77,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
   ${roadmap.map(row).join('\n  ')}
 </div>
 
-${contactFoot('A hobby project of one person. Feature request or bug report?')}
+${contactFoot('HiLight is a hobby project made by one person. Is there a feature you would like, or did you find a bug?')}
 ${starFoot()}
 `,
   };

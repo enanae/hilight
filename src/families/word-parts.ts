@@ -57,7 +57,7 @@ const GRAMMAR_TALK = /^(?:forms?|forming|used|use|suffix|prefix|separable|insepa
  * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
  */
 const AFFIXES: Record<string, Record<string, string>> = {
-  de: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': 'can be done', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
+  de: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': '-able', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
   nb: { 'u-': 'not', 'gjen-': 'again', 'over-': 'over', 'under-': 'under', '-løs': 'without', '-het': '-ness', '-inne': 'woman' },
   nn: { 'u-': 'not', '-laus': 'without', '-het': '-ness' },
   da: { 'u-': 'not', 'gen-': 'again', '-løs': 'without', '-hed': '-ness', '-inde': 'woman' },

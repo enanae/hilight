@@ -38,6 +38,16 @@ setting, empty state, aria label and site page against them.
    anywhere in the text, old or new, so a vague line already in the app is
    caught too (this one had been there since 9 Dec and was read as fine).
 
+7. **Things never act as if they have feelings or intentions (Ane, 15 Dec).**
+   A book, file, word, dictionary, setting, phone or share sheet does not say,
+   want, wait, answer, decide or keep. Make HiLight or the reader the one who
+   acts, or leave the subject out. Ane's examples: "The book opened on…" becomes
+   "Opened the book on…"; "The file did not say its language" becomes "Could not
+   read the language from the file". Lines with no subject, like "Opened the
+   book on page 3.", are fine. "The book did not say its language" shipped past
+   the automatic check; since then every string was read by hand (thread
+   "Review every sentence in the app by hand").
+
 ## Settled words (approved 6 and 7 Dec 2026)
 
 | Use | Not |
