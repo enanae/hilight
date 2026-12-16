@@ -536,6 +536,17 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
   await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
   await scrollToEnd(page);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the first chapter end, in full' });
+  // The card counts as seen once it comes into view (chapter-end.tsx, useSeen), and only then do later chapter ends
+  // show the line instead. Drawn under the text before it is reached, it can still be below the screen when the
+  // scroll to the end came before the chapter's last lines were laid out (a full run of 16 Dec 2026): read it first.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-this-sitting').scrollIntoView({ block: 'center' }));
+  await page.waitFor(
+    () => {
+      const box = window.__e2e.root().querySelector('.hl-this-sitting').getBoundingClientRect();
+      return box.top < innerHeight && box.bottom > 0;
+    },
+    { message: 'the first chapter end in view' },
+  );
   await page.settled({ atLeast: 600 });
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Go on to') && b.offsetParent).click());
   await page.waitFor(() => !window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the next chapter' });
