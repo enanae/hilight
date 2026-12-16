@@ -46,6 +46,11 @@ export async function aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  // Each test runs in a browser context of its own, whose HTTP cache lives in memory: the model file cut off half-way
+  // left an entry there that the next download could not write (ERR_CACHE_WRITE_FAILURE), which a reader's browser,
+  // caching on disk, does not do. The test is about the app trying again, so the browser cache stays out of it.
+  await page.session.send('Network.enable');
+  await page.session.send('Network.setCacheDisabled', { cacheDisabled: true });
   const cut = cutRequests(page, CUT_FILE);
   await page.openBook(KOREAN, { timeout: 30_000 });
 
@@ -59,12 +64,15 @@ export async function aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt(ctx) {
   cut.restore();
   await page.clickButton('Try again', { within: '.error-toast' });
   assert.equal(await errorLine(page), null, 'the message goes once Try again is pressed');
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null && window.__e2e.words().some((s) => s.dataset.word.endsWith('다')), {
-    timeout: 120_000,
-    message: 'the Korean language pack downloaded and splitting the book',
-  });
-  const words = await page.evaluate(() => window.__e2e.words().map((s) => s.dataset.word));
-  assert.ok(!words.some((w) => w.endsWith('습니다')), 'Kiwi split the book: no saved word keeps a polite ending');
+  // Split by Kiwi: no word keeps a polite ending. The simpler splitting before it already has words ending in 다, so
+  // those alone said nothing: right after Try again, before the download's progress showed, the wait passed on them.
+  await page.waitFor(
+    () => {
+      const words = window.__e2e.words().map((s) => s.dataset.word);
+      return document.querySelector('.language-pack-progress') === null && words.some((w) => w.endsWith('다')) && !words.some((w) => w.endsWith('습니다'));
+    },
+    { timeout: 120_000, message: 'the Korean language pack downloaded and splitting the book (no word keeps a polite ending)' },
+  );
   assert.equal(await errorLine(page), null, 'no new failure');
 }
 
