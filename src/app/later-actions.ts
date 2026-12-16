@@ -5,7 +5,13 @@
  */
 import type { ShelfBook } from '../vocab/db';
 
-const actions = () => import('./actions');
+/**
+ * One promise for every call: calls that wait on the same promise go on in the order they were made. Each call's own
+ * import() resolved in no set order, and a book chosen while another was still being fetched could be opened first
+ * and then lose to the one chosen before it (edge-files, 5 in 30 tries under load, 16 Dec 2026).
+ */
+let loading: Promise<typeof import('./actions')> | null = null;
+const actions = () => (loading ??= import('./actions'));
 
 /** The reader's choice of language (actions.ts). */
 export async function changeLanguage(code: string): Promise<void> {
