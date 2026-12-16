@@ -76,6 +76,12 @@ export function loadGrammarSenses(language: string): Promise<void> {
   return pending;
 }
 
+/** Whether the language's file is read, or it has none: until then an entry made with it lacks its senses. */
+export function grammarSensesSettled(language: string): boolean {
+  const code = primary(language);
+  return !LANGUAGES[code] || loaded.has(code);
+}
+
 /** For tests: the language's senses from a text, as if its file were read. */
 export function useGrammarSenses(language: string, text: string): void {
   loaded.set(primary(language), parseGrammarSenses(text));
