@@ -206,7 +206,8 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
     token.gloss = particle.join(' + ');
     return { token };
   }
-  const usual = usualSense(token.lemma!, wordClass);
+  // The usual-sense list files a proper noun Kiwi knows (한강, 태평양) with the nouns.
+  const usual = usualSense(token.lemma!, wordClass === 'Proper noun' ? 'Noun' : wordClass);
   if (usual) {
     token.gloss = usual.english;
     if (usual.hanja) token.hanja = usual.hanja;
@@ -388,7 +389,7 @@ function sensesBeforeVerbs(tokens: readonly Token[]): void {
   words.forEach((noun, i) => {
     if (noun.wordClass !== 'Noun' || !noun.lemma) return;
     for (const verb of words.slice(i + 1, i + 3)) {
-      if (verb.wordClass === 'Noun' || !verb.lemma) return;
+      if (verb.wordClass === 'Noun' || verb.wordClass === 'Proper noun' || !verb.lemma) return;
       const sense = VERB_CLASSES.has(verb.wordClass ?? '') ? senseBeforeVerb(noun.lemma, noun.wordClass, verb.lemma) : undefined;
       if (sense) {
         setSense(noun, sense);
