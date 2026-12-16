@@ -148,7 +148,7 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
       {/* A pack that could not be loaded is not left looking as if it were in use (R18). */}
       {(language.value === 'ko' || language.value === 'ja') && analyserStates.value[language.value]?.kind === 'failed' && (
         <>
-          <p class="ink-note">This language pack could not be loaded, so words are split more simply for now.</p>
+          <p class="ink-note">This language pack could not be loaded, so HiLight finds words in a simpler way for now.</p>
           <button type="button" class="btn-secondary names-find" onClick={() => setAnalyserEnabled(language.value, true)}>
             Try again
           </button>
