@@ -16,6 +16,17 @@ describe('a message in the place it is about (round A, MA4)', () => {
     expect(placedMessage.value?.message).toBe('Marked 41 words Known.');
   });
 
+  it('keeps a long account behind Details, opened and closed in place (nightly clutter review, 16 Dec)', () => {
+    showUndo('Added from the backup: 4,000 words.', async () => {}, { place: 'copies', key: 'copy' }, undefined, undefined, 'Added from the backup: 4,000 words in 1 language and 120 phrases.');
+    const { container } = render(<PlacedMessage place="copies" itemKey="copy" />);
+    expect(container.textContent).toContain('Added from the backup: 4,000 words.');
+    expect(container.textContent).not.toContain('120 phrases');
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(container.textContent).toContain('120 phrases');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
+    expect(container.textContent).not.toContain('120 phrases');
+  });
+
   it('shows only in its own place and key, with Undo that runs once and goes', async () => {
     const undo = vi.fn(async (): Promise<void> => {});
     showUndo('“casa” is now Known', undo, { place: 'vocab-row', key: 'casa' });
@@ -63,7 +74,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/joined-back.ts': ["place: 'what-changed'"],
       'app/components/practice/DefinitionsSheet.tsx': ["place: 'practice-card'"],
       'app/analysers.ts': ["place: 'setting'"],
-      'app/backup.ts': ['showUndo(describeRestore(summary), async () => {', '}, at);'],
+      'app/backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],

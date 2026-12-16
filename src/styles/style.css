@@ -2907,6 +2907,12 @@ kbd,
   min-width: 0;
 }
 
+/* The whole account behind Details, under the short message, only once asked for. */
+.placed-message-detail {
+  display: block;
+  margin-top: var(--space-2);
+}
+
 .placed-message-undo {
   flex: none;
   margin-inline-start: auto;
