@@ -233,6 +233,8 @@ export async function keysGiveLevelsInSort(ctx) {
   for (const word of ['casa', 'río']) await tapTo(page, word, '1');
   await page.openPlace('Sort words');
   await page.waitFor(() => /Marked New/.test(document.querySelector('.sort-sources')?.innerText ?? ''), { message: 'the start screen' });
+  // Enter presses "Sort 2 words", which comes once the words to sort are counted (a moment after the list of sources).
+  await page.waitFor(() => document.querySelector('.sort-begin[data-key="Enter"]'), { message: 'Sort 2 words' });
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.give-count')?.textContent === '1 of 2', { message: 'the first card' });
   await page.key('3');
