@@ -79,3 +79,12 @@ es tut mir leid	I am sorry
 hand in hand	hand in hand
 tag und nacht	day and night, all the time
 an sich ziehen	to draw to oneself, to pull towards oneself; to attract
+# Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
+im schwange	in vogue, current, going on
+zu ohren kommen	to come to someone's ears, to reach someone
+bis auf	except (for); (all) the way to, down to
+in vollem gange	in full swing
+hie und da	here and there; now and then
+gerade heraus	frankly, straight out
+das maul halten	to shut up, to keep one's trap shut
+auf sich haben	to be behind something; to matter ("was hat es damit auf sich?": what is it all about?)

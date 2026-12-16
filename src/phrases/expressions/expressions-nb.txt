@@ -318,6 +318,7 @@ betjene seg av #	to make use of; to employ
 betro seg til #	to confide in
 beundre * på avstand	to admire someone from a distance
 bevare meg vel	good heavens; goodness me
+bevare skinnet	to keep up appearances
 bevege seg	to move
 bevilge seg	to treat oneself; to allow oneself
 bevilge til #	to grant money to; to allocate to
@@ -8197,6 +8198,7 @@ til unytte	in vain; to no use
 til unyttes	in vain; to no use
 til vanlig	usually; as a rule
 til vanns	by sea; on the water
+til å begynne med	to begin with, at first
 til å begynne med #	to begin with; at first
 til å komme fra #	there is no getting away from it
 til å ta og føle på #	tangible; obvious

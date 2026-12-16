@@ -1506,6 +1506,7 @@ faire rinque de	to have just done
 faire référence	to refer
 faire sauter la banque	break the bank
 faire savoir	to let know
+faire semblant de	to pretend to
 faire ses adieux	to bid farewell, to bid adieu, to say goodbye
 faire ses armes	to win one's spurs, to earn one's stripes
 faire ses choux gras	to have a field day
@@ -1677,7 +1678,9 @@ hélas non	hell no, absolutely not, definitely not
 hérisser le poil	to rub (someone) the wrong way, to get (someone's) back up
 ici et là	here and there, hither and thither
 il est vrai	it is true, admittedly
+il fallait que	it was necessary that, (someone) had to
 il faut bien que	(one) simply must, (one) really has to
+il faut que	it is necessary that, (someone) must
 illico presto	pronto, right away
 in fine	ultimately, in the end
 in memoriam	in memoriam
@@ -1826,6 +1829,7 @@ malade comme un chien	sick as a dog, sick as a parrot
 malade de la gâchette	trigger-happy (with firearms)
 malgré que	despite that (even though; despite the fact that; although)
 malgré tout	still; nevertheless
+malheur à	woe to
 malheureux comme les pierres	deeply unhappy
 malin comme un singe	smart as a whip (very smart, very shrewd, very clever)
 manger au râtelier	to be in the pay of

@@ -275,6 +275,7 @@ auf schusters rappen	on shanks' mare, on foot
 auf schwören	to swear by; to be convinced of; to like
 auf seiten	among, on the part of
 auf setzen	^ to bet, wager
+auf sich haben	to be behind something; to matter ("was hat es damit auf sich?": what is it all about?)
 auf sich selbst gestellt	on one's own
 auf sparflamme	on the back burner
 auf spitzen	to have one's eye on something
@@ -407,6 +408,7 @@ bekennen sich zu	to pledge oneself (to), to commit (to), to declare one's affili
 besser spät als nie	better late than never
 besser stumm als dumm	In certain situations, it is smarter to not express one's opinions
 billigend in kauf nehmen	to condone or permit in a reckless manner
+bis auf	except (for); (all) the way to, down to
 bis auf weiteres	until further notice
 bis bald	see you soon
 bis dann	see you then, see you later
@@ -447,6 +449,7 @@ das kriegsbeil ausgraben	to dig up the hatchet
 das kriegsbeil begraben	bury the hatchet
 das letzte sein	to be outrageous; to be the last thing one would want to experience
 das lässt sich hören	that sounds good, that is worth hearing
+das maul halten	to shut up, to keep one's trap shut
 das rad neu erfinden	to reinvent the wheel
 das wasser reichen können	to hold a candle
 das weite suchen	to take to one's heels
@@ -713,6 +716,7 @@ gelb vor neid	green with envy
 gelinde gesagt	to say the least
 genau genommen	strictly speaking
 genauso gut	as well
+gerade heraus	frankly, straight out
 gerade noch	barely, just, just in time, by only a small margin
 gern geschehen	You're welcome: a response to an expression of thanks.; It's a pleasure.
 geschehen ist geschehen	no use crying over spilt milk, what's done is done
@@ -750,6 +754,7 @@ hegen und pflegen	to care for deeply; to maintain well
 herr werden	to master, to get under control
 herzlichen glückwunsch	congratulations; happy birthday
 heute nacht	tonight; during the night following the present day
+hie und da	here and there; now and then
 hieb- und stichfest	watertight, ironclad (figuratively, of an argument or reasoning)
 hier und da	here and there; from time to time
 hin oder her	...or not, disregard
@@ -815,6 +820,7 @@ im regen stehen gelassen	left out in the rain, left out in the cold
 im sand verlaufen	to go nowhere
 im sauseschritt	speedily, rapidly
 im schnitt	on average
+im schwange	in vogue, current, going on
 im schweiße seines angesichts	by the sweat of one's brow
 im selben atemzug	in the same breath
 im stich gelassen	abandoned, left in the lurch
@@ -954,6 +960,7 @@ in teufels küche	in hot water, in a world of trouble
 in trockenen tüchern	final; safe; in the bag; said and done
 in ungnade fallen	to fall from grace
 in verwandeln	to turn, to change, to transform
+in vollem gange	in full swing
 in wahrheit	in reality, in truth, in fact, truth be told, actually, really
 in wirklichkeit	in fact (actually, in truth)
 in zukunft	hereafter, in future, in the future, for the future
@@ -2322,6 +2329,7 @@ zu kreuze kriechen	to eat humble pie (humble oneself and make an apology or plea
 zu kurz kommen	to be neglected, to fall short
 zu markte tragen	to manifest, to publicly display; to sell out, to prostitute
 zu mittag essen	to have lunch
+zu ohren kommen	to come to someone's ears, to reach someone
 zu papier bringen	to put pen to paper; to write down
 zu potte kommen	to [finally] get down to, get around to
 zu rande bringen	to accomplish, to achieve

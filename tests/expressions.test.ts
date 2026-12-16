@@ -627,6 +627,11 @@ describe('common Wiktionary phrases the list build left out (15 Dec)', () => {
     expect(expressionAt(['Gott', 'sei', 'Dank', 'kam', 'er'], 0, 'de', list('de'))?.text).toBe('gott sei dank');
   });
 
+  it('finds phrases judges found missed in novels', () => {
+    expect(expressionAt(['hon', 'gjorde', 'det', 'för', 'övrigt'], 3, 'sv', list('sv'))?.text).toBe('för övrigt');
+    expect(expressionAt(['die', 'Arbeit', 'war', 'in', 'vollem', 'Gange'], 4, 'de', list('de'))?.definition).toBe('in full swing');
+  });
+
   it('reads a headache as one, not as "de tête"', () => {
     expect(expressionAt(['un', 'mal', 'de', 'tête', 'affreux'], 3, 'fr', list('fr'))?.definition).toBe('headache');
   });

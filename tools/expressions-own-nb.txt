@@ -45,3 +45,6 @@ holde kjeft	to shut up
 gripe inn	to intervene
 hvordan går det	how are you?
 hva er det med	what is it about, what is the matter with
+# Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
+til å begynne med	to begin with, at first
+bevare skinnet	to keep up appearances

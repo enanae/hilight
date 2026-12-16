@@ -81,3 +81,6 @@ hver anden	every other, every second
 finde sted	to take place
 med ét	suddenly, all at once
 lidt af	a bit of, something of a
+# Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
+jo mere	the more (jo mere …, jo/des mere …: the more …, the more …)
+noget af en	something of a, quite a

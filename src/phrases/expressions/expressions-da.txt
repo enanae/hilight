@@ -357,6 +357,7 @@ ingen årsag	^ think nothing of it (said in response to thanks)
 interessere sig	to be interested
 ise til	to become covered in ice; to freeze to ice
 ja vist	yes indeed, certainly
+jo mere	the more (jo mere …, jo/des mere …: the more …, the more …)
 jokke i spinaten	synonym of træde i spinaten
 kalde på	to call for, to summon by shouting
 kamme over	to slip; to get out of control
@@ -462,6 +463,7 @@ nikke en skalle	headbutt
 no homo	^ no homo
 no offense	^ no offense
 no problemo	^ no problem
+noget af en	something of a, quite a
 non bis in idem	ne bis in idem
 nu og da	now and then
 når det gælder	when it comes to, as regards

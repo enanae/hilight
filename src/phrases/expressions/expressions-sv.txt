@@ -322,6 +322,7 @@ för sent	too late
 för skojs skull	for fun (for fun's sake)
 för säkerhets skull	to be on the safe side
 för tillfället	at the moment, currently, for now
+för övrigt	besides, by the way; otherwise
 föra bakom ljuset	to deceive by misleading or hiding the truth; to deceive, to keep in the dark
 föra in	to carefully insert; to enter
 föra någon till altaret	to lead someone to the altar
@@ -618,6 +619,7 @@ hålla god min	to hide one's displeasure
 hålla grytan kokande	keep the pot boiling (continue with certain activities)
 hålla i	to hold (something); to hold on (for support)
 hålla med	to agree (with)
+hålla mun	to keep quiet, to shut up
 hålla någon på halster	keep someone on tenterhooks
 hålla någon sällskap	to keep someone company
 hålla på	to be doing, to be up to; to be in the process of
@@ -647,6 +649,7 @@ i bitar	into pieces; in pieces
 i blindo	blindly (without seeing, often figuratively)
 i delo	in conflict, in disagreement, in trouble
 i det långa loppet	in the long run
+i det närmaste	almost, nearly
 i dödens käftar	in the jaws of death
 i efterhand	afterwards, later; after the fact, in hindsight, in retrospect
 i efterskott	paid afterwards or when overdue; after the fact, belated
@@ -1632,6 +1635,7 @@ så fan heller	the hell; my ass, not a chance
 så gott som	almost; virtually, as good as
 så in i vassen	synonym of så in i helvete
 så kallad	so-called (both senses)
+så mycket mer som	all the more since
 så småningom	eventually
 så vitt jag vet	as far as I know
 så värst	especially
