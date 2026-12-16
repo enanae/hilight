@@ -692,7 +692,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
-    await showBook(book, at);
+    await showBook(book, at, overtaken);
   } catch (error) {
     keptOnShelf(false);
     throw error;
@@ -992,11 +992,14 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
   }
 }
 
-async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
+async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first so that the book's first page is most often split with it already.
   const wordList = loadWordList(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
   await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text)), loadGrammarLists(language.value)]);
+  // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
+  // book chosen right after a small one, on a busy machine: the small one stayed).
+  if (overtaken()) return;
   panel.value = null;
   definition.value = null;
   lastLooked.value = null;

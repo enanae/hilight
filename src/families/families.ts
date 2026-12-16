@@ -149,7 +149,7 @@ export function loadFamilies(language: string, fetchFile: (url: string) => Promi
         const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
         // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
         await whenIdle();
-        return parseFamilies(text);
+        return parseFamiliesInSlices(text);
       })
       .catch(() => null);
     // A failed fetch is tried again by the next entry.
@@ -171,6 +171,32 @@ export function parseFamilies(text: string): FamilyData {
   withoutInheritedKeys(data, 2);
   return data as FamilyData;
 }
+
+/**
+ * parseFamilies, with the browser let in between the parse and the tables, and every few thousand entries of them: in
+ * one go, the Spanish file held the page for 110 ms on a laptop (440 ms at the speed budget's 4x slower), and the word
+ * panel's Next word, while the file came in, went over its budget (16 Dec 2026).
+ */
+async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
+  const data = JSON.parse(text) as unknown;
+  await breathe();
+  let done = 0;
+  const pending: [unknown, number][] = [[data, 2]];
+  while (pending.length > 0) {
+    const [value, depth] = pending.pop()!;
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) continue;
+    Object.setPrototypeOf(value, null);
+    if (depth > 0) for (const key in value) pending.push([(value as Record<string, unknown>)[key], depth - 1]);
+    if (++done % SLICE_ENTRIES === 0) await breathe();
+  }
+  return data as FamilyData;
+}
+
+/** How many entries are freed of inherited keys between two breaths (about 15 ms of work on a laptop). */
+const SLICE_ENTRIES = 5000;
+
+/** Let the browser draw and answer the reader before going on. */
+const breathe = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** Take away `value`'s inherited keys if it is an object (not an array), and those of the objects in it, `depth` levels down. */
 function withoutInheritedKeys(value: unknown, depth: number): void {
