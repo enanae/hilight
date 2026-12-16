@@ -885,6 +885,7 @@ export class Page {
    * book at this one's place (place:reopenedBook…WithoutScrollAnchoring, 6 Dec).
    */
   async close() {
+    this.closed = true;
     const gone = this.connection.once('Target.detachedFromTarget', { test: (e) => e.targetId === this.targetId || e.sessionId === this.sessionId, timeout: 5000 }).catch(() => {});
     await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});
     await gone;
