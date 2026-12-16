@@ -4,7 +4,8 @@
  * the card (Taps, Clicks), at a fixed height, so nothing below them moves. A choice of one thing on or off is a row
  * with the app's one tick box (Sound, Vibration, the last sentence). Language has one home, Edits (guidelines GB4).
  */
-import type { JSX } from 'preact';
+import { Fragment, type JSX } from 'preact';
+import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { turnSoundsOn } from '../../../sound/feedback';
 import { playClip } from '../../../sound/player';
 import { soundsOn, vibrationOn } from '../../../sound/settings';
@@ -12,7 +13,7 @@ import { canVibrate } from '../../../sound/vibration';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
-import { firstLevelName } from '../../level-order';
+import { firstLevelName, nextLevelOnPath } from '../../level-order';
 import type { SettingsPage } from '../../settings-book';
 import { fontSize, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
@@ -56,8 +57,8 @@ function TapsRow(): JSX.Element {
   return (
     <ChoiceRow
       label="When you tap a word"
-      // What Set level does, said the same whichever is chosen (promise F-006).
-      hint={`Set level makes a new word ${firstLevelName()} and any other word ${knownName()}.`}
+      // What Set level does, shown the same whichever is chosen (promise F-006).
+      hint={<SetLevelSample steps={[UNKNOWN, firstLevel(), KNOWN]} said={`Set level makes a new word ${firstLevelName()} and any other word ${knownName()}.`} />}
       options={[
         { value: 'definition', label: 'Show definition' },
         { value: 'level', label: 'Set level' },
@@ -73,8 +74,8 @@ function ClicksRow(): JSX.Element {
   return (
     <ChoiceRow
       label="When you click a word"
-      // What Set level does with each click, the same whichever is chosen (promise F-007); a right-click does the other.
-      hint={`Set level moves a word up one level with each click, and ${knownName()} back to Unknown.`}
+      // What Set level does with each click, shown the same whichever is chosen (promise F-007); a right-click does the other.
+      hint={<SetLevelSample steps={[...clickSteps(), UNKNOWN]} said={`Set level moves a word up one level with each click, and ${knownName()} back to Unknown.`} />}
       options={[
         { value: 'level', label: 'Set level' },
         { value: 'definition', label: 'Show definition' },
@@ -82,6 +83,36 @@ function ClicksRow(): JSX.Element {
       value={clickChangesLevel.value ? 'level' : 'definition'}
       onChange={(value) => (clickChangesLevel.value = value === 'level')}
     />
+  );
+}
+
+/** The level a first mark gives a word: Learning, or the reader's first own level. */
+const firstLevel = (): Level => nextLevelOnPath(UNKNOWN);
+
+/** The levels a word goes through, one click at a time, from Unknown up to Known. */
+function clickSteps(): Level[] {
+  const steps: Level[] = [UNKNOWN];
+  while (steps.at(-1) !== KNOWN && steps.length <= levels.value.length) steps.push(nextLevelOnPath(steps.at(-1)!));
+  return steps;
+}
+
+/**
+ * What Set level does, drawn rather than said (design guidelines 7 and 9, nightly clutter review 16 Dec): an "Aa" in
+ * each level's mark a word goes through, with arrows between, after the option's name. The sentence is the picture's
+ * name for a screen reader.
+ */
+function SetLevelSample({ steps, said }: { steps: Level[]; said: string }): JSX.Element {
+  return (
+    <span class="set-level-sample" role="img" aria-label={said}>
+      {/* A few words with the picture, so it reads as Set level's and not the row's (guideline 9). */}
+      <span class="set-level-sample-name">Set level:</span>
+      {steps.map((level, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span class="set-level-sample-arrow">→</span>}
+          <LevelMark level={level}>Aa</LevelMark>
+        </Fragment>
+      ))}
+    </span>
   );
 }
 

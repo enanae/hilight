@@ -128,8 +128,9 @@ export function PageRow({ label, value, onClick }: { label: string; value: Compo
 /** A choice made in place: its name on the left, the joined row of its cells on the right, at a fixed height. */
 export function ChoiceRow<T extends string>(props: {
   label: ComponentChildren;
-  /** A line under the label that says what an option does; the same whichever is chosen, so the row keeps its height. */
-  hint?: string;
+  /** Under the label, what an option does: a small sample (design guidelines 7, 9) or a short line. The same whichever
+   * is chosen, so the row keeps its height. */
+  hint?: ComponentChildren;
   options: readonly { value: T; label: string }[];
   value: T;
   onChange(value: T): void;
