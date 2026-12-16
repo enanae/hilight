@@ -888,6 +888,8 @@ export interface PlacedMessage {
   error?: true;
   /** Do the failed action again (a download cut off), offered as "Try again" beside the error. */
   retry?: () => void;
+  /** The whole account, one tap away behind Details, where the message is its short form (a restore's list). */
+  detail?: string;
   at: number;
 }
 
@@ -895,8 +897,8 @@ export interface PlacedMessage {
 export const placedMessage = signal<PlacedMessage | null>(null);
 
 /** Say what an action did in the place it happened (MA4), with Undo when given; the next step takes it away. */
-export function sayInPlace(place: MessagePlace, key: string, message: string, undo?: () => Promise<unknown>): void {
-  placedMessage.value = { place, key, message, ...(undo && { undo }), at: now() };
+export function sayInPlace(place: MessagePlace, key: string, message: string, undo?: () => Promise<unknown>, detail?: string): void {
+  placedMessage.value = { place, key, message, ...(undo && { undo }), ...(detail && { detail }), at: now() };
 }
 
 /** An error said in its own place (MA7), such as under its button in Settings → Data; it stays until replaced. `retry`, when given, is offered as Try again. */
@@ -951,10 +953,10 @@ export const undoTarget: { current: ((message: string, undo: () => Promise<unkno
  * Offer to undo an action: in the panel's top row while an action of the panel runs (undoTarget), in the action's own
  * place when it has one (`at`, story MA4), else as a toast.
  */
-export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }, change?: LevelChange, undone?: string): void {
+export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }, change?: LevelChange, undone?: string, detail?: string): void {
   if (undoTarget.current) undoTarget.current(message, undo);
-  else if (at) sayInPlace(at.place, at.key, message, undo);
-  else showToast({ kind: 'undo', message, undo, ...(change && { change }), ...(undone && { undone }) });
+  else if (at) sayInPlace(at.place, at.key, message, undo, detail);
+  else showToast({ kind: 'undo', message, undo, ...(change && { change }), ...(undone && { undone }), ...(detail && { detail }) });
 }
 
 /**

@@ -1,5 +1,6 @@
 import { effect } from '@preact/signals';
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { dismissPlaced, messageAt, modal, placedMessage, retryInPlace, undoInPlace, type MessagePlace } from '../state';
 import { Icon } from './Icon';
 
@@ -10,10 +11,21 @@ import { Icon } from './Icon';
  */
 export function PlacedMessage({ place, itemKey, class: extra }: { place: MessagePlace; itemKey?: string; class?: string }): JSX.Element | null {
   const placed = messageAt(place, itemKey);
+  // Details opened for this message only: a new message comes closed.
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
   if (!placed) return null;
+  const detailShown = placed.detail !== undefined && openedAt === placed.at;
   return (
     <p class={`placed-message${placed.error ? ' placed-message-error' : ''}${extra ? ` ${extra}` : ''}`} role={placed.error ? 'alert' : 'status'}>
-      <span class="placed-message-text">{placed.message}</span>
+      <span class="placed-message-text">
+        {placed.message}
+        {detailShown && <span class="placed-message-detail">{placed.detail}</span>}
+      </span>
+      {placed.detail !== undefined && (
+        <button type="button" class="btn btn-secondary btn-small placed-message-undo" aria-expanded={detailShown} onClick={() => setOpenedAt(detailShown ? null : placed.at)}>
+          {detailShown ? 'Hide details' : 'Details'}
+        </button>
+      )}
       {placed.undo && (
         <button type="button" class="btn btn-secondary btn-small placed-message-undo" onClick={() => undoInPlace(placed)}>
           Undo
