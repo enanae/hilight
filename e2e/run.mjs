@@ -277,6 +277,11 @@ async function main() {
   for (const test of tests) {
     if (interrupted) break;
     const pages = [];
+    // Each test's tabs live in a browser context of their own, thrown away after it: a tab of the test before, closed,
+    // could still write to the app's storage after the next test had cleared it (the reading place, saved as the page
+    // hid), and that test then opened as a returning reader, at the old place, with the "What's new" card over the
+    // bottom bar (full runs of 16 Dec 2026: the menu "did not open" in four tests).
+    let browserContextId = null;
     let dirCount = 0;
     const ctx = {
       appUrl: server.url,
@@ -302,9 +307,10 @@ async function main() {
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
       async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
-        const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
+        browserContextId ??= (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
+        const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
-        const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
+        const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
         pages.push(page);
         await page.init();
         // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab
@@ -385,6 +391,7 @@ async function main() {
       writeFileSync(`${stem}.log`, log);
     }
     for (const page of pages) await page.close();
+    if (browserContextId) await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
     // A test that stopped the server (offline) leaves it to be started again for the next.
     if (!server.running) await server.start();
 

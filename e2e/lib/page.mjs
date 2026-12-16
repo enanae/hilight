@@ -149,6 +149,7 @@ const deskPressState = () => {
     top: Math.round(window.__e2e?.scroller()?.scrollTop ?? -1),
     busy: window.__e2e?.busy?.() ?? null,
     modal: document.querySelector('.modal')?.id ?? null,
+    card: document.querySelector('.what-changed')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 200) ?? null,
     focus: document.activeElement ? `${document.activeElement.tagName}#${document.activeElement.id}` : null,
   };
 };
@@ -160,9 +161,10 @@ export class Page {
    *   live?: { fonts?: boolean, wiktionary?: boolean }, motion?: boolean }} options  `live`: hosts let through to the network (see
    *   network.mjs); none in the tests. `motion`: the page moves as on a phone with motion on; otherwise it starts with reduced motion.
    */
-  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {}, formTables = 'none', motion = false }) {
+  constructor(connection, { targetId, sessionId, browserContextId = undefined, mobile, width, height, origin, fixtures, live = {}, formTables = 'none', motion = false }) {
     this.connection = connection;
     this.targetId = targetId;
+    this.browserContextId = browserContextId;
     this.session = connection.session(sessionId);
     this.mobile = mobile;
     this.width = width;
@@ -858,7 +860,7 @@ export class Page {
 
   /** Let downloads go into dir without asking. */
   async allowDownloads(dir) {
-    await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
+    await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true, ...(this.browserContextId && { browserContextId: this.browserContextId }) });
   }
 
   /** The viewport as a PNG; with `clip` ({ x, y, width, height } in CSS pixels) only that part. */
