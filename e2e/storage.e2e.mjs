@@ -64,6 +64,12 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
 
   await page.reload();
   await page.waitForBook();
+  // The end of the tale above the place counts its words after the page is shown, and its line can grow by a line
+  // as the count comes in. The held place puts the page back before the next paint (place-hold.ts), so the reader
+  // never sees it move; a script run in between does (25 px, 1 run in 2 under load, 16 Dec 2026). So the place is
+  // read once that count is in and the page is still.
+  await page.waitFor(() => ![...window.__e2e.root().querySelectorAll('.hl-part-end-row')].some((row) => row.shadowRoot?.textContent.includes('Counting the words')), { message: 'the end of the tale above counted' });
+  await page.settled();
   const after = await page.evaluate((w) => ({
     chapter2: window.__e2e.root().querySelector('#cap2') !== null,
     levels: window.__e2e.levelsOf(w),

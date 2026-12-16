@@ -136,6 +136,24 @@ function keyInfo(name) {
   throw new Error(`key(): unknown key ${name}`);
 }
 
+/** What the desk's button and the page were like, for a press on Menu that opened nothing (openDesk). */
+const deskPressState = () => {
+  const button = document.querySelector('#btn-desk');
+  const box = button?.getBoundingClientRect();
+  const hit = box ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
+  return {
+    desk: document.querySelector('#desk') !== null,
+    label: button?.getAttribute('aria-label') ?? null,
+    bar: document.querySelector('#footline')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) ?? null,
+    hit: hit ? `${hit.tagName}#${hit.id}.${String(hit.className).slice(0, 40)}` : null,
+    top: Math.round(window.__e2e?.scroller()?.scrollTop ?? -1),
+    busy: window.__e2e?.busy?.() ?? null,
+    modal: document.querySelector('.modal')?.id ?? null,
+    card: document.querySelector('.what-changed')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 200) ?? null,
+    focus: document.activeElement ? `${document.activeElement.tagName}#${document.activeElement.id}` : null,
+  };
+};
+
 export class Page {
   /**
    * @param {import('./cdp.mjs').Connection} connection
@@ -143,9 +161,10 @@ export class Page {
    *   live?: { fonts?: boolean, wiktionary?: boolean }, motion?: boolean }} options  `live`: hosts let through to the network (see
    *   network.mjs); none in the tests. `motion`: the page moves as on a phone with motion on; otherwise it starts with reduced motion.
    */
-  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {}, formTables = 'none', motion = false }) {
+  constructor(connection, { targetId, sessionId, browserContextId = undefined, mobile, width, height, origin, fixtures, live = {}, formTables = 'none', motion = false }) {
     this.connection = connection;
     this.targetId = targetId;
+    this.browserContextId = browserContextId;
     this.session = connection.session(sessionId);
     this.mobile = mobile;
     this.width = width;
@@ -424,8 +443,14 @@ export class Page {
       await this.key('Escape');
       await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
     }
-    if (!(await this.evaluate(() => document.querySelector('#desk') !== null))) await this.clickButton('Menu', { within: '#footline' });
-    await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
+    const before = await this.evaluate(deskPressState);
+    if (!before.desk) await this.clickButton('Menu', { within: '#footline' });
+    await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' }).catch(async (error) => {
+      // Now and then the first press after a book opens leaves the desk closed (full runs of 16 Dec 2026), and the page
+      // had moved on. Say what the press found, so the next time tells why.
+      const after = await this.evaluate(deskPressState);
+      throw new Error(`${error.message}\n       before the press: ${JSON.stringify(before)}\n       after: ${JSON.stringify(after)}`);
+    });
   }
 
   /**
@@ -835,7 +860,7 @@ export class Page {
 
   /** Let downloads go into dir without asking. */
   async allowDownloads(dir) {
-    await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
+    await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true, ...(this.browserContextId && { browserContextId: this.browserContextId }) });
   }
 
   /** The viewport as a PNG; with `clip` ({ x, y, width, height } in CSS pixels) only that part. */
@@ -860,6 +885,7 @@ export class Page {
    * book at this one's place (place:reopenedBook…WithoutScrollAnchoring, 6 Dec).
    */
   async close() {
+    this.closed = true;
     const gone = this.connection.once('Target.detachedFromTarget', { test: (e) => e.targetId === this.targetId || e.sessionId === this.sessionId, timeout: 5000 }).catch(() => {});
     await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});
     await gone;

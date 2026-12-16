@@ -57,7 +57,7 @@ import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
-import { FamilyTree, useFamilies } from './vocab/FamilyTree';
+import { FamilyTree, useFamiliesLoad } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
 import { useWordPageStack } from './vocab/use-word-page-stack';
 import { PhraseView } from './vocab/PhraseView';
@@ -448,7 +448,7 @@ export function VocabPanel(): JSX.Element {
     // the phrase showed only a click later (R19).
     setEntries([]);
   };
-  const families = useFamilies(lang);
+  const families = useFamiliesLoad(lang);
   // The words the reader has met: those of the open book (by the forms they show too), and every saved word.
   const met = useMemo(() => {
     const seen = new Set<string>();
@@ -1131,8 +1131,9 @@ export function VocabPanel(): JSX.Element {
             chapterOf={wordChapterOf}
             onReadThere={readThere}
             family={
-              // A language without family data has no Family tab at all (story Q7).
-              hasFamilies(lang) && families ? (definition) => (
+              // A language without family data has no Family tab at all (story Q7). A language with it has the tab from
+              // the start, while its file still loads, so the tabs do not move under a finger on its way to Forms.
+              hasFamilies(lang) && families !== null ? (definition) => !families ? <p class="vt-word-empty">Looking up…</p> : (
                 <FamilyTree
                   definition={definition}
                   data={families}
