@@ -60,6 +60,11 @@ import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
+  return useFamiliesLoad(language) ?? null;
+}
+
+/** The language's family data: undefined while its file is still loading, null when it has none or it could not load. */
+export function useFamiliesLoad(language: string): FamilyData | null | undefined {
   const [data, setData] = useState<{ language: string; data: FamilyData | null } | null>(null);
   useEffect(() => {
     let current = true;
@@ -68,7 +73,7 @@ export function useFamilies(language: string): FamilyData | null {
       current = false;
     };
   }, [language]);
-  return data?.language === language ? data.data : null;
+  return data?.language === language ? data.data : undefined;
 }
 
 interface Props {
