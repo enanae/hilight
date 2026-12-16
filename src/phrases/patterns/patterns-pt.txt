@@ -12,6 +12,7 @@ ter que + infinitive	have to, must	=ter que @INF
 haver de + infinitive	will, be to	=haver de @INF
 acabar de + infinitive	have just (done); finish (doing)	=acabar de @INF
 voltar a + infinitive	(do) again	=voltar a @INF
+tornar a + infinitive	(do) again	=tornar a @INF
 deixar de + infinitive	stop (doing); after "não poder": can't help (doing)	=deixar de @INF
 começar a + infinitive	start to, begin to	=começar a @INF
 continuar a + infinitive	keep (doing), go on (doing)	=continuar a @INF
@@ -23,6 +24,8 @@ passar a + infinitive	go on to, start (doing)	=passar a @INF
 tratar de + infinitive	try to, see to it that	=tratar de @INF
 vir a + infinitive	come to, end up (doing)	=vir a @INF
 ficar a + infinitive	stay (doing), keep (doing)	=ficar a @INF
+pôr-se a + infinitive	start (doing), set about (doing)	pôs-se|poz-se|pôz-se|põe-se|punha-se|puseram-se|pozeram-se|pôr-se|pus-me|puz-me|ponho-me|pondo-se|porá-se|pôr-me a @INF
+se pôr a + infinitive	start (doing), set about (doing)	se|me|nos|te =pôr a @INF
 ficar + gerund	stay (doing), keep (doing)	=ficar @GER
 andar a + infinitive	be (doing) lately, go around (doing)	=andar a @INF
 andar + gerund	be (doing) lately, go around (doing)	=andar @GER

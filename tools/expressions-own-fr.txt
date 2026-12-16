@@ -148,3 +148,15 @@ en permanence	constantly
 tout d'abord	first of all
 mal de tête	headache
 se mettre au lit	to go to bed
+# Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
+faire semblant de	to pretend to
+malheur à	woe to
+il faut que	it is necessary that, (someone) must
+il fallait que	it was necessary that, (someone) had to
+# Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
+se garder de	to take care not to
+se douter de	to suspect
+il s'agit de	it is a matter of, it is about
+il s'agissait de	it was a matter of, it was about
+c'est ainsi que	that is how
+en odeur de sainteté	in the odour of sanctity, thought of as holy

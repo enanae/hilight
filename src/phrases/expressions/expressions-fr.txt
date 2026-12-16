@@ -438,6 +438,7 @@ brûler ses vaisseaux	to burn one's boats
 bâiller comme une carpe	to yawn a lot
 bête comme ses pieds	Very stupid; dumb as an ox; dumb as a doorknob
 c'en est assez	enough is enough
+c'est ainsi que	that is how
 c'est combien	how much is it?
 c'est de l'hébreu	it's all Greek to me (a phrase indicating that something's impossible to understand)
 c'est du chinois	it's all Greek to me (a phrase indicating that something is impossible to understand)
@@ -1170,6 +1171,7 @@ en mémoire de	in memory of
 en même temps	at the same time, at once, simultaneously; on the other hand, at the same time, then again
 en nature	in kind
 en nombre	in force, in droves, in large numbers
+en odeur de sainteté	in the odour of sanctity, thought of as holy
 en or	golden (made of gold); golden, wonderful
 en ordre	orderly, tidy; in order
 en ordre de bataille	ready for battle, at the ready
@@ -1506,6 +1508,7 @@ faire rinque de	to have just done
 faire référence	to refer
 faire sauter la banque	break the bank
 faire savoir	to let know
+faire semblant de	to pretend to
 faire ses adieux	to bid farewell, to bid adieu, to say goodbye
 faire ses armes	to win one's spurs, to earn one's stripes
 faire ses choux gras	to have a field day
@@ -1677,7 +1680,11 @@ hélas non	hell no, absolutely not, definitely not
 hérisser le poil	to rub (someone) the wrong way, to get (someone's) back up
 ici et là	here and there, hither and thither
 il est vrai	it is true, admittedly
+il fallait que	it was necessary that, (someone) had to
 il faut bien que	(one) simply must, (one) really has to
+il faut que	it is necessary that, (someone) must
+il s'agissait de	it was a matter of, it was about
+il s'agit de	it is a matter of, it is about
 illico presto	pronto, right away
 in fine	ultimately, in the end
 in memoriam	in memoriam
@@ -1826,6 +1833,7 @@ malade comme un chien	sick as a dog, sick as a parrot
 malade de la gâchette	trigger-happy (with firearms)
 malgré que	despite that (even though; despite the fact that; although)
 malgré tout	still; nevertheless
+malheur à	woe to
 malheureux comme les pierres	deeply unhappy
 malin comme un singe	smart as a whip (very smart, very shrewd, very clever)
 manger au râtelier	to be in the pay of
@@ -2748,6 +2756,7 @@ se donner la mort	to commit suicide
 se donner la peine	to go to the trouble of, to take the trouble to, to bother to, to take the time to
 se donner le mot	to be in agreement, to be in concert
 se donner une contenance	to put up a front; to try to appear unaffected
+se douter de	to suspect
 se dépiquer	to recover one's good humour
 se désapproprier	"to renounce (property)"
 se faire avoir	Get caught out; get hoodwinked
@@ -2769,6 +2778,7 @@ se faire une raison	to resign oneself, to accept an unfavorable situation, to co
 se faire une religion	to form a firm conviction or opinion about something
 se faire vieux	to get on, to get old, to become old
 se faire violence	to force oneself (to do something)
+se garder de	to take care not to
 se jeter au cou	to embrace with affection, to shower with affection
 se jeter des fleurs	to toot one's own horn, to blow one's own horn
 se laisser aller	to let oneself go, to neglect oneself; to give in

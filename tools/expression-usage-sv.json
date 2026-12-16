@@ -88,5 +88,14 @@
     "uses": 3,
     "meant": 3,
     "definition": "to sign; to write on"
+  },
+  "tänka om": {
+    "uses": 3,
+    "meant": 0
+  },
+  "göra upp": {
+    "uses": 3,
+    "meant": 3,
+    "definition": "to settle (an account, a quarrel), to agree; to make (a fire, a plan)"
   }
 }
