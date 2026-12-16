@@ -394,7 +394,51 @@ function dutchForms(word: string): string[] {
   return forms.filter((form) => form.length >= MIN_DUTCH_STEM && form !== lower);
 }
 
+/**
+ * Finnish particles written onto the end of a word, longest first: meillekin "to us too" is meille + kin, Senpä
+ * "that's it" is sen + pä, kiinnikään is kiinni + kään, rovastinkin is rovastin + kin. Wiktionary has few of these
+ * forms, so the word with the particle taken off is looked up (16 Dec 2026: they were most of the Finnish words with
+ * no definition in a novel by Juhani Aho).
+ */
+const FINNISH_CLITICS = ['kohan', 'köhän', 'pahan', 'pähän', 'kaan', 'kään', 'kin', 'han', 'hän', 'pa', 'pä', 'ko', 'kö'];
+/** The shortest word left once a particle is taken off: tässä|kin, but not ka|kin. */
+const MIN_FINNISH_STEM = 3;
+
+function finnishForms(word: string): string[] {
+  const lower = word.toLocaleLowerCase('fi');
+  const forms: string[] = [];
+  let rest = lower;
+  // Particles can stack (onneakin, Rankaisuksiko, ettehän): take each one off in turn.
+  for (let found = true; found; ) {
+    const clitic = FINNISH_CLITICS.find((ending) => rest.endsWith(ending) && rest.length - ending.length >= MIN_FINNISH_STEM);
+    found = clitic !== undefined;
+    if (clitic) {
+      rest = rest.slice(0, -clitic.length);
+      forms.push(rest);
+    }
+  }
+  const owner = withoutFinnishOwner(rest);
+  if (owner) forms.push(owner);
+  return forms;
+}
+
+/** Finnish endings for whose a thing is ("my", "your", "his or her", "our"...): aitta|nsa, koti|ni, talo|mme. */
+const FINNISH_OWNERS = ['nsa', 'nsä', 'mme', 'nne', 'ni', 'si'];
+
+/**
+ * The word without its ending for whose it is: aittansa is aitta. After a case ending the ending is a long vowel and n
+ * (kolinallaan "with its clatter" is kolinalla, aittaansa "into his storehouse" is aittaan), so that is taken off too.
+ */
+function withoutFinnishOwner(word: string): string | null {
+  // -ksi is the case ending "into, as" (rankaisuksi "as punishment"), not "your".
+  const owner = FINNISH_OWNERS.find((ending) => word.endsWith(ending) && !word.endsWith('ksi') && word.length - ending.length >= MIN_FINNISH_STEM);
+  if (owner) return word.slice(0, -owner.length);
+  const longVowel = /^(.{3,}([aeiouyäö]))\2n$/u.exec(word);
+  return longVowel ? (longVowel[1] ?? null) : null;
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
+  fi: finnishForms,
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: germanForms,
