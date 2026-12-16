@@ -40,11 +40,12 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   nb: { fit: 86, misleading: 5, measured: '2026-12-15' },
   vi: { fit: 85, misleading: 5, measured: '2026-12-15' },
   de: { fit: 84, misleading: 4, measured: '2026-12-15' },
-  ko: { fit: 83, misleading: 5, measured: '2026-12-15' },
-  hi: { fit: 83, misleading: 1, measured: '2026-12-15' },
-  ja: { fit: 82, misleading: 5, measured: '2026-12-15' },
-  th: { fit: 81, misleading: 4, measured: '2026-12-15' },
-  fi: { fit: 80, misleading: 1, measured: '2026-12-15' },
+  // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
+  hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
+  fi: { fit: 85, misleading: 2, measured: '2026-12-16' },
+  th: { fit: 84, misleading: 5, measured: '2026-12-16' },
+  ja: { fit: 83, misleading: 5, measured: '2026-12-16' },
+  ko: { fit: 81, misleading: 5, measured: '2026-12-16' },
   ar: { fit: 75, misleading: 6, measured: '2026-12-15' },
   en: { fit: 68, misleading: 16, measured: '2026-12-15' },
 };

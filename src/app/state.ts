@@ -750,6 +750,11 @@ export interface DefinitionPopup {
   parts?: string[];
   /** The parts that have an entry, once the compound was not found and its parts were looked up. */
   partEntries?: DictionaryEntry[];
+  /**
+   * The analyser read the word as a name (Token.wordClass 'Proper noun'): when it has no entry of its own, the
+   * dictionary's split into two words is not shown, since a name's syllables are not its definition.
+   */
+  properNoun?: true;
   /** Where the word stands in its block of text, for the controls that correct its splitting (see WordFix). */
   context?: WordContext;
   /** Null while the lookup is running. */

@@ -1378,6 +1378,7 @@ export function defineWord(span: HTMLElement): void {
   if (joined) popup.joined = joined;
   const parts = pieces.find((piece) => piece.dataset.parts)?.dataset.parts?.split(' ');
   if (parts && parts.length > 1) popup.parts = parts;
+  if (pieces.some((piece) => piece.dataset.class === 'Proper noun')) popup.properNoun = true;
   const context = wordContext(pieces);
   if (context) popup.context = context;
   noteEncounter(span, word, popup);
@@ -1599,8 +1600,8 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
       definition.value = { ...popup, result, partEntries };
       return;
     }
-    // The dictionary found the two words a compound is made of (Norwegian, German).
-    if (!result.ok && result.parts) {
+    // The dictionary found the two words a compound is made of (Norwegian, German); not for a name.
+    if (!result.ok && result.parts && !popup.properNoun) {
       definition.value = { ...popup, result, partEntries: result.parts };
       return;
     }

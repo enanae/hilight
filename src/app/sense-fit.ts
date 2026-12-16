@@ -140,6 +140,7 @@ export interface SentenceTranslations {
 /** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
 const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   noun: ['noun', 'proper noun'],
+  'proper noun': ['proper noun', 'noun'],
   pronoun: ['pronoun'],
   numeral: ['numeral', 'number'],
   verb: ['verb'],

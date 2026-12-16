@@ -49,6 +49,12 @@ describe('Korean word class', () => {
     expect(koreanWordClass(read('이/MM'))).toBe('Determiner');
     expect(koreanWordClass(read('은/JX'))).toBe('Particle');
   });
+
+  it('calls a proper noun a proper noun, so that the panel does not cut a name into word parts', () => {
+    expect(koreanWordClass(read('장동건/NNP 은/JX'))).toBe('Proper noun');
+    expect(koreanWordClass(read('동국대학교/NNP'))).toBe('Proper noun');
+    expect(koreanWordClass(read('학교/NNG 에/JKB'))).toBe('Noun');
+  });
 });
 
 describe('Korean head noun', () => {
