@@ -11,8 +11,8 @@ import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
-import { withGrammarSenses } from './grammar-senses';
-import { withUsualSenses } from './usual-senses';
+import { grammarSensesSettled, withGrammarSenses } from './grammar-senses';
+import { usualSensesSettled, withUsualSenses } from './usual-senses';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
@@ -94,12 +94,39 @@ export async function cachedEntry(language: string, word: string, source: string
 
 /** How many entries the memory keeps; the one used longest ago goes first. */
 const REMEMBERED_MAX = 1000;
-const remembered = new Map<string, DictionaryEntry>();
+
+interface Remembered {
+  /** The dictionary's answer, as given. */
+  given: DictionaryEntry;
+  /** As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), then its usual sense (usual-senses.ts). */
+  entry: DictionaryEntry;
+  /** Whether both files were read (or the language has none) when `entry` was made. */
+  whole: boolean;
+}
+
+const remembered = new Map<string, Remembered>();
 
 export const memoryKey = (source: string, language: string, word: string) => `${source}\n${language}\n${word}`;
 
+/**
+ * The entry as lookupWord gives it. An entry remembered before the language's own senses were read is made again once
+ * they are: a lookup's answer could come in before its own file, and the panel of the same word a moment later then
+ * showed the dictionary's line, not the app's own ("sie": she or they, 2 in 12 under load, 16 Dec 2026).
+ */
+function madeWhole(key: string, kept: Remembered): Remembered {
+  if (kept.whole) return kept;
+  const [, language, word] = key.split('\n');
+  if (language === undefined || word === undefined) return kept;
+  const whole = grammarSensesSettled(language) && usualSensesSettled(language);
+  if (!whole && kept.entry !== kept.given) return kept;
+  const made = { given: kept.given, entry: withUsualSenses(language, word, withGrammarSenses(language, word, kept.given)), whole };
+  remembered.set(key, made);
+  return made;
+}
+
 export function remembers(key: string): DictionaryEntry | null {
-  return remembered.get(key) ?? null;
+  const kept = remembered.get(key);
+  return kept ? madeWhole(key, kept).entry : null;
 }
 
 /** Who hears of every entry read or looked up: the language, the word it was asked for, the entry. */
@@ -107,11 +134,8 @@ const entryListeners = new Set<(language: string, word: string, entry: Dictionar
 
 export function remember(key: string, given: DictionaryEntry): void {
   const [, language, word] = key.split('\n');
-  // As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), then a word's usual sense
-  // (usual-senses.ts), for a peek at the memory too.
-  const entry = language !== undefined && word !== undefined ? withUsualSenses(language, word, withGrammarSenses(language, word, given)) : given;
   remembered.delete(key);
-  remembered.set(key, entry);
+  const { entry } = madeWhole(key, { given, entry: given, whole: false });
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
   if (language !== undefined && word !== undefined) for (const listener of [...entryListeners]) listener(language, word, entry);
 }
