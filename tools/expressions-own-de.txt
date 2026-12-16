@@ -88,3 +88,7 @@ hie und da	here and there; now and then
 gerade heraus	frankly, straight out
 das maul halten	to shut up, to keep one's trap shut
 auf sich haben	to be behind something; to matter ("was hat es damit auf sich?": what is it all about?)
+# Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
+es kommt darauf an	it depends; what matters is
+dran sein	to be one's turn; to be in for it
+sich in staat werfen	to dress up in one's best

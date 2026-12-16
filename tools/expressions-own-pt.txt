@@ -104,3 +104,11 @@ voltar a si	to come to, to regain consciousness
 fazer impressão	to make an impression; to bother, to unsettle
 # Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
 por vezes	at times, sometimes
+# Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
+de certo	surely, certainly
+o certo é que	the fact is that
+por amor de	for the sake of, for love of
+a esse tempo	at that time
+dar causa a	to give rise to
+além de que	besides, moreover
+não sei que	some … or other

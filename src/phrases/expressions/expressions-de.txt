@@ -546,6 +546,7 @@ die zweite geige spielen	to take a back seat, to play second fiddle
 die zähne zusammenbeißen	to grit one's teeth
 dies und das	this and that
 dieser zug ist abgefahren	that ship has sailed
+dran sein	to be one's turn; to be in for it
 drauf und dran	about to
 drohen zu	to be in danger of something, to be on the verge of something, to threaten
 drunter und drüber	chaotic, haywire, higgledy-piggledy
@@ -629,6 +630,7 @@ es ernst meinen	to mean business, to mean it, to be serious; to be serious about
 es gibt	there is, there are
 es handelt sich um	it is about, it is a matter of
 es heißt	they say; it is said
+es kommt darauf an	it depends; what matters is
 es sei denn	unless
 es sich richten	to get in a good position, to evade consequences, to escape responsibility
 es tut mir leid	I am sorry
@@ -1186,7 +1188,7 @@ nun einmal	just, simply
 nun ja	synonym of na ja
 nun mal	simply, just (that is how it is)
 nur für den fall	just in case
-nur so	for no special reason; just like that
+nur so	^ for no special reason; just like that
 nur über meine leiche	over my dead body, never
 oben genannt	mentioned above, aforementioned
 oben ohne	topless, shirtless
@@ -1656,6 +1658,7 @@ sich in ergehen	to indulge (oneself)
 sich in hereinfinden	to get the hang of, get used to
 sich in hineinbewegen	to ease in, to move in
 sich in luft auflösen	to vanish into thin air
+sich in staat werfen	to dress up in one's best
 sich in verbohren	to fixate on
 sich in verlieben	to fall in love
 sich in verschauen	to fall in love

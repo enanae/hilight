@@ -13,6 +13,7 @@ a dois tempos	two-stroke
 a duras penas	with great effort or difficulty
 a eito	uninterruptedly, without intermission or interruption
 a esmo	with unpredictable outcomes; at random; randomly; haphazardly
+a esse tempo	at that time
 a favor	in favour
 a favor de	in favour of; in support of
 a ferro e fogo	with extreme violence; at all costs
@@ -111,6 +112,7 @@ allegro moderato	allegro moderato (played a little slower than allegro)
 allegro non troppo	allegro non troppo (played fast, but not too fast)
 alto e claro	loud and clear
 além de	beyond (at a further position than); beyond (with a greater scope than)
+além de que	besides, moreover
 além disso	in addition, moreover, besides, furthermore, to boot (in addition to what has been said)
 além do mais	by the way (incidentally)
 andar de beiças	to sulk
@@ -332,6 +334,7 @@ dar a mão	lend a hand (to help or assist)
 dar a mínima	to give a shit; to care
 dar ao manifesto	to manifest
 dar asas à imaginação	to imagine freely, wildly
+dar causa a	to give rise to
 dar conta do recado	to successfully carry out, fulfill a job or task
 dar corda	to wind up; to egg on
 dar de mamar	to breastfeed (feed a baby milk via the breasts)
@@ -385,6 +388,7 @@ de cabeça para baixo	upside down (inverted)
 de cabo a rabo	to a complete extent; one hundred percent; completely; utterly; fully
 de cama	resting in a bed due to fever or similar disease
 de certa forma	in a way
+de certo	surely, certainly
 de chofre	suddenly
 de cor	by heart (knowing completely)
 de costume	typical, usual
@@ -607,7 +611,7 @@ em relação a	in relation to
 em seguida	afterwards
 em suma	on the whole, all in all
 em série	serially; in series
-em tempo	by the way
+em tempo	^ by the way
 em todo o caso	in any case; at any rate
 em torno de	around (defining a circle or closed curve containing); around; about; approximately
 em vez de	instead of; in lieu of; in place of; rather than
@@ -869,7 +873,7 @@ no entanto	nevertheless, nonetheless (in spite of what preceded)
 no fim das contas	at the end of the day; ultimately; after all
 no final das contas	all things considered; all in all; at the end of the day
 no limiar de	imminently, about to happen
-no mais	otherwise (in all other respects)
+no mais	^ otherwise (in all other respects)
 no momento	at the moment
 no máximo	at most (at a maximum or upper limit)
 no mínimo	at a lower limit, at least
@@ -912,12 +916,14 @@ não interessa	none of your business; it doesn't matter; it makes no difference
 não obstante	nevertheless (in spite of what preceded)
 não quer dizer	does not mean
 não sei	I don't know
+não sei que	some … or other
 não só	not only
 não valer um centavo	to be worthless; to be without use or value
 não ver a hora	can't wait (eagerly anticipate)
 não é não	no means no
 não és transparente	you make a better door than a window
 nós outros	we (masculine plural); ourselves
+o certo é que	the fact is that
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
 o máximo	^ great
 o qual	which; whom (relative pronoun)
@@ -1016,6 +1022,7 @@ ponto final	full stop, period (and nothing less)
 por a mais bê	(to prove, explain etc.) with basis on consistent evidence or arguments; irrefutably
 por acaso	by chance (accidentally or unexpectedly)
 por agora	for now
+por amor de	for the sake of, for love of
 por assim dizer	so to speak (used to indicate a word or statement is not exact)
 por aí	out there, over there, that way; around
 por baixo dos panos	behind the scenes (in secret; out of public view)

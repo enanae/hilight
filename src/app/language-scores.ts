@@ -84,16 +84,16 @@ export const MOST_PHRASES_MISSED = 5;
 export const PHRASE_HELP_SCORES: Readonly<Record<string, PhraseHelpScore>> = {
   es: { right: 88, misleading: 5, missed: 4, grammar: true, measured: '2026-12-15' },
   ko: { right: 93, misleading: 0, missed: 5, grammar: true, measured: '2026-12-15' },
-  nb: { right: 88, misleading: 13, missed: 4, grammar: true, measured: '2026-12-15' },
+  nb: { right: 90, misleading: 10, missed: 4, grammar: true, measured: '2026-12-16' },
   zh: { right: 93, misleading: 8, missed: 7, grammar: true, measured: '2026-12-15' },
-  fr: { right: 85, misleading: 15, missed: 7, grammar: true, measured: '2026-12-15' },
+  fr: { right: 90, misleading: 10, missed: 6, grammar: true, measured: '2026-12-16' },
   vi: { right: 92, misleading: 3, missed: 4, grammar: false, measured: '2026-12-15' },
-  pt: { right: 91, misleading: 9, missed: 3, grammar: true, measured: '2026-12-15' },
+  pt: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
   ru: { right: 99, misleading: 1, missed: 4, grammar: true, measured: '2026-12-15' },
   it: { right: 95, misleading: 5, missed: 3, grammar: true, measured: '2026-12-15' },
-  sv: { right: 90, misleading: 10, missed: 6, grammar: true, measured: '2026-12-15' },
-  da: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-15' },
-  de: { right: 85, misleading: 15, missed: 4, grammar: true, measured: '2026-12-15' },
+  sv: { right: 91, misleading: 9, missed: 5, grammar: true, measured: '2026-12-16' },
+  da: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
+  de: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
   fi: { right: 85, misleading: 10, missed: 7, grammar: false, measured: '2026-12-15' },
 };
 

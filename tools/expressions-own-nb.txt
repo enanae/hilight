@@ -48,3 +48,6 @@ hva er det med	what is it about, what is the matter with
 # Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
 til å begynne med	to begin with, at first
 bevare skinnet	to keep up appearances
+# Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
+slå lag med	to team up with, to join company with
+takk for kaffen	thanks for the coffee (said on leaving)
