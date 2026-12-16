@@ -45,6 +45,14 @@ STOP = set('a an the to of in on or and be is for with by as at from that this o
 # Marks the tables write and the app's dictionary words do not: Arabic vowel marks and tatweel, Russian stress.
 MARKS = {'ar': re.compile('[ً-ٰٟـ]'), 'ru': re.compile('[̀́]')}
 SKIPPED = {'name', 'character', 'romanization', 'suffix', 'prefix'}
+# Languages where the model's sense is taken when the tables name it as often as the first: Thai เงิน is listed under
+# "silver" and "money" once each, and the model says "money" (16 Dec 2026). Checked by hand for Thai only: 80 more
+# words, about 5 in 6 right; the wrong ones are in REJECTED. Other languages keep the stricter rule until checked.
+TIES = {'th'}
+# Words whose model sense was wrong in that hand check: ก่อน is "before", not "first"; มะนาว is a lime, not a lemon.
+REJECTED = {
+    'th': set('ก่อน ตาย ร้อง ไส้ โหล เผือก โคลน มุม มะนาว สมุด ทาก ตอน เลน'.split()),
+}
 
 
 def norm(code, word):
@@ -149,15 +157,16 @@ def by_model(word, glosses, alone):
     return headed[0] if headed else hits.index(True)
 
 
-def usual_sense(word, glosses, english, alone=None):
-    """The English word to name the usual sense by, or None where the first sense may be the usual one."""
+def usual_sense(word, glosses, english, alone=None, ties=False):
+    """The English word to name the usual sense by, or None where the first sense may be the usual one. With `ties`,
+    the model's sense is taken where the tables name it as often as the first sense (see TIES)."""
     english = {e for e in english if e.lower() != word.lower() and entry_words(e)}
     if len(glosses) < 2:
         return None
     said = [gloss_words(gloss) for gloss in glosses]
     scores = [sum(1 for e in english if entry_words(e) <= words_of) for words_of in said]
     best = by_model(word, glosses, alone)
-    if best is None or scores[best] < 1 or scores[best] <= scores[0]:
+    if best is None or scores[best] < 1 or scores[best] < scores[0] or (scores[best] == scores[0] and not ties):
         best = next((i for i, score in enumerate(scores) if score > 0), 0)
         if best == 0 or scores[0] > 0 or scores[best] < LEAST:
             return None
@@ -191,7 +200,9 @@ def build(english_path, triples):
         lines = []
         for word in sorted(senses):
             english = tables[code].get(norm(code, word)) or tables[code].get(norm(code, word).lower()) or set()
-            said = usual_sense(word, senses[word], english, alone.get(word))
+            if word in REJECTED.get(code, ()):
+                continue
+            said = usual_sense(word, senses[word], english, alone.get(word), code in TIES)
             if said:
                 lines.append(f'{word}\t{said}')
         header = f'# Usual senses of {code} words where Wiktionary lists another first (tools/build-usual-senses.py).\n'

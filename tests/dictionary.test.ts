@@ -527,6 +527,11 @@ describe('wiktionary page parsing', () => {
     expect(syllable?.definitions.map((d) => d.text)).toEqual(['伐: to attack']);
   });
 
+  it('keeps an English word over nested senses as a sense: Thai บ้าน "house:" comes before "village"', () => {
+    const html = `${heading(4, 'Noun')}<ol><li>house: <ol><li>place of habitation; residence</li><li>family; household</li></ol></li><li>village</li></ol>`;
+    expect(entryFrom(sectionsFromPageHtml(textAnswer(html)), 'บ้าน', undefined, 'th')?.definitions.map((d) => d.text)).toEqual(['house', 'village']);
+  });
+
   it('leaves out a short heading over nested senses, such as "As an auxiliary verb:" under English be', () => {
     const be = entryFrom([{ partOfSpeech: 'Verb', definitions: ['As an auxiliary verb:', 'used to form the passive voice'] }], 'be', undefined, 'en');
     expect(be?.definitions.map((d) => d.text)).toEqual(['used to form the passive voice']);

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { compoundSplits, tableSplit } from '../src/dictionary/compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, tableSplit } from '../src/dictionary/compounds';
+import { fallbackForms } from '../src/dictionary/fallback-forms';
 
 /** The splits as "first+head" for every head offered. */
 const read = (language: string, word: string) => compoundSplits(language, word).flatMap(({ first, heads }) => heads.map((head) => `${first}+${head}`));
@@ -123,5 +124,57 @@ describe('Dutch base forms come before a compound split', () => {
     expect(fallbackForms('nl', 'geplande')).toContain('gepland');
     expect(fallbackForms('nl', 'grote')).toContain('groot');
     expect(fallbackForms('nl', 'witte')[0]).toBe('wit');
+  });
+});
+
+describe('Finnish compounds are read only through the table of forms', () => {
+  // A small table of forms: printed form -> dictionary form.
+  const forms: Record<string, string> = {
+    syksy: 'syksy', päivä: 'päivä', kaupungin: 'kaupunki', talo: 'talo', koti: 'koti', maa: 'maa',
+    lentokone: 'lentokone', lento: 'lento', kone: 'kone', koneessa: 'kone',
+    vallan: 'valta', neet: 'ee', tuli: 'tulla', puna: 'puna', ottaja: 'ottaja', tani: 'ani',
+  };
+  const formOf = (part: string) => forms[part.toLocaleLowerCase()] ?? null;
+
+  it('splits a compound into its dictionary forms, also after a genitive in -n', () => {
+    expect(tableSplit('fi', 'syksypäivä', formOf)).toEqual({ first: 'syksy', head: 'päivä' });
+    expect(tableSplit('fi', 'kaupungintalo', formOf)).toEqual({ first: 'kaupunki', head: 'talo' });
+    expect(tableSplit('fi', 'kotimaa', formOf)).toEqual({ first: 'koti', head: 'maa' });
+    expect(tableSplit('fi', 'lentokoneessa', formOf)).toEqual({ first: 'lento', head: 'kone' });
+  });
+
+  it('does not read an inflected verb or a bare ending as a part', () => {
+    expect(tableSplit('fi', 'vallanneet', formOf)).toBeNull();
+    expect(tableSplit('fi', 'tulipuna', formOf)).toBeNull();
+    expect(tableSplit('fi', 'ottajatani', formOf)).toBeNull();
+  });
+
+  it('is the only way Finnish compounds are read', () => {
+    expect(TABLE_SPLITS_ONLY.has('fi')).toBe(true);
+    expect(TABLE_SPLITS_ONLY.has('nb')).toBe(false);
+  });
+});
+
+describe('Finnish particles on the end of a word are taken off to find it', () => {
+  it('takes off -kin, -pä, -kään and -ko, one after another', () => {
+    expect(fallbackForms('fi', 'meillekin')).toEqual(['meille']);
+    expect(fallbackForms('fi', 'Senpä')).toEqual(['sen']);
+    expect(fallbackForms('fi', 'kiinnikään')[0]).toBe('kiinni');
+    expect(fallbackForms('fi', 'onneakin')).toEqual(['onnea']);
+    expect(fallbackForms('fi', 'Rankaisuksiko')).toEqual(['rankaisuksi']);
+    expect(fallbackForms('fi', 'tässäkinkö')).toEqual(['tässäkin', 'tässä']);
+  });
+
+  it('leaves a word too short to hold a particle', () => {
+    expect(fallbackForms('fi', 'kakin')).toEqual([]);
+  });
+});
+
+describe('Finnish endings for whose a thing is are taken off to find the word', () => {
+  it('takes off -nsa, -ni and a long vowel and n after a case ending', () => {
+    expect(fallbackForms('fi', 'aittansa')).toEqual(['aitta']);
+    expect(fallbackForms('fi', 'kotini')).toEqual(['koti']);
+    expect(fallbackForms('fi', 'kolinallaan')).toEqual(['kolinalla']);
+    expect(fallbackForms('fi', 'hetkeäkään')).toEqual(['hetkeä']);
   });
 });

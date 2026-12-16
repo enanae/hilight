@@ -483,8 +483,10 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
         // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
         if (!/\p{L}/u.test(line.text)) continue;
-        // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined.
-        if (/^[^\s:]+\s*:$/u.test(line.text)) continue;
+        // A character and a colon with nothing after it ("閥:" among a Korean syllable's Hanja): nothing is defined. An
+        // English word and a colon is a sense over the senses nested under it (Thai บ้าน "house:", then "residence",
+        // "household"; 16 Dec 2026: บ้าน showed "village"), read as a heading below.
+        if (/^[^\s:\p{Script=Latin}]+\s*:$/u.test(line.text)) continue;
         // A heading over the senses nested under it. One that names a use ("As an auxiliary verb:" under English be,
         // 14 Dec 2026) defines nothing; one that defines ("Small, not large, limited, particularly:" under little,
         // "Someone or something that farms, as:") is the word's sense without its trailer (round 16, 15 Dec 2026).
