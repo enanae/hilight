@@ -105,3 +105,15 @@ ha ont	to be in pain
 se upp	to watch out; to look up
 håll käften	shut up
 håll mun	shut up
+# Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
+i det närmaste	almost, nearly
+för övrigt	besides, by the way; otherwise
+hålla mun	to keep quiet, to shut up
+så mycket mer som	all the more since
+# Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
+hålla före	to maintain, to hold the opinion
+om ock	even if
+må du tro	believe me, I can tell you
+få se	to catch sight of, to see
+i ett tag	in one go
+lika litet som	no more than, just as little as

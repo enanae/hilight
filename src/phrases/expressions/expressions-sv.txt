@@ -280,6 +280,7 @@ få nys om	to get wind of
 få något om bakfoten	to get an incorrect idea about something
 få på käften	to get beat up, to get one's ass kicked
 få reda på	find out a certain piece of information; be given this information
+få se	to catch sight of, to see
 få sina fiskar varma	to get beat up or be strongly criticized or the like
 få skinn på näsan	to become self-assured
 få skylla sig själv	to have oneself to blame, to have brought something on oneself
@@ -322,6 +323,7 @@ för sent	too late
 för skojs skull	for fun (for fun's sake)
 för säkerhets skull	to be on the safe side
 för tillfället	at the moment, currently, for now
+för övrigt	besides, by the way; otherwise
 föra bakom ljuset	to deceive by misleading or hiding the truth; to deceive, to keep in the dark
 föra in	to carefully insert; to enter
 föra någon till altaret	to lead someone to the altar
@@ -500,7 +502,7 @@ göra sig påmind	to make one's presence felt
 göra sig till	to act in an affected or put-on manner; to not act natural
 göra skäl för	to live up to; to earn (deserve)
 göra slag i saken	to go ahead with something previously only considered or planned
-göra upp	to make (a fire); to make (a plan), to develop (a strategy)
+göra upp	to settle (an account, a quarrel), to agree; to make (a fire, a plan)
 göra åt	to do about
 gött mos	^ very nice!
 ha blod på händerna	have blood on one's hands
@@ -614,10 +616,12 @@ håll tyst	^ shut up, be quiet; keep your mouth shut
 hålla av	to like or love; to be fond of or care about something
 hålla ett öga på	keep an eye on; to watch over; to keep track of
 hålla för sant	to hold to be true
+hålla före	to maintain, to hold the opinion
 hålla god min	to hide one's displeasure
 hålla grytan kokande	keep the pot boiling (continue with certain activities)
 hålla i	to hold (something); to hold on (for support)
 hålla med	to agree (with)
+hålla mun	to keep quiet, to shut up
 hålla någon på halster	keep someone on tenterhooks
 hålla någon sällskap	to keep someone company
 hålla på	to be doing, to be up to; to be in the process of
@@ -647,6 +651,7 @@ i bitar	into pieces; in pieces
 i blindo	blindly (without seeing, often figuratively)
 i delo	in conflict, in disagreement, in trouble
 i det långa loppet	in the long run
+i det närmaste	almost, nearly
 i dödens käftar	in the jaws of death
 i efterhand	afterwards, later; after the fact, in hindsight, in retrospect
 i efterskott	paid afterwards or when overdue; after the fact, belated
@@ -654,6 +659,7 @@ i elfte timmen	in the eleventh hour, in the last minute, in the nick of time, la
 i en handvändning	in a flash, in a jiffy
 i ett kör	constantly, unceasingly
 i ett nötskal	in a nutshell
+i ett tag	in one go
 i farten	active; at it, in action, on the go, etc.; while moving
 i fjol	last year
 i fjor	yesteryear, last year
@@ -954,6 +960,7 @@ ligga risigt till	synonym of ligga illa till (“to be in trouble”)
 ligga över	to stay over (sleep over), to spend the night; to beset
 lika goda kålsupare	See vara lika goda kålsupare.
 lika gärna kunna	might as well
+lika litet som	no more than, just as little as
 lika som bär	like two peas in a pod (bearing a very close resemblance, physically or otherwise)
 lista ut	to figure out (something that took some slyness to figure out)
 listig som en räv	sly as a fox
@@ -1092,6 +1099,7 @@ mutatis mutandis	mutatis mutandis (having changed what needs to be changed)
 mynna i	to lead to and open up into, to issue into
 mäkta med	(often with med (“with”)) to be able to, to manage
 märka ut	to mark out; to mark
+må du tro	believe me, I can tell you
 måla fan på väggen	to assume the worst is going to happen
 måna om	to care for, to look after
 måttet är rågat	I've had enough, enough is enough
@@ -1130,6 +1138,7 @@ oka av	to unyoke (to release from a yoke)
 om det kniper	in a pinch
 om och endast om	if and only if (implies and is implied by)
 om och om igen	over and over again, again and again
+om ock	even if
 om svar anhålles	^ RSVP
 om vartannat	without any order; by turns, in a jumble, etc.
 om än	albeit, even if
@@ -1632,6 +1641,7 @@ så fan heller	the hell; my ass, not a chance
 så gott som	almost; virtually, as good as
 så in i vassen	synonym of så in i helvete
 så kallad	so-called (both senses)
+så mycket mer som	all the more since
 så småningom	eventually
 så vitt jag vet	as far as I know
 så värst	especially
@@ -1810,7 +1820,7 @@ tända på	to ignite (start a fire); to get high (on drugs)
 tänk om	what if, consider if
 tänka efter	to think hard or carefully
 tänka igenom	think through
-tänka om	rethink, reconsider
+tänka om	^ rethink, reconsider
 tänka sig	to have on one's mind, to have as a (preconceived) plan
 tänka till	to think (hard, in order to solve a problem or the like)
 tära på	to wear on (so as to (slowly) reduce or make weaker)

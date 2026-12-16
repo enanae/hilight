@@ -107,6 +107,7 @@ efter min mening	in my opinion
 efter sigende	according to hearsay
 efterhånden som	gradually, little by little
 ellers tak	^ no thank you
+en eller anden	some … or other, someone
 en gang imellem	once in a while, now and then
 en hel del	quite a lot, a good deal
 en heldig kartoffel	a person who has good luck
@@ -209,7 +210,7 @@ gud forbyde	God forbid
 gud hjælpe mig	so help me God
 gud og hvermand	anyone; a bunch of different people
 gå ad helvede til	go poorly; go to hell, fuck off
-gå efter	to examine, inspect (for errors, defects etc.)
+gå efter	to go after, to aim for; to examine, to check
 gå fra snøvsen	go crazy
 gå i dørken	pass out, faint
 gå i ged	fuck up
@@ -220,6 +221,7 @@ gå i seng	go to bed
 gå i seng med	sleep with, have sex with
 gå ind for	to advocate in favor of, to support ideologically
 gå nedenom og hjem	to go bankrupt
+gå op for	to dawn on
 gå op i	to care about, to be interested in; to be a divisor of
 gå op i røg	go up in smoke; catch fire
 gå på grund	to run aground; to fail; to lose
@@ -337,6 +339,7 @@ i stedet for	instead of, in lieu of
 i strid med	conflicting with, contrary to
 i så fald	if so, in that case.
 i søvne	while sleeping
+i takt med	in step with; as
 i tide	in time, not too late
 i tillæg til	in addition to
 i virkeligheden	really, in reality
@@ -352,11 +355,13 @@ in mente	in mind; remembered
 ind imellem	now and then, in between
 indbilde sig	to imagine
 indleve sig	to empathize with; to identify with
+indtil videre	for the time being, until further notice
 ingen ko på isen	the coast is clear; there is no cause for concern.
 ingen årsag	^ think nothing of it (said in response to thanks)
 interessere sig	to be interested
 ise til	to become covered in ice; to freeze to ice
 ja vist	yes indeed, certainly
+jo mere	the more (jo mere …, jo/des mere …: the more …, the more …)
 jokke i spinaten	synonym of træde i spinaten
 kalde på	to call for, to summon by shouting
 kamme over	to slip; to get out of control
@@ -462,6 +467,7 @@ nikke en skalle	headbutt
 no homo	^ no homo
 no offense	^ no offense
 no problemo	^ no problem
+noget af en	something of a, quite a
 non bis in idem	ne bis in idem
 nu og da	now and then
 når det gælder	when it comes to, as regards
@@ -481,6 +487,7 @@ opløse sig	to disappear, disband
 oppe sig	to try one's best; try to improve
 ord mod ord	word against word
 orientere sig	to orient, orientate
+oven i købet	on top of that, into the bargain
 over natten	overnight
 overgive sig	to surrender, capitulate, give in
 passe på	to beware of, to watch out for; to look out for, to guard
@@ -627,6 +634,7 @@ sætte pris på	to appreciate
 sætte sig i bevægelse	to start moving
 søge om	to apply for (oto file a formal request for something)
 sømme sig	to be proper, befit
+sørge for at	to see to it that, to make sure
 tage på	put on (clothing); put on, gain (body weight)
 tage på vej	be offended
 tage sig af	mind, pay attention to; take care of, see to
