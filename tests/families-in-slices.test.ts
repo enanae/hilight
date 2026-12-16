@@ -1,10 +1,11 @@
-import { gunzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseFamilies, parseFamiliesInSlices } from '../src/families/families';
 
 describe('a family file read table by table, in slices', () => {
   it('gives the same data as reading it in one go (the Spanish file)', async () => {
+    // Node's modules through vitest, as the app's type check has no Node types (arabic-vowels.test.ts does the same).
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+    const { gunzipSync } = await vi.importActual<{ gunzipSync(data: Uint8Array): { toString(): string } }>('node:zlib');
     const text = gunzipSync(readFileSync('public/families/es.json.gz')).toString();
     expect(JSON.stringify(await parseFamiliesInSlices(text))).toBe(JSON.stringify(parseFamilies(text)));
   });
