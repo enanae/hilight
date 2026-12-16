@@ -2440,6 +2440,7 @@ gripe * med hånden	to grab something with one's hand
 gripe dypt i pungen	to dig deep into one's pocket
 gripe etter #	to reach for; to grasp at
 gripe i sin egen barm	to look to one's own faults first
+gripe inn	to intervene
 gripe inn i hverandre	to interlock; to be connected
 gripe med begge hender	to jump at
 gripe om seg	to spread
@@ -3209,6 +3210,7 @@ holde i ånde	to keep someone in suspense
 holde i ære	to hold in high esteem
 holde i ørene	to keep a tight rein on
 holde inne med #	to stop talking; to hold back
+holde kjeft	to shut up
 holde leven med #	to make a racket with; to make fun of
 holde leven med *	to make a racket with; to make fun of
 holde liv i #	to keep alive
@@ -3290,6 +3292,7 @@ huske * fra skoletiden	to remember someone from school
 hute seg	to clear off
 hutle seg	to struggle along
 hva angår	as regards, as for
+hva er det med	what is it about, what is the matter with
 hva for en	what kind of, which
 hva i granskauen	what on earth
 hva skjer	^ what happens; what's going on; what's up
@@ -3318,6 +3321,7 @@ hvit som et laken	white as a sheet
 hvor i granskauen	where on earth
 hvor som helst	anywhere
 hvordan det	^ why; asked after a question to enquire about the intention of the question
+hvordan går det	how are you?
 hvordan i granskauen	how on earth
 hygge for #	to look after; to make things nice for
 hygge for *	to look after; to make things nice for
@@ -8154,6 +8158,7 @@ til mote	in a mood; in spirits
 til natta	tonight
 til nå	until now; so far
 til nød	if need be; at a pinch
+til og med	even
 til opp over ørene	head over heels; up to one's ears
 til orlogs	in the navy
 til overmål	excessively; more than enough
@@ -8377,6 +8382,7 @@ tung i sessen	sluggish; slow to get going
 tung å be	reluctant; hard to persuade
 tunga på vektskåla	the deciding factor; what tips the balance
 tur og retur	there and back; return
+tusen takk	thank you very much
 tuske til seg	to get by trickery
 tusseladder av * professorer	foolish professors
 tut og kjør	recklessly; without thinking

@@ -640,6 +640,7 @@ calcare la mano	to overdo it; to exaggerate; to double down
 calcare le scene	to work or be an actor; to tread the boards
 calmare i bollenti spiriti	to draw in one's horns; to pull in one's horns
 cambiare di mano	to change hands
+cambiare idea	to change one's mind
 cambiare in meglio	to change for the better
 captatio benevolentiae	used rhetorically to seek to win someone's sympathy or support by showing respect
 caricare con ipoteca	to encumber (to add a legal claim or other obligation)
@@ -673,6 +674,7 @@ chiudere il cerchio	to resolve an open or outstanding problem
 chiudere in bellezza	to finish in style; to end on a high note
 chiudere un occhio	to turn a blind eye
 ci mancherebbe altro	don't mention it; God forbid
+ci siamo	here we are; that's it
 ciao ciao	bye-bye
 ciò detto	that said, that being said
 cogliere al varco	synonym of prendere al varco
@@ -834,12 +836,14 @@ dare lo spazzolone	to mop
 dare per buono	to reluctantly accept as good enough; to take it
 dare per certo	synonym of dare per scontato
 dare per scontato	to take for granted
+dare seguito	to follow up, to act on
 dare spettacolo di sé	make a spectacle of oneself
 dare tempo al tempo	to let time do its work, to leave it to time, to let time take its course; to be patient
 dare tutto se stesso	synonym of rompersi la schiena
 dare un cinque	synonym of dare il cinque
 dare una lezione	to give someone what for, give somebody what-for, read somebody the riot act
 darla su	to give up; to give way
+darla vinta	to let (someone) have their way
 darsela a gambe	to escape, to flee, to run away
 darsi alla fuga	to take flight; to flee
 darsi alla pazza gioia	to paint the town red
@@ -928,6 +932,7 @@ di ordinaria amministrazione	regular, everyday, run of the mill
 di parata	synonym of da parata
 di pari passo	abreast (side by side); parallelly, in a similar way (parallel to)
 di parte	partisan
+di passaggio	in passing, passing through
 di per sé	in itself
 di persona	personally, oneself
 di petto	head on
@@ -1067,10 +1072,13 @@ faccia a faccia	face-to-face
 fai da te	do-it-yourself, DIY
 fai pure	go ahead; do as you please; do as you like
 far battere il cuore	to make (someone) worry; to make (someone) fall in love
+far conoscere	to introduce; to make known
+far parte	to be part (of)
 far quadrare i conti	to eke out a living; to make ends meet
 far ridere i polli	to make a cat laugh; to be a laughing stock
 far rizzare i capelli	to curl someone's hair, to frighten; to make somebody's hair stand on end
 far sì che	to ensure that; to make sure that
+far vedere	to show
 fare a gara	to strive to end up better or higher-ranked than others; to compete; to outdo; to one up
 fare a meno	to do without
 fare a ruffa raffa	to fight for possession of something
@@ -1157,6 +1165,7 @@ farsi vivo	to show up; to make an appearance; to get in touch (with); to reach o
 fatta eccezione per	with the exception of; except, but
 fatti fottere	get fucked; go away, go to hell, get lost
 fatto in casa	homemade
+fatto salvo	without prejudice to, save for
 felice anno nuovo	Happy New Year
 ficcare il naso	to stick one's nose; to sniff around
 fin allora	until then; until that point
@@ -1173,6 +1182,7 @@ fino a prova contraria	until proven otherwise
 fino a quando	until; as long as
 fino al collo	up to one's eyes, knee-deep
 fino al midollo	to the bone
+fino all'ultimo	to the very end
 fino all'ultimo respiro	with one's dying breath; until one's dying day; until the last gasp; to the last
 fino alla fine	until the very end; to the end
 fino alla nausea	to excess
@@ -1505,6 +1515,7 @@ in tutte le maniere	by any means
 in tutte le salse	in every possible way
 in tutti i modi	in every way possible; by any means necessary; at any rate
 in tutto	in all, altogether, all told
+in tutto e per tutto	entirely, completely
 in ultima istanza	on the last appeal; in the last resort
 in ultimo	lastly
 in umido	cooked and served in a sauce, especially one derived from the food's own juices
@@ -1776,6 +1787,7 @@ oltre a	in addition to, beyond
 oltre che	as well as, besides
 ope legis	by law
 or ora	just now, just
+or sono	ago
 ora come ora	for the time being, at the moment
 ora o mai più	now or never
 orza alla banda	Order to bring the tiller up to the bulwark, in order to put the bow into the wind.
@@ -1811,6 +1823,7 @@ per cento	percent
 per conto di	on behalf of
 per converso	conversely
 per così dire	so to speak
+per cui	so, therefore; for which
 per davvero	for real; seriously
 per definizione	by definition (both senses)
 per di più	what is more, moreover, furthermore, besides
@@ -1912,11 +1925,13 @@ più volte	multiple times; repeatedly
 poco a poco	little by little, step by step, gradually, bit by bit
 poco importa	it doesn't matter, nevermind
 poco ma sicuro	guaranteed, but of little objective value; better than nothing
+politicamente corretto	politically correct
 porca miseria	holy cow, hell's bells
 porca vacca	good grief
 porta a porta	door-to-door
 portare a termine	to wrap up, complete; to see through or see out
 portare alla luce	to bring to light
+portare avanti	to carry out, to keep going
 portare il cervello all'ammasso	to toe the line, submit
 portarsi a letto	to cop off with
 portarsi dietro	to take (something) with one; to bring along
@@ -1946,8 +1961,10 @@ prendere le difese	to come to the defense [with di ‘of someone’]; to stand u
 prendere le distanze	to distance or disassociate oneself
 prendere le parti	to take the part
 prendere o lasciare	take it or leave it
+prendere parte	to take part
 prendere per la gola	to coerce (someone) through threats or violence
 prendere per oro colato	to consider something to be undoubtedly truthful, especially when it is not
+prendere posizione	to take a stand
 prendere un abbaglio	to mistake, to misunderstand
 prendere un dirizzone	to get a bee in one's bonnet; to make a blunder
 prendere un granchio	to mistake, to misunderstand
@@ -2006,6 +2023,7 @@ raccogliere il guanto	to take up the gauntlet
 radere al suolo	to raze to the ground (to destroy); to pull down
 raso terra	hugging the ground
 reggere al confronto	to compare favorably
+rendere conto	to account for
 rendere la pariglia	to get even; to strike back
 rendere pan per focaccia	to get back at (someone), give (someone) tit for tat
 rendersi conto	to realize; to explain
@@ -2066,6 +2084,7 @@ scoprire le carte	put one's cards on the table
 scrollare le spalle	to shrug
 scrollarsi di dosso	to free oneself of; to remove from oneself; to shake off
 se non altro	anyway, at least, if nothing else
+se non che	but, however
 se non vado errato	if I'm not mistaken
 se stessa	herself, itself, oneself
 se stesso	himself, itself, oneself
@@ -2094,11 +2113,13 @@ senza dubbio	no doubt, undoubtedly, without any doubt, certainly, doubtless, wit
 senza esclusione di colpi	relentlessly, by any means, no holds barred, that does not pull punches
 senza fare una piega	with a straight face, poker-faced, deadpan
 senza fiato	out of breath; breathless, amazed
+senza fine	endless
 senza indugio	without hesitation; without delay; immediately
 senza intenzione	unintentionally
 senza mezze parole	in so many words; in plain terms
 senza peli sulla lingua	that is outspoken
 senza pensarci due volte	synonym of in un batter d'occhio; synonym of in men che non si dica
+senza precedenti	unprecedented
 senza pretese	humbly
 senza remore	synonym of a chiare note
 senza riserve	without reserve, without question; unconditional
@@ -2216,6 +2237,7 @@ te stesso	yourself, thyself
 tendere la mano	to offer a helping hand, to give a hand
 tenere a bada	to restrain, to control, to keep at bay
 tenere a freno	to keep in check; to keep back
+tenere conto	to take into account
 tenere di conto	to take care of; to look after
 tenere il broncio	to sulk
 tenere il muso	synonym of tenere il broncio (“to sulk”)
@@ -2256,6 +2278,7 @@ tra capo e collo	out of the blue, like a bolt from the blue, unexpectedly
 tra l'altro	moreover
 tra le nuvole	disconnected from reality; with one's head in the clouds (of a person)
 tra me	to myself
+tra parentesi	by the way; in brackets
 tra poco	soon, shortly, in a bit, in a little while
 tra sé e sé	to oneself
 trarre in inganno	to deceive
@@ -2275,6 +2298,7 @@ tutto sommato	all things considered, all in all, after all
 udite udite	hear ye, oyez
 un bel niente	nothing at all
 un giorno o l'altro	one day, some day, one of these days
+un po'	a bit, a little
 un tempo	once, formerly
 una buona volta	once and for all
 una mano lava l'altra	you scratch my back and I'll scratch yours
@@ -2316,6 +2340,8 @@ venire alla luce	to come up; to emerge
 venire alle prese	to come to grips
 venire dal niente	to be a self-made man
 venire in aiuto	to come to someone's aid / come to someone's rescue (help/rescue someone)
+vera e propria	real, proper, genuine
+veri e propri	real, proper, genuine
 vero e proprio	real, veritable, true, downright, perfect, proper, sheer
 vestirsi a festa	to dress up
 via da	away from

@@ -63,3 +63,45 @@ ta slut	to run out, come to an end
 sida vid sida	side by side
 sätta sig in i	to familiarize oneself with, get into
 kasta ett öga på	to glance at
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+för att	in order to; because
+så att	so that
+genom att	by (doing something); by means of
+till och med	even
+var och en	each one, everyone
+inte längre	no longer, not any more
+ta emot	to receive, to accept
+känna igen	to recognize
+låta bli	to refrain from, to leave alone
+i sig	in itself, per se
+vet du	you know (to get someone's attention)
+vet du vad	you know what
+till dess	until
+samtidigt som	at the same time as; while
+ett och annat	a thing or two, one or two things
+en till	another one, one more
+ut och in	inside out
+då så	alright, that's settled then
+utan vidare	just like that, without further ado
+till och från	now and then, sometimes
+säga emot	to contradict
+tycka om	to like
+komma ihåg	to remember
+äga rum	to take place
+lära känna	to get to know
+ha råd	to afford
+hämta andan	to catch one's breath
+hur kommer det sig	how come
+gå an	to be acceptable
+finnas kvar	to remain, to still exist
+eller hur	right? isn't it?
+vara med	to take part, to be included
+hur står det till	how are you?
+komma undan	to get away, escape
+få igen	to get one's own back
+sitta inne	to be in prison
+somna in	to fall asleep; to die
+ha ont	to be in pain
+se upp	to watch out; to look up
+håll käften	shut up
+håll mun	shut up

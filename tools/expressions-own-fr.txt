@@ -46,3 +46,105 @@ les uns après les autres	one after another
 un bout de causette	a little chat
 en ligne droite	in a straight line
 au clair de lune	in the moonlight
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+au fond	deep down; in the end
+au début	at first, at the beginning
+tous les jours	every day
+au plus	at most
+grand dieu	good heavens
+mon dieu	my God
+à force	after a lot of doing it, in the end
+du côté de	near, around
+ma foi	well, indeed
+s'en aller	to go away, to leave
+à la place	instead
+à bout	at the end of one's tether
+histoire de	just to, in order to
+l'autre jour	the other day
+faire face	to face, to deal with
+mettre fin	to put an end to
+rendre compte	to account for, to report on
+au passage	in passing, by the way
+tout au plus	at most
+bon dieu	good God, for God's sake
+à la longue	in the long run
+à haute voix	aloud
+entre nous	between you and me
+à quoi bon	what's the point?
+faire fortune	to make a fortune
+d'un côté	on the one hand
+encore que	although
+un de ces jours	one of these days
+prendre garde	to be careful, to watch out
+faire plaisir	to please, to make happy
+faire appel	to appeal, to call on
+au juste	exactly
+à la base	originally, at root
+ma parole	my word, I swear
+faire peur	to frighten
+faire partie	to be part (of)
+comme on dit	as they say
+aller chercher	to go and get, to fetch
+à la limite	at a pinch, if need be
+à coups de	by means of, with repeated blows of
+à coup sûr	for sure, certainly
+un à un	one by one
+tirer parti	to take advantage of
+tenir compte	to take into account
+sur la pointe des pieds	on tiptoe
+pieds nus	barefoot
+laisser tomber	to drop; to give up on
+laisser passer	to let through, to let pass
+façon de parler	so to speak
+faire valoir	to assert; to make the most of
+faire place	to make way
+demander conseil	to ask for advice
+bon marché	cheap
+prendre part	to take part
+prendre l'air	to get some fresh air
+laisser faire	to let (someone) do as they please
+faire mal	to hurt
+faire attention	to pay attention, to be careful
+entendre raison	to listen to reason
+en cachette	secretly
+avoir recours	to resort (to)
+avoir peur	to be afraid
+avoir accès	to have access
+au départ	at the start, originally
+à quel point	how much, to what extent
+à poil	stark naked
+tourner la page	to turn the page, to move on
+tenir compagnie	to keep company
+rendre service	to do a favour, to help out
+que je sache	as far as I know
+prendre place	to take a seat
+prendre parti	to take sides
+pour une fois	for once
+pas à pas	step by step
+pas question	no way
+pas de quoi	you're welcome
+ouvrir les yeux	to open one's eyes; to wake up (to)
+livrer bataille	to give battle
+je t'en prie	please; you're welcome
+hors d'haleine	out of breath
+faire signe	to signal, to gesture; to get in touch
+faire savoir	to let know
+faire référence	to refer
+faire preuve	to show, to demonstrate
+faire part	to inform
+faire le plein	to fill up
+faire honneur	to do credit to
+faire effet	to take effect
+et pour cause	and with good reason
+entendre parler	to hear of
+en moins de rien	in no time
+dans un sens	in a way
+avoir pitié	to take pity
+avoir conscience	to be aware
+attirer l'attention	to attract attention
+ah bon	oh really?
+sans arrêt	nonstop
+en permanence	constantly
+tout d'abord	first of all
+mal de tête	headache
+se mettre au lit	to go to bed
