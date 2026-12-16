@@ -177,9 +177,14 @@ export function parseFamilies(text: string): FamilyData {
  * one go, the Spanish file held the page for 110 ms on a laptop (440 ms at the speed budget's 4x slower), and the word
  * panel's Next word, while the file came in, went over its budget (16 Dec 2026).
  */
-async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
-  const data = JSON.parse(text) as unknown;
-  await breathe();
+export async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
+  // Table by table: the whole Spanish file in one JSON.parse was the longest task left (80 ms on a laptop), its words
+  // table alone is less than half of it.
+  const data: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  for (const [key, raw] of await topLevelValues(text)) {
+    data[key] = JSON.parse(raw) as unknown;
+    await breathe();
+  }
   let done = 0;
   const pending: [unknown, number][] = [[data, 2]];
   while (pending.length > 0) {
@@ -189,7 +194,50 @@ async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
     if (depth > 0) for (const key in value) pending.push([(value as Record<string, unknown>)[key], depth - 1]);
     if (++done % SLICE_ENTRIES === 0) await breathe();
   }
-  return data as FamilyData;
+  return data as unknown as FamilyData;
+}
+
+/** How many characters are scanned between two breaths (topLevelValues). */
+const SLICE_CHARS = 400_000;
+
+/**
+ * The keys of a JSON object and the text of each one's value, in order, found by walking the text once (with breaths
+ * between slices of it) and keeping track of nesting and strings. The file is HiLight's own, written by JSON.stringify.
+ */
+async function topLevelValues(text: string): Promise<[string, string][]> {
+  const values: [string, string][] = [];
+  let depth = 0;
+  let inString = false;
+  let key: string | null = null;
+  let keyStart = -1;
+  let valueStart = -1;
+  for (let at = 0; at < text.length; at++) {
+    if (at % SLICE_CHARS === 0 && at > 0) await breathe();
+    const code = text.charCodeAt(at);
+    if (inString) {
+      if (code === 92) at++; // a backslash: the next character is part of the string
+      else if (code === 34) {
+        inString = false;
+        if (depth === 1 && valueStart === -1) key = JSON.parse(text.slice(keyStart, at + 1)) as string;
+      }
+      continue;
+    }
+    if (code === 34) {
+      inString = true;
+      if (depth === 1 && valueStart === -1) keyStart = at;
+    } else if (code === 58 && depth === 1 && valueStart === -1) valueStart = at + 1; // :
+    else if (code === 123 || code === 91) depth++; // { [
+    else if (code === 125 || code === 93 || (code === 44 && depth === 1)) {
+      // } ] or a comma between the object's entries
+      if (code !== 44) depth--;
+      if (depth <= 1 && valueStart !== -1 && (code === 44 || depth === 0)) {
+        values.push([key!, text.slice(valueStart, at)]);
+        valueStart = -1;
+        key = null;
+      }
+    }
+  }
+  return values;
 }
 
 /** How many entries are freed of inherited keys between two breaths (about 15 ms of work on a laptop). */
