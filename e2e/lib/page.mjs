@@ -136,6 +136,23 @@ function keyInfo(name) {
   throw new Error(`key(): unknown key ${name}`);
 }
 
+/** What the desk's button and the page were like, for a press on Menu that opened nothing (openDesk). */
+const deskPressState = () => {
+  const button = document.querySelector('#btn-desk');
+  const box = button?.getBoundingClientRect();
+  const hit = box ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
+  return {
+    desk: document.querySelector('#desk') !== null,
+    label: button?.getAttribute('aria-label') ?? null,
+    bar: document.querySelector('#footline')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) ?? null,
+    hit: hit ? `${hit.tagName}#${hit.id}.${String(hit.className).slice(0, 40)}` : null,
+    top: Math.round(window.__e2e?.scroller()?.scrollTop ?? -1),
+    busy: window.__e2e?.busy?.() ?? null,
+    modal: document.querySelector('.modal')?.id ?? null,
+    focus: document.activeElement ? `${document.activeElement.tagName}#${document.activeElement.id}` : null,
+  };
+};
+
 export class Page {
   /**
    * @param {import('./cdp.mjs').Connection} connection
@@ -424,8 +441,14 @@ export class Page {
       await this.key('Escape');
       await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
     }
-    if (!(await this.evaluate(() => document.querySelector('#desk') !== null))) await this.clickButton('Menu', { within: '#footline' });
-    await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
+    const before = await this.evaluate(deskPressState);
+    if (!before.desk) await this.clickButton('Menu', { within: '#footline' });
+    await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' }).catch(async (error) => {
+      // Now and then the first press after a book opens leaves the desk closed (full runs of 16 Dec 2026), and the page
+      // had moved on. Say what the press found, so the next time tells why.
+      const after = await this.evaluate(deskPressState);
+      throw new Error(`${error.message}\n       before the press: ${JSON.stringify(before)}\n       after: ${JSON.stringify(after)}`);
+    });
   }
 
   /**
