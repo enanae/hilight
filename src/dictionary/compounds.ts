@@ -29,6 +29,8 @@ const LINKERS: Record<string, string[]> = {
   de: ['es', 's', 'en', 'n', 'e'],
   // enkelspel + toernooi, stad-s-park, boek-en-kast, zonn-e-bloem (sprint 2, 15 Dec 2026: Dutch compounds had no definition).
   nl: ['s', 'en', 'e'],
+  // syksy|päivä, kirja-n-kansi: a Finnish first part is the nominative or the genitive in -n (16 Dec 2026).
+  fi: ['n'],
 };
 
 export interface CompoundSplit {
@@ -183,6 +185,30 @@ function headKeepingS(
 }
 
 /**
+ * Languages whose compounds are read only through the table of forms (tableSplit), never by looking up the splits of
+ * compoundSplits one by one: a Finnish word inflects so much that some split of an ordinary form is nearly always two
+ * dictionary words (punotti as pun + otti), so only parts the table knows are trusted.
+ */
+export const TABLE_SPLITS_ONLY: ReadonlySet<string> = new Set(['fi']);
+/** The shortest head a Finnish table split may have, as printed and as its dictionary form: vallan|neet is not valta + ee. */
+const MIN_FINNISH_HEAD = { printed: 3, form: 3 };
+
+/**
+ * Whether a Finnish split's parts look like a real compound. The first part is printed as its dictionary form
+ * (syksy|päivä) or as its genitive in -n (kaupungin|talo), never as an inflected verb (tuli|puna is not tulla + puna).
+ * The head is long enough and starts like its dictionary form, so a split never ends in a bare ending (ottaja|tani).
+ */
+function finnishParts(first: string, firstForm: string, head: string, headForm: string): boolean {
+  const firstIsBase = first.toLocaleLowerCase() === firstForm.toLocaleLowerCase() || first.toLocaleLowerCase().endsWith('n');
+  return (
+    firstIsBase &&
+    head.length >= MIN_FINNISH_HEAD.printed &&
+    headForm.length >= MIN_FINNISH_HEAD.form &&
+    headForm.slice(0, 2).toLocaleLowerCase() === head.slice(0, 2).toLocaleLowerCase()
+  );
+}
+
+/**
  * The likeliest split whose two parts a table of forms knows, as the
  * dictionary forms to look up ("militærledelsen": militær + ledelse, the
  * second part an inflected form), or null. `formOfPart` gives a part's
@@ -204,6 +230,7 @@ export function tableSplit(
     const printed = heads.at(-1);
     for (const head of printed === undefined ? heads : [printed, ...heads.slice(0, -1)]) {
       const headForm = formOfHead(head);
+      if (headForm && language === 'fi' && !finnishParts(first, firstForm, head, headForm)) continue;
       if (headForm) return { first: firstForm, head: headKeepingS(language, word, first, head, formOfHead) ?? headForm };
     }
   }

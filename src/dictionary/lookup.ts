@@ -5,7 +5,8 @@ import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { compoundSplits, tableSplit } from './compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, tableSplit } from './compounds';
+import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
@@ -398,7 +399,7 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   const splits = [
     ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
     ...(fromTable ? [{ firsts: [fromTable.first], heads: [fromTable.head] }] : []),
-    ...compoundSplits(lookup.language, word).map(({ first, heads }) => ({ firsts: [first], heads })),
+    ...(TABLE_SPLITS_ONLY.has(primary(lookup.language)) ? [] : compoundSplits(lookup.language, word)).map(({ first, heads }) => ({ firsts: [first], heads })),
   ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(heads)].map(start) }));
   let parts: DictionaryEntry[] | null = null;
   try {
