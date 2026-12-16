@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { TABLE_SPLITS_ONLY, compoundSplits, tableSplit } from '../src/dictionary/compounds';
+import { fallbackForms } from '../src/dictionary/fallback-forms';
 
 /** The splits as "first+head" for every head offered. */
 const read = (language: string, word: string) => compoundSplits(language, word).flatMap(({ first, heads }) => heads.map((head) => `${first}+${head}`));
@@ -151,5 +152,20 @@ describe('Finnish compounds are read only through the table of forms', () => {
   it('is the only way Finnish compounds are read', () => {
     expect(TABLE_SPLITS_ONLY.has('fi')).toBe(true);
     expect(TABLE_SPLITS_ONLY.has('nb')).toBe(false);
+  });
+});
+
+describe('Finnish particles on the end of a word are taken off to find it', () => {
+  it('takes off -kin, -pä, -kään and -ko, one after another', () => {
+    expect(fallbackForms('fi', 'meillekin')).toEqual(['meille']);
+    expect(fallbackForms('fi', 'Senpä')).toEqual(['sen']);
+    expect(fallbackForms('fi', 'kiinnikään')).toEqual(['kiinni']);
+    expect(fallbackForms('fi', 'onneakin')).toEqual(['onnea']);
+    expect(fallbackForms('fi', 'Rankaisuksiko')).toEqual(['rankaisuksi']);
+    expect(fallbackForms('fi', 'tässäkinkö')).toEqual(['tässäkin', 'tässä']);
+  });
+
+  it('leaves a word too short to hold a particle', () => {
+    expect(fallbackForms('fi', 'kakin')).toEqual([]);
   });
 });
