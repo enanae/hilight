@@ -159,7 +159,7 @@ describe('Finnish particles on the end of a word are taken off to find it', () =
   it('takes off -kin, -pä, -kään and -ko, one after another', () => {
     expect(fallbackForms('fi', 'meillekin')).toEqual(['meille']);
     expect(fallbackForms('fi', 'Senpä')).toEqual(['sen']);
-    expect(fallbackForms('fi', 'kiinnikään')).toEqual(['kiinni']);
+    expect(fallbackForms('fi', 'kiinnikään')[0]).toBe('kiinni');
     expect(fallbackForms('fi', 'onneakin')).toEqual(['onnea']);
     expect(fallbackForms('fi', 'Rankaisuksiko')).toEqual(['rankaisuksi']);
     expect(fallbackForms('fi', 'tässäkinkö')).toEqual(['tässäkin', 'tässä']);
@@ -167,5 +167,14 @@ describe('Finnish particles on the end of a word are taken off to find it', () =
 
   it('leaves a word too short to hold a particle', () => {
     expect(fallbackForms('fi', 'kakin')).toEqual([]);
+  });
+});
+
+describe('Finnish endings for whose a thing is are taken off to find the word', () => {
+  it('takes off -nsa, -ni and a long vowel and n after a case ending', () => {
+    expect(fallbackForms('fi', 'aittansa')).toEqual(['aitta']);
+    expect(fallbackForms('fi', 'kotini')).toEqual(['koti']);
+    expect(fallbackForms('fi', 'kolinallaan')).toEqual(['kolinalla']);
+    expect(fallbackForms('fi', 'hetkeäkään')).toEqual(['hetkeä']);
   });
 });

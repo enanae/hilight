@@ -417,7 +417,24 @@ function finnishForms(word: string): string[] {
       forms.push(rest);
     }
   }
+  const owner = withoutFinnishOwner(rest);
+  if (owner) forms.push(owner);
   return forms;
+}
+
+/** Finnish endings for whose a thing is ("my", "your", "his or her", "our"...): aitta|nsa, koti|ni, talo|mme. */
+const FINNISH_OWNERS = ['nsa', 'nsä', 'mme', 'nne', 'ni', 'si'];
+
+/**
+ * The word without its ending for whose it is: aittansa is aitta. After a case ending the ending is a long vowel and n
+ * (kolinallaan "with its clatter" is kolinalla, aittaansa "into his storehouse" is aittaan), so that is taken off too.
+ */
+function withoutFinnishOwner(word: string): string | null {
+  // -ksi is the case ending "into, as" (rankaisuksi "as punishment"), not "your".
+  const owner = FINNISH_OWNERS.find((ending) => word.endsWith(ending) && !word.endsWith('ksi') && word.length - ending.length >= MIN_FINNISH_STEM);
+  if (owner) return word.slice(0, -owner.length);
+  const longVowel = /^(.{3,}([aeiouyäö]))\2n$/u.exec(word);
+  return longVowel ? (longVowel[1] ?? null) : null;
 }
 
 const FORMS: Record<string, (word: string) => string[]> = {
