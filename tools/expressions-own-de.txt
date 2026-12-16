@@ -51,3 +51,31 @@ ein für alle mal	once and for all
 es tut nichts	never mind, it does not matter
 nun mal	simply, just (that is how it is)
 fertig werden mit	to cope with, deal with
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+selbst wenn	even if
+gott sei dank	thank God; fortunately
+im auftrag	on behalf of (signing)
+eine reihe	a number of
+recht haben	to be right
+jahr und tag	a long time, ages
+oder so	or something like that
+es heißt	they say; it is said
+an und für sich	in itself; basically
+an sich	in itself; per se
+wort halten	to keep one's word
+mein gott	oh my God
+auf dass	so that
+rückgängig machen	to undo, to reverse
+bis dato	until now
+zugrunde gehen	to perish; to collapse
+unter uns	between you and me
+nichts da	no way!; out of the question
+herr werden	to master, to get under control
+außer acht lassen	to disregard, to ignore
+fallen lassen	to drop; to abandon
+schuld sein	to be at fault
+gott im himmel	good heavens
+es tut mir leid	I am sorry
+hand in hand	hand in hand
+tag und nacht	day and night, all the time
+an sich ziehen	to draw to oneself, to pull towards oneself; to attract

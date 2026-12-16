@@ -617,3 +617,21 @@ describe('Swedish participles and longer verbs (held-out Swedish novel, 15 Dec)'
     expect(expressionAt(['det', 'var', 'som', 'om', 'han', 'sov'], 2, 'nb', list('nb'))?.definition).toBe('as if, as though');
   });
 });
+
+describe('common Wiktionary phrases the list build left out (15 Dec)', () => {
+  const list = (language: string) => parseExpressions(readFileSync(`src/phrases/expressions/expressions-${language}.txt`, 'utf8'));
+
+  it('finds phrases whose first definition only points elsewhere, or that are tagged old', () => {
+    expect(expressionAt(['au', 'lieu', 'de', 'partir'], 0, 'fr', list('fr'))?.definition).toBe('instead of');
+    expect(expressionAt(['han', 'kom', 'till', 'och', 'med', 'hit'], 2, 'sv', list('sv'))?.definition).toBe('even');
+    expect(expressionAt(['Gott', 'sei', 'Dank', 'kam', 'er'], 0, 'de', list('de'))?.text).toBe('gott sei dank');
+  });
+
+  it('reads a headache as one, not as "de tête"', () => {
+    expect(expressionAt(['un', 'mal', 'de', 'tête', 'affreux'], 3, 'fr', list('fr'))?.definition).toBe('headache');
+  });
+
+  it('keeps a rare sense of a German verb and preposition to where it stands alone', () => {
+    expect(expressionAt(['er', 'setzte', 'das', 'Kind', 'auf', 'einen', 'Ast'], 1, 'de', list('de'))).toBeNull();
+  });
+});

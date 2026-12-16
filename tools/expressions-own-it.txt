@@ -26,3 +26,30 @@ sino a	until, up to
 lontano da	far from
 fin da	ever since, from
 di tempo in tempo	from time to time
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+un po'	a bit, a little
+per cui	so, therefore; for which
+ci siamo	here we are; that's it
+far parte	to be part (of)
+tenere conto	to take into account
+senza fine	endless
+se non che	but, however
+fino all'ultimo	to the very end
+senza precedenti	unprecedented
+prendere parte	to take part
+or sono	ago
+fatto salvo	without prejudice to, save for
+darla vinta	to let (someone) have their way
+tra parentesi	by the way; in brackets
+rendere conto	to account for
+prendere posizione	to take a stand
+portare avanti	to carry out, to keep going
+politicamente corretto	politically correct
+in tutto e per tutto	entirely, completely
+dare seguito	to follow up, to act on
+cambiare idea	to change one's mind
+far vedere	to show
+far conoscere	to introduce; to make known
+vera e propria	real, proper, genuine
+veri e propri	real, proper, genuine
+di passaggio	in passing, passing through

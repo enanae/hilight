@@ -38,3 +38,10 @@ bli var	to notice, become aware of
 et eller annet	something or other
 slå av marken	to beat, outdo
 spille fremmed	to pretend not to know
+# Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
+til og med	even
+tusen takk	thank you very much
+holde kjeft	to shut up
+gripe inn	to intervene
+hvordan går det	how are you?
+hva er det med	what is it about, what is the matter with
