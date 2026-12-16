@@ -169,12 +169,25 @@ type EarlyAnswers = Map<string, Promise<WiktionaryAnswer>>;
  */
 function startLemmaEarly(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): EarlyAnswers {
   const early: EarlyAnswers = new Map();
-  const usual = tableForm(language, word);
+  const usual = tableForm(language, word) ?? shorterTableForm(language, word);
   if (!usual || usual === word || joinedPronouns(language, word)?.reflexive === true) return early;
   const answer = fetchWiktionary(language, usual, { signal, limit });
   answer.catch(() => {});
   early.set(usual, answer);
   return early;
+}
+
+/**
+ * The dictionary form the table of forms gives one of the word's shorter forms (fallbackForms), when it has none for
+ * the word itself: Finnish vaivanasi "as your trouble" is vaivana, a form of vaiva, with -si "your" taken off. Without
+ * it such a word went on to compound parts (vaiva + asea, 16 Dec 2026).
+ */
+function shorterTableForm(language: string, word: string): string | null {
+  for (const form of fallbackForms(language, word).slice(0, fallbackLimit(language))) {
+    const usual = tableForm(language, form);
+    if (usual) return usual;
+  }
+  return null;
 }
 
 /**
