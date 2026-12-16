@@ -116,6 +116,15 @@ describe("the sense of the class the analyser gave", () => {
     ).toBe(1);
   });
 
+  it("reads a proper noun's class as its proper-noun senses, or its noun senses when it has none", () => {
+    const 한강: SenseLine[] = [
+      { text: "a Korean river", partOfSpeech: "Proper noun" },
+      { text: "a large river", partOfSpeech: "Noun" },
+    ];
+    expect(fittingSense(한강, null, "Proper noun")).toBe(0);
+    expect(fittingSense(이, { whole: "a louse", own: ["louse"], to: "en" }, "Proper noun")).toBe(1);
+  });
+
   it("weighs every sense when the dictionary has none of that class, or no class is known", () => {
     expect(fittingSense(이, null, "Verb")).toBe(-1);
     expect(fittingSense(이, null, undefined)).toBe(-1);

@@ -111,9 +111,13 @@ function longerAtHead(parts: readonly Morpheme[]): { word: string; wordClass: st
   return undefined;
 }
 
-/** The word class of each Sejong tag that carries a word, as Wiktionary names its sections (see Token.wordClass). */
+/**
+ * The word class of each Sejong tag that carries a word, as Wiktionary names its sections (see Token.wordClass). A
+ * proper noun (NNP: 장동건, 동국대학교, 케이프) is a name: the word panel does not show its syllables as a compound's
+ * parts (actions.ts), which read 장동건 as 장동 "nutation" + 건 "case" (first-page check, 16 Dec 2026).
+ */
 const WORD_CLASSES: Record<string, string> = {
-  NNG: 'Noun', NNP: 'Noun', NNB: 'Noun', NNBC: 'Noun', NP: 'Pronoun', NR: 'Numeral',
+  NNG: 'Noun', NNP: 'Proper noun', NNB: 'Noun', NNBC: 'Noun', NP: 'Pronoun', NR: 'Numeral',
   VV: 'Verb', VX: 'Verb', VA: 'Adjective', XSV: 'Verb', XSA: 'Adjective',
   MAG: 'Adverb', MAJ: 'Conjunction', MM: 'Determiner', IC: 'Interjection',
 };
