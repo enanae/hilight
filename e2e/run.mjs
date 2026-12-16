@@ -307,6 +307,13 @@ async function main() {
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
       async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
+        // A tab opened while another of the test's tabs is open shares its context (two tabs of one reader); once they
+        // are all closed, the next tab starts a new one, as a test that opens tab after tab in a loop met the same
+        // late write between its own tabs (phone-fixes, full run of 16 Dec 2026, "What's new" over the bottom bar).
+        if (browserContextId && pages.every((open) => open.closed)) {
+          await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+          browserContextId = null;
+        }
         browserContextId ??= (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
