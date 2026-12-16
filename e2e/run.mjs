@@ -462,8 +462,10 @@ async function runSideBySide(tests, runStarted) {
   const startRun = (share, i) => {
     const dir = join(ARTIFACTS, `build-${i + 1}`);
     rmSync(dir, { recursive: true, force: true });
-    // Files a test or the run writes (sw.js, e2e-forms/) get copies of their own, so a write does not reach the other copies.
-    linkTree(BUILD, dir, (path) => /^(sw\.js|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
+    // Files a test or the run writes (sw.js, index.html, e2e-forms/) get copies of their own, so a write does not reach
+    // the other copies. A hard link is the same file: safe-start's broken index.html stopped the app starting in the
+    // other runs' tests while it was in place (full run of 16 Dec 2026: two quick-mark tests never saw the start screen).
+    linkTree(BUILD, dir, (path) => /^(sw\.js|index\.html|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--files=${share.files.join(',')}`, ...filters], {
       cwd: ROOT,
