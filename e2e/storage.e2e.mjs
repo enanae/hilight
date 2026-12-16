@@ -337,10 +337,14 @@ export async function aRestoreOfThirteenBooksSaysWhichWereNotPutBack(ctx) {
   await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
   await page.setInputFiles('.start-back .backup-open-input', [file]);
   await page.clickButton('Add from this backup', { reveal: true, timeout: 15_000 });
-  const said = await page.waitFor(() => (document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') ? document.querySelector('.data-row-message').textContent : null), {
+  const short = await page.waitFor(() => (document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') ? document.querySelector('.data-row-message').textContent : null), {
     timeout: 30_000,
     message: 'the backup added',
   });
+  // Said in short, with which books and why behind Details (nightly clutter review, 16 Dec).
+  assert.match(short, /7 books were not restored\./, short);
+  await page.clickButton('Details', { within: '.data-row-message' });
+  const said = await page.evaluate(() => document.querySelector('.data-row-message').textContent);
   assert.match(said, /6 books/, said);
   assert.match(said, /7 books were not restored \(“Libro 7”, “Libro 8”, “Libro 9” and 4 more\), because HiLight keeps only 6 books on a device\./, said);
   assert.match(said, /Your words and your place in them are kept\. To read them, open their files again\./, said);

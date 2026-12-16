@@ -1079,6 +1079,24 @@ function joinAnd(items: readonly string[]): string {
   return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
+/**
+ * A finished restore in short, with the whole account (describeRestore) behind Details (nightly clutter review, 16 Dec:
+ * seven grey lines on the start page's Backups card): "Added from the backup: 4,000 words." A short account stays whole.
+ */
+export function restoreMessage(summary: RestoreSummary): { message: string; detail?: string } {
+  const whole = describeRestore(summary);
+  if (whole.length <= SHORT_ENOUGH || summary.kind === 'words' || summary.replaced !== undefined || !whole.startsWith('Added from the backup: ')) return { message: whole };
+  const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
+  const what = summary.words > 0 ? plural(summary.words, 'word') : whole.slice('Added from the backup: '.length).split(/,| and |\./)[0];
+  const reload = whole.includes(' Reload the page to apply settings.') ? ' Reload the page to apply settings.' : '';
+  const left = summary.booksLeft?.length ?? 0;
+  const booksLeft = left === 0 ? '' : left === 1 ? ' 1 book was not restored.' : ` ${formatCount(left)} books were not restored.`;
+  return { message: `Added from the backup: ${what}.${booksLeft}${reload}`, detail: whole };
+}
+
+/** A restore said in no more than this many characters, about two lines on a phone, is said whole. */
+const SHORT_ENOUGH = 90;
+
 /** The notice for a finished restore. */
 export function describeRestore(summary: RestoreSummary): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
@@ -1152,9 +1170,10 @@ function fileSaid(file: File, at?: MessageAt): string | null {
   return at?.place === 'request' ? null : file.name;
 }
 
-function notice(message: string, at?: MessageAt): void {
-  if (at) sayInPlace(at.place, at.key, message);
-  else showNotice(message);
+function notice(said: string | { message: string; detail?: string }, at?: MessageAt): void {
+  const { message, detail } = typeof said === 'string' ? { message: said, detail: undefined } : said;
+  if (at) sayInPlace(at.place, at.key, message, undefined, detail);
+  else showNotice(message, detail);
 }
 
 function failure(message: string, at?: MessageAt): void {
@@ -1388,6 +1407,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       delete summary.language;
     }
     const changed = levelsChangedSince(before);
+    const said = restoreMessage(summary);
     // The undo puts word levels back; with none changed there is nothing for it to do.
     if (changed.length > 0) {
       const savedAt = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
@@ -1400,12 +1420,12 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
         }),
       );
       // In Copies of your words, the line in Changes carries its Undo: one Undo, not two side by side.
-      if (ask) notice(describeRestore(summary), at);
-      else showUndo(describeRestore(summary), async () => {
+      if (ask) notice(said, at);
+      else showUndo(said.message, async () => {
         await putLevelsBack(before);
         for (const id of ids) if (id) await forgetChange(id);
-      }, at);
-    } else notice(describeRestore(summary), at);
+      }, at, undefined, undefined, said.detail);
+    } else notice(said, at);
     return true;
   } catch (error) {
     if (error instanceof BackupError) failure(error.message, at);

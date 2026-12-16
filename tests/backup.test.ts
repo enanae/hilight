@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile, restoreMessage } from '../src/app/backup';
 import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
@@ -654,5 +654,21 @@ describe('Replace (B3, D-028)', () => {
     );
     expect(vocabulary.level('es', 'perro')).toBe(2);
     expect(fontSize.value).toBe(before);
+  });
+});
+
+describe('restoreMessage (nightly clutter review, 16 Dec)', () => {
+  const base = { kind: 'backup' as const, words: 0, languages: 0, phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, kept: 0, reload: false, dictionariesSkipped: false };
+
+  it('says a long restore in short, with the whole account as its detail', () => {
+    const summary = { ...base, words: 4000, languages: 1, phrases: 120, notes: 150, books: 1, lookups: 1869, practice: 1204, settings: 2, settingNames: ['text size', 'colours'] };
+    expect(restoreMessage(summary)).toEqual({ message: 'Added from the backup: 4,000 words.', detail: describeRestore(summary) });
+  });
+
+  it('keeps the reload in the short form, and a short account whole', () => {
+    const reload = { ...base, words: 2, languages: 1, phrases: 3, settings: 1, settingNames: ['text size'], reload: true };
+    expect(restoreMessage(reload).message).toBe('Added from the backup: 2 words. Reload the page to apply settings.');
+    expect(restoreMessage({ ...base, words: 1, languages: 1 })).toEqual({ message: 'Added from the backup: 1 word in 1 language.' });
+    expect(restoreMessage(base)).toEqual({ message: 'Nothing new to add from this backup.' });
   });
 });
