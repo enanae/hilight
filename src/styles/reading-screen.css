@@ -2245,6 +2245,23 @@
   flex: none;
   margin-inline-start: 10px;
 }
+/* A pattern's word rows, each on a line of its own (Ane, 17 Dec 2026: in Safari they ran into each other), and
+   scrolled in their own box once there are more than fit, so that the panel stays low enough for the whole phrase
+   to show above it and the buttons under the rows keep their place. */
+.word-panel-low-slots {
+  /* A line of its own in the low panel's wrapping row, its whole width: as items of that row with no width of their
+     own, the rows took their text's width and Safari put two on one line ("hippopotamus從 from"). */
+  flex: 0 0 100%;
+  min-width: 0;
+  max-height: 30svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The rows scroll under the finger; a drag on a row of a box that does not scroll still moves the sheet. */
+.word-panel-low-slots > .word-panel-low-slot {
+  touch-action: pan-y;
+}
 /* The fixed expression's phrase, offered under the line at the row's start, as the buttons under it are. */
 .word-panel-low-phrase-button {
   flex: none;
