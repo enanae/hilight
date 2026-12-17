@@ -44,8 +44,19 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
   return null;
 }
 
-/** The senses of a definition, split at commas and semicolons outside brackets. */
-function sensesOf(definition: string): string[] {
+/**
+ * A definition that cannot be filled in, as the card shows it: its first sense on the card's line and its other senses
+ * for the short line under it, as when it is filled. Senses here are what a ";" outside brackets parts, not a comma:
+ * "the word before 的 describes the word after it (我的腳 my foot, …); in older books, before a verb, …" (Ane, 17 Dec
+ * 2026: three senses with their examples in one block of five lines was "a bit chaotic").
+ */
+export function unfilledDefinition(definition: string): FilledDefinition {
+  const [first = '', ...others] = sensesOf(definition, ';');
+  return { parts: [{ text: first }], rest: others.join('; ') };
+}
+
+/** The senses of a definition, split at commas and semicolons (or only at `stops`) outside brackets. */
+function sensesOf(definition: string, stops = ',;'): string[] {
   const senses: string[] = [];
   let depth = 0;
   let start = 0;
@@ -53,7 +64,7 @@ function sensesOf(definition: string): string[] {
     const c = definition[i];
     if (c === '(') depth++;
     else if (c === ')') depth = Math.max(0, depth - 1);
-    else if ((c === ',' || c === ';') && depth === 0) {
+    else if (stops.includes(c!) && depth === 0) {
       senses.push(definition.slice(start, i));
       start = i + 1;
     }

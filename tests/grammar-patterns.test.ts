@@ -676,6 +676,10 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     const foot = words(['踩到', '踩到', ''], ['我', '我', ''], ['的', '的', ''], ['腳', '腳', ''], ['了', '了', ''], ['嗎', '嗎', ''], ['他', '他', '？']);
     expect(patternAt(foot, 5, zh)?.pattern.shown).toBe('……了嗎');
     expect(patternAt(spaced(['該死', '該死'], ['的', '的'], ['河馬', '河馬']), 1, zh)?.pattern.shown).toBe('……的……');
+    // Only the word right before 的 describes the word after it: in 聽河馬的解釋 "listen to the hippo's explanation",
+    // 河馬 describes 解釋, and 聽 is no part of it (17 Dec: the card showed 聽河馬 as what describes it).
+    const hippo = patternAt(spaced(['聽', '聽'], ['河馬', '河馬'], ['的', '的'], ['解釋', '解釋']), 2, zh);
+    expect([hippo?.pattern.shown, hippo?.first, hippo?.last]).toEqual(['……的……', 1, 3]);
     // 著 in 睡不著 is no -ing particle: the whole is "can't (fall asleep)".
     expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)?.pattern.shown).toBe("……得…… / ……不…… (can or can't do it)");
     const onPurpose = words(['是', '是', ''], ['故意', '故意', ''], ['的', '的', ''], ['總', '總', '！']);
