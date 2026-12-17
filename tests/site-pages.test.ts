@@ -74,3 +74,12 @@ describe('the Features page', () => {
     expect(empty).toEqual([]);
   });
 });
+
+describe('read aloud on the site pages', () => {
+  it('is not promised to stay on the device, since Listen uses an online voice where the browser has no other', () => {
+    // src/sound/speech.ts (listenVoice) takes an online voice when the device has none for the language; the Privacy
+    // page says so. The Features page said "by your device’s voice" (17 Dec 2026).
+    expect(parse('public/privacy/index.html').body.textContent).toContain('Online voices');
+    expect(parse('public/features/index.html').body.textContent).not.toMatch(/device[’']s voice/);
+  });
+});
