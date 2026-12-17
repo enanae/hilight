@@ -823,6 +823,45 @@ describe('Japanese set phrases (17 Dec)', () => {
   });
 });
 
+describe('a step that looks at the next word or the one before, and takes none (17 Dec)', () => {
+  const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+  const shown = (index: number, ...pairs: [string, string][]) => patternAt(words(...pairs), index, ja)?.pattern.shown ?? null;
+
+  // Words as Sudachi gives them in the browser (e2e probe, 17 Dec).
+  it('ja: その通り is not followed by を (その通りを歩いた: walked along that street)', () => {
+    expect(shown(4, ['私', '私'], ['たち', 'たち'], ['は', 'は'], ['その', 'その'], ['通り', '通り'], ['を', 'を'], ['歩いた', '歩く'])).toBeNull();
+    expect(shown(1, ['その', 'その'], ['通り', '通り'], ['です', 'です'])).toBe('その通り');
+    expect(patternAt(words(['まさに', 'まさに'], ['その', 'その'], ['通り', '通り', ''], ['。', '。', '']).slice(0, 3), 2, ja)?.pattern.shown).toBe('その通り');
+    expect(shown(1, ['言った', '言う'], ['通り', '通り'], ['に', 'に'], ['した', 'する'])).toBe('〜通り');
+  });
+
+  it('ja: とばかり "as if to say" goes on with に (友達とばかり遊んでいる: plays only with friends)', () => {
+    expect(shown(2, ['友達', '友達'], ['と', 'と'], ['ばかり', 'ばかり'], ['遊んでいる', '遊ぶ'])).toBeNull();
+    expect(shown(2, ['待ってました', '待つ'], ['と', 'と'], ['ばかり', 'ばかり'], ['に', 'に'], ['立ち上がった', '立ち上がる'])).toMatch(/とばかり/u);
+  });
+
+  it('ja: まである "it could even be" is not after a time (三時まであります: until three)', () => {
+    expect(shown(2, ['授業', '授業'], ['は', 'は'], ['三時', '三時'], ['まで', 'まで'], ['あります', 'ある'])).not.toBe('まである');
+    expect(shown(3, ['会議', '会議'], ['は', 'は'], ['明日', '明日'], ['まで', 'まで'], ['あります', 'ある'])).not.toBe('まである');
+    expect(shown(2, ['する', 'する'], ['もの', 'もの'], ['まで', 'まで'], ['ある', 'ある'])).toBe('まである');
+    // At the start of a sentence there is no word before, and nothing to leave out.
+    expect(shown(0, ['まで', 'まで'], ['ある', 'ある'])).toBe('まである');
+  });
+
+  it('is no word of the pattern, saved or marked', () => {
+    const [look] = parsePatterns('とばかり\tas if to say\t=と =ばかり >に\nX\tx\t<!時 =まで =ある\n');
+    expect(look?.setPhrase).toBe(true);
+    expect(patternWords(look!)).toEqual(['と', 'ばかり']);
+    expect(patternAt(words(['と', 'と'], ['ばかり', 'ばかり'], ['に', 'に']), 0, [look!])).toMatchObject({ first: 0, last: 1, own: [0, 1] });
+  });
+
+  it('fi: a named step that may be left out ("@NEG?": minulla ei ole, I have not)', () => {
+    const fi = parsePatterns(readFileSync('src/phrases/patterns/patterns-fi.txt', 'utf8'));
+    expect(patternAt(spaced(['minulla', 'minulla'], ['ei', 'ei'], ['ole', 'olla'], ['kissaa', 'kissa']), 0, fi)?.pattern.shown).toBe('minulla on');
+    expect(patternAt(spaced(['minulla', 'minulla'], ['on', 'olla'], ['kissa', 'kissa']), 0, fi)?.pattern.shown).toBe('minulla on');
+  });
+});
+
 describe('zh ……過……來 (direction, split): only a verb’s direction, with what moves or where between (pat2-6, 17 Dec)', () => {
   const zh = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
   const split = (...printed: string[]) => patternsIn(words(...printed.map((p): [string, string] => [p, p])), zh).some((at) => at.pattern.shown === '……過……來 (direction, split)');
