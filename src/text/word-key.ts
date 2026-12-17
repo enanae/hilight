@@ -111,6 +111,15 @@ function withoutKeyMarks(text: string, language: string): string {
   return marks ? text.normalize('NFD').replace(marks, '').normalize('NFC') : text;
 }
 
+/**
+ * The name of the word's page on Wiktionary, from the word as a dictionary prints it: without the marks Wiktionary
+ * leaves out of its page names that the language's key leaves out too (Russian stress, Arabic vowels and tatweel:
+ * утиха́ть is on утихать, دُسْتُورِيّ on دستوري), case kept.
+ */
+export function pageNameOf(word: string, language: string): string {
+  return withoutKeyMarks(composed(word, language), language);
+}
+
 /** The word's spelling as its key writes it, case kept (see above): NFC, apostrophes, the language's marks. */
 export function spellingKeyOf(word: string, language: string): string {
   if (capitalisesNouns(language)) return wordKeyOf(word, language);

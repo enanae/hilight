@@ -12,6 +12,7 @@
  * whole dictionary in memory.
  */
 import { gunzipText } from '../forms/download';
+import { pageNameOf } from '../text/word-key';
 import { limiter } from './limit';
 import type { Section } from './wiktionary';
 import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
@@ -287,12 +288,28 @@ function withObjectNotes(text: string): string {
 
 const asPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** One definition of the dictionary's format as the HTML Wiktionary's definition endpoint gives (see wiktionary.ts). */
-export function definitionHtml(definition: string, languageName: string): string {
+/**
+ * A dictionary form followed by the gender Wiktionary prints after its link ("دُسْتُورِيّ m", "Hundert n", "öl c"), as
+ * the export gives some: the link is to the word alone. Only a word of one piece, and never in English, where "soft
+ * c" is a word.
+ */
+const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
+
+/**
+ * One definition of the dictionary's format as the HTML Wiktionary's definition endpoint gives (see wiktionary.ts).
+ * `language`: the language's code, for the name of the page a form-of line links to: the export prints the dictionary
+ * form with its marks (Russian stress, Arabic vowels), and Wiktionary's link has them only in its text, not in its
+ * title. With the marks in the title, the dictionary form was looked up as утиха́ть, which the dictionary has under
+ * утихать, so almost every Russian and Arabic form had no meaning offline (17 Dec 2026).
+ */
+export function definitionHtml(definition: string, languageName: string, language = ''): string {
   const formOf = /^@([^@]+)@(.*)$/su.exec(definition);
   if (formOf) {
-    const [, lemma, text] = formOf as unknown as [string, string, string];
-    const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(lemma)}#${encodeURIComponent(languageName)}" title="${escape(lemma)}">${escape(lemma)}</a></i></span>`;
+    const [, given, text] = formOf as unknown as [string, string, string];
+    const gendered = language.split('-')[0] === 'en' ? null : GENDER_AFTER.exec(given);
+    const lemma = gendered ? gendered[1]! : given;
+    const page = pageNameOf(lemma, language);
+    const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(page)}#${encodeURIComponent(languageName)}" title="${escape(page)}">${escape(lemma)}</a></i></span>`;
     // The word it is a form of, where the line names it ("plural of terreno", "superseded spelling of rio, deprecated
     // in 2010"); a line that does not name it gets the link after it, so that the form still leads to its word.
     const named = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
@@ -305,11 +322,11 @@ export function definitionHtml(definition: string, languageName: string): string
 }
 
 /** A word's lines as the sections the definition endpoint gives, one per part of speech, in the dictionary's order. */
-export function sectionsFromLines(lines: string[], languageName: string): Section[] {
+export function sectionsFromLines(lines: string[], languageName: string, language = ''): Section[] {
   const sections: Section[] = [];
   for (const line of lines) {
     const [, partOfSpeech = '', ...definitions] = line.split('\t');
-    const html = definitions.filter((d) => d !== '').map((d) => definitionHtml(d, languageName));
+    const html = definitions.filter((d) => d !== '').map((d) => definitionHtml(d, languageName, language));
     if (html.length === 0) continue;
     const same = sections.find((section) => section.partOfSpeech === partOfSpeech);
     if (same) same.definitions.push(...html.filter((d) => !same.definitions.includes(d)));
@@ -331,5 +348,5 @@ export async function offlineSections(language: string, word: string): Promise<S
   if (!part) return [];
   const words = await readPart(currentStorage(), code, part);
   if (!words) return null;
-  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '');
+  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '', code);
 }
