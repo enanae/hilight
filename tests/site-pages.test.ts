@@ -58,3 +58,19 @@ describe('the Privacy page', () => {
     expect(services).toEqual(['Wiktionary', 'GoatCounter', 'GitHub', 'Google Translate', 'Online voices', 'An app you choose']);
   });
 });
+
+describe('the Features page', () => {
+  it('leaves no empty cell in its grid of cards on a laptop, three to a row', () => {
+    const cards = [...(parse('public/features/index.html').querySelector('.grid')?.children ?? [])];
+    expect(cards.length).toBeGreaterThan(10);
+    const empty: string[] = [];
+    let taken = 0;
+    for (const card of cards) {
+      const span = card.classList.contains('full') ? 3 : card.classList.contains('wide') ? 2 : 1;
+      if (taken + span > 3) empty.push(`${3 - taken} before “${card.querySelector('h3')?.textContent}”`);
+      taken = (taken + span > 3 ? span : taken + span) % 3;
+    }
+    if (taken > 0) empty.push(`${3 - taken} at the end`);
+    expect(empty).toEqual([]);
+  });
+});

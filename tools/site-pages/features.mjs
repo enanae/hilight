@@ -42,10 +42,23 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     { ic: 'reference', title: 'Parallel text on a laptop', line: 'Open a translation (EPUB or PDF) next to your book.', vis: '<span style="display:flex;gap:6px"><span class="mini book" style="font-size:13px">El perro…</span><span class="mini book" style="font-size:13px">The dog…</span></span>' },
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
+    { ic: 'import', title: 'Look up words offline', line: 'Download a dictionary for the language you read, and look up words with no internet connection. Word families and conjugation tables work offline too, once you have opened them online.', vis: '<div class="mini"><b class="book">ventana</b>window</div>' + pill(`${icon('import', 16)}Spanish dictionary`, ' style="display:inline-flex;gap:6px;align-items:center"'), size: 'fill' },
     { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested. ${beta.length} are in beta, so more of their definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
-    { ic: 'import', title: 'Look up words offline', line: 'Download a dictionary for the language you read, and look up words with no internet connection. Word families and conjugation tables work offline too, once you have opened them online.', vis: '<div class="mini"><b class="book">ventana</b>window</div>' + pill(`${icon('import', 16)}Spanish dictionary`, ' style="display:inline-flex;gap:6px;align-items:center"') },
     { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
+  // The card marked 'fill' fills the rest of the small cards' last row of three, so that no cell is left empty beside it
+  // before the full-width cards on a laptop (17 Dec 2026: alone between two of them, it left two empty cells).
+  const shown = cards.filter(Boolean);
+  const fill = shown.findIndex((card) => card.size === 'fill');
+  if (fill >= 0) {
+    const SPAN = { wide: 2, full: 3 };
+    // The cells already taken in the row the card starts in, as the grid places the cards before it.
+    const taken = shown.slice(0, fill).reduce((col, card) => {
+      const span = SPAN[card.size] ?? 1;
+      return (col + span > 3 ? span : col + span) % 3;
+    }, 0);
+    shown[fill] = { ...shown[fill], size: { 0: 'full', 1: 'wide', 2: undefined }[taken] };
+  }
 
   const roadmap = [
     { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once its definitions are good enough.', state: 'planned' },
@@ -74,7 +87,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 </section>
 
 <div class="grid">
-  ${cards.filter(Boolean).map(feature).join('\n  ')}
+  ${shown.map(feature).join('\n  ')}
 </div>
 
 <h2 id="roadmap">Roadmap</h2>
