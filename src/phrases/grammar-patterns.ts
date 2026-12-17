@@ -389,7 +389,10 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     }
     return null;
   }
-  const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
+  // A "not" glued onto its verb ends a pattern only after a gap, where the verb is the gap's: しか分かりません, but not
+  // しかいない for 〜しかない "have no choice but to", where ない follows しか itself.
+  const afterGap = i > 0 && steps[i - 1]!.kind === 'gap';
+  const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!, afterGap) : null;
   if (shape) {
     const own = shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at, shape.kind === 'end' ? [...ends, { index: at, text: shape.text }] : ends);
@@ -445,14 +448,14 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 }
 
 /** The first of a step's shapes that the word takes; null for none. */
-function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord): Shape | null {
+function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord, gluedNegatives = false): Shape | null {
   const word = foldedWord(given);
   const printed = word.printed.toLowerCase();
   const whole = word.whole.toLowerCase();
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
   // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
-  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? null;
+  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? (gluedNegatives ? gluedNegativeEnd(step, printed) : null);
 }
 
 /** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
@@ -503,6 +506,25 @@ function fits(written: Shape, printed: string, forms: readonly string[], whole =
       if (shape.text.length > 1 && shape.text.startsWith('-')) return !endsWith(printed, shape.text.slice(1));
       return !fits({ ...shape, kind: 'form' }, printed, forms, whole);
   }
+}
+
+/**
+ * Japanese "not" written onto its verb as one word (17 Dec 2026): 分かりません, できません, 言えない. A step for the
+ * word ない or ません also takes such a verb by its end, so しか…ない finds しか分かりません: the analyser keeps a verb and its
+ * endings together, and a pattern that waited for ない as a word of its own missed them (頭から離れませんでした).
+ */
+const GLUED_NEGATIVES = [/.(ません(でした)?)$/u, /[わかさたなまらがばえけせてねめれげべいきしちにみりぎびじ](ない|なかった)$/u];
+/** The steps a glued "not" may stand for: any of its forms, since a pattern names one (=ない) for all. */
+const NEGATIVE_STEPS = new Set(['ない', 'ません', 'なかった']);
+
+/** The step's ない or ません as the end of a verb printed with it, or null. Taken as an end, the verb stays its own word (Ane, 12 Dec 2026). */
+function gluedNegativeEnd(step: Extract<PatternStep, { kind: 'words' }>, printed: string): Shape | null {
+  if (!step.shapes.some((shape) => (shape.kind === 'word' || shape.kind === 'form') && NEGATIVE_STEPS.has(shape.text))) return null;
+  for (const negative of GLUED_NEGATIVES) {
+    const found = negative.exec(printed);
+    if (found) return { kind: 'end', text: found[1]! };
+  }
+  return null;
 }
 
 /** Each word in the spelling patterns are compared in (japanese-spellings.ts), worked out once a word. */

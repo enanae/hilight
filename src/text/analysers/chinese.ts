@@ -56,7 +56,8 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
-import { chineseEndings, splitEnding } from './chinese-endings';
+import { chineseEndings, isVerbCharacter, splitEnding } from './chinese-endings';
+import { joinSplitWords } from './chinese-split-words';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -173,7 +174,7 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
   }
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
   splitEndings(tokens, table);
-  return tokens;
+  return joinSplitWords(tokens, (character) => table !== undefined && isVerbCharacter(table.get(character)));
 }
 
 /** A verb printed apart from its result or direction (吃 下, 看 不 到) is read with it as its ending (see splitEnding). */

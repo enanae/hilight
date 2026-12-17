@@ -99,7 +99,7 @@ const POTENTIAL: Record<string, string> = { 得: 'can', 不: "can't" };
 const startsVerb = (gloss: string | undefined) => gloss !== undefined && /^(\([^)]*\) )?to /u.test(gloss);
 
 /** Whether a one-character head is a verb by its commonest reading in the single-character table. */
-function isVerbCharacter(entry: HanziEntry | undefined): boolean {
+export function isVerbCharacter(entry: HanziEntry | undefined): boolean {
   const first = entry?.gloss.split('\n')[0]?.split('\t')[1];
   return startsVerb(first);
 }

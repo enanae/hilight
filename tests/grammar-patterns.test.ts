@@ -755,3 +755,24 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['하지', '하다'], ['않았다', '않다']), 1, ko)?.pattern.shown).toBe('-지 않다');
   });
 });
+
+describe('a Japanese "not" glued onto its verb (17 Dec 2026)', () => {
+  const only = parsePatterns('〜しか〜ない\tonly\t… しか …? =ない\n〜しかない\thave no choice but to\t… しか =ない\n');
+
+  it('ends a pattern after a gap, taken as the verb\'s end so the verb stays its own word', () => {
+    const page = words(['私'], ['しか'], ['分かりません', '分かる']);
+    const at = patternAt(page, 1, only);
+    expect(at?.pattern.shown).toBe('〜しか〜ない');
+    expect(at?.own).toEqual([1]);
+    expect(patternEndAt(page, 2, only)?.end).toBe('ません');
+  });
+
+  it('does not end a pattern whose ない follows the word before it', () => {
+    // ぼくしかいない is "only I am here", not 〜しかない "have no choice but to".
+    expect(patternsIn(words(['ぼく'], ['しか'], ['いない', 'いる']), only).map((at) => at.pattern.shown)).toEqual(['〜しか〜ない']);
+  });
+
+  it('is no adjective that happens to end in ない', () => {
+    expect(patternsIn(words(['私'], ['しか'], ['少ない', '少ない']), only)).toHaveLength(0);
+  });
+});
