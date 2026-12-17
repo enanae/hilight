@@ -27,7 +27,9 @@ import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
 import { shortGloss, useLookup } from '../vocab/meaning';
-import type { SlotWord } from '../../expression-here';
+import type { PatternPiece, SlotWord } from '../../expression-here';
+import { PatternCard } from './PatternCard';
+import type { Level } from '../../../types';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -96,7 +98,7 @@ export function LowLine(props: {
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
   /** The fixed expression the word is read inside here, whose meaning the line shows, and the way to its phrase sheet. */
-  expression?: { text: string; onShow(): void; slots?: readonly SlotWord[] } | null;
+  expression?: { text: string; onShow(): void; slots?: readonly SlotWord[]; pattern?: ShownPattern | null } | null;
 }) {
   const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
@@ -107,6 +109,9 @@ export function LowLine(props: {
   const run = name?.kind === 'run' && !ownDefinition ? name.text : null;
   const looking = result === null && sense === null;
   const arrived = useArrivesAfterWait(looking);
+  // A grammar pattern is shown as one card under the word, filled in with this sentence (pattern panel round, 17 Dec):
+  // the card names the pattern and says what it means here, so the line holds the word alone.
+  const card = !covered && !name && expression?.pattern ? expression.pattern : null;
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
     <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
@@ -132,7 +137,7 @@ export function LowLine(props: {
           </span>
           {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
           {actions && run === null && <ListenButton say={actions.say} lang={lang} />}
-          {run === null && facts.base && (
+          {run === null && facts.base && !card && (
             <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
               {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
               {facts.baseReading ? (
@@ -172,7 +177,7 @@ export function LowLine(props: {
             >
               Show definition
             </button>
-          ) : (
+          ) : card ? null : (
             // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
             <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
               {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
@@ -200,9 +205,10 @@ export function LowLine(props: {
       {name?.kind === 'run' && <NameButton name={name} />}
       {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
           meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
-      {!covered && !name && expression?.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
+      {card && expression && <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} onOpen={expression.onShow} />}
+      {!card && !covered && !name && expression?.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
       {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
-      {!name && expression && (
+      {!card && !name && expression && (
         <button
           type="button"
           class="panel-button word-panel-low-phrase-button"
@@ -222,6 +228,14 @@ export function LowLine(props: {
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
+}
+
+/** A grammar pattern where it is read: its pieces on the page, its definition, and its saved level (null: not saved). */
+export interface ShownPattern {
+  name: string;
+  pieces: readonly PatternPiece[];
+  definition: string;
+  level: Level | null;
 }
 
 /** Listen, a round button beside the word: its own press, which does not open the page. */
@@ -433,8 +447,11 @@ export function PhraseLowLine(props: {
   onHold?: () => void;
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
+  /** A grammar pattern on the page, shown as its card in the line's place (pattern panel round, 17 Dec). */
+  pattern?: ShownPattern | null;
 }) {
   const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
+  const card = !covered && props.pattern ? props.pattern : null;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -481,6 +498,13 @@ export function PhraseLowLine(props: {
       <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }}>
         <div class="word-panel-low-line">
         {/* A new row for each phrase, as for each word (see LowLine). */}
+        {card ? (
+          // The pattern as read here, filled in with this sentence, heads its panel; the level row marks the pattern.
+          <div key={text} class="word-panel-low-row pattern-card-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+            <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} nameId={POPUP_NAME_ID} />
+            <ListenButton say={card.pieces.map((piece) => ('own' in piece ? piece.own : piece.gap)).join('')} lang={lang} />
+          </div>
+        ) : (
         <div key={text} class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
             {text}
@@ -508,9 +532,10 @@ export function PhraseLowLine(props: {
             </span>
           )}
         </div>
+        )}
         </div>
       </div>
-      {!covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
+      {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
       {!covered && fetching && missing ? (
         <div class="word-panel-low-translation phrase-low-download">
           <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />

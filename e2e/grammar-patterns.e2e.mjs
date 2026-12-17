@@ -30,6 +30,25 @@ async function closePanel(page) {
 
 const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
 
+/** The pattern's card in a word's panel (pattern panel round, 17 Dec 2026): its text, and a press on it opens the pattern. */
+const cardText = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.pattern-card')?.textContent ?? '');
+async function openPattern(page) {
+  const where = () => page.evaluate(() => {
+    const card = window.__e2e.popup()?.querySelector('button.pattern-card');
+    return card ? window.__e2e.rect(card) : null;
+  });
+  // Pressed once it stays put: the panel's top edge follows what the line holds as the lookups arrive.
+  let last = null;
+  for (let i = 0; i < 60; i++) {
+    const now = await where();
+    if (now && last && now.x === last.x && now.y === last.y) break;
+    last = now ?? last;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  assert.ok(last, "the pattern's card");
+  await page.click(last.x, last.y);
+}
+
 export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(ctx) {
   const page = await openWithAnalyser(ctx, ctx.books.japanesePattern, 'ja');
   // The verb the pattern is built around keeps its own meaning.
@@ -42,8 +61,8 @@ export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(
   assert.ok(rect, 'ならない is a word of its own, after 行かなければ');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the pattern', timeout: 10_000 });
-  assert.match(await panelText(page), /must, have to/, 'with its definition');
-  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
+  assert.match(await cardText(page), /must/, 'with its definition');
+  await openPattern(page);
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? '') && !!window.__e2e.button('Unknown', '.hl-popup'), { message: 'the sheet for the pattern', timeout: 10_000 });
   // How many times it is in the book, before it is saved (Ane, 14 Dec: a suggested pattern showed no count).
   await page.waitFor(() => /×\d/.test(document.querySelector('.hl-popup .word-panel-low-times')?.textContent ?? ''), { message: 'the count of the pattern in the book', timeout: 10_000 });
@@ -81,6 +100,9 @@ export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(
   // Saved, it is drawn on the page as a phrase is, with its level, in both of its forms.
   const drawn = await page.evaluate(() => [...window.__e2e.words('ならない'), ...window.__e2e.words('なりませんでした')].map((w) => w.closest('.hl-chunk')?.dataset.level ?? null));
   assert.deepEqual(drawn, ['0', '0'], 'both forms are drawn with the level picked');
+  // Only on its own words: the verb it is built around keeps its own mark (pattern panel round, 17 Dec).
+  const verbs = await page.evaluate(() => [...window.__e2e.words('行かなければ'), ...window.__e2e.words('勉強しなければ')].map((w) => w.closest('.hl-chunk') === null));
+  assert.ok(verbs.length > 0 && verbs.every(Boolean), 'the verbs are outside the drawn pattern');
 }
 
 export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {
@@ -88,19 +110,19 @@ export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {
   const rect = await page.wordRect('了', 0, { scroll: true });
   assert.ok(rect, '了 is on the page');
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => /要……了/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names 要……了', timeout: 10_000 });
+  await page.waitFor(() => /要.*下雨.*了/.test(window.__e2e.popup()?.querySelector('.pattern-card')?.textContent ?? ''), { message: 'the card shows 要……了 around 下雨', timeout: 10_000 });
+  assert.match(await cardText(page), /about to/, 'with its definition');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-pattern-panel.png`);
 }
 
-export async function phoneALongPatternStaysInViewWithItsWordsOnRowsOfTheirOwn(ctx) {
+export async function phoneALongPatternStaysInViewAsOneCard(ctx) {
   // Ane, 17 Dec 2026: 趁……的時候 low on the page. The panel hid most of the phrase, and its words' rows ran together
-  // ("hippopotamus從 from"), with Show the whole phrase on top of the last one.
+  // ("hippopotamus從 from"). Since the pattern panel round the words are no rows: the pattern is one card.
   const page = await openWithAnalyser(ctx, ctx.books.chineseWhile, 'zh');
   const rect = await page.wordRect('趁', 0, { scroll: true });
   assert.ok(rect, '趁 is on the page');
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => /趁……的時候/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names 趁……的時候', timeout: 10_000 });
-  await page.waitFor(() => !/Looking up/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'every word looked up', timeout: 15_000 });
+  await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
   await new Promise((resolve) => setTimeout(resolve, 800));
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-while-panel.png`);
   const layout = await page.evaluate(() => {
@@ -108,18 +130,12 @@ export async function phoneALongPatternStaysInViewWithItsWordsOnRowsOfTheirOwn(c
     const top = popup.getBoundingClientRect().top;
     const words = ['趁', '的', '時候'].map((w) => window.__e2e.words(w).find((span) => span.closest('.hl-chunk')) ?? window.__e2e.words(w)[0]);
     const phraseBottom = Math.max(...window.__e2e.words('時候').map((span) => span.getBoundingClientRect().bottom).filter((b) => b > 0 && b < innerHeight + 400));
-    const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, text: el.textContent }; };
-    const list = popup.querySelector('.word-panel-low-slots');
-    // The rows in sight in their box, then what comes under the box.
-    const inSight = [...popup.querySelectorAll('.word-panel-low-slot')].map(box).filter((r) => r.bottom > list.getBoundingClientRect().top + 1 && r.top < list.getBoundingClientRect().bottom - 1);
-    const rows = [...inSight, { ...box(list), text: 'the rows\' box' }, box(popup.querySelector('.word-panel-low-phrase-button'))].slice(0);
-    return { top, phraseTop: words[0]?.getBoundingClientRect().top, phraseBottom, rows };
+    const card = popup.querySelector('.pattern-card').getBoundingClientRect();
+    const row = popup.querySelector('.word-panel-low-actions-wrap, .word-panel-low-actions')?.getBoundingClientRect();
+    return { top, phraseTop: words[0]?.getBoundingClientRect().top, phraseBottom, rows: popup.querySelectorAll('.word-panel-low-slot').length, cardBottom: card.bottom, rowTop: row?.top ?? Infinity };
   });
-  const [boxRow, button] = layout.rows.slice(-2);
-  assert.ok(button.top >= boxRow.bottom - 1, `Show the whole phrase is under the rows (${JSON.stringify(layout.rows)})`);
-  for (let k = 1; k < layout.rows.length - 2; k++) {
-    assert.ok(layout.rows[k].top >= layout.rows[k - 1].bottom - 1, `"${layout.rows[k].text}" starts under "${layout.rows[k - 1].text}" (${JSON.stringify(layout.rows)})`);
-  }
+  assert.equal(layout.rows, 0, 'no row for each word');
+  assert.ok(layout.rowTop >= layout.cardBottom - 1, `the buttons are under the card (${JSON.stringify(layout)})`);
   assert.ok(layout.phraseTop >= 0 && layout.phraseBottom <= layout.top, `the whole phrase is above the panel (${JSON.stringify(layout)})`);
 }
 
@@ -139,13 +155,12 @@ async function slotWordDefined(ctx, device) {
   if (device === 'laptop') await page.longPress(rect.x, rect.y);
   else await page.click(rect.x, rect.y);
   await page.waitFor(() => /tratar de \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the pattern', timeout: 10_000 });
-  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
-  await page.waitFor(() => !!document.querySelector('.hl-popup .word-panel-low-slot'), { message: 'the sheet for the pattern, with its word', timeout: 10_000 });
-  await page.waitFor(() => !/Looking up/.test(document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? 'Looking up'), { message: 'the word looked up', timeout: 10_000 });
-  const slot = await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? '');
-  assert.match(slot, /^pasar/, 'the word the pattern is built around, by its dictionary form');
-  assert.match(slot, /pass/, 'with its own definition');
-  assert.match(await panelText(page), /try to/, 'under the pattern and its definition');
+  // The word it is built around fills the pattern's definition (pattern panel round, 17 Dec 2026).
+  await page.waitFor(() => /try to pass/.test(window.__e2e.popup()?.querySelector('.pattern-card-definition')?.textContent ?? ''), { message: "the card's definition filled in with the word's own", timeout: 10_000 });
+  await openPattern(page);
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'the sheet for the pattern, headed by its card', timeout: 10_000 });
+  await page.waitFor(() => /try to pass/.test(window.__e2e.popup()?.querySelector('.pattern-card-definition')?.textContent ?? ''), { message: 'the sheet filled in too', timeout: 10_000 });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelectorAll('.word-panel-low-slot').length), 0, 'no row for each word');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-${device}.png`);
 }
 
@@ -155,10 +170,7 @@ export async function phoneAWordOfAPatternGivesTheDefinitionOfTheWordItIsBuiltAr
   const rect = await page.wordRect('comenzó', 0, { scroll: true });
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /comenzar a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names the verb read', timeout: 10_000 });
-  await page.waitFor(() => !/Looking up/.test(document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? 'Looking up'), { message: 'the word it is built around, looked up', timeout: 10_000 });
-  const slot = await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-slot')?.textContent ?? '');
-  assert.match(slot, /^pasar/, 'the word the pattern is built around, by its dictionary form');
-  assert.match(slot, /pass/, 'with its own definition');
+  await page.waitFor(() => /start to pass/.test(window.__e2e.popup()?.querySelector('.pattern-card-definition')?.textContent ?? ''), { message: 'the word it is built around fills the definition', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-word-phone.png`);
 }
 
@@ -188,4 +200,36 @@ export async function laptopWordsPickedInsideAPatternAreThePatternWithAllItsWord
   });
   assert.equal(picked, 'he vuelto a perder', 'all of the pattern\'s words, haber of the compound tense too');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-picked-laptop.png`);
+}
+
+export async function phoneAPatternAroundAClauseIsOneCardAndKeepsTheClausesMarks(ctx) {
+  // Ane, 17 Dec 2026: the panel for 趁 listed every word of 河馬從水裡出來吃草, and marking the pattern hid their levels.
+  const page = await openWithAnalyser(ctx, ctx.books.chineseChen, 'zh');
+  const rect = await page.wordRect('趁', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
+  const gap = await page.evaluate(() => window.__e2e.popup()?.querySelector('.pattern-card-words .pattern-card-gap')?.textContent);
+  assert.equal(gap, '河馬從水裡出來吃草', 'the words it is built around here, in its gap');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelectorAll('.word-panel-low-slot').length), 0, 'no row for each word');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-chen-panel.png`);
+  await openPattern(page);
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head') && !!window.__e2e.button('Unknown', '.hl-popup'), { message: "the pattern's own panel", timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-chen-pattern.png`);
+  await page.clickButton('Unknown', { within: '.hl-popup' });
+  await closePanel(page);
+  await page.waitFor(() => window.__e2e.words('趁')[0]?.closest('.hl-chunk') != null, { message: 'the saved pattern drawn', timeout: 10_000 });
+  const inside = await page.evaluate(() => ['河馬', '草'].map((word) => window.__e2e.words(word)[0]?.closest('.hl-chunk') === null));
+  assert.deepEqual(inside, [true, true], 'the words inside keep their own marks');
+  const own = await page.evaluate(() => window.__e2e.words('時候')[0]?.closest('.hl-chunk')?.dataset.chunk === window.__e2e.words('趁')[0]?.closest('.hl-chunk')?.dataset.chunk);
+  assert.ok(own, 'both of its own words are one drawn pattern');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-chen-drawn.png`);
+  // A word inside opens as itself; the pattern's own word opens the pattern.
+  const hippo = await page.wordRect('河馬', 0);
+  await page.click(hippo.x, hippo.y);
+  await page.waitFor(() => /hippo/i.test(window.__e2e.popup()?.textContent ?? '') || /河馬/.test(window.__e2e.popupLabel() ?? ''), { message: "河馬's own panel", timeout: 10_000 });
+  assert.equal(await page.evaluate(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head')), false, 'not the pattern');
+  await closePanel(page);
+  const chen = await page.wordRect('趁', 0);
+  await page.click(chen.x, chen.y);
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'the pattern opens from its own word', timeout: 10_000 });
 }

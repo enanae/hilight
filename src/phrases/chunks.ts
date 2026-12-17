@@ -473,9 +473,8 @@ function siblingRuns(first: Node, last: Node): Node[][] {
 }
 
 /** Wrap the text from the start of `first` to the end of `last` (word pieces of one block) in elements of a class, with a serial in data-chunk. */
-function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data: Record<string, string>): HTMLElement[] {
+function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data: Record<string, string>, id = String(++serial)): HTMLElement[] {
   const doc = first.ownerDocument;
-  const id = String(++serial);
   return siblingRuns(outerOf(first), outerOf(last)).map((run) => {
     const chunk = doc.createElement('span');
     chunk.className = className;
@@ -490,6 +489,17 @@ function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data:
 /** Wrap the text from the start of `first` to the end of `last` (word pieces of one block) as one chunk. */
 export function wrapChunk(first: HTMLElement, last: HTMLElement, pattern: PhrasePattern): HTMLElement[] {
   return wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id });
+}
+
+/**
+ * Wrap a saved grammar pattern's own words, each run of them apart, as one chunk (pattern panel round, 17 Dec 2026):
+ * 趁 and 的時候 of 趁河馬從水裡出來吃草的時候 wear the pattern's level, and the words it is built around keep their own
+ * marks and open as themselves. Drawn from its first word to its last, the pattern hid every word in between, and
+ * marking it felt like marking this one sentence (Ane). `runs` are the first and last pieces of each run of own words.
+ */
+export function wrapPatternChunk(runs: readonly (readonly [HTMLElement, HTMLElement])[], pattern: PhrasePattern): HTMLElement[] {
+  const id = String(++serial);
+  return runs.flatMap(([first, last]) => wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id }, id));
 }
 
 /** Every element drawn for saved phrases. */
@@ -536,10 +546,25 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
   // Only the saved patterns are looked for: one the reader has not saved never hides a saved one it overlaps.
   const found = saved ? patternsIn(firsts.map((_, k) => read(k)), savedOnly(saved)).flatMap((at) => {
     const pattern = saved.saved.get(at.pattern.shown);
-    return pattern && !chunks.some((c) => c.start <= at.last && at.first <= c.end) ? [{ start: at.first, end: at.last, pattern }] : [];
+    return pattern && !chunks.some((c) => c.start <= at.last && at.first <= c.end) ? [{ own: at.own, pattern }] : [];
   }) : [];
-  for (const { start, end, pattern } of [...chunks, ...found]) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
+  for (const { start, end, pattern } of chunks) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
+  for (const { own, pattern } of found) {
+    const runs = ownRuns(own).map(([start, end]) => [pieces[firsts[start]!]!, lastPieceOf(end)] as const);
+    if (runs.length > 0) wrapPatternChunk(runs, pattern);
+  }
   return chunks.length + found.length;
+}
+
+/** Runs of neighbouring word indices, as [first, last] pairs, in order. */
+function ownRuns(own: readonly number[]): [number, number][] {
+  const runs: [number, number][] = [];
+  for (const k of [...own].sort((a, b) => a - b)) {
+    const last = runs.at(-1);
+    if (last && last[1] === k - 1) last[1] = k;
+    else runs.push([k, k]);
+  }
+  return runs;
 }
 
 /** The text from the end of one word piece to the start of a later one. */

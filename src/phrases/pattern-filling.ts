@@ -1,0 +1,79 @@
+/**
+ * A grammar pattern's definition filled in with what fills the pattern in one sentence (pattern panel round, 17 Dec
+ * 2026). Ane asked what a reader needs to understand how 趁……的時候 is used in 趁河馬從水裡出來吃草的時候; 17 simulated
+ * readers put the definition filled in with the sentence's own words first: "while [the hippo comes out of the water to
+ * eat grass]", not a row for each word inside the pattern.
+ *
+ * A definition marks where the words it is built around go with "…" ("while …") or with a doing word in brackets
+ * ("(do) again", "have just (done)"). Its first sense with as many such places as the pattern has gaps is filled in;
+ * a first sense with none, for a pattern of one gap, gets the gap after it ("want to [eat]"). The senses after the
+ * filled one stay as they are, for a short line under it.
+ */
+
+/** A piece of a filled definition: words of the definition, or what fills one of its gaps. */
+export type FilledPart = { text: string } | { gap: string };
+
+export interface FilledDefinition {
+  parts: FilledPart[];
+  /** The definition's other senses, after the one filled in ("taking the chance when …"); empty when none. */
+  rest: string;
+}
+
+/** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
+const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
+
+/** The definition with its gaps filled by `fillings`, one for each gap in order; null when they do not fit it. */
+export function fillDefinition(definition: string, fillings: readonly string[]): FilledDefinition | null {
+  if (fillings.length === 0 || fillings.some((filling) => filling.trim() === '')) return null;
+  const senses = sensesOf(definition);
+  const at = senses.findIndex((sense) => placesIn(sense) === fillings.length);
+  if (at >= 0) {
+    return { parts: filled(senses[at]!, fillings), rest: senses.filter((_, i) => i !== at).join(', ') };
+  }
+  // No sense says where the words go: one gap goes after the first sense ("want to" + "eat").
+  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0]) {
+    return { parts: [{ text: `${senses[0]} ` }, { gap: fillings[0]! }], rest: senses.slice(1).join(', ') };
+  }
+  return null;
+}
+
+/** The senses of a definition, split at commas and semicolons outside brackets. */
+function sensesOf(definition: string): string[] {
+  const senses: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < definition.length; i++) {
+    const c = definition[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if ((c === ',' || c === ';') && depth === 0) {
+      senses.push(definition.slice(start, i));
+      start = i + 1;
+    }
+  }
+  senses.push(definition.slice(start));
+  return senses.map((sense) => sense.trim()).filter(Boolean);
+}
+
+function placesIn(sense: string): number {
+  return sense.match(PLACE)?.length ?? 0;
+}
+
+function filled(sense: string, fillings: readonly string[]): FilledPart[] {
+  const parts: FilledPart[] = [];
+  let from = 0;
+  let k = 0;
+  for (const match of sense.matchAll(PLACE)) {
+    if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
+    parts.push({ gap: fillings[k++]! });
+    from = match.index! + match[0].length;
+  }
+  if (from < sense.length) parts.push({ text: sense.slice(from) });
+  return parts;
+}
+
+/** A dictionary definition of one word made to fill a gap: "to keep" fills "try to …" as "keep". */
+export function asFilling(definition: string): string {
+  const first = sensesOf(definition)[0] ?? '';
+  return first.replace(/^to\s+/i, '');
+}
