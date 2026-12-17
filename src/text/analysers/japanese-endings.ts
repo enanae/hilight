@@ -43,8 +43,9 @@ const ALONE: Record<string, string> = {
   じゃう: 'completely; ends up doing (spoken -でしまう)',
   ちまう: 'completely; ends up doing (spoken -てしまう)',
   やがる: '(rude, scornful) has the nerve to (do)',
-  かねる: 'can hardly; hesitates to',
+  かねる: 'can hardly; (with ない) might well',
   たまう: 'do it, will you (an order, in older speech)',
+  て: 'and (then); and so',
   た: 'past',
   たら: 'if; when',
   ない: 'not',
@@ -67,6 +68,7 @@ const ALONE: Record<string, string> = {
   ば: 'if',
   だろう: 'probably; I suppose',
   なさい: 'do it (order)',
+  なさる: 'do it (an order); (respectful) does',
   べし: 'should',
   そう: 'looks; seems',
   らしい: 'seems; I hear',
@@ -95,6 +97,13 @@ const AS_ENDING: Record<string, string> = {
   あう: 'each other; together',
   直す: 'does again',
   なおす: 'does again',
+  なさる: 'do it (an order); (respectful) does',
+  得る: 'can, is possible',
+  かねる: 'can hardly; (with ない) might well',
+  抜く: 'to the very end, all the way',
+  込む: 'into; thoroughly',
+  そびれる: 'misses the chance to',
+  まくる: 'again and again, like crazy',
 };
 
 /** Whether the second half of a compound works as an ending (やすい in 受けやすい). */
@@ -130,6 +139,11 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
     if (isTe(piece) && next && AFTER_TE[field(next, 6) ?? '']) {
       out.push(`${piece.surface}${field(next, 6)}/JA`);
       i++;
+      continue;
+    }
+    // A -て form at the end of the word joins it to what comes next (飲んで新聞を読む, 高くて重い).
+    if (isTe(piece) && !next) {
+      out.push('て/JA');
       continue;
     }
     // た in its conditional form is たら (行ったら): "if, when"; ぬ printed ず (知らず) is "without".

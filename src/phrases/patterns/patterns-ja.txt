@@ -13,7 +13,7 @@
 〜てはいけない	must not	-て|-で は =いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
-〜ばいい	should, it would be good to	-ば|-たら|-だら =いい|=よい
+〜ばいい	should; it would be good (or nice) if …	-ば|-たら|-だら =いい|=よい
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
@@ -59,7 +59,7 @@
 決して〜ない	never, not … at all	決して|けっして …8 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
-〜という	called …; (it is said) that …	… と|って いう|言う|云う|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
+〜という	says that …; called …; (it is said) that …	… と|って =いう|=言う|=云う
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みる|=見る|=みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
@@ -80,7 +80,7 @@
 〜からだ	it is because …	… から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
 〜とすれば	if we suppose …, if …	… と すれば|したら|しよう|すると
-〜だけでなく	not only …, (but also)	… だけ で|じゃ なく|なくて
+〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
 〜ことで	by (doing) …	… こと で
 〜ことから	because …, from the fact that …	… こと から
 〜の代わりに	instead of …	… の 代わり|かわり に
@@ -125,7 +125,7 @@
 〜でいっぱい	full of …	で いっぱい|一杯
 〜くなる	becomes …, gets …	-く=い =なる
 〜のよ, 〜のね	(explains softly: you see, …)	-る|-た|-い|-ない の|ん だ? よ|ね $
-〜ばかりでなく	not only …	… ばかり で =ない
+〜ばかりでなく	not only …	… ばかり で? =ない|なく|なくて|でなく|でなくて
 〜によって	by, because of, depending on	… に よっ|より|よる
 さぞ〜でしょう	surely …, I imagine	さぞ …6 でしょう|だろう|だろ
 本当を言うと	to tell the truth	本当|ほんとう|実 を? =いう|=言う|=云う と
@@ -147,7 +147,7 @@
 〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような
 〜こともある	sometimes …, it can happen that …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
-〜ではなく	not … but …	… で は なく|なくて
+〜ではなく	not … but …	… で は? なく|なくて|でなく|でなくて
 〜となる	becomes …, turns into …	… と =なる|=成る
 〜とは異なり	unlike …, different from …	… と は =異なる
 〜をもって	with, by means of; as of (a time)	… を もって|以て
@@ -163,3 +163,194 @@
 〜を目的として	with the aim of …, for the purpose of …	… を 目的 と|として|に
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
+〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
+〜になる	becomes …, turns into …	… に =なる|=成る
+〜にする	decides on …, makes it …	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
+〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
+〜べきだ	should, ought to	… べき|べきだ|べきで|べきではない
+〜ずに	without (doing)	-ず に
+〜ふりをする	pretend to, act as if	… ふり|振り を =する
+〜くせに	even though, despite (with blame)	… くせ|癖 に
+〜わけだ	so that's why, no wonder, it means that	… わけ|訳 だ|です|である|なのだ
+〜ようがない	there is no way to (do)	… しようが|しようも|ようが|ようも ない
+〜にしても	even if …, even for …	… に して も
+〜とは限らない	not necessarily, not always	… と は =限る
+〜にかわって	instead of …, on behalf of …	… に かわって|代わって|代わり|かわり|替わって
+〜だけに	all the more because, as might be expected of	… だけ に $
+〜だけあって	as one would expect of …, fittingly	… だけ =ある
+〜ばかりに	just because (with a bad result)	-た|-る|-い|-ない ばかり に
+〜ばかりか	not only … (but also)	… ばかり か
+〜というより	rather than …, more than (call it) …	… と いう より|よりも
+〜と言っても	although (one) says …, even if it is called …	… と =言う|=いう も
+〜一方で	while …, on the other hand	… 一方 で
+〜一方だ	keeps (getting more …), only goes one way	-る 一方 だ|です|である
+〜んだから	since … (after all), because …	… ん|の だ|です から
+〜もん	because … (casual, often pleading)	… もん|もの $
+〜ことだ	the thing to do is …, (you) should …	-る|-ない こと だ $
+〜おきに	every other …, at intervals of …	… おき|置き に
+〜ごとに	every …, each time …	… ごと|毎 に
+〜っこない	no way that …, absolutely not	-っ こない
+〜をはじめ	starting with …, including …	… を はじめ|始め|初め
+〜に決まっている	surely, must be, of course	… に =決まる
+〜に当たる	corresponds to …, falls on …	… に =当たる|=あたる
+〜気がする	have a feeling that …, feel like …	… 気 が =する
+〜に先立って	prior to …, before …	… に =先立つ|=さきだつ
+〜をきっかけに	prompted by …, with … as the start	… を きっかけ|契機 に|として
+〜からこそ	precisely because …	… から こそ
+〜に伴って	along with …, as … (changes)	… に =伴う|=ともなう
+〜に応じて	depending on …, in response to …	… に =応じる|=おうじる
+〜にこたえて	in response to (hopes, requests)	… に =こたえる|=応える|=答える
+〜にかかわらず	regardless of …	… に かかわらず|関わらず|拘らず
+〜を問わず	regardless of …, whether … or not	… を 問わず
+〜はさておき	setting … aside	… は さておき|さて
+〜に限って	of all (times, people); only (when)	… に 限って|かぎって|限り
+〜に限らず	not only …, not limited to …	… に 限らず|かぎらず
+〜としても	even if …, even supposing …	… として も
+〜かねない	might (do something bad), could well	… かね|兼ね ない
+〜べく	in order to (written)	… べく
+〜はもちろん	not to mention …, … of course	… は もちろん|勿論
+〜を込めて	with (a feeling), putting (a feeling) into	… を =込める|=こめる
+〜にしては	for …, considering …	… に して は
+〜だけのことはある	as expected of …, lives up to …	… だけ の こと|事 は =ある
+〜までもない	no need to (even) …	… まで も ない|なく
+〜というものだ	that is what … is, that is (just) …	… という もの だ|です|である
+〜というものではない	it is not (simply) that …	… という もの で は =ない
+〜からして	judging from …; starting with …	… から して
+〜からすると	judging from …, from …'s point of view	… から =する と|ば
+〜のみならず	not only … (but also)	… のみ ならず
+〜とはいえ	although …, even so	… と は いえ|言え
+〜とはいうものの	that said, although one says …	… と は いう|言う ものの
+〜にしてみれば	from …'s point of view	… に してみれば|してみたら|してみると
+〜つつある	is in the process of, is gradually …	… つつ =ある
+〜だけましだ	at least …, (it) could be worse	… だけ ましだ|まし
+〜や否や	as soon as …, the moment …	… や 否 や
+〜じゃあるまいし	it's not as if …	… じゃ|では あるまい し
+〜とばかりに	as if to say …	… と ばかり に
+〜とあれば	if it is (for) …	… と あれば|あれ
+〜のもとで	under (the guidance of) …	… の もと|下 で|に
+〜そうにない	doesn't look like …, unlikely to	… そう に|も ない
+〜ずじまい	ended up not (doing)	-ず じまい|仕舞い
+〜から見ると	from …'s point of view, judging by …	… から =見る と|ば|て
+〜次第で	depending on …	… 次第 で|では
+〜に至る	reach …, come to …	… に =至る|=いたる
+〜を経て	after going through …, via …	… を 経て|へて
+〜を踏まえて	based on …, taking … into account	… を =踏まえる|=ふまえる
+〜をよそに	ignoring …, in spite of (others' worry)	… を よそ に
+〜とあって	since it is …, being …	… と あって
+〜はおろか	let alone …, not to mention …	… は おろか
+〜にすぎない	is nothing more than …, merely	… に すぎない|過ぎない|すぎず|過ぎず|すぎなかった|過ぎなかった
+〜あっての	(only possible) thanks to …	… あって の
+〜に照らして	in light of …	… に =照らす|=てらす
+〜限りだ	feel so (very) …, extremely …	-い|-しい 限り だ|です
+〜ほどのことではない	not worth that much, no big deal	… ほど の こと|もの で は =ない
+〜ずとも	even without (doing)	-ず と も
+〜ようでは	if (it is) like that, at this rate	… よう で は
+〜ものがある	there is something (about it), is really …	… もの が =ある
+〜というか	or rather, I mean	… という か
+〜ともなく	without meaning to, absent-mindedly	… とも なく|なし
+〜から言うと	speaking from …, in terms of …	… から =いう|=言う と|ば|て
+〜にかかっている	depends on …	… に =かかる
+〜というのは	what is called …, the thing about … is	… という の は
+〜ということは	which means that …	… という こと|事 は
+〜あとは	all that's left is …	… あと|後 は
+〜だけなら	if it is just …	… だけ なら
+〜にしたがって	in accordance with …; as …	… に =したがう|=従う
+〜に沿って	along …, in line with …	… に =沿う|=そう
+〜ものなら	if (it were) possible to …	… もの なら
+〜上に	in addition to …, on top of …	… 上 に $
+〜上は	now that …, since …	… 上 は
+〜ばかりだ	keeps (getting) …, nothing but …	-る ばかり だ|です|の
+〜ざるを得ない	cannot help but, have no choice but to	… ざる|せざる を 得ない|得ません|えない|得なかった
+〜に難くない	it is easy to (imagine)	… に 難く|かたく ない
+〜を余儀なくされる	be forced to, have no choice but to	… を 余儀なく|余儀
+〜を禁じ得ない	cannot help feeling, cannot hold back	… を 禁じ|禁じ得ない|禁じえない
+〜ずにはおかない	will surely, cannot fail to	-ず に は =おく|=置く
+〜にもまして	even more than …	… に も まして
+〜をものともせず	braving …, undaunted by …	… を もの とも せず|しない
+〜ともあろう	someone (as important) as …	… とも あろう
+〜にあって	in (a time or situation of) …	… に あって
+〜までだ	(I'll) just …, simply …	-る まで だ|の
+〜とは (surprise)	to think that …, I never expected that …	-る|-た|-い|-ない と は $
+〜に至っては	as for …, when it comes to (the extreme case)	… に 至って|いたって は
+〜をおいて	other than …, except …	… を おいて
+〜ことなしに	without (doing)	-る こと なし|無し に
+〜きっての	the best in …, foremost of …	… きって の
+〜ともなれば	once (it is) …, when it comes to …	… と も なれ|なる ば|と
+〜の至り	the height of (a feeling), extremely	… の 至り|いたり
+〜がてら	while also (doing), on the way	… がてら
+〜ずにはすまない	cannot get away without (doing)	-ず|-ない に|で は =すむ|=済む
+〜うにも	even if one tried to … (one couldn't)	-う|-よう に も
+〜たりとも	not even (one)	… たり とも
+〜の極み	the height of …, the ultimate …	… の 極み|きわみ
+〜に則って	in accordance with …	… に =則る|=のっとる
+〜ところを	(sorry to trouble you) when …, though …	… ところ|所 を
+〜べくもない	no way to …, cannot possibly	… べく も ない
+〜とやら	something like …, (I hear) …	… と やら
+〜を皮切りに	starting with …	… を 皮切り|かわきり に
+〜を限りに	with … as the last	… を 限り|かぎり に
+〜に他ならない	is nothing but …, is none other than …	… に 他|ほか ならない|なりません
+〜もさることながら	not only … but also	… も さること|さる ながら|こと
+〜ならまだしも	… would be one thing, but	… なら まだしも
+〜ならいざ知らず	… might be one thing, but	… なら いざ 知らず
+〜としたところで	even if (we suppose) …	… と した ところ|所 で
+〜ほどの	such (a) …, of that degree	… ほど の !こと|!もの
+〜ずもがな	(better) left unsaid; not to mention	-ず も がな
+〜を兼ねて	(doing) also as …, combined with …	… を =兼ねる|=かねる !揃える|!備える|!そなえる|!そろえる
+〜にして初めて	only when (one is) …	… に して 初めて|はじめて
+〜ながらの	(as it was) …, unchanged since …	… ながら の
+〜にもほどがある	there is a limit to …, … goes too far	… に も ほど|程 が =ある
+〜もなんともない	not at all …	… も なんとも|何とも ない
+〜に定評がある	is well known for …	… に 定評 が =ある
+〜に足りない	not worth …	… に 足りない|たりない|足らない
+〜にありがち	typical of …, common with …	… に ありがち
+〜んとする	about to, trying to	… ん と =する
+〜ゆえ	because of …, due to …	… ゆえ|故 の|に
+〜とあっては	if it is (a case of) …	… と あって は
+〜に関わる	concerns …, affects (seriously)	… に =関わる|=かかわる
+〜ものを	if only …, (and yet)	… もの を $
+〜とみなす	regard as …	… と =みなす|=見なす
+〜ではあるまいか	I wonder if it is not …	… で は ある まい か
+〜に飽き足らず	not satisfied with …	… に 飽き足らず|あきたらず
+〜べくして	(happened) as it was bound to	… べく して
+〜たるゆえん	what makes (it) …, the reason for being …	… たる ゆえん|所以
+〜も構わず	without caring about …	… も 構わず|かまわず
+こともあろうに	of all things, of all people	こと も あろう に
+〜にはおよばない	there is no need to …	… に は 及ばない|及びません|およばない
+〜に即して	in line with …, based on …	… に 即して|即した|即し
+〜と相まって	combined with …	… と =相まる|=相俟つ|=あいまる
+〜とおぼしき	that seems to be …	… と おぼしき|思しき|おぼしい
+あろうことか	of all things, unbelievably	あろう こと か
+〜こそあれ	although (there is) …	… こそ あれ
+〜ぐるみ	together with all of …, the whole …	… ぐるみ
+〜になぞらえて	likening (it) to …	… に =なぞらえる
+〜抜きで	without …, leaving out …	… 抜き|ぬき で|に|では
+〜を極める	reach the height of …	… を =極める|=きわめる
+〜とは裏腹に	contrary to …	… と は 裏腹 に
+〜のよしみで	for old times' sake, because of (a bond)	… の よしみ で
+〜ながらも	although …, even while …	… ながら も
+ただでさえ	even at the best of times, already	ただ で さえ
+〜ですら	even …	… で すら
+〜を尻目に	ignoring …, leaving … behind	… を 尻目 に
+〜となると	when it comes to …	… と なる と
+〜まじき	(that) should not be, unworthy of	… まじき
+〜に足る	worth …, deserving of …	… に 足る|たる
+〜に堪える	worth (doing); can bear	… に =堪える|=耐える
+〜を顧みず	without regard for …	… を 顧みず|かえりみず
+〜に先駆けて	ahead of …	… に =先駆ける|=さきがける
+〜といえども	even though …, even if …	… と いえ|言え ども
+〜と思いきや	(I) thought …, but	… と 思い きや
+〜なりとも	at least …, even a little	… なり とも
+〜なりに	in one's own way	… なり に|の
+〜が早いか	as soon as …	… が 早い|はやい か
+〜に鑑みて	in view of …, considering …	… に =鑑みる|=かんがみる
+〜ということで	so, since …; on the grounds that …	… という こと|事 で
+必ずしも〜ない	not necessarily	必ずしも|かならずしも …6? -ない|-なかった|-ません|-ず
+〜せいか	perhaps because of …	… せい|所為 か
+〜せいで	because of … (something bad)	… せい|所為 で|だ
+〜ぶりに	for the first time in (a period)	… ぶり|振り に|の
+〜に向けて	toward, aimed at …	… に =向ける|=むける
+〜必要がある	need to …, it is necessary to …	… 必要 が|は|も =ある|=ない
+〜と見込まれる	is expected to …	… と =見込む|=見込まれる
+〜際に	when …, at the time of …	… 際 に|は|には|の
+今のところ	so far, for now	今|いま の ところ|所
+〜術がない	there is no way to …	… 術|すべ が|も =ない
