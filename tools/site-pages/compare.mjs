@@ -1,6 +1,7 @@
 // The Compare page: where HiLight comes from, and a table against LingQ, Readlang and Vocab Tracker.
-// Checked on 17 December 2026: LingQ from its “LingQ Free vs Premium” page (updated 30 November 2026), Readlang from
-// its home page's plans, Vocab Tracker from its Chrome Web Store
+// Checked on 17 December 2026: LingQ from its own page https://www.lingq.com/blog/lingq-free-vs-premium/ (updated
+// 30 November 2026: free plan 20 saved words and 5 imports, 50+ languages), Readlang from the plans on its home page
+// https://readlang.com/ (free: unlimited words, 10 phrase translations a day; 100+ languages), Vocab Tracker from its Chrome Web Store
 // page (account needed, flashcards with SRS, words saved on its server, 14 languages, no text-to-speech listed).
 const LINGQ = 'https://www.lingq.com/';
 const VOCAB_TRACKER = 'https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda';
