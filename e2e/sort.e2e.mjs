@@ -4,6 +4,7 @@
  * puts every word back.
  */
 import assert from 'node:assert/strict';
+import { escapedCards } from './lib/escaped-cards.mjs';
 import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
@@ -145,6 +146,9 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await page.clickButton('In the next pages', { partial: true });
     await page.clickButton('Sort 5 words');
     await onScreen(page, ['Know it'], 'the first card');
+    // The answers' band beside the list follows the card and draws no card of its own over it (design check, 17 Dec:
+    // the band's card escaped it and hid the word, the sentence and the list).
+    assert.deepEqual(await page.evaluate(escapedCards, '.sort-column'), [], 'no card drawn outside its own element');
     await shot(page, `sort-desktop-${theme}-pass`);
     for (let i = 0; i < 5; i++) await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
     await onScreen(page, ['Review before saving'], 'the check');
