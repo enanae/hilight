@@ -274,3 +274,19 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
 ……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编 =成
 ……不去 (can't)	(after a verb) can't (with 不) or can (with 得) do it: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚
+根據……	according to …, based on …	=根據|=根据|=按照|=依照|=依據|=依据 …2
+基於……	based on …; in view of …	=基於|=基于|=鑒於|=鉴于 …2
+針對……	aimed at …, in response to …	=針對|=针对 …2
+憑……	by (relying on), on the strength of …	=憑|=凭|=憑著|=凭着|=憑藉|=凭借 …2
+經過……	after (going through) …; through …	=經過|=经过 …2
+通過……	by means of …, through …	=通過|=通过 …2
+至於……	as for …	=至於|=至于 …2
+連同……	together with …	=連同|=连同 …2
+……以上	more than …, above …	!於|!于|!如|!的|!述 =以上
+……以下	less than …, below …	!於|!于|!如|!的|!述 =以下
+……之際	at the time of …, on the occasion of …	…3 =之際|=之际
+正如……所	just as … (says, has said)	=正如 …4 =所 =說|=说|=言|=料|=見|=见|=述
+……前後	around (a time), before and after …	…2 =前後|=前后
+……上下 (about)	about, more or less (with numbers): 五十歲上下 about fifty	-十|-百|-千|-萬|-万|-歲|-岁|-年 =上下
+為方便……	to make … easier, for the convenience of …	=為|=为 =方便 …2?
+為……奪得	won … for …	=為|=为 …4 =奪得|=夺得|=贏得|=赢得|=取得
