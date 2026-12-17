@@ -60,7 +60,9 @@ export function BookAsRead() {
   // A book closed or another opened: the sheet was about the one before.
   useEffect(() => {
     if (!read) bookAsReadOpen.value = false;
-    startAt.value = read?.start ? 'story' : 'first';
+    // What the reader chose before, as kept for this book; else where HiLight found the story starts (promise C-099).
+    const chosen = readingOf(reader.book.peek()).start;
+    startAt.value = chosen === undefined ? (read?.start ? 'story' : 'first') : chosen === 'file' ? 'first' : 'other';
   }, [read]);
   // A language menu open in it takes Escape first.
   useSheet(open, sheet, close, () => openPill.value !== null);
@@ -78,7 +80,10 @@ export function BookAsRead() {
     // How far the reader is counts from here (story RK3).
     if (book) updateReading(book, ({ start: _was, ...entry }) => (place === 'story' ? entry : { ...entry, start: 'file' }));
     const at = place === 'story' && start ? { sectionIndex: start.sectionIndex, scrollFraction: 0, textOffset: start.textOffset } : { sectionIndex: 0, scrollFraction: 0 };
-    void reader.returnTo(at).then(saveReadingPosition);
+    // The place the reader left is kept, with Back to my place, as any other jump (promise C-099).
+    void import('../back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) =>
+      goKeepingPlace(() => reader.returnTo(at).then(saveReadingPosition), place === 'first' ? FIRST_PAGE : null),
+    );
   }
 
   function chooseInContents(edge: 'start' | 'end'): void {

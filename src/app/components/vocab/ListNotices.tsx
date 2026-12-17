@@ -119,7 +119,7 @@ export function ListNotices(props: Props): JSX.Element {
           {formatCount(bySentence)} of your {bySentence === 1 ? 'words is' : 'words are'} in sentences with “{search.trim()}”
         </p>
       )}
-      {words && !search && frequentFromHere && <p class="vt-info">Unknown words from your place on, most frequent first</p>}
+      {words && !search && frequentFromHere && <p class="vt-info">Words you don’t know yet, from this chapter on, most frequent first</p>}
       {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
     </>
   );

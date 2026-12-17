@@ -280,7 +280,7 @@ function Credits(): JSX.Element {
         under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>
       </li>
       <li>
-        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera and Sudachi, each under its own open licence. The licence of everything HiLight is built
+        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera, Sudachi, pdf.js and foliate-js, each under its own open licence. The licence of everything HiLight is built
         from:{' '}
         <a href={`${import.meta.env.BASE_URL}licences/README.txt`} target="_blank" rel="noopener noreferrer">
           the full list of licences
@@ -451,7 +451,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
         </h3>
         <WhereDataGoes />
         <div class="card-section-card">
-          <p class="help-card-text">HiLight sends words from your book to Wiktionary to get their definitions. If you allow it, HiLight also tells GoatCounter once a day that it was opened, to count how many people use it.</p>
+          <p class="help-card-text">HiLight sends words from your book to Wiktionary to get their definitions. Once a day, HiLight also tells GoatCounter that it was opened, to count how many people use it. You can turn this off in Settings, under Data.</p>
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>

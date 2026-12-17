@@ -1,6 +1,6 @@
 /**
  * One line where words outside the book answer a tap as the book does (R19 Q5): the chapter's end, the diary, "Last
- * time" and Practice's end. Shown only where a tap or click on a word marks it (a finger with "A tap on a word: Marks
+ * time", Practice's end and the Vocabulary list. Shown only where a tap or click on a word marks it (a finger with "A tap on a word: Marks
  * it", or a mouse whose click moves a word a level), since that is the surprise; a tap that opens the word needs no
  * line. Closed with ×, it stays closed everywhere.
  */

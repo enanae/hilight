@@ -449,7 +449,7 @@ export function PhraseLowLine(props: {
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
   // Placeholder text, for the writer.
-  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang)) : '';
+  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang), saved) : '';
   // The whole line, with what happens next once saved, for the line's title and screen readers.
   const whole = reason && !looking && made.kind !== 'working' ? noTranslationLine(reason, languageName(lang), saved) : standIn;
   const missing = shown === null && reason !== null;
@@ -520,6 +520,8 @@ export function PhraseLowLine(props: {
           class="phrase-low-box"
           buttonClass="panel-button"
           initial={box}
+          // A phrase is saved only when a level is picked: the box says so before the reader writes (promise A-004).
+          placeholder={saved ? 'Your definition' : 'Your definition, kept once you pick a level'}
           onDone={(own) => {
             setBox(null);
             onOwn(own);

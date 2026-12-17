@@ -260,9 +260,9 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await openSort(page);
-  await page.waitFor(() => window.__e2e.root().textContent.includes('over in Sort, under “Marked Known at a chapter end”'), { message: 'the note of where to look', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().textContent.includes('over in Sort, under “Marked Known all at once”'), { message: 'the note of where to look', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
-  await onScreen(page, ['Marked Known at a chapter end'], 'the source of the marked words');
+  await onScreen(page, ['Marked Known all at once'], 'the source of the marked words');
   await page.close();
 }
 

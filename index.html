@@ -358,13 +358,27 @@
           var day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
           var name = 'HiLight words, saved at a failed start, ' + day + '.json';
           var file = new Blob([JSON.stringify(backup)], { type: 'application/json' });
-          var count = backup.words.length + (backup.words.length === 1 ? ' word' : ' words');
-          said.textContent = 'The file “' + name + '” holds ' + count + '. Open it in Backups once HiLight starts again.';
+          // Words with a level, as the app counts them closest without its code: forms and names kept at no level are left out.
+          var marked = backup.words.filter(function (row) {
+            return row && row.level > 0;
+          }).length;
+          var count = marked + (marked === 1 ? ' word' : ' words');
+          var done = 'The file “' + name + '” holds ' + count + '. Open it in Backups once HiLight starts again.';
           var touch = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
           if (touch && navigator.canShare && typeof File === 'function') {
             var shared = new File([file], name, { type: 'application/json' });
-            if (navigator.canShare({ files: [shared] })) return navigator.share({ files: [shared] }).catch(function () {});
+            // Said only once the share sheet saved it: a closed sheet saved nothing (promise N-home-03).
+            if (navigator.canShare({ files: [shared] }))
+              return navigator.share({ files: [shared] }).then(
+                function () {
+                  said.textContent = done;
+                },
+                function () {
+                  said.textContent = 'Nothing was saved. Tap Save my words to a file to try again.';
+                },
+              );
           }
+          said.textContent = done;
           var link = document.createElement('a');
           link.href = URL.createObjectURL(file);
           link.download = name;

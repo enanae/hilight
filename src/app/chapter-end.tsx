@@ -719,7 +719,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-note">
-        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked Known at a chapter end”.
+        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked Known all at once”.
       </p>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
@@ -1117,7 +1117,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
                 type="button"
                 class="hl-end-button"
                 onClick={() => {
-                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning };
+                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning, bookEnd: true };
                   modal.value = 'practice';
                 }}
               >

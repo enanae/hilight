@@ -127,7 +127,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   // Dated (R21 B): the day the book was first opened.
   assert.match(note.began, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/);
   // The key: two "Aa" samples, as words at those levels look on the page (GV1).
-  assert.equal(note.key, 'AaKnownAaUnknown');
+  assert.equal(note.key, 'AaKnownAaNot Known yet');
   assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, you looked up 1 word in every 25\.$/);
@@ -135,7 +135,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
 
   // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
-  await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
+  await page.clickButton('Sort unknown words seen in this book', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('This sort has only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
   await page.close();
 }

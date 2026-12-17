@@ -457,7 +457,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all four steps$/);
+    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed every step$/);
   });
 
   it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {
@@ -1042,6 +1042,25 @@ describe('the warm-up (P4)', () => {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start the chapter' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });
+  });
+
+  it('from the book\'s end: ends with "Back to the book", which leaves the reader at the end (promise N-practice-02)', async () => {
+    await save(['rabo', 'regalo', 'bigote']);
+    const book = bookWith('El rabo y el regalo. El rabo, el rabo y el bigote. Otro regalo.');
+    (reader.book as { value: Book | null }).value = book;
+    const { nextChapter } = await import('../src/app/warm-up');
+    const ahead = (await nextChapter(book, 'es', 0)) as PagesAhead;
+    vi.mocked(reader.goTo).mockClear();
+    warmUpRequest.value = { ahead, size: 5, bookEnd: true };
+    modal.value = 'practice';
+    await open({}, 'Warm-up');
+    await lookupsSettle();
+    for (let i = dots().length; i > 0; i--) await answer(true);
+    expect(screen.queryByText(/^Ready for/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start the chapter' })).toBeNull();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Back to the book' })));
+    expect(modal.value).toBe(null);
+    expect(reader.goTo).not.toHaveBeenCalled();
   });
 });
 

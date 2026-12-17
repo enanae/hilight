@@ -214,4 +214,5 @@ export function readinessOf(ahead: PagesAhead, config: LevelConfig, _now?: numbe
  * A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. With `items`, exactly those
  * (the book end's "Practise them": the book's words it counted), else the warm-up's own.
  */
-export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize; items?: readonly string[] } | null>(null);
+/** `bookEnd`: asked for at the book's end, where there is no chapter left to start (promise N-practice-02). */
+export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize; items?: readonly string[]; bookEnd?: true } | null>(null);

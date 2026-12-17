@@ -239,7 +239,8 @@ export function downloadUseRecord(): string {
   link.href = url;
   link.download = file;
   link.click();
-  URL.revokeObjectURL(url);
+  // Taken back a minute later, not at once: Safari may still be reading the file (as backup.ts does, promise D-097).
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return file;
 }
 

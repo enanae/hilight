@@ -6,7 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { STEP_NAMES, startSteps, type StartStep } from '../../../practice/steps';
-import { chosenStartSteps } from '../../../practice/settings';
+import { chosenStartSteps, practiceMovesLevels } from '../../../practice/settings';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
@@ -41,8 +41,17 @@ export function PracticeLevelsHelp(): JSX.Element {
       <dl class="help-keys">
         <dt>Marking words while reading changes their practice step</dt>
         <dd>If you raise a word’s level while reading, practice moves it to that level’s step. Lowering it moves it back.</dd>
-        <dt>Practice only suggests a new level</dt>
-        <dd>When a word reaches the step of the next level, practice offers you that level at the end of the session. After Produce, it asks if you know the word now. Nothing changes until you choose.</dd>
+        {practiceMovesLevels.value ? (
+          <>
+            <dt>Practice moves words between levels</dt>
+            <dd>When a word reaches the step of the next level, practice moves it up to that level. After Produce, a word you keep getting right becomes Known. A miss that takes a word below its level’s step moves it down one level. You can turn this off in Settings, on the Study page, with Let Practice move words between levels.</dd>
+          </>
+        ) : (
+          <>
+            <dt>Practice only suggests a new level</dt>
+            <dd>When a word reaches the step of the next level, practice offers you that level at the end of the session. After Produce, it asks if you know the word now. Nothing changes until you choose.</dd>
+          </>
+        )}
         <dt>Levels you leave out of practice</dt>
         <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Left out for a level you keep for something else, such as names: it moves to Other levels, under Known, and its words are left out of how much of a book you know.</dd>
       </dl>

@@ -81,6 +81,7 @@ import { openBookBegan } from '../book-words';
 import { dateSaid } from '../../diary/then-levels';
 import { KnownTextShare } from './vocab/KnownTextShare';
 import { stripOf } from '../chapter-strip';
+import { PanelTapHint } from './vocab/PanelTapHint';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
@@ -863,7 +864,7 @@ export function VocabPanel(): JSX.Element {
         }))),
     ...(showingPhrases || !book || unknownWords.size === 0
       ? []
-      : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
+      : [{ label: 'Sort unknown words seen in this book', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
     // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
     ...(showingPhrases || ignoredCount(lang, names) === 0
       ? []
@@ -1018,6 +1019,8 @@ export function VocabPanel(): JSX.Element {
             </div>
           ) : (
             <>
+              {/* A click or tap on a row's word marks it, as in the book, while the › opens the row (promise B-036). */}
+              <PanelTapHint />
               {view.lead.length > 0 && view.lead.length < groups.length ? (
                 // Words spelled like the search, above those found in its sentences or by a note (R21).
                 <section class="vt-day vt-found" aria-label={`Words that match “${search.trim()}”`}>
