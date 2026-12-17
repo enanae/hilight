@@ -87,6 +87,7 @@ import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring'
 import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
+import { readOpenedAloud } from '../sound/speech';
 import { offerSortFirst } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
@@ -1338,7 +1339,9 @@ export function openChunk(span: HTMLElement, stop = false): boolean {
   const chunk = chunkWordsAround(span);
   if (!chunk) return false;
   const pressed = firstPiece(span);
-  return openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(stop && { stop }) }) !== null;
+  const opened = openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(stop && { stop }) });
+  if (opened) readOpenedAloud(opened.text, language.value);
+  return opened !== null;
 }
 
 /** Show the definition popup for a word span and look the word up. */
@@ -1386,6 +1389,8 @@ export function defineWord(span: HTMLElement): void {
   if (context) popup.context = context;
   noteEncounter(span, word, popup);
   showDefinition(popup, false);
+  // Each word the panel opens on, stepped to or moved on to included: hearing it as it is seen ties its sound to it.
+  readOpenedAloud(printed.trim() || word, language.value);
 }
 
 /** Until when the next word opened is the panel moving on by itself after a mark, not a word the reader asked for. */

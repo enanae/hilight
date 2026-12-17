@@ -14,7 +14,7 @@ import { modelBase } from '../../../translate/model-base';
 import { removeTranslationData, targetLanguage, translationDataOnDevice, translationSupport, type TranslationSupport } from '../../../translate/translator';
 import { FAMILY_LANGUAGES } from '../../../families/families';
 import languageFiles from '../../language-files.json';
-import { canSpeak, listenVoice } from '../word-panel/PanelHead';
+import { canSpeak, listenVoice } from '../../../sound/speech';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { reader } from '../../actions';

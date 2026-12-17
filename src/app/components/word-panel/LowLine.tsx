@@ -20,7 +20,7 @@ import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } 
 import { POPUP_NAME_ID } from '../popup-ids';
 import { retryDefinition } from '../../actions';
 import { meaningParts, type Sense } from './senses';
-import { speak } from './PanelHead';
+import { speak } from '../../../sound/speech';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
