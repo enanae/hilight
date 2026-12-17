@@ -66,7 +66,7 @@
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も =ない
-〜通り	as …, just as …, in the way that …	… 通り|とおり|どおり
+〜通り	as …, just as …, in the way that …	!を|!が|!、 通り|とおり|どおり
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
@@ -159,13 +159,13 @@
 〜のみ	(written) only …	… のみ
 〜を中心に	centred on …, mainly …	… を 中心 に|と
 〜まま	as it is, still …, (left) …	… まま|儘
-〜を受けて	in response to …, following …	… を 受けて|受け
+〜を受けて	in response to …, following …; (literally) receives …	… を 受けて|受け
 〜を目的として	with the aim of …, for the purpose of …	… を 目的 と|として|に
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
 〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
 〜になる	becomes …, turns into …	… に =なる|=成る
-〜にする	decides on …, makes it …	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
+〜にする	decides on …, makes it …; (after a describing word) acts …: 親切にする be kind	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
 〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
 〜べきだ	should, ought to	… べき|べきだ|べきで|べきではない
 〜ずに	without (doing)	-ず に
@@ -1160,9 +1160,18 @@
 〜を及ぼす	has (an effect) on …	… を =及ぼす|=およぼす
 〜のあと	after …	… の あと|後
 〜と考えられる	is thought to …, it is believed that …	… と =考える|=考えられる|=かんがえる
-〜とともに	together with …; at the same time as …	… と|に とともに|共に|ともに
+〜とともに	together with …; at the same time as …	… と|に? とともに|共に|ともに
 〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
 〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう か
 〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
 〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
 〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に
+〜がきっかけで	triggered by …, … led to it	… が|を きっかけ で|に|と
+〜とは別に	apart from …, separately from …	… と は 別 に
+もう〜ない	no longer …, not any more	もう …4? -ない|-ません|-なかった
+〜みたい	like …, as if …; seems …	… みたい に|な|だ|です
+〜と比べて	compared with …	… と 比べて|比べ|比べる|比べると|くらべて|較べて
+〜ほど〜ない	not as … as …	… ほど …3 -ない|-ません|-なかった
+〜わけでもない	it isn't that …, not necessarily …	… わけ でも|で も? ない|ありません
+〜のほか	besides …, apart from …	… の ほか|他|外
+〜たところ	when you did …, it turned out that …	-た|-だ ところ|所 $
