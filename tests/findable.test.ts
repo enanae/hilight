@@ -64,6 +64,6 @@ describe('what search engines and AI assistants read', () => {
     const summary = structuredSummary();
     expect(summary['@type']).toBe('WebApplication');
     expect(summary.isAccessibleForFree).toBe(true);
-    expect((summary.featureList as string[]).join(' ')).toContain('Japanese');
+    expect((summary.featureList as string[]).join(' ')).toContain('21 languages: 19 are well tested');
   });
 });
