@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 
-export type EmptyDrawing = 'diary' | 'practice' | 'sort';
+export type EmptyDrawing = 'diary' | 'practice' | 'sort' | 'vocabulary' | 'phrases';
 
 interface Props {
   drawing: EmptyDrawing;
@@ -45,6 +45,25 @@ const DRAWINGS: Record<EmptyDrawing, JSX.Element> = {
       <rect x="14" y="20" width="52" height="42" rx="4" />
       <rect x="24" y="33" width="22" height="8" rx="2" class="empty-page-learning" />
       <path d="M24 50h28" opacity=".5" />
+    </>
+  ),
+  // A list of three rows, the first word highlighted, each row ending in ›: words saved in Vocabulary.
+  vocabulary: (
+    <>
+      <rect x="10" y="8" width="68" height="56" rx="5" />
+      <rect x="18" y="16" width="22" height="8" rx="2" class="empty-page-learning" />
+      <path d="M48 20h12 M70 17l3 3-3 3" opacity=".5" />
+      <path d="M10 32h68 M10 48h68" opacity=".5" />
+      <path d="M18 40h18 M48 40h12 M70 37l3 3-3 3 M18 56h24 M48 56h10 M70 53l3 3-3 3" opacity=".5" />
+    </>
+  ),
+  // A line of text with two words highlighted as one, and a short line under it: a saved phrase.
+  phrases: (
+    <>
+      <path d="M8 22h12 M68 22h12 M8 50h50" opacity=".5" />
+      <rect x="24" y="16" width="40" height="12" rx="3" class="empty-page-learning" />
+      <path d="M28 22h12 M46 22h14" />
+      <path d="M8 36h72" opacity=".5" />
     </>
   ),
   // A word card, its word underlined as an Unknown word, above two piles with an arrow down to each: words to sort.

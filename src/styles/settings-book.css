@@ -1638,9 +1638,6 @@ button.settings-row {
   font-size: 15px;
   line-height: 20px;
 }
-.settings-row.help-action {
-  font-weight: 500;
-}
 .help-card-text {
   padding: 12px 16px;
 }

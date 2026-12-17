@@ -346,13 +346,23 @@
   margin: 0 auto;
   padding: 0 var(--book-pad);
 }
+/* "‹ Previous chapter" and "Next chapter ›" above a chapter: small soft buttons, as Settings' small actions are. As grey
+   text with no fill they read as a note, the look readers missed in R16 and R17 (style guide 2.3; design check,
+   17 Dec). Small and soft, so the chapter's own heading still leads. */
 .hl-banner {
-  padding: var(--space-5) 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-block: var(--space-4);
+  padding: 0 var(--space-5);
   border: none;
-  background: none;
-  color: var(--text-muted);
+  border-radius: var(--radius);
+  /* The soft fill every ordinary button has (iphone-controls.css). */
+  background: var(--fill);
+  color: var(--text);
   font: 600 var(--text-sm) / 1.4 var(--font-ui);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 /* "Next" keeps its side when there is no "Previous". */
 .hl-start-next {
@@ -367,8 +377,10 @@
   padding-block: 0 var(--space-8);
 }
 .hl-banner.hl-end-banner {
+  display: block;
   width: 100%;
   min-height: 48px;
+  margin-block: 0;
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -400,8 +412,8 @@
   display: none;
 }
 @media (hover: hover) {
-  .hl-banner:hover {
-    color: var(--text);
+  .hl-banner:not(.hl-end-banner):hover {
+    background: var(--fill-strong);
   }
   /* The main button keeps its page-coloured label: .hl-banner:hover above would turn it ink on ink. */
   .hl-banner.hl-end-banner:hover {
@@ -419,7 +431,7 @@
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
 .hl-banner:not(.hl-end-banner):active,
 .hl-banner:not(.hl-end-banner)[aria-busy='true'] {
-  color: var(--text-muted);
+  background: var(--fill-strong);
 }
 /* Each row has one place on screen in every section, so that a chapter button
    pressed there is still under the finger in the section it leads to

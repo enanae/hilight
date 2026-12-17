@@ -4,6 +4,7 @@
  * on paper, which alone scrolls (VT16). The top bar holds the title with Words / Phrases, the search with Choose, the
  * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
  */
+import { EmptyPage, type EmptyDrawing } from './EmptyPage';
 import { PlacedMessage } from './PlacedMessage';
 import { ReasonLine } from './ReasonLine';
 import { useBookScan, type Scan } from './vocab/use-book-scan';
@@ -1011,10 +1012,11 @@ export function VocabPanel(): JSX.Element {
           ) : groups.length === 0 ? (
             <div class="vb-empty" dir="ltr">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
-              {/* A search typed under a level finds nothing there but may elsewhere (round finding): one press widens it. */}
-              {query && filter !== 'all' && (
+              {/* A search or a level that finds nothing there may find words at the others (round finding; design check,
+                  17 Dec: a level with no words had no way on): one press widens it. */}
+              {filter !== 'all' && words.length > 0 && (
                 <button type="button" class="btn btn-secondary vb-search-all" onClick={() => refilter(() => setFilter('all'))}>
-                  Look at every level
+                  Show all levels
                 </button>
               )}
             </div>
@@ -1404,25 +1406,18 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 
 /** Why the phrase list is empty. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
-  if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
+  if (total === 0) return <EmptyPlace drawing="phrases" text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
   if (query) return `No phrases match “${query}” with these filters.`;
   if (filter === 0) return 'A phrase is saved only once you give it a level, so no phrase is Unknown.';
   return 'No phrases match the current filters.';
 }
 
-/** An empty list with nothing to filter (rule B5): one sentence in the book's face, and the way back to the book when one is open. */
-function EmptyPlace({ text, hasBook }: { text: string; hasBook: boolean }): JSX.Element {
-  return (
-    <>
-      <p class="vb-empty-text">{text}</p>
-      {hasBook && (
-        <button type="button" class="btn btn-secondary vb-empty-back" onClick={() => (panel.value = null)}>
-          Back to the book
-          <Icon name="chevron-right" class="btn-arrow" />
-        </button>
-      )}
-    </>
-  );
+/**
+ * An empty list with nothing to filter (rule B5): the shared empty page, as Practice, Sort words and the Reading log
+ * have it (a drawing, one line, one button; design check, 17 Dec, F-2), with the way back to the book when one is open.
+ */
+function EmptyPlace({ text, hasBook, drawing = 'vocabulary' }: { text: string; hasBook: boolean; drawing?: EmptyDrawing }): JSX.Element {
+  return <EmptyPage drawing={drawing} line={text} button={hasBook ? { label: 'Back to the book', onClick: () => (panel.value = null) } : null} />;
 }
 
 function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true, filtered = filter !== 'all'): JSX.Element | string {
