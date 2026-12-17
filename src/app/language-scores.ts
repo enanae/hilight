@@ -97,7 +97,7 @@ export const PHRASE_HELP_SCORES: Readonly<Record<string, PhraseHelpScore>> = {
   da: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
   de: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
   ja: { right: 99, misleading: 1, missed: 8, grammar: true, measured: '2026-12-17' },
-  fi: { right: 85, misleading: 10, missed: 7, grammar: false, measured: '2026-12-15' },
+  fi: { right: 85, misleading: 10, missed: 7, grammar: true, measured: '2026-12-15' },
 };
 
 /** Whether the app promises expression and grammar help in a language: measured, out of beta, with grammar patterns, and passing the rule. */
