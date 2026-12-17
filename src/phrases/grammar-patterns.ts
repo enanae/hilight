@@ -252,7 +252,9 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   // Neighbouring steps' words have only spaces (or a closing CJK quote, see acrossQuote) between them; nothing runs across the end of a sentence.
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
-  const joined = (where: number) => i === 0 || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true));
+  // The first word found is not joined to anything before it, also after an optional first step left out: "Acababa de
+  // llegar" after a full stop is acabar de + infinitive without @HABER (it was counted 0 times, 17 Dec 2026).
+  const joined = (where: number) => i === 0 || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
@@ -271,6 +273,16 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     if (found) return found;
   }
   return step.optional ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+}
+
+/** Whether step `i` takes the first word found, after optional first steps left out (asked only where text stands before it). */
+function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly number[], end: number, at: number): boolean {
+  if (taken.length > 0 || end !== at - 1) return false;
+  for (let k = 0; k < i; k++) {
+    const before = steps[k]!;
+    if (before.kind !== 'words' || !before.optional) return false;
+  }
+  return true;
 }
 
 /**

@@ -98,7 +98,15 @@ export function LowLine(props: {
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
   /** The fixed expression the word is read inside here, whose meaning the line shows, and the way to its phrase sheet. */
-  expression?: { text: string; onShow(): void; slots?: readonly SlotWord[]; pattern?: ShownPattern | null } | null;
+  expression?: {
+    text: string;
+    /** Its words as printed here ("De repente"), and its definition: the card shows a fixed expression as it shows a pattern. */
+    printed?: string;
+    definition?: string;
+    onShow(): void;
+    slots?: readonly SlotWord[];
+    pattern?: ShownPattern | null;
+  } | null;
 }) {
   const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
@@ -111,7 +119,10 @@ export function LowLine(props: {
   const arrived = useArrivesAfterWait(looking);
   // A grammar pattern is shown as one card under the word, filled in with this sentence (pattern panel round, 17 Dec):
   // the card names the pattern and says what it means here, so the line holds the word alone.
-  const card = !covered && !name && expression?.pattern ? expression.pattern : null;
+  // A fixed expression ("de repente") takes the same card (word panel family round, 17 Dec: 1B, 1.71 average of 17
+  // readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
+  // is part of something bigger, which means this; press to open it".
+  const card = !covered && !name && expression ? (expression.pattern ?? expressionCard(expression, sense)) : null;
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
     <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
@@ -205,10 +216,10 @@ export function LowLine(props: {
       {name?.kind === 'run' && <NameButton name={name} />}
       {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
           meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
-      {card && expression && <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} onOpen={expression.onShow} />}
+      {card && expression && <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} tapped={word} onOpen={expression.onShow} />}
       {!card && !covered && !name && expression?.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
       {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
-      {!card && !name && expression && (
+      {!card && !name && !covered && expression && (
         <button
           type="button"
           class="panel-button word-panel-low-phrase-button"
@@ -228,6 +239,13 @@ export function LowLine(props: {
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
+}
+
+/** A fixed expression as a card: its words as printed, and the definition the line would show for it. */
+function expressionCard(expression: { text: string; printed?: string; definition?: string }, sense: Sense | null): ShownPattern | null {
+  const printed = expression.printed ?? expression.text;
+  const definition = sense?.expression ? meaningParts(sense.text).gloss : (expression.definition ?? '');
+  return printed && definition ? { name: expression.text, pieces: [{ own: printed }], definition, level: null } : null;
 }
 
 /** A grammar pattern where it is read: its pieces on the page, its definition, and its saved level (null: not saved). */

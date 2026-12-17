@@ -4,6 +4,7 @@
  * With E2E_SHOTS=<dir>, it leaves a picture of the panel, for a before-and-after.
  */
 import assert from 'node:assert/strict';
+import { pressPhraseCard } from './lib/phrase-card.mjs';
 
 export const knownDefects = {};
 
@@ -26,6 +27,6 @@ export async function phoneAWordInAFixedExpressionShowsTheExpressionsMeaning(ctx
   assert.doesNotMatch(line, /bend, turn/, 'not the rare meaning of the word alone');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/traves-panel.png`);
   // Offered as a phrase is when its words are selected: its sheet, where a level saves it.
-  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
+  await pressPhraseCard(page);
   await page.waitFor(() => /a través del/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase sheet for the expression', timeout: 10_000 });
 }
