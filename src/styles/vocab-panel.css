@@ -2410,3 +2410,14 @@
 .vt-word-lists {
   margin-top: var(--space-2);
 }
+
+/* A grammar pattern's name (vocab/PhraseName.tsx): its own words in the level's mark, the place for the reader's word
+   drawn as the word panel's pattern card draws a gap, in the interface's type (pattern leftovers round, 17 Dec). */
+.pattern-name-slot {
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+}
+.pattern-name > .level-mark,
+.pattern-name-slot {
+  white-space: nowrap;
+}

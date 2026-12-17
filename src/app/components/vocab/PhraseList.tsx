@@ -8,7 +8,7 @@ import { definitionOf } from '../../../phrases/definition';
 import { shownRow } from '../../../phrases/dictionary-form';
 import type { SavedPhrase } from '../../../phrases/store';
 import { Icon } from '../Icon';
-import { LevelMark } from '../LevelMark';
+import { PhraseName } from './PhraseName';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 
 /** `shown`: the phrase pointed at in the book (story W5), marked as the chosen row. */
@@ -38,9 +38,7 @@ export function PhraseList({
           <li key={row.id} class={'vb-row vb-item' + (row.id === shown ? ' shown kb' : '')} data-id={row.id}>
             <button type="button" class="vb-row-btn vb-phrase-head" onClick={() => onOpen(saved)}>
               <span class="vb-row-line">
-                <LevelMark level={row.level} class="vb-row-word vb-phrase-text" lang={language}>
-                  {row.text}
-                </LevelMark>
+                <PhraseName row={row} class="vb-row-word vb-phrase-text" lang={language} />
                 {row.note && (
                   <span class="vb-note-mark" title="Has a note">
                     <Icon name="note" size={16} />
