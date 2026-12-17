@@ -5,7 +5,7 @@
 import { wordSpans } from './highlighter';
 import { partAt, type Part } from './parts';
 import { textOffsetOf, textOffsets, type TextOffsets } from './text-place';
-import { stopIn } from './word-stops';
+import { stopIn, type StopRule } from './word-stops';
 
 /** The shown section's word spans in text order, and the parts they fall into. */
 export interface SectionWords {
@@ -65,11 +65,11 @@ export function createSectionWordIndex(sources: Sources) {
   }
 
   /** The first (dir 1) or last (dir -1) word to stop at in the first part from index `first` on, in direction dir, that has one. */
-  function stopFrom(first: number, dir: 1 | -1, includeKnown: boolean): { span: HTMLElement; label: string | null } | null {
+  function stopFrom(first: number, dir: 1 | -1, rule: StopRule): { span: HTMLElement; label: string | null } | null {
     const words = sources.words();
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
       const spans = partSpans(i);
-      const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, includeKnown);
+      const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, rule);
       if (span) return { span, label: words.parts[i]?.label ?? null };
     }
     return null;

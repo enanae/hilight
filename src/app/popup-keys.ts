@@ -29,6 +29,7 @@ import {
   stepLine,
   stepWord,
   stopAtKnown,
+  switchHighlightedOnly,
   takeSentence,
   toggleName,
   wordModeNote,
@@ -207,6 +208,11 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       event.preventDefault();
       clearWordModeNote();
       takeSentence();
+      return true;
+    case letter('highlightedOnly'):
+      // The step buttons show the change: they wear the highlight while Next goes to highlighted words only.
+      event.preventDefault();
+      switchHighlightedOnly(false);
       return true;
     case 'a':
       event.preventDefault();

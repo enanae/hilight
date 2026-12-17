@@ -17,8 +17,8 @@ function touchThePage(): void {
 /** A line of words on a page, each knowing the next and the one before; `known` are passed over as not new. */
 function line(count: number, known: number[] = []) {
   const spans = Array.from({ length: count }, () => document.createElement('span'));
-  const wordBeside = (from: HTMLElement, dir: 1 | -1, includeKnown: boolean) => {
-    for (let i = spans.indexOf(from) + dir; i >= 0 && i < spans.length; i += dir) if (includeKnown || !known.includes(i)) return { span: spans[i]! };
+  const wordBeside = (from: HTMLElement, dir: 1 | -1, rule: 'every' | 'not-known' | 'highlighted') => {
+    for (let i = spans.indexOf(from) + dir; i >= 0 && i < spans.length; i += dir) if (rule === 'every' || !known.includes(i)) return { span: spans[i]! };
     return null;
   };
   return { spans, wordBeside };

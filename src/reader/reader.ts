@@ -30,7 +30,7 @@ import { createSectionView, partEndBox, type SectionView } from './section-view'
 import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
-import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
+import { stopIn, stopsAt, wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
@@ -386,10 +386,10 @@ export interface Reader {
   /**
    * Where the word-by-word mode starts: the word last tapped if it is still on
    * screen and one it stops at, else the first word on screen it stops at (see
-   * stopsAt; `includeKnown` adds known words), else the next one after the
+   * stopsAt, by the rule: the words not known unless it says otherwise), else the next one after the
    * screen. Null when the section has none from there on.
    */
-  firstStop(includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  firstStop(rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
   /**
    * The buttons under the shown chapter's text, in the order they show: the chapter's or the book's end
    * (ReaderOptions.chapterEnd) and "Go on to …"; with `onScreen`, only those on screen. They stay out of the browser's
@@ -406,16 +406,16 @@ export interface Reader {
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
-  wordBeside(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
   /** The same on the next (dir 1) or previous (dir -1) line, nearest along the line; in vertical text a line is a column. */
-  wordOnLine(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
   /**
    * Past the end (dir 1) or start (dir -1) of the part that holds `from`: the
    * first (last) word to stop at in the next (previous) part of the section
    * with one, else in the neighbouring section, which is shown. Returns that
    * word and the label of its part, or null when there is none.
    */
-  crossFrom(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): Promise<{ span: HTMLElement; label: string | null } | null>;
+  crossFrom(from: HTMLElement, dir: 1 | -1, rule?: StopRule): Promise<{ span: HTMLElement; label: string | null } | null>;
   /**
    * Scroll on towards the end that follows `from`'s part (the chapter's end, or a tale's end in a file of several), as
    * far as brings that end's top to the top of the screen, but never so far that `from` leaves the screen's top: text
@@ -2032,15 +2032,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     setLevel,
 
-    firstStop(includeKnown = false) {
+    firstStop(rule: StopRule = 'not-known') {
       if (!mounted) return null;
       // The mode walks every word of the part: the marking is finished first.
       settle();
-      const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, includeKnown) ? lastTapped : null;
+      const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, rule) ? lastTapped : null;
       if (tapped) return { span: tapped, onScreen: true };
       const first = firstVisibleWord(words.spans);
       const from = first ? words.spans.indexOf(first) : 0;
-      const span = stopIn(words.spans, Math.max(0, from), 1, includeKnown);
+      const span = stopIn(words.spans, Math.max(0, from), 1, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 
@@ -2068,35 +2068,35 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return pressable([...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end], scroller, onScreen);
     },
 
-    wordBeside(from, dir, includeKnown = false) {
+    wordBeside(from, dir, rule: StopRule = 'not-known') {
       // The next word may not be marked yet: the marking is finished first.
       settle();
       const around = partAround(from);
       if (!around) return null;
-      const span = stopIn(around.spans, around.at + dir, dir, includeKnown);
+      const span = stopIn(around.spans, around.at + dir, dir, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 
-    wordOnLine(from, dir, includeKnown = false) {
+    wordOnLine(from, dir, rule: StopRule = 'not-known') {
       settle();
       const around = partAround(from);
       if (!around) return null;
-      const span = wordOnAdjacentLine(around.spans, from, dir, vertical.value, (s) => stopsAt(s, includeKnown));
+      const span = wordOnAdjacentLine(around.spans, from, dir, vertical.value, (s) => stopsAt(s, rule));
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 
-    async crossFrom(from, dir, includeKnown = false) {
+    async crossFrom(from, dir, rule: StopRule = 'not-known') {
       settle();
       const around = partAround(from);
       if (!around) return null;
-      const inSection = stopFrom(around.part + dir, dir, includeKnown);
+      const inSection = stopFrom(around.part + dir, dir, rule);
       if (inSection) return inSection;
       // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
-      const target = search.withStop(sectionIndex.value + dir, dir, includeKnown);
+      const target = search.withStop(sectionIndex.value + dir, dir, rule);
       const shownNow = await readOn(() => show(target, dir === 1 ? 'top' : 'bottom'));
       if (!shownNow || !mounted) return null;
       settle();
-      return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, includeKnown);
+      return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, rule);
     },
 
     finishMarking: settle,

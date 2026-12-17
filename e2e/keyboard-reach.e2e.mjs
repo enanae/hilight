@@ -185,3 +185,44 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.waitFor(() => document.querySelector('dialog[open]') === null, { message: 'Escape closed Settings' });
   assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), 'and the keys are back in the book');
 }
+
+/**
+ * M switches Next and Previous to the highlighted words only, from the book or the word panel, and the step buttons
+ * wear the highlight while it is on (Ane, 17 Dec: "giving it the VIM feeling ... visible to the user which state they're
+ * in"). Shift and a letter runs the book's key while a word is open ("shift is a good backup option").
+ */
+export async function mGoesToHighlightedWordsOnlyAndShiftReachesTheBooksKeys(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('agua', 'Learning');
+  await page.markWord('casa', 'Learning');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  const openWord = () => page.evaluate(() => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f ? { at: window.__e2e.words().indexOf(f), word: f.dataset.word, level: f.dataset.level } : null; });
+  // The highlighted words of the chapter, in order, and the words between them that Next passes over.
+  const highlighted = () => page.evaluate(() => window.__e2e.words().map((w, i) => (w.dataset.level === '1' ? i : -1)).filter((i) => i >= 0));
+
+  await page.key('m');
+  await page.waitFor(() => /highlighted words only/.test(document.body.innerText), { message: 'a message says Next goes to highlighted words only' });
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab opened a word' });
+  const first = await openWord();
+  assert.equal(first?.level, '1', `Tab started at a highlighted word (${JSON.stringify(first)})`);
+  assert.ok(await page.evaluate(() => document.querySelector('.panel-nav[data-stops="highlighted"] .panel-nav-next .panel-nav-mark')), 'the Next arrow wears the highlight');
+  await page.key('n');
+  await page.waitFor((at) => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f && window.__e2e.words().indexOf(f) !== at; }, { message: 'N went on' }, first.at);
+  const second = await openWord();
+  const marks = await highlighted();
+  assert.equal(second.at, marks[marks.indexOf(first.at) + 1], `N went to the next highlighted word, passing the words between (${JSON.stringify({ first, second })})`);
+  await page.key('p');
+  await page.waitFor((at) => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f && window.__e2e.words().indexOf(f) === at; }, { message: 'P went back to the highlighted word before' }, first.at);
+
+  // M in the panel switches back; the arrows lose the highlight.
+  await page.key('m');
+  await page.waitFor(() => document.querySelector('.panel-nav') && !document.querySelector('.panel-nav[data-stops]') && !document.querySelector('.panel-nav-mark'), { message: 'M switched back, the arrows plain' });
+
+  // Shift+T: Contents, though T translates while a word is open.
+  await page.key('T', { shift: true });
+  await page.waitFor(() => document.querySelector('#toc-panel .toc-link') && window.__e2e.popup() === null, { message: 'Shift+T opened Contents and closed the word' });
+}

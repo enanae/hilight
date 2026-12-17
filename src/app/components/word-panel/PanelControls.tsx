@@ -11,9 +11,10 @@ import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { panelStepBack } from '../../panel-state';
-import { language } from '../../state';
+import { language, levels } from '../../state';
+import { KNOWN, UNKNOWN } from '../../../types';
 import { levelHere } from '../../context-word';
-import { markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
+import { highlightedOnly, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../actions';
 import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
@@ -132,20 +133,22 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   const rtl = !vertical && reader.rtl?.value === true;
   // The phone's sheet leaves the keys out: they never show on a touch screen, and they would join the buttons' names.
   const keys = !asSheet();
+  // Next and Previous going to highlighted words only (M): their arrows wear the highlight, as the words they go to do.
+  const marked = highlightedOnly.value ? highlightLevel() : null;
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title={`Previous word (${ACTION_KEYS.previous})`} aria-keyshortcuts={ACTION_KEYS.previous} onClick={() => stepWord(-1)}>
-      <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
+      <StepArrow name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} marked={marked} />
       {vertical && <StepWord dir={-1} />}
       {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
           N and P stepped, which only Help listed (ergonomics round, 9 Dec). */}
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">
-          P
+          {ACTION_KEYS.previous}
         </kbd>
       )}
     </button>
   );
-  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
+  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} marked={marked} />;
   const close = (
     <button type="button" class="panel-nav-close" onClick={closePopup}>
       Close
@@ -156,7 +159,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   // hand, ‹ moves to the right end (story LP7). A laptop's card keeps ‹ Close › in one row (reading-screen.css).
   const classes = ['hl-popup-moves', 'panel-nav', 'panel-nav-words', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
-    <div class={classes} role="group" aria-label="Step through words" dir={rtl ? 'rtl' : undefined}>
+    <div class={classes} role="group" aria-label={marked === null ? 'Step through words' : 'Step through highlighted words'} data-stops={marked === null ? undefined : 'highlighted'} dir={rtl ? 'rtl' : undefined}>
       {back}
       {next}
       {ignore && <IgnoreButton ignore={ignore} keys={false} disabled={ignore.disabled} class="panel-nav-ignore" />}
@@ -172,12 +175,12 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
  * goes to, in place of the name, with the arrow pointing down; `dataKey`: the key a screen's own key handler presses it
  * for.
  */
-export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
+export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey, marked = null }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string; marked?: Level | null }) {
   return (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title={`Next word (${ACTION_KEYS.next})`} aria-keyshortcuts={ACTION_KEYS.next} data-key={dataKey} onClick={onNext}>
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">
-          N
+          {ACTION_KEYS.next}
         </kbd>
       )}
       {reaches ?? (
@@ -185,9 +188,26 @@ export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: 
           Next word
         </span>
       )}
-      <Icon name={reaches ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
+      <StepArrow name={reaches ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} marked={marked} />
     </button>
   );
+}
+
+/** A step button's arrow; wearing the mark of `marked`, a highlighted level, while Next goes to highlighted words only. */
+function StepArrow({ name, marked }: { name: Parameters<typeof Icon>[0]['name']; marked: Level | null }) {
+  const icon = <Icon name={name} size={20} />;
+  return marked === null ? (
+    icon
+  ) : (
+    <span class="level-mark panel-nav-mark" data-level={marked}>
+      {icon}
+    </span>
+  );
+}
+
+/** The level whose mark shows "highlighted words": the first of the reader's levels between Unknown and Known. */
+function highlightLevel(): Level {
+  return levels.value.find((level) => level.id !== UNKNOWN && level.id !== KNOWN)?.id ?? KNOWN;
 }
 
 /** The word a step button goes to, in the book's face, so that the arrow reads as "this word", not "lower the panel" (VR3). */
