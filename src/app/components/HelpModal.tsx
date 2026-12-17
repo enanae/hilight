@@ -280,7 +280,7 @@ function Credits(): JSX.Element {
         under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>
       </li>
       <li>
-        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera and Sudachi, each under its own open licence. The licence of everything HiLight is built
+        Code: HiLight is built with Preact, DOMPurify, fflate, idb, Kiwi, Lindera, Sudachi, pdf.js and foliate-js, each under its own open licence. The licence of everything HiLight is built
         from:{' '}
         <a href={`${import.meta.env.BASE_URL}licences/README.txt`} target="_blank" rel="noopener noreferrer">
           the full list of licences

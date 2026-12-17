@@ -121,7 +121,7 @@ function install() {
 }
 
 function backup() {
-  return `<p>Your words and books are stored in your browser on this device only. Save a backup file from time to time. It holds your words and your place in each book, so you can get them back if you clear your browser data, or move them to a new device. It does not hold the book files, so keep those too.</p>
+  return `<p>Your words and books are stored in your browser on this device only. Save a backup file from time to time. It holds your words, your books and your place in each book, so you can get them back if you clear your browser data, or move them to a new device.</p>
 <ol class="steps">
   <li>Open <b>Backups</b> from the ⋯ menu in a book, or from Home, and press <b>Back up now</b>.</li>
   <li>To restore, press <b>Restore from backup</b> in Backups and choose the file. HiLight shows you what will change before anything is changed.</li>

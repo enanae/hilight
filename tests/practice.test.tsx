@@ -457,7 +457,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all four steps$/);
+    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed every step$/);
   });
 
   it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {

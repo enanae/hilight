@@ -69,7 +69,7 @@ import {
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
-import { backupMade } from './backup-reminder';
+import { backupMade, lastCopySaved } from './backup-reminder';
 import { BACKUP_NOTES_KEY, BACKUP_REMIND_KEY, BACKUP_TIMES_KEY, backupNotes, backupRemind, backupTimes } from './backup-settings';
 import { cleanSensePicks, mergeSensePicks, SENSE_PICKS_KEY } from './sense-picks';
 import { BOOK_TITLES_KEY, cleanBookTitles, mergeBookTitles } from './book-titles';
@@ -1246,7 +1246,8 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
       return;
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        notice(`Nothing was sent. Your words are still only on ${deviceHere()}.`, at);
+        // Earlier backups stay where they were sent: only with none is this device the only place (promise D-034).
+        notice(lastCopySaved() === undefined ? `Nothing was sent. Your words are still only on ${deviceHere()}.` : 'Nothing was sent, so no new backup was made.', at);
         return;
       }
       // Sending failed: the copy is downloaded instead.

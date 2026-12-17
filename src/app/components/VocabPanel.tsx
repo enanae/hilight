@@ -864,7 +864,7 @@ export function VocabPanel(): JSX.Element {
         }))),
     ...(showingPhrases || !book || unknownWords.size === 0
       ? []
-      : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
+      : [{ label: 'Sort unknown words seen in this book', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
     // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
     ...(showingPhrases || ignoredCount(lang, names) === 0
       ? []

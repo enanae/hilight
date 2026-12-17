@@ -2,7 +2,7 @@
  * What a session did to the words' steps, drawn (grey-text story GT2, in place of the paragraph that explained the
  * steps): four columns in one row (story CH6), Recognise, Remember, Choose and Produce, each under its step circle (a
  * quarter, a half, three quarters, full), holding the words that climbed INTO that step today as chips with ↑. A word
- * that passed all four is listed under the ladder with "passed all four steps". A chip is the word wearing its level,
+ * that passed all four is listed under the ladder with "passed every step". A chip is the word wearing its level,
  * and answers a tap like any such word.
  */
 import type { JSX } from 'preact';
@@ -54,7 +54,7 @@ export function StepLadder({ climbs }: { climbs: readonly Climb[] }): JSX.Elemen
               <span aria-hidden="true"> ✓</span>
             </Chip>
           ))}
-          <span>passed all four steps</span>
+          <span>passed every step</span>
         </p>
       )}
     </div>

@@ -29,7 +29,7 @@ import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { pickSize, practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
+import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelAfterAnswer, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -779,7 +779,6 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function startMade(made: MadeSession): void {
     const session = keepSession(lang, made, builtIn);
     const chosen: Source = `session:${session.id}`;
-    pickSize(made.size);
     setSource(chosen);
     setMaking(false);
     start(chosen, made.size, 'menu', sessionItems(session));
@@ -905,7 +904,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const moreCount = Math.min(MORE_SIZE, more.length);
     const atBookEnd = aheadDone && request?.bookEnd === true;
     const doneLabel = endButtonLabel(aheadDone ? (atBookEnd ? 'book-end' : current.from) : null, Boolean(ahead?.label), moreCount);
-    const nothingDue = !aheadDone && moreCount === 0;
+    const nothingDue = !aheadDone && moreCount === 0 && (current.source === 'any' || current.source === 'phrases');
     return (
       <SessionEnd
         rows={rows}
