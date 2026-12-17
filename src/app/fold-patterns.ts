@@ -8,6 +8,7 @@
  */
 import { joinNotes } from '../notes/store';
 import { isSavedPattern } from '../phrases/chunks';
+import { expressionAt, loadExpressions } from '../phrases/expressions';
 import { forms } from '../phrases/forms';
 import { loadPatterns, patternDefinition, patternsIn, patternWords, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
@@ -90,6 +91,24 @@ export function patternOfPhrase(row: SavedPhrase, patterns: readonly GrammarPatt
   return only && !only.pattern.setPhrase && only.first === 0 && only.last === words.length - 1 ? only.pattern : null;
 }
 
+/**
+ * Whether a saved phrase's words, all of them, are one of the language's fixed expressions ("as soon as", "pour
+ * l'heure", "så gott som"): the page opens those as the expression, not as a pattern that also takes their words ("as …
+ * as", "pour + infinitive", expression-here.ts), so the reader's expression stays saved as it is, with its meaning.
+ */
+export function isWholeExpression(row: Pick<SavedPhrase, 'language' | 'text' | 'words'>, expressions: ReadonlyMap<string, string>): boolean {
+  if (expressions.size === 0) return false;
+  const printed = row.text.split(/\s+/u).filter(Boolean);
+  if (printed.length < 2) return false;
+  const savedAs = new Map(printed.map((word, i) => [word.toLocaleLowerCase(row.language), row.words[i]]));
+  const formsOf = (word: string) => {
+    const as = savedAs.get(word);
+    return [...new Set([...forms.candidates(row.language, word), ...(as ? [as] : [])])];
+  };
+  const found = expressionAt(printed, 0, row.language, expressions, formsOf);
+  return found !== null && found.first === 0 && found.last === printed.length - 1;
+}
+
 /** The pattern's row once the phrases are folded into it (`there`: the pattern as saved, if it was). */
 export function foldedRow(pattern: GrammarPattern, rows: readonly SavedPhrase[], there: SavedPhrase | null): SavedPhrase {
   const all = there ? [there, ...rows] : rows;
@@ -166,14 +185,14 @@ async function foldOnce(language: string): Promise<number> {
   // With what the fold does as of this version: a device that folded before saved patterns followed their pattern does it again.
   const fingerprint = `${patternsFingerprint(patterns)}/${FOLD_VERSION}`;
   if (foldedBefore()[language]?.patterns === fingerprint) return 0;
-  await Promise.all([phraseStore.load(language), forms.load(language)]);
+  const [expressions] = await Promise.all([loadExpressions(language), phraseStore.load(language), forms.load(language)]);
   writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { ...foldedBefore()[language], patterns: fingerprint, at: new Date().toISOString() } }));
   const apart = keptApart(language);
   await followPatterns(language, patterns);
   const formOf = (word: string) => forms.formOf(language, word);
   const groups = new Map<string, { pattern: GrammarPattern; rows: SavedPhrase[] }>();
   for (const row of phraseStore.list(language)) {
-    const pattern = apart.has(row.id) ? null : patternOfPhrase(row, patterns, formOf);
+    const pattern = apart.has(row.id) || isWholeExpression(row, expressions) ? null : patternOfPhrase(row, patterns, formOf);
     if (!pattern) continue;
     const id = phraseId(patternWords(pattern));
     // Never the pattern's own row: folding it would put it and then remove it.

@@ -137,3 +137,32 @@ describe('two folds at once (a book opened as the language changes)', () => {
     expect(ids()).toEqual(['vamos a cantar']);
   });
 });
+
+describe('a saved fixed expression whose words a new pattern also takes', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  // The page opens "as soon as" as its expression (expression-here.ts: it takes more words than "as … as" has of its
+  // own), so folding it into the pattern would leave the reader's expression unsaved, its meaning and translation gone.
+  it('stays the expression it was saved as ("as soon as" is not "as … as", "pour l’heure" not "pour + infinitive")', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const en = { language: 'en', id: 'as soon as', text: 'as soon as', words: ['as', 'soon', 'as'], translation: 'dès que', definition: { text: 'Immediately after.', from: 'dictionary' as const }, sentence: 'Call me as soon as you arrive.', book: 'Emma', level: 3 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    const fr = { language: 'fr', id: "pour l'heure", text: "pour l'heure", words: ['pour', "l'heure"], translation: 'for now', definition: { text: 'For now.', from: 'dictionary' as const }, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    await phraseStore.put(en);
+    await phraseStore.put(fr);
+    const registry = await import('../src/forms/registry');
+    registry.settleFormTable('en');
+    registry.settleFormTable('fr');
+    expect(await foldPhrasesIntoPatterns('en')).toBe(0);
+    expect(await foldPhrasesIntoPatterns('fr')).toBe(0);
+    await phraseStore.load('en');
+    await phraseStore.load('fr');
+    expect(phraseStore.get('en', 'as soon as')).toEqual(en);
+    expect(phraseStore.get('fr', "pour l'heure")).toEqual(fr);
+  });
+});
