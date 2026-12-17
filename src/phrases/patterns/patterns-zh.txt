@@ -66,8 +66,8 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 是……家的	is …'s family's, belongs to …'s family	=是 …2 =家|=一家 =的 $
 被 + verb	(passive) is … by …, gets …	=被 …3
 包括……在內	including …	=包括 …6 =在內|=在内
-與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
-因為……而……	because of …, … (as a result)	=因為|=因为 …8 =而
+與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
+因為……而……	because of …, … (as a result)	=因為|=因为 …10 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
 在……中	in …, among …, during …	=在 …4 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
@@ -89,7 +89,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 15 Dec 2026 (held-out UD Chinese GSD dev): frames a learner needs that were not marked.
 一方面……一方面	on the one hand …, on the other …	=一方面 …,12 =一方面|=另一方面
 在……期間	during …, in the course of …	=在|=於|=于 …6 =期間|=期间
-以……為……	(take) … as …, with … as …	=以 …6 =為|=为
+以……為……	(take) … as …, with … as …	=以 …10 =為|=为
 任命……為……	appoint … as …	=任命 …6 =為|=为
 由……組成	made up of …, consisting of …	=由 …6 =組成|=组成|=構成|=构成
 由……負責	… is in charge (of it), handled by …	=由 …6 =負責|=负责
@@ -151,7 +151,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
 是……還是……	is it … or …?	=是 …,6 =還是|=还是
-在……之前	before …	=在 …5 =之前|=以前|=前
+在……之前	before …	=在 …8 =之前|=以前|=前
 在……之後	after …	=在 …4 =之後|=之后|=以後|=以后
 ……起……來	starts to … (with what is done in between: 下起雪來 started to snow)	!想 =起 …2 =來|=来
 誰也不……	nobody …	=誰|=谁 =也|=都 =不|=沒|=没|=沒有|=没有
@@ -161,7 +161,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
 不能不	has to, cannot help (doing)	=不能 =不
 不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
-用……來……	use … to (do)	=用 …3 =來|=来
+用……來……	use … to (do)	=用 …8 =來|=来
 與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
 離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
 ……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
@@ -291,7 +291,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為方便……	to make … easier, for the convenience of …	=為|=为 =方便 …2?
 為……奪得	won … for …	=為|=为 …4 =奪得|=夺得|=贏得|=赢得|=取得
 並不……	not at all, not really (stronger than 不)	=並不|=并不|=並不是|=并不是|=並非|=并非|=並沒有|=并没有 …2
-以…… (by means of)	(written) by means of, with, in the form of …: 以群族聚居 live in clans	=以 …2
+以…… (by means of)	(written) by means of, with; so as to …: 以群族聚居 live in clans	=以 …2
 佔……的	makes up … (of), accounts for …: 佔人口的三成 makes up 30% of the population	=佔|=占 …4 =的
 ……以南	south of …; (with 以北, 以東, 以西) north, east, west of …	…1 =以南|=以北|=以東|=以东|=以西
 ……之一 (one of)	one of …	…3 =之一
@@ -364,7 +364,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 非得……才	only by … can …; have to … first	=非得 …,8 =才
 任……也	no matter …, still …	=任 …6 =也|=都
 ……到 (reaching)	(after a verb) to, reaching (a place or point): 走到門口 walked to the door; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自 =到
-……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =給|=给
+……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
 ……掉 (off)	(after a verb) off, away: 拆掉 tear down, 忘掉 forget; (alone) falls	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =掉
 坦白說	frankly, to be honest	=坦白 =說|=说|=講|=讲
 與……不同的是	unlike …, what differs from … is	=與|=与|=和|=跟 …5 =不同 =的 =是
@@ -372,3 +372,11 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 值得一提的是	it is worth mentioning that	=值得 =一提 =的 =是
 以……身份	as (a) …, in the role of …	=以 …4 =身份|=身分|=名義|=名义
 遭到……	suffers …, is subjected to …: 遭到攻擊 was attacked	=遭到|=遭受 …3
+……起 (from a date on)	from (that day, month, year) on: 即日起 from today on	=日|=月|=年|=號|=号|=天|=今|=即日 =起
+在……當中	among …, in …	=在 …10 =當中|=当中|=之中
+而……則……	whereas …, while …	=而 …6 =則|=则
+比起……	compared with …	=比起 …3
+……眼中	in the eyes of …	…2 =眼中|=眼裡|=眼里
+據……所……	according to what … (said, reported)	=據|=据 …6 =所 =述|=說|=说|=言|=稱|=称|=報導|=报道
+墜入愛河	fall in love	=墜入|=坠入 =愛河|=爱河
+沒什麼大不了	it's no big deal	=沒什麼|=没什么 =大不了

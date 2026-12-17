@@ -20,7 +20,7 @@
 〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
-〜ようになる	come to (do), reach the point where; (〜ようになっている) is made so that	!の|!な よう|様 に も? =なる
+〜ようになる	come to (do), reach the point where; (〜ようになっている) is made so that	!の|!な よう に も? =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
 〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
@@ -1175,3 +1175,12 @@
 〜わけでもない	it isn't that …, not necessarily …	… わけ でも|で も? ない|ありません
 〜のほか	besides …, apart from …	… の ほか|他|外
 〜たところ	when you did …, it turned out that …	-た|-だ ところ|所 $
+様になる	looks the part, looks right	=様 =に =なる
+絵になる	makes a fine picture, looks good	=絵 =に =なる
+責任を取る	take responsibility	=責任 =を =取る|=とる
+終止符を打つ	put an end to	=終止符 =を =打つ
+狙いを定める	set one's sights on, take aim	=狙い|=ねらい =を =定める
+〜にちなんで	named after …, in connection with …	… に ちなんで|因んで|ちなみ|因み|ちなむ|因む
+〜にとどまる	stays at …, goes no further than …	… に =とどまる|=留まる
+〜しか〜ない	only …, nothing but …	… しか …3 -ない|-ません|-なかった
+どの〜ても	no matter which (who, what) …	どの|どんな|何|誰|どこ|いつ|どれ|どう …4 -て|-で も
