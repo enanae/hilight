@@ -776,3 +776,17 @@ describe('a Japanese "not" glued onto its verb (17 Dec 2026)', () => {
     expect(patternsIn(words(['私'], ['しか'], ['少ない', '少ない']), only)).toHaveLength(0);
   });
 });
+
+describe('a Chinese verb said twice (17 Dec 2026)', () => {
+  const twice = parsePatterns('看了看\tdid it briefly\t!的|!了|!一 =了|=一 &2\n嘗嘗\thave a go\t!哈|!一 &1\n');
+
+  it('is found with any verb, the second time the same word', () => {
+    expect(patternsIn(words(['他'], ['搓'], ['了'], ['搓'], ['下巴']), twice).map((at) => [at.pattern.shown, at.first, at.last])).toEqual([['看了看', 1, 3]]);
+    expect(patternsIn(words(['你'], ['尝'], ['尝']), twice).map((at) => at.pattern.shown)).toEqual(['嘗嘗']);
+  });
+
+  it('is not found when the second word differs, or for a laugh', () => {
+    expect(patternsIn(words(['搓'], ['了'], ['手']), twice)).toHaveLength(0);
+    expect(patternsIn(words(['哈'], ['哈']), twice)).toHaveLength(0);
+  });
+});

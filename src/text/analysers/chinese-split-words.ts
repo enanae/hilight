@@ -20,7 +20,7 @@ const BETWEEN = new Set(['了', '着', '著', '过', '過', '个', '個', '一',
 const MOST_BETWEEN = 2;
 
 /** How often the whole word must be found in the word counts' corpus of 87 million words to be joined. */
-const LEAST_COUNT = 100;
+const LEAST_COUNT = 30;
 
 /** First halves that make their own sense with 了 or a measure word after them (有了人, 是个人, 在了家). */
 const NOT_FIRST = new Set(['有', '是', '在', '要', '会', '會', '能', '让', '讓', '叫', '给', '給', '像', '到', '得', '别', '別']);

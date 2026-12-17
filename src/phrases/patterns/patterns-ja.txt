@@ -19,7 +19,7 @@
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない|=無い
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
 どうすることもできない	can do nothing about it	どう する|しよう こと|事 も できない|出来ない|できなかった|出来なかった|できません|出来ません|-ない|-ません
-〜ことができる	can, be able to	… こと|事 が|も|は? =できる|=出来る
+〜ことができる	can, be able to	… こと|事 が|も|の|は? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する|=致す|=いたす
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
 〜ようになる	come to do, reach the point where; (as 〜ようになっている) is made so that	!の|!な よう に も? =なる
@@ -46,6 +46,7 @@
 〜のだ	(explains or stresses: it is that …, you see)	… の|ん だ|です|だった|でした|だろう|でしょう
 〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
 〜たあとで	after (doing)	-た|-だ あと|後 で?
+〜ますように	I hope …, may …: 届きますように may it reach you	-ます ように
 〜ように	so that …; like …	… !名|!人 よう|様 に
 〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある|!或る とき|時
 〜かな	I wonder (if) …	… か な $
@@ -183,6 +184,7 @@
 〜くせに	even though, despite (with blame)	… くせ|癖 に
 〜わけだ	so that's why, no wonder, it means that	… わけ|訳 だ|です|である|なのだ
 〜ようがない	there is no way to (do)	… しようが|しようも|ようが|ようも ない
+何にしても	in any case, anyway	何 に して も
 〜にしても	even if …, even for …	… に して も
 〜とは限らない	not necessarily, not always	… と は =限る
 〜にかわって	instead of …, on behalf of …	… に かわって|代わって|代わり|かわり|替わって
@@ -1398,7 +1400,8 @@
 音がする, 匂いがする	there is a sound, … can be heard; there is a smell	音|におい|匂い|声 が =する
 それはない	no way, that's not it, that can't be	それ は =ない
 〜とでもいうように	as if to say …	と でも|で も? いう|言う ように|よう
-〜でも (even)	even …: 雨の日でも even on a rainy day	… で も
+何でもない	it's nothing, nothing at all	何|なん で|でも も? ない|ありません|なかった
+〜でも (even)	even …: 雨の日でも even on a rainy day	!何|!なん|!誰|!どこ|!いつ で も !ある|!あり-|!あっ-|!ない|!なく-
 〜ものなのだ	that's just how it is, … is like that	もの|もん な の だ|です|でした
 〜のこと (about)	(after a person) him, her; about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
 # Added 17 Dec 2026 evening, round 22 (held-out Kakuyomu stories)
@@ -1436,3 +1439,10 @@
 どれだけ〜なんだ	just how … is it!	どれだけ …,8 ん|の だ|です
 〜に一度	once every …: 年に一度 once a year	… に 一 度|回
 血の気の多い	hot-blooded, hot-tempered	血の気 の 多い
+# Added 17 Dec 2026 evening, round 26 (held-out Kakuyomu stories)
+〜てたまらない	so … I can't stand it, unbearably …	-て|-で =たまらない|=堪らない|たまりません
+〜たらだめ	must not …, you shouldn't …	-たら|-ては|-ちゃ|-じゃ =駄目|=だめ|=ダメ
+〜ないと (have to)	(spoken) have to …, must …	-ない と ね|な|よ|ねえ|なあ
+〜てくれてありがとう	thank you for …ing	-てくれて|-でくれて ありがとう|ありがとう-
+手に入る	to come into your hands, to get hold of	手 に =入る|=はいる
+身に着ける	to wear, put on; to learn (a skill)	身 に =着ける|=付ける|=つける
