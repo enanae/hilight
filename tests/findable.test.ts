@@ -38,8 +38,8 @@ describe('what search engines and AI assistants read', () => {
   });
 
   it('gives the title and the description in the words people search with', () => {
-    expect(page.querySelector('title')?.textContent).toContain('learn a language by reading epub books');
-    for (const words of ['learn a language by reading', 'epub', 'Free', 'no account']) expect(description).toContain(words);
+    expect(page.querySelector('title')?.textContent).toContain('learn a language by reading EPUB books');
+    for (const words of ['learn a language by reading', 'EPUB', 'Free', 'no account']) expect(description).toContain(words);
     expect(attribute('meta[property="og:description"]', 'content')).toBe(description);
     expect(structuredSummary().description).toBe(description);
   });
