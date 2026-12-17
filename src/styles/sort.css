@@ -589,7 +589,6 @@ button.sort-list-row:focus-visible {
 }
 /* Beside the list the answers follow the card, in a row, as the laptop study draws them. */
 .sort-lap .sort-band {
-  position: static;
   flex-flow: row wrap;
   align-items: center;
   margin: 12px 0 0;

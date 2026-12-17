@@ -68,7 +68,7 @@ import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
-import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, tabGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -333,8 +333,8 @@ export function DefinitionPopup() {
       // Held where it was, too: its top as far from the word as it was when the height was held.
       if (locked !== null && placed.maxHeight >= locked) {
         const top = word.top + heldHeight.current!.fromWord;
-        const grown = fixGrowth(top, locked, needed, word, room, area, placed.left, placed.width);
-        return setPlacement({ left: placed.left, width: placed.width, top: top - grown, maxHeight: locked + grown, minHeight: locked + grown, sheet, cramped: false });
+        const { up: grown, down } = tabGrowth(top, locked, needed, word, room, area, placed.left, placed.width);
+        return setPlacement({ left: placed.left, width: placed.width, top: top - grown, maxHeight: locked + grown + down, minHeight: locked + grown + down, sheet, cramped: false });
       }
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (asPanel ? fixed : least) });
     }

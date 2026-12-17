@@ -186,3 +186,35 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   assert.ok(reached, `the tool's last row is reached by scrolling inside the card (${tool.over} px over)`);
 }
 
+
+/**
+ * A word near the top of the page on a computer: its card has no room above to grow into, so the Fix step and the
+ * definitions it opens grow downwards instead, beside the word, and show whole (design check, 17 Dec: "household,
+ * family" was cut through its letters in a strip 70 px tall with its own scroll bar).
+ */
+export async function aComputerCardNearTheTopGrowsDownForFix(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  await openWord(page, 'casa');
+  const measure = () =>
+    page.evaluate(() => {
+      const p = window.__e2e.popup();
+      const body = p.querySelector('.hl-popup-body');
+      const word = window.__e2e.words('casa')[0].getBoundingClientRect();
+      const card = p.getBoundingClientRect();
+      const coversWord = card.left < word.right && card.right > word.left && card.top < word.bottom && card.bottom > word.top;
+      return { over: Math.round(body.scrollHeight - body.clientHeight), cardTop: Math.round(card.top), coversWord };
+    });
+  const here = await measure();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
+  await page.settled({ atLeast: 300 });
+  const fix = await measure();
+  assert.ok(fix.over <= 1, `the Fix list shows whole (${JSON.stringify({ here, fix })})`);
+  assert.equal(fix.coversWord, false, 'the card stays clear of the word');
+  await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+  await page.settled({ atLeast: 300 });
+  const defs = await measure();
+  await shot(page, 'desktop-4-definitions-top-word');
+  assert.ok(defs.over <= 1, `the definitions show whole (${JSON.stringify(defs)})`);
+  assert.equal(defs.coversWord, false, 'the card stays clear of the word');
+}
