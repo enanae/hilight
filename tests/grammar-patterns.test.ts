@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -459,6 +459,27 @@ describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
   it('take a word such as अपना or पानी for no verb in -ना', () => {
     expect(shown(1, ['अपना', 'अपना'], ['है', 'है'])).toBeNull();
     expect(shown(1, ['चला', 'चलना'], ['गया', 'जाना'])).toBeNull();
+  });
+});
+
+describe('the Arabic learner list, A1 to B2 (17 Dec)', () => {
+  const ar = parsePatterns(readFileSync('src/phrases/patterns/patterns-ar.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, ar)?.pattern.shown ?? null;
+
+  it('tell قد + present (may) from قد + past (has done)', () => {
+    expect(shown(0, ['قد', 'قد'], ['يكون', 'كان'])).toBe('قد + present');
+    expect(shown(0, ['وقد', 'وقد'], ['تطورت', 'تطورت'])).toBe('قد + past');
+  });
+
+  it('take أنّ + a noun in -ة for no أن + verb (أن تكلفة)', () => {
+    expect(shown(0, ['أن', 'أن'], ['يذهب', 'يذهب'])).toBe('أن + verb');
+    expect(shown(0, ['أن', 'أن'], ['تكلفة', 'تكلفة'])).toBeNull();
+    expect(shown(0, ['أن', 'أن'], ['تقديرات', 'تقديرات'])).toBeNull();
+  });
+
+  it('give "less than" its own definition, apart from "more than"', () => {
+    expect(shown(0, ['أقل', 'أقل'], ['من', 'من'])).toBe('أقل … من');
+    expect(shown(0, ['أكبر', 'أكبر'], ['من', 'من'])).toBe('أكثر … من');
   });
 });
 
