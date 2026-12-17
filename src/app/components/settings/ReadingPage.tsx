@@ -2,13 +2,14 @@
  * Settings → Reading (shared parts SP3, drawing 09): grouped rows on cards. A row shows its name on the left and what
  * it is set to on the right; a › only where the row opens a page. Choices that change in place are joined rows on
  * the card (Taps, Clicks), at a fixed height, so nothing below them moves. A choice of one thing on or off is a row
- * with the app's one tick box (Sound, Vibration, the last sentence). Language has one home, Edits (guidelines GB4).
+ * with the app's one tick box (Sound, reading words aloud, Vibration, the last sentence). Language has one home, Edits (guidelines GB4).
  */
 import { Fragment, type JSX } from 'preact';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { turnSoundsOn } from '../../../sound/feedback';
 import { playClip } from '../../../sound/player';
-import { soundsOn, vibrationOn } from '../../../sound/settings';
+import { readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
+import { canSpeak } from '../../../sound/speech';
 import { canVibrate } from '../../../sound/vibration';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
@@ -31,6 +32,7 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         {hasTouch() && <TapsRow />}
         {hasMouse() && <ClicksRow />}
         <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
+        {canSpeak() && <TickRow label="Read out words you open" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />}
         {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
         <TickRow label="Show the parts of long words" checked={showsWordParts.value} onChange={(on) => (showsWordParts.value = on)} />
       </CardSection>

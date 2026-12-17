@@ -4,11 +4,16 @@ import { readStored, writeStored } from '../storage';
 
 export const SOUNDS_KEY = 'hilight-sounds';
 export const VIBRATION_KEY = 'hilight-vibration';
+export const READ_ALOUD_KEY = 'hilight-read-aloud';
 
 /** Off for a new reader: a reading app should not make a sound in a library or on a train that nobody asked for. */
 export const soundsOn = signal(readStored(SOUNDS_KEY) === 'on');
 /** On for a new reader: only the person holding the phone feels it, and it is kept for two moments (see feedback.ts). */
 export const vibrationOn = signal(readStored(VIBRATION_KEY) !== 'off');
 
+/** Off for a new reader, as sound is: each word opened is read aloud only for a reader who turned this on. */
+export const readsAloud = signal(readStored(READ_ALOUD_KEY) === 'on');
+
 effect(() => void writeStored(SOUNDS_KEY, soundsOn.value ? 'on' : 'off'));
 effect(() => void writeStored(VIBRATION_KEY, vibrationOn.value ? 'on' : 'off'));
+effect(() => void writeStored(READ_ALOUD_KEY, readsAloud.value ? 'on' : 'off'));
