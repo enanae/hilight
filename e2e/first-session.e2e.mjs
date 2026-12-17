@@ -2,6 +2,8 @@
  * A brand-new reader's first session, tried hard (break test, 17 Dec 2026): an empty device, a shaky connection,
  * storage the browser keeps from the app, fast double taps.
  *
+ * - A reload on "Before you start" comes back to it, and then to the title page, instead of dropping a brand-new
+ *   reader into the text with neither.
  * - The reader's code that fails to download once (a phone on a shaky connection, on its first visit, before the
  *   service worker keeps the app's files) is tried again: "Start with this book" opens the book, and a tap made while
  *   the code is still missing opens it once the connection is back. Before, the tap did nothing until a reload.
@@ -49,6 +51,8 @@ export async function phoneFreeBookTappedWhileTheReaderIsMissingOpensOnceItComes
   // Still missing when the book is chosen: the tap tries again, and the book's opening shows while it waits.
   await pressStart(page);
   await page.waitFor(() => !document.querySelector('[aria-label^="Language you are learning"]')?.checkVisibility(), { message: 'the start page gives way to the opening book' });
+  // Not a blank page while it waits: the book's title and the steps, as the reading screen shows them.
+  await page.waitFor(() => document.querySelector('.opening-before-reader .hl-opening-title')?.checkVisibility(), { message: "the book's title while the reading screen loads" });
   await page.session.send('Network.setBlockedURLs', { urls: [] });
   // Tried again on its own after a few seconds, with no reload and no second tap.
   await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
@@ -151,4 +155,18 @@ export async function phoneTheWordPanelWorksAfterTheConnectionDroppedForAMoment(
   await new Promise((resolve) => setTimeout(resolve, 11_000));
   await page.click(at.x, at.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tap opens the word panel' });
+}
+
+export async function phoneAReloadOnBeforeYouStartComesBackToIt(ctx) {
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
+  await pressStart(page);
+  await waitForSetup(page);
+  // The book is kept on the shelf in the background: a reload right after it is shown may come before that.
+  await page.waitFor(() => localStorage.getItem('hilight-book-positions') !== null, { message: 'the book kept' });
+  await page.settled({ quietMs: 500 });
+  await page.reload();
+  await waitForSetup(page);
+  await intoTheBook(page);
 }

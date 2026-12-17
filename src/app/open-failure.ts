@@ -70,6 +70,15 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
   },
 };
 
+/**
+ * No room, for a reader with no book stored to remove (often a brand-new reader on a full phone): "Remove a book you
+ * have finished" and "Your words are safe" meant nothing to them (first-session break test, 17 Dec).
+ */
+export const FULL_WITH_NO_BOOKS = {
+  what: 'There is not enough room left on this device to store this book.',
+  next: 'Make room on the device, for example by deleting photos or apps you no longer need, then press Try again.',
+};
+
 const KINDLE_EXTENSIONS: Record<string, string> = { mobi: 'MOBI', azw: 'AZW', azw3: 'AZW3', kf8: 'AZW3', prc: 'MOBI' };
 
 /** A file's extension in capitals, as its badge shows it ("PDF"), or "FILE" when it has none. */

@@ -1886,6 +1886,12 @@ kbd,
   background: none;
 }
 
+/* The same page while the reading screen's code is still on its way (App.tsx): over the whole window, as the reading
+   screen will be. */
+.opening-before-reader {
+  position: fixed;
+}
+
 .hl-opening-title {
   max-width: 34em;
   margin: 0;
