@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listenVoice } from '../src/app/components/word-panel/PanelHead';
+import { listenVoice } from '../src/sound/speech';
 
 const voice = (name: string, lang: string, localService: boolean, isDefault = false) => ({ name, lang, localService, default: isDefault, voiceURI: name }) as SpeechSynthesisVoice;
 

@@ -14,31 +14,7 @@ import { unsavedWarning } from '../../state';
 import { UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
 import { asSheet } from '../popup-place';
-
-/** Whether this browser can read a word aloud. */
-export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
-
-/**
- * The voice that reads a language aloud: one on this device when there is one, since an online voice (Chrome's
- * "Google" voices on a computer) sends the text to its maker. Settings, Data, "Downloads" says which kind is used.
- * Null when the browser has no voice for the language, or has not listed its voices yet.
- */
-export function listenVoice(lang: string, voices: readonly SpeechSynthesisVoice[] = canSpeak() ? window.speechSynthesis.getVoices() : []): SpeechSynthesisVoice | null {
-  const code = lang.toLowerCase().split('-')[0]!;
-  const matching = voices.filter((voice) => voice.lang.toLowerCase().replace('_', '-').split('-')[0] === code);
-  return matching.find((voice) => voice.localService && voice.default) ?? matching.find((voice) => voice.localService) ?? matching.find((voice) => voice.default) ?? matching[0] ?? null;
-}
-
-/** Read the word aloud in its language, stopping anything read before. */
-export function speak(text: string, lang: string): void {
-  if (!canSpeak()) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  const voice = listenVoice(lang);
-  if (voice) utterance.voice = voice;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
-}
+import { canSpeak, speak } from '../../../sound/speech';
 
 /** An action's undo (a name, a fix, a note removed), else a level just set with its Undo: they say themselves in the same place. */
 function panelNote(): (HeaderNote & { dismiss(): void }) | null {

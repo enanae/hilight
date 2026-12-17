@@ -75,7 +75,7 @@ import { cleanSensePicks, mergeSensePicks, SENSE_PICKS_KEY } from './sense-picks
 import { BOOK_TITLES_KEY, cleanBookTitles, mergeBookTitles } from './book-titles';
 import { allFormsLeft, cleanFormsLeft, FORMS_LEFT_KEY, mergeFormsLeft } from '../vocab/forms-left';
 import { cleanSorted, mergeSorted, SORT_SIZE_KEY, sortSize, SORTED_KEY } from './sort';
-import { SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
+import { READ_ALOUD_KEY, readsAloud, SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
 import { GESTURE_SCHEME_KEY, gestureScheme, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { READ_PAST_KEY, readPastKnown } from './read-past';
@@ -686,6 +686,16 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       vibrationOn.value = v === 'on';
+    },
+  },
+  {
+    name: 'readAloud',
+    said: 'reading words aloud when you open them',
+    key: READ_ALOUD_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      readsAloud.value = v === 'on';
     },
   },
   {

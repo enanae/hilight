@@ -9,7 +9,7 @@ import { isLeftOutOfBackup, LEFT_OUT_OF_BACKUP } from '../src/app/left-out-of-ba
 import { forgetPick, pickedSense, pickSense } from '../src/app/sense-picks';
 import { formsLeft, leaveForms } from '../src/vocab/forms-left';
 import { sortedIn } from '../src/app/sort';
-import { soundsOn } from '../src/sound/settings';
+import { readsAloud, soundsOn } from '../src/sound/settings';
 import { chineseVariant, defaultBookLanguage } from '../src/app/state';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { sessionSize } from '../src/practice/settings';
@@ -65,6 +65,7 @@ describe('the settings added to backups on 14 Dec 2026', () => {
     for (const [key, value] of [
       ['hilight-sounds', 'on'],
       ['hilight-vibration', 'off'],
+      ['hilight-read-aloud', 'on'],
       ['hilight-chinese-variant', 'cn'],
       ['hilight-chinese-reading', 'both'],
       ['hilight-default-lang', 'fr'],
@@ -82,6 +83,7 @@ describe('the settings added to backups on 14 Dec 2026', () => {
       sortedByHand: { es: ['gato'] },
       sounds: 'on',
       vibration: 'off',
+      readAloud: 'on',
       chineseVariant: 'cn',
       chineseReadings: 'both',
       defaultBookLanguage: 'fr',
@@ -99,6 +101,7 @@ describe('the settings added to backups on 14 Dec 2026', () => {
     expect([...formsLeft('es')]).toEqual(['casas']);
     expect([...sortedIn('es')]).toEqual(['gato']);
     expect(soundsOn.value).toBe(true);
+    expect(readsAloud.value).toBe(true);
     expect(chineseVariant.value).toBe('cn');
     expect(defaultBookLanguage.value).toBe('fr');
     expect(gestureScheme.value).toBe('ring');
