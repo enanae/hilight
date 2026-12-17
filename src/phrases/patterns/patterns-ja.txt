@@ -1420,7 +1420,7 @@
 音を立てる	to make a sound	音 を =立てる|=たてる
 火の手が上がる	flames break out	火の手 が =上がる|=あがる
 # Added 17 Dec 2026 evening, round 24 (held-out Kakuyomu stories)
-どんなに〜ても	no matter how (much) …	どんなに …,8 -ても|-でも|も
+どんなに〜ても	no matter how …, however much …	どんなに …,8 -ても|-でも|も
 〜こともなく	without even …	こと|事 も なく
 〜のは初めてだ	it is the first time that …	の は 初めて|はじめて
 頭から離れない	can't get it out of your head	頭 から 離れな-|離れませ-

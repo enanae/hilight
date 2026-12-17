@@ -54,7 +54,7 @@
 先……再……	first … , then …	=先 …4 =再
 # 是……的 stresses a fact, or when, where or how something was done (我是昨天來的); with one word between it is mostly "is …'s"
 # (是我的), so at least two words stand between, and 的 ends the clause.
-是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是|=就是 …8? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
+是……的	stresses how, when, where or why something was done: 是故意的 did it on purpose	=是|=就是 …8? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
@@ -534,10 +534,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 17 Dec 2026 evening, round 24 (held-out Chinese Reading Practice intermediate stories 37-48)
 到……裡	into …: 塞到她手里 pushed into her hand	=到 …3 =手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡|=家里|=家裡|=屋里|=屋裡
 好不容易……才……	only after a lot of effort, finally …	=好不容易|=好容易 …6? =才
-等……就……	once …, (then) …; when …, …	=等 …,10 =就
+等……就……	once …, …; when …, …	=等 …,10 =就
 就行了	that will do, that is enough, all you need to do is …	=就 =行 =了
 一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問
-到……去	(off) to …: 卖到外县去 sold off to another county	=到 …5 =去
-到……上, 到……面前	onto …, up to (someone): 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
-……了個精光	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
+到……去	to …, off to …: 卖到外县去 sold off to another county	=到 …5 =去
+到……上, 到……面前	onto …, up to someone: 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
+……了個…… (completely)	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
 ……在一起	together: 连在一起 joined together	=在 =一起
