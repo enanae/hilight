@@ -21,6 +21,8 @@ const RETRY_MS = [3_000, 10_000, 30_000];
 
 let pending: Promise<ReadingPart> | null = null;
 let failures = 0;
+/** The reader pressed the message's Try again, which takes the message away: a try that fails then says so again. */
+let askedAgain = false;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** The reading app, fetched the first time; a failed fetch says so, and is tried again on the next call or later. */
@@ -29,6 +31,7 @@ export function loadReadingPart(): Promise<ReadingPart> {
   pending ??= import('./reading-part').then(
     (loaded) => {
       readingPart.value = loaded;
+      askedAgain = false;
       window.removeEventListener('online', tryAgain);
       // The error no longer applies (MA7): it goes.
       if (toasts.peek().some((toast) => toast.message === READER_FAILED)) toasts.value = toasts.peek().filter((toast) => toast.message !== READER_FAILED);
@@ -36,8 +39,9 @@ export function loadReadingPart(): Promise<ReadingPart> {
     },
     (error: unknown) => {
       pending = null;
-      // Said once: later tries that fail too keep quiet.
-      if (failures === 0) showError(READER_FAILED, tryAgain);
+      // Said once: later tries on their own that fail too keep quiet. A Try again the reader pressed is answered.
+      if (failures === 0 || askedAgain) showError(READER_FAILED, tryAgainAsked);
+      askedAgain = false;
       retryTimer = setTimeout(tryAgain, RETRY_MS[Math.min(failures, RETRY_MS.length - 1)]);
       failures++;
       window.addEventListener('online', tryAgain);
@@ -49,6 +53,12 @@ export function loadReadingPart(): Promise<ReadingPart> {
 
 function tryAgain(): void {
   if (readingPart.peek() === null) loadReadingPart().catch(() => {});
+}
+
+/** The message's Try again. */
+function tryAgainAsked(): void {
+  askedAgain = true;
+  tryAgain();
 }
 
 /** The reading app, however many tries it takes: resolves once it has arrived, never rejects. */

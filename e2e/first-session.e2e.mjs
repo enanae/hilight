@@ -75,6 +75,17 @@ export async function phoneFreeBookTappedWhileTheReaderAndItsActionsAreMissingOp
   await intoTheBook(page);
 }
 
+// Try again, pressed while the connection is still gone, takes the message away; the try fails too, and the start page
+// said nothing more, as if nothing were wrong (code review of #1074, 17 Dec).
+export async function phoneTryAgainThatFailsAgainSaysSoAgain(ctx) {
+  const page = await startPageWithoutTheReader(ctx);
+  await page.clickButton('Try again');
+  await page.settled({ atLeast: 1500 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === READER_FAILED), [READER_FAILED], 'the message, once more');
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  await page.waitFor(() => !document.querySelector('.message-line-text'), { message: 'the message gone once the reader came', timeout: 20_000 });
+}
+
 /** The middle of a button and whether a finger there touches it (and not a message lying over it). */
 const startButtonReachable = () => {
   const b = window.__e2e.button('Start with this book', document, true);
