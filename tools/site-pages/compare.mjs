@@ -1,5 +1,7 @@
 // The Compare page: where HiLight comes from, and a table against LingQ, Readlang and Vocab Tracker.
-// Checked in December 2026: LingQ and Readlang from their sites and reviews, Vocab Tracker from its Chrome Web Store
+// Checked on 17 December 2026: LingQ from its own page https://www.lingq.com/blog/lingq-free-vs-premium/ (updated
+// 30 November 2026: free plan 20 saved words and 5 imports, 50+ languages), Readlang from the plans on its home page
+// https://readlang.com/ (free: unlimited words, 10 phrase translations a day; 100+ languages), Vocab Tracker from its Chrome Web Store
 // page (account needed, flashcards with SRS, words saved on its server, 14 languages, no text-to-speech listed).
 const LINGQ = 'https://www.lingq.com/';
 const VOCAB_TRACKER = 'https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda';
@@ -33,7 +35,7 @@ export function comparePage({ icon, contactFoot }, languages) {
 <h2>HiLight vs LingQ, Readlang and Vocab Tracker</h2>
 <table>
   <tr><th></th><th class="me">HiLight</th><th>LingQ</th><th>Readlang</th><th>Vocab Tracker</th></tr>
-  ${row('check', 'Price', [say('Free'), say('Free plan with limits; paid plans'), say('Free plan: 10 translations a day; paid plans'), say('Free')])}
+  ${row('check', 'Price', [say('Free'), say('Free plan: 20 saved words and 5 imports; paid plans'), say('Free plan: 10 phrase translations a day; paid plans'), say('Free')])}
   ${row('name', 'Account required', [say('No'), say('Yes'), say('Yes'), say('Yes')])}
   ${row('open-book', 'Import EPUB books', [yes, yes, yes, no])}
   ${row('open-book', 'Import PDF and Kindle books', [yes, yes, no, no])}
@@ -44,7 +46,7 @@ export function comparePage({ icon, contactFoot }, languages) {
   ${row('practice', 'Flashcards (spaced repetition)', [yes, yes, yes, yes])}
   ${row('copies', 'Sync across devices', [no, yes, yes, say('Words saved to your account')])}
   ${row('play', 'Text-to-speech', [say('Words and phrases'), say('Full texts'), say('Full texts, paid plan'), say('Not listed')])}
-  ${row('language', 'Languages', [say(betaCount ? `${languages.length} (${betaCount} in beta)` : `${languages.length}`), say('40+'), say('100+'), say('14')])}
+  ${row('language', 'Languages', [say(betaCount ? `${languages.length} (${betaCount} in beta)` : `${languages.length}`), say('50+'), say('100+'), say('14')])}
 </table>
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>
 
