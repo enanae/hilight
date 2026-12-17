@@ -1,0 +1,335 @@
+/**
+ * A language's dictionary on the device, for looking words up with no connection (Ane, 17 Dec 2026: "would it be
+ * possible for readers to download some chapters in advance to have the full experience offline as well?"). The
+ * same entries as English Wiktionary, the app's dictionary online, built by tools/build-dictionary.py into
+ * public/dictionaries/<language>/: an index.json and the dictionary cut into small gzipped parts, each named by its
+ * contents. The reader downloads it on the Data page of Settings; it is kept in a cache of its own
+ * ('hilight-dictionaries') and used only when Wiktionary cannot answer (see wiktionary-lookup.ts), so a reader who
+ * never downloads one looks words up as before.
+ *
+ * A download stores every part before the index: a dictionary whose index is stored is whole. A lookup reads the one
+ * part that holds the word (the parts are sorted, and the index names each part's first word), so it never holds the
+ * whole dictionary in memory.
+ */
+import { gunzipText } from '../forms/download';
+import { limiter } from './limit';
+import type { Section } from './wiktionary';
+import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
+
+export const DICTIONARY_CACHE = 'hilight-dictionaries';
+
+export interface DictionaryPart {
+  /** The first word in the part, as JavaScript orders strings. */
+  first: string;
+  file: string;
+  bytes: number;
+}
+
+export interface DictionaryIndex {
+  format: number;
+  language: string;
+  entries: number;
+  /** The parts' bytes together: the download's size. */
+  bytes: number;
+  parts: DictionaryPart[];
+}
+
+export interface DictionaryStorage {
+  /** The cache, or null where the browser has none or refuses it. */
+  open(): Promise<Cache | null>;
+  fetch(url: string, init?: RequestInit): Promise<Response>;
+  gunzip(bytes: Uint8Array): Promise<string>;
+  /** The folder of the dictionaries, ending in "/". */
+  base: string;
+}
+
+/** How many parts are downloaded at once. */
+const DOWNLOADS_AT_ONCE = 4;
+/** How many parts read lately are kept in memory: a page's words fall in a few parts. */
+const PARTS_KEPT = 4;
+
+function defaultBase(): string {
+  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
+  return new URL(`${root}dictionaries/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
+}
+
+export function defaultDictionaryStorage(): DictionaryStorage {
+  return {
+    open: async () => {
+      try {
+        return typeof caches === 'undefined' ? null : await caches.open(DICTIONARY_CACHE);
+      } catch {
+        return null;
+      }
+    },
+    fetch: (url, init) => fetch(url, init),
+    gunzip: gunzipText,
+    base: defaultBase(),
+  };
+}
+
+let storage: DictionaryStorage | null = null;
+const currentStorage = () => (storage ??= defaultDictionaryStorage());
+
+/** Use another storage, for tests; null goes back to the browser's. */
+export function useDictionaryStorage(next: DictionaryStorage | null): void {
+  storage = next;
+  indexes.clear();
+  parts.clear();
+}
+
+/** The languages a dictionary can be downloaded for: those the app looks up on Wiktionary. */
+export function hasOfflineDictionary(language: string): boolean {
+  return dictionaryLanguage(language) !== null;
+}
+
+function dictionaryLanguage(language: string): string | null {
+  const code = language.split('-')[0]!.toLowerCase();
+  return code in WIKTIONARY_LANGUAGE_NAMES ? code : null;
+}
+
+const indexUrl = (store: DictionaryStorage, language: string) => `${store.base}${language}/index.json`;
+const partUrl = (store: DictionaryStorage, language: string, part: DictionaryPart) => `${store.base}${language}/${part.file}`;
+
+function isIndex(value: unknown): value is DictionaryIndex {
+  if (typeof value !== 'object' || value === null) return false;
+  const index = value as Partial<DictionaryIndex>;
+  return index.format === 1 && typeof index.bytes === 'number' && Array.isArray(index.parts) && index.parts.every((part) => typeof part?.first === 'string' && typeof part.file === 'string');
+}
+
+/** The stored dictionaries' indexes by language: a promise, so that lookups at once read the cache once. */
+const indexes = new Map<string, Promise<DictionaryIndex | null>>();
+
+/** The index of the language's stored dictionary, or null when none is stored. */
+export function storedDictionary(language: string): Promise<DictionaryIndex | null> {
+  const code = dictionaryLanguage(language);
+  if (!code) return Promise.resolve(null);
+  let index = indexes.get(code);
+  if (!index) {
+    const store = currentStorage();
+    index = (async () => {
+      const cache = await store.open();
+      const hit = await cache?.match(indexUrl(store, code)).catch(() => undefined);
+      const data: unknown = hit ? await hit.json().catch(() => null) : null;
+      return isIndex(data) ? data : null;
+    })();
+    indexes.set(code, index);
+  }
+  return index;
+}
+
+/** The index of the language's dictionary on the site, to offer its download: null when it cannot be fetched. */
+export async function availableDictionary(language: string): Promise<DictionaryIndex | null> {
+  const code = dictionaryLanguage(language);
+  if (!code) return null;
+  const store = currentStorage();
+  try {
+    const response = await store.fetch(indexUrl(store, code), { cache: 'no-cache' });
+    const data: unknown = response.ok ? await response.json() : null;
+    return isIndex(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export type DownloadResult = 'done' | 'offline' | 'failed' | 'cancelled' | 'no-room';
+
+/**
+ * Download the language's dictionary and keep it, the parts first and the index last. `progress` hears the bytes
+ * stored so far. A dictionary stored before, of another build, is replaced: its parts that the new one does not name
+ * are removed once the new index is stored.
+ */
+export async function downloadDictionary(
+  language: string,
+  { progress, signal }: { progress?: (stored: number, total: number) => void; signal?: AbortSignal } = {},
+): Promise<DownloadResult> {
+  const code = dictionaryLanguage(language);
+  if (!code) return 'failed';
+  const store = currentStorage();
+  const cache = await store.open();
+  if (!cache) return 'failed';
+  const index = await availableDictionary(code);
+  if (!index) return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+  const limit = limiter(DOWNLOADS_AT_ONCE);
+  let stored = 0;
+  let outcome: DownloadResult = 'done';
+  progress?.(0, index.bytes);
+  await Promise.all(
+    index.parts.map((part) =>
+      limit(async () => {
+        if (outcome !== 'done') return;
+        if (signal?.aborted) {
+          outcome = 'cancelled';
+          return;
+        }
+        const url = partUrl(store, code, part);
+        try {
+          if (!(await cache.match(url))) {
+            const response = await store.fetch(url, signal ? { signal } : undefined);
+            if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+            await cache.put(url, response);
+          }
+          stored += part.bytes;
+          progress?.(stored, index.bytes);
+        } catch (error) {
+          if (signal?.aborted) outcome = 'cancelled';
+          else if (error instanceof DOMException && error.name === 'QuotaExceededError') outcome = 'no-room';
+          else outcome = typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+        }
+      }),
+    ),
+  );
+  if (outcome !== 'done') {
+    // A dictionary stored before stays whole; only parts no stored index names go.
+    await removeUnnamedParts(cache, store, code, await storedDictionary(code));
+    return outcome;
+  }
+  await cache.put(indexUrl(store, code), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
+  indexes.set(code, Promise.resolve(index));
+  forgetParts(code);
+  await removeUnnamedParts(cache, store, code, index);
+  return 'done';
+}
+
+/** Remove the language's parts that `index` does not name (all of them when it is null). */
+async function removeUnnamedParts(cache: Cache, store: DictionaryStorage, language: string, index: DictionaryIndex | null): Promise<void> {
+  const keep = new Set((index?.parts ?? []).map((part) => partUrl(store, language, part)));
+  const folder = `${store.base}${language}/`;
+  for (const request of await cache.keys().catch(() => [] as readonly Request[])) {
+    const url = request.url;
+    if (url.startsWith(folder) && !url.endsWith('/index.json') && !keep.has(url)) await cache.delete(request).catch(() => false);
+  }
+}
+
+/** Remove the language's dictionary from the device. */
+export async function removeDictionary(language: string): Promise<void> {
+  const code = dictionaryLanguage(language);
+  if (!code) return;
+  const store = currentStorage();
+  const cache = await store.open();
+  indexes.set(code, Promise.resolve(null));
+  forgetParts(code);
+  if (!cache) return;
+  await cache.delete(indexUrl(store, code)).catch(() => false);
+  await removeUnnamedParts(cache, store, code, null);
+}
+
+/** Parts read lately, by URL: each word to its lines. Most recently read last. */
+const parts = new Map<string, Promise<Map<string, string[]> | null>>();
+
+function forgetParts(language: string): void {
+  const folder = `${currentStorage().base}${language}/`;
+  for (const url of [...parts.keys()]) if (url.startsWith(folder)) parts.delete(url);
+}
+
+/** The part that would hold `word`: the last whose first word is not after it. */
+export function partFor(index: DictionaryIndex, word: string): DictionaryPart | null {
+  let low = 0;
+  let high = index.parts.length - 1;
+  let found: DictionaryPart | null = null;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    const part = index.parts[middle]!;
+    if (part.first <= word) {
+      found = part;
+      low = middle + 1;
+    } else high = middle - 1;
+  }
+  return found;
+}
+
+/** A part's text as a map of each word to its lines (a word's lines are always in one part). */
+export function parsePart(text: string): Map<string, string[]> {
+  const words = new Map<string, string[]>();
+  for (const line of text.split('\n')) {
+    const tab = line.indexOf('\t');
+    if (tab <= 0) continue;
+    const word = line.slice(0, tab);
+    const lines = words.get(word);
+    if (lines) lines.push(line);
+    else words.set(word, [line]);
+  }
+  return words;
+}
+
+function readPart(store: DictionaryStorage, language: string, part: DictionaryPart): Promise<Map<string, string[]> | null> {
+  const url = partUrl(store, language, part);
+  let read = parts.get(url);
+  if (read) {
+    parts.delete(url);
+  } else {
+    read = (async () => {
+      const cache = await store.open();
+      const hit = await cache?.match(url).catch(() => undefined);
+      return hit ? parsePart(await store.gunzip(new Uint8Array(await hit.arrayBuffer()))) : null;
+    })().catch(() => null);
+  }
+  parts.set(url, read);
+  while (parts.size > PARTS_KEPT) parts.delete(parts.keys().next().value!);
+  return read;
+}
+
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** "[with con ‘with’]": how a sense takes its object, which Wiktionary marks as a label, not part of the definition. */
+const OBJECT_NOTE = /\s*\[with [^\]]*\]/gu;
+
+/** Text with its "[with …]" notes marked as Wiktionary marks them (wiktionary.ts takes them out as labels). */
+function withObjectNotes(text: string): string {
+  let html = '';
+  let from = 0;
+  for (const note of text.matchAll(OBJECT_NOTE)) {
+    html += `${escape(text.slice(from, note.index))} <span class="object-usage-tag">${escape(note[0].trim())}</span>`;
+    from = note.index + note[0].length;
+  }
+  return html + escape(text.slice(from));
+}
+
+const asPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** One definition of the dictionary's format as the HTML Wiktionary's definition endpoint gives (see wiktionary.ts). */
+export function definitionHtml(definition: string, languageName: string): string {
+  const formOf = /^@([^@]+)@(.*)$/su.exec(definition);
+  if (formOf) {
+    const [, lemma, text] = formOf as unknown as [string, string, string];
+    const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(lemma)}#${encodeURIComponent(languageName)}" title="${escape(lemma)}">${escape(lemma)}</a></i></span>`;
+    // The word it is a form of, where the line names it ("plural of terreno", "superseded spelling of rio, deprecated
+    // in 2010"); a line that does not name it gets the link after it, so that the form still leads to its word.
+    const named = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
+    const said = named ? `${escape(text.slice(0, named.index))}${link}${escape(text.slice(named.index + lemma.length))}` : `${escape(text)} ${link}`;
+    return `<span class="form-of-definition use-with-mention">${said}</span>`;
+  }
+  const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(definition);
+  if (labelled) return `<span class="usage-label-sense">(${escape(labelled[1]!)})</span> ${withObjectNotes(labelled[2]!)}`;
+  return withObjectNotes(definition);
+}
+
+/** A word's lines as the sections the definition endpoint gives, one per part of speech, in the dictionary's order. */
+export function sectionsFromLines(lines: string[], languageName: string): Section[] {
+  const sections: Section[] = [];
+  for (const line of lines) {
+    const [, partOfSpeech = '', ...definitions] = line.split('\t');
+    const html = definitions.filter((d) => d !== '').map((d) => definitionHtml(d, languageName));
+    if (html.length === 0) continue;
+    const same = sections.find((section) => section.partOfSpeech === partOfSpeech);
+    if (same) same.definitions.push(...html.filter((d) => !same.definitions.includes(d)));
+    else sections.push({ partOfSpeech, definitions: html });
+  }
+  return sections;
+}
+
+/**
+ * The word's sections from the language's stored dictionary: null when no dictionary is stored (or it cannot be
+ * read), an empty list when the dictionary has no entry for the word.
+ */
+export async function offlineSections(language: string, word: string): Promise<Section[] | null> {
+  const code = dictionaryLanguage(language);
+  if (!code) return null;
+  const index = await storedDictionary(code);
+  if (!index) return null;
+  const part = partFor(index, word);
+  if (!part) return [];
+  const words = await readPart(currentStorage(), code, part);
+  if (!words) return null;
+  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '');
+}

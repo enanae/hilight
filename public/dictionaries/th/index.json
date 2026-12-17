@@ -1,0 +1,59 @@
+{
+"format": 1,
+"language": "th",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 20813,
+"bytes": 602309,
+"parts": [
+{
+"first": "-",
+"file": "3b6e113e21e0.txt.gz",
+"bytes": 59820
+},
+{
+"first": "ขี้เหล็ก",
+"file": "55c0f4b03ab7.txt.gz",
+"bytes": 65669
+},
+{
+"first": "ซอฟต์เสิร์ฟ",
+"file": "fdf4f34ee296.txt.gz",
+"bytes": 68094
+},
+{
+"first": "นับถือ",
+"file": "d70caf5df6af.txt.gz",
+"bytes": 66571
+},
+{
+"first": "พรสวรรค์",
+"file": "d498a87b6f42.txt.gz",
+"bytes": 65980
+},
+{
+"first": "รำมะนา",
+"file": "26bf96175b27.txt.gz",
+"bytes": 66236
+},
+{
+"first": "สาหร่ายทะเล",
+"file": "d2bbd2d21ea4.txt.gz",
+"bytes": 66013
+},
+{
+"first": "อุ้มบุญ",
+"file": "6e7593afcef4.txt.gz",
+"bytes": 65283
+},
+{
+"first": "เสฉวน",
+"file": "c392e09a03ed.txt.gz",
+"bytes": 68186
+},
+{
+"first": "ไทเฮา",
+"file": "2abbf5647d18.txt.gz",
+"bytes": 10457
+}
+]
+}

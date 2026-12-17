@@ -1,0 +1,1314 @@
+{
+"format": 1,
+"language": "ru",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 443121,
+"bytes": 5785262,
+"parts": [
+{
+"first": "-а",
+"file": "580ea1dd4c2b.txt.gz",
+"bytes": 46266
+},
+{
+"first": "ВИА",
+"file": "21eb6f72c71f.txt.gz",
+"bytes": 53473
+},
+{
+"first": "Л.",
+"file": "57b879d5c942.txt.gz",
+"bytes": 53453
+},
+{
+"first": "СИЗ",
+"file": "edbbf4fcf808.txt.gz",
+"bytes": 51429
+},
+{
+"first": "абалоном",
+"file": "1bba329824fb.txt.gz",
+"bytes": 21651
+},
+{
+"first": "авансирует",
+"file": "d1f14fac8079.txt.gz",
+"bytes": 21339
+},
+{
+"first": "ага",
+"file": "f96aa93fe9b4.txt.gz",
+"bytes": 24010
+},
+{
+"first": "акклиматизируюсь",
+"file": "733a6c021b29.txt.gz",
+"bytes": 22244
+},
+{
+"first": "альве",
+"file": "920236bf2953.txt.gz",
+"bytes": 22426
+},
+{
+"first": "англичанку",
+"file": "dc3b1a8565c4.txt.gz",
+"bytes": 23964
+},
+{
+"first": "апологетика",
+"file": "d39f72418ac4.txt.gz",
+"bytes": 22381
+},
+{
+"first": "архиепископов",
+"file": "9f9bf4914aaf.txt.gz",
+"bytes": 23769
+},
+{
+"first": "афишируемый",
+"file": "965bd6853a4e.txt.gz",
+"bytes": 25762
+},
+{
+"first": "баллотируйтесь",
+"file": "8be25315df74.txt.gz",
+"bytes": 27026
+},
+{
+"first": "бедняжкой",
+"file": "f19e9ba42e73.txt.gz",
+"bytes": 27349
+},
+{
+"first": "беременели",
+"file": "938e1883af46.txt.gz",
+"bytes": 26033
+},
+{
+"first": "битловский",
+"file": "e1e1c77c80aa.txt.gz",
+"bytes": 23684
+},
+{
+"first": "бляхам",
+"file": "5c8e47de1a62.txt.gz",
+"bytes": 25832
+},
+{
+"first": "бородавке",
+"file": "bed3d890e2d1.txt.gz",
+"bytes": 25670
+},
+{
+"first": "бронхи",
+"file": "faac5dc109ee.txt.gz",
+"bytes": 26126
+},
+{
+"first": "бусинке",
+"file": "ada119836e9b.txt.gz",
+"bytes": 30126
+},
+{
+"first": "варваризм",
+"file": "2dfe18b35e52.txt.gz",
+"bytes": 22553
+},
+{
+"first": "веерам",
+"file": "535f91ce57cb.txt.gz",
+"bytes": 26055
+},
+{
+"first": "весь день",
+"file": "a8a64c06a916.txt.gz",
+"bytes": 21042
+},
+{
+"first": "вздувавшись",
+"file": "2481374d15b1.txt.gz",
+"bytes": 19324
+},
+{
+"first": "визирям",
+"file": "1bb8ff0f7a5e.txt.gz",
+"bytes": 23022
+},
+{
+"first": "влеките",
+"file": "72bc165bb507.txt.gz",
+"bytes": 20806
+},
+{
+"first": "водительский",
+"file": "2aed26c0aadb.txt.gz",
+"bytes": 20309
+},
+{
+"first": "воздухозаборнику",
+"file": "42be614786ea.txt.gz",
+"bytes": 19904
+},
+{
+"first": "волновался",
+"file": "167eeb3cd4cf.txt.gz",
+"bytes": 22159
+},
+{
+"first": "ворюга",
+"file": "607dc748111a.txt.gz",
+"bytes": 16478
+},
+{
+"first": "восхищали",
+"file": "712d5aa31c65.txt.gz",
+"bytes": 23233
+},
+{
+"first": "всеобще",
+"file": "c164b9a78862.txt.gz",
+"bytes": 17814
+},
+{
+"first": "всунете",
+"file": "1a5b16b710b0.txt.gz",
+"bytes": 20472
+},
+{
+"first": "вывалим",
+"file": "8bff797e8078.txt.gz",
+"bytes": 17465
+},
+{
+"first": "выдерни",
+"file": "e6282c737365.txt.gz",
+"bytes": 17592
+},
+{
+"first": "выкрикивал",
+"file": "51bbfcb775df.txt.gz",
+"bytes": 17010
+},
+{
+"first": "вынырнем",
+"file": "ac11df8e2291.txt.gz",
+"bytes": 16592
+},
+{
+"first": "выражался",
+"file": "6a8f9fe90a7c.txt.gz",
+"bytes": 18332
+},
+{
+"first": "высохните",
+"file": "241b784a3c90.txt.gz",
+"bytes": 17688
+},
+{
+"first": "выходному",
+"file": "97dde3be75b5.txt.gz",
+"bytes": 22664
+},
+{
+"first": "галереею",
+"file": "4a2581cfc1c1.txt.gz",
+"bytes": 23835
+},
+{
+"first": "геополитики",
+"file": "feef65bb29e2.txt.gz",
+"bytes": 24352
+},
+{
+"first": "глотка",
+"file": "83150f4f548e.txt.gz",
+"bytes": 26735
+},
+{
+"first": "гомонишь",
+"file": "3718b3ce1b3d.txt.gz",
+"bytes": 25233
+},
+{
+"first": "госчиновникам",
+"file": "8d99c9d57a78.txt.gz",
+"bytes": 24374
+},
+{
+"first": "громыхаете",
+"file": "24aae2eeda0a.txt.gz",
+"bytes": 27648
+},
+{
+"first": "дальнее",
+"file": "71e33483f823.txt.gz",
+"bytes": 24979
+},
+{
+"first": "девая",
+"file": "cfd9ca6d9c49.txt.gz",
+"bytes": 20843
+},
+{
+"first": "делюсь",
+"file": "6eb119d21f78.txt.gz",
+"bytes": 22664
+},
+{
+"first": "децилитров",
+"file": "de237a016d62.txt.gz",
+"bytes": 23836
+},
+{
+"first": "диспутах",
+"file": "1d47f3eb22d7.txt.gz",
+"bytes": 21705
+},
+{
+"first": "догме",
+"file": "fd8c4f51a058.txt.gz",
+"bytes": 20109
+},
+{
+"first": "долота",
+"file": "a8ba021e65aa.txt.gz",
+"bytes": 21137
+},
+{
+"first": "дослуживаешься",
+"file": "a20e881014cf.txt.gz",
+"bytes": 21260
+},
+{
+"first": "древнею",
+"file": "6f100a10379a.txt.gz",
+"bytes": 26991
+},
+{
+"first": "дыбу",
+"file": "46675b35aeed.txt.gz",
+"bytes": 29203
+},
+{
+"first": "жалит",
+"file": "6e75089d3572.txt.gz",
+"bytes": 27224
+},
+{
+"first": "жнецах",
+"file": "55e2fead2f20.txt.gz",
+"bytes": 22713
+},
+{
+"first": "заваливавшись",
+"file": "221609057604.txt.gz",
+"bytes": 18918
+},
+{
+"first": "завёзший",
+"file": "e667d1c72d4a.txt.gz",
+"bytes": 18604
+},
+{
+"first": "задворкам",
+"file": "dd2e16854ae0.txt.gz",
+"bytes": 18908
+},
+{
+"first": "заиндевел",
+"file": "eb25a1774a5a.txt.gz",
+"bytes": 17870
+},
+{
+"first": "закопали",
+"file": "a6d7e48fe3ef.txt.gz",
+"bytes": 18667
+},
+{
+"first": "замашет",
+"file": "76ca7426fa6e.txt.gz",
+"bytes": 19207
+},
+{
+"first": "занашивавшись",
+"file": "0b857468dc62.txt.gz",
+"bytes": 19107
+},
+{
+"first": "заплёвывая",
+"file": "a69c24273dc9.txt.gz",
+"bytes": 17321
+},
+{
+"first": "зардейся",
+"file": "9f9e1c592408.txt.gz",
+"bytes": 18341
+},
+{
+"first": "заслужим",
+"file": "d5ddd6bbf4a8.txt.gz",
+"bytes": 16781
+},
+{
+"first": "засыпет",
+"file": "ada0f840caaa.txt.gz",
+"bytes": 16936
+},
+{
+"first": "затусил",
+"file": "0e10f5a592a6.txt.gz",
+"bytes": 18404
+},
+{
+"first": "зашибаешь",
+"file": "da1a6498ad70.txt.gz",
+"bytes": 23243
+},
+{
+"first": "зеницах ока",
+"file": "48753b5eecab.txt.gz",
+"bytes": 25444
+},
+{
+"first": "зубы",
+"file": "46af865960d1.txt.gz",
+"bytes": 24597
+},
+{
+"first": "известняку",
+"file": "13deadcfc76c.txt.gz",
+"bytes": 18204
+},
+{
+"first": "измельчённый",
+"file": "c03aaccc9740.txt.gz",
+"bytes": 18322
+},
+{
+"first": "изуродовал",
+"file": "135fc9d6aadc.txt.gz",
+"bytes": 21004
+},
+{
+"first": "инверсией",
+"file": "61989e504409.txt.gz",
+"bytes": 20249
+},
+{
+"first": "интерпретируешь",
+"file": "974639f85e5f.txt.gz",
+"bytes": 20989
+},
+{
+"first": "исландкам",
+"file": "ddb65436a04d.txt.gz",
+"bytes": 18116
+},
+{
+"first": "истолковывавши",
+"file": "d54fa6670e9a.txt.gz",
+"bytes": 22767
+},
+{
+"first": "каждому своё",
+"file": "8625516dc273.txt.gz",
+"bytes": 28095
+},
+{
+"first": "канючили",
+"file": "635dac24e275.txt.gz",
+"bytes": 25263
+},
+{
+"first": "кат-сцена",
+"file": "1e5aa9b4bdc1.txt.gz",
+"bytes": 24441
+},
+{
+"first": "керченский",
+"file": "c588f2165c38.txt.gz",
+"bytes": 24568
+},
+{
+"first": "класе",
+"file": "68df5eef6609.txt.gz",
+"bytes": 25114
+},
+{
+"first": "коврик",
+"file": "e5e37bba2cca.txt.gz",
+"bytes": 25885
+},
+{
+"first": "колпачок",
+"file": "547613b25ab9.txt.gz",
+"bytes": 21539
+},
+{
+"first": "компромиссам",
+"file": "de54aa200c5d.txt.gz",
+"bytes": 20592
+},
+{
+"first": "контролировании",
+"file": "1ab9623b13e5.txt.gz",
+"bytes": 23150
+},
+{
+"first": "кормам",
+"file": "46aa030b1393.txt.gz",
+"bytes": 25180
+},
+{
+"first": "котёнка",
+"file": "e0068633bcbd.txt.gz",
+"bytes": 24950
+},
+{
+"first": "крепящий",
+"file": "648e7fc205f3.txt.gz",
+"bytes": 24503
+},
+{
+"first": "крысёнку",
+"file": "9ac824bc67d9.txt.gz",
+"bytes": 27648
+},
+{
+"first": "курьёзах",
+"file": "8b9d334a46c0.txt.gz",
+"bytes": 27239
+},
+{
+"first": "лаунж",
+"file": "0e6777ae4db8.txt.gz",
+"bytes": 25558
+},
+{
+"first": "лечебно",
+"file": "3bef3696bab0.txt.gz",
+"bytes": 26330
+},
+{
+"first": "лобзать",
+"file": "6b35159c3ce6.txt.gz",
+"bytes": 27093
+},
+{
+"first": "льготе",
+"file": "532d4bfe64df.txt.gz",
+"bytes": 27252
+},
+{
+"first": "маланге",
+"file": "9ba4f3d34ff3.txt.gz",
+"bytes": 26298
+},
+{
+"first": "маскне",
+"file": "f3783ac5834a.txt.gz",
+"bytes": 24720
+},
+{
+"first": "медях",
+"file": "fcaca92c355a.txt.gz",
+"bytes": 25126
+},
+{
+"first": "метонимий",
+"file": "df76ef8a43bb.txt.gz",
+"bytes": 24351
+},
+{
+"first": "миньетом",
+"file": "c7eaf62349de.txt.gz",
+"bytes": 25634
+},
+{
+"first": "молдаванка",
+"file": "d34c91d66f24.txt.gz",
+"bytes": 24965
+},
+{
+"first": "морях",
+"file": "2d4381854395.txt.gz",
+"bytes": 25145
+},
+{
+"first": "мустанг",
+"file": "0f0878c6aec1.txt.gz",
+"bytes": 25951
+},
+{
+"first": "набрякая",
+"file": "b98edf3b95ea.txt.gz",
+"bytes": 18956
+},
+{
+"first": "нагретый",
+"file": "30f2b9fadb0b.txt.gz",
+"bytes": 19630
+},
+{
+"first": "назовём",
+"file": "0c9114c34882.txt.gz",
+"bytes": 18242
+},
+{
+"first": "налаживавшийся",
+"file": "eb9d6e4f40b8.txt.gz",
+"bytes": 20185
+},
+{
+"first": "напичкать",
+"file": "c4faaed46068.txt.gz",
+"bytes": 20793
+},
+{
+"first": "нарывы",
+"file": "980612b2edbc.txt.gz",
+"bytes": 18891
+},
+{
+"first": "наступать на пятки",
+"file": "259ff4ae5a9e.txt.gz",
+"bytes": 19601
+},
+{
+"first": "национализируй",
+"file": "1edd7273c7c5.txt.gz",
+"bytes": 25675
+},
+{
+"first": "негритосом",
+"file": "c01886ea3388.txt.gz",
+"bytes": 23321
+},
+{
+"first": "нектарин",
+"file": "a5832768dc73.txt.gz",
+"bytes": 27642
+},
+{
+"first": "нерешительно",
+"file": "0e1779e0cb66.txt.gz",
+"bytes": 30584
+},
+{
+"first": "новаторство",
+"file": "78d18a808127.txt.gz",
+"bytes": 26181
+},
+{
+"first": "нюхаче",
+"file": "2579514a2b5f.txt.gz",
+"bytes": 18159
+},
+{
+"first": "обезлюживавши",
+"file": "57f652363f5e.txt.gz",
+"bytes": 17314
+},
+{
+"first": "облагородите",
+"file": "57b4906f1771.txt.gz",
+"bytes": 17631
+},
+{
+"first": "обмолотить",
+"file": "ec10f3b38cc1.txt.gz",
+"bytes": 17667
+},
+{
+"first": "обомшелый",
+"file": "341e962b7754.txt.gz",
+"bytes": 18268
+},
+{
+"first": "обручальных кольцах",
+"file": "31eb2748ba8a.txt.gz",
+"bytes": 17674
+},
+{
+"first": "обхватывавши",
+"file": "b2845516f9fc.txt.gz",
+"bytes": 21800
+},
+{
+"first": "оглушительно",
+"file": "704be9514dda.txt.gz",
+"bytes": 21365
+},
+{
+"first": "одолжить",
+"file": "fd669de055dc.txt.gz",
+"bytes": 19245
+},
+{
+"first": "оккупировавший",
+"file": "8e1bd440188c.txt.gz",
+"bytes": 22085
+},
+{
+"first": "онемеем",
+"file": "c91ed7091a92.txt.gz",
+"bytes": 20168
+},
+{
+"first": "опоясывайте",
+"file": "fbaa36016480.txt.gz",
+"bytes": 19087
+},
+{
+"first": "ординарцем",
+"file": "cb34379b9ebc.txt.gz",
+"bytes": 20175
+},
+{
+"first": "осклабляетесь",
+"file": "5977ca7e918e.txt.gz",
+"bytes": 18671
+},
+{
+"first": "остригалась",
+"file": "f1368abbe127.txt.gz",
+"bytes": 19700
+},
+{
+"first": "отвесив",
+"file": "345f9807c71a.txt.gz",
+"bytes": 17544
+},
+{
+"first": "отдуй",
+"file": "47a7ec72c89c.txt.gz",
+"bytes": 18166
+},
+{
+"first": "отлагай",
+"file": "34cd2858fd84.txt.gz",
+"bytes": 18174
+},
+{
+"first": "отождествив",
+"file": "bc8b2cf93160.txt.gz",
+"bytes": 17029
+},
+{
+"first": "отрегулировали",
+"file": "449652bf6c80.txt.gz",
+"bytes": 17870
+},
+{
+"first": "отстреливал",
+"file": "996e49718fe0.txt.gz",
+"bytes": 17082
+},
+{
+"first": "отчества",
+"file": "33b3860413f3.txt.gz",
+"bytes": 19373
+},
+{
+"first": "оценкам",
+"file": "4702f6136119.txt.gz",
+"bytes": 22879
+},
+{
+"first": "палкой",
+"file": "180034b1899a.txt.gz",
+"bytes": 24653
+},
+{
+"first": "парусина",
+"file": "4398688c670b.txt.gz",
+"bytes": 25463
+},
+{
+"first": "пентадеканах",
+"file": "67396f2ead1c.txt.gz",
+"bytes": 19305
+},
+{
+"first": "перевёртываемый",
+"file": "c117bda7bbc6.txt.gz",
+"bytes": 16443
+},
+{
+"first": "переизбраниям",
+"file": "2f40773da723.txt.gz",
+"bytes": 15906
+},
+{
+"first": "переменит",
+"file": "b7b1b907b13c.txt.gz",
+"bytes": 16481
+},
+{
+"first": "перепое",
+"file": "e7ddab0179e9.txt.gz",
+"bytes": 15420
+},
+{
+"first": "перестроишь",
+"file": "8a2c50e108b6.txt.gz",
+"bytes": 19284
+},
+{
+"first": "песочные часы",
+"file": "458beb07932c.txt.gz",
+"bytes": 25936
+},
+{
+"first": "пирушек",
+"file": "5584cc17dbda.txt.gz",
+"bytes": 24550
+},
+{
+"first": "плескавши",
+"file": "2eef298e7a6c.txt.gz",
+"bytes": 24642
+},
+{
+"first": "побродят",
+"file": "c93be1ab88f9.txt.gz",
+"bytes": 18794
+},
+{
+"first": "повысив",
+"file": "0f26dc105d26.txt.gz",
+"bytes": 20055
+},
+{
+"first": "подбодряли",
+"file": "28280634477f.txt.gz",
+"bytes": 17488
+},
+{
+"first": "поделав",
+"file": "186f55611965.txt.gz",
+"bytes": 17928
+},
+{
+"first": "подмигнёшь",
+"file": "cda305393ade.txt.gz",
+"bytes": 18651
+},
+{
+"first": "подражателях",
+"file": "d26bc40aa67a.txt.gz",
+"bytes": 17554
+},
+{
+"first": "подсчитывавший",
+"file": "b706937ed9d7.txt.gz",
+"bytes": 17873
+},
+{
+"first": "поезду",
+"file": "8f3fe174f157.txt.gz",
+"bytes": 20412
+},
+{
+"first": "покатаем",
+"file": "cde84111a3a8.txt.gz",
+"bytes": 19841
+},
+{
+"first": "полетать",
+"file": "e35f8eeead78.txt.gz",
+"bytes": 24466
+},
+{
+"first": "полуторок",
+"file": "56eb9ef5c800.txt.gz",
+"bytes": 20312
+},
+{
+"first": "помотаем",
+"file": "619a39d33a41.txt.gz",
+"bytes": 20572
+},
+{
+"first": "поправляете",
+"file": "62b3bb0bc8d2.txt.gz",
+"bytes": 20680
+},
+{
+"first": "поручительствам",
+"file": "6b306a880776.txt.gz",
+"bytes": 19757
+},
+{
+"first": "поспособствовавши",
+"file": "531a45561185.txt.gz",
+"bytes": 20015
+},
+{
+"first": "потанцевало",
+"file": "5053ffe6b106.txt.gz",
+"bytes": 19240
+},
+{
+"first": "пофигисты",
+"file": "9419d0bb5796.txt.gz",
+"bytes": 19622
+},
+{
+"first": "пощёлкает",
+"file": "8a9169f36e21.txt.gz",
+"bytes": 21701
+},
+{
+"first": "предайся",
+"file": "7be4b6d03111.txt.gz",
+"bytes": 16607
+},
+{
+"first": "предрешай",
+"file": "36a41081b879.txt.gz",
+"bytes": 17888
+},
+{
+"first": "преображайте",
+"file": "a6f9c3fcc7fa.txt.gz",
+"bytes": 18778
+},
+{
+"first": "прибауткам",
+"file": "3d052e1a60c8.txt.gz",
+"bytes": 17753
+},
+{
+"first": "приглядевший",
+"file": "a0dc781796d0.txt.gz",
+"bytes": 17068
+},
+{
+"first": "призовёте",
+"file": "546a8e388246.txt.gz",
+"bytes": 17286
+},
+{
+"first": "приложуха",
+"file": "13a87376d4e8.txt.gz",
+"bytes": 17527
+},
+{
+"first": "приоритетах",
+"file": "1b2d88b75035.txt.gz",
+"bytes": 16337
+},
+{
+"first": "прислонявшись",
+"file": "9cf9e420a7bf.txt.gz",
+"bytes": 16704
+},
+{
+"first": "приткнёшь",
+"file": "a007b91ccf1e.txt.gz",
+"bytes": 17722
+},
+{
+"first": "прищепках",
+"file": "ab1e1f471b83.txt.gz",
+"bytes": 19118
+},
+{
+"first": "провожусь",
+"file": "dd41ad71ea4f.txt.gz",
+"bytes": 16845
+},
+{
+"first": "продиктовать",
+"file": "639674b2f97c.txt.gz",
+"bytes": 17954
+},
+{
+"first": "происходило",
+"file": "ebe5d0a3f3a0.txt.gz",
+"bytes": 18917
+},
+{
+"first": "промывки",
+"file": "279c38aaa6bc.txt.gz",
+"bytes": 17820
+},
+{
+"first": "прорезывавши",
+"file": "fe589c1886e0.txt.gz",
+"bytes": 17656
+},
+{
+"first": "простираешь",
+"file": "94725b91fe31.txt.gz",
+"bytes": 18033
+},
+{
+"first": "протирала",
+"file": "938abd619987.txt.gz",
+"bytes": 19217
+},
+{
+"first": "проявителям",
+"file": "e8b796029020.txt.gz",
+"bytes": 22934
+},
+{
+"first": "пумам",
+"file": "30c3adf51d07.txt.gz",
+"bytes": 25679
+},
+{
+"first": "пятнышкам",
+"file": "fe3c8023ab92.txt.gz",
+"bytes": 22424
+},
+{
+"first": "разбредись",
+"file": "57887810b92e.txt.gz",
+"bytes": 17974
+},
+{
+"first": "разгибают",
+"file": "2e6ed2db02ed.txt.gz",
+"bytes": 16716
+},
+{
+"first": "раздражитель",
+"file": "3c645cfc15ba.txt.gz",
+"bytes": 17017
+},
+{
+"first": "размножающийся",
+"file": "d440fab4f793.txt.gz",
+"bytes": 17442
+},
+{
+"first": "разрастаниями",
+"file": "bce185f3a5a9.txt.gz",
+"bytes": 19732
+},
+{
+"first": "рангоуты",
+"file": "240fd973f9ca.txt.gz",
+"bytes": 18138
+},
+{
+"first": "распевах",
+"file": "b05d1bef5502.txt.gz",
+"bytes": 15581
+},
+{
+"first": "распрямляй",
+"file": "e0db4abfe2f8.txt.gz",
+"bytes": 16761
+},
+{
+"first": "расстрою",
+"file": "19bb0544be42.txt.gz",
+"bytes": 16977
+},
+{
+"first": "расхлёбываешь",
+"file": "5b34cb090e69.txt.gz",
+"bytes": 19607
+},
+{
+"first": "ребусами",
+"file": "2eb142e2473a.txt.gz",
+"bytes": 22742
+},
+{
+"first": "ремнём",
+"file": "fcd463750f63.txt.gz",
+"bytes": 21699
+},
+{
+"first": "рисовала",
+"file": "8ce7ea367550.txt.gz",
+"bytes": 26234
+},
+{
+"first": "рубежом",
+"file": "3ab4c01f08dd.txt.gz",
+"bytes": 25019
+},
+{
+"first": "рызарпоном",
+"file": "eaf8b2dad973.txt.gz",
+"bytes": 28839
+},
+{
+"first": "самообразовании",
+"file": "a7a3ec97d3c4.txt.gz",
+"bytes": 21953
+},
+{
+"first": "сблизить",
+"file": "ff86680cf056.txt.gz",
+"bytes": 23049
+},
+{
+"first": "свисну",
+"file": "b5432ee4be2b.txt.gz",
+"bytes": 20732
+},
+{
+"first": "сдало",
+"file": "e94aa170b562.txt.gz",
+"bytes": 23755
+},
+{
+"first": "семнадцатыми",
+"file": "946eb3fadaf3.txt.gz",
+"bytes": 24535
+},
+{
+"first": "сиделками",
+"file": "7d945d56b1c7.txt.gz",
+"bytes": 24525
+},
+{
+"first": "скамьях",
+"file": "9049ff4038fd.txt.gz",
+"bytes": 20940
+},
+{
+"first": "скопляемся",
+"file": "a51804d171da.txt.gz",
+"bytes": 22376
+},
+{
+"first": "сланца",
+"file": "8c29d23eed23.txt.gz",
+"bytes": 23509
+},
+{
+"first": "смазывают",
+"file": "7de64757c0cc.txt.gz",
+"bytes": 20730
+},
+{
+"first": "смыв",
+"file": "d0a3626ca486.txt.gz",
+"bytes": 22449
+},
+{
+"first": "совершении",
+"file": "1cff082a829f.txt.gz",
+"bytes": 18944
+},
+{
+"first": "создавший",
+"file": "761c02404f70.txt.gz",
+"bytes": 22024
+},
+{
+"first": "соотносили",
+"file": "46f2e57dd2f4.txt.gz",
+"bytes": 19767
+},
+{
+"first": "сосудистый",
+"file": "77acff02db0b.txt.gz",
+"bytes": 21786
+},
+{
+"first": "спехом",
+"file": "1dc4ec1e91c5.txt.gz",
+"bytes": 21006
+},
+{
+"first": "спрашивалась",
+"file": "32cd9ae1bcb9.txt.gz",
+"bytes": 21237
+},
+{
+"first": "ста тысячах",
+"file": "3f5bc4a91ed4.txt.gz",
+"bytes": 23488
+},
+{
+"first": "стелете",
+"file": "b76912575d4f.txt.gz",
+"bytes": 23402
+},
+{
+"first": "страдательных причастий настоящего времени",
+"file": "aaafc619ba39.txt.gz",
+"bytes": 22219
+},
+{
+"first": "студнях",
+"file": "8aee7936a78c.txt.gz",
+"bytes": 23574
+},
+{
+"first": "суперзвёздам",
+"file": "8db057e08e20.txt.gz",
+"bytes": 23616
+},
+{
+"first": "съемщик",
+"file": "fb5b811925dc.txt.gz",
+"bytes": 27501
+},
+{
+"first": "танцующем",
+"file": "89a038fcfb84.txt.gz",
+"bytes": 24003
+},
+{
+"first": "телят",
+"file": "48d4bf4468ff.txt.gz",
+"bytes": 24242
+},
+{
+"first": "тильт",
+"file": "4e2c9bc78804.txt.gz",
+"bytes": 27024
+},
+{
+"first": "топчаны",
+"file": "149b0741912a.txt.gz",
+"bytes": 22368
+},
+{
+"first": "трапеция",
+"file": "11643d861254.txt.gz",
+"bytes": 25554
+},
+{
+"first": "тростниковый",
+"file": "cce36f10e209.txt.gz",
+"bytes": 25379
+},
+{
+"first": "тут",
+"file": "1b36c3262a26.txt.gz",
+"bytes": 27037
+},
+{
+"first": "убыстряет",
+"file": "729790c0060c.txt.gz",
+"bytes": 18509
+},
+{
+"first": "углубляют",
+"file": "1690266191ab.txt.gz",
+"bytes": 20377
+},
+{
+"first": "удовлетворю",
+"file": "600d069f1e82.txt.gz",
+"bytes": 19887
+},
+{
+"first": "укладываешь",
+"file": "5068e10cda3a.txt.gz",
+"bytes": 19343
+},
+{
+"first": "уменьшительно-ласкательном слове",
+"file": "b56e3c7dff20.txt.gz",
+"bytes": 19304
+},
+{
+"first": "унывши",
+"file": "bffeb273c66f.txt.gz",
+"bytes": 18390
+},
+{
+"first": "уравновешивать",
+"file": "35ff926e4554.txt.gz",
+"bytes": 19872
+},
+{
+"first": "успокоением",
+"file": "3eba14e71bf7.txt.gz",
+"bytes": 18225
+},
+{
+"first": "утихали",
+"file": "0463b2f80d23.txt.gz",
+"bytes": 19646
+},
+{
+"first": "учреждало",
+"file": "fdc49f64c445.txt.gz",
+"bytes": 24893
+},
+{
+"first": "феноменологию",
+"file": "fc8f6cca6601.txt.gz",
+"bytes": 24911
+},
+{
+"first": "фонтов",
+"file": "b43ce3f71d40.txt.gz",
+"bytes": 25349
+},
+{
+"first": "халам",
+"file": "9aeb9ab4489e.txt.gz",
+"bytes": 26515
+},
+{
+"first": "хлыстом",
+"file": "769366913cd9.txt.gz",
+"bytes": 26264
+},
+{
+"first": "хрящам",
+"file": "3e5dc9738d2f.txt.gz",
+"bytes": 25912
+},
+{
+"first": "цикаду",
+"file": "b2e1239c24d9.txt.gz",
+"bytes": 27862
+},
+{
+"first": "червоточины",
+"file": "67b0ec64ed11.txt.gz",
+"bytes": 25317
+},
+{
+"first": "числишь",
+"file": "ab6cb0b6e4e3.txt.gz",
+"bytes": 28831
+},
+{
+"first": "шайкам",
+"file": "f44915c64976.txt.gz",
+"bytes": 24482
+},
+{
+"first": "шестьдесят три",
+"file": "b0e2510873aa.txt.gz",
+"bytes": 27662
+},
+{
+"first": "шраме",
+"file": "3ee458e07c4d.txt.gz",
+"bytes": 25912
+},
+{
+"first": "эвтаназию",
+"file": "f2210c694572.txt.gz",
+"bytes": 21450
+},
+{
+"first": "эмалируют",
+"file": "0982a4256428.txt.gz",
+"bytes": 26325
+},
+{
+"first": "юношам",
+"file": "6b3c0da8ed0e.txt.gz",
+"bytes": 28727
+}
+]
+}

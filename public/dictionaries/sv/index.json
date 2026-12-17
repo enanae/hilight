@@ -1,0 +1,549 @@
+{
+"format": 1,
+"language": "sv",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 313592,
+"bytes": 3534186,
+"parts": [
+{
+"first": "&",
+"file": "63afe07ae7bf.txt.gz",
+"bytes": 48219
+},
+{
+"first": "Jönköping",
+"file": "2d5a8e7a3b9e.txt.gz",
+"bytes": 47821
+},
+{
+"first": "a cappella",
+"file": "3eb51a083152.txt.gz",
+"bytes": 32114
+},
+{
+"first": "alkoholtillstånds",
+"file": "e5f2e6eb363c.txt.gz",
+"bytes": 32049
+},
+{
+"first": "ankomsttids",
+"file": "b2538698e7b2.txt.gz",
+"bytes": 30211
+},
+{
+"first": "arbetslivserfarenhet",
+"file": "74f51247eb91.txt.gz",
+"bytes": 29500
+},
+{
+"first": "autistiskt",
+"file": "e9fd93702c72.txt.gz",
+"bytes": 31092
+},
+{
+"first": "avtrubbad",
+"file": "9da1a143e3f4.txt.gz",
+"bytes": 33695
+},
+{
+"first": "barnpsykiatrerna",
+"file": "54aaa340986d.txt.gz",
+"bytes": 32122
+},
+{
+"first": "bens",
+"file": "d2c13d104cc2.txt.gz",
+"bytes": 33033
+},
+{
+"first": "biblar",
+"file": "8d95671a109d.txt.gz",
+"bytes": 33621
+},
+{
+"first": "blodpuddingarnas",
+"file": "2ba1359b144c.txt.gz",
+"bytes": 33016
+},
+{
+"first": "borgarrådens",
+"file": "63c1a71dc64b.txt.gz",
+"bytes": 32573
+},
+{
+"first": "brunstgroparnas",
+"file": "1f6b572de4ed.txt.gz",
+"bytes": 33663
+},
+{
+"first": "byxas",
+"file": "b42aedd7c132.txt.gz",
+"bytes": 32035
+},
+{
+"first": "cigarettfimpars",
+"file": "394d97fc428e.txt.gz",
+"bytes": 30798
+},
+{
+"first": "deduktionens",
+"file": "32835ce3c6ec.txt.gz",
+"bytes": 30566
+},
+{
+"first": "digniteten",
+"file": "b0e3f42171be.txt.gz",
+"bytes": 31484
+},
+{
+"first": "dramer",
+"file": "aafc9333e550.txt.gz",
+"bytes": 35614
+},
+{
+"first": "dödlägens",
+"file": "b040d82eecd7.txt.gz",
+"bytes": 32250
+},
+{
+"first": "elräkningarnas",
+"file": "bf57a72619d1.txt.gz",
+"bytes": 33251
+},
+{
+"first": "eurolands",
+"file": "628107134d46.txt.gz",
+"bytes": 30780
+},
+{
+"first": "fasat",
+"file": "f4bde851041c.txt.gz",
+"bytes": 31817
+},
+{
+"first": "finnarna",
+"file": "b2ba7d19ff19.txt.gz",
+"bytes": 33826
+},
+{
+"first": "flyktingförläggningarnas",
+"file": "b4c90ebaf43b.txt.gz",
+"bytes": 31534
+},
+{
+"first": "fotomodeller",
+"file": "0e83f0a8e710.txt.gz",
+"bytes": 31614
+},
+{
+"first": "frälstes",
+"file": "30e956566cac.txt.gz",
+"bytes": 34899
+},
+{
+"first": "fårköttets",
+"file": "f280d5884fa1.txt.gz",
+"bytes": 30826
+},
+{
+"first": "förfördelande",
+"file": "d707630ed7a3.txt.gz",
+"bytes": 29957
+},
+{
+"first": "förslitit",
+"file": "8c1630ef23db.txt.gz",
+"bytes": 27554
+},
+{
+"first": "föryngringen",
+"file": "460770ae7651.txt.gz",
+"bytes": 32819
+},
+{
+"first": "gerillakrigarna",
+"file": "de98e1597b48.txt.gz",
+"bytes": 35097
+},
+{
+"first": "grammofonskivorna",
+"file": "0471f667293e.txt.gz",
+"bytes": 32625
+},
+{
+"first": "gråtrutars",
+"file": "332cf7399901.txt.gz",
+"bytes": 36734
+},
+{
+"first": "hackade gurkans",
+"file": "4e6d34277068.txt.gz",
+"bytes": 33667
+},
+{
+"first": "hejarop",
+"file": "d765944d514a.txt.gz",
+"bytes": 32377
+},
+{
+"first": "hjärtinfarkten",
+"file": "5c8e900f18df.txt.gz",
+"bytes": 33016
+},
+{
+"first": "hyckleriets",
+"file": "823b982e7365.txt.gz",
+"bytes": 34545
+},
+{
+"first": "hårigast",
+"file": "3cd9242a93e4.txt.gz",
+"bytes": 33011
+},
+{
+"first": "ikapp",
+"file": "45c4628f14b0.txt.gz",
+"bytes": 30696
+},
+{
+"first": "inlagans",
+"file": "6a5ec5562fb2.txt.gz",
+"bytes": 30256
+},
+{
+"first": "invit",
+"file": "cb2cf1e8fd90.txt.gz",
+"bytes": 33904
+},
+{
+"first": "juniors",
+"file": "6915c12f4382.txt.gz",
+"bytes": 31994
+},
+{
+"first": "kandidaternas",
+"file": "59bc83649c56.txt.gz",
+"bytes": 31926
+},
+{
+"first": "kemtvättades",
+"file": "33a0c20852a9.txt.gz",
+"bytes": 34694
+},
+{
+"first": "klyvt",
+"file": "986d15b99562.txt.gz",
+"bytes": 33723
+},
+{
+"first": "koloskopiers",
+"file": "f65378505671.txt.gz",
+"bytes": 28097
+},
+{
+"first": "konståkaren",
+"file": "5643cf764a54.txt.gz",
+"bytes": 30262
+},
+{
+"first": "kraftfältens",
+"file": "783850f9d00e.txt.gz",
+"bytes": 31578
+},
+{
+"first": "kryssningsfartyg",
+"file": "ed19920a71b3.txt.gz",
+"bytes": 33517
+},
+{
+"first": "kviddens",
+"file": "8716b29f0c72.txt.gz",
+"bytes": 32015
+},
+{
+"first": "kördirigenter",
+"file": "1919bc417035.txt.gz",
+"bytes": 33750
+},
+{
+"first": "legendaren",
+"file": "0f79ac32d443.txt.gz",
+"bytes": 33861
+},
+{
+"first": "livstidsfängelsernas",
+"file": "d9d9b3ca02ba.txt.gz",
+"bytes": 34512
+},
+{
+"first": "lyxkryssningen",
+"file": "b359719adda5.txt.gz",
+"bytes": 33823
+},
+{
+"first": "löneökningen",
+"file": "f1df3cd58d56.txt.gz",
+"bytes": 32907
+},
+{
+"first": "marockans",
+"file": "ee6391394932.txt.gz",
+"bytes": 31759
+},
+{
+"first": "mellanrums",
+"file": "7398c1bd3911.txt.gz",
+"bytes": 30066
+},
+{
+"first": "missgynnsam",
+"file": "c826b7211a5c.txt.gz",
+"bytes": 31766
+},
+{
+"first": "motivationen",
+"file": "cc4d8c364dbd.txt.gz",
+"bytes": 32338
+},
+{
+"first": "mästrade",
+"file": "97b760fc2f06.txt.gz",
+"bytes": 32012
+},
+{
+"first": "naturtillgången",
+"file": "afc5eda961e2.txt.gz",
+"bytes": 31079
+},
+{
+"first": "nordkustens",
+"file": "d1bab2f51d1d.txt.gz",
+"bytes": 34758
+},
+{
+"first": "oaktsammast",
+"file": "8d186b2e0bd4.txt.gz",
+"bytes": 32141
+},
+{
+"first": "olikheternas",
+"file": "21ee5dde52fd.txt.gz",
+"bytes": 31125
+},
+{
+"first": "order",
+"file": "3c165d9ee7f1.txt.gz",
+"bytes": 33345
+},
+{
+"first": "oätbart",
+"file": "c4927462d454.txt.gz",
+"bytes": 32061
+},
+{
+"first": "patristikers",
+"file": "d4e5f619a8c7.txt.gz",
+"bytes": 33315
+},
+{
+"first": "pjunkigt",
+"file": "8f53d089c1c6.txt.gz",
+"bytes": 31691
+},
+{
+"first": "portklapps",
+"file": "cb174d13f304.txt.gz",
+"bytes": 29485
+},
+{
+"first": "professionalitets",
+"file": "c52be7eced81.txt.gz",
+"bytes": 32618
+},
+{
+"first": "pälsdjuret",
+"file": "feb8dc0447ef.txt.gz",
+"bytes": 36026
+},
+{
+"first": "reagera",
+"file": "d749d5aca6c8.txt.gz",
+"bytes": 30121
+},
+{
+"first": "representanter",
+"file": "d4d11f79263e.txt.gz",
+"bytes": 31406
+},
+{
+"first": "roparens",
+"file": "e88720bdcfdc.txt.gz",
+"bytes": 34520
+},
+{
+"first": "rättningar",
+"file": "1056b8eb1211.txt.gz",
+"bytes": 33972
+},
+{
+"first": "salongsradikalen",
+"file": "446300b30fab.txt.gz",
+"bytes": 30966
+},
+{
+"first": "schlagerlåtarna",
+"file": "c8d5de525f19.txt.gz",
+"bytes": 32179
+},
+{
+"first": "sigmoidoskopens",
+"file": "eed0456428e1.txt.gz",
+"bytes": 31202
+},
+{
+"first": "sjöresan",
+"file": "878eb7a0fb93.txt.gz",
+"bytes": 33354
+},
+{
+"first": "skjutfälts",
+"file": "60b92d4eef3f.txt.gz",
+"bytes": 34188
+},
+{
+"first": "skydda",
+"file": "a33f6e163e13.txt.gz",
+"bytes": 34592
+},
+{
+"first": "slirningens",
+"file": "48db50efb4a9.txt.gz",
+"bytes": 35427
+},
+{
+"first": "småpåve",
+"file": "4be10dda911c.txt.gz",
+"bytes": 33988
+},
+{
+"first": "sodavattnet",
+"file": "cdb820c73685.txt.gz",
+"bytes": 32990
+},
+{
+"first": "spenats",
+"file": "347c6e000332.txt.gz",
+"bytes": 34621
+},
+{
+"first": "stadsplaneringarna",
+"file": "79ced3e197af.txt.gz",
+"bytes": 33103
+},
+{
+"first": "stoiskheten",
+"file": "c461ff1955b3.txt.gz",
+"bytes": 32329
+},
+{
+"first": "studieskulder",
+"file": "d1b5178d96fd.txt.gz",
+"bytes": 35685
+},
+{
+"first": "supermaktens",
+"file": "519714979d7f.txt.gz",
+"bytes": 32635
+},
+{
+"first": "sympatierna",
+"file": "e05c24adac43.txt.gz",
+"bytes": 32615
+},
+{
+"first": "sömnige",
+"file": "c33b18acdee2.txt.gz",
+"bytes": 37133
+},
+{
+"first": "tejstarnas",
+"file": "fb1913041865.txt.gz",
+"bytes": 30751
+},
+{
+"first": "tillkortakommanden",
+"file": "ca6fa0413ed0.txt.gz",
+"bytes": 32391
+},
+{
+"first": "tomtade",
+"file": "e339008e82b8.txt.gz",
+"bytes": 32904
+},
+{
+"first": "tristesserna",
+"file": "3343b706d82d.txt.gz",
+"bytes": 32381
+},
+{
+"first": "tuppfäktning",
+"file": "e52e731b5443.txt.gz",
+"bytes": 34961
+},
+{
+"first": "törnekransars",
+"file": "ed125cb08c36.txt.gz",
+"bytes": 31784
+},
+{
+"first": "upphävda",
+"file": "dbb952122cb4.txt.gz",
+"bytes": 32564
+},
+{
+"first": "utgiftsområdens",
+"file": "6687e1b2d8dc.txt.gz",
+"bytes": 32793
+},
+{
+"first": "vaktavlösningar",
+"file": "7f85727922ed.txt.gz",
+"bytes": 33212
+},
+{
+"first": "vattnande",
+"file": "193354bd824c.txt.gz",
+"bytes": 34617
+},
+{
+"first": "vinges",
+"file": "ba91b3c94f77.txt.gz",
+"bytes": 33535
+},
+{
+"first": "vägtunnelns",
+"file": "3273d29f0dba.txt.gz",
+"bytes": 30309
+},
+{
+"first": "våglängders",
+"file": "c8830a03a4ce.txt.gz",
+"bytes": 33473
+},
+{
+"first": "ämnesrådets",
+"file": "182078590a14.txt.gz",
+"bytes": 31965
+},
+{
+"first": "återstodo",
+"file": "042e89e0ab73.txt.gz",
+"bytes": 31744
+},
+{
+"first": "överinseendet",
+"file": "581d7db06347.txt.gz",
+"bytes": 15251
+}
+]
+}

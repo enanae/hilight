@@ -17,6 +17,7 @@ import languageFiles from '../../language-files.json';
 import { canSpeak, listenVoice } from '../word-panel/PanelHead';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
+import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
 import { reader } from '../../actions';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
@@ -270,6 +271,7 @@ function Downloads(): JSX.Element {
     void refreshTranslation();
     void refreshFormTables();
     for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
+    for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
     void navigator.storage?.estimate?.().then(({ usage: used }) => setUsage(used ?? null), () => setUsage(null));
     if (!canSpeak()) return;
     // Browsers list their voices late (Chrome after "voiceschanged").
@@ -412,7 +414,44 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       get: formTablesEnabled(code) ? undefined : () => setFormTablesEnabled(code, true, reader.book.value ? language.value : undefined),
     });
   }
+  for (const code of Object.keys(dictionaryBytes.value)) {
+    const row = dictionaryRow(code);
+    if (row) rows.push(row);
+  }
   return rows;
+}
+
+/** Why a dictionary download stopped, said beside its Download button. */
+const DICTIONARY_FAILED = {
+  offline: 'This device is offline. Connect to the internet and press Download again.',
+  'no-room': 'There is not enough room on this device. Remove other downloads and press Download again.',
+  failed: 'Could not download it. Press Download to try again.',
+} as const;
+
+/** The language's dictionary for looking words up offline (offline-dictionaries.ts): downloaded only when asked. */
+function dictionaryRow(code: string): Stored | null {
+  const size = dictionarySize(code);
+  const bytes = dictionaryBytes.value[code] ?? 0;
+  if (size === 0 && bytes === 0) return null;
+  const load = dictionaryLoads.value[code];
+  return {
+    key: `dictionary-${code}`,
+    language: code,
+    name: `${languageName(code)} dictionary`,
+    bytes,
+    colour: 'blue',
+    where: 'device',
+    note:
+      load?.kind === 'loading'
+        ? `Downloading ${percentText(load.progress)}`
+        : load?.kind === 'failed'
+          ? DICTIONARY_FAILED[load.reason]
+          : bytes === 0
+            ? `For looking up words without a connection (${sizeText(size)})`
+            : undefined,
+    remove: () => dropDictionary(code),
+    get: load?.kind === 'loading' ? undefined : () => void getDictionary(code),
+  };
 }
 
 /** The smaller word lists HiLight fetches for some languages, with what each is for (tools/language-files.mjs). */
