@@ -49,7 +49,7 @@ const SIMPLIFIED: Record<string, Complement> = {
   回: { result: 'back', can: 'get back' },
   过: { result: 'over, across; past', can: 'get past; beat' },
   起: { result: 'up', can: 'afford; stand up to it' },
-  起来: { result: 'up; starts to; when (doing) it', can: 'get up; manage it' },
+  起来: { result: 'up; starts to; together (加起来 add up)', can: 'get up; manage it' },
   上来: { result: 'up (toward here)', can: 'come up' },
   上去: { result: 'up (away from here)', can: 'go up' },
   下来: { result: 'down (toward here); and it stays', can: 'come down; manage it' },
