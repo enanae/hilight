@@ -815,10 +815,11 @@ input[type='range'] {
    pages in grey at the end. The text is set in from the card's edge, as Settings' rows; a sub-chapter's start is set
    in further by its depth (TocPanel.tsx). */
 .toc-row {
+  --toc-row-pad: var(--space-6);
   position: relative;
   display: flex;
   align-items: stretch;
-  padding-inline: var(--space-6);
+  padding-inline: var(--toc-row-pad);
 }
 
 /* The entry the reader is in: the soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it
@@ -991,6 +992,21 @@ input[type='range'] {
   font-size: var(--text-base);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* On the narrowest phones (320 px) the set-in edge, the tick column and the gaps took a third of the row, so a two-word
+   name wrapped and the › fell onto a line of its own under the pages (design check, 17 Dec, F-3): less of each there. */
+@media (max-width: 359px) {
+  .toc-list {
+    padding-inline: var(--space-4);
+  }
+  .toc-row {
+    --toc-row-pad: var(--space-4);
+  }
+  .toc-head,
+  .toc-link {
+    column-gap: var(--space-3);
+  }
 }
 
 /* How far into the entry the reader is: a thin bar along the foot of the current row, inset to its text, ink on a
@@ -2992,6 +3008,11 @@ kbd,
   font-size: var(--text-base);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+/* Names that carry their own number ("XI. Abajo") get none from the list: with no tick either, the empty column is left
+   out, not kept as 20 px of gap that made long names wrap (design check, 17 Dec, F-3). */
+.toc-list:not(:has(.toc-number-read, .toc-number:not(:empty))) .toc-number:empty {
+  display: none;
 }
 .toc-number-read {
   display: inline-flex;

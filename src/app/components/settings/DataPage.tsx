@@ -219,8 +219,17 @@ function GlobeSmall(): JSX.Element {
   );
 }
 
-/** The bar's colours, as the mockup draws them: the settings parts' violet, teal, gold, blue and grey. */
-const STORAGE_COLOURS: Record<Stored['colour'], string> = { violet: '#7353d6', teal: '#168383', amber: '#d6a00c', blue: '#2f6fd6', grey: '#8d877d' };
+/**
+ * The bar's colours: shades of the ink, from the darkest to the faintest. Violet, gold and teal were the levels' own
+ * colours, so the bar read as words at levels (design check, 17 Dec; style guide 2.5, a colour means one thing).
+ */
+const STORAGE_COLOURS: Record<Stored['colour'], string> = {
+  ink: 'color-mix(in srgb, var(--text) 88%, transparent)',
+  dark: 'color-mix(in srgb, var(--text) 66%, transparent)',
+  middle: 'color-mix(in srgb, var(--text) 46%, transparent)',
+  light: 'color-mix(in srgb, var(--text) 30%, transparent)',
+  faint: 'color-mix(in srgb, var(--text) 16%, transparent)',
+};
 
 /** What the reader holds: a phone (a small touch screen), a tablet (a large one) or a computer. */
 export function deviceNoun(): 'phone' | 'tablet' | 'computer' {
@@ -235,7 +244,7 @@ interface Stored {
   name: string;
   bytes: number;
   /** The bar's and the dot's colour (STORAGE_COLOURS). */
-  colour: 'violet' | 'teal' | 'amber' | 'blue' | 'grey';
+  colour: 'ink' | 'dark' | 'middle' | 'light' | 'faint';
   /** A note instead of the size, for a download in progress or that failed. */
   note?: string;
   remove?: () => Promise<void> | void;
@@ -252,9 +261,12 @@ interface Stored {
 }
 
 const MB = 1e6;
+const GB = 1e9;
 
-function sizeText(bytes: number): string {
+/** A size as a reader reads it: "7 KB", "6.3 MB", "240 MB", "11 GB" (not "10737 MB": design check, 17 Dec). */
+export function sizeText(bytes: number): string {
   if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+  if (bytes >= GB) return bytes >= 10 * GB ? `${Math.round(bytes / GB)} GB` : `${(bytes / GB).toFixed(1)} GB`;
   return bytes >= 10 * MB ? `${Math.round(bytes / MB)} MB` : `${(bytes / MB).toFixed(1)} MB`;
 }
 
@@ -288,7 +300,7 @@ function Downloads(): JSX.Element {
   );
   const stored = rows.filter((row) => !row.cached && !row.service);
   const downloads = stored.reduce((sum, row) => sum + row.bytes, 0);
-  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'grey', where: 'device' };
+  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'faint', where: 'device' };
   const inBar = usage === null ? stored : [...stored, books];
   const all = usage === null ? rows : [...rows, books];
   const total = inBar.reduce((sum, row) => sum + row.bytes, 0);
@@ -366,7 +378,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       key: 'translation',
       name: 'Translation for sentences',
       bytes: translation,
-      colour: 'violet',
+      colour: 'ink',
       where: 'device',
       note: translation === 0 ? 'HiLight downloads it the first time you translate a sentence.' : undefined,
       remove: async () => {
@@ -385,7 +397,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       language: code,
       name: `${languageName(code)} language pack`,
       bytes: onDevice ? info.sizeMb * MB : 0,
-      colour: 'teal',
+      colour: 'dark',
       where: 'device',
       note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not load it. Press Download to try again.' : undefined,
       remove: () => removeAnalyserFile(code),
@@ -402,7 +414,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       language: code,
       name: `${languageName(code)} word forms`,
       bytes,
-      colour: 'amber',
+      colour: 'middle',
       where: 'device',
       note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `HiLight downloads it when you open a book in ${languageName(code)}.` : undefined,
       remove: async () => {
@@ -427,11 +439,11 @@ function languageRows(code: string, support: TranslationSupport | null, voices: 
   const name = languageName(code);
   const rows: Stored[] = [];
   const families = (languageFiles.families as Record<string, number>)[code];
-  if (families && FAMILY_LANGUAGES.includes(code)) rows.push({ key: `families-${code}`, language: code, name: `${name} word families`, bytes: families, colour: 'amber', where: 'device', cached: true });
+  if (families && FAMILY_LANGUAGES.includes(code)) rows.push({ key: `families-${code}`, language: code, name: `${name} word families`, bytes: families, colour: 'middle', where: 'device', cached: true });
   const words = (languageFiles.words as Record<string, number>)[code];
-  if (words && WORD_LISTS[code]) rows.push({ key: `words-${code}`, language: code, name: WORD_LISTS[code], bytes: words, colour: 'teal', where: 'device', cached: true });
+  if (words && WORD_LISTS[code]) rows.push({ key: `words-${code}`, language: code, name: WORD_LISTS[code], bytes: words, colour: 'dark', where: 'device', cached: true });
   if (support === 'none') {
-    rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'violet', where: 'online', service: true });
+    rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'ink', where: 'online', service: true });
   }
   if (canSpeak()) {
     const voice = listenVoice(code, voices);
@@ -441,7 +453,7 @@ function languageRows(code: string, support: TranslationSupport | null, voices: 
       name: 'Listen',
       note: voice ? (voice.localService ? `${voice.name}, a voice on this ${deviceNoun()}` : `${voice.name}, an online voice`) : `No ${name} voice on this ${deviceNoun()}`,
       bytes: 0,
-      colour: 'grey',
+      colour: 'faint',
       where: voice ? (voice.localService ? 'device' : 'online') : null,
       service: true,
     });
