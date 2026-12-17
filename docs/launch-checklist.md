@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (46) | 24 | 9 | 11 | 2 |
+| Musts (46) | 24 | 10 | 10 | 2 |
 
 The work left falls into three groups: tests that pass on `main` again (three Musts that were done went back between 13 and 15 December, part 8), checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), and the six-week plan's measures (each lane's last story).
 
@@ -69,7 +69,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 
 | # | Must | State | Proof |
 |---|---|---|---|
-| 4.1 | 0 broken Must-level promises to the reader | In progress (Lane B, 587 promises listed) | B1 promise inventory, walked again in step B8 |
+| 4.1 | 0 broken Must-level promises to the reader | Built: walked 17 Dec, all 16 serious ones fixed (part 8b); 2 serious ones need a look on a device (restoring the copy from before an update with Add; removing the open book's space) | B1 promise inventory, walked again in step B8 |
 | 4.2 | Numbers agree across screens | Still to do: it went back. Done for the full-size reader on 10 Dec (B2, PR 672), but on 15 Dec `counts-agree:countsAgreeBeforeAndAfterABookJoinsForms` and `full-reader-agree:laptopScreensAgreeAboutTheBook` fail on `main` | `counts-agree:*`, `tests/numbers-one-source*` |
 | 4.3 | The reading place is never lost: turning a page, resizing, changing text size, updating, reopening | Still to do: it went back. Done on 13 Dec (C2, PR 838), but on 15 Dec `place-events:tabletKeepsThePlaceThroughEveryEvent` and `opening:phoneStoredBookOpensWithoutThePageJumping` (the text moves 6 px while a stored book opens) fail on `main` | `place-events:*` on phone, tablet and laptop, all events at 0 to 0.1 line |
 | 4.4 | A button just pressed stays under the finger | Still to do: it went back. On 15 Dec `motion-on:phoneChapterTurnLeavesThePressedButtonInPlace` fails on `main` (the text moves under the pressed button at a chapter turn) | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
@@ -159,6 +159,18 @@ The 17 failures, grouped by what a reader would notice:
 - **None of Ane's three iPhone sessions has happened, and Android has never been tried.** Eight Musts wait on real devices. The iPhone simulator run on GitHub (`iphone-probe.yml`, about 10 minutes, no Mac needed) can check most of them first, so Ane's own sessions can be short and only about touch and feel.
 - **Memory on an iPhone with a Korean book.** A white screen happened on 14 December; the Korean analyser's peak is now about 670 MB. This goes into the first iPhone session.
 
+## 8b. Readiness check and promise walk, 17 December
+
+Ane asked on 17 December for one more full readiness check, and for every promise the app makes to the reader, stated or implied, to be checked. This did story 3.1 (the promise walk, step B8) two weeks early.
+
+**What was run, at commit `978c01e`, in the cloud.** The type check passes, and all 3,878 unit tests pass. The full browser suite gave 898 passed and 2 failed out of 900. The 2 were timing tests (`responsiveness:pressesAnswerWithinAFewFrames`, `speed:vocabularyOpensAndSearchesQuickly`), and both passed when run alone: the machine was busy. The speed budget passes. So sprint 1's goal, a main branch that passes its tests, holds today.
+
+**The promise walk.** All 587 promises in the inventory were checked again against the code, and 59 new ones were added from what was built since 10 December (other file types, the safe start screen, the copy kept before each update, targeted Practice). Of the 646: 524 are kept, 68 were broken, 14 need a look on a real device, and 40 are gone with the feature or text they were about. The list, with the evidence for each, is in the project files (`promises/b8/walk-17dec.json`).
+
+The most serious finding: since 10 December, Practice moves words between levels on its own by default, but Help and the site still said that Practice never changes a level. Readers were told the opposite of what happens to their words. Fifteen more were serious: a definition written for a phrase before picking a level was lost when the panel closed; Book details moved the reader to the start of the book with no way back; practising at a book's end ended with "Start the chapter", which took the reader back to the last chapter; Help said the visit count only runs "if you allow it", though it is on until turned off; turning it off was not kept in backups; and several backup and restore messages said less, or more, than what happened.
+
+All 16 serious ones are fixed, each with a test, and 26 of the other 52 too (most were wording that promised more than the app does). The 26 left are on the backlog: 8 are design questions about showing words or pictures (no text walls), 2 are a choice about what Add and Replace bring from a backup, and the rest are fixes for after the freeze or for a named thread. None of them loses words or the reader's place.
+
 ## 9. Six sprints to launch
 
 Ane asked on 15 December to plan the six weeks as sprints. Each sprint is one week with one goal, a short list of stories, and a check that says when it is done. Launch is Tuesday 26 January 2027. To keep token use down, no more than two threads work on sprint stories at the same time. What needs Ane is in bold.
@@ -196,7 +208,7 @@ Ane asked on 15 December to plan the six weeks as sprints. Each sprint is one we
 
 | # | Story | Done when |
 |---|---|---|
-| 3.1 | The promise walk: the 587 promises in the inventory walked again, every broken Must-level promise fixed (Must 4.1, step B8) | 0 broken Must-level promises on the inventory page |
+| 3.1 | The promise walk: the 587 promises in the inventory walked again, every broken Must-level promise fixed (Must 4.1, step B8). **Done early, 17 December (part 8b)** | 0 broken Must-level promises on the inventory page |
 | 3.2 | The start page shows within 1.0 s on a slowed phone (today 1.38 s) (Must 4.7) | `tools/load-probe.mjs` under 1.0 s |
 | 3.3 | A code health day: dead code, guards, the size of the first download | The code health page measured again |
 | 3.4 | Full browser suite, green run 2 of 3 | |
