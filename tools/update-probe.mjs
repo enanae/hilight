@@ -139,8 +139,14 @@ await context.addInitScript(() => {
 });
 
 const bookRoot = () => document.querySelector('.epub-scroller > div')?.shadowRoot;
+/**
+ * Words on screen that a tap reaches. Since the loading page (PR 1104) the text is laid out under it before it lifts,
+ * and it takes taps until it does: a tap on a word seen under it opened nothing, and read() waited a minute for a panel
+ * (WebKit, 17 Dec, where the lift comes later). So the loading page must be gone, or fading out (it then takes no taps).
+ */
 const wordsShown = (page) =>
   page.waitForFunction(() => {
+    if (document.querySelector('.hl-loading-overlay.first:not(.lifting)')) return false;
     const r = document.querySelector('.epub-scroller > div')?.shadowRoot;
     return [...(r?.querySelectorAll('.hl-word') ?? [])].some((s) => { const b = s.getBoundingClientRect(); return b.top > 0 && b.top < innerHeight; });
   }, null, { timeout: 120_000, polling: 'raf' });
@@ -159,6 +165,8 @@ async function read(page) {
     const b = span.getBoundingClientRect();
     return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
   });
+  // Nothing lies over the word where the tap lands (the text is in the book's shadow root, so its host answers).
+  await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === document.querySelector('.epub-scroller > div'), word, { timeout: 60_000 });
   await page.touchscreen.tap(word.x, word.y);
   await page.waitForFunction(() => document.querySelector('.hl-popup[role="dialog"] .word-panel-low-word'), null, { timeout: 60_000 });
   for (let i = 0; i < 4; i++) {
