@@ -34,14 +34,20 @@ function main(): void {
     // No usual words for the language.
   }
   const table = tables.length ? withUsualFirst(joinTables(tables), usual) : null;
-  const formsOf = (word: string) => [word, ...((table && lookUpForms(table, language, word)?.candidates) ?? [])];
+  // As the app reads a word (expression-here.ts): its dictionary forms, or the word itself when the tables have none.
+  const formsOf = (word: string) => {
+    const candidates = (table && lookUpForms(table, language, word)?.candidates) ?? [];
+    return candidates.length > 0 ? candidates : [word];
+  };
   const found = new Map<string, string[]>();
   let words = 0;
   for (const file of files) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       const read: PatternWord[] = [];
+      const offsets: number[] = [];
       for (const match of line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
         const printed = match[2]!;
+        offsets.push(match.index! + match[1]!.length);
         read.push({ printed, forms: formsOf(printed.toLocaleLowerCase(language)), before: read.length === 0 ? '' : match[1]! });
       }
       words += read.length;
@@ -49,7 +55,11 @@ function main(): void {
         const list = found.get(at.pattern.shown) ?? [];
         list.push(at.printed);
         found.set(at.pattern.shown, list);
-        const sentence = line.split(/(?<=[.!?…])\s+/u).find((part) => part.includes(read[at.first]!.printed)) ?? line;
+        // The sentence the pattern's first word stands in, by where it stands: not the first that holds its letters.
+        const starts = [0, ...[...line.matchAll(/(?<=[.!?…])\s+/gu)].map((stop) => stop.index! + stop[0].length)];
+        const from = starts.filter((start) => start <= offsets[at.first]!).at(-1) ?? 0;
+        const to = starts.find((start) => start > from) ?? line.length;
+        const sentence = line.slice(from, to);
         if (dumpTo) dumped.push([at.pattern.shown, at.printed, at.pattern.definition, sentence.trim()].join('\t'));
       }
     }

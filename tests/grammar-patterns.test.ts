@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -256,6 +256,29 @@ describe('the core patterns of Portuguese, French, Italian, German, Swedish, Dan
 
   it('take no French noun ending as a verb does for an infinitive ("faut autre")', () => {
     expect(patternAt(spaced(['faut', 'falloir'], ['autre', 'autre']), 0, file('fr'))).toBeNull();
+  });
+});
+
+describe('the Finnish learner list, A1 to B2 (17 Dec)', () => {
+  const fi = parsePatterns(readFileSync('src/phrases/patterns/patterns-fi.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, fi)?.pattern.shown ?? null;
+
+  it('find the "not" verb, the perfect and its negative', () => {
+    expect(shown(0, ['en', 'ei'], ['tiedä', 'tietää'])).toBe('ei + verb');
+    expect(shown(0, ['olen', 'olla'], ['käynyt', 'käydä'])).toBe('olla + -nut');
+    expect(shown(0, ['en', 'ei'], ['ole', 'olla'], ['käynyt', 'käydä'])).toBe('ei ole + -nut');
+    expect(shown(0, ['meillä', 'me'], ['on', 'olla'], ['koira', 'koira'])).toBe('minulla on');
+  });
+
+  it('take for an infinitive only a word that is its own dictionary form: haluan mennä, but not haluan rahaa', () => {
+    expect(shown(0, ['haluan', 'haluta'], ['mennä', 'mennä'])).toBe('haluta + infinitive');
+    expect(shown(0, ['haluan', 'haluta'], ['rahaa', 'raha'])).toBeNull();
+    expect(shown(0, ['olen', 'olla'], ['vaatteet', 'vaate'])).toBeNull();
+  });
+
+  it('tell "must" from "like" after pitää', () => {
+    expect(shown(0, ['pitää', 'pitää'], ['lähteä', 'lähteä'])).toBe('pitää + infinitive');
+    expect(shown(0, ['pidän', 'pitää'], ['kahvista', 'kahvi'])).toBe('pitää + -sta');
   });
 });
 

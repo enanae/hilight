@@ -21,3 +21,55 @@ aina vain	ever more, still more and more
 siinä sivussa	on the side, at the same time
 missä määrin	to what extent
 paitsi jos	unless, except if
+# Common verb expressions, written 17 Dec 2026 (the build leaves out a verb with no grammar word in it, as reading
+# well word by word; these do not: saada aikaan is "achieve", not "get to time").
+saada aikaan	bring about, achieve
+mennä naimisiin	get married
+tehdä mieli	feel like (having or doing)
+ottaa huomioon	take into account
+ottaa selvää	find out
+pitää huolta	take care (of)
+tulla toimeen	get along, manage
+päästä eroon	get rid (of)
+olla kysymys	be a question (of), be about
+olla kyse	be a question (of), be about
+käydä töissä	go to work, have a job
+käydä koulua	go to school
+pitää kiinni	hold on (to), stick (to)
+kiinnittää huomiota	pay attention (to)
+ottaa osaa	take part; also offer one's condolences
+olla mukana	be involved, take part
+ottaa yhteyttä	get in touch, contact
+tehdä töitä	work
+tehdä päätös	make a decision
+olla oikeassa	be right
+olla väärässä	be wrong
+olla eri mieltä	disagree
+pitää paikkansa	be true, hold true
+pitää paikkaansa	be true, hold true
+pitää puolensa	stand up for oneself
+pitää puoliaan	stand up for oneself
+tulla mieleen	come to mind
+saada selville	find out
+käydä ilmi	become clear, turn out
+olla tekemisissä	have to do (with), deal (with)
+pitää silmällä	keep an eye on
+panna merkille	notice, take note of
+jäädä kiinni	get caught
+pitää varansa	be careful, watch out
+saada kiinni	catch
+ottaa kiinni	catch
+olla kiire	be in a hurry
+pitää hauskaa	have fun
+olla tarkoitus	be the plan, be meant (to)
+olla toivomisen varaa	leave something to be desired
+jättää toivomisen varaa	leave something to be desired
+johtua siitä	be because of, be due to
+olla syytä	there is reason (to)
+tehdä selväksi	make clear
+antaa anteeksi	forgive
+pyytää anteeksi	apologise
+käydä kylässä	visit (someone)
+saada tietää	find out, learn
+olla vastuussa	be responsible
+pitää kiirettä	hurry, be busy
