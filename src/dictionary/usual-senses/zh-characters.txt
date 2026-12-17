@@ -1,0 +1,1935 @@
+# Usual senses of Chinese characters: the meaning each one's family shares (tools/build-character-families.mjs).
+万	ten thousand
+丈	man
+三	three
+不	not
+丐	beggar
+专	specific
+世	world
+丛	bush
+东	east
+丝	thread
+丟	to lose
+丢	to lose
+两	two
+严	strict
+並	to be side by side
+个	alone
+中	middle
+丽	beautiful
+举	to elect
+久	long
+乐	music
+九	nine
+习	to study
+乡	countryside
+书	book
+买	to buy
+乱	disorderly
+乳	breast
+乾	dry
+亂	disorderly
+予	to give
+二	second
+亏	to lose
+互	mutually
+五	five
+井	well
+亡	to be destroyed
+产	product
+享	to enjoy
+亮	bright
+亲	personally
+人	man
+仅	only
+仇	enemy
+今	now
+介	to lie between
+仍	still
+他	other
+仗	battle
+付	to pay
+令	to order
+仰	to look up to
+任	to take charge of
+份	share
+仿	to imitate
+伏	to ambush
+众	people
+伟	great
+传	to deliver
+伤	wound
+伦	ethics
+伯	paternal uncle
+伴	companion
+伸	to extend
+似	to be like
+但	only
+位	position
+低	low
+住	to dwell
+佔	to occupy
+佛	Buddha
+作	to get up and go to work
+佩	to admire
+來	to come
+例	example
+侍	to wait upon
+供	to supply
+依	to rely on
+侠	chivalrous person
+侧	side
+侨	to reside abroad
+侵	to invade
+便	convenient
+促	hurried
+俗	vulgar
+俘	to capture
+保	to keep
+俠	chivalrous person
+信	to believe
+修	to repair
+個	alone
+倒	to fall
+倡	to advocate
+倦	tired
+倫	ethics
+债	debt
+值	value
+倾	to collapse
+假	day off
+偉	great
+偏	partial
+停	to stop
+健	healthy
+側	side
+储	to store
+傲	arrogant
+傳	to deliver
+債	debt
+傷	wound
+傻	silly
+傾	to collapse
+僅	only
+像	statue
+僑	to reside abroad
+僕	servant
+僱	to employ
+僵	stiff
+價	price
+儒	Confucianism
+儲	to store
+儿	one's own child
+兄	elder brother
+先	first
+光	light
+免	to avoid
+兒	one's own child
+党	party
+入	to enter
+內	inside
+全	complete
+兩	two
+八	eight
+公	public
+六	six
+关	to close
+兵	army
+具	tool
+典	classic work
+兽	beast
+内	inside
+再	again
+写	to write
+军	armed forces
+农	farming
+冬	winter
+冰	ice
+决	to decide
+况	situation
+冶	to smelt
+冷	cold
+冻	to freeze
+凄	miserable
+凉	cool
+凍	to freeze
+减	to decrease
+凝	to coagulate
+击	to attack
+刀	knife
+分	to divide
+刊	publication
+刑	penalty
+则	rule
+刚	just
+创	to start to
+初	first
+判	to judge
+別	to distinguish
+利	profit
+别	to distinguish
+制	system
+則	rule
+前	front
+剑	sword
+剖	to dissect
+剛	just
+剝	to peel
+剥	to peel
+剧	theatrical work
+剩	to be left
+割	to divide
+創	to start to
+劃	to plan
+劇	theatrical work
+劍	sword
+力	force
+劝	to advise
+办	to deal with
+功	achievement
+加	to add
+务	business
+助	to help
+励	to encourage
+劲	powerful
+劳	labour
+势	power
+勁	powerful
+勇	brave
+務	business
+勝	to defeat
+勞	labour
+勢	power
+勵	to encourage
+勸	to advise
+包	to wrap up
+匆	hasty
+北	north
+匯	to flow together
+区	area
+医	medicine
+區	area
+千	thousand
+升	to raise
+半	half
+单	single
+卖	to betray
+南	south
+卡	card
+卫	to guard
+印	to print
+危	dangerous
+即	promptly
+卷	examination paper
+厂	factory
+厅	hall
+厉	fierce
+压	to suppress
+厚	thick
+原	original
+厢	wing
+厲	fierce
+县	county ))
+又	also
+友	friend
+双	two
+叔	paternal uncle
+受	to receive
+变	to become
+叙	to narrate
+叛	rebel
+叢	bush
+口	entrance
+古	ancient times
+句	sentence
+另	separate
+只	only
+叫	to be called
+召	to call together
+可	can
+史	historical record
+右	right
+叶	leaf
+叹	to sigh
+吃	to eat
+各	each
+吉	auspicious
+同	same
+名	name
+向	direction
+吓	to frighten
+君	monarch
+吞	to swallow
+否	not
+含	to contain inside
+启	to start
+吸	to breathe in
+呆	dull-minded
+告	to tell
+员	personnel
+味	taste
+呼	to call
+命	life
+和	peaceful
+咐	to instruct
+品	article
+响	to make a sound
+員	personnel
+哥	older brother
+哨	sentry
+哭	to weep
+唤	to call
+售	to sell
+唯	only
+唱	to sing
+商	to trade
+問	to inquire about
+啟	to start
+善	good
+喉	throat
+喊	to shout
+喘	to pant
+喚	to call
+喜	happy
+喧	noisy
+單	single
+喷	to spurt
+嗓	voice
+嘆	to sigh
+嘴	mouth
+噴	to spurt
+嚇	to frighten
+嚥	to swallow
+嚴	strict
+四	four
+回	to return
+因	reason
+团	group
+园	garden
+围	to surround
+固	firm
+国	country
+图	chart
+圈	to circle
+國	country
+圍	to surround
+園	garden
+圖	chart
+團	group
+土	earth
+地	place
+场	open space
+址	location
+坐	to sit
+坚	strong
+型	model
+埋	to bury
+城	city
+域	territory
+培	to cultivate
+基	base of any building
+堂	hall
+堅	strong
+報	report
+場	open space
+堵	to block up
+塑	plastic
+塔	pagoda
+塞	to stop up
+填	to fill
+塵	dust
+境	border
+墓	grave
+墙	wall
+增	to increase
+墨	ink-coloured
+壁	wall
+壓	to suppress
+壞	bad
+声	sound
+壶	pot
+壺	pot
+壽	long life
+夏	summer
+外	other
+多	many
+夜	night
+夢	dream
+大	of great size
+天	sky
+夫	husband
+失	to lose
+头	head
+夺	to seize
+奇	odd
+奔	to run fast
+奖	reward
+套	set
+奥	profound
+奧	profound
+奪	to seize
+女	woman
+奶	milk
+好	good
+如	to be like
+妇	married woman
+妙	glorious
+妥	appropriate
+妨	to harm
+妹	young female
+妻	wife
+始	beginning
+姐	elder sister
+姑	father's sister
+委	to entrust
+姨	maternal aunt
+姻	marriage
+威	power
+娇	tender
+娘	woman
+婚	to get married
+婦	married woman
+婴	baby
+媒	medium
+媳	daughter-in-law
+嫂	sister-in-law
+嫩	tender
+嬌	tender
+嬰	baby
+孕	to be pregnant
+字	letter
+孙	grandchild
+孝	to do one's filial duty
+季	season of the year
+孤	lone
+学	school
+孩	child
+孫	grandchild
+學	school
+宁	rather
+宅	residence
+守	to defend
+安	safe
+完	complete
+官	government official
+定	stable
+宜	suitable
+宝	treasure
+实	truth
+审	to try
+客	guest
+宫	palace
+宮	palace
+害	to harm
+宴	banquet
+家	family
+容	facial appearance
+宽	wide
+宾	guest
+寂	quiet
+寄	to entrust
+密	dense
+富	rich
+寒	cold
+實	truth
+寧	rather
+審	to try
+寫	to write
+寬	wide
+寶	treasure
+寺	temple
+寻	to seek
+导	to direct
+寿	long life
+封	to close
+射	to shoot
+專	specific
+尊	to respect
+尋	to seek
+導	to direct
+小	small
+少	few
+尘	dust
+尸	dead body
+尾	tail
+层	layer
+居	to live
+屋	house
+屍	corpse
+屏	folding screen
+展	to exhibit
+層	layer
+山	mountain
+岁	year
+岗	lookout post
+岛	island
+岩	rock
+岳	parent-in-law
+岸	bank
+峰	peak
+島	island
+崇	to esteem
+崗	lookout post
+巡	to patrol
+工	work
+左	left
+巧	ingenious
+巨	huge
+差	difference
+已	already
+币	money
+市	city
+师	teacher
+帖	invitation
+帘	hanging screen
+带	zone
+師	teacher
+帮	to help
+帶	zone
+常	normal
+幕	curtain
+幣	money
+幫	to help
+年	year
+并	to be side by side
+幸	fortunate
+幹	main part of something
+幾	a few
+广	broad
+庆	to celebrate
+序	order
+库	warehouse
+底	bottom
+店	shop
+庙	temple
+废	to abolish
+庫	warehouse
+廂	wing
+廉	low-priced
+廊	covered corridor
+廟	temple
+廠	factory
+廢	to abolish
+廣	broad
+廳	hall
+延	to delay
+建	to build
+开	to open
+弃	to abandon
+引	to pull
+弟	younger brother
+张	to open up
+弯	to turn
+弱	weak
+張	to open up
+強	strong
+强	strong
+彎	to turn
+归	to return
+录	to record
+彙	collection
+形	form
+彩	variegated colors
+影	shadow
+往	the past
+待	to treat
+律	discipline
+後	behind
+徒	disciple
+得	to obtain
+復	to return
+徵	to collect
+德	moral excellence
+徽	emblem
+心	mind
+必	must
+忆	to remember
+忍	to endure
+志	will
+忘	to forget
+忙	busy
+忠	loyal
+快	quick
+念	to miss
+忽	suddenly
+态	state
+怎	how
+怕	to fear
+急	urgent
+怪	strange
+恐	to fear
+恥	shame
+恨	to resent
+恭	respectful
+恰	exactly
+悄	quiet
+悉	to know
+患	to suffer from
+悬	to hang
+悲	sad
+悶	gloomy
+情	feeling
+惑	confused
+惜	to have pity on
+惧	to be afraid
+惨	miserable
+想	to think
+愈	more and more
+愛	to love
+感	feeling
+愤	to be indignant
+愧	ashamed
+愿	to want: to wish
+態	state
+慌	flustered
+慎	cautious
+慕	to admire
+慘	miserable
+慢	slow
+慨	impassioned
+慮	worry about
+慰	to comfort
+慶	to celebrate
+慾	desire
+憂	to worry
+憐	to pity
+憤	to be indignant
+憶	to remember
+懸	to hang
+懼	to be afraid
+戏	opera
+战	to fight a battle
+戰	to fight a battle
+戲	opera
+戶	family
+户	family
+房	house
+扇	fan
+手	hand
+才	ability
+托	to serve as foil
+扩	to expand
+扫	to clean with a broom
+扭	to turn around
+扮	to dress up
+扰	to disturb
+扶	to help someone up
+批	to approve
+技	skill
+抒	to express
+投	to throw oneself into
+抖	to shake
+抗	to resist
+折	to break off
+抛	to throw away
+护	to protect
+报	report
+抱	to embrace
+抵	to resist
+抽	to draw out
+担	burden
+拆	demolish
+拇	thumb
+拉	to pull
+拋	to throw away
+拌	to mix
+拦	to block
+拨	to allocate
+择	to choose
+拳	fist
+指	finger
+按	according to
+挚	sincere
+挡	to block
+挣	to struggle to get free
+挥	to wield
+挽	to save
+捐	to donate
+捕	to catch
+捞	to scoop out of water
+损	to harm
+换	to change
+捨	to give up
+捷	fast
+掀	to lift
+掃	to clean with a broom
+掌	palm of hand
+掘	to excavate
+掙	to struggle to get free
+採	to pick
+探	to search
+接	to receive
+控	to control
+掩	to cover
+掷	to throw
+描	to describe
+插	to stick into
+換	to change
+握	to hold in the hand
+揭	to uncover
+揮	to wield
+援	to aid
+損	to harm
+搖	to swing
+搜	to search
+摄	to take in
+摇	to swing
+摯	sincere
+撈	to scoop out of water
+撞	to bump against
+撤	to withdraw
+撥	to allocate
+播	to broadcast
+撰	to write
+擇	to choose
+擊	to attack
+擋	to block
+擔	burden
+擬	to draft
+擲	to throw
+擴	to expand
+擾	to disturb
+攔	to block
+攝	to take in
+支	branch
+改	to change
+攻	to attack
+放	to put
+政	government
+故	cause
+效	effect
+敌	enemy
+救	to save
+敗	to lose
+敘	to narrate
+教	to teach
+敞	spacious
+敢	to dare
+散	to disperse
+敬	to respect
+数	number
+敲	to rap
+整	whole
+敵	enemy
+數	number
+文	writing
+斑	spot
+断	to break
+新	new
+斷	to break
+方	side
+於	than
+施	to give
+旁	side
+旅	traveller
+族	clan
+旗	flag
+日	everyday
+旧	old
+旨	intention
+早	early
+旬	Ten-day period.
+旱	drought
+时	time
+易	easy
+星	star
+映	to reflect
+春	spring
+昼	daytime
+显	to appear
+時	time
+晉	to promote
+晋	to promote
+晓	to know
+晚	evening
+晝	daytime
+晨	dawn
+景	scenery
+晶	crystal
+智	wisdom
+暇	free time
+暖	warm
+暗	dark
+暢	unimpeded
+暴	violent
+曆	calendar
+曉	to know
+更	to change
+書	book
+最	the most ... thing
+月	month
+有	to have
+朋	friend
+朗	bright
+望	to hope
+朝	imperial court
+期	period of time
+木	wood
+未	to have not
+术	art
+杀	to kill
+权	power
+材	material
+村	village
+条	item
+来	to come
+杨	poplar
+杯	drinkware
+東	east
+构	to build
+林	forest
+果	fruit
+枝	branch
+枣	jujube
+枪	gun
+架	rack
+染	to dye
+柔	soft
+查	to investigate
+柱	pillar
+柳	willow
+标	mark
+树	tree
+校	school
+核	nuclear
+根	root
+桃	peach tree
+案	case
+桌	table
+桥	bridge
+條	item
+梦	dream
+梯	ladder
+梳	comb
+检	to check
+棄	to abandon
+棉	cotton
+棍	stick
+棗	jujube
+植	to plant
+椎	vertebra
+椒	Sichuan pepper
+楊	poplar
+楚	clear
+極	extreme
+楼	building
+榮	glory
+構	structure
+槍	gun
+樂	music
+樓	building
+標	mark
+模	model
+横	to move crosswise
+樱	cherry
+樸	simple
+樹	tree
+橋	bridge
+機	weaving machine
+橫	to move crosswise
+檢	to check
+櫻	cherry
+權	power
+次	next in sequence
+欺	to deceive
+款	money
+歌	song
+止	to bring to an end
+正	right
+步	step
+武	military
+歲	year
+歷	experience
+歸	to return
+死	deadly
+殊	special
+残	cruel
+殖	to breed
+殘	cruel
+殺	to kill
+殿	hall
+毀	to destroy
+毁	to destroy
+毅	resolute
+母	mother
+每	every
+毒	poison
+比	to compare
+毛	hair
+毫	slightest bit
+氏	clan
+民	people
+氛	atmosphere
+氢	hydrogen
+氫	hydrogen
+水	water
+永	eternal
+求	to seek
+汇	to flow together
+汉	Chinese
+汗	sweat
+汛	seasonal flood
+江	river
+決	to decide
+汽	steam
+沙	sand
+河	river
+沸	to boil
+油	oil: fat
+治	to govern
+沿	along
+況	situation
+泉	mouth of a spring
+法	law
+泡	bubble
+波	wave
+注	to pay attention
+泪	tear
+洋	ocean
+洗	to wash
+洞	hole
+洪	flood
+洼	low-lying area
+派	school of thought
+流	current
+浅	shallow
+浊	muddy
+测	to measure
+浓	thick
+浮	to float
+海	sea
+浸	to soak
+润	wet
+涨	to rise
+液	liquid
+涼	cool
+淒	miserable
+淚	tear
+淡	light
+淤	silt
+淨	clean
+深	deep
+淺	shallow
+添	to add
+清	clear
+渐	to advance gradually
+渗	to seep
+減	to decrease
+渠	ditch
+渡	to cross
+温	temperature
+測	to measure
+港	port
+湖	lake
+湿	wet
+溃	to be utterly defeated
+源	source
+準	standard
+溝	ditch
+溫	temperature
+滅	to wipe out
+滑	to slide
+滚	to roll
+滞	to lag
+满	full
+滩	beach
+滯	to lag
+滲	to seep
+滾	to roll
+滿	full
+漆	paint
+漏	to spill
+漠	desert
+漢	Chinese
+漲	to rise
+漸	to advance gradually
+潔	clean
+潤	wet
+潮	tide
+潰	to be utterly defeated
+激	to excite
+濁	muddy
+濃	thick
+濕	wet
+灌	to irrigate
+灘	beach
+火	fire
+灭	to wipe out
+灵	soul
+炉	stove
+炒	to stir fry
+炮	large gun
+炸	to blow up
+点	place
+炼	to smelt
+烟	smoke
+烤	to roast
+烧	to burn
+热	hot
+烹	to cook
+焚	to burn
+焦	anxious
+煙	smoke
+煤	coal
+照	to shine upon
+熟	well-acquainted with
+熱	hot
+燈	lamp
+燒	to burn
+燥	dry
+爐	stove
+爱	to love
+父	father
+牆	wall
+片	film
+牌	plate
+牙	tooth
+牛	e.g. cow
+牢	firm
+牧	to breed livestock
+牲	livestock
+牵	to pull
+特	special
+牽	to pull
+犯	criminal
+状	form
+狀	form
+狭	narrow
+狱	prison
+狹	narrow
+猎	to hunt
+猛	fierce
+猜	to guess
+献	to offer
+猴	monkey
+獄	prison
+獎	reward
+獲	to obtain
+獵	to hunt
+獸	beast
+獻	to offer
+率	rate
+玉	jade
+王	king
+玩	to play with
+珊	coral
+珍	treasure
+珠	pearl
+班	group
+球	ball
+理	to manage
+琴	such as piano
+瓜	melon
+瓶	bottle
+甜	sweet
+生	student
+產	product
+用	to use
+田	field
+甲	plate armor
+电	electric power or energy
+男	man
+画	drawing
+畅	unimpeded
+界	circle
+留	to stay
+畜	livestock
+略	strategy
+畫	drawing
+異	different
+疗	therapy
+疯	to go crazy
+疲	weary
+病	illness
+痛	to cause pain
+瘋	to go crazy
+療	therapy
+癌	cancer
+癒	to heal
+白	white
+百	hundred
+的	target
+皇	royal
+皮	skin
+皱	wrinkle
+皺	wrinkle
+益	benefit
+盐	salt
+监	to supervise
+盖	to cover
+盗	to steal
+盛	flourishing
+盜	to steal
+盟	league
+監	to supervise
+盲	blind
+直	directly
+相	mutually
+盼	to long for
+省	provincial capital
+看	to look
+真	true
+眠	to sleep
+眾	people
+睡	to sleep
+睹	to see
+瞧	to look
+瞬	instant
+知	to cause to know
+短	short
+矮	short
+石	stone
+矿	mineral deposit
+码	number
+研	to investigate
+砖	brick
+础	basis
+硬	hard
+碎	small pieces
+碰	to meet by chance
+碳	carbon
+碼	number
+磁	magnet
+磚	brick
+礎	basis
+礦	mineral deposit
+示	to show
+礼	ceremony
+祈	to pray
+祖	ancestor
+祝	to offer good wishes
+票	ticket
+祭	to make offerings to
+祷	to pray
+祸	disaster
+祿	official salary
+禁	to prohibit
+禄	official salary
+禅	relating to Buddhism
+禍	disaster
+福	blessing
+禦	to defend
+禪	relating to Buddhism
+禮	ceremony
+禱	to pray
+离	to leave
+禽	birds
+私	self
+秋	autumn
+秘	secret
+租	to rent
+积	to accumulate
+称	to call
+稀	sparse
+稅	tax
+程	procedure
+稍	slightly
+税	tax
+稱	to call
+稳	stable
+稻	rice
+穀	grain
+積	to accumulate
+穩	stable
+究	to research
+穷	poor
+空	air
+穿	to pass through
+突	suddenly
+窗	window
+窟	cave
+窪	low-lying area
+窮	poor
+立	to stand
+站	station
+竞	to compete
+章	rules
+童	child
+端	end
+競	to compete
+竹	bamboo
+笑	to laugh
+笔	to write
+筆	to write
+等	grade
+答	to answer
+策	plan
+筹	to plan
+签	to sign
+简	terse
+算	to count
+管	to manage
+箭	arrow
+節	festival
+篇	piece of writing
+築	to build
+篮	basket
+簡	terse
+簽	to sign
+簾	hanging screen
+籃	basket
+籌	to plan
+籍	record
+类	category
+粉	powder
+粗	coarse
+粮	grain
+糖	sugar
+糧	grain
+糯	glutinous
+系	system
+紀	discipline
+約	treaty
+紅	red
+紋	stripe
+純	pure
+紙	paper
+級	level
+紛	dispute
+紡	to spin
+累	to accumulate
+細	careful
+組	to organize
+結	to sum up
+給	to give
+絲	thread
+經	to go through
+綠	green
+綢	silk cloth
+維	to maintain
+綱	program
+網	net
+綿	to be continuous
+線	thread-like object
+緝	to seize
+編	to write
+緩	slow
+緯	latitude
+練	to practice
+縣	county ))
+縫	crack
+縮	to shrink
+績	achievement
+繁	numerous
+織	to weave
+繞	to entwine
+繡	to embroider
+繩	string
+繳	to hand over
+繼	to inherit and carry on
+續	to continue
+纜	cable
+红	red
+约	treaty
+级	level
+纪	discipline
+纬	latitude
+纯	pure
+纲	program
+纷	dispute
+纸	paper
+纹	stripe
+纺	to spin
+线	thread-like object
+练	to practice
+组	to organize
+细	careful
+织	to weave
+经	to go through
+结	to sum up
+绕	to entwine
+给	to give
+绣	to embroider
+继	to inherit and carry on
+绩	achievement
+续	to continue
+绳	string
+维	to maintain
+绵	to be continuous
+绸	silk cloth
+绿	green
+缆	cable
+缉	to seize
+缓	slow
+编	to write
+缝	crack
+缩	to shrink
+缴	to hand over
+缺	to lack
+网	net
+罗	to spread out
+罚	to punish
+罢	to stop
+罪	crime
+置	to put
+罰	to punish
+署	to sign
+罵	to curse
+罷	to stop
+羅	to spread out
+羊	Goat
+美	beautiful
+群	group
+習	to study
+翻	to flip over
+翼	wing
+耀	to shine brightly
+老	old
+考	to examine
+耳	ear
+耻	shame
+职	office
+联	to connect
+聖	holy
+聘	to engage
+聚	to gather
+聞	to hear
+聪	intelligent
+聯	to connect
+聰	intelligent
+聲	sound
+職	office
+聽	to listen
+肃	solemn
+肅	solemn
+肉	meat
+肌	muscle
+肠	intestine
+股	share
+肢	limbs
+肤	skin
+肩	to shoulder
+肿	to be swollen
+胀	to expand
+胁	to coerce
+胆	courage
+背	back
+胖	fat
+胜	to defeat
+胞	cell
+胸	chest
+能	energy
+脂	fat
+脅	to coerce
+脈	blood vessels
+脉	blood vessels
+脏	internal organs
+脑	brains
+脚	foot
+脫	to get away from
+脱	to get away from
+脸	face
+脹	to expand
+腐	to rot
+腦	brains
+腫	to be swollen
+腰	waist
+腳	foot
+腸	intestine
+腹	abdomen
+腺	gland
+腾	to soar
+腿	leg
+膚	skin
+膜	membrane
+膽	courage
+臂	arm
+臉	face
+臟	internal organs
+自	self
+至	extreme
+致	to cause
+臺	stage
+舉	to elect
+舊	old
+舒	comfortable
+舞	to dance
+航	to sail
+舰	warship
+舱	cabin
+艙	cabin
+艦	warship
+良	good
+艰	difficult
+艱	difficult
+色	color
+艳	bright and gorgeous
+艺	art
+节	festival
+花	flower
+芽	sprout
+苇	reed
+苦	bitter
+英	hero
+茂	lush
+茫	boundless
+茶	tea
+草	herbaceous plant
+荒	uncultivated land
+荣	glory
+荷	load
+莊	villa
+莲	lotus
+获	to obtain
+菇	mushroom
+菜	vegetable
+萌	to sprout
+萬	ten thousand
+落	to fall
+葉	leaf
+葦	reed
+葬	to bury
+蒸	to steam
+蓋	to cover
+蓝	blue
+蓦	suddenly
+蓮	lotus
+蔗	sugar cane
+蔬	vegetables
+薦	to recommend
+薪	salary
+薯	sweet potato and yam.
+藍	blue
+藏	to store
+藝	art
+藥	medicine
+虑	worry about
+虧	to lose
+虫	bug
+虽	although
+蚀	to corrode
+蛋	egg
+蝕	to corrode
+融	to fuse
+蟲	bug
+血	blood
+術	art
+衔	rank
+街	street
+衛	to guard
+衝	to charge
+衡	weighing apparatus
+衣	garment
+衰	to decline
+袋	bag
+袖	sleeve
+袜	sock
+被	quilt
+袭	to attack
+裂	to crack
+装	to dress up
+裝	to dress up
+裡	inside
+製	to manufacture
+複	complex
+褐	brown
+襪	sock
+襲	to attack
+西	west
+覆	to cover
+見	to meet
+規	rule
+親	personally
+覺	sense
+见	to meet
+规	rule
+觉	sense
+角	corner
+触	to touch
+觸	to touch
+言	to say
+計	to calculate
+討	to discuss
+訓	to train
+託	to entrust
+記	to keep in mind
+訣	secret
+訪	to visit
+設	to set up
+許	to allow
+訴	to vent
+診	to diagnose
+評	to comment on
+詞	word
+詢	to inquire into
+試	test
+詩	poem
+詫	to be surprised
+話	words
+該	should
+詳	detailed
+誇	to exaggerate
+誉	fame
+認	to recognize
+誓	oath
+誕	to give birth to
+語	speech
+誠	sincere
+誤	mistake
+誦	to recite
+說	to say
+誼	friendship
+談	to chat
+請	to ask
+諒	to forgive
+論	to discuss
+諾	to promise
+謀	stratagem
+謂	to call
+謊	lie
+謙	humble
+講	to explain
+謝	to thank
+謹	cautious
+證	proof
+識	to know
+警	to be on the alert
+譯	to translate
+護	to protect
+譽	fame
+讀	to read
+變	to become
+讓	to give way
+讚	to praise
+计	to calculate
+认	to recognize
+讨	to discuss
+让	to give way
+训	to train
+记	to keep in mind
+讲	to explain
+许	to allow
+论	to discuss
+设	to set up
+访	to visit
+诀	secret
+证	proof
+评	to comment on
+识	to know
+诊	to diagnose
+词	word
+译	to translate
+试	test
+诗	poem
+诚	sincere
+话	words
+诞	to give birth to
+询	to inquire into
+该	should
+详	detailed
+诧	to be surprised
+语	speech
+误	mistake
+说	to say
+诵	to recite
+请	to ask
+诺	to promise
+读	to read
+谅	to forgive
+谈	to chat
+谊	friendship
+谋	stratagem
+谎	lie
+谓	to call
+谢	to thank
+谦	humble
+谨	cautious
+谷	valley
+豆	bean
+豔	bright and gorgeous
+豪	powerful
+豹	leopard
+貌	facial appearance
+負	to carry
+財	wealth
+貢	to pay tribute
+貧	poor
+貨	goods
+販	to traffic
+責	duty
+貯	to store up
+貴	precious
+買	to buy
+貸	loan
+費	fee
+貿	trade
+賄	to bribe
+資	fund
+賊	traitor
+賓	guest
+賣	to betray
+質	nature
+賬	account
+賭	to gamble
+賴	to rely
+購	to buy
+賽	competition
+负	to carry
+贡	to pay tribute
+财	wealth
+责	duty
+败	to lose
+账	account
+货	goods
+质	nature
+贩	to traffic
+贫	poor
+购	to buy
+贮	to store up
+贵	precious
+贷	loan
+贸	trade
+费	fee
+贼	traitor
+贿	to bribe
+资	fund
+赌	to gamble
+赖	to rely
+赛	competition
+赞	to praise
+走	to walk
+赶	to catch up with
+起	to rise
+超	to exceed
+趋	to tend towards
+趕	to catch up with
+趣	interest
+趨	to tend towards
+跃	to jump
+跌	to fall down
+跑	to run
+距	distance
+跟	to follow
+跡	footprint
+跨	to step across
+路	road
+跳	to jump
+踏	to step on
+蹄	hoof
+蹤	trace
+躍	to jump
+身	body
+躯	human body
+軀	human body
+車	land vehicle
+軌	wheel track
+軍	armed forces
+軟	soft
+載	to carry
+輕	light
+輝	brightness
+輯	to edit
+輸	to transport
+轄	having jurisdiction over
+轉	to change direction
+轎	sedan chair
+车	land vehicle
+轨	wheel track
+转	to change direction
+软	soft
+轻	light
+载	to carry
+轿	sedan chair
+辉	brightness
+辑	to edit
+输	to transport
+辖	having jurisdiction over
+辞	speech
+辦	to deal with
+辨	to distinguish
+辭	speech
+辱	to humiliate
+農	farming
+边	edge
+迁	to move
+过	to cross
+迈	to stride
+迎	to welcome
+近	near
+返	to return
+还	to return to a place
+这	this
+进	to enter
+远	distant
+违	to disobey
+连	to link
+迟	slow
+迫	to coerce
+述	to state
+迹	footprint
+追	to chase after
+退	to step back
+送	to send
+逃	to run away
+选	to choose
+逐	gradually
+递	to deliver
+這	this
+速	speed
+造	to create
+連	to link
+週	week
+進	to enter
+遇	to meet
+遊	to travel
+運	to transport
+過	to cross
+違	to disobey
+遞	to deliver
+遠	distant
+遣	to send
+遭	to suffer
+遲	slow
+遷	to move
+選	to choose
+避	to avoid
+邁	to stride
+還	to return to a place
+邊	edge
+邦	country
+邪	evil
+邮	postal
+郊	suburbs
+部	part
+郵	postal
+都	capital
+鄉	countryside
+酒	alcoholic drink
+酸	acid
+酿	to brew
+醒	to wake up
+醫	medicine
+釀	to brew
+采	to pick
+释	to release
+釋	to release
+野	field
+金	gold
+針	needle
+銀	silver
+銅	bronze
+銜	rank
+銳	sharp
+銷	to sell
+鋁	aluminium
+鋒	vanguard
+鋼	steel
+錄	to record
+錢	money
+錦	brocade
+錯	to make a mistake
+鍋	cooking pot
+鎖	lock
+鎮	town
+鏈	chain
+鏡	lens
+鐘	bell
+鐵	iron
+鑄	to cast
+鑽	to get into
+针	needle
+钟	bell
+钢	steel
+钱	money
+钻	to get into
+铁	iron
+铜	bronze
+铝	aluminium
+银	silver
+铸	to cast
+链	chain
+销	to sell
+锁	lock
+锅	cooking pot
+锋	vanguard
+锐	sharp
+错	to make a mistake
+锦	brocade
+镇	town
+镜	lens
+門	gate
+閃	lightning
+閉	to close
+開	to open
+閣	cabinet
+闊	wide
+關	to close
+门	gate
+闪	lightning
+闭	to close
+问	to inquire about
+闷	gloomy
+闻	to hear
+阁	cabinet
+阔	wide
+队	group
+防	to prevent
+阳	sun
+阶	step
+阻	to impede
+陆	land
+陈	to display
+降	to fall
+限	boundary
+除	to remove
+险	dangerous
+陪	to accompany
+陳	to display
+陶	pottery
+陸	land
+陽	sun
+隊	group
+階	step
+随	to follow
+隐	hidden
+隔	to separate
+隙	crack
+障	obstacle
+隨	to follow
+險	dangerous
+隱	hidden
+难	difficult
+雄	male
+雅	elegant
+集	to collect
+雌	female
+雕	to carve
+雖	although
+雙	two
+雞	chicken
+離	to leave
+難	difficult
+雨	rain
+雪	snow
+雲	cloud
+雷	thunder
+電	electric power or energy
+雾	fog
+需	to need
+震	to tremble
+霧	fog
+露	to show
+靈	soul
+非	not be
+靠	to rely on
+面	surface
+革	to change
+鞋	shoe
+韌	tough
+韧	tough
+音	sound
+響	to make a sound
+頁	page
+頂	top
+項	item
+順	smooth
+須	must
+頌	to praise
+領	to lead
+頭	head
+頰	cheek
+頻	frequently
+題	question
+額	amount
+願	to want: to wish
+類	category
+顧	to look after
+顫	to tremble
+顯	to appear
+页	page
+顶	top
+项	item
+顺	smooth
+须	must
+顾	to look after
+颂	to praise
+领	to lead
+颊	cheek
+频	frequently
+题	question
+额	amount
+颤	to tremble
+風	wind
+飄	to flutter
+风	wind
+飘	to flutter
+飛	to fly
+飞	to fly
+食	meal
+飯	cooked rice
+飲	beverage
+飼	to feed
+飾	to decorate
+餘	to remain
+饒	to have mercy on
+饭	cooked rice
+饮	beverage
+饰	to decorate
+饲	to feed
+饶	to have mercy on
+首	first
+香	fragrant
+馬	horse
+駁	to refute
+駐	to be stationed
+駕	to drive
+駛	to drive
+騎	to ride
+騙	to deceive
+騰	to soar
+騾	mule
+驀	suddenly
+驅	to drive
+驗	to test
+驢	donkey
+马	horse
+驱	to drive
+驳	to refute
+驴	donkey
+驶	to drive
+驻	to be stationed
+驾	to drive
+骂	to curse
+验	to test
+骑	to ride
+骗	to deceive
+骡	mule
+骨	bone
+體	part of the body
+高	tall
+髮	hair
+鬆	loose
+鬍	beard
+鬥	to fight
+鬱	depressed
+鬼	ghost
+魔	devil
+魚	fish
+魯	rude
+鮮	delicious food
+鰭	fish fin
+鱼	fish
+鲁	rude
+鲜	delicious food
+鳍	fish fin
+鳥	bird
+鸟	bird
+鸡	chicken
+鹽	salt
+鹿	deer
+麗	beautiful
+麥	general term for wheat
+麦	general term for wheat
+麵	wheat noodles
+黃	yellow
+黄	yellow
+黑	black
+默	to be silent
+點	place
+黨	party
+鼓	drum
+鼠	rat
+齡	age
+龄	age
+龍	Chinese dragon
+龙	Chinese dragon

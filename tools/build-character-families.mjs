@@ -134,6 +134,16 @@ function standardGlosses(entry) {
   return glosses;
 }
 
+/**
+ * Whether a piece of a gloss is a name: every word capitalised, as "Yellow River" and "Huang He" are. A name is no
+ * meaning its family can share: 河's first sense is the Yellow River, and its family's "riverside" and "river water"
+ * made the family say 河 means "Yellow River" (Ane, 17 Dec 2026). Its sense "river" is the one they share.
+ */
+function isName(piece) {
+  const own = piece.replace(/^(?:the|a|an) /u, '').split(' ');
+  return own.length >= 2 && own.every((word) => /^\p{Lu}/u.test(word));
+}
+
 /** A character's entry: its meanings as candidates, and for Chinese its readings. */
 function addCharacter(entry) {
   const char = entry.word;
@@ -145,7 +155,7 @@ function addCharacter(entry) {
       .replace(/["“”]/gu, '')
       .split(/[;,]/u)
       .map((piece) => piece.replace(/\s+/gu, ' ').trim())
-      .filter((piece) => piece && piece.length <= 24);
+      .filter((piece) => piece && piece.length <= 24 && !isName(piece));
     if (pieces.length > 0) list.push(pieces);
   }
   meaningsOf.set(char, list);
@@ -322,6 +332,23 @@ function fittingMeaning(senses, glosses) {
   return best.filter((piece) => fits(piece) > 0).slice(0, 2).join(', ');
 }
 
+/**
+ * A Chinese character's usual sense, for src/dictionary/usual-senses (usual-senses.ts): the meaning its family shares.
+ * Wiktionary's entry of a character lists its senses by their history, so its oldest comes first: 河 is "Yellow River"
+ * before "river" (Ane, 17 Dec 2026). The meaning the words written with it share is the one a reader of today meets.
+ * Each line names the meaning's first piece; the app moves the definition that starts with it, or holds it, first.
+ */
+function writeUsualSenses(meanings) {
+  const lines = Object.entries(meanings)
+    .map(([char, meaning]) => [char, meaning.split(', ')[0]])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(([char, said]) => `${char}\t${said}`);
+  const header = '# Usual senses of Chinese characters: the meaning each one\'s family shares (tools/build-character-families.mjs).';
+  const path = join(ROOT, 'src', 'dictionary', 'usual-senses', 'zh-characters.txt');
+  writeFileSync(path, `${header}\n${lines.join('\n')}\n`);
+  console.log(`zh: ${lines.length} characters' usual senses -> ${path}`);
+}
+
 await main();
 
 async function main() {
@@ -359,6 +386,8 @@ async function main() {
     const meaning = fittingMeaning(meaningsOf.get(char) ?? [], checked);
     if (meaning) out.meanings[char] = meaning;
   }
+
+  if (language === 'zh') writeUsualSenses(out.meanings);
 
   const path = join(ROOT, 'public', 'families', `${language}.json.gz`);
   mkdirSync(dirname(path), { recursive: true });

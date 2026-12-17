@@ -88,10 +88,13 @@ const { gunzipSync } = await vi.importActual<{ gunzipSync(bytes: Uint8Array): Ui
 const DICTIONARY = `public/sudachi/${list.version}/system-dic-gzip.bin`;
 
 // Needs the dictionary in public/ (npm run sudachi-files), as the deploy workflow puts it there before testing.
-describe.skipIf(!existsSync(DICTIONARY))('the Sudachi analyser itself', async () => {
+// The body runs while tests are collected even when skipped, so the dictionary is read only where it is there: without
+// it, the whole file failed to load (17 Dec 2026, a cloud checkout without npm run sudachi-files).
+const hasDictionary = existsSync(DICTIONARY);
+describe.skipIf(!hasDictionary)('the Sudachi analyser itself', async () => {
   const { SudachiStateless, TokenizeMode } = await import('sudachi-wasm333');
   const tokenizer = new SudachiStateless();
-  tokenizer.initialize_from_bytes(gunzipSync(readFileSync(DICTIONARY)));
+  if (hasDictionary) tokenizer.initialize_from_bytes(gunzipSync(readFileSync(DICTIONARY)));
   const analyser = sudachiAnalyser({
     pieces(text) {
       const indexOf = stringIndices(text);

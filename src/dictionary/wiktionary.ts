@@ -282,12 +282,64 @@ function readDefinition(html: string): Line {
   // Over nested senses, a description alone is their heading, not a definition of its own.
   const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
   const link = formOfLink(body);
-  let text = reference || heading ? '' : withoutEmptyNotes((body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim());
+  let text = reference || heading ? '' : withoutEmptyNotes(readableDefinition((body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim()));
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
   const describes = !formOf && text !== '' && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim() === text);
   return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels, qualified, describes };
+}
+
+/**
+ * A pointer to a part of Wiktionary's page the app does not show: "river, especially a smaller river. See usage note."
+ * (河; Ane, 17 Dec 2026). The reader has no usage note to see.
+ */
+export function withoutPointers(text: string): string {
+  return text.replace(/\s*\(?\b(?:see|cf\.?) (?:the )?(?:usage|etymology|derivation) (?:notes?|section)(?: below| above)?\.?\)?/giu, '').trim();
+}
+
+/** A Chinese classifier list, "(Classifier: 條／条 m c; 道 m)", as Wiktionary's {{zh-mw}} prints it. */
+const MEASURE_WORDS = /\(\s*Classifiers?\s*:\s*([^)]*)\)/gu;
+
+/**
+ * A Chinese definition's classifier list, made readable: only the measure words Mandarin uses ("m"), without the
+ * dialect letters ("m c": Mandarin, Cantonese) that the page explains only on hover, under the name learners know
+ * them by. "(Classifier: 條／条 m c; 道 m)" becomes "(measure words: 條／条, 道)"; a list with none for Mandarin goes
+ * (河 and 地; Ane, 17 Dec 2026). Works on the text alone, so that definitions kept from before read the same.
+ */
+export function readableMeasureWords(text: string): string {
+  return text.replace(MEASURE_WORDS, (_, inside: string) => {
+    const kept: string[] = inside
+      .split(';')
+      .map((item) => {
+        const dialects: string[] = item.match(/(?<=\s)[a-z]{1,2}(?=\s|$)/gu) ?? [];
+        const words = item.replace(/(?<=\s)[a-z]{1,2}(?=\s|$)/gu, '').replace(/\s*[／/]\s*/gu, '／').replace(/\s+/g, ' ').trim();
+        return { words, dialects };
+      })
+      .filter((item) => item.words && (item.dialects.length === 0 || item.dialects.includes('m')))
+      .map((item) => item.words);
+    return kept.length === 0 ? '' : `(${kept.length > 1 ? 'measure words' : 'measure word'}: ${kept.join(', ')})`;
+  }).replace(/\s+([,;.])/gu, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** A definition's text as the app shows it: no pointers to parts of the page it does not show, readable measure words. */
+export function readableDefinition(text: string): string {
+  return readableMeasureWords(withoutPointers(text));
+}
+
+/** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */
+export function readableEntry(entry: DictionaryEntry): DictionaryEntry {
+  const tidy = (definitions: Definition[]) => {
+    const made = definitions.map((d) => {
+      const text = readableDefinition(d.text);
+      return text === d.text ? d : { ...d, text };
+    });
+    return made.some((d, at) => d !== definitions[at]) ? made : definitions;
+  };
+  const definitions = tidy(entry.definitions);
+  const lemmaDefinitions = entry.lemmaDefinitions && tidy(entry.lemmaDefinitions);
+  if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
+  return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
 }
 
 /**

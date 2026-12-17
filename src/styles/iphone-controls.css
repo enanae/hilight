@@ -87,8 +87,9 @@ textarea {
   opacity: var(--greyed-opacity);
   cursor: default;
 }
-/* Not in a pick-one row, where an outline means the chosen cell (joined-row.css). */
-:is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice, .joined-row > *) {
+/* Not in a pick-one row, where an outline means the chosen cell (joined-row.css), nor on a tab, which has no edge of
+   its own (Origin waiting for the word's history, 17 Dec 2026, showed a box). */
+:is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice, .joined-row > *, .place-tab) {
   box-shadow: inset 0 0 0 1px var(--border-control);
 }
 

@@ -68,8 +68,12 @@ export function TabFace({ icon, label }: { icon: IconName; label: string }): JSX
   );
 }
 
-/** The icon of each tab word used in the app: one picture per name, wherever the tab is. */
-export const TAB_ICONS: Readonly<Record<string, IconName>> = {
+/**
+ * The icon of each tab word used in the app: one picture per name, wherever the tab is. A tab names its word by
+ * TabName, so a tab renamed without its icon fails the type check: Origin had been History here, and drew Context's
+ * icon by default (Ane, 17 Dec 2026).
+ */
+export const TAB_ICONS = {
   Context: 'tab-context',
   Test: 'tab-test',
   Define: 'tab-definitions',
@@ -78,7 +82,10 @@ export const TAB_ICONS: Readonly<Record<string, IconName>> = {
   Fix: 'tab-fix',
   Family: 'tab-family',
   Similar: 'tab-family',
-  History: 'tab-history',
+  Origin: 'tab-history',
   Words: 'tab-words',
   Phrases: 'tab-phrase',
-};
+} as const satisfies Readonly<Record<string, IconName>>;
+
+/** A word a tab may be named by: one with its own icon. */
+export type TabName = keyof typeof TAB_ICONS;

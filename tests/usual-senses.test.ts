@@ -1,4 +1,6 @@
 // @vitest-environment node
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseUsualSenses, useUsualSenses, withUsualSenses } from '../src/dictionary/usual-senses';
 import type { DictionaryEntry } from '../src/types';
@@ -55,5 +57,26 @@ describe('usual senses', () => {
   it('needs the whole word, not a part of one', () => {
     const given = entry('aufhören', ['to listen up', 'to stopper']);
     expect(withUsualSenses('de', 'aufhören', given)).toBe(given);
+  });
+});
+
+describe('usual senses of Chinese characters', () => {
+  // As src/dictionary/usual-senses/zh-characters.txt has them: the meaning each character's family shares.
+  useUsualSenses('zh', '河\triver\n学\tto learn\n');
+  const he = ['Yellow River, Huang He (a major river in northern China)', 'river, especially a smaller river', 'streamside; riverside', 'Milky Way'];
+
+  it('puts the sense that starts with the words before an earlier one that only holds them', () => {
+    // Ane, 17 Dec 2026: 河 showed "Yellow River, Huang He" as its definition.
+    expect(texts(withUsualSenses('zh', '河', entry('河', he)))[0]).toBe('river, especially a smaller river');
+  });
+
+  it('reads "to" in the file and in the definition alike', () => {
+    expect(texts(withUsualSenses('zh', '学', entry('学', ['to imitate', 'school (of thought)', 'to learn; to study'])))[0]).toBe('to learn; to study');
+  });
+
+  it('ships a line for 河 and 江', () => {
+    const file = parseUsualSenses(readFileSync('src/dictionary/usual-senses/zh-characters.txt', 'utf8'));
+    expect(file.get('河')).toEqual(['river']);
+    expect(file.get('江')).toEqual(['river']);
   });
 });
