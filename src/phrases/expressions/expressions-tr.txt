@@ -8,6 +8,7 @@ adınız ne	what is your name?
 afiyet olsun	^ bon appetit
 aheste aheste	slowly
 aka aka	flowing
+akla gelmek	to come to mind
 aklı başında	reasonably, sensibly
 aklıma gelmişken	by the way
 aksi hâlde	otherwise, or else
@@ -77,9 +78,12 @@ bir an evvel	as soon as possible, immediately
 bir an önce	as soon as possible, immediately
 bir ara	for a short time, for a minute; sometime in the past or the future, at one time
 bir arada	together, collectively, en masse
+bir araya gelmek	to come together, to meet
+bir araya getirmek	to bring together
 bir avuç toprak olmak	to die
 bir evcikli	monoecious, unisexual
 bir kere	once; actually
+bir kez daha	once more
 bir müddet	For a short time, briefly, for a little while.
 bir nebze	in a very small degree or amount, a little bit; for a very short time, for a moment
 bir nevi	some sort, some kind
@@ -89,6 +93,7 @@ bir süre	For a short time, briefly, for a little while.
 bir sürü	many, a lot, heaps of
 bir türlü	Used to emphasize that something just is or was not possible; just, for the life of one.
 bir yana	except for, excepting, not counting
+bir yandan	on the one hand
 bir zaman	in the past, once, formerly; some indeterminate length of time
 bir zamanlar	synonym of bir zaman in the past, once
 bir çırpıda	in one fell swoop, in one stroke, at once, quickly
@@ -108,9 +113,13 @@ bu arada	by the way
 bu açıdan	from this point of view, in this regard, in view of the aforementioned point
 bu bakımdan	from this point of view, in this regard, in view of the aforementioned point
 bu nedenle	for this reason, therefore, hence; as a result, thus, consequently
+bu sayede	thanks to this
 bu sebeple	for this reason, therefore, hence; as a result, thus, consequently
 bu yüzden	for this reason, therefore, hence; as a result, thus, consequently
+bu şekilde	in this way
 buldukça bunar	S/he is not satisfied with what s/he finds and s/he wants more.
+bunun yerine	instead
+bununla birlikte	however, even so
 buradan karşıya yol olur	said about something too long in size, too much in quantity etc.
 burun buruna	very closely facing each other, vis-à-vis, face to face
 bölük pörçük	piece by piece, bit by bit
@@ -120,16 +129,21 @@ cayır cayır	(of a burning sensation or fever) painfully, severely; (of tempera
 cumhur cemaat	synonym of cümbür cemaat ((with) the whole caboodle)
 cümbür cemaat	the whole caboodle
 cır cır	with a constant high-pitched whine, with an unceasing screeching sound
+daha sonra	later, afterwards
+dahil olmak üzere	including
 dala çıka	with great difficulties
 dalga dalga	In a wavelike manner, in waves.; In a wavy, rolling manner, wavily.
 damla damla	In drops, drop by drop, droppingly; little by little
 darısı başına	expresses a desire for something good that happened to a person to happen to someone else
 derece derece	gradually
+devam etmek	to continue, to go on
 didik didik	torn into pieces, torn apart; In a very detailed manner, down to the smallest detail.
+dikkat etmek	to pay attention, to be careful
 dilden dile	orally, verbally
 dindar değilim	I'm not religious
 diri diri	alive, while still living
 diğer adıyla	also known as
+diğer yandan	on the other hand
 dobra dobra	In a bluntly, forthright manner.
 doksan bir	ninety-one
 doğma büyüme	born and bred (born and raised)
@@ -172,6 +186,8 @@ etekleri zil çalmak	to be extremely happy
 evire çevire	thoroughly, properly, painstakingly
 evli misiniz	are you married?
 eğriye eğri doğruya doğru	without beating around the bush: clearly, directly, earnestly
+farkına varmak	to notice, to realise
+farkında olmak	to be aware of
 feryat figan	In a crying and wailing manner.; By making a great deal of fuss about something.
 fokur fokur	bubbling, bubblingly
 fıstıkçı şahap	A mnemonic to help remember the voiceless consonants: ⟨f⟩, ⟨s⟩
@@ -190,6 +206,7 @@ görüşmek üzere	see you later
 göz açıp kapayıncaya kadar	in the blink of an eye
 göz göre göre	in plain sight, blatantly, clearly, right in front of people who can see
 göz kararı	by eyeball estimate, approximately, more or less
+göz önünde bulundurmak	to take into account
 gözün aydın	^ congratulations!
 göğüs göğüse	very closely facing one another, face to face, at close quarters
 güle güle	smilingly, laughingly; in happiness, with merriment, happily
@@ -219,16 +236,21 @@ her ay	every month
 her gün	every day, daily, quotidianly
 her hâlde	in any case, no matter what, by any means, certainly
 her hâlükârda	in any case, no matter what, by any means, certainly
+her ne kadar	although
 her sene	every year
 her yer	everywhere
 her zaman	always
 her şey	everything
+her şeyden önce	above all, first of all
 herkes hata yapar	Everyone makes mistakes, to err is human
+hiç değilse	at least
 hiç kimse	nobody, not a single person
 horozlar ötmek	for day to break
 hoş bulduk	^ thank you, thanks (as an answer to hoş geldin)
 hoş geldiniz	^ welcome
+hoşuna gitmek	to please, to be liked (hoşuma gitti: I liked it)
 hızlı hızlı	swiftly; very quickly
+ihtiyaç duymak	to need
 iki büklüm	In a doubled up, stooped position.
 ikide bir	Very frequently, over and over again, persistently.
 ilk bakışta	at first glance
@@ -247,11 +269,13 @@ iyisi mi	had better
 izbandut gibi	burly, hulking, strapping (man); intimidating
 iç içe	In a mixed, diverse state.
 iğne atsan yere düşmez	used to describe a very crowded place
+işe yaramak	to be useful, to work
 işi düşmek	to need somebody's help
 kadın kadına	exclusively among women, women only
 kanadı altında	under one's wing
 kar yağıyor	it's snowing
 kara gün dostu	a friend in times of need
+karar vermek	to decide
 karga tulumba	By several people and in a rough manner.
 karış karış	every inch of something, in every aspect, down to its smallest detail
 karşı gelmek	to oppose
@@ -286,6 +310,8 @@ kırk bir	forty-one
 kırkyılda bir	very rarely, once in a blue moon; finally after a very long time
 kırkyılın başı	very rarely, once in a blue moon
 kırık plak gibi	constantly repeating (saying the same thing over and over again)
+kısa bir süre önce	a short while ago
+kısa süre içinde	shortly, soon
 kısa yoldan	without stalling or wasting time; In a direct and conclusive manner.
 kıt kanaat	In poverty, scarcity, hand-to-mouth, scantly.
 la ilahe illallah	There is no deity but God (the shahada)
@@ -296,23 +322,31 @@ merak etme	don't worry
 mümkün mertebe	as much as possible
 mışıl mışıl	soundly
 ne alaka	Literally, “what is the connection?”
+ne de olsa	after all
 ne denli	how much? (quantity)
 ne mene	what kind of
 ne olur ne olmaz	just in case
 ne olursa olsun	no matter what
 ne ten	Means "what a skin"
+ne var ki	but, however
 ne var ne yok	what's new?, what's up
 ne yazık ki	unfortunately
+ne zaman	when
+neden olmak	to cause
 nefes nefese	synonym of soluk soluğa
 normal bir şekilde	normally (sense 2), as normal, in a normal way
 o gün bugündür	ever since then
 o hâlde	then, in that case
+o kadar	so, that much
+o zaman	then, in that case
 oldum olası	For as long as I can remember, from my earliest recollection; always.
 olsa olsa	at best
 olur olmaz	as soon as, just after, right after (something happens)
 omuz omuza	Standing very tightly next to each other.; In solidarity, unity.
 on bir	eleven
 on parasız	without having any money, pennilessly
+ortaya koymak	to put forward, to show
+ortaya çıkmak	to appear, to come out, to emerge
 otuz bir	thirty-one
 peş peşe	back to back, one after the other, in a row
 pişmiş kelle gibi sırıtmak	grin like a Cheshire cat
@@ -324,6 +358,7 @@ saat gibi	like clockwork, flawlessly
 saat kaç	what time is it?
 sabah akşam	day and night, all the time, unceasingly
 sabah sabah	At an inconvenient or too early time of the morning.
+sahip olmak	to have, to own
 sallallahu aleyhi ve sellem	blessings of God be upon him and grant him peace
 samanlıkta iğne	needle in a haystack
 sanılanın aksine	contrary to popular belief
@@ -344,6 +379,7 @@ soluk soluğa	In a state of breathlessness, while out of breath, short-winded.
 son derece	extremely
 sorgusuz sualsiz	without asking or questioning, unquestioningly, no questions asked
 sorun nedir	What's wrong? What's the problem?
+söz konusu	in question, being talked about (söz konusu olmak: to be at issue)
 sözüm meclisten dışarı	present company excepted
 sözüm ona	supposed, so-called, alleged
 sıcak sıcak	while it is still hot
@@ -385,6 +421,7 @@ yalancıyı sikmiyorlar tabii	said to imply that someone is shamelessly lying
 yalın ayak	barefoot
 yan yana	side by side, abreast
 yanı sıra	as well as
+yardım etmek	to help
 yardıma ihtiyacın var mı	do you need help?
 yardıma ihtiyacınız var mı	do you need help?
 yardımına ihtiyacım var	I need your help
@@ -397,6 +434,7 @@ yazlı kışlı	year-round
 yağmur yağıyor	it's raining
 yemin et	^ Expression of disbelief or amazement.
 yeni yılın kutlu olsun	^ happy New Year!
+yer almak	to take place; to take part, to be located
 yer yer	partly, from place to place, part by part
 yerle bir etmek	to destroy, to ruin
 yerli yerinde	in its proper place; properly, appropriately
@@ -404,6 +442,7 @@ yetmiş bir	seventy-one
 yirmi bir	twenty-one
 yok pahasına	at a very low price, for a song and a dance
 yok yere	in vain, to no purpose, unnecessarily
+yol açmak	to lead to, to cause
 yol boyunca	down the road
 yolun açık olsun	Godspeed
 yorgan döşek yatmak	to be very ill
@@ -423,8 +462,12 @@ zerre kadar	extremely small, tiny, miniature, microscopic
 çıkmaz ayın son çarşambası	when pigs fly, never
 öbür gün	the day after tomorrow
 ömür boyu	lifelong, for life
+önem vermek	to care about, to value
 önemli değil	^ no problem, you're welcome
 önünde sonunda	sooner or later, eventually
+öte taraftan	on the other hand
+öte yandan	on the other hand
+özetlemek gerekirse	to sum up, in short
 özü sözü bir	having one’s words, thoughts, and actions agree
 öğleden sonra	in the afternoon, p.m.
 öğleden önce	in the morning, a.m.

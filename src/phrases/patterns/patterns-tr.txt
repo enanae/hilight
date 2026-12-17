@@ -1,0 +1,46 @@
+# Turkish grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026): HiLight's
+# own, from the points every beginner's course covers, in plain English. Turkish puts most grammar inside one word
+# (cases, tenses, -ebil "can"), left to the word's forms; these are the points made of more than one word.
+@MEK	-mek|-mak
+@DIK	-dığı|-diği|-duğu|-düğü|-tığı|-tiği|-tuğu|-tüğü|-dığım|-diğim|-duğum|-düğüm|-tığım|-tiğim|-tuğum|-tüğüm|-dığın|-diğin|-duğun|-düğün|-dığımız|-diğimiz|-duğumuz|-düğümüz|-dıkları|-dikleri|-dukları|-dükleri|-tıkları|-tikleri|-tukları|-tükleri
+@MI	mi|mı|mu|mü|misin|mısın|musun|müsün|miyim|mıyım|muyum|müyüm|miyiz|mıyız|muyuz|müyüz|misiniz|mısınız|musunuz|müsünüz|midir|mıdır|mudur|müdür|miydi|mıydı|muydu|müydü
+#
+# A1
+question mi	turns a sentence into a yes or no question (geliyor musun? are you coming?)	… @MI
+değil mi	isn't it? don't you? (güzel, değil mi? it's nice, isn't it?)	değil @MI
+-mek istemek	want to (gitmek istiyorum: I want to go)	@MEK =istemek|istiyorum|istiyorsun|istiyor|istiyoruz|istiyorsunuz|istiyorlar|istedim|istedi|istiyordu|ister|isterim
+-mek için	to, in order to (öğrenmek için: to learn)	-mek|-mak|-meye|-maya|-mesi|-ması|-mesini|-masını için
+gibi	like, as (bir çocuk gibi: like a child)	… gibi
+kadar	as … as, as much as; until (senin kadar uzun: as tall as you)	… kadar
+#
+# A2
+-mek zorunda	have to, must (gitmek zorundayım: I have to go)	@MEK zorunda|zorundayım|zorundasın|zorundayız|zorundasınız|zorundalar|zorundaydım|zorundaydı|zorundadır =kalmak?
+-mesi gerek	it is necessary that, need to (gitmem gerek: I need to go)	-mesi|-ması|-mem|-mam|-men|-man|-memiz|-mamız|-meniz|-manız|-meleri|-maları|-mak|-mek gerek|gerekir|gerekiyor|gerekti|lazım|şart
+-meye başlamak	start to, begin doing (yağmur yağmaya başladı: it started to rain)	-meye|-maya =başlamak|başladı|başlıyor|başladım|başlar|başlamış
+-dıktan sonra	after (doing) (yedikten sonra: after eating)	-dıktan|-dikten|-duktan|-dükten|-tıktan|-tikten|-tuktan|-tükten sonra
+-meden önce	before (doing) (yatmadan önce: before going to bed)	-meden|-madan önce
+-e göre	according to; for (bana göre: in my opinion)	… göre
+daha … -den	more … than (benden daha uzun: taller than me)	-den|-dan|-ten|-tan daha
+en + adjective	the most (en güzel: the most beautiful)	en !azından|!başta|!sonunda|!sonra|!azı|!son
+#
+# B1
+-meye devam etmek	keep doing, go on doing (çalışmaya devam etti: he kept working)	-meye|-maya|-mesine|-masına devam =etmek
+-mekten ziyade	rather than (doing)	-mekten|-maktan|-mektense|-maktansa ziyade|çok?
+-miş olmalı	must have (done) (düşmüş olmalı: it must have fallen)	-miş|-mış|-muş|-müş olmalı|olmalıydı|olmalıdır|olmalılar
+-mekle meşgul	busy (doing) (yemek hazırlamakla meşgul: busy cooking)	-mekle|-makla meşgul|meşguldü|meşguldür|meşgulüm
+tarafından	by, after a passive (Orhan Pamuk tarafından yazıldı: written by Orhan Pamuk)	… tarafından
+ile ilgili	about, related to (tarihle ilgili: about history)	ile|-le|-la ilgili
+ile birlikte	together with, along with	ile birlikte
+-dığı için	because (geç kaldığı için: because he was late)	@DIK için
+-dığı zaman	when (eve geldiğim zaman: when I came home)	@DIK zaman|sırada|anda|gün|günden
+hem … hem de	both … and	hem …,6 hem de?
+ne … ne de	neither … nor	ne …,6 ne de?
+ya … ya da	either … or	ya …,6 ya da
+-e rağmen	despite, although (yağmura rağmen: despite the rain)	… rağmen
+-den beri	since, for (2010'dan beri: since 2010)	… beri
+olarak	as (öğretmen olarak: as a teacher)	… olarak
+#
+# B2
+ister … ister	whether … or	ister …,6 ister
+-se bile	even if (gelse bile: even if he comes)	-se|-sa|-sem|-sam|-sen|-san|-sek|-sak|-seniz|-sanız|-seler|-salar bile
+ne kadar … -se	however much (ne kadar çalışsa da: however much he works)	ne kadar …4 -se|-sa|-sem|-sam|-sek|-sak
