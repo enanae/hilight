@@ -11,6 +11,7 @@ import type { Book } from '../types';
 import { chunkPatterns, findMarks, formsKey, isSavedPattern, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
+import { storyBlocksOf } from '../reader/story-blocks';
 
 /** One shape of the phrase met in the book. */
 export interface SeenShape {
@@ -48,7 +49,9 @@ export async function shapesInBook(
   for (let i = 0; i < book.sectionCount && found.size < MAX_SHAPES; i++) {
     if (signal?.aborted) break;
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
-    for (const block of blocks) {
+    const story = storyBlocksOf(book, i, blocks);
+    for (const [at, block] of blocks.entries()) {
+      if (!story[at]) continue;
       for (const shape of shapesInBlock(block, language, patterns, i)) {
         if (!found.has(shape.key)) found.set(shape.key, shape);
         if (found.size >= MAX_SHAPES) break;
@@ -162,13 +165,16 @@ export async function placesInBook(
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
     // The words of each key met so far in the section, as a word's sentences count them (occurrences.ts).
     const seen = new Map<string, number>();
-    for (const block of blocks) {
+    // A title page or a licence gives no sentence; its words still count for `seen` (story-blocks.ts).
+    const story = storyBlocksOf(book, i, blocks);
+    for (const [at, block] of blocks.entries()) {
       if (now() - slice > SLICE_MS) {
         await nextTask();
         slice = now();
       }
       if (signal?.aborted) return null;
-      places.push(...placesInBlock(block, language, patterns, i, seen));
+      const here = placesInBlock(block, language, patterns, i, seen);
+      if (story[at]) places.push(...here);
     }
   }
   if (!formsSettled) return places;
