@@ -150,11 +150,29 @@ export async function languageDataFilesWorkOffline(ctx) {
   const files = ['families/es.json.gz', 'forms/paradigms.es.txt.gz'];
   const fetchAll = (cache) =>
     page.evaluate(
-      async (names, mode) => Promise.all(names.map((name) => fetch(new URL(name, document.baseURI), { cache: mode }).then((r) => r.status, () => 'failed'))),
+      // The whole file is read, as the Family tab and the grammar tables do: the status alone comes before the body.
+      async (names, mode) =>
+        Promise.all(
+          names.map((name) =>
+            fetch(new URL(name, document.baseURI), { cache: mode }).then(
+              (r) => r.arrayBuffer().then(() => r.status),
+              () => 'failed',
+            ),
+          ),
+        ),
       files,
       cache,
     );
   assert.deepEqual(await fetchAll('default'), [200, 200], 'fetched online');
+  await page.waitFor(
+    async (names) => {
+      const kept = await caches.open('hilight-data-files');
+      const found = await Promise.all(names.map((name) => kept.match(new URL(name, document.baseURI).href)));
+      return found.every(Boolean);
+    },
+    { message: 'the worker kept a copy of each file' },
+    files,
+  );
   await page.setOffline(true);
   await ctx.server.stop();
   await page.reload();

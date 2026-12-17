@@ -223,19 +223,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (STORED.has(url.href)) event.respondWith(fromCache(url.href, request));
-  else if (url.href.startsWith(SCOPE.href) && DATA_FILES.test(url.href.slice(SCOPE.href.length))) event.respondWith(dataFile(url.href, request));
+  else if (url.href.startsWith(SCOPE.href) && DATA_FILES.test(url.href.slice(SCOPE.href.length))) event.respondWith(dataFile(event, url.href, request));
 });
 
-/** A language data file: from the network, keeping a copy; the kept copy when the network fails. */
-async function dataFile(key, request) {
+/**
+ * A language data file: from the network, keeping a copy; the kept copy when the network fails. The copy is written
+ * inside waitUntil, so that the browser keeps the worker running until the whole file is stored.
+ */
+async function dataFile(event, key, request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
       const copy = response.clone();
-      void caches
-        .open(DATA_CACHE)
-        .then((cache) => cache.put(key, copy))
-        .catch(() => undefined);
+      event.waitUntil(
+        caches
+          .open(DATA_CACHE)
+          .then((cache) => cache.put(key, copy))
+          .catch(() => undefined),
+      );
     }
     return response;
   } catch (error) {
