@@ -431,10 +431,11 @@ function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly numb
 
 /**
  * The text before a word, less a closing CJK quote or bracket, which ends a quoted name, not a clause: 「狂人」的表現
- * still reads as one phrase. Not before the Japanese quoting と or って (「止めよう」といった quotes, not names).
+ * still reads as one phrase. Not before the Japanese quoting と or って (「止めよう」といった quotes, not names), but before
+ * という, which names what the quote holds (「厳しい審査」というのは).
  */
 function acrossQuote(word: PatternWord): string {
-  return /^(と|って)/u.test(word.printed) ? word.before : word.before.replace(/[」』》〉）”’]/gu, '');
+  return /^(と|って)(?!いう|言う)/u.test(word.printed) ? word.before : word.before.replace(/[」』》〉）”’]/gu, '');
 }
 
 /** Whether a gap's word may follow the text before it: spaces, or a comma where the gap may cross one; never a stop. */

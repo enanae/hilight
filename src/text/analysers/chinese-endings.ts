@@ -37,6 +37,9 @@ const SIMPLIFIED: Record<string, Complement> = {
   饱: { result: 'full (of food)', can: 'eat one\'s fill' },
   醒: { result: 'awake', can: 'wake up' },
   光: { result: 'all used up' },
+  破: { result: 'broken, through', can: 'break it' },
+  烂: { result: 'to pieces, ruined' },
+  倒: { result: 'over, down', can: 'knock it over' },
   着: { can: 'succeed in it (睡不着 can\'t fall asleep)' },
   了: { can: 'manage it, be able to' },
   动: { result: 'moving', can: 'move it' },
@@ -49,7 +52,7 @@ const SIMPLIFIED: Record<string, Complement> = {
   回: { result: 'back', can: 'get back' },
   过: { result: 'over, across; past', can: 'get past; beat' },
   起: { result: 'up', can: 'afford; stand up to it' },
-  起来: { result: 'up; starts to; together (加起来 add up)', can: 'get up; manage it' },
+  起来: { result: 'up; starts to; together (加起来 add up); comes back to mind (想起来 recall)', can: 'get up; manage it' },
   上来: { result: 'up (toward here)', can: 'come up' },
   上去: { result: 'up (away from here)', can: 'go up' },
   下来: { result: 'down (toward here); and it stays', can: 'come down; manage it' },
@@ -66,7 +69,7 @@ const SIMPLIFIED: Record<string, Complement> = {
 
 /** Traditional forms of the complements above. */
 const TRADITIONAL: Record<string, string> = {
-  見: '见', 開: '开', 錯: '错', 壞: '坏', 飽: '饱', 著: '着', 動: '动', 來: '来', 進: '进', 過: '过',
+  見: '见', 開: '开', 爛: '烂', 錯: '错', 壞: '坏', 飽: '饱', 著: '着', 動: '动', 來: '来', 進: '进', 過: '过',
   起來: '起来', 上來: '上来', 下來: '下来', 進來: '进来', 進去: '进去', 出來: '出来', 回來: '回来', 過來: '过来', 過去: '过去',
 };
 
@@ -88,7 +91,7 @@ const OWN_SENSE = new Set([
  * sense in a two-character word (居住 "to reside", 行走 "to walk", 演出 "to perform", 用來 "used for"), so they count
  * only in longer words (拿出來, 站起來).
  */
-const IN_TWO = new Set(['懂', '见', '見', '到', '完', '掉', '错', '錯', '死', '坏', '壞', '饱', '飽', '醒', '光']);
+const IN_TWO = new Set(['懂', '见', '見', '到', '完', '掉', '错', '錯', '死', '坏', '壞', '饱', '飽', '醒', '光', '破', '烂', '爛']);
 
 /** Between a verb and its complement: 得 "can", 不 "can't". */
 const POTENTIAL: Record<string, string> = { 得: 'can', 不: "can't" };
