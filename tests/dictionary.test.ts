@@ -1442,6 +1442,24 @@ describe('compounds without an entry', () => {
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual({ ok: false, reason: 'timeout' });
   });
 
+  it('reads a name with a genitive ending as the name, not as two words (Russlands, Ane 17 Dec 2026)', async () => {
+    knownWords('nb', { Russland: 'Russia', rus: 'intoxication', land: 'country', Norge: 'Norway', nor: 'nook', England: 'England', eng: 'meadow', Tyskland: 'Germany', tysk: 'German' });
+    // Inside a sentence and at its start: the capital says it may be a name either way.
+    for (const [printed, opening, name] of [['Russlands', false, 'Russland'], ['Russlands', true, 'Russland'], ['Norges', false, 'Norge'], ['Englands', false, 'England'], ['Tysklands', true, 'Tyskland']] as const) {
+      const result = await lookupWord('nb', printed.toLowerCase(), { printed, opening });
+      expect(result, printed).toMatchObject({ ok: true, entry: { word: name } });
+    }
+    knownWords('sv', { Ryssland: 'Russia', rys: 'shiver', land: 'country' });
+    expect(await lookupWord('sv', 'rysslands', { printed: 'Rysslands', opening: false })).toMatchObject({ ok: true, entry: { word: 'Ryssland' } });
+    knownWords('de', { Russland: 'Russia', Russ: 'soot', Land: 'country' });
+    expect(await lookupWord('de', 'russlands', { printed: 'Russlands', opening: false })).toMatchObject({ ok: true, entry: { word: 'Russland' } });
+  });
+
+  it('still splits a word printed in lower case', async () => {
+    knownWords('nb', { Russland: 'Russia', rus: 'intoxication', lands: 'countries' });
+    expect(await lookupWord('nb', 'russlands')).toMatchObject({ ok: false, parts: [{ word: 'rus' }, { word: 'lands' }] });
+  });
+
   it('looks German parts up with a capital', async () => {
     knownWords('de', { Modal: 'modal verb', Kategorie: 'category' });
     expect(await lookupWord('de', 'Modalkategorie')).toMatchObject({ parts: [{ word: 'Modal' }, { word: 'Kategorie' }] });

@@ -33,6 +33,35 @@ const LINKERS: Record<string, string[]> = {
   fi: ['n'],
 };
 
+/**
+ * The genitive endings a name takes in the languages that split compounds: Russlands, Norges, Englands (nb, da, sv),
+ * Deutschlands, Rheines (de), Nederlands' or Anna's (nl), Suomen (fi). English-style 's is taken off everywhere.
+ */
+const NAME_GENITIVES: Record<string, string[]> = {
+  nb: ['s'],
+  nn: ['s'],
+  da: ['s'],
+  sv: ['s'],
+  de: ['es', 's'],
+  nl: ['s'],
+  fi: ['n'],
+};
+
+/**
+ * Forms to ask for a word printed with a capital as a name, before it is split into parts: the name as printed, then
+ * without a genitive ending (Russlands: Russlands, Russland). Russlands was read as rus "intoxication" + land
+ * (Ane, 17 Dec 2026).
+ */
+export function nameForms(language: string, name: string): string[] {
+  const forms = [name];
+  const apostrophe = name.match(/^(.+?)['’]s?$/u) ?? name.match(/^(.+?)['’]s$/u);
+  if (apostrophe?.[1]) forms.push(apostrophe[1]);
+  for (const ending of NAME_GENITIVES[language.toLowerCase().split('-')[0] ?? ''] ?? []) {
+    if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
+  }
+  return [...new Set(forms)];
+}
+
 export interface CompoundSplit {
   /** The first part, as the dictionary writes it. */
   first: string;

@@ -5,7 +5,7 @@ import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { TABLE_SPLITS_ONLY, compoundSplits, tableSplit } from './compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, nameForms, tableSplit } from './compounds';
 import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
@@ -628,7 +628,7 @@ async function find(
   const vowelled = vowelledPrint(language, options.printed);
   if (vowelled) return findAs(language, word, null, { ...options, vowelled });
   const casing = lookupCasing(language, word, options.printed, options.opening);
-  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, options);
+  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, { ...options, name: printedName(language, word, options.printed) });
   // At the start of a sentence a capitalised German word may be either word, and so may an English word with a
   // capital inside a sentence (see casing.ts): both are looked up.
   const { fresh = false, signal, onRequest } = options;
@@ -643,7 +643,7 @@ async function find(
   }
   const german = language.toLowerCase().split('-')[0] === 'de';
   const lowerAs = german ? null : { first: word, source: 'inside' as const };
-  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
+  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
   const combine = german ? bothCasings : ordinaryOrName;
   const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
@@ -654,7 +654,25 @@ async function find(
   return { ok: true, entry };
 }
 
-type FindOptions = { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean; vowelled?: string | null };
+type FindOptions = {
+  fresh?: boolean;
+  signal?: AbortSignal | undefined;
+  onRequest?: (() => void) | undefined;
+  exact?: boolean;
+  vowelled?: string | null;
+  /** The word as a name, when it is printed with a capital: tried before the word is split into parts (see nameForms). */
+  name?: string | null;
+};
+
+/** The word with the capital it is printed with, or null when it is printed in lower case. */
+function printedName(language: string, word: string, printed: string | undefined): string | null {
+  const locale = primary(language);
+  const [first = ''] = [...(printed ?? '')];
+  if (first === '' || first === first.toLocaleLowerCase(locale)) return null;
+  const [initial = '', ...rest] = [...word];
+  const capital = initial.toLocaleUpperCase(locale) + rest.join('');
+  return capital === word ? null : capital;
+}
 
 /** How long a lookup nobody waits for any more keeps going, for a caller about to ask for the same word (see shared-lookups.ts). */
 const SHARE_GRACE_MS = 500;
@@ -667,8 +685,8 @@ const sharing = createSharing<LookupResult>(CANCELLED, SHARE_GRACE_MS);
  */
 function findAs(language: string, word: string, first: { first: string; source: Casing } | null, options: FindOptions): Promise<LookupResult> {
   if (options.fresh) return findAsAlone(language, word, first, options);
-  const { exact = false, vowelled = null } = options;
-  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? ''].join('\n');
+  const { exact = false, vowelled = null, name = null } = options;
+  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', name ?? ''].join('\n');
   return sharing.share(key, options.signal, (signal) => findAsAlone(language, word, first, { ...options, signal }));
 }
 
@@ -684,7 +702,7 @@ async function findAsAlone(
   language: string,
   word: string,
   first: { first: string; source: Casing } | null,
-  { fresh = false, signal, onRequest, exact = false, vowelled = null }: FindOptions,
+  { fresh = false, signal, onRequest, exact = false, vowelled = null, name = null }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
   const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled);
@@ -693,7 +711,7 @@ async function findAsAlone(
   if (!fresh) {
     const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
-      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled }));
+      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, name }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
@@ -748,6 +766,12 @@ async function findAsAlone(
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);
+  }
+  if (notFound(result) && !exact && name) {
+    // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
+    // 2026). The name and its forms without a genitive ending are asked for before the word is split.
+    const names = nameForms(language, name).filter((form) => !firstForms.includes(form) && !tried.includes(form));
+    if (names.length > 0) result = await firstSettled(names.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && !exact) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
