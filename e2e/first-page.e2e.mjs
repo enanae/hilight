@@ -229,7 +229,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(STARTER(lang), { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the language pack ready' });
   await page.settled({ atLeast: 800 });
   await dictionary.quiet(500);
 

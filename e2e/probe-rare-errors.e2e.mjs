@@ -29,7 +29,7 @@ async function openJa(ctx, answers) {
 
 export async function japaneseAnalyserFilesFail(ctx) {
   const ok = await openJa(ctx, []);
-  await ok.waitFor(() => window.__e2e.words().length > 0 && document.querySelector('.language-pack-progress') === null, { timeout: 60_000, message: 'pack ready' }).catch(() => {});
+  await ok.waitFor(() => window.__e2e.words().length > 0 && document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 60_000, message: 'pack ready' }).catch(() => {});
   const own = [...new Set(ok.requests.filter((u) => u.startsWith(ctx.appUrl)).map((u) => new URL(u).pathname))].filter((p) => !/\/assets\/index|\.css$|\.woff2?$|favicon|icon/.test(p));
   log('requests of the analyser', JSON.stringify(own.slice(0, 40)));
   log('good open', JSON.stringify(await seen(ok)));

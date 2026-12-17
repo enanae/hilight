@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (46) | 27 | 10 | 7 | 2 |
+| Musts (58) | 31 | 16 | 9 | 2 |
 
 The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and three green full runs in a row. The three Musts that went back on 15 December are done again (part 8).
 
@@ -78,6 +78,27 @@ These come from the six-week plan's measures. Each lane owns its own.
 | 4.7 | The start page shows within 1.0 s on a slowed phone | Still to do. Today 1.38 s. On 14 Dec it had slipped to 2.14 s: since 11 Dec the tips had pulled the whole reader into the first download (98 kB became 256 kB). Fixed, and a check now fails if the reader comes back into it. What is left is mostly download time: the page, the stylesheet (51 kB) and the first script (110 kB) take about 1.15 s on the slow network alone | `tools/load-probe.mjs` (Lane C, step C6), `tests/start-page-imports.test.ts` |
 | 4.8 (G4) | A last walk of the simulated readers on the release build, with first use as the focus | Still to do. Planned as walk 5, day 25 | Walk 5 report page |
 | 4.9 | Every language is measured again on text never used for a check, and the start page and the site say plainly how well each language is supported | Still to do. Added on 15 Dec (part 8). The last scores are from 14 Dec, before root-cause rounds 7 to 15. The listing is decided in week 2, not on day 29, so its wording can be written and tested | Language readiness page, measured again; the product owner's decision on the listing |
+
+## 4a. It feels like a finished app
+
+Added on 17 December, when Ane found that the Korean book loaded "a bit glitchily" and asked for a proper loading screen that opens onto a finished page, "instead of elements popping in one after the other". Filmed frame by frame on a phone slowed four times, reopening the Korean book showed four separate changes before the reader could read: an old-looking loading page, a pale flash, a blank page, then the text with the strip under the book's name arriving later. These Musts are about the moments between screens, which tests of what a screen shows do not catch.
+
+The rule behind them: **a screen that takes time to get ready is shown once, finished.** Until then the reader sees one loading page that stays still. What is counted later (the book's strip, the known share) keeps its room and fades in where it appears; nothing moves, flashes or changes its words.
+
+| # | Must | State | Proof |
+|---|---|---|---|
+| F1 | Opening a book shows one loading page from the first frame, the same before and after the app's code has run, until the page under it is finished (text, marks, and the language pack for Korean, Japanese and Chinese); then it lifts in one fade | Done on 17 Dec (`src/app/cover.ts`). All three tests fail on the code before it | `loading-page:phoneStoredBookReopensOnOneLoadingPage`, `loading-page:laptopStoredBookReopensOnOneLoadingPage`, `loading-page:phoneKoreanBookWaitsForItsPackUnderTheLoadingPage` |
+| F2 | The first screen takes over from the page drawn before the app's code runs with nothing moving, fading or changing colour | Built. Done for a book; on a first visit the start page still fades in once under the header (Should S14). Ane's iPhone for the feel | `loading-page:*`; Ane's iPhone, week 2 |
+| F3 | The picture an iPhone shows while the Home Screen app starts is the app's own first frame, in light and dark | Still to do. The launch pictures show the reading screen's frame from before the 15 Dec look (design check, 17 Dec, root cause 11) | `tests/home-screen-look.test.ts`, and the pictures compared with the first frame in the screenshot library |
+| F4 | Nothing on a shown screen appears piece by piece: what is counted later keeps its room and fades in | Built for the book's strip (17 Dec). The footline's known share, the chapter end's counts and the title page's Start reading button are still to check | The filmstrip check (Should S13) |
+| F5 | Nothing jumps while a page loads or a place opens | Done for reopening a book. Places are still to measure | `opening:phoneStoredBookOpensWithoutThePageJumping`; the same layout-shift watch for each place |
+| F6 | Every place (Contents, Vocabulary, Settings, Help, Practice, Sort) shows its frame at once, also while its code downloads, and its content arrives without moving it | Built (`lazy.tsx`). Not measured yet | The filmstrip check and F5's layout-shift watch, on a first visit with a slow connection |
+| F7 | A wait shorter than 0.4 s shows nothing; a longer one shows one thing, in one place, that says what is happening | Done (`--wait-shown`, the footline's wait line, the loading page) | `reopen-smoothness:*`, `footline:*` |
+| F8 | Taps, scrolling and drags stay smooth on a slowed phone | Done | `speed-budget:*` on every pull request |
+| F9 | The book's text never changes its font after it shows | Built. The book waits for its font before it shows; on a first visit the interface's font swaps once at about 3.8 s (a 0.01 layout shift) | `tools/load-probe.mjs`; Ane's iPhone |
+| F10 | Coming back to the app, from the background or the Home Screen, shows the book as it was left, with no loading steps again | Built. Done for a Korean book split before (kept splits, 15 Dec). iPhone left | `language-pack-memory:koreanBookOpensAgainWithoutThePack`; Ane's iPhone, week 2 |
+| F11 | Every size, time and step the app states is true | Still to do. On 17 Dec the Korean language pack said "about 103 MB" and 750 MB of memory, for a model it no longer downloads; it is 46.9 MB and about 370 MB (fixed). The other packs and the translation models are still to check | `tests/analysers.test.ts`; a check of each pack's stated size against its files |
+| F12 | Light, sepia and dark each load with no flash of white or of another theme | Built (`index.html` sets the theme before the first paint) | `tests/theme.test.ts`; Ane's iPhone in dark |
 
 ## 5. Launch pieces
 
@@ -252,3 +273,7 @@ If sprint 1 runs long, or the languages measure worse than on 14 December, the f
 | S10 | Every pull request runs the type check and the unit tests, and the full browser suite runs at least twice a week until launch | Half done: pull requests run the type check and the unit tests (`checks.yml`); the full browser suite twice a week is still to do |
 | S11 | Definitions keep coming if Wiktionary's REST definition address stops answering: a fallback through the Action API | Done (15 Dec, sprint 2 story 2.3). When the REST address answers with an error or cannot be reached, the word's page is read through the Action API instead, one request at a time; once the page has answered, the REST address is left alone for 5 minutes. A timeout does not fall back, so a reader never waits more than 8 seconds for the slow message. `definition-fallback:phoneShowsDefinitionsWithTheRestAddressBlocked`, `tests/dictionary.test.ts` ("when the definition endpoint refuses") |
 | S12 | The PDF, Kindle, text and subtitle pilot works in Safari on an iPhone, or is hidden until after launch | Still to do (part 8) |
+| S13 | A filmstrip check of the app's main moments on a slowed phone: first visit, the free book, reopening, each place opened, Practice started. Every frame where something pops in, flashes, moves or shows half drawn is listed and fixed | Still to do. The probe used on 17 Dec (`/mnt/project-files/app-feel/fs-probe.mjs`) films one book's opening; it needs the other moments |
+| S14 | On a first visit the start page appears finished, not the header first and the page a moment later | Still to do (part 4a, F2) |
+| S15 | "You are offline" shows only when the device is offline, not when one site (such as Wiktionary) cannot be reached | Still to check. Seen in the cloud, where other sites are blocked |
+| S16 | After "Before you start", the title page comes with its Start reading button and the book's strip, not one after the other | Still to check (seen 17 Dec, frame by frame) |

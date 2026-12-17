@@ -10,6 +10,12 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
 const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'a free book from HiLight' };
 
+/** While the book waits for its language pack: the last step's words, and how far the pack has got (0 to 1). */
+export interface PackStep {
+  label: string;
+  progress: number;
+}
+
 /** "1.4 MB", "640 KB": a file's size as the page says it. */
 export function fileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -20,22 +26,27 @@ export function fileSize(bytes: number): string {
  * In the page's place while a book opens with none on screen (story O1): the book's title (the file's name until the
  * title is read), where it came from and its size, a bar, and the three steps with the current one in bold.
  */
-export function OpeningPage({ open }: { open: Opening }) {
-  const at = OPENING_STEP_ORDER.indexOf(open.step);
+export function OpeningPage({ open, pack }: { open: Opening; pack?: PackStep }) {
+  const at = pack ? OPENING_STEP_ORDER.indexOf('mark') : OPENING_STEP_ORDER.indexOf(open.step);
   const name = open.title ?? open.file?.name ?? null;
   const { file } = open;
-  const from = file ? [FROM[file.from], file.size > 0 ? fileSize(file.size) : null].filter(Boolean).join(' · ') : null;
+  // A book kept on this device says only that: its size is no news, and the page drawn before the script (index.html)
+  // can't know it, so it would appear a moment later.
+  const size = file && file.from !== 'device' && file.size > 0 ? fileSize(file.size) : null;
+  const from = file ? [FROM[file.from], size].filter(Boolean).join(' · ') : null;
+  // The last step, the marks, waits for the language pack: the bar goes on from there with the pack.
+  const progress = pack ? OPENING_PROGRESS.mark + (1 - OPENING_PROGRESS.mark) * pack.progress : OPENING_PROGRESS[open.step];
   return (
     <>
       {name && <p class="hl-opening-title">{name}</p>}
       {from && <p class="hl-opening-from">{from}</p>}
       <div class="hl-opening-bar" aria-hidden="true">
-        <b style={{ width: `${OPENING_PROGRESS[open.step] * 100}%` }} />
+        <b style={{ width: `${progress * 100}%` }} />
       </div>
       <ol class="hl-opening-steps">
         {OPENING_STEP_ORDER.map((step, i) => (
           <li key={step} class={i < at ? 'done' : i === at ? 'now' : undefined} aria-current={i === at ? 'step' : undefined}>
-            {step === 'unpack' && i === at ? 'Opening the book' : OPENING_STEPS[step]}
+            {step === 'unpack' && i === at ? 'Opening the book' : step === 'mark' && pack ? pack.label : OPENING_STEPS[step]}
           </li>
         ))}
       </ol>

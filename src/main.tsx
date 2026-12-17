@@ -86,6 +86,8 @@ async function start(): Promise<void> {
   void readRemoteSwitches();
   // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
+  // The first screen takes over from the page index.html drew, with no fade of its own (motion.css 4; App.tsx ends it).
+  document.documentElement.setAttribute('data-first-screen', '');
   const returning = expectLastBook();
   const reading = returning ? readingPartWhenItComes() : null;
   render(<App />, root);

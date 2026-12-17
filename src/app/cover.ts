@@ -1,0 +1,100 @@
+/**
+ * The loading page (Ane, 17 Dec: "a proper loading screen opening immediately onto a finished loaded site, instead of
+ * elements popping in one after the other"). One page stands in the book's place from the first moment a book opens
+ * with none on screen (index.html draws the same page before the script runs) until the page under it is finished:
+ * the text laid out with its marks and, for a language with a language pack, the pack ready. Then it lifts in one
+ * short fade. Nothing on the reading screen appears piece by piece under it: the frame (the place at the foot, the
+ * book's strip under its name) waits for the lift too (pageCovered).
+ *
+ * The rule for the whole app (style guide 2.13, motion rule 4, and design guidelines): a screen that takes time to
+ * get ready is shown once, finished. Until then the reader sees one loading page, never a half-drawn screen.
+ */
+import { computed, effect, signal } from '@preact/signals';
+import { opening, type Opening } from './opening';
+import { openFailure } from './open-failure';
+import { languagePackLoading } from './state';
+import { motionMs, reducedMotion } from '../motion';
+
+export interface Cover {
+  /** The opening the page shows: its title, where the book came from, and the step reached. */
+  open: Opening;
+  /** The book is shown under it and the language pack is still getting ready: the last step names the pack. */
+  pack: boolean;
+  /** Fading out over the finished page (--dur-panel); it no longer takes taps. */
+  lifting: boolean;
+}
+
+/** The loading page shown now, or null. */
+export const cover = signal<Cover | null>(null);
+
+/** True while the loading page hides the page under it (not while it fades out): the frame waits for it too. */
+export const pageCovered = computed(() => cover.value !== null && !cover.value.lifting);
+
+/** Each change of opening starts a new wait; a wait that a newer one replaced does nothing. */
+let turn = 0;
+
+/** Two frames: the page under the cover has been laid out and painted once. */
+const afterPaint = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (typeof requestAnimationFrame !== 'function') return void setTimeout(resolve, 0);
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+
+/** Resolves once the language pack is no longer getting ready (ready, failed or turned off). */
+function packSettled(): Promise<void> {
+  if (!languagePackLoading.peek()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = languagePackLoading.subscribe((loading) => {
+      if (loading) return;
+      queueMicrotask(() => stop());
+      resolve();
+    });
+  });
+}
+
+function lift(mine: number): void {
+  const now = cover.peek();
+  if (!now || mine !== turn) return;
+  // As long as a screen takes to replace another (--dur-panel); at once with reduced motion.
+  if (reducedMotion()) return void (cover.value = null);
+  cover.value = { ...now, lifting: true };
+  setTimeout(() => {
+    if (mine === turn) cover.value = null;
+  }, motionMs('--dur-panel'));
+}
+
+/** Once the opening is over: hold the page while the pack gets ready, then lift it. */
+async function liftWhenFinished(mine: number): Promise<void> {
+  // A file that did not open says why in the page's place at once (story O4).
+  if (openFailure.peek() !== null) return lift(mine);
+  // The language pack starts right after the book is shown (offerAnalyser), in the same task as the opening ends.
+  await afterPaint();
+  if (mine !== turn) return;
+  if (languagePackLoading.peek()) {
+    const now = cover.peek();
+    if (now) cover.value = { ...now, pack: true };
+    await packSettled();
+    if (mine !== turn) return;
+    // The page split again with the pack's words, and marked, before it is shown.
+    await afterPaint();
+  }
+  lift(mine);
+}
+
+/** Follow the opening: the page comes with a first opening and is held past its end until the page is finished. */
+effect(() => {
+  const now = opening.value;
+  const mine = ++turn;
+  if (now?.first) {
+    cover.value = { open: now, pack: false, lifting: false };
+    return;
+  }
+  const held = cover.peek();
+  if (!held || held.lifting) return;
+  // Another book opening over the one on screen shows that one meanwhile (the footline says what opens).
+  if (now) {
+    cover.value = null;
+    return;
+  }
+  void liftWhenFinished(mine);
+});

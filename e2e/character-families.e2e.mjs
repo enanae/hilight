@@ -31,7 +31,7 @@ async function openBook(ctx, book, language, size) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(book);
   // The language pack loads over the text first.
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { message: 'the language pack loaded', timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { message: 'the language pack loaded', timeout: 60_000 });
   return page;
 }
 

@@ -49,7 +49,7 @@ describe('analyserFor', () => {
   it('describes the Japanese analyser and nothing for English', () => {
     expect(analyserFor('ja')).toMatchObject({ language: 'ja', name: 'Japanese', sizeMb: 17.8 });
     expect(analyserFor('ja')?.credit).toContain('IPADIC');
-    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 102.8 });
+    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 46.9 });
     expect(analyserFor('ko')?.credit).toContain('Kiwi');
     expect(analyserFor('zh')).toMatchObject({ name: 'Chinese', sizeMb: 12.4 });
     for (const code of ['ja', 'ko', 'zh']) expect(analyserFor(code)?.benefit).toMatch(/\S/);

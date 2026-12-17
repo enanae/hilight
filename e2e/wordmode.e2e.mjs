@@ -351,7 +351,7 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname, { timeout: 30_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 60_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 60_000, message: 'the Korean language pack ready' });
   const start = await page.evaluate(() => {
     const h = window.__e2e;
     return h.words().filter((s) => h.inView(s) && s.closest('p'))[0].textContent;

@@ -76,7 +76,7 @@ export async function aChineseCharactersWordPageReadsAsItsUsualSense(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(path);
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null && !window.__e2e.busy(), { message: 'the book', timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null && !window.__e2e.busy(), { message: 'the book', timeout: 60_000 });
   const rect = await page.waitFor(() => {
     const span = window.__e2e.words('河').find((s) => window.__e2e.inView(s));
     const box = span?.getBoundingClientRect();

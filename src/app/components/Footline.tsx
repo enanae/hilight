@@ -28,6 +28,7 @@ import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
 import { opening, type OpeningStep } from '../opening';
+import { pageCovered } from '../cover';
 import { pointsWithMouse } from '../input-modality';
 import { readingHand } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
@@ -160,7 +161,7 @@ export function Footline() {
   const keys = pointsWithMouse();
   // Vertical text on a phone turns whole pages: a round ‹ at the line's start turns to the next one (story VR8).
   // Not at the end of the book, where the bar says Finished and there is no next page to turn to.
-  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null && !finishedHere();
+  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null && !pageCovered.value && !finishedHere();
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -206,7 +207,7 @@ export function Footline() {
         <Position />
         <WaitLine />
         {/* How much the reader knows only when they asked for it while reading (story PG1); not while another book opens. */}
-        {bottomBarKnown.value === 'show' && opening.value === null && <KnownShare />}
+        {bottomBarKnown.value === 'show' && opening.value === null && !pageCovered.value && <KnownShare />}
         {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
@@ -257,6 +258,8 @@ function finishedHere(): boolean {
  * language's word analyser downloads, how far that has got stands in its place.
  */
 function Position() {
+  // Under the loading page the bar is empty, as the page is: it fills with it when the page is finished (cover.ts).
+  if (pageCovered.value) return <span class="footline-place" />;
   const download = analyserStates.value[language.value];
   if (download?.kind === 'loading') {
     return (
@@ -314,7 +317,7 @@ function WaitLine(): JSX.Element | null {
   const open = opening.value;
   // Optional: the tests' stand-in readers have no busy.
   const busy = reader.busy?.value === true || open !== null;
-  if (!busy || open?.first === true) return null;
+  if (!busy || open?.first === true || pageCovered.value) return null;
   return (
     <span class="footline-wait" role="status" dir="ltr">
       <span class="hl-loading-spinner" aria-hidden="true" />

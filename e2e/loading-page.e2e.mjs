@@ -1,0 +1,126 @@
+/**
+ * One loading page, then the finished page (Ane, 17 Dec: "the korean book loads a bit glitchily. can we not have a
+ * proper loading screen opening immediately onto a finished loaded site? instead of elements popping in one after the
+ * other"). Filmed frame by frame before the fix, a stored book's reopening showed: the page index.html draws before the
+ * script, in an older look; the app's own loading page fading in from nothing over it (the screen flashed pale); a
+ * blank page with "Korean language pack 0%" at the foot; then the text, with the strip under the book's name a moment
+ * later. The rule now (src/app/cover.ts): one loading page from the first frame, the same before and after the script
+ * runs, held until the page under it is finished, then lifted in one fade.
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const knownDefects = {};
+
+const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
+const kiwiModel = JSON.parse(readFileSync(new URL('../src/text/analysers/kiwi-files.json', import.meta.url), 'utf8'));
+
+/**
+ * Every frame from the first one on, what the reader sees (an init script, so it starts before the app's own): where
+ * the loading page's title and steps are, which page draws them (index.html's or the app's), where the page's paper
+ * and the footline's card start, whether the reading screen fades in, and whether the reading screen shows with
+ * neither the loading page nor any words (a blank page).
+ */
+const SAMPLER = `window.__frames = [];
+(function sample() {
+  const shown = (el) => el && el.checkVisibility() && el.getBoundingClientRect().height > 0;
+  const titles = [...document.querySelectorAll('.hl-opening-title')].filter(shown);
+  const title = titles[0] ?? null;
+  const boot = title ? title.closest('#boot-frame, .opening-before-reader') !== null : null;
+  const steps = title?.parentElement.querySelector('.hl-opening-steps');
+  const paper = [...document.querySelectorAll('#boot-frame .boot-page, .opening-before-reader .boot-page, .reader-area.open .epub-viewer')].find(shown);
+  const foot = [...document.querySelectorAll('#boot-frame .boot-bottom, .opening-before-reader .boot-bottom, .reader-area.open #footline')].find(shown);
+  const reader = document.querySelector('.reader-area.open');
+  const root = document.querySelector('.epub-scroller > div')?.shadowRoot;
+  const words = root ? root.querySelectorAll('[data-word]').length : 0;
+  const covered = document.querySelector('.hl-loading-overlay.first:not(.lifting)') !== null || (boot === true);
+  window.__frames.push({
+    t: Math.round(performance.now()),
+    boot,
+    title: title ? Math.round(title.getBoundingClientRect().top) : null,
+    steps: steps ? Math.round(steps.getBoundingClientRect().top) : null,
+    paper: paper ? Math.round(paper.getBoundingClientRect().top) : null,
+    foot: foot ? Math.round(foot.getBoundingClientRect().top) : null,
+    fades: reader ? reader.getAnimations().length > 0 : false,
+    blank: reader !== null && reader.checkVisibility() && !covered && words === 0 && !document.querySelector('.open-failure, .word-list-question, dialog[open]'),
+  });
+  if (window.__frames.length < 2000) requestAnimationFrame(sample);
+})();`;
+
+const distinct = (values) => [...new Set(values.filter((v) => v !== null))];
+
+async function reopenWatched(page) {
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: SAMPLER });
+  // A phone 4x slower, so that index.html's page and the app's are each on screen for several frames.
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy() && !document.querySelector('.hl-loading-overlay.first'), { timeout: 30_000, message: 'the stored book shown' });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  return page.evaluate(() => window.__frames);
+}
+
+/**
+ * A stored book reopening: index.html's loading page and the app's are the same page (title, steps, the page's paper
+ * and the footline's card in the same places), the app's takes over with no fade from nothing, and no frame shows the
+ * reading screen blank.
+ */
+export async function phoneStoredBookReopensOnOneLoadingPage(ctx) {
+  const page = await ctx.newPage({ motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 2500 });
+  const frames = await reopenWatched(page);
+  const covered = frames.filter((f) => f.title !== null);
+  // Which pages are seen depends on the machine's speed: index.html's, the app's before the reading screen's code has
+  // come, the reading screen's. Whichever they are, they are one page.
+  assert.ok(covered.length > 0, `the loading page was seen: ${JSON.stringify(frames.slice(0, 5))}`);
+  assert.deepEqual(distinct(covered.map((f) => f.title)).length, 1, `the title stays in one place: ${JSON.stringify(distinct(covered.map((f) => f.title)))}`);
+  assert.deepEqual(distinct(covered.map((f) => f.steps)).length, 1, `the steps stay in one place: ${JSON.stringify(distinct(covered.map((f) => f.steps)))}`);
+  assert.deepEqual(distinct(frames.map((f) => f.paper)).length, 1, `the page's paper starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.paper)))}`);
+  assert.deepEqual(distinct(frames.map((f) => f.foot)).length, 1, `the footline's card starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.foot)))}`);
+  assert.deepEqual(frames.filter((f) => f.fades).length, 0, 'the reading screen does not fade in over the loading page it takes over from');
+  assert.deepEqual(frames.filter((f) => f.blank), [], 'no frame shows the reading screen with neither the loading page nor words');
+}
+
+/** The same on a laptop, where the reading screen is laid out as cards on the desk. */
+export async function laptopStoredBookReopensOnOneLoadingPage(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 2500 });
+  const frames = await reopenWatched(page);
+  const covered = frames.filter((f) => f.title !== null);
+  assert.deepEqual(distinct(covered.map((f) => f.title)).length, 1, `the title stays in one place: ${JSON.stringify(distinct(covered.map((f) => f.title)))}`);
+  assert.deepEqual(distinct(frames.map((f) => f.paper)).length, 1, `the page's paper starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.paper)))}`);
+  assert.deepEqual(distinct(frames.map((f) => f.foot)).length, 1, `the footline's card starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.foot)))}`);
+  assert.deepEqual(frames.filter((f) => f.blank), [], 'no frame shows the reading screen blank');
+}
+
+/**
+ * A Korean book waits for its language pack under the loading page, which names the pack as its last step: no blank
+ * page, no second loading page, and the footline says nothing until the page is finished. Once the pack is ready the
+ * loading page lifts onto the page with its words.
+ */
+export async function phoneKoreanBookWaitsForItsPackUnderTheLoadingPage(ctx) {
+  const missing = kiwiModel.files.map((f) => join(ctx.buildDir, 'kiwi', kiwiModel.version, f.name)).filter((path) => !existsSync(path));
+  assert.deepEqual(missing, [], 'the Kiwi model is in the build: run `npm run kiwi-model`, then build again (not --reuse)');
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  const release = page.holdRequests(`/kiwi/${kiwiModel.version}/`);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [KOREAN]);
+  await page.waitFor(() => document.querySelector('[data-hl-finishing]'), { timeout: 30_000, message: 'the loading page waits for the pack' });
+  const held = await page.evaluate(() => ({
+    step: document.querySelector('.hl-loading-overlay.first .hl-opening-steps [aria-current="step"]')?.textContent ?? null,
+    second: document.querySelector('.language-pack-progress') !== null,
+    place: document.querySelector('#footline .footline-place')?.textContent ?? null,
+  }));
+  assert.match(held.step ?? '', /Korean language pack/, 'the last step names the pack');
+  assert.equal(held.second, false, 'no second loading page');
+  assert.equal(held.place, '', 'the footline says nothing until the page is finished');
+  release();
+  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first') === null, { timeout: 120_000, message: 'the loading page lifted' });
+  assert.ok((await page.evaluate(() => window.__e2e.words().length)) > 0, 'the page has its words');
+}

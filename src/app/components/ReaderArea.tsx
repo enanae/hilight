@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { frameTitle, opening } from '../opening';
-import { OpeningPage } from './OpeningPage';
+import { cover } from '../cover';
+import { OpeningPage, type PackStep } from './OpeningPage';
+import { analyserFor } from '../../text/analysers/index';
 import { makeRoomForColumn } from '../page-room';
 import { PANEL_RESIZED } from '../panel-width';
-import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, practiceAnswerHidden, referenceOpen, referenceSplit } from '../state';
+import { analyserDownloaded, analyserStates, languageName, fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, practiceAnswerHidden, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
 import { columnPlace } from './frame/frame-place';
 import { RunningHead } from './RunningHead';
@@ -109,16 +111,20 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
  */
 function Waiting() {
   const open = opening.value;
+  // The loading page, from a first opening until the page under it is finished (cover.ts).
+  const held = cover.value;
   const loading = reader.busy.value || open !== null;
   // Optional: the tests' stand-in readers have no marking.
   const marking = reader.marking?.value === true;
-  const first = open?.first === true;
+  const first = held !== null;
+  const classes = ['hl-loading-overlay', (loading || first) && 'visible', first && 'first', held?.lifting && 'lifting'].filter(Boolean).join(' ');
   return (
     <>
-      {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy). */}
-      <div class={`hl-loading-overlay${loading ? ' visible' : ''}${first ? ' first' : ''}`} aria-live="polite" data-hl-busy={loading || marking ? '' : undefined}>
+      {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy), or the book is open under the
+          loading page, which waits for the page to be finished: for the language pack, say (data-hl-finishing). */}
+      <div class={classes} aria-live="polite" data-hl-busy={loading || marking || (held !== null && !held.pack && !held.lifting) ? '' : undefined} data-hl-finishing={held !== null && !held.lifting && open === null ? '' : undefined}>
         {/* Over a page already shown nothing is drawn here: the footline says what is opening (motion round 8, 1C). */}
-        {first && <OpeningPage open={open} />}
+        {held && <OpeningPage open={held.open} pack={held.pack ? packStep() : undefined} />}
       </div>
       {marking && (
         <div class="hl-marking" role="progressbar" aria-label={MARKING_WORDS} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((reader.markProgress?.value ?? 0) * 100)}>
@@ -128,4 +134,16 @@ function Waiting() {
       )}
     </>
   );
+}
+
+/** The loading page's last step while the language pack gets ready, as LanguagePackProgress names it. */
+function packStep(): PackStep {
+  const code = language.value;
+  const state = analyserStates.value[code];
+  const progress = state?.kind === 'loading' ? state.progress : 1;
+  const name = languageName(code);
+  const share = analyserFor(code)?.downloadShare ?? 1;
+  const downloading = progress < share && analyserDownloaded.value[code] !== true;
+  const size = Math.round(analyserFor(code)?.sizeMb ?? 0);
+  return { label: downloading ? `Downloading the ${name} language pack (${size} MB)` : `Getting the ${name} language pack ready`, progress };
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
+import { cover } from './cover';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
@@ -11,7 +12,7 @@ import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
-import { definition, modal, panel, readingScreen, shownBook } from './state';
+import { definition, language, modal, panel, readingScreen, shownBook } from './state';
 import { shownPhrase } from '../phrases/selection';
 import { readingPart } from './reading-part-loader';
 
@@ -49,6 +50,12 @@ export function App() {
   const reading = readingPart.value;
   useEffect(() => {
     readingScreen.value = hasBook;
+  }, [hasBook]);
+  // From the first change of screen on, one screen replacing another fades in (motion.css 4; main.tsx set it).
+  const firstScreen = useRef(true);
+  useEffect(() => {
+    if (firstScreen.current) return void (firstScreen.current = false);
+    document.documentElement.removeAttribute('data-first-screen');
   }, [hasBook]);
 
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
@@ -99,9 +106,18 @@ export function App() {
       </main>
       {/* A book chosen while the reading screen's code is still on its way (a shaky first visit): its title and
           step show in the page's place, as they will on the reading screen, not a blank page. */}
-      {!reading && opening.value?.first && (
-        <div class="hl-loading-overlay visible first opening-before-reader" aria-live="polite">
-          <OpeningPage open={opening.value} />
+      {!reading && cover.value && (
+        // index.html's loading page, drawn by the app: the same frame and the same places (style.css, "Frame before the script").
+        <div class="opening-before-reader boot-book" aria-live="polite">
+          <div class="boot-toolbar">
+            <span class="boot-title" lang={language.value} dir="auto">
+              {cover.value.open.title ?? cover.value.open.file?.name ?? ''}
+            </span>
+          </div>
+          <div class="boot-page">
+            <OpeningPage open={cover.value.open} />
+          </div>
+          <div class="boot-bottom" />
         </div>
       )}
       <input

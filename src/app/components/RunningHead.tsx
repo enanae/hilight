@@ -17,6 +17,7 @@ import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
 import { BookStrip } from './BookStrip';
 import { topStrip } from '../top-strip';
+import { pageCovered } from '../cover';
 import { HiMark } from './HiMark';
 import { titleOf } from '../book-titles';
 import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
@@ -29,7 +30,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const title = frameTitle(book && titleOf(book), opening.value) ?? '';
   const starter = starterOnShelf(shelf.value, language.value);
   // The whole book's words in their levels above the name (top-strip.ts); not while another book opens over this one.
-  const strip = topStrip.value === 'show' && book !== null && opening.value === null;
+  const strip = topStrip.value === 'show' && book !== null && opening.value === null && !pageCovered.value;
   // The name keeps the strip's room whenever the strip is on, drawn yet or not: a stored book reopening showed its name
   // first and the strip a moment later, and the name moved down 4 px (opening:phoneStoredBookOpensWithoutThePageJumping).
   const stripRoom = topStrip.value === 'show';

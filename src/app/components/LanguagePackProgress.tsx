@@ -3,6 +3,7 @@ import { percentOf } from '../percent';
 import { reader } from '../actions';
 import { analyserDownloaded, analyserStates, language, languageName, languagePackLoading } from '../state';
 import { BookCover } from './BookCover';
+import { cover } from '../cover';
 
 /**
  * In the book's place while its language pack gets ready (Ane, 6 Dec): until the pack has split the book into words
@@ -12,7 +13,8 @@ import { BookCover } from './BookCover';
  */
 export function LanguagePackProgress() {
   const book = reader.book.value;
-  if (!book || !languagePackLoading.value) return null;
+  // While the loading page is up, it names the pack itself (cover.ts): the book shows once the pack is ready.
+  if (!book || !languagePackLoading.value || cover.value !== null) return null;
   const code = language.value;
   const state = analyserStates.value[code];
   const progress = state?.kind === 'loading' ? state.progress : 0;

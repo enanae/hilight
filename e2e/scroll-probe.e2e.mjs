@@ -139,7 +139,7 @@ export async function laptopWheelScrolling(ctx) {
     await ko.reload();
     await ko.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
     await ko.openBook(longKoreanBook(), { timeout: 60_000 });
-    await ko.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
+    await ko.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
     await ko.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 3000, { timeout: 120_000, message: 'the Korean chapter marked' });
     await sleep(3000);
     // Some words saved at each level, so the page shows highlights as a reader's would.

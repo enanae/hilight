@@ -69,7 +69,7 @@ export async function aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt(ctx) {
   await page.waitFor(
     () => {
       const words = window.__e2e.words().map((s) => s.dataset.word);
-      return document.querySelector('.language-pack-progress') === null && words.some((w) => w.endsWith('다')) && !words.some((w) => w.endsWith('습니다'));
+      return document.querySelector('.language-pack-progress, [data-hl-finishing]') === null && words.some((w) => w.endsWith('다')) && !words.some((w) => w.endsWith('습니다'));
     },
     { timeout: 120_000, message: 'the Korean language pack downloaded and splitting the book (no word keeps a polite ending)' },
   );

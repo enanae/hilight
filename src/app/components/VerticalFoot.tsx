@@ -6,6 +6,7 @@
  * the book". It is not a slider: it cannot be dragged. A message takes its place (reading-screen.css), and the word's
  * low panel covers it.
  */
+import { pageCovered } from '../cover';
 import { reader } from '../actions';
 import { storyPage } from '../chapter-place';
 import { formatCount } from '../format';
@@ -48,7 +49,7 @@ function SpreadTurns() {
 
 export function VerticalFoot() {
   const phone = useMediaQuery(PAGED_SCREEN);
-  if (!reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
+  if (!reader.book.value || reader.vertical?.value !== true || opening.value !== null || pageCovered.value) return null;
   if (!phone) return <SpreadTurns />;
   const page = storyPage();
   // The reading order belongs at the start of the book: anywhere else (its end, a place reopened) the foot shows how
