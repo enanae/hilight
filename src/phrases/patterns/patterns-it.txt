@@ -30,7 +30,7 @@ stare a + infinitive	be doing, stay and do	=stare a|ad @INF
 #
 # The rest of a learner's list from A1 to B2 (17 Dec 2026): HiLight's own, from the points every course covers, so
 # that every multi-word point of the list is marked. Single-word points (tenses, the subjunctive) are left to word forms.
-@PART	-ato|-ata|-ati|-ate|-uto|-uta|-uti|-ute|-ito|-ita|-iti|-ite|fatto|fatta|fatti|fatte|detto|detta|visto|vista|visti|preso|presa|presi|messo|messa|messi|scritto|scritta|letto|letta|stato|stata|stati|state|nato|nata|nati|morto|morta|morti|aperto|aperta|chiuso|chiusa|rimasto|rimasta|rimasti|venuto|venuta|venuti|successo|deciso|chiesto|risposto|vissuto|corso|perso|persa|scelto|scelta|spento|acceso|offerto|sofferto|diviso|tolto|rotto|rotta|apparso|apparsa|sceso|scesa|discusso|permesso|promesso|accaduto|nascosto|!vita|!partita|!salita|!uscita|!matita|!gita|!dita|!lite|!mite|!città
+@PART	-ato|-ata|-ati|-ate|-uto|-uta|-uti|-ute|-ito|-ita|-iti|-ite|fatto|fatta|fatti|fatte|detto|detta|visto|vista|visti|preso|presa|presi|messo|messa|messi|scritto|scritta|letto|letta|stato|stata|stati|state|nato|nata|nati|morto|morta|morti|aperto|aperta|chiuso|chiusa|rimasto|rimasta|rimasti|venuto|venuta|venuti|successo|deciso|chiesto|risposto|vissuto|corso|perso|persa|scelto|scelta|spento|acceso|offerto|sofferto|diviso|tolto|rotto|rotta|apparso|apparsa|sceso|scesa|discusso|permesso|promesso|accaduto|nascosto|coinvolto|coinvolta|coinvolti|coinvolte|risolto|risolta|risolti|risolte|rivolto|rivolta|rivolti|rivolte|sciolto|sciolta|sciolti|sciolte|travolto|travolta|travolti|travolte|raccolto|raccolta|raccolti|raccolte|accolto|accolta|accolti|accolte|tolta|tolti|tolte|svolto|svolta|svolti|svolte|sconvolto|sconvolta|sconvolti|sconvolte|avvolto|avvolta|avvolti|avvolte|morte|scorto|scorta|scorti|scorte|persi|perse|disperso|dispersa|dispersi|disperse|immerso|immersa|immersi|immerse|!vita|!partita|!salita|!uscita|!matita|!gita|!dita|!lite|!mite|!città
 @AVERE	ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|avevamo|avevate|avevano|ebbe|ebbero|avrò|avrai|avrà|avremo|avrete|avranno|avrei|avresti|avrebbe|avremmo|avreste|avrebbero|abbia|abbiamo|abbiano|avessi|avesse|avessimo|avessero|avere|aver|avendo|Ho|Ha|Hanno|Abbiamo|Avevo|Aveva|Avevano|Avrà|Avrebbe
 @ESSERE	sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|saresti|sarebbe|saremmo|sareste|sarebbero|sia|siano|fossi|fosse|fossimo|fossero|essere|esser|essendo|Sono|È|Era|Siamo|Erano|Sarà|Sarebbe|Fu
 #
@@ -63,7 +63,8 @@ per + infinitive	to, in order to (studio per imparare: I study to learn)	per @IN
 dopo + aver	after doing (dopo aver mangiato: after eating)	dopo aver|avere|essere|esser @PART
 #
 # B1
-si + verb	one does, it is done (si dice che: it is said that; si vendono case: houses for sale)	si dice|dicono|diceva|crede|pensa|parla|parlano|vende|vendono|trova|trovano|tratta|può|possono|deve|devono|vede|vedono|sa|sapeva|usa|usano|cerca|cercano|prevede|stima|calcola|chiama|chiamano|mangia|fa|fanno|nota|osserva
+si tratta di	it is about, it is a matter of (si tratta di una lunga storia: it is a long story)	si tratta|trattava|trattò|tratterà|trattasse|tratti di|del|della|dei|delle|dello|degli|dell'
+si + verb	one does, it is done (si dice che: it is said that; si vendono case: houses for sale)	si dice|dicono|diceva|crede|pensa|parla|parlano|vende|vendono|può|possono|deve|devono|vede|vedono|sa|sapeva|usa|usano|cerca|cercano|prevede|stima|calcola|mangia|fa|fanno|nota|osserva
 venire + participle	is done, a passive (viene usato: it is used)	=venire @PART
 se … -rei	if … would (se avessi soldi, viaggerei: if I had money, I would travel)	se …,10 -rei|-resti|-rebbe|-remmo|-reste|-rebbero
 non solo … ma	not only … but also	non solo|soltanto …,10 ma|bensì
@@ -78,7 +79,7 @@ non … che	only (non ho che un euro: I have only one euro)	non fa|faceva|fanno|
 #
 # C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Italian, beyond B2.
 # C1
-per quanto + verb	however much, although (per quanto ci provi: however hard he tries)	per quanto|quanta|quanti|quante …
+per quanto + verb	however much, although (per quanto ci provi: however hard he tries)	per quanto|quanta|quanti|quante !riguarda|!riguardava|!concerne|!attiene|!possibile
 a meno che	unless (a meno che non piova: unless it rains)	a meno che
 qualunque … sia	whatever (qualunque cosa sia: whatever it is)	qualunque|qualsiasi …2? sia|siano|fosse
 andare + participle	must be done (va fatto subito: it must be done at once)	va|vanno|andava|andavano|andrà|andranno|andrebbe @PART
