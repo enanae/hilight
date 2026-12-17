@@ -98,7 +98,7 @@ async function chapterEndInOrder(ctx, size) {
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // Mark them Known or Sort them now, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
   // press; the button under them closes them again (SP5).
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Sort them now', 'Hide your words and what’s next']);
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Sort them now']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -296,28 +296,28 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.match(calm.then, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/, 'dated, as Vocabulary says it (R21 B)');
   assert.equal(calm.key, 'Aa KnownAa Unknown');
   assert.deepEqual(calm.heads, ['When you began', 'Today']);
-  assert.equal(calm.days, null, 'the days wait behind Your words and what’s next');
-  assert.equal(calm.open, false, 'the words wait behind Your words and what’s next: the first chapter end showed them already');
-  assert.deepEqual(calm.band, ['Your words and what’s next', 'Choose your next book']);
+  assert.equal(calm.days, null, 'the days wait behind Show your words and what’s next');
+  assert.equal(calm.open, false, 'the words wait behind Show your words and what’s next: the first chapter end showed them already');
+  assert.deepEqual(calm.band, ['Show your words and what’s next', 'Choose your next book']);
   assert.ok(calm.bandAtFoot, 'the buttons sit at the foot of the screen');
   assert.equal(calm.covers, 0, 'no cover tiles');
   assert.equal(calm.goOn, false, 'no Go on at the end of the book');
   // Step 2: the days, Read its first page again, How the words were marked, the Learning words to practise.
-  const toggleTop = (await rectOf(page, '.hl-end-toggle')).y;
+  const nextBook = (await rectOf(page, '.hl-end-next-book')).y;
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-open'), { message: 'step 2 open' });
   await page.settled({ atLeast: 300 });
-  const pressed = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(pressed.y - toggleTop) <= 2, `Hide your words and what’s next stays under the finger (${toggleTop} -> ${pressed.y})`);
+  const pressed = await rectOf(page, '.hl-end-next-book');
+  assert.ok(Math.abs(pressed.y - nextBook) <= 2, `Choose your next book stays where it was (${nextBook} -> ${pressed.y})`);
   const top = await page.evaluate(() => {
     const e = window.__e2e.root().querySelector('.hl-book-end .hl-end-open');
     return {
-      toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
+      toggle: window.__e2e.root().querySelector('.hl-end-toggle')?.textContent ?? null,
       order: [...e.children].map((c) => c.className),
       practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
     };
   });
-  assert.equal(top.toggle, 'Hide your words and what’s next');
+  assert.equal(top.toggle, null, 'once open, there is nothing to hide again (Ane, 17 Dec)');
   const at = (name) => top.order.findIndex((c) => c.includes(name));
   assert.ok(at('hl-end-days') === 0 && at('hl-first-page-again') === 1 && at('hl-how-marked') === 2, `days, first page again, how marked (${top.order})`);
   assert.match(top.practise, /^3 words from this book are Learning\.Practise them$/);
@@ -364,8 +364,8 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
 }
 
 /**
- * SP5: the first chapter end opens with its words; later ones start calm, with "Your words and what’s next" above Go on. Pressed,
- * the words and offers open in place above it, and the button, now "Hide your words and what’s next", stays under the finger.
+ * SP5: the first chapter end opens with its words; later ones start calm, with "Show your words and what’s next" above Go on.
+ * Pressed, the words and offers open in place above it and the button goes, with no Hide (Ane, 17 Dec); Go on stays put.
  */
 export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
@@ -391,12 +391,12 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   assert.equal(calm.open, false, 'a later chapter end starts calm');
   assert.equal(calm.sub, `1 word marked ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
-  assert.deepEqual(calm.buttons, ['Your words and what’s next']);
-  const before = await rectOf(page, '.hl-end-toggle');
+  assert.deepEqual(calm.buttons, ['Show your words and what’s next']);
+  const before = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
   await page.settled({ atLeast: 300 });
-  const after = await rectOf(page, '.hl-end-toggle');
+  const after = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   // What opened is seen from its top (Ane, 10 Dec: taller than the room above the button, its top was under the
   // book's title); when it fits there, the button stays where it was.
   const opened = await page.evaluate(() => ({
@@ -404,19 +404,14 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
     screenTop: window.__e2e.scroller().getBoundingClientRect().top,
   }));
   assert.ok(opened.top >= opened.screenTop, `the top of what opened is on screen (${opened.top}, the screen from ${opened.screenTop})`);
-  if (opened.top > opened.screenTop + 17) assert.ok(Math.abs(after.y - before.y) <= 2, `Hide your words and what’s next is where Your words and what’s next was (${before.y} -> ${after.y})`);
+  if (opened.top > opened.screenTop + 17) assert.ok(Math.abs(after.y - before.y) <= 2, `Go on stays where it was (${before.y} -> ${after.y})`);
   const open = await page.evaluate(() => ({
-    toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
+    toggle: window.__e2e.root().querySelector('.hl-end-toggle')?.textContent ?? null,
     rows: [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => w.textContent),
   }));
   await shot(page, 'chapter-end-open');
-  assert.equal(open.toggle, 'Hide your words and what’s next');
+  assert.equal(open.toggle, null, 'once open, there is nothing to hide again (Ane, 17 Dec)');
   assert.deepEqual(open.rows, ['casa']);
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
-  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2 closed' });
-  await page.settled({ atLeast: 300 });
-  const closed = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(closed.y - before.y) <= 2, `Your words and what’s next stays under the finger (${before.y} -> ${closed.y})`);
   await page.close();
 }
 
@@ -555,7 +550,7 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle, .hl-chapter-end .hl-sitting-line'), { message: "El puente's end" });
   await page.evaluate(() => {
     const toggle = window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle');
-    if (toggle && toggle.textContent.trim() === 'Your words and what’s next') toggle.click();
+    if (toggle && toggle.textContent.trim() === 'Show your words and what’s next') toggle.click();
   });
   const line = await page.waitFor(
     () => {
@@ -717,7 +712,7 @@ async function requestKeepsItsRoom(ctx, press) {
     page.evaluate(() => {
       const root = window.__e2e.root();
       const card = root.querySelector('.hl-request');
-      const next = root.querySelector('.hl-end-toggle');
+      const next = root.querySelector('.hl-banner-row-end:not([hidden]) button');
       return { card: card && window.__e2e.rect(card), next: next && window.__e2e.rect(next), parts: [...root.querySelector('.hl-end-open').children].map((c) => `${c.className}:${Math.round(c.getBoundingClientRect().top)}+${Math.round(c.getBoundingClientRect().height)}`) };
     });
   const before = await layout();
