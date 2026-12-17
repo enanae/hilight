@@ -7,6 +7,7 @@
 أرضية ملائمة	breeding ground, fertile ground
 أستغفر الله	astaghfirullah, I ask God for forgiveness; to do istighfar.
 أسطوانة مشروخة	broken record
+أصيب بجروح	to be wounded
 أضعف الإيمان	the least one can do to support a cause
 أفرادا وجماعات	individually and collectively
 أقل من	less than
@@ -21,8 +22,9 @@
 أي ما	whichever; whichsoever
 إبرة في كومة قش	needle in a haystack
 إذ إن	and then, as, since, because, when
-إذا ما	when; whenever
+إذا ما	if, when; whether (after a word such as ask, know or unclear)
 إربا إربا	limb from limb
+إضافة إلى ذلك	in addition to that, besides
 إلا أن	only; but, however, except that
 إلى الخلف	aback; behind
 إلى اللقاء	^ goodbye, see you later
@@ -31,15 +33,19 @@
 إلى حد ما	to some extent
 إن شاء الرب وعشنا	^ God willing
 إن شاء الله	^ God willing; inshallah, if it is God’s will (literally, “if God has willed [it]”)
+إن لم	if not, unless
 ابغ حجك وخف عقيمه	A mnemonic phrase to help remember the moon letters: ء, ب
 اتساع النطاق	widening
 ارتد على عقبيه	synonym of اِنْقَلَبَ عَلَى عَقِبَيْهِ (inqalaba ʕalā ʕaqibayhi)
 استد ساعده	to grow strong, powerful, vigorous
 الأيام بيننا	time will tell
 البحر يحب الزيادة	the more one has, the more one wants (literally, the sea likes to increase)
+الحصول على	getting, obtaining
+الحق في	the right to
 الحمد لله	praise be to God, thank God; alhamdulillah
 السلام عليك	^ peace (be) upon you (singular); good day; hello; hail
 السلام عليكم	^ peace be upon you; good day; hello; hail, salaam alaikum, assalamu alaikum
+العديد من	many, a number of
 العين بالعين	eye for an eye
 الغرم بالغنم	whoever benefits also suffers the loss
 اللف والدوران	beating around the bush
@@ -48,18 +54,23 @@
 الله أكبر	God is greater; oh my God
 اللهم إلا	Used to emphasize that the excepted thing is rare
 اللهم عجل لوليك الفرج	O God, hasten the reappearance for Your guardian [i.e. Muhammad al-Mahdi].
+المزيد من	more, more of
 انقلب على عقبيه	to turn on one's heel, to turn tail
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بإذن الله	"If God permits", "by God's leave"; God willing.
 باسم الله	in the name of God
 بالإضافة إلى	in addition to
+بالإضافة إلى ذلك	in addition to that, besides
 بالرغم من	despite; in spite of
+بالقرب من	near, close to
 بالنسبة إلى	as for; regarding
+برغم أن	although
 بسم الله	bismillah, in the name of God
 بسم الله الرحمن الرحيم	"In the name of God, the Most Merciful, the Most Compassionate"; basmala; ﷽
 بشق الأنفس	by grinding out
 بشكل خاص	in particular; especially
 بشكل عام	in general
+بشكل كبير	greatly, a lot
 بعد أن	after (doing)
 بعد ذلك	after that; then
 بغير علم	without knowledge
@@ -70,6 +81,8 @@
 بلغ السيل الزبى	the matter has become unbearable, reached its limit; enough is enough
 بلغت القلوب الحناجر	felt extreme fear.
 بما أن	because, since, as
+بما في ذلك	including
+بما فيها	including
 بناء عليه	therefore, consequently
 بيد أن	only; but, however, except that
 بين الحين والآخر	from time to time
@@ -82,6 +95,7 @@
 بين يدي	in front of, before
 بيني وبينك	between you and me; frankly, honestly, to be honest
 تصبح على خير	good night
+تمكن من	to be able to, to manage to
 ثقيل الدم	unfunny, lame, unpleasant
 ثم ماذا	^ so what (reply of indifference)
 جزاك الله	^ thank you
@@ -97,7 +111,10 @@
 حضورا وغيابا	in presence and absence
 حقا وصدقا	truly and honestly
 حقا وصدقا وعدلا ويقينا	truly and honestly with justice and certainty
+حل محل	to take the place of, to replace
+حل مكان	to take the place of, to replace
 حيث إن	since, due to, whereas, because
+خاصة أن	especially since
 خيرها بغيرها	better luck next time
 دائما وأبدا	always and forever
 داخليا وخارجيا	internally and externally
@@ -105,6 +122,7 @@
 ذهابا وإيابا	back and forth
 رحمة الله عليه	A honorific used to honour the deceased.
 رحمه الله	A honorific used to honour walis, prominent ulama and other pious deceased.
+رد فعل	reaction
 رش السكر على الموت	to gild the pill
 رش الملح على الجرح	to rub salt in the wound
 رضي الله عنه	A honorific used to honour companions of Muhammad.
@@ -141,6 +159,8 @@
 عاجلا أو آجلا	sooner or later
 عار عليك	^ shame on you!
 عار عن الصحة	baseless, groundless, unsubstantiated
+عبارة عن	is, consists of
+علما أن	bearing in mind that
 علما وعملا	in knowledge and action
 على أثر	following on, immediately after
 على أي حال	anyway, anyhow, at any rate
@@ -158,6 +178,7 @@
 على سبيل المثال	for example
 على غرار	similar to, in the manner of, akin to, on a par with
 على مرأى ومسمع	in full view of
+على هامش	on the sidelines of
 على وشك	almost, nearly; about to, almost
 عليه السلام	peace be upon him; a eulogy used after mentioning the names of holy persons
 عليه الصلاة والسلام	blessings and peace be upon him; a eulogy used after mentioning the names of holy persons
@@ -179,9 +200,16 @@
 في أثر	following on, immediately after
 في إثر	following on, immediately after
 في إطار	within the framework of; as part of
+في البداية	at first, in the beginning
 في البين	in the meantime, meanwhile
+في المقام الأول	first and foremost, above all
+في النهاية	in the end, finally
+في الواقع	in fact
 في الوقت الذي	while; at the time when
 في الوقت نفسه	at the same time
+في بعض الأحيان	sometimes
+في حاجة إلى	in need of
+في حال	in case, if
 في حين	while; whereas
 في شك	in doubt
 في ظل	under; in the light of
@@ -192,6 +220,7 @@
 فيما قبل	in the past, previously, earlier
 فيما لو	in the unlikely case/even that, had it been case that
 فيما يتعلق	regarding; as for
+قادر على	able to
 قبل أن	before (doing)
 قبل ذلك	before that
 قديما وحديثا	in the past and presently
@@ -216,9 +245,11 @@
 كما وكيفا	quantitatively and qualitatively
 كما ونوعا	quantitatively and qualitatively
 كيف حالك	how are you? (when addressing a male)
+لأول مرة	for the first time
 لا بأس	it is not a problem, it is all right, it can't hurt; a rather large, quite a few
 لا بد	It is necessary; must, inevitably
 لا تزال	still (is, does)
+لا جدال في أن	there is no doubt that
 لا جرم	certainly, surely, no doubt, undoubtedly
 لا حبذا لو	^ how bad would it be..
 لا سمح الله	^ God forbid
@@ -226,16 +257,21 @@
 لا فض فوك	How well you've spoken!, well said
 لا محالة	absolutely, inevitably, by all means, most certainly
 لا يبقي ولا يذر	to destroy everything
+لا يجوز	is not allowed, must not
 لا يزال	still (is, does)
 لدي سؤال	I have a question
+لعب دورا	to play a role
 لعب على الحبلين	to play a double game (to be two-faced or to engage in double-dealing)
 لعل وعسى	hopefully
+لفت انتباه	to catch the attention of
 لفظا ومعنى	in wording in meaning, in letter and spirit
+لقي مصرعه	to be killed, to die (in an accident or attack)
 للحيطان آذان وللشوارع ألسنة	walls have ears
 لله في خلقه شؤون	God works in mysterious ways
 لم يعد	no longer
 له كل المجد	all glory be to him; an expression of praise commonly used after mentioning Christ
 ليت شعري	I wish I knew
+ليس بالضرورة	not necessarily
 ليس غير	only, just, nothing besides that, nothing more, nothing else, merely
 ليل نهار	day and night
 ليلا ونهارا	day and night
@@ -245,7 +281,9 @@
 ما شاء الله	mashallah:
 ما غير	only, just, nothing besides that, nothing more, nothing else, merely
 ما قبل التاريخ	prehistoric
+ما من شك	there is no doubt
 متى ما	whenever; at any time
+مر مرور الكرام	to pass unnoticed, to go by without notice
 مرارا وتكرارا	time and again, over and over again
 مرة أخرى	again
 مساء الخير	^ good evening
@@ -254,12 +292,15 @@
 مع السلامة	^ goodbye, farewell
 مع ذلك	even so; nevertheless
 معاذ الله	God forbid
-من أجل	for the sake of, on account of, because of
+مقارنة مع	compared with
+من أجل	for, in order to (من أجل السلام: for peace)
+من أين	where from, from where
 من الآن فصاعدا	henceforth, from now on, hereafter
 من المهد إلى اللحد	from the cradle to the grave
 من النهر إلى البحر	A phrase expressing support for a Palestinian one-state solution.
 من باب أولى	a fortiori, with greater reason, all the more reason
 من بعد	from a distance
+من تلقاء نفسه	by itself, of its own accord
 من جديد	again, another time
 من جراء	as a result of, because of
 من جهة أخرى	on the other hand
@@ -268,9 +309,12 @@
 من خلال	through; by means of
 من دون	without
 من سابع المستحيلات	next to impossible
+من عدمه	or not
 من غير	without
 من فضلك	please (“interjection to make commands polite”)
 من قبل	by (whoever does it); before, previously
+من ناحية	on the one hand; in terms of
+من ناحية أخرى	on the other hand
 منذ ذلك الحين	since then
 نطقا وكتابة	in pronunciation and writing
 نظريا وعمليا	theoretically and practically, in theory and in practice
@@ -282,10 +326,14 @@
 وجودا وعدما	in presence and absense, presently and absently
 وضعت الحرب أوزارها	the war has ended
 وعليكم السلام	^ And upon you be peace.
+وقع على عاتق	to fall on someone (as a duty), to be someone's responsibility
 ولا سيما	especially
 وما إلى ذلك	and so on, etc.
 وهكذا دواليك	and so on, and so forth, and on
 وهلم جرا	and so on, and so forth
 يا عمال العالم اتحدوا	^ workers of the world, unite!
 يا للهول	^ Yikes!
+يبدو أن	it seems that
+يصول ويجول	to roam freely, to do as one pleases
+يفترض أن	is supposed to, should
 يوما عن الآخر	day by day

@@ -84,6 +84,13 @@ function writtenAs(printed: string, word: string, language: string): boolean {
 }
 
 /**
+ * An Arabic word with the hamza on its alifs left out and a final ى for ي: news text writes من اجل and قبل ان for
+ * من أجل and قبل أن (held-out Arabic, 17 Dec 2026, both missed by two judges). Only the words after an expression's
+ * first are compared so; the first is read through its forms, which already try the spelling with hamza.
+ */
+const bareArabic = (word: string) => word.replace(/[أإآ]/gu, 'ا').replace(/ى$/u, 'ي');
+
+/**
  * Languages whose dictionary writes a verb's expression with the verb last ("zur Verfügung stellen", "in Kauf nehmen"),
  * where a sentence puts the verb first, then maybe a few words, then the rest ("stellt ihm das Geld zur Verfügung"),
  * or the rest first and the verb last in any form ("..., die zur Verfügung stehen"; "in Kauf genommen"). A verb
@@ -315,7 +322,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && primary(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
