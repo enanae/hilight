@@ -201,7 +201,7 @@
 〜からこそ	precisely because …	… から こそ
 〜に伴って	along with …, as … (changes)	… に =伴う|=ともなう
 〜に応じて	depending on …, in response to …	… に =応じる|=おうじる
-〜にこたえて	in response to (hopes, requests)	… に =こたえる|=応える|=答える
+〜にこたえて	in response to (hopes, requests)	!問い|!質問|!問題 に =こたえる|=応える
 〜にかかわらず	regardless of …	… に かかわらず|関わらず|拘らず
 〜を問わず	regardless of …, whether … or not	… を 問わず
 〜はさておき	setting … aside	… は さておき|さて
@@ -1363,3 +1363,14 @@
 そういえば	come to think of it, now that you mention it	そう いえ|言え ば
 〜ことだろう	surely …, must have …	… こと|事 だろう|でしょう
 見切りをつける	give up on	=見切り を =つける|=付ける
+# Added 17 Dec 2026 (m20 held-out easy modern stories on Kakuyomu)
+〜ことではない	it is not (a matter of) …, it is not that …	… こと|事 では|じゃ ない|ありません|なかった
+気のせい	just your imagination	=気 の =せい
+〜も〜もない	neither … nor …	… も …3 も ない|なかった|ありません|なく
+〜なくてよかった	glad that … didn't, good thing … didn't	-なくて よかった|良かった
+瞬く間に	in the blink of an eye	またたく|瞬く =間 に
+耳が遠い	hard of hearing	=耳 が =遠い
+〜って何	what is …?, what does … mean?	… って 何|なん|なに
+大変なことになる	get into serious trouble	大変 な こと|事 に =なる
+〜とした (how it looks)	(after a word like 黒々) looking …, with a … look	-々 と した|して|している
+〜じゃだめ	… won't do, … is no good	… じゃ|では だめ|ダメ|駄目
