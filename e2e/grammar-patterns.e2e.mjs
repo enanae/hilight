@@ -139,6 +139,27 @@ export async function phoneALongPatternStaysInViewAsOneCard(ctx) {
   assert.ok(layout.phraseTop >= 0 && layout.phraseBottom <= layout.top, `the whole phrase is above the panel (${JSON.stringify(layout)})`);
 }
 
+export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbours(ctx) {
+  // Ane, 17 Dec 2026, of 的 in 兔子哪裡會聽河馬的解釋: "a bit chaotic". The card held 聽河馬 as what describes 解釋, and
+  // three senses with their examples in one block of five lines. Now only 河馬 describes it, and the card gives the
+  // first sense, with the others on the short line under it.
+  const page = await openWithAnalyser(ctx, ctx.books.chineseWhile, 'zh');
+  const rect = await page.wordRect('的', 1, { scroll: true });
+  assert.ok(rect, 'the 的 of 河馬的解釋 is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /的/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-de-panel.png`);
+  const card = await page.evaluate(() => {
+    const at = (selector) => window.__e2e.popup()?.querySelector(selector)?.textContent ?? '';
+    return { words: at('.pattern-card-words'), definition: at('.pattern-card-definition'), rest: at('.pattern-card-rest') };
+  });
+  assert.equal(card.words.replace(/\s/gu, ''), '河馬的解釋', `only the word before 的 describes the word after it (${JSON.stringify(card)})`);
+  assert.match(card.definition, /describes the word after it/, 'the first sense on the card');
+  assert.doesNotMatch(card.definition, /older books/, 'and only that one');
+  assert.match(card.rest, /older books/, 'the other sense on the short line');
+}
+
 export async function phoneAPatternsSheetGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {
   await slotWordDefined(ctx, 'phone');
 }

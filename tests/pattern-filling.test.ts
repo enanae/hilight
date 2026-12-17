@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asFilling, fillDefinition } from '../src/phrases/pattern-filling';
+import { asFilling, fillDefinition, unfilledDefinition } from '../src/phrases/pattern-filling';
 
 describe('fillDefinition', () => {
   it('fills the first sense with as many places as gaps, and keeps the rest for under it', () => {
@@ -70,5 +70,18 @@ describe('a word\'s definition takes the form its place asks for (17 Dec: "have 
     const { fillDefinition } = await import('../src/phrases/pattern-filling');
     const parts = fillDefinition('have just (done)', ['arrived'], [false])!.parts;
     expect(parts.map((p) => ('gap' in p ? p.gap : p.text)).join('')).toBe('have just arrived');
+  });
+});
+
+describe('a definition that cannot be filled in shows one sense, the others on the short line (17 Dec: 的 was "a bit chaotic")', () => {
+  it('parts the senses at a semicolon, keeping the commas of a sense and its examples together', () => {
+    expect(unfilledDefinition('describes what comes after: 我的腳 my foot, 該死的河馬 the damned hippo; in older books, before a verb, it works like 地')).toEqual({
+      parts: [{ text: 'describes what comes after: 我的腳 my foot, 該死的河馬 the damned hippo' }],
+      rest: 'in older books, before a verb, it works like 地',
+    });
+  });
+
+  it('keeps a definition of one sense whole, commas and all', () => {
+    expect(unfilledDefinition('as soon as, no sooner … than')).toEqual({ parts: [{ text: 'as soon as, no sooner … than' }], rest: '' });
   });
 });

@@ -12,7 +12,7 @@ import type { Level } from '../../../types';
 import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
 import { lookupWord } from '../../../dictionary/lookup';
 import { peekDefinition } from '../../../dictionary/definition-memory';
-import { asFilling, fillDefinition, type FilledPart } from '../../../phrases/pattern-filling';
+import { asFilling, fillDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
 import { Icon } from '../Icon';
@@ -42,7 +42,7 @@ export function PatternCard(props: {
   const named = sameWords(name, pieces) ? null : name;
   const gaps = pieces.filter(isGap);
   const fillings = useFillings(gaps, lang);
-  const filled = fillings ? fillDefinition(definition, fillings.words, fillings.dictionaryForms) : null;
+  const filled = (fillings && fillDefinition(definition, fillings.words, fillings.dictionaryForms)) || unfilledDefinition(definition);
   const body = (
     <span class="pattern-card-body">
       <span id={named ? undefined : nameId} class="pattern-card-words book-lang" lang={lang} dir="auto">
@@ -63,17 +63,17 @@ export function PatternCard(props: {
         )}
       </span>
       <span class="pattern-card-definition" dir="auto">
-        {filled ? filled.parts.map((part, i) => <Part key={i} part={part} />) : definition}
+        {filled.parts.map((part, i) => <Part key={i} part={part} />)}
       </span>
-      {(named || (filled && filled.rest)) && (
+      {(named || filled.rest) && (
         <span class="pattern-card-rest">
           {named && (
             <span id={nameId} class="pattern-card-name book-lang" lang={lang}>
               {named}
             </span>
           )}
-          {named && filled?.rest && ' · '}
-          {filled?.rest}
+          {named && filled.rest && ' · '}
+          {filled.rest}
         </span>
       )}
     </span>
