@@ -19,8 +19,8 @@
 〜ことがある	sometimes (does), there are times when	… こと|事 が|も? =ある
 〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する
-〜ことになる	it has been decided that, end up (doing)	… こと|事 に =なる
-〜ようになる	come to (do), start to (be able to)	… よう|様 に =なる
+〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
+〜ようになる	come to (do), get so that; (〜ようになっている) is made so that	… よう|様 に =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
 〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
@@ -87,4 +87,33 @@
 〜場合	in case …, when …	… 場合|ばあい
 〜やすい	easy to …	… やすい
 〜にくい	hard to …	… にくい
-〜として	as …, in the role of …	… と して
+〜として	as …, in the role of …	… として
+# Added 17 Dec 2026, round 2 (Sōseki): patterns a learner meets often in novels.
+〜に相違ない	must be, surely	… に 相違 =ない
+〜ものだ	used to (do); (it is) natural that; how …!	-た|-る|-い|-ない もの|もん だ|です|だった|でした|だろう|でしょう
+〜ものか	as if I would! (I never will)	-る|-い|-ない|-た もの|もん か $
+〜くらいなら	rather than (do that), if it comes to	-る|-ない くらい|ぐらい なら
+〜がいい	may as well, had better	-る|-い が =いい|=よい
+〜つもり	intend to; believe oneself to be	-る|-た|-ない|-い|な|の つもり
+〜ような気がする	have a feeling that, it seems that	… よう|様 な 気 が =する
+〜わけではない	it is not that …, does not mean …	… わけ|訳 で は =ない|=ありません
+〜わけがない	there is no way that …	… わけ|訳 が|は =ない
+〜はずだ	should (be), is expected to	-る|-た|-い|-ない|の はず|筈
+〜たびに	every time …	-る|の たび|度 に
+〜途端に	the moment …, just as …	-た 途端|とたん に
+〜かと思うと	no sooner … than	-た か と =思う
+〜うちに	while …, before … (changes)	-る|-ない|-いる|の うち|内 に|は
+〜ずに済む	get by without …	-ず に =済む|=すむ
+〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
+〜そうだ (I hear)	I hear that, they say that	-る|-た|-い|-ない|だ そう =だ|=です $
+〜ことはない	there is no need to	-る こと|事 は =ない
+〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
+到底〜ない	cannot possibly, not … at all	到底|とうてい …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
+少しも〜ない	not … at all	少しも|すこしも …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
+一向〜ない	not … at all	一向|いっこう …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
+なかなか〜ない	not easily, not readily	なかなか|中々 …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
+〜ないでもない	not entirely not, somewhat (does)	-ない|-ず で も =ない
+〜に対して	toward, against; in contrast to	に 対し|対して|対する|たいし
+〜を元に	based on	を 元|もと に
+〜ほど	to the extent that, so … that	-ない|-える|-れる|-いる|-きる|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ほど
+〜とみえる	it seems, it looks like	… と =見える|=みえる

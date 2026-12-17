@@ -29,8 +29,8 @@
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,8 =所以
-雖然……但是……	although … (still) …	=雖然|=虽然 …,8 =但是|=可是|=但|=卻|=却
-如果……就……	if … then …	=如果 …,8 =就
+雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,8 =但是|=可是|=但|=卻|=却|=然而
+如果……就……	if … then …	=如果 …,8 =就|=便
 要是……就……	if … then …	=要是 …,8 =就
 假如……就……	if … then …	=假如 …,8 =就
 只要……就……	as long as … (then) …	=只要 …,8 =就|=也就|=便
@@ -59,7 +59,7 @@
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
 # (將交由, 將提供, 將與), where it is "will, about to" (held-out UD GSD test, 15 Dec).
-將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再 …1? …
+將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再|!到|!來到|!来到|!留|!去|!成|!變|!变|!死|!近 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
 number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
@@ -127,15 +127,35 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……的路上	on the way (to) …	=在 …6 =的 =路上
 是……的意思	means …	=是 …6 =的 =意思
 # After a person or an adverb, 得 is "have to" (我得回家, read děi), not the 得 that says how something is done.
-……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真 =得 !了|!到
+……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真|!算|!能|!容|!感 =得 !了|!到|!什麼|!什么|!多
 得 (must)	have to, must (this 得 is read děi)	=我|=你|=您|=他|=她|=它|=我們|=你們|=他們|=她們|=我们|=你们|=他们|=她们|=咱們 =得 !到|!很|!太|!不|!好|!多|!非常|!真|!更|!最 …?
 ……來……去	(doing) … back and forth, … around	… =來|=来 … =去
 該……了	it is time to …, should … now	=該|=该 …3 =了 @AFTER_LE $
 別……了	don't … (any more)	=別|=别 …3 =了 @AFTER_LE $
-快……了	about to …, nearly …	=快 !點|!点|!樂|!乐|!就 …2? =了 @AFTER_LE $
+快……了	about to …, nearly …	=快 !點|!点|!樂|!乐|!就|!的|!地 …2? =了 @AFTER_LE $
 比……還……	even more … than …	=比 …3 =還|=还|=更
 不是……嗎	isn't it …?, surely …	=不是 …6 =嗎|=吗
 如果……怎麼辦	what if …?, what should one do if …?	=如果|=要是 …,8 =怎麼辦|=怎么办
 等……再……	wait until …, then …	=等 …6 =再
 還沒……就……	before … (even) …	=還沒|=还没|=還沒有|=还没有 …4 =就
 關於……的	about …, on the subject of …	=關於|=关于 …6 =的
+倘……就……	if … then …	=倘|=倘若|=倘使|=倘或 …,8 =就|=便|=則|=则|=那便
+像……似的	like …, as if …	=像|=像是|=如|=有如|=就如 …6 =似的|=一般|=一樣|=一样
+除……之外	apart from …, except …	=除 …4 =以外|=之外
+為……起見	for the sake of …, in order to …	=為|=为 …4 =起見|=起见
+為了……而……	(does something) in order to …	=為了|=为了 …,6 =而
+被……所 + verb	(written passive) is … by …	=被|=為|=为 …3 =所
+自從……以來	ever since …	=自從|=自从 …,6 =以來|=以来|=以後|=以后|=之後|=之后
+從……看來	judging from …	=從|=从 …4 =看來|=看来
+先……然後……	first … then …	=先 …,6 =然後|=然后
+多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
+或者……或者……	either … or …	=或者 …,6 =或者|=或
+是……還是……	is it … or …?	=是 …,6 =還是|=还是
+在……之前	before …	=在 …4 =之前|=以前
+在……之後	after …	=在 …4 =之後|=之后|=以後|=以后
+……起……來	starts to … (with what is done in between: 下起雪來 started to snow)	!想 =起 …2 =來|=来
+誰也不……	nobody …	=誰|=谁 =也|=都 =不|=沒|=没|=沒有|=没有
+……得多	much (more) …	=得 =多
+和……都	(A and B) both …	=和|=與|=与|=跟 …2 =都
+在……面前	in front of …	=在 …4 =面前
+沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思

@@ -314,6 +314,21 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['十数年', '十数年'], ['前', '前'], ['に', 'に']), 1, ja)).toBeNull();
   });
 
+  it('zh: frames from Lu Xun (17 Dec, round 2)', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['下', '下'], ['起', '起'], ['雪', '雪'], ['來', '來']), 1, zh)?.pattern.shown).toBe('……起……來');
+    expect(patternAt(spaced(['除', '除'], ['燒火', '燒火'], ['之外', '之外']), 0, zh)?.pattern.shown).toBe('除……之外');
+    expect(patternAt(spaced(['算', '算'], ['得', '得'], ['什麼', '什麼']), 1, zh)).toBeNull();
+    expect(patternAt(spaced(['將', '將'], ['到', '到'], ['新年', '新年']), 0, zh)).toBeNull();
+  });
+
+  it('ja: frames from Sōseki (17 Dec, round 2)', () => {
+    const ja = file('ja');
+    const makeru = words(['負ける', '負ける', ''], ['もの', 'もの', ''], ['か', 'か', ''], ['と', 'と', '。']);
+    expect([0, 1, 2].map((at) => patternAt(makeru, at, ja)?.pattern.shown)).toContain('〜ものか');
+    expect(patternAt(spaced(['刺した', '刺す'], ['に', 'に'], ['相違', '相違'], ['ない', 'ない']), 1, ja)?.pattern.shown).toBe('〜に相違ない');
+  });
+
   it('sv: dels … dels, and a "-a" adjective after försöka is no infinitive', () => {
     const sv = file('sv');
     expect(patternAt(words(['dels', 'dels', ' '], ['roligt', 'rolig', ' '], ['dels', 'dels', ', '], ['sorgligt', 'sorglig', ' ']), 0, sv)?.pattern.shown).toBe('dels … dels …');
