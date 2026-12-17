@@ -235,7 +235,8 @@ export function LowLine(props: {
       )}
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
-      {parts && !name && !expression && <WordPartsLine parts={parts} lang={lang} />}
+      {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
+      {parts && (!name || name.kind === 'word') && !expression && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );

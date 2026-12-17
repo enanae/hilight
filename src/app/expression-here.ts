@@ -6,7 +6,7 @@
  * (虽然……，但是……).
  */
 import { expressionAt, inOneClause, knownExpressions, withElided, type ExpressionAt } from '../phrases/expressions';
-import { knownPatterns, patternAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
+import { knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
 import { forms } from '../phrases/forms';
 import { blockWordsAt, type BlockWord } from './actions';
@@ -65,13 +65,7 @@ function fixedExpressionHere(block: Block, index: number, language: string): Exp
 function patternHere(block: Block, index: number, language: string): { at: ExpressionOnPage; own: number } | null {
   const patterns = knownPatterns(language);
   if (!patterns || patterns.length === 0) return null;
-  const between = (k: number) => (k === 0 ? '' : block.text.slice(block.words[k - 1]!.end, block.words[k]!.start));
-  let start = index;
-  while (start > 0 && !holdsStop(between(start))) start--;
-  let end = index;
-  while (end < block.words.length - 1 && !holdsStop(between(end + 1))) end++;
-  const words = block.words.slice(start, end + 1);
-  const read: PatternWord[] = words.map((word, k) => ({ printed: word.printed, forms: formsOf(word, language), before: k === 0 ? '' : between(start + k) }));
+  const { start, words, read } = sentenceOf(block, index, language);
   const found = patternAt(read, index - start, patterns);
   if (!found) return null;
   const firstSpan = words[found.first]!.spans[0];
@@ -81,6 +75,42 @@ function patternHere(block: Block, index: number, language: string): { at: Expre
   // A set phrase (어이가 없다) opens as the phrase of its words, as a fixed expression does; a pattern as the pattern.
   const at = { text: shown, definition, first: found.first, last: found.last, printed: found.printed, firstSpan, lastSpan };
   return { at: setPhrase ? at : { ...at, pattern: shown }, own: found.own.length };
+}
+
+/** The words of the sentence the word at `index` stands in, as the pattern matcher reads them, and where they start. */
+function sentenceOf(block: Block, index: number, language: string): { start: number; words: BlockWord[]; read: PatternWord[] } {
+  const between = (k: number) => (k === 0 ? '' : block.text.slice(block.words[k - 1]!.end, block.words[k]!.start));
+  let start = index;
+  while (start > 0 && !holdsStop(between(start))) start--;
+  let end = index;
+  while (end < block.words.length - 1 && !holdsStop(between(end + 1))) end++;
+  const words = block.words.slice(start, end + 1);
+  const read: PatternWord[] = words.map((word, k) => ({ printed: word.printed, forms: formsOf(word, language), before: k === 0 ? '' : between(start + k) }));
+  return { start, words, read };
+}
+
+/** A grammar pattern a Japanese word carries the end of on the page: its name, definition and that end ("なければ"). */
+export interface PatternEnd {
+  shown: string;
+  definition: string;
+  end: string;
+}
+
+/**
+ * The grammar pattern whose end the Japanese word `span` carries (変えなければ of 変えなければならない: 〜なければならない,
+ * "must"), for the row of endings to name instead of the end's pieces, 〜ない + 〜ば, "if not" (17 Dec 2026). The word
+ * stays its own word when tapped (Ane, 12 Dec 2026). Null for other languages, and as long as the patterns have not arrived.
+ */
+export function patternEndHere(span: HTMLElement | null, language: string): PatternEnd | null {
+  if (!span || language.split('-')[0] !== 'ja') return null;
+  const patterns = knownPatterns(language);
+  if (!patterns || patterns.length === 0) return null;
+  const block = blockWordsAt(span.firstChild);
+  const index = block?.words.findIndex((word) => word.spans.includes(span)) ?? -1;
+  if (!block || index < 0) return null;
+  const { start, read } = sentenceOf(block, index, language);
+  const found = patternEndAt(read, index - start, patterns);
+  return found ? { shown: found.at.pattern.shown, definition: found.at.pattern.definition, end: found.end } : null;
 }
 
 /**

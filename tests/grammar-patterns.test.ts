@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Grammar patterns (Ane, 12 Dec 2026): a pattern in any of its forms is one phrase, and the word it is built around stays its own word.
 import { describe, expect, it, vi } from 'vitest';
-import { isPatternWord, parsePatterns, patternAt, patternsIn, patternWords, type PatternWord } from '../src/phrases/grammar-patterns';
+import { isPatternWord, parsePatterns, patternAt, patternEndAt, patternsIn, patternWords, type PatternWord } from '../src/phrases/grammar-patterns';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
@@ -23,6 +23,18 @@ describe('a grammar pattern on the page', () => {
     expect(found?.pattern.shown).toBe('〜なければならない');
     // The verb it is built around keeps its own meaning when tapped.
     expect(patternAt(page, 0, japanese)).toBeNull();
+  });
+
+  it('names the pattern whose end a word carries, which keeps the word its own (変えなければ of 変えなければならない)', () => {
+    // The coordinator's screenshot, 17 Dec 2026: 変えなければ showed only its endings, 〜ない + 〜ば ("if not").
+    const page = words(['変えなければ', '変える'], ['ならない', 'なる']);
+    const found = patternEndAt(page, 0, japanese);
+    expect(found?.at.pattern.shown).toBe('〜なければならない');
+    expect(found?.end).toBe('なければ');
+    expect(patternAt(page, 0, japanese)).toBeNull();
+    // ならない is the pattern's own word, not an end; and a word before the pattern carries none of it.
+    expect(patternEndAt(page, 1, japanese)).toBeNull();
+    expect(patternEndAt(words(['家', '家'], ['に', 'に'], ['帰って', '帰る'], ['も', 'も'], ['いい', 'いい']), 0, japanese)).toBeNull();
   });
 
   it('takes a word a step may leave out, and the particles it is written with', () => {

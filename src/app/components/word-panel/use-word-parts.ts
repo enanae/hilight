@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadFamilies, type FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
+import type { PatternEnd } from '../../expression-here';
 import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -59,11 +60,27 @@ function partsOf(data: FamilyData, language: string, word: string): ShownParts {
  * or its parts. Verb endings (and the copula's: 사람이라) come first, since they say how the word is used in this sentence;
  * a word with only particles shows its parts when it has any, and its particles otherwise.
  */
-export function lowRow(parts: ShownParts, span: HTMLElement | null): ShownParts {
+export function lowRow(parts: ShownParts, span: HTMLElement | null, patternEnd: PatternEnd | null = null): ShownParts {
   const raw = span?.dataset.endings;
   const endings = shownEndings(raw);
-  if (!endings) return parts;
+  // A verb whose end is a pattern's names it even where the analyser gave no endings.
+  if (!endings) return patternEnd && !parts ? { kind: 'parts', parts: withPattern([], patternEnd) } : parts;
   const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC|JA$|ZH$)/.test(piece));
   if (parts && !verbEndings) return parts;
-  return { kind: 'parts', parts: endings };
+  return { kind: 'parts', parts: patternEnd ? withPattern(endings, patternEnd) : endings };
+}
+
+/**
+ * A Japanese word's endings where its end is a grammar pattern's (変えなければ of 変えなければならない): the pattern
+ * first, with what it means, in place of the endings it is written with, which read on their own would mislead
+ * (〜ない + 〜ば, "if not", for "must"). Endings before it stay: 変えられなければ is still 〜られる.
+ */
+export function withPattern(endings: readonly WordPart[], patternEnd: PatternEnd): WordPart[] {
+  // An ending is the pattern's when it starts with one of the end's letters and is no longer than the end: 〜ない and
+  // 〜ば of なければ, 〜て of て; not 〜ている before the て of 〜てもいい.
+  const inEnd = (part: WordPart) => {
+    const form = part.text.replace(/^〜/u, '');
+    return form.length <= patternEnd.end.length && patternEnd.end.includes(form[0] ?? ' ');
+  };
+  return [{ text: patternEnd.shown, meaning: patternEnd.definition }, ...endings.filter((part) => !inEnd(part))];
 }

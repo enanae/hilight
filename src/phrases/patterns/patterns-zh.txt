@@ -68,7 +68,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
 因為……而……	because of …, so …	=因為|=因为 …10 =而
-在……上	on …; in terms of …, as far as … goes	=在 …6 =上
+在……上	on …; in terms of …, as far as … goes	=在 …6 =上|=路上|=地上|=身上|=桌上|=街上|=床上|=手上|=臉上|=脸上|=天上|=世上|=頭上|=头上|=墙上|=牆上|=岸上|=船上|=山上|=树上|=樹上|=马路上|=馬路上|=小路上
 在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
@@ -255,7 +255,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為的是……	(it is) so that …, in order to …	=為的是|=为的是 …1
 沒有……就沒有	without … there would be no …	=沒有|=没有 …,6 =就 =沒有|=没有
 不……不	(two negatives) if not … then not: 不見不散 don't leave until we meet	=不 …1 =不 …1
-再……也	however (much) …, still …: 再累也要堅持 however tired, keep going	=再 …2 =也
+再……也	however (much) …, still …: 再累也要堅持 however tired, keep going	=再 …4 =也
 一時……一時	now … now …	=一時|=一时 …3 =一時|=一时
 要麼……要麼	either … or …	=要麼|=要么 …,8 =要麼|=要么
 凡是……都	all …, every …	=凡是 …,8 =都|=也|=全|=一定
@@ -272,7 +272,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 由於……因此	because …, (so) therefore …	=由於|=由于 …,12 =故|=因此|=所以
 ……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …3 =來|=来|=去
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
-……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编 =成
+……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编|=断|=斷|=碎|=摔|=砍|=撕|=劈|=拆|=揉|=捏|=搓|=折叠|=堆|=排|=围|=圍|=连|=連 =成
 ……得…… / ……不…… (can or can't do it)	(after a verb) can do it with 得, can't with 不: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想|=說|=说|=猜 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚|=清|=透
 根據……	according to …, based on …	=根據|=根据|=按照|=依照|=依據|=依据 …2
 基於……	based on …; in view of …	=基於|=基于|=鑒於|=鉴于 …2
@@ -364,7 +364,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 非得……才	only by … can …; have to … first	=非得 …,8 =才
 任……也	no matter …, still …	=任 …6 =也|=都
 ……到 (reaching)	(after a verb) to, reaching (a place or point), or managing to: 走到門口 walked to the door, 看到 saw; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自|!能|!要|!會|!会|!可以|!差不多|!快|!就|!才|!已經|!已经|!還|!还|!也|!都|!沒|!没|!不|!剛|!刚|!將|!将|!想|!會不會|!没有|!沒有|!一|!直|!再|!又 =到
-……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!地|!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
+……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	=送|=交|=递|=遞|=借|=卖|=賣|=还|=還|=寄|=传|=傳|=带|=帶|=拿|=留|=发|=發|=写|=寫|=讲|=講|=说|=說|=介绍|=介紹|=分|=献|=獻|=打|=教|=嫁|=让|=讓|=租|=付|=扔|=丢|=丟|=递交|=转|=轉|=奉|=捐|=倒|=端|=指|=唱|=念|=读|=讀|=做|=买|=買|=带来|=帶來|=送来|=送來 =給|=给
 ……掉 (off)	(after a verb) off, away: 拆掉 tear down, 忘掉 forget; (alone) falls	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =掉
 坦白說	frankly, to be honest	=坦白 =說|=说|=講|=讲
 與……不同的是	unlike …, what differs from … is	=與|=与|=和|=跟 …5 =不同 =的 =是
@@ -457,3 +457,43 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……身上	on …; in …'s case	=在|=落 …4 =身上
 和……沒有區別	no different from …	=和|=跟|=與|=与 …6 =沒有|=没有|=沒|=没 …2? =區別|=区别|=差別|=差别
 像……那麼	as … as …	=像 …4 =那麼|=那么|=這麼|=这么
+# Added 17 Dec 2026 (held-out easy modern stories, Chinese Reading Practice beginner level): a verb and its result or direction
+# printed as two words (飛走了, 穿上, 說完, 抱起), and frames easy stories use often. Verb lists keep 上 and 出 after nouns (樹上) unmarked.
+……完	(after a verb) finished doing: 說完 finished speaking, 吃完 ate it all; (alone) finishes, is over	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!還|!还|!沒|!没|!不|!就|!才|!都|!也|!已經|!已经|!快|!要|!會|!会|!能|!得|!將|!将|!剛|!刚|!用|!說不|!说不 =完
+……上 (on, closed)	(after a verb) on, up, closed, catching up: 穿上 put on, 關上 close, 愛上 fall for, 跟上 keep up	=穿|=戴|=点|=點|=关|=關|=锁|=鎖|=爬|=跟|=追|=赶|=趕|=考|=用|=写|=寫|=填|=贴|=貼|=带|=帶|=爱|=愛|=闭|=閉|=合|=登|=骑|=騎|=换|=換|=系|=繫|=盖|=蓋|=涂|=塗|=挂|=掛|=碰|=遇|=配|=加|=套|=捆|=缝|=縫|=补|=補|=装|=裝|=接|=喜欢|=喜歡|=迷|=选|=選|=住|=过|=過|=當|=当|=跑|=走|=飞|=飛|=跳|=送|=交|=献|=獻|=端|=摆|=擺 =上
+……走 (away)	(after a verb) away, off: 飛走 flew away, 拿走 take away	=飞|=飛|=拿|=带|=帶|=跑|=偷|=赶|=趕|=吹|=抢|=搶|=搬|=借|=叫|=开|=開|=冲|=沖|=游|=逃|=运|=運|=卷|=捲|=衝|=领|=領|=牵|=牽|=抱|=拖|=扔|=溜|=送|=接|=刮|=漂 =走
+……開 (apart, away)	(after a verb) away, apart, open: 飛開 flew off, 推開 push open, 睜開 open your eyes	=飞|=飛|=走|=跑|=推|=拉|=睁|=睜|=张|=張|=躲|=让|=讓|=移|=散|=切|=劈|=撕|=剪|=解|=翻|=掀|=跳|=滚|=滾|=闪|=閃|=挪|=拨|=撥|=扒|=揭|=岔|=摊|=攤|=裂|=炸|=传|=傳|=分|=避|=滑|=绕|=繞 =開|=开
+……起 (up)	(after a verb) up; starts to: 抱起 pick up, 站起 stand up, 下起雨 starts to rain	=抱|=拿|=站|=抬|=仰|=捡|=撿|=扶|=升|=飘|=飄|=举|=舉|=提|=端|=背|=挑|=卷|=捲|=拾|=拎|=捧|=坐|=跳|=飞|=飛|=响|=響|=刮|=下|=燃|=亮|=唱|=笑|=哭|=吵|=打|=玩|=聊|=谈|=談|=说|=說|=想|=看|=聽|=听|=做|=干|=幹|=学|=學|=读|=讀|=写|=寫|=跑|=走|=忙|=流行|=建|=搭|=堆|=垒|=壘|=藏|=收|=包|=绑|=綁|=系|=繫|=连|=連|=加|=合|=叠|=疊 =起
+……出 (out)	(after a verb) out: 長出 grow out, 拿出 take out, 說出 say out loud	=长|=長|=走|=跑|=拿|=说|=說|=想|=伸|=露|=看|=冲|=衝|=飞|=飛|=跳|=流|=找|=做|=搬|=爬|=掏|=取|=挤|=擠|=钻|=鑽|=逃|=递|=遞|=吐|=喊|=叫|=写|=寫|=画|=畫|=算|=猜|=认|=認|=听|=聽|=选|=選|=派|=借|=推|=拉|=冒|=开|=開|=生|=涌|=湧|=溢|=射|=捧|=端|=送|=交|=赶|=趕|=划|=劃|=列|=显|=顯|=透|=传|=傳|=卖|=賣|=租 =出
+……著 (zháo, manages to)	(zháo, after a verb) gets it, manages to: 睡著 fall asleep, 釣著魚 catch a fish; 釣不著 can't catch	=钓|=釣|=捉|=逮|=睡|=猜|=够|=夠|=找|=摸|=抓|=买|=買|=借|=碰|=见|=見|=烧|=燒|=点|=點 =不|=沒|=没? =著|=着
+……到……來 (direction)	(after a verb) to …, toward the speaker: 回到河邊來 came back to the riverbank	=回到|=回|=進|=进|=出|=跑到|=走到|=飛到|=飞到|=搬到|=送到 …3 =來|=来
+向……去	toward …, off to …: 向廚房跑去 ran off toward the kitchen	=向|=朝|=往 …4 =去|=來|=来
+想一想	do it briefly, have a go: 想一想 think it over, 看一看 have a look	=想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读|=动|=動|=坐|=歇|=玩|=笑|=唱|=跳 =一 =想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读|=动|=動|=坐|=歇|=玩|=笑|=唱|=跳
+猜猜看	try doing …, have a go: 猜猜看 have a guess, 試試看 give it a try	=猜|=想|=試|=试|=嘗|=尝|=問|=问|=聽|=听|=聞|=闻|=摸|=找|=說|=说|=寫|=写|=做|=穿|=吃|=走 =猜|=想|=試|=试|=嘗|=尝|=問|=问|=聽|=听|=聞|=闻|=摸|=找|=說|=说|=寫|=写|=做|=穿|=吃|=走 =看
+所……的	what someone …s, the … that: 所知道的 what he knew	=所 …2 =的
+也就是	that is, in other words	=也 =就是|=就是說|=就是说
+一……又一……	… after …: 一年又一年 year after year	=一 …1 =又 =一 …1
+多……啊	how …!: 多好啊 how nice!	=多 …2 =啊|=呀|=啦|=哇
+不就……嗎	then wouldn't …?, of course then: 不就有糖了嗎 then there'd be sweets, wouldn't there	=不 =就 …6 =嗎|=吗
+到後來	later on, in the end	=到 =後來|=后来
+左……右……	this way and that: 左看右看 looked this way and that	=左 …2 =右
+摔跟頭	take a tumble, fall over	=摔 …3 =跟頭|=跟头
+……口之家	a family of … people: 六口之家 a family of six	=口 =之 =家
+# Added 17 Dec 2026 (m17 held-out easy modern stories, Chinese Reading Practice)
+看了看	did it briefly, with the verb said twice: 看了看 took a look, 笑了笑 gave a smile	=看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳 =了 =看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳
+……下 (down)	(after a verb) down, so that it stays: 吃下 swallowed, 坐下 sat down, 記下 wrote down	=吃|=咽|=吞|=喝|=放|=坐|=躺|=蹲|=跪|=写|=寫|=记|=記|=留|=停|=倒|=脱|=脫|=摘|=剪|=扔|=丢|=丟|=跳|=落|=掉|=拉|=按|=压|=壓|=咬|=扯|=撕|=买|=買|=住|=搁|=擱|=卸|=取|=拿 =下
+……好 (done, ready)	(after a verb) done properly, ready: 量好的 already measured, 準備好 ready	=量|=做|=写|=寫|=准备|=準備|=想|=画|=畫|=穿|=戴|=修|=收拾|=洗|=煮|=包|=装|=裝|=放|=排|=选|=選|=商量|=约|=約|=定|=搭|=盖|=蓋|=铺|=鋪|=系|=繫|=绑|=綁|=坐|=站|=藏|=保管|=照顾|=照顧|=治|=学|=學|=练|=練|=搞|=办|=辦|=弄|=整理|=打扮|=安排|=算|=切|=剪|=叠|=疊|=摆|=擺|=填|=打包|=缝|=縫|=炒|=烤|=蒸|=熬 =好
+……不到 (can or can't)	(after a verb) can't with 不, can with 得: 看不到 can't see, 找得到 can find	=看|=听|=聽|=找|=买|=買|=吃|=做|=走|=睡|=想|=拿|=搬|=记|=記|=学|=學|=读|=讀|=说|=說|=写|=寫|=等|=猜|=抓|=追|=打|=跑|=爬|=搬|=举|=舉|=洗|=修|=用|=抱|=搞|=办|=辦|=借|=赶|=趕|=飞|=飛 =不到|=不見|=不见|=不懂|=不完|=不動|=不动|=不起|=不住|=不清楚|=不着|=不著|=得見|=得见|=得懂|=得完|=得動|=得动|=得起|=得住|=得清楚|=得着|=得著
+誰……就……	whoever …, …: 誰看到就會幸福 whoever sees it will be happy	=誰|=谁 …4 =就
+先……就……	first …, then …; as soon as … then …	=先 …,6 =就
+沒辦法	there's nothing to be done, can't help it, no way to …	=沒|=没|=沒有|=没有 =辦法|=办法
+# Added 17 Dec 2026 (m18 held-out easy modern stories, Chinese Reading Practice newbie level)
+……在 (at, onto)	(after a verb) at, onto, in: 掉在地上 fell onto the ground, 走在路上 walking along the road	=掉|=落|=走|=坐|=站|=躺|=住|=放|=写|=寫|=挂|=掛|=停|=睡|=跪|=倒|=摔|=趴|=蹲|=生|=活|=留|=藏|=贴|=貼|=画|=畫|=种|=種|=跳|=飞|=飛|=扔|=丢|=丟|=停留|=出生|=长|=長|=死|=围|=圍|=挤|=擠|=靠|=放置|=游|=飘|=飄|=照|=洒|=灑|=落 =在
+……一點 (a bit more)	a bit …er, a little more …: 大一點 a bit bigger	=大|=小|=多|=少|=快|=慢|=高|=低|=长|=長|=短|=好|=早|=晚|=近|=远|=遠|=便宜|=贵|=貴|=轻|=輕|=重|=深|=浅|=淺|=新|=干净|=乾淨|=简单|=簡單|=容易|=小心|=安静|=安靜|=清楚|=热|=熱|=冷 =一点|=一點|=一些|=点|=點
+誰……誰……	whoever …, that one …: 誰先到誰就贏 whoever gets there first wins	=誰|=谁 …4 =誰|=谁
+很快……就……	soon …, before long …	=很快 …,4 =就
+……前 (ago)	… ago: 三年前 three years ago	=年|=多年|=天|=个月|=個月|=星期|=小时|=小時|=分钟|=分鐘|=周|=週|=世纪|=世紀 =前
+到……了 (someone's turn)	it's someone's turn: 到他了 it's his turn	=到 =我|=你|=他|=她|=我们|=我們|=你们|=你們|=他们|=他們|=谁|=誰 =了
+# Added 17 Dec 2026 (m19 held-out easy modern stories, Chinese Reading Practice newbie level)
+轉過身	turn around: 轉過身 turned around, 回過頭 looked back	=转|=轉|=回|=翻|=扭|=侧|=側 =过|=過 =身|=头|=頭|=脸|=臉|=身子|=来|=來
+什麼都 (anything)	question word + 都: any …, every …: 什麼都吃 eats anything	=什么|=什麼|=谁|=誰|=哪儿|=哪兒|=哪里|=哪裡|=怎么|=怎麼 …2? =都 !不|!沒|!没|!沒有|!没有
