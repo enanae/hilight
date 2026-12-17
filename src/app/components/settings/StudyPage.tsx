@@ -51,7 +51,7 @@ export function StudyPage(): JSX.Element {
   return (
     <div class="book-page-body">
       <BookSection title="Next and previous word">
-        <TickRow label="Go to highlighted words only" checked={highlightedOnly.value} onChange={(on) => (highlightedOnly.value = on)} />
+        <TickRow label="Next and Previous go to highlighted words only" checked={highlightedOnly.value} onChange={(on) => (highlightedOnly.value = on)} />
         {/* Going to highlighted words only passes over known words anyway: the choice would change nothing. */}
         {!highlightedOnly.value && <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />}
         <AfterMarkChoice />

@@ -62,7 +62,7 @@ export const highlightedOnly = signal(readStored(HIGHLIGHTED_ONLY_KEY) === 'on')
  */
 export function switchHighlightedOnly(say: boolean): void {
   highlightedOnly.value = !highlightedOnly.value;
-  if (say) showNotice(highlightedOnly.value ? 'Next word now goes to highlighted words only.' : 'Next word now goes to every word again.');
+  if (say) showNotice(highlightedOnly.value ? 'Next and Previous now go to highlighted words only.' : 'Next and Previous now go to every word again.');
 }
 /** Which words Next and Previous stop at now (word-stops.ts). */
 export const stepRule = computed<StopRule>(() => (highlightedOnly.value ? 'highlighted' : stopAtKnown.value ? 'every' : 'not-known'));
