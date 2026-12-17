@@ -128,6 +128,8 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   const dy = await page.evaluate(() => {
     const last = [...document.querySelectorAll('.practice-sources .practice-source')].at(-1).getBoundingClientRect();
     const bar = document.querySelector('.practice-content .practice-actions').getBoundingClientRect();
+    // Since 17 Dec the bar stands beside the choices on a wide enough screen (practice.css): nothing to scroll clear of.
+    if (bar.left >= last.right || bar.right <= last.left) return 0;
     return Math.max(0, Math.ceil(last.bottom - bar.top + 16));
   });
   await scrollBy(page, { x: body.x, y: body.y }, dy);
