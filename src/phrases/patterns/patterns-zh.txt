@@ -237,7 +237,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……這麼	not as … as …: 他沒有我這麼高 he is not as tall as me	=沒有|=没有 …3 =這麼|=这么|=那麼|=那么
 ……之前	before …; (alone) in the past	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之前|=以前
 一會兒……一會兒	now … now …, one moment … the next …	=一會兒|=一会儿 …4 =一會兒|=一会儿
-……的話	if …	…3 =的話|=的话
+……的話	if …	…2? !说|!說|!讲|!講 =的話|=的话
 ……過來 (direction)	(after a verb) shows the direction: 走過來 come over (toward the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
 在……方面	in terms of …, as for …	=在 …4 =方面
 夠……的	quite …, really …: 夠貴的 really expensive	=夠|=够 …2 =的 $
@@ -502,7 +502,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……而不是……	… rather than …: 商量而不是爭吵 talk it over rather than quarrel	=而 =不是
 能不能 (yes-no question)	a question made of a word and its "not": 能不能 can … or not?, 是不是 is it …?, 要不要 do you want …?	=能|=會|=会|=要|=是|=想|=肯|=可以 =不能|=不會|=不会|=不要|=不是|=不想|=不肯|=不可以
 可……了 (really, so)	(spoken) really, so: 可高興了 was really happy, 可累壞了 was worn out	=可 …2 =了|=啦
-好一會兒	quite a while	=好 =一會兒|=一会儿|=半天|=一陣|=一阵
+好一會兒	quite a while	=好 =一會兒|=一会儿|=一会|=一會|=半天|=一陣|=一阵
 一看……原來	took one look and it turned out that …	=一 =看 …,8? =原來|=原来
 為什麼不……呢	why not …?, as a suggestion	=為什麼|=为什么|=為何|=为何 =不 …6 =呢
 有……有……	has both … and …: 有吃有穿 has food and clothes	=有 …1 =有
@@ -541,3 +541,9 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 到……上, 到……面前	onto …, up to someone: 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
 ……了個…… (completely)	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
 ……在一起	together: 连在一起 joined together	=在 =一起
+# Added 17 Dec 2026 evening, round 25 (modern web novel 默读 chapters 6-9 and modern essays)
+有什麼……的	what is there to …? (nothing): 有什么好怕的 what is there to be afraid of?	=有 =什么|=什麼 …4 =的 $
+應該……才對	ought to …, that would be right	=应该|=應該 …,8 =才 =对|=對
+沒怎麼	hardly, not much: 没怎么走 hardly walked	=没|=沒 =怎么|=怎麼
+頭也不回	without looking back	=头|=頭 =也 =不 =回
+這麼說	so, in that case, so you mean	=这么|=這麼 =说|=說 $

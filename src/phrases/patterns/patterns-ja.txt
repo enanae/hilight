@@ -28,6 +28,7 @@
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
 〜に違いない	must be, surely	… に は? 違い|ちがい|違 =ない
 〜わけにはいかない	cannot very well, cannot afford to	… わけ|訳 に は =いく|=行く
+〜でしかない	is nothing but …, is merely …	… で しか ない|ありません|なかった
 〜しかない	have no choice but to, can only	… しか =ない
 〜ずにはいられない	can't help (doing), feel compelled to	-ず に は =いる|=居る
 〜てから	after (doing)	-て|-で|!かねて から
@@ -67,6 +68,7 @@
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
+〜ようなので	it seems …, so …	… よう|様 な ので
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
@@ -1206,7 +1208,7 @@
 だんだん〜なる	gradually becomes …	だんだん|段々|次第に|しだいに …4 =なる
 いくら〜ても	no matter how …, however much …	いくら|幾ら …5? -て|-で も
 いくら〜たって	(spoken) no matter how …, however much …	いくら|幾ら …5 たって|だって
-あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった
+あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった|-ませんでした|-なくて
 〜よりほかない	there is nothing to do but …, no choice but to …	… より ほか|外|他 に? ない|仕方|しかた|は
 ことによると	possibly, perhaps, it might be that …	ことに よる|よれ と|ば
 〜とかいう	something like …, someone called …	… とか =いう|=言う|=云う
@@ -1427,3 +1429,10 @@
 我に返る	to come to your senses, snap out of it	我 に =返る|=かえる
 気を遣う	to be considerate, worry about others' feelings	気 を =遣う|=使う|=つかう
 毒気を抜かれる	to be taken aback, lose your fight	毒気 を =抜かれる|抜か-
+# Added 17 Dec 2026 evening, round 25 (held-out Kakuyomu stories)
+〜を前に	faced with …, in front of …, just before …	… を 前 に
+〜に構わず	regardless of …, without minding …	… に 構わ|かまわ ず
+〜気はないか	do you feel like …?, would you like to …?	… 気 は ない|ありません か
+どれだけ〜なんだ	just how … is it!	どれだけ …,8 ん|の だ|です
+〜に一度	once every …: 年に一度 once a year	… に 一 度|回
+血の気の多い	hot-blooded, hot-tempered	血の気 の 多い
