@@ -113,7 +113,7 @@ describe('files only some readers need', () => {
   });
 
   /** The filled worker run against a stand-in for the browser: its caches, fetch and events. */
-  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}) {
+  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}, { unreadable = [] as string[] } = {}) {
     const scope = 'https://x.test/hilight/';
     const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
     const fetched: string[] = [];
@@ -123,8 +123,12 @@ describe('files only some readers need', () => {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name)!;
       return {
-        put: async (url: string, response: { body: string }) => void store.set(url, response.body),
-        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url) } : undefined),
+        put: async (url: string, response: { body: string; unreadable?: boolean }) => {
+          // The browser reads the body to store it; a damaged earlier copy fails there.
+          if (response.unreadable) throw new TypeError('The body could not be read');
+          store.set(url, response.body);
+        },
+        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url), unreadable: name !== 'hilight-app-new' && unreadable.some((u) => scope + u === url) } : undefined),
         keys: async () => [...store.keys()].map((url) => ({ url })),
       };
     };
@@ -173,6 +177,12 @@ describe('files only some readers need', () => {
     expect(worker.installed).toEqual(['index.html']);
     expect(worker.body('assets/index-a1b2c3d4.js')).toBe('old');
     expect(worker.body('index.html')).toBe('new');
+  });
+
+  it('download an unchanged file whose earlier copy cannot be read, rather than fail the update', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/index-a1b2c3d4.js'] }, { unreadable: ['assets/index-a1b2c3d4.js'] });
+    expect(worker.installed.sort()).toEqual(['assets/index-a1b2c3d4.js', 'index.html']);
+    expect(worker.body('assets/index-a1b2c3d4.js')).toBe('new');
   });
 
   it('download a changed file, the page past the HTTP cache and content-named files through it', async () => {
@@ -247,5 +257,64 @@ describe('language data files', () => {
     const worker = await runWorker();
     expect(await worker.request('forms/forms.es.txt.gz')).toBe('left to the browser');
     expect(await worker.request('forms/index.json')).toBe('left to the browser');
+  });
+});
+
+describe('a newer version installed while a page of the running one starts', () => {
+  /** The running version's worker, with the caches given and a newer worker `waiting` or not. */
+  function runningWorker(caches: string[], registration: { waiting?: object; installing?: object }) {
+    const scope = 'https://x.test/hilight/';
+    const stores = new Map<string, Map<string, Response>>(caches.map((name) => [name, new Map()]));
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const open = async (name: string) => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name)!;
+      return {
+        put: async (url: string, response: Response) => void store.set(url, response),
+        match: async (url: string) => store.get(url)?.clone(),
+        keys: async () => [...store.keys()].map((url) => ({ url })),
+      };
+    };
+    const self = { location: { href: scope + 'sw.js' }, registration, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } };
+    const code = fillWorker(source, 'hilight-app-running', ['index.html']);
+    const cacheStorage = { open, has: async (name: string) => stores.has(name), keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) };
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(self, cacheStorage, async () => new Response('x'), URL, Response);
+    const started = async () => {
+      const waits: Promise<unknown>[] = [];
+      listeners.message!({ data: { type: 'started' }, waitUntil: (p: Promise<unknown>) => waits.push(p) });
+      await Promise.all(waits);
+    };
+    return { started, caches: () => [...stores.keys()].filter((name) => name.startsWith('hilight-app-')).sort() };
+  }
+
+  it('keeps the newer version’s cache, which it needs once it takes over', async () => {
+    const worker = runningWorker(['hilight-app-older', 'hilight-app-running', 'hilight-app-newer'], { waiting: {} });
+    await worker.started();
+    expect(worker.caches()).toContain('hilight-app-newer');
+  });
+
+  it('fails the newer version’s install when its cache is removed while its files are stored', async () => {
+    const scope = 'https://x.test/hilight/';
+    const stores = new Map<string, Map<string, Response>>();
+    const open = async (name: string) => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name)!;
+      return { put: async (url: string, response: Response) => void store.set(url, response), match: async (url: string) => store.get(url), keys: async () => [] };
+    };
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const self = { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn) };
+    const cacheStorage = { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) };
+    // The running version's page starts while the file is downloaded, and its worker cleans up.
+    const fetchStandIn = async () => (stores.delete('hilight-app-newer'), new Response('x'));
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', fillWorker(source, 'hilight-app-newer', ['index.html']))(self, cacheStorage, fetchStandIn, URL, Response);
+    const waits: Promise<unknown>[] = [];
+    listeners.install!({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await expect(Promise.all(waits)).rejects.toThrow(/removed during the install/);
+  });
+
+  it('removes the caches of older versions when no newer one is on its way, as before', async () => {
+    const worker = runningWorker(['hilight-app-older', 'hilight-app-running'], {});
+    await worker.started();
+    expect(worker.caches()).toEqual(['hilight-app-running']);
   });
 });

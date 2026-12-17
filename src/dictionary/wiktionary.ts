@@ -322,9 +322,34 @@ export function readableMeasureWords(text: string): string {
   }).replace(/\s+([,;.])/gu, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
-/** A definition's text as the app shows it: no pointers to parts of the page it does not show, readable measure words. */
+/**
+ * Where a word came from, in square brackets inside a definition, as Wiktionary's name templates print it: "a female
+ * given name from Old Spanish [in turn from Basque], variant of Jimena" (Ximena; 17 Dec 2026). It says nothing of what
+ * the word means, and the reader cannot tell what the brackets are. Only a note that names a language or a people goes
+ * ("[from Basque]", "[of Arabic origin]"); "to take [something] from [someone]" keeps its brackets.
+ */
+const ORIGIN_NOTE = /\s*\[(?:(?:in turn|ultimately|originally|itself|probably|possibly) )?(?:(?:(?:borrowed|derived) )?(?:from|via) (?:the )?\p{Lu}[^\]]*|of (?:the )?\p{Lu}[^\]]* origin)\]/gu;
+
+/** A definition without the notes of where the word came from (ORIGIN_NOTE). */
+export function withoutOriginNotes(text: string): string {
+  return text.replace(ORIGIN_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
+}
+
+/**
+ * A definition's text as the app shows it: no pointers to parts of the page it does not show, no notes in brackets on
+ * where the word came from, readable measure words.
+ */
 export function readableDefinition(text: string): string {
-  return readableMeasureWords(withoutPointers(text));
+  return readableMeasureWords(withoutOriginNotes(withoutPointers(text)));
+}
+
+/**
+ * Whether a definition as shown is the one `kept` names: a meaning the reader picked is kept as its text as it read
+ * then, and a pick made before definitions were made readable (17 Dec 2026: "See usage note", "Classifier: …") must
+ * still find its meaning, or the panel quietly goes back to the dictionary's first.
+ */
+export function sameDefinition(shown: string, kept: string): boolean {
+  return shown === kept || shown === readableDefinition(kept);
 }
 
 /** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */

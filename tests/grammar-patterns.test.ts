@@ -520,6 +520,17 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
   });
 
+  it('zh: ……過來 after a verb, not after a person or 不 (你過來, 我出去一下, 想不出來 are no direction ending)', () => {
+    const zh = file('zh');
+    const direction = (...pairs: [string, string][]) => patternsIn(words(...pairs.map(([printed, form]): [string, string, string] => [printed, form, ''])), zh).some((at) => at.pattern.shown === '……過來 (direction)');
+    expect(direction(['他', '他'], ['走', '走'], ['過來', '過來'])).toBe(true);
+    expect(direction(['拿', '拿'], ['出來', '出來'])).toBe(true);
+    expect(direction(['請', '請'], ['你', '你'], ['過來', '過來'], ['一下', '一下'])).toBe(false);
+    expect(direction(['我', '我'], ['出去', '出去'], ['一下', '一下'])).toBe(false);
+    expect(direction(['我們', '我們'], ['過去', '過去'], ['看看', '看看'])).toBe(false);
+    expect(direction(['還是', '還是'], ['想', '想'], ['不', '不'], ['出來', '出來'])).toBe(false);
+  });
+
   it('zh: 一方面……另一方面, 在……期間 and 任命……為 (held-out GSD dev, 15 Dec)', () => {
     const zh = file('zh');
     expect(patternAt(words(['一方面', '一方面'], ['發展', '發展'], ['經濟', '經濟'], ['另一方面', '另一方面', '，'], ['保護', '保護']), 0, zh)?.pattern.shown).toBe('一方面……一方面');

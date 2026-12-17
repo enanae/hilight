@@ -27,7 +27,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     { ic: 'tab-context', title: 'Words marked by how well you know them', line: 'Unknown words are underlined, words you are learning are highlighted, and words you know are left plain, so you see at a glance what you know.', vis: '<span class="book" style="font-size:20px"><span class="u">perro</span> &nbsp;<span class="l">mesa</span> &nbsp;el</span>' },
     { ic: 'tab-definitions', title: 'Look up any word', line: 'Tap a word on a phone, or right-click it on a laptop, to see its definition from Wiktionary or a dictionary you choose.', vis: '<div class="mini"><b class="book">perro</b>dog</div>' },
     { ic: 'text', title: 'Sentence translation', line: 'Translate the whole sentence. When your browser supports it, the translation happens on your device.', vis: '<div class="mini" style="font-size:13px"><span class="book" style="font-size:15px;color:var(--text)">Mi hermana está durmiendo.</span><br/>My sister is sleeping.</div>' },
-    { ic: 'play', title: 'Pronunciation', line: 'Hear a word or phrase read aloud by your device’s voice. You can also have each word read aloud as soon as you open it.', vis: pill(`${icon('play', 16)}<span class="book">perro</span>`, ' style="display:inline-flex;gap:6px;align-items:center"') },
+    { ic: 'play', title: 'Pronunciation', line: 'Hear a word or phrase read aloud by your browser’s voice. You can also have each word read aloud as soon as you open it.', vis: pill(`${icon('play', 16)}<span class="book">perro</span>`, ' style="display:inline-flex;gap:6px;align-items:center"') },
     { ic: 'tab-phrase', title: 'Save words and phrases', line: 'Save single words, or select several words to save a phrase.', vis: '<div class="mini"><b class="book"><span class="l">echar de menos</span></b>to miss</div>' },
     phraseHelp.length && { ic: 'tab-words', title: 'Expressions and grammar', line: `Common expressions are marked as one, with what they mean together, and grammar such as “tener que” + verb is explained. Give a grammar pattern a level, as you would a word. In ${list(phraseHelp)} now, and in more languages soon.`, vis: '<span class="book" lang="es" style="font-size:19px">Ella <span class="l">tiene que</span> irse.</span>' },
     { ic: 'sort', title: 'Most common words in the book', line: 'Before you start a book, go through its most common words and mark the ones you already know.', vis: '<div class="mini"><b class="book">casa</b></div><span class="pill ink">Know it</span><span class="pill">Not sure</span>' },
@@ -42,10 +42,23 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     { ic: 'reference', title: 'Parallel text on a laptop', line: 'Open a translation (EPUB or PDF) next to your book.', vis: '<span style="display:flex;gap:6px"><span class="mini book" style="font-size:13px">El perro…</span><span class="mini book" style="font-size:13px">The dog…</span></span>' },
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
+    { ic: 'import', title: 'Look up words offline', line: 'Download a dictionary for the language you read, and look up words with no internet connection. Word families and conjugation tables work offline too, once you have opened them online.', vis: '<div class="mini"><b class="book">ventana</b>window</div>' + pill(`${icon('import', 16)}Spanish dictionary`, ' style="display:inline-flex;gap:6px;align-items:center"'), size: 'fill' },
     { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested. ${beta.length} are in beta, so more of their definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
-    { ic: 'import', title: 'Look up words offline', line: 'Download a dictionary for the language you read, and look up words with no internet connection. Word families and conjugation tables work offline too, once you have opened them online.', vis: '<div class="mini"><b class="book">ventana</b>window</div>' + pill(`${icon('import', 16)}Spanish dictionary`, ' style="display:inline-flex;gap:6px;align-items:center"') },
     { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
+  // The card marked 'fill' fills the rest of the small cards' last row of three, so that no cell is left empty beside it
+  // before the full-width cards on a laptop (17 Dec 2026: alone between two of them, it left two empty cells).
+  const shown = cards.filter(Boolean);
+  const fill = shown.findIndex((card) => card.size === 'fill');
+  if (fill >= 0) {
+    const SPAN = { wide: 2, full: 3 };
+    // The cells already taken in the row the card starts in, as the grid places the cards before it.
+    const taken = shown.slice(0, fill).reduce((col, card) => {
+      const span = SPAN[card.size] ?? 1;
+      return (col + span > 3 ? span : col + span) % 3;
+    }, 0);
+    shown[fill] = { ...shown[fill], size: { 0: 'full', 1: 'wide', 2: undefined }[taken] };
+  }
 
   const roadmap = [
     { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once its definitions are good enough.', state: 'planned' },
@@ -74,7 +87,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
 </section>
 
 <div class="grid">
-  ${cards.filter(Boolean).map(feature).join('\n  ')}
+  ${shown.map(feature).join('\n  ')}
 </div>
 
 <h2 id="roadmap">Roadmap</h2>

@@ -138,7 +138,12 @@
   display: block;
   white-space: normal;
 }
+/* A word too long for a line of its own ("Geschwindigkeitsbegrenzung" at 375 px) is cut short at the line's end, as
+   before: unbroken, it ran under "See N" and off the line (17 Dec). The block's width is the room left beside See N. */
 .message-line:has(.message-line-more) .message-line-text-word > .message-line-word {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
   white-space: nowrap;
 }
 .message-line:has(.message-line-more) .message-line-more {

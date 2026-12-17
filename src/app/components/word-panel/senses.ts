@@ -10,7 +10,7 @@
  * - the word class and dictionary form for the header ("verb · rozar");
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
-import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { partOfSpeechLabel, sameDefinition } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
 
@@ -199,7 +199,8 @@ export function meaningParts(text: string): { gloss: string; explanation: string
 /** Which of the senses Here shows: the picked one when it is among them, else the first; -1 when there are none. */
 export function hereIndex(senses: readonly Sense[], picked: string | null): number {
   if (senses.length === 0) return -1;
-  const at = picked === null ? -1 : senses.findIndex((sense) => sense.text === picked);
+  const exact = picked === null ? -1 : senses.findIndex((sense) => sense.text === picked);
+  const at = exact >= 0 || picked === null ? exact : senses.findIndex((sense) => sameDefinition(sense.text, picked));
   return at >= 0 ? at : 0;
 }
 

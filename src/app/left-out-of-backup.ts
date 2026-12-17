@@ -65,7 +65,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-joined-given-back': 'the languages whose joined words this device gave back',
   'hilight-noun-readings': 'the languages whose words this device has checked',
   'hilight-left-on-another-form': 'the languages whose levels left on another form this device has moved',
-  'hilight-phrases-in-patterns': 'the list of grammar patterns this device’s saved phrases were last folded into, per language',
+  'hilight-phrases-in-patterns': 'the list of grammar patterns this device’s saved phrases were last folded into, and the phrases kept apart with Undo, per language',
   'hilight-stronger-marks': 'the earlier key of thicker underlines, read only when hilight-marks-choice is missing',
   'hilight-font-size': 'the size as earlier versions kept it, read only when hilight-text-size is missing',
 

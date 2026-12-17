@@ -11,4 +11,13 @@ describe('mouse or finger', () => {
     expect(pointsWithMouse()).toBe(false);
     expect(pressWord()).toBe('Tap');
   });
+
+  it('says Click for a pen, which the page takes as a mouse (a pen tap is a click, a pen hold opens the definition)', async () => {
+    vi.resetModules();
+    const { pressWord } = await import('../src/app/input-modality');
+    window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    expect(pressWord()).toBe('Tap');
+    window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'pen' }));
+    expect(pressWord()).toBe('Click');
+  });
 });

@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from 'vitest';
 
-const MARK = /placeholder text/i;
+/**
+ * The mark in any of the ways it was written: "Placeholder text, for the writer", "Plain placeholders, for the writer"
+ * (src/translate/files.ts kept that one past the first pass), "for the writer's review".
+ */
+const MARK = /placeholder text|for the writer/i;
 
 /** Every source file of the app and the site pages, by path, as text. */
 const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(['../../src/**/*.{ts,tsx}', '../../tools/site-pages/**/*.mjs'], {
@@ -17,7 +21,7 @@ const SOURCES: Readonly<Record<string, string>> = import.meta.glob<string>(['../
 });
 
 describe('reader text has had its writing pass', () => {
-  it('no source file is marked "Placeholder text"', () => {
+  it('no source file is marked "Placeholder text" or "for the writer"', () => {
     const marked = Object.entries(SOURCES).flatMap(([file, text]) =>
       text.split('\n').flatMap((line, i) => (MARK.test(line) ? [`${file.replace('../../', '')}:${i + 1}`] : [])),
     );

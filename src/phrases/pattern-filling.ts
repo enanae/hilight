@@ -30,8 +30,9 @@ export function fillDefinition(definition: string, fillings: readonly string[]):
   if (at >= 0) {
     return { parts: filled(senses[at]!, fillings), rest: senses.filter((_, i) => i !== at).join(', ') };
   }
-  // No sense says where the words go: one gap goes after the first sense ("want to" + "eat").
-  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0]) {
+  // No sense says where the words go: one gap goes after the first sense ("want to" + "eat"), unless that sense
+  // explains instead of translating ("(the action is done: did, has done)" for 了): the words would trail the note.
+  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0])) {
     return { parts: [{ text: `${senses[0]} ` }, { gap: fillings[0]! }], rest: senses.slice(1).join(', ') };
   }
   return null;
@@ -53,6 +54,11 @@ function sensesOf(definition: string): string[] {
   }
   senses.push(definition.slice(start));
   return senses.map((sense) => sense.trim()).filter(Boolean);
+}
+
+/** Whether a sense holds a note in brackets rather than a short word or two: "(ei takes the person's ending, …)", "(an order, as from a parent)". */
+function explains(sense: string): boolean {
+  return [...sense.matchAll(/\(([^()]*)\)/g)].some(([, inside = '']) => /[:;,]/u.test(inside) || inside.trim().split(/\s+/u).length > 3);
 }
 
 function placesIn(sense: string): number {

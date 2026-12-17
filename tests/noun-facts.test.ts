@@ -17,7 +17,8 @@ describe('nounFactsFromTable', () => {
     expect(nounFactsFromTable('es', es, 'casa', 'Verb')).toBeUndefined();
     // A pronoun is no noun, though its class's name ends in one ("et jeg", "les ils"; 14 Dec 2026).
     expect(nounFactsFromTable('es', es, 'casa', 'Pronoun')).toBeUndefined();
-    expect(nounFactsFromTable('es', es, 'casa', 'Proper noun')).toEqual({ article: 'la', plural: null });
+    // A name takes no article: Casa as a name is not "la Casa" (17 Dec 2026, "el Tomás", "la Ximena").
+    expect(nounFactsFromTable('es', es, 'casa', 'Proper noun')).toBeUndefined();
   });
   it('gives no article to a noun of either gender, and leaves a noun with no gender to the dictionary', () => {
     expect(nounFactsFromTable('es', es, 'estudiante', null)).toEqual({ article: null, plural: null });

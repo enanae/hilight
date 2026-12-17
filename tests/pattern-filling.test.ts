@@ -27,6 +27,15 @@ describe('fillDefinition', () => {
     expect(fillDefinition('must, have to', ['go'])).toEqual({ parts: [{ text: 'must ' }, { gap: 'go' }], rest: 'have to' });
   });
 
+  it('puts no gap after a sense that is a note in brackets (了, ei + verb)', () => {
+    expect(fillDefinition('(the action is done: did, has done)', ['eat'])).toBeNull();
+    expect(fillDefinition('(turns the sentence into a yes-or-no question)', ['go'])).toBeNull();
+    expect(fillDefinition('do it (an order, as from a parent or teacher)', ['eat'])).toBeNull();
+    expect(fillDefinition("not (ei takes the person's ending, and the verb after it drops its own: en tiedä, I don't know)", ['know'])).toBeNull();
+    expect(fillDefinition('I wonder (if) …', ['it rains'])?.parts).toEqual([{ text: 'I wonder (if) ' }, { gap: 'it rains' }]);
+    expect(fillDefinition('look (like), seem', ['a dog'])?.parts).toEqual([{ text: 'look (like) ' }, { gap: 'a dog' }]);
+  });
+
   it('gives nothing when the gaps do not fit, or one is empty', () => {
     expect(fillDefinition('as soon as, no sooner … than', ['look', 'understand'])).toBeNull();
     expect(fillDefinition('while …', [''])).toBeNull();

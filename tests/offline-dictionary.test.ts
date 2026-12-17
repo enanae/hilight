@@ -4,7 +4,8 @@
  */
 import { gunzipSync, gzipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { dictionaryAnsweredLately, fetchLemmas, forgetCompounds, lookupExact, lookupWord } from '../src/dictionary/lookup';
+import { putDefinition } from '../src/vocab/db';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { resetNetworkState } from '../src/dictionary/network';
@@ -207,11 +208,77 @@ describe('looking a word up', () => {
     expect(result).toMatchObject({ ok: false, reason: 'offline' });
   });
 
+  // Used as it was, the downloaded dictionary's answer stood in for Wiktionary's for good: once online again the word
+  // still showed it, without the page's readings and headwords (17 Dec 2026).
+  it('is kept marked as the download’s, and Wiktionary answers once it can be reached again', async () => {
+    server();
+    await downloadDictionary('es');
+    vi.mocked(putDefinition).mockClear();
+    const offline = await lookupWord('es', 'casa');
+    expect(offline.ok && offline.entry.definitions[0]?.text).toBe('house');
+    expect(vi.mocked(putDefinition).mock.calls.every(([, , , entry]) => entry.offline === true)).toBe(true);
+    expect(await fetchLemmas('es', ['casa'])).toEqual(new Map());
+    wiktionaryReachable = true;
+    resetNetworkState();
+    vi.mocked(putDefinition).mockClear();
+    const online = await lookupWord('es', 'casa');
+    expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
+    expect(online.ok && online.entry.offline).toBeUndefined();
+    expect(vi.mocked(putDefinition).mock.calls.some(([, word, , entry]) => word === 'casa' && entry.offline === undefined)).toBe(true);
+  });
+
+  // The answer of a dictionary on the device says nothing of the connection: taken for Wiktionary's, it made a phrase
+  // with no translation offer a download instead of saying "you are offline" (why-none.ts).
+  it('does not count as the dictionary answering, which says the device is online', async () => {
+    server();
+    await downloadDictionary('es');
+    vi.stubGlobal('navigator', { onLine: false });
+    resetNetworkState();
+    expect((await lookupExact('es', ['casa'])).ok).toBe(true);
+    expect(await lookupExact('es', ['de la casa'])).toMatchObject({ ok: false });
+    expect(dictionaryAnsweredLately()).toBe(false);
+  });
+
   it('asks Wiktionary first whenever it can be reached', async () => {
     server();
     await downloadDictionary('es');
     wiktionaryReachable = true;
     const result = await lookupWord('es', 'casa');
     expect(result.ok && result.entry.definitions[0]?.text).toBe('house, home (online)');
+  });
+});
+
+/** A dictionary of the given lines for `language`, in one part, as the site would serve it. */
+function serveOnePart(language: string, lines: string[]) {
+  const key = (line: string) => line.split('\t')[0]!;
+  const sorted = [...lines].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  const bytes = gzipSync(strToU8(sorted.join('\n') + '\n'));
+  const index: DictionaryIndex = { format: 1, language, entries: lines.length, bytes: bytes.length, parts: [{ first: key(sorted[0]!), file: 'p.txt.gz', bytes: bytes.length }] };
+  const cache = new MemoryCache();
+  useDictionaryStorage({
+    base: BASE,
+    open: async () => cache as unknown as Cache,
+    gunzip: async (data) => new TextDecoder().decode(gunzipSync(data)),
+    fetch: async (url) => (url.endsWith('/index.json') ? new Response(JSON.stringify(index)) : new Response(bytes as BodyInit)),
+  });
+}
+
+describe('a form looked up offline', () => {
+  // The export prints the dictionary form with its marks, and some with the gender after it (17 Dec 2026: 380,000 of
+  // the 405,000 Russian form-of lines, and nearly every Arabic one, led to no meaning offline).
+  it('leads to its dictionary form when the line prints it with Russian stress marks', async () => {
+    serveOnePart('ru', ['утихать\tVerb\tto quiet down, to calm down', 'утихает\tVerb\t@утиха́ть@third-person singular present indicative imperfective of утиха́ть (utixátʹ)']);
+    expect(await downloadDictionary('ru')).toBe('done');
+    const result = await lookupWord('ru', 'утихает');
+    expect(result.ok && result.entry.lemma).toBe('утихать');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to quiet down, to calm down']);
+  });
+
+  it('leads to its dictionary form when the line prints it with Arabic vowels and a gender', async () => {
+    serveOnePart('ar', ['دستوري\tAdjective\t(law, politics) constitutional', 'دستورية\tAdjective\t@دُسْتُورِيّ m@feminine singular of دُسْتُورِيّ m (dustūriyy, “constitutional”)']);
+    expect(await downloadDictionary('ar')).toBe('done');
+    const result = await lookupWord('ar', 'دستورية');
+    expect(result.ok && result.entry.lemma).toBe('دستوري');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['constitutional']);
   });
 });

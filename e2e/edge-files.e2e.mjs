@@ -228,6 +228,16 @@ const OPEN = {
   },
 };
 
+/** The first word on screen (or the word at `index`) and its top, in pixels from the scroller's top. */
+const placeOnScreen = (page, index = -1) =>
+  page.evaluate((at) => {
+    const h = window.__e2e;
+    const words = h.words();
+    const word = at >= 0 ? words[at] : h.firstVisible();
+    if (!word) return { index: at, y: null };
+    return { index: words.indexOf(word), y: Math.round(word.getBoundingClientRect().top - h.scroller().getBoundingClientRect().top) };
+  }, index);
+
 /** Reload with each surface open: the book comes back at its place with nothing open, and Tab starts the words. */
 export async function reloadWithEachSurfaceOpen(ctx) {
   const page = await openApp(ctx);
@@ -238,7 +248,10 @@ export async function reloadWithEachSurfaceOpen(ctx) {
     await open(page);
     // The reading position is kept a second after scrolling stops, and when the page is left.
     await page.settled({ atLeast: 1500 });
-    const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    // The place is the first word on screen and how far down it sits, not the scroll offset: a column that no slide
+    // clears (Help and Settings on a 1000 px laptop) rewraps the text beside it (page-room.ts, #1051), and the same
+    // place in the narrower lines is further down the page, where the reload, with nothing open, has full lines.
+    const before = await placeOnScreen(page);
     await page.reload();
     try {
       await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 10_000, message: 'book restored' });
@@ -249,8 +262,8 @@ export async function reloadWithEachSurfaceOpen(ctx) {
     await page.settled({ atLeast: 300 });
     const s = await snap(page);
     if (s.toc || s.vocab || s.text || s.menu || s.dialog || s.popup) problems.push(`${name}: something is open after the reload: ${JSON.stringify(s)}`);
-    const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-    if (Math.abs(after - before) > 40) problems.push(`${name}: position ${before} -> ${after}`);
+    const after = await placeOnScreen(page, before.index);
+    if (after.y === null || Math.abs(after.y - before.y) > 40) problems.push(`${name}: word ${before.index} at ${before.y} -> ${after.y}`);
     await page.key('Tab');
     const started = await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 3000 }).catch(() => false);
     if (!started) problems.push(`${name}: Tab did not start the words after the reload (focus ${await active(page)})`);

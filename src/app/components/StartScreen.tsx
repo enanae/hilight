@@ -591,7 +591,7 @@ function Inspiration() {
         <a href="https://www.lingq.com/" target="_blank" rel="noopener">
           LingQ
         </a>
-        . It adds a few features I find helpful and looks a little different. It reads books you open as files (epub, PDF, Kindle, text and subtitles); Vocab Tracker works on almost any website.
+        . It adds a few features I find helpful and looks a little different. It reads books you open as files (EPUB, PDF, Kindle, text and subtitles); Vocab Tracker works on almost any website.
       </p>
       <p class="start-about">
         What HiLight can do, and how it compares with LingQ, Readlang and Vocab Tracker:

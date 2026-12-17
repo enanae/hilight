@@ -146,5 +146,13 @@ function singularArticle(language: string, word: string, g: Gender): string | nu
   }
 }
 
+/**
+ * Whether a word class is a name's: "Proper noun" (Wiktionary's heading), "Name" (the offline dictionary's). A name
+ * takes no article and no plural on the low line: "Tomás", not "el Tomás"; "Ximena", not "la Ximena" (17 Dec 2026).
+ */
+export function isProperNoun(partOfSpeech: string | null | undefined): boolean {
+  return partOfSpeech != null && /^(?:proper noun|name)$/iu.test(partOfSpeech.trim());
+}
+
 /** Languages whose low line shows a noun's article (WP4); German shows its plural too. */
 export const ARTICLE_LANGUAGES = new Set(['es', 'pt', 'fr', 'it', 'de', 'nl', 'sv', 'da', 'nb', 'no']);

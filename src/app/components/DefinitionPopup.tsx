@@ -1056,7 +1056,9 @@ function WordPanelBody(props: {
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
   const lowGuess = low && !result?.ok ? (lowBase ?? popup.lookup ?? popup.word) : null;
-  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess);
+  // A word shown as a name takes no article (17 Dec 2026: "la Ximena"), whatever class the dictionary gives its page.
+  const shownAsName = name?.kind === 'name' || keptName || popup.properNoun === true;
+  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess, shownAsName);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
   const wordParts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);

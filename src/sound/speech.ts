@@ -31,5 +31,12 @@ export function speak(text: string, lang: string): void {
 
 /** Read a word just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
 export function readOpenedAloud(text: string, lang: string): void {
-  if (readsAloud.peek()) speak(text, lang);
+  if (!readsAloud.peek()) return;
+  // Called inside the tap that opens the word, before the rest of its work (actions.ts, openedByTap): a browser whose
+  // speech throws costs the reader the sound only.
+  try {
+    speak(text, lang);
+  } catch (error) {
+    console.warn('[hilight] could not read the word aloud:', error);
+  }
 }

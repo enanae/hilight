@@ -19,6 +19,7 @@ import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
+import { isOnline } from './network';
 import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
@@ -242,6 +243,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   for (const answer of otherAnswers) answer.catch(() => {});
   const answer = await (reflexive ? fetchWiktionary(language, lemma, { signal, limit, headwords: true }) : fetchLemma(lemma));
   if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
+  if (answer.offline) entry.offline = true;
   const lemmaEntry = answer.kind === 'found' ? entryFrom(answer.sections, lemma, commonWords(language), language) : null;
   // None to add: an empty list says that they were asked for, so that the entry is not taken for one that lacks them.
   if (!lemmaEntry) {
@@ -256,6 +258,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   const further = lemmaEntry.lemma;
   if (entry.lemma !== undefined && further && further !== lemma && further !== entry.word && !lemmaEntry.definitions.some((d) => !d.formOf)) {
     const next = await fetchWiktionary(language, further, { signal, limit });
+    if (next.kind !== 'failed' && next.offline) entry.offline = true;
     const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
     if (nextEntry?.definitions.some((d) => !d.formOf)) {
       entry.lemma = further;
@@ -271,6 +274,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
     const more = await otherAnswers[i]!;
     const otherEntry = more.kind === 'found' ? entryFrom(more.sections, other, commonWords(language), language) : null;
     if (more.kind === 'failed') continue;
+    if (more.offline) entry.offline = true;
     entry.lemmasAsked.push(other);
     if (otherEntry) entry.lemmaDefinitions.push(...definitionsOf(language, entry, other, otherEntry.definitions).filter((d) => !d.formOf));
   }
@@ -298,8 +302,7 @@ async function completed(
   const entry = { ...hit };
   const missed = await addLemmaDefinitions(language, entry, counted(limiter(MAX_CONCURRENT), onRequest), signal);
   if (missed || signal?.aborted) return hit;
-  remember(key, entry);
-  putDefinition(language, word, source, entry).catch(() => {});
+  keep(key, language, word, source, entry);
   return entry;
 }
 
@@ -330,6 +333,7 @@ function formLookup(
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
     const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
+    if (entry && answer.kind === 'found' && answer.offline) entry.offline = true;
     return entry ? { ok: true, entry: await chineseInCommonReadingOrder(language, withUsualLemma(language, entry)) } : { ok: false, reason: 'not-found' };
   };
 }
@@ -378,7 +382,7 @@ interface Lookup {
 /** One form's entry, as lookupWord finds it but without fallbacks: from the cache, else looked up, with its lemma's definitions, and cached. Null when not found, undefined when the request failed or was cancelled. */
 async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promise<DictionaryEntry | null | undefined> {
   const { language, template, source, limit } = lookup;
-  const hit = lookup.fresh ? null : await cached(language, form, source);
+  const hit = lookup.fresh ? null : current(await cached(language, form, source));
   if (hit && !lacksLemmaDefinitions(hit)) return hit;
   const result = await formLookup(language, form, template, limit)(signal);
   if (!result.ok) return result.reason === 'not-found' ? null : (hit ?? undefined);
@@ -549,6 +553,7 @@ async function joinedLookup(language: string, word: string, limit: Limit, signal
     phonetic: '',
     definitions: [{ partOfSpeech: 'Verb', text: joinedLine(joined, shownLemma, reflexiveEntry !== null), formOf: true, lemma: shownLemma }],
     lemma: shownLemma,
+    ...((found.entry.offline || reflexiveEntry?.offline) && { offline: true as const }),
   };
   const lemmaDefinitions = reflexiveEntry?.definitions ?? (found.entry.word === lemma ? found.entry.definitions : null);
   if (lemmaDefinitions) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaDefinitions);
@@ -630,7 +635,7 @@ async function find(
   const source = casingSource(sourceOf(language).source, 'either');
   const key = memoryKey(source, language, word);
   if (!fresh) {
-    const hit = remembers(key) ?? (await cached(language, word, source));
+    const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
       refreshLater(hit, key, () => lookupWord(language, word, { ...options, signal: undefined, onRequest: undefined, fresh: true, background: true }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
@@ -641,10 +646,11 @@ async function find(
   const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
   const combine = german ? bothCasings : ordinaryOrName;
-  const entry = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
-  if (!entry) return lower.ok || !capital.ok ? lower : capital;
-  remember(key, entry);
-  putDefinition(language, word, source, entry).catch(() => {});
+  const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
+  if (!combined) return lower.ok || !capital.ok ? lower : capital;
+  const offline = (lower.ok && lower.entry.offline) || (capital.ok && capital.entry.offline);
+  const entry: DictionaryEntry = offline && !combined.offline ? { ...combined, offline: true } : combined;
+  keep(key, language, word, source, entry);
   return { ok: true, entry };
 }
 
@@ -685,7 +691,7 @@ async function findAsAlone(
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
-    const hit = remembers(key) ?? (await cached(language, word, source));
+    const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
       refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
@@ -757,9 +763,24 @@ async function findAsAlone(
   // such as acordarse ("verb form of acordar") said "No definition found" for good (Ane, 10 Dec 2026). With nothing
   // to show at all, the look failed as the fetch did.
   if (missed) return hasMeanings(result.entry) ? result : { ok: false, reason: missed };
-  remember(key, result.entry);
-  putDefinition(language, word, source, result.entry).catch(() => {});
+  keep(key, language, word, source, result.entry);
   return result;
+}
+
+/** An entry looked up, kept in memory and stored for the next look. */
+function keep(key: string, language: string, word: string, source: string, entry: DictionaryEntry): void {
+  remember(key, entry);
+  putDefinition(language, word, source, entry).catch(() => {});
+}
+
+/**
+ * A kept entry, unless it has anything from the downloaded dictionary (DictionaryEntry.offline) and Wiktionary may be
+ * reachable: then the word is looked up again, and Wiktionary's answer replaces it. Used as it was, the downloaded
+ * answer stood in for Wiktionary's for good once online again, without the page's readings and headwords
+ * (17 Dec 2026). When Wiktionary still cannot answer, the lookup reads the downloaded dictionary again.
+ */
+function current(entry: DictionaryEntry | null): DictionaryEntry | null {
+  return entry?.offline && isOnline() ? null : entry;
 }
 
 /** The word's entry from the app's own definitions (word-glosses.ts), found by itself or its dictionary forms. */
@@ -808,6 +829,8 @@ export async function fetchLemmas(
     MAX_CONCURRENT,
     async (word) => {
       const answer = await fetchWiktionary(language, word, { signal: options.signal, limit });
+      // The downloaded dictionary's answer is not stored as Wiktionary's: the word is asked for again later.
+      if (answer.kind !== 'failed' && answer.offline) return;
       if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word, language) : word);
       else if (answer.kind === 'missing') lemmas.set(word, null);
     },
@@ -837,10 +860,12 @@ export async function lookupExact(language: string, forms: readonly string[], op
   let failed = false;
   try {
     for (const form of [...new Set(forms)]) {
-      const known = remembers(memoryKey(source, language, form));
+      const known = current(remembers(memoryKey(source, language, form)) ?? null);
       const entry = known ?? (await entryOf(form, lookup, controller.signal));
       if (controller.signal.aborted) return CANCELLED;
-      if (entry !== undefined) dictionaryAnswered = Date.now();
+      // Only Wiktionary's answer says the device is online: not the downloaded dictionary's (DictionaryEntry.offline),
+      // nor a word it lacks, which it answers only while Wiktionary is known to be out of reach (isOnline).
+      if (entry === null ? isOnline() : entry !== undefined && !entry.offline) dictionaryAnswered = Date.now();
       if (entry) return { ok: true, entry };
       if (entry === undefined) failed = true;
     }
