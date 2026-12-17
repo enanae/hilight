@@ -75,6 +75,9 @@ async function storeFiles() {
       if (!(await copyFrom(earlier, cache, url))) await store(cache, url, 'default');
     }),
   );
+  // Removed while the files were stored (a page of the running version cleaning up as it started): this version
+  // would take over with none of them. Failing the install leaves the running version in place until the next try.
+  if (!(await caches.keys()).includes(CACHE)) throw new Error(`${CACHE} was removed during the install`);
 }
 
 /** A file named by its content: Vite's assets, with an 8-character hash before the extension. */
@@ -188,6 +191,10 @@ async function started() {
   if (pinned) return;
   const state = await readState();
   if (state.good !== CACHE) await writeState({ good: CACHE, previous: state.good ?? null });
+  // A newer version installing or waiting has its cache among those that would go: removed, that version took over
+  // later with no files, and the app no longer opened offline (17 Dec 2026: a reload while an update waited). Its own
+  // activation removes the old caches instead.
+  if (self.registration?.installing || self.registration?.waiting) return;
   const { previous } = await readState();
   await dropCachesBut(previous ? [previous] : []);
 }
