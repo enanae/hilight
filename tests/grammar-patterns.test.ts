@@ -286,6 +286,20 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['任命', '任命'], ['他', '他'], ['為', '為'], ['部長', '部長']), 0, zh)?.pattern.shown).toBe('任命……為……');
   });
 
+  it('zh: 的 after a closing quote, 同……一樣 over a long gap, 由 for the doer (round 5, 17 Dec)', () => {
+    const zh = file('zh');
+    expect(patternAt(words(['無倫次', '無倫次'], ['的', '的', '』'], ['表現', '表現']), 1, zh)?.pattern.shown).toBe('……的……');
+    expect(patternAt(spaced(['同', '同'], ['那', '那'], ['一', '一'], ['伙', '伙'], ['想', '想'], ['吃', '吃'], ['人', '人'], ['的', '的'], ['人', '人'], ['一樣', '一樣']), 0, zh)?.pattern.shown).toBe('同……一樣');
+    expect(patternAt(spaced(['由', '由'], ['學院', '學院'], ['創刊', '創刊']), 0, zh)?.pattern.shown).toBe('由……');
+    expect(patternAt(spaced(['由', '由'], ['他', '他'], ['負責', '負責']), 0, zh)?.pattern.shown).toBe('由……負責');
+  });
+
+  it('ja: a quote closed before と stays a quote (round 5, 17 Dec)', () => {
+    const ja = file('ja');
+    expect(patternAt(words(['止めよう', '止める'], ['といった', 'といった', '」'], ['表情', '表情']), 1, ja)).toBeNull();
+    expect(patternAt(spaced(['怒っ', '怒る'], ['という', 'という'], ['表情', '表情']), 1, ja)?.pattern.shown).toBe('〜という + noun');
+  });
+
   it('zh: 由……組成, 從……開始, 與……相比 (held-out GSD train, 15 Dec)', () => {
     const zh = file('zh');
     expect(patternAt(spaced(['由', '由'], ['五', '五'], ['人', '人'], ['組成', '組成']), 0, zh)?.pattern.shown).toBe('由……組成');

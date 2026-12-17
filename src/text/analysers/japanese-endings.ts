@@ -72,6 +72,36 @@ const ALONE: Record<string, string> = {
   らしい: 'seems; I hear',
 };
 
+/**
+ * Verbs and adjectives that, as the second half of a compound, work as endings (受けやすい, し過ぎる, 読み始めた): the
+ * row says what they add, as it does for -ている.
+ */
+const AS_ENDING: Record<string, string> = {
+  やすい: 'easy to; tends to',
+  にくい: 'hard to',
+  づらい: 'hard to',
+  がたい: 'hard to; can hardly',
+  すぎる: 'too much; over-',
+  過ぎる: 'too much; over-',
+  始める: 'starts to',
+  はじめる: 'starts to',
+  出す: 'starts to (suddenly); (does) out',
+  だす: 'starts to (suddenly); (does) out',
+  続ける: 'keeps on doing',
+  つづける: 'keeps on doing',
+  終わる: 'finishes doing',
+  終える: 'finishes doing',
+  合う: 'each other; together',
+  あう: 'each other; together',
+  直す: 'does again',
+  なおす: 'does again',
+};
+
+/** Whether the second half of a compound works as an ending (やすい in 受けやすい). */
+export function isEndingVerb(piece: LinderaPiece): boolean {
+  return AS_ENDING[field(piece, 6) ?? ''] !== undefined;
+}
+
 /** The parts of a printed word's grammar and what each adds, for the word panel's row under the word. */
 export interface JapaneseEnding {
   form: string;
@@ -121,6 +151,7 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
     } else if (base === 'う') out.push('よう/JA');
     // でした after ません is the past of the polite "not", which -ます and -た already say (わかりませんでした).
     else if (base === 'です' && out.includes('ます/JA')) continue;
+    else if (i === 1 && AS_ENDING[base]) out.push(`${base}/JA`);
     else if (ALONE[base] && field(piece, 0) !== '名詞') out.push(`${base}/JA`);
   }
   return out;
@@ -130,5 +161,5 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
 export function japaneseEndingMeaning(form: string): string | null {
   const te = /^[てで](.+)$/u.exec(form);
   if (te && AFTER_TE[te[1]!]) return AFTER_TE[te[1]!]!;
-  return ALONE[form] ?? null;
+  return ALONE[form] ?? AS_ENDING[form] ?? null;
 }
