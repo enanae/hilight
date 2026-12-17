@@ -90,6 +90,7 @@
     justify-content: flex-end;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 0;
     box-shadow: none;
     border-inline-start: 1px solid var(--border-control);

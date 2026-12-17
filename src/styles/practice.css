@@ -1040,6 +1040,7 @@
     flex-wrap: nowrap;
     justify-content: flex-end;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .practice-content .frame-body :is(.practice-actions, .sort-band)::before {
     border-radius: 0;
