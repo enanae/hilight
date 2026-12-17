@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   answer,
+  SOURCES,
   changeAnswer,
   changeAtEnd,
   chooseCard,
@@ -52,6 +53,12 @@ describe('the pile (SP3)', () => {
   it('offers the unknown words met three times or more, most met first', () => {
     const f = facts({ counts: { ratón: { met: 6 }, diente: { met: 3 }, casa: { met: 2 }, pie: { met: 9 } }, level: (w) => (w === 'pie' ? (2 as Level) : UNKNOWN) });
     expect(wordsOf('came-back', f).map((c) => c.word)).toEqual(['ratón', 'diente']);
+  });
+
+  it('says what it counts: every time before the reader\'s place, read or skipped (C-062)', () => {
+    const detail = SOURCES.find((s) => s.id === 'came-back')!.detail;
+    expect(detail).toBe('Words that appear three times or more in the part of the book you have read');
+    expect(detail).not.toMatch(/seen|pages you read/);
   });
 
   it('leaves out names and Not for me, and keeps to one sitting when asked', () => {

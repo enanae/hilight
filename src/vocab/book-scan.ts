@@ -9,6 +9,7 @@ import { stopsAfterWords } from '../text/sentence-stops';
 import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
 import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
 import { opensSentenceAt } from '../dictionary/casing';
+import { storyBlocksOf } from '../reader/story-blocks';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
 const MIN_EXAMPLE_WORDS = 2;
@@ -291,9 +292,11 @@ export async function examplesBySection(book: Book, language: string, signal?: A
         unread?.push(i);
         return [];
       });
-    for (const block of blocks) {
-      // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
-      if (isListLike(block)) continue;
+    const story = storyBlocksOf(book, i, blocks);
+    for (const [at, block] of blocks.entries()) {
+      // Not an entry of the book's glossary or index (R22), nor its title page, front matter or licence (story-blocks.ts):
+      // a word's example is a sentence of the story.
+      if (!story[at] || isListLike(block)) continue;
       for (const sentence of splitSentences(block, language)) {
         // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
         if (!isGoodExample(sentence, language)) continue;

@@ -4,7 +4,7 @@
  *
  * R21 C, the pick: the steps are their circles in joined cells (a quarter, a half, three quarters, full, as on the
  * cards and the end's ladder; Left out an empty dashed circle), and the sentence above ends with the chosen step's
- * circle and name. Each cell keeps its step's name for a screen reader. A small card with one of the reader's own
+ * circle and name. Each cell shows its step's name under the circle (F-035: readers could not name the circles alone). A small card with one of the reader's own
  * words shows what the chosen step asks (StepSample, under the rows).
  */
 import type { JSX } from 'preact';
@@ -18,7 +18,7 @@ import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
 import { StepCircle } from '../practice/StepLadder';
 
-const LEFT_OUT = 'off';
+export const LEFT_OUT = 'off';
 const START_OPTIONS: { value: string; label: string }[] = [
   ...STEP_NAMES.map((name, step) => ({ value: String(step), label: name })),
   { value: LEFT_OUT, label: 'Left out' },
@@ -28,7 +28,7 @@ const START_OPTIONS: { value: string; label: string }[] = [
 export const sampleLevel = signal<Level | null>(null);
 
 /** A step's circle, or Left out's empty dashed one. */
-function StartCircle({ value, size }: { value: string; size: number }): JSX.Element {
+export function StartCircle({ value, size }: { value: string; size: number }): JSX.Element {
   if (value !== LEFT_OUT) return <StepCircle step={Number(value) as Step} size={size} />;
   return (
     <svg class="step-ladder-circle" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -69,11 +69,13 @@ export function PracticeStart({ level }: { level: LevelDef }): JSX.Element {
           </>
         )}
       </p>
-      <div class="joined-row" role="group" aria-labelledby={id}>
+      <div class="joined-row one-line-names level-practice-steps" role="group" aria-labelledby={id}>
         {START_OPTIONS.map((option) => (
           <button key={option.value} type="button" aria-pressed={option.value === start} onClick={() => choose(option.value)}>
             <StartCircle value={option.value} size={20} />
-            <span class="visually-hidden">{option.label}</span>
+            <span class="level-practice-step-name" data-name={option.label}>
+              {option.label}
+            </span>
           </button>
         ))}
       </div>

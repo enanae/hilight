@@ -89,7 +89,7 @@ import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { readOpenedAloud } from '../voice/listen';
-import { offerSortFirst } from './sort-first';
+import { offerSetupAgain, offerSortFirst } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
@@ -630,10 +630,15 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
-    const { fileAsEpub } = await import('../import/convert');
-    const epub = await fileAsEpub(file, cause);
+    // Offline, the code that does it may not be stored yet: the file is fine, and opens with Try again (N-reading-02).
+    const original = file;
+    const again = { retry: async () => (void openBookFile(original, language, from), false) };
+    const convert = await import('../import/convert').catch(() => null);
     if (overtaken()) return;
-    if (typeof epub === 'string') return failToOpen(file, epub);
+    if (!convert) return failToOpen(file, 'offline', again);
+    const epub = await convert.fileAsEpub(file, cause);
+    if (overtaken()) return;
+    if (typeof epub === 'string') return failToOpen(file, epub, epub === 'offline' ? again : {});
     file = epub;
   }
   let locked = false;
@@ -953,6 +958,7 @@ export async function restoreLastBook(): Promise<void> {
   } finally {
     opening.value = null;
   }
+  void offerSetupAgain(language.value);
   // A book kept by a version before the shelf moves onto it.
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }

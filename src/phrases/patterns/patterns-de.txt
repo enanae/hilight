@@ -25,6 +25,10 @@ beginnen zu + infinitive	start to, begin to	=beginnen …3? zu @INF
 @MOD	können|kann|kannst|könnt|konnte|konntest|konnten|konntet|könnte|könntest|könnten|könntet|müssen|muss|musst|müsst|musste|musstest|mussten|musstet|müsste|müsstest|müssten|müsstet|wollen|will|willst|wollt|wollte|wolltest|wollten|wolltet|dürfen|darf|darfst|dürft|durfte|durftest|durften|durftet|dürfte|dürftest|dürften|dürftet|sollen|soll|sollst|sollt|sollte|solltest|sollten|solltet|mögen|mag|magst|mögt|möchte|möchtest|möchten|möchtet|muß|mußt|mußte|mußtest|mußten|mußtet|müßte|müßtest|müßten|müßtet
 #
 # A1
+soll … haben	is said to have done (er soll es gewusst haben: he is said to have known)	soll|sollen …12? @PART haben $
+will … haben	claims to have done (sie will ihn gesehen haben: she claims to have seen him)	will|wollen …12? @PART haben $
+muss … haben	must have done (er muss es vergessen haben: he must have forgotten it)	muss|müssen|musste|mussten|müsste|müssten …12? @PART haben $
+kann … haben	may have done, could have done, probably has done (er kann es vergessen haben: he may have forgotten it)	kann|können|könnte|könnten|dürfte|dürften|mag|mögen …12? @PART haben $
 modal verb + passive	must be done, can be done	@MOD …12? @PART werden $
 modal verb + infinitive	can, must, want to, may, should (the infinitive comes at the end: ich kann gut schwimmen)	@MOD …12? @V $
 infinitive + modal verb	can, must, want to, may, should (at the end of a clause after dass or weil: dass er kommen kann)	-en|-ern|-eln|sein|tun @MOD $
@@ -36,6 +40,7 @@ werden + participle	is (being) done (the passive)	werde|wirst|wird|werden|werdet
 werden + infinitive	will (do): the future, or a guess about now (er wird müde sein: he must be tired)	werde|wirst|wird|werden|werdet …12? @V $
 wurde + participle	was done (the passive in the past)	wurde|wurdest|wurden|wurdet …12? @PART $
 würde + infinitive	would (do)	würde|würdest|würden|würdet …12? @V $
+sich lassen + infinitive	can be done (das lässt sich leicht erklären: that can easily be explained)	=lassen sich …10? @V $
 lassen + infinitive	let (someone do), have (something done)	=lassen …12? @V $
 -er als	more … than (the word before als ends in -er: größer als, bigger than)	größer|kleiner|älter|jünger|besser|mehr|weniger|lieber|eher|länger|kürzer|schneller|langsamer|höher|tiefer|stärker|schwächer|schöner|leichter|schwerer|wichtiger|früher|später|näher|weiter|teurer|billiger|einfacher|schwieriger|größere|größeren|bessere|besseren|ältere|älteren|-erer|-eres|-erem …2? als
 so … wie	as … as	so …2 wie
@@ -49,6 +54,7 @@ ist … worden	has been done (the passive in the perfect)	bin|bist|ist|sind|seid
 war … worden	had been done (the passive in the past perfect)	war|warst|waren|wart …12? @PART worden $
 haben … zu + infinitive	have to (do)	habe|hast|hat|haben|habt|hatte|hattest|hatten|hattet …3? zu @V $
 sein … zu + infinitive	can be done, must be done (das ist nicht zu ändern: that can't be changed)	bin|bist|ist|sind|seid|war|warst|waren|wart …3? zu @V $
+nicht … sondern	not … but (er kam nicht heute, sondern gestern: he came not today but yesterday)	nicht …,8 sondern !auch
 nicht nur … sondern auch	not only … but also	nicht nur …,10 sondern auch?
 sowohl … als auch	both … and	sowohl …4 als|wie auch
 weder … noch	neither … nor	weder …4 noch
@@ -69,3 +75,20 @@ participle + hätte	would have done (with the verbs at the end: wenn er es gewus
 participle + sein	has gone, has come (with the verbs at the end: weil er gekommen ist)	gegangen|gekommen|gefahren|geflogen|gelaufen|geblieben|gewesen|geworden|gestorben|geboren|passiert|geschehen|gefallen|gestiegen|gesprungen|gereist|gefolgt|aufgestanden|eingeschlafen|aufgewacht|angekommen|abgefahren|eingestiegen|ausgestiegen|umgezogen|zurückgekommen|losgegangen|weggegangen|mitgekommen|hingegangen|hereingekommen|hinausgegangen|aufgewachsen|gewachsen|verschwunden|erschienen|entstanden|begegnet|gelungen|zusammengebrochen bin|bist|ist|sind|seid|sei|seien|war|warst|waren|wart|wäre|wären $
 participle + werden	is (being) done (the passive, with the verbs at the end: weil es gebaut wird)	@PART werde|wirst|wird|werden|werdet $
 participle + wurde	was done (the passive, with the verbs at the end: als es gebaut wurde)	@PART wurde|wurdest|wurden|wurdet $
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written German, beyond B2.
+# C1
+was … betrifft	as for, as far as … is concerned (was mich betrifft: as for me)	was …3 betrifft|betraf|angeht|anging|anbelangt
+zu … als dass	too … for, too … to (es ist zu schön, als dass es wahr sein könnte: it is too good to be true)	zu …,4 als dass
+kaum … als	hardly … when (kaum war er da, als es klingelte: he had hardly arrived when the bell rang)	kaum …,8 als|da
+umso … als	all the more … because (umso wichtiger, als: all the more important because)	umso|um so …2 als|weil
+ob … oder	whether … or (ob du willst oder nicht: whether you want to or not)	ob …,6 oder
+einerseits … andererseits	on the one hand … on the other	einerseits …,15 andererseits
+teils … teils	partly … partly	teils …,6 teils
+gelten als	be regarded as, be considered (er gilt als Experte: he is regarded as an expert)	=gelten als
+bekommen + participle	have something done for you (sie bekam ein Buch geschenkt: she was given a book)	=bekommen …6 @PART $
+es gilt … zu	what matters is to, the task is to (es gilt, Zeit zu sparen: the point is to save time)	es gilt|galt …,6 zu @INF
+#
+# C2
+reported speech	says that … (er sagte, er sei krank: he said he was ill)	=sagen|=erklären|=betonen|=meinen|=behaupten|=berichten|=erzählen …,8 sei|seien|habe|werde|könne|müsse|solle|wolle|dürfe|gebe
+dadurch, dass	by doing, because (dadurch, dass er half: by helping)	dadurch|damit|davon|darauf|daran|darüber|deshalb …,1? dass

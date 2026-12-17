@@ -4,36 +4,88 @@
  * "〜ている is doing" (japanese-endings.ts). Study 2C: first for 12 of 17 simulated readers; today's panel, which named
  * only "vivir", was last for 10. The meaning comes first and the grammar book's name last, in brackets.
  *
- * Keyed by the title of the form table's card that holds the form (paradigm-layout.ts), which is English in every
- * language. The present says nothing a reader must work out, so it has no row; nor has a card this list leaves out.
+ * Found from the form table's card that holds the form (paradigm-layout.ts, more-layouts.ts), whose titles and row
+ * names are English in every language: first by the row where a card lists several forms of one kind ("Passive",
+ * "past"), then by the row's own name ("past participle"), then by the card's title ("Imperfect"). The present says
+ * nothing a reader must work out, so it has no row; nor has a form this file leaves out. Japanese and Korean have an
+ * endings row of their own, which wins over this one.
  */
 import type { FoundCard } from '../app/components/word-panel/FormCard';
 
+/** By the card's title, without its brackets ("Habitual (-ir)" is "habitual"). */
 const BY_CARD: Record<string, string> = {
+  past: 'did',
+  'simple past': 'did',
   preterite: 'did, once and finished',
+  perfective: 'did, once and finished',
+  'reported past': 'did, so they say',
+  pluperfect: 'had done',
   imperfect: 'was doing, used to do',
+  habitual: 'does, as a habit',
   future: 'will do',
   conditional: 'would do',
+  subjunctive: 'may do, should do',
   'present subjunctive': 'does, after a wish, a doubt or an order',
   'imperfect subjunctive': 'did, after a wish or an “if”',
-  imperative: 'an order: do it!',
-  'simple past': 'did',
+  'future subjunctive': 'does, after a “when” or “if” about the future',
   'subjunctive ii': 'would do; were, after an “if”',
+  imperative: 'an order: do it!',
+  must: 'must do',
+  if: 'if it does',
+  let: 'let it do',
+  'present, not': 'does not',
+  'past, not': 'did not',
+  'future, not': 'will not do',
+  'habitual, not': 'does not, as a habit',
 };
 
-/** Forms with a name of their own, by that name (the gerund, the past participle). */
+/** By the row's name, without its brackets ("past participle (har …)" is "past participle"). */
 const BY_PLACE: Record<string, string> = {
   gerund: 'doing',
+  '-ing form': 'doing',
+  'present participle': 'doing',
   'past participle': 'done',
+  supine: 'done',
+  past: 'did',
+  imperative: 'an order: do it!',
+  passive: 'is done',
 };
+
+/** By card and row, where the row's name alone would say the wrong thing: "past" on the Passive card is "was done". */
+const BY_CARD_AND_PLACE: Record<string, [meaning: string, name: string]> = {
+  'passive|infinitive': ['be done', 'passive'],
+  'passive|present': ['is done', 'passive'],
+  'passive|past': ['was done', 'past passive'],
+  'passive|supine': ['been done', 'passive supine'],
+  'participles|active present': ['who is doing', 'present active participle'],
+  'participles|active past': ['who did', 'past active participle'],
+  'participles|passive present': ['being done', 'present passive participle'],
+  'participles|passive past': ['done', 'past passive participle'],
+  'participles|active': ['who is doing', 'active participle'],
+  'participles|passive': ['done', 'passive participle'],
+  'participles|adverbial, present': ['while doing', 'adverbial participle'],
+  'participles|adverbial, past': ['having done', 'adverbial participle'],
+  'adverbial participles|present': ['while doing', 'adverbial participle'],
+  'adverbial participles|past': ['having done', 'adverbial participle'],
+};
+
+/** "Reported past (-miş)" as "reported past"; "Past, masculine" as "past" (but "Past, not" stays whole). */
+const bare = (text: string) => text.toLowerCase().replace(/\s*\([^)]*\)/gu, '').trim();
+const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(title).replace(/,.*$/u, ''));
+
+/** As grammars write them: "imperfect", "subjunctive II". */
+const named = (name: string) => name.replace(/\b(i+)\b/g, (numeral) => numeral.toUpperCase());
 
 /** The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say. */
 export function formMeaning(found: FoundCard): string | null {
-  const place = found.place.toLowerCase();
+  const place = bare(found.place);
+  const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];
+  if (byBoth) return `${byBoth[0]} (${byBoth[1]})`;
   if (BY_PLACE[place]) return `${BY_PLACE[place]} (${place})`;
-  const title = found.card.title.toLowerCase();
+  const title = titleKey(found.card.title);
   const meaning = BY_CARD[title];
-  // As grammars write them: "imperfect", "subjunctive II".
-  const named = title.replace(/\b(i+)\b/g, (numeral) => numeral.toUpperCase());
-  return meaning ? `${meaning} (${named})` : null;
+  if (!meaning) return null;
+  // "must do", not "must do (must)": the meaning already says the card's name. "Past, not" is named "past".
+  const name = title.replace(/, not$/u, '');
+  return meaning.includes(name) ? meaning : `${meaning} (${named(name)})`;
 }

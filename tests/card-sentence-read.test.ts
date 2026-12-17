@@ -17,7 +17,7 @@ const sections = [
   ['Habló con delicadeza Nick Casi Decapitado.'],
   ['Ya casi era de noche en el pueblo.', 'Dumbledore le dejó el Apagador en su testamento.'],
 ];
-const book = { sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
+const book = { title: '', author: '', sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
 vi.mock('../src/app/actions', () => ({ reader: shown }));
 
@@ -135,6 +135,8 @@ describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)"
   it("reads a chapter that failed once again, and never says none while a chapter can't be read (Ane, 10 Dec: treinta)", async () => {
     let failures = 1;
     const flaky = {
+      title: '',
+      author: '',
       sectionCount: 3,
       textBlocks: async (index: number) => {
         if (index === 2 && failures-- > 0) throw new Error('NotReadableError');
@@ -146,7 +148,7 @@ describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)"
       shown.sectionIndex.value = 0;
       // A chapter that fails once is read again in the same pass.
       expect(await missingSentence('treinta', 'es', aborted())).toEqual({ why: 'ahead', later: 'Tenía treinta años cuando llegó.' });
-      const broken = { sectionCount: 2, textBlocks: async (index: number) => (index === 1 ? Promise.reject(new Error('NotReadableError')) : ['Marta abrió la puerta de la casa.']) } as unknown as Book;
+      const broken = { title: '', author: '', sectionCount: 2, textBlocks: async (index: number) => (index === 1 ? Promise.reject(new Error('NotReadableError')) : ['Marta abrió la puerta de la casa.']) } as unknown as Book;
       shown.book.value = broken;
       expect(await missingSentence('treinta', 'es', aborted())).toBe(null);
     } finally {

@@ -4,6 +4,7 @@ import { opening } from './opening';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
+import { OpeningPage } from './components/OpeningPage';
 import { Toasts } from './components/Toasts';
 import { frameIsDialog } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
@@ -96,6 +97,13 @@ export function App() {
         {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
         {modal.value === 'sort' && <SortView onFail={() => closeModal('sort')} />}
       </main>
+      {/* A book chosen while the reading screen's code is still on its way (a shaky first visit): its title and
+          step show in the page's place, as they will on the reading screen, not a blank page. */}
+      {!reading && opening.value?.first && (
+        <div class="hl-loading-overlay visible first opening-before-reader" aria-live="polite">
+          <OpeningPage open={opening.value} />
+        </div>
+      )}
       <input
         ref={fileInput}
         type="file"

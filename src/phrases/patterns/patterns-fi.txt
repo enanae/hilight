@@ -82,3 +82,10 @@ ei vain … vaan myös	not only … but also	@NEG vain|ainoastaan|pelkästään 
 mitä … sitä	the more … the more	mitä …3 sitä|sen
 on tapana	usually (do), be in the habit of (doing)	=olla tapana @INF
 tulla + infinitive	should, must (formal): sinun tulee tietää, you should know	=tulla @INF
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Finnish, beyond B2.
+# C1
+jos … niin	if … then (jos sataa, niin jään kotiin: if it rains, I stay at home)	jos …,10 niin
+joutua + -maan	have to, be forced to (jouduin odottamaan: I had to wait)	=joutua -maan|-mään
+olla + -maisillaan	be about to (hän oli lähtemäisillään: he was about to leave)	=olla -maisillaan|-mäisillään
+mitä … tulee	as for, as far as … is concerned (mitä minuun tulee: as for me)	mitä …2 tulee|tuli

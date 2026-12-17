@@ -2,7 +2,8 @@
 // Writes each page's "last changed" date into the built sitemap (dist/sitemap.xml), as <lastmod>, at deploy.
 //
 // Google uses <lastmod> only while it stays accurate, so a page's date is the day its own words last changed in git:
-// the date of the last commit that touched the files the page is made from. A shallow clone has no history to ask, so
+// the author date of the last commit that touched the files the page is made from (author dates survive a history
+// rewrite or a rebase; commit dates do not). A shallow clone has no history to ask, so
 // there the sitemap is left without dates rather than given wrong ones (deploy.yml checks out the whole history).
 //
 //   node tools/sitemap-dates.mjs [dist/sitemap.xml]
@@ -39,7 +40,7 @@ function isShallow() {
 
 /** The day (YYYY-MM-DD) of the last commit that touched any of `files`, or null when none did. */
 function lastChanged(files) {
-  const day = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { encoding: 'utf8' }).trim();
+  const day = execFileSync('git', ['log', '-1', '--format=%as', '--', ...files], { encoding: 'utf8' }).trim();
   return day || null;
 }
 

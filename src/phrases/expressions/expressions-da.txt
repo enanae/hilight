@@ -184,7 +184,7 @@ føje sig	to submit, comply
 føle sig	to feel
 først og fremmest	first and foremost; primarily, most importantly.
 gad vide	I would like to know
-gad vidst	synonym of gad vide
+gad vidst	I would like to know
 gang på gang	time after time, again and again
 ganske vist	Used concessively, similarly to German zwar.
 gemme sig	to hide, conceal (oneself)
@@ -324,10 +324,12 @@ i løbet af	during, in the course of
 i mands minde	for as long as anyone can remember
 i mangel af bedre	faute de mieux, for lack of a better alternative
 i medgang og modgang	in sickness and in health; in weal and woe; Commonly used in marital vows.
+i modsætning til	unlike, in contrast to
 i morgen	tomorrow (on the day after the present day)
 i morges	this morning
 i nat	tonight; last night (during the night)
 i ny og næ	every now and then, occasionally
+i og med at	since, now that
 i overmorgen	day after tomorrow
 i sagens natur	of course; per the nature of the matter
 i sig selv	in itself, per se
@@ -362,7 +364,7 @@ interessere sig	to be interested
 ise til	to become covered in ice; to freeze to ice
 ja vist	yes indeed, certainly
 jo mere	the more (jo mere …, jo/des mere …: the more …, the more …)
-jokke i spinaten	synonym of træde i spinaten
+jokke i spinaten	put a foot wrong (see Thesaurus:make a mistake)
 kalde på	to call for, to summon by shouting
 kamme over	to slip; to get out of control
 kaste håndklædet i ringen	throw in the towel
@@ -387,6 +389,7 @@ komme i gang	to get started, get going
 komme i klemme	get squeezed; to come into a pinch; to come into a sticky situation
 komme sammen	be together, be a couple, be an item
 komme til kort	to meet a problem which one cannot solve
+komme til udtryk	to be expressed, to show
 komme ud af skabet	come out of the closet (to tell others about a secret belief or preference)
 konfirmere sig	to affirm the covenant of one's baptism
 kors i røven	^ Expression of strong emotion.
@@ -431,7 +434,7 @@ løfte i flok	to solve some problem in cooperation with others; to cooperate
 lønne sig	to pay off, be worthwhile
 løse sig	to solve itself, sort itself out
 mage til	identical to
-magen til	synonym of mage til
+magen til	identical to
 male fanden på væggen	make a mountain out of a molehill, blow out of proportion (to expect or assume the worst)
 mange tak	^ thank you very much, thanks a lot
 mave sig	to bellycrawl
@@ -595,6 +598,7 @@ som sagt	as I have previously said
 sove over sig	sleep too long
 spille den af	to beat one's meat, to masturbate by stroking one's penis
 spille den af på	to give a handjob to
+spille en rolle	to play a part, to matter
 spis lige brød til	take it easy and slow down before overreacting; lower expectations to fit reality
 spise brød til	to hold one's horses; to restrain oneself
 splitte mine bramsejl	Intensifier associated with pirate stereotypes.
@@ -635,12 +639,14 @@ sætte sig i bevægelse	to start moving
 søge om	to apply for (oto file a formal request for something)
 sømme sig	to be proper, befit
 sørge for at	to see to it that, to make sure
+tage hensyn til	to take into account, to consider
 tage på	put on (clothing); put on, gain (body weight)
 tage på vej	be offended
 tage sig af	mind, pay attention to; take care of, see to
 tage sig sammen	get one's act together, pull oneself together, man up (unisexually, though)
 tage sig til	occupy oneself with; fill one's time with (some activity)
 tage sig ud	to appear, to seem
+tage stilling til	to take a stand on, to decide about
 tage til orde	to seize the word, to begin speaking (in some gathering of people)
 tage vare på	care for; take responsibility for the welfare of or the fulfillment of
 tage ved lære	learn
@@ -663,6 +669,7 @@ til måde	placated; acceptable, good enough
 til sidst	in the end, at last
 til stede	present
 til søs	at sea
+til trods for	despite
 til vejrs	up, into the air
 til vogns	in a carriage
 tilkendegive sig	to reveal, expose (one's identity)
@@ -670,7 +677,7 @@ tillykke med fødselsdagen	^ happy birthday (good wishes for birthday)
 tilpasse sig	to adapt, adjust
 tilslutte sig	to agree to (some opinion, view), to support (some deal, treaty, law etc.)
 tisse på nogens sukkermad	piss in someone's cornflakes
-tro om	synonym of tro om igen
+tro om	think again (cf. have another think coming)
 tro om igen	think again (cf. have another think coming)
 trods alt	in spite of everything, despite everything; after all
 træde i kraft	to come into force

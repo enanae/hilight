@@ -48,3 +48,10 @@ import { useGrammarLists } from '../src/text/grammar-lists';
 for (const file of readdirSync('src/text/grammar')) {
   if (file.endsWith('.txt')) useGrammarLists(file.slice(0, -4), readFileSync(`src/text/grammar/${file}`, 'utf8'));
 }
+
+// jsdom's browser lists only English, which a new reader's guess now takes as the reader's own language and so guesses
+// Spanish as the one learned (state.ts, guessLearningLanguage). The tests were written for a reader learning English:
+// their browser lists their own language first, then English, as a learner's browser does.
+if (typeof navigator !== 'undefined') {
+  Object.defineProperty(navigator, 'languages', { configurable: true, get: () => ['nb-NO', 'en-US'] });
+}

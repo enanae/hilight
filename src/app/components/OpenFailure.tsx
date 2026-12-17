@@ -5,8 +5,8 @@ import { removeShelfBook, shelfBookFile, shelfBooks } from '../../vocab/db';
 import { reader } from '../actions';
 import { titleOf } from '../book-titles';
 import { formatCount } from '../format';
-import { FAILURE_TEXT, openFailure, type OpenFailure } from '../open-failure';
-import { fileSize } from './ReaderArea';
+import { FAILURE_TEXT, FULL_WITH_NO_BOOKS, openFailure, type OpenFailure } from '../open-failure';
+import { fileSize } from './OpeningPage';
 
 export const CHOOSE_ANOTHER = 'Choose another file';
 export const TRY_AGAIN = 'Try again';
@@ -52,7 +52,9 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
   }, [full]);
 
   if (!failure) return null;
-  const text = FAILURE_TEXT[failure.cause];
+  // With no book kept to remove, the advice is to make room on the device itself.
+  const noBooks = full && stored.value?.length === 0;
+  const text = noBooks ? { ...FAILURE_TEXT.full, what: () => FULL_WITH_NO_BOOKS.what, next: FULL_WITH_NO_BOOKS.next } : FAILURE_TEXT[failure.cause];
   const book = reader.book.value;
   const close = () => (openFailure.value = null);
   async function tryAgain(): Promise<void> {
@@ -94,8 +96,13 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
       <p>{text.what(failure.file.kind)}</p>
       <p class="open-failure-next">{text.next}</p>
       <div class="open-failure-actions">
-        <button type="button" class="btn btn-primary" onClick={full ? () => void tryAgain() : onChooseFile}>
-          {full ? TRY_AGAIN : CHOOSE_ANOTHER}
+        {/* Offline, the file opens again once connected (N-reading-02): Try again opens it, and its screen goes away. */}
+        <button
+          type="button"
+          class="btn btn-primary"
+          onClick={full ? () => void tryAgain() : failure.cause === 'offline' && failure.retry ? () => void failure.retry!() : onChooseFile}
+        >
+          {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}
         </button>
         <button type="button" class="btn btn-secondary" onClick={close}>
           {book ? `Back to ${titleOf(book)}` : START_PAGE}

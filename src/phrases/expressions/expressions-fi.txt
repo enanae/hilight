@@ -4,12 +4,12 @@ aateluus velvoittaa	noblesse oblige
 ai niin	oh yes, oh yeah (used when suddenly remembering something)
 ai niinkö	oh really?
 aika ajoin	from time to time, periodically, at intervals
-aika ajoittain	synonym of aika ajoin
+aika ajoittain	from time to time, periodically, at intervals
 aika lailla	quite a bit, considerably (of a considerable amount); pretty much, more or less
 aika näyttää	time will tell
 aika päiviä	quite some time (ago), quite a long time (ago)
 aika rientää	time flies
-aika tavalla	synonym of aika lailla
+aika tavalla	quite a bit, considerably (of a considerable amount); pretty much, more or less
 aikaa myöten	with time, over time, as time passes
 aikaansa edellä	ahead of one's time
 aikojen alusta	since the dawn of time (for a very long time)
@@ -27,7 +27,7 @@ ajaa yli	to run over (with a vehicle)
 ajalta ennen jotakuta	before someone's time (from before one was born or old enough to be aware of the world)
 ajan mittaan	over time, as the time passes (by)
 ajan myötä	over time
-ajan oloon	synonym of ajan mittaan
+ajan oloon	over time, as the time passes (by)
 ajan pitkään	in the long run
 ajan saatossa	over time
 ajan tasalla	up to date, updated, posted
@@ -66,8 +66,8 @@ ehdoin tahdoin	willingly, deliberately, intentionally, on purpose
 ehjin nahoin	in one piece, safe and sound (unhurt, unharmed)
 ei hassummin	not bad
 ei hassumpi	not bad, (reasonably) good, decent
-ei hullummin	synonym of ei hassummin
-ei hullumpi	synonym of ei hassumpi
+ei hullummin	not bad
+ei hullumpi	not bad, (reasonably) good, decent
 ei hyvää päivää	oh my days, oh my word
 ei ihme	no wonder
 ei kiitos	^ no thank you (polite way of saying no in response to an offer)
@@ -80,7 +80,7 @@ ei millään pahalla	not for nothing
 ei millään tavalla	no way, (in) no manner, nowise, nohow, not in any way, by no means; definitely not, nowise
 ei missään nimessä	by no means, not by any means (certainly not; definitely not)
 ei missään tapauksessa	under no circumstance, under no circumstances; absolutely not; on no account; never
-ei ollenkaan	synonym of ei lainkaan
+ei ollenkaan	not at all
 ei päätä eikä häntää	no head or tail of
 ei ristin sielua	not a soul (nobody, not even a single person)
 ei sitä koskaan tiedä	you never know
@@ -437,7 +437,7 @@ kääntyä jonkun puoleen	to approach someone, especially from an inferior posit
 kääntää jonkun pää	to turn someone's head, change someone's mind
 köyhä kuin kirkonrotta	poor as a church mouse, poor as Job, poor as Job's turkey (extremely poor, destitute)
 laiha kuin tikku	thin as a rake
-laittaa sanoja jonkun suuhun	synonym of panna sanoja jonkun suuhun
+laittaa sanoja jonkun suuhun	to put words in someone's mouth
 lakki kourassa	hat in hand
 laulaa kuin varis	to sing very badly; can't carry a tune in a bucket
 lepää rauhassa	rest in peace, requiescat in pace
@@ -578,7 +578,7 @@ nurin päin	inside out, upside down (wrong way around)
 nurkan takana	around the corner
 näillä main	hereabout, hereabouts, around here (close, nearby)
 näillä näkymin	it seems that, the current plan is that
-näin muodoin	synonym of niin muodoin
+näin muodoin	therefore, thus, thence, consequently, accordingly
 näin ollen	therefore, hence
 näin on närhen munat	that's right, it's a fact, absolutely
 näpit irti	^ hands off (don't touch!)
@@ -596,7 +596,7 @@ olen hetero	I'm straight
 oli jo aikakin	it was about time
 olipa kerran	once upon a time there was
 olisi parasta	had better (ought to; need to)
-olkaa hyvä vain	synonym of ole hyvä vain
+olkaa hyvä vain	be my guest, go ahead, you're welcome
 olla eri mieltä	disagree
 olla eri ääni kellossa	to sing a different tune
 olla hengissä	to be alive, to live, to breathe
@@ -669,7 +669,7 @@ omaa luokkaansa	something else, exceptional, special
 omaa sukua	nee, née
 omalla vastuulla	on one's own responsibility, at one's own risk
 omalta osaltaan	for one's part; as far as one is concerned
-oman maun mukaan	synonym of maun mukaan
+oman maun mukaan	to taste
 omassa elementissään	in one's element
 omasta takaa	one's (very) own (referring to self-sufficiency)
 omasta taskustaan	out of one's own pocket
@@ -735,7 +735,7 @@ pata kattilaa soimaa	pot calling the kettle black
 pelata jonkun pussiin	to play into someone's hands
 pelata upporikasta ja rutiköyhää	to take a flyer, roll the dice, take a gamble, take a risk, take a chance
 pelkkänä korvana	all ears
-perin juurin	synonym of perin pohjin
+perin juurin	thoroughly; radically
 perin pohjin	thoroughly; radically
 peukalo keskellä kämmentä	all thumbs (clumsy; awkward; not dextrous)
 pidemmän päälle	in the long run
@@ -750,7 +750,7 @@ pirteä kuin peipponen	fresh as a daisy; very lively
 piru asuu yksityiskohdissa	devil is in the details
 piru vieköön	^ An expression of surprise; An expression of anger
 pitkin hampain	reluctantly, hesitantly
-pitkin ja poikin	synonym of pitkin poikin
+pitkin ja poikin	crisscross, far and wide, here and there, this way and that, every which way
 pitkin korvia	Together with a suitable verb, e.g. antaa
 pitkin poikin	crisscross, far and wide, here and there, this way and that, every which way
 pitkä kuin nälkävuosi	very long (e.g. of uninteresting, long and boring, texts or plays, etc.)
@@ -819,7 +819,7 @@ pääsy kielletty	no entry, no trespassing, do not enter
 päätä pahkaa	headlong (with an unrestrained forward motion)
 rajansa kaikella	you have to draw the line somewhere, there are limits to everything
 reikä reikä	on the hour, o'clock, flat, exactly, precisely
-riipin raapin	synonym of sikin sokin
+riipin raapin	topsy-turvy (disorderly; chaotically)
 rikkaa ristiin	squat (of doing, nothing)
 rinta rinnan	side by side (close to each other in distance); neck and neck
 ripin rapin	quickly, promptly, briskly; synonym of sikin sokin
@@ -845,7 +845,7 @@ samaan hengenvetoon	in the same breath
 samaan tapaan	in the same vein (+ kuin)
 samalla aaltopituudella	on the same wavelength (same meaning)
 samalla mitalla	in kind (by the same means)
-samalla tavalla	synonym of samalla tavoin
+samalla tavalla	in the same way
 samalla tavoin	in the same way
 saman tien	as well, while one is at it; on the spot, right away, in a jiffy
 saman verran	same amount, as much
@@ -900,19 +900,19 @@ siinä sivussa	on the side, at the same time
 siinä tapauksessa	in that case; in case (that)
 siipiensä alla	under one's wing
 siipiensä alle	(to) under one's wing
-siipiensä suojaan	synonym of siipiensä alle
-siipiensä suojassa	synonym of siipiensä alla
+siipiensä suojaan	(to) under one's wing
+siipiensä suojassa	under one's wing
 siirtää rahaa taskusta toiseen	to rob Peter to pay Paul
 siitäs sait	in your face, take that
 sika säkissä	pig in a poke
 sikin sokin	topsy-turvy (disorderly; chaotically)
 silloin tällöin	every now and then, once in a while, every so often, from time to time
-sillä aikaa	synonym of sillä välin
+sillä aikaa	in the meantime, meanwhile
 sillä haavaa	at that time
 sillä lailla	^ way to go, that's it, there we go
 sillä siisti	^ that's it, that's that, that's the lot
-sillä sipuli	^ synonym of sillä siisti
-sillä sökö	^ synonym of sillä siisti
+sillä sipuli	^ that's it, that's that, that's the lot
+sillä sökö	^ that's it, that's that, that's the lot
 sillä tapaa	in a way, in that way
 sillä tavoin	in that or such a way
 sillä välin	in the meantime, meanwhile
@@ -1083,7 +1083,7 @@ viedä saunan taakse	to kill, put down
 viekas kuin kettu	sly as a fox
 vielä kerran	yet again
 vieri viereen	side by side (next to each other in distance)
-vieri vierellä	synonym of vieri vieressä
+vieri vierellä	side by side (close to each other in distance)
 vieri vieressä	side by side (close to each other in distance)
 vieri vierestä	from side by side (next to each other in distance)
 viime aikoina	lately, of late, recently (in the recent past)
@@ -1091,8 +1091,8 @@ viime kädessä	ultimately, in the end, eventually
 viime metreillä	on the home stretch, in the final stage(s)
 viime tingassa	at the last hour, at the last moment
 viime tinkaan	at the last moment, (until) the very last moment; at the last hour, until the last hour
-viime tipassa	synonym of viime tingassa
-viime tippaan	synonym of viime tinkaan
+viime tipassa	at the last hour, at the last moment
+viime tippaan	at the last moment, (until) the very last moment; at the last hour, until the last hour
 viime yönä	last night
 viimeiseen mieheen	to the last man
 viimeisen päälle	to a T, perfectly, with great attention to detail
@@ -1128,7 +1128,7 @@ väärän koivun takaa	related through marriage, rather than by blood
 yhdessä rysyssä	in one go, in one sitting
 yhdessä yössä	in one night, during one night; overnight (short amount of time)
 yhteen menoon	without stopping, nonstop
-yhteen rysyyn	synonym of yhdessä rysyssä
+yhteen rysyyn	in one go, in one sitting
 yhteen ääneen	with one voice, in unison, together, simultaneously (of voices, uttered in the same time)
 yhtenä miehenä	en masse; unanimously
 yhtä aikaa	at the same time, simultaneously, together
@@ -1150,14 +1150,14 @@ yhä uudelleen	over and over, again and again (repeatedly, seemingly with no end
 yks hailee	all the same (making no difference; that evokes absolutely no care or concern)
 yksi kerrallaan	one at a time, one by one
 yksi lysti	olla jollekin yksi lysti: to not care
-yksin tein	synonym of saman tien
+yksin tein	as well, while one is at it; on the spot, right away, in a jiffy
 yksissä tuumin	unanimously, jointly, together, in unison
 yleisesti ottaen	in general, by and large, broadly
 ylen määrin	to excess, in excess
 ylittää itsensä	to exceed oneself
 yllin kyllin	abundantly, plentifully
 ylläri pylläri	^ surprise surprise
-ylpeä kuin kukko	synonym of ylpeä kuin riikinkukko
+ylpeä kuin kukko	proud as a peacock
 ylpeä kuin riikinkukko	proud as a peacock
 yltä päältä	all over
 ympyrä sulkeutuu	to come full circle

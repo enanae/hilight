@@ -11,15 +11,15 @@ import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
 import { levelName as nameOfLevel } from './LevelMark';
-import type { Level } from '../../types';
+import { isStoredLevel, type Level, type WordLevel } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
 import { formatCount } from '../format';
 import { pressWord } from '../input-modality';
-import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
 import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
-import { changedWords, namesOf } from '../../vocab/word-count';
+import { changedWords, namesOf, rowsWordCount } from '../../vocab/word-count';
 import { vocabulary } from '../../vocab/vocabulary';
 import { listUpdateCopies, updateCopies, type UpdateCopy } from '../update-copy';
 import { Modal } from './Modal';
@@ -180,9 +180,19 @@ function ChangesSection(): JSX.Element {
 /** The copies HiLight kept just before each of its last updates, each restored as a backup is; nothing until one is kept. */
 function UpdateCopiesSection(): JSX.Element | null {
   const list = updateCopies.value;
+  // Words are counted under their dictionary form, which needs each language's words read first (N-home-01).
+  const [, setLoaded] = useState(0);
   useEffect(() => {
     void listUpdateCopies();
   }, []);
+  useEffect(() => {
+    let live = true;
+    const languages = new Set(list.flatMap((copy) => [...copyRowsByLanguage(copy.backup.words).keys()]));
+    void Promise.all([...languages].map((language) => vocabulary.load(language))).then(() => live && setLoaded((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, [list]);
   if (list.length === 0) return null;
   const restore = (copy: UpdateCopy) => {
     const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;
@@ -197,7 +207,7 @@ function UpdateCopiesSection(): JSX.Element | null {
             <div class="copies-change-line">
               <span class="copies-change-text">
                 {dayAndTime(copy.saved)}
-                <span class="try-hint">{`${formatCount(copy.backup.words.length)} ${copy.backup.words.length === 1 ? 'word' : 'words'}`}</span>
+                <span class="try-hint">{wordsText(copyWordCount(copy.backup.words))}</span>
               </span>
               <span class="copies-change-buttons">
                 <button type="button" class="btn btn-secondary btn-small" onClick={() => restore(copy)}>
@@ -210,6 +220,31 @@ function UpdateCopiesSection(): JSX.Element | null {
       </ul>
     </BookSection>
   );
+}
+
+const wordsText = (n: number): string => `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
+
+/** A copy's stored rows by language, those in the app's languages with a level only. */
+function copyRowsByLanguage(rows: readonly unknown[]): Map<string, WordLevel[]> {
+  const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
+  const byLanguage = new Map<string, WordLevel[]>();
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) continue;
+    const { language, word, level } = row as Record<string, unknown>;
+    if (typeof language !== 'string' || !codes.has(language) || typeof word !== 'string' || !isStoredLevel(level)) continue;
+    byLanguage.set(language, [...(byLanguage.get(language) ?? []), { word, level }]);
+  }
+  return byLanguage;
+}
+
+/**
+ * The words in a copy kept before an update, counted as Vocabulary and the restore preview's "Words in it" count them
+ * (N-home-01, docs/numbers.md): each word once per language, forms, names and rows at level 0 left out.
+ */
+export function copyWordCount(rows: readonly unknown[]): number {
+  let total = 0;
+  for (const [language, languageRows] of copyRowsByLanguage(rows)) total += rowsWordCount(language, languageRows);
+  return total;
 }
 
 /** Words shown first when a change's words are opened; "Show all" lists the rest. */
@@ -573,8 +608,18 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
           </button>
         )}
       </div>
+      {preview.settingsChange && <p class="try-hint copies-settings-change">{settingsChangeText(preview.settingsChange)}</p>}
     </div>
   );
+}
+
+/** Settings named before Add changes them; more than this are counted (D-054: one short line). */
+const SETTINGS_NAMED = 3;
+
+/** "These settings will change to match the backup: text size and colours." Only those with another value here (D-054). */
+export function settingsChangeText(names: readonly string[]): string {
+  const named = names.length <= SETTINGS_NAMED + 1 ? [...names] : [...names.slice(0, SETTINGS_NAMED), `${formatCount(names.length - SETTINGS_NAMED)} more`];
+  return `These settings will change to match the backup: ${joinAnd(named)}.`;
 }
 
 /** What the file is called: an older word list holds words only, and is not called a backup. */
@@ -689,7 +734,6 @@ function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPr
         <p class="copies-replace-facts">{nothing ? `Your ${name} words already match this ${noun}.` : facts.join(' ')}</p>
         <p class="try-hint">
           HiLight first saves your word levels as they are now, so Undo under Recent changes can bring them back.
-          {` Phrases, notes and books in the ${noun} that are not here are added. Undo does not remove them.`}
           {others.length > 0 && ` Your ${joinAnd(others)} words are not touched.`}
         </p>
       </BookSection>

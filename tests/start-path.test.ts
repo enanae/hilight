@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeBook, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
 import { openFailure } from '../src/app/open-failure';
-import { OPENING_STEPS } from '../src/app/components/ReaderArea';
+import { OPENING_STEPS } from '../src/app/components/OpeningPage';
 import { expectLastBook, LAST_TITLE_KEY, opening } from '../src/app/opening';
 import { language, toasts } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
@@ -200,8 +200,11 @@ describe('a book with no text, and several files at once', () => {
   it('reads a PDF by its first bytes, even renamed, and says so when it has no text', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await openBookFile(new File(['%PDF-1.7 ...'], 'libro.epub'));
-    // Not a real PDF: pdf.js cannot read it, and the page says the file looks damaged.
-    expect(openFailure.value).toMatchObject({ cause: 'damaged', file: { name: 'libro.epub' } });
+    // Read as a PDF. Here pdf.js's worker cannot load (no such file in the test's page), and a reader that did not load
+    // is not a damaged file (N-reading-02): the page says the internet is needed. e2e/file-types.e2e.mjs checks that a
+    // damaged PDF in a real browser is called damaged.
+    expect(openFailure.value).toMatchObject({ cause: 'offline', file: { name: 'libro.epub', kind: 'EPUB' } });
+    expect(openFailure.value?.retry).toBeTypeOf('function');
     expect(openEpub).not.toHaveBeenCalled();
     expect(opening.value).toBeNull();
   });

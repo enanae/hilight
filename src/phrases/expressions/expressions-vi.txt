@@ -145,6 +145,7 @@ cái này là gì	what is this?
 cám ơn rất nhiều	thank you very much
 cáo mượn oai hùm	to use powerful connections to intimidate people
 còn nước còn tát	(as long as) there's water left, it can be drained out
+có gia đình	be married, have a family
 có gì đâu	nothing, nothing important
 có khi	sometimes, once in a while
 có lẽ	maybe; perhaps; probably; possibly
@@ -186,7 +187,7 @@ do đó	therefore; thus; hence; as a result; as such
 dào ôi	^ gee
 dã man con ngan	an awful lot; so friggin' much
 dõng dạc	in a clear and solemn voice
-dù mặc	synonym of mặc dù
+dù mặc	although; though
 dù sao	anyhow, anyway, nevertheless, regardless; after all, all things considered
 dăm bữa nửa tháng	soonish; in the coming days
 dĩ hoà vi quý	to prize and maintain harmony
@@ -292,6 +293,7 @@ khò khò	^ zzz
 khôn xiết	indescribably, enormously
 không ai	no one, nobody
 không bao giờ	never
+không chịu	refuse to, won't
 không chừng	probably
 không có chi	you're welcome; no problem; it's nothing
 không có gì	you are welcome, no problem; nothing, nothing important
@@ -300,6 +302,7 @@ không khéo	Used to express one's expectation with little certainty: probably
 không mấy	not very
 không sao	^ no problem
 không thể	cannot; impossible
+không ít lần	many times, more than once
 khăng khăng	insistently; persistently; pertinaciously
 khư khư	tightly; stubbornly
 khắc cốt ghi tâm	stamped or etched in one's memory; unforgettable
@@ -351,7 +354,9 @@ lưỡng bại câu thương	both sides loses
 lại nữa	^ not again; not this again; oh for Pete's sake, again?
 lạy hồn	^ Used to express frustration or perplexity: dear Lord
 lất phất	flutteringly in the wind; falling lightly and sideways in the direction of the wind
+lấy chồng	(of a woman) get married
 lấy lệ	perfunctorily (performed out of routine, with little care)
+lấy vợ	(of a man) get married
 lần hồi	gradually; incrementally; day by day
 lần lượt	in turn, by roster
 lập tức	immediately
@@ -417,6 +422,7 @@ ngay cả	even; even if
 ngay lập tức	immediately, posthaste
 ngay ngáy	nervously; uneasily
 ngay tức thì	immediately; instantly
+nghe máy	answer the phone
 nghiễm nhiên	without further ado, without trouble
 nghêu ngao	aloud, yet with no specific purpose
 nghìn xưa	from time immemorial; long ago
@@ -762,7 +768,7 @@ xưa kia	formerly; in the past
 xưa nay	since always
 xướng ca vô loài	singers and (more generally) musicians are immoral
 xếp bằng	cross-legged, tailorwise
-xỏ lá ba que	synonym of ba que xỏ lá
+xỏ lá ba que	cheating and caddish; wicked and malicious; deceitful; roguish
 xởi lởi	with much outgoingness; with much enthusiasm
 y như	just like; exactly like
 y như rằng	sure enough
@@ -771,11 +777,11 @@ y như rằng	sure enough
 á à	^ aha, sound made when being surprised by a sudden realization
 ác cái là	the risk is, the difficulty is (therefore unable to do the aforementioned thing)
 ác giả ác báo	what goes around comes around; you reap what you sow; as you sow, so shall you reap.
-ác một cái là	synonym of ác cái là
+ác một cái là	the risk is, the difficulty is (therefore unable to do the aforementioned thing)
 ác nhân sát đức	to act cruelly, brutally, without conscience
 ác như hùm	extremely cruel and brutal
 ái chà	^ An expression of amusement or surprise.
-ái dà	^ synonym of ái chà
+ái dà	^ An expression of amusement or surprise.
 ái khanh	"my dear courtier"; "my darling consort"; you
 âm cực dương hồi	At the end of yin, yang returns.; All things are difficult before they become easy.
 ây da	^ aiya, ouch, ugh
@@ -805,8 +811,10 @@ y như rằng	sure enough
 điều phải chứng minh	quod erat demonstrandum
 điệu hổ li sơn	to lure an opponent out; to get rid of an opponent or a problem to achieve one's goal
 đàn gảy tai trâu	talk to a brick wall
+đành phải	have no choice but to
 đành rằng	admittedly; granted; I concede the fact that
 đáng kiếp	^ synonym of đáng đời
+đánh bài ngửa	lay your cards on the table
 đâu có	not at all; not in the least
 đâu ra đấy	nice and (orderly)
 đâu đâu	everywhere

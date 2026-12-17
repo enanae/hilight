@@ -42,7 +42,7 @@ describe('which languages are promised expression and grammar help', () => {
     expect(hasPhraseHelp('xx')).toBe(false);
   });
 
-  it('promises it today in Spanish, Korean, Russian and Italian', () => {
-    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual(['es', 'ko', 'zh', 'ru', 'it']);
+  it('promises it today in Spanish, Korean and Russian', () => {
+    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual(['es', 'ko', 'ru']);
   });
 });

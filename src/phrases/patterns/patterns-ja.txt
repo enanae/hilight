@@ -1,7 +1,7 @@
 # Japanese grammar patterns (see src/phrases/grammar-patterns.ts for how a line is read). Definitions written for
 # HiLight in plain English, following English Wiktionary (CC BY-SA 4.0) where it has the pattern (ずにはいられない).
 # The steps follow how the app splits Japanese (src/text/analysers/japanese.ts): 行かなければ + ならない, 帰って + も + いい.
-〜なくてもいい	don't have to, it's all right not to	-なくて も =いい|=よい
+〜なくてもいい	don't have to, it's all right not to	-なくて|-なくって も =いい|=よい
 〜なくてもかまわない	don't have to, it's all right not to	-なくて も =構う|=かまう
 〜なくても大丈夫	don't have to, it's fine not to	-なくて も =大丈夫
 〜なければならない	must, have to	-なければ|-なくて|-なきゃ|-なくちゃ|-ねば は? =なる
@@ -11,20 +11,21 @@
 〜てもかまわない	may, it's all right to	-て|-で も =構う|=かまう
 〜ても大丈夫	it's fine to, it's all right to	-て|-で も =大丈夫
 〜てはいけない	must not	-て|-で は =いける
+〜なくてはならない	must …, have to …	-なくて|-なくって は =なる|=いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
-〜ばいい	should; it would be good (or nice) if …	-ば|-たら|-だら =いい|=よい
+〜ばいい	should; it would be good if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
 〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
-〜ことにする	decide to	… こと|事 に =する
+〜ことにする	decide to	… こと|事 に =する|=致す|=いたす
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
 〜ようになる	come to do, reach the point where; (as 〜ようになっている) is made so that	!の|!な よう に も? =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
-〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
+〜ほうがいい	had better, should	… ほう|方 が =いい|=よい|=好い|=良い|=宜しい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
-〜に違いない	must be, surely	… に 違い|ちがい =ない
+〜に違いない	must be, surely	… に は? 違い|ちがい|違 =ない
 〜わけにはいかない	cannot very well, cannot afford to	… わけ|訳 に は =いく|=行く
 〜しかない	have no choice but to, can only	… しか =ない
 〜ずにはいられない	can't help (doing), feel compelled to	-ず に は =いる|=居る
@@ -44,7 +45,7 @@
 〜ように	so that …; like …	… !名|!人 よう|様 に
 〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある|!或る とき|時
 〜かな	I wonder (if) …	… か な $
-〜たり〜たりする	do things like … and …	… たり|だり … たり|だり
+〜たり〜たりする	do things like … and …	… たり|だり …6 たり|だり
 〜ば〜ほど	the more … the more …	-ば … ほど
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
 〜ことに決める	decide to …	… こと に|を =決める
@@ -54,10 +55,10 @@
 〜と一緒に	together with …	… と 一緒|いっしょ に
 ある日	one day	ある 日
 昔むかし	once upon a time, long, long ago	昔 むかし|昔
-何も〜ない	nothing, not … anything	何|なに も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+何も〜ない	nothing, not … anything	何|なに に? も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 誰も〜ない	nobody, no one	誰|だれ も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
-決して〜ない	never, not … at all	決して|けっして …8 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
-二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+決して〜ない	never, not … at all	決して|けっして …8? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ|ない|なく|なかった|ありません
+二度と〜ない	never again	二度と …4? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
 〜という	says that …; called …; (it is said) that …	… と|って =いう|=言う|=云う
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
@@ -65,7 +66,7 @@
 〜によると	according to …	… に =よる|=依る|=因る と
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
-仕方がない	it can't be helped; there is no choice	仕方|しかた が|も =ない
+仕方がない	it can't be helped; there is no choice	仕方|しかた が|も? =ない
 〜通り	as …, just as …, in the way that …	!を|!が|!、 通り|とおり|どおり
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
@@ -79,7 +80,7 @@
 〜にもかかわらず	despite …, although …	… に も かかわらず|拘らず
 〜からだ	it is because …	… から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
-〜とすれば	if we suppose …, if …	… と すれば|したら|しよう|すると
+〜とすれば	if we suppose …, if …	… と すれば|したら|すると
 〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
 〜ことで	by (doing) …	… こと で
 〜ことから	because …, from the fact that …	… こと から
@@ -90,7 +91,7 @@
 〜ようとして	trying to, about to (〜ようとする)	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう として
 〜として	as …, in the role of …	… として
 # Added 17 Dec 2026, round 2 (Sōseki): patterns a learner meets often in novels.
-〜に相違ない	must be, surely	… に 相違 =ない
+〜に相違ない	must be, surely	… に は? 相違 =ない
 〜ものだ	used to (do); (it is) natural that; how …!	-た|-る|-い|-ない もの|もん だ|です|だった|でした|だろう|でしょう
 〜ものか	as if I would! (I never will)	-る|-い|-ない|-た もの|もん か $
 〜くらいなら	rather than (do that), if it comes to	-る|-ない くらい|ぐらい なら
@@ -109,10 +110,10 @@
 〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ そう =だ|=です $
 〜ことはない	there is no need to	-る こと|事 は =ない
 〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
-到底〜ない	cannot possibly, not … at all	到底|とうてい …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
-少しも〜ない	not … at all	少しも|すこしも …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
-一向〜ない	not … at all	一向|いっこう …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
-なかなか〜ない	not easily, not readily	なかなか|中々 …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
+到底〜ない	cannot possibly, not … at all	到底|とうてい …4? -ない|-なかった|-ません|-ず|-ぬ|-ん|ない|なく|なかった
+少しも〜ない	not … at all	少しも|すこしも …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
+一向〜ない	not … at all	一向|いっこう …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
+なかなか〜ない	not easily, not readily	なかなか|中々 …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
 〜ないでもない	to some extent, sort of (分からないでもない: I can sort of see it)	-ない|-ず で も =ない
 〜を元に	based on	を 元|もと に
 〜ほど	to the extent that, so … that	-ない|-る|-た|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ほど
@@ -144,7 +145,7 @@
 〜し (and also)	and (what is more) …, gives one reason among others	だ|です|-い|-た|!お願い|!思い|!違い|!手伝い|!勘違い し $
 〜じゃないか	isn't it …?, surely …; (let's) …	… じゃ|じゃあ|では ない|ねえ|ありません か
 〜かしら	I wonder (if) …	… かしら
-〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような
+〜という + noun	the … that …, a … called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような|!ん|!んだ|!んです
 〜こともある	sometimes …, it can happen that …; (こともあり) partly because …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう|あり
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
 〜ではなく	not … but …	… で は? なく|なくて|でなく|でなくて
@@ -191,7 +192,7 @@
 〜ごとに	every …, each time …	… ごと|毎 に
 〜っこない	no way that …, absolutely not	-っ こない
 〜をはじめ	starting with …, including …	… を はじめ|始め|初め
-〜に決まっている	surely, must be, of course	… に =決まる
+〜に決まっている	surely, must be, of course	… に =決まる|極
 〜に当たる	corresponds to …, falls on …	… に =当たる|=あたる
 〜気がする	have a feeling that …, feel like …	… 気 が =する
 〜に先立って	prior to …, before …	… に =先立つ|=さきだつ
@@ -227,7 +228,7 @@
 〜じゃあるまいし	it's not as if …	… じゃ|では あるまい し
 〜とばかりに	as if to say …	… と ばかり に
 〜とあれば	if it is (for) …	… と あれば|あれ
-〜のもとで	under (the guidance of) …	… の もと|下 で|に
+〜のもとで	under …, under the guidance of …	… の もと で
 〜そうにない	doesn't look like …, unlikely to	… そう に|も ない
 〜ずじまい	ended up not (doing)	-ず じまい|仕舞い
 〜から見ると	from …'s point of view, judging by …	… から =見る と|ば|て
@@ -279,11 +280,11 @@
 〜の至り	the height of (a feeling), extremely	… の 至り|いたり
 〜がてら	while also (doing), on the way	… がてら
 〜ずにはすまない	cannot get away without (doing)	-ず|-ない に|で は =すむ|=済む
-〜うにも	even if one tried to … (one couldn't)	-う|-よう に も
+〜うにも	even if you tried to …, you couldn't	-う|-よう|!そう|!よう に も
 〜たりとも	not even (one)	… たり とも
 〜の極み	the height of …, the ultimate …	… の 極み|きわみ
 〜に則って	in accordance with …	… に =則る|=のっとる
-〜ところを	(sorry to trouble you) when …, though …	… ところ|所 を
+〜ところを	when …, though …; in apologies, at a time when you are …: お忙しいところを when you are busy	… !当る|!当たる|!居る|!いる ところ|所 を
 〜べくもない	no way to …, cannot possibly	… べく も ない
 〜とやら	something like …, (I hear) …	… と やら
 〜を皮切りに	starting with …	… を 皮切り|かわきり に
@@ -368,7 +369,7 @@
 男の人	man, male adult person	=男 =の =人
 明けましておめでとう	Happy New Year (said on and after New Year's Day)	明けまして =おめでとう
 転石苔むさず	a rolling stone gathers no moss	=転石 苔むさず
-女の人	a woman, a female adult person	=女 =の =人
+女の人	a woman	=女 =の =人|ひと
 おのれに忠実であれ	be true to yourself	=おのれ =に =忠実 =であれ
 ありがとうございました	thank you very much	=ありがとう =ございました
 虎穴に入らずんば虎子を得ず	nothing ventured, nothing gained	=虎穴 =に 入らずんば =虎子 =を 得ず
@@ -912,7 +913,7 @@
 袂を分かつ	to break off relation with, to part from	=袂 =を =分かつ
 運が開ける	to have luck turn one's way	=運 =が =開ける
 やきもちをやく	to be jealous (usually of a rival in love)	=やき =もち =を =やく
-一も二も無く	without hesitation	=一 =も =二 =も =無く
+一も二も無く	without hesitation	=一 =も =二 =も なく|無く|=ない|=無い
 腸が煮えくり返る	to be furious, to have one's blood boiling	=腸 =が =煮えくり返る
 顎が落ちる	very delicious	=顎 =が =落ちる
 腹が減っては戦ができぬ	an army marches on its stomach	=腹 =が 減って =は =戦が できぬ
@@ -1150,7 +1151,7 @@
 〜において	in, at (a place, time or field) …	… において|における|においては|においても
 〜ずつ	each, at a time: 一つずつ one at a time	… ずつ
 〜程度	about, around (an amount); to the degree of …	… 程度
-〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと に
+〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと|事 に
 〜以上に	more than …	… 以上 に
 〜よりも	(even) more than …, rather than …	… より も
 〜など	such as …, and so on	… など|なんか|なんて
@@ -1162,7 +1163,7 @@
 〜と考えられる	is thought to …, it is believed that …	… と =考える|=考えられる|=かんがえる
 〜とともに	together with …; at the same time as …	… と|に? とともに|共に|ともに
 〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
-〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう か
+〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう|ないでしょう|ありません か|でしょう
 〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
 〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
 〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に
@@ -1189,3 +1190,105 @@
 〜なくなる	can no longer …, stops …ing	-なく|なく =なる
 〜でさえ	even …	… で さえ
 〜の中でも	among …, even among …	… の 中 で も
+まるで〜よう	just like …, as if …	まるで|ちょうど|あたかも …8 よう|様 に|な|=だ|=です|で|よ
+ただ〜だけ	only …, just …	ただ|唯|たった …5 だけ|ばかり|のみ
+〜や〜など	… and … and so on	… や …4 など|なんか|等
+なぜ・誰・何〜か	why, who, what … as part of a sentence: なぜ来たか分からない don't know why he came, 誰が来るか知らない don't know who is coming	どの|どんな|なぜ|どうして|何故|どこ|誰|何|いつ|どう|どっち|どちら|どれ …6 か は|を|が|=分かる|=分る|=わかる|=解る|=判る|=知る|=しる|どう|=聞く|=尋ねる
+だんだん〜なる	gradually becomes …	だんだん|段々|次第に|しだいに …4 =なる
+いくら〜ても	no matter how …, however much …	いくら|幾ら …5? -て|-で も
+いくら〜たって	(spoken) no matter how …, however much …	いくら|幾ら …5 たって|だって
+あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった
+〜よりほかない	there is nothing to do but …, no choice but to …	… より ほか|外|他 に? ない|仕方|しかた|は
+ことによると	possibly, perhaps, it might be that …	ことに よる|よれ と|ば
+〜とかいう	something like …, someone called …	… とか =いう|=言う|=云う
+要領を得る	make sense, get to the point	=要領 =を =得る
+骨が折れる	be hard work, take a lot of effort	=骨 =が|=の =折れる
+気をつける	be careful, take care	=気 =を =つける|=付ける
+声を掛ける	call out to, speak to	=声 =を =掛ける|=かける
+念を入れる	take extra care	=念 =を =入れる
+影響を与える	have an influence on, affect	=影響 =を =与える|=及ぼす
+目が覚める	wake up; come to one's senses	=目|=眼 =が =覚める|=さめる
+嘘をつく	tell a lie	=嘘|=うそ =を =つく|=吐く
+その代わり	instead, in return	=その =代わり|=代り|=かわり
+どこまでも	to the end, endlessly	=どこ =まで =も
+口を利く	speak, talk to someone	=口 =を =利く|=きく
+お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご …1 に =なる
+〜としよう	let's go ahead and …, I'll …	-る|-た と しよ|しましょ う
+〜でいい	… is fine, … will do	… で =いい|=よい|=良い $
+そのうちに	before long, eventually	=その =うち =に
+しばらくすると	after a while	=しばらく|=暫く =する と
+それと同時に	at the same time	=それ =と =同時 =に
+機嫌をとる	humour someone, keep someone happy	=機嫌 =を =取る|=とる
+〜たい (split)	wants to …	… たい|たく|たくて|たかっ|たけれ
+〜そうなんだ	it looks like …, it seems …	… そうなん だ|です
+少し も〜ない	not at all, not in the least	少し|すこし も …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
+いくら〜たって (split)	(spoken) no matter how …, however much …	いくら|幾ら …5? -た|-だ って
+〜にもかかわらず (old spelling)	despite …, although …	… に も 関 ら ず
+〜にかけて (one word)	through …, over a period or area	… にかけて|にかけては
+〜のごとく	(literary) like …, as …: 例のごとく as usual	… の|が =ごとし|=如し|ごとく|ごとき|如く|如き
+〜から〜まで	from … to …, from … until …: 朝から晩まで from morning till night	… から …3 まで
+さすがの〜も	even someone as able as …: さすがの彼も困った even he was at a loss	さすが の …3 も
+無理もない	no wonder, it is only natural	=無理 も|は =ない
+ようやくのことで	at last, only with great difficulty	ようやく|やっと の こと|事 で
+馬鹿にする	make fun of, make a fool of, look down on	=馬鹿|=ばか に =する
+馬鹿にできない	not to be underestimated, not to be sneezed at	=馬鹿|=ばか に 出来ない|できない|出来ません|できません|出来ぬ|出来ん
+訳が分からない	make no sense, be baffling: 訳の分らない返事 a reply that made no sense	訳|わけ が|の|も -らない|-らぬ|-らん|-りません|-らなかった|-らず
+夢にも〜ない	never even dream of …: 夢にも思わなかった I never dreamed	夢 に も …3? -ない|-なかった|-ず|-ぬ|-ん|-ません
+念のため	just in case, to make sure	=念 の ため|為
+〜とか何とか	… or something like that, … or whatever	… とか 何とか|なんとか
+何が何だか	what is what, completely confused	何|なに が 何だか|なんだか
+〜よりむしろ	rather … than …: 映画よりむしろ社会 society rather than the film	… より も? むしろ
+〜より〜のほうが	… is more … than …: 犬より猫の方が好き I like cats better than dogs	… より も? …4 ほう|方 が
+あまり〜ので	because it was so …, so … that: あまり寒いので because it was so cold	あまり|余り|あんまり に? …4 ので
+〜だい	(male, casual) ends a question that has a question word: どこへ行くんだい where are you going?	どこ|誰|何|なに|どう|いつ|どんな|どうして|なぜ|どれ|どっち …6? だい $
+〜んだって	(spoken) they say …, I hear …: 雨なんだって I hear it's raining	… ん|の だ|です って $
+誰〜たって	(spoken) no matter who, what or how …: 誰が見たって whoever looks at it	何|なに|誰|だれ|どこ|どう|どんな|いつ …4 -た|-だ って
+いくら〜でも	no matter how …, however …: いくら丈夫でも however strong it is	いくら|幾ら …5 でも
+どうでもいい, どっちでもいい	any … will do, … does not matter: どっちでもいい either is fine	どう|どっち|どちら|どこ|どれ|いつ で? も|でも =いい|=よい|=好い|=良い|=構う|=かまう
+どんな〜でも	any … at all, whatever …: どんな時でも at any time	どんな …3 でも
+〜ないといけない	must, have to: 気をつけないといけない you have to be careful	-ない|-ん と =いける|=だめ|=駄目
+〜といい (I hope)	it would be good if …, I hope …: 鳥がおりるといいな I hope the bird lands	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ|-た|-い|-ない と いい|よい|良い な|なあ|ね|のに|けど|です|が
+〜ことが多い	often …, it is common to …: 遅れることが多い (he) is often late	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-た|-だ|-ない|-い こと|事 が|も =多い
+〜可能性がある	there is a chance that …, may …	… 可能 性 が|も|は =ある|=高い|=低い|=ない
+ついこの間	just the other day, only recently	つい この間|このあいだ|この前
+物は言いよう	it all depends on how you put it	=物|=もの は 云いよう|言いよう|いいよう|見よう
+〜たまえ	(male, old-fashioned, to an equal or junior) do …: 坐りたまえ sit down	… たまえ|給え
+〜るところだ	be about to …, be just going to …; after -ている, be in the middle of …: これから出るところだ I am just about to leave	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ところ|所 だ|です|だった|でした|である|であった
+役にも立たない	of no use at all	=役 に も =立つ
+口を切る	break the silence, be the first to speak; open (a bottle, a cigar)	=口 を =切る
+口を出す	butt in, interfere	=口 を =出す
+顔を出す	show up, put in an appearance	=顔 を =出す
+手を出す	get involved in, try your hand at; lay hands on	=手 を =出す
+気が利く	be thoughtful, be quick to see what is needed	=気 が|の =利く
+気を引く	attract someone's attention, sound someone out	=気 を =引く|=ひく
+様子を見る	see how things go, wait and see; see how someone is	=様子 を|でも =見る|=みる|=窺う
+物を言う	speak, say something; count, carry weight: 金が物を言う money talks	=物|=もの を =言う|=いう|=云う
+目から火が出る	see stars (from a blow to the head)	=目|=眼 から =火 が =出る
+〜ことさえある	sometimes even …, it even happens that …	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない|-た こと|事 さえ =ある
+朝から晩まで	from morning till night, all day long	=朝 =から =晩 =まで
+時によると	sometimes, depending on the occasion; perhaps	時に よる|よれ と|ば
+〜気遣いはない	there is no fear that …, no danger of …	気遣い|気づかい|遣 は|も =ない|ありません|あるまい
+〜んだい	(casual, mostly male) asks for an explanation: どうしたんだい what's the matter?	… ん|の だい
+〜なもし	(Matsuyama dialect, polite) sentence ending, softening like ね or よ	な もし
+〜やしない	(spoken, emphatic) not … at all: 構やしない doesn't matter a bit	… や しない|しません|しなかった|せん|せぬ
+どうしていいか	what to do, when at a loss: どうしていいか分からない don't know what to do	どうして =いい|=よい か
+そこへ行くと	in that respect, by comparison, whereas	=そこ =へ =行く|=いく と
+ようやくの事で	at last, with great difficulty, barely	=ようやく|=漸く|=やっと =の =事|=こと =で
+碌な〜ない	no decent …, nothing good: 碌な者はない there is no one decent	碌|ろく|ロク な …5 -ない|-ぬ|-ません|-なかった
+〜気になれない	don't feel like …, can't bring oneself to …	… 気 に は? =なれる
+骨を折る	take pains, go to a lot of trouble	=骨 =を =折る
+念を押す	make sure, double-check, stress (a point)	=念 =を =押す
+見当がつく	have an idea, can guess: 見当がつかない have no idea	=見当 =が =つく|=付く
+知らん顔をする	pretend not to know, ignore, look the other way	=知らん顔|=知らんぷり =を =する
+〜目に遭う	go through something bad: ひどい目に遭う have a terrible time	… =目 =に =遭う|=逢う|=あう|=合う
+惜しいことをした	what a shame, that's a real loss	=惜しい =こと|=事 =を =する
+どうかこうか	somehow or other, barely	どう かこう か
+何という	what a …!, how …!: 何という美しさ what beauty	=何|なん という
+おいでになる	(polite) comes, goes, is here	=おいで|=お出で に =なる
+お〜なさい	(polite) please do …: お休みなさい good night, お掛けなさい do sit down	お|御 …1 なさい|なさいまし|なさいませ
+〜だの〜だの	things like … and …, often when complaining	… だの …4 だの
+まるで〜ない	not … at all	まるで|丸で …4? -ない|-ません|-なかった
+〜な顔をする	looks …, wears a … face: 嫌な顔をする look annoyed	… な|の? 顔 を =する
+始末が悪い	hard to deal with, a nuisance	=始末 =が|=に =悪い|=負える
+〜の上に	on top of …; besides …	… の 上 に
+〜く見える	looks …: 若く見える looks young	-く =見える|=みえる

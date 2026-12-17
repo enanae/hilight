@@ -1,0 +1,10 @@
+# Vietnamese: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
+# found unmarked on new text by readers acting as Vietnamese teachers. Words are parted as the page parts them.
+đành phải	have no choice but to
+nghe máy	answer the phone
+lấy vợ	(of a man) get married
+lấy chồng	(of a woman) get married
+có gia đình	be married, have a family
+không ít lần	many times, more than once
+không chịu	refuse to, won't
+đánh bài ngửa	lay your cards on the table

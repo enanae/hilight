@@ -7,6 +7,7 @@
 import { tokenizeBlock } from '../text/book-text';
 import { clipAround } from '../text/examples';
 import { isListLike, normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
+import { storyBlocksOf } from '../reader/story-blocks';
 import type { Book } from '../types';
 
 export interface Occurrence {
@@ -48,6 +49,8 @@ const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
  * Every sentence of the book with a word whose key matches, once per
  * sentence (the first matching word in it), in reading order. Sections that
  * fail to load count as empty. Stops early, with what it found, when aborted.
+ * Only the story's own text counts: not a title page, front matter, a licence after the end, or the title on its own
+ * (story-blocks.ts).
  */
 /**
  * `wordOf`, when several words are looked for at once, names the word each key stands for: each word then has its
@@ -69,7 +72,11 @@ export async function findOccurrences(
     starts.push(bookOffset);
     const blocks = await book.textBlocks(index).catch(() => [] as string[]);
     const seen = new Map<string, number>();
-    for (const { text, length } of joinBrokenLines(blocks)) {
+    const joined = joinBrokenLines(blocks);
+    // A title page, a licence or a line that is only the title gives no sentence; its words still count for `seen`,
+    // which says which of the section's word spans a sentence's word is.
+    const story = storyBlocksOf(book, index, joined.map((b) => b.text), joined.map((b) => b.length));
+    for (const [at, { text, length }] of joined.entries()) {
       // A whole book read in one go holds the page for seconds on a slow phone (a sheet's rise stood still: D1, 10 Dec),
       // so the read gives the page its frames every few milliseconds.
       if (now() - slice > SLICE_MS) {
@@ -77,7 +84,8 @@ export async function findOccurrences(
         if (signal?.aborted) break;
         slice = now();
       }
-      found.push(...occurrencesInBlock(text, language, matches, seen, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
+      const hits = occurrencesInBlock(text, language, matches, seen, wordOf);
+      if (story[at]) found.push(...hits.map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
       bookOffset += length;
     }
   }

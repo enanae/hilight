@@ -270,43 +270,46 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
 }
 
 /**
- * In iOS Safari (a shorter visible height than 812 px) the scrolling part of the phrase sheet ended in the middle of
- * "Download and translate". With no browser translator, the whole sentence's panel asks before the one-time download
- * once Download is pressed; the question, its button and "No thanks" are whole above the level row.
+ * Download on the sentence's low panel starts the one-time download at once (A-009: it asked a second time, after the
+ * reader had already pressed Download). With no browser translator, at a phone's heights: no question appears, and the
+ * line that says how the download is going (or why it stopped) is whole in the sheet, above the level row.
  */
-export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
-  for (const height of [812, 640, 560]) {
+export async function phoneDownloadStartsAtOnceInTheSheet(ctx) {
+  for (const height of [812, 560]) {
     const page = await ctx.newPage({ width: 375, height });
     await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `Object.defineProperty(globalThis, 'Translator', { value: undefined, configurable: true });`,
     });
     await page.goto(ctx.appUrl);
     await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+    // The model's files are held: the download stays under way while the sheet is measured.
+    page.holdRequests('hilight-translation-models/');
     await page.openBook(ctx.books.spanish);
     const rect = await page.wordRect('casa', 0, { scroll: true });
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
     // S opens the whole sentence as a phrase (the panel's own "Translate the sentence" translates in place).
     await page.key('s');
-    // The sentence's low panel says a download is needed; its Download button asks the question in the panel.
     await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the sentence sheet' });
     await page.clickButton('Download', { within: '.hl-popup' });
-    await page.waitFor(() => document.querySelector('.hl-popup .question-main'), { message: 'the download question' });
-    await page.settled({ atLeast: 400 });
-    const seen = await page.evaluate(() => {
-      const popup = window.__e2e.popup();
-      // Shown from the top of the popup to the top of its controls: the question leads the sheet, outside the part that scrolls.
-      const body = { top: popup.getBoundingClientRect().top, bottom: popup.querySelector('.hl-popup-controls').getBoundingClientRect().top };
-      const box = (el) => el.getBoundingClientRect();
-      const download = window.__e2e.button('Download and translate', popup);
-      const noThanks = window.__e2e.button('No thanks', popup);
-      const question = popup.querySelector('.question-main');
-      return { body: { top: body.top, bottom: body.bottom }, parts: [question, download, noThanks].map((el) => ({ top: box(el).top, bottom: box(el).bottom })) };
-    });
-    for (const part of seen.parts) {
-      assert.ok(part.top >= seen.body.top - 0.5 && part.bottom <= seen.body.bottom + 0.5, `at ${height} px the question and its buttons are whole in the sheet: ${JSON.stringify(seen)}`);
-    }
-    if (SHOTS) await page.screenshot(`${SHOTS}/download-question-${height}.png`);
+    const line = await page.waitFor(
+      () => {
+        const popup = window.__e2e.popup();
+        if (popup.querySelector('.question-main')) return { asked: true };
+        // "Translating…" comes before the check of what is needed: wait for what came of the press.
+        const said = [...popup.querySelectorAll('.phrase-translation .hint')].find((hint) => !hint.textContent.startsWith('Translating'));
+        if (!said) return null;
+        const box = said.getBoundingClientRect();
+        const controls = popup.querySelector('.hl-popup-controls').getBoundingClientRect();
+        return { asked: false, text: said.textContent, top: box.top, bottom: box.bottom, sheetTop: popup.getBoundingClientRect().top, controlsTop: controls.top };
+      },
+      { message: 'the download under way, or why it stopped' },
+    );
+    assert.equal(line.asked, false, `at ${height} px Download asks nothing more`);
+    assert.ok(line.top >= line.sheetTop - 0.5 && line.bottom <= line.controlsTop + 0.5, `at ${height} px the line is whole in the sheet: ${JSON.stringify(line)}`);
+    await page.settled({ atLeast: 300 });
+    assert.equal(await page.evaluate(() => !!window.__e2e.popup().querySelector('.question-main')), false, 'no question later either');
+    if (SHOTS) await page.screenshot(`${SHOTS}/download-at-once-${height}.png`);
     await page.close?.();
   }
 }

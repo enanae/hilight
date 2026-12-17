@@ -43,3 +43,16 @@ nie … już	no longer, not any more (nie był już młody: he was no longer you
 # B2
 mimo że	although, even though	mimo że|iż
 dlatego że	because	dlatego że|iż
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Polish, beyond B2.
+# C1
+nie … lecz	not … but (nie dziś, lecz jutro: not today but tomorrow)	nie …,8 lecz
+czy … czy	whether … or (czy tak, czy inaczej: one way or another)	czy …,6 czy
+bądź … bądź	either … or	bądź …,6 bądź
+dać się + infinitive	can be done (to się da zrobić: that can be done)	=dać się @INF
+nie sposób + infinitive	it is impossible to (nie sposób zapomnieć: it is impossible to forget)	nie sposób @INF
+wypada + infinitive	you ought to, it is proper to (wypada podziękować: you ought to say thank you)	wypada|wypadało|wypadałoby @INF
+#
+# C2
+nawet gdyby	even if (nawet gdyby padało: even if it rained)	nawet gdyby|jeśli|jeżeli
+pod warunkiem że	provided that (pod warunkiem że zdążysz: provided you make it in time)	pod warunkiem że|iż

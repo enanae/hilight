@@ -55,7 +55,8 @@ import { CHAPTER_OFFER_BELOW, fewWordsIn } from './sort-first';
 import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
-import { firstLevelName, offPath } from './level-order';
+import { offPath } from './level-order';
+import { middleLevels } from './known-words';
 import { percentOf } from './percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
@@ -1111,7 +1112,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
-                {learning.length === 1 ? '1 word' : `${formatCount(learning.length)} words`} from this book {learning.length === 1 ? 'is' : 'are'} {firstLevelName()}.
+                {wordsAtMiddleLevels(learning.length, middleLevels(levels.value, offPath.value).map((level) => level.name))}
               </p>
               <button
                 type="button"
@@ -1365,8 +1366,17 @@ function phrasesFrom(book: Book, lang: string): number {
 }
 
 /**
+ * "12 words from this book are Learning.", or with more than one middle level "12 words from this book are Learning or
+ * Familiar.": the count takes words at every middle level, so the line names them all (promise C-027).
+ */
+export function wordsAtMiddleLevels(count: number, names: readonly string[]): string {
+  const levelsSaid = names.length <= 1 ? (names[0] ?? 'Learning') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+  return `${count === 1 ? '1 word' : `${formatCount(count)} words`} from this book ${count === 1 ? 'is' : 'are'} ${levelsSaid}.`;
+}
+
+/**
  * The book's different saved words at one of the reader's own levels (between unknown and known, on the path), the
- * ones the book uses most first: the words "N words from this book are Learning" counts and "Practise them" practises.
+ * ones the book uses most first: the words "N words from this book are Learning" (or "Learning or Familiar") counts and "Practise them" practises.
  */
 function learningWords(words: ReadonlyMap<string, number>, lang: string): string[] {
   const config = levels.value;

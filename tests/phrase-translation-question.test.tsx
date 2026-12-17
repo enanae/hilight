@@ -35,6 +35,14 @@ describe('PhraseTranslation before an on-device download', () => {
     expect(route.translate).toHaveBeenCalledWith('El gato duerme.', 'es', 'en', expect.any(Function));
   });
 
+  it('starts the download at once when the reader already pressed Download (A-009)', async () => {
+    language.value = 'es';
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} startDownload />);
+    await screen.findByText('The cat sleeps.');
+    expect(screen.queryByText('Download and translate')).toBeNull();
+    expect(route.translate).toHaveBeenCalledWith('El gato duerme.', 'es', 'en', expect.any(Function));
+  });
+
   it('offers the link instead after a no', async () => {
     language.value = 'es';
     render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
@@ -65,7 +73,8 @@ describe('PhraseTranslation when it cannot translate here', () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} }));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
       await screen.findByText('Open the sentence in Google Translate');
-      expect(screen.queryByText('Open in a translation app on this phone') !== null).toBe(coarse);
+      // A-017: named for what it does, opening the share sheet.
+      expect(screen.queryByText('Share the sentence with another app') !== null).toBe(coarse);
       cleanup();
     }
   });

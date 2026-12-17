@@ -22,8 +22,21 @@ type Dictionary = 'wiktionary' | 'own';
 
 const DICTIONARY_OPTIONS: { value: Dictionary; label: string }[] = [
   { value: 'wiktionary', label: 'Wiktionary' },
-  { value: 'own', label: 'your own dictionary link' },
+  // Named for what it takes (F-039): a service that answers in JSON, as dictionary/lookup.ts reads it, not a web page.
+  { value: 'own', label: 'your own dictionary service (one that returns JSON)' },
 ];
+
+/** The choice's name, as the pill and the Data page show it. */
+export const OWN_DICTIONARY = 'your own dictionary service (one that returns JSON)';
+
+/**
+ * Whether words in this language go to the reader's own dictionary now: only once a link is saved. Until then they
+ * still go to Wiktionary, and Data and Privacy say so (F-039).
+ */
+export function looksUpOwnDictionary(lang: string): boolean {
+  void dictionaryVersion.value;
+  return getDictionarySetting(lang) !== null;
+}
 
 /** Whether the current language looks words up at the reader's own link (chosen, typed or not). */
 export function usesOwnDictionary(lang: string): boolean {
@@ -87,7 +100,7 @@ const SAVED_SHOWN_MS = 2000;
 
 /**
  * The reader's own dictionary link, under the sentence while "your own
- * dictionary link" is chosen: saved when the field is left or Enter is
+ * dictionary service" is chosen: saved when the field is left or Enter is
  * pressed; an empty link is not saved and says so.
  */
 export function DictionaryLinkField(): JSX.Element | null {

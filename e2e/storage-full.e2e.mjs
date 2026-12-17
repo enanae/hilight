@@ -212,6 +212,11 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
       timeout: 15_000,
       message: 'the reader is told the book could not be kept',
     });
+    // With no book kept to remove, the advice is to make room on the device, not "Remove a book you have finished".
+    await page.waitFor(() => document.querySelector('.open-failure-next')?.textContent.startsWith('Make room on the device'), {
+      message: 'advice that fits a reader with no books kept',
+    });
+    assert.ok(!(await page.evaluate(() => document.querySelector('.open-failure').textContent.includes('Your words are safe'))), 'no talk of words a new reader does not have');
     await page.clickButton('Back to El reloj de la montaña', { within: '.open-failure' });
     await page.waitFor(() => !document.querySelector('.open-failure'), { message: 'back to the book' });
     await page.waitForBook();

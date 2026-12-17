@@ -2,11 +2,13 @@
  * The list of words changed at once (R21 design A, after A2's study): a page turn's marks, Mark the rest, the words read
  * past. It opens low over the page, as the word panel does, from "See 4" on the message line ("homme and 3 more:
  * Known"). Each row is the word, its level before and after as "Aa" samples, and an Undo for that word alone; under
- * them "Undo all 4" and Close. Escape or a press beside it closes it too.
+ * them "Undo all 4" and Close. Each sample has its level's name beside it, and the levels sit on their own line under
+ * the word so long names never squeeze the word (D-037). Escape or a press beside it closes it too.
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { changedList, levels, showError, type ChangedWords } from '../state';
+import type { Level } from '../../types';
 import { formatCount } from '../format';
 import { levelSample } from '../../levels/sample';
 import { lastInput } from '../input-modality';
@@ -69,16 +71,12 @@ function ListOf({ changed }: { changed: ChangedWords }): JSX.Element {
                 <span class="changed-list-word book-lang" lang={changed.language}>
                   {word}
                 </span>
-                <span class="changed-list-levels" aria-label={back ? levelName(levels.value, from) : `${levelName(levels.value, from)} to ${levelName(levels.value, to)}`}>
-                  <LevelMark level={from} class="changed-list-sample book-lang" lang={changed.language}>
-                    {sample}
-                  </LevelMark>
+                <span class="changed-list-levels" role="img" aria-label={back ? levelName(levels.value, from) : `${levelName(levels.value, from)} to ${levelName(levels.value, to)}`}>
+                  <LevelWithName level={from} sample={sample} language={changed.language} />
                   {!back && (
                     <>
                       <Icon name="arrow-right" size={16} class="changed-list-arrow" />
-                      <LevelMark level={to} class="changed-list-sample book-lang" lang={changed.language}>
-                        {sample}
-                      </LevelMark>
+                      <LevelWithName level={to} sample={sample} language={changed.language} />
                     </>
                   )}
                 </span>
@@ -103,5 +101,18 @@ function ListOf({ changed }: { changed: ChangedWords }): JSX.Element {
         </div>
       </section>
     </>
+  );
+}
+
+/** One level as its "Aa" sample with its name beside it, as the key on Vocabulary shows it (D-037: readers could not
+ * tell the two samples apart by colour alone). */
+function LevelWithName({ level, sample, language }: { level: Level; sample: string; language: string }): JSX.Element {
+  return (
+    <span class="changed-list-level" aria-hidden="true">
+      <LevelMark level={level} class="changed-list-sample book-lang" lang={language}>
+        {sample}
+      </LevelMark>
+      <span class="changed-list-name">{levelName(levels.value, level)}</span>
+    </span>
   );
 }

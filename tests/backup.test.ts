@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile, restoreMessage } from '../src/app/backup';
+import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, previewCopy, restoreBackup, restoreBackupFile, restoreMessage, settingsThatChange } from '../src/app/backup';
 import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
@@ -425,7 +425,9 @@ describe('restoring corrections and book languages', () => {
       { book: 'B', sectionIndex: 9, scrollFraction: 0.75 },
       { book: 'C', sectionIndex: 0, scrollFraction: 1 },
     ]);
-    expect(summary.settings).toBe(1);
+    // A place in a book is not a setting, and is named apart from them (D-025).
+    expect(summary.settings).toBe(0);
+    expect(summary.recordNames).toEqual(['your places in books']);
   });
 
   it('keeps only well-formed places, the first for a book, and no more than 200', async () => {
@@ -690,5 +692,74 @@ describe('restoreMessage (nightly clutter review, 16 Dec)', () => {
     expect(restoreMessage(reload).message).toBe('Added from the backup: 2 words. Reload the page to apply settings.');
     expect(restoreMessage({ ...base, words: 1, languages: 1 })).toEqual({ message: 'Added from the backup: 1 word in 1 language.' });
     expect(restoreMessage(base)).toEqual({ message: 'Nothing new to add from this backup.' });
+  });
+});
+
+describe('Replace is about one language\'s words (D-028, D-057)', () => {
+  it('leaves phrases, notes, practice records, books, places and settings as they are', async () => {
+    await phraseStore.load('es');
+    for (const p of phraseStore.list('es')) await phraseStore.remove('es', p.id);
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    const theme0 = theme.value;
+    const summary = await restoreBackup(
+      {
+        app: 'hilight',
+        backup: 1,
+        created: '2026-12-01T00:00:00Z',
+        words: [{ language: 'es', word: 'perro', level: 2, changed: Date.parse('2026-12-01') }],
+        phrases: [PHRASE],
+        notes: [{ language: 'es', word: 'perro', note: 'a dog' }],
+        practice: { es: { perro: { seen: 3, right: 2, reviewedAt: Date.parse('2026-12-01') } } },
+        settings: { theme: 'sepia', bookPositions: [{ book: 'Libro', sectionIndex: 4, scrollFraction: 0.5 }] },
+      },
+      { kind: 'replace', language: 'es' },
+    );
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+    expect(phraseStore.get('es', PHRASE.id)).toBeUndefined();
+    expect(localStorage.getItem('hilight-practice')).toBeNull();
+    expect(localStorage.getItem('hilight-book-positions')).toBeNull();
+    expect(theme.value).toBe(theme0);
+    expect(summary).toMatchObject({ phrases: 0, notes: 0, practice: 0, lookups: 0, settings: 0 });
+    expect(describeRestore(summary)).toBe('Your Spanish words now match the backup. You can undo this under Recent changes.');
+  });
+});
+
+describe('after a restore, places and reading are named apart from settings (D-025)', () => {
+  const base = { kind: 'backup' as const, words: 0, languages: 0, phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, kept: 0, reload: false, dictionariesSkipped: false };
+
+  it('says places in books and the chapters read before the settings', () => {
+    const summary = { ...base, settings: 1, settingNames: ['text size'], recordNames: ['your places in books', 'the chapters you have read'] };
+    expect(describeRestore(summary)).toBe('Your places in books and the chapters you have read were restored from the backup. Settings changed to match the backup: text size.');
+  });
+
+  it('names both bottom bar settings, each once', async () => {
+    localStorage.setItem('hilight-bottom-bar', 'pages-left');
+    localStorage.setItem('hilight-bottom-bar-known', 'hide');
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bottomBar: 'chapter-of', bottomBarKnown: 'show' } });
+    expect(summary.settingNames).toEqual(['the bottom bar', 'how much of the book you know in the bottom bar']);
+  });
+
+  it('counts a place in a book as restored, not as a setting', async () => {
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bookPositions: [{ book: 'Libro', sectionIndex: 2, scrollFraction: 0 }] } });
+    expect(summary.settingNames).toEqual([]);
+    expect(describeRestore(summary)).toBe('Your places in books were restored from the backup.');
+  });
+});
+
+describe('Add says which settings it changes, before anything changes (D-054)', () => {
+  it('lists only the settings whose value differs here', async () => {
+    localStorage.setItem('hilight-text-size', '20');
+    localStorage.setItem('hilight-theme', 'sepia');
+    const file = { app: 'hilight', backup: 1, words: [], settings: { fontSize: 20, theme: 'dark', lineSpacing: 'loose', bookPositions: [{ book: 'B', sectionIndex: 1, scrollFraction: 0 }] } };
+    expect(settingsThatChange(file)).toEqual(['line spacing', 'colours']);
+    expect((await previewCopy(file)).settingsChange).toEqual(['line spacing', 'colours']);
+    // The preview changed nothing.
+    expect(localStorage.getItem('hilight-theme')).toBe('sepia');
+  });
+
+  it('lists none for a word list, or for a backup with this device\'s settings', async () => {
+    localStorage.setItem('hilight-theme', 'sepia');
+    expect(settingsThatChange([{ language: 'es', word: 'casa', level: 1 }])).toEqual([]);
+    expect((await previewCopy({ app: 'hilight', backup: 1, words: [], settings: { theme: 'sepia' } })).settingsChange).toBeUndefined();
   });
 });

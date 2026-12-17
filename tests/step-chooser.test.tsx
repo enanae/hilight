@@ -15,13 +15,13 @@ afterEach(() => {
 });
 
 describe('the step chooser', () => {
-  it('draws each step as its circle, named for a screen reader, and ends the sentence with the chosen step', async () => {
+  it('draws each step as its circle, each with its name under it (F-035), and ends the sentence with the chosen step', async () => {
     const learning = levels.value.find((level) => level.name === 'Learning')!;
     render(<PracticeStart level={learning} />);
     const group = screen.getByRole('group', { name: 'In practice, Learning words start at' });
     const cells = within(group).getAllByRole('button');
     expect(cells.map((cell) => cell.textContent)).toEqual(['Recognise', 'Remember', 'Choose', 'Produce', 'Left out']);
-    expect(cells.every((cell) => cell.querySelector('svg') && cell.querySelector('.visually-hidden'))).toBe(true);
+    expect(cells.every((cell) => cell.querySelector('svg') && cell.querySelector('.level-practice-step-name'))).toBe(true);
     const sentence = () => document.querySelector('.level-practice .book-switch-label')!.textContent;
     expect(sentence()).toBe('In practice, Learning words start at Recognise');
     await act(() => void fireEvent.click(within(group).getByRole('button', { name: 'Choose' })));
