@@ -162,7 +162,7 @@
 〜にかけて	from … through …, over (a time or place); (〜にかけては) when it comes to …	… に かけて|かけては
 〜のみ	(written) only …	… のみ
 〜を中心に	centred on …, mainly …	… を 中心 に|と
-〜まま	as it is, still …, (left) …	-る|-い|-ない|の|この|その|あの まま|儘
+〜まま	as it is, still …, left as it was	-る|-い|-ない|の|この|その|あの まま|儘
 〜を受けて	in response to …, following …; (literally) receives …	… を 受けて|受け
 〜を目的として	with the aim of …, for the purpose of …	… を 目的 と|として|に
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
@@ -190,7 +190,7 @@
 〜一方で	while …, on the other hand	… 一方 で
 〜一方だ	keeps (getting more …), only goes one way	-る 一方 だ|です|である
 〜んだから	since … (after all), because …	… ん|の だ|です から
-〜というもの (ever since)	ever since (then): それからというもの ever since then	それから|あれから|あの日から という もの
+〜というもの (ever since)	ever since: それからというもの ever since then	それから|あれから|あの日から という もの
 〜もん	because … (casual, often pleading)	… もん|もの $
 〜ことだ	the thing to do is …, (you) should …	-る|-ない こと だ $
 〜おきに	every other …, at intervals of …	… おき|置き に
@@ -1381,11 +1381,11 @@
 〜とした (how it looks)	(after a word like 黒々) looking …, with a … look	-々 と した|して|している
 〜じゃだめ	… won't do, … is no good	… じゃ|では だめ|ダメ|駄目
 # Added 17 Dec 2026 evening (held-out Kakuyomu stories): what the judges found missing
-〜と申します	(humble) my name is …, I am called …	… と 申し|申す ます?
+〜と申します	my name is …, I am called …, said humbly	… と 申し|申す ます?
 〜がる	(after a feeling word) shows signs of …, acts …: 嫌がる is reluctant, 欲しがる wants, 怖がる is scared	… がる|がっ|がら|がり|がれ
 〜への	to …, toward … (before a noun): 人々への贈り物 a gift to people	… へ の
 〜とは思えない	hard to believe that …, doesn't seem like …	… と は 思え =ない
-〜のか	(asks or wonders) is it that …?, so …?	-る|-た|-い|-ない|だ の か $
+〜のか	is it that …?, so …?, when asking or wondering	-る|-た|-い|-ない|だ の か $
 〜だけでも (written together)	even just …, … alone	… だけ でも
 〜だって (even)	(spoken) even …, … too: 誰だって anyone at all, ぼくだって me too	… だって
 ため息をつく	to sigh	ため息|溜息|溜め息 を =つく|=吐く
@@ -1396,12 +1396,12 @@
 〜のこと (about)	(after a person) him, her; about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
 # Added 17 Dec 2026 evening, round 22 (held-out Kakuyomu stories)
 あまりの〜に	because of the sheer …: あまりの衝撃に from the sheer shock	あまり の …2 に
-どうしたら	what should (I) do, how can (we)	どう し たら|ば
+どうしたら	what should I do, how can we …	どう し たら|ば
 なんてことだ	what a thing!, oh no!	なんて こと|事 だ|です
 〜もの (sentence end)	(spoken, at the end) because, after all: 入れませんものね because you can't get in, after all	-ん|-ない|-だ|-い|-る|-た もの|もん ね|な? $
 〜って言う	is called …, they say …	… って =言う|=いう
 いびきをかく	to snore	いびき|鼾 を =かく
-〜というのか	(what on earth) … is it?	… という の か $
+〜というのか	what on earth …?, is it …?	… という の か $
 大したことはない	not much, nothing serious	大した こと|事 は? =ない|-ません|-ない|ません|ませ
 〜との	with … (before a noun): 隣村との関係 the relations with the next village	… と の
 〜とは言い切れない	can't say for certain that …	… と は 言い切れない|いいきれない|言い切れ-|いいきれ-
