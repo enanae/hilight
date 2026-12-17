@@ -3060,7 +3060,7 @@ body:has(.message-line) .vertical-foot {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 10px 10px 10px 14px;
+  padding: 12px 8px 12px 16px;
   border-radius: 16px;
   text-align: start;
 }
@@ -3086,7 +3086,7 @@ body:has(.message-line) .vertical-foot {
 }
 .pattern-card-gap {
   display: inline;
-  margin-inline: 3px;
+  margin-inline: 4px;
   padding: 1px 6px;
   border-radius: 7px;
   background: var(--surface-hover);
@@ -3098,7 +3098,7 @@ body:has(.message-line) .vertical-foot {
 }
 .pattern-card-gap-filled {
   margin-inline: 1px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: 1em;
 }
 .pattern-card-definition {
