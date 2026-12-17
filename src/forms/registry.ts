@@ -5,7 +5,7 @@
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
-import { OLDER_FIRST, modernSpelling } from './older-spellings';
+import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
 import { primary, tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 import { turkishNoun } from './turkish-nouns';
@@ -63,7 +63,7 @@ const olderBooks = new Set<string>();
 
 /**
  * Whether the book shown in a language is in an older spelling: its words the table lacks are then tried in the
- * reforms' changes, not only the listed older words (OLDER_FIRST). Listeners hear of a change, as of a new table.
+ * reforms' changes, not only the listed older words (older-spellings.ts olderFirst). Listeners hear of a change, as of a new table.
  */
 export function setOlderSpelling(language: string, older: boolean): void {
   const key = primary(language);
@@ -82,8 +82,8 @@ export function modernForm(language: string, word: string): string {
   const key = primary(language);
   if (!olderBooks.has(key)) return word;
   const table = tables.get(key);
-  const known = (spelling: string) => OLDER_FIRST[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
-  return modernSpelling(word, known, true) ?? word;
+  const known = (spelling: string) => olderFirst(key)[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
+  return modernSpelling(word, known, true, key) ?? word;
 }
 
 /** Hear when a language's table is added or removed. */
@@ -113,7 +113,7 @@ export interface TableAnswer {
 }
 
 /** Languages whose older spellings are read in their modern spelling (older-spellings.ts). */
-const OLDER_SPELLINGS = new Set(['nb']);
+const OLDER_SPELLINGS = OLDER_SPELLING_LANGUAGES;
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
 const isLetter = (form: string) => [...form].length === 1;
@@ -176,7 +176,7 @@ function byCapital(candidates: string[], language: string, printed: string): str
 export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primary(language))) : null;
+  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primary(language)), primary(language)) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };

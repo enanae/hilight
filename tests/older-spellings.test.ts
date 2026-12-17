@@ -29,3 +29,21 @@ describe('older Norwegian spellings', () => {
     expect(modernSpelling('simbegwire', known)).toBeNull();
   });
 });
+
+describe('older Danish spellings (17 Dec)', () => {
+  const DANISH = new Set(['på', 'så', 'år', 'skulle', 'ville', 'efter', 'mig', 'kunde']);
+  const danish = (word: string) => DANISH.has(word);
+
+  it('reads aa as å and skulde, vilde as skulle, ville', () => {
+    expect(modernSpelling('paa', danish, true, 'da')).toBe('på');
+    expect(modernSpelling('aar', danish, true, 'da')).toBe('år');
+    expect(modernSpelling('skulde', danish, true, 'da')).toBe('skulle');
+    expect(modernSpelling('vilde', danish, true, 'da')).toBe('ville');
+  });
+
+  it('leaves today\'s Danish words that Norwegian changes as they are (efter, mig, kunde)', () => {
+    expect(modernSpelling('efter', danish, true, 'da')).toBeNull();
+    expect(modernSpelling('mig', danish, true, 'da')).toBeNull();
+    expect(modernSpelling('kunde', danish, true, 'da')).toBeNull();
+  });
+});

@@ -219,7 +219,7 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
     },
     not: ['nicht'],
     verbLast: true,
-    expressions: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
+    expressions: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true, reflexiveInAnyPerson: true },
   },
   nl: {
     verbSecond: true,

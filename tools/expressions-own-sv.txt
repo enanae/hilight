@@ -183,3 +183,131 @@ med hänsyn till	considering, with regard to
 till skillnad från	unlike, in contrast to
 i och med att	since, now that
 såvida inte	unless
+# Swedish verbs with a particle that the free treebanks (Universal Dependencies, compound:prt) show at least twice and
+# no dictionary list had, written 17 Dec 2026: the app joins only verbs it has an entry for.
+ta bort	to remove, to take away
+komma in	to come in, to get in
+få fram	to bring out, to produce
+komma ut	to come out, to be published
+hålla samman	to hold together, to stay together
+vända om	to turn back, to turn around
+hålla ihop	to hold together, to stick together
+hålla upp	to hold up; to stop for a while
+få ut	to get out; to receive money
+komma upp	to come up, to get up
+ta in	to take in, to let in
+höra samman	to belong together, to be connected
+bryta upp	to break up; to leave
+hålla fast	to hold on to, to keep to
+skicka in	to send in
+slå ner	to knock down; to strike, of lightning
+veta om	to know about
+sköta om	to take care of, to look after
+gå igenom	to go through
+komma överens	to agree; to get on with someone
+se om	to look after; to see to
+slå ihop	to put together, to merge
+komma ifrån	to get away from, to escape
+sitta kvar	to stay seated, to remain
+stanna kvar	to stay behind, to remain
+gå ihop	to go together, to add up; to merge
+skjuta ut	to stick out; to push out
+slå igenom	to break through, to become popular
+dra in	to pull in; to withdraw, to cancel
+komma tillgodo	to benefit, to be of use to
+bo tillsammans	to live together
+titta in	to drop in, to look in
+räkna in	to count in, to include
+sätta ut	to put out; to mark on a map
+köra ut	to drive out; to deliver
+betala ut	to pay out
+leva tillsammans	to live together
+samla in	to collect, to gather
+lägga ner	to put down; to close down; to spend time or money
+bli med	to join, to become part of
+driva fram	to push through, to force
+få ner	to get down, to bring down
+finnas med	to be included, to be there
+fylla i	to fill in
+komma över	to get over; to come by, to obtain
+växa fram	to grow up, to develop
+ta över	to take over
+slå igen	to slam shut; to close
+komma omkring	to get round, to avoid
+driva på	to push on, to urge
+få upp	to get up, to open
+bryta ut	to break out
+föra fram	to put forward
+dra fram	to pull out
+stöta ihop	to bump into, to run into
+röra upp	to stir up
+titta på	to look at, to watch
+fara upp	to jump up, to fly up
+sträcka ut	to stretch out
+driva omkring	to drift about, to wander
+tränga in	to force your way in, to get in
+leva ihop	to live together
+sätta ned	to lower, to reduce
+lämna ut	to hand out, to give out
+stå kvar	to remain standing, to stay
+arbeta tillsammans	to work together
+gripa in	to step in, to intervene
+jämna ut	to even out
+glida in	to slide in, to glide in
+lägga i	to put in
+falla bort	to drop out, to fall away
+leta fram	to search out, to dig out
+få ihop	to put together, to get together
+spola ren	to rinse clean
+frysa fast	to freeze fast, to get stuck in ice
+tappa ur	to drain
+ta ur	to take out
+få in	to get in, to bring in
+nå upp	to reach up to
+skicka ut	to send out
+få igenom	to get through, to push through
+lämna tillbaka	to give back, to return
+tvinga upp	to force up
+få bort	to get rid of, to remove
+bryta ner	to break down
+bygga ut	to extend, to expand
+gå tillbaka	to go back; to decline
+ramla ner	to fall down
+höra ihop	to belong together
+binda samman	to tie together, to join
+pröva på	to try, to try out
+riva upp	to tear up; to reverse a decision
+växa samman	to grow together
+leva kvar	to live on, to survive
+hålla uppe	to keep up, to hold up
+visa upp	to show, to display
+bre ut	to spread out
+spruta in	to inject
+sätta fram	to set out, to put out food
+peka ut	to point out
+träffa på	to come across, to meet
+tänka ut	to think up, to work out
+skriva upp	to write down; to put up a price
+titta ut	to look out
+fråga ut	to question, to quiz
+stiga ur	to get out of a car, bus or train
+packa upp	to unpack
+hämta upp	to pick up
+stämma överens	to agree, to match
+klistra in	to paste
+skriva om	to rewrite; to write about
+tänka över	to think over
+läsa igenom	to read through
+skriva ner	to write down
+flämta till	to gasp
+slänga på	to slam down; to put on quickly
+bära upp	to carry up; to support
+segla ut	to sail out
+rusa ut	to rush out
+skiljas åt	to part, to separate
+nå ut	to reach out, to get through to people
+bära iväg	to carry away
+krama om	to hug
+slita upp	to tear open
+få iväg	to get off, to send off
+ge iväg	to go off, to set off

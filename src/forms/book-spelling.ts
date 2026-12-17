@@ -1,5 +1,6 @@
 import type { Book } from '../types';
 import { inOlderSpelling } from './older-spellings';
+import { primary } from './table';
 import { hasOlderSpellings, setOlderSpelling } from './registry';
 
 /** Words read to tell a book's spelling: enough for the hallmarks to show, few enough to read at once. */
@@ -32,7 +33,7 @@ let latest = 0;
 export async function noteBookSpelling(book: Book, language: string): Promise<void> {
   const turn = ++latest;
   if (!hasOlderSpellings(language)) return;
-  const older = inOlderSpelling(await sampleWords(book));
+  const older = inOlderSpelling(await sampleWords(book), primary(language));
   // A book opened since has its own say.
   if (turn === latest) setOlderSpelling(language, older);
 }

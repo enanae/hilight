@@ -7,6 +7,10 @@
  * The changes are the reforms' own rules, each tried at each place it fits, up to three in one word; the fewest
  * changes win. Nothing is changed in a word the table knows (kald stays kald, not kall), and a change is only kept
  * when it ends in a word the table knows, so a name or a foreign word stays as it is.
+ *
+ * Older Danish (17 Dec): books printed before the reform of 1948 write å as aa (paa, Haaret, saa) and, as Norwegian
+ * did, some verbs' past with -lde (skulde, vilde). Only those changes are Danish: the Norwegian ones above (efter,
+ * mig, af) are today's Danish. The judges' missed Danish phrases in older novels were a fifth in these spellings.
  */
 
 /** A change: what an older spelling has, what the modern one has, and where it may be (null: anywhere). */
@@ -19,7 +23,7 @@ interface Change {
 
 const VOWELS = 'aeiouyæøå';
 
-const CHANGES: readonly Change[] = [
+const NORWEGIAN_CHANGES: readonly Change[] = [
   { from: 'aa', to: 'å' },
   // The soft consonants after a vowel: gade, kjøbe, bog, lade, tabe, mod.
   { from: 'b', to: 'p', where: 'after-vowel' },
@@ -56,7 +60,7 @@ const CHANGES: readonly Change[] = [
  * Older spellings that are also a rare modern word of their own (mig, a rare verb's form; bog, a ship's bow; sten),
  * but in a book almost always the older spelling: read as the modern word first. And words the rules do not reach.
  */
-export const OLDER_FIRST: Readonly<Record<string, string>> = {
+const NORWEGIAN_FIRST: Readonly<Record<string, string>> = {
   mig: 'meg',
   dig: 'deg',
   sig: 'seg',
@@ -117,14 +121,34 @@ export const OLDER_FIRST: Readonly<Record<string, string>> = {
  * Words only an older spelling has, common in any book written in it (saa, sig, nu, blev, efter, hvad, mig): how a
  * book shows it is in older spelling. "stod" and "kunde" are left out: modern books use them too.
  */
-const HALLMARKS = new Set(['saa', 'sig', 'nu', 'blev', 'skulde', 'vilde', 'gik', 'fik', 'efter', 'hvad', 'mig', 'dig', 'faa', 'gaa', 'naar', 'maatte', 'hendes', 'andet', 'ogsaa', 'op', 'af', 'ud', 'mand', 'havde', 'sagde']);
+const NORWEGIAN_HALLMARKS = new Set(['saa', 'sig', 'nu', 'blev', 'skulde', 'vilde', 'gik', 'fik', 'efter', 'hvad', 'mig', 'dig', 'faa', 'gaa', 'naar', 'maatte', 'hendes', 'andet', 'ogsaa', 'op', 'af', 'ud', 'mand', 'havde', 'sagde']);
+
+const DANISH_CHANGES: readonly Change[] = [{ from: 'aa', to: 'å' }];
+const DANISH_FIRST: Readonly<Record<string, string>> = { skulde: 'skulle', vilde: 'ville' };
+/** Words with aa for å, common in any older Danish book. */
+const DANISH_HALLMARKS = new Set(['paa', 'saa', 'naar', 'faa', 'gaa', 'staa', 'maatte', 'ogsaa', 'skulde', 'vilde', 'aar', 'haand', 'laa', 'saae', 'blaa']);
+
+/** Each language's older spellings: its reforms' changes, the words read as their modern ones first, and its hallmarks. */
+const OLDER: Readonly<Record<string, { changes: readonly Change[]; first: Readonly<Record<string, string>>; hallmarks: ReadonlySet<string> }>> = {
+  nb: { changes: NORWEGIAN_CHANGES, first: NORWEGIAN_FIRST, hallmarks: NORWEGIAN_HALLMARKS },
+  da: { changes: DANISH_CHANGES, first: DANISH_FIRST, hallmarks: DANISH_HALLMARKS },
+};
+
+/** The languages whose books may be in an older spelling. */
+export const OLDER_SPELLING_LANGUAGES: ReadonlySet<string> = new Set(Object.keys(OLDER));
+
+/** The older words a language reads as their modern ones first (Norwegian "mig": meg), or none. */
+export function olderFirst(language: string): Readonly<Record<string, string>> {
+  return OLDER[language]?.first ?? {};
+}
 /** Hallmarks per 1,000 words from which a book is in older spelling: about 50 in Hamsun's Markens grøde, under 1 in modern novels. */
 const HALLMARKS_PER_1000 = 5;
 
 /** Whether a book's words (lower case) are in an older spelling: enough of them are words only it has. */
-export function inOlderSpelling(words: readonly string[]): boolean {
-  if (words.length === 0) return false;
-  const found = words.filter((word) => HALLMARKS.has(word)).length;
+export function inOlderSpelling(words: readonly string[], language = 'nb'): boolean {
+  const hallmarks = OLDER[language]?.hallmarks;
+  if (words.length === 0 || !hallmarks) return false;
+  const found = words.filter((word) => hallmarks.has(word)).length;
   return (1000 * found) / words.length >= HALLMARKS_PER_1000;
 }
 
@@ -133,12 +157,14 @@ const MAX_LENGTH = 24;
 
 /**
  * The modern spelling of an older one, by the reforms' changes: the first spelling `known` accepts, with the fewest
- * changes; null when none is known (or the word is known as it is). `rules` false: only the words of OLDER_FIRST,
+ * changes; null when none is known (or the word is known as it is). `rules` false: only the words read as their modern ones first,
  * for a book in today's spelling (see inOlderSpelling), where the changes read English words and names as Norwegian
  * ("the" as te, "Rakel" as rakkel) far more often than they find an older spelling.
  */
-export function modernSpelling(word: string, known: (spelling: string) => boolean, rules = true): string | null {
-  const first = OLDER_FIRST[word];
+export function modernSpelling(word: string, known: (spelling: string) => boolean, rules = true, language = 'nb'): string | null {
+  const older = OLDER[language];
+  if (!older) return null;
+  const first = older.first[word];
   if (first && known(first)) return first;
   if (!rules || word.length > MAX_LENGTH || known(word)) return null;
   let level = [word];
@@ -146,7 +172,7 @@ export function modernSpelling(word: string, known: (spelling: string) => boolea
   for (let n = 0; n < MAX_CHANGES; n++) {
     const next: string[] = [];
     for (const spelling of level) {
-      for (const changed of changesOf(spelling)) {
+      for (const changed of changesOf(spelling, older.changes)) {
         if (seen.has(changed)) continue;
         seen.add(changed);
         if (known(changed)) return changed;
@@ -159,9 +185,9 @@ export function modernSpelling(word: string, known: (spelling: string) => boolea
 }
 
 /** Every spelling one change away. */
-function changesOf(word: string): string[] {
+function changesOf(word: string, changes: readonly Change[]): string[] {
   const out: string[] = [];
-  for (const change of CHANGES) {
+  for (const change of changes) {
     let at = word.indexOf(change.from);
     while (at >= 0) {
       const end = at + change.from.length;

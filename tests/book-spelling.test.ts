@@ -16,6 +16,15 @@ function bookOf(...sections: string[]): Book {
 const ROWS = new Map<string, string[]>([['gaten', ['gate']], ['gate', []], ['rakkel', []], ['meg', ['jeg']]]);
 const table: FormTable = { candidates: (key) => ROWS.get(key) ?? null, family: () => 0, formsOf: () => [], size: { pairs: 0, lemmas: 0 } };
 
+describe('telling a Danish book in older spelling (17 Dec)', () => {
+  it('knows older Danish by its aa words, and does not take today\'s Danish for older Norwegian', () => {
+    const bang = 'Hun saa paa ham og gik saa ud. Naar de skulde gaa, maatte hun ogsaa staa op. Det var et Aar siden.';
+    const modern = 'Hun så på ham og gik så ud. Når de skulle gå, måtte hun også stå op. Det var et år siden efter mig.';
+    expect(inOlderSpelling(bang.toLowerCase().match(/\p{L}+/gu)!, 'da')).toBe(true);
+    expect(inOlderSpelling(modern.toLowerCase().match(/\p{L}+/gu)!, 'da')).toBe(false);
+  });
+});
+
 describe('telling a book in older spelling', () => {
   it('knows Hamsun\'s spelling by its hallmark words, and a modern novel by their absence', () => {
     expect(inOlderSpelling(HAMSUN.toLowerCase().match(/\p{L}+/gu)!)).toBe(true);

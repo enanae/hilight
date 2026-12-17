@@ -19,6 +19,7 @@ import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
+import { separableParts } from '../text/particle-verbs';
 import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
@@ -229,6 +230,8 @@ export const ALONE = '^ ';
 
 /** Expressions with their verb turned to the front (isVerbLast), each with the expression as written. */
 const turnedFrom = new Map<string, string>();
+/** Those of them that end in a joined verb's particle, which ends its clause ("sah sich im Zimmer um"). */
+const particleLast = new Set<string>();
 
 /** The verb an expression ends in, in a language that writes it last (isVerbLast), where its definition is a verb's. */
 function verbLast(text: string, expressions: ReadonlyMap<string, string>, language: string): string | null {
@@ -239,6 +242,8 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
   // With "sein" (to be), two words of its own besides: "ist das letzte Gebiet" is no das letzte sein, "ist am Boden
   // zerstört" is am Boden zerstört sein (held-out UD German, 14 Dec).
   const grammar = grammarWords(language);
+  // A verb spelt as an article ("sich einen": to agree) is the article far more often ("einen Schatz mit sich").
+  if (grammarLists(language).has('articles', last)) return null;
   if (last === 'sein' && text.split(' ').slice(0, -1).filter((word) => !grammar(word)).length < 2) return null;
   // The infinitive's own marker alone before it makes no verb's expression: Dutch "te weten" (to wit) is not "weet te".
   // Nor does a pronoun alone, which is an expression only as written, as "Ha det!" is: "het gedaan" is no "het doen".
@@ -247,6 +252,34 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
   if (rest.every((word) => word === marker)) return null;
   if (rest.length === 1 && !isReflexive(rest[0]!, language) && grammarLists(language).has('personal', rest[0]!)) return null;
   return last;
+}
+
+/**
+ * An expression of a language that writes the verb last, as a sentence with the verb first may print it, each with
+ * the verb it starts with: "zur Verfügung stellen" as "stellen zur verfügung" or with words between ("stellt ihm das
+ * Geld zur Verfügung"); a reflexive verb with its pronoun after it ("sich setzen": "setzte sich"); a joined verb with
+ * its particle at the end of the clause ("sich umsehen": "sah sich im Zimmer um"); and a reflexive verb with more
+ * words after it ("sich handeln um": "es handelte sich um").
+ */
+function turnedExpressions(text: string, expressions: ReadonlyMap<string, string>, language: string): { verb: string; turned: string; particle: boolean }[] {
+  const turned: { verb: string; turned: string; particle: boolean }[] = [];
+  const last = verbLast(text, expressions, language);
+  if (last) {
+    const rest = text.slice(0, text.lastIndexOf(' '));
+    for (const form of [`${last} ${rest}`, `${last} ${ANY} ${rest}`]) turned.push({ verb: last, turned: form, particle: false });
+    const apart = separableParts(last, language);
+    if (apart) {
+      const { particle, verb } = apart;
+      for (const form of [`${verb} ${rest} ${particle}`, `${verb} ${rest} ${ANY} ${particle}`, `${verb} ${ANY} ${rest} ${particle}`]) turned.push({ verb, turned: form, particle: true });
+    }
+    return turned;
+  }
+  const [first, second, ...more] = text.split(' ');
+  if (isVerbLast(language) && first && second && more.length > 0 && !more.includes(ANY) && isReflexive(first, language) && isInfinitive(second, language) && isVerbs(expressions.get(text) ?? '')) {
+    const rest = [first, ...more].join(' ');
+    for (const form of [`${second} ${rest}`, `${second} ${ANY} ${rest}`]) turned.push({ verb: second, turned: form, particle: false });
+  }
+  return turned;
 }
 
 /** The expressions by their first word, for finding those that start at a word. Built once per file. */
@@ -271,13 +304,14 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
       const verb = reflexiveStart(text.split(' '), language)?.verb;
       if (verb) add(verb, text);
       // "zur Verfügung stellen" is also found from "stellt", as "stellen zur verfügung" or with words between.
-      const last = verbLast(text, expressions, language);
-      if (last) {
-        const rest = text.slice(0, text.lastIndexOf(' '));
-        for (const turned of [`${last} ${rest}`, `${last} ${ANY} ${rest}`]) {
-          add(last, turned);
-          turnedFrom.set(turned, text);
-        }
+      for (const { verb, turned, particle } of turnedExpressions(text, expressions, language)) {
+        // "sich anhängen" with its particle apart reads as "sich an hängen" turned: the one written apart wins.
+        const before = turnedFrom.get(turned);
+        if (before !== undefined && before !== text && (particle || !particleLast.has(turned))) continue;
+        if (before === undefined) add(verb, turned);
+        turnedFrom.set(turned, text);
+        if (particle) particleLast.add(turned);
+        else particleLast.delete(turned);
       }
     }
     byFirstWord.set(expressions, (index = built));
@@ -529,7 +563,11 @@ export function expressionAt(
       // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
       if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
       if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
-      if (particleAtEnd(words, parts[found.end]!.from, asWritten, language)) continue;
+      if (particleAtEnd(words, parts[found.end]!.from, particleLast.has(text) ? text : asWritten, language)) continue;
+      if (particleLast.has(text) && !endsClause(words, parts[found.end]!.from, language)) continue;
+      if (isVerbLast(language) && verbLookalike(words, found.own.map((at) => parts[at]!), pattern, asWritten, language)) continue;
+      if (turnedFrom.has(text) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
+      if (turnedFrom.has(text) && joinsClauses(words, parts[found.own[0]!]!.from, parts[found.end]!.from, found.own.map((at) => parts[at]!.from), language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
       if (participleBeforeParticle(found.own.map((at) => parts[at]!), pattern, language)) continue;
       if (part.word !== pattern[0] && prefixedForm(part.word, pattern[0]!, language)) continue;
@@ -706,6 +744,61 @@ function particleAtEnd(words: readonly string[], last: number, written: string, 
   if (!lists.has('prepositions', word) || written.split(' ').at(-1) === word) return false;
   const next = words[last + 1]?.toLocaleLowerCase(language);
   return next === undefined || lists.has('conjunctions', next);
+}
+
+/**
+ * Whether, in a language that writes the verb last, the word found as the expression's verb in another form is no verb
+ * there (held-out German novels, 17 Dec): a noun, printed with a capital inside the clause ("Arbeit ist für uns" is no
+ * sich arbeiten); or a word spelt as the verb's bare stem, which is a command only at the start of the clause before
+ * its pronoun ("Setz dich!", "halt Sie das Maul", but "sich schon", "weit von sich", "gleich wendete er sich" are
+ * no schonen, weiten, gleichen).
+ */
+function verbLookalike(words: readonly string[], own: readonly Part[], pattern: readonly string[], written: string, language: string): boolean {
+  const writtenWords = written.split(' ');
+  const verb = writtenWords.at(-1)!;
+  const found = own.find((part) => part.word !== verb && part.forms.includes(verb) && !pattern.includes(part.word));
+  if (!found) return false;
+  const printed = words[found.from]!;
+  if (found.from > 0 && printed !== printed.toLocaleLowerCase(language)) return true;
+  const stem = verb.replace(/e?n$/u, '');
+  if (found.word !== stem) return false;
+  const next = words[found.from + 1]?.toLocaleLowerCase(language) ?? '';
+  const lists = grammarLists(language);
+  return !lists.has('reflexive', next) && !lists.has('personal', next);
+}
+
+/**
+ * Whether the reflexive pronoun an expression found with its verb turned to the front takes belongs to another word:
+ * a preposition right before it ("sprach er vor sich hin" is vor sich hin, not sich sprechen), or the infinitive
+ * after it at the end of the clause ("fühlte nur Ahnung sich regen" is sich regen, not sich fühlen).
+ */
+function reflexiveOfAnother(words: readonly string[], own: readonly number[], language: string): boolean {
+  const lists = grammarLists(language);
+  const at = own.find((k) => lists.has('reflexive', words[k]!.toLocaleLowerCase(language)));
+  if (at === undefined) return false;
+  const before = words[at - 1]?.toLocaleLowerCase(language);
+  if (before !== undefined && !own.includes(at - 1) && lists.has('prepositions', before)) return true;
+  const after = words[at + 1]?.toLocaleLowerCase(language);
+  return after !== undefined && at + 2 === words.length && !own.includes(at + 1) && isInfinitive(after, language);
+}
+
+/**
+ * Whether an expression found with its verb turned to the front takes in "and", "or" or "but" between its words: it
+ * then reaches into the next clause ("sich zu freuen und beschäftigte sich" is no freuen … sich).
+ */
+function joinsClauses(words: readonly string[], first: number, last: number, own: readonly number[], language: string): boolean {
+  const lists = grammarLists(language);
+  for (let at = first + 1; at < last; at++) if (!own.includes(at) && lists.has('conjunctions', words[at]!.toLocaleLowerCase(language))) return true;
+  return false;
+}
+
+/**
+ * Whether the printed word at `last` ends its clause: the last of the words, or before "and", "but" and the like.
+ * A joined verb's particle stands there ("Er sah sich im Zimmer um"); "setzte sich auf den Bettrand" has none.
+ */
+function endsClause(words: readonly string[], last: number, language: string): boolean {
+  const next = words[last + 1]?.toLocaleLowerCase(language);
+  return next === undefined || grammarLists(language).has('conjunctions', next);
 }
 
 /**
