@@ -32,3 +32,57 @@ afin de + infinitive	in order to	afin de|d' @INF
 au lieu de + infinitive	instead of (doing)	au lieu de|d' @INF
 ne faire que + infinitive	only (do), do nothing but	=faire que|qu' @INF
 tout en + -ant	while (doing), even while	=tout =en -ant
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. Points inside one word (the imperfect, the future, the subjunctive's endings) are left to the word's forms.
+# @PART is a past participle whose dictionary form is a verb (aimé, fini, pris, fait, vu); @ETRE those of the verbs that
+# make their perfect with être (allé, venu, parti, né).
+@PART	-é=er|-ée=er|-és=er|-ées=er|-i=ir|-ie=ir|-is=ir|-ies=ir|-u=re|-ue=re|-us=re|-ues=re|-u=ir|-ue=ir|-u=oir|-ue=oir|-it=re|-ite=re|-its=re|-ites=re|-is=re|-ise=re|-ises=re|-ert=rir|-erte=rir|-erts=rir|-ort=ir|-eint=dre|-einte=dre|-aint=dre|-ainte=dre|-ait=re|-aite=re|-aits=re|été|eu|eue|eus|né|née|nés|nées|mort|morte|morts|pu|dû|vu|su|lu|bu|cru|plu|fallu|voulu|venu|venue|venus|tenu|tenue
+@ETRE	allé|allée|allés|allées|venu|venue|venus|venues|arrivé|arrivée|arrivés|arrivées|parti|partie|partis|parties|sorti|sortie|sortis|sorties|entré|entrée|entrés|entrées|monté|montée|montés|montées|descendu|descendue|descendus|descendues|tombé|tombée|tombés|tombées|resté|restée|restés|restées|né|née|nés|nées|mort|morte|morts|mortes|devenu|devenue|devenus|devenues|revenu|revenue|revenus|revenues|retourné|retournée|retournés|retournées|rentré|rentrée|rentrés|rentrées|passé|passée|passés|passées
+#
+# A1
+ne … pas	not (ne before the verb, pas after it: je ne sais pas)	ne|n' …3 pas
+ne … jamais	never	ne|n' …3 jamais
+ne … rien	nothing	ne|n' …3 rien
+ne … plus	no longer, no more	ne|n' …3 plus
+ne … personne	nobody, no one	ne|n' …3 personne
+ne … que	only (je n'ai que dix euros: I only have ten euros)	ne|n' …3 que|qu'
+il y a	there is, there are; before a length of time: ago (il y a deux ans: two years ago)	il y a|avait|aura|eut …?
+avoir + participle	has done, have done (the passé composé)	ai|as|a|avons|avez|ont …3? @PART
+être + participle	has gone, has come (the passé composé of verbs of moving or changing)	suis|es|est|sommes|êtes|sont …2? @ETRE
+pouvoir + infinitive	can, be able to (do)	=pouvoir …2? @INF
+vouloir + infinitive	want to (do)	=vouloir …2? @INF
+devoir + infinitive	must, have to (do); in the past: was supposed to	=devoir …2? @INF
+savoir + infinitive	know how to (do)	=savoir …2? @INF
+aimer + infinitive	like to (do)	=aimer …2? @INF
+#
+# A2
+se + participle	has (done) oneself (the passé composé of a verb with se: il s'est levé, he got up)	se|s'|me|m'|te|t' est|sont|suis|es|sommes|êtes|était|étaient|étais|serait|seraient …2? @PART
+plus … que	more … than	plus …3 que|qu'
+moins … que	less … than	moins …3 que|qu'
+aussi … que	as … as	aussi …3 que|qu'
+c'est … qui	it is … who, it is … that (to stress what comes between)	c' est|était …3 qui|que|qu'
+pour + infinitive	to, in order to (do)	pour me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? @INF
+sans + infinitive	without (doing)	sans me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? @INF
+préférer + infinitive	prefer to (do)	=préférer …2? @INF
+espérer + infinitive	hope to (do)	=espérer …2? @INF
+#
+# B1
+avait + participle	had done (the plus-que-parfait)	avais|avait|avions|aviez|avaient …3? @PART
+était + participle	had gone, had come	étais|était|étions|étiez|étaient …3? @ETRE
+aurait + participle	would have done	aurais|aurait|aurions|auriez|auraient …3? @PART
+aura + participle	will have done	aurai|auras|aura|aurons|aurez|auront …3? @PART
+être + participle + par	is done by, was done by (the passive)	=être …2? @PART par
+après avoir + participle	after (having) done	après avoir …2? @PART
+après être + participle	after (having) gone, after (having) come	après être …2? @ETRE
+en + -ant	while (doing), by (doing)	en -ant=er|-ant=ir|-ant=re|-ant=oir|-ant=ire
+ne … ni … ni	neither … nor	ni …4 ni
+soit … soit	either … or	soit …,4 soit
+non seulement … mais	not only … but (also)	non seulement …,8 mais aussi?
+pour que	so that (with the verb in the subjunctive)	pour que|qu' …?
+sans que	without (something happening)	sans que|qu' …?
+#
+# B2
+avoir beau + infinitive	however much (one does), no matter how much	=avoir beau @INF
+se faire + infinitive	have something done to oneself, get (done): il s'est fait voler, he got robbed	se|s'|me|m'|te|t' =faire @INF
+au fur et à mesure	as (and when), little by little	au fur et à mesure …?

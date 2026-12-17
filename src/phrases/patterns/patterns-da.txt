@@ -19,3 +19,39 @@ gå og + verb	go around (doing), keep (doing)	=gå og @INF
 uden at + verb	without (doing)	uden at @INF
 i stedet for at + verb	instead of (doing)	i stedet for at @INF
 for at + verb	in order to; also "of (doing)" after a word such as fear or suspicion	for at @INF
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. Points inside one word (the -s passive, the past tense, the definite ending) are left to the word's forms.
+# @V is an infinitive: a word that is its own dictionary form (spise, gå), not one of the small words written out;
+# @PART a past participle whose dictionary form is a verb (spist, købt, gået, sagt).
+@V	-e=e|gå|stå|få|nå|se|bo|tro|dø|ske|!de|!det|!den|!denne|!disse|!alle|!mange|!hele|!gode|!store|!samme|!sidste|!første|!lille|!andre|!egne|!nye|!gamle|!unge|!lange|!mere|!flere|!ikke|!også|!gerne|!heller|!altid|!aldrig|!måske|!bare|!vel|!jo|!nok|!kun|!ingen|!nogle|!hjemme|!ude|!inde|!oppe|!nede|!hjem|!ud|!ind|!op|!ned|!hen|!væk|!her|!der|!nu|!da|!så
+@PART	-et=e|-t=e|-et=å|-t=å|-et=ø|-et=o|-t=o|-et=y|sagt|gjort|haft|fået|set|gået|stået|ladet|lagt|solgt|talt|vidst|bragt|spurgt|valgt|fortalt|gidet|turdet|skullet|villet|kunnet|måttet
+#
+# A1
+hvilket vil sige	which means, that is to say	hvilket vil sige
+have … lyst til	want to, feel like (jeg har mest lyst til at gå: what I want most is to go)	har|have|havde|haft …2 lyst til
+modal verb + verb	can, must, will, may, should (kan, skal, vil, må, bør with the verb after it: jeg kan ikke komme)	kan|kunne|skal|skulle|vil|ville|må|måtte|bør|burde …2? @V
+har + participle	has done, have done (the perfect)	har …2? @PART
+er + participle	has gone, has come (the perfect of verbs of moving or changing)	er …2? gået|kommet|blevet|rejst|flyttet|død|døde|født|faldet|steget|forsvundet|løbet|kørt|fløjet|sluppet|vågnet|opstået|sket|forbi
+der er	there is, there are	^ der er|var|findes|fandtes|bliver|blev …?
+at der er	that there is, if there is (der er after at, hvis, om, fordi, når: hvis der er tid, if there is time)	at|hvis|om|fordi|når|mens|selvom|hvor|da|men|og|så|nu der er|var|findes|fandtes|bliver|blev …?
+er der	is there, are there (Er der mere kaffe? Is there more coffee?)	^ er|var|findes|fandtes|bliver|blev der …?
+#
+# A2
+blive + participle	is done, was done (the passive)	bliver|blev|blive|blevet …2? @PART
+både … og	both … and	både …,8 og
+enten … eller	either … or	enten …,4 eller
+hverken … eller	neither … nor	hverken …4 eller
+jo … jo	the more … the more	jo …,4 jo|desto|des
+#
+# B1
+har været + participle	has been done (the passive in the perfect: bogen har været udstillet, the book has been shown)	har|havde været …2? @PART
+for … siden	ago (for to år siden: two years ago)	for …4 siden
+lige så … som	just as … as (lige så stor som: just as big as)	lige så …3 som
+hvilken som helst	any at all, whichever (en hvilken som helst bog: any book at all)	hvilken|hvilket|hvilke som helst
+havde + participle	had done	havde …2? @PART
+var + participle	had gone, had come	var …2? gået|kommet|blevet|rejst|flyttet|død|døde|født|faldet|steget|forsvundet|løbet|kørt|fløjet|sluppet|vågnet|opstået|sket|forbi
+ville have + participle	would, could, should or must have done (ville, kunne, burde, skulle, måtte with have: jeg ville have sagt, I would have said)	ville|kunne|skulle|burde|måtte have …2? @PART
+det er … som	it is … who, it is … that (to stress what comes between)	det er|var …3 som|der
+ikke kun … men også	not only … but also	ikke kun|bare|blot|alene …,6 men også?
+så … at	so … that	så !jeg|!du|!han|!hun|!vi|!i|!de|!man|!det|!den|!der|!er|!var|!har|!havde|!kan|!vil|!skal|!må|!at|!meget|!mange|!lang|!længe …,2? at

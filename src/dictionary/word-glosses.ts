@@ -15,9 +15,15 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
   // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs;
   // then about 5,400 words neither has, from Kengdic (천운 "destiny, fortune", 부지하다 "to endure"; Ane, 15 Dec 2026),
-  // from tools/build-korean-kengdic-glosses.mjs.
+  // from tools/build-korean-kengdic-glosses.mjs; and common four-character idioms none of them has (주객전도), in our own
+  // words (glosses-ko-idioms.txt, 17 Dec 2026).
   ko: async () => {
-    const files = await Promise.all([import('./glosses/glosses-ko.txt?raw'), import('./glosses/glosses-ko-learners.txt?raw'), import('./glosses/glosses-ko-kengdic.txt?raw')]);
+    const files = await Promise.all([
+      import('./glosses/glosses-ko.txt?raw'),
+      import('./glosses/glosses-ko-learners.txt?raw'),
+      import('./glosses/glosses-ko-kengdic.txt?raw'),
+      import('./glosses/glosses-ko-idioms.txt?raw'),
+    ]);
     return files.map((file) => file.default).join('\n');
   },
 };
