@@ -65,6 +65,7 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { lowRow, useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
+import { useFormRow } from './word-panel/use-form-row';
 import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
@@ -1059,7 +1060,10 @@ function WordPanelBody(props: {
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
   const wordParts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
-  const parts = lowRow(wordParts, span);
+  // A verb in another form says what the form adds, as Japanese and Korean endings do (word panel family round, 17 Dec):
+  // only where the word has no row of its own, and only on the word's own line, not an expression's.
+  const formRow = useFormRow(lang, low && !inExpression ? printed : null, low && !inExpression ? (lowBase ?? null) : null, entry);
+  const parts = lowRow(wordParts, span) ?? formRow;
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
@@ -1074,7 +1078,7 @@ function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         machine={machine}
-        expression={inExpression ? { text: expression.text, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
+        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}

@@ -27,9 +27,12 @@ export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullabl
         parts.parts.map((part, i) => (
           <span key={i} class="word-panel-low-part">
             {i > 0 && <span class="word-panel-low-part-join">+</span>}
-            <span class="book-lang" lang={lang}>
-              {part.text}
-            </span>
+            {/* A verb form's row has its meaning alone (use-form-row.ts): no empty part to leave a gap before it. */}
+            {part.text && (
+              <span class="book-lang" lang={lang}>
+                {part.text}
+              </span>
+            )}
             {part.meaning && <span class="word-panel-low-part-meaning">{part.meaning}</span>}
           </span>
         ))

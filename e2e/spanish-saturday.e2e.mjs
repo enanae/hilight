@@ -9,6 +9,8 @@
  * With E2E_SHOTS=<dir>, it leaves pictures for a before-and-after.
  */
 
+import { pressPhraseCard } from './lib/phrase-card.mjs';
+
 export const knownDefects = {};
 
 async function openSaturday(ctx) {
@@ -59,7 +61,7 @@ export async function phoneAWordInAnExpressionStartingWithAJoinedWordShowsTheExp
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /al principio/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the panel names "al principio"', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/al-principio.png`);
-  await page.clickButton('Show the whole phrase', { within: '.hl-popup' });
+  await pressPhraseCard(page);
   // Counted in the book: once (it was ×0).
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.textContent === '×1', { message: 'the phrase counted once', timeout: 10_000 });
 }

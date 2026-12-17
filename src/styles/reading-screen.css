@@ -3114,6 +3114,15 @@ body:has(.message-line) .vertical-foot {
   flex: none;
   color: var(--text-muted);
 }
+/* The word tapped, among the card's own words: bold and underlined, as the word heads its line (17 Dec). */
+.pattern-card-tapped {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* The pattern's card and Listen on one row in the pattern's own panel: never wrapped, whatever the sheet's rows do. */
+.word-panel-low .word-panel-low-row.pattern-card-row,
 .pattern-card-row {
   flex-wrap: nowrap;
   align-items: flex-start;
