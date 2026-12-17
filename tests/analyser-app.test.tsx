@@ -358,9 +358,9 @@ describe('the definition popup with an analyser', () => {
     expect(definition.value).toMatchObject({ word: '言い聞かせる', printed: '言い聞かせた', reading: 'いいきかせた' });
     expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal), printed: '言い聞かせた', opening: true });
     const popup = await screen.findByRole('dialog');
-    // The low line: the printed form with its reading over it, then the dictionary form.
-    expect(popup.querySelector('.word-panel-low-word ruby')?.textContent).toBe('言い聞かせたいいきかせた');
-    expect(popup.querySelector('.word-panel-low-word rt')?.textContent).toBe('いいきかせた');
+    // The low line: the printed form with its reading over its kanji alone (furigana, Ane 17 Dec), then the dictionary form.
+    expect(popup.querySelector('.word-panel-low-word')?.textContent).toBe('言いい聞きかせた');
+    expect([...popup.querySelectorAll('.word-panel-low-word rt')].map((rt) => rt.textContent)).toEqual(['い', 'き']);
     expect(popup.querySelector('.word-panel-low-base')?.textContent).toBe('言い聞かせる');
     host.remove();
   });

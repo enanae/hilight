@@ -29,7 +29,8 @@ import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
-import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
+import { normalizeWord, tokenize } from '../text/tokenizer';
+import { readingOf } from '../text/word-reading';
 import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
@@ -1393,7 +1394,7 @@ export function defineWord(span: HTMLElement): void {
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
   if (popup.printed !== undefined && reading) {
-    const wordReading = readingOf(word);
+    const wordReading = readingOf(word, language.value);
     if (wordReading && wordReading !== word) popup.wordReading = wordReading;
   }
   const senses = pieces.find((piece) => piece.dataset.senses)?.dataset.senses;
@@ -1571,13 +1572,6 @@ function wordContext(pieces: HTMLElement[]): WordContext | null {
   const afterNext = words[index + 2];
   if (next && afterNext) context.afterNext = { printed: afterNext.printed, between: text.slice(next.end, afterNext.start) };
   return context;
-}
-
-/** How a dictionary form is read, from the language's analyser; undefined when it gives no reading for some part of it. */
-function readingOf(word: string): string | undefined {
-  if (!hasAnalyser(language.value)) return undefined;
-  const readings = tokenize(word, language.value).map((token) => (token.isWord ? token.reading : token.text));
-  return readings.every((reading) => reading !== undefined) ? readings.join('') : undefined;
 }
 
 /** The spans of the word the span is a piece of (see highlightWords), in order; they are all in its block. */

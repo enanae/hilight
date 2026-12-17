@@ -30,6 +30,7 @@ import { shortGloss, useLookup } from '../vocab/meaning';
 import type { PatternPiece, SlotWord } from '../../expression-here';
 import { PatternCard } from './PatternCard';
 import type { Level } from '../../../types';
+import { WordReading } from '../WordReading';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -136,14 +137,7 @@ export function LowLine(props: {
           {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
           {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
           <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
-            {run === null && facts.reading ? (
-              <ruby>
-                {word}
-                <rt>{facts.reading}</rt>
-              </ruby>
-            ) : (
-              (run ?? word)
-            )}
+            {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
             {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
           </span>
           {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
@@ -151,14 +145,7 @@ export function LowLine(props: {
           {run === null && facts.base && !card && (
             <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
               {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
-              {facts.baseReading ? (
-                <ruby>
-                  {facts.base}
-                  <rt>{facts.baseReading}</rt>
-                </ruby>
-              ) : (
-                facts.base
-              )}
+              <WordReading word={facts.base} reading={facts.baseReading} lang={lang} />
               {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
             </span>
           )}
