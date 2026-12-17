@@ -11,7 +11,8 @@
 export type Pattern = readonly number[];
 
 export function canVibrate(): boolean {
-  return typeof navigator.vibrate === 'function' || isApplePhoneOrTablet();
+  // Desktop Chrome has navigator.vibrate but nothing to shake: only a device with a touch screen can (design check B5).
+  return (typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0) || isApplePhoneOrTablet();
 }
 
 export function vibrate(pattern: Pattern): void {
