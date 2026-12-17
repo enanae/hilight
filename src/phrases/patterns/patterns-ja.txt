@@ -32,3 +32,59 @@
 〜ために	in order to, for the sake of, because of	… ため|為 に
 〜かどうか	whether or not	… か どう か
 〜と思う	think that, I think	… と =思う|=おもう
+# Added 17 Dec 2026: patterns and set phrases a learner needs in the Japanese starter book (African Storybook stories),
+# which the app cuts into several words (飲もう と している, 探し に 行き, ある 日).
+〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と =する
+〜に行く	go (out) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
+〜ので	because, so	… ので
+〜ながら	while (doing)	… ながら
+〜のだ	(explains or stresses: it is that …, you see)	… の|ん =だ|=です
+〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
+〜たあとで	after (doing)	-た|-だ あと|後 で?
+〜ように	so that …; like …	… よう|様 に
+〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある とき|時
+〜かな	I wonder (if) …	… か な
+〜たり〜たりする	do things like … and …	… たり|だり … たり|だり
+〜ば〜ほど	the more … the more …	-ば … ほど
+〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
+〜ことに決める	decide to …	… こと に =決める
+〜のに	although …, even though …; for (doing)	… のに
+気がつく	to notice, to realise; to come to (one's senses)	気 が =つく|=付く
+一緒に	together	一緒|いっしょ に
+〜と一緒に	together with …	… と 一緒|いっしょ に
+ある日	one day	ある 日
+昔むかし	once upon a time, long, long ago	昔 むかし|昔
+何も〜ない	nothing, not … anything	何|なに も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+誰も〜ない	nobody, no one	誰|だれ も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+決して〜ない	never, not … at all	決して|けっして …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+〜ための	for (the purpose of) …	… ため|為 の
+〜という	called …; (it is said) that …	… と|って いう|言う|云う|いい|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
+〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
+〜とみられる	is thought to be, is seen as	… と =みる|=見る|=みられる|=見られる
+〜によると	according to …	… に =よる|=依る|=因る と
+〜ような	like …, as if …	… よう|様 な
+〜そうになる	nearly (do), be about to	… そう に =なる
+仕方がない	it can't be helped; there is no choice	仕方|しかた が|も =ない
+〜通り	as …, just as …	-た|-だ|-る|の 通り|とおり
+〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
+〜以上は	since …, now that …	… 以上 は
+〜とか〜とか	things like … and …	… とか … とか
+〜まいとする	try not to	-まい と =する
+〜ようだ	seems, looks like	… よう|様 =だ|=です
+〜ように思う	it seems to me that …	… よう|様 に =思う|=おもう
+〜どころか	far from …, let alone …	… どころか
+〜どころではない	far from …, no time for …	… どころ|所 で は? =ない|=ありません|=なかった
+〜たまま	(left) as it is, still (doing)	-た|-だ まま
+〜にもかかわらず	despite …, although …	… に も かかわらず|拘らず
+〜からだ	it is because …	… から =だ|=です $
+〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
+〜とすれば	if we suppose …, if …	… と すれば|したら|しよう|すると
+〜だけでなく	not only …, (but also)	… だけ で|じゃ なく|なくて
+〜ことで	by (doing) …	… こと で
+〜ことから	because …, from the fact that …	… こと から
+〜の代わりに	instead of …	… の 代わり|かわり に
+〜場合	in case …, when …	… 場合|ばあい
+〜やすい	easy to …	… やすい
+〜にくい	hard to …	… にくい
+〜として	as …, in the role of …	… と して

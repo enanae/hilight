@@ -295,6 +295,25 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['將', '將'], ['出任', '出任'], ['新', '新'], ['職', '職']), 0, zh)).toBeNull();
   });
 
+  it('zh: phrases and frames of the Chinese starter book, and 得 as "have to" (17 Dec)', () => {
+    const zh = file('zh');
+    expect(patternAt(spaced(['有', '有'], ['一', '一'], ['天', '天']), 0, zh)?.pattern.shown).toBe('有一天');
+    expect(patternAt(spaced(['很', '很'], ['久', '久'], ['很', '很'], ['久', '久'], ['以前', '以前']), 0, zh)?.pattern.shown).toBe('很久很久以前');
+    expect(patternAt(spaced(['當', '當'], ['他', '他'], ['回家', '回家'], ['的', '的'], ['時候', '時候']), 0, zh)?.pattern.shown).toBe('當……的時候');
+    expect(patternAt(spaced(['跑', '跑'], ['得', '得'], ['飛快', '飛快']), 1, zh)?.pattern.shown).toBe('……得……');
+    expect(patternAt(spaced(['我', '我'], ['得', '得'], ['回家', '回家']), 1, zh)?.pattern.shown).toBe('得 (must)');
+    expect(patternAt(spaced(['一共', '一共'], ['得', '得'], ['了', '了']), 1, zh)).toBeNull();
+  });
+
+  it('ja: frames of the Japanese starter book (17 Dec)', () => {
+    const ja = file('ja');
+    expect(patternAt(spaced(['飲もう', '飲む'], ['と', 'と'], ['している', 'する']), 1, ja)?.pattern.shown).toBe('〜ようとする');
+    expect(patternAt(spaced(['ある', 'ある'], ['日', '日']), 0, ja)?.pattern.shown).toBe('ある日');
+    expect(patternAt(spaced(['探し', '探す'], ['に', 'に'], ['行き', '行く']), 1, ja)?.pattern.shown).toBe('〜に行く');
+    expect(patternAt(spaced(['学校', '学校'], ['に', 'に'], ['行き', '行く']), 1, ja)?.pattern.shown).not.toBe('〜に行く');
+    expect(patternAt(spaced(['十数年', '十数年'], ['前', '前'], ['に', 'に']), 1, ja)).toBeNull();
+  });
+
   it('sv: dels … dels, and a "-a" adjective after försöka is no infinitive', () => {
     const sv = file('sv');
     expect(patternAt(words(['dels', 'dels', ' '], ['roligt', 'rolig', ' '], ['dels', 'dels', ', '], ['sorgligt', 'sorglig', ' ']), 0, sv)?.pattern.shown).toBe('dels … dels …');

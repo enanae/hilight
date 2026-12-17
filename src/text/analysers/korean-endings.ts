@@ -11,6 +11,7 @@
  * same ending (keyOf).
  */
 
+import { japaneseEndingMeaning } from './japanese-endings';
 import { boundNounGloss } from './korean-bound-nouns';
 
 /** A piece of a word's grammar as the word panel shows it: the form as printed, its meaning when the table has one. */
@@ -425,6 +426,9 @@ export function shownEndings(endings: string | undefined): EndingPart[] | null {
       const will = keyOf(form, tag) === 'ᆯ/ETM' && THING.has(next.form) && copula;
       parts.push({ text: `${shownForm(form)} ${next.form}${will ? '이다' : ''}`, meaning: will ? 'will; is going to' : (boundNounGloss(next.form, true) ?? null) });
       i += will ? 2 : 1;
+    } else if (tag === 'JA') {
+      // A Japanese ending (japanese-endings.ts): 〜ている "is doing".
+      parts.push({ text: `〜${form}`, meaning: japaneseEndingMeaning(form) });
     } else if (!(form === '다' && tag === 'EF')) {
       parts.push({ text: tag === 'VCP' ? form : shownForm(form), meaning: endingMeaning(form, tag) ?? null });
     }
