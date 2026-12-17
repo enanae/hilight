@@ -61,6 +61,7 @@ h2 { font-size: 24px; font-weight: 600; margin: 56px 0 6px; }
 /* A second band right under the first (the star under the contact buttons) sits close to it. */
 .foot + .foot { margin-top: 16px; }
 .foot p { flex: 1; min-width: 220px; color: var(--ink2); }
+.foot p.foot-note { flex-basis: 100%; font-size: 14px; margin: 0; }
 /* lineage */
 .line { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; align-items: center; margin-top: 24px; }
 .node { background: var(--card); border-radius: 18px; padding: 18px; text-align: left; height: 100%; }
