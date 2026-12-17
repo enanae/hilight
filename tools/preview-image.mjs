@@ -28,7 +28,12 @@ const page = await context.newPage();
 await page.goto(APP);
 await page.getByRole('button', { name: 'Start with this book' }).click();
 await page.getByRole('button', { name: 'New to Spanish' }).click();
-await page.getByRole('button', { name: 'Start reading' }).click();
+// The offline message lies over the setup page's button on a short window: dismiss it first.
+await page.waitForTimeout(1000);
+for (const close of await page.locator('.message-line [aria-label="Dismiss"], .message-line [aria-label="Close"]').all()) await close.click().catch(() => {});
+// "Before you start" (sort-first.tsx), then the book's title page.
+await page.locator('.before-open').click();
+await page.getByRole('button', { name: 'Start reading' }).click().catch(() => {});
 for (const [word, clicks] of MARKS) {
   // The second match, in the text itself.
   const element = page.locator('span', { hasText: new RegExp(`^${word}$`) }).nth(1);
@@ -42,6 +47,9 @@ await page.mouse.click(1150, 300);
 await page.waitForTimeout(1000);
 for (const close of await page.locator('[aria-label="Close"], [aria-label="Dismiss"]').all()) await close.click().catch(() => {});
 await page.waitForTimeout(1000);
+// The chapter from its heading: marking the words scrolls the page on to the chapter's end.
+await page.evaluate(() => document.querySelector('.epub-scroller')?.scrollTo(0, 0));
+await page.waitForTimeout(800);
 await page.screenshot({ path: OUT });
 await browser.close();
 console.log(`Wrote ${OUT}`);
