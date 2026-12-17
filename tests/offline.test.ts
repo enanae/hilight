@@ -117,6 +117,7 @@ describe('files only some readers need', () => {
     const scope = 'https://x.test/hilight/';
     const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
     const fetched: string[] = [];
+    const modes: Record<string, string | undefined> = {};
     const listeners: Record<string, (event: unknown) => void> = {};
     const open = async (name: string) => {
       if (!stores.has(name)) stores.set(name, new Map());
@@ -130,9 +131,10 @@ describe('files only some readers need', () => {
     const env = {
       self: { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } },
       caches: { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) },
-      fetch: async (url: string | { url: string }) => {
+      fetch: async (url: string | { url: string }, init?: { cache?: string }) => {
         const href = typeof url === 'string' ? url : url.url;
         fetched.push(href.slice(scope.length));
+        modes[href.slice(scope.length)] = init?.cache;
         return { ok: true, redirected: false, body: 'new', clone() { return this; } };
       },
     };
@@ -148,7 +150,8 @@ describe('files only some readers need', () => {
       await answer;
       await new Promise((ok) => setTimeout(ok, 0));
     };
-    return { installed, request, stored: () => [...(stores.get('hilight-app-new')?.keys() ?? [])].map((u) => u.slice(scope.length)).sort() };
+    const body = (path: string) => stores.get('hilight-app-new')?.get(scope + path);
+    return { installed, modes, body, request, stored: () => [...(stores.get('hilight-app-new')?.keys() ?? [])].map((u) => u.slice(scope.length)).sort() };
   }
 
   const FILES = ['index.html', 'assets/index-a1b2c3d4.js', 'assets/hanzi-table-CYrkn6NR.js', 'assets/korean-B1_2KUDA.js'];
@@ -163,5 +166,18 @@ describe('files only some readers need', () => {
   it('are stored at install when the last version had stored them, so a reader who used one keeps it offline', async () => {
     const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/hanzi-table-OLDhash1.js'] });
     expect(worker.installed.sort()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
+  });
+
+  it('are copied from the last version at an update when their content-named file is unchanged, not downloaded again', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/index-a1b2c3d4.js'] });
+    expect(worker.installed).toEqual(['index.html']);
+    expect(worker.body('assets/index-a1b2c3d4.js')).toBe('old');
+    expect(worker.body('index.html')).toBe('new');
+  });
+
+  it('download a changed file, the page past the HTTP cache and content-named files through it', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/index-OLDhash1.js'] });
+    expect(worker.installed.sort()).toEqual(['assets/index-a1b2c3d4.js', 'index.html']);
+    expect(worker.modes).toEqual({ 'index.html': 'reload', 'assets/index-a1b2c3d4.js': 'default' });
   });
 });
