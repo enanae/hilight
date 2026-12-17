@@ -47,7 +47,7 @@ import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab,
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense, translationKeepsName } from '../sense-fit';
 import { isPersonSense, senseByVerb } from '../pronoun-person';
-import { expressionHere, expressionWords, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../expression-here';
+import { expressionHere, expressionWords, patternEndHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../expression-here';
 import { phraseId, phraseStore, phrasesVersion } from '../../phrases/store';
 import { patternNamed, patternWords } from '../../phrases/grammar-patterns';
 import type { ShownPattern } from './word-panel/LowLine';
@@ -1065,7 +1065,8 @@ function WordPanelBody(props: {
   // A verb in another form says what the form adds, as Japanese and Korean endings do (word panel family round, 17 Dec):
   // only where the word has no row of its own, and only on the word's own line, not an expression's.
   const formRow = useFormRow(lang, low && !inExpression ? printed : null, low && !inExpression ? (lowBase ?? null) : null, entry);
-  const parts = lowRow(wordParts, span) ?? formRow;
+  // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
+  const parts = lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow;
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {

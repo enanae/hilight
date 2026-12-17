@@ -49,6 +49,35 @@ async function openPattern(page) {
   await page.click(last.x, last.y);
 }
 
+export async function phoneTheVerbAPatternEndsInNamesThePatternInItsRowOfEndings(ctx) {
+  // The coordinator's screenshot, 17 Dec 2026: 変えなければ of 変えなければならない showed its endings 〜ない + 〜ば
+  // ("if not"), not "must". The verb stays its own word (Ane, 12 Dec); the row under it names the pattern its end is.
+  const page = await ctx.newPage({ newReaderDefaults: false });
+  // 行く with a definition, as a reader online has it: a word without one asks whether it is a name instead.
+  page.answerOutside((request) => {
+    const url = new URL(request.url);
+    if (url.hostname !== 'en.wiktionary.org' || request.method !== 'GET' || !url.pathname.startsWith('/api/rest_v1/page/definition/')) return null;
+    if (decodeURIComponent(url.pathname.split('/').pop()) !== '行く') return null;
+    return [200, JSON.stringify({ ja: [{ partOfSpeech: 'Verb', language: 'Japanese', definitions: [{ definition: 'to go' }] }] })];
+  });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.japanesePattern, { timeout: 30_000 });
+  await page.waitFor(() => window.__e2e.words('行かなければ').length > 0, { message: 'the page read with the language pack', timeout: 30_000 });
+  const verb = await page.wordRect('行かなければ', 0, { scroll: true });
+  await page.longPress(verb.x, verb.y);
+  await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? ''), { message: 'the row of endings names the pattern', timeout: 10_000 });
+  const row = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? '');
+  assert.match(row, /must/, 'with what it means');
+  assert.doesNotMatch(row, /〜ば/, 'not the ending 〜ば, "if", it is written with');
+  assert.equal(await cardText(page), '', 'the verb shows its own word, not the pattern');
+}
+
 export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(ctx) {
   const page = await openWithAnalyser(ctx, ctx.books.japanesePattern, 'ja');
   // The verb the pattern is built around keeps its own meaning.
