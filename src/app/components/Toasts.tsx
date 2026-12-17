@@ -43,13 +43,15 @@ function undo(toast: Toast): void {
 
 /**
  * What a dialog, panel or page pins at its bottom edge: the toasts keep above these (the start page's band with Start
- * with this book, Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row
+ * with this book, a dialog's footer as Before you start's Open the book, Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row
  * of a frame (round E), the buttons of the word-list question and of a file that did not open). Every band of
  * pinned-band.css is here: a message over the start page's band covered its one button, so a new reader's first tap
  * hit the message (first-session break test, 17 Dec: "HiLight can't save on this device" in private browsing).
  */
 const PINNED_FOOTERS =
-  '.start-band, .modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  // A dialog's own footer under its body (Modal.tsx `footer`), such as Before you start's Open the book, which the
+  // offline message covered on a first visit.
+  '.start-band, .modal[open] > .frame-body + :not(.frame-last), .modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 

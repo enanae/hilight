@@ -1,8 +1,32 @@
+import { signal } from '@preact/signals';
 import { h, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Modal } from './components/Modal';
 import { afterOpening } from './opening';
 import { showError } from './state';
+
+/**
+ * Bumped when the parts whose code could not be fetched are tried again: when the device comes back online, or a
+ * while later. Before, a part that failed once (a first visit, before the service worker keeps the app's files, with
+ * the connection gone for a moment) stayed missing until a reload: the word panel never opened again, whatever the
+ * reader tapped (first-session break test, 17 Dec).
+ */
+const tryAgain = signal(0);
+const TRY_AGAIN_MS = 10_000;
+let againPending: (() => void) | null = null;
+
+function scheduleTryAgain(): void {
+  if (againPending || typeof window === 'undefined') return;
+  const again = () => {
+    window.removeEventListener('online', again);
+    clearTimeout(timer);
+    againPending = null;
+    tryAgain.value++;
+  };
+  const timer = setTimeout(again, TRY_AGAIN_MS);
+  window.addEventListener('online', again);
+  againPending = again;
+}
 
 /** Starts every registered loader, so that the first use of a lazy part finds its code already fetched. */
 const loaders: (() => Promise<unknown>)[] = [];
@@ -48,8 +72,11 @@ export function lazyComponent<P extends object>(
 
   return function Lazy({ when = true, onFail, ...props }) {
     const wanted = useRef(false);
+    // Said once, not again at each try that fails too.
+    const told = useRef(false);
     const [, setArrived] = useState(false);
     if (when) wanted.current = true;
+    const again = tryAgain.value;
     const latestOnFail = useRef(onFail);
     latestOnFail.current = onFail;
 
@@ -63,14 +90,20 @@ export function lazyComponent<P extends object>(
         return;
       }
       start().then(
-        () => setArrived(true),
+        () => {
+          told.current = false;
+          setArrived(true);
+        },
         () => {
           wanted.current = false;
           latestOnFail.current?.();
+          scheduleTryAgain();
+          if (told.current) return;
+          told.current = true;
           showError('Could not load that panel. Check your internet connection and try again.');
         },
       );
-    }, [when]);
+    }, [when, again]);
 
     if (!wanted.current) return null;
     if (component) return h(component, props as unknown as P);
