@@ -1035,8 +1035,9 @@
   "meant": 4
  },
  "in need": {
-  "uses": 4,
-  "meant": 4
+  "uses": 3,
+  "meant": 3,
+  "definition": "needing help; poor"
  },
  "in office": {
   "uses": 4,
@@ -1421,8 +1422,9 @@
   "meant": 4
  },
  "no problem": {
-  "uses": 4,
-  "meant": 4
+  "uses": 3,
+  "meant": 3,
+  "definition": "easily, without difficulty; sure; you're welcome"
  },
  "no such thing": {
   "uses": 4,

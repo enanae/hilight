@@ -18,7 +18,48 @@ sitta och + verb	sit (doing), be (doing)	=sitta och @INF
 stå och + verb	stand (doing), be (doing)	=stå och @INF
 ligga och + verb	lie (doing), be (doing)	=ligga och @INF
 gå och + verb	go around (doing), keep (doing)	=gå och @INF
-utan att + verb	without (doing)	utan att @INF
+utan att + verb	without (doing)	utan att …? @INF
 i stället för att + verb	instead of (doing)	i stället för att @INF
 för att + verb	in order to; also "of (doing)" after a word such as fear or interest	för att @INF
 dels … dels …	partly … partly …	=dels …,8 =dels
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. Points inside one word (the -s passive, the past tense, the definite ending) are left to the word's forms.
+# @V is an infinitive: a word that is its own dictionary form (äta, gå), not one of the small words written out;
+# @SUP the supine after ha (ätit, köpt, gått, sett); @PART a past participle whose dictionary form is a verb (köpt, skriven).
+@V	-a=a|gå|stå|få|nå|se|be|ge|le|ta|dra|bli|bo|tro|dö|ske|ha|!nya|!sina|!mina|!dina|!hela|!andra|!samma|!stora|!gamla|!unga|!långa|!korta|!första|!sista|!bästa|!enda|!egna|!våra|!era|!vissa|!flera|!båda|!alla|!många|!varenda|!svenska|!goda|!vackra|!fina|!små|!bara|!sedan|!också|!kanske|!gärna|!aldrig|!alltid|!heller|!ena|!nästa|!hemma|!ute|!inne|!uppe|!nere|!framme|!borta|!dessa|!denna|!flesta|!vilka|!sådana|!några|!inga
+@SUP	-at=a|-it=a|-t=a|-tt=e|-tt=å|-tt=o|-tt=a|-tt=y|-tt=ö|varit|haft|blivit|gjort|sagt|velat|kunnat|fått|gått|stått|sett|tagit|dragit|legat|suttit|kommit|vetat|burit|skurit|dött
+@PART	-ad=a|-ade=a|-at=a|-d=a|-da=a|-t=a|-ta=a|-en=a|-na=a|-et=a|-dd=a|-dda=a|-tt=e|-tt=å|gjord|gjort|sagd|sagt|given|tagen|skriven|funnen|bjuden|slagen|vunnen|byggd|född|dödad
+#
+# A1
+ansvara för att + verb	be responsible for (doing)	=ansvara för att @V
+sörja för att + verb	see to it that, make sure (of doing)	=sörja för att @V
+modal verb + verb	can, must, will, may, should (kan, ska, vill, måste, får, bör with the verb after it: jag kan inte komma)	kan|kunde|kunna|ska|skall|skulle|vill|ville|måste|bör|borde|får|fick|lär|tänker|tänkte …2? @V
+har + supine	has done, have done (the perfect)	har …2? @SUP
+det finns	there is, there are	det finns|fanns …?
+det har funnits	there has been, there have been	det har|hade …? funnits
+finns det	is there, are there; there is (Finns det kaffe? Is there coffee?)	finns|fanns det
+#
+# A2
+bli + participle	is done, was done (the passive with bli)	blir|blev|bli|blivit …2? @PART
+både … och	both … and	både …,8 och
+antingen … eller	either … or	antingen …,6 eller
+varken … eller	neither … nor	varken …,6 eller
+för … sedan	ago (för två år sedan: two years ago)	för …4 sedan|sen
+för … skull	for the sake of (för din skull: for your sake)	för …3 skull
+lika … som	as … as (lika stor som: as big as)	lika …3 som
+så … som	as … as (så stor som: as big as)	så !att|!det|!den|!de|!jag|!du|!han|!hon|!vi|!ni|!man|!är|!var|!har|!hade|!kan|!länge …? som
+såväl … som	as well as, both … and	såväl …,6 som
+låta + verb	let, have (someone do) (låt honom komma: let him come; hon lät måla huset: she had the house painted)	=låta …2? @V
+#
+# B1
+hade + supine	had done	hade …2? @SUP
+skulle ha + supine	would have done (skulle, kunde, borde, måste with ha: jag skulle ha sagt, I would have said)	skulle|kunde|borde|måste|hade ha …2? @SUP
+ju … desto	the more … the more (ju förr desto bättre: the sooner the better)	ju …,4 desto|ju
+inte bara … utan också	not only … but also	inte bara …,6 utan också?
+inte … utan	not … but (rather) (inte i dag utan i morgon: not today but tomorrow)	inte …,6 utan
+så … att	so … that	så !jag|!du|!han|!hon|!vi|!ni|!de|!man|!det|!den|!där|!är|!var|!har|!hade|!kan|!vill|!ska|!måste|!att|!mycket|!många|!länge …,2? att
+det är … som	it is … who, it is … that (to stress what comes between)	det är|var …3 som
+#
+# B2
+vad … än	whatever, whoever, however (vad du än gör: whatever you do)	vad|vem|hur|var|när|vilken|vilket …4 än

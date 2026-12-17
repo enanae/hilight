@@ -22,7 +22,8 @@
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
  * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
  *   built around like a gap's: in 一……就…… the word after 一 is a verb (一看就懂), never a measure word (一隻狗就跑了
- *   is "a dog then ran"). All of a step's shapes are of this kind, or none.
+ *   is "a dog then ran"). Written after a step's other shapes, it leaves that word out of them ("-ir|!plaisir"), and
+ *   "!-ly" leaves out every word with that end.
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
  *   run across a comma unless written "…,4". "…4?" may also be no word at all.
  * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
@@ -63,6 +64,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   da: async () => (await import('./patterns/patterns-da.txt?raw')).default,
   ru: async () => (await import('./patterns/patterns-ru.txt?raw')).default,
   fi: async () => (await import('./patterns/patterns-fi.txt?raw')).default,
+  en: async () => (await import('./patterns/patterns-en.txt?raw')).default,
 };
 
 /** One step of a pattern; see above. */
@@ -409,6 +411,8 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
     case 'begin':
       return printed.length > shape.text.length && printed.startsWith(shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
     case 'not':
+      // "!-ly" after a step's other shapes: no word with that end (English "can reasonably" is no "can" + verb).
+      if (shape.text.length > 1 && shape.text.startsWith('-')) return !endsWith(printed, shape.text.slice(1));
       return !fits({ ...shape, kind: 'form' }, printed, forms);
   }
 }

@@ -1,0 +1,40 @@
+# English: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs). The build leaves out an entry
+# made only of grammar words (so that, as well as) and many common verb phrases, so these were missing; read one by one.
+so that	so that, in order that (she left early so that she could rest)
+make sense	to be clear and logical; to understand (it makes sense: it is reasonable)
+by all means	certainly, of course (please do)
+in need of	needing (in need of repair: needs repair)
+as well as	and also, in addition to
+as long as	if, on condition that; for as long as
+as soon as	immediately when, the moment that
+even if	whether or not, though it may be that
+because of	as a result of, due to
+due to	because of, caused by; expected (due to arrive: expected to arrive)
+at all	in any way (not at all: not in the least)
+after all	in spite of what was expected; because, remember that
+so far	until now
+as far as	to the point that; as for (as far as I know: from what I know)
+make sure	to check, to make certain
+figure out	to understand, to work out, to find the answer to
+pay attention	to watch, listen or think carefully
+take place	to happen
+come up with	to think of, to suggest (an idea, a plan)
+deal with	to handle, to take care of; to be about
+change one's mind	to decide differently
+a lot of	many, much
+lots of	many, much
+sort of	a kind of; rather, somewhat
+any more	no longer (not any more: no longer); more
+by accident	without meaning to, by chance
+make friends	to become friends with people
+take part in	to join in, to be part of
+far from	not at all; a long way from
+each other	one another (they help each other: he helps her and she helps him)
+one another	each other
+what if	what would happen if; suppose that
+how come	why
+never mind	it doesn't matter, forget it
+it depends	it is not certain; the answer depends on the situation
+up to	until, as many as; depending on (it's up to you: you decide)
+once in a while	sometimes, now and then
+every now and then	sometimes, from time to time

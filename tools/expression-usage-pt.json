@@ -120,5 +120,10 @@
  "em tempo": {
   "uses": 3,
   "meant": 0
+ },
+ "junto a": {
+  "uses": 4,
+  "meant": 4,
+  "definition": "next to, alongside; with, at (an office or bank: um empréstimo junto à Caixa, a loan from Caixa)"
  }
 }
