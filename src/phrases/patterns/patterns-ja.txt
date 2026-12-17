@@ -137,7 +137,7 @@
 〜によって (one word)	by, because of, depending on; (による) by, caused by	… によって|により|による|によっては|によりまして
 〜によれば	according to …	… に よれば|依れば|因れば
 〜なさい	do it (an order, as from a parent or teacher)	… なさい
-〜たところだ	has just done; (was) just then doing	-た|-だ ところ|所 だ|です|だった|でした|である|であった|で
+〜たところだ	has just done; (was) just then doing	-た|-だ ところ|所 だ|です|だった|でした|である|であった
 〜と同じ	the same as …	… と 同じ|おなじ
 〜に限る	nothing beats …, the best thing is to …	… に 限る|かぎる|限ります
 〜だけでも	even just …, … alone	… だけ で も
@@ -205,7 +205,7 @@
 〜はさておき	setting … aside	… は さておき|さて
 〜に限って	of all (times, people); only (when)	… に 限って|かぎって|限り
 〜に限らず	not only …, not limited to …	… に 限らず|かぎらず
-〜としても	even if …, even supposing …	… として も
+〜としても	even if …, even supposing …; (after a noun) also as …	… として も
 〜かねない	might (do something bad), could well	… かね|兼ね ない
 〜べく	in order to (written)	… べく
 〜はもちろん	not to mention …, … of course	… は もちろん|勿論
@@ -252,7 +252,7 @@
 〜にかかっている	depends on …	… に =かかる
 〜というのは	what is called …, the thing about … is	… という の は
 〜ということは	which means that …	… という こと|事 は
-〜あとは	all that's left is …	… あと|後 は
+〜あとは	after …; all that's left is …	… あと|後 は
 〜だけなら	if it is just …	… だけ なら
 〜にしたがって	in accordance with …; as …	… に =したがう|=従う
 〜に沿って	along …, in line with …	… に =沿う|=そう
@@ -1142,3 +1142,4 @@
 目を皿にする	to open one's eyes wide	=目 =を =皿 =に =する
 前門の虎、後門の狼	danger in front and behind; between a rock and a hard place	=前門 =の =虎 =後門 =の =狼
 三者三様	every person has their own way of thinking and doing things; to each his own	=三 =者 =三様
+〜たところで	even if (one) did …; at the point when …	-た|-だ ところ|所 で
