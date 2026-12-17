@@ -836,12 +836,13 @@ export function VocabPanel(): JSX.Element {
   const tongue = languageName(lang);
   const searchHint =
     filter !== 'all'
-      ? // With a book open the list holds that book's words at the level, not the language's (B-010).
+      ? // With a book open the list holds that book's words at the level, not the language's (B-010). The level is
+        // pressed in the row just above, so the hint leaves it out and fits a 320 px search field (design check F-14).
         bookMode && !showingPhrases
-        ? `Search the book’s ${levelNameOf(filter)} words`
-        : `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
+        ? 'Search this book’s words'
+        : `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
-        ? 'Search the book’s words'
+        ? 'Search this book’s words'
         : listed > 0
           ? `Search ${formatCount(listed)} ${tongue} ${noun}`
           : showingPhrases
