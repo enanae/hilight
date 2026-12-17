@@ -112,7 +112,9 @@ export function pointsWithMouse(): boolean {
  */
 const mouseInUse = signal(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', (event) => void (mouseInUse.value = event.pointerType === 'mouse'), true);
+  // A pen is pressed as a mouse is (reader/gestures.ts: a pen's tap is a click, its hold opens the definition), and so is a
+  // press of no named kind: only a finger says Tap.
+  window.addEventListener('pointerdown', (event) => void (mouseInUse.value = event.pointerType !== 'touch'), true);
 }
 
 /** Whether the device has a touch screen (a phone, a tablet, a laptop with one): a finger's gestures apply. */
