@@ -403,8 +403,8 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
 /**
  * A phrase's low line (as a word's, stories LP1 to LP7): the phrase in the book's face on its first line, its
  * definition under it with its source (PD1), each cut with an ellipsis. With no definition, the second line says
- * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (the whole
- * panel asks about it), Google Translate, and Add a definition, which opens a one-line box in its place (PD4).
+ * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (which starts
+ * it at once, the line having named it: A-009), Google Translate, and Add a definition, which opens a one-line box in its place (PD4).
  */
 export function PhraseLowLine(props: {
   text: string;
@@ -441,7 +441,7 @@ export function PhraseLowLine(props: {
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : null);
   const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
   const [box, setBox] = useState<string | null>(null);
-  // Download pressed: the translation, with its one-time download asked about first, in the panel itself.
+  // Download pressed: the download starts at once and the translation follows, in the panel itself (A-009).
   const [fetching, setFetching] = useState(false);
   useEffect(() => {
     setBox(null);
@@ -513,7 +513,7 @@ export function PhraseLowLine(props: {
       {!covered && slots.map((word) => <SlotWordLine key={word} word={word} lang={lang} />)}
       {!covered && fetching && missing ? (
         <div class="word-panel-low-translation phrase-low-download">
-          <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
+          <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact startDownload onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
         </div>
       ) : !covered && box !== null ? (
         <DefinitionBox

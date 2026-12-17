@@ -51,6 +51,11 @@ interface Props {
   onLevel?: (level: Level) => void;
   /** The word stands alone, in no control of its own: a finger's tap does what it does in the book (R18 Q5). */
   opens?: boolean;
+  /**
+   * A mouse click, like a finger's tap, is the control's around the word (Sort's review list on a computer, where a
+   * click anywhere on the row switches its answer, promise C-076); a hold still opens the strip of levels.
+   */
+  clickIsTheRows?: boolean;
   children: ComponentChildren;
 }
 
@@ -64,7 +69,7 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, opens = false, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, opens = false, clickIsTheRows = false, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
   // A word that stands alone opens its page by a right-click too, as a word in the book shows its definition.
   const meaning = onMeaning ?? (opens ? () => openVocabularyAt(word) : undefined);
@@ -139,7 +144,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   // The level a click will give the word, shown faintly while a mouse is over it (as reader.ts does in the book).
   const onPointerEnter = (event: PointerEvent) => {
     const span = element.current;
-    if (span && event.pointerType === 'mouse' && clickChangesLevel.value) span.dataset.next = String(nextLevelOnPath(currentLevel()));
+    if (span && event.pointerType === 'mouse' && clickChangesLevel.value && !clickIsTheRows) span.dataset.next = String(nextLevelOnPath(currentLevel()));
   };
   const onPointerLeave = () => {
     if (element.current) delete element.current.dataset.next;
@@ -194,7 +199,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       return;
     }
     // A finger's tap, or Enter on the control around the word, is the control's.
-    if (lastPointer.current !== 'mouse' || event.detail === 0) return;
+    if (lastPointer.current !== 'mouse' || event.detail === 0 || clickIsTheRows) return;
     if (!clickChangesLevel.value && !meaning) return;
     event.preventDefault();
     event.stopPropagation();

@@ -34,7 +34,12 @@ export interface VocabRow {
   level: StoredLevel;
   /** When the level was last set, in milliseconds since 1970; absent for rows saved before this was kept (story VT3). */
   changed?: number;
+  /** How HiLight gave the word its level (src/vocab/word-hows.ts); absent when the reader set it, or the row is older: read from Changes then. */
+  how?: WordHow;
 }
+
+/** How HiLight gave a word its level: when the reader turned the page, with the rest of a chapter, or from a backup. */
+export type WordHow = 'read-past' | 'rest-of-chapter' | 'copy';
 
 /** A word whose forms had different levels when they were joined under its dictionary form. */
 export interface LevelMerge {

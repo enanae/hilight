@@ -105,9 +105,13 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   const [row] = await stored(page);
   assert.equal(row.translation, null);
   assert.equal(row.definition, undefined);
-  // Download asks the same question as the whole panel.
+  // Download starts the download at once: the line already said its size, so nothing asks again (A-009).
+  page.holdRequests('hilight-translation-models/');
   await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-translation .question-main'), { message: 'the download question' });
+  await page.waitFor(() => /^Downloading the translation/.test(window.__e2e.popup()?.querySelector('.phrase-translation .hint')?.textContent ?? ''), {
+    message: 'the download under way',
+  });
+  assert.equal(await page.evaluate(() => !!window.__e2e.popup()?.querySelector('.phrase-translation .question-main')), false, 'no question');
 }
 
 export async function phoneDictionaryEntryComesFirst(ctx) {

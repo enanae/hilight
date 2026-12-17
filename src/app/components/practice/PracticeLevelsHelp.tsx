@@ -21,7 +21,7 @@ export function PracticeLevelsHelp(): JSX.Element {
   return (
     <div class="help-touch help-practice-levels">
       <h3>How practice uses your levels</h3>
-      <p>Practice has four steps: Recognise (pick the definition from three), Remember (recall the definition), Choose (pick the word that fits the sentence from three), and Produce (recall the word from its definition). Your levels set the step a word starts on.</p>
+      <p>Practice has up to four steps: Recognise (pick the definition from three), Remember (recall the definition), Choose (pick the word that fits the sentence from three), and Produce (recall the word from its definition). Your levels set the step a word starts on. Phrases skip Choose, and so do words in some languages, such as Japanese and Korean.</p>
       <div class="help-levels-drawing" style={{ '--columns': config.length }} role="table" aria-label="The step each level starts on">
         <div role="row" class="help-levels-row">
           {config.map((level) => (
@@ -53,7 +53,7 @@ export function PracticeLevelsHelp(): JSX.Element {
           </>
         )}
         <dt>Levels you leave out of practice</dt>
-        <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Left out for a level you keep for something else, such as names: it moves to Other levels, under Known, and its words are left out of how much of a book you know.</dd>
+        <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Left out for a level you keep for something else, such as names: it then shows below Known, under the heading Left out of practice, and its words are left out of how much of a book you know.</dd>
       </dl>
     </div>
   );

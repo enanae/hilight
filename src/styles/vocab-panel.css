@@ -2012,6 +2012,12 @@
 .vt-word-dots.practice-dots > .practice-dot {
   width: var(--dot-w);
 }
+.vt-word-dots-label {
+  flex: none;
+  margin-inline-end: 2px;
+  font-size: var(--text-sm);
+  color: var(--text);
+}
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {
   margin: 2px 0 8px;

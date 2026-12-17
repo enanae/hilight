@@ -603,19 +603,15 @@ export async function phoneVocabularyDayCountsWordsMarkedAllAtOnceApart(ctx) {
   const day = await page.waitFor(
     () => {
       const head = document.querySelector('#vocab-panel.open .vt-day-head');
-      const count = head?.querySelector('.vt-day-count');
-      return count?.querySelector('.vt-day-stack')
-        ? { name: head.querySelector('.vt-day-name').textContent, title: count.title, one: count.querySelector('.vt-day-one')?.textContent ?? null, stack: count.querySelector('.vt-day-stack').textContent, icon: !!count.querySelector('.vt-day-stack svg') }
-        : null;
+      const count = head?.querySelector('.vt-day-count')?.textContent ?? '';
+      return /all at once/.test(count) ? { name: head.querySelector('.vt-day-name').textContent, count } : null;
     },
-    { timeout: 15_000, message: "Today's count with a stack" },
+    { timeout: 15_000, message: "Today's count with the words marked all at once" },
   );
   await shot(page, 'vocabulary-day-stack');
   assert.equal(day.name, 'Today');
-  assert.equal(day.one, '3', 'the three words marked by hand');
-  assert.ok(day.icon, 'the stack');
-  assert.match(day.stack, /^[\d,]+$/);
-  assert.equal(day.title, `3 marked one by one, ${day.stack} marked all at once`);
+  // The three words marked by hand, then the rest of the chapter's in words (B-025: no stack icon).
+  assert.match(day.count, /^3 words, plus [\d,]+ marked all at once$/);
   await page.close();
 }
 

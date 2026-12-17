@@ -118,12 +118,17 @@ export function moveAllLabel(offered: number, notMoved: number): string {
   return notMoved === 1 ? 'Move the other word up' : `Move the other ${formatCount(notMoved)} up`;
 }
 
-/** "2 words moved up a level, 1 moved down."; nothing when none moved. */
-function movesText(up: number, down: number): string | null {
-  const words = (n: number) => (n === 1 ? 'One word' : `${formatCount(n)} words`);
-  if (up > 0 && down > 0) return `${words(up)} moved up a level, ${formatCount(down)} moved down.`;
-  if (up > 0) return `${words(up)} moved up a level.`;
-  if (down > 0) return `${words(down)} moved down a level.`;
+/**
+ * "1 word moved up to Known.", "2 words moved up, 1 moved down to New."; nothing when none moved. Each direction
+ * names the level its words went to when they all went to the same one, never "a level": a word that passed Produce
+ * goes straight to Known, past any level in between (promise N-practice-01).
+ */
+export function movesText(up: readonly string[], down: readonly string[]): string | null {
+  const words = (n: number) => (n === 1 ? '1 word' : `${formatCount(n)} words`);
+  const to = (names: readonly string[]) => (new Set(names).size === 1 ? ` to ${names[0]}` : '');
+  if (up.length > 0 && down.length > 0) return `${words(up.length)} moved up${to(up)}, ${formatCount(down.length)} moved down${to(down)}.`;
+  if (up.length > 0) return `${words(up.length)} moved up${to(up)}.`;
+  if (down.length > 0) return `${words(down.length)} moved down${to(down)}.`;
   return null;
 }
 
@@ -155,7 +160,8 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   const rank = (level: Level) => (level === KNOWN ? config.length : config.findIndex((l) => l.id === level));
   const movedUp = (row: EndRow) => row.moved !== null && rank(row.moved) > rank(row.level);
   const movedRows = rows.filter((row) => row.moved !== null);
-  const offers = offersText(rows.filter((row) => row.offer !== null).length) ?? movesText(movedRows.filter(movedUp).length, movedRows.filter((row) => !movedUp(row)).length);
+  const movedTo = (up: boolean) => movedRows.filter((row) => movedUp(row) === up).map((row) => name(row.moved!));
+  const offers = offersText(rows.filter((row) => row.offer !== null).length) ?? movesText(movedTo(true), movedTo(false));
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -242,7 +248,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                     )}
                   </span>
                   {row.moved !== null ? (
-                    <span class="practice-end-change">{movedUp(row) ? 'moved up a level' : 'moved down a level'}</span>
+                    <span class="practice-end-change">{`${movedUp(row) ? 'moved up' : 'moved down'} to ${name(row.moved)}`}</span>
                   ) : (
                     // A missed word whose level did not move says the level it keeps, not the practice step it went
                     // back to (Ane, 10 Dec: "stays at Recognise" named a step, not a level).

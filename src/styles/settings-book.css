@@ -591,23 +591,28 @@
   gap: var(--space-3);
   margin-top: 2px;
 }
-.stronger-sample-thin,
-.stronger-sample-thick {
+.stronger-sample-before,
+.stronger-sample-after {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.stronger-sample .level-mark {
   font-family: var(--font-book);
   font-size: var(--text-lg);
   color: var(--text);
-  text-decoration-line: underline;
-  text-underline-offset: 4px;
+  padding-inline: 2px;
 }
-.stronger-sample-thin {
+/* The same marks drawn both ways, whatever the reader has on now: thin and pale, then as data-marks="strong" draws them. */
+.stronger-sample-before .level-mark {
+  --mark-edge-width: 0px;
   text-decoration-thickness: 1.5px;
-  text-decoration-color: color-mix(in srgb, var(--mark-violet-text) 40%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--level-text) 45%, transparent);
 }
-.stronger-sample-thick {
-  text-decoration-thickness: 3px;
-  text-decoration-color: var(--mark-violet-text);
+.stronger-sample-after .level-mark {
+  --mark-edge-width: 1.5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--level-text);
 }
-
 /* Cover the definition, while on: a Learning word, a covered stripe and the Show definition button, on a soft fill. */
 .covered-sample {
   display: flex;
@@ -1257,6 +1262,9 @@
 }
 
 .level-off-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: var(--space-6) 0 var(--space-2);
   font-size: var(--text-base);
   color: var(--text-muted);
@@ -1686,9 +1694,33 @@ p.help-card-text {
   white-space: nowrap;
   vertical-align: bottom;
 }
+/* Each cell: its circle, and the step's name under it (F-035: readers could not name the circles alone). */
 .level-practice > .joined-row > button {
-  /* Room at the start for the chosen cell's tick (joined-row.css). */
-  padding-inline: calc(var(--space-1) + 0.9rem) var(--space-1);
+  gap: 2px;
+  padding: 6px 2px;
+}
+.level-practice-step-name {
+  color: var(--text);
+  /* 13 px, a little smaller on the narrowest phones so the five names fit one line (320 px: 11.2 px). */
+  font-size: clamp(11px, 3.5vw, 13px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* The chosen cell's name is bold: each name keeps room for its bold width, so choosing a step moves no cell (the
+   pressed cell stays under the finger). */
+.level-practice-step-name {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.level-practice-step-name::after {
+  content: attr(data-name);
+  /* Empty alternative text: a screen reader says each name once. */
+  content: attr(data-name) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
 }
 /* The circles take their cell's colour: the page's on the chosen (ink) cell. */
 .level-practice .step-ladder-circle {

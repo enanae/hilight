@@ -2,19 +2,19 @@
  * A file that did not open, and why (story O4): one screen in the page's place names the cause, the file, what is
  * wrong in plain words and the next step (OpenFailure.tsx). Causes: a scanned PDF, a PDF whose text can't be turned
  * back into letters, a PDF locked with a password, a locked book, a book of pictures only, a file with no words in it,
- * a damaged file, no room for another book; a file of a kind HiLight does not open keeps the plain "can't open"
+ * a damaged file, a reader for its kind of file that could not be fetched offline, no room for another book; a file of a kind HiLight does not open keeps the plain "can't open"
  * message, in the same shape.
  */
 import { signal } from '@preact/signals';
 
-export type FailureCause = 'scanned' | 'unreadable' | 'password' | 'locked' | 'pictures' | 'empty' | 'damaged' | 'full' | 'other';
+export type FailureCause = 'scanned' | 'unreadable' | 'password' | 'locked' | 'pictures' | 'empty' | 'damaged' | 'offline' | 'full' | 'other';
 
 export interface OpenFailure {
   cause: FailureCause;
   file: { name: string; kind: string; size: number };
   /** A book of pictures only: how many pictures it has. */
   pictures?: number;
-  /** No room: keep the book again, once the reader has made room. */
+  /** No room: keep the book again, once the reader has made room. Offline: open the file again. */
   retry?: () => Promise<boolean>;
 }
 
@@ -57,6 +57,13 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     heading: 'This file looks damaged',
     what: (kind) => `HiLight could not read this ${kind} file. Part of it may be missing, for example when a download stopped early.`,
     next: 'Download it again, or try another copy of the book.',
+  },
+  // The code that reads PDFs and Kindle books is stored for offline use once used: the first such file opened offline
+  // cannot load it, and the file is fine (N-reading-02).
+  offline: {
+    heading: 'Opening this file needs the internet',
+    what: (kind) => `The file is fine. To read a ${kind} file for the first time, HiLight needs the internet.`,
+    next: 'Connect to the internet, then press Try again.',
   },
   full: {
     heading: 'No room for another book',

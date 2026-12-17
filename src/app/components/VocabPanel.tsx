@@ -1233,23 +1233,17 @@ function DayList(props: {
 }
 
 /**
- * A day's count (R21 B, graham-21): the words marked one by one, then a stack and the words marked all at once, "6 ≡ 74";
- * a day with only one kind shows only that one. Said in full to a screen reader and on a laptop's pointer.
+ * A day's count (R21 B, graham-21): the words marked one by one, then those marked all at once, in words: "6 words, plus
+ * 74 marked all at once", or "74 marked all at once" alone (B-025: readers could not read the stack icon of "6 ≡ 74"). The phrase is
+ * History's own. A day with only words marked one by one shows the number alone.
  */
 function DayCount({ count }: { count: { oneByOne: number; atOnce: number } }): JSX.Element {
   const { oneByOne, atOnce } = count;
   if (atOnce === 0) return <span class="vt-day-count">{formatCount(oneByOne)}</span>;
-  const said = [oneByOne > 0 ? `${formatCount(oneByOne)} marked one by one` : null, `${formatCount(atOnce)} marked all at once`].filter(Boolean).join(', ');
   return (
-    <span class="vt-day-count" title={said}>
-      <span class="visually-hidden">{said}</span>
-      <span class="vt-day-how" aria-hidden="true">
-        {oneByOne > 0 && <span class="vt-day-one">{formatCount(oneByOne)}</span>}
-        <span class="vt-day-stack">
-          <Icon name="stack" size="1.05em" />
-          {formatCount(atOnce)}
-        </span>
-      </span>
+    <span class="vt-day-count">
+      {oneByOne > 0 && <>{formatCount(oneByOne)} {oneByOne === 1 ? 'word' : 'words'}, plus </>}
+      {formatCount(atOnce)} marked all at once
     </span>
   );
 }

@@ -4,7 +4,7 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CopiesPlace, gapText, whenText } from '../src/app/components/CopiesPlace';
+import { CopiesPlace, copyWordCount, gapText, settingsChangeText, whenText } from '../src/app/components/CopiesPlace';
 import { NEWER_BACKUP, NOT_A_BACKUP } from '../src/app/backup';
 import { DataPage } from '../src/app/components/settings/DataPage';
 import { copyQuestion } from '../src/app/copies';
@@ -192,6 +192,8 @@ describe('Backups', () => {
     expect(screen.getByText('Replace your Spanish words with the backup from 13 Oct?')).toBeTruthy();
     expect(document.querySelector('.copies-replace-facts')?.textContent).toMatch(/^1 word will change level\. 1 word from the backup will be added\. 1 word you added after the backup was saved will be removed\. Known: \d+ → \d+\.$/);
     expect(screen.getByText(/Your French words are not touched\./)).toBeTruthy();
+    // Replace changes word levels only, all of which Undo brings back: nothing is said of phrases or books (D-057).
+    expect(document.querySelector('.copies .try-hint')?.textContent).not.toMatch(/Phrases|books/);
     fireEvent.click(screen.getByRole('button', { name: 'Replace with 13 Oct' }));
     await waitFor(() => expect(said()).toBe('Your Spanish words now match the backup. You can undo this under Recent changes.'));
     expect([vocabulary.level('es', 'casa'), vocabulary.level('es', 'gato'), vocabulary.level('es', 'sol')]).toEqual([3, 1, 0]);
@@ -401,5 +403,42 @@ describe('dates in Copies', () => {
     expect(gapText(3 * day)).toBe('3 days');
     expect(gapText(49 * day)).toBe('7 weeks');
     expect(gapText(150 * day)).toBe('5 months');
+  });
+});
+
+describe('what Add changes besides words (D-054)', () => {
+  it('names the settings that change to the backup\'s, in one short line before Add', async () => {
+    localStorage.setItem('hilight-theme', 'sepia');
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'casa', level: 2 }], { settings: { theme: 'dark', lineSpacing: 'loose' } }));
+    await screen.findByRole('button', { name: 'Add from this backup' });
+    expect(document.querySelector('.copies-settings-change')?.textContent).toBe("These settings will change to match the backup: line spacing and colours.");
+    localStorage.removeItem('hilight-theme');
+  });
+
+  it('says nothing of settings when none would change', async () => {
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'casa', level: 2 }]));
+    await screen.findByRole('button', { name: 'Add from this backup' });
+    expect(document.querySelector('.copies-settings-change')).toBeNull();
+  });
+
+  it('counts the rest past three names', () => {
+    expect(settingsChangeText(['text size', 'colours'])).toBe("These settings will change to match the backup: text size and colours.");
+    expect(settingsChangeText(['a', 'b', 'c', 'd', 'e'])).toBe("These settings will change to match the backup: a, b, c and 2 more.");
+  });
+});
+
+describe('Before each update (N-home-01)', () => {
+  it('counts a kept copy\'s words as Vocabulary does: each word once, rows at level 0 and other codes left out', async () => {
+    await vocabulary.load('es');
+    const rows = [
+      { language: 'es', word: 'casa', level: 1 },
+      { language: 'es', word: 'perro', level: 2 },
+      { language: 'es', word: 'olvidada', level: 0 },
+      { language: 'xx', word: 'other', level: 1 },
+      { language: 'es', word: 7, level: 1 },
+    ];
+    expect(copyWordCount(rows)).toBe(2);
   });
 });

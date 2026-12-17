@@ -22,3 +22,11 @@ describe('where the words are kept', () => {
     expect(keptHereMessage('Mac')).toContain('if this computer is lost or the browser is cleared');
   });
 });
+
+// Promise D-003: opened from the Home Screen there is no browser in sight, so the words are said to be in the app.
+describe('where the words are kept, in the Home Screen app (D-003)', () => {
+  it('says the HiLight app, not this browser', () => {
+    expect(keptHereMessage('iPhone', true)).toBe('Your words are kept on this iPhone, in the HiLight app, not online. Back up to keep them if you get a new phone.');
+    expect(keptHereMessage('iPhone', false)).toContain('in this browser');
+  });
+});

@@ -14,7 +14,8 @@ import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
-import { readerLevels } from '../../../levels/config';
+import { readerLevels, type LevelConfig } from '../../../levels/config';
+import { offPath } from '../../level-order';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
 import { levelSetBy } from '../../level-source';
@@ -67,7 +68,7 @@ export function StudyPage(): JSX.Element {
       </BookSection>
       <BookSection title="Test yourself">
         <TickRow
-          label="Cover the definition of Learning words"
+          label={coverLabel(levels.value, offPath.value)}
           sample={coverLearning.value && <CoveredSample />}
           checked={coverLearning.value}
           onChange={(on) => (coverLearning.value = on)}
@@ -78,6 +79,19 @@ export function StudyPage(): JSX.Element {
       </BookSection>
     </div>
   );
+}
+
+/**
+ * The switch's label, by the reader's own levels (F-033): every level on the path between Unknown and Known is covered
+ * (panel-state.ts coversLevel), so each is named as the reader named it. "Cover the definition of Learning and Familiar words".
+ */
+export function coverLabel(config: LevelConfig, off: ReadonlySet<Level>): string {
+  const names = readerLevels(config)
+    .filter((level) => !off.has(level.id))
+    .map((level) => level.name);
+  if (names.length === 0) return 'Cover the definition of Learning words';
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `Cover the definition of ${list} words`;
 }
 
 /**
@@ -135,9 +149,10 @@ function AfterMarkChoice(): JSX.Element {
 
 /** What a covered definition looks like, shown while the setting is on: a Learning word, a covered stripe, and Show definition. */
 function CoveredSample(): JSX.Element {
-  const learning = readerLevels(levels.value)[0]?.id ?? 1;
+  const first = readerLevels(levels.value)[0];
+  const learning = first?.id ?? 1;
   return (
-    <span class="covered-sample" aria-label="For example: a Learning word with its definition covered, and Show definition">
+    <span class="covered-sample" aria-label={`For example: a ${first?.name ?? 'Learning'} word with its definition covered, and Show definition`}>
       <LevelMark level={learning} class="covered-sample-word">
         casa
       </LevelMark>
