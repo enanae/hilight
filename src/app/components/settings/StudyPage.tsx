@@ -272,7 +272,7 @@ function TracedSentence(): JSX.Element {
       <p class="try-hint" role="status">
         {word === null ? 'There are no more words to step to in this sentence.' : stayed === 'off' ? `${word} stays selected because “Go to the next word” is off.` : stayed === 'unknown' ? `Unknown keeps ${word} selected, as it does in the book.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
       </p>
-      {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
+      {/* What the phone's low sheet shows at each stop (LP6). */}
       <p class="try-hint">
         {definitionShown.value === 'tap' ? 'On a phone, you see the word first, then tap Show definition.' : 'On a phone, you see the word and its definition together.'}
       </p>

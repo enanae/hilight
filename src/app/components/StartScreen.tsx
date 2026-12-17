@@ -38,7 +38,7 @@ import { daysAgoText } from '../days-ago';
  * they read last with one button to go on, the practice due, their saved
  * words at each level, and their other recent books. Both end with where
  * the idea comes from. A file can be dropped anywhere on it.
- * All text here is placeholder text, for the writer's pass (plan C1).
+ * Plan C1.
  */
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
@@ -135,7 +135,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             Have your own book?
           </h2>
           <p class="start-tile-text">
-            Open an epub, PDF, Kindle book, text file or subtitle file<span class="upload-drop">, or drop it anywhere on this page</span>.
+            Open an EPUB, PDF, Kindle book, text file or subtitle file<span class="upload-drop">, or drop it anywhere on this page</span>.
           </p>
         </div>
         {/* One main button per screen (round B, S1): the free book's Start when there is one. */}

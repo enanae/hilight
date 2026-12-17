@@ -36,7 +36,7 @@ export function fileSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-/** Placeholder text, for the writer's review: beside the line that fills while a long chapter's words are marked. */
+/** Beside the line that fills while a long chapter's words are marked. */
 export const MARKING_WORDS = 'Showing your marks…';
 
 /**

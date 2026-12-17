@@ -251,7 +251,6 @@ export function PhraseTranslation({
       {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating…</p>}
       {!onWorking && state.kind === 'working' && state.progress !== null && (
         <p class="hint">
-          {/* Placeholder text, for the writer. */}
           {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}
           {compact ? 'Downloading the translation: ' : `Downloading the ${languageName(from)} to ${languageName(to)} translation: `}
           {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : percentText(state.progress)}
@@ -289,7 +288,6 @@ export function PhraseTranslation({
             {state.text}
             {labelled && <SourceLabel source="Translation" />}
           </p>
-          {/* Placeholder text, for the writer. */}
           {othersFilled && <p class="hint">HiLight also translated your saved phrases that had no translation yet.</p>}
           {extra && <div class="phrase-translation-actions">{extra('done')}</div>}
         </>

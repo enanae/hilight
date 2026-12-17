@@ -100,10 +100,11 @@ export async function removeReaderLevel(id: Level, moveTo: Level): Promise<void>
   const at = before.findIndex((level) => level.id === id);
   const removed = before[at];
   if (!removed) return;
-  // Said in the level list, where the level was (MA4). Placeholder text, for the writer's review.
+  // Said in the level list, where the level was (MA4), naming where the words went, as the question did.
   removedLevelAt.value = at;
+  const movedTo = before.find((level) => level.id === moveTo)?.name;
   showUndo(
-    `Removed level “${removed.name}” and moved ${wordsInLanguages(counts)}`,
+    `Removed level “${removed.name}” and moved ${wordsInLanguages(counts)}${movedTo ? ` back to ${movedTo}` : ''}`,
     async () => {
       // The level comes back where it was, unless the reader has used its id for a new level since.
       levels.value = restoreLevel(levels.value, removed, at);

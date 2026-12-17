@@ -16,7 +16,6 @@ import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
-/** Placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
 
 export interface Shortcut {
@@ -230,7 +229,6 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => openSort(),
   },
   {
-    // Placeholder text, for the writer.
     mode: 'reading', section: 'General', keys: ['l', 'L'], label: 'L',
     help: 'Practise your saved words', letter: true,
     run: () => openPractice(),

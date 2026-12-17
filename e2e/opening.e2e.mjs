@@ -78,7 +78,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   // Opened at once, past the title and copyright pages, in the language of its text, with its own title.
   assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the line in the book' }), {
     message: 'Opened the book in Spanish at Capítulo I.',
-    detail: 'Skipped the 2 pages before it. Marked as English in the file, but the text looks like Spanish.',
+    detail: 'Skipped the 2 pages before it. The file is marked as English, but the text looks like Spanish.',
     change: 'Change',
   });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
@@ -92,7 +92,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
     title: 'El reloj de la montaña',
     language: ['*Spanish', 'English'],
     other: 'Other…',
-    hint: 'Marked as English in the file, but the text looks like Spanish.',
+    hint: 'The file is marked as English, but the text looks like Spanish.',
     start: ['*Capítulo I', 'The first page'],
     choose: 'Choose…',
   });

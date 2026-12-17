@@ -49,6 +49,7 @@ import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PhraseSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
+import { pressWord } from '../../input-modality';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
@@ -769,7 +770,6 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
-            {/* Placeholder text, for the writer. */}
             <p class="practice-kind">Phrase: fill in the gap</p>
             {inSentence(!picked)}
           </>
@@ -780,13 +780,12 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (gap) {
     return (
       <Recall
-        hint="Think of the phrase, then tap to show it"
+        hint={`Think of the phrase, then ${pressWord().toLowerCase()} to show it`}
         asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
           <>
-            {/* Placeholder text, for the writer. */}
             <p class="practice-kind">Phrase: fill in the gap</p>
             {inSentence(!shown)}
           </>

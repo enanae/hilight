@@ -9,7 +9,6 @@
  * - Word splits: cut the word between its letters, or take in the word next to it, with the text around it shown as
  *   it will be.
  *
- * Placeholder text, for the writer.
  */
 import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';

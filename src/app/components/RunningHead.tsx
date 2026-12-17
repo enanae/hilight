@@ -169,7 +169,6 @@ function StarterTile({ book }: { book: StarterBook }) {
         }}
       >
         <BookCover title={book.title} author="" language={book.language} size="shelf" />
-        {/* Placeholder text, for the writer. */}
         <small class="shelf-tile-text">Free book · {book.author}</small>
       </button>
     </li>
@@ -187,7 +186,6 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
   // page and the bottom bar agree.
   const done = shelfReadShare(book, isCurrent ? storyProgress.value : null);
-  // Placeholder text, for the writer.
   const how = shelfFinished(book) ? 'Finished' : done === null ? null : readShareText(done);
   return (
     <li>

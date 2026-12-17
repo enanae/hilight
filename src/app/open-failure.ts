@@ -21,17 +21,17 @@ export interface OpenFailure {
 /** The failure shown now, or null. */
 export const openFailure = signal<OpenFailure | null>(null);
 
-/** Placeholder text, for the writer: each cause's heading, what is wrong, and the next step. */
+/** Each cause's heading, what is wrong, and the next step. */
 export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: string) => string; next: string }> = {
   scanned: {
     heading: 'This PDF has no text to read',
     what: () => 'Its pages are pictures of text, such as scans. HiLight needs the text itself to find words.',
-    next: 'A different edition of the book, or the same book as an epub, often has real text.',
+    next: 'A different edition of the book, or the same book as an EPUB, often has real text.',
   },
   unreadable: {
     heading: "This PDF's text can't be read",
     what: () => "The letters in this file are stored in a form that can't be turned back into text, so HiLight would only see symbols.",
-    next: 'Another copy of the book, or the same book as an epub, often works.',
+    next: 'Another copy of the book, or the same book as an EPUB, often works.',
   },
   password: {
     heading: 'This PDF needs a password',
@@ -65,8 +65,8 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
   },
   other: {
     heading: "HiLight can't open this file",
-    what: () => 'HiLight opens epub and PDF books, Kindle books (MOBI, AZW3) without a lock, plain text files (.txt) and subtitles (.srt, .vtt).',
-    next: 'If the same book exists as an epub, open that one.',
+    what: () => 'HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) without a lock, plain text files (.txt) and subtitles (.srt, .vtt).',
+    next: 'If the same book exists as an EPUB, open that one.',
   },
 };
 
@@ -82,7 +82,7 @@ const KINDLE_KINDS = new Set(Object.values(KINDLE_EXTENSIONS));
 
 /**
  * The badge for a file that did not open: what the file is, which its first bytes may say over its name (a PDF named
- * ".epub" is a PDF); a locked book is an epub unless its name says Kindle, and a book of pictures is an epub.
+ * ".epub" is a PDF); a locked book is an EPUB unless its name says Kindle, and a book of pictures is an EPUB.
  */
 export function failureKind(name: string, cause: FailureCause): string {
   const kind = fileKind(name);
