@@ -26,6 +26,7 @@ import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
 import { bookText } from '../../../text/script';
+import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
@@ -419,7 +420,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
         <FromSentence text={fromSentence} />
       </p>
     ) : (
-      <p class="practice-note">Could not find a definition for this word.</p>
+      <p class="practice-note">{NO_DEFINITION}</p>
     );
   const inSentence = (blank: boolean) =>
     sentence ? (

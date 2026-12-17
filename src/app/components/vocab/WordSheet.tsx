@@ -21,14 +21,13 @@ import type { ParadigmTable } from '../../../forms/paradigms';
 import { pickedSense, pickSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
-import type { Book, Level } from '../../../types';
+import type { Book, Level, LookupResult } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
-import { pressWord } from '../../input-modality';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
 import { showError, wordSplitting } from '../../state';
@@ -48,6 +47,7 @@ import { ContextSentence } from './ContextSentence';
 import { useOccurrences } from './use-occurrences';
 import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
+import { lookupFailedText, NO_DEFINITION } from '../word-panel/LookupFailed';
 import { DefinitionText } from '../BookPieces';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
@@ -97,7 +97,9 @@ export function WordSheet(props: Props): JSX.Element {
   const [onlyForm, setOnlyForm] = useState<string | null>(null);
   const found = useOccurrences(book, language, splitting, group);
   const occurrences = found?.occurrences ?? null;
-  const lookup = useLookup(language, group.key, 0);
+  // One lookup for the whole page: Try again under the word fetches it afresh for the line and for Define alike.
+  const [attempt, setAttempt] = useState(0);
+  const lookup = useLookup(language, group.key, attempt);
   const entry = lookup?.ok ? lookup.entry : null;
   // The definitions, grouped, and the one the page shows: it sets the line under the word, Forms, Family and History.
   // The word type text uses most comes first (bajo: "under" before "low"), by the word alone, so that nothing moves on a choice.
@@ -145,13 +147,14 @@ export function WordSheet(props: Props): JSX.Element {
   useEffect(() => {
     setTab(props.startTab ?? 'define');
     setOnlyForm(null);
+    setAttempt(0);
   }, [group.key]);
 
   return (
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} chosen={chosen} changed={changed} ready={typesIn} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
+      head={<WordHead group={group} language={language} chosen={chosen} changed={changed} result={typesIn ? lookup : null} onRetry={() => setAttempt((n) => n + 1)} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -207,16 +210,21 @@ const FOLLOWING_TABS: readonly WordTab[] = ['forms', 'family', 'history'];
  * The word in its mark, "to have · verb" on the line under it, and its practice dots. `changed` counts the choices
  * that changed the definition: each one fades a fill over the line.
  */
-function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSense | null; changed: number; ready: boolean; met: Occurrence | null }): JSX.Element {
-  const { group, language, chosen, changed, met } = props;
+function WordHead(props: {
+  group: WordGroup;
+  language: string;
+  chosen: ChosenSense | null;
+  changed: number;
+  /** The page's lookup, null until it and the word types are in, as on Define, so that the line is not replaced a moment later. */
+  result: LookupResult | null;
+  onRetry(): void;
+  met: Occurrence | null;
+}): JSX.Element {
+  const { group, language, chosen, changed, result, onRetry, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
-  const [attempt, setAttempt] = useState(0);
   const [pickingLists, setPickingLists] = useState(false);
   useEffect(() => setPickingLists(false), [group.key]);
-  const looked = useLookup(language, group.key, attempt);
-  // Waits for the word types too, as Define does (`ready`), so that the line is not replaced a moment later.
-  const result = props.ready ? looked : null;
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
@@ -259,19 +267,14 @@ function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSen
           ) : fromSentence ? (
             <FromSentence text={fromSentence} />
           ) : (
-            <span class="vb-quiet">
-              {result.ok
-                ? ''
-                : result.reason === 'offline'
-                  ? `You are offline. When you are back online, ${pressWord().toLowerCase()} Look up again.`
-                  : 'No definition found in the dictionary.'}
-            </span>
+            // The one place the page says how the lookup went; Define below says nothing more (design check F-9, 17 Dec 2026).
+            <span class="vb-quiet">{result.ok || result.reason === 'not-found' ? NO_DEFINITION : lookupFailedText(result.reason)}</span>
           )}
         </p>
       </div>
-      {result !== null && !result.ok && (
-        <button type="button" class="btn btn-small btn-secondary vb-refetch" onClick={() => setAttempt((n) => n + 1)}>
-          Look up again
+      {result !== null && !result.ok && result.reason !== 'not-found' && (
+        <button type="button" class="btn btn-small btn-secondary vb-refetch" onClick={onRetry}>
+          Try again
         </button>
       )}
       <PracticeDots word={group.key} language={language} />
