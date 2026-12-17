@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -397,6 +397,68 @@ describe('the English learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(0, ['is', 'be'], ['worried', 'worry'])).toBeNull();
     expect(shown(0, ['is', 'be'], ['amazing', 'amaze'])).toBeNull();
     expect(shown(0, ['can', 'can'], ['reasonably', 'reasonably'])).toBeNull();
+  });
+});
+
+describe('the Dutch learner list, A1 to B2 (17 Dec)', () => {
+  const nl = parsePatterns(readFileSync('src/phrases/patterns/patterns-nl.txt', 'utf8'));
+  const at = (index: number, ...pairs: [string, string][]) =>
+    patternAt([...spaced(...pairs), { printed: 'x', forms: [], before: '. ' }], index, nl)?.pattern.shown ?? null;
+
+  it('find a modal verb with its verb at the end, and the perfect', () => {
+    expect(at(0, ['ik', 'ik'], ['kan', 'kunnen'], ['niet', 'niet'], ['komen', 'komen'])).toBeNull();
+    expect(at(1, ['ik', 'ik'], ['kan', 'kunnen'], ['niet', 'niet'], ['komen', 'komen'])).toBe('modal verb + verb');
+    expect(at(0, ['heb', 'hebben'], ['het', 'het'], ['boek', 'boek'], ['gelezen', 'lezen'])).toBe('hebben + participle');
+  });
+
+  it('find the passive with a separable verb (wordt aangeboden)', () => {
+    expect(at(0, ['wordt', 'worden'], ['aangeboden', 'aanbieden'])).toBe('worden + participle');
+  });
+});
+
+describe('the Polish learner list, A1 to B2 (17 Dec)', () => {
+  const pl = parsePatterns(readFileSync('src/phrases/patterns/patterns-pl.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, pl)?.pattern.shown ?? null;
+
+  it('tell "one has to" from "one can", and find the passive', () => {
+    expect(shown(0, ['trzeba', 'trzeba'], ['zachować', 'zachować'])).toBe('trzeba + infinitive');
+    expect(shown(0, ['można', 'można'], ['wypłacić', 'wypłacić'])).toBe('można + infinitive');
+    expect(shown(0, ['został', 'zostać'], ['wybrany', 'wybrać'])).toBe('passive');
+  });
+
+  it('take no noun in -ść or -ć for an infinitive (chce pięć)', () => {
+    expect(shown(0, ['chce', 'chcieć'], ['pięć', 'pięć'])).toBeNull();
+  });
+});
+
+describe('the Turkish learner list, A1 to B2 (17 Dec)', () => {
+  const tr = parsePatterns(readFileSync('src/phrases/patterns/patterns-tr.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, tr)?.pattern.shown ?? null;
+
+  it('find "have to" and the yes or no question', () => {
+    expect(shown(1, ['gitmek', 'gitmek'], ['zorundayım', 'zorunda'])).toBe('-mek zorunda');
+    expect(shown(1, ['geliyor', 'gelmek'], ['musun', 'mu'])).toBe('question mi');
+  });
+
+  it('take "en azından" (at least) as no superlative', () => {
+    expect(shown(0, ['en', 'en'], ['güzel', 'güzel'])).toBe('en + adjective');
+    expect(shown(0, ['en', 'en'], ['azından', 'az'])).toBeNull();
+  });
+});
+
+describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
+  const hi = parsePatterns(readFileSync('src/phrases/patterns/patterns-hi.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, hi)?.pattern.shown ?? null;
+
+  it('find "have to", "should" and the passive with जाना (on the second word, the one the list writes out)', () => {
+    expect(shown(1, ['जाना', 'जाना'], ['पड़ा', 'पड़ना'])).toBe('-ना पड़ना');
+    expect(shown(1, ['करना', 'करना'], ['चाहिए', 'चाहिए'])).toBe('-ना चाहिए');
+    expect(shown(1, ['किया', 'करना'], ['गया', 'जाना'])).toBe('passive with जाना');
+  });
+
+  it('take a word such as अपना or पानी for no verb in -ना', () => {
+    expect(shown(1, ['अपना', 'अपना'], ['है', 'है'])).toBeNull();
+    expect(shown(1, ['चला', 'चलना'], ['गया', 'जाना'])).toBeNull();
   });
 });
 

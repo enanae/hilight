@@ -357,6 +357,7 @@ do wściurnaska	^ synonym of do diabła
 do znudzenia	ad nauseam (to a nauseating or sickening degree)
 do zoba	synonym of do zobaczenia (“see you”)
 do żywego	to the quick (so that someone feels strong and unpleasant emotions very intensely)
+dobiec końca	to come to an end
 dobra psu i mucha	beggars can't be choosers, better a small fish than an empty dish
 dobre i to	better than nothing
 dobrej nocy	^ have a good night
@@ -694,6 +695,7 @@ mieć olej w głowie	to have all one's marbles
 mieć pieniędzy jak lodu	to have money to burn
 mieć pod górkę	to have difficulties in carrying out one's plans
 mieć podane na tacy	to be given something on a silver platter
+mieć przełożenie na	to have an effect on, to translate into
 mieć się na baczności	to be alert, to be on guard, to be on the qui vive, to be wary, to keep one's eyes peeled
 mieć swoje za uszami	to be guilty, to have one's issues
 mieć w plecy	to be down, behind, having lost
@@ -838,7 +840,7 @@ na litość boską	^ for the love of God, for God's sake, for Christ's sake
 na luzie	carefree, devil-may-care, happy-go-lucky
 na marginesie	as a side note
 na miejsce	in place of
-na miejscu	appropriate, adequate, proper, suitable
+na miejscu	on the spot, on site; appropriate, proper
 na migi	in sign language; by miming
 na miłość boską	^ for the love of God, for God's sake, for Christ's sake
 na mocy	by virtue of, based on, because of
@@ -1193,6 +1195,7 @@ odłożyć do akt	to stop engaging or handling something
 odłożyć do lamusa	to put off to the way side (to consider something uninteresting or unneeded)
 odłożyć na bok	to put aside (to consider not important and not engage with)
 ogniem i mieczem	burning and killing
+okazać się	to turn out (okazuje się, że: it turns out that)
 olać to	^ screw this; I don't give a rat's ass
 ostatnimi czasy	as of late, recently (in recent times)
 ostać się na słowie	to keep one's word
@@ -1348,6 +1351,7 @@ pod żadnym warunkiem	under no circumstances, on no account
 pod żadnym względem	under no circumstances, on no account; by no means, in no way
 podawać w wątpliwość	to call into question
 podać w wątpliwość	to call into question
+podczas gdy	while, whereas
 podnieść na duchu	to edify, to lift someone's spirits (to instruct or improve morally or intellectually)
 podnosić na duchu	to edify, to lift someone's spirits (to instruct or improve morally or intellectually)
 pojechać po bandzie	to be beyond the pale, to push the envelope
@@ -1403,6 +1407,7 @@ prosto z mostu	explicitly, directly, without obfuscation
 prosty jak drut	easy as pie
 przechodzić do annałów	to become popular and thus remembered in the future
 przechodzić do porządku dziennego	to gloss over, to slur over
+przechylić szalę	to tip the scales
 przed chwilą	just, just now
 przed laty	many years ago
 przed naszą erą	before the Common Era
@@ -2158,7 +2163,7 @@ z powrotem	back
 z pozoru	apparently, by all accounts, outwardly
 z pozycji	concerning, in relation to, in terms of, regarding
 z pośpiechem	hurriedly, hastily
-z prawa	from the right
+z prawa	^ from the right
 z preczka	synonym of z daleka (“from afar”)
 z profilu	in profile
 z przekąsem	ironically, jeeringly, sneeringly

@@ -1,0 +1,6 @@
+# Polish: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked.
+podczas gdy	while, whereas
+okazać się	to turn out (okazuje się, że: it turns out that)
+dobiec końca	to come to an end
+mieć przełożenie na	to have an effect on, to translate into
+przechylić szalę	to tip the scales
