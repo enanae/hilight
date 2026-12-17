@@ -40,6 +40,8 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { LevelMark } from '../LevelMark';
 import type { SavedPhrase } from '../../../phrases/store';
 import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
+import { PhraseName } from '../vocab/PhraseName';
+import { isSavedPattern } from '../../../phrases/chunks';
 import { SourceLabel } from '../word-panel/PhraseDefinition';
 import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
@@ -48,7 +50,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
-import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PhraseSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { pressWord } from '../../input-modality';
 import { notes } from '../../../notes/notes';
@@ -707,10 +709,12 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   // definition got on its back is for the next time.
   const [gap] = useState(() => !translation && sentence !== null && sentence !== text && sentence.includes(text));
   const reading = readingOf(text, lang);
+  // A grammar pattern is practised in a sentence of the open book, its own words marked or blanked (17 Dec).
+  const pieces = usePatternSentence(props.row ?? null);
   // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
   const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" {...bookText(lang)}>
-      <LevelMark level={level}>{text}</LevelMark>
+      {Array.isArray(props.row?.words) && isSavedPattern(props.row!) ? <PhraseName row={{ ...props.row, text, level }} /> : <LevelMark level={level}>{text}</LevelMark>}
       {withReading && reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
     </div>
   );
@@ -718,7 +722,9 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   /** The button that opens the phrase's definition sheet, to check or fix it, as for a word (PhraseDefinitionSheet). */
   const checkButton = (later = false) => props.row && translation && <DefinitionCheckButton later={later} onOpen={() => props.row && openPhraseDefinitionCheck(props.row)} />;
   const inSentence = (blank: boolean) =>
-    sentence && sentence !== text ? <PhraseSentence text={sentence} phrase={text} lang={lang} level={level} blank={blank} /> : null;
+    pieces ? (
+      <PatternSentence pieces={pieces} lang={lang} level={level} blank={blank} />
+    ) : sentence && sentence !== text ? <PhraseSentence text={sentence} phrase={text} lang={lang} level={level} blank={blank} /> : null;
   if (step === RECOGNISE && props.choices && translation) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>

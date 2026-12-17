@@ -239,3 +239,46 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
     return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: nthOf[start]! };
   });
 }
+
+/** A piece of a sentence that holds a grammar pattern: `own` for the pattern's own words, which Practice marks or blanks. */
+export interface PatternPiece {
+  text: string;
+  own: boolean;
+}
+
+/**
+ * A sentence cut where a saved grammar pattern's own words are (pattern leftovers round, 17 Dec 2026: Practice marks
+ * "volvió a" in a sentence, or blanks it, and leaves the reader's own verb). The words are read as placesInBook reads a
+ * block, so a sentence found there is cut the same way. Null when the pattern is not in it, or its patterns have not
+ * arrived.
+ */
+export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string): PatternPiece[] | null {
+  const patterns = chunkPatterns([row], formOf, language)?.grammar;
+  if (!patterns) return null;
+  const tokens = tokenizeBlock(sentence, language);
+  const wordAt: number[] = [];
+  tokens.forEach((token, i) => {
+    if (token.isWord) wordAt.push(i);
+  });
+  const page: PatternWord[] = wordAt.map((i, k) => {
+    const word = wordKey(tokens[i]!, language);
+    return { printed: tokens[i]!.text, forms: [word, formOf(word)], before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join('') };
+  });
+  const at = patternsIn(page, savedOnly(patterns))[0];
+  if (!at) return null;
+  const ownTokens = new Set(at.own.map((k) => wordAt[k]!));
+  // The space between two own words is theirs: "volvió a" is one mark, and one blank.
+  for (const k of at.own) {
+    if (!at.own.includes(k + 1)) continue;
+    const between = tokens.slice(wordAt[k]! + 1, wordAt[k + 1]!);
+    if (between.every((token) => /^\s*$/u.test(token.text))) for (let i = wordAt[k]! + 1; i < wordAt[k + 1]!; i++) ownTokens.add(i);
+  }
+  const pieces: PatternPiece[] = [];
+  for (const [i, token] of tokens.entries()) {
+    const own = ownTokens.has(i);
+    const last = pieces.at(-1);
+    if (last && last.own === own) last.text += token.text;
+    else pieces.push({ text: token.text, own });
+  }
+  return pieces;
+}
