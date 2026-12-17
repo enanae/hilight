@@ -23,7 +23,7 @@ export async function kiwiSplitsAKoreanBook(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   const started = Date.now();
   await page.openBook(BOOK, { timeout: 30_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
   ctx.measure('Kiwi: book open to words split', Date.now() - started, 'ms');
   const words = await page.evaluate(() => window.__e2e.words().map((s) => s.dataset.word));
   assert.ok(words.length > 50, 'the page has words');
@@ -44,7 +44,7 @@ export async function hangulNamesInTheStarterAreWholeNames(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button, #toc-panel a')].find((e) => e.textContent.includes('아난시와 지혜'))?.scrollIntoView({ block: 'center' }));

@@ -129,6 +129,18 @@
 .reader-area.open {
   animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
 }
+/* Except the first screen, which takes over from the same page drawn before the script ran (index.html): fading it in
+   from nothing flashed the whole screen pale (Ane, 17 Dec, "the korean book loads a bit glitchily"). A book's loading
+   page then lifts off the finished page in one fade (style.css, .lifting). */
+[data-first-screen] .reader-area.open {
+  animation: none;
+}
+
+/* --- 6b. What arrives after the page is shown (the book's strip under its name, counted in the background) fades in
+   where it appears, as a message does, rather than popping in --- */
+.book-strip.known-share-bar {
+  animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
+}
 
 /* --- 6. Messages fade in where they appear --- */
 .message-line {

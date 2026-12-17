@@ -65,7 +65,7 @@ export async function koreanWordsHaveTheirOwnDefinitions(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(path, { timeout: 30_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the Korean language pack ready' });
   await page.waitFor(() => window.__e2e.words('날아오고').length > 0 || null, { timeout: 30_000, message: 'the words split' });
 
   const flying = await lineOf(page, '날아오고', '1-nal-a-o-go');

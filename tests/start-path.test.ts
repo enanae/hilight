@@ -176,8 +176,9 @@ describe("index.html's frame before the script", () => {
   it("says the step the app's first screen says, so that nothing changes when the app takes over", () => {
     paint();
     const steps = [...document.querySelectorAll('#boot-frame .hl-opening-steps li')].map((li) => li.textContent);
-    expect(steps).toEqual(['Unpacking', OPENING_STEPS.start, OPENING_STEPS.mark]);
-    expect(document.querySelector('#boot-frame .hl-opening-steps .now')?.textContent).toBe('Unpacking');
+    // OpeningPage names the step it is at in words of its own: "Opening the book".
+    expect(steps).toEqual(['Opening the book', OPENING_STEPS.start, OPENING_STEPS.mark]);
+    expect(document.querySelector('#boot-frame .hl-opening-steps .now')?.textContent).toBe('Opening the book');
   });
 });
 

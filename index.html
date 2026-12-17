@@ -170,7 +170,7 @@
     <div class="app-header boot-header"><span class="logo">HiLight</span></div>
     <div class="boot-book">
       <div class="boot-toolbar"><span class="boot-title"></span></div>
-      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-opening-from">kept on this device</p><div class="hl-opening-bar"><b style="width:15%"></b></div><ol class="hl-opening-steps"><li class="now">Unpacking</li><li>Finding where the story starts</li><li>Showing your marks</li></ol></div>
+      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-opening-from">kept on this device</p><div class="hl-opening-bar"><b style="width:15%"></b></div><ol class="hl-opening-steps"><li class="now">Opening the book</li><li>Finding where the story starts</li><li>Showing your marks</li></ol></div>
       <div class="boot-bottom"></div>
     </div>
   </div>
@@ -178,10 +178,11 @@
     (function () {
       var title = null;
       try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
+      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless
+      // hidden. Also for a book opened before the reading screen's code has come (App.tsx, the same page).
+      try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       if (title === null) return;
       document.documentElement.setAttribute('data-boot', 'book');
-      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless hidden.
-      try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();

@@ -97,7 +97,7 @@ export async function koreanWordsStayPutWhileStepping(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(KOREAN, { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   await page.settled({ atLeast: 800 });
   await stepAndWatch(page);
 }
@@ -124,7 +124,7 @@ export async function koreanMarkingLineDoesNotComeBackWhileReading(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(KOREAN, { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   await page.settled({ atLeast: 800 });
   await page.evaluate(() => {
     window.__markingShown = 0;
@@ -167,7 +167,7 @@ export async function koreanWholePhraseStaysOpen(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(KOREAN, { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   await page.settled({ atLeast: 800 });
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);

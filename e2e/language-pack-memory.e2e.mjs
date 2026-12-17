@@ -59,7 +59,7 @@ export async function koreanPackGivesItsMemoryBackWhileReading(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(KOREAN, { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   assert.equal(analyserWorkers(), 1, 'Kiwi runs in its worker while the book is split');
   const withPack = pageProcessesMb();
 
@@ -100,7 +100,7 @@ export async function koreanBookOpensAgainWithoutThePack(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(KOREAN, { timeout: 60_000 });
-  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   await page.waitForBookKept();
   // The book's splits, then its dictionary forms', kept on the device.
   await page.waitFor(
@@ -114,7 +114,7 @@ export async function koreanBookOpensAgainWithoutThePack(ctx) {
 
   const started = Date.now();
   await page.reload();
-  await page.waitFor(() => window.__e2e?.words?.().length > 0 && document.querySelector('.language-pack-progress') === null, { timeout: 30_000, message: 'the book’s page after the launch' });
+  await page.waitFor(() => window.__e2e?.words?.().length > 0 && document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 30_000, message: 'the book’s page after the launch' });
   const shownAfter = Date.now() - started;
   ctx.measure('Korean book shown again after a launch', shownAfter, 'ms');
   assert.deepEqual(await firstWords(page), before, 'the page’s words are split as the language pack split them');
