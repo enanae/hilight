@@ -122,3 +122,29 @@ export async function vocabularyOpensAtTheTopWhenNoWordWasLookedAt(ctx) {
   assert.equal(state.wordOpen, false, 'no word open');
   assert.equal(state.scrollTop, 0, 'the list at the top');
 }
+
+/**
+ * An empty list in Vocabulary is the shared empty page, as Practice, Sort words and the Reading log have it: a drawing,
+ * one line and one button, nothing in grey (design check, 17 Dec, F-2). Phrases, before any phrase is saved.
+ */
+export async function anEmptyPhraseListIsTheSharedEmptyPage(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary' });
+  await page.clickButton('Phrases', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-empty .empty-page'), { message: 'the empty page in Phrases' });
+  await settle(page);
+  const empty = await page.evaluate(() => {
+    const p = document.querySelector('#vocab-panel .empty-page');
+    return {
+      drawing: p.querySelector('svg.empty-page-drawing') !== null,
+      line: p.querySelector('.empty-page-line')?.textContent ?? '',
+      button: p.querySelector('.empty-page-button')?.textContent.trim() ?? null,
+    };
+  });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/phrases-empty.png`);
+  assert.ok(empty.drawing, 'a drawing says what will fill the page');
+  assert.match(empty.line, /^No phrases yet\./);
+  assert.equal(empty.button, 'Back to the book');
+  await page.close();
+}

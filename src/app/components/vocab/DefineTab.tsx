@@ -18,7 +18,6 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { offerUndo } from '../../popup-undo';
 import { cardHolding, placeWords, tablesFor } from '../word-panel/FormCard';
 import { DefinitionText, NamingText } from '../BookPieces';
-import { LookupFailed } from '../word-panel/LookupFailed';
 import { NoteBox } from '../word-panel/NoteTab';
 import { formLines } from '../word-panel/senses';
 import type { ChosenSense, DefineGroup } from './define-groups';
@@ -40,14 +39,8 @@ export function DefineTab(props: {
   return (
     <div class="vt-define">
       <WordNoteTop key={word} word={word} language={language} />
-      {groups.length === 0 ? (
-        result && !result.ok && result.reason !== 'not-found' ? (
-          <LookupFailed reason={result.reason} />
-        ) : (
-          // While the word is looked up the line under it says so; saying it again here read as two lookups (Ane, 17 Dec 2026).
-          result && <p class="vt-word-empty">Could not find a definition for this word.</p>
-        )
-      ) : (
+      {/* With no definitions, the line under the word says why and offers Try again; saying it here too read as two messages. */}
+      {groups.length > 0 && (
         groups.map((group) => {
           const key = `${group.word}\n${group.kind}`;
           const all = opened.has(key) || group.senses.length <= SHOWN_AT_FIRST + 1;

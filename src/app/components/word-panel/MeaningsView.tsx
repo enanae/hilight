@@ -10,7 +10,7 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickSense, pickedSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
-import { LookupFailed } from './LookupFailed';
+import { LookupFailed, NO_DEFINITION } from './LookupFailed';
 import { DefinitionText, NamingText } from '../BookPieces';
 
 export function MeaningsView(props: {
@@ -32,7 +32,7 @@ export function MeaningsView(props: {
     if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
     return (
       <>
-        <p class="panel-empty-line">{result ? 'Could not find a definition for this word.' : 'Looking up…'}</p>
+        <p class="panel-empty-line">{result ? NO_DEFINITION : 'Looking up…'}</p>
         {result && after}
       </>
     );

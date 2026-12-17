@@ -107,7 +107,7 @@ describe('names on the Fix page', () => {
     // Shown once: as chips under Names in this book, which comes before Word corrections, and not again there as corrections.
     expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Language', 'Names in this book', 'Word corrections']);
     expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
-    expect(screen.getByText('No corrections in this language yet.')).toBeTruthy();
+    expect(screen.getByText('No corrections in this language yet. You can add them from a word’s Fix tab.')).toBeTruthy();
   });
 
   it('crosses out a name that is not one, and gives it back on a second tap', async () => {

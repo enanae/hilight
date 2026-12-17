@@ -256,7 +256,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'perro' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Look at every level' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show all levels' }));
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
   });
 
@@ -559,14 +559,14 @@ describe('VocabPanel with a book open', () => {
     // An inflected form shows its dictionary form's definition.
     await waitFor(() => expect(document.querySelector('.vb-entry-meaning')?.textContent).toContain('house · noun'));
     expect(lookupWord).toHaveBeenCalledWith('es', 'casa', { fresh: false, signal: expect.any(AbortSignal) });
-    expect(screen.queryByText('Look up again')).toBeNull();
+    expect(screen.queryByText('Try again')).toBeNull();
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to the list' }));
     await waitFor(() => expect(document.querySelector('.vt-word')).toBeNull());
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => row('come'));
     fireEvent.click(row('come'));
-    fireEvent.click(await screen.findByText('Look up again'));
+    fireEvent.click(await screen.findByText('Try again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'come', { fresh: true, signal: expect.any(AbortSignal) }));
   });
 });
