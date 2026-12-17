@@ -25,6 +25,16 @@ describe('a grammar pattern on the page', () => {
     expect(patternAt(page, 0, japanese)).toBeNull();
   });
 
+  it('in Japanese and Korean, is read from the verb that carries its end too (変えなければ of 変えなければならない)', () => {
+    const page = words(['変えなければ', '変える'], ['ならない', 'なる']);
+    // The coordinator's screenshot, 17 Dec 2026: 変えなければ showed only its endings, 〜ない + 〜ば ("if not").
+    expect(patternAt(page, 0, japanese, true)).toMatchObject({ first: 0, last: 1, own: [1], printed: '変えなければならない' });
+    expect(patternAt(page, 0, japanese, true)?.pattern.shown).toBe('〜なければならない');
+    // A word only a gap takes stays its own: 〜てもいい is not read from a word before 帰って.
+    expect(patternAt(words(['家', '家'], ['に', 'に'], ['帰って', '帰る'], ['も', 'も'], ['いい', 'いい']), 0, japanese, true)).toBeNull();
+    expect(patternAt(page, 0, japanese)).toBeNull();
+  });
+
   it('takes a word a step may leave out, and the particles it is written with', () => {
     expect(patternAt(words(['行かなきゃ', '行く'], ['は', 'は'], ['いけない', 'いける']), 2, japanese)?.own).toEqual([1, 2]);
     expect(patternAt(words(['帰って', '帰る'], ['も', 'も'], ['いいです', 'いい']), 1, japanese)?.pattern.shown).toBe('〜てもいい');
