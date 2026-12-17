@@ -1,0 +1,1159 @@
+{
+"format": 1,
+"language": "de",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 371661,
+"bytes": 5746476,
+"parts": [
+{
+"first": "&c.",
+"file": "372978e90299.txt.gz",
+"bytes": 43752
+},
+{
+"first": "Absolutadjektive",
+"file": "24662747b7b1.txt.gz",
+"bytes": 45945
+},
+{
+"first": "Amazonien-Tropfenameisenwürgern",
+"file": "118eff150a47.txt.gz",
+"bytes": 46125
+},
+{
+"first": "Arbeitsschutz",
+"file": "c6bbffa65645.txt.gz",
+"bytes": 46484
+},
+{
+"first": "Aussenseiterin",
+"file": "2d67b2d6e9fb.txt.gz",
+"bytes": 46718
+},
+{
+"first": "Beach-Volleyballs",
+"file": "af50964c8b4d.txt.gz",
+"bytes": 46751
+},
+{
+"first": "Bewerber",
+"file": "5f40df8daf33.txt.gz",
+"bytes": 49278
+},
+{
+"first": "Brain",
+"file": "563f86432901.txt.gz",
+"bytes": 47543
+},
+{
+"first": "Büdelsdorfer",
+"file": "5c25f46e55a1.txt.gz",
+"bytes": 46573
+},
+{
+"first": "Datenschutzbeauftragten",
+"file": "1a83c479345d.txt.gz",
+"bytes": 47214
+},
+{
+"first": "Draufhalten",
+"file": "0950aa977615.txt.gz",
+"bytes": 46815
+},
+{
+"first": "Einlagerer",
+"file": "8207c3865565.txt.gz",
+"bytes": 46148
+},
+{
+"first": "Erdmäntel",
+"file": "bb8280bfe723.txt.gz",
+"bytes": 47112
+},
+{
+"first": "Faunen",
+"file": "168c06e272b1.txt.gz",
+"bytes": 46743
+},
+{
+"first": "Fluorradikalen",
+"file": "81abc3571002.txt.gz",
+"bytes": 42734
+},
+{
+"first": "Fächerpalme",
+"file": "5b8c1566d499.txt.gz",
+"bytes": 46745
+},
+{
+"first": "Gemeinen Fichte",
+"file": "5de4dba5cf56.txt.gz",
+"bytes": 45288
+},
+{
+"first": "Glocken",
+"file": "20bcb5f79146.txt.gz",
+"bytes": 48152
+},
+{
+"first": "Haarausfälle",
+"file": "e6fee8db81b1.txt.gz",
+"bytes": 46652
+},
+{
+"first": "Heimzahlungen",
+"file": "d1aebe678158.txt.gz",
+"bytes": 46251
+},
+{
+"first": "Homodimere",
+"file": "056a64cdd1d6.txt.gz",
+"bytes": 48122
+},
+{
+"first": "Interaktom",
+"file": "8f19151dd8d7.txt.gz",
+"bytes": 49448
+},
+{
+"first": "Kapitalflucht",
+"file": "c161a86b782f.txt.gz",
+"bytes": 50481
+},
+{
+"first": "Klemmbretter",
+"file": "523900f3e89e.txt.gz",
+"bytes": 48756
+},
+{
+"first": "Krampusse",
+"file": "23e105accd09.txt.gz",
+"bytes": 46776
+},
+{
+"first": "L-förmiger",
+"file": "ef246a280e88.txt.gz",
+"bytes": 49079
+},
+{
+"first": "Letzte Ölung",
+"file": "e7052947d541.txt.gz",
+"bytes": 48604
+},
+{
+"first": "Majdanek",
+"file": "0cec4031b159.txt.gz",
+"bytes": 49522
+},
+{
+"first": "Met",
+"file": "268eda77705e.txt.gz",
+"bytes": 45151
+},
+{
+"first": "Motors",
+"file": "b51b5166e17f.txt.gz",
+"bytes": 47088
+},
+{
+"first": "Nebensatzes",
+"file": "948f57bb9e3d.txt.gz",
+"bytes": 47973
+},
+{
+"first": "Oberschicht",
+"file": "42be4e6297dc.txt.gz",
+"bytes": 49151
+},
+{
+"first": "Paschalik",
+"file": "71009c6b8320.txt.gz",
+"bytes": 46782
+},
+{
+"first": "Plunder",
+"file": "237e6b045b31.txt.gz",
+"bytes": 47495
+},
+{
+"first": "Qualitätsweins",
+"file": "51deab6814e6.txt.gz",
+"bytes": 47454
+},
+{
+"first": "Reiseaufwendung",
+"file": "6fc80299b190.txt.gz",
+"bytes": 48937
+},
+{
+"first": "Russlanddeutscher",
+"file": "95f7772f0928.txt.gz",
+"bytes": 48849
+},
+{
+"first": "Schellacken",
+"file": "e849ddcef6f8.txt.gz",
+"bytes": 46502
+},
+{
+"first": "Schreibtischflächen",
+"file": "a6737895e2a0.txt.gz",
+"bytes": 45057
+},
+{
+"first": "Seetange",
+"file": "ce209a134b92.txt.gz",
+"bytes": 47485
+},
+{
+"first": "Sommertag",
+"file": "ffa9f5d4bdd0.txt.gz",
+"bytes": 48133
+},
+{
+"first": "Stadtparlamenten",
+"file": "131e4c3e4c93.txt.gz",
+"bytes": 48201
+},
+{
+"first": "Stromer",
+"file": "93d2bc65f35f.txt.gz",
+"bytes": 49243
+},
+{
+"first": "Technetiums",
+"file": "b9d19369cba1.txt.gz",
+"bytes": 47112
+},
+{
+"first": "Treibhausgasausstoss",
+"file": "84196349b8b8.txt.gz",
+"bytes": 49021
+},
+{
+"first": "Unterbrechen",
+"file": "90c7fd20f99c.txt.gz",
+"bytes": 46508
+},
+{
+"first": "Verneinen",
+"file": "6e9f60724b10.txt.gz",
+"bytes": 46523
+},
+{
+"first": "Vorstellungsdauer",
+"file": "86ccdb0372b9.txt.gz",
+"bytes": 45040
+},
+{
+"first": "Weissensteiner",
+"file": "7c84f14b6f61.txt.gz",
+"bytes": 45487
+},
+{
+"first": "Wolfenbüttelers",
+"file": "09aeb4c66909.txt.gz",
+"bytes": 47785
+},
+{
+"first": "Zirkulator",
+"file": "b333434b2ceb.txt.gz",
+"bytes": 38885
+},
+{
+"first": "abbruchreifere",
+"file": "b01588dd24e7.txt.gz",
+"bytes": 20154
+},
+{
+"first": "abgeschiedener",
+"file": "afb7a329bc27.txt.gz",
+"bytes": 22855
+},
+{
+"first": "absage",
+"file": "9c803e3c5044.txt.gz",
+"bytes": 21841
+},
+{
+"first": "abwiege",
+"file": "c60a250f178f.txt.gz",
+"bytes": 19414
+},
+{
+"first": "affröserem",
+"file": "00f2d184fcd8.txt.gz",
+"bytes": 18638
+},
+{
+"first": "allgegenwärtigerer",
+"file": "c71c8c71fa7b.txt.gz",
+"bytes": 18281
+},
+{
+"first": "amenagierte",
+"file": "9b78be46f02c.txt.gz",
+"bytes": 20855
+},
+{
+"first": "angekettete",
+"file": "91b64a52563d.txt.gz",
+"bytes": 20396
+},
+{
+"first": "annektieren",
+"file": "9615a8f78515.txt.gz",
+"bytes": 19620
+},
+{
+"first": "antibakterieller",
+"file": "29fbb06ce261.txt.gz",
+"bytes": 17126
+},
+{
+"first": "apotropäischem",
+"file": "71a3ca653964.txt.gz",
+"bytes": 16160
+},
+{
+"first": "artigerer",
+"file": "c01404e37b06.txt.gz",
+"bytes": 22667
+},
+{
+"first": "auffangend",
+"file": "837c3b52235a.txt.gz",
+"bytes": 23010
+},
+{
+"first": "aufspritzen",
+"file": "61e4cd4be4f2.txt.gz",
+"bytes": 24075
+},
+{
+"first": "ausgeschriebenstem",
+"file": "1b26d0bae77e.txt.gz",
+"bytes": 22233
+},
+{
+"first": "aussprachen",
+"file": "668bfddcad5f.txt.gz",
+"bytes": 20326
+},
+{
+"first": "azentrischer",
+"file": "dc54d9ab3405.txt.gz",
+"bytes": 18849
+},
+{
+"first": "bautest auf",
+"file": "46baa84183b2.txt.gz",
+"bytes": 17882
+},
+{
+"first": "befleckbarstes",
+"file": "af99a4df0b37.txt.gz",
+"bytes": 18107
+},
+{
+"first": "behindertenfeindliches",
+"file": "0b331554ab2a.txt.gz",
+"bytes": 21131
+},
+{
+"first": "belemmerter",
+"file": "fa6661d6a0e0.txt.gz",
+"bytes": 18630
+},
+{
+"first": "berlinerischster",
+"file": "f735f9aabb4c.txt.gz",
+"bytes": 18596
+},
+{
+"first": "besinnlicherem",
+"file": "32820a2f769b.txt.gz",
+"bytes": 18578
+},
+{
+"first": "betriebssystemübergreifendem",
+"file": "0d912caf4d68.txt.gz",
+"bytes": 18484
+},
+{
+"first": "beziehungsloserem",
+"file": "1e805fd98b36.txt.gz",
+"bytes": 18836
+},
+{
+"first": "bittersüße",
+"file": "c4cfe4006323.txt.gz",
+"bytes": 18236
+},
+{
+"first": "blässerer",
+"file": "7e95d99e5d13.txt.gz",
+"bytes": 18081
+},
+{
+"first": "breitgeschlagen",
+"file": "c20bfbb60df7.txt.gz",
+"bytes": 18477
+},
+{
+"first": "bunterer",
+"file": "de8157c9d61d.txt.gz",
+"bytes": 17387
+},
+{
+"first": "chilenischer",
+"file": "df8082a464c4.txt.gz",
+"bytes": 22723
+},
+{
+"first": "dauert aus",
+"file": "028e26ef86de.txt.gz",
+"bytes": 18783
+},
+{
+"first": "den Finger auf die Wunde legen",
+"file": "0e2ee476d292.txt.gz",
+"bytes": 21072
+},
+{
+"first": "dezentraleren",
+"file": "4abf56e662d6.txt.gz",
+"bytes": 20244
+},
+{
+"first": "diskreditiertest",
+"file": "4e603ae37ed5.txt.gz",
+"bytes": 17716
+},
+{
+"first": "drastischsten",
+"file": "6eceb0016578.txt.gz",
+"bytes": 20730
+},
+{
+"first": "dunstigster",
+"file": "c3c89f5fe9cb.txt.gz",
+"bytes": 20359
+},
+{
+"first": "dämlichstem",
+"file": "efc04ecda2f9.txt.gz",
+"bytes": 17822
+},
+{
+"first": "ehrsamster",
+"file": "c40882907fae.txt.gz",
+"bytes": 21555
+},
+{
+"first": "eingebildetes",
+"file": "551368687aa8.txt.gz",
+"bytes": 24546
+},
+{
+"first": "einsteigen",
+"file": "2a1393479fd9.txt.gz",
+"bytes": 18698
+},
+{
+"first": "eleganterer",
+"file": "908f15af86d0.txt.gz",
+"bytes": 16269
+},
+{
+"first": "energiegeladenstem",
+"file": "5720be5420eb.txt.gz",
+"bytes": 18273
+},
+{
+"first": "entkriminalisierest",
+"file": "43c6b7a0eb18.txt.gz",
+"bytes": 20265
+},
+{
+"first": "epifaszialem",
+"file": "d80f4af1f42d.txt.gz",
+"bytes": 17510
+},
+{
+"first": "ergiebiger",
+"file": "776f52e06f92.txt.gz",
+"bytes": 19703
+},
+{
+"first": "erotomanisches",
+"file": "0f6782ad11db.txt.gz",
+"bytes": 20279
+},
+{
+"first": "erwürgt",
+"file": "be1b746966a6.txt.gz",
+"bytes": 19706
+},
+{
+"first": "exemplarisch",
+"file": "f1115ee7ca0e.txt.gz",
+"bytes": 16193
+},
+{
+"first": "fahrlässigem",
+"file": "fbe917fd1037.txt.gz",
+"bytes": 17377
+},
+{
+"first": "fehlerhafterem",
+"file": "2587c492408f.txt.gz",
+"bytes": 18400
+},
+{
+"first": "feuchtheißes",
+"file": "eeac935a2072.txt.gz",
+"bytes": 16235
+},
+{
+"first": "fisteligem",
+"file": "659268f9782a.txt.gz",
+"bytes": 18642
+},
+{
+"first": "flächsenes",
+"file": "2607655167ff.txt.gz",
+"bytes": 18303
+},
+{
+"first": "frankophilem",
+"file": "1ad03acd319a.txt.gz",
+"bytes": 17565
+},
+{
+"first": "frohgemuterer",
+"file": "23380462d521.txt.gz",
+"bytes": 16403
+},
+{
+"first": "fächerartiger",
+"file": "b7abb9255e10.txt.gz",
+"bytes": 19977
+},
+{
+"first": "galligster",
+"file": "b265ab0c945c.txt.gz",
+"bytes": 19972
+},
+{
+"first": "geeigneter",
+"file": "b37a102152ff.txt.gz",
+"bytes": 19160
+},
+{
+"first": "gehest ins Einzelne",
+"file": "bb0458533eb5.txt.gz",
+"bytes": 19356
+},
+{
+"first": "gellte",
+"file": "1b276da61eec.txt.gz",
+"bytes": 18313
+},
+{
+"first": "gepflogener",
+"file": "f7b5c4f894ea.txt.gz",
+"bytes": 18513
+},
+{
+"first": "geschmacklosester",
+"file": "caaf16b744a1.txt.gz",
+"bytes": 18173
+},
+{
+"first": "getroste",
+"file": "e2624e0c21b8.txt.gz",
+"bytes": 18970
+},
+{
+"first": "glamourösem",
+"file": "86eae52f922e.txt.gz",
+"bytes": 17604
+},
+{
+"first": "goldigster",
+"file": "763d743d25fa.txt.gz",
+"bytes": 16658
+},
+{
+"first": "griawigster",
+"file": "04f5e5233e4b.txt.gz",
+"bytes": 15906
+},
+{
+"first": "größenwahnsinnigstem",
+"file": "85ee104ce104.txt.gz",
+"bytes": 19134
+},
+{
+"first": "haderest",
+"file": "c1edbb5351fc.txt.gz",
+"bytes": 18612
+},
+{
+"first": "hartnäckiger",
+"file": "519bfe18f3e0.txt.gz",
+"bytes": 19736
+},
+{
+"first": "helft",
+"file": "8fd891ed8bd4.txt.gz",
+"bytes": 21169
+},
+{
+"first": "herumopern",
+"file": "79c01ec5e468.txt.gz",
+"bytes": 19394
+},
+{
+"first": "hin und her",
+"file": "55fab190a323.txt.gz",
+"bytes": 21579
+},
+{
+"first": "hochherzigster",
+"file": "a196d05f1d33.txt.gz",
+"bytes": 18313
+},
+{
+"first": "humoristischerem",
+"file": "0daa136b038c.txt.gz",
+"bytes": 17689
+},
+{
+"first": "hökertet",
+"file": "61dd91881816.txt.gz",
+"bytes": 20813
+},
+{
+"first": "importiertet",
+"file": "b28352b3c9a8.txt.gz",
+"bytes": 19828
+},
+{
+"first": "inkonsistenter",
+"file": "3501f4324e62.txt.gz",
+"bytes": 16933
+},
+{
+"first": "interpretierbarerer",
+"file": "4cf91cded99f.txt.gz",
+"bytes": 16729
+},
+{
+"first": "ithyphallischem",
+"file": "a91cf6653c93.txt.gz",
+"bytes": 22311
+},
+{
+"first": "kalorienbewusstem",
+"file": "434c4cc2e318.txt.gz",
+"bytes": 17275
+},
+{
+"first": "katalogisierte",
+"file": "d3276b9748da.txt.gz",
+"bytes": 19149
+},
+{
+"first": "kitzligstem",
+"file": "0c7bb45bb311.txt.gz",
+"bytes": 18454
+},
+{
+"first": "klösterlichem",
+"file": "2efd3f9e823a.txt.gz",
+"bytes": 18850
+},
+{
+"first": "kometenhafter",
+"file": "a79c857a8b2d.txt.gz",
+"bytes": 16739
+},
+{
+"first": "konkretes",
+"file": "791fedf5845e.txt.gz",
+"bytes": 15282
+},
+{
+"first": "koproduziere",
+"file": "45e76830ba95.txt.gz",
+"bytes": 17129
+},
+{
+"first": "kreisfreiem",
+"file": "90ca656f426a.txt.gz",
+"bytes": 16369
+},
+{
+"first": "kugel",
+"file": "6d2672b4282d.txt.gz",
+"bytes": 17721
+},
+{
+"first": "kübeln",
+"file": "96a99b500890.txt.gz",
+"bytes": 18521
+},
+{
+"first": "lapp.",
+"file": "f4f8ae32d6a8.txt.gz",
+"bytes": 19480
+},
+{
+"first": "legendenumwobenem",
+"file": "cba86b83f863.txt.gz",
+"bytes": 18533
+},
+{
+"first": "liberalerer",
+"file": "c5f55d8c7da2.txt.gz",
+"bytes": 17651
+},
+{
+"first": "lithophiler",
+"file": "36943b2035c6.txt.gz",
+"bytes": 18364
+},
+{
+"first": "lärmendem",
+"file": "3482794e0e35.txt.gz",
+"bytes": 18542
+},
+{
+"first": "makellos",
+"file": "b28e1439cbb2.txt.gz",
+"bytes": 17077
+},
+{
+"first": "materialisierest",
+"file": "7daac0ddfa00.txt.gz",
+"bytes": 18833
+},
+{
+"first": "melodiösem",
+"file": "dc08ebe6af88.txt.gz",
+"bytes": 16233
+},
+{
+"first": "mimetischstes",
+"file": "3d51ddc77ffa.txt.gz",
+"bytes": 20149
+},
+{
+"first": "mittelfristigem",
+"file": "424733561621.txt.gz",
+"bytes": 17018
+},
+{
+"first": "monumentalerem",
+"file": "ef41dd29c7c2.txt.gz",
+"bytes": 17557
+},
+{
+"first": "mächtiger",
+"file": "a18f4c44c6cf.txt.gz",
+"bytes": 21116
+},
+{
+"first": "nackenden",
+"file": "2018c9c26810.txt.gz",
+"bytes": 17972
+},
+{
+"first": "nekrotisches",
+"file": "cf066c8c92fd.txt.gz",
+"bytes": 18424
+},
+{
+"first": "nichtssagendstes",
+"file": "d641751f4661.txt.gz",
+"bytes": 18426
+},
+{
+"first": "normalster",
+"file": "0921b35813e0.txt.gz",
+"bytes": 19991
+},
+{
+"first": "obligatester",
+"file": "e3cd2c65344d.txt.gz",
+"bytes": 18104
+},
+{
+"first": "organologischen",
+"file": "d9ab831adeb6.txt.gz",
+"bytes": 17850
+},
+{
+"first": "paranoider",
+"file": "5c0812f0251c.txt.gz",
+"bytes": 17752
+},
+{
+"first": "pergamenisch",
+"file": "6206492e3d81.txt.gz",
+"bytes": 15842
+},
+{
+"first": "photoaktivstem",
+"file": "b4a3b45d4f17.txt.gz",
+"bytes": 18682
+},
+{
+"first": "poemischster",
+"file": "f0020aacbe8d.txt.gz",
+"bytes": 15972
+},
+{
+"first": "prahlerischsten",
+"file": "e53faa9cb5e8.txt.gz",
+"bytes": 15687
+},
+{
+"first": "prometheischster",
+"file": "13b76c10858a.txt.gz",
+"bytes": 15625
+},
+{
+"first": "präziserer",
+"file": "1419bf40ec5e.txt.gz",
+"bytes": 19149
+},
+{
+"first": "quicklebendigstes",
+"file": "eaad2dc32cb4.txt.gz",
+"bytes": 18163
+},
+{
+"first": "raubtet aus",
+"file": "c386a162718e.txt.gz",
+"bytes": 17667
+},
+{
+"first": "redetet aus",
+"file": "c27ce5b6b463.txt.gz",
+"bytes": 18110
+},
+{
+"first": "reizlosester",
+"file": "87dc632050d3.txt.gz",
+"bytes": 17074
+},
+{
+"first": "rezeptfreiem",
+"file": "c92aff483f8e.txt.gz",
+"bytes": 17941
+},
+{
+"first": "rotbraun",
+"file": "593f9ecac978.txt.gz",
+"bytes": 19541
+},
+{
+"first": "röhren",
+"file": "b9c648e96ac0.txt.gz",
+"bytes": 17799
+},
+{
+"first": "salpeterhaltigem",
+"file": "60a479c7a1c8.txt.gz",
+"bytes": 17477
+},
+{
+"first": "schalldichteren",
+"file": "c46ac23080d7.txt.gz",
+"bytes": 18120
+},
+{
+"first": "schicksalsträchtigster",
+"file": "201f64969018.txt.gz",
+"bytes": 18828
+},
+{
+"first": "schleuderförmigerer",
+"file": "1bb0e68a940f.txt.gz",
+"bytes": 18048
+},
+{
+"first": "schmuckstem",
+"file": "7e9ade29afd2.txt.gz",
+"bytes": 18073
+},
+{
+"first": "schreckst",
+"file": "6622b834696e.txt.gz",
+"bytes": 18698
+},
+{
+"first": "schwefliges",
+"file": "9302ad5a55fa.txt.gz",
+"bytes": 17423
+},
+{
+"first": "schätzomativ",
+"file": "e7d563cc969e.txt.gz",
+"bytes": 20349
+},
+{
+"first": "selbstbestimmteren",
+"file": "85e24ca43eaf.txt.gz",
+"bytes": 15181
+},
+{
+"first": "setzen durch",
+"file": "e6423012712f.txt.gz",
+"bytes": 19472
+},
+{
+"first": "silbrigweißer",
+"file": "1358a8e93754.txt.gz",
+"bytes": 17653
+},
+{
+"first": "solideres",
+"file": "880f6fdfe801.txt.gz",
+"bytes": 17732
+},
+{
+"first": "spektroskopischen",
+"file": "43455ef02976.txt.gz",
+"bytes": 17646
+},
+{
+"first": "spritzest ab",
+"file": "6ca97ade7c3a.txt.gz",
+"bytes": 17774
+},
+{
+"first": "stauen",
+"file": "02676d5e4b4e.txt.gz",
+"bytes": 19929
+},
+{
+"first": "stilisiertestes",
+"file": "43673e728a4b.txt.gz",
+"bytes": 18653
+},
+{
+"first": "streitiges",
+"file": "d4d9eec4f3e0.txt.gz",
+"bytes": 17494
+},
+{
+"first": "stückweiser",
+"file": "fc11b674b545.txt.gz",
+"bytes": 16305
+},
+{
+"first": "sympathischerer",
+"file": "f62890661e88.txt.gz",
+"bytes": 16018
+},
+{
+"first": "süffisantesten",
+"file": "adae229cc035.txt.gz",
+"bytes": 18847
+},
+{
+"first": "telefoniertet",
+"file": "27a2b2377057.txt.gz",
+"bytes": 16984
+},
+{
+"first": "tobsüchtigem",
+"file": "794cffe35fbb.txt.gz",
+"bytes": 17602
+},
+{
+"first": "transportablerem",
+"file": "378cbcdfcfbf.txt.gz",
+"bytes": 18549
+},
+{
+"first": "trunkenerer",
+"file": "f9768d32c768.txt.gz",
+"bytes": 19435
+},
+{
+"first": "ultraharten",
+"file": "b3edfcd65b6d.txt.gz",
+"bytes": 21606
+},
+{
+"first": "unabsichtlichem",
+"file": "e8c73bb292a2.txt.gz",
+"bytes": 14376
+},
+{
+"first": "unbesehene",
+"file": "3b01572fa40d.txt.gz",
+"bytes": 14835
+},
+{
+"first": "unerquicklichere",
+"file": "cabdced69d65.txt.gz",
+"bytes": 13575
+},
+{
+"first": "ungenügsamen",
+"file": "9304a2ab283a.txt.gz",
+"bytes": 14368
+},
+{
+"first": "unitärstem",
+"file": "db2db2046503.txt.gz",
+"bytes": 13254
+},
+{
+"first": "unproblematischere",
+"file": "6b9ea7b30b88.txt.gz",
+"bytes": 14546
+},
+{
+"first": "unterbewusstes",
+"file": "782e336a0a0a.txt.gz",
+"bytes": 17542
+},
+{
+"first": "unverbesserlichster",
+"file": "fa4f251e7578.txt.gz",
+"bytes": 13266
+},
+{
+"first": "unwirtschaftlichere",
+"file": "c13d726351b0.txt.gz",
+"bytes": 15616
+},
+{
+"first": "vaskularem",
+"file": "67d7f3c2fd9b.txt.gz",
+"bytes": 18814
+},
+{
+"first": "verbundeneren",
+"file": "a37b42805d45.txt.gz",
+"bytes": 19059
+},
+{
+"first": "verfärbtere",
+"file": "b179e44511a2.txt.gz",
+"bytes": 19990
+},
+{
+"first": "verkaufsförderndem",
+"file": "bba12d2df721.txt.gz",
+"bytes": 19590
+},
+{
+"first": "vermerke",
+"file": "14dde6b17bb4.txt.gz",
+"bytes": 18471
+},
+{
+"first": "versalzenstes",
+"file": "908ff481450b.txt.gz",
+"bytes": 18838
+},
+{
+"first": "versicherst",
+"file": "7bdf71e3170b.txt.gz",
+"bytes": 19669
+},
+{
+"first": "vertrödeln",
+"file": "2c92a589c9f7.txt.gz",
+"bytes": 19147
+},
+{
+"first": "verzwicktestes",
+"file": "c71c0a069a3b.txt.gz",
+"bytes": 17846
+},
+{
+"first": "vitaminärmsten",
+"file": "6a0c791eb8d8.txt.gz",
+"bytes": 22469
+},
+{
+"first": "vorhergesagter",
+"file": "981dbcd52e3a.txt.gz",
+"bytes": 20260
+},
+{
+"first": "wackerstem",
+"file": "d3c555b7cd78.txt.gz",
+"bytes": 18484
+},
+{
+"first": "wechslet",
+"file": "f2f70fdb22b6.txt.gz",
+"bytes": 21264
+},
+{
+"first": "weißgrauer",
+"file": "f1d3b9b7276d.txt.gz",
+"bytes": 21105
+},
+{
+"first": "widerlicherem",
+"file": "addbc296351b.txt.gz",
+"bytes": 20643
+},
+{
+"first": "wirkmächtigerem",
+"file": "3723bbc6b0e6.txt.gz",
+"bytes": 17442
+},
+{
+"first": "wortgewaltigen",
+"file": "41c217d5d499.txt.gz",
+"bytes": 17830
+},
+{
+"first": "xenophilstem",
+"file": "f6a91bb91fe6.txt.gz",
+"bytes": 19779
+},
+{
+"first": "zerreisst",
+"file": "d60649af7de3.txt.gz",
+"bytes": 22689
+},
+{
+"first": "zugeordnetem",
+"file": "39f6d01d1a24.txt.gz",
+"bytes": 25362
+},
+{
+"first": "zustandsorientierten",
+"file": "61983f81dd90.txt.gz",
+"bytes": 22230
+},
+{
+"first": "zäunet ein",
+"file": "ca780a9a9391.txt.gz",
+"bytes": 30140
+},
+{
+"first": "öder",
+"file": "10acc4d4e58a.txt.gz",
+"bytes": 21103
+},
+{
+"first": "überlädt",
+"file": "3a10b404ff82.txt.gz",
+"bytes": 18354
+}
+]
+}

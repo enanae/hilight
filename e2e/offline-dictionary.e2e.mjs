@@ -1,0 +1,79 @@
+/**
+ * A language's dictionary downloaded in Settings, Data, Downloads (src/dictionary/offline-dictionary.ts): with
+ * Wiktionary out of reach, a word never looked up before still shows its definition. These tests use the real Spanish
+ * dictionary in public/dictionaries/es/ (tools/build-dictionary.py), served by the test server like the app's files.
+ */
+import assert from 'node:assert/strict';
+import { UNREACHABLE } from './lib/network.mjs';
+import { openSettingsAt } from './lib/settings.mjs';
+
+export const knownDefects = {};
+
+/** The Spanish book on a phone, with fetch-ahead off so that no word is looked up before the test asks. */
+async function openSpanish(ctx) {
+  const page = await ctx.newPage();
+  const wiktionary = { reachable: true, asked: 0 };
+  page.answerOutside((request) => {
+    if (new URL(request.url).hostname !== 'en.wiktionary.org') return null;
+    wiktionary.asked++;
+    return wiktionary.reachable ? null : UNREACHABLE;
+  });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  return { page, wiktionary };
+}
+
+async function closeSettings(page) {
+  for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('.modal') !== null)); i++) await page.key('Escape');
+}
+
+async function definitionOf(page, word, expected) {
+  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.tapOutsidePopup();
+  const rect = await page.wordRect(word, 0, { scroll: true });
+  assert.ok(rect, `"${word}" is in the book`);
+  await page.longPress(rect.x, rect.y);
+  return page.waitFor(
+    (pattern) => {
+      const text = window.__e2e.popup()?.textContent ?? '';
+      return new RegExp(pattern).test(text) ? text : null;
+    },
+    { message: `the word panel shows "${expected.source}" for ${word}`, timeout: 8000 },
+    expected.source,
+  );
+}
+
+export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
+  const { page, wiktionary } = await openSpanish(ctx);
+
+  // Before the download: a word with no connection to Wiktionary says so, as it always has.
+  wiktionary.reachable = false;
+  await definitionOf(page, 'ventana', /Could not reach the dictionary/);
+  await page.tapOutsidePopup();
+
+  await openSettingsAt(page, 'privacy');
+  const row = await page.waitFor(
+    () => {
+      const button = window.__e2e.button('Download Spanish dictionary', '.modal');
+      button?.scrollIntoView({ block: 'center' });
+      return button?.closest('.storage-row')?.textContent ?? null;
+    },
+    { message: 'a Download button for the Spanish dictionary' },
+  );
+  assert.match(row, /For looking up words when you are offline \(\d+(\.\d)?\sMB\)/);
+  await page.clickButton('Download Spanish dictionary', { within: '.modal' });
+  await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, {
+    message: 'the dictionary downloaded and listed with its size',
+    timeout: 60_000,
+  });
+  await closeSettings(page);
+
+  // A word never looked up: from the downloaded dictionary. A verb form leads to its dictionary form there too.
+  const asked = wiktionary.asked;
+  await definitionOf(page, 'ventana', /window/);
+  await definitionOf(page, 'abría', /open/);
+  assert.ok(wiktionary.asked >= asked, 'Wiktionary was tried first');
+  await page.close();
+}

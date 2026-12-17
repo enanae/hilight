@@ -1,0 +1,94 @@
+{
+"format": 1,
+"language": "tr",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 46079,
+"bytes": 853258,
+"parts": [
+{
+"first": "%",
+"file": "66baa7e0f363.txt.gz",
+"bytes": 44451
+},
+{
+"first": "Hamas",
+"file": "22212cd83726.txt.gz",
+"bytes": 46231
+},
+{
+"first": "Zoral",
+"file": "405a1434af66.txt.gz",
+"bytes": 47355
+},
+{
+"first": "asteroitte",
+"file": "0418de365c97.txt.gz",
+"bytes": 52596
+},
+{
+"first": "birincil",
+"file": "e3f35104c167.txt.gz",
+"bytes": 56341
+},
+{
+"first": "dinle",
+"file": "f570bfe570c8.txt.gz",
+"bytes": 52541
+},
+{
+"first": "feragatte",
+"file": "01d88e924140.txt.gz",
+"bytes": 52336
+},
+{
+"first": "havacı",
+"file": "3a40160d1c89.txt.gz",
+"bytes": 57959
+},
+{
+"first": "kanat germek",
+"file": "fb066602a294.txt.gz",
+"bytes": 53070
+},
+{
+"first": "krizi",
+"file": "c3dc0915419b.txt.gz",
+"bytes": 56657
+},
+{
+"first": "menajer",
+"file": "2031918bac26.txt.gz",
+"bytes": 56801
+},
+{
+"first": "park etmek",
+"file": "3b9d9c785e34.txt.gz",
+"bytes": 55556
+},
+{
+"first": "sev",
+"file": "2b77a07e366a.txt.gz",
+"bytes": 51857
+},
+{
+"first": "taş devirleri",
+"file": "f1219d331f00.txt.gz",
+"bytes": 55861
+},
+{
+"first": "yan cümleler",
+"file": "ecc8822e14ad.txt.gz",
+"bytes": 49463
+},
+{
+"first": "Üçok",
+"file": "457b62b3a5bd.txt.gz",
+"bytes": 54677
+},
+{
+"first": "şartlandırmak",
+"file": "21a2db782c4e.txt.gz",
+"bytes": 9506
+}
+]
+}

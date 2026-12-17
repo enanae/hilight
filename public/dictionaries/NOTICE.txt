@@ -1,0 +1,12 @@
+HiLight dictionaries for looking up words offline (folders <language>/: index.json and its parts, <hash>.txt.gz)
+
+The definitions in these files are derived from English Wiktionary (https://en.wiktionary.org), contributors listed
+in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract:
+Wiktionary as Machine-Readable Structured Data", LREC 2022), export of 2026-12.
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+(https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: for each entry, its word, its part of speech and the text of each of its definitions (the most specific
+gloss, with its labels), at most 12 per entry; a form of another word keeps the word it is a form of; romanizations,
+punctuation, symbols and misspellings were left out; Norwegian Bokmål also takes the Norwegian Nynorsk entries of
+words with no Bokmål entry. The entries are sorted and cut into parts. Built by tools/build-dictionary.py.
+These files are shared under the same licence, CC BY-SA 4.0.

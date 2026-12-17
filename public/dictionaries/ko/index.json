@@ -1,0 +1,104 @@
+{
+"format": 1,
+"language": "ko",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 57667,
+"bytes": 1288327,
+"parts": [
+{
+"first": "-ㄴ",
+"file": "7f1b423c618f.txt.gz",
+"bytes": 59455
+},
+{
+"first": "俘",
+"file": "bfe7274a6634.txt.gz",
+"bytes": 60611
+},
+{
+"first": "大浦洞",
+"file": "0185a9f8943c.txt.gz",
+"bytes": 61630
+},
+{
+"first": "敎",
+"file": "22eff7b3d904.txt.gz",
+"bytes": 61308
+},
+{
+"first": "狐",
+"file": "5a45c071d405.txt.gz",
+"bytes": 61418
+},
+{
+"first": "萬狀",
+"file": "044a9a085b0c.txt.gz",
+"bytes": 62403
+},
+{
+"first": "電波",
+"file": "c966e47020f0.txt.gz",
+"bytes": 71883
+},
+{
+"first": "고대 그리스",
+"file": "2314657cf960.txt.gz",
+"bytes": 74520
+},
+{
+"first": "나도민들레",
+"file": "be9e8c7b0fb6.txt.gz",
+"bytes": 76577
+},
+{
+"first": "동남아시아",
+"file": "54e2ad740fe6.txt.gz",
+"bytes": 76028
+},
+{
+"first": "모자반",
+"file": "d8542b9a798e.txt.gz",
+"bytes": 75966
+},
+{
+"first": "본격",
+"file": "8adeb68eee85.txt.gz",
+"bytes": 75001
+},
+{
+"first": "서해",
+"file": "549971a61cb5.txt.gz",
+"bytes": 77362
+},
+{
+"first": "아마추어",
+"file": "e3c23833e0dd.txt.gz",
+"bytes": 76925
+},
+{
+"first": "와글와글",
+"file": "4518ce1fba6b.txt.gz",
+"bytes": 76072
+},
+{
+"first": "잘생쁨",
+"file": "c5238df82f69.txt.gz",
+"bytes": 74985
+},
+{
+"first": "찌그러지다",
+"file": "c12dc98fe124.txt.gz",
+"bytes": 77138
+},
+{
+"first": "파래",
+"file": "c77a96279aaa.txt.gz",
+"bytes": 76434
+},
+{
+"first": "훌쩍이다",
+"file": "3e95cd9a3818.txt.gz",
+"bytes": 12611
+}
+]
+}

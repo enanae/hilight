@@ -141,6 +141,30 @@ export async function offlineReload(ctx) {
 }
 
 /**
+ * The language data files the page fetches by name (word families, grammar tables) are kept by the service worker, so
+ * the Family tab and the grammar tables work offline after the browser's own short cache has let them go (17 Dec 2026).
+ */
+export async function languageDataFilesWorkOffline(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'the service worker controls the page' });
+  const files = ['families/es.json.gz', 'forms/paradigms.es.txt.gz'];
+  const fetchAll = (cache) =>
+    page.evaluate(
+      async (names, mode) => Promise.all(names.map((name) => fetch(new URL(name, document.baseURI), { cache: mode }).then((r) => r.status, () => 'failed'))),
+      files,
+      cache,
+    );
+  assert.deepEqual(await fetchAll('default'), [200, 200], 'fetched online');
+  await page.setOffline(true);
+  await ctx.server.stop();
+  await page.reload();
+  await page.waitForBook();
+  // Past the browser's own cache, as on a phone hours later.
+  assert.deepEqual(await fetchAll('no-store'), [200, 200], 'the kept copies answer offline');
+  await page.setOffline(false);
+}
+
+/**
  * Safe updates (safety epic, S14): a reader on version A with saved words, a
  * place and a setting; version B is published (a new sw.js, as every release
  * makes); "Reload to update" brings it in, and the words, the place and the

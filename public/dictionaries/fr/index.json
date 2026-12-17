@@ -1,0 +1,769 @@
+{
+"format": 1,
+"language": "fr",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 403865,
+"bytes": 4498885,
+"parts": [
+{
+"first": "&",
+"file": "e3978d4f3bdb.txt.gz",
+"bytes": 50103
+},
+{
+"first": "CBRN",
+"file": "6c735883adb8.txt.gz",
+"bytes": 50808
+},
+{
+"first": "Gaule chevelue",
+"file": "adeb11a3106d.txt.gz",
+"bytes": 49230
+},
+{
+"first": "Malou",
+"file": "f329231ec6d8.txt.gz",
+"bytes": 49540
+},
+{
+"first": "Produnovas",
+"file": "957d76b755c3.txt.gz",
+"bytes": 50905
+},
+{
+"first": "U.A.",
+"file": "6a556e6b8e15.txt.gz",
+"bytes": 36214
+},
+{
+"first": "abonnasse",
+"file": "4a3284fd8d77.txt.gz",
+"bytes": 25625
+},
+{
+"first": "accompagnerait",
+"file": "3712d4820b26.txt.gz",
+"bytes": 26961
+},
+{
+"first": "activement",
+"file": "65fb40f63d56.txt.gz",
+"bytes": 26288
+},
+{
+"first": "affermés",
+"file": "1f1c105cac6e.txt.gz",
+"bytes": 24298
+},
+{
+"first": "agrémentait",
+"file": "2a59e87cc14a.txt.gz",
+"bytes": 30337
+},
+{
+"first": "allophyles",
+"file": "5eb7a1ce1c93.txt.gz",
+"bytes": 27390
+},
+{
+"first": "amnistiiez",
+"file": "646d24f0a272.txt.gz",
+"bytes": 29472
+},
+{
+"first": "annuités",
+"file": "7e37ad7e1e57.txt.gz",
+"bytes": 31222
+},
+{
+"first": "aplatisse",
+"file": "67b2d539dcd5.txt.gz",
+"bytes": 26179
+},
+{
+"first": "arasons",
+"file": "4cb7e6059bc9.txt.gz",
+"bytes": 31568
+},
+{
+"first": "artificialiserai",
+"file": "cac8fcac291a.txt.gz",
+"bytes": 27120
+},
+{
+"first": "asymétrie",
+"file": "a2c57ce4bafd.txt.gz",
+"bytes": 31472
+},
+{
+"first": "autoanalyser",
+"file": "eba98df2be21.txt.gz",
+"bytes": 34475
+},
+{
+"first": "avouable",
+"file": "1171d45edc2e.txt.gz",
+"bytes": 31230
+},
+{
+"first": "ballottons",
+"file": "1ec3998bcf73.txt.gz",
+"bytes": 33708
+},
+{
+"first": "baugerais",
+"file": "7cc995942ac6.txt.gz",
+"bytes": 33351
+},
+{
+"first": "bilinéarisât",
+"file": "440ffed15367.txt.gz",
+"bytes": 30663
+},
+{
+"first": "blufferaient",
+"file": "218be4dc37f0.txt.gz",
+"bytes": 35103
+},
+{
+"first": "bouloches",
+"file": "7964a5b9c5ed.txt.gz",
+"bytes": 29747
+},
+{
+"first": "brimbalons",
+"file": "5e37adc54db4.txt.gz",
+"bytes": 31110
+},
+{
+"first": "bébé éprouvette",
+"file": "e3868525ea8d.txt.gz",
+"bytes": 33721
+},
+{
+"first": "calera",
+"file": "127ac67e44af.txt.gz",
+"bytes": 31547
+},
+{
+"first": "carapatait",
+"file": "d5ddbd38592d.txt.gz",
+"bytes": 31377
+},
+{
+"first": "causera",
+"file": "3e3492076bef.txt.gz",
+"bytes": 34457
+},
+{
+"first": "charabiait",
+"file": "0efb0160f5d1.txt.gz",
+"bytes": 37325
+},
+{
+"first": "chloroformeront",
+"file": "80c44a08ff56.txt.gz",
+"bytes": 30950
+},
+{
+"first": "cisaillerait",
+"file": "9eb6b1dae6bb.txt.gz",
+"bytes": 29983
+},
+{
+"first": "cocottaient",
+"file": "bedc22d9e3c6.txt.gz",
+"bytes": 29916
+},
+{
+"first": "commercer",
+"file": "3419c8f42a1b.txt.gz",
+"bytes": 24589
+},
+{
+"first": "concaténerai",
+"file": "635145e93cff.txt.gz",
+"bytes": 23931
+},
+{
+"first": "connivent",
+"file": "c8d8e9fefb1d.txt.gz",
+"bytes": 24221
+},
+{
+"first": "contrebalanceriez",
+"file": "eafa395a4ba8.txt.gz",
+"bytes": 26810
+},
+{
+"first": "corporées",
+"file": "9e1ebcf66ba3.txt.gz",
+"bytes": 35222
+},
+{
+"first": "covoiturerons",
+"file": "3cead5ef158c.txt.gz",
+"bytes": 29897
+},
+{
+"first": "crypterez",
+"file": "447ad6db79a8.txt.gz",
+"bytes": 32581
+},
+{
+"first": "cémentiez",
+"file": "a8cc24290dd1.txt.gz",
+"bytes": 39258
+},
+{
+"first": "desservissions",
+"file": "131bb819a7b0.txt.gz",
+"bytes": 30162
+},
+{
+"first": "dirigeante",
+"file": "b84093f9338d.txt.gz",
+"bytes": 23959
+},
+{
+"first": "dizaines",
+"file": "d583ab22c71b.txt.gz",
+"bytes": 36125
+},
+{
+"first": "dupliquerait",
+"file": "4b6843d48661.txt.gz",
+"bytes": 21856
+},
+{
+"first": "débreakerez",
+"file": "a61b16084f11.txt.gz",
+"bytes": 20239
+},
+{
+"first": "décillâtes",
+"file": "62fec3acec71.txt.gz",
+"bytes": 18790
+},
+{
+"first": "découchez",
+"file": "ea0053eee611.txt.gz",
+"bytes": 20142
+},
+{
+"first": "défigurassiez",
+"file": "cf1f7583af62.txt.gz",
+"bytes": 19683
+},
+{
+"first": "dégrafera",
+"file": "6df43e5194ea.txt.gz",
+"bytes": 21005
+},
+{
+"first": "démantelât",
+"file": "4a14b95ba5af.txt.gz",
+"bytes": 19257
+},
+{
+"first": "déniveler",
+"file": "90b4555a0dde.txt.gz",
+"bytes": 21528
+},
+{
+"first": "dépris",
+"file": "1007649e267a.txt.gz",
+"bytes": 19501
+},
+{
+"first": "désaltérent",
+"file": "0f608973ed23.txt.gz",
+"bytes": 17672
+},
+{
+"first": "désilera",
+"file": "97ef7eb1b16e.txt.gz",
+"bytes": 18908
+},
+{
+"first": "détestâtes",
+"file": "59d024fac489.txt.gz",
+"bytes": 22880
+},
+{
+"first": "effleuraient",
+"file": "94bed08bc225.txt.gz",
+"bytes": 22006
+},
+{
+"first": "emmêlerait",
+"file": "02817f66770a.txt.gz",
+"bytes": 29364
+},
+{
+"first": "encaissements",
+"file": "fbe0fe6eb258.txt.gz",
+"bytes": 19979
+},
+{
+"first": "endiableraient",
+"file": "09791a3326e6.txt.gz",
+"bytes": 21571
+},
+{
+"first": "engrisaillés",
+"file": "675749fc817c.txt.gz",
+"bytes": 20701
+},
+{
+"first": "ensemble fermé",
+"file": "c7a7161707f0.txt.gz",
+"bytes": 21427
+},
+{
+"first": "entrer en ligne de compte",
+"file": "fe1590de1f1e.txt.gz",
+"bytes": 26078
+},
+{
+"first": "essaiment",
+"file": "f7922c1f29d2.txt.gz",
+"bytes": 25780
+},
+{
+"first": "exhaussasse",
+"file": "be017692165a.txt.gz",
+"bytes": 23656
+},
+{
+"first": "fabriquais",
+"file": "52fb001603a6.txt.gz",
+"bytes": 38550
+},
+{
+"first": "faux-débutant",
+"file": "bb84cbc96b17.txt.gz",
+"bytes": 33767
+},
+{
+"first": "fisc",
+"file": "e0dac8a2c705.txt.gz",
+"bytes": 28008
+},
+{
+"first": "fonces",
+"file": "233d17143af2.txt.gz",
+"bytes": 31588
+},
+{
+"first": "francisque",
+"file": "fb4080c44913.txt.gz",
+"bytes": 29339
+},
+{
+"first": "fuseront",
+"file": "da02dca7e098.txt.gz",
+"bytes": 31294
+},
+{
+"first": "garrottent",
+"file": "3169b20cfc00.txt.gz",
+"bytes": 32244
+},
+{
+"first": "goal",
+"file": "a044cd1f4601.txt.gz",
+"bytes": 32100
+},
+{
+"first": "greffâmes",
+"file": "ef90584da9f0.txt.gz",
+"bytes": 32309
+},
+{
+"first": "gégènes",
+"file": "4cf8bf5a723d.txt.gz",
+"bytes": 31532
+},
+{
+"first": "hellénisiez",
+"file": "eabe9bd4c5af.txt.gz",
+"bytes": 33713
+},
+{
+"first": "humeur",
+"file": "1d06cf0fcb43.txt.gz",
+"bytes": 32379
+},
+{
+"first": "iconostases",
+"file": "f6ffc81049d8.txt.gz",
+"bytes": 28953
+},
+{
+"first": "imprévoyance",
+"file": "33c040e405c5.txt.gz",
+"bytes": 27696
+},
+{
+"first": "indépassables",
+"file": "66d81a48d2fb.txt.gz",
+"bytes": 26560
+},
+{
+"first": "installant",
+"file": "e4f5724e902d.txt.gz",
+"bytes": 22429
+},
+{
+"first": "intervertirons",
+"file": "a7dc482c2214.txt.gz",
+"bytes": 28498
+},
+{
+"first": "j'sais pas quoi",
+"file": "58894b35b2c4.txt.gz",
+"bytes": 33958
+},
+{
+"first": "jurisconsultes",
+"file": "fc2deeaa439b.txt.gz",
+"bytes": 39180
+},
+{
+"first": "larderons",
+"file": "548973b6f121.txt.gz",
+"bytes": 37686
+},
+{
+"first": "lissions",
+"file": "3deabc515f88.txt.gz",
+"bytes": 34702
+},
+{
+"first": "légitimerai",
+"file": "389dec455df6.txt.gz",
+"bytes": 36803
+},
+{
+"first": "mangées",
+"file": "d3c0fe538ea6.txt.gz",
+"bytes": 32230
+},
+{
+"first": "mastérisées",
+"file": "8961655da4df.txt.gz",
+"bytes": 34836
+},
+{
+"first": "meurtrière de masse",
+"file": "88807f0de34b.txt.gz",
+"bytes": 33014
+},
+{
+"first": "moitas",
+"file": "fc5d28e17726.txt.gz",
+"bytes": 33195
+},
+{
+"first": "moucharabys",
+"file": "a93a6e525893.txt.gz",
+"bytes": 31636
+},
+{
+"first": "mâtait",
+"file": "2ccdbff2d155.txt.gz",
+"bytes": 29689
+},
+{
+"first": "métricien",
+"file": "c4b49b96c1d1.txt.gz",
+"bytes": 36449
+},
+{
+"first": "nitraterions",
+"file": "ae4b0be078fa.txt.gz",
+"bytes": 36174
+},
+{
+"first": "objectant",
+"file": "983b0dd455ac.txt.gz",
+"bytes": 31166
+},
+{
+"first": "opacifiâtes",
+"file": "1f489a4b48f6.txt.gz",
+"bytes": 33237
+},
+{
+"first": "ouvrions",
+"file": "720d9d2b9940.txt.gz",
+"bytes": 35622
+},
+{
+"first": "paracyésie",
+"file": "dfeb121f6548.txt.gz",
+"bytes": 33499
+},
+{
+"first": "passerillons",
+"file": "b22c723a2874.txt.gz",
+"bytes": 31722
+},
+{
+"first": "percussions",
+"file": "80a17f8ce9f0.txt.gz",
+"bytes": 30726
+},
+{
+"first": "photoionisas",
+"file": "57dc97350b6b.txt.gz",
+"bytes": 32911
+},
+{
+"first": "pièce d'estomac",
+"file": "0c9caacd3c6e.txt.gz",
+"bytes": 33241
+},
+{
+"first": "poignarderai",
+"file": "7681237c0b20.txt.gz",
+"bytes": 31094
+},
+{
+"first": "popasses",
+"file": "9c439a3f5b6b.txt.gz",
+"bytes": 35731
+},
+{
+"first": "premiers plans",
+"file": "edbdd8444a0b.txt.gz",
+"bytes": 32626
+},
+{
+"first": "promîtes",
+"file": "29acc44026a7.txt.gz",
+"bytes": 25921
+},
+{
+"first": "prédécoupâmes",
+"file": "c5caf5be8491.txt.gz",
+"bytes": 22486
+},
+{
+"first": "psalmodierais",
+"file": "0d643adab961.txt.gz",
+"bytes": 33806
+},
+{
+"first": "périphyton",
+"file": "eeb308b2b9da.txt.gz",
+"bytes": 34922
+},
+{
+"first": "raccompagneras",
+"file": "e993fd85a1df.txt.gz",
+"bytes": 23522
+},
+{
+"first": "raisons",
+"file": "78d171ac3ffd.txt.gz",
+"bytes": 25828
+},
+{
+"first": "ravissait",
+"file": "a6ddee9f21cd.txt.gz",
+"bytes": 20893
+},
+{
+"first": "reconnaissance faciale",
+"file": "cfa502a8e9d3.txt.gz",
+"bytes": 19763
+},
+{
+"first": "redynamisions",
+"file": "b6e5da6f93e0.txt.gz",
+"bytes": 20531
+},
+{
+"first": "relaxera",
+"file": "20b702d44c7b.txt.gz",
+"bytes": 22402
+},
+{
+"first": "renationalisez",
+"file": "aeae05f7d197.txt.gz",
+"bytes": 21164
+},
+{
+"first": "replacerions",
+"file": "cc38cf75a0c2.txt.gz",
+"bytes": 20748
+},
+{
+"first": "ressortir",
+"file": "e3031175a383.txt.gz",
+"bytes": 21517
+},
+{
+"first": "revissassiez",
+"file": "f500293fafb6.txt.gz",
+"bytes": 30008
+},
+{
+"first": "ronronnassions",
+"file": "6230a34f5d53.txt.gz",
+"bytes": 28212
+},
+{
+"first": "réajusta",
+"file": "75cbd7837507.txt.gz",
+"bytes": 20268
+},
+{
+"first": "réexaminât",
+"file": "a48048304633.txt.gz",
+"bytes": 18924
+},
+{
+"first": "réintègres",
+"file": "adc9c99074ff.txt.gz",
+"bytes": 21990
+},
+{
+"first": "rétroactions",
+"file": "71bbcc2d97ad.txt.gz",
+"bytes": 25661
+},
+{
+"first": "saigneurs",
+"file": "f56dd4d505e7.txt.gz",
+"bytes": 34611
+},
+{
+"first": "scandasses",
+"file": "fea3faf88c2d.txt.gz",
+"bytes": 34752
+},
+{
+"first": "seringuerions",
+"file": "0bfe030fd046.txt.gz",
+"bytes": 32620
+},
+{
+"first": "smashassent",
+"file": "5fec69a653f5.txt.gz",
+"bytes": 31355
+},
+{
+"first": "soulignai",
+"file": "7d7ec4125b63.txt.gz",
+"bytes": 27775
+},
+{
+"first": "squatine",
+"file": "129da97e5579.txt.gz",
+"bytes": 27086
+},
+{
+"first": "substituerait",
+"file": "3b08224cf453.txt.gz",
+"bytes": 27196
+},
+{
+"first": "surcoupaient",
+"file": "94d28e8cc4a9.txt.gz",
+"bytes": 20776
+},
+{
+"first": "surérogatoire",
+"file": "1960ea9fa807.txt.gz",
+"bytes": 29824
+},
+{
+"first": "tabasser",
+"file": "7741f7ef102e.txt.gz",
+"bytes": 34344
+},
+{
+"first": "telles quelles",
+"file": "d89716a7268f.txt.gz",
+"bytes": 36568
+},
+{
+"first": "tisant",
+"file": "8db1ac45f7ff.txt.gz",
+"bytes": 31953
+},
+{
+"first": "toussotement",
+"file": "18fb93dee6d9.txt.gz",
+"bytes": 26478
+},
+{
+"first": "traqueront",
+"file": "c3101cfbd127.txt.gz",
+"bytes": 29608
+},
+{
+"first": "trotterai",
+"file": "960fc8f0ff80.txt.gz",
+"bytes": 30643
+},
+{
+"first": "télégraphiiez",
+"file": "55cdc10998ed.txt.gz",
+"bytes": 33983
+},
+{
+"first": "valdinguions",
+"file": "ddaefb65b976.txt.gz",
+"bytes": 32717
+},
+{
+"first": "vice-consuls",
+"file": "756c16142f57.txt.gz",
+"bytes": 33170
+},
+{
+"first": "voleter",
+"file": "e9ed59ee72f9.txt.gz",
+"bytes": 37922
+},
+{
+"first": "zebis",
+"file": "fb5c65bbe596.txt.gz",
+"bytes": 45925
+},
+{
+"first": "ânonnai",
+"file": "c46edc5678a2.txt.gz",
+"bytes": 23798
+},
+{
+"first": "écimer",
+"file": "d0adde809cf6.txt.gz",
+"bytes": 25000
+},
+{
+"first": "égoutterions",
+"file": "0a6be5f28eef.txt.gz",
+"bytes": 25323
+},
+{
+"first": "énergisassiez",
+"file": "f447860521cd.txt.gz",
+"bytes": 26433
+},
+{
+"first": "équilibriez",
+"file": "8bea5dace963.txt.gz",
+"bytes": 26161
+},
+{
+"first": "étuverions",
+"file": "8611a7c3903e.txt.gz",
+"bytes": 20039
+}
+]
+}
