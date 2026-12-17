@@ -256,7 +256,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'perro' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Look at every level' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show all levels' }));
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
   });
 

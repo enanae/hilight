@@ -1015,8 +1015,10 @@ button.sort-list-row:focus-visible {
   background-color: var(--fill-strong);
 }
 
-/* Sort's Undo with nothing to undo keeps its room in the title row, unseen (sort-parts.tsx). */
-.sort-undo[hidden] {
+/* Sort's Undo with nothing to undo keeps its room, unseen: in the title row (sort-parts.tsx), and on a computer
+   after the answers (SortPass.tsx). */
+.sort-undo[hidden],
+.sort-lap .sort-undo-lap[hidden] {
   display: inline-flex;
   visibility: hidden;
 }

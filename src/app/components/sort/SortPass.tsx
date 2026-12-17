@@ -115,7 +115,8 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
             )}
           </FrameSlot>
           {/* On a computer the top line gives way to the list, and Undo joins the answers, as the laptop study draws it. */}
-          <button type="button" class="btn-secondary btn-small sort-undo-lap" disabled={sort.at === 0} onClick={onUndo}>
+          {/* Nothing to undo: gone but keeping its room, as the phone's Undo does, so the answers never move (design check F-11). */}
+          <button type="button" class="btn-secondary btn-small sort-undo-lap" hidden={sort.at === 0} onClick={onUndo}>
             Undo
             <Key>Z</Key>
           </button>

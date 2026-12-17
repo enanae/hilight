@@ -1016,7 +1016,7 @@ export function VocabPanel(): JSX.Element {
                   17 Dec: a level with no words had no way on): one press widens it. */}
               {filter !== 'all' && words.length > 0 && (
                 <button type="button" class="btn btn-secondary vb-search-all" onClick={() => refilter(() => setFilter('all'))}>
-                  Look at every level
+                  Show all levels
                 </button>
               )}
             </div>

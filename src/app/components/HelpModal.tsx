@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { PlaceTabs, type PlaceTab } from './PlaceTabs';
-import { CardSection, PageRow } from './settings/parts';
+import { CardSection, PageRow, SmallAction } from './settings/parts';
 import { language, levels, modal, openDataPage, sampleWords } from '../state';
 import { pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
@@ -426,15 +426,12 @@ function ReadingHelp({ onGo }: { onGo(page: HelpPage): void }): JSX.Element {
             <span class="help-tip-text">{tip.text}</span>
           </div>
         ))}
-        {tipsOn.value ? (
-          <button type="button" class="settings-row help-action" onClick={turnTipsOff}>
-            Turn tips off
-          </button>
-        ) : (
-          <button type="button" class="settings-row help-action" onClick={showTipsAgain}>
-            See the tips again
-          </button>
-        )}
+        {/* An action, so a small soft button like Settings' actions, not a plain row (design check E4, 17 Dec 2026). */}
+        <div class="settings-row-block">
+          <div class="settings-row-actions">
+            {tipsOn.value ? <SmallAction onClick={turnTipsOff}>Turn tips off</SmallAction> : <SmallAction onClick={showTipsAgain}>See the tips again</SmallAction>}
+          </div>
+        </div>
       </CardSection>
       <HomeScreenHelp />
     </div>
