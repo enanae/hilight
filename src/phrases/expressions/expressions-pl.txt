@@ -5,7 +5,7 @@ a ce	^ used to chase off horses
 a cielę	^ used to chase off young heifers or young bull
 a ciu	^ used to chase off adult pigs
 a cucu	^ used to chase off young dogs
-a cyć to sposób	synonym of nie sposób
+a cyć to sposób	there is no way, it is impossible, it cannot be done
 a dyś	^ used to chase off pigeons
 a gówno	^ fuck no! (expressing firm disagreement)
 a hu	^ used to chase off pigs
@@ -39,7 +39,7 @@ ad personam	ad personam (in relation to a particular person)
 aj waj	^ oy vey!, oh dear!; synonym of wielka rzecz!
 ani chybi	no doubt, undoubtedly
 ani dudu	synonym of ani widu, ani słychu
-ani hady	synonym of ani rusz
+ani hady	used to emphasize the impossibility of a given action, roughly no way
 ani mru-mru	^ mum's the word, not a word, not a peep, keep it under your hat
 ani rusz	used to emphasize the impossibility of a given action, roughly no way
 ani w ząb	not at all
@@ -82,7 +82,7 @@ bez trudności	easily, effortlessly, readily
 bez trudu	easily, effortlessly, readily
 bez trzymanki	with no handlebars, with no hands; not holding back, in a no-holds-barred way
 bez umiarku	without moderation; nonstop
-bez uramentu	synonym of bez końca
+bez uramentu	endlessly, on and on
 bez urazy	^ no hard feelings, no offense
 bez ustanku	all the time, incessantly, constantly, nonstop
 bez wyjątku	across the board (pertaining to all categories or things)
@@ -294,23 +294,23 @@ do diabła	far away
 do diaska	^ damn, darn it, rats, crud
 do dna	full throttle
 do dyspozycji	at someone's disposal
-do fondytu	synonym of do czysta
+do fondytu	clean, completely, fully
 do grobowej deski	forever, to the end of the chapter, until death (to the very end)
 do góry nogami	endwise, endways, upside down
 do głębi	through and through (entirely)
 do imentu	completely, thoroughly (to the maximum extent)
-do imoty	synonym of do szczętu
+do imoty	absolutely, completely, entirely, totally
 do jasnej anielki	^ expression of anger, dismay, surprise, or shock; dammit!
-do jimienia	synonym of do czysta
+do jimienia	clean, completely, fully
 do kaduka	^ damn, darn it, rats, crud
 do kitu	useless, hopeless, dud, for the birds
 do końca	until the end; fully, completely
-do kuni	synonym of do końca
+do kuni	until the end; fully, completely
 do kupy	all together, in tandem, together
 do kwadratu	squared, to the square of; mighty, so, very
 do licha	^ crud, damn, darn it, rats
 do luftu	for the birds, the worst
-do mola	synonym of na oścież
+do mola	wide open
 do naga	(to strip down) to nothing
 do niedawna	until recently
 do niymotki	synonym of zupełnie
@@ -319,7 +319,7 @@ do obrzydzenia	ad nauseam (to a nauseating or sickening degree)
 do oporu	full throttle
 do ostatniej kropli	full throttle
 do ostatniej kropli krwi	lasting until death in combat
-do palarusa	^ synonym of do diabła
+do palarusa	^ far away
 do pasa	waist-deep, waist-high
 do pełna	fully (containing the maximum possible amount)
 do poduszki	for bedtime
@@ -332,7 +332,7 @@ do reszty	something has all ascribable traits to the speaker's surprise; complet
 do rzeczy	on point, on topic, relevant
 do rąk własnych	in person (which is to be given directly to the person to whom something is addressed)
 do siego roku	^ happy New Year
-do siela	synonym of do tego czasu
+do siela	by then, meanwhile, until then, theretofore, thitherto; synonym of do dzisiaj
 do skretesu	synonym of zupełnie
 do spółki z	along with, together with
 do stu piorunów	^ damn, darn it, rats, crud
@@ -353,7 +353,7 @@ do widzenia	^ goodbye
 do woli	ad libitum, at will, to one's heart's content
 do wolna	synonym of do syta (“until full; enough”); synonym of dość
 do wzięcia	nubile, marriageable
-do wściurnaska	^ synonym of do diabła
+do wściurnaska	^ far away
 do znudzenia	ad nauseam (to a nauseating or sickening degree)
 do zoba	synonym of do zobaczenia (“see you”)
 do żywego	to the quick (so that someone feels strong and unpleasant emotions very intensely)
@@ -385,15 +385,15 @@ dość na tem	enough of this; in a word; finally
 dość powiedzieć	suffice it to say
 drugie tele	twice as much
 dumny jak paw	proud as a peacock
-duś dupy	synonym of w pobliżu
+duś dupy	nearby, close by
 dzielić skórę na niedźwiedziu	to count one's chickens before they hatch
 dzielić włos na czworo	to split hairs
-dzień dnia	synonym of dzień w dzień
+dzień dnia	daily, day after day, day in, day out, every day
 dzień dobry	^ good day, good morning, good afternoon
 dzień i noc	day and night
-dzień na dzień	synonym of dzień w dzień
+dzień na dzień	daily, day after day, day in, day out, every day
 dzień po dniu	daily, day after day, day in, day out, every day
-dzień przy dniu	synonym of co dnia
+dzień przy dniu	daily, day after day, day in, day out, every day
 dzień w dzień	daily, day after day, day in, day out, every day
 dzień za dniem	daily, day after day, day in, day out, every day
 dziś na jutro	synonym of zawczasu
@@ -457,7 +457,7 @@ idź do ślaka	^ go to hell!
 idź w pizdu	^ fuck off, fuck you, go fuck yourself, get fucked
 igrać z ogniem	to play with fire
 ile dusza zapragnie	to one's heart's content (as much as one wants)
-ile sił w gardle	synonym of ile sił w płucach
+ile sił w gardle	at the top of one's lungs, at the top of one's voice
 ile sił w nogach	as fast as one's legs could carry one
 ile sił w płucach	at the top of one's lungs, at the top of one's voice
 ile wlezie	until the cows come home (for a very long time)
@@ -475,7 +475,7 @@ inna rzecz	(that's) another story, different story, separate issue, other thing
 inna sprawa	(that's) another story, different story, separate issue, other thing
 innym razem	elsewhen (at some other time)
 innymi słowy	in other words
-ize jeno	synonym of bez mała
+ize jeno	almost, nearly, practically
 iść do piachu	to bite the dust, to kick the bucket (to die)
 iść jak po grudzie	to be hard going
 iść jak z płatka	to go like clockwork (to happen exactly as planned, without any trouble)
@@ -503,7 +503,7 @@ jak dużo masz rodzeństwa	How many siblings do you have?
 jak dwie krople wody	like two peas in a pod
 jak groch o ścianę	like talking to a wall
 jak jasny gwint	as hell (to a great extent or degree; very)
-jak ji	synonym of na przykład
+jak ji	for example, for instance (as an example)
 jak kamfora	unnoticedly
 jak kamień w wodę	into thin air, without a trace
 jak krew z nosa	very slowly, with great difficulty
@@ -569,8 +569,8 @@ jebruckie serce	^ curse word
 jechać po bandzie	to be beyond the pale, to push the envelope
 jeden przez drugiego	over one another; on top of each other
 jeden za drugim	in single file, one after another
-jednego casu	synonym of pewnego razu
-jednem razem	synonym of pewnego razu
+jednego casu	one day, someday, sometime; at one time
+jednem razem	one day, someday, sometime; at one time
 jednym ciągiem	without a break; at a time, in order, in turn, sequentially, tandem
 jednym czasem	synonym of w tym samym czasie (“at the same time”)
 jednym słowem	briefly speaking, in a word, in short, in sum
@@ -665,7 +665,7 @@ mało powiedziane	something is an understatement
 mało powiedzieć	that is an understatement
 mało tego	also, in addition, on top of that
 mało wiela	synonym of sporo
-mało wiele	synonym of coś niecoś
+mało wiele	something-something; ish (a bit; not much)
 mea culpa	mea culpa
 miał miejsce wypadek	An accident happened.
 miałeś chamie złoty róg	^ used to express disappointment
@@ -773,7 +773,7 @@ na czworakach	on all fours (on hands and knees)
 na darmo	futilely, in vain, to no avail
 na despet	synonym of na przekór; synonym of na złość
 na dniach	any day now
-na dniu	synonym of za dnia
+na dniu	by day, during daytime, in the daytime
 na dobitek	in addition
 na dobitkę	add insult to injury, for the worse, to make matters worse, to top it all off
 na dobranoc	for bedtime
@@ -811,7 +811,7 @@ na imię	impeccably; really; without kidding
 na jagody	synonym of wiosną
 na jawie	real, waking (such that takes place in reality and not in a dream or fantasy)
 na jałowym biegu	idling (not effective or beneficial, but consuming energy and time)
-na jeden ráz	synonym of od razu
+na jeden ráz	at once, right away, immediately (without waiting)
 na jednej nodze	swiftly, promptly, pronto
 na jeźdźca	cowgirl (sex position)
 na jeża	styled in a crew cut
@@ -826,7 +826,7 @@ na kopy	ten a penny, a dime a dozen, aplenty, in spades
 na korzyść	for, in favor of, on behalf of (for the benefit of)
 na końcu	finally, in conclusion, lastly
 na końcu języka	on the tip of one's tongue
-na kracajku	synonym of na czworakach
+na kracajku	on all fours (on hands and knees)
 na kredyt	on credit (with an understanding that the money lent will be paid back)
 na kreskę	on credit, on margin, on tick (bought with an agreement to pay later)
 na krzyż	crosswise, crossways; just a couple dozen (a smaller amount than expected)
@@ -855,7 +855,7 @@ na oba czas	synonym of średnio
 na odchodnym	on the way out (as someone is leaving)
 na odpowiedzialność	denotes the person to whom blame or responsibility will fall to liability of
 na odwrót	the other way around, vice versa
-na odświęt	synonym of od święta
+na odświęt	festive, festal, ceremonial
 na ogólak	generally; vaguely; so as to change the subject
 na ogół	as a rule, at large, commonly, generally, in general, mostly, usually
 na okaziciela	of documents: bearer, valid regardless of the identity of the holder
@@ -864,7 +864,7 @@ na okrągło	day and night, around the clock, all the time
 na opak	backwards, awry (opposite of how it should be)
 na opak świata	differently than the rest of the world
 na osobności	aloof, off the beaten path, off the beaten track; in private
-na ostatku	synonym of na końcu
+na ostatku	finally, in conclusion, lastly
 na oścież	wide open
 na oślep	blindly, distractedly, headlong; on spec, sight unseen
 na pamiątkę	as a keepsake, as a souvenir, in rememberance (for sentimental reasons)
@@ -874,17 +874,17 @@ na piechotę	on foot (walking, jogging, running)
 na pierwszy ogień	being the first one to be subjected to some action
 na pierwszy rzut oka	at first glance, on the face of it (upon initial inspection)
 na pieska	doggy style (sex position)
-na piękne	synonym of do czysta
+na piękne	clean, completely, fully
 na poczet	on account, toward, towards
 na początku	first, firstly, first of all; at once, right away, immediately
 na podobieństwo	similar to, reminiscent of, like
 na podorędziu	at hand, on hand, to hand (nearby)
 na podstawie	based on, on the basis of, on the grounds of
-na podób	synonym of na podobieństwo
+na podób	similar to, reminiscent of, like
 na pokaz	showy, flashy
 na pomoc	^ help!, help me!
 na pomocy	synonym of pomocny
-na poprzec	synonym of w poprzek
+na poprzec	crosswise, crossways, transversely, across
 na potęgę	a lot, overwhelmingly
 na poważnie	in earnest, seriously
 na powrzeczy	synonym of rzekomo
@@ -907,7 +907,7 @@ na przykład	for example, for instance (as an example)
 na próżno	futilely, in vain, to no avail
 na prędkiego	synonym of szybko /byle jak
 na psa oczy podać	synonym of zmarnować się
-na psie	synonym of na czworakach
+na psie	on all fours (on hands and knees)
 na punkcie	on the matter of, when it comes to
 na pusty żołądek	on an empty stomach
 na pych	push-start, bump-start; punt
@@ -986,7 +986,7 @@ na własność	for one's own (so that someone is the owner of someone or somethi
 na własną rękę	at one's own risk, on one's own
 na za rok	for next year
 na zabój	to death (a great degree)
-na zagę	synonym of na ukos
+na zagę	sideways, askew, diagonally
 na zapas	ahead, for later (in or for the future)
 na zarotę	promisingly; well; prospectively
 na zawołanie	on call, at the drop of a hat, at will, on cue
@@ -998,10 +998,10 @@ na zmianę	alternately, by turns
 na zuber	coursely; roughly
 na złamanie karku	hell-for-leather, like a bat out of hell, head over heels
 na złość	to spite
-na ôdwertkę	synonym of na odwrót
-na ôgólach	synonym of na ogólak
+na ôdwertkę	the other way around, vice versa
+na ôgólach	generally; vaguely; so as to change the subject
 na ûrzędy	to order
-na ûstęp	synonym of na bok
+na ûstęp	aside, to one side (towards one side or out of the way)
 na łożu śmierci	at death's door, on one's deathbed
 na ślepo	blindly, distractedly, headlong (sightlessly); blindly (without consideration or question)
 na śmierć i życie	life-or-death; to death
@@ -1118,19 +1118,19 @@ nosić się z zamiarem	to entertain an idea, to have in mind (to intend)
 numer w numer	house after house; to each address
 o czasie	(to be) on time
 o dziwo	^ surprisingly, unexpectedly
-o male	synonym of o mało
+o male	almost, nearly
 o mało	almost, nearly
 o mało co	almost, nearly
 o mały włos	by the skin of one's teeth, barely, only just
 o niebo	incomparably, immeasurably, beyond measure
 o rany	^ crap, damn, jeez (relatively mild expletive)
-o retecki	^ synonym of o rety
+o retecki	^ used to express surprise, shock, or indignation
 o rety	^ used to express surprise, shock, or indignation
-o rety laboga	^ synonym of o rety
+o rety laboga	^ used to express surprise, shock, or indignation
 o wilku mowa	speak of the devil
 o włos	by a whisker, by a hair's breadth, almost
 o włos od	within an ace of
-o zdrę	synonym of o mało
+o zdrę	almost, nearly
 obchodzić się smakiem	to leave empty-handed, to miss out on, to suck lemons
 obchu nie dać	synonym of nie dać spokój
 obejść się smakiem	to leave empty-handed, to miss out on, to suck lemons
@@ -1141,7 +1141,7 @@ obrastać w piórka	to become big, to become swollen-headed
 obrosnąć w piórka	to become big, to become swollen-headed
 obrócić w pył	to completely destroy something significant; to be completely destroyed
 od biedy	for want of something better (of something that is little satisfactory)
-od chwili do chwili	synonym of od czasu do czasu
+od chwili do chwili	from time to time, now and then, occasionally, sometimes
 od cudu	synonym of cudnie
 od czapy	off-the-wall
 od czasu do czasu	from time to time, now and then, occasionally, sometimes
@@ -1151,9 +1151,9 @@ od dawna	for ages, long since
 od deski do deski	from cover to cover
 od dziecka	since childhood (from an early age)
 od groma	in droves, in spades (to excess)
-od jednego razu	synonym of od razu
+od jednego razu	at once, right away, immediately (without waiting)
 od kuchni	inside out; from the inside
-od maleńkiego	synonym of od dziecka
+od maleńkiego	since childhood (from an early age)
 od małego	since childhood (from an early age)
 od metra	aplenty, in spades, loads
 od niechcenia	perfunctorily, casually, unintentionally
@@ -1163,7 +1163,7 @@ od parady	festive, festal, ceremonial
 od początku	from the beginning, from the start
 od początku do końca	from A to B, from A to Z
 od podstaw	from the ground up, from scratch
-od posiela	synonym of od dawna
+od posiela	for ages, long since
 od rana do wieczora	from morning till evening (all day long; for days on end)
 od razu	at once, right away, immediately (without waiting)
 od rzeczy	not on point, not on topic, irrelevant
@@ -1251,7 +1251,7 @@ po fakcie	after the fact, post factum
 po godzinach	after hours (done during the period after the legal hours of operation)
 po grób	forever, to the end of the chapter, until death (to the very end)
 po herbacie	a day after the fair (too late to change what has already happened)
-po jednako	synonym of po równo
+po jednako	evenly, fifty-fifty, pari passu (in half: in two equal parts, shares, etc.)
 po jinacku	synonym of inaczej
 po jubilersku	surgically (very exactly or precisely)
 po kolegacku	synonym of po przyjacielsku
@@ -1277,12 +1277,12 @@ po omacku	gropingly, blindly, distractedly, headlong; blindly
 po pierwsze	first, firstly, first of all (first in sequence)
 po pijaniu	synonym of po pijanemu
 po polsku	in Polish (language); in a way typical of Polish culture
-po prostacku	synonym of po prostu
+po prostacku	just, simply
 po prostu	just, simply
 po prośbie	on the scrounge, with a begging bowl
 po przedzkę	secretly; no further (secretly or not past a certain boundary)
 po próg	secretly; no further (secretly or not past a certain boundary)
-po próżnicy	synonym of na próżno
+po próżnicy	futilely, in vain, to no avail
 po ptokach	a day after the fair (too late to change what has already happened)
 po raz wtóry	once again (for the second time)
 po równo	evenly, fifty-fifty, pari passu (in half: in two equal parts, shares, etc.)
@@ -1302,7 +1302,7 @@ po trzéźwiu	synonym of po trzeźwemu
 po turecku	Indian style; in Turkish
 po uszy	head over heels; up to one's ears (maximally)
 po warszawsku	in Warsaw subdialect; like in Warsaw; in a Varsovian way
-po widoku	synonym of za dnia
+po widoku	by day, during daytime, in the daytime
 po wsze czasy	forever, for good, permanently
 po wtóre	second, secondly, second of all (second in sequence)
 po wykupie chodzić	to walk around wishing a happy Easter Monday
@@ -1365,7 +1365,7 @@ poproszę o dwa piwa	two beers, please.
 poproszę o jedno piwo	One beer, please.
 poruszać niebo i ziemię	to move heaven and earth
 poruszyć niebo i ziemię	to move heaven and earth
-pospolitość skrzeczy	synonym of rzeczywistość skrzeczy
+pospolitość skrzeczy	used to highlight an inconvenient truth
 post factum	after the fact, post factum
 post mortem	posthumously, post mortem
 postawić na nogi	to alert, to mobilize; to fix up, to patch up, to rehabilitate
@@ -1489,7 +1489,7 @@ raz na jakiś czas	from time to time, now and then, occasionally, once in a whil
 raz na zawsze	once and for all
 raz po raz	time after time
 raz przy razie	synonym of dokładnie (“exactly, without leaving anything out”)
-raz w kilka czas	synonym of od czasu do czasu
+raz w kilka czas	from time to time, now and then, occasionally, sometimes
 raz za razem	time after time
 razem z	along with, together with
 reszty nie trzeba	keep the change
@@ -1533,7 +1533,7 @@ rzucić perły przed wieprze	to cast pearls before swine
 rzucić się w oczy	to catch the eye, to stand out
 rzucić słowa na wiatr	to write checks one can't cash (make promises one cannot keep)
 rzéc z drogi	to say something unexpected
-ráz kiela cás	synonym of od czasu do czasu
+ráz kiela cás	from time to time, now and then, occasionally, sometimes
 ráz nie ráz	synonym of często
 ráz w ráz	synonym of ciągle
 równie dobrze	as well, might as well
@@ -1667,7 +1667,7 @@ tak czy inaczej	at any rate, anyway, anyhow; either way
 tak czy owak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak czy siak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak i owak	variously (in various ways; diversely)
-tak i siak	synonym of tak czy siak
+tak i siak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak jakoś	so-so (not so good, not very good)
 tak rok	one year ago
 tak roku	last year
@@ -1694,7 +1694,7 @@ trafić na afisz	to get a role, to play in a play or movie
 trafić w dziesiątkę	to hit the jackpot, to hit the spot
 traktować jak powietrze	to cut someone dead, to give someone the cold shoulder (to completely ignore someone)
 trzeźwy jak świnia	sober as a judge, stone cold sober
-trzy po trzy	synonym of bez sensu
+trzy po trzy	meaningless, pointless, senseless
 trzymać buzię na kłódkę	to keep one's mouth shut, one's lips are sealed (to not reveal a secret)
 trzymać język za zębami	to button one's lip, to hold one's tongue, to keep one's lips sealed
 trzymać na dystans	to keep at arm's length
@@ -1826,7 +1826,7 @@ w normie	in order (orderly, in accordance with rules)
 w oba razy	synonym of średnio /dość dobrze
 w obliczu	in the face of (when confronted with)
 w obrosę	after or during dew (after or during moisture condensing on e.g. plants)
-w oczyminiu	synonym of w okamgnieniu
+w oczyminiu	in the blink of an eye, in a flash, in no time
 w oddali	afar, far away, in the distance
 w odniesieniu do	concerning, in relation to, in respect of, regarding
 w odróżnieniu od	as opposed to, unlike, in contrast to
@@ -1836,7 +1836,7 @@ w odwodzie	up one's sleeve
 w ogniu	ablaze, on fire
 w ogóle	in general; at all, even
 w okamgnieniu	in the blink of an eye, in a flash, in no time
-w opak	synonym of na opak
+w opak	backwards, awry (opposite of how it should be)
 w oparciu o	based on, on the basis of, on the grounds of
 w osmanę	together (into one pile or stack)
 w ostateczności	in a pinch
@@ -1849,12 +1849,12 @@ w pień	so that no one is left alive
 w pigułce	brief, concise, short
 w pobliżu	nearby, close by
 w pocie czoła	by the sweat of one's brow
-w podobie	synonym of na podobieństwo
+w podobie	similar to, reminiscent of, like
 w podskokach	in a flash, in two shakes (very quickly)
 w podzięce	in return
 w pogotowiu	at the ready, on one's toes
 w pojedynkę	alone, solo, single-handedly
-w poprzec	synonym of w poprzek
+w poprzec	crosswise, crossways, transversely, across
 w poprzek	crosswise, crossways, transversely, across
 w porządku	OK
 w porównaniu z	in comparison to; vis-à-vis, in relation to
@@ -2078,7 +2078,7 @@ włożyć kij w szprychy	to put a spoke in someone's wheel
 włożyć między bajki	to come clean, to own up to something, to fess up (to admit that what one said is untrue)
 włożyć tyłem na przód	to put on backwards (to don an article of clothing the wrong way)
 włożyć w usta	to put words in someone's mouth
-wśród białydnia	synonym of w biały dzień
+wśród białydnia	in broad daylight
 z angielska	Englishly (in an English manner or style)
 z automatu	automatically, on autopilot; automatically, following, coming after
 z biedą	with difficulty
@@ -2137,7 +2137,7 @@ z miejsca	on the spot, immediately
 z miłą chęcią	willingly, gladly
 z myślą o	in consideration of, in mind of, with ... in mind
 z nagła	suddenly
-z napiekiem	synonym of do szczętu
+z napiekiem	absolutely, completely, entirely, totally
 z nieprawego łoża	illegitimate (born out of wedlock)
 z nogi	erratically; while shaking
 z oddali	from afar
@@ -2212,15 +2212,15 @@ za chwilę	in a minute, in a moment
 za darmo	free of charge, gratis
 za dnia	by day, during daytime, in the daytime
 za dobre słowo	without pay
-za drugi cas	synonym of innym razem
+za drugi cas	elsewhen (at some other time)
 za frajer	synonym of za darmo; synonym of bez powodu
 za friko	for free, free of charge
 za grosze	for a song, very cheaply
 za jednym zamachem	in one fell swoop
-za kawałek	synonym of za chwilę
+za kawałek	in a minute, in a moment
 za każdym razem	every time
-za koleją	synonym of po kolei
-za kraim	synonym of po kolei
+za koleją	at a time, in order, in turn, sequentially, tandem
+za kraim	at a time, in order, in turn, sequentially, tandem
 za kratkami	behind bars, in jail, in prison
 za kratki	behind bars, to jail, to prison
 za kupą	synonym of w kupie (“together”)
@@ -2234,14 +2234,14 @@ za pamięci	as far as one remembers
 za pasem	around the corner (imminent)
 za pazuchą	up one's sleeve
 za pomocą	by means of
-za porządkiem	synonym of w porządku
+za porządkiem	OK
 za pośrednictwem	via, through, by means of
 za przeskodą być	synonym of nie podobać się
 za półdarmo	for a song, very cheaply
 za sprawą	by means of, through, via
 za wszelką cenę	at all costs
 za wszystkie czasy	for so long or so intensely to fully satisfy the need for an activity, or as never before
-za wyjątkiem	synonym of z wyjątkiem
+za wyjątkiem	apart from, but, except, except for, save
 za zamkniętymi drzwiami	behind closed doors
 za żadne skarby	not a chance, not for quids, wouldn't be seen dead
 zachodzić w ciążę	to fall pregnant (to become pregnant)
@@ -2356,7 +2356,7 @@ złożyć z urzędu	to remove from office (to force someone out of an official p
 łaski bez	^ thanks for nothing
 łatwo powiedzieć	easier said than done
 łeb w łeb	neck and neck (having the same speed or results)
-łgać jak najęty	synonym of kłamać jak z nut
+łgać jak najęty	to lie through one's teeth
 łysy jak kolano	bald as a coot, bald as a billiard ball
 łącznie z	along with, together with
 łączyć przyjemne z pożytecznym	to mix business with pleasure (to do something that's both useful and pleasurable)
