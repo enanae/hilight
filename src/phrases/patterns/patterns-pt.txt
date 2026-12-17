@@ -79,3 +79,16 @@ seja … seja	whether … or	seja …,6 seja|ou
 # B2
 por mais que	however much (por mais que tente: however much I try)	por mais|muito que
 nem que	even if (nem que chova: even if it rains)	nem que
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Portuguese, beyond B2.
+# C1
+ainda que	even if, although (ainda que seja difícil: even if it is difficult)	ainda que|quando
+a não ser que	unless (a não ser que chova: unless it rains)	a não ser que
+o que quer que	whatever (o que quer que aconteça: whatever happens)	o que quer que
+quem quer que	whoever (quem quer que seja: whoever it is)	quem quer que
+infinitive with a subject	for someone to (é melhor tu saberes: it is better for you to know)	para|ao|sem|até|depois|antes -armos|-ermos|-irmos|-arem|-erem|-irem|-ares|-eres|-ires
+#
+# C2
+mal … quando	hardly … when (mal chegou, quando começou: hardly had he arrived when it began)	mal …,8 quando|e
+nem por isso	not for that reason, even so (nem por isso desistiu: even so he did not give up)	nem por isso
+se bem que	although (se bem que seja tarde: although it is late)	se bem que

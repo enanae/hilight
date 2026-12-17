@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th', 'vi']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -498,6 +498,82 @@ describe('the Thai learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(1, ['ดี', 'ดี'], ['ที่สุด', 'ที่สุด'])).toBe('adjective + ที่สุด');
     expect(shown(0, ['ต้อง', 'ต้อง'], ['สงสัย', 'สงสัย'])).toBeNull();
   });
+});
+
+describe('the stronger languages\' lists, filled in to B2 (17 Dec)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+  const shownIn = (language: string) => {
+    const patterns = file(language);
+    return (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, patterns)?.pattern.shown ?? null;
+  };
+
+  it('es: find haber + participle, me gusta and "ago" with hace', () => {
+    const shown = shownIn('es');
+    expect(shown(0, ['he', 'haber'], ['comido', 'comer'])).toBe('haber + participle');
+    expect(shown(1, ['me', 'yo'], ['gusta', 'gustar'], ['el', 'el'], ['café', 'café'])).toBe('gustar');
+    expect(shown(0, ['hace', 'hacer'], ['dos', 'dos'], ['años', 'año'])).toBe('hace + time');
+    expect(shown(0, ['ni', 'ni'], ['tú', 'tú'], ['ni', 'ni'], ['yo', 'yo'])).toBe('ni … ni');
+  });
+
+  it('it: find avere + participle, c\'è and "ago" with fa', () => {
+    const shown = shownIn('it');
+    expect(shown(0, ['ho', 'avere'], ['mangiato', 'mangiare'])).toBe('avere + participle');
+    expect(shown(0, ["c'", 'ci'], ['è', 'essere'], ['un', 'un'], ['problema', 'problema'])).toBe("c'è, ci sono");
+    expect(shown(2, ['due', 'due'], ['anni', 'anno'], ['fa', 'fare'])).toBe('… fa');
+  });
+
+  it('nb: find ha + participle past an adverb, and for … siden', () => {
+    const shown = shownIn('nb');
+    expect(shown(0, ['har', 'ha'], ['ikke', 'ikke'], ['spist', 'spise'])).toBe('ha + participle');
+    expect(shown(0, ['for', 'for'], ['to', 'to'], ['år', 'år'], ['siden', 'siden'])).toBe('for … siden');
+    expect(shown(0, ['både', 'både'], ['du', 'du'], ['og', 'og'], ['jeg', 'jeg'])).toBe('både … og');
+  });
+
+  it('ko: find 못 + verb and -에 따라', () => {
+    const shown = shownIn('ko');
+    expect(shown(0, ['못', '못'], ['가요', '가다'])).toBe('못 + verb');
+    expect(shown(1, ['날씨에', '날씨'], ['따라', '따르다'])).toBe('-에 따라');
+  });
+
+  it('vi: read vừa … vừa as "both … and", and được after a verb as "managed to"', () => {
+    const shown = shownIn('vi');
+    expect(shown(0, ['vừa', 'vừa'], ['ăn', 'ăn'], ['vừa', 'vừa'], ['nói', 'nói'])).toBe('vừa … vừa');
+    expect(shown(1, ['tôi', 'tôi'], ['được', 'được'], ['khen', 'khen'])).toBe('được + verb');
+    expect(shown(2, ['gặt', 'gặt'], ['hái', 'hái'], ['được', 'được'], ['nhiều', 'nhiều'])).toBe('verb + được');
+    expect(shown(0, ['chưa', 'chưa'], ['bao giờ', 'bao giờ'], ['đi', 'đi'])).toBe('chưa bao giờ');
+  });
+});
+
+describe('C1 and C2 frames in every language but Chinese and Japanese (17 Dec)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+  const cases: [language: string, at: number, words: [string, string][], shown: string][] = [
+    ['de', 0, [['soll', 'sollen'], ['es', 'es'], ['gewusst', 'wissen'], ['haben', 'haben']], 'soll … haben'],
+    ['de', 0, [['kaum', 'kaum'], ['war', 'sein'], ['er', 'er'], ['da', 'da'], ['als', 'als']], 'kaum … als'],
+    ['fr', 1, [['il', 'il'], ['ne', 'ne'], ['mange', 'manger'], ['guère', 'guère']], 'ne … guère'],
+    ['es', 0, [['por', 'por'], ['mucho', 'mucho'], ['que', 'que'], ['lo', 'lo'], ['intente', 'intentar']], 'por … que'],
+    ['it', 0, [['va', 'andare'], ['fatto', 'fare']], 'andare + participle'],
+    ['pt', 0, [['a', 'a'], ['não', 'não'], ['ser', 'ser'], ['que', 'que']], 'a não ser que'],
+    ['en', 0, [['no', 'no'], ['sooner', 'soon'], ['had', 'have'], ['he', 'he'], ['left', 'leave'], ['than', 'than']], 'no sooner … than'],
+    ['nl', 0, [['hoe', 'hoe'], ['moeilijk', 'moeilijk'], ['het', 'het'], ['ook', 'ook']], 'hoe … ook'],
+    ['sv', 0, [['hur', 'hur'], ['svårt', 'svår'], ['det', 'det'], ['än', 'än']], 'vad … än'],
+    ['da', 0, [['hvor', 'hvor'], ['svært', 'svær'], ['det', 'det'], ['end', 'end']], 'hvor … end'],
+    ['nb', 0, [['hvor', 'hvor'], ['vanskelig', 'vanskelig'], ['det', 'det'], ['enn', 'enn']], 'hvor … enn'],
+    ['ru', 0, [['не', 'не'], ['столько', 'столько'], ['умный', 'умный'], ['сколько', 'сколько']], 'не столько … сколько'],
+    ['pl', 0, [['nie', 'nie'], ['sposób', 'sposób'], ['zapomnieć', 'zapomnieć']], 'nie sposób + infinitive'],
+    ['fi', 0, [['jos', 'jos'], ['sataa', 'sataa'], ['niin', 'niin']], 'jos … niin'],
+    ['tr', 1, [['bildiği', 'bilmek'], ['halde', 'halde']], '-dığı halde'],
+    ['hi', 1, [['पहुँचते', 'पहुँचना'], ['ही', 'ही']], '-ते ही'],
+    ['ar', 0, [['كلما', 'كلما'], ['قرأت', 'قرأ'], ['كلما', 'كلما']], 'كلما … كلما'],
+    ['th', 0, [['เนื่องจาก', 'เนื่องจาก'], ['ฝนตก', 'ฝนตก'], ['เขา', 'เขา'], ['จึง', 'จึง']], 'เนื่องจาก … จึง'],
+    ['ko', 1, [['비에도', '비'], ['불구하고', '불구하다']], '-에도 불구하고'],
+    ['vi', 0, [['thà', 'thà'], ['chết', 'chết'], ['còn', 'còn'], ['hơn', 'hơn']], 'thà … còn hơn'],
+  ];
+
+  for (const [language, at, pairs, shown] of cases) {
+    it(`${language}: finds ${shown}`, () => {
+      expect(patternAt(spaced(...pairs), at, file(language))?.pattern.shown).toBe(shown);
+    });
+  }
 });
 
 describe('Chinese frames and Korean gaps from the phrase and grammar check (15 Dec)', () => {

@@ -1108,6 +1108,7 @@ conforme a	according to; in accordance with
 conocer el percal	to know the score
 consultar con la almohada	to sleep on (make a decision after sleeping)
 contante y sonante	cold hard (said of money)
+contar con	to have, to count on (cuenta con dos piscinas: it has two pools)
 contra el tiempo	against the clock
 contra las cuerdas	on the ropes
 contra natura	against nature; unnatural
@@ -2370,6 +2371,7 @@ estar de más	to be unnecessary, useless
 estar de palique	to be at it, to talk nonstop
 estar de pie	to stand (to be upright, support oneself on the feet in an erect position)
 estar de por medio	to act as the middleman
+estar de vacaciones	to be on holiday
 estar dentro del armario	to be in the closet
 estar en cama	to be bed-ridden
 estar en capilla	to be on death row
@@ -3082,7 +3084,7 @@ no me importa	I don't care
 no mover un dedo	To not lift a finger
 no nací ayer	I wasn't born yesterday
 no ni ná	absolutely, of course, you bet, without a doubt
-no obstante	notwithstanding; albeit; nevertheless; however; yet
+no obstante	however, nevertheless
 no parar	to never stop; to be constantly busy
 no pasa nada	it's okay, never mind; nothing's wrong
 no pasarán	they shall not pass (expressing determination to defend a position)
@@ -3511,7 +3513,7 @@ por suerte	luckily
 por supuesto	of course, for sure, certainly (affirmative answer)
 por sí mismo	on one's own, on its own, by oneself
 por sí solo	on one's own, on its own, by oneself
-por tanto	thus (in this way or manner); consequently
+por tanto	therefore, so
 por ti mismo	tuteo second-person form of por sí mismo
 por ti solo	tuteo second-person form of por sí solo
 por todas partes	everywhere, all over the place, all around, throughout

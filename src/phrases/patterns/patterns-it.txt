@@ -2,22 +2,22 @@
 # list follows English Wiktionary's entries (stare per, stare + gerund, smettere di; CC BY-SA 4.0) and the common ones
 # of beginner textbooks, in plain English.
 # @INF is an infinitive, with the pronouns it may take (farlo, andarsene); @GER a gerund.
-@INF	-are|-ere|-ire|-rre|-arsi|-ersi|-irsi|-arlo|-erlo|-irlo|-arla|-erla|-irla|-arli|-erli|-irli|-arle|-erle|-irle|-arne|-erne|-irne|-argli|-ergli|-irgli|-armi|-ermi|-irmi|-arti|-erti|-irti|-arci|-erci|-irci|-arsene|-ersene|-irsene
+@INF	-are|-ere|-ire|-rre|-arsi|-ersi|-irsi|-arlo|-erlo|-irlo|-arla|-erla|-irla|-arli|-erli|-irli|-arle|-erle|-irle|-arne|-erne|-irne|-argli|-ergli|-irgli|-armi|-ermi|-irmi|-arti|-erti|-irti|-arci|-erci|-irci|-arsene|-ersene|-irsene|!Carlo|!carlo
 @GER	-ando=are|-endo=ere|-endo=ire|-endo=rre|-andosi|-endosi|-andolo|-endolo
 stare per + infinitive	be about to	=stare per @INF
 stare + gerund	be (doing)	=stare @GER
 andare + gerund	keep (doing), gradually (do)	=andare @GER
-cominciare a + infinitive	start to, begin to	=cominciare a @INF
-iniziare a + infinitive	start to, begin to	=iniziare a @INF
-mettersi a + infinitive	start to, set about	=mettere a @INF
-continuare a + infinitive	keep (doing), go on (doing)	=continuare a @INF
+cominciare a + infinitive	start to, begin to	=cominciare a|ad @INF
+iniziare a + infinitive	start to, begin to	=iniziare a|ad @INF
+mettersi a + infinitive	start to, set about	=mettere a|ad @INF
+continuare a + infinitive	keep doing, go on doing	=continuare a|ad @INF
 smettere di + infinitive	stop (doing)	=smettere di @INF
 finire di + infinitive	finish (doing)	=finire di @INF
 finire per + infinitive	end up (doing)	=finire per|col @INF
-tornare a + infinitive	(do) again	=tornare a @INF
-riuscire a + infinitive	manage to	=riuscire a @INF
+tornare a + infinitive	do again	=tornare a|ad @INF
+riuscire a + infinitive	manage to	=riuscire a|ad @INF
 cercare di + infinitive	try to	=cercare di @INF
-provare a + infinitive	try to	=provare a @INF
+provare a + infinitive	try to	=provare a|ad @INF
 avere da + infinitive	have to, have (things) to do	=avere da @INF
 fare + infinitive	have (something) done, make (someone) do	=fare @INF
 lasciare + infinitive	let (someone do)	=lasciare @INF
@@ -26,4 +26,67 @@ essere in grado di + infinitive	be able to	=essere in grado di @INF
 prima di + infinitive	before (doing)	prima di @INF
 invece di + infinitive	instead of (doing)	invece di @INF
 senza + infinitive	without (doing)	senza @INF
-stare a + infinitive	be (doing), stay (doing)	=stare a @INF
+stare a + infinitive	be doing, stay and do	=stare a|ad @INF
+#
+# The rest of a learner's list from A1 to B2 (17 Dec 2026): HiLight's own, from the points every course covers, so
+# that every multi-word point of the list is marked. Single-word points (tenses, the subjunctive) are left to word forms.
+@PART	-ato|-ata|-ati|-ate|-uto|-uta|-uti|-ute|-ito|-ita|-iti|-ite|fatto|fatta|fatti|fatte|detto|detta|visto|vista|visti|preso|presa|presi|messo|messa|messi|scritto|scritta|letto|letta|stato|stata|stati|state|nato|nata|nati|morto|morta|morti|aperto|aperta|chiuso|chiusa|rimasto|rimasta|rimasti|venuto|venuta|venuti|successo|deciso|chiesto|risposto|vissuto|corso|perso|persa|scelto|scelta|spento|acceso|offerto|sofferto|diviso|tolto|rotto|rotta|apparso|apparsa|sceso|scesa|discusso|permesso|promesso|accaduto|nascosto|coinvolto|coinvolta|coinvolti|coinvolte|risolto|risolta|risolti|risolte|rivolto|rivolta|rivolti|rivolte|sciolto|sciolta|sciolti|sciolte|travolto|travolta|travolti|travolte|raccolto|raccolta|raccolti|raccolte|accolto|accolta|accolti|accolte|tolta|tolti|tolte|svolto|svolta|svolti|svolte|sconvolto|sconvolta|sconvolti|sconvolte|avvolto|avvolta|avvolti|avvolte|morte|scorto|scorta|scorti|scorte|persi|perse|disperso|dispersa|dispersi|disperse|immerso|immersa|immersi|immerse|!vita|!partita|!salita|!uscita|!matita|!gita|!dita|!lite|!mite|!città
+@AVERE	ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|avevamo|avevate|avevano|ebbe|ebbero|avrò|avrai|avrà|avremo|avrete|avranno|avrei|avresti|avrebbe|avremmo|avreste|avrebbero|abbia|abbiamo|abbiano|avessi|avesse|avessimo|avessero|avere|aver|avendo|Ho|Ha|Hanno|Abbiamo|Avevo|Aveva|Avevano|Avrà|Avrebbe
+@ESSERE	sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|saresti|sarebbe|saremmo|sareste|sarebbero|sia|siano|fossi|fosse|fossimo|fossero|essere|esser|essendo|Sono|È|Era|Siamo|Erano|Sarà|Sarebbe|Fu
+#
+# A1
+avere + participle	has done, have done; with aveva, had done (ho mangiato: I ate, I have eaten)	@AVERE @PART
+essere stato + participle	has been done, was done, a passive (sono state coordinate: they have been coordinated)	@ESSERE stato|stata|stati|state @PART
+essere + participle	has gone, went; or is done, a passive (sono andato: I went; è stato costruito: it was built)	@ESSERE @PART
+piacere	like; the thing liked comes after (mi piace il caffè: I like coffee)	mi|ti|gli|le|ci|vi =piacere
+potere + infinitive	can, be able to (posso venire: I can come)	=potere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
+volere + infinitive	want to (voglio andare: I want to go)	=volere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
+dovere + infinitive	must, have to (devo lavorare: I have to work)	=dovere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
+sapere + infinitive	know how to (so nuotare: I know how to swim)	=sapere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
+c'è, ci sono	there is, there are (c'è un problema: there is a problem)	c'|ci è|era|erano|sono|saranno|sarà|sia|siano|fosse|fossero|sarebbe|sarebbero|fu|furono
+più … di	more … than (più alto di me: taller than me)	più …2 di|del|della|dei|delle|dello|degli !mai
+meno … di	less … than	meno …3 di|che|del|della|dei|delle
+così … come	as … as (così alto come: as tall as)	così|tanto …3 come|quanto
+il più … di	the most … in, the … -est (il più alto della classe: the tallest in the class)	il|la|i|le|gli|lo …2? più|meno …2 di|del|della|dei|delle|degli
+#
+# A2
+non … niente, nessuno, mai	not … anything, anyone, ever (non vedo niente: I see nothing)	non …4 niente|nulla|nessuno|nessuna|nessun|mai
+non … neanche	not even (non ha neanche risposto: he did not even answer)	non …4 neanche|nemmeno|neppure
+non … più	no longer, not any more (non fumo più: I don't smoke any more)	non …3 più
+né … né	neither … nor	né …,6 né
+o … o	either … or	^ o …,6 o
+sia … sia	both … and (sia io sia lui: both he and I)	sia …,6 sia|che
+avere bisogno di	need (ho bisogno di aiuto: I need help)	=avere bisogno di
+da + time	for (a length of time up to now) (vivo qui da due anni: I have lived here for two years)	da …2? anni|anno|mesi|mese|giorni|giorno|settimane|ore|tempo|secoli
+… fa	ago (due anni fa: two years ago)	… anni|anno|mesi|mese|giorni|giorno|settimane|settimana|ore|minuti|tempo|secoli fa
+per + infinitive	to, in order to (studio per imparare: I study to learn)	per @INF
+dopo + aver	after doing (dopo aver mangiato: after eating)	dopo aver|avere|essere|esser @PART
+#
+# B1
+si tratta di	it is about, it is a matter of (si tratta di una lunga storia: it is a long story)	si tratta|trattava|trattò|tratterà|trattasse|tratti di|del|della|dei|delle|dello|degli|dell'
+si + verb	one does, it is done (si dice che: it is said that; si vendono case: houses for sale)	si dice|dicono|diceva|crede|pensa|parla|parlano|vende|vendono|può|possono|deve|devono|vede|vedono|sa|sapeva|usa|usano|cerca|cercano|prevede|stima|calcola|mangia|fa|fanno|nota|osserva
+venire + participle	is done, a passive (viene usato: it is used)	=venire @PART
+se … -rei	if … would (se avessi soldi, viaggerei: if I had money, I would travel)	se …,10 -rei|-resti|-rebbe|-remmo|-reste|-rebbero
+non solo … ma	not only … but also	non solo|soltanto …,10 ma|bensì
+è + adjective + infinitive	it is … to, it is … that (è importante studiare: it is important to study)	è|era|sarà|sarebbe importante|necessario|possibile|impossibile|meglio|difficile|facile|probabile|normale|strano|ovvio|evidente|chiaro|utile|bello|giusto|vero|inutile che|-are|-ere|-ire
+bisogna + infinitive	you have to, it is necessary to (bisogna partire: we must leave)	bisogna|bisognava|bisognerà|occorre|occorreva @INF|che
+ci vuole	it takes, you need (ci vuole tempo: it takes time)	ci vuole|vogliono|voleva|volevano|vorrà|vorrebbe|volle|vollero
+#
+# B2
+più … più	the more … the more (più studi, più impari: the more you study, the more you learn)	^ più …,8 più|meno
+tanto … che	so … that (era tanto stanco che dormì: he was so tired that he slept)	così|tanto|talmente !come|!da|!che|!a|!di …1? che
+non … che	only (non ho che un euro: I have only one euro)	non fa|faceva|fanno|facevano|ho|ha|hanno|abbiamo|resta|rimane|restava|restano che
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Italian, beyond B2.
+# C1
+per quanto + verb	however much, although (per quanto ci provi: however hard he tries)	per quanto|quanta|quanti|quante !riguarda|!riguardava|!concerne|!attiene|!possibile
+a meno che	unless (a meno che non piova: unless it rains)	a meno che
+qualunque … sia	whatever (qualunque cosa sia: whatever it is)	qualunque|qualsiasi …2? sia|siano|fosse
+andare + participle	must be done (va fatto subito: it must be done at once)	va|vanno|andava|andavano|andrà|andranno|andrebbe @PART
+fare in modo che	make sure that (fai in modo che arrivi: make sure he arrives)	=fare in modo che|di
+dopo + essere	after doing, with verbs of motion (dopo essere arrivato: after arriving)	dopo essere|esser @PART
+avendo + participle	having done (avendo finito, uscì: having finished, he went out)	avendo|essendo @PART
+#
+# C2
+non … mica	not at all, not really (non è mica facile: it is not at all easy)	non …3 mica
+come se	as if (come se fosse vero: as if it were true)	come se

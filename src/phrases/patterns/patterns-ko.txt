@@ -12,7 +12,7 @@
 -아야 되다	must, have to	-야=다 =되다
 -고 싶다	want to	-고 =싶다
 # 수 as printed, not as its dictionary form: 수밖에 없다 "have no choice but to" (further down) says the opposite of 수 없다.
--을 수 있다	can, be able to	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =있다
+-을 수 있다	can, be able to; may (그럴 수 있다: that can happen)	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =있다
 -을 수 없다	cannot	-ㄹ 수|수가|수는|수도|수만|순|수조차|수야|수나 =없다
 # Written without the space (할수 있다), as books often print it.
 -을수 있다	can, be able to	-ㄹ수|-ㄹ수가|-ㄹ수도 =있다
@@ -47,6 +47,8 @@
 -아 있다	be (done), be in a state of (doing)	@A =있다
 -지 못하다	cannot, fail to	-지|-지도|-지는|-진|-지가|-지조차 =못하다
 -게 하다	make (someone) do, let (someone) do	-게=다 =하다
+-러 가다	go to do, go and do	-러=다 =가다
+-러 오다	come to do, come and do	-러=다 =오다
 -아 오다	have been (doing), (do) up to now	@A =오다
 -아 가다	go on (doing), keep (doing)	@A =가다
 -아 버리다	(do) completely, end up (doing)	@A =버리다
@@ -97,8 +99,6 @@
 -냐고 하다	ask whether, ask what	-냐고|-느냐고 =하다
 -자고 하다	suggest (doing), say let's	-자고 =하다
 -아야만 하다	must, have to (and nothing else will do)	-야만=다 =하다
--러 가다	go to (do)	-러=다 =가다
--러 오다	come to (do)	-러=다 =오다
 -아 내다	(do) all the way through, manage to (do)	@A =내다
 -아 대다	keep (doing), (do) over and over	@A =대다
 -아 나가다	go on (doing), keep (doing)	@A =나가다
@@ -142,8 +142,70 @@
 -ㄴ가 하다	wonder whether, think (it) may be	@NA =하다
 # Last: when a longer pattern holds the same words, it is the one found (-을 것이다, -을 것 같다, -은 적이 있다).
 -다는 것	the fact that, that (something is so); what is called	-다는|-라는|-냐는|-자는|-단|-란 =것|=거
+-는 것이다	it is that …, the fact is; explains or stresses what is said (위험한 것이다: it is dangerous, that is the point)	-는=다|-ㄴ=다 것이다|거다|것입니다|겁니다|것이었다|거예요|것이에요|거야
+말할 것도 없다	needless to say, it goes without saying	말할 것도 =없다
 -는 것	(doing), what (one does), the fact that	-는=다|-ㄴ=다|-ㄹ=다|-던=다 =것|=거
 # 단 (單) "only, a single" before one: 단 한 번도, 단 한마디 말도 … 없다 "not a single word" (Ane, 14 Dec 2026).
 단 한 …	just one, a single (…)	단 한 …
 단 한마디	just one word; (with a no) not a single word	단 한마디|한마디도|한마디만|한마디의|한마디를|한마디라도
 단 하나	just one, the only one	단 하나|하나도|하나뿐|하나뿐인|하나만|하나의|하나밖에
+#
+# The rest of a learner's list up to TOPIK II level 4 (17 Dec 2026): HiLight's own, from the points every course
+# covers, so that every point of two words or more is marked. Endings inside one word are shown on the word itself.
+-을 줄 알다 (know how)	know how to, can (수영할 줄 알아요: I can swim)	-ㄹ=다 줄 알아|알아요|압니다|안다|알고|아는|알면|알지만|몰라|몰라요|모른다|모릅니다|모르는|모르고
+-는 게 좋다	it is better to, should (일찍 자는 게 좋아요: it is better to go to bed early)	-는=다|-ㄴ=다 게|것이|것도|편이 =좋다
+-기 쉽다	easy to (읽기 쉬운 책: a book that is easy to read)	-기=다|-기가=다 =쉽다
+-기 어렵다	hard to (믿기 어렵다: it is hard to believe)	-기=다|-기가=다 =어렵다|=힘들다
+-기 싫다	not want to, hate to (가기 싫어요: I don't want to go)	-기=다|-기가=다 =싫다
+-기 좋다	good for doing, nice to (걷기 좋은 날: a nice day for a walk)	-기=다|-기에=다 =좋다
+-고 싶어하다	wants to, said of someone else (동생이 가고 싶어해요: my brother wants to go)	-고=다 =싶어하다
+-는 김에	while doing, while you are at it (나가는 김에: while you are out)	-는=다|-ㄴ=다 김에
+-는 대신에	instead of doing (자는 대신에 공부했다: I studied instead of sleeping)	-는=다|-ㄴ=다|-ㄹ=다 대신|대신에
+-는 반면에	whereas, while, to contrast two things (비싼 반면에: while it is expensive)	-는=다|-ㄴ=다 반면|반면에
+-는 한	as long as (내가 살아 있는 한: as long as I live)	-는=다 한
+-을 때마다	every time, whenever (볼 때마다: every time I see it)	-ㄹ=다 때마다
+-ㄴ 다음에	after doing (먹은 다음에: after eating)	-ㄴ=다 다음에|다음|뒤에|뒤
+-을 테니까	since I will, since it will; so (내가 할 테니까: I'll do it, so)	-ㄹ=다 테니까|테니|텐데|터인데|테지만|테고
+-는 것이 아니라	not … but rather (싫은 게 아니라 바쁜 거예요: it's not that I don't want to, I'm busy)	-는=다|-ㄴ=다|-ㄹ=다 것이|게|것은|건 아니라|아니고
+-이 아니라	not … but (학생이 아니라 선생님이다: not a student but a teacher)	-이|-가 아니라
+-아 보이다	look, seem (피곤해 보여요: you look tired)	@A =보이다
+-지 않으면 안 되다	must, have to (가지 않으면 안 돼요: I must go)	-지=다 않으면 안 =되다
+-을 걸 그랬다	should have done (일찍 올 걸 그랬어요: I should have come early)	-ㄹ=다 걸 =그렇다
+-기로 결정하다	decide to (가기로 결정했다: decided to go)	-기로=다 =결정하다|=약속하다|=마음먹다
+-든지 … -든지	whether … or (가든지 말든지: whether you go or not)	-든지=다|-든=다|-든가=다 …,6 -든지=다|-든=다|-든가=다
+-에 대해	about (역사에 대해 이야기하다: talk about history)	-에 =대하다|=관하다
+-에 따라	according to, depending on (날씨에 따라: depending on the weather)	-에 =따르다
+-에 의해	by, after a passive (경찰에 의해 체포되었다: was arrested by the police)	-에 =의하다
+-에 비해	compared to (작년에 비해: compared to last year)	-에 =비하다
+-으로 인해	because of, due to (사고로 인해: because of the accident)	-로|-으로 인해|인한|인하여|인해서
+
+못 + verb	cannot (못 가요: I can't go)	못 …
+-을 통해	through, by way of (인터넷을 통해: through the internet)	-을|-를|-ㄹ =통하다
+-이 아니다	is not (학생이 아니다: is not a student)	-이|-가 =아니다
+별로 … 않다	not particularly, not very (별로 비싸지 않다: not very expensive)	별로 …3 =않다|=아니다|=없다
+-이나 되다	as many as, as much as (백 명이나 된다: as many as a hundred)	-이나|-나 =되다
+다음과 같다	is as follows	다음과 =같다
+염두에 두다	keep in mind	염두에 =두다
+영향을 미치다	influence, affect (영향을 미쳤다: had an effect)	영향을 =미치다|=주다|=받다
+이 때문에	because of this, so	이 때문에|때문이다
+-는 데 시간이 걸리다	it takes time to (찾는 데 시간이 걸렸다: it took time to find)	-는=다 데|데에|데는 …2? 시간이|시간이나|오래 =걸리다
+-기에는 이르다	too early to; with 늦다, too late to (하기에는 아직 이르다: it is too early to do)	-기에는=다|-기엔=다 …2? =이르다|=늦다
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list for TOPIK II levels 5 and 6, the frames of formal and written Korean.
+# Level 5
+-을 따름이다	only, merely (감사할 따름입니다: I can only thank you)	-ㄹ=다 =따름
+-기 마련이다	be bound to, naturally (실수하기 마련이다: everyone makes mistakes)	-기=다 =마련
+-을 나위가 없다	there is no need to, could not be better (더할 나위 없다: it could not be better)	-ㄹ=다 =나위 …? =없다
+-을 법하다	be likely to, could well (그럴 법하다: that could well be)	-ㄹ=다 =법
+-을 지경이다	to the point of, nearly (죽을 지경이다: I could die)	-ㄹ=다 =지경
+-는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|-ㄴ=다 =마당
+-는 탓에	because of, through the fault of (늦게 일어난 탓에: because I got up late)	-는=다|-ㄴ=다 =탓
+-은 나머지	so much that, as a result of too much (너무 놀란 나머지: so shocked that)	-ㄴ=다 =나머지
+-는 가운데	while, amid (비가 오는 가운데: while it was raining)	-는=다|-ㄴ=다 =가운데
+-에도 불구하고	despite, in spite of (비에도 불구하고: despite the rain)	-에도 =불구하다
+#
+# Level 6
+-을 겸	also to, both for … and (운동도 할 겸: also to get some exercise)	-ㄹ=다 =겸
+-을 바에야	rather than, if … at all (포기할 바에야: rather than give up)	-ㄹ=다 바에야|바에는|바엔
+-기 십상이다	be very likely to, easily (잊어버리기 십상이다: it is easy to forget)	-기=다 =십상
+-기 이를 데 없다	extremely, beyond words (기쁘기 이를 데 없다: I am happy beyond words)	-기=다 =이르다 =데 =없다

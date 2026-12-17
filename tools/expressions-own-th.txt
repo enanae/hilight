@@ -22,3 +22,6 @@
 ตาม ปกติ	as usual
 หรือ ไม่ ก็	or else
 ยิ่ง กว่า ที่ เคย	more than ever
+ใน ขณะ ที่	while, whereas
+ด้วย เหตุ นี้	for this reason, therefore
+อย่างไร ก็ ตาม	however

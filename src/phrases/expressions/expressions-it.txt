@@ -295,7 +295,7 @@ a tappeto	done in a systematic and thorough way; wall-to-wall
 a tarda ora	late at night
 a tavolino	on paper; abstractly, theoretically; awarded by arbitration (of a win or loss)
 a tema	theme; themed
-a tempo	time
+a tempo	on time; a tempo pieno: full-time
 a tempo debito	in due time
 a tempo indeterminato	for an indefinite period of time
 a tempo perso	in one's spare time
@@ -1017,6 +1017,7 @@ dietro le sbarre	behind bars
 difendere a spada tratta	to protect with all one's might; to defend with one's life; to defend tooth and nail
 dimenticato da dio	god-forsaken/godforsaken
 dinanzi a	in front of; opposite
+dipendere da	to depend on
 dire la propria	to express one's opinions
 dire peste e corna	to backbite (to say all sorts of nasty things)
 dirimpetto a	opposite
@@ -1085,6 +1086,7 @@ fare a ruffa raffa	to fight for possession of something
 fare a scaricabarile	to pass the buck; to play the blame game
 fare al caso	to suit [with di ‘someone’]; to be one's thing
 fare atto di presenza	to put in an appearance
+fare carte false	to go to any lengths
 fare castelli in aria	to build castles in the air
 fare come lo struzzo	bury one's head in the sand
 fare da	to act as
@@ -1136,6 +1138,7 @@ fare un buco nell'acqua	to do something useless; to fail in an enterprise
 fare un punto	to score a point; to make a point (both senses)
 fare una testa così	to talk at length and excitedly; to rave
 farla da padrone	to boss around or lord over
+farne di tutti i colori	to get up to all sorts of things
 farsene un baffo	to not give a damn
 farsene una ragione	to come to terms with it, to get over it, to deal with it
 farsi animo	to be strong or brave
@@ -1252,6 +1255,7 @@ hip hip hip urrà	hip hip hooray
 i suoi	^ his (that which belongs to him)
 ieri l'altro	day before yesterday
 igne migne magna mo	eeny, meeny, miny, moe
+il meno possibile	as little as possible
 il più presto possibile	as fast as possible
 il prima possibile	as soon as possible
 il quale	whom; which; that is to say
@@ -1295,7 +1299,7 @@ in cambio	in exchange
 in cammino	on one's way
 in capo a	within (time); on the part of
 in capo al mondo	at the far reaches; at the ends of the earth; in the back of beyond
-in carica	reigning
+in carica	in office, serving
 in carne	in good health; of strong constitution
 in carne ed ossa	personally; in the flesh
 in carreggiata	on track; on the right track; on the straight and narrow
@@ -1830,6 +1834,7 @@ per di più	what is more, moreover, furthermore, besides
 per dieci	much, a lot
 per dindirindina	my goodness!
 per direttissima	summarily
+per dirne una	to name just one
 per eccellenza	par excellence, quintessential
 per effetto di	because of; owing to
 per errore	mistakenly, by mistake, in error, wrongly
@@ -1970,6 +1975,7 @@ prendere un dirizzone	to get a bee in one's bonnet; to make a blunder
 prendere un granchio	to mistake, to misunderstand
 prendere una brutta piega	to take a turn for the worse
 prendere una cantonata	to mistake, to misunderstand
+prendersela con	to blame, to take it out on
 prendersi a cuore	to take care of or look after
 prendersi cura	to take care (of); to look after
 prendersi gioco	to make fun [with di ‘of someone’] behind one's back
@@ -2326,6 +2332,7 @@ valere la pena	(also with [che + subj.] or [di + inf.]) to be worth it
 varie ed eventuali	any other business
 vedere di buon occhio	to look kindly or favorably on
 vedere la luce	to see the light
+vedersela con	to deal with, to take on
 vedi infra	see below
 vendere cara la pelle	to put up a fight; to sell one's life dearly
 venire a capo	to get to the bottom

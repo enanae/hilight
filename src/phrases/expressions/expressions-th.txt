@@ -22,6 +22,7 @@
 ด้วย ความ ยินดี	my pleasure; you're welcome
 ด้วย ตัวเอง	by oneself
 ด้วย เหตุ ที่	because of, as a result of, for
+ด้วย เหตุ นี้	for this reason, therefore
 ด้าน ล่าง	below; under; underneath
 ตรง นั้น	there, right over there, at that place
 ตรง เวลา	on time, punctually
@@ -110,6 +111,7 @@
 อย่าง น้อย	at least, at worst
 อย่าง เช่น	for example
 อย่าง แน่นอน	surely; certainly; of course
+อย่างไร ก็ ตาม	however
 อัน นั้น	that one, that thing
 อัน นี้	this one, this thing
 อีก ครั้ง	again
@@ -160,6 +162,7 @@
 โปรด ติดตาม ตอน ต่อไป	used to request viewers to continue seeing further parts of a show
 ใคร ขาย ไข่ไก่	A phrase for Thai language learners used to practice speaking Thai
 ใช้ประโยชน์ จาก	to make use of, to take advantage of
+ใน ขณะ ที่	while, whereas
 ใน ฐานะ	as, in the role of
 ใน ทาง กลับ กัน	on the other hand
 ใน ที่สุด	finally, at last, eventually, lastly, ultimately, in the end

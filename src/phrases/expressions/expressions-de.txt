@@ -1,3 +1,9 @@
+Bezug nehmen auf	to refer to
+Einfluss nehmen auf	to influence
+Maßnahmen ergreifen	to take measures
+Rücksicht nehmen auf	to be considerate of, to take into account
+Stellung nehmen	to give your view, to comment
+Wert legen auf	to care about, to set store by
 a posteriori	a posteriori
 a priori	a priori
 ab dafür	go, let's go
@@ -126,6 +132,7 @@ anstiften zu	to incite, to encourage (someone to commit some misdeed or crime)
 arm wie eine kirchenmaus	poor as a church mouse
 arm wie eine laus	poor as a rat
 auch so	^ likewise!, same to you!, you too!
+auch wenn	even if, even though
 auf abfärben	to rub off
 auf abheben	to intend to betoken, to have in mind
 auf abstellen	to focus on, to take into account
@@ -453,6 +460,7 @@ das maul halten	to shut up, to keep one's trap shut
 das rad neu erfinden	to reinvent the wheel
 das wasser reichen können	to hold a candle
 das weite suchen	to take to one's heels
+davon ausgehen	to assume
 de jure	de jure
 dem braten nicht trauen	to suspect something fishy, to have doubts about something
 dem so sein	to be the case
@@ -577,6 +585,8 @@ ein machtwort sprechen	to decide a matter; to exercise one's authority
 ein paar	some; a few; a couple of
 ein tun	all the same, no difference one way or the other
 ein und derselbe	one and the same
+eine Entscheidung treffen	to make a decision
+eine Rolle spielen	to play a part, to matter
 eine affäre haben	to have an affair
 eine lange nase machen	to thumb one's nose
 eine lanze brechen	to take up the cudgel for, to support
@@ -779,6 +789,10 @@ hüben und drüben	on both sides, on this side and that
 hüben wie drüben	here and there
 hüten sich zu	to avoid (doing something), to be careful not to (do something)
 ihre tage haben	having her menstruation
+im Gegensatz zu	in contrast to, unlike
+im Hinblick auf	with regard to
+im Laufe	in the course of
+im Rahmen	as part of, within
 im allgemeinen	in general
 im auftrag	on behalf of (signing)
 im auge behalten	to keep an eye on
@@ -847,6 +861,14 @@ immer feste druff	bring it on
 immer noch	still
 immer wenn	every time, whenever
 immer wieder	over and over, again and again, time and again
+in Anspruch nehmen	to make use of; to take up (time)
+in Betracht kommen	to be possible, to come into question
+in Betracht ziehen	to consider, to take into account
+in Bezug auf	with regard to, about
+in Frage kommen	to be possible, to be an option
+in Frage stellen	to question, to call into question
+in Kauf nehmen	to accept (a drawback), to put up with
+in Kraft treten	to come into force
 in abdriften	to lapse, to fall into, to get caught up in a state or environment framed as negative
 in abrede stellen	to deny, to disavow
 in acht nehmen	to take care, to be careful
@@ -880,6 +902,7 @@ in den sinn kommen	to cross someone's mind
 in den sternen stehen	to be in the stars, in store, preordained; to happen in the future
 in den wind schlagen	to throw to the wind
 in den wind sprechen	to talk in vain
+in der Lage sein	to be able to
 in der familie liegen	to run in the family
 in der kreide stehen	to be in (someone's) debt
 in der lage	[with zu (+ infinitive)] able (to), capable (of -ing)
@@ -971,6 +994,7 @@ in zuvortun	to outdo
 in zweifel ziehen	to question, to challenge, to cast doubt on
 ins detail gehend	detailedly
 ins einzelne gehend	detailedly
+insofern als	in so far as
 ja doch	^ emphatic yes, used especially when someone asks the same question repeatedly
 jahr und tag	a long time, ages
 je nach	depending on; varying by
@@ -1166,6 +1190,7 @@ nicht einmal	not even
 nicht im geringsten	not in the least
 nicht so recht	not really, not quite
 nicht wahr	right?; is it?; is it not?
+nicht zuletzt	not least
 nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
 nichts auf etwas geben	to not care for, to not give a damn
@@ -2137,12 +2162,15 @@ um sorgen	to worry, to be worried
 um umfallen	to not receive what one is entitled to
 um weiten	by far
 umhinkönnen zu	to (not) be able to avoid, to (not) be able to help but
+ums Leben kommen	to die, to be killed
 und ob	you bet, and how
 und so weiter	et cetera, and so on, and so forth
 und was nicht alles	and whatnot
 und wie	^ and then some
 und zwar	introduces a clarification; namely, that is to say
 unten genannt	mentioned below, undermentioned
+unter Druck setzen	to put under pressure
+unter Umständen	possibly, under certain circumstances
 unter aller kanone	dreadful, abysmal
 unter aller sau	unacceptably bad
 unter anderem	among other things, inter alia, amongst others
@@ -2270,6 +2298,7 @@ weh mir	woe is me
 weigern sich zu	to refuse
 weit und breit	far and wide
 weiter so	keep it up
+wenn auch	even if, although
 wenn auch nicht	even if not
 wenn nicht	unless; if not
 wenn überhaupt	if at all, if ever, if anything; if any
@@ -2350,6 +2379,8 @@ zu wasser lassen	to launch a watercraft
 zu wort kommen	to get a chance to speak
 zu zweit	in a group (or in groups) of two; as a pair (or as pairs); by twos
 zugrunde gehen	to perish; to collapse
+zum Ausdruck bringen	to express
+zum Einsatz kommen	to be used
 zum alten eisen zählen	to be outdated, obsolete
 zum anlass nehmen	to use the occasion, to take the opportunity (to do something)
 zum ausdruck kommen	to be expressed.
@@ -2375,6 +2406,11 @@ zum verzehr geeignet	suitable for consumption, edible
 zum vorschein kommen	to appear, to emerge; to come to light
 zum wohl	cheers (toast when drinking); Bless you (a response to someone sneezing)
 zum zuge kommen	to (be able to) come into play, be involved
+zur Folge haben	to result in, to lead to
+zur Kenntnis nehmen	to take note of
+zur Sprache bringen	to bring up, to raise (a subject)
+zur Verfügung stehen	to be available
+zur Verfügung stellen	to make available, to provide
 zur abwechslung	for a change
 zur genüge	more than enough; more than one can bear; too long a time
 zur hölle	the hell

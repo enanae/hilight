@@ -8,12 +8,14 @@
 กำลัง … อยู่	is in the middle of doing (เขากำลังอ่านหนังสืออยู่: he is reading a book)	กำลัง|กําลัง …3 อยู่
 ที่จะ + verb	to do (ละเลยที่จะทำ: neglect to do)	ที่ จะ !ต้อง
 จะต้อง + verb	will have to, must (จะต้องไป: will have to go)	จะ ต้อง …
+กว่าจะ … ก็	by the time … (กว่าจะถึงบ้านก็มืดแล้ว: by the time we got home it was dark)	กว่า จะ …,10 ก็
 จะ + verb	will, would; also what usually happens, or a guess (หรือจะเป็น: or could it be)	จะ …
 verb + แล้ว	already, now (กินแล้ว: have eaten; ไปแล้ว: has gone)	!ที่|!ก่อน|!ปี|!เดือน|!สัปดาห์|!อาทิตย์|!คราว|!ครั้ง แล้ว $
 ไม่ … แล้ว	no longer, not any more (ไม่ไปแล้ว: not going any more)	ไม่ …2 แล้ว
 ยัง … อยู่	still doing (ยังนอนอยู่: is still sleeping)	ยัง …3 อยู่
 ยังไม่ … เลย	not … at all yet (ยังไม่ได้กินเลย: haven't eaten at all yet)	ยัง ไม่ …3 เลย
 ยังไม่	not yet (ยังไม่มา: has not come yet)	ยัง ไม่
+ไม่เพียงแต่ … ยัง	not only … but also (ไม่เพียงแต่ฉลาดแต่ยังขยัน: not only clever but also hard-working)	ไม่ เพียงแต่|เพียง …,10 ยัง|แต่
 ไม่ … เลย	not … at all (ไม่ชอบเลย: don't like it at all)	ไม่ …3 เลย
 อยาก + verb	want to (อยากไป: want to go)	อยาก …
 ต้อง + verb	have to, must (ต้องทำงาน: have to work)	ต้อง !สงสัย
@@ -70,3 +72,7 @@ adjective + ที่สุด	the most (ดีที่สุด: the best)	!�
 คง + verb	probably (คงจะมา: will probably come)	คง|คงจะ !อยู่|!ไว้|!เป้า|!ที่|!เดิม|!ทน
 น่าจะ	should, probably (น่าจะถึงแล้ว: should be there by now)	น่า จะ
 เกือบ + verb	almost (เกือบตก: almost fell)	เกือบ|เกือบจะ …
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Thai, beyond B2.
+# C1
+เนื่องจาก … จึง	since … so, because … therefore (เนื่องจากฝนตกเขาจึงไม่มา: since it rained, he didn't come)	เนื่องจาก|เพราะ|เพราะว่า …,10 จึง

@@ -55,3 +55,17 @@
 несмотря на то что	although, despite the fact that	несмотря на то …,1? что
 вместо того чтобы	instead of (doing)	вместо того …,1? чтобы
 по мере того как	as (one thing goes on, so does another)	по мере того …,1? как
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Russian, beyond B2.
+# C1
+как ни + verb	however much, no matter how (как ни старайся: however hard you try)	как|сколько|что|где|куда|кто|когда ни …
+что бы ни	whatever, whoever, wherever (что бы ни случилось: whatever happens)	что|кто|где|куда|как|когда|какой|какая|какое|какие|сколько бы ни
+не успел … как	hardly … when (не успел он выйти, как пошёл дождь: he had hardly gone out when it rained)	не успел|успела|успели|успело …,8 как
+стоило … как	no sooner … than (стоило ему уйти, как: no sooner had he left than)	стоило|стоит …,6 как
+то … то	now … now, sometimes … sometimes (то дождь, то снег: now rain, now snow)	^ то !есть …,6? то
+не то … не то	either … or, something like (не то смех, не то плач: something between a laugh and a cry)	не то …,6 не то
+если не … то	if not … then at least (если не сегодня, то завтра: if not today, then tomorrow)	если не …,6 то
+не столько … сколько	not so much … as (не столько умный, сколько хитрый: not so much clever as cunning)	не столько …,8 сколько
+#
+# C2
+дело в том, что	the thing is that (дело в том, что я занят: the thing is, I am busy)	дело в том

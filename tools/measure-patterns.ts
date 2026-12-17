@@ -2,7 +2,8 @@
  * Counts the grammar patterns the app finds in a language's text (src/phrases/grammar-patterns.ts), most found first,
  * with examples to read through: a pattern that misfires shows in them. Text files hold one paragraph a line; words
  * are read as spaces and punctuation part them, their dictionary forms from the language's form tables.
- * For a language with an analyser (ja, ko, zh) the unit tests' analysers are needed instead.
+ * A language with an analyser (ja, ko, zh) is read by it, as the app reads it (tools/book-words.ts); Korean needs the
+ * model files (npm run kiwi-model).
  *
  *   TOOL=measure-patterns npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/measure-patterns.mjs es <text files...> [--examples 5] [--dump found.tsv]
@@ -15,8 +16,10 @@ import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { parsePatterns, patternsIn, type PatternWord } from '../src/phrases/grammar-patterns';
-import { elidedParts, tokenize } from '../src/text/tokenizer';
+import { elidedParts, tokenize, wordKey, type Token } from '../src/text/tokenizer';
 import { loadThaiWords } from '../src/text/thai-words';
+import { loadVietnameseWords } from '../src/text/vietnamese-words';
+import { bookTokens } from './book-words';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -27,6 +30,8 @@ async function main(): Promise<void> {
   if (!language || files.length === 0) throw new Error('usage: measure-patterns <lang> <text files...>');
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
   // Thai is written without spaces between words: it is read as the page reads it, by its word list.
+  // Vietnamese words of several syllables are read as one, as on the page.
+  if (language === 'vi') await loadVietnameseWords();
   if (language === 'th') await loadThaiWords(async (url) => new Response(readFileSync(`public/words/${url.split('/').pop()}`)));
   const patterns = parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
   const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
@@ -45,11 +50,32 @@ async function main(): Promise<void> {
   };
   const found = new Map<string, string[]>();
   let words = 0;
+  const analysed = ['ja', 'ko', 'zh'].includes(language);
   for (const file of files) {
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
+    // The analyser's tokens of each line, as the page has them: words with their dictionary form, and the gaps.
+    let tokensOf: Token[][] = [];
+    if (analysed) {
+      process.env.BOOK_TEXT = file;
+      tokensOf = await bookTokens(language);
+    }
+    const lines = readFileSync(file, 'utf8').split('\n');
+    const kept = lines.filter((line) => line.trim());
+    for (const line of analysed ? kept : lines) {
       const read: PatternWord[] = [];
       const offsets: number[] = [];
-      if (language === 'th') {
+      if (analysed) {
+        let gap = '';
+        let offset = 0;
+        for (const token of tokensOf[kept.indexOf(line)] ?? []) {
+          if (!token.isWord) gap += token.text;
+          else {
+            offsets.push(offset);
+            read.push({ printed: token.text, forms: [wordKey(token, language), ...formsOf(token.text.toLocaleLowerCase(language))], before: read.length === 0 ? '' : gap });
+            gap = '';
+          }
+          offset += token.text.length;
+        }
+      } else if (language === 'th' || language === 'vi') {
         let gap = '';
         let offset = 0;
         for (const token of tokenize(line, language)) {
@@ -62,7 +88,7 @@ async function main(): Promise<void> {
           offset += token.text.length;
         }
       }
-      for (const match of language === 'th' ? [] : line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
+      for (const match of analysed || language === 'th' || language === 'vi' ? [] : line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
         // As the page splits a word: an elided article or pronoun is a word of its own ("d'arriver": d', arriver).
         elidedParts(match[2]!, language).forEach((printed, k) => {
           offsets.push(match.index! + match[1]!.length);

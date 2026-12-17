@@ -1016,6 +1016,7 @@ dy seg	to restrain oneself; to hold back
 dykke ned i #	to dive into; to immerse oneself in
 dypest sett	essentially; in essence; basically
 dysse ned	to hush up
+dårlig samvittighet	a guilty conscience
 dårlig smak i munnen	a bad taste in one's mouth
 dø en naturlig død	to die a natural death
 dø for egen hånd	to die by one's own hand
@@ -1504,6 +1505,7 @@ for full stim	at full speed; flat out
 for fulle mugger	to the full; flat out
 for fulle seil	under full sail; at full speed
 for fullt	flat out; to the full
+for godt	for good, for ever
 for guds skyld	for God's sake; by all means
 for halv maskin	at half speed; at half capacity
 for harde livet	for dear life; as hard as one can
@@ -2254,6 +2256,7 @@ gjøre en ulykke på #	to do serious harm to
 gjøre en vri	to find a clever way round it
 gjøre ende på #	to put an end to
 gjøre ende på *	to put an end to
+gjøre et godt valg	to do well in an election; to make a good choice
 gjøre et hode kortere	to behead
 gjøre et nummer av #	to make a big deal of
 gjøre etter #	to imitate; to copy
@@ -2529,6 +2532,7 @@ gå fra seier til seier	to go from victory to victory
 gå fra vettet	to go out of one's mind
 gå fram av #	to be clear from
 gå framover med #	to improve; to get better
+gå frem av	to be clear from, to follow from
 gå gjennom ild og vann	to go through fire and water
 gå glipp av #	to miss; to miss out on
 gå god for #	to vouch for
@@ -2940,6 +2944,7 @@ ha rede på #	to know about; to be familiar with
 ha rent mel i posen	to have nothing to hide; to have a clear conscience
 ha respekt for #	to respect; to have respect for
 ha respekt for *	to respect; to have respect for
+ha rett	to be right
 ha rett i #	to be right about
 ha rett i *	to be right about
 ha rikelig av #	to have plenty of
@@ -3482,6 +3487,7 @@ i flukt	flush; in line
 i flytende form	in liquid form
 i forbifarten	in passing
 i forbigående	in passing
+i forbindelse med	in connection with
 i forfjor	the year before last
 i forgårs	the day before yesterday
 i forhold til #	compared with; in relation to
@@ -3639,6 +3645,7 @@ i noens sted	in someone's place; in someone's shoes
 i noes navn	in someone's name
 i ny og ne	now and then; from time to time
 i nødsfall	if need be; in an emergency
+i og med at	since, now that
 i omstendigheter	pregnant; expecting
 i oppstigende linje	in the line of ascent; among one's ancestors
 i orden	in order; fine; okay
@@ -4395,6 +4402,7 @@ koloss på leirføtter	a giant with feet of clay
 kombinere med #	to combine with
 kombinere med *	to combine with
 komme * for nær	to get too close to; to hurt someone's feelings
+komme * i forkjøpet	to get in first, to beat someone to it
 komme * i møte	to meet halfway; to accommodate
 komme * til gode	to benefit
 komme an på #	to depend on
@@ -4516,6 +4524,7 @@ komme til skade	to come to harm; to get hurt
 komme til skjells år og alder	to reach the age of discretion; to grow up
 komme til syne	to come into view
 komme til unnsetning	to come to the rescue
+komme til uttrykk	to be expressed, to show
 komme til verden	to come into the world; to be born
 komme til å	to be going to; to happen to; to get to
 komme trekkende med #	to drag up; to come out with
@@ -7450,6 +7459,7 @@ stille seg velvillig til *	to look favourably on
 stille sitt lys under en skjeppe	to hide one's light under a bushel
 stille som en mus	as quiet as a mouse
 stille som i graven	as silent as the grave
+stille spørsmål ved	to question, to cast doubt on
 stille til skue	to display; to show
 stille vann har dypest grunn	still waters run deep
 stimulere til #	to encourage; to stimulate
@@ -7830,6 +7840,7 @@ ta farge av #	to be coloured by
 ta farvel med	to say goodbye to
 ta farvel med #	to say goodbye to
 ta fatt på #	to set about; to start on
+ta feil	to be wrong, to make a mistake
 ta for god fisk	to swallow; to take at face value
 ta for seg	to deal with; to cover; to help oneself
 ta form av #	to take the form of
@@ -7837,6 +7848,7 @@ ta fortrydelig opp	to take offence
 ta fra * eksistensgrunnlaget	to destroy someone's livelihood
 ta hardt i #	to exaggerate; to overdo it
 ta hatten av for #	to take one's hat off to
+ta hensyn til	to take into account, to consider
 ta hensyn til #	to take into account; to be considerate of
 ta hull på #	to open; to broach
 ta hånd i hanke med #	to take in hand; to take action
@@ -7977,6 +7989,7 @@ ta skrittet fullt ut	to go all the way
 ta slutt	to end, cease
 ta sol	to use a tanning bed
 ta sorgene på forskudd	to worry prematurely; to cross bridges before one comes to them
+ta stilling til	to take a stand on, to decide about
 ta stilling til #	to take a position on; to make up one's mind about
 ta stilling til *	to take a position on; to make up one's mind about
 ta strupetak på #	to grab by the throat

@@ -33,3 +33,55 @@ skulle til å + verb	be about to	=skulle til å …
 være ferdig med å + verb	have finished (doing)	=være ferdig med å …
 # få noen til å: make someone do (fikk meg til å le); read as "manage to" without it (held-out novel, 15 Dec).
 få + someone + til å + verb	make (someone) do, get (someone) to	=få …2 til å …
+#
+# The rest of a learner's list from A1 to B2 (17 Dec 2026): HiLight's own, from the points every course covers, so
+# that every multi-word point of the list is marked. Single-word points (tenses, the -s passive) are left to word forms.
+@ADV	ikke|aldri|alltid|også|allerede|nettopp|vel|nok|bare|jo|da|lenge|ofte|endelig|gjerne|heller|egentlig|sikkert|kanskje|virkelig|ganske|ennå|enda|stadig|fortsatt|faktisk|helst|helt|absolutt|likevel|nærmest|neppe|knapt|trolig|antakelig|sannsynligvis|vanligvis|jeg|du|han|hun|vi|dere|de|den|det|man|selv?
+@PART	-et|-ert|-tt|-dd|-vd|-kt|-pt|-st|-lt|-nt|-rt|gått|sett|vært|kommet|gjort|sagt|fått|tatt|gitt|skrevet|funnet|sittet|ligget|stått|blitt|hatt|visst|spurt|solgt|fortalt|valgt|drukket|spist|truffet|forsvunnet|bodd|levd|dødd|trodd|nådd|sovet|grått|ledd|slått|dratt|løpt|hjulpet|brukt|lest|kjent|tenkt|!det|!et|!helt|!litt|!godt|!rett|!slett|!nett|!ost|!best|!først|!sist|!mest|!minst|!fast|!lett|!kort|!sent|!tett|!hvert|!stort|!sterkt|!svart|!tidlig
+@VERB	-e=e|-å=å|-a=a|-i=i|-o=o|-y=y|-ø=ø|!ikke|!aldri|!også|!bare|!gjerne|!kanskje|!være|!vare|!hele|!alle|!mange|!noe|!noen|!denne|!dette|!disse|!meg|!deg|!seg|!henne|!hjemme|!inne|!ute|!oppe|!nede|!borte|!sammen|!lenge|!ofte|!igjen|!da|!jo|!nå|!så|!to|!tre|!fire|!fem|!du|!jeg|!vi|!de|!hun|!han|!det|!den|!en|!ei|!et|!om|!på|!i|!til|!fra|!av|!for|!med|!mye|!vel|!nok|!ganske|!ennå|!enda|!stadig|!helt|!absolutt|!likevel|!litt|!mer|!mest|!hverandre|!ingen|!ingenting|!der|!her|!hva|!hvor|!hvem|!som|!eller|!og|!men
+#
+# A1
+ha + participle	has done, have done; with hadde, had done (jeg har spist: I have eaten)	=ha @ADV @ADV @PART
+kunne + verb	can, be able to (jeg kan svømme: I can swim)	=kunne @ADV @ADV @VERB
+ville + verb	want to; will (jeg vil reise: I want to travel)	=ville @ADV @ADV @VERB
+skulle + verb	be going to, will; shall, be supposed to (vi skal reise: we are going to travel)	=skulle @ADV @ADV @VERB
+måtte + verb	must, have to (du må komme: you must come)	=måtte @ADV @ADV @VERB
+burde + verb	should, ought to (du bør hvile: you should rest)	=burde @ADV @ADV @VERB
+det finnes	there is, there are (det finnes mange bøker: there are many books)	det finnes|fins|fantes|fant
+mer … enn	more … than (mer penger enn: more money than)	mer|mindre|flere|færre …2? enn
+-ere enn	-er than (større enn: bigger than)	-ere|bedre|verre|større|mindre|eldre|yngre|lengre|færre|flere|mer enn
+like … som	as … as (like stor som: as big as)	like|så …2 som
+#
+# A2
+bli + participle	is done, a passive (huset ble bygd i 1900: the house was built in 1900)	=bli @ADV @PART
+ikke … noe, noen	not any, not anything (jeg har ikke noen penger: I have no money)	ikke …1? noe|noen|noensinne
+ikke … lenger	no longer, not any more (han bor ikke her lenger: he no longer lives here)	ikke …3 lenger
+ikke … ennå	not yet (hun har ikke kommet ennå: she has not come yet)	ikke …3 ennå|enda
+for … siden	ago (for to år siden: two years ago)	for …3 siden
+både … og	both … and	både …,6 og
+enten … eller	either … or	enten …,8 eller
+verken … eller	neither … nor	verken|hverken …,6 eller
+for å + verb	to, in order to (jeg leser for å lære: I read to learn)	for å @VERB
+#
+# B1
+hvis … så	if … then (hvis det regner, så blir vi hjemme: if it rains, we stay at home)	hvis …,10 så
+jo … jo	the more … the more (jo mer du øver, jo bedre blir du: the more you practise, the better you get)	jo …,8 jo|desto|dess
+ikke bare … men også	not only … but also	ikke bare …,10 men
+det er … siden	… ago (det er to år siden: it was two years ago)	det|Det er|var …2 år|måneder|uker|dager|timer|minutter|tid|lenge siden
+synes å + verb	seem to (hun synes å være glad: she seems to be happy)	=synes å …
+det er + adjective + å	it is … to (det er viktig å sove: it is important to sleep)	det|Det er|var|blir|ble viktig|vanskelig|lett|mulig|umulig|nødvendig|bra|godt|fint|greit|morsomt|kjedelig|vanlig|best|lurt|trist|rart|farlig|enkelt|deilig|hyggelig|tungt|interessant|spennende|naturlig å
+etter å ha + participle	after doing (etter å ha spist: after eating)	etter å ha @PART
+#
+# B2
+skulle ha + participle	should have done, was supposed to have done (du skulle ha sagt det: you should have said it)	skulle|burde ha @PART
+modal + ha + participle	could have, may have, must have done (det kan ha vært: it may have been)	kan|kunne|må|måtte ha @PART
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Norwegian, beyond B2.
+# C1
+hvor … enn	however … (hvor vanskelig det enn er: however hard it is)	hvor …4 enn
+hva … angår	as for, as far as … is concerned (hva meg angår: as for me)	hva …3 angår|angikk|gjelder
+ikke … men	not … but (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men !også
+ved å + verb	by doing (ved å øve: by practising)	ved å @VERB
+dels … dels	partly … partly	dels …,8 dels
+det gjelder å	the thing is to, you have to (det gjelder å være rask: the thing is to be quick)	det gjelder|gjaldt å
+skal ha + participle	is said to have done (han skal ha sagt det: he is said to have said it)	skal ha @PART
