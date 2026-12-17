@@ -87,6 +87,20 @@ export function useFocusReturn(open: boolean, root: ElementRef, first?: (root: H
   }, [open]);
 }
 
+/**
+ * Where the keys start in a place opened from the keyboard (Ane, 17 Dec: "when i press l to practice i can't choose in
+ * the menu with my keyboard directly"): its first control, and when that is a cell of a pick-one row, the row's
+ * chosen cell, so that the arrow keys change the choice at once (pick-one-keys.ts) and Enter goes on with it. Null
+ * when the place has no control yet.
+ */
+export function firstChoice(root: Element): HTMLElement | null {
+  const first = focusables(root).find((el) => el.getClientRects().length > 0);
+  const row = first?.parentElement;
+  if (!first || !row?.classList.contains('joined-row')) return first ?? null;
+  const cells = [...row.children].filter((cell): cell is HTMLButtonElement => cell instanceof HTMLButtonElement && !cell.disabled);
+  return cells.find((cell) => cell.getAttribute('aria-pressed') === 'true') ?? first;
+}
+
 /** A control as it can be found again after its page was drawn anew: its tag, its words, and its place among the controls. */
 export interface ControlMark {
   tag: string;

@@ -20,8 +20,30 @@ export function pickOneStep(key: string, at: number, count: number, rtl: boolean
   return (at + (forward ? 1 : -1) + count) % count;
 }
 
+/**
+ * Enter on the chosen cell goes on with the choice, as Enter in a form of radio buttons sends the form: it presses the
+ * place's main button (Practice's Start, Sort's "Sort 20 words"), so that a choice made with the arrows is started
+ * without walking to the button (Ane, 17 Dec). A cell not chosen yet keeps its own Enter, which picks it; a place
+ * with no main button on screen leaves Enter to the cell.
+ */
+function goOnWithChoice(event: KeyboardEvent, cell: HTMLButtonElement): boolean {
+  if (event.key !== 'Enter' || cell.getAttribute('aria-pressed') !== 'true') return false;
+  // In the place's body: a Close drawn as the main button (frameCloseIsMain) is not the way on.
+  const body = cell.closest('.frame-body');
+  const main = [...(body?.querySelectorAll<HTMLButtonElement>('button.btn-primary') ?? [])].filter((b) => !b.disabled && b.getClientRects().length > 0);
+  if (main.length !== 1) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  main[0]!.click();
+  return true;
+}
+
 /** Moves along the pick-one row the key was pressed in; true when it was one. */
 export function pickOneKey(event: KeyboardEvent): boolean {
+  if (event.key === 'Enter' && !event.repeat && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+    const target = event.composedPath()[0];
+    return target instanceof HTMLButtonElement && target.parentElement?.classList.contains('joined-row') === true && goOnWithChoice(event, target);
+  }
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !KEYS.has(event.key)) return false;
   // Inside the book's shadow root (a chapter end's row) the event's target is the host.
   const target = event.composedPath()[0];

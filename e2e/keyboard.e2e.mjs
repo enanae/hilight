@@ -144,8 +144,8 @@ export async function keyboardDialogFocus(ctx) {
   assert.ok(reached, `Tab reaches the Settings button (focus is on ${await activeId(page)})`);
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('dialog[open]')?.matches(':modal'), { message: 'Enter opened Settings as a modal dialog' });
-  // The Close in the frame's last row (round E), named by its text.
-  assert.equal(await page.evaluate(() => { const a = document.activeElement; return a?.getAttribute('aria-label') ?? a?.textContent.trim(); }), 'Close', 'focus starts on the close button');
+  // Opened from the keyboard, focus starts on the place's first choice (Ane, 17 Dec), its first row, not on Close.
+  await page.waitFor(() => document.activeElement?.matches('.settings-row, .settings-row-page') && document.activeElement.closest('dialog[open]') !== null, { message: "focus starts on Settings' first row once it has loaded" });
   const visits = [];
   for (let i = 0; i < 40; i++) {
     await page.key('Tab', { shift: i >= 20 });

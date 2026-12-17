@@ -19,6 +19,7 @@
  * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
+import { isActionKey, keyLabel } from '../../action-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
@@ -123,11 +124,11 @@ function AnswerButtons({ onAnswer, given }: Pick<Answers, 'onAnswer'> & { given:
     <div class="practice-actions">
       <PreviousCard />
       <button type="button" class={'btn-secondary practice-missed' + marked(false)} aria-pressed={given === undefined ? undefined : given === false} onClick={() => onAnswer(false)}>
-        Did not know <kbd>1</kbd>
+        Did not know <kbd>{keyLabel('notKnown')}</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <button type="button" class={'btn-secondary practice-knew' + marked(true)} aria-pressed={given === undefined ? undefined : given === true} onClick={() => onAnswer(true)}>
-        Knew it <kbd>2</kbd>
+        Knew it <kbd>{keyLabel('known')}</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
     </div>
@@ -299,8 +300,9 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
       }
       return false;
     }
-    if (key === '1' || key === '2') {
-      onAnswer(key === '2');
+    // ← and →, as Sort's Not sure and Know it (one key for one action everywhere, Ane 17 Dec); 1 and 2 as before.
+    if (isActionKey(key, 'notKnown') || isActionKey(key, 'known') || key === '1' || key === '2') {
+      onAnswer(isActionKey(key, 'known') || key === '2');
       return true;
     }
     return false;
@@ -372,7 +374,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const askedForm = useAskedForm(lang, word, step === PRODUCE ? sentence : null, result?.ok ? result.entry : null);
   // F presses the card's Check or fix the definition button, where the card shows one (PD1).
   useCardKeys((key) => {
-    if (key !== 'f' && key !== 'F') return false;
+    if (!isActionKey(key, 'fix')) return false;
     const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
     button?.click();
     return button !== null;
@@ -551,12 +553,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
 /**
  * Produce's one hint (tense-hint round, Ane 10 Dec): under the sentence, a button that shows the whole sentence in
  * English, the word's own words picked out. It tells what the sentence means, never the ending, and grades nothing.
- * H presses it. Where this device has no translation ready, the translation line asks as it does elsewhere.
+ * T presses it, as T translates the sentence in the word panel. Where this device has no translation ready, the translation line asks as it does elsewhere.
  */
 function SentenceHint({ sentence, lang, translations, answered }: { sentence: string; lang: string; translations: SentenceTranslations | null; answered: boolean }): JSX.Element | null {
   const [open, setOpen] = useState(false);
   useCardKeys((key) => {
-    if (open || answered || (key !== 'h' && key !== 'H')) return false;
+    // T, as the word panel's Translate the sentence (one key for one action everywhere, Ane 17 Dec).
+    if (open || answered || !isActionKey(key, 'translate')) return false;
     setOpen(true);
     return true;
   });
@@ -574,7 +577,7 @@ function SentenceHint({ sentence, lang, translations, answered }: { sentence: st
           setOpen(true);
         }}
       >
-        Show a hint <kbd>H</kbd>
+        Show a hint <kbd>{keyLabel('translate')}</kbd>
       </button>
     );
   }

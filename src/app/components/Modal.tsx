@@ -1,8 +1,8 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
-import { findControl, focusReturn, markControl, type ControlMark } from '../focus';
-import { focusedByKeyboard } from '../input-modality';
+import { findControl, firstChoice, focusReturn, markControl, type ControlMark } from '../focus';
+import { focusedByKeyboard, lastInput } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
@@ -66,7 +66,8 @@ let standInLeftAt = -Infinity;
  *
  * Escape (shortcuts.ts) and the phone's back go one step at a time (CF8). Opening moves focus into the frame and
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
- * button focused first shows no ring until a key is pressed.
+ * button focused first shows no ring until a key is pressed. Opened by a key, focus starts on the place's first
+ * choice instead (firstChoice in focus.ts), with its ring.
  */
 export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, backOnly = false, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
@@ -118,17 +119,21 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
 
   // Read while rendering, before focus moves into the dialog.
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
+  // Opened by a key (a shortcut such as L, or Enter on a control): the keys start on the place's first choice.
+  const [byKeys] = useState(() => !openedByApp && lastInput() === 'keyboard');
   useLayoutEffect(() => {
     const box = dialog.current!;
     // Opened again while still leaving: only this one shows.
     stopLeaving(title);
     const giveBack = focusReturn(box);
-    const first = column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current;
-    if (!fromKeyboard) first?.setAttribute('data-quiet-focus', '');
     if (column) {
       box.show();
       columnPlace.value = title;
     } else box.showModal();
+    // Read once the dialog shows: a control in a closed dialog has no box, and is passed over as hidden.
+    const choice = byKeys ? firstChoice(box.querySelector('.frame-body') ?? box) : null;
+    const first = choice ?? (column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current);
+    if (!fromKeyboard && !choice) first?.setAttribute('data-quiet-focus', '');
     first?.focus({ preventScroll: true });
     return () => {
       // Goes back out the way it came (motion.css): to the right edge on a computer, down on a phone.

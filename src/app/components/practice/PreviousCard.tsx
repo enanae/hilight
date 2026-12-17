@@ -7,6 +7,7 @@
  * It is in every band of a session, greyed out on the first card, so that the main button beside it never moves from
  * one card to the next (design rule 5: a button just pressed stays under the finger).
  */
+import { ACTION_KEYS } from '../../action-keys';
 import { createContext, type JSX } from 'preact';
 import { useContext } from 'preact/hooks';
 import { Icon } from '../Icon';
@@ -30,8 +31,8 @@ export function PreviousCard({ named = false }: { named?: boolean }): JSX.Elemen
       type="button"
       class={'btn-secondary practice-prev' + (label ? ' practice-prev-named' : '')}
       aria-label={label ? `${label}, the card before` : 'Previous card'}
-      title="Previous card (Backspace)"
-      aria-keyshortcuts="Backspace"
+      title={`Previous card (${ACTION_KEYS.previous})`}
+      aria-keyshortcuts={`${ACTION_KEYS.previous} Backspace`}
       disabled={onPrevious === null}
       onClick={() => onPrevious?.()}
     >

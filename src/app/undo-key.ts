@@ -2,13 +2,14 @@
  * Z, or Ctrl+Z (⌘Z), presses the named Undo on screen (R23 daniel-5): in the word panel's line, the message line
  * above the footline, or a message in its own place. Sort words had its own Z and the reader expected the same key
  * while reading. The key presses the one Undo button (UndoButton.tsx), so the key does exactly what the button does
- * and nothing when no Undo is offered. A place with its own Z (Sort's Undo, data-key="z") keeps it; a text field keeps
+ * and nothing when no Undo is offered. A place with its own Z (Sort's Undo, its data-key from action-keys.ts) keeps it; a text field keeps
  * Ctrl+Z for its own text.
  */
+import { dataKey, isActionKey } from './action-keys';
 
 /** Whether the key is Z or Ctrl+Z / ⌘Z, not Shift (Ctrl+Shift+Z is redo) and not Alt. */
 export function isUndoKey(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'repeat'>): boolean {
-  return (event.key === 'z' || event.key === 'Z') && !event.shiftKey && !event.altKey && !event.repeat;
+  return isActionKey(event.key, 'undo') && !event.shiftKey && !event.altKey && !event.repeat;
 }
 
 function isTextField(target: EventTarget | undefined): boolean {
@@ -39,7 +40,7 @@ export function undoByKey(event: KeyboardEvent): boolean {
   if (!isUndoKey(event) || event.defaultPrevented) return false;
   if (isTextField(event.composedPath()[0])) return false;
   // Sort words answers Z with its own Undo, which names the last answer.
-  if (everywhere('button[data-key="z"]').some(shown)) return false;
+  if (everywhere(`button[data-key="${dataKey('undo')}"]`).some(shown)) return false;
   const button = undoOnScreen();
   if (!button) return false;
   event.preventDefault();

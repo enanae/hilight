@@ -5,12 +5,13 @@
  * Where the line is too narrow for both (a 320 px phone), the name after "Undo" goes whole, before the message's own
  * word beside it is cut ("ta…: Learning  Undo taller" read as broken): the word still stands in the message.
  */
+import { ACTION_KEYS } from '../action-keys';
 import type { JSX } from 'preact';
 import { undoLabel } from '../message-words';
 
 export function UndoButton({ message, label, onUndo, class: extra }: { message: string; label?: string; onUndo: (event: MouseEvent) => void; class?: string }): JSX.Element {
   return (
-    <button type="button" class={extra ? `btn btn-secondary btn-small undo-button ${extra}` : 'btn btn-secondary btn-small undo-button'} aria-keyshortcuts="Z" onClick={onUndo}>
+    <button type="button" class={extra ? `btn btn-secondary btn-small undo-button ${extra}` : 'btn btn-secondary btn-small undo-button'} aria-keyshortcuts={ACTION_KEYS.undo} onClick={onUndo}>
       <UndoLabel text={label ?? undoLabel(message)} />
     </button>
   );

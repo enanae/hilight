@@ -7,6 +7,7 @@
  * answers became levels (study N1). A choice is saved at once and the next card comes at once; Undo goes back one card, and from
  * the first card back to the check.
  */
+import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -57,9 +58,9 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
             and the band's level row stays where it was, as the band is pinned at the bottom. */}
         {!shown && (
           <div class="sort-show">
-            <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setShownFor(item.word)}>
+            <button type="button" class="btn-secondary" data-key={dataKey('show')} aria-keyshortcuts={ACTION_KEYS.show} onClick={() => setShownFor(item.word)}>
               Show the definition
-              <Key>Space</Key>
+              <Key>{keyLabel('show')}</Key>
             </button>
           </div>
         )}

@@ -4,6 +4,7 @@
  * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
  * keeps a shortcut from running while a side panel is open.
  */
+import { ACTION_KEYS } from './action-keys';
 import { sectionNoun } from '../reader/reader';
 import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
@@ -161,38 +162,38 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'I',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.ignore,
     help: 'Ignore the word (for example a name), then go to the next word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'F',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.fix,
     help: 'Fix the word: change where it starts and ends, or which word it is looked up as',
     run: () => {},
   },
   // The word panel's buttons (Ane, 15 Dec): each key presses the open panel's button that carries it (popup-keys.ts).
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'L',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.listen,
     help: 'Listen to the word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'T',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.translate,
     help: 'Translate the sentence',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'W',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.wholePhrase,
     help: 'Show the whole phrase, when the word is part of one',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: '+',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.lists,
     help: 'Add to your lists',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'V',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.vocabulary,
     help: 'Open the word in Vocabulary',
     run: () => {},
   },
@@ -256,7 +257,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     // Pressed by undo-key.ts, wherever an Undo button is shown (R23 daniel-5).
-    mode: 'popup', section: 'General', keys: [], label: 'Z',
+    mode: 'popup', section: 'General', keys: [], label: ACTION_KEYS.undo,
     help: 'Undo the last change, when an Undo button is shown',
     run: () => {},
   },
@@ -265,6 +266,15 @@ export const SHORTCUTS: Shortcut[] = [
     help: 'Open help',
     run: () => {
       modal.value = modal.value === 'help' ? null : 'help';
+    },
+  },
+  {
+    // The comma, as many programs open their settings (⌘ comma on a Mac, which the browser keeps for its own): Settings
+    // was reached only through the menu, after many presses of Tab (Ane, 17 Dec).
+    mode: 'reading', section: 'General', keys: [','], label: ',',
+    help: 'Open Settings', letter: true,
+    run: () => {
+      modal.value = 'settings';
     },
   },
   {

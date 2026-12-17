@@ -7,6 +7,7 @@
  * In a word's panel the card is the button that opens the pattern, and its own words wear the pattern's level once it
  * is saved, so the reader sees what it opens. In the pattern's own panel it heads the panel, and is no button.
  */
+import { ACTION_KEYS } from '../../action-keys';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
@@ -83,8 +84,8 @@ export function PatternCard(props: {
     <button
       type="button"
       class="panel-button pattern-card"
-      title="Show the whole phrase (W)"
-      aria-keyshortcuts="W"
+      title={`Show the whole phrase (${ACTION_KEYS.wholePhrase})`}
+      aria-keyshortcuts={ACTION_KEYS.wholePhrase}
       onClick={(event) => {
         event.stopPropagation();
         onOpen();
