@@ -33,3 +33,49 @@ ir + gerund	gradually (do), go on (doing)	=ir @GER
 acabar por + infinitive	end up (doing)	=acabar por @INF
 antes de + infinitive	before (doing)	antes de @INF
 em vez de + infinitive	instead of (doing)	em vez de @INF
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. Points inside one word (the tenses, the personal infinitive) are left to the word's forms.
+# @V is an infinitive whose dictionary form is itself (falar, comer, pôr); @PART a past participle whose dictionary form
+# is a verb (falado, comido, feito, dito).
+@V	-ar=ar|-er=er|-ir=ir|pôr|-á-lo|-ê-lo|-i-lo|-ar-se|-er-se|-ir-se|!lugar|!mar|!par|!bar|!altar|!olhar|!jantar|!lar|!mulher|!poder|!dever|!prazer|!ser|!ver|!ir|!colher
+@PART	-ído=ir|-ída=ir|-ídos=ir|-ídas=ir|-ado=ar|-ada=ar|-ados=ar|-adas=ar|-ido=er|-ida=er|-idos=er|-idas=er|-ido=ir|-ida=ir|-idos=ir|-idas=ir|feito|feita|feitos|feitas|dito|dita|ditos|ditas|visto|vista|vistos|vistas|posto|posta|postos|postas|escrito|escrita|escritos|escritas|aberto|aberta|abertos|abertas|coberto|coberta|vindo|ganho|gasto|pago|paga|morto|morta|mortos|preso|presa|presos|aceito|aceite|entregue|entregues|eleito|eleita|eleitos|suspenso|expulso|impresso|descoberto|descoberta|!mercado|!estado|!lado|!passado|!resultado|!cuidado|!soldado|!senado|!advogado|!deputado|!dado|!pecado|!fado|!bocado|!significado|!mercados|!estados|!resultados|!dados|!advogados|!deputados|!soldados|!partida|!vida|!saída|!entrada|!chegada|!comida|!bebida|!medida|!ferida|!dúvida|!jornada|!estrada|!temporada|!rodada|!rodadas|!década|!décadas
+#
+# A1
+poder + infinitive	can, may (posso ir? can I go?)	=poder …2? @V
+dever + infinitive	must, should; is probably (deve estar em casa: he must be at home)	=dever …2? @V
+querer + infinitive	want to	=querer …2? @V
+precisar de + infinitive	need to	=precisar de? …? @V
+saber + infinitive	know how to, can (sabe nadar: can swim)	=saber @V
+há + time	ago (há dois anos: two years ago)	há|ha uns|umas|um|uma|sete|nove|doze|trinta|algum|alguma|meia|bastante|dois|duas|três|quatro|seis|oito|muito|muitos|muitas|pouco|poucos|poucas|alguns|algumas|vários|várias|cinco|dez|quinze|vinte|cem|mil|meses|anos|dias|semanas …2? anos|meses|dias|semanas|horas|minutos|séculos|décadas|tempo
+#
+# A2
+ter … anos	be … years old (tenho vinte anos: I am twenty)	=ter …2 anos
+estar morto por	be dying to (estou morta por vê-lo: I am dying to see him)	=estar morto|morta|mortos|mortas por|pela|pelo …? @V
+ter + participle	has been doing, keeps doing (tenho feito: I have been doing); with tinha: had done (tinha feito: I had done)	=ter|havia|haviam|havíamos|haveria|haveriam|houvesse|houvera|haver|havendo …2? @PART
+ser + participle	is done, was done (the passive: foi construído, was built)	=ser …2? @PART
+estar + participle	is (in a state): está fechado (is closed), estava cansado (was tired)	=estar …? @PART
+não … nada	not … anything, nothing	não …4 nada
+não … nunca	never, not … ever	não …4 nunca
+não … ninguém	not … anyone, no one	não …4 ninguém
+nem … nem	neither … nor	nem …,6 nem
+mais … do que	more … than (mais alto do que: taller than)	mais …3 do? que
+menos … do que	less … than (menos caro do que: cheaper than)	menos …3 do? que
+tão … como	as … as (tão alto como: as tall as)	tão …3 como|quanto
+tanto … como	both … and; as much … as	tanto …,6 como|quanto
+para + infinitive	to, in order to (para aprender: to learn)	para me|te|se|lhe|lhes|nos|vos|o|a|os|as|não? @V
+sem + infinitive	without (doing)	sem me|te|se|lhe|lhes|nos|vos|o|a|os|as? @V
+ao + infinitive	when, on (doing) (ao chegar: when he arrived)	ao @V
+depois de + infinitive	after (doing)	depois de @V
+#
+# B1
+é preciso + infinitive	it is necessary to, one must	é|era|foi|será preciso|necessário …? @V
+vale a pena	it is worth it, it is worth (doing)	vale|valia|valeu|valerá a pena
+quanto mais … mais	the more … the more	quanto mais|menos …,6 mais|menos
+não só … mas também	not only … but also	não só|apenas|somente …,6 mas|como também?
+ou … ou	either … or	ou …,6 ou
+seja … seja	whether … or	seja …,6 seja|ou
+#
+# B2
+por mais que	however much (por mais que tente: however much I try)	por mais|muito que
+nem que	even if (nem que chova: even if it rains)	nem que

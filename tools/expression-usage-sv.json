@@ -97,5 +97,27 @@
     "uses": 3,
     "meant": 3,
     "definition": "to settle (an account, a quarrel), to agree; to make (a fire, a plan)"
+  },
+  "för att": {
+    "uses": 6,
+    "meant": 2
+  },
+  "slå ut": {
+    "uses": 3,
+    "meant": 3,
+    "definition": "to knock out, to put out of action; (of flowers) to bloom"
+  },
+  "sätta sig": {
+    "uses": 3,
+    "meant": 3,
+    "definition": "to sit down; to settle (sätta sig i spetsen: to take the lead)"
+  },
+  "ta i": {
+    "uses": 4,
+    "meant": 1
+  },
+  "stå på": {
+    "uses": 4,
+    "meant": 1
   }
 }

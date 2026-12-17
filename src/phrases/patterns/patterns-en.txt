@@ -1,0 +1,60 @@
+# English grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026):
+# HiLight's own, from the points every beginner's course covers, in plain English. Points inside one word (-ed, -s) are
+# left to the word's forms.
+# @V is a verb's plain form: a word, not one of the small words written out (go, eat, be). Nouns can pass it, so each
+# pattern that uses it starts with a word that is followed by a verb (can, will, going to).
+# @PART is a past participle (walked, eaten, gone); @ING a word in -ing that is not a noun written out.
+@V	-a|-b|-c|-d|-e|-f|-g|-h|-i|-k|-l|-m|-n|-o|-p|-r|-s|-t|-u|-v|-w|-x|-y|-z|!the|!a|!an|!my|!your|!his|!her|!its|!our|!their|!this|!that|!these|!those|!not|!no|!be|!been|!being|!also|!just|!still|!only|!never|!always|!really|!even|!ever|!already|!probably|!certainly|!definitely|!all|!both|!so|!too|!very|!more|!less|!to|!and|!or|!but|!if|!when|!as|!than|!there|!here|!now|!then|!it|!he|!she|!they|!we|!you|!i|!me|!him|!them|!us|!school|!work|!bed|!church|!town|!home|!sleep|!either|!neither|!rather|!otherwise|!-ly
+@PART	-ed|-en|-wn|been|done|gone|seen|made|had|got|gotten|come|become|found|told|said|thought|brought|bought|left|felt|kept|heard|held|met|run|put|set|read|sent|spent|built|lost|won|begun|sung|swum|drunk|rung|sat|stood|understood|taught|caught|fought|sought|paid|laid|led|fed|meant|slept|sold|struck|hung|dug|shot|lit|let|hit|cut|shut|hurt|cost|quit|spread|beat|burnt|learnt|dreamt|meant|stuck|swept|wept|won|wound|!need|!bed|!red|!speed|!seed|!feed|!indeed|!hundred|!shed|!wed|!weed|!bleed|!breed|!greed|!sled|!then|!when|!ten|!men|!women|!children|!often|!even|!open|!seven|!eleven|!garden|!kitchen|!heaven|!chicken|!sudden|!golden|!wooden|!hidden|!own|!down|!town|!brown|!crown|!gown|!known|!unknown|!when|!seen|!green|!queen|!screen|!between|!teen|!citizen|!dozen|!oxygen|!token|!warden|!burden|!linen|!omen|!amen|!den|!pen|!hen|!yen|!zen|!ken|!glen|!fen|!dawn|!lawn|!pawn|!fawn|!yawn|!worried|!tired|!interested|!bored|!excited|!surprised|!pleased|!scared|!concerned|!satisfied|!disappointed|!confused|!annoyed|!embarrassed|!amazed|!determined|!supposed|!used|!frightened|!terrified|!delighted|!exhausted|!relaxed|!shocked|!upset|!ashamed|!afraid|!old-fashioned|!talented|!crowded|!complicated|!sophisticated|!naked|!wicked|!beloved|!aged|!learned|!dedicated|!detailed|!limited|!unlimited|!advanced|!experienced|!qualified|!skilled|!educated|!balanced|!mixed|!fixed|!related|!based
+@ING	-ing|!thing|!things|!something|!nothing|!anything|!everything|!king|!kings|!ring|!rings|!wing|!wings|!during|!morning|!evening|!ceiling|!spring|!string|!sing|!bring|!swing|!sting|!cling|!fling|!sling|!wring|!building|!buildings|!meeting|!meetings|!feeling|!feelings|!wedding|!clothing|!pudding|!ping|!darling|!sibling|!duckling|!viking|!awning|!king's|!ming|!beijing|!shilling|!farthing|!inkling|!pending|!according|!including|!regarding|!concerning|!notwithstanding|!sterling|!bowling|!boxing|!painting|!paintings|!stocking|!stockings|!earring|!earrings|!amazing|!interesting|!boring|!exciting|!surprising|!annoying|!confusing|!disappointing|!tiring|!charming|!stunning|!missing|!willing|!outstanding|!promising|!amusing|!shocking|!frightening|!embarrassing|!relaxing|!satisfying|!pleasing|!loving|!caring|!existing|!remaining|!ongoing|!upcoming|!worrying|!terrifying|!fascinating|!astonishing|!overwhelming|!convincing|!misleading|!rewarding|!demanding|!challenging|!encouraging|!depressing|!thrilling
+#
+# A1
+present continuous	is doing, are doing (happening now or around now)	am|is|are|'m|'re|'s not|also|still|just|now|always|really|already|currently|constantly? @ING
+past continuous	was doing, were doing (going on at some moment in the past)	was|were not|also|still|just|always|really|already|constantly? @ING
+going to + verb	will, plan to (I'm going to call her: I will call her)	going to @V
+can + verb	can, is able to	can|can't|cannot|could|couldn't …2? @V
+will + verb	will (the future)	will|won't|'ll …2? @V
+would + verb	would (if it were so; politely: I would like…; or in a story, what was to happen later: he would become king)	would|wouldn't|'d …2? @V
+must + verb	must, has to	must|mustn't …2? @V
+should + verb	should, ought to	should|shouldn't|ought to? …2? @V
+may + verb	may, might (perhaps)	may|might|mightn't …2? @V
+have to + verb	have to, must	have|has|had|having to @V
+there is	there is, there are (something exists)	there is|are|was|were|'s|isn't|aren't|wasn't|weren't|has|have|had|will|would|might|must|may|can|could|seems|seem|seemed|appears|appeared|used …?
+like + -ing	like doing, enjoy doing	like|likes|liked|love|loves|loved|hate|hates|hated|enjoy|enjoys|enjoyed|mind|minds|minded …? @ING
+#
+don't + verb	do not (the usual way to say not: I don't know)	don't|doesn't|didn't …? @V
+do not + verb	do not (the usual way to say not: I do not know)	do|does|did not …? @V
+#
+# A2
+present perfect	has done, have done (up to now: I have lived here for years)	have|has|'ve|haven't|hasn't …2? @PART
+past perfect	had done (before another moment in the past)	had|'d|hadn't …2? @PART
+passive	is done, was done (by someone)	am|is|are|was|were|be|been|being|'m|'re|isn't|aren't|wasn't|weren't|get|gets|got|gotten|getting …2? @PART
+be used to + verb	is used (in order) to (it was used to observe the stars)	am|is|are|was|were|be|been|being used to @V
+used to + verb	used to (did often, but no longer: I used to smoke)	used|use to @V
+be used to + -ing	be used to, be accustomed to (doing)	am|is|are|was|were|be|been|get|got|getting used to @ING
+would like to	would like to, want to (politely)	would|'d like|love|prefer to
+both … and	both … and	both …,6 and
+either … or	either … or	either …,6 or
+neither … nor	neither … nor	neither …,6 nor
+as … as	as … as (as big as: the same size as)	as …3 as
+#
+# B1
+will have + participle	will have done (by some moment in the future)	will|'ll|won't have …? @PART
+would have + participle	would have done, could have done, should have done (but did not)	would|could|should|might|must|may|'d have|'ve …? @PART
+be about to	be about to, be just going to	am|is|are|was|were|be|'m|'re|'s about to @V
+be supposed to	be supposed to, be expected to; should	am|is|are|was|were|be|'m|'re|'s supposed to @V
+had better	had better, should (or something bad will happen)	had|'d better …? @V
+would rather	would rather, would prefer to	would|'d rather @V
+not only … but also	not only … but also	not only …,8 but also?
+so … that	so … that (so tired that he slept: tired enough that he slept)	so …3 that
+such … that	such … that (such a noise that…)	such …4 that
+too … to	too … to (too tired to walk: so tired that he could not walk)	too …2 to @V
+the more … the more	the more … the more (the sooner the better)	the more|less|better|worse|sooner|later|bigger|smaller|faster|harder|longer|higher|lower|greater|fewer|older|younger …,6 the more|less|better|worse|sooner|later|bigger|smaller|faster|harder|longer|higher|lower|greater|fewer|older|younger
+keep + -ing	keep doing, go on doing	keep|keeps|kept|keeping on? @ING
+stop + -ing	stop doing	stop|stops|stopped|stopping @ING
+#
+# B2
+look forward to	look forward to (doing), be glad about (something to come)	look|looks|looked|looking forward to
+it is … that	it is … that, it was … who (to stress what comes between: it was Anna who called)	it is|was …4 that|who
+no matter	whatever, however, no matter (no matter what happens: whatever happens)	no matter what|how|who|where|when|which|whether|if
+as if	as if, as though	as if|though
