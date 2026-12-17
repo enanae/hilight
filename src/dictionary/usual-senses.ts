@@ -36,7 +36,12 @@ const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
   th: async () => (await import('./usual-senses/th.txt?raw')).default,
   tr: async () => (await import('./usual-senses/tr.txt?raw')).default,
   vi: async () => (await import('./usual-senses/vi.txt?raw')).default,
-  zh: async () => (await import('./usual-senses/zh.txt?raw')).default,
+  // Words, then single characters (zh-characters.txt, the meaning each character's family shares: 河 "river", not
+  // Wiktionary's first "Yellow River"); a word's own line wins.
+  zh: async () => {
+    const [characters, words] = await Promise.all([import('./usual-senses/zh-characters.txt?raw'), import('./usual-senses/zh.txt?raw')]);
+    return `${characters.default}\n${words.default}`;
+  },
 };
 
 /** A file's words, each to the English words of its usual sense. */
@@ -102,7 +107,9 @@ function usualFirst(definitions: Definition[], said: readonly string[] | undefin
   const own = definitions.filter((d) => d.ownSense);
   const rest = definitions.filter((d) => !d.ownSense);
   const meanings = rest.filter((d) => !d.formOf);
-  const usual = meanings.find((d) => says(d.text, said));
+  // A definition that starts with the words comes before one that only holds them: 河 "river" is "river, especially a
+  // smaller river", not "Yellow River, Huang He", the first sense, which says "river" too (Ane, 17 Dec 2026).
+  const usual = meanings.find((d) => startsWith(d.text, said)) ?? meanings.find((d) => says(d.text, said));
   if (!usual || usual === meanings[0]) return definitions;
   // In the place of the dictionary's first sense, so that a line naming the word a form of another stays where it was.
   const others = rest.filter((d) => d !== usual);
@@ -115,6 +122,16 @@ function says(text: string, said: readonly string[]): boolean {
   const words = new Set(englishWords(text.replace(/\([^)]*\)/g, ' ')));
   return said.every((word) => words.has(word));
 }
+
+/** Whether a definition's head, up to its first comma, semicolon or bracket, is the words and nothing more. */
+function startsWith(text: string, said: readonly string[]): boolean {
+  const head = englishWords(text.split(/[,;(]/u)[0] ?? '').filter((word) => !ARTICLES.has(word));
+  const words = said.filter((word) => !ARTICLES.has(word));
+  return head.length === words.length && head.every((word, at) => word === words[at]);
+}
+
+/** Words a definition's head may start with that name no sense: "to stop", "a river". */
+const ARTICLES = new Set(['to', 'a', 'an', 'the']);
 
 function englishWords(text: string): string[] {
   return text.toLowerCase().match(/[a-z][a-z'-]*/g) ?? [];

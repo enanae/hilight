@@ -7,7 +7,7 @@ import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
@@ -1782,5 +1782,52 @@ describe('a reflexive use of a verb (poniéndose rojo, acordarse; 10 Dec 2026)',
     // Not reflexive: poniéndolo ("putting it"), and a verb with no pronoun.
     expect(reflexiveFirst('es', 'poniéndolo', senses)).toBe(senses);
     expect(reflexiveFirst('es', 'poner', senses)).toBe(senses);
+  });
+});
+
+describe('Chinese definitions made readable (Ane, 17 Dec 2026, the word page of 河)', () => {
+  const zh = (definition: string) =>
+    entryFrom(sectionsFor({ zh: [{ partOfSpeech: 'Noun', language: 'Chinese', definitions: [{ definition }] }] }, 'zh'), '河', undefined, 'zh')?.definitions[0]?.text;
+  const tag = (letter: string, dialect: string) => `<span style="border-bottom: 1px dotted; cursor:help" title="${dialect}"><i>${letter}</i></span>`;
+
+  it('keeps the measure words Mandarin uses, without the dialect letters', () => {
+    const he = `river, especially a smaller river <span><span>(<i>Classifier</i>: <span lang="zh-Hant">條</span><span>／</span><span lang="zh-Hans">条</span> ${tag('m', 'Mandarin')} ${tag('c', 'Cantonese')};<span>&nbsp;</span><span>道</span> ${tag('m', 'Mandarin')})</span></span>`;
+    expect(zh(he)).toBe('river, especially a smaller river (measure words: 條／条, 道)');
+  });
+
+  it('leaves out a list with no measure word for Mandarin', () => {
+    expect(readableMeasureWords('field (Classifier: 笪 c)')).toBe('field');
+    expect(readableMeasureWords('land (Classifier: 塊／块 m c; 笪 c)')).toBe('land (measure word: 塊／块)');
+  });
+
+  it('reads a definition kept from before the same way', () => {
+    expect(readableMeasureWords('river. See usage note. (Classifier: 條 / 条 m c; 道 m)')).toBe('river. See usage note. (measure words: 條／条, 道)');
+  });
+
+  it('drops a pointer to a usage note the app does not show', () => {
+    expect(withoutPointers('river, especially a smaller river. See usage note.')).toBe('river, especially a smaller river.');
+    expect(withoutPointers('to go (see the usage notes below)')).toBe('to go');
+    expect(withoutPointers('a notebook to see things in')).toBe('a notebook to see things in');
+  });
+});
+
+describe('a shortening line on a word with meanings of its own (河: "short for 河粉")', () => {
+  const he = (definitions: DictionaryEntry['definitions']): DictionaryEntry => ({ word: '河', phonetic: '', definitions });
+  const short = { text: 'short for 河粉 (héfěn)', partOfSpeech: 'Noun', formOf: true as const, lemma: '河粉' };
+
+  it('does not make the word wait for the longer word\'s page', () => {
+    expect(lacksLemmaDefinitions(he([{ text: 'river', partOfSpeech: 'Noun' }, short]))).toBe(false);
+  });
+
+  it('does not offer the longer word\'s meanings, which the line already names', () => {
+    // As entryFrom reads 河 in Chinese: the pointer after the meanings, the word it names kept as seeAlso.
+    const read = { ...he([{ text: 'river', partOfSpeech: 'Noun' }, { text: 'short for 河粉 (héfěn)', partOfSpeech: 'Noun' }]), seeAlso: '河粉' };
+    expect(lacksLemmaDefinitions(read)).toBe(false);
+    const gerne = { word: 'gerne', phonetic: '', definitions: [{ text: 'gladly', partOfSpeech: 'Adverb' }, { text: 'alternative form of gern', partOfSpeech: 'Adverb' }], seeAlso: 'gern' };
+    expect(lacksLemmaDefinitions(gerne)).toBe(true);
+  });
+
+  it('still fetches it for a word that is only a shortening', () => {
+    expect(lacksLemmaDefinitions(he([short]))).toBe(true);
   });
 });

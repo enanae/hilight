@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { firstSentence, historiesFromSectionHtml, historyFor } from '../src/dictionary/wiktionary-history';
+import { firstSentence, historiesFromSectionHtml, historyFor, readableHistory } from '../src/dictionary/wiktionary-history';
 
 /** A language section of a Wiktionary page as the MediaWiki API answers it (saved 8 Dec 2026, style tags taken out). */
 async function saved(name: string): Promise<unknown> {
@@ -158,5 +158,18 @@ describe('a long chain of borrowings, read as steps whatever the markup (azabach
     const html = `<h3>Etymology</h3><p>From ${etyl('Latin')} ${mention('la', 'facere')}. Compare ${etyl('Italian')} ${mention('it', 'fare')}, from the same.</p><h3>Verb</h3>`;
     const [group] = historiesFromSectionHtml(section(html), 'es');
     expect(named(group?.history.steps)).toEqual(['Latin facere']);
+  });
+});
+
+describe('a reconstructed old pronunciation is left out of the history shown (Ane, 17 Dec 2026)', () => {
+  it('drops "(OC *…)" and its kind', () => {
+    expect(readableHistory('Originally particularly used for the Yellow River, with other rivers known as 水 (OC *qʰʷljil?).')).toBe(
+      'Originally particularly used for the Yellow River, with other rivers known as 水.',
+    );
+    expect(readableHistory('From Middle Chinese 河 (MC ɦɑ), from Old Chinese (Baxter–Sagart: *[g]ˤaj).')).toBe('From Middle Chinese 河, from Old Chinese.');
+  });
+
+  it('keeps brackets that say something', () => {
+    expect(readableHistory('From Latin ventus (“wind”).')).toBe('From Latin ventus (“wind”).');
   });
 });

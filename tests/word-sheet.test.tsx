@@ -212,9 +212,16 @@ describe('the last row', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it('has no Family tab where the language has no family data, and no History tab for a word without a history', () => {
+  it('has no Family tab where the language has no family data, and no Origin tab for a word without a history', async () => {
     sheet({ book: null, startTab: 'context' });
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms']);
+    // While the history is asked for, Origin waits greyed out in its place, so that the other tabs do not move when it comes (Ane, 17 Dec 2026).
+    expect(screen.getAllByRole('tab').map((t) => [t.textContent, t.getAttribute('aria-disabled')])).toEqual([
+      ['Define', null],
+      ['Context', null],
+      ['Forms', null],
+      ['Origin', 'true'],
+    ]);
+    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms']));
   });
 
   it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {

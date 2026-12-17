@@ -28,10 +28,11 @@ import { ChapterHeadName } from './WordSheet';
 import { PhraseSimilar } from './PhraseSimilar';
 import { ContextSentence } from './ContextSentence';
 import type { Place } from './open-in-book';
+import type { TabName } from '../PlaceTabs';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
-const TABS: readonly (readonly [PhraseTab, string])[] = [
+const TABS: readonly (readonly [PhraseTab, TabName])[] = [
   ['context', 'Context'],
   ['similar', 'Forms'],
   ['words', 'Words'],

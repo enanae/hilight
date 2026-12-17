@@ -13,7 +13,7 @@ import type { Level } from '../../../types';
 import { shownLevels } from '../../level-order';
 import { LevelMark } from '../LevelMark';
 import { useFollowFinger } from '../../level-row-slide';
-import { TAB_ICONS, TabFace } from '../PlaceTabs';
+import { TAB_ICONS, TabFace, type TabName } from '../PlaceTabs';
 
 export function SheetFrame<T extends string>(props: {
   /** The sheet's name for assistive technology: the word or phrase. */
@@ -22,13 +22,19 @@ export function SheetFrame<T extends string>(props: {
   openKey: string;
   /** The top bar's content: the word or phrase, its definition and the note. */
   head: ComponentChildren;
-  tabs: readonly (readonly [T, string])[];
+  tabs: readonly (readonly [T, TabName])[];
   tab: T;
   onTab(tab: T): void;
   /** "About this word". */
   tabsLabel: string;
   /** Tabs a choice on the page has just changed, and how many such choices there have been: each one fades a fill over them. */
   changed?: { tabs: readonly T[]; count: number };
+  /**
+   * Tabs still waiting for their page (Origin, while the word's history is asked for): shown greyed out in their
+   * place, so that the tabs before them do not move when they come in (Ane, 17 Dec 2026: Origin came a moment after
+   * the others and pushed them all to the left).
+   */
+  waiting?: readonly T[];
   /** The level row (LevelRow). */
   levels: ComponentChildren;
   /** "word" or "phrase". */
@@ -65,10 +71,11 @@ export function SheetFrame<T extends string>(props: {
               class="place-tab"
               aria-selected={tab === value}
               aria-controls="vt-word-page"
-              onClick={() => props.onTab(value)}
+              aria-disabled={props.waiting?.includes(value) || undefined}
+              onClick={() => !props.waiting?.includes(value) && props.onTab(value)}
             >
               {props.changed?.tabs.includes(value) && <span key={props.changed.count} class="vt-changed" aria-hidden="true" />}
-              <TabFace icon={TAB_ICONS[name] ?? 'tab-context'} label={name} />
+              <TabFace icon={TAB_ICONS[name]} label={name} />
             </button>
           ))}
         </div>
