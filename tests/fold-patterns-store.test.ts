@@ -25,3 +25,26 @@ describe('folding saved phrases into patterns, in the app', () => {
     expect(phraseStore.get('ko', '어이가 없다')).toMatchObject({ level: 2, translation: 'dumbfounded' });
   });
 });
+
+describe('folding a phrase with what the reader wrote', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  it('keeps the definition the reader wrote for it', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const own = { language: 'es', id: 'voy a comer', text: 'voy a comer', words: ['voy', 'a', 'comer'], translation: 'I am going to eat', definition: { text: 'future with ir: I will eat soon', from: 'yours' as const }, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    await phraseStore.put(own);
+    (await import('../src/forms/registry')).settleFormTable('es');
+    const moved = await foldPhrasesIntoPatterns('es');
+    await phraseStore.load('es');
+    const all = JSON.stringify(phraseStore.list('es'));
+    expect(moved).toBe(0);
+    expect(phraseStore.get('es', 'voy a comer')).toEqual(own);
+    expect(all).toContain('future with ir: I will eat soon');
+  });
+});

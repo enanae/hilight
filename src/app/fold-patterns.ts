@@ -59,10 +59,12 @@ export function phraseAsPatternWords(row: Pick<SavedPhrase, 'text' | 'words'>, f
 /**
  * The pattern that takes all of a saved phrase's words, or null (also for a saved pattern). A set phrase (어이가 없다,
  * 一緒に) is never one: it opens and is saved as the phrase of its words (expression-here.ts), so there is nothing to
- * fold, and its saved words may be the set phrase's own, the very row a fold would put and then remove.
+ * fold, and its saved words may be the set phrase's own, the very row a fold would put and then remove. A phrase
+ * the reader wrote a definition for stays its own too: the pattern's row has the pattern's definition, and the
+ * reader's would be lost.
  */
 export function patternOfPhrase(row: SavedPhrase, patterns: readonly GrammarPattern[], formOf: (word: string) => string): GrammarPattern | null {
-  if (isSavedPattern(row)) return null;
+  if (isSavedPattern(row) || row.definition?.from === 'yours') return null;
   const words = phraseAsPatternWords(row, formOf);
   const found = patternsIn(words, patterns);
   const only = found.length === 1 ? found[0]! : null;
