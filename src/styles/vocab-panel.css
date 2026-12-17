@@ -1017,6 +1017,11 @@
 .vt-day-count {
   font-variant-numeric: tabular-nums;
 }
+/* The app's words keep their own order (dir="ltr") but stand on the list's side: the right in a right-to-left book's
+   list, under the day's name, not alone on the left (design check F-8). */
+[dir='rtl'] .vt-day-line {
+  text-align: right;
+}
 /* Words marked one by one, then a stack and the words marked all at once (R21 B): "6 ≡ 74". */
 .vt-day-how {
   display: inline-flex;
