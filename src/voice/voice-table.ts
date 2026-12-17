@@ -4,6 +4,7 @@
  * voices"). The voices come to more than one GitHub Pages site may hold, so each voice names its site by number.
  * Without the variable no language has a built-in voice, and Listen uses the device's voices only.
  */
+import { currentPlace } from '../app/home-screen';
 import type { ExpectedFile } from '../translate/files';
 import table from './voices.json';
 
@@ -50,11 +51,20 @@ export function voiceSites(): string[] {
 export function builtInVoice(lang: string): BuiltInVoice | null {
   const id = languages[lang.toLowerCase().split('-')[0]!];
   const entry = id ? voices[id] : undefined;
+  if (entry && !fitsThisDevice(entry.engine)) return null;
   const site = entry ? voiceSites()[entry.site - 1] : undefined;
   if (!id || !entry || !site) return null;
   const files = entry.files.filter((file) => !NOT_LOADED.has(file.name)).map((file) => ({ url: new URL(`${id}/${file.name}`, new URL(site, location.href)).href, size: file.size, sha256: file.sha256 }));
   const bytes = files.reduce((sum, file) => sum + file.size, 0);
   return { id, engine: entry.engine, files, downloadMb: Math.round(bytes / 1e6), memoryMb: MEMORY_MB[entry.engine] };
+}
+
+/**
+ * Whether this device has the memory for the engine. Supertonic crashed the page on an iPhone, with a Korean book open
+ * (Ane, 17 Dec 2026): on an iPhone or iPad those languages use the device's own voice until that is fixed.
+ */
+function fitsThisDevice(engine: VoiceEngine): boolean {
+  return engine !== 'supertonic' || currentPlace() === 'elsewhere';
 }
 
 /** The language codes that have a built-in voice in the table, hosted or not (for the record pages). */
