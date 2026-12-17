@@ -487,6 +487,11 @@ function folded(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
 }
 
+/** The buttons that can be pressed now: shown and not greyed out; with `onScreen`, only those in the scroller's view. */
+function pressable(buttons: HTMLElement[], scroller: HTMLElement, onScreen: boolean): HTMLElement[] {
+  return buttons.filter((button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)));
+}
+
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = shownIn?.book ?? signal<Book | null>(null);
@@ -2037,20 +2042,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     leadControls(onScreen = false) {
       if (!mounted || !lead?.host.isConnected) return [];
-      const { scroller } = mounted;
-      const buttons = [...(lead.host.shadowRoot?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])];
-      return buttons.filter(
-        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
-      );
+      return pressable([...(lead.host.shadowRoot?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])], mounted.scroller, onScreen);
     },
 
     endControls(onScreen = false) {
       if (!mounted) return [];
       const { endOffer, end, scroller } = mounted;
-      const buttons = [...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end];
-      return buttons.filter(
-        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
-      );
+      return pressable([...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end], scroller, onScreen);
     },
 
     wordBeside(from, dir, includeKnown = false) {
