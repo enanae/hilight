@@ -20,7 +20,7 @@
 〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
-〜ようになる	come to (do), get so that; (〜ようになっている) is made so that	!の|!な よう|様 に =なる
+〜ようになる	come to (do), reach the point where; (〜ようになっている) is made so that	!の|!な よう|様 に =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
 〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
@@ -112,7 +112,7 @@
 少しも〜ない	not … at all	少しも|すこしも …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
 一向〜ない	not … at all	一向|いっこう …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
 なかなか〜ない	not easily, not readily	なかなか|中々 …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
-〜ないでもない	not entirely not, somewhat (does)	-ない|-ず で も =ない
+〜ないでもない	to some extent, sort of (分からないでもない: I can sort of see it)	-ない|-ず で も =ない
 〜に対して	toward, against; in contrast to	に 対し|対して|対する|たいし
 〜を元に	based on	を 元|もと に
 〜ほど	to the extent that, so … that	-ない|-える|-れる|-いる|-きる|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ほど

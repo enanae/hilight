@@ -159,11 +159,11 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 和……都	(A and B) both …	=和|=與|=与|=跟 …2 =都
 在……面前	in front of …	=在 …4 =面前
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
-不能不	cannot but, has to	=不能 =不
+不能不	has to, cannot help (doing)	=不能 =不
 不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
 用……來……	use … to (do)	=用 …3 =來|=来
-與……相同	the same as …, different from …	=與|=与|=和|=跟 …4 =相同|=不同
-離……遠	far from …, near …	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
+與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
+離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
 ……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
 沒有……過	has never …, did not ever …	=沒有|=没有|=沒|=没 …2 =過|=过
 沒……嗎	didn't …?, don't …? (often expects "yes")	=沒|=没|=沒有|=没有 …,8 =了? =嗎|=吗

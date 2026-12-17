@@ -29,8 +29,8 @@ const AFTER_TE: Record<string, string> = {
   みる: 'tries doing',
   ある: 'has been done (and stays so)',
   ほしい: 'wants someone to',
-  みせる: 'shows (that one will); makes a point of doing',
-  見せる: 'shows (that one will); makes a point of doing',
+  みせる: 'will (do) and show that one can; does to show others',
+  見せる: 'will (do) and show that one can; does to show others',
 };
 
 /** An ending on its own, by its dictionary form (and, for a few, the form printed). */
@@ -40,7 +40,7 @@ const ALONE: Record<string, string> = {
   ちゃう: 'completely; ends up doing (spoken -てしまう)',
   じゃう: 'completely; ends up doing (spoken -でしまう)',
   ちまう: 'completely; ends up doing (spoken -てしまう)',
-  やがる: '(rude) the damn thing does',
+  やがる: '(rude, scornful) has the nerve to (do)',
   かねる: 'can hardly; hesitates to',
   たまう: 'do it, will you (an order, in older speech)',
   た: 'past',
