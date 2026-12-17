@@ -1336,16 +1336,16 @@
 仲良くなる	become friends	仲良く|なかよく =なる
 お礼を言う	say thank you	お礼|礼 を|は|も =言う|=いう
 # Added 17 Dec 2026 (m18 held-out easy modern stories on Kakuyomu)
-〜てしまう (split)	ends up …, … completely (often with regret)	-て|-で しまう|しまった|しまいました|しまって|しまい|しまいます|しまおう
-〜ただけで	just by …ing, only …ed and already	-た|-だ だけ で
+〜てしまう (split)	ends up …, … completely, often with regret	-て|-で しまう|しまった|しまいました|しまって|しまい|しまいます|しまおう
+〜ただけで	just by …ing, from just …ing	-た|-だ だけ で
 どんなに〜だろう	how … it would be	どんなに …5 だろう|でしょう|だろうか
 せめて〜でも	at least …	せめて …4 でも|だけ|は
 〜限り (as far as)	as far as …, as long as …	-る|-う|-く|-す|-つ|-ぬ|-む|-ぶ|-ぐ|-ている 限り|かぎり
 見るからに	obviously, at a glance	見る から に
 しばらくして	after a while	=しばらく|=暫く して
-口にする	say, mention; (also) eat	=口 =に =する
+口にする	say, mention; eat	=口 =に =する
 手にする	take in your hand, get	=手 =に =する
-耳にする	hear (of)	=耳 =に =する
+耳にする	hear, hear of	=耳 =に =する
 手を貸す	lend a hand, help	=手 =を =貸す
 頭を下げる	bow; apologize, ask humbly	=頭 =を =下げる
 首をひねる	tilt your head, puzzle over	=首 =を =ひねる|=捻る
