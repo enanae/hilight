@@ -181,7 +181,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
 ……的吧	it is so, isn't it?	=的 =吧 $
 ……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
-……的要命 (的 for 得)	terribly …, … to death (的 written for 得): 实诚的可怕 frighteningly honest	… =的 =可怕|=要命|=厉害|=厲害|=不得了|=不行
+……的要命 (的 for 得)	terribly …, … to death, with 的 written for 得: 累的要命 dead tired	… =的 =可怕|=要命|=厉害|=厲害|=不得了|=不行
 ……的……	the word before 的 describes the word after it: 我的腳 my foot; in older books, before a verb, it works like 地: 得意的笑 laughed smugly	…1 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
@@ -524,10 +524,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 再來一……	another …, please: 再來一盤 another plate	=再 =來|=来 一-|一
 # Added 17 Dec 2026 evening, round 23 (held-out Chinese Reading Practice intermediate stories 25-36)
 就算……還……	even if …, still …	=就算|=即使|=哪怕 …,14 =还|=還|=还是|=還是
-一個個 (one after another)	one after another, … after …: 一棵棵小树 one little tree after another	=一 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
+一個個 (one after another)	one after another, … after …: 一個個走了 left one by one, 一棵棵小树 one little tree after another	=一 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
 一次次 (time after time)	time after time, one after another	一次|一个|一個|一天|一步|一层|一層|一片|一张|一張|一句|一年|一遍|一朵|一件|一座|一条|一條|一颗|一顆 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
 有人……有人……	some …, others …	=有人 …,12 =有人|=有的人|=也有人
 為……感到……	feel … for …, feel … about …: 为他感到高兴 be happy for him	=为|=為|=替 …5 =感到|=觉得|=覺得
 ……也不一定	not necessarily, may well …, who knows	=也 =不一定
 說大話	talk big, boast	=说|=說 =大话|=大話
-盡……所能	do all one can	=尽|=盡 …2 =所 =能
+盡……所能	do all you can	=尽|=盡 …2 =所 =能
