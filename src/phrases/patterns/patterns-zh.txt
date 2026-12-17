@@ -144,7 +144,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 除……之外	apart from …, except …	=除 …4 =以外|=之外
 為……起見	for the sake of …, in order to …	=為|=为 …4 =起見|=起见
 為了……而……	(does something) in order to …	=為了|=为了 …,6 =而
-被……所 + verb	(written passive) is … by …	=被|=為|=为|=受 …3 =所
+被……所 + verb	is …ed by …, in writing	=被|=為|=为|=受 …3 =所
 自從……以來	ever since …	=自從|=自从 …,12 =以來|=以来|=以後|=以后|=之後|=之后
 從……看來	judging from …	=從|=从 …4 =看來|=看来
 先……然後……	first … then …	=先 …,6 =然後|=然后
@@ -213,7 +213,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為了……	in order to …, for (the sake of) …	=為了|=为了 …2
 由於……	because of …, owing to …	=由於|=由于 …2
 受……	(written passive) suffers …, is …ed: 不受騷擾 is not harassed	=受|=受到 …2
-給……吃	gives … to eat (with 看: shows …)	=給|=给 …3 =吃|=看|=喝|=用|=聽|=听
+給……吃	gives … to eat; with 看, shows …	=給|=给 …3 =吃|=看|=喝|=用|=聽|=听
 ……之……	(written) of, same as 的: 學者之名 the name of a scholar	…2 =之 !處|!处|!後|!后|!前|!間|!间|!中|!一|!所以|!外|!內|!内|!上|!下 …1
 乃……	(written) is; and so, then	=乃 …1
 ……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $
@@ -273,7 +273,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …3 =來|=来|=去
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
 ……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编 =成
-……得…… / ……不…… (can or can't do it)	(after a verb) can't (with 不) or can (with 得) do it: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想|=說|=说|=猜 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚|=清|=透
+……得…… / ……不…… (can or can't do it)	(after a verb) can do it with 得, can't with 不: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想|=說|=说|=猜 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚|=清|=透
 根據……	according to …, based on …	=根據|=根据|=按照|=依照|=依據|=依据 …2
 基於……	based on …; in view of …	=基於|=基于|=鑒於|=鉴于 …2
 針對……	aimed at …, in response to …	=針對|=针对 …2
@@ -424,7 +424,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 是……而不是…… (split)	is …, not …	=是 …,6 =而 =不是
 ……麼 (older 嗎)	(older writing) asks a yes-or-no question, like 嗎: 能抄下來麼 can it be copied down?	…3 =麼|=么 $
 無法可想	nothing can be done, at one's wits' end	=無法|=无法 =可 =想
-稱……為……	call … (by the name) …: 稱其為 calls it	=稱|=称 …6 =為|=为
+稱……為……	call … by the name …: 稱其為 calls it	=稱|=称 …6 =為|=为
 在……旁	beside …, next to …: 在你身旁 beside you	=在 …4 =旁|=旁邊|=旁边|=身旁
 ……一下	(after a verb) do it briefly, just a little: 你等一下 wait a moment	…1 =一下
 不知怎地	somehow, for some reason	=不知 =怎 =地|=的
@@ -433,8 +433,8 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 對……表示……	express (thanks, concern) to or about …: 對此表示 expressed about this	=對|=对 …6 =表示
 與……結婚	marry …: 與表妹結婚 married his cousin	=與|=与|=和|=跟|=同 …6 =結婚|=结婚
 ……之處	(written) point, aspect: 相似之處 points in common	…2 =之 =處|=处
-為……提供	provide (something) for …: 為他們提供保護 gives them protection	=為|=为 …6 =提供
-易子而食	(idiom) swap children to eat, of the worst famine	=易 =子 =而 =食
+為……提供	provide something for …: 為他們提供保護 gives them protection	=為|=为 …6 =提供
+易子而食	(idiom) swap children to eat them, said of the worst famine	=易 =子 =而 =食
 有一回	once, one time (in a story)	=有 =一 =回|=次
 不多久	before long, soon after	=不 =多久
 算什麼	what does that count for, it is nothing much	=算 =什麼|=什么

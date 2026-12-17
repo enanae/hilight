@@ -14,7 +14,7 @@
 〜なくてはならない	must …, have to …	-なくて|-なくって は =なる|=いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
-〜ばいい	should; it would be good (or nice) if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
+〜ばいい	should; it would be good if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
@@ -369,7 +369,7 @@
 男の人	man, male adult person	=男 =の =人
 明けましておめでとう	Happy New Year (said on and after New Year's Day)	明けまして =おめでとう
 転石苔むさず	a rolling stone gathers no moss	=転石 苔むさず
-女の人	a woman, a female adult person	=女 =の =人|ひと
+女の人	a woman	=女 =の =人|ひと
 おのれに忠実であれ	be true to yourself	=おのれ =に =忠実 =であれ
 ありがとうございました	thank you very much	=ありがとう =ございました
 虎穴に入らずんば虎子を得ず	nothing ventured, nothing gained	=虎穴 =に 入らずんば =虎子 =を 得ず
@@ -1222,28 +1222,28 @@
 〜たい (split)	wants to …	… たい|たく|たくて|たかっ|たけれ
 〜そうなんだ	it looks like …, it seems …	… そうなん だ|です
 少し も〜ない	not at all, not in the least	少し|すこし も …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
-いくら〜たって (split)	(spoken) no matter how (much) …	いくら|幾ら …5? -た|-だ って
+いくら〜たって (split)	(spoken) no matter how …, however much …	いくら|幾ら …5? -た|-だ って
 〜にもかかわらず (old spelling)	despite …, although …	… に も 関 ら ず
-〜にかけて (one word)	through …, over (a period or area)	… にかけて|にかけては
+〜にかけて (one word)	through …, over a period or area	… にかけて|にかけては
 〜のごとく	(literary) like …, as …: 例のごとく as usual	… の|が =ごとし|=如し|ごとく|ごとき|如く|如き
 〜から〜まで	from … to …, from … until …: 朝から晩まで from morning till night	… から …3 まで
-さすがの〜も	even (someone as able as) …: さすがの彼も困った even he was at a loss	さすが の …3 も
+さすがの〜も	even someone as able as …: さすがの彼も困った even he was at a loss	さすが の …3 も
 無理もない	no wonder, it is only natural	=無理 も|は =ない
 ようやくのことで	at last, only with great difficulty	ようやく|やっと の こと|事 で
 馬鹿にする	make fun of, make a fool of, look down on	=馬鹿|=ばか に =する
 馬鹿にできない	not to be underestimated, not to be sneezed at	=馬鹿|=ばか に 出来ない|できない|出来ません|できません|出来ぬ|出来ん
 訳が分からない	make no sense, be baffling: 訳の分らない返事 a reply that made no sense	訳|わけ が|の|も -らない|-らぬ|-らん|-りません|-らなかった|-らず
-夢にも〜ない	never even dream (of …): 夢にも思わなかった I never dreamed	夢 に も …3? -ない|-なかった|-ず|-ぬ|-ん|-ません
+夢にも〜ない	never even dream of …: 夢にも思わなかった I never dreamed	夢 に も …3? -ない|-なかった|-ず|-ぬ|-ん|-ません
 念のため	just in case, to make sure	=念 の ため|為
-〜とか何とか	… or something (like that), … or whatever	… とか 何とか|なんとか
-何が何だか	(cannot tell) what is what, completely confused	何|なに が 何だか|なんだか
+〜とか何とか	… or something like that, … or whatever	… とか 何とか|なんとか
+何が何だか	what is what, completely confused	何|なに が 何だか|なんだか
 〜よりむしろ	rather … than …: 映画よりむしろ社会 society rather than the film	… より も? むしろ
 〜より〜のほうが	… is more … than …: 犬より猫の方が好き I like cats better than dogs	… より も? …4 ほう|方 が
-あまり〜ので	because (it was) so …, so … that: あまり寒いので because it was so cold	あまり|余り|あんまり に? …4 ので
+あまり〜ので	because it was so …, so … that: あまり寒いので because it was so cold	あまり|余り|あんまり に? …4 ので
 〜だい	(male, casual) ends a question that has a question word: どこへ行くんだい where are you going?	どこ|誰|何|なに|どう|いつ|どんな|どうして|なぜ|どれ|どっち …6? だい $
 〜んだって	(spoken) they say …, I hear …: 雨なんだって I hear it's raining	… ん|の だ|です って $
 誰〜たって	(spoken) no matter who, what or how …: 誰が見たって whoever looks at it	何|なに|誰|だれ|どこ|どう|どんな|いつ …4 -た|-だ って
-いくら〜でも	no matter how …, however … (it may be): いくら丈夫でも however strong it is	いくら|幾ら …5 でも
+いくら〜でも	no matter how …, however …: いくら丈夫でも however strong it is	いくら|幾ら …5 でも
 どうでもいい, どっちでもいい	any … will do, … does not matter: どっちでもいい either is fine	どう|どっち|どちら|どこ|どれ|いつ で? も|でも =いい|=よい|=好い|=良い|=構う|=かまう
 どんな〜でも	any … at all, whatever …: どんな時でも at any time	どんな …3 でも
 〜ないといけない	must, have to: 気をつけないといけない you have to be careful	-ない|-ん と =いける|=だめ|=駄目
@@ -1253,15 +1253,15 @@
 ついこの間	just the other day, only recently	つい この間|このあいだ|この前
 物は言いよう	it all depends on how you put it	=物|=もの は 云いよう|言いよう|いいよう|見よう
 〜たまえ	(male, old-fashioned, to an equal or junior) do …: 坐りたまえ sit down	… たまえ|給え
-〜るところだ	be about to …, be just going to … (after -ている: be in the middle of …): これから出るところだ I am just about to leave	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ところ|所 だ|です|だった|でした|である|であった
+〜るところだ	be about to …, be just going to …; after -ている, be in the middle of …: これから出るところだ I am just about to leave	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ところ|所 だ|です|だった|でした|である|であった
 役にも立たない	of no use at all	=役 に も =立つ
 口を切る	break the silence, be the first to speak; open (a bottle, a cigar)	=口 を =切る
 口を出す	butt in, interfere	=口 を =出す
 顔を出す	show up, put in an appearance	=顔 を =出す
-手を出す	get involved in, try one's hand at; lay hands on	=手 を =出す
+手を出す	get involved in, try your hand at; lay hands on	=手 を =出す
 気が利く	be thoughtful, be quick to see what is needed	=気 が|の =利く
-気を引く	attract (someone's) attention, sound (someone) out	=気 を =引く|=ひく
-様子を見る	see how things go, wait and see; look at how (someone) is	=様子 を|でも =見る|=みる|=窺う
+気を引く	attract someone's attention, sound someone out	=気 を =引く|=ひく
+様子を見る	see how things go, wait and see; see how someone is	=様子 を|でも =見る|=みる|=窺う
 物を言う	speak, say something; count, carry weight: 金が物を言う money talks	=物|=もの を =言う|=いう|=云う
 目から火が出る	see stars (from a blow to the head)	=目|=眼 から =火 が =出る
 〜ことさえある	sometimes even …, it even happens that …	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない|-た こと|事 さえ =ある
@@ -1271,7 +1271,7 @@
 〜んだい	(casual, mostly male) asks for an explanation: どうしたんだい what's the matter?	… ん|の だい
 〜なもし	(Matsuyama dialect, polite) sentence ending, softening like ね or よ	な もし
 〜やしない	(spoken, emphatic) not … at all: 構やしない doesn't matter a bit	… や しない|しません|しなかった|せん|せぬ
-どうしていいか	(not knowing) what to do: どうしていいか分からない don't know what to do	どうして =いい|=よい か
+どうしていいか	what to do, when at a loss: どうしていいか分からない don't know what to do	どうして =いい|=よい か
 そこへ行くと	in that respect, by comparison, whereas	=そこ =へ =行く|=いく と
 ようやくの事で	at last, with great difficulty, barely	=ようやく|=漸く|=やっと =の =事|=こと =で
 碌な〜ない	no decent …, nothing good: 碌な者はない there is no one decent	碌|ろく|ロク な …5 -ない|-ぬ|-ません|-なかった
@@ -1280,6 +1280,6 @@
 念を押す	make sure, double-check, stress (a point)	=念 =を =押す
 見当がつく	have an idea, can guess: 見当がつかない have no idea	=見当 =が =つく|=付く
 知らん顔をする	pretend not to know, ignore, look the other way	=知らん顔|=知らんぷり =を =する
-〜目に遭う	go through (something bad): ひどい目に遭う have a terrible time	… =目 =に =遭う|=逢う|=あう|=合う
+〜目に遭う	go through something bad: ひどい目に遭う have a terrible time	… =目 =に =遭う|=逢う|=あう|=合う
 惜しいことをした	what a shame, that's a real loss	=惜しい =こと|=事 =を =する
 どうかこうか	somehow or other, barely	どう かこう か
