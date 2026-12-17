@@ -68,7 +68,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
 因為……而……	because of …, so …	=因為|=因为 …10 =而
-在……上	on …; in terms of …, as far as … goes	=在 …4 =上
+在……上	on …; in terms of …, as far as … goes	=在 …6 =上
 在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
@@ -418,3 +418,6 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有法子	there's no way, it can't be helped	=沒有|=没有 =法子|=辦法|=办法
 還有什麼……呢	what else …?, meaning there is nothing more …	=還有|=还有 =什麼|=什么 …4 =呢
 ……到……去 (direction)	(after a verb) to, into …, away from the speaker: 跑到河邊去 ran off to the river	…1 =到|=出|=進|=进|=回 …3 =去
+出乎……之外	beyond …, more than … (expected)	=出乎 …4 =之外|=以外|=意料
+一手……一手	with one hand … with the other …	=一手 …4 =一手
+怎了	(older) what's the matter?, what happened?	=怎 =了

@@ -11,6 +11,7 @@
 〜てもかまわない	may, it's all right to	-て|-で も =構う|=かまう
 〜ても大丈夫	it's fine to, it's all right to	-て|-で も =大丈夫
 〜てはいけない	must not	-て|-で は =いける
+〜なくてはならない	must …, have to …	-なくて|-なくって は =なる|=いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
 〜ばいい	should; it would be good (or nice) if …	-ば|-たら|-だら =いい|=よい
@@ -44,7 +45,7 @@
 〜ように	so that …; like …	… !名|!人 よう|様 に
 〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある|!或る とき|時
 〜かな	I wonder (if) …	… か な $
-〜たり〜たりする	do things like … and …	… たり|だり … たり|だり
+〜たり〜たりする	do things like … and …	… たり|だり …6 たり|だり
 〜ば〜ほど	the more … the more …	-ば … ほど
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
 〜ことに決める	decide to …	… こと に|を =決める
@@ -65,7 +66,7 @@
 〜によると	according to …	… に =よる|=依る|=因る と
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
-仕方がない	it can't be helped; there is no choice	仕方|しかた が|も =ない
+仕方がない	it can't be helped; there is no choice	仕方|しかた が|も? =ない
 〜通り	as …, just as …, in the way that …	!を|!が|!、 通り|とおり|どおり
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
@@ -279,7 +280,7 @@
 〜の至り	the height of (a feeling), extremely	… の 至り|いたり
 〜がてら	while also (doing), on the way	… がてら
 〜ずにはすまない	cannot get away without (doing)	-ず|-ない に|で は =すむ|=済む
-〜うにも	even if one tried to … (one couldn't)	-う|-よう に も
+〜うにも	even if one tried to … (one couldn't)	-う|-よう|!そう|!よう に も
 〜たりとも	not even (one)	… たり とも
 〜の極み	the height of …, the ultimate …	… の 極み|きわみ
 〜に則って	in accordance with …	… に =則る|=のっとる
@@ -1218,3 +1219,5 @@
 しばらくすると	after a while	=しばらく|=暫く =する と
 それと同時に	at the same time	=それ =と =同時 =に
 機嫌をとる	humour someone, keep someone happy	=機嫌 =を =取る|=とる
+〜たい (split)	wants to …	… たい|たく|たくて|たかっ|たけれ
+〜そうなんだ	it looks like …, it seems …	… そうなん だ|です
