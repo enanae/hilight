@@ -54,6 +54,11 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     }
   });
 
+  it('does not take a name\'s entry for a word that shares its Simplified spelling (水裡 is not the township 水里)', () => {
+    const water = analyser.tokenize('河馬從水裡出來').filter((t) => t.isWord);
+    expect(water.map((t) => t.gloss ?? '').join(' ')).not.toMatch(/Shuili/);
+  });
+
   it('keeps whole the common words lindera\'s old dictionary lacks, with the current CC-CEDICT\'s entry (看到, 只有, 一個)', () => {
     expect(split('兔子看到了火')).toEqual(['兔子', '看到', '了', '火']);
     expect(split('他只有一個朋友')).toEqual(['他', '只有', '一個', '朋友']);

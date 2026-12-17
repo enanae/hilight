@@ -238,6 +238,12 @@ function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece 
 }
 
 /**
+ * Whether a dictionary entry is a name: CC-CEDICT writes a name's pinyin with a capital (Shui3 li3). The book's 水裡
+ * "in the water" is not the township 水里 "Shuili", though they share a Simplified spelling (Ane, 17 Dec 2026).
+ */
+const isProperName = (piece: LinderaPiece): boolean => /^[A-Z]/.test(piece.details[4] ?? '');
+
+/**
  * Lindera's entry for a Traditional word that its dictionary files only under the Simplified spelling, with the
  * word as printed. CC-CEDICT gives one Traditional spelling per entry, and Taiwan often writes another variant of a
  * character: the book's 閒逛 "to stroll" is filed as 閑逛 / 闲逛, so lindera cut it 閒 | 逛 though the counts
@@ -249,7 +255,7 @@ function sameWordSimplified(word: string, tokenizer: LinderaTokenizer): LinderaP
   const simplified = keyOf(word);
   if (simplified === word || Array.from(simplified).length !== Array.from(word).length) return null;
   const alone = readPieces(tokenizer, simplified);
-  if (alone.length !== 1 || alone[0]!.is_unknown) return null;
+  if (alone.length !== 1 || alone[0]!.is_unknown || isProperName(alone[0]!)) return null;
   const details = alone[0]!.details.map((detail, k) => (k === 5 ? word : detail));
   return { ...alone[0]!, details, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
 }

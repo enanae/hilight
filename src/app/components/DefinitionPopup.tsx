@@ -13,7 +13,7 @@ import { KNOWN } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
+import { openCardInVocabulary, pressedExpressionRect, pressedSentenceRect, pressedWordRect, showExpressionOfPressed, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
@@ -47,7 +47,7 @@ import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab,
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense, translationKeepsName } from '../sense-fit';
 import { isPersonSense, senseByVerb } from '../pronoun-person';
-import { expressionHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../expression-here';
+import { expressionHere, expressionWords, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../expression-here';
 import { phraseId, phraseStore, phrasesVersion } from '../../phrases/store';
 import { patternNamed, patternWords } from '../../phrases/grammar-patterns';
 import type { ShownPattern } from './word-panel/LowLine';
@@ -84,6 +84,12 @@ const close = closePopup;
  * keyboard it takes focus, opened by a pointer it leaves focus where it is
  * until Tab moves it in; on closing, focus goes back to where it was.
  */
+/** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
+function wordOrExpression(word: DOMRect, top: number, sheetTop: number): DOMRect {
+  const whole = pressedExpressionRect();
+  return whole !== null && whole.bottom - whole.top + 2 * GAP <= sheetTop - top ? whole : word;
+}
+
 export function DefinitionPopup() {
   const popup = definition.value;
   // A phrase's sheet (src/phrases/) uses the same surface, placed next to its words.
@@ -370,7 +376,7 @@ export function DefinitionPopup() {
     const page = sheetHeight === 'large' && kept?.anchor === surface.anchor ? room.bottom - (kept.tab === 'fix' || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
     const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
-    const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
+    const wanted = revealScroll(popup ? wordOrExpression(word, room.top + END_DOT_ROOM_PX, sheetTop) : word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
     if (wanted === 0) return;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
@@ -1003,6 +1009,12 @@ function WordPanelBody(props: {
   const inExpression = shown?.expression === true && expression !== null;
   const chosen = popup.printed === undefined && !inExpression ? (shownLemma(entry, popup.lookup ?? popup.word, shown) ?? (isOwnMeaning(entry, shown) ? popup.word : null)) : null;
   // The expression's words wear a dashed outline on the page while its meaning shows, as a guessed name's do.
+  // Before the sheet is measured, which keeps the whole expression clear above it (see pressedExpressionRect).
+  useLayoutEffect(() => {
+    if (!inExpression) return;
+    showExpressionOfPressed(expressionWords(expression));
+    return () => showExpressionOfPressed(null);
+  }, [inExpression, expression?.firstSpan, expression?.lastSpan]);
   useEffect(() => {
     if (!inExpression || !low) return;
     drawGuessOutline(expression.firstSpan, expression.lastSpan);

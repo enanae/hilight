@@ -115,6 +115,30 @@ export async function phoneAChinesePatternAroundAVerbShowsThePattern(ctx) {
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-pattern-panel.png`);
 }
 
+export async function phoneALongPatternStaysInViewAsOneCard(ctx) {
+  // Ane, 17 Dec 2026: 趁……的時候 low on the page. The panel hid most of the phrase, and its words' rows ran together
+  // ("hippopotamus從 from"). Since the pattern panel round the words are no rows: the pattern is one card.
+  const page = await openWithAnalyser(ctx, ctx.books.chineseWhile, 'zh');
+  const rect = await page.wordRect('趁', 0, { scroll: true });
+  assert.ok(rect, '趁 is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-while-panel.png`);
+  const layout = await page.evaluate(() => {
+    const popup = document.querySelector('.hl-popup');
+    const top = popup.getBoundingClientRect().top;
+    const words = ['趁', '的', '時候'].map((w) => window.__e2e.words(w).find((span) => span.closest('.hl-chunk')) ?? window.__e2e.words(w)[0]);
+    const phraseBottom = Math.max(...window.__e2e.words('時候').map((span) => span.getBoundingClientRect().bottom).filter((b) => b > 0 && b < innerHeight + 400));
+    const card = popup.querySelector('.pattern-card').getBoundingClientRect();
+    const row = popup.querySelector('.word-panel-low-actions-wrap, .word-panel-low-actions')?.getBoundingClientRect();
+    return { top, phraseTop: words[0]?.getBoundingClientRect().top, phraseBottom, rows: popup.querySelectorAll('.word-panel-low-slot').length, cardBottom: card.bottom, rowTop: row?.top ?? Infinity };
+  });
+  assert.equal(layout.rows, 0, 'no row for each word');
+  assert.ok(layout.rowTop >= layout.cardBottom - 1, `the buttons are under the card (${JSON.stringify(layout)})`);
+  assert.ok(layout.phraseTop >= 0 && layout.phraseBottom <= layout.top, `the whole phrase is above the panel (${JSON.stringify(layout)})`);
+}
+
 export async function phoneAPatternsSheetGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {
   await slotWordDefined(ctx, 'phone');
 }
