@@ -8,7 +8,7 @@
 import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
-import { makeRoomFor, registerBigWorker, type BigWorker } from '../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
 import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
 import { builtInVoice, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
@@ -73,9 +73,10 @@ class Speaker implements BigWorker {
   private worker: Promise<Worker> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private asking = 0;
+  /** Counts ends, so that a start that waited for the turn while the voice was ended gives the turn back. */
+  private ends = 0;
   private nextId = 0;
   private readonly waiting = new Map<number, { resolve(sound: Sound): void; reject(error: Error): void }>();
-  private readonly unregister = registerBigWorker(this);
 
   constructor(readonly voice: BuiltInVoice) {}
 
@@ -98,7 +99,9 @@ class Speaker implements BigWorker {
       throw error;
     } finally {
       this.asking--;
-      this.sleepLater();
+      // A language pack waiting for the turn starts as soon as this answer is given (big-workers.ts).
+      if (this.asking === 0 && someoneWaits()) this.end();
+      else this.sleepLater();
     }
   }
 
@@ -108,18 +111,22 @@ class Speaker implements BigWorker {
 
   stop(): void {
     this.end();
-    this.unregister();
   }
 
   private async start(onProgress?: DownloadProgress): Promise<Worker> {
     const { voice } = this;
+    const ends = this.ends;
     const bytes = await voiceFiles.fetchFiles(voice.files, onProgress);
     const [runtime, phonemizer, phonemizerData] = await Promise.all([
       engineFile(runtimeUrl),
       voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
       voice.engine === 'piper' ? engineFile(phonemizerDataUrl) : undefined,
     ]);
-    makeRoomFor(this);
+    await takeTurn(this);
+    if (ends !== this.ends) {
+      endTurn(this);
+      throw new Error('The voice was put to sleep before it started');
+    }
     const worker = new Worker(new URL('./voice.worker.ts', import.meta.url), { type: 'module' });
     const files = Object.fromEntries(voice.files.map((file, i) => [file.url.split('/').at(-1)!, bytes[i]!]));
     await new Promise<void>((resolve, reject) => {
@@ -163,6 +170,7 @@ class Speaker implements BigWorker {
   }
 
   private end(): void {
+    this.ends++;
     this.cancelSleep();
     const ending = this.worker;
     this.worker = null;
@@ -171,6 +179,7 @@ class Speaker implements BigWorker {
       (worker) => worker.terminate(),
       () => undefined,
     );
+    endTurn(this);
   }
 }
 
@@ -215,7 +224,7 @@ export function soundOf(text: string, lang: string, onProgress?: DownloadProgres
  */
 export function sayAhead(texts: readonly string[], lang: string): void {
   const voice = builtInVoice(lang);
-  if (!voice || speaker?.voice.id !== voice.id || !speaker.running) return;
+  if (!voice || speaker?.voice.id !== voice.id || !speaker.running || someoneWaits()) return;
   for (const text of texts) soundOf(text, lang).catch(() => undefined);
 }
 

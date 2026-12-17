@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { analyserBookText } from '../src/text/analysers/index';
 import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
+import { takeTurn, turnHolder, endTurn } from '../src/big-workers';
 import { PreparedAnalyser, readyForBook, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
 import type { Token } from '../src/text/tokenizer';
 
@@ -264,6 +265,35 @@ describe('SleepingWorker without a first worker', () => {
     expect(worker.running).toBe(true);
     expect(await worker.analyse(['a'])).toEqual([['a']]);
     expect(start).toHaveBeenCalledTimes(1);
+    worker.stop();
+  });
+});
+
+describe('SleepingWorker and a built-in voice', () => {
+  it('never run at once: the voice waits while the pack answers, the pack ends as soon as its answer is given', async () => {
+    let finish: (pieces: string[][]) => void = () => {};
+    let terminated = false;
+    const worker = new SleepingWorker<string>(async () => ({
+      worker: { terminate: () => void (terminated = true) } as unknown as Worker,
+      backend: { analyse: () => new Promise<string[][]>((resolve) => (finish = resolve)) },
+    }));
+    const answer = worker.analyse(['long']);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(turnHolder()).toBe(worker);
+    const voice = { sleepNow: () => {} };
+    let voiceStarted = false;
+    const turn = takeTurn(voice).then(() => (voiceStarted = true));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(voiceStarted).toBe(false);
+    expect(terminated).toBe(false);
+    finish([['long']]);
+    await answer;
+    await turn;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(terminated).toBe(true);
+    expect(worker.running).toBe(false);
+    expect(turnHolder()).toBe(voice);
+    endTurn(voice);
     worker.stop();
   });
 });

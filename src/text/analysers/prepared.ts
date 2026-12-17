@@ -25,7 +25,7 @@
  * background, and the worker starts only for a text never split before
  * (Ane, 15 Dec 2026: the language pack loaded at every launch of the app).
  */
-import { makeRoomFor, registerBigWorker, type BigWorker } from '../../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../../big-workers';
 import type { Analyser, Token } from '../tokenizer';
 import { analyserBookText, type LoadedAnalyser } from './index';
 import type { KeptBook, KeptPart, KeptSplits } from './kept-splits';
@@ -485,7 +485,8 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   private asking = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
-  private readonly unregister = registerBigWorker(this);
+  /** Counts ends, so that a start that waited for the turn while the worker was ended gives the turn back. */
+  private ends = 0;
 
   constructor(
     private readonly start: (onProgress?: (fraction: number) => void) => Promise<StartedWorker<Piece>>,
@@ -507,7 +508,7 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
       if (this.current === started) this.end();
       throw error;
     } finally {
-      this.sleepLater();
+      this.afterAnswer();
     }
   }
 
@@ -530,7 +531,7 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
       }
     } finally {
       this.asking--;
-      this.sleepLater();
+      this.afterAnswer();
     }
   }
 
@@ -539,7 +540,6 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     this.stopped = true;
     this.cancelSleep();
     this.end();
-    this.unregister();
   }
 
   sleepNow(): void {
@@ -548,10 +548,23 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     this.end();
   }
 
-  /** Start the worker after putting the other big workers (a built-in voice) to sleep. */
-  private startMakingRoom(onProgress?: (fraction: number) => void): Promise<StartedWorker<Piece>> {
-    makeRoomFor(this);
+  /** Start the worker once it holds the turn among the big workers: a built-in voice has ended (big-workers.ts). */
+  private async startMakingRoom(onProgress?: (fraction: number) => void): Promise<StartedWorker<Piece>> {
+    const ends = this.ends;
+    await takeTurn(this);
+    if (ends !== this.ends) {
+      endTurn(this);
+      throw new Error('The analyser was put to sleep before it started');
+    }
     return this.start(onProgress);
+  }
+
+  /** Once an answer is given: end at once if another big worker waits for the turn, else after a while unasked. */
+  private afterAnswer(): void {
+    if (this.asking === 0 && someoneWaits() && this.current !== null) {
+      this.cancelSleep();
+      this.end();
+    } else this.sleepLater();
   }
 
   private sleepLater(): void {
@@ -569,12 +582,14 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   }
 
   private end(): void {
+    this.ends++;
     const ending = this.current;
     this.current = null;
     void ending?.then(
       ({ worker }) => worker.terminate(),
       () => undefined,
     );
+    endTurn(this);
   }
 }
 
