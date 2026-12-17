@@ -56,6 +56,7 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
+import { chineseEndings } from './chinese-endings';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -139,6 +140,9 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (pinyin) token.reading = readingText(pinyin);
   const gloss = glossOf(piece.details.slice(7));
   if (gloss) token.gloss = gloss;
+  // What a verb's result or direction adds (看不懂: -不懂 "can't understand"), for the word panel's row.
+  const endings = chineseEndings(text, gloss, table);
+  if (endings.length > 0) token.endings = endings;
   const senses = allSensesOf(piece.details.slice(7));
   if (senses) token.senses = senses;
   const traditional = field(piece, 5);

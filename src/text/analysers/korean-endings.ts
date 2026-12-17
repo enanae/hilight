@@ -11,6 +11,7 @@
  * same ending (keyOf).
  */
 
+import { chineseEndingMeaning } from './chinese-endings';
 import { japaneseEndingMeaning } from './japanese-endings';
 import { boundNounGloss } from './korean-bound-nouns';
 
@@ -426,6 +427,9 @@ export function shownEndings(endings: string | undefined): EndingPart[] | null {
       const will = keyOf(form, tag) === 'ᆯ/ETM' && THING.has(next.form) && copula;
       parts.push({ text: `${shownForm(form)} ${next.form}${will ? '이다' : ''}`, meaning: will ? 'will; is going to' : (boundNounGloss(next.form, true) ?? null) });
       i += will ? 2 : 1;
+    } else if (tag === 'ZH') {
+      // A Chinese verb's result or direction (chinese-endings.ts): …不懂 "can't understand".
+      parts.push({ text: `…${form}`, meaning: chineseEndingMeaning(form) });
     } else if (tag === 'JA') {
       // A Japanese ending (japanese-endings.ts): 〜ている "is doing".
       parts.push({ text: `〜${form}`, meaning: japaneseEndingMeaning(form) });

@@ -371,7 +371,8 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     const foot = words(['踩到', '踩到', ''], ['我', '我', ''], ['的', '的', ''], ['腳', '腳', ''], ['了', '了', ''], ['嗎', '嗎', ''], ['他', '他', '？']);
     expect(patternAt(foot, 5, zh)?.pattern.shown).toBe('……了嗎');
     expect(patternAt(spaced(['該死', '該死'], ['的', '的'], ['河馬', '河馬']), 1, zh)?.pattern.shown).toBe('……的……');
-    expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)).toBeNull();
+    // 著 in 睡不著 is no -ing particle: the whole is "can't (fall asleep)".
+    expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)?.pattern.shown).toBe("……不去 (can't)");
     const onPurpose = words(['是', '是', ''], ['故意', '故意', ''], ['的', '的', ''], ['總', '總', '！']);
     expect(patternAt(onPurpose, 0, zh)?.pattern.shown).toBe('是……的');
     const mine = words(['是', '是', ''], ['我', '我', ''], ['的', '的', ''], ['總', '總', '。']);
