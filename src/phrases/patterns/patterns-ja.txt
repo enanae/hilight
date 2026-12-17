@@ -1323,15 +1323,15 @@
 いくつもの	many, a great number of	いくつ も の
 〜でないと	unless it is …, if not …	… でない と
 # Added 17 Dec 2026 (m17 held-out easy modern stories on Kakuyomu)
-〜ているところ	just as (someone) is …, in the middle of …	-ている|-ていた|-てる|-てた ところ|所
-〜に向かって	toward …, facing …, (speaking) to …	… に 向かって|向かい|向かう|向けて
-〜てもくれない	won't even … (for me)	-て|-で も くれない|くれなかった|くれません|くれませんでした
-〜たりはしない	would never (go as far as to) …	たり は しない|しません|しなかった|しませんでした
+〜ているところ	just as someone is …, in the middle of …	-ている|-ていた|-てる|-てた ところ|所
+〜に向かって	toward …, facing …, speaking to …	… に 向かって|向かい|向かう|向けて
+〜てもくれない	won't even … for me	-て|-で も くれない|くれなかった|くれません|くれませんでした
+〜たりはしない	would never …, would not go as far as to …	たり は しない|しません|しなかった|しませんでした
 〜というだけで	just because …, only that …	… と いう だけ で
-〜ってこと	that means …, (the fact) that …	… って こと|事
+〜ってこと	that means …, the fact that …	… って こと|事
 〜はというと	as for …	… は と いう と
 息をのむ	catch your breath, gasp	=息 =を =のむ|=呑む|=飲む
 顔を合わせる	meet face to face	=顔 =を =合わせる
-手を引く	lead by the hand; (also) pull out of	=手 =を =引く
+手を引く	lead by the hand; pull out of	=手 =を =引く
 仲良くなる	become friends	仲良く|なかよく =なる
 お礼を言う	say thank you	お礼|礼 を|は|も =言う|=いう
