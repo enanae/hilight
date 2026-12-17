@@ -298,10 +298,12 @@ function useLanguagesWithWords(): ReadonlySet<string> {
 }
 
 function FreeBooks({ language: lang }: { language: string }) {
+  const url = freeBooksUrl(lang);
+  if (url === null) return null;
   return (
     <p class="upload-gutenberg">
       Find more free books in {languageName(lang)}:{' '}
-      <a class="btn-secondary btn-small link-button" href={freeBooksUrl(lang)} target="_blank" rel="noopener">
+      <a class="btn-secondary btn-small link-button" href={url} target="_blank" rel="noopener">
         Project Gutenberg
       </a>
     </p>

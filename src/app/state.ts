@@ -316,8 +316,8 @@ export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25
 /**
  * Where the reader's Chinese is from: 'tw' saves and lists Chinese words in
  * Traditional characters, as written in Taiwan; 'cn' in Simplified, as on the
- * mainland (see text/chinese-script.ts, set from this in analysers.ts). Taiwan
- * unless the reader chose.
+ * mainland (see text/chinese-script.ts, set from this in analysers.ts). Until the
+ * reader chooses, the script of the first Chinese book they open (F-042), else Taiwan.
  */
 export const CHINESE_VARIANT_KEY = 'hilight-chinese-variant';
 export const CHINESE_READING_KEY = 'hilight-chinese-reading';
@@ -359,7 +359,8 @@ export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system'
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void writeStored('hilight-learning', learningLanguage.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored(DEFAULT_BOOK_LANGUAGE_KEY, defaultBookLanguage.value)));
-effect(() => void writeStored(CHINESE_VARIANT_KEY, chineseVariant.value));
+// Kept only once it is a choice (F-042): until the reader chooses, the first Chinese book sets it (chinese-from-book.ts).
+effect(() => void ((readStored(CHINESE_VARIANT_KEY) !== null || chineseVariant.value !== 'tw') && writeStored(CHINESE_VARIANT_KEY, chineseVariant.value)));
 effect(() => void writeStored(CHINESE_READING_KEY, chineseReadingStyle.value));
 effect(() => void (showsHanja.value !== null && writeStored(SHOW_HANJA_KEY, showsHanja.value ? 'yes' : 'no')));
 effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));

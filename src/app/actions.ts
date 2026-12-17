@@ -1,3 +1,4 @@
+import { followFirstChineseBook } from './chinese-from-book';
 import type { SavedPhrase } from '../phrases/db';
 /** The operations behind the buttons and shortcuts. */
 import { WORD_PANEL, goesAtOnce } from '../motion';
@@ -681,6 +682,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     openedIn = lang;
     if (overtaken()) return;
     await switchLanguage(lang);
+    if (lang === 'zh') await followFirstChineseBook(book);
     // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
     if (asksForWordList(lang)) {
       await askForWordList(lang, { title: titleOf(book), author: book.author });

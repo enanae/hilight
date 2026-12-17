@@ -39,7 +39,7 @@ export async function aCopyFromBeforeAnUpdateBringsTheWordsBack(ctx) {
     await page.screenshot(join(process.env.UPDATE_COPY_SHOTS, 'before-each-update.png'));
   }
   await page.clickButton('Restore', { within: '.copies-before-updates', reveal: true });
-  await page.clickButton('Replace my words with this backup…', { within: '.copies-place', reveal: true });
+  // It opens at the Replace question: Add would keep the newer level an update gave (N-home-02).
   await page.clickButton('Replace with ', { within: '.copies-place', partial: true, reveal: true });
   await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent.includes('now match the backup'), { message: 'the words replaced' });
   await page.clickButton('Close', { within: '.copies-place' });

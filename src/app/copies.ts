@@ -17,6 +17,8 @@ export const copyQuestion = signal<{
   preview: CopyPreview;
   /** How to open it, or null to leave it. */
   answer(open: CopyAnswer | null): void;
+  /** Ask about Replace first: a copy kept before an update brings back the levels an update changed (N-home-02). */
+  replaceFirst?: boolean;
 } | null>(null);
 
 export function openCopies(): void {
@@ -33,12 +35,17 @@ export function openChange(id: string): void {
 }
 
 /** Show what opening the copy would do, in the place, and wait for the reader's answer. */
+/** Set while a copy kept before an update is opened, for the question it asks. */
+let replacingFirst = false;
+
 export function askInCopies(preview: CopyPreview): Promise<CopyAnswer | null> {
   copyQuestion.peek()?.answer(null);
   modal.value = 'copies';
+  const replaceFirst = replacingFirst;
   return new Promise((resolve) => {
     copyQuestion.value = {
       preview,
+      replaceFirst,
       answer(open) {
         copyQuestion.value = null;
         resolve(open);
@@ -48,8 +55,13 @@ export function askInCopies(preview: CopyPreview): Promise<CopyAnswer | null> {
 }
 
 /** Open a copy the reader chose: shown first, then opened if they say so. */
-export async function openCopyFile(file: File, switchLanguage?: (code: string) => Promise<void>): Promise<boolean> {
+export async function openCopyFile(file: File, switchLanguage?: (code: string) => Promise<void>, options: { replaceFirst?: boolean } = {}): Promise<boolean> {
   modal.value = 'copies';
   const { restoreBackupFile } = await import('./backup');
-  return restoreBackupFile(file, switchLanguage, COPY_MESSAGE, askInCopies);
+  replacingFirst = options.replaceFirst === true;
+  try {
+    return await restoreBackupFile(file, switchLanguage, COPY_MESSAGE, askInCopies);
+  } finally {
+    replacingFirst = false;
+  }
 }

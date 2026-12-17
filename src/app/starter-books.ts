@@ -52,8 +52,15 @@ export function starterBook(language: string): StarterBook | null {
 /** Project Gutenberg's code for a language, where it differs from the app's. */
 const GUTENBERG_CODES: Record<string, string> = { nb: 'no' };
 
-/** Project Gutenberg's list of free books in a language. */
-export function freeBooksUrl(language: string): string {
+/**
+ * Languages Project Gutenberg has next to no books in (counted 17 Dec 2026: Korean 2, Arabic 1, none in Hindi, Thai,
+ * Vietnamese or Turkish): the start page offers no link there, rather than one to an empty list (promise D-069).
+ */
+const FEW_ON_GUTENBERG: ReadonlySet<string> = new Set(['ko', 'ar', 'hi', 'th', 'vi', 'tr']);
+
+/** Project Gutenberg's list of free books in a language, or null where it has next to none. */
+export function freeBooksUrl(language: string): string | null {
+  if (FEW_ON_GUTENBERG.has(language)) return null;
   return `https://www.gutenberg.org/browse/languages/${GUTENBERG_CODES[language] ?? language}`;
 }
 
