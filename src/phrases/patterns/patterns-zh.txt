@@ -468,7 +468,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……著 (zháo, manages to)	(zháo, after a verb) gets it, manages to: 睡著 fall asleep, 釣著魚 catch a fish; 釣不著 can't catch	=钓|=釣|=捉|=逮|=睡|=猜|=够|=夠|=找|=摸|=抓|=买|=買|=借|=碰|=见|=見|=烧|=燒|=点|=點 =不|=沒|=没? =著|=着
 ……到……來 (direction)	(after a verb) to …, toward the speaker: 回到河邊來 came back to the riverbank	=回到|=回|=進|=进|=出|=跑到|=走到|=飛到|=飞到|=搬到|=送到 …3 =來|=来
 向……去	toward …, off to …: 向廚房跑去 ran off toward the kitchen	=向|=朝|=往 …4 =去|=來|=来
-想一想	do it briefly, have a go: 想一想 think it over, 看一看 have a look	=想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读 =一 =想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读
+想一想	do it briefly, have a go: 想一想 think it over, 看一看 have a look	=想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读|=动|=動|=坐|=歇|=玩|=笑|=唱|=跳 =一 =想|=看|=試|=试|=說|=说|=問|=问|=聽|=听|=等|=嘗|=尝|=聞|=闻|=摸|=猜|=找|=走|=洗|=擦|=查|=讀|=读|=动|=動|=坐|=歇|=玩|=笑|=唱|=跳
 猜猜看	try doing …, have a go: 猜猜看 have a guess, 試試看 give it a try	=猜|=想|=試|=试|=嘗|=尝|=問|=问|=聽|=听|=聞|=闻|=摸|=找|=說|=说|=寫|=写|=做|=穿|=吃|=走 =猜|=想|=試|=试|=嘗|=尝|=問|=问|=聽|=听|=聞|=闻|=摸|=找|=說|=说|=寫|=写|=做|=穿|=吃|=走 =看
 所……的	what someone …s, the … that: 所知道的 what he knew	=所 …2 =的
 也就是	that is, in other words	=也 =就是|=就是說|=就是说
@@ -482,7 +482,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 17 Dec 2026 (m17 held-out easy modern stories, Chinese Reading Practice)
 看了看	did it briefly, with the verb said twice: 看了看 took a look, 笑了笑 gave a smile	=看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳 =了 =看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳
 ……下 (down)	(after a verb) down, so that it stays: 吃下 swallowed, 坐下 sat down, 記下 wrote down	=吃|=咽|=吞|=喝|=放|=坐|=躺|=蹲|=跪|=写|=寫|=记|=記|=留|=停|=倒|=脱|=脫|=摘|=剪|=扔|=丢|=丟|=跳|=落|=掉|=拉|=按|=压|=壓|=咬|=扯|=撕|=买|=買|=住|=搁|=擱|=卸|=取|=拿 =下
-……好 (done, ready)	(after a verb) done properly, ready: 量好的 already measured, 準備好 ready	=量|=做|=写|=寫|=准备|=準備|=想|=画|=畫|=穿|=戴|=修|=收拾|=洗|=煮|=包|=装|=裝|=放|=排|=选|=選|=商量|=约|=約|=定|=搭|=盖|=蓋|=铺|=鋪|=系|=繫|=绑|=綁|=坐|=站|=藏|=保管|=照顾|=照顧|=治|=学|=學|=练|=練|=搞|=办|=辦|=弄|=整理|=打扮|=安排|=算 =好
+……好 (done, ready)	(after a verb) done properly, ready: 量好的 already measured, 準備好 ready	=量|=做|=写|=寫|=准备|=準備|=想|=画|=畫|=穿|=戴|=修|=收拾|=洗|=煮|=包|=装|=裝|=放|=排|=选|=選|=商量|=约|=約|=定|=搭|=盖|=蓋|=铺|=鋪|=系|=繫|=绑|=綁|=坐|=站|=藏|=保管|=照顾|=照顧|=治|=学|=學|=练|=練|=搞|=办|=辦|=弄|=整理|=打扮|=安排|=算|=切|=剪|=叠|=疊|=摆|=擺|=填|=打包|=缝|=縫|=炒|=烤|=蒸|=熬 =好
 ……不到 (can or can't)	(after a verb) can't with 不, can with 得: 看不到 can't see, 找得到 can find	=看|=听|=聽|=找|=买|=買|=吃|=做|=走|=睡|=想|=拿|=搬|=记|=記|=学|=學|=读|=讀|=说|=說|=写|=寫|=等|=猜|=抓|=追|=打|=跑|=爬|=搬|=举|=舉|=洗|=修|=用|=抱|=搞|=办|=辦|=借|=赶|=趕|=飞|=飛 =不到|=不見|=不见|=不懂|=不完|=不動|=不动|=不起|=不住|=不清楚|=不着|=不著|=得見|=得见|=得懂|=得完|=得動|=得动|=得起|=得住|=得清楚|=得着|=得著
 誰……就……	whoever …, …: 誰看到就會幸福 whoever sees it will be happy	=誰|=谁 …4 =就
 先……就……	first …, then …; as soon as … then …	=先 …,6 =就
@@ -494,3 +494,6 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 很快……就……	soon …, before long …	=很快 …,4 =就
 ……前 (ago)	… ago: 三年前 three years ago	=年|=多年|=天|=个月|=個月|=星期|=小时|=小時|=分钟|=分鐘|=周|=週|=世纪|=世紀 =前
 到……了 (someone's turn)	it's someone's turn: 到他了 it's his turn	=到 =我|=你|=他|=她|=我们|=我們|=你们|=你們|=他们|=他們|=谁|=誰 =了
+# Added 17 Dec 2026 (m19 held-out easy modern stories, Chinese Reading Practice newbie level)
+轉過身	turn around: 轉過身 turned around, 回過頭 looked back	=转|=轉|=回|=翻|=扭|=侧|=側 =过|=過 =身|=头|=頭|=脸|=臉|=身子|=来|=來
+什麼都 (anything)	question word + 都: any …, every …: 什麼都吃 eats anything	=什么|=什麼|=谁|=誰|=哪儿|=哪兒|=哪里|=哪裡|=怎么|=怎麼 …2? =都 !不|!沒|!没|!沒有|!没有
