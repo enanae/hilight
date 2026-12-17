@@ -22,6 +22,8 @@ const AFTER_TE: Record<string, string> = {
   やる: 'does for someone',
   くれる: 'does for me, for us',
   くださる: 'please; kindly does for me',
+  下さる: 'please; kindly does for me',
+  いらっしゃる: 'is doing (respectful)',
   もらう: 'gets someone to do; has it done',
   もらえる: 'can get someone to do',
   いただく: 'gets someone to do (humble)',
@@ -53,8 +55,9 @@ const ALONE: Record<string, string> = {
   です: 'polite',
   たい: 'want to',
   たがる: 'wants to (someone else)',
-  れる: 'is done (to); can',
-  られる: 'is done (to); can',
+  れる: 'is done (to); can; (polite) does; comes to feel',
+  られる: 'is done (to); can; (polite) does; comes to feel',
+  させられる: 'is made to (do)',
   せる: 'makes or lets someone do',
   させる: 'makes or lets someone do',
   う: "let's; will; try to",
@@ -103,6 +106,10 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
     if (base === 'た' && /^[たださ]ら$/u.test(piece.surface)) out.push('たら/JA');
     else if (base === 'べし' && piece.surface === 'べから' && next?.surface === 'ず') {
       out.push('べからず/JA');
+      i++;
+    } else if (/^(せる|させる|す|さす)$/u.test(base) && /^(れる|られる)$/u.test(field(next ?? piece, 6) ?? '') && next) {
+      // A causative and a passive together (飲まされた, 驚かされた) say "is made to", not "makes" and "is done to".
+      out.push('させられる/JA');
       i++;
     } else if (base === 'ぬ' && piece.surface === 'ず') out.push('ず/JA');
     // The volitional is shown as the reader knows it, -よう (確かめよう, 行こう), whichever of う and よう is printed.
