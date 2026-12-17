@@ -72,7 +72,7 @@ import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
-import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, tabGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, tabGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, neededHeight, fitted, keptCardFit, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -178,7 +178,8 @@ export function DefinitionPopup() {
    * last one, which the card did not cover (see keepCard). On a phone the sheet keeps its place by itself.
    */
   const pressedControl = useRef<{ box: DOMRect; cramped: boolean; from: DOMRect; word: DOMRect; at: number } | null>(null);
-  const keptCard = useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean } | null>(null);
+  // `opened`: kept for a step opened in the card, which may grow it downwards (keptCardFit); after Next, never.
+  const keptCard = useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean; opened?: boolean } | null>(null);
   /** A word's card height once its entry has shown, kept from tab to tab while the same word is open. */
   const heldHeight = useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null);
   /** The side of the word's sentence the card took, kept while the same word is open. */
@@ -230,7 +231,7 @@ export function DefinitionPopup() {
     const inner = body.current;
     if (!surface || !el || !inner) return;
     // The height the content needs, also while the body scrolls (or the whole popup, when cramped).
-    const needed = placement?.cramped ? el.scrollHeight : el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
+    const needed = neededHeight(el, inner, placement?.cramped ?? false);
     // The parts that do not scroll: the popup's padding, the header and the controls under the body.
     const fixed = fixedHeight(el, inner);
     // The word, measured again in case the page moved under it (a turned phone).
@@ -255,7 +256,7 @@ export function DefinitionPopup() {
     if (cardBeside.value) cardBeside.value = null;
     const keep = keptCard.current;
     if (!sheet && keep?.anchor === surface.anchor) {
-      const { box, cramped } = keep;
+      const { box, cramped, opened } = keep;
       // A card under its word has no room to grow upwards: the book scrolls up by what the card still lacks, as
       // far as the word can go below the book's name, so that the word stays clear above the taller card and the
       // button just pressed stays under the pointer.
@@ -269,8 +270,7 @@ export function DefinitionPopup() {
           shown = new DOMRect(word.left, word.top - shift, word.right - word.left, word.bottom - word.top);
         }
       }
-      const grown = asPanel ? keptCardGrowth(box, needed, shown, room, area) : 0;
-      return setPlacement({ left: box.left, width: box.width, top: box.top - grown, maxHeight: box.height + grown, minHeight: box.height + grown, sheet, cramped });
+      return setPlacement({ left: box.left, width: box.width, ...(asPanel ? keptCardFit(box, needed, shown, room, area, opened) : fitted(box.bottom, box.height, needed)), sheet, cramped });
     }
     // Writing in the Fix step's field with a phone's keyboard up (the visible area is shorter than the page): the sheet
     // stands on the keyboard and leaves the levels and the moves out (CSS) so that the field shows.
@@ -344,7 +344,7 @@ export function DefinitionPopup() {
       if (locked !== null && placed.maxHeight >= locked) {
         const top = word.top + heldHeight.current!.fromWord;
         const { up: grown, down } = tabGrowth(top, locked, needed, word, room, area, placed.left, placed.width);
-        return setPlacement({ left: placed.left, width: placed.width, top: top - grown, maxHeight: locked + grown + down, minHeight: locked + grown + down, sheet, cramped: false });
+        return setPlacement({ left: placed.left, width: placed.width, ...fitted(top + locked + down, locked + grown + down, needed), sheet, cramped: false });
       }
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (asPanel ? fixed : least) });
     }
@@ -452,7 +452,7 @@ export function DefinitionPopup() {
   const holdCard = () => {
     const el = element.current;
     if (!surface || !el || asSheet() || surface.vertical || !placement || placement.sheet) return;
-    keptCard.current = { anchor: surface.anchor, box: el.getBoundingClientRect(), cramped: placement.cramped ?? false };
+    keptCard.current = { anchor: surface.anchor, box: el.getBoundingClientRect(), cramped: placement.cramped ?? false, opened: true };
   };
   /** Whether the word or the phrase is in the room between the bars, and clear of a card in this box. */
   const clearOfCard = (box: DOMRect): boolean => {

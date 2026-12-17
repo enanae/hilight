@@ -54,3 +54,70 @@ export async function nextStaysPutWhenTheNextWordsCardNeedsMoreRoom(ctx) {
   const top = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().top);
   if (word !== null) assert.ok(word <= top, `the word stays clear of its card (${word} vs ${top})`);
 }
+
+/**
+ * A card is as tall as what it holds (Ane, 17 Dec: after a word went on a list and the lists closed, the laptop card
+ * kept the lists' height, with an empty band between the buttons and the levels). Every step that opens inside the
+ * card and closes again gives its room back: Add to your lists (with a list added, which draws the card again), the
+ * sentence's translation, and a Fix tool. The button that closes the step stays under the pointer.
+ */
+export async function aCardGivesBackTheRoomOfAStepThatCloses(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish, { width: 1280, height: 800, mobile: false });
+  const wait = (ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
+  // Halfway down the screen, so that the card has room to grow upwards and the button just pressed can stay put.
+  const start = await page.wordRect('casa', 3, { scroll: true });
+  await page.evaluate((y) => window.__e2e.scroller().scrollBy(0, y), start.y - 450);
+  await wait(400);
+  const casa = await page.wordRect('casa', 3);
+  await page.rightClick(casa.x, casa.y);
+  await page.waitFor(() => /house/.test(window.__e2e.popup()?.textContent ?? '') && window.__e2e.popup().querySelector('.word-panel-low-lists'), { message: 'the card of "casa"' });
+  await wait(500);
+  const card = () =>
+    page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const box = popup.getBoundingClientRect();
+      const row = popup.querySelector('.word-panel-low-actions')?.getBoundingClientRect() ?? null;
+      const levels = popup.querySelector('.level-band')?.getBoundingClientRect() ?? null;
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), height: Math.round(box.height), band: row && levels ? Math.round(levels.top - row.bottom) : null };
+    });
+  const opened = await card();
+  const addAList = async () => {
+    await page.clickButton('+ New list', { within: '.hl-popup' });
+    await page.waitFor(() => document.activeElement?.classList.contains('lists-picker-field') || null, { message: 'the name field' });
+    for (const key of 'Trip') await page.key(key);
+    await page.clickButton('Add', { within: '.hl-popup .lists-picker' });
+  };
+  const steps = [
+    { name: 'Add to your lists, with a list added', button: 'Add to your lists', inside: addAList },
+    { name: 'the sentence translated', button: 'Translate the sentence' },
+  ];
+  for (const step of steps) {
+    await page.clickButton(step.button, { within: '.hl-popup' });
+    await wait(500);
+    if (step.inside) await step.inside();
+    await wait(500);
+    const grown = await card();
+    assert.ok(Math.abs(grown.band - opened.band) <= 1, `${step.name}: the card grew for it, with its buttons whole above the levels (${opened.band} px between, now ${grown.band})`);
+    const button = await page.buttonCenter(step.button, { within: '.hl-popup' });
+    await page.click(button.x, button.y);
+    await wait(600);
+    const after = await card();
+    const still = await page.buttonCenter(step.button, { within: '.hl-popup' });
+    assert.ok(Math.abs(after.height - opened.height) <= 1, `${step.name}: the card is as tall as before (${opened.height} px, grown to ${grown.height}, now ${after.height})`);
+    assert.ok(Math.abs(after.band - opened.band) <= 1, `${step.name}: no empty band between the buttons and the levels (${opened.band} px, now ${after.band})`);
+    assert.ok(Math.abs(still.y - button.y) < 1 && Math.abs(still.x - button.x) < 1, `${step.name}: the button stays under the pointer (${button.y} → ${still.y})`);
+    assert.ok(Math.abs(after.bottom - opened.bottom) <= 1, `${step.name}: the levels and Close stay where they were`);
+  }
+  // A Fix tool opens and goes back to the Fix list, which then is as tall as it was.
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await wait(500);
+  const list = await card();
+  await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
+  await wait(500);
+  const tool = await card();
+  assert.ok(tool.height > list.height, `the tool grows the card (${list.height} → ${tool.height} px)`);
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await wait(600);
+  const back = await card();
+  assert.ok(Math.abs(back.height - list.height) <= 1, `back on the Fix list, the card is as tall as the list (${list.height} px, now ${back.height})`);
+}
