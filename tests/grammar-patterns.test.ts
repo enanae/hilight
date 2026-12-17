@@ -398,6 +398,12 @@ describe('the English learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(0, ['is', 'be'], ['amazing', 'amaze'])).toBeNull();
     expect(shown(0, ['can', 'can'], ['reasonably', 'reasonably'])).toBeNull();
   });
+
+  it('let only adverbs stand between the verb be and a passive participle (held-out novel, 17 Dec)', () => {
+    expect(shown(0, ['was', 'be'], ['in', 'in'], ['the', 'the'], ['dignified', 'dignify'])).toBeNull();
+    expect(shown(0, ['was', 'be'], ['quickly', 'quickly'], ['built', 'build'])).toBe('passive');
+    expect(shown(0, ['was', 'be'], ['not', 'not'], ['always', 'always'], ['built', 'build'])).toBe('passive');
+  });
 });
 
 describe('the Dutch learner list, A1 to B2 (17 Dec)', () => {

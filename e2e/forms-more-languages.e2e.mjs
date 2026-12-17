@@ -155,3 +155,42 @@ export async function laptopGermanForms(ctx) {
   await page.screenshot(`${process.env.FORMS_SHOTS}/de-laptop-verb.png`);
   await page.close();
 }
+
+/**
+ * Arabic (17 Dec 2026): a verb of the Arabic starter shows its past and present in the 13 persons, by their pronouns,
+ * with the vowel marks that show how each form is said.
+ */
+export async function anArabicVerbShowsItsPastAndPresent(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.arabic);
+  await settle(page, 300);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
+  await settle(page, 500);
+  const bare = (t) => t.replace(/[\u064b-\u0652\u0670\u0640]/g, '');
+  const index = await page.evaluate(
+    (src) => [...document.querySelectorAll('#vocab-panel .vb-row-btn')].findIndex((b) => new Function('t', src)(b.textContent.trim()).startsWith('قرأ')),
+    `return t.replace(/[\\u064b-\\u0652\\u0670\\u0640]/g, '')`,
+  );
+  assert.ok(index >= 0, 'قرأ is in the list');
+  await page.evaluate((n) => document.querySelectorAll('#vocab-panel .vb-row-btn')[n].click(), index);
+  await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
+  await page.clickButton('Forms', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-forms .vt-tense'), { message: 'the table of forms' });
+  await settle(page, 400);
+  if (process.env.FORMS_SHOTS) await page.screenshot(`${process.env.FORMS_SHOTS}/ar-phone-verb.png`);
+  const sections = await tableText(page);
+  const past = sections.find((s) => s.title === 'Past');
+  assert.ok(past, `a Past card (${sections.map((s) => s.title).join(', ')})`);
+  assert.equal(past.rows.length, 13, 'the 13 persons');
+  assert.equal(past.rows[0][0], 'أنا');
+  assert.equal(bare(past.rows[3][1]), 'قرأ', 'هو قرأ');
+  assert.notEqual(past.rows[3][1], 'قرأ', 'the form keeps its vowel marks');
+  const moods = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-moods button')].map((b) => b.textContent.trim()));
+  assert.deepEqual(moods, ['Past and present', 'After أن, لن, لم', 'Commands', 'Other forms']);
+  await page.close();
+}

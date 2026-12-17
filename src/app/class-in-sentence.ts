@@ -9,6 +9,7 @@
 import { classFromWordBefore, usualClass } from '../text/degree-words';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
+import { grammarSensesOf } from '../dictionary/grammar-senses';
 import { targetLanguage } from '../translate/translator';
 
 /** Whether a book in the language is read with no sentence translation: the reader's own language is the book's. */
@@ -42,6 +43,9 @@ export function classInSentence(before: string, lang: string, word: string): str
  */
 function usualClassHere(before: string, lang: string, word: string): string | undefined {
   if (/-$/u.test(before)) return undefined;
+  // A word with HiLight's own senses in two classes (like: "similar to" and "enjoy") is read by those, not by the class
+  // it is counted as most often: "like summer rain" showed "enjoy" (held-out novel, 17 Dec 2026).
+  if (new Set(grammarSensesOf(lang, word)?.map((sense) => sense.partOfSpeech) ?? []).size > 1) return undefined;
   const usual = usualClass(word, lang);
   const last = before.toLowerCase().match(/\p{L}+(?=\s+$)/u)?.[0];
   return usual === 'verb' && last !== undefined && grammarLists(lang).has('prepositions', last) ? undefined : usual;

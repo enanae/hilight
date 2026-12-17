@@ -372,8 +372,38 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   nativeNumbers(tokens);
   countersAfterNumbers(tokens);
   sensesBeforeVerbs(tokens);
+  placeUnitLists(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
   return tokens;
+}
+
+/** Korea's kinds of place (읍•면•동 "towns, townships and neighbourhoods"), as a list joined by middle dots names them. */
+const PLACE_UNITS: ReadonlyMap<string, string> = new Map([
+  ['시', 'city'],
+  ['도', 'province'],
+  ['군', 'county'],
+  ['구', 'district (gu)'],
+  ['읍', 'town (eup)'],
+  ['면', 'township (myeon)'],
+  ['동', 'neighbourhood (dong)'],
+  ['리', 'village (ri)'],
+]);
+
+/**
+ * Kinds of place listed with middle dots (읍•면•동 주민센터, 시·군·구): each one is that kind of place, not 면 "side" or
+ * 동 "the", which they are spelled like (16 Dec held-out check). Only where two or more stand joined by a dot.
+ */
+function placeUnitLists(tokens: Token[]): void {
+  const isDot = (token: Token | undefined) => token !== undefined && !token.isWord && /^[•·・ㆍ∙]$/u.test(token.text);
+  const isUnit = (token: Token | undefined): token is Token => token !== undefined && token.isWord && PLACE_UNITS.has(token.text);
+  tokens.forEach((token, i) => {
+    if (!isUnit(token)) return;
+    const joined = (isDot(tokens[i - 1]) && isUnit(tokens[i - 2])) || (isDot(tokens[i + 1]) && isUnit(tokens[i + 2]));
+    if (!joined) return;
+    token.gloss = PLACE_UNITS.get(token.text)!;
+    token.lemma = token.text;
+    delete token.hanja;
+  });
 }
 
 /** Word classes a verb's dictionary form has. */

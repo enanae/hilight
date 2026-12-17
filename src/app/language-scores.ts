@@ -48,7 +48,9 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   ja: { fit: 83, misleading: 5, measured: '2026-12-16' },
   ko: { fit: 81, misleading: 5, measured: '2026-12-16' },
   ar: { fit: 75, misleading: 6, measured: '2026-12-15' },
-  en: { fit: 68, misleading: 16, measured: '2026-12-15' },
+  // 17 Dec: Call of the Wild (Gutenberg 215) from 55%, 150 words; 10 of 148 mislead (two names read as words, drop
+  // and make in the wrong sense, "the blind" for "the blind luck"). Fixes after it (tell's heading) not re-measured.
+  en: { fit: 90, misleading: 7, measured: '2026-12-17' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */

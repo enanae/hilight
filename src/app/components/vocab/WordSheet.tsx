@@ -32,6 +32,7 @@ import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
 import { showError, wordSplitting } from '../../state';
 import { readingOf } from '../../../text/word-reading';
+import { normalizeWord } from '../../../text/tokenizer';
 import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { FromSentence } from '../FromSentence';
@@ -689,9 +690,11 @@ function FormsTab({
     return count;
   }, [seen]);
   if (paradigms === 'loading') return <p class="vt-word-empty">Loading the table of forms…</p>;
-  // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule).
-  const timesOf = (form: string) => times.get(form) ?? times.get(form.toLowerCase()) ?? 0;
-  const pickForm = (form: string) => onPickForm(times.has(form) ? form : form.toLowerCase());
+  // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule), and
+  // Arabic forms with their vowel marks (كَتَبَ), which a key leaves out.
+  const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));
+  const timesOf = (form: string) => times.get(keyOf(form)) ?? 0;
+  const pickForm = (form: string) => onPickForm(keyOf(form));
   const words = formsWords(paradigms, group.key);
   const shownWord = chosen !== null && words.includes(chosen) ? chosen : likelyWord(words, language, group.key, likely);
   const choice =

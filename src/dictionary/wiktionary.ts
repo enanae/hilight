@@ -268,6 +268,31 @@ export function splitAtLaterLabels(html: string): string[] {
   return parts;
 }
 
+/** An italic lead-in that says what the word goes with: "Chiefly preceded by", "Usually followed by", "Used with". */
+const USE_LEAD_IN = /^(?:(?:chiefly|usually|often|mostly|especially|always) )?(?:(?:preceded|followed) by|used with)$/iu;
+
+/**
+ * Takes away a lead-in that says what the word goes with, and the words it names, up to its colon: least's line
+ * "<i>Chiefly preceded by</i> <b>the</b>: superlative form of little: most little." showed only "Chiefly preceded by
+ * the" (English check, 17 Dec 2026).
+ */
+function withoutUseLeadIn(body: HTMLElement): void {
+  const first = body.firstElementChild;
+  if (!first || first.tagName !== 'I' || !USE_LEAD_IN.test((first.textContent ?? '').trim())) return;
+  if ((body.textContent ?? '').trim().indexOf((first.textContent ?? '').trim()) !== 0) return;
+  const removed: ChildNode[] = [];
+  for (let node: ChildNode | null = first; node; node = node.nextSibling) {
+    removed.push(node);
+    if (node.nodeType === 3 && (node.textContent ?? '').includes(':')) {
+      const rest = (node.textContent ?? '').slice((node.textContent ?? '').indexOf(':') + 1);
+      for (const gone of removed.slice(0, -1)) gone.remove();
+      node.textContent = rest;
+      return;
+    }
+    if (removed.length > 4) return;
+  }
+}
+
 /**
  * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
  * elements in definitions; their CSS is not text.
@@ -276,6 +301,7 @@ function readDefinition(html: string): Line {
   const { body } = parseHtml(html);
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
+  withoutUseLeadIn(body);
   const reference = body.querySelector(REFERENCE) !== null;
   const qualified = body.querySelector(LABELS) !== null;
   const labels = takeLabels(body);
@@ -503,14 +529,22 @@ const ANALYSED = new Set(['ja', 'zh', 'ko']);
  * Whether a line is an editor's note on the word's use rather than words for it: a sentence of its own, capital first
  * and full stop last ("If le or les precedes lo, la, los, or las in a clause, it is replaced with se", "Used primarily
  * in Spain.", "Archaic feminine form: оне́."). Its words matched a translation's ("Lo siento" showed the note on se,
- * first-page check of 14 Dec 2026). Not for English, whose own entries are written as such sentences.
+ * first-page check of 14 Dec 2026). English entries are written as such sentences, so there only lines that name a use count (ENGLISH_NOTE).
  */
 function isNote(text: string, language: string): boolean {
+  if (language === 'en') return ENGLISH_NOTE.test(text.trim());
   // Some entries write glosses as sentences too, a verb's or a thing's: "To quickly shake a carpet, a rug etc." (çırpmak)
   // is a meaning, and "To steal." took its place; so is one that lists glosses after a semicolon, Finnish ei's "The
   // negative verb or negation verb; not, be not, do not, etc." (re-measure of 14 Dec).
   return language !== 'en' && language !== '' && /^\p{Lu}/u.test(text) && !/^(?:To|A|An)\s/u.test(text) && !text.includes(';') && /\.\)?$/.test(text) && text.split(/\s+/).length >= 3;
 }
+
+/**
+ * English lines that only say how the word is used, never what it means: "Senses relating to exerting force or pulling."
+ * (draw), "Chiefly preceded by the" (least), "Used in phrases with existential there" (isn't). They came first in the
+ * panel in the English check of 17 Dec 2026. "Used to form …" and "Used as …" stay: those are function words' meanings.
+ */
+const ENGLISH_NOTE = /^(?:senses? relating to|(?:chiefly|usually|often|mostly|especially) (?:preceded|followed) by|(?:preceded|followed) by|used in (?:the )?(?:phrases?|constructions?|expressions?)\b|used other than)/iu;
 
 /** The note Wiktionary puts where a sense has no definition yet ({{rfdef}}: "This term needs a translation to English…"). */
 const REQUESTS_DEFINITION = /\{\{rfdef\}\}|^this (?:term|word|entry|sense) needs an? (?:translation|definition)/iu;

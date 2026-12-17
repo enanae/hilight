@@ -419,7 +419,20 @@ function finnishForms(word: string): string[] {
   }
   const owner = withoutFinnishOwner(rest);
   if (owner) forms.push(owner);
+  forms.push(...withoutOldThirdPerson(rest));
   return forms;
+}
+
+/**
+ * Older books' third person in -pi (lyöpi, voipi, saapi, tuleepi, menepi): today's form is the word without -pi (lyö,
+ * voi, saa, tulee), or with its last vowel doubled where only one is left (menepi is menee).
+ */
+function withoutOldThirdPerson(word: string): string[] {
+  const match = /^(.*[^aeiouyäö]([aeiouyäö]+))pi$/u.exec(word);
+  if (!match || word.length < 5) return [];
+  const stem = match[1]!;
+  const vowels = match[2]!;
+  return vowels.length === 1 ? [stem + vowels, stem] : [stem];
 }
 
 /** Finnish endings for whose a thing is ("my", "your", "his or her", "our"...): aitta|nsa, koti|ni, talo|mme. */

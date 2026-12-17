@@ -143,6 +143,7 @@ const GLOSSES: Record<string, string> = {
   '냐고/EC': 'asking if',
   '느냐고/EC': 'asking if',
   '자고/EC': "saying let's",
+  '고/JKQ': 'that, after a quote',
   '라고/JKQ': 'quote',
   '이라고/JKQ': 'quote',
   '자/EC': 'as soon as',

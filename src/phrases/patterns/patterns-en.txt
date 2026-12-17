@@ -32,7 +32,7 @@ only then did (inversion)	only then, only when, with the verb first (only then d
 had I known (inversion)	if, with the verb first (had I known: if I had known; were I you: if I were you)	^ had|were|should i|you|he|she|it|we|they|the|this|that
 present perfect	has done, have done (up to now: I have lived here for years)	have|has|'ve|haven't|hasn't …2? @PART
 past perfect	had done (before another moment in the past)	had|'d|hadn't …2? @PART
-passive	is done, was done (by someone)	am|is|are|was|were|be|been|being|'m|'re|isn't|aren't|wasn't|weren't|get|gets|got|gotten|getting …2? @PART
+passive	is done, was done (by someone)	am|is|are|was|were|be|been|being|'m|'re|isn't|aren't|wasn't|weren't|get|gets|got|gotten|getting not|n't|never|also|still|just|already|always|often|usually|sometimes|really|then|now|soon|later|first|once|all|both|even|ever|-ly? not|n't|never|also|still|just|already|always|often|usually|sometimes|really|then|now|soon|later|first|once|all|both|even|ever|-ly? @PART
 be used to + verb	is used (in order) to (it was used to observe the stars)	am|is|are|was|were|be|been|being used to @V
 used to + verb	used to (did often, but no longer: I used to smoke)	used|use to @V
 be used to + -ing	be used to, be accustomed to (doing)	am|is|are|was|were|be|been|get|got|getting used to @ING

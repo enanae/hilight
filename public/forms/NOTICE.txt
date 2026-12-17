@@ -64,7 +64,10 @@ else HiLight is built from are listed in ../licences/README.txt.
    する, 来る) and makes its forms by the usual rules; a word is kept only when the negative and past forms made
    this way are among the forms its page lists. The Turkish file, paradigms.tr.txt.gz, keeps each noun's cases,
    possessives and third-person possessive cases by their tags, and each verb's tenses by their place in its page's
-   table (the person tags of that table are out of step). In the Hindi file, a pronoun's -से form is read by its
+   table (the person tags of that table are out of step). The Arabic file, paradigms.ar.txt.gz, keeps the vowel marks
+   of each form; its nouns and adjectives take the pausal forms (no case ending), with the subject forms of two and
+   more than two where they are spelled differently, and where two pages are spelled alike without their marks, the
+   first page's table is kept. In the Hindi file, a pronoun's -से form is read by its
    ending, and its genitive's -े and -ी forms are made from the -ा form (मेरा, मेरे, मेरी). The Norwegian
    Bokmål file's rows for jeg, du, han and vi are not from Wiktionary, whose pages for them have no table. These tables are shared under the same licence, CC BY-SA 4.0.
 
