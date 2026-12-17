@@ -19,6 +19,14 @@ const WIDTH_PROPERTY = '--hl-vocab-width';
 /** What each arrow key does to the width: the panel sits at the right, so Left widens it. */
 const KEY_STEPS: Readonly<Record<string, number>> = { ArrowLeft: KEY_STEP_PX, ArrowRight: -KEY_STEP_PX };
 
+/**
+ * Which way widens the column: +1 when it sits at the right (the pointer moving left widens it), -1 at the left, as in a
+ * right-to-left book on a computer (rtl-columns.css), where its edge is the right one and moving right widens it.
+ */
+function widening(): 1 | -1 {
+  return document.documentElement.dataset.bookDir === 'rtl' ? -1 : 1;
+}
+
 interface Props {
   /** The panel whose width the edge sets. */
   panel: RefObject<HTMLElement | null>;
@@ -93,14 +101,15 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
     const within = bounds();
     setDragging(true);
     const cover = coverWithResizeCursor();
-    // The panel sits at the right: moving the pointer left widens it.
-    const move = (e: PointerEvent) => resizeTo(startWidth + (startX - e.clientX), false, within);
+    // At the right, moving the pointer left widens the panel; at the left, moving it right does.
+    const way = widening();
+    const move = (e: PointerEvent) => resizeTo(startWidth + way * (startX - e.clientX), false, within);
     const end = (e: PointerEvent) => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', end);
       handle.removeEventListener('pointercancel', end);
       setDragging(false);
-      resizeTo(startWidth + (startX - e.clientX), true, within);
+      resizeTo(startWidth + way * (startX - e.clientX), true, within);
       cover.remove();
       // At once, not with the next render: the page measures its room as soon as it hears the drag is over.
       document.documentElement.classList.remove(RESIZING_CLASS);
@@ -113,7 +122,7 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
 
   const onKeyDown = (event: KeyboardEvent) => {
     const step = KEY_STEPS[event.key];
-    if (step !== undefined) resizeTo(shownWidth() + step, true);
+    if (step !== undefined) resizeTo(shownWidth() + widening() * step, true);
     else if (event.key === 'Home') resizeTo(null, true);
     else return;
     event.preventDefault();

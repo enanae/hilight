@@ -31,6 +31,8 @@ import './styles/row-mark.css';
 import './styles/hover.css';
 // The one motion rule: how places, sheets, pages and screens come and go.
 import './styles/motion.css';
+// Last: in a right-to-left book on a computer, the places open on the left.
+import './styles/rtl-columns.css';
 import { render } from 'preact';
 import { App } from './app/App';
 import { loadReadingPart } from './app/reading-part-loader';

@@ -115,6 +115,27 @@ export async function cardAndPlacesClearTheLine(ctx) {
   assert.notEqual(underHelp, underVocabulary, 'Help, wider than Vocabulary, moves the page further');
 }
 
+// A right-to-left book on a laptop opens its places on the left, beside Close, and slides the page right to clear them.
+export async function placesOpenOnTheLeftBesideClose(ctx) {
+  const page = await openArabic(ctx);
+  const textLeft = () => page.evaluate(() => window.__e2e.rect(window.__e2e.words()[0]).x);
+  const before = await textLeft();
+  for (const place of ['Vocabulary', 'Contents', 'Settings']) {
+    await page.openPlace(place);
+    await page.settled({ atLeast: 800 });
+    const at = await page.evaluate(() => {
+      const open = [...document.querySelectorAll('.toc-panel.open, .vocab-panel.open, dialog.modal[open]')]
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.width < innerWidth - 100);
+      const column = open[open.length - 1];
+      const close = document.querySelector('#footline button[aria-label="Close"]').getBoundingClientRect();
+      return { left: column?.left ?? -1, right: column?.right ?? -1, close: close.left, middle: innerWidth / 2 };
+    });
+    assert.ok(at.left >= 0 && at.right < at.middle, `${place} opens on the left (${at.left} to ${at.right})`);
+    assert.ok(at.close < at.middle, `Close is on the left too (${at.close})`);
+    assert.ok((await textLeft()) >= before, `the page slides right, not left, to clear ${place}`);
+  }
+}
+
 // youssef-16: the menu opens at ⋯, on the left in a right-to-left book.
 export async function menuAtItsButton(ctx) {
   const page = await openArabic(ctx);

@@ -25,7 +25,7 @@ export function PanelTapHint(): JSX.Element | null {
   const text = panelTapHint();
   if (closed.value || text === null) return null;
   return (
-    <p class="panel-tap-hint" role="note">
+    <p class="panel-tap-hint" role="note" dir="ltr">
       <span>{text}</span>
       <button
         type="button"
