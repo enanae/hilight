@@ -9,7 +9,7 @@ import { BookCover } from './BookCover';
 const WHY: Record<string, { why: string; to: string }> = {
   ja: { why: 'Japanese has no spaces between words.', to: 'find where each word begins and ends' },
   zh: { why: 'Chinese has no spaces between words.', to: 'find where each word begins and ends' },
-  ko: { why: 'Korean joins its grammar endings to its words.', to: 'take them apart, so that each word is looked up by its dictionary form' },
+  ko: { why: 'In Korean, grammar endings are joined to the words.', to: 'take them apart, so that each word is looked up by its dictionary form' },
 };
 export const START_WITH_IT = 'Download and start reading';
 export const START_WITH_IT_KEPT = 'Start reading with it';

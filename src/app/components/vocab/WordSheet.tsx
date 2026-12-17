@@ -483,8 +483,8 @@ function ChapterBars(props: {
   return (
     <div class="vt-chapters">
       <p class="vt-chapters-line">
-        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} of the book’s {formatCount(chapters.length)}{' '}
-        chapters. Click a chapter to go to its sentences.
+        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} of the {formatCount(chapters.length)}{' '}
+        chapters in the book. Click a chapter to go to the sentences in it.
       </p>
       {/* Chapter 1 where the book starts: on the right in a right-to-left book (R23 youssef-15). */}
       <div class="vt-chapter-bars" data-level={props.level} dir={rtl ? 'rtl' : undefined}>

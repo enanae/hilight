@@ -652,7 +652,7 @@ function ForgetCard(): JSX.Element {
         <>
           {reader.book.value && (
             <SmallAction danger class="forget-button" disabled={!bookHasLevels} onClick={() => inThisBook && void forget(inThisBook)}>
-              Forget this book’s words
+              Forget the words from this book
             </SmallAction>
           )}
           <SmallAction danger class="forget-button" disabled={saved === 0} onClick={() => setConfirming(true)}>

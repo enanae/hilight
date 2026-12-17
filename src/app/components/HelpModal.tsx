@@ -56,9 +56,9 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
+    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the name of the book. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Text, you can also have it show how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings and Help. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and your place in this book is kept. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
@@ -169,7 +169,7 @@ function WordLooks(): JSX.Element {
           <LevelMark level={LEARNING}>{phrase}</LevelMark>
         </span>
         <span>
-          <b>A saved phrase</b>: the whole phrase is marked as one, in its level’s colour and look
+          <b>A saved phrase</b>: the whole phrase is marked as one, in the colour and look of its level
         </span>
       </li>
     </ul>

@@ -75,7 +75,7 @@ async function readVocabulary(page) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list' });
   await settle(page, 600);
   const list = await page.evaluate(() => ({
-    known: document.querySelector('#vocab-panel')?.textContent.match(/(\d+)%\s*of this book’s text\s*you marked Known/)?.[1] ?? null,
+    known: document.querySelector('#vocab-panel')?.textContent.match(/(\d+)%\s*of the text in this book\s*you marked Known/)?.[1] ?? null,
     // Group headers such as "Chapter 9 · IX. El reloj parado".
     groups: [...new Set([...document.querySelectorAll('#vocab-panel *')].map((e) => (e.children.length === 0 ? e.textContent.trim() : '')).filter((t) => /^Chapter \d+ · /.test(t)))],
   }));
@@ -95,7 +95,7 @@ async function readVocabulary(page) {
   const word = await page.evaluate(() => {
     const panel = document.querySelector('#vocab-panel');
     const line = panel.querySelector('.vt-chapters-line')?.textContent.replace(/\s+/g, ' ') ?? '';
-    const m = line.match(/in ([\d,]+) of the book’s ([\d,]+) chapters/);
+    const m = line.match(/in ([\d,]+) of the ([\d,]+) chapters in the book/);
     const ends = [...panel.querySelectorAll('.vt-chapters span')].map((s) => s.textContent.trim());
     return {
       line,
@@ -192,7 +192,7 @@ async function screensAgree(ctx, size) {
     differ(`Vocabulary's group "${group}": its chapter number and where Contents lists it`, Number(n), contents.findIndex((e) => e.name === name) + 1);
   }
   if (size !== PHONE) {
-    differ("a word's page: the book's chapters (\"of the book's N chapters\"), and Contents", number(vocabulary.word.of), contents.length);
+    differ("a word's page: the chapters in the book (\"of the N chapters in the book\"), and Contents", number(vocabulary.word.of), contents.length);
     differ("a word's page: chapter bars, and Contents' chapters", vocabulary.word.bars, contents.length);
   }
   if (vocabulary.word.lastBar !== null) differ("a word's page: the last bar's number, and Contents' chapters", number(vocabulary.word.lastBar), contents.length);

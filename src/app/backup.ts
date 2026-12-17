@@ -803,7 +803,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'readPastKnown',
-    said: 'mark a page\u2019s underlined words Known when you turn it',
+    said: 'mark the underlined words on a page Known when you turn it',
     key: READ_PAST_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),

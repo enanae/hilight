@@ -291,7 +291,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await shot(page, 'book-end');
   assert.equal(calm.fin, 'The End');
   assert.equal(calm.title, 'End of El reloj de la montaña');
-  assert.match(calm.known, /^When you began, \d+% of this book’s text was marked Known\. Today, \d+% is marked Known\.$/);
+  assert.match(calm.known, /^When you began, \d+% of the text in this book was marked Known\. Today, \d+% is marked Known\.$/);
   assert.match(calm.percent, /^\d+%$/);
   assert.match(calm.then, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/, 'dated, as Vocabulary says it (R21 B)');
   assert.equal(calm.key, 'Aa KnownAa Unknown');
@@ -360,7 +360,7 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
   });
   assert.equal(shown.boxes, 0);
   // The bar says it in words to a screen reader (GE1): how much is known today, and at the start when that differs.
-  assert.match(shown.known, /(^You marked \d+% of this book’s text Known|\. Today, \d+% is marked Known)\.$/);
+  assert.match(shown.known, /(^You marked \d+% of the text in this book Known|\. Today, \d+% is marked Known)\.$/);
 }
 
 /**

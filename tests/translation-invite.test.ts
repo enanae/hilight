@@ -33,13 +33,13 @@ describe('the offer of the translation for better definitions', () => {
   it('asks at the next chapter end once a word is looked up, naming the language and the size', async () => {
     await wordLookedUp('nb');
     expect(shown()).toMatchObject({ message: 'Download offline translation for Norwegian?', label: 'Download', atRisk: false });
-    expect(shown()!.detail).toBe('HiLight then picks the definition that fits each word’s sentence. The download is 17 MB.');
+    expect(shown()!.detail).toBe('HiLight then picks the definition that fits the sentence each word is in. The download is 17 MB.');
   });
 
   it('leaves out the size when the browser downloads it itself', async () => {
     support.value = 'download';
     await wordLookedUp('nb');
-    expect(shown()!.detail).toBe('HiLight then picks the definition that fits each word’s sentence.');
+    expect(shown()!.detail).toBe('HiLight then picks the definition that fits the sentence each word is in.');
   });
 
   it('does not ask when the translation is on this device already, or when there is none to download', async () => {

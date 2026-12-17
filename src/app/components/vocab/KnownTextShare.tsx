@@ -29,7 +29,7 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
       <p class="vt-share-line">
         <b>{percentText(known)}</b>
         <span>
-          of this book’s text
+          of the text in this book
           <br />
           you marked {levelName(config, KNOWN)}
         </span>
