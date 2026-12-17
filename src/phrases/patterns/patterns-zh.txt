@@ -69,7 +69,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
 因為……而……	because of …, so …	=因為|=因为 …10 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
-在……中	in …, among …, during …	=在 …4 =中|=當中|=当中|=之中
+在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
 哪怕……也……	even if … (still) …	=哪怕 …,8 =也|=都|=還|=还
@@ -363,7 +363,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 尚且……何況	even …, let alone …	=尚且 …,10 =何況|=何况|=更何況|=更何况
 非得……才	only by … can …; have to … first	=非得 …,8 =才
 任……也	no matter …, still …	=任 …6 =也|=都
-……到 (reaching)	(after a verb) to, reaching (a place or point): 走到門口 walked to the door; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自 =到
+……到 (reaching)	(after a verb) to, reaching (a place or point), or managing to: 走到門口 walked to the door, 看到 saw; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自 =到
 ……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
 ……掉 (off)	(after a verb) off, away: 拆掉 tear down, 忘掉 forget; (alone) falls	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =掉
 坦白說	frankly, to be honest	=坦白 =說|=说|=講|=讲
@@ -380,3 +380,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 據……所……	according to what … (said, reported)	=據|=据 …6 =所 =述|=說|=说|=言|=稱|=称|=報導|=报道
 墜入愛河	fall in love	=墜入|=坠入 =愛河|=爱河
 沒什麼大不了	it's no big deal	=沒什麼|=没什么 =大不了
+早在……就……	as early as …, already …	=早在 …8 =就
+正如……那樣	just as …, as …	=正如 …8 =那樣|=那样
+從……角度	from the point of view of …	=從|=从 …4 =角度
+這就是為什麼	that is why	=這|=这 =就是 =為什麼|=为什么
+對……進行……	carry out … on …: 對文物進行修復 restore the relics	=對|=对 …6 =進行|=进行
+把……作為……	treat … as …, use … as …	=把 …6 =作為|=作为|=當作|=当作|=當成|=当成
+為……服務	serve …, work for …	=為|=为 …4 =服務|=服务
+最……的就是……	the most … thing is …	=最 …3 =的 =就是
+若……則……	if …, then …	=若 …8 =則|=则
+按照……來……	do … according to …	=按照|=依照 …6 =來|=来

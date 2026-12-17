@@ -145,7 +145,7 @@
 〜じゃないか	isn't it …?, surely …; (let's) …	… じゃ|じゃあ|では ない|ねえ|ありません か
 〜かしら	I wonder (if) …	… かしら
 〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような
-〜こともある	sometimes …, it can happen that …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう
+〜こともある	sometimes …, it can happen that …; (こともあり) partly because …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう|あり
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
 〜ではなく	not … but …	… で は? なく|なくて|でなく|でなくて
 〜となる	becomes …, turns into …	… と =なる|=成る
@@ -1184,3 +1184,8 @@
 〜にとどまる	stays at …, goes no further than …	… に =とどまる|=留まる
 〜しか〜ない	only …, nothing but …	… しか …3 -ない|-ません|-なかった
 どの〜ても	no matter which …, whichever …	どの|どんな|何|誰|どこ|いつ|どれ|どう …4 -て|-で も
+〜ことなく	without …ing	… こと|事 なく|無く
+〜までに	by (a time), before …	… まで に !は|!も
+〜なくなる	can no longer …, stops …ing	-なく|なく =なる
+〜でさえ	even …	… で さえ
+〜の中でも	among …, even among …	… の 中 で も
