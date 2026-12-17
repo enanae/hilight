@@ -34,7 +34,7 @@ function importBook() {
   <li>Open HiLight and choose the language you are learning.</li>
   <li>Choose <b>Open a book</b> and pick a book file. On a laptop, you can also drop the file on the page. No book yet? Start with the free book HiLight offers.</li>
   <li>HiLight opens EPUB and PDF books, Kindle books (MOBI, AZW3) that are not locked, plain text files (.txt) and subtitles (.srt, .vtt). A PDF needs real text: scanned pages are only pictures of text.</li>
-  <li>Your books are stored on your device. HiLight remembers where you stopped in each book.</li>
+  <li>Your last six books are kept on your device. HiLight remembers where you stopped in every book you open.</li>
 </ol>`;
 }
 
@@ -58,7 +58,7 @@ function highlights() {
   ${look('<span class="l">mesa</span>', 'Learning', 'highlighted in yellow')}
   ${look('casa', 'Known', 'no highlight')}
   ${look('<span class="ig">Marta</span>', 'Ignored', 'names and words in other languages, shown with a dotted underline and left out of your word counts')}
-  ${look('<span class="ph">echar de menos</span>', 'Saved phrase', 'the whole phrase is underlined as one')}
+  ${look('<span class="ph">echar de menos</span>', 'Saved phrase', 'the whole phrase is marked as one, in its level’s colour and look')}
 </ul>
 <p>You can add levels between Learning and Known, up to six in all, and choose their names and colours in Settings.</p>`;
 }
@@ -82,10 +82,11 @@ function lookUp() {
 }
 
 function flashcards() {
-  return `<p>Practice shows the words and phrases you are learning as flashcards, in three steps:</p>
+  return `<p>Practice shows the words and phrases you are learning as flashcards, in up to four steps:</p>
 <ol class="steps">
   <li><b>Recognise</b>: pick the right definition out of three.</li>
   <li><b>Remember</b>: recall the definition yourself.</li>
+  <li><b>Choose</b>: pick the form of the word the sentence needs, out of three. Phrases skip this step, and so do words in some languages.</li>
   <li><b>Produce</b>: recall the word from its definition.</li>
 </ol>
 <p>When you answer correctly, the word moves on to the next step; when you get it wrong, it moves back a step. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days (spaced repetition). A word you miss comes back in your next session. Practice never changes a word's level on its own. When you are ready, it suggests moving the word to the next level.</p>`;
@@ -122,8 +123,8 @@ function install() {
 function backup() {
   return `<p>Your words and books are stored in your browser on this device only. Save a backup file from time to time. It holds your words and your place in each book, so you can get them back if you clear your browser data, or move them to a new device. It does not hold the book files, so keep those too.</p>
 <ol class="steps">
-  <li>On Home, open <b>Backups</b> and save a backup file.</li>
-  <li>To restore a backup, open the file in the same place. HiLight shows you what will change before anything is changed.</li>
+  <li>Open <b>Backups</b> from the ⋯ menu in a book, or from Home, and press <b>Back up now</b>.</li>
+  <li>To restore, press <b>Restore from backup</b> in Backups and choose the file. HiLight shows you what will change before anything is changed.</li>
 </ol>
 <p>Read more about what is stored on your device on the <a href="../privacy/">Privacy</a> page.</p>`;
 }

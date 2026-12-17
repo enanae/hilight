@@ -68,7 +68,7 @@ ${body.trim()}
   const contactFoot = (line, both = true) =>
     `<div class="foot"><p>${line}</p><a class="soft-btn" href="${SEND_FEEDBACK_URL}">${icon('note', 18)}Send feedback</a>${
       both ? `<a class="soft-btn" href="${REPORT_PROBLEM_URL}">${icon('alert', 18)}Report a problem</a>` : ''
-    }</div>`;
+    }<p class="foot-note">${both ? 'Both buttons open' : 'This button opens'} GitHub. To write there, you need a free GitHub account.</p></div>`;
 
   /** For readers who like HiLight, in the same band as the contact buttons: a line and one button, never a pop-up. */
   const starFoot = () =>
