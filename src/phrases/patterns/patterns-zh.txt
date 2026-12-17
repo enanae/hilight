@@ -273,7 +273,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …3 =來|=来|=去
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
 ……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编 =成
-……不去 (can or can't)	(after a verb) can't (with 不) or can (with 得) do it: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚
+……得…… / ……不…… (can or can't do it)	(after a verb) can't (with 不) or can (with 得) do it: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚
 根據……	according to …, based on …	=根據|=根据|=按照|=依照|=依據|=依据 …2
 基於……	based on …; in view of …	=基於|=基于|=鑒於|=鉴于 …2
 針對……	aimed at …, in response to …	=針對|=针对 …2
@@ -290,3 +290,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……上下 (about)	about, more or less (with numbers): 五十歲上下 about fifty	-十|-百|-千|-萬|-万|-歲|-岁|-年 =上下
 為方便……	to make … easier, for the convenience of …	=為|=为 =方便 …2?
 為……奪得	won … for …	=為|=为 …4 =奪得|=夺得|=贏得|=赢得|=取得
+並不……	not at all, not really (stronger than 不)	=並不|=并不|=並不是|=并不是|=並非|=并非|=並沒有|=并没有 …2
+以…… (by means of)	(written) by means of, with, in the form of …: 以群族聚居 live in clans	=以 …2
+佔……的	makes up … (of), accounts for …: 佔人口的三成 makes up 30% of the population	=佔|=占 …4 =的
+……以南	south of …; (with 以北, 以東, 以西) north, east, west of …	…1 =以南|=以北|=以東|=以东|=以西
+……之一 (one of)	one of …	…3 =之一
+……後 (after)	after …; behind …	…2 =後|=后
+從……至……	from … to …	=從|=从|=由|=自 …6 =至
+不太……	not very …, not quite …	=不 =太|=大 …1
+挺……的	quite …, rather …: 挺好的 quite good	=挺 …3 =的
+豈不……	(rhetorical) wouldn't that be …, isn't it …	=豈|=岂 =不|=不是 …2
