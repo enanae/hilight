@@ -68,7 +68,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
 因為……而……	because of …, so …	=因為|=因为 …10 =而
-在……上	on …; in terms of …, as far as … goes	=在 …6 =上|=路上|=地上|=身上|=桌上|=街上|=床上|=手上|=臉上|=脸上|=天上|=世上|=頭上|=头上|=墙上|=牆上|=岸上|=船上|=山上|=树上|=樹上|=马路上|=馬路上|=小路上
+在……上	on …; in terms of …, as far as … goes	=在 …10 =上|=路上|=地上|=身上|=桌上|=街上|=床上|=手上|=臉上|=脸上|=天上|=世上|=頭上|=头上|=墙上|=牆上|=岸上|=船上|=山上|=树上|=樹上|=马路上|=馬路上|=小路上
 在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
@@ -134,7 +134,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 別……了	don't … (any more)	=別|=别 …3 =了 @AFTER_LE $
 快……了	about to …, nearly …	=快 !點|!点|!樂|!乐|!就|!的|!地 …2? =了 @AFTER_LE $
 比……還……	even more … than …	=比 …3 =還|=还|=更
-不是……嗎	isn't it …?, surely …	=不是 …6 =嗎|=吗
+不是……嗎	isn't it …?, surely …	=不是 …12 =嗎|=吗
 如果……怎麼辦	what if …?, what should one do if …?	=如果|=要是 …,8 =怎麼辦|=怎么办
 等……再……	wait until …, then …	=等 …6 =再
 還沒……就……	before … (even) …	=還沒|=还没|=還沒有|=还没有 …4 =就
@@ -150,7 +150,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 先……然後……	first … then …	=先 …,16 =然後|=然后
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
-是……還是……	is it … or …?	=是 …,6 =還是|=还是
+是……還是……	is it … or …?	=是 !这样|!這樣 …,5? =還是|=还是
 在……之前	before …	=在 …8 =之前|=以前|=前
 在……之後	after …	=在 …4 =之後|=之后|=以後|=以后
 ……起……來	starts to … (with what is done in between: 下起雪來 started to snow)	!想 =起 …2 =來|=来
@@ -161,7 +161,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
 不能不	has to, cannot help (doing)	=不能 =不
 不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
-用……來……	use … to do …	=用 …8 !走|!跑|!飛|!飞|!爬|!回 =來|=来
+用……來……	use … to do …	=用 …,8 !走|!跑|!飛|!飞|!爬|!回 =來|=来
 與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
 離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
 ……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
@@ -181,6 +181,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
 ……的吧	it is so, isn't it?	=的 =吧 $
 ……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
+……的要命 (的 for 得)	terribly …, … to death (的 written for 得): 实诚的可怕 frighteningly honest	… =的 =可怕|=要命|=厉害|=厲害|=不得了|=不行
 ……的……	the word before 的 describes the word after it: 我的腳 my foot; in older books, before a verb, it works like 地: 得意的笑 laughed smugly	…1 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
@@ -385,7 +386,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 從……角度	from the point of view of …	=從|=从 …4 =角度
 這就是為什麼	that is why	=這|=这 =就是 =為什麼|=为什么
 對……進行……	carry out … on …: 對文物進行修復 restore the relics	=對|=对 …6 =進行|=进行
-把……作為……	treat … as …, use … as …	=把|=以 …6 =作為|=作为|=當作|=当作|=當成|=当成
+把……作為……	treat … as …, use … as …	=把|=以 …,8 =作為|=作为|=當作|=当作|=當成|=当成
 為……服務	serve …, work for …	=為|=为 …4 =服務|=服务
 最……的就是……	the most … thing is …	=最 …3 =的 =就是
 若……則……	if …, then …	=若 …8 =則|=则
@@ -515,9 +516,18 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的那一刻	the moment when …	=的 =那 =一刻
 鬆了一口氣	breathed a sigh of relief	=鬆|=松 =了? =一口氣|=一口气
 怎麼一回事	what's going on, what happened	=怎麼|=怎么 =一回事|=回事
-……進……裡	into …: 扔進垃圾桶裡 throw into the bin	-進|-进 …3 =裡|=里|=裏
+……進……裡	into …: 扔進垃圾桶裡 throw into the bin	-進|-进|=到 …3 =裡|=里|=裏|=手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡
 有什麼辦法呢	what can you do?, nothing can be done	=有 =什麼|=什么 =辦法|=办法 …1? =呢
 有……就夠了	… is enough, all you need is …	=有 …5 =就 =夠|=够 =了
 沒有比……更……了	nothing is more … than …	=沒有|=没有 =比 …4 =更 …3 =了
 和……差不多	about the same as …, about as … as …	=和|=跟|=與|=与 …4 =差不多
 再來一……	another …, please: 再來一盤 another plate	=再 =來|=来 一-|一
+# Added 17 Dec 2026 evening, round 23 (held-out Chinese Reading Practice intermediate stories 25-36)
+就算……還……	even if …, still …	=就算|=即使|=哪怕 …,14 =还|=還|=还是|=還是
+一個個 (one after another)	one after another, … after …: 一棵棵小树 one little tree after another	=一 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
+一次次 (time after time)	time after time, one after another	一次|一个|一個|一天|一步|一层|一層|一片|一张|一張|一句|一年|一遍|一朵|一件|一座|一条|一條|一颗|一顆 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
+有人……有人……	some …, others …	=有人 …,12 =有人|=有的人|=也有人
+為……感到……	feel … for …, feel … about …: 为他感到高兴 be happy for him	=为|=為|=替 …5 =感到|=觉得|=覺得
+……也不一定	not necessarily, may well …, who knows	=也 =不一定
+說大話	talk big, boast	=说|=說 =大话|=大話
+盡……所能	do all one can	=尽|=盡 …2 =所 =能
