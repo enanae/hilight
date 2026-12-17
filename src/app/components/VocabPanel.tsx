@@ -1276,7 +1276,6 @@ function dayTitle(part: DayPart<unknown>, now: number): string {
 /** "All | No translation (N)" above the phrase list (PD6): two joined buttons, N the phrases with none. */
 function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPick(on: boolean): void }): JSX.Element {
   return (
-    // Placeholder text, for the writer.
     <div class="joined-row vb-missing-filter" role="group" aria-label="Show phrases">
       <button type="button" aria-pressed={!on} onClick={() => on && onPick(false)}>
         <span class="cell-label">All</span>
@@ -1383,7 +1382,6 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   if (search.kind === 'done') {
     const n = search.names.length;
     if (n === 0) return live('HiLight found no likely names in this book.', 'HiLight found no likely names in this book.');
-    // Placeholder text, for the writer's review.
     return (
       <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under Language" onClick={openCorrectionSettings}>
         {`Check ${formatCount(n)} likely ${n === 1 ? 'name' : 'names'}`}
@@ -1403,11 +1401,11 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   );
 }
 
-/** Why the phrase list is empty. Placeholder text, for the writer. */
+/** Why the phrase list is empty. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
   if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
   if (query) return `No phrases match “${query}” with these filters.`;
-  if (filter === 0) return 'Phrases are not saved as unknown.';
+  if (filter === 0) return 'A phrase is saved only once you give it a level, so no phrase is Unknown.';
   return 'No phrases match the current filters.';
 }
 

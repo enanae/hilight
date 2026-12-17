@@ -17,7 +17,6 @@ export const ASK_AGAIN_AFTER = 500;
 /** How many times it asks at most. */
 const MOST_ASKS = 2;
 
-/** Placeholder text, for the writer. */
 export const INVITE = 'Add HiLight to your Home Screen?';
 const INVITE_DETAIL = 'It opens like an app and keeps your words safer.';
 const HOW = 'Show me how';

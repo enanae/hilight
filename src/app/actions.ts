@@ -424,7 +424,6 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   if (joined && moved && moved.length > 0 && !allJustSaved(moved, (word) => vocabulary.changedAt(lang, word), Date.now())) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
-  // Placeholder text, for the writer.
   // The level kept is the one the reader set last (story KW2), or, where none was set, the one further along.
   const message = joinedLevelsMessage(merged, (id) => levelDef(levels.peek(), id).name);
   // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card (MA4), not over the round.
@@ -596,7 +595,7 @@ async function switchLanguage(code: string): Promise<void> {
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
 let fileOpens = 0;
 
-/** Placeholder text, for the writer: said when more than one file is dropped or chosen at once. */
+/** Said when more than one file is dropped or chosen at once. */
 export const ONE_BOOK_AT_A_TIME = 'Only one book can open at a time. Opened the first file.';
 
 /** Open the first of the files the user chose or dropped; with more than one, a notice says the others were left. */
@@ -816,19 +815,19 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
 }
 
 /**
- * Placeholder text, for the writer: the browser had no room for the book opened, so the books opened longest ago were
+ * The browser had no room for the book opened, so the books opened longest ago were
  * taken off Recent books (B3: this happened without a word). Their words and places in other books stay.
  */
 export function roomMadeMessage(removed: string[]): string {
   const named = removed.length === 1 ? removed[0] : `${removed.slice(0, -1).join(', ')} and ${removed.at(-1)}`;
   return `The browser was short of space, so ${named} ${removed.length === 1 ? 'was' : 'were'} taken off Recent books to make room for this book.`;
 }
-/** Placeholder text, for the writer: what the reader keeps and how to get those books back. */
+/** What the reader keeps and how to get those books back. */
 export function roomMadeDetail(count: number): string {
   return count === 1 ? 'Your words are kept. To read that book again, open its file.' : 'Your words are kept. To read those books again, open their files.';
 }
 
-/** Placeholder text, for the writer: a book on the start screen whose stored copy is gone. */
+/** A book on the start screen whose stored copy is gone. */
 export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
 
 /** Open a book from the shelf (the start screen's recent books), where it was left. */
@@ -968,7 +967,7 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined);
 }
 
-/** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
+/** A book file that would unpack to more than a device can hold (a "zip bomb"). */
 export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it. Download the book again, or try another copy of it.';
 
 
@@ -1642,8 +1641,8 @@ export function joinParticleVerb(span: HTMLElement | undefined, entry: Dictionar
 
 /** How long Mark known may take before a message says it is working. */
 const WORKING_NOTICE_MS = 60;
-/** Placeholder text, for the writer's review: shown while Mark known works on a long chapter. */
-export const MARKING_KNOWN_NOTICE = 'Marking words as known…';
+/** Shown while Mark known works on a long chapter. */
+export const MARKING_KNOWN_NOTICE = 'Marking words Known…';
 
 /** The Mark known in progress; a second press meanwhile does nothing. */
 let markingKnown: Promise<number> | null = null;

@@ -32,7 +32,7 @@ The book's language can be any of 21 languages. Japanese, Korean and Chinese can
 | Back up / Import / restore | Back up saves words, corrections and settings to a file. Import reads such a file back, or an older plain word list. | Settings Data page buttons `Back up`, `Open a backup` (story DD4); messages `Restored ...`, `Imported ...`, `Could not make the backup.`, `Could not restore the file.` |
 | Reference | A second document (epub or PDF) shown beside the book on wide screens. | `Reference`, `reference pane`, `Reference pane`. |
 | Focus mode / Menu | A mode that hides the toolbar and bottom bar and shows a small bar instead; `Menu` leaves it. | `Focus`, `Focus mode`, `Menu`, `Show menus`. |
-| epub | The book file format. | `epub` on the start screen and in errors; `EPUB` in the reference pane. |
+| EPUB | The book file format. | Written `EPUB` everywhere a reader sees it (app, Help and website), since 17 Dec 2026; `epub` only in code and file names. |
 
 ### Technical limits
 
@@ -149,7 +149,7 @@ Each entry has: Text (exact, placeholders as `{name}`), Where (file:line and pos
 ### 2.2 Opening a book
 
 #### `error.not-epub`
-- Text: `That file is not an epub. Choose a file ending in .epub.`
+- Text: `That file is not an EPUB. Choose a file ending in .epub.`
 - Where: `src/app/actions.ts:85`; error toast.
 - When: The reader chose or dropped a file whose name does not end in `.epub`.
 - Job: Says the file was not opened because of its type, and what kind of file to choose instead. Nothing changed: the book open before stays open.
@@ -160,7 +160,7 @@ Each entry has: Text (exact, placeholders as `{name}`), Where (file:line and pos
 #### `error.open-failed`
 - Text: `Could not open this file. Make sure it is a valid .epub file.`
 - Where: `actions.ts:163`; error toast.
-- When: A file named `.epub` could not be read as an epub.
+- When: A file named `.epub` could not be read as an EPUB.
 - Job: Says the file could not be opened. Nothing was lost; the book open before stays open. The reader can try another copy of the book.
 - Limits: Error toast, two lines. Read aloud.
 - Belongs with: `error.not-epub`, `error.restore-failed`.
@@ -2108,7 +2108,7 @@ Missing and still to be written when built: a control in Settings for removing t
 | Unpacking the book… | Step shown while a book file is opened; also in the frame the page shows before the app has started. |
 | Reading the chapter… | Step while the chapter to show is read. |
 | Marking words… | Label by the progress line while a long chapter's words are marked. |
-| Marking words as known… | Message when Mark known takes more than a moment. |
+| Marking words Known… | Message when Mark known takes more than a moment. |
 | The dictionary is slow to answer. | Line in the popup after five seconds without an answer. |
 | Keep waiting / Stop | The two buttons under it. |
 | You are offline. Reading and marking still work, and so do definitions you have looked up before and practice with those words. | Notice shown once each time the connection is lost. |
@@ -2151,7 +2151,7 @@ Placeholders from the build; none of this wording is final.
 | Open this phrase | Tooltip on a phrase row. |
 | No phrases saved yet. Select several words in the book and choose a status for the phrase. | Empty list. |
 | No phrases matching "{text}" in this filter. / No phrases match the current filters. | Empty list after a search or filter. |
-| Phrases are not saved as unknown. | Empty list under the Unknown filter. |
+| A phrase is saved only once you give it a level, so no phrase is Unknown. | Empty list under the Unknown filter. |
 | {n} phrases / 1 phrase | Part of the restore notice, as in "Restored 2 words in 1 language, 1 phrase and …". |
 | Could not save your phrases—download a backup in Vocabulary before closing this tab. | Message when the browser refuses to store a phrase. |
 
@@ -2354,7 +2354,7 @@ Placeholders from the build; none of this wording is final. None of these is vis
 | Name of level {n} / {Style} for {level} / {Colour} for {level} / Your colour {hex} for {level} / Other colour for {level} | Settings, word levels: each field names its level. |
 | Text size {n} | Read out when the text size changes. |
 | Scanning the book for names… | Read out once, without the percentage. |
-| Level set with a popup button (was "Level set in the popup") / Level set with a key / Level set on the ring / Words stepped to with Next or Previous (was "Words stepped to") / Words tapped to with the popup open | Use record rows. These are visible in Settings. |
+| Levels set with a button in the word panel / Levels set with a key / Level set on the ring / Words stepped to with Next or Previous (was "Words stepped to") / Words tapped to with the popup open | Use record rows. These are visible in Settings. |
 
 ### Stronger marks (2026-12-01)
 

@@ -83,7 +83,6 @@ function FramePlaceholder({ title, onClose }: DialogFrame) {
   return (
     <Modal title={title} class="modal-frame" onClose={onClose} moves={false}>
       <div class="modal-frame-body">
-        {/* Placeholder text, for the writer. */}
         <span class="visually-hidden">Loading…</span>
         {['70%', '90%', '60%', '80%'].map((width) => (
           <span key={width} class="hl-ph-line" aria-hidden="true" style={{ width }} />

@@ -1165,7 +1165,6 @@ export function backupFileName(device: DeviceKind, at: Date): string {
  * It does not say the file was saved: Safari on an iPhone still asks, and
  * the reader can say no. Words count every language's saved words; phrases
  * and notes likewise.
- * Placeholder text, for the writer.
  */
 export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string | null): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;

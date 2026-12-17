@@ -44,7 +44,7 @@ export function ReferencePane() {
         showError('Could not open that reference file.');
       }
     } else {
-      showError('The reference pane only supports epub and PDF files.');
+      showError('Only an EPUB or PDF file can open beside your book. Choose one of those.');
     }
   }
 

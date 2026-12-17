@@ -11,7 +11,7 @@ describe('the slip after a first opening', () => {
   it('says the language and the place, when HiLight chose both', () => {
     expect(assumedSlip(read({ source: 'words', tag: 'en', start: START }), 1500)).toEqual({
       message: 'Opened the book in Spanish at Capítulo I.',
-      detail: 'Skipped the 9 pages before it. Marked as English in the file, but the text looks like Spanish.',
+      detail: 'Skipped the 9 pages before it. The file is marked as English, but the text looks like Spanish.',
       bookWords: 'Capítulo I',
     });
   });
@@ -19,7 +19,7 @@ describe('the slip after a first opening', () => {
   it('says only what differs from the file', () => {
     expect(assumedSlip(read({ start: START }), 1500)).toEqual({ message: 'Opened the book at Capítulo I.', detail: 'Skipped the 9 pages before it.', bookWords: 'Capítulo I' });
     expect(assumedSlip(read({ start: { ...START, label: '¡Me gusta leer!' } }), 1500)?.message).toBe('Opened the book at ¡Me gusta leer!');
-    expect(assumedSlip(read({ source: 'script', tag: 'en' }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'Marked as English in the file, but the text looks like Spanish.' });
+    expect(assumedSlip(read({ source: 'script', tag: 'en' }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'The file is marked as English, but the text looks like Spanish.' });
     expect(assumedSlip(read({ source: 'current', tag: null }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'Could not read the book’s language from the file, so used the language you have set.' });
     expect(assumedSlip(read({ start: { ...START, label: null, skippedChars: [200] } }), 1500)).toEqual({ message: 'Opened the book where the story starts.', detail: 'Skipped the page before it.' });
   });
@@ -29,7 +29,7 @@ describe('the slip after a first opening', () => {
       const slip = assumedSlip(read({ source: 'words', tag, start: { ...START, label: null, skippedChars: [200] } }), 1500);
       expect(slip?.detail).toBe('Skipped the page before it. Could not read the book’s language from the file, so guessed from the text.');
     }
-    expect(assumedSlip(read({ source: 'words', tag: 'gd' }), 1500)?.detail).toBe('Marked as Scottish Gaelic in the file, but the text looks like Spanish.');
+    expect(assumedSlip(read({ source: 'words', tag: 'gd' }), 1500)?.detail).toBe('The file is marked as Scottish Gaelic, but the text looks like Spanish.');
   });
 
   it('counts the pages passed over in the reader’s pages, as Contents does: skippedPages(), each section at least one', () => {

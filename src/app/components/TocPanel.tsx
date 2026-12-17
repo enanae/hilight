@@ -173,7 +173,7 @@ export function TocPanel() {
       )}
       {beside && (
         <div class="toc-back">
-          {/* Placeholder text, for the writer. In the same spot after every jump, so it can be clicked again without moving. */}
+          {/* In the same spot after every jump, so it can be clicked again without moving. */}
           <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
             {/* One piece of text: the button lays out its children with a gap. */}
             <span>
