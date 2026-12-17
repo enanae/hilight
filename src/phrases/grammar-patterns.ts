@@ -40,6 +40,7 @@
  * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
  * because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
+import { foldSpelling } from './japanese-spellings';
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { holdsStop } from '../text/sentence-stops';
@@ -87,6 +88,8 @@ export interface Shape {
   text: string;
   /** For an end or a start: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
   formEnd?: string;
+  /** `text` in the spelling words are compared in (japanese-spellings.ts), where it differs: 比べ物 as くらべもの. */
+  folded?: string;
 }
 
 export interface GrammarPattern {
@@ -123,6 +126,10 @@ export interface PatternAt {
   printed: string;
 }
 
+/** Japanese particles that may stand between two words of a pattern (see matchSteps). */
+const BETWEEN = new Set(['は', 'も']);
+/** The case particle は or も may take the place of (を not: ところも is "that side too", not ところを). */
+const CASE = new Set(['が']);
 const COMMA = /[,，、،]/u;
 const GAP = /^…(,)?(\d+)?(\?)?$/u;
 
@@ -188,6 +195,12 @@ function parseStep(written: string): PatternStep {
 }
 
 function parseShape(written: string): Shape {
+  const shape = shapeWritten(written);
+  const folded = foldSpelling(shape.text);
+  return folded === shape.text ? shape : { ...shape, folded };
+}
+
+function shapeWritten(written: string): Shape {
   if (written.length > 1 && written.startsWith('-')) {
     const [text = '', formEnd] = written.slice(1).split('=');
     return formEnd ? { kind: 'end', text, formEnd } : { kind: 'end', text };
@@ -382,7 +395,27 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     const found = matchSteps(steps, i + 1, words, at + 1, own, at, shape.kind === 'end' ? [...ends, { index: at, text: shape.text }] : ends);
     if (found) return found;
   }
+  // A は or も between two words of a pattern adds a contrast or "even", not another frame: ことはできない,
+  // ようとはしなかった, たことはあった (17 Dec 2026: patterns that knew only ことができる missed these).
+  // So does one in place of が or を: ことはできない for ことができる.
+  if (i > 0 && steps[i - 1]!.kind === 'words' && end === at - 1 && at + 1 < words.length && BETWEEN.has(words[at]!.printed) && !/\S/u.test(words[at]!.before)) {
+    const found =
+      (mayStandBetween(words, at) ? matchSteps(steps, i, words, at + 1, taken, at - 1, ends) : null) ??
+      (step.shapes.some((shape) => shape.kind === 'word' && CASE.has(shape.text)) ? matchSteps(steps, i + 1, words, at + 1, [...taken, at], at, ends) : null);
+    if (found) return found;
+  }
   return step.optional ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+}
+
+/**
+ * Whether the は or も at `at` may stand between two words of a pattern, added to it. Not before ない and its forms, where it makes
+ * a phrase of its own (なんでもない "nothing at all", 碌でもない "worthless"), and not も after と or で (とも, でも
+ * "even"; 何とも言わない "says nothing").
+ */
+function mayStandBetween(words: readonly PatternWord[], at: number): boolean {
+  const word = words[at]!;
+  if (/^(ない|なく|なかっ|なし|ありませ)/u.test(words[at + 1]!.printed)) return false;
+  return !(word.printed === 'も' && ['と', 'で'].includes(words[at - 1]!.printed));
 }
 
 /** Whether step `i` takes the first word found, after optional first steps left out (asked only where text stands before it). */
@@ -411,12 +444,14 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 }
 
 /** The first of a step's shapes that the word takes; null for none. */
-function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, word: PatternWord): Shape | null {
+function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord): Shape | null {
+  const word = foldedWord(given);
   const printed = word.printed.toLowerCase();
-  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms)) ? null : step.shapes[0];
+  const whole = word.whole.toLowerCase();
+  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
   // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
-  if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms))) return null;
-  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms)) ?? null;
+  if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
+  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? null;
 }
 
 /** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
@@ -439,7 +474,7 @@ function candidatesFor(step: Extract<PatternStep, { kind: 'words' }>, printed: s
         index.others.push(shape);
         continue;
       }
-      const last = decomposedOf(shape.text, true).slice(-1);
+      const last = decomposedOf(shape.folded ?? shape.text, true).slice(-1);
       index.byLast.set(last, [...(index.byLast.get(last) ?? []), shape]);
     }
     shapeIndexes.set(step, index);
@@ -450,12 +485,14 @@ function candidatesFor(step: Extract<PatternStep, { kind: 'words' }>, printed: s
   return step.shapes.filter((shape) => shape.kind !== 'end' || ends.includes(shape));
 }
 
-function fits(shape: Shape, printed: string, forms: readonly string[]): boolean {
+/** `whole`: the word as printed with katakana as hiragana too (ダメ as だめ), for whole words; ends and starts are compared without it (トマス does not end in -す). */
+function fits(written: Shape, printed: string, forms: readonly string[], whole = printed): boolean {
+  const shape = written.folded === undefined ? written : { ...written, text: written.folded };
   switch (shape.kind) {
     case 'word':
-      return shape.text === printed;
+      return shape.text === printed || shape.text === whole;
     case 'form':
-      return shape.text === printed || forms.includes(shape.text);
+      return shape.text === printed || shape.text === whole || forms.includes(shape.text);
     case 'end':
       return endsWith(printed, shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
     case 'begin':
@@ -463,8 +500,19 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
     case 'not':
       // "!-ly" after a step's other shapes: no word with that end (English "can reasonably" is no "can" + verb).
       if (shape.text.length > 1 && shape.text.startsWith('-')) return !endsWith(printed, shape.text.slice(1));
-      return !fits({ ...shape, kind: 'form' }, printed, forms);
+      return !fits({ ...shape, kind: 'form' }, printed, forms, whole);
   }
+}
+
+/** Each word in the spelling patterns are compared in (japanese-spellings.ts), worked out once a word. */
+const foldedWords = new WeakMap<PatternWord, PatternWord & { whole: string }>();
+function foldedWord(word: PatternWord): PatternWord & { whole: string } {
+  let folded = foldedWords.get(word);
+  if (!folded) {
+    folded = { printed: foldSpelling(word.printed, false), whole: foldSpelling(word.printed), forms: word.forms.map((form) => foldSpelling(form)), before: word.before };
+    foldedWords.set(word, folded);
+  }
+  return folded;
 }
 
 /** Whether `word` ends with `end` and begins with something else; a lone Korean consonant is a syllable's last sound. */

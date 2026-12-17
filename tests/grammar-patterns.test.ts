@@ -37,6 +37,30 @@ describe('a grammar pattern on the page', () => {
     expect(patternEndAt(words(['家', '家'], ['に', 'に'], ['帰って', '帰る'], ['も', 'も'], ['いい', 'いい']), 0, japanese)).toBeNull();
   });
 
+  it('in Japanese, matches however a book spells the grammar words: kana or kanji, hiragana or katakana (17 Dec 2026)', () => {
+    const patterns = parsePatterns('〜たことがない\thave never\t-た こと が =ない\n〜たびに\tevery time\t-る|-く たび に\n〜じゃだめ\tis no good\t… じゃ だめ\n');
+    expect(patternAt(words(['した', 'する'], ['事', '事'], ['が', 'が'], ['無かった', '無い']), 3, patterns)?.pattern.shown).toBe('〜たことがない');
+    expect(patternAt(words(['動く', '動く'], ['度', '度'], ['に', 'に']), 1, patterns)?.pattern.shown).toBe('〜たびに');
+    expect(patternAt(words(['乙女', '乙女'], ['じゃ', 'じゃ'], ['ダメ', 'ダメ']), 1, patterns)?.pattern.shown).toBe('〜じゃだめ');
+    // A word in katakana is read as hiragana only whole: トマス does not end in -す.
+    const inOrderTo = parsePatterns('〜には\tin order to\t-る|-す に は\n');
+    expect(patternAt(words(['トマス', 'トマス'], ['に', 'に'], ['は', 'は']), 1, inOrderTo)).toBeNull();
+    // A kanji in a word of its own folds only as that word: 事故 stays 事故.
+    expect(patternAt(words(['した', 'する'], ['事故', '事故'], ['が', 'が'], ['無かった', '無い']), 3, patterns)).toBeNull();
+  });
+
+  it('in Japanese, lets は or も stand between two words of a pattern (ことはできない, ようとはしない)', () => {
+    const patterns = parsePatterns('〜ことができる\tcan\t… こと が =できる\n');
+    expect(patternAt(words(['癒す', '癒す'], ['こと', 'こと'], ['は', 'は'], ['できなかった', 'できる']), 3, patterns)?.printed).toBe('癒すことはできなかった');
+    expect(patternAt(words(['癒す', '癒す'], ['こと', 'こと'], ['も', 'も'], ['が', 'が'], ['できる', 'できる']), 4, patterns)?.pattern.shown).toBe('〜ことができる');
+    const never = parsePatterns('〜たことがない\thave never\t-た こと が =ない\n〜ではない\tis not\tで は? ない\n');
+    expect(patternAt(words(['見た', '見る'], ['こと', 'こと'], ['は', 'は'], ['ない', 'ない']), 3, never)?.pattern.shown).toBe('〜たことがない');
+    // Not before ない, where で + も + ない is a phrase of its own: なんでもない, "nothing at all".
+    expect(patternAt(words(['なん', 'なん'], ['で', 'で'], ['も', 'も'], ['ない', 'ない']), 3, never)).toBeNull();
+    // Only these particles: another word between still breaks the pattern.
+    expect(patternAt(words(['癒す', '癒す'], ['こと', 'こと'], ['本', '本'], ['が', 'が'], ['できる', 'できる']), 4, patterns)).toBeNull();
+  });
+
   it('takes a word a step may leave out, and the particles it is written with', () => {
     expect(patternAt(words(['行かなきゃ', '行く'], ['は', 'は'], ['いけない', 'いける']), 2, japanese)?.own).toEqual([1, 2]);
     expect(patternAt(words(['帰って', '帰る'], ['も', 'も'], ['いいです', 'いい']), 1, japanese)?.pattern.shown).toBe('〜てもいい');
