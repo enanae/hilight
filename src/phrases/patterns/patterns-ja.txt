@@ -15,7 +15,7 @@
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
 〜ばいい	should; it would be good if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
-〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? ある|あります|あった|ありました|あるか|ありますか
+〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も|は? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
 〜ことができる	can, be able to	… こと|事 が|も|は? =できる|=出来る
@@ -58,7 +58,7 @@
 昔むかし	once upon a time, long, long ago	昔 むかし|昔
 何も〜ない	nothing, not … anything	何|なに に? も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 誰も〜ない	nobody, no one	誰|だれ も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
-決して〜ない	never, not … at all	決して|けっして …8? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ|ない|なく|なかった|ありません
+決して〜ない	never, not … at all	決して|けっして …,8? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ|ない|なく|なかった|ありません
 二度と〜ない	never again	二度と …,6? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
 〜という	says that …; called …; (it is said) that …	… と|って =いう|=言う|=云う
@@ -67,7 +67,7 @@
 〜によると	according to …	… に =よる|=依る|=因る と
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
-仕方がない	it can't be helped; there is no choice	仕方|しかた が|も? =ない
+仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
 〜通り	as …, just as …, in the way that …	!を|!が|!、|!で 通り|とおり|どおり
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
@@ -102,7 +102,7 @@
 〜わけではない	it is not that …, does not mean …	… わけ|訳 で|じゃ は? =ない|=ありません
 〜わけがない	there is no way that …	… わけ|訳 が|は =ない
 〜はずだ	should (be), is expected to	… はず|筈
-〜たびに	every time …	-る|の たび|度 に
+〜たびに	every time …	… たび|度 に
 〜途端に	the moment …, just as …	-た 途端|とたん に
 〜かと思うと	no sooner … than	-た か と =思う
 〜うちに	while …, before … (changes)	-る|-ない|-いる うち|内 に|は
@@ -253,7 +253,7 @@
 〜から言うと	speaking from …, in terms of …	… から =いう|=言う と|ば|て
 〜にかかっている	depends on …	… に =かかる
 〜というのは	what is called …, the thing about … is	… という の は
-〜ということは	which means that …	… という こと|事 は
+〜ということは	which means that …; the fact that …	… という こと|事 は
 〜あとは	after …; all that's left is …	… あと|後 は
 〜だけなら	if it is just …	… だけ なら
 〜にしたがって	in accordance with …; as …	… に =したがう|=従う
@@ -823,7 +823,7 @@
 心を入れ替える	to turn over a new leaf; to mend one's ways; to reform	=心 =を =入れ替える
 心に残る	to stay in one's heart; to be enduringly memorable; to be unforgettable	=心 =に =残る
 腹八分目に医者要らず	eat moderately to avoid the doctor	=腹 =八分目 =に =医者 要らず
-眉を顰める	to frown, to scowl, to raise one's eyebrows	=眉 =を =顰める
+眉を顰める	to frown, to scowl, to raise one's eyebrows	=眉 =を =顰める|=ひそめる
 眉根を寄せる	to frown, to scowl, to raise one's eyebrows	=眉根 =を =寄せる
 知恵を絞る	to rack one's brain, to think really hard	=知恵 =を =絞る
 人を食う	to treat others with contempt	=人 =を =食う
@@ -1220,7 +1220,7 @@
 しばらくすると	after a while	=しばらく|=暫く =する と
 それと同時に	at the same time	=それ =と =同時 =に
 機嫌をとる	humour someone, keep someone happy	=機嫌 =を =取る|=とる
-〜たい (split)	wants to …	… たい|たく|たくて|たかっ|たけれ
+〜たい (split)	wants to …	!そう たい|たく|たくて|たかっ|たけれ
 〜そうなんだ	it looks like …, it seems …	… そうなん だ|です
 少し も〜ない	not at all, not in the least	少し|すこし も …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
 いくら〜たって (split)	(spoken) no matter how …, however much …	いくら|幾ら …5? -た|-だ って
@@ -1322,3 +1322,16 @@
 どんな〜も	any … at all, every …	どんな …3 も
 いくつもの	many, a great number of	いくつ も の
 〜でないと	unless it is …, if not …	… でない と
+# Added 17 Dec 2026 (m17 held-out easy modern stories on Kakuyomu)
+〜ているところ	just as (someone) is …, in the middle of …	-ている|-ていた|-てる|-てた ところ|所
+〜に向かって	toward …, facing …, (speaking) to …	… に 向かって|向かい|向かう|向けて
+〜てもくれない	won't even … (for me)	-て|-で も くれない|くれなかった|くれません|くれませんでした
+〜たりはしない	would never (go as far as to) …	たり は しない|しません|しなかった|しませんでした
+〜というだけで	just because …, only that …	… と いう だけ で
+〜ってこと	that means …, (the fact) that …	… って こと|事
+〜はというと	as for …	… は と いう と
+息をのむ	catch your breath, gasp	=息 =を =のむ|=呑む|=飲む
+顔を合わせる	meet face to face	=顔 =を =合わせる
+手を引く	lead by the hand; (also) pull out of	=手 =を =引く
+仲良くなる	become friends	仲良く|なかよく =なる
+お礼を言う	say thank you	お礼|礼 を|は|も =言う|=いう
