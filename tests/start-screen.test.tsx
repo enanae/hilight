@@ -97,6 +97,8 @@ describe('a new reader', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
     expect(freeBooksUrl('nb')).toBe('https://www.gutenberg.org/browse/languages/no');
+    // No link to a list Gutenberg has next to nothing in (D-069).
+    expect(freeBooksUrl('ko')).toBeNull();
   });
 
   it('can still open their own epub, and reach what HiLight sends and the two ways to write', () => {

@@ -675,7 +675,7 @@ function UseRecord(): JSX.Element {
     <>
       <TickRow
         label="Keep usage statistics"
-        hint="Counts how you use HiLight, on this device only, so you can look back at it"
+        hint="Counts how you use HiLight, on this device only. To see the counts, save them as a file."
         checked={useRecordOn.value}
         onChange={(on) => {
           setUseRecord(on);

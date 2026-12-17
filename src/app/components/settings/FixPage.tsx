@@ -15,7 +15,8 @@ import { pressWord } from '../../input-modality';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { setAnalyserEnabled } from '../../analysers';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, analyserStates, languageName, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
+import { writeStored } from '../../../storage';
+import { CHINESE_VARIANT_KEY, LANGUAGES, analyserStates, languageName, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
 import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -104,7 +105,11 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               question="Which characters should Chinese words use?"
               options={CHINESE_OPTIONS}
               value={chineseVariant.value}
-              onChange={(v) => (chineseVariant.value = v)}
+              onChange={(v) => {
+                chineseVariant.value = v;
+                // A choice, also of the script already shown: the next Chinese book no longer sets it.
+                writeStored(CHINESE_VARIANT_KEY, v);
+              }}
               then=","
             />{' '}
             and show how they sound in{' '}
