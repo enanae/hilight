@@ -32,6 +32,14 @@ describe('japanese analyser', () => {
     ]);
   });
 
+  it('keeps a four-character idiom IPADIC cuts apart as one word, with its reading', () => {
+    expect(summary('彼は問答無用で帰った。')).toContainEqual(['問答無用', '問答無用']);
+    expect(summary('一意専心に励む。')).toContainEqual(['一意専心', '一意専心']);
+    expect(words('問答無用だ。')[0]!.reading).toBe('もんどうむよう');
+    // Words that only spell an idiom across a gap, or with more kanji, are left as they are.
+    expect(summary('問答、無用。')).toEqual([['問答', '問答'], ['無用', '無用']]);
+  });
+
   it('joins a verb or adjective with what inflects it', () => {
     const cases: [string, string][] = [
       ['覚ました', '覚ます'],
