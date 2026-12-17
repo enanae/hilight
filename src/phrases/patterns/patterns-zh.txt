@@ -19,7 +19,7 @@
 愈……愈……	the more … the more …	=愈 …3 =愈
 既……又……	both … and …	=既 …3 =又
 既……也……	both … and also …	=既 …3 =也
-又……又……	both … and …	=又 …3 =又
+又……又……	both … and …	=又 …,3 =又
 連……都……	even …	=連|=连 …6 =都|=也
 # Only before a no (一個人也沒有, 一分鐘也捨不得): 一年也考 is "also took the exam in one year".
 一……也……	(not) … at all, not a single …: 一個人也不認識 doesn't know a single person	=一|=一個|=一个 …2 =也|=都 =不|=沒|=没|=沒有|=没有|=別|=别|=捨不得|=舍不得
@@ -33,7 +33,7 @@
 如果……就……	if … then …	=如果 …,14 =就|=便|=就是
 要是……就……	if … then …	=要是 …,14 =就
 假如……就……	if … then …	=假如 …,14 =就
-只要……就……	as long as … (then) …	=只要 …,14 =就|=也就|=便
+只要……就……	as long as … (then) …	=只要 …,24 =就|=也就|=便
 只有……才……	only if … (then) …	=只有 …,8 =才|=才能
 非……不可	must, have to	=非 …3 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
@@ -147,7 +147,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 被……所 + verb	is …ed by …, in writing	=被|=為|=为|=受 …3 =所
 自從……以來	ever since …	=自從|=自从 …,12 =以來|=以来|=以後|=以后|=之後|=之后
 從……看來	judging from …	=從|=从 …4 =看來|=看来
-先……然後……	first … then …	=先 …,6 =然後|=然后
+先……然後……	first … then …	=先 …,16 =然後|=然后
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
 是……還是……	is it … or …?	=是 …,6 =還是|=还是
@@ -260,7 +260,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 要麼……要麼	either … or …	=要麼|=要么 …,8 =要麼|=要么
 凡是……都	all …, every …	=凡是 …,8 =都|=也|=全|=一定
 除非……才	only if …, unless …	=除非 …,8 =才|=否則|=否则|=不然
-剛……就……	as soon as …, just … and then	=剛|=刚|=剛剛|=刚刚 …,6 =就
+剛……就……	as soon as …, just … and then	=剛|=刚|=剛剛|=刚刚 …,12 =就
 跟……說	tells …, says to …	=跟|=給|=给|=對|=对 …3 =說|=说
 用……的方式	in a … way, by means of …	=用|=以 …5 =的 =方式
 在……之下	under …	=在 …5 =之下|=下
@@ -497,3 +497,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 17 Dec 2026 (m19 held-out easy modern stories, Chinese Reading Practice newbie level)
 轉過身	turn around: 轉過身 turned around, 回過頭 looked back	=转|=轉|=回|=翻|=扭|=侧|=側 =过|=過 =身|=头|=頭|=脸|=臉|=身子|=来|=來
 什麼都 (anything)	question word + 都: any …, every …: 什麼都吃 eats anything	=什么|=什麼|=谁|=誰|=哪儿|=哪兒|=哪里|=哪裡|=怎么|=怎麼 …2? =都 !不|!沒|!没|!沒有|!没有
+# Added 17 Dec 2026 evening (held-out Chinese Reading Practice intermediate stories): frames the judges found missing
+……而不是……	… rather than …: 商量而不是爭吵 talk it over rather than quarrel	=而 =不是
+能不能 (yes-no question)	a question made of a word and its "not": 能不能 can … or not?, 是不是 is it …?, 要不要 do you want …?	=能|=會|=会|=要|=是|=想|=肯|=可以 =不能|=不會|=不会|=不要|=不是|=不想|=不肯|=不可以
+可……了 (really, so)	(spoken) really, so: 可高興了 was really happy, 可累壞了 was worn out	=可 …2 =了|=啦
+好一會兒	quite a while	=好 =一會兒|=一会儿|=半天|=一陣|=一阵
+一看……原來	took one look and it turned out that …	=一 =看 …,8? =原來|=原来
+為什麼不……呢	why not …? (a suggestion)	=為什麼|=为什么|=為何|=为何 =不 …6 =呢
+有……有……	has both … and …: 有吃有穿 has food and clothes	=有 …1 =有
+想盡辦法	tried every possible way	=想盡|=想尽 =辦法|=办法
+……進去 (direction, split)	(after a verb) in, out or back, away from or toward the speaker: 鑽進去 squeeze in, 拿出來 take out	-進|-进|-出|-回 =去|=來|=来

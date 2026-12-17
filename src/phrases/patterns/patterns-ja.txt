@@ -73,6 +73,7 @@
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
 〜まいとする	try not to	-まい と =する
+〜かのようだ	as if …, as though …	か の よう|様 だ|です|でした|だった|に|な
 〜ようだ	seems, looks like	… よう|様 =だ|=です
 〜ように思う	it seems to me that …	… よう|様 に =思う|=おもう
 〜どころか	far from …, let alone …	… どころか
@@ -102,13 +103,13 @@
 〜わけではない	it is not that …, does not mean …	… わけ|訳 で|じゃ は? =ない|=ありません
 〜わけがない	there is no way that …	… わけ|訳 が|は =ない
 〜はずだ	should (be), is expected to	… はず|筈
-〜たびに	every time …	… たび|度 に
+〜たびに	every time …	… たび|度 に?
 〜途端に	the moment …, just as …	-た 途端|とたん に
 〜かと思うと	no sooner … than	-た か と =思う
 〜うちに	while …, before … (changes)	-る|-ない|-いる うち|内 に|は
 〜ずに済む	get by without …	-ず に =済む|=すむ
 〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
-〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ そう =だ|=です $
+〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ|!-しまい|!-ちまい|!-じまい そう =だ|=です $
 〜ことはない	there is no need to	-る こと|事 は =ない
 〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
 到底〜ない	cannot possibly, not … at all	到底|とうてい …4? -ない|-なかった|-ません|-ず|-ぬ|-ん|ない|なく|なかった
@@ -125,7 +126,7 @@
 〜たばかり	has just (done)	-た ばかり
 〜たり〜たり	doing things like … and …	-たり …4 -たり
 〜でいっぱい	full of …	で いっぱい|一杯
-〜くなる	becomes …, gets …	-く=い =なる
+〜くなる	becomes …, gets …	よく|-く=い =なる
 〜のよ, 〜のね	(explains softly: you see, …)	-る|-た|-い|-ない の|ん だ? よ|ね $
 〜ばかりでなく	not only …	… ばかり で? =ない|なく|なくて|でなく|でなくて
 〜によって	by, because of, depending on	… に よっ|より|よる
@@ -160,12 +161,13 @@
 〜にかけて	from … through …, over (a time or place); (〜にかけては) when it comes to …	… に かけて|かけては
 〜のみ	(written) only …	… のみ
 〜を中心に	centred on …, mainly …	… を 中心 に|と
-〜まま	as it is, still …, (left) …	… まま|儘
+〜まま	as it is, still …, (left) …	-る|-い|-ない|の|この|その|あの まま|儘
 〜を受けて	in response to …, following …; (literally) receives …	… を 受けて|受け
 〜を目的として	with the aim of …, for the purpose of …	… を 目的 と|として|に
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
 〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
+お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご …1 に =なる
 〜になる	becomes …, turns into …	… に =なる|=成る
 〜にする	decides on …, makes it …; (after a describing word) acts …: 親切にする be kind	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
 〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
@@ -1167,7 +1169,7 @@
 〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう|ないでしょう|ありません か|でしょう
 〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
 〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
-〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に
+〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に|だった|でした
 〜がきっかけで	triggered by …, … led to it	… が|を きっかけ で|に|と
 〜とは別に	apart from …, separately from …	… と は 別 に
 もう〜ない	no longer …, not any more	もう …4? -ない|-ません|-なかった
@@ -1213,7 +1215,6 @@
 その代わり	instead, in return	=その =代わり|=代り|=かわり
 どこまでも	to the end, endlessly	=どこ =まで =も
 口を利く	speak, talk to someone	=口 =を =利く|=きく
-お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご …1 に =なる
 〜としよう	let's go ahead and …, I'll …	-る|-た と しよ|しましょ う
 〜でいい	… is fine, … will do	… で =いい|=よい|=良い $
 そのうちに	before long, eventually	=その =うち =に
@@ -1374,3 +1375,17 @@
 大変なことになる	get into serious trouble	大変 な こと|事 に =なる
 〜とした (how it looks)	(after a word like 黒々) looking …, with a … look	-々 と した|して|している
 〜じゃだめ	… won't do, … is no good	… じゃ|では だめ|ダメ|駄目
+# Added 17 Dec 2026 evening (held-out Kakuyomu stories): what the judges found missing
+〜と申します	(humble) my name is …, I am called …	… と 申し|申す ます?
+〜がる	(after a feeling word) shows signs of …, acts …: 嫌がる is reluctant, 欲しがる wants, 怖がる is scared	… がる|がっ|がら|がり|がれ
+〜への	to …, toward … (before a noun): 人々への贈り物 a gift to people	… へ の
+〜とは思えない	hard to believe that …, doesn't seem like …	… と は 思え =ない
+〜のか	(asks or wonders) is it that …?, so …?	-る|-た|-い|-ない|だ の か $
+〜だけでも (written together)	even just …, … alone	… だけ でも
+〜だって (even)	(spoken) even …, … too: 誰だって anyone at all, ぼくだって me too	… だって
+ため息をつく	to sigh	ため息|溜息|溜め息 を =つく|=吐く
+音がする, 匂いがする	there is a sound, … can be heard; there is a smell	音|におい|匂い|声 が =する
+それはない	no way, that's not it, that can't be	それ は =ない
+〜でも (even)	even …: 雨の日でも even on a rainy day	… で も
+〜ものなのだ	that's just how it is, … is like that	もの|もん な の だ|です|でした
+〜のこと (about)	(after a person) him, her; about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
