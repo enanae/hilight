@@ -26,10 +26,10 @@
 不是……而是……	not … but …	=不是 …,6 =而是
 # A new subject before 就是 starts a sentence of its own: 我不是那種人，我就是愛玩 is "I am not that kind; I just love fun".
 不是……就是……	either … or …	=不是 …,5? !我|!你|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们 =就是
-不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
+不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也|=又|=並且|=并且|=更
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
-雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可
+雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可|=也|=還|=还
 如果……就……	if … then …	=如果 …,14 =就|=便|=就是
 要是……就……	if … then …	=要是 …,14 =就
 假如……就……	if … then …	=假如 …,14 =就
@@ -95,7 +95,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 由……負責	… is in charge (of it), handled by …	=由 …6 =負責|=负责
 從……開始	starting from …, beginning with …	=從|=从 …6 =開始|=开始
 與……相比	compared with …	=與|=与|=和|=跟|=同 …6 =相比|=比較|=比较
-在……裡	in …, inside …	=在 …4 =裡|=里|=裏
+在……裡	in …, inside …	=在 …6 =裡|=里|=裏
 在……途中	on the way …, during the journey …	=在 …4 =途中
 在……的基礎上	on the basis of …	=在 …6 =的 =基礎|=基础 =上
 從……到……	from … to …	=從|=从 …6 =到
@@ -139,7 +139,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 等……再……	wait until …, then …	=等 …6 =再
 還沒……就……	before … (even) …	=還沒|=还没|=還沒有|=还没有 …4 =就
 關於……的	about …, on the subject of …	=關於|=关于 …6 =的
-倘……就……	if … then …	=倘|=倘若|=倘使|=倘或 …,14 =就|=便|=則|=则|=那便|=那麼|=那么
+倘……就……	if … then …	=倘|=倘若|=倘使|=倘或 …,14 =就|=便|=則|=则|=那便|=那麼|=那么|=那
 像……似的	like …, as if …	=像|=像是|=如|=有如|=就如 …6 =似的|=一般|=一樣|=一样
 除……之外	apart from …, except …	=除 …4 =以外|=之外
 為……起見	for the sake of …, in order to …	=為|=为 …4 =起見|=起见
@@ -181,7 +181,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
 ……的吧	it is so, isn't it?	=的 =吧 $
 ……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
-……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
+……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot; with nothing after, "the … one": 紅的 the red one; in older books before a verb, like 地: 得意的笑 laughed smugly)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
 ……了 (now)	(at the end of a sentence: it has happened, or something is new: now, has become)	…1 =了 $
@@ -197,7 +197,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 到……才……	not until …	=到 …4 =才
 不……了	no longer …, not … any more	=不|=不能|=不再|=沒法|=没法 …3 =了 $
 每……都……	every …, all …	=每|=每個|=每个|=每天|=每年|=每次 …4 =都
-使……	makes (someone) do or feel …	=使|=令 …3
+使……	makes (someone) do or feel …	!倘|!假|!即|!縱|!纵 =使|=令 …3
 讓……	lets or makes (someone) …: 讓他進來 let him come in	=讓|=让 …3
 ……似的	like …, as if …	…2 =似的
 還是……好	had better …	=還是|=还是 …3 =好|=罷|=罢|=吧 $
@@ -258,7 +258,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 再……也	however (much) …, still …: 再累也要堅持 however tired, keep going	=再 …2 =也
 一時……一時	now … now …	=一時|=一时 …3 =一時|=一时
 要麼……要麼	either … or …	=要麼|=要么 …,8 =要麼|=要么
-凡是……都	all …, every …	=凡是 …,8 =都|=也
+凡是……都	all …, every …	=凡是 …,8 =都|=也|=全|=一定
 除非……才	only if …, unless …	=除非 …,8 =才|=否則|=否则|=不然
 剛……就……	as soon as …, just … and then	=剛|=刚|=剛剛|=刚刚 …,6 =就
 跟……說	tells …, says to …	=跟|=給|=给 …3 =說|=说
@@ -295,7 +295,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 佔……的	makes up … (of), accounts for …: 佔人口的三成 makes up 30% of the population	=佔|=占 …4 =的
 ……以南	south of …; (with 以北, 以東, 以西) north, east, west of …	…1 =以南|=以北|=以東|=以东|=以西
 ……之一 (one of)	one of …	…3 =之一
-……後 (after)	after …; behind …	…2 =後|=后
+……後 (after)	after …; behind …	…2 =後|=后|=之後|=之后|=以後|=以后
 從……至……	from … to …	=從|=从|=由|=自 …6 =至
 不太……	not very …, not quite …	=不 =太|=大 …1
 挺……的	quite …, rather …: 挺好的 quite good	=挺 …3 =的
@@ -352,7 +352,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 別看……	despite …, don't judge by …	=別看|=别看 …2
 雖說……但	although …, (but) …	=雖說|=虽说 …,10 =但|=但是|=可|=可是|=卻|=却
 無論……與否	whether or not …	=無論|=无论|=不論|=不论 …6 =與否|=与否
-凡……均	all …, every …	=凡 …6 =均|=皆
+凡……均	all …, every …	=凡 …6 =均|=皆|=都|=全|=一定|=總|=总|=必
 假若……	if …	=假若|=假使|=倘若 …2
 幸虧……不然	luckily …, otherwise …	=幸虧|=幸亏|=幸好 …,10 =不然|=否則|=否则|=要不然
 縱然……也	even if …, still …	=縱然|=纵然|=縱使|=纵使 …,10 =也
@@ -414,3 +414,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 並無	(written) has no …, there is no …	=並|=并 =無|=无
 還未	(written) not yet	=還|=还 =未
 其中包括	including, among them	=其中 =包括
+除了……	apart from …, besides …	=除了 …3
+沒有法子	there's no way, it can't be helped	=沒有|=没有 =法子|=辦法|=办法
+還有什麼……呢	what else …? (there is nothing more …)	=還有|=还有 =什麼|=什么 …4 =呢
+……到……去 (direction)	(after a verb) to, out, into … (towards or away from the speaker): 跑到河邊去 ran off to the river	…1 =到|=出|=進|=进|=回 …3 =來|=来|=去
