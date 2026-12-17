@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chineseEndingMeaning, chineseEndings } from '../src/text/analysers/chinese-endings';
+import { chineseEndingMeaning, chineseEndings, splitEnding } from '../src/text/analysers/chinese-endings';
 import { parseHanziTable } from '../src/text/analysers/hanzi-entries';
 import { shownEndings } from '../src/text/analysers/korean-endings';
 
@@ -31,5 +31,25 @@ describe('chinese verb endings', () => {
 
   it('shows the ending in the word panel row with what it adds', () => {
     expect(shownEndings('不懂/ZH')).toEqual([{ text: '…不懂', meaning: "can't understand" }]);
+  });
+
+  it('reads a result or direction printed as a word of its own after any verb (吃 下, 量 好, 看 不 到)', () => {
+    // A third of the Chinese misses in modern stories, 17 Dec 2026: each pattern knew only its own list of verbs.
+    expect(splitEnding({ text: '看' }, '好', null, table)).toBe('好/ZH');
+    expect(splitEnding({ text: '量好', gloss: 'to measure' }, '下', '了', table)).toBe('下/ZH');
+    expect(splitEnding({ text: '看' }, '不', '到', table)).toBe('不到/ZH');
+    expect(splitEnding({ text: '看' }, '不到', '彩', table)).toBe('不到/ZH');
+    expect(chineseEndingMeaning('下')).toBe('down; off');
+  });
+
+  it('leaves alone what is not a verb with its result: aspect words, 來/去, a noun or preposition before', () => {
+    expect(splitEnding({ text: '看' }, '过', null, table)).toBeNull();
+    expect(splitEnding({ text: '拿' }, '来', null, table)).toBeNull();
+    expect(splitEnding({ text: '以' }, '上', null, table)).toBeNull();
+    expect(splitEnding({ text: '房子', gloss: 'house' }, '上', null, table)).toBeNull();
+    expect(splitEnding({ text: '看' }, null, null, table)).toBeNull();
+    expect(splitEnding({ text: '有', gloss: 'to have' }, '好', null, table)).toBeNull();
+    expect(splitEnding({ text: '走路', gloss: 'to walk' }, '走', null, table)).toBeNull();
+    expect(splitEnding({ text: '看' }, '不', '起', table)).toBeNull();
   });
 });

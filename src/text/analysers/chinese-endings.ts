@@ -132,6 +132,37 @@ export function chineseEndings(text: string, gloss: string | undefined, table?: 
   return [];
 }
 
+/**
+ * Results and directions that, printed as a word of their own right after a verb, are not read as its ending: the aspect
+ * words 過 (has done), 着 (is doing) and 了, and 來/去, which after a verb also means "comes to do" or "goes to do".
+ */
+const NOT_SPLIT = new Set(['过', '過', '着', '著', '了', '来', '來', '去']);
+
+/**
+ * Words whose dictionary first reading is a verb but that before a result word are something else: 有 and 是 (有好有壞),
+ * modal verbs (需要好好, 能), and adverbs whose rarer reading is a verb (更好 "better", 云).
+ */
+const NOT_HEAD = new Set(['有', '是', '更', '云', '要', '需要', '會', '会', '能', '可以', '應該', '应该', '想要', '得', '沒有', '没有', '像', '叫', '讓', '让', '使']);
+
+/**
+ * The ending a verb printed apart from its result or direction is read with (17 Dec 2026): 吃 下, 量 好, 抓 住, 看 不 到.
+ * The analyser cuts these into separate words, and a third of the Chinese misses in modern stories were such pairs:
+ * each pattern listed the verbs it knew, so every verb it did not know was missed. Any verb now takes any result or
+ * direction after it. `head` is the verb's text and gloss; `next` and `after` the words right after it, or null where
+ * punctuation or a space comes first. Returns the ending as "form/ZH" for Token.endings, or null.
+ */
+export function splitEnding(head: { text: string; gloss?: string }, next: string | null, after: string | null, table?: HanziTable): string | null {
+  if (next === null) return null;
+  const isVerb = [...head.text].length === 1 ? table !== undefined && isVerbCharacter(table.get(head.text)) : startsVerb(head.gloss);
+  if (!isVerb || NOT_HEAD.has(head.text) || OWN_SENSE.has(head.text + next) || head.text.includes([...next][0]!)) return null;
+  if (POTENTIAL[next] && after !== null && COMPLEMENTS.get(after)?.can && !OWN_SENSE.has(head.text + next + after)) return `${next}${after}/ZH`;
+  // 不到 or 得到 cut as one word after the verb: 看 不到.
+  const [first, ...rest] = [...next];
+  if (first && POTENTIAL[first] && COMPLEMENTS.get(rest.join(''))?.can && !OWN_SENSE.has(head.text + next)) return `${next}/ZH`;
+  if (NOT_SPLIT.has(next)) return null;
+  return COMPLEMENTS.get(next)?.result ? `${next}/ZH` : null;
+}
+
 /** What one of chineseEndings' pieces adds ("不懂/ZH": can't understand). */
 export function chineseEndingMeaning(form: string): string | null {
   const potential = POTENTIAL[form[0]!];

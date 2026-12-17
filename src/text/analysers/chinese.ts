@@ -56,7 +56,7 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
-import { chineseEndings } from './chinese-endings';
+import { chineseEndings, splitEnding } from './chinese-endings';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -172,7 +172,19 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
     position = end;
   }
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
+  splitEndings(tokens, table);
   return tokens;
+}
+
+/** A verb printed apart from its result or direction (吃 下, 看 不 到) is read with it as its ending (see splitEnding). */
+function splitEndings(tokens: Token[], table: HanziTable | undefined): void {
+  const wordAt = (i: number) => (tokens[i]?.isWord ? tokens[i]!.text : null);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (!token.isWord || token.endings) continue;
+    const ending = splitEnding(token, wordAt(i + 1), wordAt(i + 2), table);
+    if (ending) token.endings = [ending];
+  }
 }
 
 /** An analyser over a lindera tokenizer. Each call frees lindera's token objects once read. */
