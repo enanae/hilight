@@ -47,7 +47,7 @@
 〜たり〜たりする	do things like … and …	… たり|だり … たり|だり
 〜ば〜ほど	the more … the more …	-ば … ほど
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
-〜ことに決める	decide to …	… こと に =決める
+〜ことに決める	decide to …	… こと に|を =決める
 〜のに	although …, even though …; for (doing)	… のに
 気がつく	to notice, to realise; to come to (one's senses)	気 が =つく|=付く
 一緒に	together	一緒|いっしょ に
@@ -56,7 +56,7 @@
 昔むかし	once upon a time, long, long ago	昔 むかし|昔
 何も〜ない	nothing, not … anything	何|なに も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 誰も〜ない	nobody, no one	誰|だれ も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
-決して〜ない	never, not … at all	決して|けっして …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+決して〜ない	never, not … at all	決して|けっして …8 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
 〜という	called …; (it is said) that …	… と|って いう|言う|云う|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
@@ -124,3 +124,9 @@
 〜たばかり	has just (done)	-た ばかり
 〜たり〜たり	doing things like … and …	-たり …4 -たり
 〜でいっぱい	full of …	で いっぱい|一杯
+〜くなる	becomes …, gets …	-く=い =なる
+〜のよ, 〜のね	(explains softly: you see, …)	-る|-た|-い|-ない の|ん だ? よ|ね $
+〜ばかりでなく	not only …	… ばかり で =ない
+〜によって	by, because of, depending on	… に よっ|より|よる
+さぞ〜でしょう	surely …, I imagine	さぞ …6 でしょう|だろう|だろ
+本当を言うと	to tell the truth	本当|ほんとう|実 を? =いう|=言う|=云う と

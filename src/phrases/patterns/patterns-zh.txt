@@ -54,12 +54,12 @@
 先……再……	first … , then …	=先 …4 =再
 # 是……的 stresses a fact, or when, where or how something was done (我是昨天來的); with one word between it is mostly "is …'s"
 # (是我的), so at least two words stand between, and 的 ends the clause.
-是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是 …3? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
+是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是 …5? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
 # (將交由, 將提供, 將與), where it is "will, about to" (held-out UD GSD test, 15 Dec).
-將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再|!到|!來到|!来到|!留|!去|!成|!變|!变|!死|!近 …1? …
+將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再|!到|!作為|!作为|!來到|!来到|!留|!去|!成|!變|!变|!死|!近 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
 number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
@@ -184,11 +184,17 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
-……了 (now)	(at the end of a sentence: now, a new situation; has become)	…1 =了 $
+……了 (now)	(at the end of a sentence: it has happened, or something is new: now, has become)	…1 =了 $
 ……著	(keeps doing, in the state of: 站著 standing, 笑著說 said with a smile)	!不|!沒|!没|!用|!找|!睡 =著|=着
 ……嗎	(turns the sentence into a yes-or-no question)	…3 =嗎|=吗 $
 ……吧	(suggests or asks to agree: let's …; …, right?)	…3 =吧 $
-……呢	(softens a question, or asks "and what about …?")	…3 =呢 $
+……呢	(softens a question, asks "and what about …?", or stresses that something is still so: 還下著大雨呢 it is still pouring)	…3 =呢 $
 ……啊	(adds feeling: surprise, warmth or stress)	…3 =啊|=呀|=哪 $
 ……啦	(了 and 啊 together: it has happened, with feeling)	…3 =啦 $
 ……嘛	(it's obvious, isn't it)	…3 =嘛 $
+……的 (it is so)	(at the end of a sentence: confirms that it is so)	…1? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =的 $
+……之後	after …	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之後|=之后|=以後|=以后
+……時	when …	…3 =時|=时 $
+到……才……	not until …	=到 …4 =才
+不……了	no longer …, not … any more	=不|=不能|=不再|=沒法|=没法 …3 =了 $
+每……都……	every … (all)	=每 …3 =都
