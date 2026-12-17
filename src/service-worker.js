@@ -3,7 +3,10 @@
  * without a network. Not bundled with the app: offline-plugin.ts fills in the
  * cache name and the file list at build time and emits it as sw.js.
  *
- * - Install: store every listed file in this version's cache. The new worker
+ * - Install: store every listed file in this version's cache. A file whose name carries a hash of its content
+ *   (assets/…-a1b2c3d4.js) is the same file in any version that names it, so it is copied from an earlier version's
+ *   cache on this device rather than downloaded again: an update then downloads only what changed (capacity, 17 Dec:
+ *   every update downloaded the whole app, about 2 MB, for each returning reader). The new worker
  *   then waits until no page uses the old one (all hilight tabs closed), so a
  *   running page never gets files of another version, or until the reader
  *   chooses "Reload to update" (see app/service-worker.ts), which sends
@@ -51,7 +54,35 @@ self.addEventListener('install', (event) => {
 async function storeFiles() {
   const cache = await caches.open(CACHE);
   const used = await usedBefore();
-  await Promise.all(FILES.filter((file) => !LATER.includes(file) || used.has(baseName(file))).map((file) => store(cache, new URL(file, SCOPE).href)));
+  const earlier = await earlierCaches();
+  await Promise.all(
+    FILES.filter((file) => !LATER.includes(file) || used.has(baseName(file))).map(async (file) => {
+      const url = new URL(file, SCOPE).href;
+      if (!HASHED.test(file)) return store(cache, url, 'reload');
+      if (!(await copyFrom(earlier, cache, url))) await store(cache, url, 'default');
+    }),
+  );
+}
+
+/** A file named by its content: Vite's assets, with an 8-character hash before the extension. */
+const HASHED = /^assets\/.+-[\w-]{8}\.\w+$/;
+
+/** The caches of earlier versions of the app on this device, unreadable ones left out. */
+async function earlierCaches() {
+  const names = (await caches.keys().catch(() => [])).filter((name) => name.startsWith(PREFIX) && name !== CACHE);
+  return (await Promise.all(names.map((name) => caches.open(name).catch(() => null)))).filter(Boolean);
+}
+
+/** Puts an earlier version's copy of this file in `cache`; false when none holds it (or it cannot be read). */
+async function copyFrom(earlier, cache, url) {
+  for (const old of earlier) {
+    const hit = await old.match(url).catch(() => undefined);
+    if (hit?.ok) {
+      await cache.put(url, hit);
+      return true;
+    }
+  }
+  return false;
 }
 
 /** The base names of the files of LATER that an earlier version of the app had stored, because the page used them. */
@@ -69,9 +100,13 @@ async function usedBefore() {
   return used;
 }
 
-async function store(cache, url) {
-  // Past the HTTP cache, so that a stale copy is not stored for good.
-  const response = await fetch(url, { cache: 'reload' });
+/**
+ * `mode` 'reload' goes past the HTTP cache, so that a stale copy of a file whose name stays the same across versions
+ * (the page, the manifest, icons) is not stored for good. A file named by its content cannot be stale, so it takes
+ * 'default': on a first visit the browser already holds the copy the page just loaded, and it is not downloaded twice.
+ */
+async function store(cache, url, mode) {
+  const response = await fetch(url, { cache: mode });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   // A browser refuses a redirected response as the answer to a navigation.
   await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
