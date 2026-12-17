@@ -109,6 +109,7 @@ export const CATALOG = [
   ['full-sort', 'full-sort', BOTH, "Sort as it opens in the full-size book."],
   ['sort-card', 'sort-card', BOTH, "Sort's first word card in the full-size book."],
   ['full-history', 'full-history', BOTH, 'History with two months of reading.'],
+  ['starter-sort', 'starter-sort', ['phone'], "Sort's first word card in the Spanish starter book, a real story (for the GitHub page)."],
 ];
 
 /** The file a state is saved as: its place in the catalog, its stem, and the part for a state taken in several screenfuls. */

@@ -6,8 +6,9 @@
  *
  *   node tools/readme-pictures.mjs [--library <dir>]
  *
- * Each picture is the library's phone picture, made 480 px wide. marking.gif, social-preview.png and sort.png are not made
- * here: the library's only phone picture of Sort is of the full-size test book, whose words are made up.
+ * Each picture is the library's phone picture, made 480 px wide. marking.gif and social-preview.png are not made here.
+ * sort.png is Sort in the Spanish starter book (the screens scene starter-sort), since the library's other phone
+ * pictures of Sort are of test books, whose words are made up.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -28,6 +29,7 @@ const PICTURES = [
   ['card.png', 'light/phone/77-panel-low.png'],
   ['dark.png', 'dark/phone/03-reading-mid.png'],
   ['practice-dark.png', 'dark/phone/55-practice-front.png'],
+  ['sort.png', 'light/phone/99-starter-sort.png'],
 ];
 
 const browser = await chromium.launch();
