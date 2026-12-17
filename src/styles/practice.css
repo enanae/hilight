@@ -657,11 +657,17 @@
 .modal-body .practice-end-share-head {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   margin: 12px 0 0;
   font-size: var(--text-lg);
   color: var(--text);
+}
+/* The place's name takes the line's room first, so that with large text "54% → 57%" goes under it whole, not off the
+   screen beside a name broken a word to a line (design check, 17 Dec). */
+.modal-body .practice-end-share-head > span {
+  flex: 1 1 10em;
 }
 .practice-end-share-head b {
   font: 600 var(--text-2xl) / 1.2 var(--font-ui);
@@ -680,11 +686,12 @@
   margin-top: 14px;
 }
 .step-ladder-steps {
-  display: grid;
   /* None narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px; a column with longer
      words takes more of the width, so a word breaks only where four columns cannot hold it whole (R21 priya-13:
-     "tranmarc / róleza" in a column a third empty beside an empty Recognise). */
-  grid-template-columns: repeat(4, auto);
+     "tranmarc / róleza" in a column a third empty beside an empty Recognise). With large text the four no longer fit
+     side by side (Produce ran off the screen: design check, 17 Dec): they go on as many rows as they need. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -699,6 +706,7 @@
   }
 }
 .step-ladder-steps > li {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;

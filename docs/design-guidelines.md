@@ -425,7 +425,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 
 | Name | What it is |
 |---|---|
-| Start page | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. |
+| Home | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. The app and the Menu call it Home (design check, 17 Dec: this list said Start page). |
 | Reading screen | A book open: the book's name at the top, the page, and the bottom bar. |
 | Bottom bar | The row under the book: pages left in the chapter and the Menu button. |
 | Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings, Help. |
@@ -447,7 +447,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Sort words | Going through the words you read past without marking, a few at a time. |
 | Text sheet | Text size, colour scheme and line spacing, opened from Text. |
 | Contents | The book's chapters. |
-| History | Where you read and the words you saw, sitting by sitting. Its title is History, as in the menu. |
+| Reading log | Where you read and the words you saw, one reading at a time. Its title is Reading log, as in the Menu (design check, 17 Dec: this list said History). |
 | Backups | Backing up or restoring your words. |
 | Settings | Choices only, in tabs. |
 | Help | Help with reading, gestures and keys. |

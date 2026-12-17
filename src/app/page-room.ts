@@ -78,11 +78,20 @@ function openColumn(doc: Document): HTMLElement | null {
  * or alone in the column, as on an iPad (story WP13), where the reader goes between the word's sentences and the book;
  * and Sort, wide on purpose to show its list beside the card (sorting pile, B2), which no laptop margin clears: the page
  * slid under it and was cut mid-word (R19 hana-7, and the laptop walkthrough of 14 Dec). Other columns (Contents,
- * Settings) are a phone's width or a little more, keep sliding and may cover line ends, which saves rewrapping a long
- * chapter for them.
+ * Settings, Practice) slide the page clear when the room allows, which saves rewrapping a long chapter; where sliding
+ * cannot clear them, as on a tablet, the text rewraps beside them too (see clearsBySliding).
  */
 function rewrapsBeside(column: HTMLElement): boolean {
   return column.classList.contains('side-by-side') || column.classList.contains('showing-entry') || column.classList.contains('sort-column');
+}
+
+/**
+ * Whether sliding the page left clears the column: the text's own width fits in the room left of it. On a tablet
+ * (768 px) Vocabulary, Practice, Settings and Contents covered the text mid-word, while Sort rewrapped beside it, so
+ * places disagreed (design check, 17 Dec). Not known yet (no text laid out): yes, as before.
+ */
+export function clearsBySliding(textWidth: number, space: number): boolean {
+  return textWidth <= 0 || textWidth <= space;
 }
 
 /**
@@ -136,6 +145,8 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
     else moved.element.style.setProperty(moved.property, `${shift}px 0`);
   };
   let roomWidth = 0;
+  /** The text's own width, measured while it is not rewrapped: what a slide has to clear. */
+  let natural = 0;
   /**
    * The place as it was before the first rewrap, kept until the reader moves the page. Each rewrap holds this same
    * place, not the first word on screen at the time: in the narrower lines another word was first, and holding that one
@@ -181,7 +192,12 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
     const target = vertical ? blockTarget : pageTarget;
     const scrollerLeft = scroller.getBoundingClientRect().left;
     const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
-    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && rewrapsBeside(column) && space >= MIN_ROOM ? Math.floor(space) : 0);
+    if (roomWidth === 0 && !vertical) {
+      const own = textBox(scroller, host);
+      if (own) natural = own.right - own.left;
+    }
+    const beside = rewrapsBeside(column) || !clearsBySliding(natural, space);
+    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && beside && space >= MIN_ROOM ? Math.floor(space) : 0);
     const text = vertical ? blockBox(scroller) : textBox(scroller, host);
     if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
     // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.

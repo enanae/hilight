@@ -242,9 +242,11 @@
   color: var(--learning);
   opacity: var(--no);
 }
+/* Two answers side by side while each has room for its words on one line; with large text they stack ("Not sure"
+   broke over two lines: design check, 17 Dec). The width is in em, so it grows with the text. */
 .sort-answers {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr));
   gap: var(--gap-buttons);
 }
 .sort-big {
