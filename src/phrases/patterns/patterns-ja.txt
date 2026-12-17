@@ -145,7 +145,7 @@
 〜し (and also)	and (what is more) …, gives one reason among others	だ|です|-い|-た|!お願い|!思い|!違い|!手伝い|!勘違い し $
 〜じゃないか	isn't it …?, surely …; (let's) …	… じゃ|じゃあ|では ない|ねえ|ありません か
 〜かしら	I wonder (if) …	… かしら
-〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような
+〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような|!ん|!んだ|!んです
 〜こともある	sometimes …, it can happen that …; (こともあり) partly because …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう|あり
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
 〜ではなく	not … but …	… で は? なく|なくて|でなく|でなくて
@@ -228,7 +228,7 @@
 〜じゃあるまいし	it's not as if …	… じゃ|では あるまい し
 〜とばかりに	as if to say …	… と ばかり に
 〜とあれば	if it is (for) …	… と あれば|あれ
-〜のもとで	under …, under the guidance of …	… の もと|下 で
+〜のもとで	under …, under the guidance of …	… の もと で
 〜そうにない	doesn't look like …, unlikely to	… そう に|も ない
 〜ずじまい	ended up not (doing)	-ず じまい|仕舞い
 〜から見ると	from …'s point of view, judging by …	… から =見る と|ば|て
@@ -1212,7 +1212,7 @@
 その代わり	instead, in return	=その =代わり|=代り|=かわり
 どこまでも	to the end, endlessly	=どこ =まで =も
 口を利く	speak, talk to someone	=口 =を =利く|=きく
-お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御 …1 に =なる
+お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご …1 に =なる
 〜としよう	let's go ahead and …, I'll …	-る|-た と しよ|しましょ う
 〜でいい	… is fine, … will do	… で =いい|=よい|=良い $
 そのうちに	before long, eventually	=その =うち =に
@@ -1283,3 +1283,12 @@
 〜目に遭う	go through something bad: ひどい目に遭う have a terrible time	… =目 =に =遭う|=逢う|=あう|=合う
 惜しいことをした	what a shame, that's a real loss	=惜しい =こと|=事 =を =する
 どうかこうか	somehow or other, barely	どう かこう か
+何という	what a …!, how …!: 何という美しさ what beauty	=何|なん という
+おいでになる	(polite) comes, goes, is here	=おいで|=お出で に =なる
+お〜なさい	(polite) please do …: お休みなさい good night, お掛けなさい do sit down	お|御 …1 なさい|なさいまし|なさいませ
+〜だの〜だの	things like … and … (often complaining)	… だの …4 だの
+まるで〜ない	not … at all	まるで|丸で …4? -ない|-ません|-なかった
+〜な顔をする	looks …, wears a … face: 嫌な顔をする look annoyed	… な|の? 顔 を =する
+始末が悪い	hard to deal with, a nuisance	=始末 =が|=に =悪い|=負える
+〜の上に	on top of …; besides …	… の 上 に
+〜く見える	looks …: 若く見える looks young	-く =見える|=みえる

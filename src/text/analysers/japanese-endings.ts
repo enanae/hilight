@@ -30,6 +30,7 @@ const AFTER_TE: Record<string, string> = {
   もらえる: 'can get someone to do',
   いただく: 'gets someone to do (humble)',
   おく: 'does ahead of time; leaves as it is',
+  置く: 'does ahead of time; leaves as it is',
   みる: 'tries doing',
   ある: 'has been done (and still is)',
   ほしい: 'wants someone to',
