@@ -15,6 +15,9 @@ import { removeTranslationData, targetLanguage, translationDataOnDevice, transla
 import { FAMILY_LANGUAGES } from '../../../families/families';
 import languageFiles from '../../language-files.json';
 import { canSpeak, listenVoice } from '../../../sound/speech';
+import { removeVoices, storedVoiceData } from '../../../voice/built-in-voice';
+import { usesBuiltIn } from '../../../voice/listen';
+import { builtInVoice } from '../../../voice/voice-table';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { reader } from '../../actions';
@@ -265,9 +268,12 @@ function Downloads(): JSX.Element {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [support, setSupport] = useState<TranslationSupport | null>(null);
   const [voices, setVoices] = useState<readonly SpeechSynthesisVoice[]>(() => (canSpeak() ? window.speechSynthesis.getVoices() : []));
+  const [voiceBytes, setVoiceBytes] = useState(0);
   const refreshTranslation = () => translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
+  const refreshVoices = () => storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
   useEffect(() => {
     void refreshTranslation();
+    void refreshVoices();
     void refreshFormTables();
     for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
     void navigator.storage?.estimate?.().then(({ usage: used }) => setUsage(used ?? null), () => setUsage(null));
@@ -283,7 +289,7 @@ function Downloads(): JSX.Element {
   }, [language.value]);
 
   // A download not on the device is listed for the language being read only: the others would be a long list of languages.
-  const rows = [...storedRows(translation, () => void refreshTranslation()), ...languageRows(language.value, support, voices)].filter(
+  const rows = [...storedRows(translation, () => void refreshTranslation()), ...voiceRows(voiceBytes, () => void refreshVoices()), ...languageRows(language.value, support, voices)].filter(
     (row) => (row.bytes > 0 && !row.cached) || !row.language || row.language === language.value,
   );
   const stored = rows.filter((row) => !row.cached && !row.service);
@@ -359,6 +365,16 @@ function Downloads(): JSX.Element {
 }
 
 /** The downloads this build knows: translation for sentences, each language's word data and word forms. */
+/** HiLight's own voices for reading aloud, once one is on the device: they are kept, and can be removed, together. */
+function voiceRows(bytes: number, afterRemoved: () => void): Stored[] {
+  if (bytes === 0) return [];
+  const remove = async () => {
+    await removeVoices();
+    afterRemoved();
+  };
+  return [{ key: 'voices', name: 'Voices for reading aloud', bytes, colour: 'blue', where: 'device', remove }];
+}
+
 function storedRows(translation: number | null, afterTranslationRemoved: () => void): Stored[] {
   const rows: Stored[] = [];
   if (translation !== null && (translation > 0 || modelBase())) {
@@ -433,7 +449,9 @@ function languageRows(code: string, support: TranslationSupport | null, voices: 
   if (support === 'none') {
     rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'violet', where: 'online', service: true });
   }
-  if (canSpeak()) {
+  if (builtInVoice(code) && usesBuiltIn(code)) {
+    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `HiLight's ${name} voice`, bytes: 0, colour: 'grey', where: 'device', service: true });
+  } else if (canSpeak()) {
     const voice = listenVoice(code, voices);
     rows.push({
       key: `listen-${code}`,

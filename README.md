@@ -148,6 +148,31 @@ Credits and licences:
 - [Bergamot translator](https://github.com/mozilla/translations) (Mozilla, University of Edinburgh, Charles University and others; built on [Marian](https://marian-nmt.github.io/)), Mozilla Public License 2.0. The engine is Mozilla's Firefox build (release v0.6.0), shipped unmodified in `public/translation-engine/` with its licence and a `NOTICE` naming the source revision.
 - [Firefox Translations models](https://github.com/mozilla/firefox-translations-models) (Mozilla), Mozilla Public License 2.0.
 
+## Built-in voices
+
+**Listen** reads a word aloud with the device's own voice. Where the device has no voice of its own for the book's language (an online voice sends the text to its maker, so it does not count), or where the reader chose HiLight's voice in Settings, Reading, it uses a voice built into HiLight instead (`src/voice/`). The first time, the reader is asked before the download (about 63 MB for a Piper voice, 145 MB for Supertonic, plus about 34 MB of engine, shared by all voices). The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-voice-data`), used offline afterwards, and listed with a Remove button on Settings, Data.
+
+- Piper voices (VITS, one voice per language), run with ONNX Runtime Web; espeak-ng (in `@diffusionstudio/piper-wasm`) turns the text into phonemes. About 0.2 to 0.5 s for a word or sentence on a laptop, about 250 MB of memory while it speaks.
+- Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence. It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the next words is made ahead while the reader is listening, and about 450 MB of memory.
+- Chinese and Thai have no voice yet: no open-licence voice was found.
+
+The voice runs in a worker that ends after 30 s unused. It and a language pack's worker (Korean, Japanese) never run at the same time (`src/big-workers.ts`), since together they would pass what an iPhone allows a page.
+
+The feature is only on when the build is told where the voices are, with `VITE_VOICES`: the voice sites' addresses, in order, separated by commas. Without it, Listen uses the device's voices only.
+
+### Hosting the voices
+
+```bash
+node scripts/fetch-voices.mjs --out ~/hilight-voices          # downloads, checks and sorts the voices into site-1/, site-2/
+node scripts/fetch-voices.mjs --out ~/hilight-voices --write-table   # also rewrites src/voice/voices.json
+```
+
+The script downloads each voice from the sherpa-onnx releases (tag `tts-models`), keeps the files each needs with its model card or licence, and fills sites of at most 950 MB (GitHub Pages allows 1 GB per site and 100 MB per file; GitHub release downloads do not send `Access-Control-Allow-Origin`). Upload each `site-<n>` folder to its own GitHub Pages repository, add the Supertonic model's own licence (OpenRAIL-M, from its Hugging Face page) to `site-2/supertonic-3/`, and build with:
+
+```bash
+VITE_VOICES=https://<user>.github.io/hilight-voices/,https://<user>.github.io/hilight-voices-2/ npm run build
+```
+
 ## Sounds and vibration
 
 Settings → Sounds. Off by default: a reading app should not make a sound nobody asked for. When on, the moments a reader decides or opens something have a quiet sound from a writing desk, and reading itself stays silent:

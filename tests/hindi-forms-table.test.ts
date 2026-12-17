@@ -1,6 +1,5 @@
 // @vitest-environment node
 // Hindi's forms table (tools/build-forms.py, sprint 2, 15 Dec 2026): inflected words find their dictionary word.
-// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';

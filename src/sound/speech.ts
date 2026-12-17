@@ -1,8 +1,7 @@
 /**
- * Reading a word or phrase aloud with the browser's own voices (Listen, and Settings → Reading's "Read out words you
- * open").
+ * Reading a word or phrase aloud with the browser's own voices (Listen, when HiLight's own voice is not
+ * used: see voice/listen.ts).
  */
-import { readsAloud } from './settings';
 
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -29,7 +28,3 @@ export function speak(text: string, lang: string): void {
   window.speechSynthesis.speak(utterance);
 }
 
-/** Read a word just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
-export function readOpenedAloud(text: string, lang: string): void {
-  if (readsAloud.peek()) speak(text, lang);
-}

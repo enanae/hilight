@@ -87,7 +87,7 @@ import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring'
 import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
-import { readOpenedAloud } from '../sound/speech';
+import { readOpenedAloud } from '../voice/listen';
 import { offerSortFirst } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';

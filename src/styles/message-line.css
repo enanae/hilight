@@ -226,6 +226,9 @@
   bottom: calc(100% + var(--space-4));
   left: var(--space-4);
   right: var(--space-4);
+  /* Its width comes from left and right: a message line's own 100% ran a long line with a button ("This device has no
+     English voice…" with Download) past the screen's right edge (17 Dec). */
+  width: auto;
 }
 
 /* Beside a word on a wider screen the card has a border: the line sits clear of it. */

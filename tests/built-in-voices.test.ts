@@ -1,0 +1,186 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { builtInVoice, hasBuiltInVoices, languagesWithVoices, voiceSites } from '../src/voice/voice-table';
+import { prepareText, readStyle } from '../src/voice/supertonic';
+import table from '../src/voice/voices.json';
+
+const voice = vi.hoisted(() => ({
+  stored: false,
+  soundOf: vi.fn(async () => ({ samples: new Float32Array(4), sampleRate: 22050 })),
+  play: vi.fn(async () => {}),
+  sayAhead: vi.fn(),
+  unlockAudio: vi.fn(),
+}));
+vi.mock('../src/voice/built-in-voice', () => ({
+  soundOf: voice.soundOf,
+  play: voice.play,
+  sayAhead: voice.sayAhead,
+  unlockAudio: voice.unlockAudio,
+  voiceStored: async () => voice.stored,
+  voiceDownloadMb: (v: { downloadMb: number }) => v.downloadMb + 34,
+}));
+
+const { listen, listenAhead, readOpenedAloud } = await import('../src/voice/listen');
+const { actionToast } = await import('../src/app/state');
+const { listenVoiceChoice, readsAloud } = await import('../src/sound/settings');
+
+const SITES = 'https://voices.example/one,https://voices.example/two/';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  actionToast.value = null;
+  listenVoiceChoice.value = 'device';
+  readsAloud.value = false;
+  voice.stored = false;
+});
+
+describe('the table of built-in voices', () => {
+  it('is off without VITE_VOICES: no language has a voice', () => {
+    vi.stubEnv('VITE_VOICES', '');
+    expect(voiceSites()).toEqual([]);
+    expect(hasBuiltInVoices()).toBe(false);
+    expect(builtInVoice('nb')).toBeNull();
+  });
+
+  it('finds each voice on its own site, without the model card, whatever the region in the language code', () => {
+    vi.stubEnv('VITE_VOICES', SITES);
+    expect(voiceSites()).toEqual(['https://voices.example/one/', 'https://voices.example/two/']);
+    const norwegian = builtInVoice('nb-NO')!;
+    expect(norwegian.engine).toBe('piper');
+    expect(norwegian.files.map((file) => file.url)).toEqual([
+      'https://voices.example/one/no_NO-talesyntese-medium/no_NO-talesyntese-medium.onnx',
+      'https://voices.example/one/no_NO-talesyntese-medium/no_NO-talesyntese-medium.onnx.json',
+    ]);
+    const korean = builtInVoice('ko')!;
+    expect(korean.engine).toBe('supertonic');
+    expect(korean.files.every((file) => file.url.startsWith('https://voices.example/two/supertonic-3/'))).toBe(true);
+    expect(korean.files.some((file) => file.url.endsWith('LICENSE'))).toBe(false);
+  });
+
+  it('has no voice for a site that is not listed', () => {
+    vi.stubEnv('VITE_VOICES', 'https://voices.example/one/');
+    expect(builtInVoice('nb')).not.toBeNull();
+    expect(builtInVoice('ko')).toBeNull();
+  });
+
+  it('holds only voices whose licence lets HiLight share them, each file sized and hashed, sites under 1 GB', () => {
+    const voices = Object.values(table.voices) as { site: number; licence: string; files: { size: number; sha256: string }[] }[];
+    const perSite = new Map<number, number>();
+    for (const entry of voices) {
+      expect(entry.licence).toMatch(/CC0|CC-BY 4\.0|creativecommons\.org\/licenses\/by\/4\.0|OpenRAIL-M/);
+      for (const file of entry.files) {
+        expect(file.size).toBeGreaterThan(0);
+        expect(file.size).toBeLessThan(100e6);
+        expect(file.sha256).toMatch(/^[0-9a-f]{64}$/);
+        perSite.set(entry.site, (perSite.get(entry.site) ?? 0) + file.size);
+      }
+    }
+    for (const bytes of perSite.values()) expect(bytes).toBeLessThan(1e9);
+    expect(languagesWithVoices()).not.toContain('zh');
+  });
+});
+
+describe('Supertonic', () => {
+  it('reads text as the model was trained to: plain marks, a stop at the end, in its language tags', () => {
+    expect(prepareText('여우', 'ko')).toBe(`<ko>${'여우'.normalize('NFKD')}.</ko>`);
+    expect(prepareText('“Ciao” — disse ', 'it')).toBe('<it>"Ciao" - disse.</it>');
+    expect(prepareText('Fine!', 'it')).toBe('<it>Fine!</it>');
+  });
+
+  it('takes one voice of voice.bin: its two tables, after the six numbers that give their shapes', () => {
+    const [voices, ttlRows, ttlColumns, dpRows, dpColumns] = [2, 2, 3, 1, 2];
+    const ttl = ttlRows * ttlColumns;
+    const dp = dpRows * dpColumns;
+    const bytes = new ArrayBuffer(48 + voices * (ttl + dp) * 4);
+    new BigInt64Array(bytes, 0, 6).set([voices, ttlRows, ttlColumns, voices, dpRows, dpColumns].map(BigInt));
+    const numbers = new Float32Array(bytes, 48);
+    numbers.forEach((_, i) => (numbers[i] = i));
+    class Tensor {
+      constructor(
+        readonly type: string,
+        readonly data: Float32Array,
+        readonly dims: number[],
+      ) {}
+    }
+    const style = readStyle({ Tensor } as never, bytes, 1) as unknown as { ttl: Tensor; dp: Tensor };
+    expect([...style.ttl.data]).toEqual([6, 7, 8, 9, 10, 11]);
+    expect(style.ttl.dims).toEqual([1, 2, 3]);
+    expect([...style.dp.data]).toEqual([14, 15]);
+    expect(() => readStyle({ Tensor } as never, bytes, 2)).toThrow();
+  });
+});
+
+describe('Listen', () => {
+  const spoken: string[] = [];
+  const deviceVoice = (localService: boolean) => ({ name: 'Nora', lang: 'nb-NO', localService, default: true, voiceURI: 'Nora' });
+
+  function deviceWith(voices: ReturnType<typeof deviceVoice>[]): void {
+    spoken.length = 0;
+    vi.stubGlobal('SpeechSynthesisUtterance', class {
+      lang = '';
+      voice: unknown = null;
+      constructor(readonly text: string) {}
+    });
+    vi.stubGlobal('speechSynthesis', { getVoices: () => voices, cancel: () => {}, speak: (u: { text: string }) => spoken.push(u.text) });
+  }
+
+  beforeEach(() => vi.stubEnv('VITE_VOICES', SITES));
+
+  it("uses the device's own voice when it has one and the reader did not choose HiLight's", async () => {
+    deviceWith([deviceVoice(true)]);
+    await listen('reven', 'nb');
+    expect(spoken).toEqual(['reven']);
+    expect(voice.soundOf).not.toHaveBeenCalled();
+  });
+
+  it("asks before the first download when the device has no voice of its own, an online one not counting", async () => {
+    deviceWith([deviceVoice(false)]);
+    await listen('reven', 'nb');
+    expect(spoken).toEqual([]);
+    expect(actionToast.value?.message).toBe('This device has no Norwegian voice. HiLight has one you can download.');
+    expect(actionToast.value?.detail).toMatch(/^\d+ MB, kept on this device/);
+    actionToast.value!.run();
+    await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
+    expect(voice.soundOf).toHaveBeenCalledWith('reven', 'nb', expect.any(Function));
+  });
+
+  it("goes back to the device's online voice, and does not ask again, when the reader says no", async () => {
+    deviceWith([deviceVoice(false)]);
+    await listen('reven', 'nb');
+    actionToast.value!.dismissed!();
+    expect(spoken).toEqual(['reven']);
+    actionToast.value = null;
+    await listen('hare', 'nb');
+    expect(actionToast.value).toBeNull();
+    expect(spoken).toEqual(['reven', 'hare']);
+  });
+
+  it("speaks at once with HiLight's voice once it is on the device and chosen in Settings", async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    voice.stored = true;
+    await listen('ulv', 'da');
+    expect(voice.soundOf).toHaveBeenCalledWith('ulv', 'da', expect.any(Function));
+    expect(voice.play).toHaveBeenCalled();
+    expect(spoken).toEqual([]);
+  });
+
+  it('makes the next words ahead only where HiLight reads the language', () => {
+    deviceWith([{ ...deviceVoice(true), lang: 'fi-FI' }]);
+    listenAhead(['a', 'b'], 'fi');
+    expect(voice.sayAhead).not.toHaveBeenCalled();
+    listenVoiceChoice.value = 'hilight';
+    listenAhead(['a', 'b'], 'fi');
+    expect(voice.sayAhead).toHaveBeenCalledWith(['a', 'b'], 'fi');
+  });
+
+  it('reads an opened word aloud only when the reader turned that on', async () => {
+    deviceWith([{ ...deviceVoice(true), lang: 'sv-SE' }]);
+    readOpenedAloud('räv', 'sv');
+    expect(spoken).toEqual([]);
+    readsAloud.value = true;
+    readOpenedAloud('räv', 'sv');
+    await vi.waitFor(() => expect(spoken).toEqual(['räv']));
+  });
+});

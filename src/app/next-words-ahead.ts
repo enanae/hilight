@@ -7,7 +7,8 @@
  * The words are the next stops of the word-by-word mode after the word in focus, in reading order, as the panel looks
  * them up. They are looked up in the background, side by side, under the same rules as fetch-ahead: the setting,
  * data saver, the connection and the tab. A word already cached or known to have no entry costs nothing; a word the
- * reader then opens while it is on its way joins that lookup (dictionary/shared-lookups.ts).
+ * reader then opens while it is on its way joins that lookup (dictionary/shared-lookups.ts). Where HiLight's own voice
+ * reads words aloud, their sound is made ahead as well (voice/listen.ts).
  */
 import { stopsAt } from '../reader/word-stops';
 import { CHUNK_CLASS } from '../phrases/chunks';
@@ -15,6 +16,7 @@ import { lookupWord } from '../dictionary/lookup';
 import { isLookupCached } from '../dictionary/cached-lookup';
 import { fetchAheadKey, mayLookAhead, printedAt } from '../dictionary/fetch-ahead-page';
 import { missedLately, rememberMissed } from '../dictionary/missed-words';
+import { listenAhead } from '../voice/listen';
 
 /** How many words after the one in focus are looked up. */
 export const WORDS_AHEAD = 2;
@@ -50,8 +52,11 @@ let current: HTMLElement | null = null;
 export function lookUpNextWords(from: HTMLElement, language: string, includeKnown: boolean): void {
   if (current === from) return;
   current = from;
+  const next = nextStops(from, includeKnown);
+  // Their sound too, when HiLight's voice is reading words aloud: made on the device, so the lookup's rules do not apply.
+  listenAhead(next.map((span) => printedAt(span)?.text.trim() || span.dataset.word!), language);
   if (!mayLookAhead()) return;
-  for (const span of nextStops(from, includeKnown)) void lookUp(span, language, from);
+  for (const span of next) void lookUp(span, language, from);
 }
 
 /** Look one word up in the background, unless it is cached, known to have no entry, or the reader has moved on. */
