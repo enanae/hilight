@@ -109,6 +109,16 @@ export async function offerSortFirst(lang: string, firstOpen = false): Promise<v
   else sortFirstOffered.value = false;
 }
 
+/**
+ * A book reopened at a reload while its setup page was still unanswered (the reader reloaded on "Before you start"):
+ * the setup page comes back, and then the title page, as at the first opening. Otherwise the reload skipped both and
+ * dropped a brand-new reader into the text.
+ */
+export function offerSetupAgain(lang: string): Promise<void> {
+  const unanswered = !shownIn().includes(lang) && fewWordsIn(lang, OFFER_BELOW);
+  return unanswered ? offerSortFirst(lang, true) : Promise.resolve();
+}
+
 /** Whether the shelf holds a book in another language than `lang`, besides the one being opened (kept, maybe, before its language was found). */
 function bookInAnotherLanguage(lang: string): boolean {
   const open = reader.book.peek();

@@ -47,8 +47,10 @@ describe('guessing the language a new reader is learning', () => {
     expect(guessLearningLanguage(['en-GB', 'en', 'es-ES', 'fr'])).toBe('es');
   });
 
-  it('takes the reader’s own language when it is the only one, and English when none is known', () => {
-    expect(guessLearningLanguage(['nb-NO'])).toBe('nb');
+  it('never guesses the reader’s own language when it is the only one: English, or Spanish for an English reader', () => {
+    expect(guessLearningLanguage(['nb-NO'])).toBe('en');
+    expect(guessLearningLanguage(['en-US', 'en'])).toBe('es');
+    expect(guessLearningLanguage(['en-GB', 'xx'])).toBe('es');
     expect(guessLearningLanguage(['xx'])).toBe('en');
     expect(guessLearningLanguage([])).toBe('en');
   });

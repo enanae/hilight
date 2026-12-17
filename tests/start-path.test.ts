@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeBook, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
 import { openFailure } from '../src/app/open-failure';
-import { OPENING_STEPS } from '../src/app/components/ReaderArea';
+import { OPENING_STEPS } from '../src/app/components/OpeningPage';
 import { expectLastBook, LAST_TITLE_KEY, opening } from '../src/app/opening';
 import { language, toasts } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
