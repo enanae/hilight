@@ -1846,3 +1846,10 @@ p.help-card-text {
 .moves-sample-arrow {
   color: var(--text-muted);
 }
+
+/* The title row keeps room for its grey second line on every tab (Data has none), so "Settings" stays put as the
+   reader turns between tabs (design check F4, 17 Dec 2026). */
+.settings-book .frame-titles {
+  justify-content: flex-start;
+  min-height: calc(20px * 1.2 + var(--text-sm) * 1.3);
+}
