@@ -1,3 +1,5 @@
+import { signal } from '@preact/signals';
+
 /**
  * Whether the reader last used the keyboard or a pointer, and whether the
  * focused element was reached with Tab. The definition popup takes focus
@@ -99,7 +101,18 @@ window.addEventListener(
  * uses for a press follow it ("Click a word" on a laptop, "Tap a word" on a phone; R16 T2).
  */
 export function pointsWithMouse(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  return mouseInUse.value;
+}
+
+/**
+ * The one answer to "mouse or finger?" for every word, hint and key the app shows (design check H4, 17 Dec 2026: Help's
+ * tips followed the last press while the rest followed the screen's main pointer, so one laptop screen said both "Tap"
+ * and "Click"). At first, what the device's main pointer is; then whatever the reader last pressed with, so a touch
+ * laptop says "Tap" after a tap and "Click" after a click. A signal, so what is on screen follows at once.
+ */
+const mouseInUse = signal(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (event) => void (mouseInUse.value = event.pointerType === 'mouse'), true);
 }
 
 /** Whether the device has a touch screen (a phone, a tablet, a laptop with one): a finger's gestures apply. */

@@ -76,6 +76,8 @@ export async function phoneFirstBookAsksWhatATapDoes(ctx) {
   // The book works the picked way once it opens.
   await answerSetup(page, 'New to');
   await startFromTitlePage(page);
+  // The page keeps its place while the chapter's rows and fonts settle; a reader's first tap comes after that.
+  await page.settled();
   await tapTo(page, 'casa', '1');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'a tap that marks opens nothing');
   await page.close();

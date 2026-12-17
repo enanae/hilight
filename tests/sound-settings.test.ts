@@ -34,6 +34,12 @@ describe('vibration', () => {
     expect(api).toHaveBeenCalledWith([12, 70, 30]);
   });
 
+  it('is not offered on a computer with no touch screen, though its browser has the Vibration API', async () => {
+    vi.stubGlobal('navigator', { ...navigator, vibrate: vi.fn(), userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', maxTouchPoints: 0 });
+    const { canVibrate } = await import('../src/sound/vibration');
+    expect(canVibrate()).toBe(false);
+  });
+
   it('on an iPhone toggles a hidden switch for the system tick, and leaves nothing behind', async () => {
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
     const { canVibrate, vibrate } = await import('../src/sound/vibration');
