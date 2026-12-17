@@ -196,7 +196,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……時	when …	…3 =時|=时 $
 到……才……	not until …	=到 …4 =才
 不……了	no longer …, not … any more	=不|=不能|=不再|=沒法|=没法 …3 =了 $
-每……都……	every … (all)	=每|=每個|=每个|=每天|=每年|=每次 …4 =都
+每……都……	every …, all …	=每|=每個|=每个|=每天|=每年|=每次 …4 =都
 使……	makes (someone) do or feel …	=使|=令 …3
 讓……	lets or makes (someone) …: 讓他進來 let him come in	=讓|=让 …3
 ……似的	like …, as if …	…2 =似的
@@ -390,24 +390,24 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 最……的就是……	the most … thing is …	=最 …3 =的 =就是
 若……則……	if …, then …	=若 …8 =則|=则
 按照……來……	do … according to …	=按照|=依照 …6 =來|=来
-但……卻……	but … (instead, still)	=但|=但是|=可是 …,8 =卻|=却
-曾……過	(has) once done …, did … before	=曾|=曾經|=曾经 …5 =過|=过
+但……卻……	but … instead, but still …	=但|=但是|=可是 …,8 =卻|=却
+曾……過	once did …, has done … before	=曾|=曾經|=曾经 …5 =過|=过
 不是……麼	(older writing) isn't it …?, surely …	=不是 …6 =麼|=么
-所有……都	all … (every one)	=所有 …4 =都|=全
+所有……都	all …, every one of …	=所有 …4 =都|=全
 一直……到	all the way until …, kept on … until	=一直 …4 =到
 與……之間	between … and …	=與|=与|=和|=跟 …6 =之間|=之间
 及……等	and … and so on	=及|=以及 …6 =等
-……罷 (older 吧)	(older writing for 吧) …, I suppose; let's …	…3 =罷 $
-比……多	more (or less) than …	=比 …5 =多|=少
+……罷 (older 吧)	…, I suppose; let's … (older writing for 吧)	…3 =罷 $
+比……多	more than …	=比 …5 =多
 對……影響	effect on …, influence on …	=對|=对 …6 =影響|=影响
 受……影響	affected by …, influenced by …	=受|=受到 …6 =影響|=影响
-通過……來	by means of … (to do)	=通過|=通过 …6 =來|=来
+通過……來	do … by means of …, through …	=通過|=通过 …6 =來|=来
 怎麼……呢	how …?, why …?	=怎麼|=怎么 …5 =呢
 使……更	makes … more …	=使|=讓|=让|=令 …4 =更
 向……提出	raises … with …, puts … to …	=向 …5 =提出
 由……管理	run by …, managed by …	=由 …6 =管理|=管轄|=管辖|=經營|=经营
 倒不如	would be better to …, might as well	=倒 =不如
-被認為是	is considered (to be) …	=被 =認為|=认为 =是
+被認為是	is considered to be …, is seen as …	=被 =認為|=认为 =是
 ……情況下	in the case of …, under … circumstances	…1 =情況|=情况 =下
 多年來	for many years	=多年 =來|=来
 沒有任何	no … at all, not any	=沒有|=没有 =任何
