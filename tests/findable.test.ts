@@ -33,6 +33,8 @@ describe('what search engines and AI assistants read', () => {
     expect(structuredSummary().url).toBe(address);
     expect(read('public/sitemap.xml')).toContain(`<loc>${address}</loc>`);
     expect(attribute('meta[property="og:image"]', 'content').startsWith(address)).toBe(true);
+    // Indexed, with the preview picture allowed to show large (Discover and image previews).
+    expect(attribute('meta[name="robots"]', 'content')).toBe('max-image-preview:large');
   });
 
   it('gives the title and the description in the words people search with', () => {

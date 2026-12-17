@@ -34,6 +34,7 @@ describe.each(PAGES)('the %s page', (slug) => {
     expect(page.title.length).toBeGreaterThan(10);
     expect(content('meta[name="description"]').length).toBeGreaterThan(50);
     expect(content('meta[name="description"]').length).toBeLessThanOrEqual(160);
+    expect(content('meta[name="robots"]')).toBe('max-image-preview:large');
   });
 
   it('tells search engines where it sits on the site: HiLight, then the page', () => {

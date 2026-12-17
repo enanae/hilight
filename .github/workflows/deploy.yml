@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.commit || github.sha }}
+          # The whole history, so the sitemap can say when each page last changed (tools/sitemap-dates.mjs).
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -46,6 +48,8 @@ jobs:
       - run: npm test
         if: ${{ !inputs.commit }}
       - run: npm run build
+      # Each page's "last changed" date in the sitemap, from git; Google uses it to know when to look again.
+      - run: node tools/sitemap-dates.mjs dist/sitemap.xml
       # Which commit the site serves, for the live check below.
       - run: echo "{\"commit\":\"$(git rev-parse HEAD)\"}" > dist/version.json
       # The very files that go live, in Chrome: a new reader starts, marks a word and comes back; a broken script leaves
