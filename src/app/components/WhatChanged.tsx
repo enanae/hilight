@@ -9,7 +9,7 @@ import { phrase } from '../../phrases/selection';
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
   { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
-  { picture: 'Name ▾', text: () => `${pressWord()} the book’s name at the top to switch books.` },
+  { picture: 'Name ▾', text: () => `${pressWord()} the name of the book at the top to switch books.` },
   { picture: '‹ Close ›', text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 

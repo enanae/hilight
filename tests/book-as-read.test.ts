@@ -20,14 +20,14 @@ describe('the slip after a first opening', () => {
     expect(assumedSlip(read({ start: START }), 1500)).toEqual({ message: 'Opened the book at Capítulo I.', detail: 'Skipped the 9 pages before it.', bookWords: 'Capítulo I' });
     expect(assumedSlip(read({ start: { ...START, label: '¡Me gusta leer!' } }), 1500)?.message).toBe('Opened the book at ¡Me gusta leer!');
     expect(assumedSlip(read({ source: 'script', tag: 'en' }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'The file is marked as English, but the text looks like Spanish.' });
-    expect(assumedSlip(read({ source: 'current', tag: null }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'Could not read the book’s language from the file, so used the language you have set.' });
+    expect(assumedSlip(read({ source: 'current', tag: null }), 1500)).toEqual({ message: 'Opened the book in Spanish.', detail: 'Could not tell from the file which language the book is in, so used the language you have set.' });
     expect(assumedSlip(read({ start: { ...START, label: null, skippedChars: [200] } }), 1500)).toEqual({ message: 'Opened the book where the story starts.', detail: 'Skipped the page before it.' });
   });
 
   it('never prints a label that names no language (a book whose field read "undefined")', () => {
     for (const tag of ['undefined', 'xx', 'zzz', 'und']) {
       const slip = assumedSlip(read({ source: 'words', tag, start: { ...START, label: null, skippedChars: [200] } }), 1500);
-      expect(slip?.detail).toBe('Skipped the page before it. Could not read the book’s language from the file, so guessed from the text.');
+      expect(slip?.detail).toBe('Skipped the page before it. Could not tell from the file which language the book is in, so guessed from the text.');
     }
     expect(assumedSlip(read({ source: 'words', tag: 'gd' }), 1500)?.detail).toBe('The file is marked as Scottish Gaelic, but the text looks like Spanish.');
   });

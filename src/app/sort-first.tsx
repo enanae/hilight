@@ -253,7 +253,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
             <span>{words((i) => i === rest.length)}</span>
           </div>
         )}
-        {knowsSome === false && <p class="before-new-note">{`HiLight will not offer to mark a chapter’s words ${levels.value.at(-1)!.name} until you have saved ${formatCount(CHAPTER_OFFER_BELOW)} words.`}</p>}
+        {knowsSome === false && <p class="before-new-note">{`HiLight will not offer to mark the words in a chapter ${levels.value.at(-1)!.name} until you have saved ${formatCount(CHAPTER_OFFER_BELOW)} words.`}</p>}
       </div>
       {asked.asksTap && (
         <>

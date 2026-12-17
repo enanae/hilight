@@ -393,7 +393,7 @@ describe('VocabPanel with a book open', () => {
     // One saved word of the book is listed, but the search finds its 9 words never marked too: no count of 10 to
     // read as the saved words.
     expect(listedWords()).toEqual(['casa']);
-    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search this book’s words');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search words in this book');
   });
 
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {

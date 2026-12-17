@@ -47,6 +47,12 @@ setting, empty state, aria label and site page against them.
    book on page 3.", are fine. "The book did not say its language" shipped past
    the automatic check; since then every string was read by hand (thread
    "Review every sentence in the app by hand").
+8. **Things rarely own things (Ane, 17 Dec).** "The book's words" reads
+   oddly; write "the words in this book". Prefer "in", "on" or "of" where a
+   possessive on a book, word, page, chapter, language or file sounds awkward,
+   above all when the same shape comes up again and again ("this book's text",
+   "a chapter's words", "that language's words"). Use good sense: natural
+   phrases such as "its definition" or "a word's Fix tab" stay.
 
 ## Settled words (approved 6 and 7 Dec 2026)
 

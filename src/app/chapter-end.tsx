@@ -1193,7 +1193,7 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
     <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now)}>
       <p class="hl-book-known-head" aria-hidden="true">
         <span class="hl-book-known-percent">{percentOf(now)}%</span>
-        <span class="hl-book-known-what">of this book’s text you marked {known}</span>
+        <span class="hl-book-known-what">of the text in this book you marked {known}</span>
       </p>
       <div class="hl-book-known-bar" aria-hidden="true">
         <i style={{ width: `${percentOf(now)}%` }} />
@@ -1222,12 +1222,12 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
 
 /**
  * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
- * "When you began, 12% of this book’s text was marked Known. Today, 41% is marked Known." Only today's when the start is not
+ * "When you began, 12% of the text in this book was marked Known. Today, 41% is marked Known." Only today's when the start is not
  * known or the same.
  */
 export function knownSaid(start: number | null, now: number): string {
-  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of this book’s text Known.`;
-  return `When you began, ${percentOf(start)}% of this book’s text was marked Known. Today, ${percentOf(now)}% is marked Known.`;
+  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book Known.`;
+  return `When you began, ${percentOf(start)}% of the text in this book was marked Known. Today, ${percentOf(now)}% is marked Known.`;
 }
 
 /**

@@ -57,7 +57,7 @@ function StripDetail({ parts, allKnown, dir, pieces }: { parts: Part[]; allKnown
   const rows: Part[] = [...parts, { level: UNKNOWN as Level, share: unknown }];
   return (
     <span class="book-strip-detail" aria-hidden="true">
-      <span class="book-strip-detail-title">This book’s text</span>
+      <span class="book-strip-detail-title">Text in this book</span>
       <span class={allKnown ? 'book-strip-big known-share-bar all-known' : 'book-strip-big known-share-bar'} dir={dir}>
         {pieces}
       </span>
@@ -93,5 +93,5 @@ export function stripParts(coverage: Coverage): Part[] {
 function stripSaid(parts: Part[]): string {
   const config = levels.value;
   const said = parts.filter((part) => part.share > 0).map((part) => `${percentText(part.share)} ${levelName(config, part.level)}`);
-  return said.length > 0 ? `This book’s text: ${said.join(', ')}` : 'This book’s text: no words marked yet';
+  return said.length > 0 ? `Text in this book: ${said.join(', ')}` : 'Text in this book: no words marked yet';
 }

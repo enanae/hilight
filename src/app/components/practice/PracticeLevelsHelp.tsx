@@ -53,7 +53,7 @@ export function PracticeLevelsHelp(): JSX.Element {
           </>
         )}
         <dt>Levels you leave out of practice</dt>
-        <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Left out for a level you keep for something else, such as names: it then shows below Known, under the heading Left out of practice, and its words are left out of how much of a book you know.</dd>
+        <dd>In Settings, on the Study page, you can choose where words at each level start in practice. Choose Left out for a level you keep for something else, such as names: it then shows below Known, under the heading Left out of practice, and its words are left out of how much of a book you know.</dd>
       </dl>
     </div>
   );

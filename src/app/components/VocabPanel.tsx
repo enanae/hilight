@@ -840,10 +840,10 @@ export function VocabPanel(): JSX.Element {
       ? // With a book open the list holds that book's words at the level, not the language's (B-010). The level is
         // pressed in the row just above, so the hint leaves it out and fits a 320 px search field (design check F-14).
         bookMode && !showingPhrases
-        ? 'Search this book’s words'
+        ? 'Search words in this book'
         : `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
-        ? 'Search this book’s words'
+        ? 'Search words in this book'
         : listed > 0
           ? `Search ${formatCount(listed)} ${tongue} ${noun}`
           : `Search your ${noun}`;
@@ -1413,7 +1413,7 @@ function EmptyPlace({ text, hasBook, drawing = 'vocabulary' }: { text: string; h
 }
 
 function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true, filtered = filter !== 'all'): JSX.Element | string {
-  if (inBook && scan && !scan.index) return 'Reading through the book to list its words…';
+  if (inBook && scan && !scan.index) return 'Listing the words in the book…';
   if (inBook && total === 0) {
     return (
       <>
@@ -1428,7 +1428,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
     // Unknown words are listed only with a book open, from its text.
     return hasBook
       ? 'Unknown words are not saved in your vocabulary list.'
-      : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
+      : 'Unknown words are not saved in your vocabulary list. Open a book to browse the unknown words in it.';
   }
   // With a book open the list holds that book's words: a word saved from another book is not among them (R21, graham-3).
   if (query && !filtered) return inBook ? `No words in this book match “${query}”.` : `No words match “${query}”.`;

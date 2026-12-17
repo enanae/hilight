@@ -694,8 +694,8 @@ function sideDetail(where: string, changed: number | undefined): string {
 function WhichLanguage({ preview, onPick, onCancel }: { preview: CopyPreview; onPick(language: string): void; onCancel(): void }): JSX.Element {
   return (
     <div class="book-page-body copies">
-      <BookSection title="Which language’s words?">
-        <p class="try-hint">Only that language’s words are replaced. The others stay as they are.</p>
+      <BookSection title="Words in which language?">
+        <p class="try-hint">Only the words in that language are replaced. The others stay as they are.</p>
         <div class="copies-actions">
           {preview.languages.map((lang) => (
             <button key={lang.language} type="button" class="btn btn-secondary" onClick={() => onPick(lang.language)}>

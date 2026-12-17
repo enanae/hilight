@@ -123,7 +123,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
     box: document.querySelector('#vocab-panel .vt-counts-box'),
   }));
   // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
-  assert.match(note.share, /^\d+%of this book’s textyou marked Known$/);
+  assert.match(note.share, /^\d+%of the text in this bookyou marked Known$/);
   // Dated (R21 B): the day the book was first opened.
   assert.match(note.began, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/);
   // The key: two "Aa" samples, as words at those levels look on the page (GV1).

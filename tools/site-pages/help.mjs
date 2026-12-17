@@ -58,7 +58,7 @@ function highlights() {
   ${look('<span class="l">mesa</span>', 'Learning', 'highlighted in yellow')}
   ${look('casa', 'Known', 'no highlight')}
   ${look('<span class="ig">Marta</span>', 'Ignored', 'names and words in other languages, shown with a dotted underline and left out of your word counts')}
-  ${look('<span class="ph">echar de menos</span>', 'Saved phrase', 'the whole phrase is marked as one, in its level’s colour and look')}
+  ${look('<span class="ph">echar de menos</span>', 'Saved phrase', 'the whole phrase is marked as one, in the colour and look of its level')}
 </ul>
 <p>You can add levels between Learning and Known, up to six in all, and choose their names and colours in Settings.</p>`;
 }
