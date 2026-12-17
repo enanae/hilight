@@ -36,7 +36,7 @@ export function precacheFiles(bundleFiles: string[], publicFiles: string[] = [])
  * a book's characters need). A first visit on a slow line then downloads
  * about half as much in the background while the reader starts reading (felt speed, 9 Dec).
  */
-const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
+const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot|voice\.worker)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
 
 /**
  * `imports`: each script's static imports, as the bundle names them. A file that a script stored at install imports

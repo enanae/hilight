@@ -1,7 +1,6 @@
 // @vitest-environment node
 // The compounds Norsk ordbank splits where the app's guess would not (compound-list.ts), read from the real file, and
 // the guess with the real Norwegian tables.
-// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';

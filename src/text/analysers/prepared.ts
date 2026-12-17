@@ -25,6 +25,7 @@
  * background, and the worker starts only for a text never split before
  * (Ane, 15 Dec 2026: the language pack loaded at every launch of the app).
  */
+import { makeRoomFor, registerBigWorker, type BigWorker } from '../../big-workers';
 import type { Analyser, Token } from '../tokenizer';
 import { analyserBookText, type LoadedAnalyser } from './index';
 import type { KeptBook, KeptPart, KeptSplits } from './kept-splits';
@@ -479,11 +480,12 @@ export interface StartedWorker<Piece> {
  * open was closed by the iPhone mid-read (Ane, 14 Dec 2026). Without `first`,
  * it starts asleep: a book whose splits were kept opens without it.
  */
-export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
+export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   private current: Promise<StartedWorker<Piece>> | null;
   private asking = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
+  private readonly unregister = registerBigWorker(this);
 
   constructor(
     private readonly start: (onProgress?: (fraction: number) => void) => Promise<StartedWorker<Piece>>,
@@ -498,7 +500,7 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
   async wake(onProgress?: (fraction: number) => void): Promise<void> {
     if (this.stopped) throw new Error('The analyser was released');
     this.cancelSleep();
-    const started = (this.current ??= this.start(onProgress));
+    const started = (this.current ??= this.startMakingRoom(onProgress));
     try {
       await started;
     } catch (error) {
@@ -518,7 +520,7 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
     this.asking++;
     this.cancelSleep();
     try {
-      const started = (this.current ??= this.start());
+      const started = (this.current ??= this.startMakingRoom());
       try {
         return await (await started).backend.analyse(texts);
       } catch (error) {
@@ -537,6 +539,19 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece> {
     this.stopped = true;
     this.cancelSleep();
     this.end();
+    this.unregister();
+  }
+
+  sleepNow(): void {
+    if (this.asking > 0) return;
+    this.cancelSleep();
+    this.end();
+  }
+
+  /** Start the worker after putting the other big workers (a built-in voice) to sleep. */
+  private startMakingRoom(onProgress?: (fraction: number) => void): Promise<StartedWorker<Piece>> {
+    makeRoomFor(this);
+    return this.start(onProgress);
   }
 
   private sleepLater(): void {

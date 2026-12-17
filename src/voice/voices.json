@@ -1,0 +1,381 @@
+{
+ "source": "sherpa-onnx GitHub releases, tag tts-models (https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models), read 2026-12-17",
+ "languages": {
+  "en": "en_GB-alba-medium",
+  "es": "es_ES-davefx-medium",
+  "fr": "fr_FR-siwis-medium",
+  "de": "de_DE-thorsten-medium",
+  "pt": "pt_BR-faber-medium",
+  "ru": "ru_RU-dmitri-medium",
+  "vi": "vi_VN-vais1000-medium",
+  "tr": "tr_TR-fahrettin-medium",
+  "pl": "pl_PL-gosia-medium",
+  "nl": "nl_NL-ronnie-medium",
+  "sv": "sv_SE-nst-medium",
+  "nb": "no_NO-talesyntese-medium",
+  "da": "da_DK-talesyntese-medium",
+  "fi": "fi_FI-harri-medium",
+  "ar": "supertonic-3",
+  "hi": "supertonic-3",
+  "it": "supertonic-3",
+  "ko": "supertonic-3",
+  "ja": "supertonic-3"
+ },
+ "voices": {
+  "en_GB-alba-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "https://creativecommons.org/licenses/by/4.0/",
+   "files": [
+    {
+     "name": "en_GB-alba-medium.onnx",
+     "size": 63201430,
+     "sha256": "c904d007a8047ab13628b021351b983d0a2627c0d7a81c64a6fe9ad661adb1cf"
+    },
+    {
+     "name": "en_GB-alba-medium.onnx.json",
+     "size": 4888,
+     "sha256": "aa965a2f02ecced632c2694e1fc72bbff6d65f265fab567ca945918c73dd89f4"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 324,
+     "sha256": "fa166b1779404c470b0b6b4ba0238bc4a35bf89d2cd130c6788f697188b737d6"
+    }
+   ]
+  },
+  "es_ES-davefx-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "es_ES-davefx-medium.onnx",
+     "size": 63149192,
+     "sha256": "6826f9ac3fb4aac5c89c597f76ff32e84e7a0dea9469a6f18d1d387b696163eb"
+    },
+    {
+     "name": "es_ES-davefx-medium.onnx.json",
+     "size": 4817,
+     "sha256": "0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 275,
+     "sha256": "17523d253d605b262341aac23226b49686c31992af90236bd0abb7d4d154774d"
+    }
+   ]
+  },
+  "fr_FR-siwis-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC-BY 4.0",
+   "files": [
+    {
+     "name": "fr_FR-siwis-medium.onnx",
+     "size": 63149190,
+     "sha256": "b015076c2bedcff22fbedd5da6ffb49b7d0abb2e3bdc51e1a7906e0000e411ed"
+    },
+    {
+     "name": "fr_FR-siwis-medium.onnx.json",
+     "size": 4875,
+     "sha256": "39479916c2db192b5ac9764daddd0c744d83e023ad890c6976c0633ae4df8959"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 284,
+     "sha256": "bd8b8d079d4d3d2c4cc20345889bbcd586d72f021a132f93357a763eb5232cce"
+    }
+   ]
+  },
+  "de_DE-thorsten-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "de_DE-thorsten-medium.onnx",
+     "size": 63149190,
+     "sha256": "2d98b40baac55e4206f64114110a3474807e26440b80d465cd202af1e95be5e0"
+    },
+    {
+     "name": "de_DE-thorsten-medium.onnx.json",
+     "size": 4819,
+     "sha256": "974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 285,
+     "sha256": "5196b5ab0794e6056263a1f37c18bec407b61ac187529bee29d1c366871e5c9e"
+    }
+   ]
+  },
+  "pt_BR-faber-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "pt_BR-faber-medium.onnx",
+     "size": 63201457,
+     "sha256": "956b4f1733903891c4ba0973d0603b2a3d8c09c8432fb3bb5203a90a7431daca"
+    },
+    {
+     "name": "pt_BR-faber-medium.onnx.json",
+     "size": 4855,
+     "sha256": "7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 279,
+     "sha256": "01f1a5bcfd0538782726059ae407eae9c2dd1b5b35f7298fd53a68de91afe563"
+    }
+   ]
+  },
+  "ru_RU-dmitri-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "ru_RU-dmitri-medium.onnx",
+     "size": 63149192,
+     "sha256": "f98e751ed00b34b3e1b09ff8c3a7cfbd620fc24777e500e1605e10e7bbb86ea2"
+    },
+    {
+     "name": "ru_RU-dmitri-medium.onnx.json",
+     "size": 4824,
+     "sha256": "667ef3117bc642c2892dff7690d8bdc8ca4228aeaa783b2dc1416df632855e0d"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 276,
+     "sha256": "56440cd6a7f0789669f53989b1c0ea244e335c2533fdb1fa8bac60e57205908e"
+    }
+   ]
+  },
+  "vi_VN-vais1000-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "https://creativecommons.org/licenses/by/4.0/",
+   "files": [
+    {
+     "name": "vi_VN-vais1000-medium.onnx",
+     "size": 63149198,
+     "sha256": "df1512ef3265609f147ae23726b8c8867c6d28e60acb9ffca3545e11783b809f"
+    },
+    {
+     "name": "vi_VN-vais1000-medium.onnx.json",
+     "size": 4860,
+     "sha256": "fafb9da1354ed4b77c31af228ed41fb41cd825c14cffa105454b25e6ae751ee0"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 361,
+     "sha256": "302db8a930ffc2b1c2181db26deaf8272116eca2b08b8f80da6375b0a994af7b"
+    }
+   ]
+  },
+  "tr_TR-fahrettin-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "tr_TR-fahrettin-medium.onnx",
+     "size": 63149192,
+     "sha256": "36e899b5e448e726cd742578fd9d1c0bdd57a0bd8f83297b0e0046c0d69d97a2"
+    },
+    {
+     "name": "tr_TR-fahrettin-medium.onnx.json",
+     "size": 5022,
+     "sha256": "93741b234acc5f123430a0e343f619e01cfda6b1dc0970ee80bce7da22b1a09b"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 279,
+     "sha256": "796da7da7f453bcfdad6c0168ee02ce4e4c6a9fd764157532a0fc6f65223db7c"
+    }
+   ]
+  },
+  "pl_PL-gosia-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "pl_PL-gosia-medium.onnx",
+     "size": 63201450,
+     "sha256": "f22aeb41672b3fb71ff1003863c890e5d2a3632c123b7bc1cac9907119d6cb56"
+    },
+    {
+     "name": "pl_PL-gosia-medium.onnx.json",
+     "size": 4814,
+     "sha256": "1aefb31a9d53ffe44a8163ff73ec833acb7a6253848f6bb0403d8a66f9c7510d"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 275,
+     "sha256": "6b4de033dfff0da758bbe4d438fd87fbd917ab843bdd83f591fa0f32b8eb5780"
+    }
+   ]
+  },
+  "nl_NL-ronnie-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "nl_NL-ronnie-medium.onnx",
+     "size": 62950199,
+     "sha256": "36052fe7979ad9a15a3e40ca374307f393fb73694ffd573bfe08a95bd794c11a"
+    },
+    {
+     "name": "nl_NL-ronnie-medium.onnx.json",
+     "size": 5040,
+     "sha256": "4329a4deb198d119b7f7364173e388afb8efec9eca10e849f9394aa1a92bb7bc"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 280,
+     "sha256": "f2c1697b528901ba7e7178500d6d06da6fc93ba43129b2f40d13ff1c197d0884"
+    }
+   ]
+  },
+  "sv_SE-nst-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "sv_SE-nst-medium.onnx",
+     "size": 63104683,
+     "sha256": "5de1daa67ae8e52af806bdf2ea027fa03a3a5407ec0d0c744d61aae10a7123b3"
+    },
+    {
+     "name": "sv_SE-nst-medium.onnx.json",
+     "size": 4157,
+     "sha256": "d45dd74cbb4eca58694bf04a97e243044092476f28a55ae26424f0653086980a"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 306,
+     "sha256": "c85d3e26e47d93e9d9b8572d3c89537c3f8ff212595cb9a3fbd2e07c19432317"
+    }
+   ]
+  },
+  "no_NO-talesyntese-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "no_NO-talesyntese-medium.onnx",
+     "size": 63201424,
+     "sha256": "8027a2c33f6dc30e137a0f7f15022c07ef2d0e56300a5dfc29e38408970a0ddf"
+    },
+    {
+     "name": "no_NO-talesyntese-medium.onnx.json",
+     "size": 4880,
+     "sha256": "b0eb0491fc8bf9843d2beac8acf8773b6cf59274316406b36ff579ae8a1909d5"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 312,
+     "sha256": "0a03b201db00e1bdc384e2dee4f8710075ef8d32ca3c64ed16782b04d2605f6c"
+    }
+   ]
+  },
+  "da_DK-talesyntese-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "da_DK-talesyntese-medium.onnx",
+     "size": 63149190,
+     "sha256": "33a51b3246c74cfe7530388117189e7d414ea1159f2e14996dab0ee810a273f1"
+    },
+    {
+     "name": "da_DK-talesyntese-medium.onnx.json",
+     "size": 4878,
+     "sha256": "89fe13bd251406cc0088570d103ea7ac35823211d8466faf913268ab8506f41b"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 308,
+     "sha256": "b5b7a51d4d815a307594619a519eb389b2e17839b30c0eb69a39d3ade5b1ed65"
+    }
+   ]
+  },
+  "fi_FI-harri-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "fi_FI-harri-medium.onnx",
+     "size": 63149192,
+     "sha256": "d6a42383b3c3386dd867ea5c5ed45904f7d08e50436a5cb114c0c2c520b6b696"
+    },
+    {
+     "name": "fi_FI-harri-medium.onnx.json",
+     "size": 4873,
+     "sha256": "3f9c9f76f74adf1fbe7279e41eea17d6610757e45effd6808bbea6be74b8916d"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 304,
+     "sha256": "a0a7fa3f046f1e582689db76f93099735530343a3126f3f40ed64380c419a0b2"
+    }
+   ]
+  },
+  "supertonic-3": {
+   "engine": "supertonic",
+   "site": 2,
+   "licence": "OpenRAIL-M (model), MIT (code), Supertone Inc.",
+   "files": [
+    {
+     "name": "duration_predictor.int8.onnx",
+     "size": 3700147,
+     "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"
+    },
+    {
+     "name": "text_encoder.int8.onnx",
+     "size": 36416150,
+     "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"
+    },
+    {
+     "name": "vector_estimator.int8.onnx",
+     "size": 78400833,
+     "sha256": "20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd"
+    },
+    {
+     "name": "vocoder.int8.onnx",
+     "size": 25991073,
+     "sha256": "e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152"
+    },
+    {
+     "name": "tts.json",
+     "size": 8253,
+     "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"
+    },
+    {
+     "name": "unicode_indexer.bin",
+     "size": 262144,
+     "sha256": "8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30"
+    },
+    {
+     "name": "voice.bin",
+     "size": 517168,
+     "sha256": "67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8"
+    },
+    {
+     "name": "LICENSE",
+     "size": 1070,
+     "sha256": "0dfe0d0ba84416fe3879d9a34f4909d8d0137c78d1e95834177b0414ac096fa2"
+    }
+   ]
+  }
+ }
+}

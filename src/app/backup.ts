@@ -75,7 +75,7 @@ import { cleanSensePicks, mergeSensePicks, SENSE_PICKS_KEY } from './sense-picks
 import { BOOK_TITLES_KEY, cleanBookTitles, mergeBookTitles } from './book-titles';
 import { allFormsLeft, cleanFormsLeft, FORMS_LEFT_KEY, mergeFormsLeft } from '../vocab/forms-left';
 import { cleanSorted, mergeSorted, SORT_SIZE_KEY, sortSize, SORTED_KEY } from './sort';
-import { READ_ALOUD_KEY, readsAloud, SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
+import { LISTEN_VOICE_KEY, listenVoiceChoice, READ_ALOUD_KEY, readsAloud, SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
 import { GESTURE_SCHEME_KEY, gestureScheme, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { READ_PAST_KEY, readPastKnown } from './read-past';
@@ -708,6 +708,16 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       readsAloud.value = v === 'on';
+    },
+  },
+  {
+    name: 'listenVoice',
+    said: 'your choice of voice for reading aloud',
+    key: LISTEN_VOICE_KEY,
+    format: 'text',
+    clean: (v) => (v === 'device' || v === 'hilight' ? v : undefined),
+    apply: (v) => {
+      listenVoiceChoice.value = v as 'device' | 'hilight';
     },
   },
   {
