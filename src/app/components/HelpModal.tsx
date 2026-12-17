@@ -205,7 +205,7 @@ function Credits(): JSX.Element {
     <ul class="help-credits">
       <li>
         Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
-        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the popup; each popup links to the full entry.
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the word panel, which links to each full entry.
       </li>
       <li>
         Definitions of about 3,000 common Norwegian words Wiktionary has no entry for (such as "nødt" and "dit"): written for HiLight in English from the

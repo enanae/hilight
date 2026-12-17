@@ -39,12 +39,10 @@ function needsDownload(support: TranslationSupport): support is 'download' | { k
   return support === 'download' || typeof support === 'object';
 }
 
-/** Placeholder text, for the writer. */
 export function inviteMessage(language: string): string {
   return `Download offline translation for ${languageName(language)}?`;
 }
 
-/** Placeholder text, for the writer. */
 export function inviteDetail(support: 'download' | { downloadMb: number }): string {
   const size = typeof support === 'object' ? ` The download is ${support.downloadMb} MB.` : '';
   return `HiLight then picks the definition that fits each word’s sentence.${size}`;

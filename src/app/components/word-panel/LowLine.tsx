@@ -386,7 +386,7 @@ function NameButton({ name }: { name: LowName }) {
   );
 }
 
-/** The definition, or what stands in its place. Placeholder text, for the writer. */
+/** The definition, or what stands in its place. */
 function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null, word: string, lang: string, nameOffered = false): string | JSX.Element {
   // A compound's parts or an expression's name in the book's face, the English in the line's ("voks wax + barn child").
   if (sense) return <DefinitionText text={meaningParts(sense.text).gloss} word={word} lang={lang} />;
@@ -448,7 +448,6 @@ export function PhraseLowLine(props: {
     setFetching(false);
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
-  // Placeholder text, for the writer.
   const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang), saved) : '';
   // The whole line, with what happens next once saved, for the line's title and screen readers.
   const whole = reason && !looking && made.kind !== 'working' ? noTranslationLine(reason, languageName(lang), saved) : standIn;

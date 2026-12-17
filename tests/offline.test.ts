@@ -181,3 +181,71 @@ describe('files only some readers need', () => {
     expect(worker.modes).toEqual({ 'index.html': 'reload', 'assets/index-a1b2c3d4.js': 'default' });
   });
 });
+
+describe('language data files', () => {
+  // The same stand-in for the browser as above, rebuilt here so that each group reads on its own.
+  async function runWorker() {
+    const scope = 'https://x.test/hilight/';
+    const stores = new Map<string, Map<string, string>>();
+    const network = { down: false, body: 'v1' };
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const open = async (name: string) => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name)!;
+      return {
+        put: async (url: string, response: { body: string }) => void store.set(url, response.body),
+        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url) } : undefined),
+        keys: async () => [...store.keys()].map((url) => ({ url })),
+      };
+    };
+    const self = { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } };
+    const fetchStandIn = async () => {
+      if (network.down) throw new TypeError('Failed to fetch');
+      const body = network.body;
+      return { ok: true, redirected: false, body, clone: () => ({ ok: true, body }) };
+    };
+    const code = fillWorker(source, 'hilight-app-new', ['index.html']);
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(self, { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) }, fetchStandIn, URL, class {});
+    const request = async (path: string) => {
+      let answer: Promise<unknown> | undefined;
+      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, respondWith: (p: Promise<unknown>) => (answer = p) });
+      if (!answer) return 'left to the browser';
+      const response = (await answer.catch(() => ({ body: 'failed' }))) as { body: string };
+      await new Promise((ok) => setTimeout(ok, 0));
+      return response.body;
+    };
+    const kept = () => [...(stores.get('hilight-data-files')?.keys() ?? [])].map((u) => u.slice(scope.length)).sort();
+    return { request, network, kept };
+  }
+
+  const FILES = ['families/es.json.gz', 'forms/paradigms.es.txt.gz', 'forms/compounds.nb.txt.gz', 'words/th.txt.gz', 'words/zh-entries.txt.gz'];
+
+  it('are kept as they are fetched, so the Family tab and the grammar tables work offline', async () => {
+    const worker = await runWorker();
+    for (const file of FILES) expect(await worker.request(file)).toBe('v1');
+    expect(worker.kept()).toEqual([...FILES].sort());
+    worker.network.down = true;
+    for (const file of FILES) expect(await worker.request(file)).toBe('v1');
+  });
+
+  it('come from the network while there is one, so a new version of a file replaces the kept copy', async () => {
+    const worker = await runWorker();
+    await worker.request('families/es.json.gz');
+    worker.network.body = 'v2';
+    expect(await worker.request('families/es.json.gz')).toBe('v2');
+    worker.network.down = true;
+    expect(await worker.request('families/es.json.gz')).toBe('v2');
+  });
+
+  it('fail offline as before when never fetched', async () => {
+    const worker = await runWorker();
+    worker.network.down = true;
+    expect(await worker.request('families/fr.json.gz')).toBe('failed');
+  });
+
+  it('leave the tables of word forms to the page, which keeps them itself', async () => {
+    const worker = await runWorker();
+    expect(await worker.request('forms/forms.es.txt.gz')).toBe('left to the browser');
+    expect(await worker.request('forms/index.json')).toBe('left to the browser');
+  });
+});

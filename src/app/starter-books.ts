@@ -57,7 +57,7 @@ export function freeBooksUrl(language: string): string {
   return `https://www.gutenberg.org/browse/languages/${GUTENBERG_CODES[language] ?? language}`;
 }
 
-/** Placeholder text, for the writer: a starter book that could not be fetched (usually offline). */
+/** A starter book that could not be fetched (usually offline). */
 export const STARTER_FAILED = 'Could not get this book. Check that you are online, then try again.';
 
 /** Open a starter book: from the shelf when it is there (where it was left, also offline), else from the app's files. */

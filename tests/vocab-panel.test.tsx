@@ -147,7 +147,7 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-showing .vt-level-total-where')?.textContent).toBe('In all your Spanish books');
     expect(document.querySelector('.vt-level-row')?.textContent).not.toMatch(/\d/);
     expect(document.querySelector('.vt-showing .level-mark')?.getAttribute('data-level')).toBe('1');
-    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning Spanish words');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning words');
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
     // Unknown has no total in the language: the words never marked are the book's only.
@@ -393,7 +393,7 @@ describe('VocabPanel with a book open', () => {
     // One saved word of the book is listed, but the search finds its 9 words never marked too: no count of 10 to
     // read as the saved words.
     expect(listedWords()).toEqual(['casa']);
-    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search the book’s words');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search this book’s words');
   });
 
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {

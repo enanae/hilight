@@ -170,6 +170,7 @@ After the first visit, hilight opens without a network. A service worker keeps t
 - your saved words
 - definitions you have looked up before
 - word analysers you have downloaded
+- word families and grammar tables you have opened before (the service worker keeps a copy of each language's file)
 
 What needs a network: looking up a word for the first time (the panel says it could not reach the dictionary, and you can still mark words), and downloading a language pack. The fonts come with the app.
 

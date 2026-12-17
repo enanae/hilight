@@ -31,6 +31,16 @@ describe('Japanese endings', () => {
     expect(japaneseEndings(irudarou, 1)).toEqual(['だろう/JA']);
   });
 
+  it('reads う after a past or an adjective -かろ as a guess, and べからず as "must not"', () => {
+    const nottarou = [piece('乗っ', '動詞', '自立', '乗る'), piece('たろ', '助動詞', '*', 'た'), piece('う', '助動詞', '*', 'う')];
+    expect(japaneseEndings(nottarou, 1)).toEqual(['た/JA', 'だろう/JA']);
+    const yokarou = [piece('よかろ', '形容詞', '自立', 'よい'), piece('う', '助動詞', '*', 'う')];
+    expect(japaneseEndings(yokarou, 1)).toEqual(['だろう/JA']);
+    const warau = [piece('笑う', '動詞', '自立', '笑う'), piece('べから', '助動詞', '*', 'べし'), piece('ず', '助動詞', '*', 'ぬ')];
+    expect(japaneseEndings(warau, 1)).toEqual(['べからず/JA']);
+    expect(japaneseEndingMeaning('べからず')).toBe('must not');
+  });
+
   it('shows in the word panel row as 〜ending with its meaning', () => {
     expect(shownEndings('ている/JA た/JA')).toEqual([
       { text: '〜ている', meaning: 'is doing; has done (and so is)' },

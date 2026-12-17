@@ -9,7 +9,6 @@
  * text fields alone; Escape is taken here so that it cancels instead of
  * closing the popup). On a phone Enter starts a new line (Save is the button);
  * with a keyboard and mouse Enter saves and Shift+Enter starts a new line.
- * Placeholder text throughout, for the writer.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { NOTE_MAX } from '../../notes/store';
