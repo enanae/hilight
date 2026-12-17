@@ -43,4 +43,9 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     // Rows turned around from an English-Korean dictionary are left out: 보여주다 is not "approve".
     expect(await glossEntry('ko', '헌옷')).toBeNull();
   });
+
+  it('has the common four-character idioms none of those defines (17 Dec: 주객전도, 다재다능)', async () => {
+    expect((await glossEntry('ko', '다재다능'))?.definitions[0]?.text).toBe('having many talents, being good at many things');
+    expect((await glossEntry('ko', '주객전도'))?.definitions[0]?.partOfSpeech).toBe('Noun');
+  });
 });

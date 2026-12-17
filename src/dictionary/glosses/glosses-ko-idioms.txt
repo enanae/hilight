@@ -1,0 +1,9 @@
+# Common Korean four-character idioms (사자성어) that neither English Wiktionary, the Korean Learners' Dictionary nor
+# Kengdic defines, in HiLight's own words (17 Dec 2026). Of 116 idioms a learner meets often, 110 had a definition
+# already; these are the rest.
+주객전도	Noun	the guest acting as host: the less important thing taking the place of the more important
+표리부동	Noun	being two-faced, saying one thing and thinking another
+분골쇄신	Noun	working oneself to the bone, doing one's very best
+허장성세	Noun	empty bluster, a show of strength with nothing behind it
+흥진비래	Noun	joy ends and sorrow follows
+다재다능	Noun	having many talents, being good at many things

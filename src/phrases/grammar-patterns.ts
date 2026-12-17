@@ -27,6 +27,9 @@
  *   run across a comma unless written "…,4". "…4?" may also be no word at all.
  * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
  *   要……了 "about to" ends its clause (要下雨了。), while 要杀了她 "wants to kill her" and 要来了这个 do not.
+ * - "^": a sentence starts here: the next word is the first of the text or comes after a stop, not after a comma. It
+ *   takes no word. Danish "der er" ("there is") opens a sentence (Der er en kat), while after a comma "der" is
+ *   most often "who": en mand, der var far.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
  * with the pronouns it may take ("@INF").
@@ -66,7 +69,8 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 export type PatternStep =
   | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
-  | { kind: 'clause-end' };
+  | { kind: 'clause-end' }
+  | { kind: 'sentence-start' };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
@@ -166,6 +170,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
 
 function parseStep(written: string): PatternStep {
   if (written === '$') return { kind: 'clause-end' };
+  if (written === '^') return { kind: 'sentence-start' };
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
@@ -193,7 +198,7 @@ function parseShape(written: string): Shape {
 export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'clause-end') return [];
+    if (step.kind === 'clause-end' || step.kind === 'sentence-start') return [];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
     if (first.kind === 'not') return ['…'];
@@ -316,8 +321,10 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   // Neighbouring steps' words have only spaces (or a closing CJK quote, see acrossQuote) between them; nothing runs across the end of a sentence.
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
-  const joined = (where: number) => i === 0 || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true));
+  const first = i === 0 || steps[i - 1]!.kind === 'sentence-start';
+  const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true));
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+  if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
