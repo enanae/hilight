@@ -4,7 +4,7 @@
  * speech throws (an older or locked-down one) must cost the reader the sound only, never the rest of the tap.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readOpenedAloud } from '../src/sound/speech';
+import { readOpenedAloud } from '../src/voice/listen';
 import { readsAloud } from '../src/sound/settings';
 
 describe('reading an opened word aloud', () => {

@@ -386,7 +386,7 @@ function voiceRows(bytes: number, afterRemoved: () => void): Stored[] {
     await removeVoices();
     afterRemoved();
   };
-  return [{ key: 'voices', name: 'Voices for reading aloud', bytes, colour: 'blue', where: 'device', remove }];
+  return [{ key: 'voices', name: 'Voices for reading aloud', bytes, colour: 'light', where: 'device', remove }];
 }
 
 function storedRows(translation: number | null, afterTranslationRemoved: () => void): Stored[] {
@@ -501,7 +501,7 @@ function languageRows(code: string, support: TranslationSupport | null, voices: 
     rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'ink', where: 'online', service: true });
   }
   if (builtInVoice(code) && usesBuiltIn(code)) {
-    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `HiLight's ${name} voice`, bytes: 0, colour: 'grey', where: 'device', service: true });
+    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `HiLight's ${name} voice`, bytes: 0, colour: 'faint', where: 'device', service: true });
   } else if (canSpeak()) {
     const voice = listenVoice(code, voices);
     rows.push({
