@@ -59,7 +59,7 @@
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
 # (將交由, 將提供, 將與), where it is "will, about to" (held-out UD GSD test, 15 Dec).
-將 + object + verb	(written style of 把: puts what is acted on before the verb)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再|!到|!作為|!作为|!來到|!来到|!留|!去|!成|!變|!变|!死|!近 …1? …
+將 (will, or like 把)	(written) will, is about to; or, like 把, puts what is acted on before the verb (將門打開 opened the door)	=將|=将 !要|!會|!会|!近|!來|!来|!交由|!出任|!提供|!成為|!成为|!進行|!进行|!在|!於|!于|!可|!能|!是|!有|!被|!由|!繼續|!继续|!舉行|!举行|!開始|!开始|!推出|!增加|!達到|!达到|!影響|!影响|!面臨|!面临|!出現|!出现|!與|!与|!和|!同|!從|!从|!對|!对|!向|!為|!为|!以|!獲得|!获得|!採取|!采取|!實施|!实施|!完成|!負責|!负责|!擔任|!担任|!成立|!參加|!参加|!進入|!进入|!前往|!繼承|!继承|!發生|!发生|!發表|!发表|!取代|!不|!無|!无|!再|!到|!作為|!作为|!來到|!来到|!留|!去|!成|!變|!变|!死|!近 …1? …
 # After a number or 這/那, 把 is a measure word (一把交椅: a chair), not the 把 above: two words of its own, so it wins.
 number + 把	(a measure word: a handful of, or one of something held by a handle, such as a chair or knife)	=一|=兩|=两|=幾|=几|=這|=这|=那|=每|=半 =大? =把
 # 是 + someone + 家 + 的 says whose it is (是你家的: it is your family's), not the stressing 是……的 above.
@@ -127,7 +127,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……的路上	on the way (to) …	=在 …6 =的 =路上
 是……的意思	means …	=是 …6 =的 =意思
 # After a person or an adverb, 得 is "have to" (我得回家, read děi), not the 得 that says how something is done.
-……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真|!算|!能|!容|!感 =得 !了|!到|!什麼|!什么|!多
+……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真|!算|!能|!容|!感|!衹|!只|!祇|!聽|!听|!收|!以|!永|!暫|!暂|!而|!想 =得 !了|!到|!什麼|!什么|!多
 得 (must)	have to, must (this 得 is read děi)	=我|=你|=您|=他|=她|=它|=我們|=你們|=他們|=她們|=我们|=你们|=他们|=她们|=咱們 =得 !到|!很|!太|!不|!好|!多|!非常|!真|!更|!最 …?
 ……來……去	(doing) … back and forth, … around	… =來|=来 … =去
 該……了	it is time to …, should … now	=該|=该 …3 =了 @AFTER_LE $
@@ -181,20 +181,24 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
 ……的吧	it is so, isn't it?	=的 =吧 $
 ……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
-……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候
+……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
 ……了 (now)	(at the end of a sentence: it has happened, or something is new: now, has become)	…1 =了 $
-……著	(keeps doing, in the state of: 站著 standing, 笑著說 said with a smile)	!不|!沒|!没|!用|!找|!睡 =著|=着
+……著	(keeps doing, in the state of: 站著 standing, 笑著說 said with a smile)	!不|!沒|!没|!用|!找|!睡|!向|!朝|!同|!沿|!隨|!随|!為|!为|!本|!接|!順|!顺|!照|!衝|!冲|!足 =著|=着
 ……嗎	(turns the sentence into a yes-or-no question)	…3 =嗎|=吗 $
 ……吧	(suggests or asks to agree: let's …; …, right?)	…3 =吧 $
 ……呢	(softens a question, asks "and what about …?", or stresses that something is still so: 還下著大雨呢 it is still pouring)	…3 =呢 $
 ……啊	(adds feeling: surprise, warmth or stress)	…3 =啊|=呀|=哪 $
 ……啦	(了 and 啊 together: it has happened, with feeling)	…3 =啦 $
 ……嘛	(it's obvious, isn't it)	…3 =嘛 $
-……的 (it is so)	(at the end of a sentence: confirms that it is so)	…1? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =的 $
 ……之後	after …	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之後|=之后|=以後|=以后
 ……時	when …	…3 =時|=时 $
 到……才……	not until …	=到 …4 =才
 不……了	no longer …, not … any more	=不|=不能|=不再|=沒法|=没法 …3 =了 $
 每……都……	every … (all)	=每 …3 =都
+使……	makes (someone) do or feel …	=使|=令|=讓|=让 …3
+……似的	like …, as if …	…2 =似的
+還是……好	had better …	=還是|=还是 …3 =好|=罷|=罢|=吧 $
+從……中	from (among) …	=從|=从 …4 =中
+在……之間	between …, among …	=在|=於|=于 …4 =之間|=之间

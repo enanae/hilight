@@ -28,7 +28,7 @@
 〜わけにはいかない	cannot very well, cannot afford to	… わけ|訳 に は =いく|=行く
 〜しかない	have no choice but to, can only	… しか =ない
 〜ずにはいられない	can't help (doing), feel compelled to	-ず に は =いる|=居る
-〜てから	after (doing)	-て|-で から
+〜てから	after (doing)	-て|-で|!かねて から
 〜ために	in order to, for the sake of, because of	… ため|為 に
 〜かどうか	whether or not	… か どう か
 〜と思う	think that, I think	… と =思う|=おもう
@@ -42,8 +42,8 @@
 〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
 〜たあとで	after (doing)	-た|-だ あと|後 で?
 〜ように	so that …; like …	… よう|様 に
-〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある とき|時
-〜かな	I wonder (if) …	… か な
+〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある|!或る とき|時
+〜かな	I wonder (if) …	… か な $
 〜たり〜たりする	do things like … and …	… たり|だり … たり|だり
 〜ば〜ほど	the more … the more …	-ば … ほど
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
@@ -87,6 +87,7 @@
 〜場合	in case …, when …	… 場合|ばあい
 〜やすい	easy to …	… やすい
 〜にくい	hard to …	… にくい
+〜ようとして	trying to, about to (〜ようとする)	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう として
 〜として	as …, in the role of …	… として
 # Added 17 Dec 2026, round 2 (Sōseki): patterns a learner meets often in novels.
 〜に相違ない	must be, surely	… に 相違 =ない
@@ -94,7 +95,7 @@
 〜ものか	as if I would! (I never will)	-る|-い|-ない|-た もの|もん か $
 〜くらいなら	rather than (do that), if it comes to	-る|-ない くらい|ぐらい なら
 〜がいい	may as well, had better	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない が =いい|=よい
-〜つもり	intend to; believe oneself to be	-る|-た|-ない|-い|な|の つもり
+〜つもり	intend to; believe oneself to be; (after a past form) believe one has done	-る|-た|-ない|-い|な|の つもり
 〜ような気がする	have a feeling that, it seems that	… よう|様 な 気 が =する
 〜わけではない	it is not that …, does not mean …	… わけ|訳 で は =ない|=ありません
 〜わけがない	there is no way that …	… わけ|訳 が|は =ない
@@ -102,7 +103,7 @@
 〜たびに	every time …	-る|の たび|度 に
 〜途端に	the moment …, just as …	-た 途端|とたん に
 〜かと思うと	no sooner … than	-た か と =思う
-〜うちに	while …, before … (changes)	-る|-ない|-いる|の うち|内 に|は
+〜うちに	while …, before … (changes)	-る|-ない|-いる うち|内 に|は
 〜ずに済む	get by without …	-ず に =済む|=すむ
 〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
 〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ そう =だ|=です $
@@ -113,11 +114,9 @@
 一向〜ない	not … at all	一向|いっこう …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
 なかなか〜ない	not easily, not readily	なかなか|中々 …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
 〜ないでもない	to some extent, sort of (分からないでもない: I can sort of see it)	-ない|-ず で も =ない
-〜に対して	toward, against; in contrast to	に 対し|対して|対する|たいし
 〜を元に	based on	を 元|もと に
 〜ほど	to the extent that, so … that	-ない|-える|-れる|-いる|-きる|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ほど
 〜とみえる	it seems, it looks like	… と =見える|=みえる
-〜ようとして	trying to, about to (〜ようとする)	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう として
 〜はずがない	there is no way that …	-る|-た|-い|-ない|の はず|筈 が|は =ない
 〜ものだから	because (you see) …	-た|-る|-い|-ない もの|もん だ|です|で から
 〜たと思うと	no sooner had … than	-た と =思う|=おもう と
@@ -130,3 +129,8 @@
 〜によって	by, because of, depending on	… に よっ|より|よる
 さぞ〜でしょう	surely …, I imagine	さぞ …6 でしょう|だろう|だろ
 本当を言うと	to tell the truth	本当|ほんとう|実 を? =いう|=言う|=云う と
+〜に対して	toward, to; against; in contrast to	… に対して|に対する|に対し|に対しては
+〜について	about, concerning	… について|についての|については|につき
+〜にとって	for (someone), to (someone)	… にとって|にとっては|にとっても
+〜のである	(written: explains or stresses, like 〜のだ)	… の|ん である|であった|であろう|であります
+〜らしい	seems to be; like a true …	… らしい|らしく|らしかった
