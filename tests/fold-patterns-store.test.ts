@@ -48,3 +48,38 @@ describe('folding a phrase with what the reader wrote', () => {
     expect(all).toContain('future with ir: I will eat soon');
   });
 });
+
+describe('a saved pattern whose pattern is now written with other words or another name', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  it('is saved under the pattern’s words and name of today, with its level, note and practice', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { loadPatterns, patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    const { records, saveRecord, PHRASE_PRACTICE_KEY } = await import('../src/practice/store');
+    // As saved before 17 Dec 2026: 〜ことがある was "… こと ある", 是……的 "是 … … 的"; 將's pattern had another name.
+    const koto = { language: 'ja', id: '… こと ある', text: '〜ことがある', words: ['…', 'こと', 'ある'], translation: null, definition: { text: 'sometimes (does)', from: 'dictionary' as const }, sentence: '行くことがある。', book: 'こころ', level: 3 as Level, saved: '2026-12-01T00:00:00.000Z', note: 'mine' };
+    const shi = { language: 'zh', id: '是 … … 的', text: '是……的', words: ['是', '…', '…', '的'], translation: null, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    const jiang = { language: 'zh', id: '將 … …', text: '將 + object + verb', words: ['將', '…', '…'], translation: null, sentence: null, book: null, level: 4 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    for (const row of [koto, shi, jiang]) await phraseStore.put(row);
+    saveRecord('ja', '… こと ある', { box: 3, due: 99 }, PHRASE_PRACTICE_KEY);
+    await loadPatterns('ja');
+    await loadPatterns('zh');
+    await foldPhrasesIntoPatterns('ja');
+    await foldPhrasesIntoPatterns('zh');
+    const kotoNow = patternWords(patternNamed('ja', '〜ことがある')!).join(' ');
+    const shiNow = patternWords(patternNamed('zh', '是……的')!).join(' ');
+    expect(JSON.parse(localStorage.getItem('hilight-phrases-in-patterns')!).ja.patterns).toMatch(/\/2$/);
+    expect(phraseStore.get('ja', kotoNow)).toMatchObject({ text: '〜ことがある', level: 3, note: 'mine', sentence: '行くことがある。', book: 'こころ' });
+    expect(phraseStore.get('ja', '… こと ある')).toBeUndefined();
+    expect(records('ja', PHRASE_PRACTICE_KEY)[kotoNow]).toEqual({ box: 3, due: 99 });
+    expect(phraseStore.get('zh', shiNow)).toMatchObject({ text: '是……的', level: 2 });
+    expect(phraseStore.get('zh', '將 … …')).toMatchObject({ text: '將 (will, or like 把)', level: 4 });
+    expect(phraseStore.get('zh', '是 … … 的')).toBeUndefined();
+  });
+});

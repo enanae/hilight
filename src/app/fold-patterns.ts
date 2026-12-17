@@ -23,6 +23,9 @@ import { showUndo } from './state';
 /** localStorage: per language, the list of patterns its saved phrases were last folded by, { "es": { "patterns": "1f3a…", "at": "…" } }. */
 export const PATTERNS_FOLDED_KEY = 'hilight-phrases-in-patterns';
 
+/** Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their pattern. */
+const FOLD_VERSION = 2;
+
 function foldedBefore(): Record<string, { patterns?: unknown }> {
   try {
     const parsed: unknown = JSON.parse(readStored(PATTERNS_FOLDED_KEY) ?? '{}');
@@ -86,15 +89,57 @@ export function foldedRow(pattern: GrammarPattern, rows: readonly SavedPhrase[],
   return next;
 }
 
+/**
+ * The pattern a saved pattern is now, when an update wrote that pattern with other words (〜ことがある was saved as
+ * "… こと ある", now "〜る こと ある") or gave it another name (將 + object + verb, now 將 (will, or like 把)); null
+ * when it is as saved, or cannot be told. Its words find it first, as the page does (chunks.ts), then its name.
+ */
+export function patternNow(row: SavedPhrase, patterns: readonly GrammarPattern[]): GrammarPattern | null {
+  if (!isSavedPattern(row)) return null;
+  const same = patterns.filter((pattern) => phraseId(patternWords(pattern)) === row.id);
+  if (same.some((pattern) => pattern.shown === row.text)) return null;
+  if (same.length > 0) return same.length === 1 ? same[0]! : null;
+  const named = patterns.filter((pattern) => pattern.shown === row.text);
+  return named.length === 1 ? named[0]! : null;
+}
+
+/**
+ * Saved patterns follow their pattern to its words and name of today, with their level, note and practice, so that
+ * the page draws them and their panel shows them saved. A pattern saved again under its new words keeps its level.
+ */
+async function followPatterns(language: string, patterns: readonly GrammarPattern[]): Promise<void> {
+  const recordMoves: RecordMove[] = [];
+  for (const row of phraseStore.list(language)) {
+    const pattern = patternNow(row, patterns);
+    if (!pattern) continue;
+    const words = patternWords(pattern);
+    const id = phraseId(words);
+    if (id === row.id) {
+      await phraseStore.put({ ...row, text: pattern.shown });
+      continue;
+    }
+    const there = phraseStore.get(language, id) ?? null;
+    const note = there?.note && row.note ? joinNotes(there.note, row.note) : (there?.note ?? row.note);
+    const next: SavedPhrase = there ? { ...there } : { ...row, id, words, text: pattern.shown };
+    if (note) next.note = note;
+    await phraseStore.put(next);
+    await phraseStore.remove(language, row.id);
+    recordMoves.push({ to: id, from: [row.id], first: there ? id : row.id });
+  }
+  moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+}
+
 /** Fold the language's saved phrases into the grammar patterns that take all their words. Returns how many phrases moved. */
 export async function foldPhrasesIntoPatterns(language: string): Promise<number> {
   if (levelForms.settled?.(language) === false) return 0;
   const patterns = await loadPatterns(language);
   if (patterns.length === 0) return 0;
-  const fingerprint = patternsFingerprint(patterns);
+  // With what the fold does as of this version: a device that folded before saved patterns followed their pattern does it again.
+  const fingerprint = `${patternsFingerprint(patterns)}/${FOLD_VERSION}`;
   if (foldedBefore()[language]?.patterns === fingerprint) return 0;
   await Promise.all([phraseStore.load(language), forms.load(language)]);
   writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { patterns: fingerprint, at: new Date().toISOString() } }));
+  await followPatterns(language, patterns);
   const formOf = (word: string) => forms.formOf(language, word);
   const groups = new Map<string, { pattern: GrammarPattern; rows: SavedPhrase[] }>();
   for (const row of phraseStore.list(language)) {
