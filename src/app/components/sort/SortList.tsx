@@ -64,7 +64,7 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
         const row = (
           <>
             {sort.step === 'check' ? (
-              <AnswerMark word={item.word} outcome={shown} lang={sort.language} class="sort-list-word" onLevel={(level) => onLevel(i, level)}>
+              <AnswerMark word={item.word} outcome={shown} lang={sort.language} class="sort-list-word" inRow onLevel={(level) => onLevel(i, level)}>
                 {shownWord(item)}
               </AnswerMark>
             ) : (

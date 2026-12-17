@@ -32,7 +32,7 @@ import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
 import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
 import { UNKNOWN, type Level } from '../../../types';
-import { usesOwnDictionary } from './DictionaryChoices';
+import { looksUpOwnDictionary } from './DictionaryChoices';
 import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
 import { wifiHint } from './DictionaryChoices';
@@ -40,7 +40,8 @@ import { WhereDataGoes } from './WhereDataGoes';
 import { freePart, nearlyFull, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
 
 export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Element {
-  const dictionary = usesOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
+  // "your dictionary" only once a link is saved: until then words still go to Wiktionary (F-039).
+  const dictionary = looksUpOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
   return (
     <div class="book-page-body settings-rows">
       <div class="card-section-card">

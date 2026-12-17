@@ -1117,8 +1117,9 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     expect(vocabulary.level('es', 'casa')).toBe(3);
     // Alone in its session, with no other meanings to pick from, it was asked at Remember and went on to Choose.
     expect(records('es').casa).toMatchObject({ step: 2, level: 3 });
-    expect(document.querySelector('.practice-calm')?.textContent).toBe('One word moved up a level.');
-    expect(document.querySelector('.practice-end-change')?.textContent).toBe('moved up a level');
+    expect(document.querySelector('.practice-calm')?.textContent).toBe('1 word moved up to Seen.');
+    // N-practice-01: the row names the level the word went to, never "a level".
+    expect(document.querySelector('.practice-end-change')?.textContent).toBe('moved up to Seen');
     expect(screen.getByRole('button', { name: 'Seen' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByRole('button', { name: /^Move all/ })).toBeNull();
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New' })));
@@ -1142,7 +1143,7 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     expect(vocabulary.level('es', 'perro')).toBe(3);
     expect(vocabulary.level('es', 'gato')).toBe(1);
     expect(records('es').casa).toMatchObject({ step: 0, level: 1 });
-    expect(document.querySelector('.practice-calm')?.textContent).toBe('One word moved down a level.');
+    expect(document.querySelector('.practice-calm')?.textContent).toBe('1 word moved down to New.');
   });
 
   it('makes a word Known after its third on-time pass of Produce; it comes back when due, and a miss takes it back down', async () => {

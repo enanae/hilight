@@ -674,7 +674,7 @@ const SCENES = [
       await page.evaluate(() => window.__e2e.button('No thanks', '.hl-popup').click());
       await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation a'), { message: 'the fallback link' });
       await pause(page, 500);
-      await t.cap('link', 'Whole sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Open in a translation app on this phone"); the sheet is back at its usual height.');
+      await t.cap('link', 'Whole sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Share the sentence with another app"); the sheet is back at its usual height.');
     },
   },
   {

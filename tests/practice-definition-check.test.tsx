@@ -77,7 +77,9 @@ describe('checking a definition while practising (PD1 to PD7)', () => {
     expect(sheet()?.querySelector('h3')?.textContent).toBe('Definitions of 地');
     const page = [...sheet()!.querySelectorAll('a')].find((a) => a.textContent?.includes('Open the page'));
     expect(page?.getAttribute('href')).toBe('https://en.wiktionary.org/wiki/%E5%9C%B0#Chinese');
-    const report = [...sheet()!.querySelectorAll('a')].find((a) => a.textContent?.includes('Report a problem'));
+    // C-050: the button says it opens GitHub, and a line under it that the report is public and holds the sentence.
+    const report = [...sheet()!.querySelectorAll('a')].find((a) => a.textContent?.includes('Report on GitHub'));
+    expect(sheet()!.textContent).toContain('Anyone can read the report, and it includes the sentence.');
     const url = new URL(report!.getAttribute('href')!);
     expect(url.searchParams.get('title')).toBe('Wrong definition: 地 (Chinese)');
     expect(url.searchParams.get('body')).toContain(`Sentence: ${SENTENCE}`);

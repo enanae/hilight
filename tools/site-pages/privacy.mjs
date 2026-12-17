@@ -30,7 +30,7 @@ export function privacyPage({ icon, contactFoot }) {
   ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs and its translation files from there, like any website.')}
   ${service('Google Translate', 'only if you ask', 'Only when you use a Google Translate link. HiLight then opens the sentence or phrase on Google’s website.', true)}
   ${service('Online voices', 'only if you ask', 'HiLight uses a voice on your device whenever there is one. If your browser has none for the language, as in Chrome on some computers, pressing Listen sends the word to the company that runs the online voice.', true)}
-  ${service('An app you choose', 'only if you ask', 'Only when you send a backup from a phone or tablet, or choose “Open in a translation app on this phone”. You then pick an app, and only that app gets the file or the sentence.', true)}
+  ${service('An app you choose', 'only if you ask', 'Only when you send a backup from a phone or tablet, or share a phrase or sentence with another app. You then pick an app, and only that app gets the file or the sentence.', true)}
 </div>
 
 <section class="block">

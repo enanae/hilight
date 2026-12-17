@@ -96,8 +96,13 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
       <p>{text.what(failure.file.kind)}</p>
       <p class="open-failure-next">{text.next}</p>
       <div class="open-failure-actions">
-        <button type="button" class="btn btn-primary" onClick={full ? () => void tryAgain() : onChooseFile}>
-          {full ? TRY_AGAIN : CHOOSE_ANOTHER}
+        {/* Offline, the file opens again once connected (N-reading-02): Try again opens it, and its screen goes away. */}
+        <button
+          type="button"
+          class="btn btn-primary"
+          onClick={full ? () => void tryAgain() : failure.cause === 'offline' && failure.retry ? () => void failure.retry!() : onChooseFile}
+        >
+          {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}
         </button>
         <button type="button" class="btn btn-secondary" onClick={close}>
           {book ? `Back to ${titleOf(book)}` : START_PAGE}

@@ -73,6 +73,16 @@ export function rowLevels(saved: readonly { word: string; level: Level }[]): (wo
   return (word) => now.get(word) ?? 0;
 }
 
+/** Told of each change as it is kept, with its words: the vocabulary keeps HiLight's own marks with the words (word-hows.ts). */
+type ChangeKept = (language: string, cause: ChangeCause['kind'], words: readonly WordChange[]) => void;
+const keptListeners = new Set<ChangeKept>();
+
+/** Hear of each change recordChange keeps, before it is stored (it is heard even when storing it fails). */
+export function onChangeKept(listener: ChangeKept): () => void {
+  keptListeners.add(listener);
+  return () => keptListeners.delete(listener);
+}
+
 /** Bumped on every change to the list, for the places that show it. */
 export const changesVersion = signal(0);
 
@@ -136,6 +146,13 @@ export async function recordChange(
     .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
     .filter((w) => w.before !== w.after);
   if (words.length === 0) return null;
+  for (const listener of [...keptListeners]) {
+    try {
+      listener(language, cause.kind, words);
+    } catch (error) {
+      console.error('[hilight] could not keep who marked the words:', error);
+    }
+  }
   try {
     const db = await changes();
     const all = await db.getAll('changes');

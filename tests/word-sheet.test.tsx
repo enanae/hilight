@@ -252,7 +252,7 @@ describe('the last row', () => {
     sheet({ book: null, startTab: 'context' });
     const dots = [...document.querySelectorAll('.vt-word-top .vt-word-dots .practice-dot')].map((d) => (d.classList.contains('missed') ? 'm' : 'r'));
     expect(dots.join('')).toBe('rmrmrr');
-    expect(document.querySelector('.vt-word-dots')?.textContent).toBe('Last 6 practices: 4 right, 2 missed');
+    expect(document.querySelector('.vt-word-dots')?.textContent).toBe('Recent practiceLast 6 practices: 4 right, 2 missed');
     localStorage.clear();
   });
 

@@ -32,6 +32,8 @@ The book's language can be any of 21 languages. Japanese, Korean and Chinese can
 | Back up / Import / restore | Back up saves words, corrections and settings to a file. Import reads such a file back, or an older plain word list. | Settings Data page buttons `Back up`, `Open a backup` (story DD4); messages `Restored ...`, `Imported ...`, `Could not make the backup.`, `Could not restore the file.` |
 | Reference | A second document (epub or PDF) shown beside the book on wide screens. | `Reference`, `reference pane`, `Reference pane`. |
 | Focus mode / Menu | A mode that hides the toolbar and bottom bar and shows a small bar instead; `Menu` leaves it. | `Focus`, `Focus mode`, `Menu`, `Show menus`. |
+| Left out of practice | Levels the reader set to Left out on the Study page (names, say): shown below Known under this heading in Settings, Marks; their words are left out of practice and of how much of a book is known. | Was `Other levels` until 17 Dec (F-020). Help: `it then shows below Known, under the heading Left out of practice`. |
+| marked all at once | Words a page turn, Mark the rest or a backup gave a level, not the reader one by one. | Vocabulary day heading `6 words, plus 74 marked all at once` or `74 marked all at once` (was `6 ≡ 74` with a stack icon until 17 Dec, B-025). |
 | EPUB | The book file format. | Written `EPUB` everywhere a reader sees it (app, Help and website), since 17 Dec 2026; `epub` only in code and file names. |
 
 ### Technical limits
