@@ -116,13 +116,31 @@ export function patternSlotWords(words: readonly HTMLElement[], pattern: Grammar
  * The words a grammar pattern found on the page is built around, by the dictionary form each is saved under: "empujar"
  * when "comenzó" of "comenzó a empujar" is tapped. None for a fixed expression, or a word without a definition of its own.
  */
-export function slotWordsHere(at: ExpressionOnPage, language: string): string[] {
+export function slotWordsHere(at: ExpressionOnPage, language: string): SlotWord[] {
   const pattern = at.pattern ? knownPatterns(language)?.find((known) => known.shown === at.pattern) : undefined;
   const block = pattern ? blockWordsAt(at.firstSpan.firstChild) : null;
   if (!pattern || !block) return [];
   const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
   const spans = block.words.slice(index(at.firstSpan), index(at.lastSpan) + 1).map((word) => word.spans[0]!);
-  return [...new Set(patternSlotWords(spans, pattern, language).map((span) => span.dataset.word!))];
+  const slots = patternSlotWords(spans, pattern, language).map(slotWordOf);
+  return slots.filter((slot, at) => slots.findIndex((other) => other.word === slot.word) === at);
+}
+
+/**
+ * A word a grammar pattern is built around, with what its own word panel goes by: the dictionary form it is saved
+ * under, the form the text's analyser gives to look it up by (電話 for 电话), and the analyser's own short definition.
+ * The pattern's line under the panel shows the word as its own line would (Ane, 17 Dec 2026: 閒逛 said "to stroll" on
+ * its own and "No definition found" under 一邊……一邊……).
+ */
+export interface SlotWord {
+  word: string;
+  lookup?: string;
+  gloss?: string;
+}
+
+export function slotWordOf(span: HTMLElement): SlotWord {
+  const { word, lookup, gloss } = span.dataset;
+  return { word: word!, ...(lookup && lookup !== word && { lookup }), ...(gloss && { gloss }) };
 }
 
 const hasOwnDefinition = (span: HTMLElement): boolean => !!span.dataset.word && span.dataset.name === undefined && span.dataset.grammar === undefined;

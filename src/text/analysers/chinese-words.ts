@@ -241,12 +241,15 @@ function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece 
  * Lindera's entry for a Traditional word that its dictionary files only under the Simplified spelling, with the
  * word as printed. CC-CEDICT gives one Traditional spelling per entry, and Taiwan often writes another variant of a
  * character: the book's 閒逛 "to stroll" is filed as 閑逛 / 闲逛, so lindera cut it 閒 | 逛 though the counts
- * keep it whole. Null when the Simplified spelling is not one known word either.
+ * keep it whole. Its Traditional spelling is the one printed: Wiktionary has no page for 閑逛, only for 閒逛, so a
+ * word saved and looked up as 閑逛 had "No definition found" wherever the analyser's gloss was not at hand (Ane,
+ * 17 Dec 2026, under 一邊……一邊……). Null when the Simplified spelling is not one known word either.
  */
 function sameWordSimplified(word: string, tokenizer: LinderaTokenizer): LinderaPiece | null {
   const simplified = keyOf(word);
   if (simplified === word || Array.from(simplified).length !== Array.from(word).length) return null;
   const alone = readPieces(tokenizer, simplified);
   if (alone.length !== 1 || alone[0]!.is_unknown) return null;
-  return { ...alone[0]!, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
+  const details = alone[0]!.details.map((detail, k) => (k === 5 ? word : detail));
+  return { ...alone[0]!, details, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
 }

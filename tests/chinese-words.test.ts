@@ -2,6 +2,7 @@
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { chineseAnalyser } from '../src/text/analysers/chinese';
+import { setChineseScript } from '../src/text/chinese-script';
 import { chineseWords, keyOf, loadChineseWords, setChineseWords } from '../src/text/analysers/chinese-words';
 import type { LinderaTokenizer } from '../src/text/analysers/lindera';
 
@@ -42,6 +43,15 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     expect(split('河馬在河邊閒逛')).toContain('閒逛');
     const stroll = analyser.tokenize('河馬在河邊閒逛').find((t) => t.text === '閒逛');
     expect(stroll?.gloss).toMatch(/stroll/);
+    // Saved and looked up as printed: Wiktionary has a page for 閒逛, none for 閑逛 (Ane, 17 Dec 2026).
+    expect(stroll?.lookup).toBeUndefined();
+    expect(stroll?.lemma).toBe('閒逛');
+    setChineseScript('simplified');
+    try {
+      expect(analyser.tokenize('河馬在河邊閒逛').find((t) => t.text === '閒逛')?.lemma).toBe('闲逛');
+    } finally {
+      setChineseScript('traditional');
+    }
   });
 
   it('keeps whole the common words lindera\'s old dictionary lacks, with the current CC-CEDICT\'s entry (看到, 只有, 一個)', () => {
