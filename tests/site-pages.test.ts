@@ -36,6 +36,16 @@ describe.each(PAGES)('the %s page', (slug) => {
     expect(content('meta[name="description"]').length).toBeLessThanOrEqual(160);
   });
 
+  it('tells search engines where it sits on the site: HiLight, then the page', () => {
+    const scripts = [...page.querySelectorAll('script[type="application/ld+json"]')];
+    const trail = scripts.map((s) => JSON.parse(s.textContent ?? '')).find((data) => data['@type'] === 'BreadcrumbList');
+    expect(trail?.['@context']).toBe('https://schema.org');
+    expect(trail?.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'HiLight', item: SITE },
+      { '@type': 'ListItem', position: 2, name: page.querySelector('header a.here')?.textContent, item: `${SITE}${slug}/` },
+    ]);
+  });
+
   it('links to the app and to every other page', () => {
     const links = [...page.querySelectorAll('header a')].map((a) => a.getAttribute('href'));
     expect(links).toContain('../');
