@@ -657,11 +657,17 @@
 .modal-body .practice-end-share-head {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   margin: 12px 0 0;
   font-size: var(--text-lg);
   color: var(--text);
+}
+/* The place's name takes the line's room first, so that with large text "54% → 57%" goes under it whole, not off the
+   screen beside a name broken a word to a line (design check, 17 Dec). */
+.modal-body .practice-end-share-head > span {
+  flex: 1 1 10em;
 }
 .practice-end-share-head b {
   font: 600 var(--text-2xl) / 1.2 var(--font-ui);
@@ -680,11 +686,12 @@
   margin-top: 14px;
 }
 .step-ladder-steps {
-  display: grid;
   /* None narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px; a column with longer
      words takes more of the width, so a word breaks only where four columns cannot hold it whole (R21 priya-13:
-     "tranmarc / róleza" in a column a third empty beside an empty Recognise). */
-  grid-template-columns: repeat(4, auto);
+     "tranmarc / róleza" in a column a third empty beside an empty Recognise). With large text the four no longer fit
+     side by side (Produce ran off the screen: design check, 17 Dec): they go on as many rows as they need. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -699,6 +706,7 @@
   }
 }
 .step-ladder-steps > li {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1005,6 +1013,65 @@
   .practice-choices > :is(.practice-choice, .practice-choice-waiting) {
     flex: 1 1 0;
     min-width: 0;
+  }
+}
+
+/* A phone on its side (short and wide): the answers and Close stand in a column beside the card, as Vocabulary's
+   controls do (sizes.css), so the card has the screen's whole height. Under the card, the answers, Close and the title
+   took 220 of 375 px and hid Sort's sentence, the word page's text and Practice's end (design check, 17 Dec). The
+   column is at the end of the line, where a right thumb holds a phone on its side; the answers sit at its foot. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .practice-content.frame {
+    --side-col: min(40%, 20rem);
+  }
+  .practice-content.frame > :is(.frame-head, .frame-body) {
+    margin-inline-end: var(--side-col);
+  }
+  .practice-content.frame.frame-page > .frame-handle {
+    display: none;
+  }
+  /* Sort, a low sheet elsewhere, is a whole page here: the book's title showed in a strip above it. */
+  .modal.frame-modal.frame-page.frame-low.practice-content {
+    inset: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band) {
+    position: fixed;
+    inset: 0 0 var(--frame-last-h) auto;
+    width: var(--side-col);
+    margin: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band)::before {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body .practice-actions > * {
+    flex: none;
+  }
+  .practice-content .practice-choices {
+    flex-direction: column;
+  }
+  .practice-content .sort-band .sort-answers:not(.sort-answers-side) {
+    grid-template-columns: 1fr;
+  }
+  /* Each answer has the column's width to itself: its › comes back (left out only beside Previous in a narrow row). */
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: inline;
+  }
+  .practice-content.frame > .frame-last {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: var(--side-col);
+    background: var(--desk);
   }
 }
 

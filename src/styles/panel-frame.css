@@ -558,6 +558,14 @@
 :root {
   --low-sheet-max: 75%;
 }
+/* On a short screen (a phone on its side, 375 px or so) three quarters left a strip of the book too thin to read above
+   a sheet too short for its own card: Sort's card was hidden under its answers (design check, 17 Dec). There a low
+   sheet is a page. */
+@media (max-height: 500px) {
+  :root {
+    --low-sheet-max: 100%;
+  }
+}
 @media (max-width: 600px), (max-height: 500px) {
   .reader-area.open ~ .toc-panel.frame.frame-low,
   .reader-area.open ~ .toc-panel.frame.frame-low[dir='rtl'],

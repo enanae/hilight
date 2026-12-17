@@ -68,4 +68,31 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-inline-start: 1px solid var(--border-control);
   }
+
+  /* A word opened: its tabs, the level row and Back to the list stand in a column at the end of the line, as Practice's
+     answers do (practice.css), so the word's page has the screen's whole height. Under it they took more than half of
+     375 px and left two lines of the page (design check, 17 Dec). The column's controls sit at its foot, in thumb reach. */
+  .vocab-panel .vt-word {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(40%, 20rem);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .vocab-panel .vt-word > .vt-word-top {
+    grid-area: 1 / 1;
+  }
+  .vocab-panel .vt-word > .vt-word-page {
+    grid-area: 2 / 1;
+  }
+  .vocab-panel .vt-word > .vt-word-last {
+    grid-area: 1 / 2 / -1 / 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0;
+    box-shadow: none;
+    border-inline-start: 1px solid var(--border-control);
+  }
 }
