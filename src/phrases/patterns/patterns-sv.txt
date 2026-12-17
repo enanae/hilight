@@ -34,6 +34,7 @@ dels … dels …	partly … partly …	=dels …,8 =dels
 # A1
 ansvara för att + verb	be responsible for (doing)	=ansvara för att @V
 sörja för att + verb	see to it that, make sure (of doing)	=sörja för att @V
+modal + ha + supine	may have, must have done; with ska, is said to have done (hon måste ha glömt: she must have forgotten)	kan|kunde|måste|ska|skall|lär|torde|bör|borde ha @SUP
 modal verb + verb	can, must, will, may, should (kan, ska, vill, måste, får, bör with the verb after it: jag kan inte komma)	kan|kunde|kunna|ska|skall|skulle|vill|ville|måste|bör|borde|får|fick|lär|tänker|tänkte …2? @V
 har + supine	has done, have done (the perfect)	har …2? @SUP
 det finns	there is, there are	det finns|fanns …?
@@ -63,3 +64,10 @@ det är … som	it is … who, it is … that (to stress what comes between)	det
 #
 # B2
 vad … än	whatever, whoever, however (vad du än gör: whatever you do)	vad|vem|hur|var|när|vilken|vilket …4 än
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Swedish, beyond B2.
+# C1
+vad … beträffar	as for, as far as … is concerned (vad mig beträffar: as for me)	vad …3 beträffar|gäller|anbelangar
+genom att + verb	by doing (genom att öva: by practising)	genom att @V
+vare sig … eller	either … or, whether … or (vare sig du vill eller inte: whether you want to or not)	vare sig …,8 eller
+det gäller att	the thing is to, you have to (det gäller att vara snabb: the thing is to be quick)	det gäller|gällde att

@@ -97,3 +97,18 @@ cuanto más … más	the more … the more (cuanto más estudias, más sabes: th
 estar + participle	is, for a state (la puerta está cerrada: the door is closed)	=estar @PARTS
 seguir sin + infinitive	still not doing (sigue sin llamar: he still hasn't called)	@HABER =seguir sin @INF
 lo + adjective	the … thing, what is … (lo mejor: the best thing; lo importante: what matters)	^ lo mejor|peor|importante|bueno|malo|curioso|raro|interesante|único|primero|difícil|fácil|mismo|demás|cierto|contrario|normal|negativo|positivo|peor|triste|bonito|extraño|esencial|principal|lógico|malo
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Spanish, beyond B2.
+# C1
+por … que	however … (por mucho que lo intente: however hard he tries)	por mucho|mucha|muchos|muchas|más|muy|poco|poca|bien|mal …2? que
+a pesar de que	although, even though (a pesar de que llovía: although it was raining)	a pesar de que
+de + infinitive (if)	if (de haberlo sabido: if I had known)	^ de|De haber|haberlo|haberla|haberlos|saberlo|tener|ser|estar
+como + subjunctive (if)	if, as a warning (como no vengas, me enfado: if you don't come, I'll be angry)	^ como no …
+quien + verb	whoever, he who (quien mucho abarca, poco aprieta: whoever grasps at too much holds little)	^ quien|quienes|Quien|Quienes …
+dar por + participle	consider done, give up as (lo dio por perdido: he gave it up for lost)	=dar por @PART
+llevar + participle	have done so far (llevo leídas cien páginas: I have read a hundred pages so far)	=llevar @PARTS
+tener + participle	have done, have settled (tengo pensado ir: I have it in mind to go)	=tener pensado|previsto|entendido|decidido|planeado|asumido
+#
+# C2
+apenas … cuando	hardly … when (apenas había llegado cuando sonó: he had hardly arrived when it rang)	apenas …,8 cuando
+no bien … cuando	no sooner … than	no bien …,8 cuando

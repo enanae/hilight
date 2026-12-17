@@ -3487,6 +3487,7 @@ i flukt	flush; in line
 i flytende form	in liquid form
 i forbifarten	in passing
 i forbigående	in passing
+i forbindelse med	in connection with
 i forfjor	the year before last
 i forgårs	the day before yesterday
 i forhold til #	compared with; in relation to
@@ -3644,6 +3645,7 @@ i noens sted	in someone's place; in someone's shoes
 i noes navn	in someone's name
 i ny og ne	now and then; from time to time
 i nødsfall	if need be; in an emergency
+i og med at	since, now that
 i omstendigheter	pregnant; expecting
 i oppstigende linje	in the line of ascent; among one's ancestors
 i orden	in order; fine; okay
@@ -4522,6 +4524,7 @@ komme til skade	to come to harm; to get hurt
 komme til skjells år og alder	to reach the age of discretion; to grow up
 komme til syne	to come into view
 komme til unnsetning	to come to the rescue
+komme til uttrykk	to be expressed, to show
 komme til verden	to come into the world; to be born
 komme til å	to be going to; to happen to; to get to
 komme trekkende med #	to drag up; to come out with
@@ -7845,6 +7848,7 @@ ta fortrydelig opp	to take offence
 ta fra * eksistensgrunnlaget	to destroy someone's livelihood
 ta hardt i #	to exaggerate; to overdo it
 ta hatten av for #	to take one's hat off to
+ta hensyn til	to take into account, to consider
 ta hensyn til #	to take into account; to be considerate of
 ta hull på #	to open; to broach
 ta hånd i hanke med #	to take in hand; to take action
@@ -7985,6 +7989,7 @@ ta skrittet fullt ut	to go all the way
 ta slutt	to end, cease
 ta sol	to use a tanning bed
 ta sorgene på forskudd	to worry prematurely; to cross bridges before one comes to them
+ta stilling til	to take a stand on, to decide about
 ta stilling til #	to take a position on; to make up one's mind about
 ta stilling til *	to take a position on; to make up one's mind about
 ta strupetak på #	to grab by the throat

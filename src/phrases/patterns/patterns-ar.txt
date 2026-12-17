@@ -59,3 +59,15 @@
 حتى + verb	until, so that (انتظر حتى يأتي: wait until he comes)	حتى|وحتى ي-|ت-|!يوم|!يونيو|!يوليو|!يناير|!تاريخ|!تاريخٍ|!تقرير|!تم|!تمت|!تلك|!تحت|!تجاه|!تماما|!ثم|!لو
 من غير … أن	it is not … (من غير الواضح: it is unclear; من غير الممكن: it is not possible)	من غير الواضح|المناسب|الممكن|المعروف|المؤكد|المتوقع|المرجح|المعقول|المستبعد|المسموح|المقبول
 بينما	while, whereas, to contrast two things (بينما أخوه يعمل: while his brother works)	بينما|وبينما …
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Arabic, beyond B2.
+# C1
+ما إن … حتى	no sooner … than (ما إن وصل حتى بدأ المطر: no sooner had he arrived than the rain began)	ما إن|أن …,8 حتى
+كلما … كلما	the more … the more; whenever (كلما قرأت كلما تعلمت: the more you read, the more you learn)	كلما …,8 كلما
+ما زال	still (ما زال هنا: he is still here)	ما|وما زال|زالت|زالوا|يزال|تزال
+لا بد من	must, it is necessary (لا بد من الصبر: patience is a must)	لا|ولا بد|بدّ من|أن|وأن
+أيا كان	whatever, whoever (أيا كان السبب: whatever the reason)	أيا|أيًا|أياً كان|كانت
+#
+# C2
+فضلا عن	not to mention, let alone (فضلا عن ذلك: besides that)	فضلا|فضلاً|فضلًا عن
+لا سيما	especially (لا سيما في الصيف: especially in summer)	لا|ولا سيما|سيّما

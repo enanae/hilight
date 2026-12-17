@@ -23,6 +23,7 @@ aan de gang	ongoing
 aan de hand	going on (wat is er aan de hand? what is going on?)
 aan de hand zijn	to occur, happen, go on, be at hand
 aan de lopende band	continuously (as if on an assembly line)
+aan de orde komen	to come up, to be discussed
 aan de slag	at work
 aan de slag gaan	to get to it, to hit the ground running
 aan de tand voelen	to grill; to question thoroughly
@@ -160,6 +161,7 @@ de stoute schoenen aantrekken	to pluck up one's courage, to gather up one's cour
 de strijdbijl begraven	to bury the hatchet, to end hostilities
 de tijd nemen	to take one's time
 de vermoorde onschuld spelen	To feign innocence in an indignant or shocked tone.
+de voorkeur geven aan	to prefer
 de wet voorschrijven	to boss around
 de wubbes krijgen	to get irritated or worked up
 deel uitmaken van	to be part of
@@ -212,6 +214,7 @@ een paar	a few, a couple of
 een plaats geven	To come to terms with something, to process it
 een poets bakken	to play a joke (on)
 een post pakken	receive a poor response or reception; get told off; get a beating; fall
+een rol spelen	to play a part, to matter
 een slaatje slaan	to profit from
 een slinger geven	To kickstart, give a major impulse to.
 een speld tussen krijgen	to be unclear, refutable or debatable; to get a word in edgewise
@@ -429,6 +432,7 @@ in naam der wet	in the name of the law
 in naam van	in the name of
 in nevelen gehuld	Obscure, shrouded in mystery; mysterious.
 in orde	in order, correct, right, okay, as it should be
+in overweging nemen	to take into consideration
 in petto	in store
 in plaats van	instead of, in place of
 in rook opgaan	to go up in smoke
@@ -437,6 +441,7 @@ in slaap	asleep
 in slaap vallen	to fall asleep
 in slechte handen	not in good hands; in poor or hostile stewardship or guidance
 in spe	prospective, hopeful, upcoming
+in staat zijn	to be able to
 in stand houden	to maintain, to sustain
 in strijd met	contrary to
 in tegenstelling tot	as opposed to, unlike, contrary to
@@ -606,6 +611,7 @@ om te kotsen	disgusting, revolting
 om zeep helpen	to kill, to snuff, to rub out
 omwille van	for the sake of, for ...'s sake
 onbeslagen ten ijs komen	to come unprepared
+ondanks het feit dat	despite the fact that
 onder andere	among other things
 onder de blote hemel	under the stars (outdoors)
 onder de indruk	impressed
@@ -636,6 +642,7 @@ op de bonnefooi	without a plan, in an improvised fashion
 op de hak nemen	to make fun of
 op de helling zetten	to jeopardize
 op de hoogte	informed, in the loop, up to speed
+op de hoogte zijn	to know about, to be informed
 op de kleintjes letten	to pinch pennies, watch the pennies
 op de kop tikken	to buy something (at a favorable price)
 op de lachspieren werken	to make people laugh
@@ -819,6 +826,7 @@ ten slotte	at last, finally
 ten spijt	in spite of
 ten tijde van	at the time of
 ten zeerste	strongly
+ter beschikking stellen	to make available
 ter ere van	in honour of
 ter harte nemen	to take to heart
 ter ore komen	to hear of something
@@ -1001,6 +1009,7 @@ zeven even	office worker absenteeism, sinecurism
 zich afvragen	to wonder
 zich kandidaat stellen	to stand as a candidate, to run (for)
 ziek als een hond	sick as a dog, sick as a parrot
+zij het	albeit, although
 zijn biezen pakken	to abscond, to pack one's bags and depart
 zijn duivels ontbinden	to do one's utmost
 zijn eigen boontjes doppen	to fend for oneself

@@ -75,3 +75,13 @@ etter å ha + participle	after doing (etter å ha spist: after eating)	etter å 
 # B2
 skulle ha + participle	should have done, was supposed to have done (du skulle ha sagt det: you should have said it)	skulle|burde ha @PART
 modal + ha + participle	could have, may have, must have done (det kan ha vært: it may have been)	kan|kunne|må|måtte ha @PART
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Norwegian, beyond B2.
+# C1
+hvor … enn	however … (hvor vanskelig det enn er: however hard it is)	hvor …4 enn
+hva … angår	as for, as far as … is concerned (hva meg angår: as for me)	hva …3 angår|angikk|gjelder
+ikke … men	not … but (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men !også
+ved å + verb	by doing (ved å øve: by practising)	ved å @VERB
+dels … dels	partly … partly	dels …,8 dels
+det gjelder å	the thing is to, you have to (det gjelder å være rask: the thing is to be quick)	det gjelder|gjaldt å
+skal ha + participle	is said to have done (han skal ha sagt det: he is said to have said it)	skal ha @PART

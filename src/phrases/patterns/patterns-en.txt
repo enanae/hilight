@@ -26,6 +26,10 @@ don't + verb	do not (the usual way to say not: I don't know)	don't|doesn't|didn'
 do not + verb	do not (the usual way to say not: I do not know)	do|does|did not …? @V
 #
 # A2
+never have I (inversion)	never, hardly, seldom with the verb first, for emphasis (never have I seen such a thing: I have never seen such a thing)	^ never|seldom|rarely|little|nowhere have|has|had|did|do|does|was|were|is|are|can|could|will|would|should
+not only did (inversion)	not only, with the verb first (not only did she sing, she also danced)	^ not only|until have|has|had|did|do|does|was|were|is|are|can|could|will|would
+only then did (inversion)	only then, only when, with the verb first (only then did he understand: he understood only then)	^ only …3 did|do|does|had|has|have|was|were|is|are|could|can|would|will
+had I known (inversion)	if, with the verb first (had I known: if I had known; were I you: if I were you)	^ had|were|should i|you|he|she|it|we|they|the|this|that
 present perfect	has done, have done (up to now: I have lived here for years)	have|has|'ve|haven't|hasn't …2? @PART
 past perfect	had done (before another moment in the past)	had|'d|hadn't …2? @PART
 passive	is done, was done (by someone)	am|is|are|was|were|be|been|being|'m|'re|isn't|aren't|wasn't|weren't|get|gets|got|gotten|getting …2? @PART
@@ -58,3 +62,20 @@ look forward to	look forward to (doing), be glad about (something to come)	look|
 it is … that	it is … that, it was … who (to stress what comes between: it was Anna who called)	it is|was …4 that|who
 no matter	whatever, however, no matter (no matter what happens: whatever happens)	no matter what|how|who|where|when|which|whether|if
 as if	as if, as though	as if|though
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written English, beyond B2.
+# C1
+no sooner … than	as soon as, with the verb first (no sooner had he left than it rained: it rained as soon as he left)	no sooner …,6 than
+hardly … when	hardly … when, as soon as (hardly had I sat down when the phone rang)	hardly|scarcely|barely had …,6 when|before|than
+be to + verb	be due to, be meant to (the president is to visit Paris: the president will visit Paris)	am|is|are|was|were to be|visit|meet|leave|arrive|return|announce|attend|speak|receive|open|begin|start|take|become|face|remain|stay|go|come|make|hold|decide|marry|blame
+whatever, however + adjective	however, no matter how (however hard I try: no matter how hard I try)	however -ly|hard|much|many|long|good|bad|big|small|far|often|little|few|strong|difficult|important
+let alone	let alone, and even less (I can't walk, let alone run)	let alone
+so as to	in order to (we left early so as to avoid the traffic)	so as not? to
+were it not for	if there were not (were it not for you: if it were not for you)	were|had it not for|been
+need not have + participle	did not need to, but did (you need not have come: you came, but did not need to)	need|needn't not? have @PART
+be bound to	be certain to (it is bound to rain: it will certainly rain)	am|is|are|was|were|'s|'re bound to
+#
+# C2
+the + adjective	people who are … (the rich: rich people; the elderly: old people)	the rich|poor|elderly|young|old|unemployed|homeless|sick|dead|wounded|disabled|blind|deaf|wealthy|privileged|innocent|accused
+subjunctive after demand	that someone do (they insisted that he leave: they insisted he should leave)	=insist|=demand|=suggest|=recommend|=request|=require|=propose|=ask|=urge that …2 be|not
+adjective + as + verb	though, however (tired as he was, he kept going)	-ful|-less|-ous|tired|young|old|strange|rich|poor|hard|late|difficult as …1 is|was|are|were|may|might

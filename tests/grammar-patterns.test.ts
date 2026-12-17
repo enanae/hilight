@@ -544,6 +544,38 @@ describe('the stronger languages\' lists, filled in to B2 (17 Dec)', () => {
   });
 });
 
+describe('C1 and C2 frames in every language but Chinese and Japanese (17 Dec)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+  const cases: [language: string, at: number, words: [string, string][], shown: string][] = [
+    ['de', 0, [['soll', 'sollen'], ['es', 'es'], ['gewusst', 'wissen'], ['haben', 'haben']], 'soll … haben'],
+    ['de', 0, [['kaum', 'kaum'], ['war', 'sein'], ['er', 'er'], ['da', 'da'], ['als', 'als']], 'kaum … als'],
+    ['fr', 1, [['il', 'il'], ['ne', 'ne'], ['mange', 'manger'], ['guère', 'guère']], 'ne … guère'],
+    ['es', 0, [['por', 'por'], ['mucho', 'mucho'], ['que', 'que'], ['lo', 'lo'], ['intente', 'intentar']], 'por … que'],
+    ['it', 0, [['va', 'andare'], ['fatto', 'fare']], 'andare + participle'],
+    ['pt', 0, [['a', 'a'], ['não', 'não'], ['ser', 'ser'], ['que', 'que']], 'a não ser que'],
+    ['en', 0, [['no', 'no'], ['sooner', 'soon'], ['had', 'have'], ['he', 'he'], ['left', 'leave'], ['than', 'than']], 'no sooner … than'],
+    ['nl', 0, [['hoe', 'hoe'], ['moeilijk', 'moeilijk'], ['het', 'het'], ['ook', 'ook']], 'hoe … ook'],
+    ['sv', 0, [['hur', 'hur'], ['svårt', 'svår'], ['det', 'det'], ['än', 'än']], 'vad … än'],
+    ['da', 0, [['hvor', 'hvor'], ['svært', 'svær'], ['det', 'det'], ['end', 'end']], 'hvor … end'],
+    ['nb', 0, [['hvor', 'hvor'], ['vanskelig', 'vanskelig'], ['det', 'det'], ['enn', 'enn']], 'hvor … enn'],
+    ['ru', 0, [['не', 'не'], ['столько', 'столько'], ['умный', 'умный'], ['сколько', 'сколько']], 'не столько … сколько'],
+    ['pl', 0, [['nie', 'nie'], ['sposób', 'sposób'], ['zapomnieć', 'zapomnieć']], 'nie sposób + infinitive'],
+    ['fi', 0, [['jos', 'jos'], ['sataa', 'sataa'], ['niin', 'niin']], 'jos … niin'],
+    ['tr', 1, [['bildiği', 'bilmek'], ['halde', 'halde']], '-dığı halde'],
+    ['hi', 1, [['पहुँचते', 'पहुँचना'], ['ही', 'ही']], '-ते ही'],
+    ['ar', 0, [['كلما', 'كلما'], ['قرأت', 'قرأ'], ['كلما', 'كلما']], 'كلما … كلما'],
+    ['th', 0, [['เนื่องจาก', 'เนื่องจาก'], ['ฝนตก', 'ฝนตก'], ['เขา', 'เขา'], ['จึง', 'จึง']], 'เนื่องจาก … จึง'],
+    ['ko', 1, [['비에도', '비'], ['불구하고', '불구하다']], '-에도 불구하고'],
+    ['vi', 0, [['thà', 'thà'], ['chết', 'chết'], ['còn', 'còn'], ['hơn', 'hơn']], 'thà … còn hơn'],
+  ];
+
+  for (const [language, at, pairs, shown] of cases) {
+    it(`${language}: finds ${shown}`, () => {
+      expect(patternAt(spaced(...pairs), at, file(language))?.pattern.shown).toBe(shown);
+    });
+  }
+});
+
 describe('Chinese frames and Korean gaps from the phrase and grammar check (15 Dec)', () => {
   const file = (name: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8'));
 

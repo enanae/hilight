@@ -9,6 +9,7 @@
 @MOD	kan|kun|kunt|kunnen|kon|konden|moet|moeten|moest|moesten|wil|wilt|willen|wou|wilde|wilden|mag|mogen|mocht|mochten|zal|zult|zullen|zou|zouden
 #
 # A1
+moet … hebben	must have done, may have done (hij moet het vergeten hebben: he must have forgotten it)	moet|moeten|moest|kan|kunnen|kon|mag|mogen|zal|zullen …12? @PART hebben|zijn $
 modal verb + verb	can, must, want to, may, will (kunnen, moeten, willen, mogen, zullen with the verb at the end: ik kan niet komen)	@MOD …12? @V $
 modal verb + passive	can be done, must be done (kan worden gegeven, moet gegeven worden)	@MOD …12? worden @PART $
 modal verb + participle + worden	can be done, must be done (with the verbs at the end: dat het kan gegeven worden)	@MOD …12? @PART worden $
@@ -40,3 +41,16 @@ laten + verb	let, have (something done) (hij laat het huis schilderen: he has th
 # B2
 zou … hebben	would have done (ik zou het gedaan hebben: I would have done it)	zou|zouden …12? @PART hebben|zijn
 als … zou	if … would, if … were to (als het zou regenen: if it should rain)	als …6 zou|zouden
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Dutch, beyond B2.
+# C1
+hoe … ook	however … (hoe moeilijk het ook is: however hard it is)	hoe …4 ook
+wat … betreft	as for, as far as … is concerned (wat mij betreft: as far as I am concerned)	wat …3 betreft|aangaat|aanbelangt
+niet … maar	not … but (niet vandaag maar morgen: not today but tomorrow)	niet …,8 maar !ook
+door te + verb	by doing (door te oefenen: by practising)	door …3? te @V
+zonder te + verb	without doing (zonder te kijken: without looking)	zonder …3? te @V
+in plaats van te + verb	instead of doing	in plaats van …3? te @V
+naarmate … des te	the more … the more (naarmate hij ouder wordt: the older he gets)	naarmate …,10 des|hoe
+#
+# C2
+hetzij … hetzij	either … or, whether … or, in formal writing	hetzij …,8 hetzij|of

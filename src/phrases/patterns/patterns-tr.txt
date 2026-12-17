@@ -10,6 +10,7 @@ question mi	turns a sentence into a yes or no question (geliyor musun? are you c
 değil mi	isn't it? don't you? (güzel, değil mi? it's nice, isn't it?)	değil @MI
 -mek istemek	want to (gitmek istiyorum: I want to go)	@MEK =istemek|istiyorum|istiyorsun|istiyor|istiyoruz|istiyorsunuz|istiyorlar|istedim|istedi|istiyordu|ister|isterim
 -mek için	to, in order to (öğrenmek için: to learn)	-mek|-mak|-meye|-maya|-mesi|-ması|-mesini|-masını için
+-mış gibi	as if (hiçbir şey olmamış gibi: as if nothing had happened)	-mış|-miş|-muş|-müş|-mışçasına gibi
 gibi	like, as (bir çocuk gibi: like a child)	… gibi
 kadar	as … as, as much as; until (senin kadar uzun: as tall as you)	… kadar
 #
@@ -44,3 +45,18 @@ olarak	as (öğretmen olarak: as a teacher)	… olarak
 ister … ister	whether … or	ister …,6 ister
 -se bile	even if (gelse bile: even if he comes)	-se|-sa|-sem|-sam|-sen|-san|-sek|-sak|-seniz|-sanız|-seler|-salar bile
 ne kadar … -se	however much (ne kadar çalışsa da: however much he works)	ne kadar …4 -se|-sa|-sem|-sam|-sek|-sak
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Turkish, beyond B2.
+# C1
+-dığı halde	although, even though (bildiği halde söylemedi: although he knew, he didn't say)	@DIK halde
+-dığı takdirde	if, in case (geldiği takdirde: if he comes)	@DIK takdirde
+-dığı sürece	as long as (çalıştığı sürece: as long as he works)	@DIK sürece
+-mek üzere	about to; in order to (çıkmak üzereydi: he was about to leave)	@MEK üzere|üzereyim|üzereydi|üzereyiz|üzereler
+-ır -maz	as soon as (eve gelir gelmez: as soon as he gets home)	-ır|-ir|-ur|-ür|-ar|-er -maz|-mez
+-sa da	even if (yağmur yağsa da: even if it rains)	-sa|-se|-sam|-sem|-san|-sen|-sak|-sek da|de
+-den dolayı	because of (yağmurdan dolayı: because of the rain)	-den|-dan|-ten|-tan dolayı
+-e karşın	despite (yağmura karşın: despite the rain)	-e|-a|-ye|-ya|-ne|-na karşın
+#
+# C2
+olsun … olsun	whether … or (büyük olsun küçük olsun: whether big or small)	olsun …,6 olsun
+-mekle birlikte	although, while (zor olmakla birlikte: although it is hard)	-mekle|-makla birlikte

@@ -732,6 +732,7 @@ i natt	tonight (during the night), this night; last night (during the night)
 i närheten	nearby, in close proximity
 i och för sig	in itself, as such; admittedly
 i och med	with, because of, as a result of
+i och med att	since, now that
 i onsdags	last Wednesday
 i onödan	unnecessarily, needlessly
 i otid	at a bad time, inopportunely
@@ -909,6 +910,7 @@ komma till	^ to come about (come into existence, often through work); to appear 
 komma till korta	to fall short, to fail
 komma till pass	to prove useful, to come in handy (in a particular situation)
 komma till tals	to (get to) speak up (on some topic or the like)
+komma till uttryck	to be expressed, to show
 komma undan	to get away, escape
 komma åt	to touch; to get at something
 koppla av	to uncouple; to relax
@@ -1097,6 +1099,7 @@ med flit	on purpose (deliberately)
 med glimten i ögat	jocularly, with cheek, tongue-in-cheek
 med hjälp av	with the help of, by means of
 med hull och hår	completely, hook, line and sinker
+med hänsyn till	considering, with regard to
 med nöd och näppe	barely, only just
 med samma mynt	in kind (of retribution and the like)
 med svansen mellan benen	with one's tail between one's legs
@@ -1541,6 +1544,7 @@ sova över	to sleep over
 spana in	check out (examine or investigate)
 spela * ett puts	to play a prank on
 spela * ett spratt	to play a trick on
+spela en roll	to play a part, to matter
 spela in	to record (audio or video), to film, to cut (a record); to influence
 spela roll	to matter
 spela upp	to play back; to play, to perform
@@ -1693,6 +1697,7 @@ så vitt jag vet	as far as I know
 så värst	especially
 sånt är livet	that's life
 sånär som på	with the exception of; save for
+såvida inte	unless
 såvitt jag vet	as far as I know
 sönder och samman	to an utterly destroyed state (sometimes hyperbolically)
 söndra och härska	to divide and conquer
@@ -1742,6 +1747,7 @@ ta sig samman	to calm down; to pull oneself together
 ta sig till	to do (perform an activity)
 ta slut	to run out, come to an end
 ta ställning	to take a stand, to decide
+ta ställning till	to take a stand on, to decide about
 ta tag i	to grab and hold onto; to start working on, to deal with
 ta till	^ to use, to employ
 ta till orda	to start speaking
@@ -1802,6 +1808,7 @@ till råga på allt	to top it off (of something negative), to make matters worse
 till salu	for sale
 till sist	eventually (after a long delay); for last
 till sjöss	at sea; to sea
+till skillnad från	unlike, in contrast to
 till slut	in the end; eventually
 till spillo	only used in gå till spillo
 till syvende och sist	at the end of the day (when everything is taken into account)

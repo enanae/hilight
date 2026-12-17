@@ -41,6 +41,11 @@ tout en + -ant	while (doing), even while	=tout =en -ant
 @ETRE	allé|allée|allés|allées|venu|venue|venus|venues|arrivé|arrivée|arrivés|arrivées|parti|partie|partis|parties|sorti|sortie|sortis|sorties|entré|entrée|entrés|entrées|monté|montée|montés|montées|descendu|descendue|descendus|descendues|tombé|tombée|tombés|tombées|resté|restée|restés|restées|né|née|nés|nées|mort|morte|morts|mortes|devenu|devenue|devenus|devenues|revenu|revenue|revenus|revenues|retourné|retournée|retournés|retournées|rentré|rentrée|rentrés|rentrées|passé|passée|passés|passées
 #
 # A1
+ne … guère	hardly, scarcely (il ne mange guère: he hardly eats)	ne|n' …3 guère
+ne … point	not at all, in written French (je ne sais point: I do not know)	ne|n' …3 point
+ne … nullement	not in the least (ce n'est nullement facile: it is not at all easy)	ne|n' …3 nullement|aucunement
+ne … aucun	not any, no (il n'a aucun ami: he has no friends)	ne|n' …3 aucun|aucune
+ne … nulle part	nowhere (je ne le trouve nulle part: I can't find it anywhere)	ne|n' …3 nulle part
 ne … pas	not (ne before the verb, pas after it: je ne sais pas)	ne|n' …3 pas
 ne … jamais	never	ne|n' …3 jamais
 ne … rien	nothing	ne|n' …3 rien
@@ -61,6 +66,7 @@ se + participle	has (done) oneself (the passé composé of a verb with se: il s'
 plus … que	more … than	plus …3 que|qu'
 moins … que	less … than	moins …3 que|qu'
 aussi … que	as … as	aussi …3 que|qu'
+c'est … que (stress)	it is … that (c'est demain que je pars: it is tomorrow that I leave)	c' est|était …3 que|qu'
 c'est … qui	it is … who, it is … that (to stress what comes between)	c' est|était …3 qui|que|qu'
 pour + infinitive	to, in order to (do)	pour me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? @INF
 sans + infinitive	without (doing)	sans me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? me|te|se|le|la|les|lui|leur|y|en|nous|vous|l'|m'|t'|s'|ne|n'? @INF
@@ -86,3 +92,20 @@ sans que	without (something happening)	sans que|qu' …?
 avoir beau + infinitive	however much (one does), no matter how much	=avoir beau @INF
 se faire + infinitive	have something done to oneself, get (done): il s'est fait voler, he got robbed	se|s'|me|m'|te|t' =faire @INF
 au fur et à mesure	as (and when), little by little	au fur et à mesure …?
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written French, beyond B2.
+# C1
+quel que soit	whatever, whoever (quel que soit le prix: whatever the price)	quel|quelle|quels|quelles que soit|soient|fût|fussent|soit-il
+si … que (concession)	however … (si riche qu'il soit: however rich he may be)	si !bien|!tant|!peu|!loin|!ce|!c' que|qu'
+il est … de	it is … to (il est difficile de dire: it is hard to say)	il est|était|serait|sera|fut …1 de|d' @INF
+ayant + participle	having done (ayant fini, il est parti: having finished, he left)	ayant|étant @PART
+se voir + infinitive	have something done to you (il s'est vu refuser l'entrée: he was refused entry)	se|s' =voir @INF
+être censé + infinitive	be supposed to (il est censé venir: he is supposed to come)	=être censé|censée|censés|censées @INF
+venir à + infinitive	happen to, come to (s'il venait à pleuvoir: if it happened to rain)	=venir à @INF
+plus … plus	the more … the more (plus on lit, plus on apprend: the more you read, the more you learn)	^ plus …,8 plus|moins|mieux
+autant … autant	as much … as (autant il est calme, autant elle est vive: he is as calm as she is lively)	autant …,10 autant
+tantôt … tantôt	sometimes … sometimes (tantôt gai, tantôt triste: sometimes happy, sometimes sad)	tantôt …,8 tantôt
+#
+# C2
+n'avoir qu'à + infinitive	only have to, just have to (tu n'as qu'à demander: you only have to ask)	n' =avoir qu' à @INF
+ne pas laisser de + infinitive	not fail to, still (cela ne laisse pas de surprendre: it is still surprising)	ne|n' =laisser pas de|d' @INF

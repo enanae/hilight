@@ -75,3 +75,17 @@ ci vuole	it takes, you need (ci vuole tempo: it takes time)	ci vuole|vogliono|vo
 più … più	the more … the more (più studi, più impari: the more you study, the more you learn)	^ più …,8 più|meno
 tanto … che	so … that (era tanto stanco che dormì: he was so tired that he slept)	così|tanto|talmente !come|!da|!che|!a|!di …1? che
 non … che	only (non ho che un euro: I have only one euro)	non fa|faceva|fanno|facevano|ho|ha|hanno|abbiamo|resta|rimane|restava|restano che
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Italian, beyond B2.
+# C1
+per quanto + verb	however much, although (per quanto ci provi: however hard he tries)	per quanto|quanta|quanti|quante …
+a meno che	unless (a meno che non piova: unless it rains)	a meno che
+qualunque … sia	whatever (qualunque cosa sia: whatever it is)	qualunque|qualsiasi …2? sia|siano|fosse
+andare + participle	must be done (va fatto subito: it must be done at once)	va|vanno|andava|andavano|andrà|andranno|andrebbe @PART
+fare in modo che	make sure that (fai in modo che arrivi: make sure he arrives)	=fare in modo che|di
+dopo + essere	after doing, with verbs of motion (dopo essere arrivato: after arriving)	dopo essere|esser @PART
+avendo + participle	having done (avendo finito, uscì: having finished, he went out)	avendo|essendo @PART
+#
+# C2
+non … mica	not at all, not really (non è mica facile: it is not at all easy)	non …3 mica
+come se	as if (come se fosse vero: as if it were true)	come se

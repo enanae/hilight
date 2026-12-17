@@ -30,6 +30,7 @@ for at + verb	in order to; also "of (doing)" after a word such as fear or suspic
 # A1
 hvilket vil sige	which means, that is to say	hvilket vil sige
 have … lyst til	want to, feel like (jeg har mest lyst til at gå: what I want most is to go)	har|have|havde|haft …2 lyst til
+modal + have + participle	may have, must have done; with skal, is said to have done (hun må have glemt det: she must have forgotten it)	kan|kunne|må|måtte|skal|skulle|vil|ville|bør|burde have @PART
 modal verb + verb	can, must, will, may, should (kan, skal, vil, må, bør with the verb after it: jeg kan ikke komme)	kan|kunne|skal|skulle|vil|ville|må|måtte|bør|burde …2? @V
 har + participle	has done, have done (the perfect)	har …2? @PART
 er + participle	has gone, has come (the perfect of verbs of moving or changing)	er …2? gået|kommet|blevet|rejst|flyttet|død|døde|født|faldet|steget|forsvundet|løbet|kørt|fløjet|sluppet|vågnet|opstået|sket|forbi
@@ -55,3 +56,12 @@ ville have + participle	would, could, should or must have done (ville, kunne, bu
 det er … som	it is … who, it is … that (to stress what comes between)	det er|var …3 som|der
 ikke kun … men også	not only … but also	ikke kun|bare|blot|alene …,6 men også?
 så … at	so … that	så !jeg|!du|!han|!hun|!vi|!i|!de|!man|!det|!den|!der|!er|!var|!har|!havde|!kan|!vil|!skal|!må|!at|!meget|!mange|!lang|!længe …,2? at
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Danish, beyond B2.
+# C1
+hvor … end	however … (hvor svært det end er: however hard it is)	hvor …4 end
+hvad … angår	as for, as far as … is concerned (hvad mig angår: as for me)	hvad …3 angår|angik|betræffer
+ved at + verb	by doing (ved at øve sig: by practising)	ved at @V
+ikke … men	not … but (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men !også
+dels … dels	partly … partly	dels …,8 dels
+det gælder om at	the thing is to, you have to (det gælder om at være hurtig: the thing is to be quick)	det gælder|gjaldt om at

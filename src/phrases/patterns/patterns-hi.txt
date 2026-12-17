@@ -34,3 +34,17 @@ passive with जाना	is done, was done (किया गया: was done; �
 #
 # B2
 जैसे ही	as soon as (जैसे ही वह आया: as soon as he came)	जैसे ही
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Hindi, beyond B2.
+# C1
+-ने के बावजूद	despite (बारिश होने के बावजूद: despite the rain)	-ने के बावजूद
+-ने के बजाय	instead of doing (सोने के बजाय: instead of sleeping)	-ने के बजाय|बजाए
+-ने के कारण	because of (देर होने के कारण: because it was late)	-ने के कारण
+-ते ही	as soon as (घर पहुँचते ही: as soon as he got home)	-ते ही
+-कर भी	even after doing, even though (जानकर भी: even though he knew)	-कर भी
+-ता हुआ	while doing (हँसता हुआ: laughing, while laughing)	-ता|-ते|-ती हुआ|हुए|हुई
+चाहे … या	whether … or (चाहे अमीर हो या गरीब: whether rich or poor)	चाहे …,8 या|चाहे
+न केवल … बल्कि	not only … but also	न केवल …,10 बल्कि
+#
+# C2
+यद्यपि … फिर भी	although …, still (यद्यपि वह थका था, फिर भी काम करता रहा: although he was tired, he kept working)	यद्यपि|हालांकि|हालाँकि …,10 फिर|तथापि|परंतु

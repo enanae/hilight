@@ -190,3 +190,22 @@
 이 때문에	because of this, so	이 때문에|때문이다
 -는 데 시간이 걸리다	it takes time to (찾는 데 시간이 걸렸다: it took time to find)	-는=다 데|데에|데는 …2? 시간이|시간이나|오래 =걸리다
 -기에는 이르다	too early to; with 늦다, too late to (하기에는 아직 이르다: it is too early to do)	-기에는=다|-기엔=다 …2? =이르다|=늦다
+#
+# C1 and C2 (17 Dec 2026): HiLight's own list for TOPIK II levels 5 and 6, the frames of formal and written Korean.
+# Level 5
+-을 따름이다	only, merely (감사할 따름입니다: I can only thank you)	-ㄹ=다 =따름
+-기 마련이다	be bound to, naturally (실수하기 마련이다: everyone makes mistakes)	-기=다 =마련
+-을 나위가 없다	there is no need to, could not be better (더할 나위 없다: it could not be better)	-ㄹ=다 =나위 …? =없다
+-을 법하다	be likely to, could well (그럴 법하다: that could well be)	-ㄹ=다 =법
+-을 지경이다	to the point of, nearly (죽을 지경이다: I could die)	-ㄹ=다 =지경
+-는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|-ㄴ=다 =마당
+-는 탓에	because of, through the fault of (늦게 일어난 탓에: because I got up late)	-는=다|-ㄴ=다 =탓
+-은 나머지	so much that, as a result of too much (너무 놀란 나머지: so shocked that)	-ㄴ=다 =나머지
+-는 가운데	while, amid (비가 오는 가운데: while it was raining)	-는=다|-ㄴ=다 =가운데
+-에도 불구하고	despite, in spite of (비에도 불구하고: despite the rain)	-에도 =불구하다
+#
+# Level 6
+-을 겸	also to, both for … and (운동도 할 겸: also to get some exercise)	-ㄹ=다 =겸
+-을 바에야	rather than, if … at all (포기할 바에야: rather than give up)	-ㄹ=다 바에야|바에는|바엔
+-기 십상이다	be very likely to, easily (잊어버리기 십상이다: it is easy to forget)	-기=다 =십상
+-기 이를 데 없다	extremely, beyond words (기쁘기 이를 데 없다: I am happy beyond words)	-기=다 =이르다 =데 =없다
