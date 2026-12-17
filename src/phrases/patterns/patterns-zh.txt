@@ -29,7 +29,7 @@
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也|=又|=並且|=并且|=更
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
-雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可|=也|=還|=还
+雖然……但是……	although …, still …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可|=也|=還|=还
 如果……就……	if … then …	=如果 …,14 =就|=便|=就是
 要是……就……	if … then …	=要是 …,14 =就
 假如……就……	if … then …	=假如 …,14 =就
@@ -181,7 +181,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
 ……的吧	it is so, isn't it?	=的 =吧 $
 ……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
-……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot; with nothing after, "the … one": 紅的 the red one; in older books before a verb, like 地: 得意的笑 laughed smugly)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
+……的……	describes what comes after: 我的腳 my foot, 該死的河馬 the damned hippo; with nothing after, "the … one": 紅的 the red one; in older books, before a verb, it works like 地: 得意的笑 laughed smugly	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候|!在|!麼|!么|!罷|!罢|!可以|!中
 ……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
 ……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
 ……了 (now)	(at the end of a sentence: it has happened, or something is new: now, has become)	…1 =了 $
@@ -197,7 +197,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 到……才……	not until …	=到 …4 =才
 不……了	no longer …, not … any more	=不|=不能|=不再|=沒法|=没法 …3 =了 $
 每……都……	every …, all …	=每|=每個|=每个|=每天|=每年|=每次 …4 =都
-使……	makes (someone) do or feel …	!倘|!假|!即|!縱|!纵 =使|=令 …3
+使……	makes someone do or feel …	!倘|!假|!即|!縱|!纵 =使|=令 …3
 讓……	lets or makes (someone) …: 讓他進來 let him come in	=讓|=让 …3
 ……似的	like …, as if …	…2 =似的
 還是……好	had better …	=還是|=还是 …3 =好|=罷|=罢|=吧 $
@@ -416,5 +416,5 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 其中包括	including, among them	=其中 =包括
 除了……	apart from …, besides …	=除了 …3
 沒有法子	there's no way, it can't be helped	=沒有|=没有 =法子|=辦法|=办法
-還有什麼……呢	what else …? (there is nothing more …)	=還有|=还有 =什麼|=什么 …4 =呢
-……到……去 (direction)	(after a verb) to, out, into … (towards or away from the speaker): 跑到河邊去 ran off to the river	…1 =到|=出|=進|=进|=回 …3 =來|=来|=去
+還有什麼……呢	what else …?, meaning there is nothing more …	=還有|=还有 =什麼|=什么 …4 =呢
+……到……去 (direction)	(after a verb) to, into …, away from the speaker: 跑到河邊去 ran off to the river	…1 =到|=出|=進|=进|=回 …3 =去
