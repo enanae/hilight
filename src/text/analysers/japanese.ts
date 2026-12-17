@@ -59,7 +59,7 @@
  * pronouns (彼, それ) and nouns such as こと, もの and ところ stay vocabulary,
  * since a learner looks them up and learns them.
  */
-import { japaneseEndings } from './japanese-endings';
+import { isEndingVerb, japaneseEndings } from './japanese-endings';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { withDrawnDashes } from './japanese-dashes';
@@ -320,7 +320,8 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   if (isGrammarPiece(head)) token.isGrammar = true;
   // What the endings joined to a verb or adjective add (寝ている: -ている "is doing"), for the word panel's row.
   if (!counted && !suffixed && INFLECTS_HEAD.has(field(head, 0) ?? '')) {
-    const endings = japaneseEndings(pieces, compound ? 2 : 1);
+    // A second half that works as an ending (受けやすい, し始めた) is explained in the row as well.
+    const endings = japaneseEndings(pieces, compound && !isEndingVerb(second!) ? 2 : 1);
     if (endings.length > 0) token.endings = endings;
   }
   // A prefixed word is of its noun's class.

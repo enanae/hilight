@@ -29,8 +29,8 @@
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
-雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,14 =但是|=可是|=但|=卻|=却|=然而
-如果……就……	if … then …	=如果 …,14 =就|=便
+雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可
+如果……就……	if … then …	=如果 …,14 =就|=便|=就是
 要是……就……	if … then …	=要是 …,14 =就
 假如……就……	if … then …	=假如 …,14 =就
 只要……就……	as long as … (then) …	=只要 …,14 =就|=也就|=便
@@ -69,7 +69,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
 因為……而……	because of …, … (as a result)	=因為|=因为 …8 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
-在……中	in …, among …, during …	=在 …4 =中
+在……中	in …, among …, during …	=在 …4 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
 哪怕……也……	even if … (still) …	=哪怕 …,8 =也|=都|=還|=还
@@ -202,3 +202,29 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 還是……好	had better …	=還是|=还是 …3 =好|=罷|=罢|=吧 $
 從……中	from (among) …	=從|=从 …4 =中
 在……之間	between …, among …	=在|=於|=于 …4 =之間|=之间
+同……一樣	the same as …, as … as	=同 …8 =一樣|=一样
+……比……	(compares) more … than …: 比我大 older than me	=比 …2
+由……	(written) by …, from …: 由他負責 he is in charge of it	=由 …2
+與……	(written) and; with …: 與她結婚 married her	=與|=与 …2
+在……內	in …, within …	=在 …4 =內|=内
+越來越……	more and more …	=越來越|=越来越 …1
+隨著……	along with …, as … (changes)	=隨著|=随着 …2
+為了……	in order to …, for (the sake of) …	=為了|=为了 …2
+由於……	because of …, owing to …	=由於|=由于 …2
+受……	(written passive) suffers …, is …ed: 不受騷擾 is not harassed	=受|=受到 …2
+給……吃	gives … to eat (with 看: shows …)	=給|=给 …3 =吃|=看|=喝|=用
+……之……	(written) of, same as 的: 學者之名 the name of a scholar	…2 =之 !後|!后|!前|!間|!间|!中|!一|!所以|!外|!內|!内|!上|!下 …1
+乃……	(written) is; and so, then	=乃 …1
+……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $
+以……告終	ends in …	=以 …3 =告終|=告终
+……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	…1 =過|=过
+……起來	(after a verb) starts to …; (alone) gets up	…1 =起來|=起来
+……個不停	keeps on … without stopping	…1 =個|=个 =不停|=不住
+……一般	(after a noun) like …, as … as: 鐵一般青 as grey as iron	…1 =一般
+不由得……	can't help …, (does) despite oneself	=不由得|=不由的|=不由 …1
+……下來	(after a verb) down; so that it stays (記下來 write down); has gone on until now	…1 =下來|=下来
+……下去	(after a verb) down; goes on doing	…1 =下去
+對……	to, toward, about …: 對他說 said to him	=對|=对 …2
+於……	(written) at, in, on (a time or place); than	=於|=于 …2
+以……為主	mainly …, chiefly …	=以 …4 =為主|=为主
+是……而不是……	is … rather than …	=是 …6 =而不是
