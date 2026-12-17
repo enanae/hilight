@@ -24,6 +24,7 @@ const MESSAGES: Record<FailureKind, FailureMessage> = {
   unknown: { kind: 'unknown', message: 'Something went wrong. If it happens again, please tell us what you were doing.', label: 'Report a problem' },
 };
 
+const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 const nameOf = (reason: unknown): string => (reason instanceof Error || reason instanceof DOMException ? reason.name : '');
 const textOf = (reason: unknown): string => (reason instanceof Error || reason instanceof DOMException ? reason.message : String(reason));
 
@@ -32,7 +33,8 @@ export function failureKind(reason: unknown): FailureKind {
   const name = nameOf(reason);
   const text = textOf(reason);
   // Chrome: "Failed to fetch dynamically imported module"; Safari: "Importing a module script failed"; Firefox: "error loading dynamically imported module".
-  if (/dynamically imported module|Importing a module script failed|Failed to load module script/i.test(text)) return 'app-part';
+  // Offline, a part that did not come is the connection's doing, not a new version's (first-session break test, 17 Dec).
+  if (/dynamically imported module|Importing a module script failed|Failed to load module script/i.test(text)) return offline() ? 'network' : 'app-part';
   if (name === 'QuotaExceededError') return 'storage-full';
   // Safari, after a phone puts the app away: "Connection to Indexed Database server lost. Refresh the page to try again".
   if (/Indexed ?D(ata)?B/i.test(text) || (name === 'InvalidStateError' && /transaction/i.test(text))) return 'storage-lost';

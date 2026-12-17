@@ -1,0 +1,154 @@
+/**
+ * A brand-new reader's first session, tried hard (break test, 17 Dec 2026): an empty device, a shaky connection,
+ * storage the browser keeps from the app, fast double taps.
+ *
+ * - The reader's code that fails to download once (a phone on a shaky connection, on its first visit, before the
+ *   service worker keeps the app's files) is tried again: "Start with this book" opens the book, and a tap made while
+ *   the code is still missing opens it once the connection is back. Before, the tap did nothing until a reload.
+ */
+import assert from 'node:assert/strict';
+import { answerSetup, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
+
+export const knownDefects = {};
+
+const READER_FAILED = 'Could not load the reading screen. Check your internet connection. HiLight will try again as soon as you are back online.';
+const messages = () => [...document.querySelectorAll('.message-line-text')].map((m) => m.textContent.trim());
+
+async function startPageWithoutTheReader(ctx) {
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/reading-part-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.startsWith('Could not load the read')), { message: 'the reader could not load' });
+  return page;
+}
+
+const pressStart = (page) => page.evaluate(() => window.__e2e.button('Start with this book', document, true).click());
+
+async function intoTheBook(page) {
+  await answerSetup(page, 'New to');
+  await startFromTitlePage(page);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the first chapter', timeout: 15_000 });
+}
+
+export async function phoneReaderThatFailedToDownloadOnceStillOpensTheFreeBook(ctx) {
+  const page = await startPageWithoutTheReader(ctx);
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  await pressStart(page);
+  await waitForSetup(page);
+  await intoTheBook(page);
+  assert.deepEqual(
+    (await page.evaluate(messages)).filter((m) => m === READER_FAILED || /could not load/i.test(m)),
+    [],
+    'no message about the reader once it has come',
+  );
+}
+
+export async function phoneFreeBookTappedWhileTheReaderIsMissingOpensOnceItComes(ctx) {
+  const page = await startPageWithoutTheReader(ctx);
+  // Still missing when the book is chosen: the tap tries again, and the book's opening shows while it waits.
+  await pressStart(page);
+  await page.waitFor(() => !document.querySelector('[aria-label^="Language you are learning"]')?.checkVisibility(), { message: 'the start page gives way to the opening book' });
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  // Tried again on its own after a few seconds, with no reload and no second tap.
+  await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
+  await intoTheBook(page);
+}
+
+/** The middle of a button and whether a finger there touches it (and not a message lying over it). */
+const startButtonReachable = () => {
+  const b = window.__e2e.button('Start with this book', document, true);
+  const r = b.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, reachable: b === hit || b.contains(hit), hit: hit?.className ?? null };
+};
+
+export async function phoneAMessageOnTheStartPageLeavesStartWithThisBookFree(ctx) {
+  // A browser that keeps no storage for the app (some private windows): the start page says so at once.
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { Object.defineProperty(window, 'indexedDB', { get: () => undefined }); } catch {}` });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.message-line-text')?.textContent.includes("can't save"), { message: "the message that HiLight can't save" });
+  await page.settled({ quietMs: 300 });
+  const start = await page.evaluate(startButtonReachable);
+  assert.ok(start.reachable, `a finger on Start with this book touches the button, not ${start.hit}`);
+  const line = await page.evaluate(() => document.querySelector('.message-line').getBoundingClientRect().bottom);
+  const band = await page.evaluate(() => document.querySelector('.start-band').getBoundingClientRect().top);
+  assert.ok(line <= band, `the message sits above the band (its foot at ${line}, the band's top at ${band})`);
+  await page.click(start.x, start.y);
+  await waitForSetup(page);
+  await intoTheBook(page);
+}
+
+/** The focused element, through the book's shadow roots. */
+const focused = () => {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  return at ? { tag: at.tagName.toLowerCase(), text: at.textContent.trim() } : null;
+};
+
+export async function laptopTabFromTheTitlePageGoesToStartReading(ctx) {
+  // A reader using only the keyboard: Tab is how a button is reached. On the title page the first Tab started the
+  // words instead, and the first word's panel opened over Start reading.
+  const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true, sortFirst: true, titlePage: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await page.clickButton('Start with this book', { partial: true });
+  await answerSetup(page, 'New to');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start'), { message: 'the title page' });
+  await page.settled({ quietMs: 300 });
+  await page.key('Tab');
+  assert.deepEqual(await page.evaluate(focused), { tag: 'button', text: 'Start reading' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel over the title page');
+  await page.key('Enter');
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-lead-row'), { message: 'the title page gone' });
+  // Then Tab starts the words, as on any page.
+  await page.settled({ quietMs: 300 });
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab starts the words after Start reading' });
+}
+
+export async function phoneAMessageOverBeforeYouStartLeavesOpenTheBookFree(ctx) {
+  // A message still showing when Before you start opens (here, that the browser keeps no storage for the app; also
+  // "You are offline" when the connection goes) lay over Open the book.
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { Object.defineProperty(window, 'indexedDB', { get: () => undefined }); } catch {}` });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await page.settled({ quietMs: 300 });
+  const start = await page.evaluate(startButtonReachable);
+  await page.click(start.x, start.y);
+  await waitForSetup(page);
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => m.checkVisibility()), { message: 'a message on Before you start' });
+  await page.evaluate(() => [...document.querySelector('dialog.before-page[open]').querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('New to')).click());
+  await page.settled({ quietMs: 300 });
+  const open = await page.evaluate(() => {
+    const b = document.querySelector('dialog.before-page[open] .before-open');
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, reachable: b === hit || b.contains(hit), hit: hit?.className ?? null, disabled: b.disabled };
+  });
+  assert.equal(open.disabled, false);
+  assert.ok(open.reachable, `a finger on Open the book touches the button, not ${open.hit}`);
+  await page.click(open.x, open.y);
+  await page.waitFor(() => !document.querySelector('dialog.before-page[open]'), { message: 'Before you start closed' });
+}
+
+export async function phoneTheWordPanelWorksAfterTheConnectionDroppedForAMoment(ctx) {
+  // On a first visit the service worker does not yet serve the app's files. The connection gone for a moment right
+  // after the book opened left the word panel's code missing for the whole visit: no tap opened a word.
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/DefinitionPopup-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await pressStart(page);
+  await intoTheBook(page);
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => m.textContent.startsWith('Could not load that panel')), { message: 'the panel could not load' });
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  const word = await page.evaluate(() => window.__e2e.words()[5].textContent);
+  const at = await page.wordRect(word, 0, { scroll: true });
+  // The reader goes on reading for a while, then taps a word: the panel's code has been fetched again meanwhile.
+  await new Promise((resolve) => setTimeout(resolve, 11_000));
+  await page.click(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tap opens the word panel' });
+}
