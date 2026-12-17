@@ -28,7 +28,7 @@ beginnen zu + infinitive	start to, begin to	=beginnen …3? zu @INF
 soll … haben	is said to have done (er soll es gewusst haben: he is said to have known)	soll|sollen …12? @PART haben $
 will … haben	claims to have done (sie will ihn gesehen haben: she claims to have seen him)	will|wollen …12? @PART haben $
 muss … haben	must have done (er muss es vergessen haben: he must have forgotten it)	muss|müssen|musste|mussten|müsste|müssten …12? @PART haben $
-kann … haben	may have done, could have done (er kann es vergessen haben: he may have forgotten it)	kann|können|könnte|könnten|dürfte|dürften|mag|mögen …12? @PART haben $
+kann … haben	may have done, could have done, probably has done (er kann es vergessen haben: he may have forgotten it)	kann|können|könnte|könnten|dürfte|dürften|mag|mögen …12? @PART haben $
 modal verb + passive	must be done, can be done	@MOD …12? @PART werden $
 modal verb + infinitive	can, must, want to, may, should (the infinitive comes at the end: ich kann gut schwimmen)	@MOD …12? @V $
 infinitive + modal verb	can, must, want to, may, should (at the end of a clause after dass or weil: dass er kommen kann)	-en|-ern|-eln|sein|tun @MOD $
