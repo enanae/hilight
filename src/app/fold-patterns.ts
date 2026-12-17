@@ -145,8 +145,21 @@ async function followPatterns(language: string, patterns: readonly GrammarPatter
   moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
 }
 
+/** The fold running for each language: a book opened as the language changes starts a second, which waits for it. */
+const folding = new Map<string, Promise<number>>();
+
 /** Fold the language's saved phrases into the grammar patterns that take all their words. Returns how many phrases moved. */
-export async function foldPhrasesIntoPatterns(language: string): Promise<number> {
+export function foldPhrasesIntoPatterns(language: string): Promise<number> {
+  const running = folding.get(language);
+  const run = (running ?? Promise.resolve(0)).catch(() => 0).then(() => foldOnce(language));
+  const next = run.finally(() => {
+    if (folding.get(language) === next) folding.delete(language);
+  });
+  folding.set(language, next);
+  return next;
+}
+
+async function foldOnce(language: string): Promise<number> {
   if (levelForms.settled?.(language) === false) return 0;
   const patterns = await loadPatterns(language);
   if (patterns.length === 0) return 0;

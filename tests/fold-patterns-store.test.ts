@@ -109,3 +109,31 @@ describe('phrases the reader kept apart with Undo', () => {
     expect(phraseStore.get('es', 'voy a leer')).toEqual(voy);
   });
 });
+
+describe('two folds at once (a book opened as the language changes)', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  it('fold once, and Undo puts everything back', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { placedMessage } = await import('../src/app/state');
+    await phraseStore.load('es');
+    for (const left of phraseStore.list('es')) await phraseStore.remove('es', left.id);
+    const row = { language: 'es', id: 'vamos a cantar', text: 'vamos a cantar', words: ['vamos', 'a', 'cantar'], translation: null, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    await phraseStore.put(row);
+    (await import('../src/forms/registry')).settleFormTable('es');
+    const ids = () => phraseStore.list('es').map((r) => r.id).sort();
+    const [a, b] = await Promise.all([foldPhrasesIntoPatterns('es'), foldPhrasesIntoPatterns('es')]);
+    expect(a + b).toBe(1);
+    const folded = ids();
+    expect(folded).not.toContain('vamos a cantar');
+    await placedMessage.value!.undo!();
+    expect(phraseStore.get('es', 'vamos a cantar')).toEqual(row);
+    expect(ids()).toEqual(['vamos a cantar']);
+  });
+});
