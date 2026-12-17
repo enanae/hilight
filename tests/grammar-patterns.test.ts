@@ -486,6 +486,12 @@ describe('the Turkish learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(0, ['en', 'en'], ['güzel', 'güzel'])).toBe('en + adjective');
     expect(shown(0, ['en', 'en'], ['azından', 'az'])).toBeNull();
   });
+
+  // A sentence that opens with "İster" (capital dotted İ) lower-cases without Turkish rules to "i̇ster", i and a
+  // combining dot, which is no "ister": "İster çay ister kahve" found nothing.
+  it('find "ister … ister" where a sentence opens with a capital İ', () => {
+    expect(shown(0, ['İster', 'istemek'], ['çay', 'çay'], ['ister', 'istemek'], ['kahve', 'kahve'])).toBe('ister … ister');
+  });
 });
 
 describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
@@ -501,6 +507,12 @@ describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
   it('take a word such as अपना or पानी for no verb in -ना', () => {
     expect(shown(1, ['अपना', 'अपना'], ['है', 'है'])).toBeNull();
     expect(shown(1, ['चला', 'चलना'], ['गया', 'जाना'])).toBeNull();
+  });
+
+  // Hindi text often prints ड़ as one letter (U+095C), which Unicode's composed form (NFC) writes as ड and a nukta,
+  // as the list does: "जाना पड़ा" in such a book was no "have to".
+  it('find a word with a nukta printed as one letter (पड़ा with U+095C)', () => {
+    expect(shown(1, ['जाना', 'जाना'], ['प\u095Cा', 'पड़ना'])).toBe('-ना पड़ना');
   });
 });
 

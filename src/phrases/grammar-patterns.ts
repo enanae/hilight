@@ -462,13 +462,29 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
 /** The first of a step's shapes that the word takes; null for none. */
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord, gluedNegatives = false): Shape | null {
   const word = foldedWord(given);
-  const printed = word.printed.toLowerCase();
-  const whole = word.whole.toLowerCase();
+  const printed = lowered(word.printed);
+  const whole = lowered(word.whole);
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
   // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
   return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? (gluedNegatives ? gluedNegativeEnd(step, printed) : null);
 }
+
+/**
+ * A printed word as the lists write theirs: composed (NFC: Hindi पड़ा printed with ड़ as one letter, U+095C, is ड and
+ * a nukta) and in lower case, a capital dotted İ as i ("İster" opening a Turkish sentence, which lower-cases without
+ * Turkish rules to i and a combining dot). Kept, as each word is read against every step of every pattern.
+ */
+function lowered(printed: string): string {
+  let found = loweredWords.get(printed);
+  if (found === undefined) {
+    if (loweredWords.size >= MOST_DECOMPOSED) loweredWords.clear();
+    found = printed.normalize('NFC').toLowerCase().replace(/i\u0307/gu, 'i');
+    loweredWords.set(printed, found);
+  }
+  return found;
+}
+const loweredWords = new Map<string, string>();
 
 /** A step's shapes by the last letter an end must have, and its shapes of other kinds, worked out once a step. */
 interface ShapeIndex {
