@@ -1,29 +1,64 @@
 /**
  * Fetches the reading app (reading-part.tsx) once, and holds it for App.tsx to draw. main.tsx asks for it at once when
  * a book was open last time, and right after the start page is drawn otherwise.
+ *
+ * A fetch that fails (a phone on a shaky connection, on its first visit, before the service worker keeps the app's
+ * files) is tried again: on Try again, when the device comes back online, when a book is opened, and on its own after a
+ * while. Until then the start page stays usable; a book opened meanwhile shows once the reader has arrived.
  */
 import { signal } from '@preact/signals';
-import { showError } from './state';
+import { showError, toasts } from './state';
 
 type ReadingPart = typeof import('./reading-part');
 
 /** The reading app once it has arrived. */
 export const readingPart = signal<ReadingPart | null>(null);
 
-let pending: Promise<ReadingPart> | null = null;
+export const READER_FAILED = 'Could not load the reader. Check your internet connection. HiLight tries again on its own.';
 
-/** The reading app, fetched the first time; a failed fetch says so and is tried again on the next call. */
+/** Waits before trying again on its own: a few seconds at first, then less often. */
+const RETRY_MS = [3_000, 10_000, 30_000];
+
+let pending: Promise<ReadingPart> | null = null;
+let failures = 0;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The reading app, fetched the first time; a failed fetch says so, and is tried again on the next call or later. */
 export function loadReadingPart(): Promise<ReadingPart> {
+  clearTimeout(retryTimer);
   pending ??= import('./reading-part').then(
     (loaded) => {
       readingPart.value = loaded;
+      window.removeEventListener('online', tryAgain);
+      // The error no longer applies (MA7): it goes.
+      if (toasts.peek().some((toast) => toast.message === READER_FAILED)) toasts.value = toasts.peek().filter((toast) => toast.message !== READER_FAILED);
       return loaded;
     },
     (error: unknown) => {
       pending = null;
-      showError('Could not load the reader. Check your internet connection and reload the page.');
+      // Said once: later tries that fail too keep quiet.
+      if (failures === 0) showError(READER_FAILED, tryAgain);
+      retryTimer = setTimeout(tryAgain, RETRY_MS[Math.min(failures, RETRY_MS.length - 1)]);
+      failures++;
+      window.addEventListener('online', tryAgain);
       throw error;
     },
   );
   return pending;
+}
+
+function tryAgain(): void {
+  if (readingPart.peek() === null) loadReadingPart().catch(() => {});
+}
+
+/** The reading app, however many tries it takes: resolves once it has arrived, never rejects. */
+export function readingPartWhenItComes(): Promise<ReadingPart> {
+  return new Promise((resolve) => {
+    const stop = readingPart.subscribe((loaded) => {
+      if (!loaded) return;
+      resolve(loaded);
+      queueMicrotask(() => stop());
+    });
+    tryAgain();
+  });
 }

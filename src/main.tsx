@@ -33,7 +33,7 @@ import './styles/hover.css';
 import './styles/motion.css';
 import { render } from 'preact';
 import { App } from './app/App';
-import { loadReadingPart } from './app/reading-part-loader';
+import { readingPartWhenItComes } from './app/reading-part-loader';
 import { expectLastBook } from './app/opening';
 import { vocabulary } from './vocab/vocabulary';
 import { language, vocabularyVersion } from './app/state';
@@ -85,7 +85,7 @@ async function start(): Promise<void> {
   // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
   const returning = expectLastBook();
-  const reading = returning ? loadReadingPart() : null;
+  const reading = returning ? readingPartWhenItComes() : null;
   render(<App />, root);
   // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
   window.__hilightStarted?.();
@@ -93,7 +93,8 @@ async function start(): Promise<void> {
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
   });
-  const part = await (reading ?? afterPaint().then(loadReadingPart));
+  // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
+  const part = await (reading ?? afterPaint().then(readingPartWhenItComes));
   part.startReading();
   // Levels are read from here on: the book is marked with the words the reader knows.
   await vocabularyLoaded;
