@@ -197,3 +197,22 @@ export async function phoneAReloadOnBeforeYouStartComesBackToIt(ctx) {
   await waitForSetup(page);
   await intoTheBook(page);
 }
+
+// A place whose code does not come says so each time the reader opens it: the message was said once a visit, so once
+// put away, Contents opened again did nothing and said nothing (code review of #1074, 17 Dec).
+export async function laptopContentsThatFailsToLoadTwiceSaysSoBothTimes(ctx) {
+  const PANEL = 'Could not load that panel. Check your internet connection and try again.';
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/TocPanel-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 800 });
+  await page.openPlace('Contents');
+  await page.waitFor((m) => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.trim() === m), { message: 'the message', timeout: 8000 }, PANEL);
+  await page.clickButton('Dismiss');
+  await page.settled({ atLeast: 800 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === PANEL), [], 'put away');
+  await page.openPlace('Contents');
+  await page.settled({ atLeast: 1500 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === PANEL), [PANEL], 'the second open that fails says so too');
+}

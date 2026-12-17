@@ -72,7 +72,7 @@ export function lazyComponent<P extends object>(
 
   return function Lazy({ when = true, onFail, ...props }) {
     const wanted = useRef(false);
-    // Said once, not again at each try that fails too.
+    // Said once, not again at each try on its own that fails too; said again for each open the reader asks for.
     const told = useRef(false);
     const [, setArrived] = useState(false);
     if (when) wanted.current = true;
@@ -84,7 +84,11 @@ export function lazyComponent<P extends object>(
     // then nothing else would draw it again, leaving the frame's grey bars for good.
     const drewFrame = !component;
     useEffect(() => {
-      if (!when) return;
+      // Closed (a failure closes the panel through onFail): the reader's next open is answered, if it fails too.
+      if (!when) {
+        told.current = false;
+        return;
+      }
       if (component) {
         if (drewFrame) setArrived(true);
         return;
