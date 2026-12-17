@@ -53,3 +53,22 @@ describe('asFilling', () => {
     expect(asFilling('grass')).toBe('grass');
   });
 });
+
+describe('a word\'s definition takes the form its place asks for (17 Dec: "have just arrive")', () => {
+  it('fills (done), (doing), (did) and (does) with the right English form', async () => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    const text = (definition: string, filling: string) => fillDefinition(definition, [filling], [true])!.parts.map((p) => ('gap' in p ? p.gap : p.text)).join('');
+    expect(text('have just (done)', 'arrive')).toBe('have just arrived');
+    expect(text('have just (done)', 'eat')).toBe('have just eaten');
+    expect(text('stop (doing)', 'run')).toBe('stop running');
+    expect(text('keep (doing)', 'try')).toBe('keep trying');
+    expect(text('(did) again', 'stop')).toBe('stopped again');
+    expect(text('(does) again', 'go out')).toBe('goes out again');
+    expect(text('(do) again', 'arrive')).toBe('arrive again');
+  });
+  it('leaves words of the sentence\'s translation as they are', async () => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    const parts = fillDefinition('have just (done)', ['arrived'], [false])!.parts;
+    expect(parts.map((p) => ('gap' in p ? p.gap : p.text)).join('')).toBe('have just arrived');
+  });
+});

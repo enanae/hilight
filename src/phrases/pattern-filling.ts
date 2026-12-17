@@ -10,6 +10,8 @@
  * filled one stay as they are, for a short line under it.
  */
 
+import { verbFor, type VerbPlace } from './english-verb-forms';
+
 /** A piece of a filled definition: words of the definition, or what fills one of its gaps. */
 export type FilledPart = { text: string } | { gap: string };
 
@@ -22,13 +24,17 @@ export interface FilledDefinition {
 /** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
 const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
 
-/** The definition with its gaps filled by `fillings`, one for each gap in order; null when they do not fit it. */
-export function fillDefinition(definition: string, fillings: readonly string[]): FilledDefinition | null {
+/**
+ * The definition with its gaps filled by `fillings`, one for each gap in order; null when they do not fit it.
+ * `dictionaryForms` marks the fillings that are a word's definition rather than words of the sentence's translation:
+ * those take the form their place asks for ("have just (done)" with "arrive": "have just arrived").
+ */
+export function fillDefinition(definition: string, fillings: readonly string[], dictionaryForms: readonly boolean[] = []): FilledDefinition | null {
   if (fillings.length === 0 || fillings.some((filling) => filling.trim() === '')) return null;
   const senses = sensesOf(definition);
   const at = senses.findIndex((sense) => placesIn(sense) === fillings.length);
   if (at >= 0) {
-    return { parts: filled(senses[at]!, fillings), rest: senses.filter((_, i) => i !== at).join(', ') };
+    return { parts: filled(senses[at]!, fillings, dictionaryForms), rest: senses.filter((_, i) => i !== at).join(', ') };
   }
   // No sense says where the words go: one gap goes after the first sense ("want to" + "eat"), unless that sense
   // explains instead of translating ("(the action is done: did, has done)" for 了): the words would trail the note.
@@ -65,13 +71,16 @@ function placesIn(sense: string): number {
   return sense.match(PLACE)?.length ?? 0;
 }
 
-function filled(sense: string, fillings: readonly string[]): FilledPart[] {
+function filled(sense: string, fillings: readonly string[], dictionaryForms: readonly boolean[]): FilledPart[] {
   const parts: FilledPart[] = [];
   let from = 0;
   let k = 0;
   for (const match of sense.matchAll(PLACE)) {
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
-    parts.push({ gap: fillings[k++]! });
+    const filling = fillings[k]!;
+    const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
+    parts.push({ gap: place && dictionaryForms[k] ? verbFor(place, filling) : filling });
+    k++;
     from = match.index! + match[0].length;
   }
   if (from < sense.length) parts.push({ text: sense.slice(from) });
