@@ -33,6 +33,54 @@ const LINKERS: Record<string, string[]> = {
   fi: ['n'],
 };
 
+/**
+ * The genitive endings a name takes in the languages that split compounds: Russlands, Norges, Englands (nb, da, sv),
+ * Deutschlands, Rheines (de), Nederlands' or Anna's (nl), Suomen (fi). English-style 's is taken off everywhere.
+ */
+const NAME_GENITIVES: Record<string, string[]> = {
+  nb: ['s'],
+  nn: ['s'],
+  da: ['s'],
+  sv: ['s'],
+  de: ['es', 's'],
+  nl: ['s'],
+  fi: ['n'],
+};
+
+/**
+ * Forms to ask for a word printed with a capital as a name, before it is split into parts: the name as printed, then
+ * without a genitive ending (Russlands: Russlands, Russland). Russlands was read as rus "intoxication" + land
+ * (Ane, 17 Dec 2026).
+ */
+export function nameForms(language: string, name: string): string[] {
+  const forms = [name];
+  const apostrophe = name.match(/^(.+?)['’]s?$/u) ?? name.match(/^(.+?)['’]s$/u);
+  if (apostrophe?.[1]) forms.push(apostrophe[1]);
+  for (const ending of NAME_GENITIVES[language.toLowerCase().split('-')[0] ?? ''] ?? []) {
+    if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
+  }
+  return [...new Set(forms)];
+}
+
+/**
+ * Prefixes the dictionary has entries for, per language: a first part spelled like one is asked for as the prefix
+ * first (unn-vike "avoid", not unne "grant" + vik "bay"; u-gjerne "reluctantly"). Only prefixes that are no common
+ * word of their own (not "for", "til", "over").
+ */
+const PREFIXES: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
+  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
+  da: new Set(['u', 'und', 'mis', 'van', 'be', 'gen', 'sam', 'ur', 'bi']),
+  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam', 'ur', 'bi']),
+  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
+  nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
+};
+
+/** Whether a first part is one of the language's prefixes. */
+export function isPrefix(language: string, part: string): boolean {
+  return PREFIXES[language.toLowerCase().split('-')[0] ?? '']?.has(part.toLocaleLowerCase()) === true;
+}
+
 export interface CompoundSplit {
   /** The first part, as the dictionary writes it. */
   first: string;

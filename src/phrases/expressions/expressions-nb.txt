@@ -678,6 +678,7 @@ dans på roser	a bed of roses
 danse etter noens pipe	to dance to someone's tune
 daske * på armen	to pat someone on the arm
 datere seg	to date from; to stem from
+de aller fleste	the vast majority
 de brede lag	the general public; ordinary people
 de evige jaktmarker	the happy hunting grounds; death
 de fire elementer	the four elements
@@ -794,6 +795,7 @@ der og da	there and then
 det aller helligste	the holy of holies; one's inner sanctum
 det autonome nervesystemet	the autonomic nervous system
 det beste en vet	the best thing one knows; one's absolute favourite
+det dreier seg om	it is about, it concerns
 det er * med alt	nothing is perfect
 det er gutt det	he's a real man; that's the spirit
 det er ikke fritt for #	there is no denying that
@@ -1138,6 +1140,7 @@ en sent vil glemme	something one will not soon forget
 en sjel og en skjorte	a penniless person
 en skarp en	a shot of strong liquor
 en skygge av seg selv	a shadow of one's former self
+en slags	a kind of, a sort of
 en smal sak	a simple matter; easy to arrange
 en smule	a bit; a little
 en smørbrødliste med krav	a laundry list of demands
@@ -1223,6 +1226,7 @@ et mørkt kapittel	a dark chapter
 et nummer i rekken	just a face in the crowd; a nobody
 et nødvendig ærend	a call of nature
 et og annet	a few; the odd one or two
+et par	a couple (of)
 et sannhetens ord	a home truth; a stern, serious word
 et sett med regler	a set of rules
 et sett nøkler	a set of keys
@@ -1471,6 +1475,7 @@ fokusere på #	to focus on
 fokusere på *	to focus on
 folde seg ut	to open up; to blossom; to unfold
 folde ut	to unfold; to spread out
+folk flest	most people, ordinary people
 folk og fe	man and beast; everyone
 folke seg	to learn manners
 fomle etter #	to fumble for
@@ -1482,6 +1487,7 @@ for alle pengene	with all one's heart; through and through
 for alle tilfellers skyld	just in case
 for alltid	forever
 for alt i verden	for the world; not at any price
+for at	so that, in order that
 for bare livet	for dear life
 for den del	for that matter; as such
 for den saks skyld	for that matter
@@ -1724,6 +1730,7 @@ fra øverst til nederst	from top to bottom
 fra øverste hylle	top-notch; first-rate
 fralegge seg	to deny any part in
 fram og tilbake	back and forth; to and fro
+fram til	until, up to
 framføre * med eleganse	to perform with elegance
 framheve med styrke	to emphasize strongly
 framheve nødvendigheten av #	to stress the need for
@@ -1744,6 +1751,7 @@ fred og ro	peace and quiet
 fredens engel	the angel of peace
 frelse * fra fare	to save from danger
 frem og tilbake	back and forth, to and fro
+frem til	until, up to
 fremfor alt	above all
 fremgå av #	to be clear from; to be evident from
 fremgå av *	to be clear from; to be evident from
@@ -1891,6 +1899,7 @@ få kloa i #	to get one's hands on
 få klump i halsen	to get a lump in one's throat
 få lov på #	to be promised
 få lov på *	to be promised
+få lov til	to be allowed to
 få lov til #	to be allowed to
 få lov til *	to be allowed to
 få med * å gjøre	to have to deal with; to get into trouble with
@@ -1944,6 +1953,7 @@ få spurlag på *	to get word of; to find out about
 få stell på #	to get some order into
 få stell på *	to get some order into
 få syn for sagn	to see for oneself
+få tak i	to get hold of
 få tamp i #	to get a thrashing
 få til #	to manage; to achieve
 få til låns	to borrow; to get on loan
@@ -3048,6 +3058,7 @@ heise ned	to lower
 heise opp	to hoist; to raise
 hel parade	sudden stopping of the horse
 hel ved #	solid wood; a person of sterling character
+hele tiden	all the time, constantly
 heleren er ikke bedre enn stjeleren	the receiver is no better than the thief
 hell i uhell	a blessing in disguise; a stroke of luck in bad luck
 helle bensin på bålet	to add fuel to the fire
@@ -3056,6 +3067,7 @@ helle mot #	to lean towards; to tend towards
 helle olje på ilden	to add fuel to the fire
 helle olje på opprørt hav	to pour oil on troubled waters
 helle til #	^ to lean towards; to tend towards
+heller ikke	neither, nor, not either
 helse av jern	an iron constitution
 helt og holdent	completely; entirely
 helt på jordet	completely lost; quite clueless
@@ -3176,6 +3188,7 @@ hjelpe seg som best en kan	to manage as best one can
 hjelpe til rette	to guide; to help along
 hjem til kjøttgrytene	back to the fleshpots
 hjemfallen til #	at the mercy of; doomed to
+hjemme hos	at the home of
 hjemmehørende i #	residing in, based (i / in), domiciled (i / in)
 hjemmehørende i *	residing in, based (i / in), domiciled (i / in)
 hogd i stein	set in stone
@@ -3302,10 +3315,13 @@ hva er det med	what is it about, what is the matter with
 hva for en	what kind of, which
 hva i granskauen	what on earth
 hva skjer	^ what happens; what's going on; what's up
+hva slags	what kind of
 hvem som helst	anyone; anybody
 hver en	each one; everyone
+hver eneste	every single
 hver eneste dag	every single day
 hver for seg	separately; individually
+hver gang	every time, whenever
 hver og en	each and every one
 hver sin lyst	each to his own
 hver sin smak	each to his own; there's no accounting for taste
@@ -3407,6 +3423,7 @@ i blomst	in bloom
 i bløt	to soak; in soak
 i brevform	in the form of a letter
 i brodden for #	at the head of; leading
+i bruk	in use
 i bunn og grunn	essentially; in essence; basically; deep down
 i bytte	in exchange; in return
 i både pose og sekk	the best of both worlds
@@ -3477,6 +3494,7 @@ i fast form	in solid form
 i femte veggen	up in the air
 i femtenårsalderen	at about fifteen
 i femårsalderen	at about five
+i ferd med å	in the process of
 i fjor	last year
 i fjæresteinene	on the foreshore; at low tide
 i fleng	in great numbers; at random
@@ -3490,8 +3508,11 @@ i forbigående	in passing
 i forbindelse med	in connection with
 i forfjor	the year before last
 i forgårs	the day before yesterday
+i forhold til	in relation to, compared with
 i forhold til #	compared with; in relation to
+i forkant av	ahead of, before
 i forkant av #	ahead of; in advance of
+i form av	in the form of
 i form av #	in the form of
 i forrige uke	last week
 i forståelse med #	in agreement with
@@ -3553,6 +3574,7 @@ i hjel	to death
 i hop	together
 i hopetall	in great numbers; in droves
 i hoselesten	in one's stocking feet
+i hovedsak	mainly, mostly
 i hui og hast	in a great hurry
 i hurten og sturten	suddenly and without warning; in a rush
 i hus	under cover; indoors
@@ -3644,6 +3666,7 @@ i noens påsyn	in full view of someone; in front of witnesses
 i noens sted	in someone's place; in someone's shoes
 i noes navn	in someone's name
 i ny og ne	now and then; from time to time
+i nærheten av	near, in the vicinity of
 i nødsfall	if need be; in an emergency
 i og med at	since, now that
 i omstendigheter	pregnant; expecting
@@ -3749,14 +3772,17 @@ i sted	a little while ago
 i stedet	instead (in the place of)
 i stedet for	instead of, in lieu of
 i stereo	in stereo; from all sides at once
+i stor grad	to a large extent
 i stor stil	on a grand scale; in style
 i stor utstrekning	to a large extent
 i stort og smått	in all things big and small
 i strekk	at a stretch; without a break
+i strid med	in conflict with, contrary to
 i stridsdyktig alder	of fighting age
 i strie strømmer	in torrents
 i stumper og stykker	in bits and pieces; to smithereens
 i stykker	broken; to pieces
+i større grad	to a greater extent
 i sund	broken; in pieces
 i svime	unconscious; dazed
 i sving	in motion
@@ -3778,11 +3804,13 @@ i tidligste laget	rather too early
 i tilfelle	in case
 i tilknytning til #	in connection with; attached to
 i tillegg	in addition; besides; on the side
+i tillegg til	in addition to, besides
 i tillegg til #	in addition to; besides
 i tilslutning til #	in connection with; following on from
 i titusenvis	by the tens of thousands
 i tolvte time	at the eleventh hour
 i tottene på hverandre	at each other's throats; fighting
+i tråd med	in line with, in accordance with
 i tråd med #	in line with; in keeping with
 i tu	in two; to pieces
 i tukt og ære	decently; properly
@@ -3865,6 +3893,7 @@ ikke en sjanse i havet	not a chance in hell
 ikke en sky på himmelen	not a cloud in the sky
 ikke en snus	not at all
 ikke en styver	not a penny; nothing
+ikke engang	not even
 ikke et dugg	not a bit; nothing at all
 ikke et grann	not a bit; nothing at all
 ikke et hår bedre	not a bit better
@@ -3928,6 +3957,7 @@ ikke ligge på latsiden	to be hard-working
 ikke ligne grisen	to be outrageous; to be absurd
 ikke løfte en finger	to not lift a finger
 ikke mindre enn	no fewer than
+ikke minst	not least, especially
 ikke mors beste barn	a shady character; no angel
 ikke mye å skrive hjem om #	nothing to write home about
 ikke nekte seg * ting	to deny oneself nothing
@@ -4015,6 +4045,7 @@ in flagranti	in the act of committing a misdeed; red-handed.; while performing s
 in situ	in situ
 informere om #	to inform about; to tell about
 informere om *	to inform about; to tell about
+ingen ting	nothing
 ingen årsak	you are welcome
 ingenting å tape	nothing to lose
 inn i	into
@@ -4705,6 +4736,7 @@ lande på *	to land on; to settle on
 lange til #	to hit; to lash out at
 lange til *	to hit; to lash out at
 langt av lei	far off the beaten track; remote
+langt fra	far from, by no means
 langt om lenge	at long last; finally
 langt på vei	to a large extent; largely
 lansere i #	to launch in; to introduce into
@@ -5201,6 +5233,7 @@ med rette	rightly; with good reason
 med rund hånd	generously; lavishly
 med ryggen mot veggen	with one's back to the wall
 med sammenbitte tenner	through gritted teeth; reluctantly
+med sikte på	with a view to, aimed at
 med sikte på #	with a view to; aiming at
 med silkehansker	with kid gloves
 med skjegget i postkassa	in a hopeless fix; stuck
@@ -5380,7 +5413,9 @@ nissen på lasset	the nuisance one can't get rid of; the fly in the ointment
 niste ut	to give a packed lunch
 noe drit	crap
 noe dritt	crap
+noen gang	ever, at some time
 noen ganger	sometimes
+nok en	yet another
 nok om det	enough said; so much for that
 nonsjalere om #	to be nonchalant about
 nonsjalere om *	to be nonchalant about
@@ -5734,6 +5769,7 @@ på bar kvist	before the leaves come out
 på beddingen	in the pipeline; in the works
 på beina	on one's feet; up and about; up and running
 på bekostning av #	at the expense of
+på besøk	on a visit, visiting
 på bikken	on the brink; touch and go
 på byen	out on the town
 på dagtid	in the daytime
@@ -5850,6 +5886,7 @@ på langt nær	not nearly; by no means
 på lek	in jest; just pretending
 på like fot	on equal terms
 på liksom	for show; just pretending
+på linje med	in line with
 på linje med #	on a par with; in line with
 på lissa	ready to shoot
 på lissom	for show; just pretending
@@ -5877,6 +5914,7 @@ på nåde og unåde	unconditionally; at someone's mercy
 på oppdrag fra	on assignment from
 på papiret	on paper; in theory
 på plakaten	on the programme; on the agenda
+på plass	in place
 på pletten	on the spot; in the right place at the right time
 på prent	in print
 på prikken	exactly; to a T
@@ -5903,6 +5941,7 @@ på retur	in decline; on the wane
 på røde rappen	at once; on the spot
 på rømmen	on the run
 på samlebånd	in large numbers; like on an assembly line
+på samme måte	in the same way
 på scratch	from scratch
 på sekundet	on the dot; at once
 på selvstyr	unsupervised
@@ -6287,6 +6326,7 @@ samle på #	to collect
 samle seg	to gather; to collect oneself
 samle seg under fanene	to rally round the flag
 samling i bånn	a fresh start after a defeat; regrouping
+sammen med	together with, along with
 sammenligne med #	to compare with
 sammenligne med *	to compare with
 sammenlikne med #	to compare with
@@ -6295,6 +6335,7 @@ sammensatt av #	composed of
 sammensatt av *	composed of
 sammensverge seg mot #	to conspire against
 sammensverge seg mot *	to conspire against
+samtidig som	while, at the same time as
 sand i maskineriet	a spanner in the works
 sans og samling	one's senses; one's wits
 sanse seg	to come to one's senses
@@ -6890,9 +6931,11 @@ slekte på #	to take after
 slenge i draget	to be worn out
 slenge med leppa	to shoot one's mouth off; to gossip
 slenge seg med #	to tag along with
+slett ikke	not at all
 slette fra #	to delete from
 slette fra *	to delete from
 slette over #	to smooth over; to make up for
+slik at	so that, with the result that
 slik som	such as; like
 slikke seg om munnen	to lick one's lips
 slime til #	to cover with slime
@@ -7162,6 +7205,7 @@ som faen	like hell; intensely
 som fanken	like hell
 som fjetret	spellbound; transfixed
 som fot i hose	easily; straightforwardly
+som følge av	as a result of
 som følge av #	as a result of
 som før	as before; unchanged
 som går	^ as they come; of the usual kind
@@ -7499,6 +7543,7 @@ stor i munnen	boastful; loud-mouthed
 store og små	young and old
 store ord og fett flesk	empty words; hot air
 storm i et vannglass	a storm in a teacup
+stort sett	mostly, on the whole
 straffe * på pungen	to hit someone in the wallet
 straffe seg	to backfire; to come back to haunt one
 stram i maska	stern-faced; grim
@@ -7607,6 +7652,7 @@ stå og vente	stand and wait
 stå om livet	to be a matter of life and death
 stå opp	to get up (out of bed); to rise; to stand up for (with for)
 stå over #	to sit out; to skip
+stå overfor	to face
 stå på	to be on (written or listed); to keep at it; to go on
 stå på #	to be on (written or listed); to keep at it; to go on
 stå på bar bakke	to be left penniless
@@ -7769,6 +7815,7 @@ så gikk vi da	off we go then
 så godt som	^ as good as; practically
 så langt	so far; så langt (som) - as far as
 så langt som mulig	as far as possible
+så lenge	as long as, for now
 så mye mer som	all the more so as
 så mye som	as much as; even, so much as
 så nær som	except for; apart from
@@ -7780,6 +7827,8 @@ så til #	to sow
 så til de grader	to such a degree; terribly
 så tvil om #	to sow doubt about
 så vel som	as well as
+så vidt	barely, just
+så vidt jeg vet	as far as I know
 så vidt meg bekjent	as far as I know
 så vind og høste storm	to sow the wind and reap the whirlwind
 så å si	so to speak; virtually
@@ -8358,6 +8407,7 @@ trolove seg	to become betrothed
 troppe av #	to come off duty; to march off
 troppe opp	to turn up; to show up
 troppe på #	to go on duty
+tross alt	after all
 true * med kniv	to threaten someone with a knife
 true på livet	to threaten to kill
 trykke * i petit	to print in small type
@@ -8408,6 +8458,7 @@ tute ørene fulle med #	to keep harping on about
 tvers av #	across; in two
 tvers over	across
 tvers over #	across; straight across from
+tvert imot	on the contrary
 tvert om	on the contrary
 tvert om #	on the contrary; the other way round
 tvi for * styggedom	ugh; how disgusting
@@ -8499,8 +8550,10 @@ unnta fra #	to exempt from
 unnta fra *	to exempt from
 ut av det blå	out of the blue
 ut av ledd	out of joint; dislocated
+ut fra	based on, from
 ut i felten	out in the field
 ut med språket	out with it; spit it out
+ut over	beyond, apart from
 utbre seg	to hold forth; to go on at length
 utdanne seg	to train; to get an education
 ute av dansen	out of the running
@@ -8517,6 +8570,7 @@ uten mål og mening	without rhyme or reason
 uten plett og lyte	spotless; flawless
 uten sidestykke	unparalleled, without parallel
 uten stopp	without stopping, non-stop
+uten videre	just like that, without further ado
 uten å blunke	without batting an eyelid
 uten å fortrekke en mine	without turning a hair; poker-faced
 utenfor rekkevidde	out of reach
@@ -8601,12 +8655,14 @@ ved egen hjelp	on one's own; unaided
 ved et pennestrøk	at a stroke of the pen
 ved et trylleslag	as if by magic
 ved første øyekast	at first sight; at first glance
+ved hjelp av	with the help of, by means of
 ved hjelp av #	by means of; with the help of
 ved høylys dag	in broad daylight
 ved natt	by night
 ved navns nevnelse	when one's name is mentioned
 ved nærmere ettertanke	on second thoughts
 ved rattet	at the wheel; behind the wheel
+ved siden av	next to, besides
 ved siden av #	next to; beside; in addition to
 vedde med * om #	to bet someone about
 vedde med * om *	to bet someone about

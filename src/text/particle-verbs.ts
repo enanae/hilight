@@ -131,7 +131,7 @@ export function clauseParticle(tokens: readonly Token[], index: number, language
   const atEnd = CLAUSE_END[code];
   if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], COORDINATING[code], normalize);
   const afterVerb = AFTER_VERB[code];
-  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize);
+  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize, BETWEEN[code]);
   return null;
 }
 
@@ -190,16 +190,30 @@ function clauseWords(tokens: readonly Token[], last: number, breaks: (text: stri
   return words;
 }
 
+/**
+ * Short words that stand between a Nordic verb and its particle: an object pronoun ("slipper dem inn", let them in)
+ * and "not" or another short adverb ("slipper ikke inn"). At most two of them.
+ */
+const BETWEEN: Record<string, ReadonlySet<string>> = {
+  nb: new Set('meg deg ham han henne hun den det oss dere dem seg ikke ikkje aldri også alltid bare jo nok vel'.split(' ')),
+  sv: new Set('mig dig honom henne den det oss er dem sig inte aldrig också alltid bara ju nog väl'.split(' ')),
+  da: new Set('mig dig ham hende den det os jer dem sig ikke aldrig også altid bare jo nok vel'.split(' ')),
+};
+const MOST_BETWEEN = 2;
+
 function particleAfterVerb(
   tokens: readonly Token[],
   index: number,
   particles: ReadonlySet<string>,
   reflexives: { forms: ReadonlySet<string>; lemma: string } | undefined,
   normalize: (text: string) => string,
+  between: ReadonlySet<string> = new Set(),
 ): FoundParticle | null {
   // Only a space between them: "tok på", not "tok, på".
   const breaks = (text: string) => text.trim() !== '';
-  const at = nextWord(tokens, index, breaks);
+  let at = nextWord(tokens, index, breaks);
+  const isBetween = (i: number) => between.has(normalize(tokens[i]!.text)) && !particles.has(normalize(tokens[i]!.text));
+  for (let skipped = 0; at >= 0 && skipped < MOST_BETWEEN && isBetween(at); skipped++) at = nextWord(tokens, at, breaks);
   if (at < 0) return null;
   const particle = normalize(tokens[at]!.text);
   if (!particles.has(particle)) return null;

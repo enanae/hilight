@@ -91,6 +91,23 @@ describe('the particle in a verb’s clause (RC4)', () => {
     expect(particleOf('da', 'Han gav op.', 'gav')).toBe('op');
     expect(particleOf('nb', 'Han tok bussen.', 'tok')).toBeNull();
   });
+
+  it('Nordic: an object pronoun or "not" may stand between the verb and its particle (Ane, 17 Dec 2026)', () => {
+    expect(particleOf('nb', 'Jeg slipper dem inn da.', 'slipper')).toBe('inn');
+    expect(particleOf('nb', 'Hun slapp ikke inn.', 'slapp')).toBe('inn');
+    expect(particleOf('nb', 'Han tok den ikke på.', 'tok')).toBe('på');
+    expect(particleOf('da', 'Hun lukker dem ind.', 'lukker')).toBe('ind');
+    expect(particleOf('sv', 'Hon släpper inte in dem.', 'släpper')).toBe('in');
+    // A noun between them is no pronoun: "tok bussen ut" is not read as "ta ut".
+    expect(particleOf('nb', 'Han tok bussen ut.', 'tok')).toBeNull();
+    // Three words between are too many.
+    expect(particleOf('nb', 'Han tok det ikke alltid opp.', 'tok')).toBeNull();
+  });
+
+  it('joins the verb and its particle around the pronoun, leaving the pronoun its own word', () => {
+    setParticleVerbs('nb', new Map([[particleVerbKey('slipper', { particle: 'inn' }), 'slippe inn']]));
+    expect(keys('nb', 'Jeg slipper dem inn da.')).toEqual(['Jeg', 'slipper:slippe inn', 'dem', 'inn:slippe inn', 'da']);
+  });
 });
 
 describe('the joined verb to ask for', () => {
