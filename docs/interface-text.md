@@ -2255,9 +2255,9 @@ Placeholders from the build; none of this wording is final.
 | Text | Job |
 |---|---|
 | {Language} dictionary | Name of the row for the language being read, and for any language whose dictionary is on the device. |
-| For looking up words without a connection ({n} MB) | Note in place of the size while it is not on the device, beside Download. |
-| Downloading {n}% | Note while it downloads. |
-| This device is offline. Connect to the internet and press Download again. / There is not enough room on this device. Remove other downloads and press Download again. / Could not download it. Press Download to try again. | Note after a download that stopped, with what to do next. |
+| For looking up words when you are offline ({n} MB) | Note in place of the size while it is not on the device, beside Download. |
+| Downloading: {n}% | Note while it downloads. |
+| This device is offline. Connect to the internet and press Download again. / There is not enough room on this device. Remove other downloads and press Download again. / Could not download the {Language} dictionary. Press Download to try again. | Note after a download that stopped, with what to do next. |
 
 ### A saved expression in another shape; menu fixes (2026-11-30)
 

@@ -421,12 +421,12 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
   return rows;
 }
 
-/** Why a dictionary download stopped, said beside its Download button. */
-const DICTIONARY_FAILED = {
-  offline: 'This device is offline. Connect to the internet and press Download again.',
-  'no-room': 'There is not enough room on this device. Remove other downloads and press Download again.',
-  failed: 'Could not download it. Press Download to try again.',
-} as const;
+/** Why a dictionary download stopped, said under its Download button. */
+function dictionaryFailed(reason: 'offline' | 'no-room' | 'failed', code: string): string {
+  if (reason === 'offline') return 'This device is offline. Connect to the internet and press Download again.';
+  if (reason === 'no-room') return 'There is not enough room on this device. Remove other downloads and press Download again.';
+  return `Could not download the ${languageName(code)} dictionary. Press Download to try again.`;
+}
 
 /** The language's dictionary for looking words up offline (offline-dictionaries.ts): downloaded only when asked. */
 function dictionaryRow(code: string): Stored | null {
@@ -443,11 +443,11 @@ function dictionaryRow(code: string): Stored | null {
     where: 'device',
     note:
       load?.kind === 'loading'
-        ? `Downloading ${percentText(load.progress)}`
+        ? `Downloading: ${percentText(load.progress)}`
         : load?.kind === 'failed'
-          ? DICTIONARY_FAILED[load.reason]
+          ? dictionaryFailed(load.reason, code)
           : bytes === 0
-            ? `For looking up words without a connection (${sizeText(size)})`
+            ? `For looking up words when you are offline (${sizeText(size)})`
             : undefined,
     remove: () => dropDictionary(code),
     get: load?.kind === 'loading' ? undefined : () => void getDictionary(code),
