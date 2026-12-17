@@ -33,14 +33,19 @@
  *   most often "who": en mand, der var far.
  * - "&2": the same one-character word as the word two before (or "&1", the word right before). Chinese says a verb
  *   twice to do it briefly, any verb: 搓了搓 "rubbed a little" is "… =了 &2", 尝尝 "have a taste" is "… &1".
+ * - ">に" or ">!を|!へ": the next word, in the same sentence with nothing but spaces before it, is one of these (or, with
+ *   "!", none of them; no next word is then none of them too). It takes no word. Japanese その通り ("that's right") is
+ *   not followed by を: その通りを歩いた is "walked along that street". "<" asks the same of the word before: まである
+ *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three".
  *
- * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
- * with the pronouns it may take ("@INF").
+ * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
+ * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
- * sentence (sentence-stops.ts). A pattern has at least one end, start or gap among its steps. A line without one is
- * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
- * because Korean words take endings the fixed expressions of expressions.ts cannot read.
+ * sentence (sentence-stops.ts). A pattern has at least one end, start, gap or "!" step (a word it is built around)
+ * among its steps, or a name that shows the place of the reader's word ("……成 (into)", "〜に及ばない", "participle +
+ * sein"). A line with neither is a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as
+ * words and dictionary forms because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
 import { foldSpelling } from './japanese-spellings';
 import { signal } from '@preact/signals';
@@ -83,7 +88,9 @@ export type PatternStep =
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
   | { kind: 'clause-end' }
   | { kind: 'sentence-start' }
-  | { kind: 'repeat'; back: number };
+  | { kind: 'repeat'; back: number }
+  /** ">に", ">!を", "<!-時": the word after (or before) is, or is not, one of these; it takes no word. */
+  | { kind: 'look'; side: 'before' | 'after'; shapes: readonly Shape[] };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
@@ -180,11 +187,26 @@ export function parsePatterns(text: string): GrammarPattern[] {
     }
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
-    const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
-    if (parsed.some((step) => step.kind === 'gap' || step.kind === 'repeat' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin')))) patterns.push({ shown, definition, steps: parsed });
-    else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
+    const parsed = steps.split(/\s+/u).map((step) => parseStep(namedStep(named, step)));
+    const placed = parsed.some((step) => step.kind === 'gap' || step.kind === 'repeat' || (step.kind === 'words' && (step.shapes[0]?.kind === 'not' || step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin'))));
+    if (placed || NAMED_PLACE.test(shown)) patterns.push({ shown, definition, steps: parsed });
+    else if (parsed.filter((step) => step.kind === 'words').length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
+}
+
+/**
+ * A name that shows a place for the reader's word, so the line is a pattern even where its steps list the words that
+ * go there: "……", "〜" or "-" at either end, or "+ verb" ("……成 (into)", "〜に及ばない", "-er als", "participle + sein").
+ */
+const NAMED_PLACE = /…|[〜～]|^-\S|\S-$|(^|\s)\+\s/u;
+
+/** A step as written, or the step named so ("@INF"), also where it may be left out ("@NEG?"). */
+function namedStep(named: ReadonlyMap<string, string>, step: string): string {
+  const whole = named.get(step);
+  if (whole !== undefined) return whole;
+  const optional = step.endsWith('?') ? named.get(step.slice(0, -1)) : undefined;
+  return optional === undefined || optional.endsWith('?') ? step : `${optional}?`;
 }
 
 function parseStep(written: string): PatternStep {
@@ -192,6 +214,7 @@ function parseStep(written: string): PatternStep {
   if (written === '^') return { kind: 'sentence-start' };
   const repeat = /^&([1-9])$/u.exec(written);
   if (repeat) return { kind: 'repeat', back: Number(repeat[1]) };
+  if (written.length > 1 && (written.startsWith('<') || written.startsWith('>'))) return { kind: 'look', side: written.startsWith('<') ? 'before' : 'after', shapes: written.slice(1).split('|').map(parseShape) };
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
@@ -219,19 +242,38 @@ function shapeWritten(written: string): Shape {
 
 /**
  * The words a saved pattern is kept under (a phrase's words, store.ts): its steps as written, each by its first shape,
- * "-" or "〜" before an end and "…" for any words; a step it may leave out is left out. None of them is ever a word of a page, so the saved pattern is never
- * found there as an ordinary phrase would be (chunks.ts): 要 and 了 side by side are no 要……了.
+ * "-" or "〜" before an end and "…" for any words; a step it may leave out is left out. At least one of them is never
+ * a word of a page, so the saved pattern is never found there as an ordinary phrase would be (chunks.ts), and never
+ * shares its id with a saved phrase or expression: 要 and 了 side by side are no 要……了. A pattern whose steps give
+ * only words (sein + participle, "bin gegangen"; أقل … من, "أقل من", which is also the expression "less than") is
+ * kept with a "…" after them, the place of the words it is built around (Ane, 17 Dec 2026: a grammar pattern is known
+ * as a pattern; saved as its example words, the page marked only those words).
  */
 export function patternWords(pattern: GrammarPattern): string[] {
+  const words = stepWords(pattern);
+  return pattern.setPhrase || words.some(isPatternWord) ? words : [...words, '…'];
+}
+
+/**
+ * The words a pattern of only words was kept under before it was kept with its "…" (patternWords), or null: a row
+ * saved under them, named as the pattern, is that pattern, and fold-patterns.ts moves it.
+ */
+export function patternWordsBefore(pattern: GrammarPattern): string[] | null {
+  const words = stepWords(pattern);
+  return pattern.setPhrase || words.some(isPatternWord) ? null : words;
+}
+
+/** Each step's word as patternWords keeps it. */
+function stepWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'clause-end' || step.kind === 'sentence-start') return [];
+    if (step.kind === 'clause-end' || step.kind === 'sentence-start' || step.kind === 'look') return [];
     // A ditto mark: the word said again.
     if (step.kind === 'repeat') return ['〃'];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
-    if (first.kind === 'not') return ['…'];
     if (step.optional) return [];
+    if (first.kind === 'not') return ['…'];
     if (first.kind === 'begin') return [`${first.text}-`];
     return [first.kind === 'end' ? mark + first.text : first.text];
   });
@@ -382,7 +424,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
   // The first word found is not joined to anything before it, also after an optional first step left out: "Acababa de
   // llegar" after a full stop is acabar de + infinitive without @HABER (it was counted 0 times, 17 Dec 2026).
-  const first = i === 0 || steps[i - 1]!.kind === 'sentence-start';
+  const first = i === 0 || steps[i - 1]!.kind === 'sentence-start' || (taken.length === 0 && end === at - 1 && steps.slice(0, i).every((step) => step.kind === 'look' || step.kind === 'sentence-start'));
   const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
@@ -391,6 +433,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     const again = at < words.length && at >= step.back && joined(at) && words[at]!.printed === said && [...said].length === 1;
     return again ? matchSteps(steps, i + 1, words, at + 1, [...taken, at], at, ends) : null;
   }
+  if (step.kind === 'look') return looksRight(step, words, at) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
@@ -438,10 +481,25 @@ function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly numb
   if (taken.length > 0 || end !== at - 1) return false;
   for (let k = 0; k < i; k++) {
     const before = steps[k]!;
-    if (before.kind === 'sentence-start') continue;
+    if (before.kind === 'sentence-start' || before.kind === 'look') continue;
     if (before.kind !== 'words' || !before.optional) return false;
   }
   return true;
+}
+
+/**
+ * Whether the word next to `at` (the word at `at` for ">", the one before it for "<") is as a look step asks: one of its
+ * shapes, or, with "!", none of them. Only a word of the same sentence with nothing but spaces between counts as next.
+ */
+function looksRight(step: Extract<PatternStep, { kind: 'look' }>, words: readonly PatternWord[], at: number): boolean {
+  // Between the words at - 1 and at stands words[at].before, whichever side is asked about.
+  const index = step.side === 'after' ? at : at - 1;
+  const between = words[at] ? acrossQuote(words[at]!) : '';
+  const word = index >= 0 && index < words.length && !/\S/u.test(between) ? words[index]! : null;
+  const printed = word ? lowered(word.printed) : '';
+  const negative = step.shapes.every((shape) => shape.kind === 'not');
+  if (negative) return !word || step.shapes.every((shape) => fits(shape, printed, word.forms));
+  return word !== null && step.shapes.some((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms));
 }
 
 /**

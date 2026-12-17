@@ -41,3 +41,39 @@ describe('a pattern saved by the start of its word (German ge-, 17 Dec)', () => 
     expect(pieces?.filter((p) => p.own).map((p) => p.text)).toEqual(['hat']);
   });
 });
+
+describe('a pattern whose steps give only words (sein + participle, -er als, ……死了; pat2-5, 17 Dec)', () => {
+  // Saved as its example words ("bin gegangen", "größer als", "嚇 死 了"), the page marked only those words while the
+  // panel said the pattern was saved; أقل … من was the expression أقل من ("less than"). A grammar pattern is known as a pattern.
+  const cases: [string, string, string, string][] = [
+    ['de', 'sein + participle', 'Er ist gestern gekommen.', 'ist'],
+    ['de', '-er als', 'Sie ist kleiner als er.', 'als'],
+    ['da', 'er + participle', 'Hun er kommet hjem.', 'er'],
+    ['fr', 'être + participle', 'Elle est venue hier.', 'est'],
+    ['zh', '……死了 (very)', '我餓死了。', '死了'],
+  ];
+  for (const [language, name, sentence, own] of cases) {
+    it(`${language} ${name}: saved as a pattern, and found in “${sentence}”`, async () => {
+      const { isSavedPattern, chunkPatterns } = await import('../src/phrases/chunks');
+      const { patternNamed, patternWords, patternsIn } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns(language);
+      const pattern = patternNamed(language, name)!;
+      const saved = row(language, pattern.shown, patternWords(pattern));
+      expect(isSavedPattern(saved)).toBe(true);
+      expect(chunkPatterns([saved], (word) => word, language)?.grammar?.saved.has(name)).toBe(true);
+      // Chinese is cut into words by its dictionary, which node does not have: the sentence's words as it cuts them.
+      const pieces =
+        language === 'zh'
+          ? patternsIn(['我', '餓', '死', '了'].map((printed) => ({ printed, forms: [printed], before: '' })), [pattern]).map((at) => at.printed)
+          : patternPiecesIn(sentence, language, saved, (word) => word)?.filter((piece) => piece.own).map((piece) => piece.text);
+      expect(pieces?.some((text) => text.includes(own))).toBe(true);
+    });
+  }
+
+  it('ar أقل … من is never saved as the expression أقل من (less than)', async () => {
+    const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    await loadPatterns('ar');
+    expect(patternWords(patternNamed('ar', 'أقل … من')!).join(' ')).not.toBe('أقل من');
+    expect(patternWords(patternNamed('ar', 'أكثر … من')!).join(' ')).not.toBe('أكثر من');
+  });
+});

@@ -822,3 +822,19 @@ describe('Japanese set phrases (17 Dec)', () => {
     expect(patternAt(words(['想像', '想像'], ['に', 'に'], ['あまり', 'あまり'], ['ある', 'ある']), 2, ja)?.pattern.shown).toBe('あまりある');
   });
 });
+
+describe('every pattern of every file, as saved (pat2-5, 17 Dec)', () => {
+  // A grammar pattern is known as a pattern (Ane, 17 Dec 2026): saved as only plain words ("bin gegangen", "أقل من"),
+  // the page marked those words as an ordinary phrase and nothing else, and some were a saved expression's id.
+  const languages = ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th'];
+  for (const language of languages) {
+    it(`${language}: a pattern is saved with a word no page holds, and a set phrase names no place for a word`, () => {
+      const files = language === 'ko' ? ['ko', 'ko-phrases'] : [language];
+      const patterns = parsePatterns(files.map((name) => readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8')).join('\n'));
+      const plain = patterns.filter((p) => !p.setPhrase && !patternWords(p).some(isPatternWord)).map((p) => p.shown);
+      const namedAsPatterns = patterns.filter((p) => p.setPhrase && /[…〜～]|\s\+\s/u.test(p.shown)).map((p) => p.shown);
+      const short = patterns.filter((p) => !p.setPhrase && patternWords(p).length < 2).map((p) => p.shown);
+      expect({ plain, namedAsPatterns, short }).toEqual({ plain: [], namedAsPatterns: [], short: [] });
+    });
+  }
+});

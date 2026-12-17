@@ -10,7 +10,7 @@ import { joinNotes } from '../notes/store';
 import { isSavedPattern } from '../phrases/chunks';
 import { expressionAt, loadExpressions } from '../phrases/expressions';
 import { forms } from '../phrases/forms';
-import { loadPatterns, patternDefinition, patternsIn, patternWords, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
+import { loadPatterns, patternDefinition, patternsIn, patternWords, patternWordsBefore, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
 import { PHRASE_PRACTICE_KEY } from '../practice/store';
 import { readStored, writeStored } from '../storage';
@@ -40,8 +40,11 @@ function rememberApart(language: string, ids: readonly string[]): void {
   writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...all, [language]: { ...all[language], apart: [...new Set([...keptApart(language), ...ids])] } }));
 }
 
-/** Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their pattern. */
-const FOLD_VERSION = 2;
+/**
+ * Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their
+ * pattern; 3, patterns saved as only words ("bin gegangen") follow it to their words with a "…".
+ */
+const FOLD_VERSION = 3;
 
 function foldedBefore(): Folded {
   try {
@@ -130,12 +133,37 @@ export function foldedRow(pattern: GrammarPattern, rows: readonly SavedPhrase[],
  * when it is as saved, or cannot be told. Its words find it first, as the page does (chunks.ts), then its name.
  */
 export function patternNow(row: SavedPhrase, patterns: readonly GrammarPattern[]): GrammarPattern | null {
-  if (!isSavedPattern(row)) return null;
+  if (!isSavedPattern(row)) return patternSavedAsWords(row, patterns);
   const same = patterns.filter((pattern) => phraseId(patternWords(pattern)) === row.id);
   if (same.some((pattern) => pattern.shown === row.text)) return null;
   if (same.length > 0) return same.length === 1 ? same[0]! : null;
   const named = patterns.filter((pattern) => pattern.shown === row.text);
   return named.length === 1 ? named[0]! : null;
+}
+
+/**
+ * The pattern a row of plain words is, when it was saved as one before a pattern of only words was kept with its "…"
+ * (grammar-patterns.ts patternWords; sein + participle was "bin gegangen", أقل … من "أقل من"): it is saved under the
+ * pattern's words of then and named as the pattern. A phrase or expression of the same words is the reader's and
+ * stays: its text is as printed ("أقل من", the expression "less than"). Where the pattern's name is its words too
+ * ("der er", "il y a"), the row is the pattern only with the pattern's own definition, as the pattern is saved.
+ */
+function patternSavedAsWords(row: SavedPhrase, patterns: readonly GrammarPattern[]): GrammarPattern | null {
+  const found = patterns.filter((pattern) => {
+    const before = patternWordsBefore(pattern);
+    if (!before || phraseId(before) !== row.id || row.text !== pattern.shown) return false;
+    return !namedAsWords(pattern.shown, row.id) || row.definition?.text === pattern.definition;
+  });
+  return found.length === 1 ? found[0]! : null;
+}
+
+/**
+ * Whether a pattern's name is the words it was saved under, as a phrase of the page could be printed ("sen jälkeen,
+ * kun", 怎麼也不): no place for a word ("…", "〜", "+") and the same letters.
+ */
+function namedAsWords(shown: string, id: string): boolean {
+  const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  return !/[…〜～+]/u.test(shown) && letters(shown) === letters(id);
 }
 
 /**
@@ -155,7 +183,8 @@ async function followPatterns(language: string, patterns: readonly GrammarPatter
     }
     const there = phraseStore.get(language, id) ?? null;
     const note = there?.note && row.note ? joinNotes(there.note, row.note) : (there?.note ?? row.note);
-    const next: SavedPhrase = there ? { ...there } : { ...row, id, words, text: pattern.shown };
+    // Saved under both: the row of today keeps its level; the translation and sentence of the other are kept where it has none.
+    const next: SavedPhrase = there ? { ...there, translation: there.translation ?? row.translation, sentence: there.sentence ?? row.sentence, book: there.book ?? row.book } : { ...row, id, words, text: pattern.shown };
     if (note) next.note = note;
     await phraseStore.put(next);
     await phraseStore.remove(language, row.id);
@@ -189,10 +218,16 @@ async function foldOnce(language: string): Promise<number> {
   writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { ...foldedBefore()[language], patterns: fingerprint, at: new Date().toISOString() } }));
   const apart = keptApart(language);
   await followPatterns(language, patterns);
+  // A phrase still saved under a pattern's words of before its "…" is the reader's own phrase or expression ("أقل من",
+  // "less than"; "der er" after a comma, "who is"), which was never folded, as it was the pattern's id: it stays so.
+  const ownWords = new Set(patterns.flatMap((pattern) => {
+    const before = patternWordsBefore(pattern);
+    return before ? [phraseId(before)] : [];
+  }));
   const formOf = (word: string) => forms.formOf(language, word);
   const groups = new Map<string, { pattern: GrammarPattern; rows: SavedPhrase[] }>();
   for (const row of phraseStore.list(language)) {
-    const pattern = apart.has(row.id) || isWholeExpression(row, expressions) ? null : patternOfPhrase(row, patterns, formOf);
+    const pattern = apart.has(row.id) || ownWords.has(row.id) || isWholeExpression(row, expressions) ? null : patternOfPhrase(row, patterns, formOf);
     if (!pattern) continue;
     const id = phraseId(patternWords(pattern));
     // Never the pattern's own row: folding it would put it and then remove it.
