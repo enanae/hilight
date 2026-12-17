@@ -20,7 +20,9 @@ import { pointsWithMouse } from '../input-modality';
  * back, each with its key written under it.
  */
 function SpreadTurns() {
-  const keys = pointsWithMouse();
+  // Kept in place when not shown: the keys come and go with the last press (mouse or finger), and a button that moved
+  // when a finger came down after the mouse missed that finger's tap (17 Dec).
+  const keyStyle = pointsWithMouse() ? undefined : ({ visibility: 'hidden' } as const);
   return (
     <>
       <div class="spread-turn spread-turn-forward">
@@ -28,13 +30,17 @@ function SpreadTurns() {
           <Icon name="chevron-left" size={20} />
         </button>
         {/* Space, not ←: the forward arrow selects the page's first word (seam fix Q5). */}
-        {keys && <kbd aria-hidden="true">Space</kbd>}
+        <kbd aria-hidden="true" style={keyStyle}>
+          Space
+        </kbd>
       </div>
       <div class="spread-turn spread-turn-back">
         <button type="button" class="spread-turn-button" aria-label="Previous page" aria-keyshortcuts="ArrowRight" onClick={() => void reader.pageBack()}>
           <Icon name="chevron-right" size={20} />
         </button>
-        {keys && <kbd aria-hidden="true">→</kbd>}
+        <kbd aria-hidden="true" style={keyStyle}>
+          →
+        </kbd>
       </div>
     </>
   );

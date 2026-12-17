@@ -396,6 +396,25 @@ export async function verticalChineseUnknownLineOnTheRight(ctx) {
   assert.ok(at.startsWith('100%'), `on the column's right (${at})`);
 }
 
+/**
+ * On a touch-screen laptop a finger's tap on ‹ after the mouse turns the spread: the keys under the buttons go when a
+ * finger is used, and the buttons stay where they are (17 Dec: they moved 13 px down as the finger came down, and a tap
+ * near the button's top edge missed it).
+ */
+export async function desktopSpreadTurnTakesAFingerAfterTheMouse(ctx) {
+  const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
+  // The reader last used the mouse: a click on the margin below the spread.
+  await page.click(640, 790, { pointer: 'mouse' });
+  await page.settled({ atLeast: 300 });
+  const button = () => page.evaluate(() => document.querySelector('.spread-turn-forward button').getBoundingClientRect().top);
+  const top = await button();
+  const x = await page.evaluate(() => { const r = document.querySelector('.spread-turn-forward button').getBoundingClientRect(); return r.left + r.width / 2; });
+  await page.click(x, top + 4, { pointer: 'touch' });
+  await page.waitFor(() => window.__e2e.scroller().scrollLeft < -200, { message: 'the spread turned by the finger' });
+  assert.equal(await button(), top, 'the button stays where it was');
+  await page.close();
+}
+
 /** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents steps it left. */
 export async function desktopVerticalTextIsATwoPageSpread(ctx) {
   const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
