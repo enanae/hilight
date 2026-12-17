@@ -271,7 +271,7 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
 
   it('zh: 將 as the written 把, 還是……的好 and 一面……一面 across commas', () => {
     const zh = file('zh');
-    expect(patternAt(spaced(['將', '將'], ['書名', '書名'], ['忘卻', '忘卻']), 0, zh)?.pattern.shown).toBe('將 + object + verb');
+    expect(patternAt(spaced(['將', '將'], ['書名', '書名'], ['忘卻', '忘卻']), 0, zh)?.pattern.shown).toBe('將 (will, or like 把)');
     expect(patternAt(spaced(['將', '將'], ['要', '要'], ['走', '走']), 0, zh)).toBeNull();
     expect(patternAt(spaced(['將', '將'], ['交由', '交由'], ['保險', '保險'], ['公司', '公司'], ['處理', '處理']), 0, zh)).toBeNull();
     expect(patternAt(words(['因為', '因為'], ['神學', '神學'], ['有', '有'], ['而', '而', '，'], ['自發', '自發']), 0, zh)).toBeNull();
