@@ -327,6 +327,15 @@ export function readableDefinition(text: string): string {
   return readableMeasureWords(withoutPointers(text));
 }
 
+/**
+ * Whether a definition as shown is the one `kept` names: a meaning the reader picked is kept as its text as it read
+ * then, and a pick made before definitions were made readable (17 Dec 2026: "See usage note", "Classifier: …") must
+ * still find its meaning, or the panel quietly goes back to the dictionary's first.
+ */
+export function sameDefinition(shown: string, kept: string): boolean {
+  return shown === kept || shown === readableDefinition(kept);
+}
+
 /** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */
 export function readableEntry(entry: DictionaryEntry): DictionaryEntry {
   const tidy = (definitions: Definition[]) => {

@@ -24,6 +24,7 @@ import { normalizeWord, tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
 import { lookupWord } from '../dictionary/lookup';
+import { sameDefinition } from '../dictionary/wiktionary';
 import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phrases/expressions';
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
@@ -249,6 +250,6 @@ export function entryWithPick(entry: DictionaryEntry, picked: string | null): Di
   // "be om: to ask for" in "det du ba meg om" (Ane, 11 Dec).
   if (picked === null || entry.definitions[0]?.expression !== undefined) return entry;
   const senses = [...entry.definitions.filter((d) => !d.formOf), ...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf)];
-  const first = senses.find((d) => d.text === picked);
+  const first = senses.find((d) => d.text === picked) ?? senses.find((d) => sameDefinition(d.text, picked));
   return first && first !== senses[0] ? withSenseFirst(entry, first) : entry;
 }

@@ -7,6 +7,7 @@
  * the word alone, never by the reader's choice, so choosing a definition never moves a group.
  */
 import type { DictionaryEntry } from '../../../types';
+import { sameDefinition } from '../../../dictionary/wiktionary';
 import { wordSenses, type Sense } from '../word-panel/senses';
 
 export interface DefineGroup {
@@ -67,5 +68,5 @@ export function flatSenses(groups: readonly DefineGroup[]): ChosenSense[] {
  */
 export function chosenSense(groups: readonly DefineGroup[], shownHere: string | null, picked: string | null): ChosenSense | null {
   const all = flatSenses(groups);
-  return all.find((one) => one.sense.text === shownHere) ?? all.find((one) => one.sense.text === picked) ?? all[0] ?? null;
+  return all.find((one) => one.sense.text === shownHere) ?? all.find((one) => one.sense.text === picked) ?? (picked === null ? undefined : all.find((one) => sameDefinition(one.sense.text, picked))) ?? all[0] ?? null;
 }
