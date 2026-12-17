@@ -7,6 +7,13 @@ import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
+import { patternPiecesIn, type PatternPiece } from '../../../phrases/also-seen';
+import { isSavedPattern } from '../../../phrases/chunks';
+import { forms } from '../../../phrases/forms';
+import { loadPatterns } from '../../../phrases/grammar-patterns';
+import type { SavedPhrase } from '../../../phrases/store';
+import { reader } from '../../actions';
+import { usePhrasePlaces } from '../use-phrase-places';
 import { PanelWord } from '../vocab/PanelWord';
 import { hintText, type FormHintParts } from '../word-panel/FormCard';
 
@@ -291,4 +298,52 @@ export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; 
       {list(forms, ' hl-popup-forms')}
     </div>
   );
+}
+
+/**
+ * A sentence holding a grammar pattern, its own words in the level's mark, or each run of them blanked (pattern
+ * leftovers round, 17 Dec 2026): the reader's own verb stays, so the card asks about the pattern, not one sentence.
+ */
+export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly PatternPiece[]; lang: string; level: Level; blank: boolean }) {
+  return (
+    <p class="practice-sentence" lang={lang} dir="auto">
+      {pieces.map((piece, i) =>
+        !piece.own ? (
+          piece.text
+        ) : blank ? (
+          <span key={i} class="practice-blank" aria-label="hidden words">
+            ___
+          </span>
+        ) : (
+          <mark key={i} class="practice-mark">
+            <LevelMark level={level}>{piece.text}</LevelMark>
+          </mark>
+        ),
+      )}
+    </p>
+  );
+}
+
+/**
+ * The sentence a grammar pattern is practised in: a place of it in the open book, another at each card, preferring one
+ * that is not the sentence it was saved from (17 readers: "a new sentence each time"); else that sentence. Null for a
+ * phrase that is not a pattern, or a pattern in neither.
+ */
+export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | null {
+  const pattern = row !== null && Array.isArray(row.words) && isSavedPattern(row);
+  const book = pattern ? reader.book.value : null;
+  const places = usePhrasePlaces(book, row?.language ?? '', pattern ? row : null);
+  const [pick] = useState(() => Math.random());
+  const [, arrived] = useState(0);
+  useEffect(() => {
+    if (!pattern || !row) return;
+    let live = true;
+    void Promise.all([loadPatterns(row.language), forms.load(row.language)]).then(() => live && arrived((n) => n + 1));
+    return () => void (live = false);
+  }, [pattern, row?.language]);
+  if (!pattern || !row) return null;
+  const formOf = (word: string) => forms.formOf(row.language, word);
+  const fresh = (places ?? []).filter((place) => place.sentence !== row.sentence);
+  const chosen = fresh.length > 0 ? fresh[Math.floor(pick * fresh.length)]!.sentence : null;
+  return (chosen ? patternPiecesIn(chosen, row.language, row, formOf) : null) ?? (row.sentence ? patternPiecesIn(row.sentence, row.language, row, formOf) : null);
 }
