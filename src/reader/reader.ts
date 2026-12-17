@@ -1966,14 +1966,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const remove = () => {
         if (lead?.host !== host) return;
         lead = null;
-        draw(null);
         // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
+        // Measured before the block is emptied: empty, it has no height and never counted as in view, so the hold on the
+        // place taken when the block was shown went on and put the first paragraph back where it had been, a screen below
+        // the top, with the text before it on screen (a press with no pointer, as a screen reader or a test makes;
+        // 17 Dec). That hold lets go first: the block's room goes, and the page's offset already puts what was under it
+        // where the block began. Only a block scrolled partly away brings the paragraph to the top by a scroll.
         const under = host.nextElementSibling;
-        const inView = mounted !== null && host.isConnected && host.getBoundingClientRect().bottom > mounted.scroller.getBoundingClientRect().top;
+        const box = mounted !== null && host.isConnected ? host.getBoundingClientRect() : null;
+        const screen = mounted?.scroller.getBoundingClientRect() ?? null;
+        const inView = box !== null && screen !== null && box.bottom > screen.top;
+        const scrolledInto = inView && (vertical.value ? box.right > screen.right + 1 : box.top < screen.top - 1);
+        if (inView) releasePlace?.();
+        draw(null);
         host.remove();
         if (inView && under) {
-          releasePlace?.();
-          scrollToStartOf(under);
+          if (scrolledInto) scrollToStartOf(under);
           holdPlace();
         }
       };

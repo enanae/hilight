@@ -181,6 +181,37 @@ export async function phoneNewReaderGetsTheTitlePage(ctx) {
   await page.close();
 }
 
+/**
+ * Start reading puts the chapter where it stays: the text does not show at one place and move a frame later (17 Dec: it
+ * showed with the chapter's title at the top, then the hold on the place moved it 48 px down to the row above the title,
+ * and a first tap in that moment landed on the word above the one the reader saw).
+ */
+export async function phoneStartReadingDoesNotMoveTheTextAfter(ctx) {
+  const page = await openRaton(ctx);
+  await answerSetup(page, 'New to');
+  await page.waitFor(titlePage, { message: 'the title page' });
+  const offsets = await page.evaluate(
+    (source) =>
+      new Promise((resolve) => {
+        const find = new Function(`return (${source})()`);
+        const scroller = window.__e2e.scroller();
+        const seen = [];
+        const started = performance.now();
+        const frame = () => {
+          if (!find()) seen.push(Math.round(scroller.scrollTop));
+          if (performance.now() - started < 1000) requestAnimationFrame(frame);
+          else resolve(seen);
+        };
+        find().querySelector('.hl-title-page-start').click();
+        requestAnimationFrame(frame);
+      }),
+    titlePage.toString(),
+  );
+  assert.ok(offsets.length > 0, 'frames after Start reading');
+  assert.deepEqual([...new Set(offsets)], [offsets.at(-1)], `the text stays where it first shows (scroll offsets frame by frame: ${offsets.join(', ')})`);
+  await page.close();
+}
+
 /** Closed without an answer, the setup page opens the book as for a new reader and is not asked again (SP5). */
 export async function phoneClosingTheSetupPageOpensTheBook(ctx) {
   const page = await openRaton(ctx);
