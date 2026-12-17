@@ -15,9 +15,10 @@ import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { parsePatterns, patternsIn, type PatternWord } from '../src/phrases/grammar-patterns';
-import { elidedParts } from '../src/text/tokenizer';
+import { elidedParts, tokenize } from '../src/text/tokenizer';
+import { loadThaiWords } from '../src/text/thai-words';
 
-function main(): void {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const examples = args.includes('--examples') ? Number(args[args.indexOf('--examples') + 1]) : 5;
   const dumpTo = args.includes('--dump') ? args[args.indexOf('--dump') + 1] : undefined;
@@ -25,6 +26,8 @@ function main(): void {
   const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--examples' && args[i - 1] !== '--dump');
   if (!language || files.length === 0) throw new Error('usage: measure-patterns <lang> <text files...>');
   // Read from disk: the app's lazy imports of these files do not survive the tool's bundling.
+  // Thai is written without spaces between words: it is read as the page reads it, by its word list.
+  if (language === 'th') await loadThaiWords(async (url) => new Response(readFileSync(`public/words/${url.split('/').pop()}`)));
   const patterns = parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
   const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
   const tables = (index.languages[language]?.files ?? []).map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8')));
@@ -46,7 +49,20 @@ function main(): void {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       const read: PatternWord[] = [];
       const offsets: number[] = [];
-      for (const match of line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
+      if (language === 'th') {
+        let gap = '';
+        let offset = 0;
+        for (const token of tokenize(line, language)) {
+          if (!token.isWord) gap += token.text;
+          else {
+            offsets.push(offset);
+            read.push({ printed: token.text, forms: [token.text], before: read.length === 0 ? '' : gap });
+            gap = '';
+          }
+          offset += token.text.length;
+        }
+      }
+      for (const match of language === 'th' ? [] : line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
         // As the page splits a word: an elided article or pronoun is a word of its own ("d'arriver": d', arriver).
         elidedParts(match[2]!, language).forEach((printed, k) => {
           offsets.push(match.index! + match[1]!.length);
@@ -74,4 +90,7 @@ function main(): void {
   }
 }
 
-main();
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
