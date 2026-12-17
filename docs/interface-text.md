@@ -2221,7 +2221,7 @@ Placeholders from the build; none of this wording is final.
 | Could not reach the server that holds the translation files. Check your connection and try again. | The same: host unreachable. |
 | The server that holds the translation files could not send them. Try again later. | The same: server error. |
 | The download stopped before it finished. Try again. | The same: interrupted. |
-| The downloaded files were not the ones expected. Try again later. | The same: wrong size or checksum. |
+| The downloaded files were incomplete or damaged, so HiLight did not keep them. Try again in a few minutes. | The same: wrong size or checksum. |
 | {n} lookups / {n} practice records | Parts of the restore notice. |
 
 Removed: "Underline unknown words" in the More menu (the setting stays in Settings); the hand-written "Keys" line in Help's "Word by word" section (the shortcut table has them).

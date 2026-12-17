@@ -386,7 +386,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     await screen.findByLabelText('There is no definition yet, because there is no translator for Spanish in this browser.');
     fireEvent.click(screen.getByRole('button', { name: 'Add a definition' }));
     const box = screen.getByRole('textbox', { name: 'Your definition' }) as HTMLInputElement;
-    expect(box.placeholder).toBe('Your definition, kept once you pick a level');
+    expect(box.placeholder).toBe('Your definition, saved when you pick a level');
     fireEvent.input(box, { target: { value: 'the dog' } });
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await screen.findByText('the dog');

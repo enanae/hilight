@@ -226,7 +226,7 @@ describe('a backup', () => {
       setVisitCount(true);
       const summary = await restoreBackup(backup);
       expect(visitCountOn.value).toBe(false);
-      expect(describeRestore(summary)).toContain('sharing anonymous usage data, now off');
+      expect(describeRestore(summary)).toContain('sharing anonymous usage data (turned off)');
       // A file can only carry it turned off: one that says otherwise changes nothing here.
       await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], settings: { visitCount: { off: false } } });
       expect(visitCountOn.value).toBe(false);

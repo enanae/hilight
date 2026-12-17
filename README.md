@@ -1,6 +1,6 @@
 # HiLight
 
-Read books (epub, PDF, Kindle, text and subtitle files) in the language you are learning, and see how well you know every word.
+Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are learning, and see how well you know every word.
 
 **[Open HiLight](https://enanae.github.io/hilight/)**: free, no account, works offline.
 

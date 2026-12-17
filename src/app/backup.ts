@@ -408,7 +408,7 @@ const SETTINGS: Setting[] = [
   // N-Settings-01). Only the choice travels, not the day last counted, and a restore never turns counting back on.
   {
     name: 'visitCount',
-    said: 'sharing anonymous usage data, now off',
+    said: 'sharing anonymous usage data (turned off)',
     key: VISIT_COUNT_KEY,
     format: 'json',
     read: () => (visitCountOn.peek() ? undefined : { off: true }),
