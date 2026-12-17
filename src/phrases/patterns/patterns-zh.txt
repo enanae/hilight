@@ -39,7 +39,7 @@
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
 從……起	from … on	=從|=从 …3 =起
 # 來說 is two words to the word list (來 + 說), so it is matched as two.
-對……來說	for …, as far as … is concerned	=對|=对|=對於|=对于 …4 =來|=来 =說|=说
+對……來說	for …, as far as … is concerned	=對|=对|=對於|=对于 …8 =來|=来 =說|=说
 到……為止	until …, up to …	=到 …3 =為止|=为止
 跟……一樣	the same as …, as … as	=跟 …3 =一樣|=一样
 和……一樣	the same as …, as … as	=和 …3 =一樣|=一样
@@ -219,7 +219,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $
 以……告終	ends in …	=以 …3 =告終|=告终
 ……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	…1 =過|=过
-……起來	(after a verb) starts to …; together (加起來 add up); (alone) gets up	…1 =起來|=起来
+……起來	(after a verb) starts to …; seems, looks, sounds (聽起來 sounds like); together (加起來 add up); (alone) gets up	…1 =起來|=起来
 ……個不停	keeps on … without stopping	…1 =個|=个 =不停|=不住
 ……一般	(after a noun) like …, as … as: 鐵一般青 as grey as iron	…1 =一般
 不由得……	can't help …, (does) despite oneself	=不由得|=不由的|=不由 …1
@@ -229,7 +229,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 於……	(written) at, in, on (a time or place); to; than; after a verb: 熱衷於 keen on	=於|=于 …2
 以……為主	mainly …, chiefly …	=以 …4 =為主|=为主
 是……而不是……	is … rather than …	=是 …6 =而不是
-對……來說 (one word)	for …, as far as … is concerned	=對|=对|=對於|=对于 …4 =來說|=来说
+對……來說 (one word)	for …, as far as … is concerned	=對|=对|=對於|=对于 …8 =來說|=来说
 正在……	is (right now) doing …	=正在 …1
 不要……	don't …! (an order); (with a thing) doesn't want …	=不要|=別|=别 …1
 都……了	already … (so late, so much): 都十點了 it's already ten o'clock	=都 …3 =了 $
@@ -364,7 +364,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 非得……才	only by … can …; have to … first	=非得 …,8 =才
 任……也	no matter …, still …	=任 …6 =也|=都
 ……到 (reaching)	(after a verb) to, reaching (a place or point), or managing to: 走到門口 walked to the door, 看到 saw; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自|!能|!要|!會|!会|!可以|!差不多|!快|!就|!才|!已經|!已经|!還|!还|!也|!都|!沒|!没|!不|!剛|!刚|!將|!将|!想|!會不會|!没有|!沒有|!一|!直|!再|!又 =到
-……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
+……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!地|!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
 ……掉 (off)	(after a verb) off, away: 拆掉 tear down, 忘掉 forget; (alone) falls	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =掉
 坦白說	frankly, to be honest	=坦白 =說|=说|=講|=讲
 與……不同的是	unlike …, what differs from … is	=與|=与|=和|=跟 …5 =不同 =的 =是
@@ -439,3 +439,21 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不多久	before long, soon after	=不 =多久
 算什麼	what does that count for, it is nothing much	=算 =什麼|=什么
 怎麼會	how could, how come	=怎麼|=怎么 =會|=会
+# Added 17 Dec 2026 (held-out 默读 chapters 5, 12, 18, 23): verbs split by 了 and a measure word, and frames readers missed.
+吃了一驚	was startled, got a fright	=吃 =了? =一 =驚|=惊
+嘆了口氣	sighed, let out a sigh	=嘆|=叹 =了? =一口氣|=一口气|=口氣|=口气
+長出一口氣	let out a long breath, often of relief	=長|=长 =出 =了? =一口氣|=一口气|=口氣|=口气
+抽了口涼氣	gasped, in shock or pain	=抽 =了? =一口|=口 =涼|=凉 =氣|=气
+翻了個白眼	rolled one's eyes	=翻 =了? =個|=个|=一個|=一个 =白眼
+插了句嘴	cut in, chipped in	=插 =了? =句|=一句 =嘴
+一言不和	at the slightest disagreement	=一言 =不 =和
+不知為什麼	for some reason, somehow	=不知|=不知道 =為什麼|=为什么
+鬼見愁	someone even ghosts dread, a fearsome person	=鬼 =見|=见 =愁
+查戶口	pry into someone's background; word for word, check the household register	=查 =戶口|=户口
+誰也……不	nobody can …, neither one …	=誰|=谁 =也|=都 …3 =不|=沒|=没
+等……才	not until …, only once …	=等 …,6 =才
+往……去	go towards …, head for …	=往 …4 =去
+在……中間	between …, in the middle of …	=在|=夾|=夹 …6 =中間|=中间
+在……身上	on …; in …'s case	=在|=落 …4 =身上
+和……沒有區別	no different from …	=和|=跟|=與|=与 …6 =沒有|=没有|=沒|=没 …2? =區別|=区别|=差別|=差别
+像……那麼	as … as …	=像 …4 =那麼|=那么|=這麼|=这么
