@@ -275,6 +275,7 @@ cinquenta e um	fifty-one
 colher o que semear	to reap what one sows (receive justice)
 colocar lenha na fogueira	to add fuel to fire
 com a respiração suspensa	with bated breath (eagerly)
+com base em	based on, on the basis of
 com certeza	certainly
 com efeito	as expected, predictably
 com licença	excuse me
@@ -289,6 +290,7 @@ comer como um porco	to eat like a pig
 comer o chapéu	to eat one's hat (used to express disbelief about a proposition)
 começar do zero	to wipe the slate clean (to make a fresh start)
 como assim	how so?; what do you mean?
+como era de esperar	as was to be expected
 como por exemplo	such as; e.g.
 como queira	as you wish (use to comply with a request)
 como quem	like someone who, as if
@@ -335,6 +337,8 @@ dar a mínima	to give a shit; to care
 dar ao manifesto	to manifest
 dar asas à imaginação	to imagine freely, wildly
 dar causa a	to give rise to
+dar certo	to work out, to go well
+dar conta de	to notice, to realise; to cope with, to manage (dar conta do recado: to get the job done)
 dar conta do recado	to successfully carry out, fulfill a job or task
 dar corda	to wind up; to egg on
 dar de mamar	to breastfeed (feed a baby milk via the breasts)
@@ -363,10 +367,12 @@ dar um susto	to startle (to excite by sudden alarm, surprise, or apprehension)
 dar um up	to touch up (to make slight corrections or adjustments to)
 dar uma banana	to give nothing to someone (when giving something would be expected)
 dar uma força	to give a hand; to help out
+dar uma volta	to go for a walk, to go for a drive
 dar à língua	to talk, to converse
 dar-se ao trabalho	to bother (to (do something) which is of negligible inconvenience)
 dar-se bem	to get along (to have a good relationship)
 dar-se conta	to realise (to come to understand)
+dar-se conta de	to realise, to notice
 data venia	I beg to differ (said before politely disagreeing with someone else)
 de acordo	Agreed!
 de acordo com	based on what is said or stated by; according to
@@ -497,11 +503,13 @@ de vez em quando	now and then; from time to time; occasionally
 de viés	askance, sideways, obliquely
 de volta	back (to or in a previous condition or place); again
 deixar a peteca cair	To fail in or give up on a task or endeavor; to drop the ball.
+deixar cair	to drop
 deixar de	to refrain from doing
 deixar em paz	to leave alone (to stop bothering)
 deixar na mão	to hang out to dry (to abandon someone in need)
 deixar para lá	to forget about; not to care about
 dentro de	within; inside; in; inside; in; into
+depender de	to depend on
 depois de	after (subsequent; following in time; later than)
 depois de amanhã	on the day after tomorrow
 descansar em paz	to rest in peace (blessing or expression of hope)
@@ -578,6 +586,7 @@ em favor de	in favour of
 em fila	in a row, lined up
 em flagrante	red-handed (in the act of wrongdoing)
 em frente a	in front of
+em frente de	in front of, opposite
 em função de	as a result of; in dependency of; in conformity with
 em geral	generally; by and large (with few exceptions); generally (as a rule; usually)
 em grande escala	occurring in large-scale
@@ -690,6 +699,7 @@ fazer das tripas coração	to bend over backwards, to move heaven and earth (to 
 fazer de conta	to pretend, to make believe
 fazer de tudo	to bend over backwards (to make a great effort)
 fazer em postas	to destroy, to annihilate
+fazer falta	to be missed, to be needed (faz-me falta: I miss it, I need it)
 fazer frente a	to stand up to, to face; to rival
 fazer impressão	to make an impression; to bother, to unsettle
 fazer jus a	to deserve
@@ -698,6 +708,7 @@ fazer o diabo	to make or cause a disorderly situation, ruckus, turmoil
 fazer o pino	to do a handstand
 fazer parte	to be part of
 fazer pender a balança	to tip the scales (to turn to one side a balanced situation)
+fazer questão de	to insist on, to make a point of
 fazer-se passar por	to pass oneself off as
 faça favor	please (used to make a polite request)
 feijão com arroz	ordinary, everyday, common, mundane; simple, basic
@@ -759,7 +770,7 @@ jogar a toalha	to throw in the towel
 jogar lenha na fogueira	to incentive or encourage, especially a fight
 jogar às escondidas	to play hide and seek
 juntar os trapos	to engage in a romantic relationship, especially marriage
-junto a	next to, alongside
+junto a	next to, alongside; with, at (an office or bank: um empréstimo junto à Caixa, a loan from Caixa)
 junto com	along with, together with
 jurar a pés juntos	to firmly swear, swear to God
 já agora	by the way
@@ -926,6 +937,8 @@ nós outros	we (masculine plural); ourselves
 o certo é que	the fact is that
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
 o máximo	^ great
+o máximo possível	as much as possible
+o mínimo possível	as little as possible
 o qual	which; whom (relative pronoun)
 o quanto	how much time, money or effort
 o quanto antes	as soon as possible
@@ -1029,6 +1042,7 @@ por baixo dos panos	behind the scenes (in secret; out of public view)
 por causa de	because of (by reason of)
 por causa que	because, because of
 por cento	percent (hundredths of)
+por cima de	over, on top of
 por completo	completely; fully
 por conseguinte	consequently (as a result or consequence)
 por conta de	due to; because of; on (paid for by)
@@ -1108,6 +1122,7 @@ pé no chão	down-to-earth; grounded, having one's feet on the ground
 pés no chão	feet on the ground (sensibly, showing good sense)
 pôr chifres em	to cuckold; to cheat on (to engage in an extramarital affair)
 pôr lenha na fogueira	to add fuel to fire
+pôr termo a	to put an end to
 qualquer dia desses	one of these days (some time in the future)
 qualquer que seja	whatever; whichever (no matter which one; anyone)
 qualquer um	either; any
@@ -1164,6 +1179,7 @@ rumo ao hexa	An expression of encouragement of Brazil's sixth title at the FIFA 
 saber de coração	to know by heart
 saber novas de	to hear news of
 sabes que mais	you know what?
+sair de si	to lose one's self-control, to be beside oneself
 sair do armário	to come out of the closet
 sair do papel	to be implemented, to advance from the planning phase
 sair pela culatra	to backfire (to fail in a manner detrimental to the person who made the attempt)
@@ -1245,12 +1261,17 @@ tem coisa aí	Something seems suspicious.
 tentar a sorte	to try one's luck (taking risks, trying something in the hope of being successful)
 ter a mania	to be a boaster
 ter a ver	to have (something) to do with; to be related to or relevant to
+ter a ver com	to have to do with
 ter de	to have to (indicates obligation)
 ter em mente	to bear in mind (to remember or consider)
 ter em vista	to have in mind; to be with a view to
 ter fogo no rabo	to have ants in one's pants (to be agitated and fidgety)
+ter medo de	to be afraid of
 ter na conta de	to regard as, consider
+ter razão	to be right
+ter saudades de	to miss (someone or something)
 ter um parafuso solto	to have a screw loose
+ter vontade de	to feel like, to want to
 terra à vista	land ho, land ahoy
 tim tim	cheers (toast when drinking)
 tintim por tintim	down to the last detail

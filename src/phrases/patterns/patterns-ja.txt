@@ -13,7 +13,7 @@
 〜てはいけない	must not	-て|-で は =いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
-〜ばいい	should, it would be good to	-ば|-たら|-だら =いい|=よい
+〜ばいい	should; it would be good (or nice) if …	-ば|-たら|-だら =いい|=よい
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
@@ -59,7 +59,7 @@
 決して〜ない	never, not … at all	決して|けっして …8 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
-〜という	called …; (it is said) that …	… と|って いう|言う|云う|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
+〜という	says that …; called …; (it is said) that …	… と|って =いう|=言う|=云う
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みる|=見る|=みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
@@ -80,7 +80,7 @@
 〜からだ	it is because …	… から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
 〜とすれば	if we suppose …, if …	… と すれば|したら|しよう|すると
-〜だけでなく	not only …, (but also)	… だけ で|じゃ なく|なくて
+〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
 〜ことで	by (doing) …	… こと で
 〜ことから	because …, from the fact that …	… こと から
 〜の代わりに	instead of …	… の 代わり|かわり に
@@ -125,7 +125,7 @@
 〜でいっぱい	full of …	で いっぱい|一杯
 〜くなる	becomes …, gets …	-く=い =なる
 〜のよ, 〜のね	(explains softly: you see, …)	-る|-た|-い|-ない の|ん だ? よ|ね $
-〜ばかりでなく	not only …	… ばかり で =ない
+〜ばかりでなく	not only …	… ばかり で? =ない|なく|なくて|でなく|でなくて
 〜によって	by, because of, depending on	… に よっ|より|よる
 さぞ〜でしょう	surely …, I imagine	さぞ …6 でしょう|だろう|だろ
 本当を言うと	to tell the truth	本当|ほんとう|実 を? =いう|=言う|=云う と
@@ -137,7 +137,7 @@
 〜によって (one word)	by, because of, depending on; (による) by, caused by	… によって|により|による|によっては|によりまして
 〜によれば	according to …	… に よれば|依れば|因れば
 〜なさい	do it (an order, as from a parent or teacher)	… なさい
-〜たところだ	has just done; (was) just then doing	-た|-だ ところ|所 だ|です|だった|でした|である|であった|で
+〜たところだ	has just done; (was) just then doing	-た|-だ ところ|所 だ|です|だった|でした|である|であった
 〜と同じ	the same as …	… と 同じ|おなじ
 〜に限る	nothing beats …, the best thing is to …	… に 限る|かぎる|限ります
 〜だけでも	even just …, … alone	… だけ で も
@@ -147,7 +147,7 @@
 〜という + noun	the … that …, (a …) called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような
 〜こともある	sometimes …, it can happen that …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
-〜ではなく	not … but …	… で は なく|なくて
+〜ではなく	not … but …	… で は? なく|なくて|でなく|でなくて
 〜となる	becomes …, turns into …	… と =なる|=成る
 〜とは異なり	unlike …, different from …	… と は =異なる
 〜をもって	with, by means of; as of (a time)	… を もって|以て
@@ -163,3 +163,1006 @@
 〜を目的として	with the aim of …, for the purpose of …	… を 目的 と|として|に
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
+〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
+〜になる	becomes …, turns into …	… に =なる|=成る
+〜にする	decides on …, makes it …	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
+〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
+〜べきだ	should, ought to	… べき|べきだ|べきで|べきではない
+〜ずに	without (doing)	-ず に
+〜ふりをする	pretend to, act as if	… ふり|振り を =する
+〜くせに	even though, despite (with blame)	… くせ|癖 に
+〜わけだ	so that's why, no wonder, it means that	… わけ|訳 だ|です|である|なのだ
+〜ようがない	there is no way to (do)	… しようが|しようも|ようが|ようも ない
+〜にしても	even if …, even for …	… に して も
+〜とは限らない	not necessarily, not always	… と は =限る
+〜にかわって	instead of …, on behalf of …	… に かわって|代わって|代わり|かわり|替わって
+〜だけに	all the more because, as might be expected of	… だけ に $
+〜だけあって	as one would expect of …, fittingly	… だけ =ある
+〜ばかりに	just because (with a bad result)	-た|-る|-い|-ない ばかり に
+〜ばかりか	not only … (but also)	… ばかり か
+〜というより	rather than …, more than (call it) …	… と いう より|よりも
+〜と言っても	although (one) says …, even if it is called …	… と =言う|=いう も
+〜一方で	while …, on the other hand	… 一方 で
+〜一方だ	keeps (getting more …), only goes one way	-る 一方 だ|です|である
+〜んだから	since … (after all), because …	… ん|の だ|です から
+〜もん	because … (casual, often pleading)	… もん|もの $
+〜ことだ	the thing to do is …, (you) should …	-る|-ない こと だ $
+〜おきに	every other …, at intervals of …	… おき|置き に
+〜ごとに	every …, each time …	… ごと|毎 に
+〜っこない	no way that …, absolutely not	-っ こない
+〜をはじめ	starting with …, including …	… を はじめ|始め|初め
+〜に決まっている	surely, must be, of course	… に =決まる
+〜に当たる	corresponds to …, falls on …	… に =当たる|=あたる
+〜気がする	have a feeling that …, feel like …	… 気 が =する
+〜に先立って	prior to …, before …	… に =先立つ|=さきだつ
+〜をきっかけに	prompted by …, with … as the start	… を きっかけ|契機 に|として
+〜からこそ	precisely because …	… から こそ
+〜に伴って	along with …, as … (changes)	… に =伴う|=ともなう
+〜に応じて	depending on …, in response to …	… に =応じる|=おうじる
+〜にこたえて	in response to (hopes, requests)	… に =こたえる|=応える|=答える
+〜にかかわらず	regardless of …	… に かかわらず|関わらず|拘らず
+〜を問わず	regardless of …, whether … or not	… を 問わず
+〜はさておき	setting … aside	… は さておき|さて
+〜に限って	of all (times, people); only (when)	… に 限って|かぎって|限り
+〜に限らず	not only …, not limited to …	… に 限らず|かぎらず
+〜としても	even if …, even supposing …; (after a noun) also as …	… として も
+〜かねない	might (do something bad), could well	… かね|兼ね ない
+〜べく	in order to (written)	… べく
+〜はもちろん	not to mention …, … of course	… は もちろん|勿論
+〜を込めて	with (a feeling), putting (a feeling) into	… を =込める|=こめる
+〜にしては	for …, considering …	… に して は
+〜だけのことはある	as expected of …, lives up to …	… だけ の こと|事 は =ある
+〜までもない	no need to (even) …	… まで も ない|なく
+〜というものだ	that is what … is, that is (just) …	… という もの だ|です|である
+〜というものではない	it is not (simply) that …	… という もの で は =ない
+〜からして	judging from …; starting with …	… から して
+〜からすると	judging from …, from …'s point of view	… から =する と|ば
+〜のみならず	not only … (but also)	… のみ ならず
+〜とはいえ	although …, even so	… と は いえ|言え
+〜とはいうものの	that said, although one says …	… と は いう|言う ものの
+〜にしてみれば	from …'s point of view	… に してみれば|してみたら|してみると
+〜つつある	is in the process of, is gradually …	… つつ =ある
+〜だけましだ	at least …, (it) could be worse	… だけ ましだ|まし
+〜や否や	as soon as …, the moment …	… や 否 や
+〜じゃあるまいし	it's not as if …	… じゃ|では あるまい し
+〜とばかりに	as if to say …	… と ばかり に
+〜とあれば	if it is (for) …	… と あれば|あれ
+〜のもとで	under (the guidance of) …	… の もと|下 で|に
+〜そうにない	doesn't look like …, unlikely to	… そう に|も ない
+〜ずじまい	ended up not (doing)	-ず じまい|仕舞い
+〜から見ると	from …'s point of view, judging by …	… から =見る と|ば|て
+〜次第で	depending on …	… 次第 で|では
+〜に至る	reach …, come to …	… に =至る|=いたる
+〜を経て	after going through …, via …	… を 経て|へて
+〜を踏まえて	based on …, taking … into account	… を =踏まえる|=ふまえる
+〜をよそに	ignoring …, in spite of (others' worry)	… を よそ に
+〜とあって	since it is …, being …	… と あって
+〜はおろか	let alone …, not to mention …	… は おろか
+〜にすぎない	is nothing more than …, merely	… に すぎない|過ぎない|すぎず|過ぎず|すぎなかった|過ぎなかった
+〜あっての	(only possible) thanks to …	… あって の
+〜に照らして	in light of …	… に =照らす|=てらす
+〜限りだ	feel so (very) …, extremely …	-い|-しい 限り だ|です
+〜ほどのことではない	not worth that much, no big deal	… ほど の こと|もの で は =ない
+〜ずとも	even without (doing)	-ず と も
+〜ようでは	if (it is) like that, at this rate	… よう で は
+〜ものがある	there is something (about it), is really …	… もの が =ある
+〜というか	or rather, I mean	… という か
+〜ともなく	without meaning to, absent-mindedly	… とも なく|なし
+〜から言うと	speaking from …, in terms of …	… から =いう|=言う と|ば|て
+〜にかかっている	depends on …	… に =かかる
+〜というのは	what is called …, the thing about … is	… という の は
+〜ということは	which means that …	… という こと|事 は
+〜あとは	after …; all that's left is …	… あと|後 は
+〜だけなら	if it is just …	… だけ なら
+〜にしたがって	in accordance with …; as …	… に =したがう|=従う
+〜に沿って	along …, in line with …	… に =沿う|=そう
+〜ものなら	if (it were) possible to …	… もの なら
+〜上に	in addition to …, on top of …	… 上 に $
+〜上は	now that …, since …	… 上 は
+〜ばかりだ	keeps (getting) …, nothing but …	-る ばかり だ|です|の
+〜ざるを得ない	cannot help but, have no choice but to	… ざる|せざる を 得ない|得ません|えない|得なかった
+〜に難くない	it is easy to (imagine)	… に 難く|かたく ない
+〜を余儀なくされる	be forced to, have no choice but to	… を 余儀なく|余儀
+〜を禁じ得ない	cannot help feeling, cannot hold back	… を 禁じ|禁じ得ない|禁じえない
+〜ずにはおかない	will surely, cannot fail to	-ず に は =おく|=置く
+〜にもまして	even more than …	… に も まして
+〜をものともせず	braving …, undaunted by …	… を もの とも せず|しない
+〜ともあろう	someone (as important) as …	… とも あろう
+〜にあって	in (a time or situation of) …	… に あって
+〜までだ	(I'll) just …, simply …	-る まで だ|の
+〜とは (surprise)	to think that …, I never expected that …	-る|-た|-い|-ない と は $
+〜に至っては	as for …, when it comes to (the extreme case)	… に 至って|いたって は
+〜をおいて	other than …, except …	… を おいて
+〜ことなしに	without (doing)	-る こと なし|無し に
+〜きっての	the best in …, foremost of …	… きって の
+〜ともなれば	once (it is) …, when it comes to …	… と も なれ|なる ば|と
+〜の至り	the height of (a feeling), extremely	… の 至り|いたり
+〜がてら	while also (doing), on the way	… がてら
+〜ずにはすまない	cannot get away without (doing)	-ず|-ない に|で は =すむ|=済む
+〜うにも	even if one tried to … (one couldn't)	-う|-よう に も
+〜たりとも	not even (one)	… たり とも
+〜の極み	the height of …, the ultimate …	… の 極み|きわみ
+〜に則って	in accordance with …	… に =則る|=のっとる
+〜ところを	(sorry to trouble you) when …, though …	… ところ|所 を
+〜べくもない	no way to …, cannot possibly	… べく も ない
+〜とやら	something like …, (I hear) …	… と やら
+〜を皮切りに	starting with …	… を 皮切り|かわきり に
+〜を限りに	with … as the last	… を 限り|かぎり に
+〜に他ならない	is nothing but …, is none other than …	… に 他|ほか ならない|なりません
+〜もさることながら	not only … but also	… も さること|さる ながら|こと
+〜ならまだしも	… would be one thing, but	… なら まだしも
+〜ならいざ知らず	… might be one thing, but	… なら いざ 知らず
+〜としたところで	even if (we suppose) …	… と した ところ|所 で
+〜ほどの	such (a) …, of that degree	… ほど の !こと|!もの
+〜ずもがな	(better) left unsaid; not to mention	-ず も がな
+〜を兼ねて	(doing) also as …, combined with …	… を =兼ねる|=かねる !揃える|!備える|!そなえる|!そろえる
+〜にして初めて	only when (one is) …	… に して 初めて|はじめて
+〜ながらの	(as it was) …, unchanged since …	… ながら の
+〜にもほどがある	there is a limit to …, … goes too far	… に も ほど|程 が =ある
+〜もなんともない	not at all …	… も なんとも|何とも ない
+〜に定評がある	is well known for …	… に 定評 が =ある
+〜に足りない	not worth …	… に 足りない|たりない|足らない
+〜にありがち	typical of …, common with …	… に ありがち
+〜んとする	about to, trying to	… ん と =する
+〜ゆえ	because of …, due to …	… ゆえ|故 の|に
+〜とあっては	if it is (a case of) …	… と あって は
+〜に関わる	concerns …, affects (seriously)	… に =関わる|=かかわる
+〜ものを	if only …, (and yet)	… もの を $
+〜とみなす	regard as …	… と =みなす|=見なす
+〜ではあるまいか	I wonder if it is not …	… で は ある まい か
+〜に飽き足らず	not satisfied with …	… に 飽き足らず|あきたらず
+〜べくして	(happened) as it was bound to	… べく して
+〜たるゆえん	what makes (it) …, the reason for being …	… たる ゆえん|所以
+〜も構わず	without caring about …	… も 構わず|かまわず
+こともあろうに	of all things, of all people	こと も あろう に
+〜にはおよばない	there is no need to …	… に は 及ばない|及びません|およばない
+〜に即して	in line with …, based on …	… に 即して|即した|即し
+〜と相まって	combined with …	… と =相まる|=相俟つ|=あいまる
+〜とおぼしき	that seems to be …	… と おぼしき|思しき|おぼしい
+あろうことか	of all things, unbelievably	あろう こと か
+〜こそあれ	although (there is) …	… こそ あれ
+〜ぐるみ	together with all of …, the whole …	… ぐるみ
+〜になぞらえて	likening (it) to …	… に =なぞらえる
+〜抜きで	without …, leaving out …	… 抜き|ぬき で|に|では
+〜を極める	reach the height of …	… を =極める|=きわめる
+〜とは裏腹に	contrary to …	… と は 裏腹 に
+〜のよしみで	for old times' sake, because of (a bond)	… の よしみ で
+〜ながらも	although …, even while …	… ながら も
+ただでさえ	even at the best of times, already	ただ で さえ
+〜ですら	even …	… で すら
+〜を尻目に	ignoring …, leaving … behind	… を 尻目 に
+〜となると	when it comes to …	… と なる と
+〜まじき	(that) should not be, unworthy of	… まじき
+〜に足る	worth …, deserving of …	… に 足る|たる
+〜に堪える	worth (doing); can bear	… に =堪える|=耐える
+〜を顧みず	without regard for …	… を 顧みず|かえりみず
+〜に先駆けて	ahead of …	… に =先駆ける|=さきがける
+〜といえども	even though …, even if …	… と いえ|言え ども
+〜と思いきや	(I) thought …, but	… と 思い きや
+〜なりとも	at least …, even a little	… なり とも
+〜なりに	in one's own way	… なり に|の
+〜が早いか	as soon as …	… が 早い|はやい か
+〜に鑑みて	in view of …, considering …	… に =鑑みる|=かんがみる
+〜ということで	so, since …; on the grounds that …	… という こと|事 で
+必ずしも〜ない	not necessarily	必ずしも|かならずしも …6? -ない|-なかった|-ません|-ず
+〜せいか	perhaps because of …	… せい|所為 か
+〜せいで	because of … (something bad)	… せい|所為 で|だ
+〜ぶりに	for the first time in (a period)	… ぶり|振り に|の
+〜に向けて	toward, aimed at …	… に =向ける|=むける
+〜必要がある	need to …, it is necessary to …	… 必要 が|は|も =ある|=ない
+〜と見込まれる	is expected to …	… と =見込む|=見込まれる
+〜際に	when …, at the time of …	… 際 に|は|には|の
+今のところ	so far, for now	今|いま の ところ|所
+〜術がない	there is no way to …	… 術|すべ が|も =ない
+# Set phrases and idioms (17 Dec 2026), from English Wiktionary (CC BY-SA 4.0): its Japanese idioms, phrases and proverbs, as the analyser splits them; notes checked by hand.
+覆水盆に返らず	what is done cannot be undone; no use crying over spilt milk	=覆水 =盆 =に 返らず
+新年おめでとうございます	happy New Year!	=新年 =おめでとう =ございます
+謹賀新年	happy New Year!	=謹賀 =新年
+こちらこそ	likewise; the pleasure is mine (said in reply to thanks or a greeting)	=こちら =こそ
+話せばわかる	if we talk it over, we'll understand each other	話せば =わかる
+証明終わり	end of proof (Q.E.D.)	=証明 =終わり
+船頭多くして船山に登る	too many cooks spoil the broth	=船頭 =多く して =船山 =に =登る
+何歳ですか	how old are you?	=何歳 =です =か
+どう致しまして	you're welcome, my pleasure, no problem	=どう 致しまして
+腹が立つ	get angry, take offence	=腹 =が =立つ
+男の人	man, male adult person	=男 =の =人
+明けましておめでとう	Happy New Year (said on and after New Year's Day)	明けまして =おめでとう
+転石苔むさず	a rolling stone gathers no moss	=転石 苔むさず
+女の人	a woman, a female adult person	=女 =の =人
+おのれに忠実であれ	be true to yourself	=おのれ =に =忠実 =であれ
+ありがとうございました	thank you very much	=ありがとう =ございました
+虎穴に入らずんば虎子を得ず	nothing ventured, nothing gained	=虎穴 =に 入らずんば =虎子 =を 得ず
+郷に入っては郷に従え	when in Rome, do as the Romans do	=郷 =に 入って =は =郷 =に =従え
+郷に入りては郷に従え	when in Rome, do as the Romans do	=郷 =に 入りて =は =郷 =に =従え
+喧嘩を売る	to look for a fight, to pick a fight	=喧嘩 =を =売る
+喧嘩を買う	to take on a fight, to take up the gauntlet	=喧嘩 =を =買う
+腹が減る	to get hungry	=腹 =が =減る
+井の中の蛙大海を知らず	the frog in the well knows nothing of the sea: someone who has seen little of the world	=井 =の =中 =の =蛙 =大海 =を 知らず
+歳月人を待たず	time and tide wait for no man	=歳月人 =を 待たず
+雨降って地固まる	after rain the ground hardens: a relationship can grow stronger after a quarrel	=雨 降って =地 =固まる
+途方に暮れる	to be at a loss	=途方 =に =暮れる
+赤の他人	a complete stranger	=赤 =の =他人
+多言は身を害す	talking too much will do you harm	=多言 =は =身 =を =害す
+鰥寡孤独	the lonely: widowers, widows, orphans and childless old people	=鰥 =寡 =孤独
+琴棋書画	the four arts of a cultured person: koto, go, calligraphy and painting	=琴 =棋 =書画
+多々益々善し	the more the better	=多々 =益々 =善し
+同病相憐む	fellow sufferers pity each other; misery loves company	=同病相 =憐 =む
+舟に刻みて剣を求む	holding on to old ways while times change	=舟 =に 刻みて =剣 =を =求む
+口に蜜あり腹に剣あり	honey on the lips, a sword in the heart: sweet words that hide bad intent	=口 =に =蜜 =あり =腹 =に =剣 =あり
+日暮れて道遠し	the day is ending and the road is still long: much to do and little time left	=日暮れ =て =道 =遠し
+骨に刻み、肝に銘ずる	to take something deeply to heart and never forget it	=骨 =に =刻み =肝 =に =銘ずる
+堂堂の陣	a disciplined, orderly army with high morale	=堂堂 =の =陣
+千乗の国	a state with a thousand chariots; (by extension) a medium-sized state	=千乗 =の =国
+温良恭倹譲	be cordial, kind, courteous	=温良 =恭倹 =譲
+既往は咎めず	let bygones be bygones	=既往 =は 咎めず
+徳は孤ならず必ず隣あり	a good person is never alone, but always finds friends	=徳 =は =孤 ならず =必ず =隣 =あり
+心を配る	to pay or give attention	=心 =を =配る
+旧に復する	be restored to the former state	=旧 =に =復する
+虚々実々の戦い	a battle of wits between equally cunning opponents	=虚々実々 =の =戦い
+花も実もある	having both good looks and substance	=花 =も =実 =も =ある
+実を結ぶ	to bear fruit; to pay off, to produce good results	=実 =を =結ぶ
+気にくわない	unable to stomach, sticking in one's throat	=気 =に くわない
+手を切る	to cut off a relationship, to break up with someone, to be through with someone	=手 =を =切る
+能ある鷹は爪を隠す	the able hawk hides its claws: truly skilled people don't show off	=能 =ある =鷹 =は =爪 =を =隠す
+人の世	the human world, life among people	=人 =の =世
+去る者は日々に疎し	feelings for a departed one grow weaker over time; out of sight, out of mind	=去る =者 =は =日々 =に =疎し
+虎に成る	to get roaring drunk	=虎 =に =成る
+愚公山を移す	perseverance and hard work can overcome any obstacle; where there's a will, there's a way	=愚 =公 =山 =を =移す
+尺で鯛を釣る	to catch a big prize with a small bait	=尺 =で =鯛 =を =釣る
+比べ物にならない	be no match for	=比べ物 =に ならない
+比を求める	obtain the ratio	=比 =を =求める
+きりがない	be endless, be boundless	=きり =が =ない
+切符を切る	to punch a ticket; (of the police) to write out a ticket	=切符 =を =切る
+車輪の再発明	reinventing the wheel	=車輪 =の =再発明
+一から十まで	from start to finish, every single thing	=一 =から =十 =まで
+気になる	to cause concern, to be worrisome, to be on one's mind	=気 =に =なる
+初めまして	pleased to meet you; nice to meet you; how do you do	=初め =まして
+言わん方無し	there are no words to describe it	言わん =方 =無し
+気に入る	to like, to be fond of, to prefer	=気 =に =入る
+私は日本語が話せません	I can’t speak Japanese	=私 =は =日本語 =が 話せません
+私は日本人です	I am Japanese	=私 =は =日本人 =です
+ご馳走様でした	thank you for the meal (said after eating)	=ご馳走様 =でした
+頭が良い	bright, intelligent, sharp	=頭 =が =良い
+頭が悪い	dumb, slow, stupid	=頭 =が =悪い
+猫の額	a tiny space (as small as a cat's forehead)	=猫 =の =額
+手に入れる	obtain	=手 =に =入れる
+地震雷火事親父	the four most feared things: earthquakes, thunder, fire and father	=地震 =雷 =火事 =親父
+でんごんをたのまれる	to be given a message for someone; to be charged with a message	=でんごん =を たのまれる
+誰でも	anyone, anybody	=誰 =でも
+瓜二つ	as alike as two peas in a pod, very similar (often of family members)	=瓜 =二つ
+失敗は成功の元	failure is a stepping stone to success	=失敗 =は =成功 =の =元
+失敗は成功の母	failure leads to success	=失敗 =は =成功 =の =母
+寝る子は育つ	a child who sleeps well grows well	=寝る =子 =は =育つ
+河岸を変える	to move on to another place (to eat or drink)	=河岸 =を =変える
+顔が広い	widely known, well-known, well connected	=顔 =が =広い
+心が広い	generous, big-hearted	=心 =が =広い
+途方もない	absurd, irrational; extraordinary	=途方 =も =ない
+天の配剤	the course of events by Heaven, God's providence	=天 =の =配剤
+神を信じますか	do you believe in God?	=神 =を 信じます =か
+私はイスラム教徒です	I'm a Muslim	=私 =は =イスラム =教徒 =です
+私はユダヤ人です	I'm Jewish	=私 =は =ユダヤ =人 =です
+質問があります	I have a question	=質問 =が あります
+轍を踏む	to make the same mistake as someone else before	=轍 =を =踏む
+貸し借りなしにする	call it square with someone, call it even with someone	=貸し借り =なし =に =する
+お元気ですか	how are you?	=お元気 =です =か
+ローマは一日にして成らず	rome wasn't built in a day	=ローマ =は =一日 =に して 成らず
+魚心あれば水心あり	if you show someone favor, they will show favor to you in return	=魚心 あれば =水心 =あり
+頭の中が真っ白になる	for one's mind to go blank, to freeze	=頭 =の =中 =が =真っ白 =に =なる
+足を引っ張る	stand in the way, hold back	=足 =を =引っ張る
+笑う門には福来る	good fortune comes to the homes of those who smile	=笑う =門 =に =は =福 =来る
+言うまでも無い	needless to say, goes without saying	=言う =まで =も =無い
+勝利を収める	to win, to gain a victory	=勝利 =を =収める
+成果を収める	achieve success	=成果 =を =収める
+調子に乗る	get carried away	=調子 =に =乗る
+薬を付ける	apply medicine	=薬 =を =付ける
+元気を付ける	give courage to, encourage	=元気 =を =付ける
+話を付ける	settle a matter; negotiate, arrange	=話 =を =付ける
+読み付けている	be accustomed to reading	=読み 付けている
+付けを払う	pay a bill	=付け =を =払う
+付けで買う	buy on credit	=付け =で =買う
+目に付く	to catch one's eye; to attract one's attention	=目 =に =付く
+根が付く	take root, strike root	=根 =が =付く
+安く付く	come cheaper	=安く =付く
+付きが良い	to be lucky, to be on a lucky streak; (of glue or make-up) to stick well	=付き =が =良い
+有無を言わさず	without giving any choice, by force	=有無 =を 言わさず
+ご苦労様でした	I appreciate your efforts, thank you very much, good work	=ご苦労 =様 =でした
+お疲れ様でした	I appreciate your efforts, thank you very much, good work	=お疲れ様 =でした
+真に受ける	to take seriously, to believe to be true	=真に =受ける
+案ずるより産むが易し	doing something is easier than worrying about it	=案ずる =より =産む =が =易し
+道草を食う	waste time on the way, loiter on the way	=道草 =を =食う
+肩身が狭い	feeling small, ashamed, unable to hold one's head high	=肩身 =が =狭い
+月と鼈	as different as the moon and a turtle: worlds apart	=月 =と =鼈
+手塩に掛ける	to raise or look after with great personal care	=手塩 =に =掛ける
+目の毒	something tempting that you are better off not seeing	=目 =の =毒
+引けを取る	be outdone by	=引け =を =取る
+目を光らせる	watch out for, keep an eye out for	=目 =を =光らせる
+鯖を読む	manipulate figures to one's advantage, especially one's own age, height	=鯖 =を =読む
+二度ある事は三度ある	what happens twice happens thrice, if it happens two times it will happen a third time	=二度 =ある =事 =は =三度 =ある
+歯を食い縛る	grit one's teeth (to bear pain); endure with fortitude	=歯 =を =食い =縛る
+喉元過ぎれば熱さを忘れる	once the danger is past, it is soon forgotten	=喉元 過ぎれば =熱 =さ =を =忘れる
+蓼食う虫も好き好き	there's no accounting for taste	=蓼 =食う =虫 =も =好き =好き
+思い立ったが吉日	there's no time like the present, make hay while the sun shines	思い立った =が =吉日
+窮鼠猫を噛む	a cornered rat will bite a cat, weak people will attack when cornered	=窮鼠 =猫 =を =噛む
+悪事千里を走る	bad news travels fast	=悪事千里 =を =走る
+疑心暗鬼を生ず	once you suspect something, everything else will look suspicious	=疑心暗鬼 =を =生ず
+情けは人の為ならず	good done to others is good done to oneself	=情け =は =人 =の =為 ならず
+頭隠して尻隠さず	hiding one's head but not one's bottom: a poor attempt to hide something	=頭 隠して =尻 隠さず
+あばたもえくぼ	love is blind, one will overlook the shortcomings of someone one loves	=あばた =も =え =く =ぼ
+言わぬが花	silence is golden, better left unsaid	言わぬ =が =花
+犬も歩けば棒に当たる	if you go out and act, you may meet trouble or good luck	=犬 =も 歩けば =棒 =に =当たる
+一寸先は闇	unpredictable; no one knows what the future holds	=一寸先 =は =闇
+嘘から出た実	many a true word is spoken in jest; words spoken in jest may come true (often by accident)	=嘘 =から 出た =実
+知らぬが仏	ignorance is bliss	知らぬ =が =仏
+年寄りの冷や水	an old person doing something too risky for their age	=年寄り =の =冷や水
+踏んだり蹴ったり	it never rains but it pours	=踏ん =だり =蹴っ =たり
+憎まれっ子世に憚る	disliked people often get on well in the world	=憎まれっ子 =世 =に =憚 =る
+下手の長談義	a poor speaker talks the longest	=下手 =の =長談義
+骨折り損の草臥れ儲け	all that work for nothing	=骨折り損 =の =草臥れ =儲け
+身から出た錆	reap what one sows, getting one's just deserts	=身 =から 出た =錆
+安物買いの銭失い	penny wise and pound foolish; you get what you pay for	=安物買い =の =銭 =失い
+論より証拠	the proof of the pudding is in the eating, the proof is in the pudding	=論 =より =証拠
+老いては子に従え	parents should be guided by their children when they grow old	老いて =は =子 =に =従え
+論語読みの論語知らず	learned fool; scholar who cannot apply what they know; mere scholar	=論語 =読み =の =論語知らず
+類は友を呼ぶ	birds of a feather flock together	=類 =は =友 =を =呼ぶ
+弱り目に祟り目	misfortunes never come singly	=弱り目 =に =祟り目
+焼け石に水	vain attempt due to inadequate efforts; a drop in the bucket; a drop in the ocean	=焼け石 =に =水
+目糞鼻糞を笑う	pot calling the kettle black	=目糞 =鼻糞 =を =笑う
+待てば海路の日和あり	good things come to those who wait	待てば =海路 =の =日和 =あり
+馬子にも衣装	anyone looks good in fine clothes	=馬子 =に =も =衣装
+一を聞いて十を知る	be quick on the uptake, understand the whole situation from just a few clues	=一 =を 聞いて =十 =を =知る
+氏より育ち	nurture counts more than nature, breeding over birth	=氏 =より =育ち
+豆腐に鎹	having no effect	=豆腐 =に =鎹
+子は鎹	children keep a man and wife together	=子 =は =鎹
+糠に釘	having no effect	=糠 =に =釘
+三人寄れば文殊の知恵	two heads are better than one	=三人 寄れば =文殊 =の =知恵
+故郷に錦を飾る	come home in triumph	=故郷 =に =錦 =を =飾る
+腐っても鯛	quality shows even when something is past its best	腐って =も =鯛
+火に油を注ぐ	to add fuel to the fire	=火 =に =油 =を =注ぐ
+時は金なり	time is money	=時 =は =金 =なり
+残り物には福がある	there is unexpected good in what is left behind by others	=残り物 =に =は =福 =が =ある
+坊主憎けりゃ袈裟まで憎い	love me, love my dog; hating everything about a person	=坊主 =憎けりゃ =袈裟 =まで =憎い
+百聞は一見に如かず	you understand better by seeing for yourself than hearing about it, seeing is believing	=百聞 =は =一見 =に 如かず
+弘法にも筆の誤り	even experts make mistakes	=弘法 =に =も =筆 =の =誤り
+悪銭身に付かず	easy come, easy go	=悪銭 =身 =に 付かず
+医者の不養生	not practising what you preach (like a doctor who neglects their own health)	=医者 =の =不養生
+噂をすれば影がさす	speak of the devil and he shall appear	=噂 =を すれば =影 =が =さす
+鶏口となるも牛後となるなかれ	it is better to be a big fish in a small pond than a small fish in a big pond	=鶏口 =と =なる =も =牛後 =と =なる =なかれ
+捕らぬ狸の皮算用	don't count your chickens before they're hatched	捕らぬ =狸 =の =皮算用
+捨てる神あれば拾う神あり	when one door shuts, another opens	=捨てる =神 あれば =拾う =神 =あり
+火のないところに煙は立たない	where there's smoke, there's fire	=火 =の =ない =ところ =に =煙 =は 立たない
+知識は力なり	knowledge is power	=知識 =は =力 =なり
+胸の痞が下りる	feel relieved	=胸 =の =痞 =が =下りる
+一樹の蔭一河の流れも他生の縁	even a chance meeting is fate	=一樹 =の =蔭 =一 =河 =の =流れ =も =他生の縁
+言うに及ばず	needless to say	=言う =に 及ばず
+や否や	as soon as; whether, if	=や =否や
+折に触れて	whenever possible, at every opportunity, occasionally	=折 =に 触れて
+ためになる	to be of benefit, to be useful	=ため =に =なる
+住めば都	there's no place like home, home is where you hang your hat	住めば =都
+悪貨は良貨を駆逐する	bad money drives out good (debased coinage replaces purer coinage)	=悪貨 =は =良貨 =を =駆逐 =する
+灯台下暗し	it is darkest under the lamp: people miss what is right in front of them	=灯 =台下 =暗し
+猫に鰹節	setting a wolf to mind the sheep; fox in the henhouse	=猫 =に =鰹節
+突拍子も無い	crazy, wild	=突拍子 =も =無い
+右に同じ	ditto, what someone said	=右 =に =同じ
+その通り	that's right, you can say that again (that is very true), quite so	=その =通り
+二階から目薬	being roundabout or indirect to the point of being ineffective, often irritatingly so	=二階 =から =目薬
+明日の百より今日の五十	a bird in the hand is worth two in the bush	=明日 =の =百 =より =今日 =の =五十
+雀の涙	a tiny amount	=雀 =の =涙
+念には念を入れよ	look before you leap, one should think twice before doing something	=念 =に =は =念 =を =入れよ
+転ばぬ先の杖	better safe than sorry, an ounce of prevention is worth a pound of cure	転ばぬ =先 =の =杖
+治に居て乱を忘れず	in times of prosperity, prepare for adversity	=治 =に 居て =乱 =を 忘れず
+六十の手習い	you're never too old to learn	=六十 =の =手習い
+教うるは学ぶの半ば	by teaching, we learn	=教 =うる =は =学ぶ =の =半ば
+後悔先に立たず	don't cry over spilt milk	=後悔先 =に 立たず
+千里の道も一歩より始まる	a journey of a thousand miles begins with a single step	=千里 =の =道 =も =一歩 =より =始まる
+手が後ろに回る	to be arrested	=手 =が =後ろ =に =回る
+手が早い	quick to act; quick to make a move on someone	=手 =が =早い
+あぐらをかく	to sit crosslegged; to rest on one's laurels	=あぐら =を =かく
+さもないと	or else (as an alternative)	=さも =ない =と
+肩を持つ	support, take someone's side, stand by someone	=肩 =を =持つ
+声を殺す	say under one's breath, speak in a low voice	=声 =を =殺す
+まさかの時	time of need, rainy day	=まさかの =時
+終わり良ければすべて良し	all's well that ends well	終わり良ければ =すべて =良し
+然もありなん	it stands to reason, unsurprisingly	=然 =も =ありなん
+然に非ず	not the case, (that is) not so	=然 =に =非 =ず
+思う念力岩をも通す	where there is a will there is a way	=思う =念力 =岩 =を =も =通す
+何も彼も	anything and everything	=何 =も =彼 =も
+何が何でも	at all costs, whatever it takes	=何 =が =何 =でも
+手を打つ	clap; come to an agreement, reach an understanding	=手 =を =打つ
+踵を返す	to turn on one's heel; to go back	=踵 =を =返す
+首を傾げる	tilt one's head in confusion; be puzzled	=首 =を =傾げる
+爪の垢を煎じて飲む	to take a leaf out of someone's book; to follow in someone's footsteps	=爪 =の =垢 =を 煎じて =飲む
+黄色い声	high-pitched voice	=黄色い =声
+首を突っ込む	stick one's head into; pry, stick one's nose into	=首 =を =突っ込む
+一杯食わす	deceive, play a trick on someone	=一杯 =食わす
+見る影もない	a mere shadow of, a pathetic sight	=見る =影 =も =ない
+手に付かない	unable to concentrate, totally distracted	=手 =に 付かない
+目を三角にする	to look at someone with fury, show rage in one's eyes	=目 =を =三角 =に =する
+為せば成る	where there's a will, there's a way	為せば =成る
+沈黙は金雄弁は銀	speech is silver, silence is golden	=沈黙 =は =金 =雄弁 =は =銀
+痛くも痒くもない	not caring at all, being no skin off one's nose, being of no concern at all	=痛く =も =痒く =も =ない
+眉を寄せる	knit one's brows; frown	=眉 =を =寄せる
+固唾を呑む	holding one's breath in a tense emotional state, with bated breath	=固唾 =を =呑む
+勝てば官軍負ければ賊軍	might makes right	勝てば =官軍 負ければ =賊軍
+もう一回	once again, once more	=もう =一回
+そうですね	that's so, isn't it so?; hmm (used to indicate that the listener has heard and understood)	=そう =です =ね
+食指が動く	have a craving for, have a strong desire for, itch for	=食指 =が =動く
+油を売る	waste time, dawdle	=油 =を =売る
+尻がこそばゆい	uncomfortable, guilty, hesitant	=尻 =が =こそばゆい
+安らかに眠れ	rest in peace	=安らか =に =眠れ
+これは何ですか	what is this?	=これ =は =何 =です =か
+なにがなんでも	at all costs, whatever it takes	=なに =が =なん =でも
+ゲームオーバー	game over	=ゲーム =オーバー
+雨が降っている	it’s raining	=雨 =が 降っている
+メンチを切る	to stare or glare in challenge; by extension, to pick a fight	=メンチ =を =切る
+お邪魔します	excuse me for coming in (said when entering someone's home)	=お邪魔 します
+年を取る	to grow old, to age	=年 =を =取る
+しょうがない	it can't be helped; that's life	=しょうが =ない
+燕雀安んぞ鴻鵠の志を知らんや	an ordinary person cannot understand the ambitions of a great man	=燕雀 =安んぞ =鴻鵠 =の =志 =を 知らん =や
+開け胡麻	open sesame!	=開け =胡麻
+沐猴にして冠す	a monkey in a crown: someone unfit for their position	=沐猴 =に して =冠す
+安全第一	safety first	=安全 =第 =一
+良い夢を	sweet dreams	=良い =夢 =を
+鳥無き里の蝙蝠	in the land of the blind, the one-eyed man is king	=鳥 =無き =里 =の =蝙蝠
+呉牛月に喘ぐ	being afraid of something only because it looks like what once hurt you	=呉 =牛 =月 =に =喘ぐ
+お客様は神様です	the customer is always right	=お客様 =は =神様 =です
+空気を読む	to sense or guess the mood or atmosphere of one's surroundings; to read the room	=空気 =を =読む
+金魚の糞	someone who follows another person everywhere	=金魚 =の =糞
+雁首を揃える	line up (of two or more people)	=雁首 =を =揃える
+力になる	to be dependable, to be helpful	=力 =に =なる
+千里の道も一歩から	a journey of a thousand miles begins with a single step	=千里 =の =道 =も =一歩 =から
+猫を被る	feign innocence	=猫 =を =被る
+胸キュン	heart pounding; butterflies in one's stomach	=胸 =キュン
+私と結婚してくれませんか	will you marry me	=私 =と =結婚 してくれません =か
+目頭が熱くなる	to be deeply moved and start to cry, to be moved to tears	=目頭 =が =熱く =なる
+能無し犬の高吠え	barking dogs seldom bite, barking dogs never bite	=能無し犬 =の =高 =吠え
+目は心の窓	the eyes are the window to the soul	=目 =は =心 =の =窓
+目は心の鏡	the eyes are the window to the soul	=目 =は =心 =の =鏡
+頬が落ちる	find something so tasty that one's cheeks fall	=頬 =が =落ちる
+頬っ辺が落ちる	find something so tasty that one's cheeks fall	=頬 =っ =辺 =が =落ちる
+頭角を現す	distinguish oneself	=頭角 =を =現す
+噂をすれば	speak of the devil	=噂 =を すれば
+漁夫之利	winning by default, fishing in troubled waters	=漁夫 =之 =利
+木乃伊取りが木乃伊になる	going to bring someone back and ending up staying oneself	=木乃伊取り =が =木乃伊 =に =なる
+君子危うきに近寄らず	a wise person stays away from danger	=君子 =危うき =に 近寄らず
+趁火打劫	to take advantage of chaos for one's own profit	=趁 =火打 =劫
+嘘も方便	sometimes white lies may be justified; the end justifies the means	=嘘 =も =方便
+と言うことは	in other words; what I (you, etc.) mean is	=と =言う =こと =は
+いずれにしろ	at any rate, anyhow, in any case	=いずれ =に =しろ
+光陰矢の如し	time flies like an arrow; time and tide wait for no man; life is short	=光陰 =矢 =の =如し
+何か用	did you want something?; can I help you?	=何 =か =用
+駒を進める	to advance (to the next round or stage)	=駒 =を =進める
+待ちに待った	long-awaited	=待ち =に 待った
+年に一度	happening once a year	=年 =に =一度
+止むを得ない	have no choice but to; it can't be helped; it's inevitable	=止む =を 得ない
+業を煮やす	to lose one's temper, to fly off the handle	=業 =を =煮やす
+そうねぇ	let me see; hmm	=そう =ねぇ
+可愛い子には旅をさせよ	let a child you love see the world: hardship helps children grow	=可愛い =子 =に =は =旅 =を させよ
+安物は高物	penny wise and pound foolish; you get what you pay for	=安物 =は =高物
+目が高い	able to discern what is of superior quality	=目 =が =高い
+弱音を吐く	to complain; to whine	=弱音 =を =吐く
+快刀乱麻を断つ	to cut the Gordian knot	=快刀 =乱麻 =を =断つ
+来た、見た、勝った	I came, I saw, I conquered	来た 見た 勝った
+虫の居所が悪い	irritable; in a bad mood	=虫 =の =居所 =が =悪い
+暖簾に腕押し	having no effect	=暖簾 =に =腕 =押し
+石に灸	having no effect	=石 =に =灸
+馬の耳に念仏	preach to deaf ears	=馬 =の =耳 =に =念仏
+犬に論語	cast pearls before swine	=犬 =に =論語
+お茶を挽く	to have no customers, to sit idle	=お茶 =を =挽く
+明るけりゃ月夜だと思う	to think it must be moonlight whenever it is bright: to see only one side of things	=明るけりゃ =月夜 =だ =と =思う
+一昨日来い	get lost and don't come back	=一昨日 =来い
+袖振り合うも多生の縁	even a chance meeting is fate	=袖 振り合う =も =多生 =の =縁
+蛙の面に小便	like water off a duck's back	=蛙 =の =面 =に =小便
+我思う、故に我在り	I think therefore I am	=我 =思う =故に =我 =在り
+あのね	hey	=あの =ね
+一日も早い	as early as possible	=一日 =も =早い
+ご愁傷様です	my deepest condolences; I am so sorry for your loss; said to someone recently bereaved	=ご愁傷様 =です
+一か八か	sinking or swimming; all or nothing	=一 =か =八 =か
+遅かれ早かれ	sooner or later	=遅かれ =早かれ
+早かれ遅かれ	sooner or later	=早かれ =遅かれ
+同じ穴の狢	birds of a feather; people who look different but are the same kind	=同じ =穴 =の =狢
+三度目の正直	third time is the charm	=三度目 =の =正直
+んとする	about to, trying to	=ん =と =する
+帰らぬ人	deceased person	帰らぬ =人
+屁をひる	to fart, to break wind	=屁 =を =ひる
+屁をこく	to fart, to break wind	=屁 =を =こく
+青菜に塩	suddenly downcast, crestfallen	=青菜 =に =塩
+揚げ足を取る	to find fault	=揚げ足 =を =取る
+穴があったら入りたい	ashamed and unable to show one's face	=穴 =が あったら 入りたい
+石橋を叩いて渡る	to be very careful	=石橋 =を 叩いて =渡る
+犬の遠吠え	barking from a safe distance: talking big behind someone's back	=犬 =の =遠吠え
+蝦で鯛を釣る	to put in a little and get a lot out	=蝦 =で =鯛 =を =釣る
+うまい汁を吸う	to line one's pockets; to reap without sowing	=うまい =汁 =を =吸う
+甘い汁を吸う	to line one's pockets; to reap without sowing	=甘い =汁 =を =吸う
+月月火水木金金	nonstop working; working without holidays	=月 =月火 =水木金金
+春眠暁を覚えず	sleeping in late on a comfortable spring day	=春眠 =暁 =を 覚えず
+濡れ鼠	completely soaked	=濡れ =鼠
+心行くまで	to one's heart's content	=心行く =まで
+度肝を抜く	to surprise someone greatly	=度肝 =を =抜く
+海老で鯛を釣る	to catch a big prize with a small bait	=海老 =で =鯛 =を =釣る
+鱧も一期、海老も一期	everyone lives just one life, whatever their place in the world	=鱧 =も =一期 =海老 =も =一期
+どうしようもない	there is no other way to deal with it; there is no other course of action	=どう =しよう =も =ない
+洋の東西を問わず	everywhere in the world	=洋 =の =東西 =を 問わず
+何でも	anything; whatever one likes	=何 =でも
+下手をすると	if done badly; perhaps	=下手 =を =する =と
+とばかり	as if to say	=と =ばかり
+一字一句	every single word and phrase	=一字 =一句
+みんなして	all together; in unison	=みんな して
+お初にお目にかかります	pleased to meet you	=お初 =に お目にかかります
+耳を澄ます	to listen closely	=耳 =を =澄ます
+破竹の勢い	with unstoppable force and vigor	=破竹 =の =勢い
+鍵を握る	to hold the key (to)	=鍵 =を =握る
+看板に偽りなし	there is no discrepancy between external appearance and true substance	=看板 =に =偽り =なし
+気に障る	to upset, to offend	=気 =に =障る
+牙を剥く	to be hostile	=牙 =を =剥く
+お疲れ様です	I appreciate your efforts, thank you very much, good work	=お疲れ様 =です
+青は藍より出でて藍より青し	the student has surpassed the teacher	=青 =は =藍 =より 出でて =藍 =より =青し
+夫婦喧嘩は犬も食べない	don't get involved in a couple's quarrel	=夫婦 =喧嘩 =は =犬 =も 食べない
+ここぞとばかりに	seizing the opportunity	=ここ =ぞ =と =ばかり =に
+出奇制勝	to win by a surprise move	=出 =奇 =制勝
+鰐の口	a very dangerous situation	=鰐 =の =口
+面会謝絶	no visitors	=面会 =謝絶
+万国の労働者よ、団結せよ	workers of the world, unite!	=万国 =の =労働者 =よ =団結 =せよ
+あまりある	more than enough	=あまり =ある
+身を尽くす	to give oneself completely, heart and soul	=身 =を =尽くす
+そでをしぼる	to weep bitterly	=そで =を =しぼる
+天は自ら助くる者を助く	heaven helps those who help themselves	=天 =は =自ら =助くる =者 =を =助く
+息を切らす	to be out of breath; to be panting	=息 =を =切らす
+急いては事を仕損じる	haste makes waste	急いて =は =事 =を =仕損じる
+急がば回れ	more haste, less speed; slow and steady wins the race	急がば =回れ
+慌てる乞食は貰いが少ない	the hasty get less: being in a hurry doesn't pay	=慌てる =乞食 =は =貰い =が =少ない
+三十六計逃げるに如かず	among the Thirty-Six Stratagems, nothing beats fleeing	=三十六計 =逃げる =に 如かず
+乳母日傘	having been indulged and spoiled since childhood	=乳母 =日傘
+どうしたの	what's up?; what's the matter?; what's wrong?	=どう した =の
+出る釘は打たれる	the nail that sticks out gets hammered down	=出る =釘 =は 打たれる
+鶏を割くになんぞ牛刀を用いん	no need for a big tool for a small job	=鶏 =を =割く =に =なんぞ =牛刀 =を 用いん
+早いもの勝ち	the early bird catches the worm	=早い =もの =勝ち
+良薬口に苦し	good advice may be uncomfortable to hear	=良薬口 =に =苦し
+背負って立つ	to carry the whole weight of (a team, a company)	背負って =立つ
+言葉にできない	unable to put into words	=言葉 =に できない
+言葉にならない	unable to put into words	=言葉 =に ならない
+勝るとも劣らない	at least as good as	=勝る =と =も 劣らない
+顰蹙を買う	to displease someone (due to one's speech or conduct), to be frowned upon	=顰蹙 =を =買う
+名も無い	unknown, obscure, insignificant	=名 =も =無い
+口を挟む	to cut into a conversation, to get a word in edgeways, to interject	=口 =を =挟む
+早起きは三文の徳	the early bird gets the worm	=早起き =は =三文 =の =徳
+どっちもどっち	neither is great; both are not so good	=どっち =も =どっち
+常識的に考えて	thinking with common sense	=常識 =的 =に 考えて
+触らぬ神に祟りなし	let sleeping dogs lie: stay out of trouble	触らぬ =神 =に =祟り =なし
+神経をとがらせる	to be extremely or excessively vigilant	=神経 =を とがらせる
+男が廃る	to lose face as a man	=男 =が =廃る
+魚は頭から腐る	the fish rots from the head	=魚 =は =頭 =から =腐る
+一筋縄では行かない	not straightforward; not dealt with by ordinary means	=一筋縄 =で =は 行かない
+石の上にも三年	patience wins in the end	=石 =の =上 =に =も =三年
+一矢を報いる	to retaliate, to return a blow, to strike back at	=一矢 =を =報いる
+までもない	there is no need to	=まで =も =ない
+ありそうもない	improbable, unlikely	=あり =そう =も =ない
+掌を返す	to flip-flop; to do an about-face; to flip over one's hand	=掌 =を =返す
+対岸の火事	fire on the opposite shore, no skin off one's nose, someone else's problem	=対岸 =の =火事
+当たって砕けろ	take a chance, give it a shot	当たって =砕けろ
+一目置く	to take one's hat off, to acknowledge another's superiority	=一目 =置く
+名のない星は宵から出る	the unimportant show up first	=名 =の =ない =星 =は =宵 =から =出る
+朝題目に宵念仏	changing sides often, with no fixed principles	=朝 =題目 =に =宵 =念仏
+恋に上下の隔てなし	in love, rank does not matter	=恋 =に =上下 =の =隔て =なし
+氷は水より出でて水よりも寒し	the student has surpassed the teacher	=氷 =は =水 =より 出でて =水 =より =も =寒し
+夕立は馬の背を分ける	a summer shower can soak one side of a street and leave the other dry	=夕立 =は =馬の背 =を =分ける
+鳴かぬなら鳴くまで待とう時鳥	wait patiently until the time is right	鳴かぬなら =鳴く =まで 待とう =時鳥
+明日は我が身	misfortunes can happen to anyone	=明日 =は =我が身
+尻尾を巻く	to tuck one's tail between one's legs; to admit defeat; to turn tail (and run)	=尻尾 =を =巻く
+尻尾を出す	to give oneself away, to show one's true colours	=尻尾 =を =出す
+尻尾を振る	to flatter; to butter up; to wag one's tail	=尻尾 =を =振る
+襤褸を出す	to show one's faults, to give oneself away	=襤褸 =を =出す
+襤褸が出る	to have one's faults exposed; to have one's secrets blown	=襤褸 =が =出る
+逃げるが勝ち	running away is sometimes the best way to win	=逃げる =が =勝ち
+旅に出る	to start a journey; to embark on a trip; to set forth	=旅 =に =出る
+草々不一	sincerely, yours sincerely, sincerely yours (at the end of a letter)	=草々 =不一
+暮らしを立てる	to make a living	=暮らし =を =立てる
+生計を立てる	to make a living	=生計 =を =立てる
+知る由もない	to have no way of knowing; to be completely ignorant of	=知る =由 =も =ない
+人目を引く	to grab attention; to attract notice; to be eye-catching	=人目 =を =引く
+人目に余る	to be too showy, to stand out badly	=人目 =に =余る
+人目を憚る	to be afraid of others, to avoid other people, to take care not to be noticed by others	=人目 =を =憚 =る
+人目を忍ぶ	to avoid being seen; to be clandestine	=人目 =を =忍ぶ
+人目に晒す	to publicly expose	=人目 =に =晒す
+人目が煩い	people will talk	=人目 =が =煩い
+人目に現わる	to be noticeable; to attract notice; to be eye-catching	=人目 =に =現わる
+人目に立つ	to be conspicuous; to attract public attention	=人目 =に =立つ
+人目を奪う	to grab attention; to attract notice; to be eye-catching	=人目 =を =奪う
+人目を避ける	to avoid being seen; to be clandestine	=人目 =を =避ける
+見かけによらず	in contrast to (one's, its) appearance	=見かけ =に よらず
+慇懃を通ずる	to have a secret love affair	=慇懃 =を =通ずる
+水も滴る	strikingly good-looking	=水 =も =滴る
+うかうか三十きょろきょろ四十	drifting through life and achieving nothing	=うかうか =三十 =きょろきょろ =四十
+馬が合う	to get along (with someone)	=馬 =が =合う
+気が合う	to get along (with someone)	=気 =が =合う
+間隙を生ずる	to develop a gap; to cause an estrangement between two people, sow discord	=間隙 =を =生ずる
+間隙を縫う	to find time in a busy schedule	=間隙 =を =縫う
+骸骨を乞う	to ask to resign	=骸骨 =を =乞う
+現を抜かす	to be infatuated (with); to be hooked (on); to lose one's heart (on)	=現 =を =抜かす
+死活問題	matter of life or death; an extremely urgent matter	=死活 =問題
+胸先三寸	how someone feels about it, which the decision depends on	=胸先 =三寸
+根性を入れ換える	to reform oneself	=根性 =を =入れ換える
+氷山の一角	the tip of the iceberg	=氷山 =の =一角
+頭が切れる	to be sharp; to be keen; to be on the ball	=頭 =が =切れる
+頭に来る	to become angry, offended, mad	=頭 =に =来る
+汗をかく	to sweat; to cold sweat	=汗 =を =かく
+最善を尽くす	to do one's best; to do something to the best of one's ability	=最善 =を =尽くす
+話を切り出す	to break the ice; to broach a subject; to begin a conversation	=話 =を =切り出す
+優先順位	assigning priorities, order of precedence, order of priority	=優先 =順位
+章を断ち義を取る	to quote something out of context	=章 =を =断ち =義 =を =取る
+頭がおかしい	insane, crazy, nuts	=頭 =が =おかしい
+心に留める	to bear in mind	=心 =に =留める
+気に留める	to bear in mind; to pay heed to	=気 =に =留める
+支障をきたす	to obstruct, to hinder	=支障 =を =きたす
+歯止めをかける	to curb, to halt, to put an end to	=歯止め =を =かける
+歯止めがかかる	to be limited, to be restrained	=歯止め =が =かかる
+日を追う	day by day; with each passing day; as the days go by	=日 =を =追う
+お手並み拝見	let's see what you've got; show me what you've got	=お手並み =拝見
+山海の珍味	all sorts of delicacies, various unusual foods, sumptuous feast	=山海 =の =珍味
+腕を振るう	to display one's ability	=腕 =を =振るう
+胸を張る	to throw out one's chest; to be puffed up with pride	=胸 =を =張る
+ざるを得ない	have no choice but to	=ざる =を 得ない
+心を奪う	to steal someone's heart; to be thoroughly attracted by; to be completely fascinated by	=心 =を =奪う
+心を引く	to attract, appeal	=心 =を =引く
+心を寄せる	to be in love with; to draw attention to	=心 =を =寄せる
+心が晴れる	to be refreshed; to be carefree	=心 =が =晴れる
+心を痛める	to be grieved at heart, to be troubled by, to be frustrated	=心 =を =痛める
+心を籠める	to do wholeheartedly; to put one's heart into something	=心 =を =籠める
+心を鬼にする	to harden someone's heart despite feelings of pity	=心 =を =鬼 =に =する
+息を引き取る	to die	=息 =を =引き取る
+多かれ少なかれ	more or less	=多かれ =少なかれ
+実るほど頭の下がる稲穂かな	the greater a person, the more humble	=実る =ほど =頭 =の =下がる =稲穂 =か =な
+縁起でもない	unlucky, ill-omened	=縁起 =で =も =ない
+ひびが入る	to develop a crack, to break; to get cracked	=ひび =が =入る
+あることないこと	mixture of fact and fiction; half-truth	=ある =こと =ない =こと
+石橋を叩いて壊す	to be so careful that one ruins the thing	=石橋 =を 叩いて =壊す
+伸るか反るか	make or break, win or lose, sink or swim	=伸 =る =か =反る =か
+肝が据わる	to have guts; to be plucky; to have nerves of steel	=肝 =が =据わる
+鼻が高い	proud; having a prominent nose	=鼻 =が =高い
+心を入れ替える	to turn over a new leaf; to mend one's ways; to reform	=心 =を =入れ替える
+心に残る	to stay in one's heart; to be enduringly memorable; to be unforgettable	=心 =に =残る
+腹八分目に医者要らず	eat moderately to avoid the doctor	=腹 =八分目 =に =医者 要らず
+眉を顰める	to frown, to scowl, to raise one's eyebrows	=眉 =を =顰める
+眉根を寄せる	to frown, to scowl, to raise one's eyebrows	=眉根 =を =寄せる
+知恵を絞る	to rack one's brain, to think really hard	=知恵 =を =絞る
+人を食う	to treat others with contempt	=人 =を =食う
+早寝早起き	early to bed early to rise	=早寝 =早起き
+舵を切る	to change direction (of policy, etc.)	=舵 =を =切る
+藪をつついて蛇を出す	to stir up trouble for oneself, to stir up a hornets' nest	=藪 =を つついて =蛇 =を =出す
+蚊帳の外	being excluded; being ignored; being kept in the dark (about)	=蚊帳 =の =外
+滅相もない	not at all; out of the question	=滅相 =も =ない
+習うより慣れろ	experience is the best teacher, practice makes perfect	=習う =より =慣れろ
+胸ぐらを掴む	to grab (someone) by the collar	=胸ぐら =を =掴む
+豚もおだてりゃ木に登る	flattery will motivate anyone, flattery can do wonders	=豚 =も =おだてりゃ =木 =に =登る
+目を配る	to keep an eye on	=目 =を =配る
+顔を立てる	to make (someone) look good; to preserve (someone's) reputation	=顔 =を =立てる
+肩透かしを食わせる	to dodge (an attack, question, etc.), to sidestep, to evade	=肩透かし =を =食わせる
+計画を立てる	to make plans	=計画 =を =立てる
+引き金を引く	to pull the trigger	=引き金 =を =引く
+年を重ねる	to age, to get older	=年 =を =重ねる
+非の打ち所がない	impeccable, faultless, perfect	=非の打ち所 =が =ない
+打ち所が悪い	hitting a dangerous spot (e.g. hitting one's head)	=打ち所 =が =悪い
+一刻も早く	as soon as possible, immediately	=一刻 =も =早く
+はなから	from the beginning, from the start	=はな =から
+途轍もない	absurd, unbelievable; extraordinary	=途轍 =も =ない
+茶にする	to take a tea break; to make fun of, to make light of	=茶 =に =する
+腹を割る	to be frank, to drop all pretense	=腹 =を =割る
+健闘を祈る	to wish someone a good luck, to wish someone success	=健闘 =を =祈る
+香を聞く	to smell incense	=香 =を =聞く
+ずにはいられない	feel compelled to, can't help but feel, can't help but do	=ず =に =は いられない
+手を休める	to rest, to take a break (from work or study)	=手 =を =休める
+当てもない	aimless, random	=当て =も =ない
+当てになる	reliable, dependable, trustworthy	=当て =に =なる
+当てにならない	unreliable, undependable, untrustworthy	=当て =に ならない
+当てにする	to count on, to expect, to depend on	=当て =に =する
+胸に手を当てる	to self-reflect, to give a serious thought	=胸 =に =手 =を =当てる
+胸に手を置く	to self-reflect, to give a serious thought	=胸 =に =手 =を =置く
+寝耳に水	out of the blue, bolt from the blue, great surprise	=寝耳 =に =水
+引け目を感じる	to feel inferior, to feel small	=引け目 =を =感じる
+隅から隅まで	from A to Z, from cover to cover, in every nook and corner	=隅 =から =隅 =まで
+肝を冷やす	to be struck with terror	=肝 =を =冷やす
+肝が冷える	to be horrified, trembling	=肝 =が =冷える
+どうということはない	not a big deal; not important	=どう =と =いう =こと =は =ない
+時間をつぶす	to kill time	=時間 =を =つぶす
+死に物狂い	desperation, struggle to the death	=死 =に =物狂い
+止むに止まれぬ	without being able to help oneself, irresistable, against one's will	=止む =に 止まれぬ
+この上なく	most of all, extremely	=この =上 =なく
+気に病む	to worry, to fret	=気 =に =病む
+オブラートに包む	to word something so as to lessen emotional impact; to sugarcoat	=オブラート =に =包む
+ほとぼりがさめる	for things to cool down, for the fuss to die down	=ほとぼり =が =さめる
+虚仮にする	to make a fool of	=虚仮 =に =する
+ここぞという時	at the critical moment	=ここ =ぞ =という =時
+どうぞごゆっくり	please take your time; bon appétit, enjoy your meal	=どうぞ =ご =ゆっくり
+ごゆっくり	please take your time; bon appétit, enjoy your meal	=ご =ゆっくり
+取りも直さず	namely	=取り =も 直さず
+癇に障る	to irritate, to get on one's nerves	=癇 =に =障る
+目もくれない	indifferent; paying no attention; taking no notice	=目 =も くれない
+業が深い	deeply sinful	=業 =が =深い
+てをそめる	to get involved (in)	=て =を =そめる
+しるひとぞしる	known only to those who know	=しる =ひと =ぞ =しる
+途方を失う	to be at a loss	=途方 =を =失う
+腹を決める	to make up one’s mind, to decide	=腹 =を =決める
+胸を撫で下ろす	to be relieved	=胸 =を =撫で =下ろす
+胸がすく	to be relieved, to feel refreshed	=胸 =が =すく
+胸がつかえる	to have a lump in one's throat, stomach full of food; to be emotionally moved	=胸 =が =つかえる
+胸が詰まる	to have a lump in one's throat, stomach full of food; to be emotionally moved	=胸 =が =詰まる
+胸が塞がる	to have a lump in one's throat, stomach full of food; to be emotionally moved	=胸 =が =塞がる
+胸が一杯になる	to have a lump in one's throat, stomach full of food; to be overwhelmed with emotions	=胸 =が =一杯 =に =なる
+胸を貸す	to practise with someone less skilled, to help them improve	=胸 =を =貸す
+胸を借りる	to practise with someone more skilled, to learn from them	=胸 =を =借りる
+胸が騒ぐ	to be unsettled, to be uneasy	=胸 =が =騒ぐ
+釘を刺す	to give a warning, to remind a person of	=釘 =を =刺す
+長い目で見る	to make judgement based on the long run, rather than on the current state of affairs	=長い =目 =で =見る
+虚勢を張る	to bluff, to put up a bold front	=虚勢 =を =張る
+短気は損気	haste makes waste	=短気 =は =損気
+好むと好まざるとにかかわらず	like it or not	=好む =と 好まざる =と =に かかわらず
+駄々をこねる	to be unreasonable; to whine; to throw a tantrum	=駄々 =を =こねる
+たからのもちぐされ	a waste of talent or of something valuable	=たから =の =もち =ぐさ =れ
+弱みを握る	to have something on (someone)	=弱み =を =握る
+今が今まで	up to this very moment	=今 =が =今 =まで
+今から	from now (on)	=今 =から
+目を通す	to look over, to scan	=目 =を =通す
+往生際が悪い	reluctant to admit or accept one's own failure; tending to grasp at straws	=往生際 =が =悪い
+多勢に無勢	outnumbered, with no chance to win	=多勢 =に =無勢
+根も葉もない	baseless, unsubstantiated, having no evidence	=根 =も =葉 =も =ない
+名状し難い	hard to describe	=名状 =し難い
+水に流す	to forgive and forget; to regard as water under the bridge	=水 =に =流す
+首を洗って待つ	to wait for one's punishment	=首 =を 洗って =待つ
+脇が甘い	to leave oneself open, to be careless	=脇 =が =甘い
+ご多分に漏れず	as usual, in common with	=ご多分 =に 漏れず
+袂を分かつ	to break off relation with, to part from	=袂 =を =分かつ
+運が開ける	to have luck turn one's way	=運 =が =開ける
+やきもちをやく	to be jealous (usually of a rival in love)	=やき =もち =を =やく
+一も二も無く	without hesitation	=一 =も =二 =も =無く
+腸が煮えくり返る	to be furious, to have one's blood boiling	=腸 =が =煮えくり返る
+顎が落ちる	very delicious	=顎 =が =落ちる
+腹が減っては戦ができぬ	an army marches on its stomach	=腹 =が 減って =は =戦が できぬ
+ブルータス、お前もか	et tu, Brute	=ブルータス =お前 =も =か
+想像を絶する	beyond imagination	=想像 =を =絶する
+隣の芝生は青い	the grass is always greener on the other side	=隣 =の =芝生 =は =青い
+隣の花は赤い	the grass is always greener on the other side	=隣 =の =花 =は =赤い
+隣の糂汰味噌	the grass is always greener on the other side	=隣 =の =糂 =汰 =味噌
+鎬を削る	to compete ruthlessly	=鎬 =を =削る
+ご想像にお任せします	I'll leave it to your imagination	=ご想像 =に =お =任せ します
+箍が外れる	to become out of control, to lose restraint	=箍 =が =外れる
+箍を外す	to cut loose, to go wild	=箍 =を =外す
+幽霊の正体見たり枯れ尾花	things are not as scary as they seem	=幽霊 =の =正体 =見 =たり =枯れ尾花
+阿吽の呼吸	perfect understanding without words	=阿吽 =の =呼吸
+机上の空論	armchair theory	=机上 =の =空論
+芸が細かい	very attentive to detail	=芸 =が =細かい
+三拍子揃う	meeting all three important requirements	=三拍子 =揃う
+脈あり	there is hope (often in love)	=脈 =あり
+天上天下唯我独尊	I alone am honoured in heaven and on earth (the Buddha's words); used of a self-important person	=天上天下 =唯我独尊
+一言以って之を蔽う	to sum it up in one word	=一言 =以 =って =之 =を =蔽う
+一言も無い	not even one word; to have nothing to say	=一言 =も =無い
+一言一句	each word and each phrase; word-for-word	=一言 =一句
+臍を曲げる	to get angry, to be irritated	=臍 =を =曲げる
+ピンキリ	from the best to the worst, from the top to the bottom, from the beginning to the end	=ピン =キリ
+一途を辿る	to keep heading one way (often worse and worse)	=一途 =を =辿る
+下の下	lowest of its kind, the worst	=下 =の =下
+反りが合わない	unable to get along	=反り =が 合わない
+渡りに船	godsend, lifesaver	=渡り =に =船
+減るもんじゃない	it won't cost you anything	=減る =もん =じゃ =ない
+気を取られる	to be preoccupied, distracted, focused on something else	=気 =を 取られる
+風邪を引く	to catch a cold	=風邪 =を =引く
+取り返しがつかない	be irrevocable; cannot be undone; unable to recover	=取り返し =が つかない
+頭に浮かぶ	to come into mind, to pop into one's head	=頭 =に =浮かぶ
+頭に入れる	to keep in mind	=頭 =に =入れる
+図に乗る	to get carried away, to become overexcited, to push one's luck	=図 =に =乗る
+気合を入れる	to fire up, to psych up, to motivate	=気合 =を =入れる
+気が遠くなる	to faint, to lose consciousness; to be overwhelmed	=気 =が =遠く =なる
+気が気でない	very anxious, very worried, feeling uneasy	=気 =が =気 =でない
+泣きべそをかく	to be on the verge of tears	=泣き =べそ =を =かく
+べそをかく	to be on the verge of tears	=べそ =を =かく
+べそを作る	to be on the verge of tears	=べそ =を =作る
+影も形もない	nowhere to be seen, nowhere to be found, disappeared without trace	=影 =も =形 =も =ない
+掛け替えのない	irreplaceable	=掛け替え =の =ない
+心が弾む	to be excited	=心 =が =弾む
+魚の釜中に遊ぶが若し	carefree and unaware of danger close by	=魚 =の =釜 =中 =に =遊ぶ =が =若し
+耳を貸す	to listen to	=耳 =を =貸す
+耳を傾ける	to listen carefully	=耳 =を =傾ける
+手を取る	to take someone's hand; to guide someone	=手 =を =取る
+月に叢雲花に風	good things never last	=月 =に =叢雲 =花 =に =風
+好事多魔	the road to happiness is strewn with setbacks	=好事 =多魔
+好事魔多し	the road to happiness is strewn with setbacks	=好事 =魔 =多し
+箔を付ける	to give some dignity, to give some weight	=箔 =を =付ける
+暴言を吐く	to utter harsh words; to use abusive language	=暴言 =を =吐く
+自分本位	selfishness, self-centeredness	=自分 =本位
+足がすくむ	to be unable to move (from fear)	=足 =が =すくむ
+泡を食う	to be confused, to be shocked, to lose one's head	=泡 =を =食う
+これに反し	on the contrary	=これ =に =反し
+長い物には巻かれろ	it is best to submit to circumstances	=長い =物 =に =は 巻かれろ
+虫が好かない	to dislike for no clear reason	=虫 =が 好かない
+恨みを晴らす	to take vengeance, to revenge	=恨み =を =晴らす
+海の物とも山の物ともつかない	neither fish nor fowl, up in the air	=海 =の =物 =とも =山 =の =物 =と =も つかない
+世の中金が全て	money is everything	=世の中金 =が =全て
+天寿を全うする	to die of natural causes, to die of old age	=天寿 =を =全う =する
+身命を賭す	to risk one's life	=身命 =を =賭す
+命を賭ける	to risk one's life	=命 =を =賭ける
+背水の陣	burning one's boats; going for broke	=背水 =の =陣
+命に代えても	at the cost of one's life	=命 =に 代えて =も
+一泡吹かせる	to take someone by surprise, to get one over on someone	=一泡 吹かせる
+野に下る	to leave the government service	=野 =に =下る
+骨を拾う	to look after someone's affairs after someone dies; to collect ashes of the deceased	=骨 =を =拾う
+意味を成さない	meaningless	=意味 =を 成さない
+成功を収める	achieve success	=成功 =を =収める
+なきにしもあらず	not entirely impossible	=なき =にし =も あらず
+痺れを切らす	to get tired of waiting	=痺れ =を =切らす
+箔が付く	increase in value, gain prestige	=箔 =が =付く
+輪をかける	to be even more so	=輪 =を =かける
+雄弁は銀、沈黙は金	speech is silver, silence is golden	=雄弁 =は =銀 =沈黙 =は =金
+沈黙は金	silence is golden	=沈黙 =は =金
+鉄槌を下す	to crack down, to bring down the hammer on	=鉄槌 =を =下す
+わきめもふらず	wholeheartedly, without looking aside	=わきめ =も ふらず
+働かざる者食うべからず	those who do not work should not eat	働かざる =者 食うべからず
+きくまでもない	unnecessary to ask	=きく =まで =も =ない
+千里の行も足下に始まる	a journey of a thousand miles begins with a single step	=千里 =の =行 =も =足下 =に =始まる
+井底の蛙	a person of very limited outlook and experience	=井 =底 =の =蛙
+年貢の納め時	time for repayment for past misdeeds; time to give up	=年貢 =の =納め =時
+べくして	as was bound to happen	=べく して
+人事を尽くして天命を待つ	to do one's level best and leave the rest to God's will; man proposes, God disposes	=人事 =を 尽くして =天命 =を =待つ
+無知は至福である	ignorance is bliss	=無知 =は =至福 =である
+人生字を識るは憂患の始め	misery of life starts at literacy; ignorance is bliss	=人生 =字 =を =識 =る =は =憂患 =の =始め
+ゴールデンパラシュート	golden parachute	=ゴールデン =パラシュート
+言葉の綾	figure of speech	=言葉 =の =綾
+脚光を浴びる	to be under the spotlight	=脚光 =を =浴びる
+そつがない	cautious, careful, without error	=そつ =が =ない
+光を韜み、迹を晦ます	to hide one's talents and keep out of sight	=光 =を =韜 =み =迹 =を =晦ます
+ありもしない	nonexistent, made up	=あり =も しない
+陰で糸を引く	to pull the strings (control behind the scenes) from the shadows	=陰 =で =糸 =を =引く
+ゾーンにはいる	to get in the zone	=ゾーン =に =は =いる
+血も涙も無い	cruel; heartless	=血 =も =涙 =も =無い
+まである	it could even be	=まで =ある
+外堀を埋める	to remove obstacles in the way of one's objective	=外堀 =を =埋める
+神のみぞ知る	god only knows	=神 =のみ =ぞ =知る
+梃子でも動かない	to never go back on one's decision no matter what	=梃子 =で =も 動かない
+癪に障る	to be irritated, to be annoyed	=癪 =に =障る
+耳を疑う	to doubt what one just heard; hearing something surprising	=耳 =を =疑う
+功罪相償う	the good and bad deeds cancel out	=功罪相 =償う
+弾みが付く	to develop momentum, to pick up steam	=弾み =が =付く
+過ぎたるは猶及ばざるがごとし	doing too much is just as bad as not doing enough; too much of a good thing	=過ぎたる =は =猶 及ばざる =が =ごとし
+片棒を担ぐ	to take part in	=片棒 =を =担ぐ
+時既に遅し	it's already too late	=時 =既に =遅し
+河童の川流れ	even experts make mistakes	=河童 =の =川流れ
+に越したことはない	there's nothing better than	=に 越した =こと =は =ない
+袖にする	to ignore (someone)	=袖 =に =する
+行間を読む	to read between the lines	=行間 =を =読む
+われながら	if I do say so myself	=われ =ながら
+てだまにとる	to manipulate someone	=て =だま =に =とる
+取る物も取り敢えず	in a great hurry	=取る =物 =も =取り敢えず
+下手な鉄砲も数撃てば当たる	one can succeed with enough attempts, regardless of skill	=下手 =な =鉄砲 =も =数 撃てば =当たる
+一溜まりもない	not standing a chance (against)	=一 =溜まり =も =ない
+安らかに眠る	to rest in peace	=安らか =に =眠る
+用を足す	to finish a task, to do an errand; to use the toilet	=用 =を =足す
+恩を仇で返す	to return evil for good	=恩 =を =仇 =で =返す
+仇を恩で報いる	to return good for evil	=仇 =を =恩 =で =報いる
+出藍の誉れ	student surpassing one's teacher	=出藍 =の =誉れ
+益体もない	useless	=益体 =も =ない
+喪に服す	to go into mourning	=喪 =に =服す
+羹に懲りて膾を吹く	once bitten, twice shy	=羹 =に 懲りて =膾 =を =吹く
+女になる	to become a woman (grow up; also: to lose one's virginity)	=女 =に =なる
+蛇に噛まれて朽ち縄に怖じる	once bitten, twice shy	=蛇 =に 噛まれて =朽ち =縄 =に =怖じる
+諸刃の剣	double-edged sword	=諸刃 =の =剣
+口車に乗る	to be deceived with sweet talk, to be wheedled	=口車 =に =乗る
+口車に乗せる	to deceive with sweet talk, to wheedle	=口車 =に =乗せる
+事実は小説より奇なり	truth is stranger than fiction	=事実 =は =小説 =より =奇 =なり
+めがゆく	to catch one's eye	=め =が =ゆく
+虫がいい	selfish	=虫 =が =いい
+砂上の楼閣	sandcastle; house of cards	=砂上 =の =楼閣
+光を韜む	to hide one's talents	=光 =を =韜 =む
+おちゃのこさいさい	being a piece of cake (easy)	=おち =ゃのこさいさい
+爪に火を灯す	pinch pennies, live a stingy life	=爪 =に =火 =を =灯す
+ハッピーニューイヤー	happy new year	=ハッピー =ニューイヤー
+覚悟を決める	to prepare oneself	=覚悟 =を =決める
+児孫のために美田を買わず	leave no property for your descendants; I won't leave my property to my kids	=児 =孫 =の =ため =に =美田 =を 買わず
+和を以て貴しと為す	to prize and maintain harmony	=和 =を以て =貴し =と =為す
+トイレが近い	weak-bladdered; having to urinate frequently	=トイレ =が =近い
+背に腹は代えられない	you do what you must when it really matters	=背 =に =腹 =は 代えられない
+人口に膾炙する	universally appreciated (especially of literary works); well-known; on everyone's lips	=人口 =に =膾炙 =する
+大山鳴動して鼠一匹	all bark and no bite; great cry and little wool	=大山 =鳴動 して =鼠 =一匹
+いい鴨	a sitting duck (obvious, vulnerable target)	=いい =鴨
+木に竹を接ぐ	an awkward mismatch, things that don't fit together	=木 =に =竹 =を =接ぐ
+一国二制度	one country, two systems	=一 =国 =二 =制度
+見ては極楽住んでは地獄	what looks like heaven can be hell to live in	見て =は =極楽 住んで =は =地獄
+阿呆に付ける薬無し	there's no cure for stupidity	=阿呆 =に =付ける =薬無し
+世話をする	to take care	=世話 =を =する
+ご苦労様	thanks for your hard work!	=ご苦労 =様
+弘法筆を選ばず	a good workman never blames his tools	=弘法筆 =を 選ばず
+少しでも早く	as soon as possible	=少し =でも =早く
+裸の王様	emperor without clothes	=裸 =の =王様
+心血を注ぐ	to put one's heart and soul into	=心血 =を =注ぐ
+その心は	and the point is? (asked before the answer to a pun)	=その =心 =は
+頭の回転が速い	smart; bright; sharp-witted	=頭 =の =回転 =が =速い
+天高く馬肥ゆる秋	autumn, with clear high skies and good appetites	=天 =高く =馬 =肥 =ゆる =秋
+沈魚落雁閉月羞花	breathtakingly beautiful	=沈魚落雁 =閉 =月 =羞 =花
+三日三晩	three days and three nights	=三日 =三晩
+座布団一枚	nice one! (said after a clever joke)	=座布団 =一枚
+狐につままれる	to be taken aback or dumbfounded by something unexpected	=狐 =に つままれる
+毎度ありがとうございます	thank you for your continued patronage	=毎度 =ありがとう =ございます
+どう読みますか	how do you read this word; how do you pronounce this word	=どう 読みます =か
+かくなる上は	now that it's come to this	=かく =なる =上 =は
+会心の一撃	a critical hit; a perfect shot	=会心 =の =一撃
+恋は盲目	love is blind	=恋 =は =盲目
+指切り拳万	pinky promise	=指切り拳 =万
+嘘吐いたら針千本飲ます	cross my heart (said with a pinky promise)	=嘘 吐いたら =針 =千本 =飲ます
+べらぼうめ	you idiot!	=べらぼう =め
+手を拱く	to fold one's arms; to look on with folded arms	=手 =を =拱く
+お見事です	well done!	=お見事 =です
+無理が通れば道理が引っ込む	where might is master, justice is servant	=無理 =が 通れば =道理 =が =引っ込む
+露知らず	completely unaware	=露 =知らず
+完膚無きまで	thoroughly	=完膚 =無き =まで
+多多益益弁ず	the more the better	=多多 =益益 =弁ず
+どの面下げて	how dare you	=どの =面 下げて
+背が高い	tall (of a person); tall (of a big, standing construction, tree, etc.)	=背 =が =高い
+背が低い	short (of a person)	=背 =が =低い
+読み込み中	loading	=読み込み =中
+目から鱗が落ちる	scales fall from someone's eyes; something eye-opening	=目 =から =鱗 =が =落ちる
+与って力がある	to play a big part	与って =力 =が =ある
+兄弟牆に鬩ぐ	a fight between brothers, a family feud	=兄弟 =牆 =に =鬩 =ぐ
+首が飛ぶ	be dismissed from employment against one's wishes, be fired or sacked; heads will roll	=首 =が =飛ぶ
+地獄の沙汰も金次第	money talks; money is power (money can do lots of things/anything)	=地獄 =の =沙汰 =も =金 =次第
+見目より心	a gentle spirit is more important than looks, handsome is as handsome does	=見目 =より =心
+死んだ子の年を数える	dwelling on what cannot be changed	=死んだ =子 =の =年 =を =数える
+絵に描いた餅	pie in the sky, castle in the air; a useless thing or idea	=絵 =に 描いた =餅
+男の方	man, male adult person	=男 =の =方
+女の方	woman, female adult person	=女 =の =方
+ロード中	loading	=ロード =中
+背を向ける	to turn around; to turn one's back on; to defy	=背 =を =向ける
+背中を押す	to encourage, to push towards (something)	=背中 =を =押す
+恐るるに足りない	there's no need to fear; never fear	=恐るる =に 足りない
+腰が重い	rather inactive; slow to action	=腰 =が =重い
+お神酒上がらぬ神はない	even the gods drink sake; there is nothing wrong with drinking	=お神酒 上がらぬ =神 =は =ない
+苦に病む	to worry (about), to be terribly worried (about), to be sick with worry	=苦 =に =病む
+狐と狸の化かし合い	two clever people trying to deceive, outsmart each other	=狐 =と =狸 =の 化かし合い
+我が強い	headstrong	=我が =強い
+女三人寄れば姦しい	wherever women gather it is noisy	=女 =三人 寄れば =姦しい
+心のまま	as one pleases; following one's heart; at will	=心 =の =まま
+掃いて捨てるほど	ten a penny; a dime a dozen (incredibly common)	掃いて =捨てる =ほど
+目が泳ぐ	for one's eyes to dart around	=目 =が =泳ぐ
+横車を押す	to persist in doing something that does not make sense	=横車 =を =押す
+早い話が	long story short	=早い =話 =が
+親の心子知らず	a child does not realise how dear they are to their parents (and thus does selfish things)	=親 =の =心子 =知らず
+子の心親知らず	a parent does not consider their child's motivations, assuming them to be inconsiderate	=子 =の =心 =親知らず
+見るに見かねる	to be unable to watch idly without intervening	=見る =に =見かねる
+耳が痛い	hit too close to home	=耳 =が =痛い
+聞く耳を持つ	to listen (to what someone has to say); to hear out	=聞く =耳 =を =持つ
+酒に飲まれる	to be very drunk, to the point of losing one's self-control	=酒 =に 飲まれる
+口を結ぶ	to close one's mouth (intently); to not speak	=口 =を =結ぶ
+泣く子も黙る	terrifying	=泣く =子 =も =黙る
+今が今	this very moment	=今 =が =今
+今にして	now (in contrast with the past)	=今 =に して
+いくら何でも	no matter how you look at it or consider it	=いくら =何 =でも
+日の目を見る	to see the light of day (to appear, be published)	=日の目 =を =見る
+何を隠そう	to tell the truth; putting all my cards on the table	=何 =を 隠そう
+軌道に乗る	to get on track	=軌道 =に =乗る
+とは言うものの	having said that; that said	=と =は =言う =ものの
+その足で	immediately (going somewhere directly after going somewhere else)	=その =足 =で
+重い腰を上げる	to start doing something reluctantly	=重い =腰 =を =上げる
+目をつぶる	to close one's eyes; to turn a blind eye; (of a person) to die	=目 =を =つぶる
+どいつもこいつも	everybody; every one of them	=ど =いつも =こいつ =も
+目を皿にする	to open one's eyes wide	=目 =を =皿 =に =する
+前門の虎、後門の狼	danger in front and behind; between a rock and a hard place	=前門 =の =虎 =後門 =の =狼
+三者三様	every person has their own way of thinking and doing things; to each his own	=三 =者 =三様
+〜たところで	even if you did …; at the point when …	-た|-だ ところ|所 で
+〜に見える	looks …, seems …	… に =見える|=みえる
+〜のであれば	if (it is the case that) …	… の であれば|なら
+〜た上で	after (doing) …; once … has been done	-た|-だ 上|うえ で
+〜に関して	about …, regarding …	… に関して|に関する|に関し|に関しては|に関しても
+〜において	in, at (a place, time or field) …	… において|における|においては|においても
+〜ずつ	each, at a time: 一つずつ one at a time	… ずつ
+〜程度	about, around (an amount); to the degree of …	… 程度
+〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと に
+〜以上に	more than …	… 以上 に
+〜よりも	(even) more than …, rather than …	… より も
+〜など	such as …, and so on	… など|なんか|なんて
+よろしくお願いします	nice to meet you; please look after this; thanks in advance	よろしく =お願い いたします|致します|します|いたし|致し|し
+〜と同じく	like …, the same as …	… と 同じく
+このため	for this reason, so	この|その ため|為
+〜を及ぼす	has (an effect) on …	… を =及ぼす|=およぼす
+〜のあと	after …	… の あと|後
+〜と考えられる	is thought to …, it is believed that …	… と =考える|=考えられる|=かんがえる
+〜とともに	together with …; at the same time as …	… と|に とともに|共に|ともに
+〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
+〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう か
+〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
+〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
+〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に

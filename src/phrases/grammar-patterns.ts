@@ -16,21 +16,27 @@
  *   (行かなければ, 가야, "comer"), not one of the pattern's own words. In Korean a lone consonant stands for a
  *   syllable's last sound: "-ㄹ" is the end of 할 and 갈. Written "-도=다", the word's dictionary form must also end
  *   so: Korean 가도 "even if (one) goes" (가다) but not 밤도 "the night too" (밤), which ends in 도 as well.
+ * - "ge-": the start of a word that goes on with something else, which, as with an end, is the word the pattern is
+ *   built around: a German participle (gekauft, or angekommen as "ange-"). Written "ge-=en", one of the word's dictionary forms must also end so: gekauft (kaufen), not Geld.
  * - "も": a word printed so (in lower case).
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
  * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
  *   built around like a gap's: in 一……就…… the word after 一 is a verb (一看就懂), never a measure word (一隻狗就跑了
- *   is "a dog then ran"). All of a step's shapes are of this kind, or none.
+ *   is "a dog then ran"). Written after a step's other shapes, it leaves that word out of them ("-ir|!plaisir"), and
+ *   "!-ly" leaves out every word with that end.
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
  *   run across a comma unless written "…,4". "…4?" may also be no word at all.
  * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
  *   要……了 "about to" ends its clause (要下雨了。), while 要杀了她 "wants to kill her" and 要来了这个 do not.
+ * - "^": a sentence starts here: the next word is the first of the text or comes after a stop, not after a comma. It
+ *   takes no word. Danish "der er" ("there is") opens a sentence (Der er en kat), while after a comma "der" is
+ *   most often "who": en mand, der var far.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
  * with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
- * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind. A line without one is
+ * sentence (sentence-stops.ts). A pattern has at least one end, start or gap among its steps. A line without one is
  * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
  * because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
@@ -58,19 +64,25 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   da: async () => (await import('./patterns/patterns-da.txt?raw')).default,
   ru: async () => (await import('./patterns/patterns-ru.txt?raw')).default,
   fi: async () => (await import('./patterns/patterns-fi.txt?raw')).default,
+  en: async () => (await import('./patterns/patterns-en.txt?raw')).default,
+  nl: async () => (await import('./patterns/patterns-nl.txt?raw')).default,
+  pl: async () => (await import('./patterns/patterns-pl.txt?raw')).default,
+  tr: async () => (await import('./patterns/patterns-tr.txt?raw')).default,
+  hi: async () => (await import('./patterns/patterns-hi.txt?raw')).default,
 };
 
 /** One step of a pattern; see above. */
 export type PatternStep =
   | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
-  | { kind: 'clause-end' };
+  | { kind: 'clause-end' }
+  | { kind: 'sentence-start' };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
-  kind: 'end' | 'word' | 'form' | 'not';
+  kind: 'end' | 'begin' | 'word' | 'form' | 'not';
   text: string;
-  /** For an end: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
+  /** For an end or a start: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
   formEnd?: string;
 }
 
@@ -156,7 +168,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
-    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end')))) patterns.push({ shown, definition, steps: parsed });
+    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin')))) patterns.push({ shown, definition, steps: parsed });
     else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
@@ -164,6 +176,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
 
 function parseStep(written: string): PatternStep {
   if (written === '$') return { kind: 'clause-end' };
+  if (written === '^') return { kind: 'sentence-start' };
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
@@ -176,6 +189,8 @@ function parseShape(written: string): Shape {
     const [text = '', formEnd] = written.slice(1).split('=');
     return formEnd ? { kind: 'end', text, formEnd } : { kind: 'end', text };
   }
+  const begin = /^([^-=!][^-=]*)-(?:=(.+))?$/u.exec(written);
+  if (begin) return begin[2] ? { kind: 'begin', text: begin[1]!, formEnd: begin[2] } : { kind: 'begin', text: begin[1]! };
   if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
   if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
   return { kind: 'word', text: written };
@@ -189,17 +204,77 @@ function parseShape(written: string): Shape {
 export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'clause-end') return [];
+    if (step.kind === 'clause-end' || step.kind === 'sentence-start') return [];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
     if (first.kind === 'not') return ['…'];
-    return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
+    if (step.optional) return [];
+    if (first.kind === 'begin') return [`${first.text}-`];
+    return [first.kind === 'end' ? mark + first.text : first.text];
   });
 }
 
 /** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
 export function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
   return { text: pattern.definition, from: 'dictionary' };
+}
+
+/** A piece of a pattern's name as Vocabulary shows it: its own words, or the place for the reader's word. */
+export type NamePart = { text: string } | { slot: string };
+
+/**
+ * The plain word a place in a pattern's name is shown with (pattern leftovers round, 17 Dec 2026: 17 readers ranked
+ * "volver a [do]", which reads like its definition "(do) again", over the dictionary's "volver a + infinitive"). Grammar
+ * terms a beginner does not know become what goes there; other places ("……", "〜", "-") keep the "…" the panel's card
+ * fills with the sentence's own words.
+ */
+const SLOT_WORDS: Readonly<Record<string, string>> = {
+  infinitive: 'do',
+  verb: 'do',
+  gerund: 'doing',
+  '-ant': 'doing',
+  participle: 'done',
+  someone: 'someone',
+  object: 'something',
+  time: 'time',
+};
+
+/**
+ * A pattern's name ("volver a + infinitive", "〜なければならない", "趁……的時候", "-고 싶다") as its own words and the
+ * places for the reader's word: "+ infinitive" is the place "do", a leading 〜 or - and every … are the place "…".
+ * A "+ word" not known here stays as written.
+ */
+export function patternNameParts(shown: string): NamePart[] {
+  const parts: NamePart[] = [];
+  const text = (t: string) => {
+    const trimmed = t.trim();
+    if (trimmed) parts.push({ text: trimmed });
+  };
+  let rest = shown;
+  const lead = /^[〜～-](?=\S)/u.exec(rest);
+  if (lead) {
+    parts.push({ slot: '…' });
+    rest = rest.slice(lead[0].length);
+  }
+  const place = /\s*\+\s*(-?[\p{L}]+)|…+/gu;
+  let at = 0;
+  for (const match of rest.matchAll(place)) {
+    const word = match[1];
+    const slot = word === undefined ? '…' : SLOT_WORDS[word.toLowerCase()];
+    if (slot === undefined) continue;
+    text(rest.slice(at, match.index));
+    parts.push({ slot });
+    at = match.index + match[0].length;
+  }
+  text(rest.slice(at));
+  return parts;
+}
+
+/** The text a pattern is filed under in A to Z: its own words, from its first fixed word (readers, 17 Dec). */
+export function patternSortText(shown: string): string {
+  return patternNameParts(shown)
+    .flatMap((part) => ('text' in part ? [part.text] : []))
+    .join(' ');
 }
 
 /** Whether a phrase's saved words are a pattern's (see patternWords). */
@@ -254,8 +329,10 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
   // The first word found is not joined to anything before it, also after an optional first step left out: "Acababa de
   // llegar" after a full stop is acabar de + infinitive without @HABER (it was counted 0 times, 17 Dec 2026).
-  const joined = (where: number) => i === 0 || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
+  const first = i === 0 || steps[i - 1]!.kind === 'sentence-start';
+  const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+  if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
@@ -268,7 +345,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   }
   const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
   if (shape) {
-    const own = shape.kind === 'end' || shape.kind === 'not' ? taken : [...taken, at];
+    const own = shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at);
     if (found) return found;
   }
@@ -280,6 +357,7 @@ function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly numb
   if (taken.length > 0 || end !== at - 1) return false;
   for (let k = 0; k < i; k++) {
     const before = steps[k]!;
+    if (before.kind === 'sentence-start') continue;
     if (before.kind !== 'words' || !before.optional) return false;
   }
   return true;
@@ -347,7 +425,11 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
       return shape.text === printed || forms.includes(shape.text);
     case 'end':
       return endsWith(printed, shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
+    case 'begin':
+      return printed.length > shape.text.length && printed.startsWith(shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
     case 'not':
+      // "!-ly" after a step's other shapes: no word with that end (English "can reasonably" is no "can" + verb).
+      if (shape.text.length > 1 && shape.text.startsWith('-')) return !endsWith(printed, shape.text.slice(1));
       return !fits({ ...shape, kind: 'form' }, printed, forms);
   }
 }

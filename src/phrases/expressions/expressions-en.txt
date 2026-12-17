@@ -20,6 +20,7 @@ a la mode	Fashionable; in the current style or fashion.; Served with ice cream.
 a little	a small amount (of); slightly
 a little bit	To a very small extent or degree.
 a long time coming	^ In-process, delayed, awaited, or deserved for a considerable duration of time; overdue.
+a lot of	many, much
 a non domino	Describing a disposition of property granted by a party who has no title to it.
 a notch above	superior to; of a higher quality than
 a piacere	At pleasure.
@@ -130,6 +131,7 @@ add up to	^ To have a particular effect in combination.
 advance the ball	To move the ball closer to the goal.
 advise against	To not recommend; to recommend against.
 after a fashion	^ In some way; somehow; to an extent.
+after all	in spite of what was expected; because, remember that
 after dark	^ After nightfall; at night.
 after hours	^ After opening hours, usually after midnight and before daybreak.
 after one's own heart	Of a person: having the same disposition, feelings, or opinions as oneself.
@@ -277,6 +279,7 @@ any good	^ Having at least a modicum of value or usefulness.
 any longer	^ In negative or interrogative constructions: from a given time onwards.
 any minute now	^ Very soon.
 any moment now	^ Synonym of any minute now.
+any more	no longer (not any more: no longer); more
 any number of	^ An unspecified large number of.
 any old how	^ In any way or manner, without particularly caring which is chosen; anyhow.
 any old thing	^ anything at all
@@ -320,6 +323,7 @@ as an aside	incidentally; by the way
 as be damned	As possible; to the greatest extent.
 as best one can	^ In the best possible way, given one's circumstances and abilities.
 as broad as long	The same one way as another; coming to the same result by different ways or processes.
+as far as	to the point that; as for (as far as I know: from what I know)
 as follows	In the manner described hereafter.
 as good as new	^ In a very good condition or state, especially after being damaged or used much.
 as if by magic	^ In a very surprising or seemingly impossible way.
@@ -329,6 +333,7 @@ as it happens	^ By coincidence, incidentally.
 as it stands	In the current state or circumstance.
 as like as not	^ Synonym of as likely as not.
 as likely as not	^ As has even chances of being true or happening; as has a fifty-fifty likelihood; probably.
+as long as	if, on condition that; for as long as
 as memory serves	Synonym of if memory serves.
 as much	Such an amount of.; In comparisons, often in the pattern 'as much ~ as ~'.
 as much again	^ An additional amount of the same size.
@@ -346,6 +351,7 @@ as provided for	^ Under the conditions stated (within or by a given document).
 as regards	regarding, concerning
 as respects	as regards; regarding
 as sin	To a great extent or degree; very.
+as soon as	immediately when, the moment that
 as soon as possible	As soon as is possible; at one's earliest convenience; at the earliest possible time.
 as such	In the role or manner of the thing mentioned.; In a true or literal sense.
 as the raven flies	Synonym of as the crow flies.
@@ -355,6 +361,7 @@ as though	As to suggest the idea that; as if, as would be true if.
 as time goes by	^ As time passes or moves.
 as usual	As is usually the case.
 as we know it	^ In something's current form, which is familiar to the speaker and listener.
+as well as	and also, in addition to
 as you go	^ While one is doing (something); as one progresses.
 as you know	as it is already known.
 as you like	^ To any extent or degree.
@@ -396,6 +403,7 @@ at a push	^ not later than, at the latest
 at a run	^ running.
 at a stand	^ In a state of confusion or uncertainty; undecided what to do next.
 at a stretch	In one continuous period of time; at a time.
+at all	in any way (not at all: not in the least)
 at all costs	^ As an absolute imperative; sparing no effort or expense
 at all hours	^ At all times of the day; around the clock.
 at all points	^ Completely; thoroughly.
@@ -739,6 +747,7 @@ beat to the punch	To carry out an action before another person is able to do so.
 beat up	^ To give a severe beating to; to assault violently with repeated blows.
 beat up on	^ To hurt someone by hitting or kicking them many times.; To criticize someone unfairly.
 beaver away	To work hard at a task.
+because of	as a result of, due to
 because one can	^ For no particular reason.
 because reasons	^ for reasons that are tangential, dubious or unknown
 become of	^ to happen to, to occur to.
@@ -1267,7 +1276,9 @@ by a nose length	Synonym of by a whisker
 by a whisker	By a very small distance.
 by a whisper	Synonym of by a whisker
 by a wide margin	Synonym of by far.
+by accident	without meaning to, by chance
 by all accounts	^ According to all available accounts or reports.
+by all means	certainly, of course (please do)
 by all reports	^ Synonym of by all accounts.
 by an eyelash	By a very small amount or distance.
 by and large	^ Mostly; generally; all things considered.
@@ -1481,6 +1492,7 @@ chalk up to	To attribute or account for something; to ascribe.
 champ at the bit	To bite the bit, especially when restless.
 chance upon	^ To find (someone or something) by chance.
 chances are	It is likely that, it is probable that
+change one's mind	to decide differently
 change out	^ To swap one thing for another; to switch out (something).
 change over	^ to convert to, to make a transition from one system to another
 change the game	^ To revolutionize a field of endeavor.
@@ -1774,6 +1786,7 @@ come up against	^ To face (someone, something) in a match, problem, competition 
 come up and bite	To be extremely obvious to (someone), to be impossible for (someone) to miss and ignore.
 come up short	^ Synonym of fall short.
 come up to	^ To approach.; To meet expectations.
+come up with	to think of, to suggest (an idea, a plan)
 come upon	^ To discover or find, especially by chance or accident.
 come what may	^ In spite of anything that might happen; whatever may occur.
 come with the territory	To be a common, and often inconvenient
@@ -2071,6 +2084,7 @@ deal a good hand	^ To assign favorable circumstances in life to someone.
 deal a hand	^ To distribute a hand of cards at random to a player.
 deal into	^ To discard another player's winning tile, causing them to declare a win.
 deal out	^ not to deal cards to someone who is leaving a game.; To dole out or distribute.
+deal with	to handle, to take care of; to be about
 dear diary	The traditional first line of a diary entry, based on the first line of a formal letter.
 death on	^ Very keen on or good at (something).
 decide on	^ To choose (something) after carefully considering one's options.
@@ -2366,6 +2380,7 @@ dudded up	Dressed in an elaborate or fashionable way.
 dude up	^ To dress up; to dress in smart or special clothes.
 duded up	Synonym of dudded up.
 due and payable	Owed to another party and required to be settled straight away.
+due to	because of, caused by; expected (due to arrive: expected to arrive)
 dull as dishwater	Boring; ordinary; exceedingly dull.
 duly noted	Expressing that something has been properly acknowledged or recorded.
 dumb as a brick	Synonym of thick as a brick.
@@ -2388,6 +2403,7 @@ dust up	To cover with dust.
 duty calls	Expresses that the speaker must go and deal with something.
 dye in the wool	To dye woolen fibers before they are spun into thread.
 dyke up	To build a dyke along (a body of water or a piece of land).
+each other	one another (they help each other: he helps her and she helps him)
 eagle out	To leave a scouting troop because one has achieved the rank of Eagle Scout.
 eagle up	To reach the rank of Eagle Scout in Scouts BSA.
 earlier on	^ At some time in the past; previously; earlier.
@@ -2495,6 +2511,7 @@ et passim	And throughout
 et tu	An expression of recognition of betrayal.
 etten and ran	("ran", nonstandard, colloquial) past participle of eat and run
 even as we speak	^ Right at the moment, right now, contemporaneously.
+even if	whether or not, though it may be that
 even the score	^ To seek or obtain revenge against someone.
 even though	Although; though; despite or in spite of the fact that.
 ever and anon	Synonym of occasionally, now and then.
@@ -2504,6 +2521,7 @@ every inch	Totally, completely.; The whole (of something).
 every last	^ every; without exception (used for emphasis).
 every man for himself	^ Selfish.
 every man for hisself	Synonym of every man for himself.
+every now and then	sometimes, from time to time
 every other	^ All except for some previously mentioned set.
 every single	Every, without any exceptions. (used for emphasis)
 every so often	^ Occasionally; intermittently; irregularly; now and then; once in a while.
@@ -2645,6 +2663,7 @@ fancy that	An exclamation of surprise.
 fancy up	To make more stylish, neat, or extravagant
 far and wide	^ Over a great distance or large area; nearly everywhere.
 far cry	Very much; to a great extent or degree; by far.
+far from	not at all; a long way from
 far removed	^ Starkly different (from).
 farm out	^ To contract or subcontract (a task, responsibility, etc.) to another.
 fashionably late	Arriving behind time to an event which does not normally require one to be punctual.
@@ -2715,6 +2734,7 @@ fight the good fight	^ To battle or try to achieve something for a noble cause.
 fight the tape	To make a trade contrary to the overall tendency of prices, i.e.
 fight to the death	^ To take part in a battle in which the winner is the sole survivor.
 figure on	^ To account for or rely on a particular fact or notion; to calculate using a set of facts.
+figure out	to understand, to work out, to find the answer to
 figure up	^ To add up or calculate.
 file away	^ To store in a file; to get rid of a document by placing it in a file or other storage.
 file in	^ To enter in single file.
@@ -4006,6 +4026,7 @@ hot ziggety	An expression of surprise or excitement
 hotter than a pistol	Very hot.; Exceptionally popular, productive, or marketable.
 house left	^ Stage right.
 house right	^ Stage left.
+how come	why
 how dare someone	Used to express indignation and shock at someone's actions.
 how embarrassment	An expression of embarrassment, either for the speaker or for another individual or group.
 how long	Used literally: what length.; Used literally: what duration.
@@ -4348,7 +4369,8 @@ in my opinion	according to me
 in name	^ Nominally, not essentially.
 in nappies	Synonym of in diapers.
 in neat	Having the final, finished form.
-in need	Lacking basic necessities such as food and shelter; poor; indigent.
+in need	needing help; poor
+in need of	needing (in need of repair: needs repair)
 in no small measure	To a very great extent.
 in no small part	^ Synonym of in no small measure.
 in no time	^ Very soon.; Very quickly.
@@ -4717,6 +4739,7 @@ irrespective of	Regardless of; without regard for; without considering.
 is anyone sitting here	^ Used to ask whether a seat near the interlocutor is currently occupied.
 is this seat taken	^ Used to ask if a seat is occupied before seating.
 ish ka bibble	Why should I worry?; I don't care.
+it depends	it is not certain; the answer depends on the situation
 ja well no fine	Variously expressing ridicule, irony
 jack in	^ To stop doing a regular activity, such as a job or studying.
 jack up	^ To raise, hoist, or lift a thing using a jack, or similar means.
@@ -5323,6 +5346,7 @@ lost to history	^ Writings, objects, or knowledge from the past that no longer e
 lost to the world	^ Of a thing, event, etc., no longer used or available; unknown to or forgotten by everyone.
 lost with all hands	^ Destroyed or sunk, with all passengers and crew having died in the process.
 lotion up	To apply lotion or sunscreen to one's skin.
+lots of	many, much
 lots of love	^ An informal formula to end a letter to relatives, close friends or romantic partners, etc.
 loud and clear	In a clear and easily understandable manner.
 louse up	To mess up; to confuse; to put into a state of disorder.
@@ -5399,6 +5423,7 @@ make do and mend	To follow a philosophy, during World War II
 make every effort	^ To do one's utmost
 make free of	^ To use something that belongs to another person (often with permission)
 make free with	^ To take advantage of; to treat with too much familiarity, take liberties with
+make friends	to become friends with people
 make game of	^ To ridicule; to make fun of.
 make good on	^ To fulfill or honor (a promise, prediction, etc).
 make hard work of	^ To do (something) in a way that makes it more difficult than it needs to be.
@@ -5434,9 +5459,11 @@ make out of	^ To construct from; to create (something) using (a material or subs
 make out with	^ See make out, with.; Synonym of deal with.
 make over	^ To renovate or to convert to a different use, particularly houses
 make quick work of	^ To accomplish a specified task easily and quickly.
+make sense	to be clear and logical; to understand (it makes sense: it is reasonable)
 make short work of	^ To do (a task) relatively quickly or easily.
 make something of	^ To transform into something worthwhile.; To develop an understanding or interpretation of.
 make something of oneself	To become successful on one's own initiative.
+make sure	to check, to make certain
 make the angels blush	To cause great embarrassment.
 make the bed	^ To arrange the sheets, blankets
 make the best of	^ To derive what limited advantage one can.; To use as well as possible; to be resourceful.
@@ -5691,6 +5718,7 @@ net net	^ After all subtractions and allowances.; Without lengthy explanation.
 net out	^ To add up to a net amount of money.
 neti neti	In Vedic and subsequent Hindu philosophy, the doctrine of "not this
 never eat shredded wheat	Used to learn the cardinal points in clockwise order.
+never mind	it doesn't matter, forget it
 never say never	^ Anything can happen; a certain option should not be totally dismissed.
 never sick at sea	^ Having all the qualifications and abilities one could possibly ask for (or almost, anyway)
 never the wiser	Synonym of none the wiser.
@@ -5757,7 +5785,7 @@ no más	no more
 no need	It is not necessary.
 no offense	I intend no offense by these remarks.
 no pressure	^ The situation at hand is rife with emotional pressure.
-no problem	Certainly, sure.; No thanks are necessary; you're welcome.
+no problem	easily, without difficulty; sure; you're welcome
 no pun intended	Used to acknowledge that what one has just said, or what one is about to say
 no question	^ Without a doubt; certainly.
 no questions asked	^ Characterized by a pledge to make no inquiries concerning the motives, circumstances
@@ -6341,6 +6369,7 @@ on what planet	Synonym of in what world.
 on wing	In flight.
 on yer bike	go away! scram!
 once in a way	^ Once in a while; occasionally; every now and then.
+once in a while	sometimes, now and then
 once on a time	^ once upon a time
 once or twice	^ A small, indefinite number of times.
 once removed	^ One generation apart.
@@ -6349,6 +6378,7 @@ one after another	^ In single file.; Individually, in a particular sequence or c
 one age with	^ The same age as.
 one and only	^ Unique, one of a kind.
 one and the same	^ The selfsame. Used to emphasize the identity or equivalence of two things.
+one another	each other
 one at a time	^ During sequentially discrete instances.
 one by one	Individually in succession.
 one hundred and one	A great many; numerous.
@@ -6656,6 +6686,7 @@ pave the way	To make future progress or development easier.
 paw up	To dig up with, or as if with, paws.
 pawn off	To get rid of (something or someone unwanted) by transferring it to another.
 pay a visit	^ To visit.
+pay attention	to watch, listen or think carefully
 pay back	^ To pay so as to provide the entire amount of money owed.; To avenge, to exact revenge.
 pay for itself	^ To produce or result in revenue which will cover its costs.
 pay homage to	to show honor or respect to; to honor; to do, make or pay obeisance to
@@ -8184,6 +8215,7 @@ snowed in	Unable to exit a place or location due to excessive snow.
 snowed under	Having a lot of things to do, usually work-related; tied up.
 snuff out	To extinguish; to extinguish: to stop, to kill.
 snuggle up	To lie or sit in a comfortable, relaxed position, holding someone or something else.
+so far	until now
 so far so good	^ Up to this point, all is OK.
 so long as	Depending upon some condition or requirement; provided that; if, assuming; as long as.
 so many	A certain number of; a limited number of.
@@ -8193,6 +8225,7 @@ so much as	^ Even; suggests a minimum, especially regarding what might be expect
 so much for	An expression of dismissiveness, disappointment
 so much so	^ To such a great extent.
 so much win	^ Used to describe a position or situation involving many victories.
+so that	so that, in order that (she left early so that she could rest)
 so to speak	^ In a manner of speaking.
 so way	^ Synonym of yes way.
 soak away	To soak into the ground.
@@ -8241,6 +8274,7 @@ sooner or later	Eventually, at some undetermined time in the not-too-distant fut
 sooner rather than later	In the fairly near future; fairly soon.
 sop up	To absorb, to soak up.
 sorry for oneself	Self-pitying.
+sort of	a kind of; rather, somewhat
 sort oneself out	To organize or solve one's personal problems.; To calm down emotionally.
 sort out	^ To clarify by reviewing mentally.; To arrange.
 sort through	^ To look through to make sense of them or put them in order.
@@ -8829,6 +8863,8 @@ take out	To remove.; To escort someone on a date.
 take out an onion	Suggests that the performer of the action is not sincere in their grief.
 take out of context	To report (something) without taking into account the context in which it occurred.
 take out the trash	Often used other than figuratively or idiomatically: see take out, trash.
+take part in	to join in, to be part of
+take place	to happen
 take some air	^ Synonym of get some air.
 take some beating	To be difficult to beat; to be difficult to do better than.
 take some doing	^ To be hard work, to require a lot of effort.
@@ -9654,6 +9690,7 @@ up the game	^ Synonym of step up one's game.
 up the river	^ To prison.
 up the wall	^ crazy, mad
 up the walls	Very busy, swamped.
+up to	until, as many as; depending on (it's up to you: you decide)
 up to a point	^ To a certain extent, to an extent.
 up to bat	Preparing to have or having one's turn to attempt to hit the ball.
 up to code	^ Following building codes; compliant with all relevant laws and regulations.
@@ -9866,6 +9903,7 @@ what are friends for	^ Said by one friend to another in response to thank you.
 what gives	^ What is wrong? Why is this happening?; What is happening? What is going on?
 what has someone done	^ A method of drawing attention to some changed aspect of a person or thing.
 what have you	^ Any of several additional, unmentioned things.
+what if	what would happen if; suppose that
 what in tarnation	Used to add emphasis to "what" when beginning a question.
 what in time	^ Used as an intensifier of an interrogative word or phrase.
 what is worse	^ Worse still, even worse; and to top it off, as if that was not bad enough.

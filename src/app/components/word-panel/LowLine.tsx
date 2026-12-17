@@ -564,7 +564,7 @@ export function PhraseLowLine(props: {
           buttonClass="panel-button"
           initial={box}
           // A phrase is saved only when a level is picked: the box says so before the reader writes (promise A-004).
-          placeholder={saved ? 'Your definition' : 'Your definition, kept once you pick a level'}
+          placeholder={saved ? 'Your definition' : 'Your definition, saved when you pick a level'}
           onDone={(own) => {
             setBox(null);
             onOwn(own);

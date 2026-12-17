@@ -689,7 +689,7 @@ function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPr
         <p class="copies-replace-facts">{nothing ? `Your ${name} words already match this ${noun}.` : facts.join(' ')}</p>
         <p class="try-hint">
           HiLight first saves your word levels as they are now, so Undo under Recent changes can bring them back.
-          {` Phrases, notes and books in the ${noun} that are not here are added, and stay.`}
+          {` Phrases, notes and books in the ${noun} that are not here are added. Undo does not remove them.`}
           {others.length > 0 && ` Your ${joinAnd(others)} words are not touched.`}
         </p>
       </BookSection>

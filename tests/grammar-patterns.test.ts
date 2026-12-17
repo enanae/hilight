@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -279,6 +279,186 @@ describe('the Finnish learner list, A1 to B2 (17 Dec)', () => {
   it('tell "must" from "like" after pitää', () => {
     expect(shown(0, ['pitää', 'pitää'], ['lähteä', 'lähteä'])).toBe('pitää + infinitive');
     expect(shown(0, ['pidän', 'pitää'], ['kahvista', 'kahvi'])).toBe('pitää + -sta');
+  });
+});
+
+describe('the German learner list, A1 to B2 (17 Dec)', () => {
+  const de = parsePatterns(readFileSync('src/phrases/patterns/patterns-de.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt([...spaced(...pairs), { printed: 'x', forms: [], before: '. ' }], at, de)?.pattern.shown ?? null;
+
+  it('find the verb at the end of the clause: the perfect, the passive and the future', () => {
+    expect(shown(0, ['habe', 'haben'], ['das', 'der'], ['Buch', 'Buch'], ['gelesen', 'lesen'])).toBe('haben + participle');
+    expect(shown(0, ['wird', 'werden'], ['schnell', 'schnell'], ['gebaut', 'bauen'])).toBe('werden + participle');
+    expect(shown(0, ['wird', 'werden'], ['morgen', 'morgen'], ['kommen', 'kommen'])).toBe('werden + infinitive');
+  });
+
+  it('take a participle only where it starts as one and its dictionary form is a verb: not Geld, not Wagen', () => {
+    expect(shown(0, ['habe', 'haben'], ['kein', 'kein'], ['Geld', 'Geld'])).toBeNull();
+    expect(shown(0, ['habe', 'haben'], ['einen', 'ein'], ['Wagen', 'Wagen'])).toBeNull();
+    expect(shown(0, ['wird', 'werden'], ['von', 'von'], ['Trainern', 'Trainer'])).toBeNull();
+  });
+});
+
+describe('the French learner list, A1 to B2 (17 Dec)', () => {
+  const fr = parsePatterns(readFileSync('src/phrases/patterns/patterns-fr.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, fr)?.pattern.shown ?? null;
+
+  it('find the negation around the verb, the passé composé and a verb with se', () => {
+    expect(shown(0, ['ne', 'ne'], ['sais', 'savoir'], ['pas', 'pas'])).toBe('ne … pas');
+    expect(shown(1, ['il', 'il'], ['a', 'avoir'], ['mangé', 'manger'])).toBe('avoir + participle');
+    expect(shown(2, ['il', 'il'], ["s'", 'se'], ['est', 'être'], ['levé', 'lever'])).toBe('se + participle');
+  });
+
+  it('take a participle only where its dictionary form is a verb: il a un ami is no passé composé', () => {
+    expect(shown(1, ['il', 'il'], ['a', 'avoir'], ['un', 'un'], ['ami', 'ami'])).toBeNull();
+  });
+});
+
+describe('the Russian learner list, A1 to B2 (17 Dec)', () => {
+  const ru = parsePatterns(readFileSync('src/phrases/patterns/patterns-ru.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, ru)?.pattern.shown ?? null;
+
+  it('find "I have", "I like" and "so that" with a verb in the past', () => {
+    expect(shown(0, ['у', 'у'], ['меня', 'я'], ['есть', 'быть'], ['кот', 'кот'])).toBe('у меня есть');
+    expect(shown(0, ['мне', 'я'], ['нравится', 'нравиться'], ['музыка', 'музыка'])).toBe('мне нравится');
+    expect(shown(0, ['чтобы', 'чтобы'], ['он', 'он'], ['пришёл', 'прийти'])).toBe('чтобы + past');
+  });
+
+  it('take no noun in -ость for an infinitive (стала неисправность)', () => {
+    expect(shown(0, ['стала', 'стать'], ['неисправность', 'неисправность'])).toBeNull();
+    expect(shown(0, ['стала', 'стать'], ['читать', 'читать'])).toBe('стать + infinitive');
+  });
+});
+
+describe('the Danish learner list, A1 to B2 (17 Dec)', () => {
+  const da = parsePatterns(readFileSync('src/phrases/patterns/patterns-da.txt', 'utf8'));
+  const shown = (at: number, ...words: [string, string, string?][]) =>
+    patternAt(words.map(([printed, form, before], i) => ({ printed, forms: [form], before: i === 0 ? '' : (before ?? ' ') })), at, da)?.pattern.shown ?? null;
+
+  it('find "der er" (there is) at the start of a sentence or after at, hvis, om', () => {
+    expect(shown(0, ['Der', 'der'], ['er', 'være'], ['en', 'en'], ['kat', 'kat'])).toBe('der er');
+    expect(shown(2, ['Jeg', 'jeg'], ['sov', 'sove'], ['Der', 'der', '. '], ['er', 'være'], ['en', 'en'])).toBe('der er');
+    expect(shown(1, ['hvis', 'hvis'], ['der', 'der'], ['er', 'være'], ['tid', 'tid'])).toBe('at der er');
+  });
+
+  it('take no "der" that means "who" after a noun for "there is" (en mand, der var far)', () => {
+    expect(shown(2, ['en', 'en'], ['mand', 'mand'], ['der', 'der', ', '], ['var', 'være'], ['far', 'far'])).toBeNull();
+  });
+
+  it('find a modal verb with the verb after it, and the perfect with har', () => {
+    expect(shown(0, ['kan', 'kunne'], ['ikke', 'ikke'], ['komme', 'komme'])).toBe('modal verb + verb');
+    expect(shown(0, ['har', 'have'], ['spist', 'spise'])).toBe('har + participle');
+  });
+});
+
+describe('the Swedish learner list, A1 to B2 (17 Dec)', () => {
+  const sv = parsePatterns(readFileSync('src/phrases/patterns/patterns-sv.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, sv)?.pattern.shown ?? null;
+
+  it('find the perfect, a modal verb with its verb, and "there is"', () => {
+    expect(shown(0, ['har', 'ha'], ['ätit', 'äta'])).toBe('har + supine');
+    expect(shown(0, ['kan', 'kunna'], ['inte', 'inte'], ['komma', 'komma'])).toBe('modal verb + verb');
+    expect(shown(0, ['Det', 'det'], ['finns', 'finnas'], ['kaffe', 'kaffe'])).toBe('det finns');
+    expect(shown(0, ['Det', 'det'], ['har', 'ha'], ['regnat', 'regna'])).toBeNull();
+  });
+
+  it('read "ansvarar för att" + verb as "responsible for", not "in order to"', () => {
+    expect(shown(1, ['ansvarar', 'ansvara'], ['för', 'för'], ['att', 'att'], ['transportera', 'transportera'])).toBe('ansvara för att + verb');
+  });
+});
+
+describe('the Portuguese learner list, A1 to B2 (17 Dec)', () => {
+  const pt = parsePatterns(readFileSync('src/phrases/patterns/patterns-pt.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, pt)?.pattern.shown ?? null;
+
+  it('find the passive, "ago" and age with ter', () => {
+    expect(shown(0, ['foi', 'ser'], ['construído', 'construir'])).toBe('ser + participle');
+    expect(shown(0, ['há', 'haver'], ['dois', 'dois'], ['anos', 'ano'])).toBe('há + time');
+    expect(shown(0, ['tem', 'ter'], ['vinte', 'vinte'], ['anos', 'ano'])).toBe('ter … anos');
+  });
+
+  it('take no noun in -ado for a participle (é um mercado)', () => {
+    expect(shown(0, ['é', 'ser'], ['um', 'um'], ['mercado', 'mercar'])).toBeNull();
+  });
+});
+
+describe('the English learner list, A1 to B2 (17 Dec)', () => {
+  const en = parsePatterns(readFileSync('src/phrases/patterns/patterns-en.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, en)?.pattern.shown ?? null;
+
+  it('find the perfect, the passive and "used to"', () => {
+    expect(shown(0, ['has', 'have'], ['eaten', 'eat'])).toBe('present perfect');
+    expect(shown(0, ['was', 'be'], ['built', 'build'])).toBe('passive');
+    expect(shown(0, ['used', 'use'], ['to', 'to'], ['smoke', 'smoke'])).toBe('used to + verb');
+    expect(shown(1, ['was', 'be'], ['used', 'use'], ['to', 'to'], ['observe', 'observe'])).toBe('be used to + verb');
+  });
+
+  it('take no adjective for a passive or a verb in -ing, and no adverb for a verb', () => {
+    expect(shown(0, ['is', 'be'], ['worried', 'worry'])).toBeNull();
+    expect(shown(0, ['is', 'be'], ['amazing', 'amaze'])).toBeNull();
+    expect(shown(0, ['can', 'can'], ['reasonably', 'reasonably'])).toBeNull();
+  });
+});
+
+describe('the Dutch learner list, A1 to B2 (17 Dec)', () => {
+  const nl = parsePatterns(readFileSync('src/phrases/patterns/patterns-nl.txt', 'utf8'));
+  const at = (index: number, ...pairs: [string, string][]) =>
+    patternAt([...spaced(...pairs), { printed: 'x', forms: [], before: '. ' }], index, nl)?.pattern.shown ?? null;
+
+  it('find a modal verb with its verb at the end, and the perfect', () => {
+    expect(at(0, ['ik', 'ik'], ['kan', 'kunnen'], ['niet', 'niet'], ['komen', 'komen'])).toBeNull();
+    expect(at(1, ['ik', 'ik'], ['kan', 'kunnen'], ['niet', 'niet'], ['komen', 'komen'])).toBe('modal verb + verb');
+    expect(at(0, ['heb', 'hebben'], ['het', 'het'], ['boek', 'boek'], ['gelezen', 'lezen'])).toBe('hebben + participle');
+  });
+
+  it('find the passive with a separable verb (wordt aangeboden)', () => {
+    expect(at(0, ['wordt', 'worden'], ['aangeboden', 'aanbieden'])).toBe('worden + participle');
+  });
+});
+
+describe('the Polish learner list, A1 to B2 (17 Dec)', () => {
+  const pl = parsePatterns(readFileSync('src/phrases/patterns/patterns-pl.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, pl)?.pattern.shown ?? null;
+
+  it('tell "one has to" from "one can", and find the passive', () => {
+    expect(shown(0, ['trzeba', 'trzeba'], ['zachować', 'zachować'])).toBe('trzeba + infinitive');
+    expect(shown(0, ['można', 'można'], ['wypłacić', 'wypłacić'])).toBe('można + infinitive');
+    expect(shown(0, ['został', 'zostać'], ['wybrany', 'wybrać'])).toBe('passive');
+  });
+
+  it('take no noun in -ść or -ć for an infinitive (chce pięć)', () => {
+    expect(shown(0, ['chce', 'chcieć'], ['pięć', 'pięć'])).toBeNull();
+  });
+});
+
+describe('the Turkish learner list, A1 to B2 (17 Dec)', () => {
+  const tr = parsePatterns(readFileSync('src/phrases/patterns/patterns-tr.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, tr)?.pattern.shown ?? null;
+
+  it('find "have to" and the yes or no question', () => {
+    expect(shown(1, ['gitmek', 'gitmek'], ['zorundayım', 'zorunda'])).toBe('-mek zorunda');
+    expect(shown(1, ['geliyor', 'gelmek'], ['musun', 'mu'])).toBe('question mi');
+  });
+
+  it('take "en azından" (at least) as no superlative', () => {
+    expect(shown(0, ['en', 'en'], ['güzel', 'güzel'])).toBe('en + adjective');
+    expect(shown(0, ['en', 'en'], ['azından', 'az'])).toBeNull();
+  });
+});
+
+describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
+  const hi = parsePatterns(readFileSync('src/phrases/patterns/patterns-hi.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, hi)?.pattern.shown ?? null;
+
+  it('find "have to", "should" and the passive with जाना (on the second word, the one the list writes out)', () => {
+    expect(shown(1, ['जाना', 'जाना'], ['पड़ा', 'पड़ना'])).toBe('-ना पड़ना');
+    expect(shown(1, ['करना', 'करना'], ['चाहिए', 'चाहिए'])).toBe('-ना चाहिए');
+    expect(shown(1, ['किया', 'करना'], ['गया', 'जाना'])).toBe('passive with जाना');
+  });
+
+  it('take a word such as अपना or पानी for no verb in -ना', () => {
+    expect(shown(1, ['अपना', 'अपना'], ['है', 'है'])).toBeNull();
+    expect(shown(1, ['चला', 'चलना'], ['गया', 'जाना'])).toBeNull();
   });
 });
 
@@ -371,7 +551,8 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     const foot = words(['踩到', '踩到', ''], ['我', '我', ''], ['的', '的', ''], ['腳', '腳', ''], ['了', '了', ''], ['嗎', '嗎', ''], ['他', '他', '？']);
     expect(patternAt(foot, 5, zh)?.pattern.shown).toBe('……了嗎');
     expect(patternAt(spaced(['該死', '該死'], ['的', '的'], ['河馬', '河馬']), 1, zh)?.pattern.shown).toBe('……的……');
-    expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)).toBeNull();
+    // 著 in 睡不著 is no -ing particle: the whole is "can't (fall asleep)".
+    expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)?.pattern.shown).toBe("……得…… / ……不…… (can or can't do it)");
     const onPurpose = words(['是', '是', ''], ['故意', '故意', ''], ['的', '的', ''], ['總', '總', '！']);
     expect(patternAt(onPurpose, 0, zh)?.pattern.shown).toBe('是……的');
     const mine = words(['是', '是', ''], ['我', '我', ''], ['的', '的', ''], ['總', '總', '。']);

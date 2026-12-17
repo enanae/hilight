@@ -19,6 +19,7 @@ import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { firstLevelName, nextLevelOnPath } from './level-order';
 import { levels, rtlShown, verticalShown } from './state';
 import { clickChangesLevel } from './level-ring';
+import { pointsWithMouse } from './input-modality';
 
 export const TIPS_KEY = 'hilight-tips';
 /** Written by the first-visit hint that the tips replace: its reader has read with HiLight before. */
@@ -147,15 +148,9 @@ function save(next: Stored): void {
   writeStored(TIPS_KEY, JSON.stringify(next));
 }
 
-/** Whether the reader last touched the page with a finger or pen (else a mouse); at first, what the screen offers. */
-const fingerInUse = signal(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
-if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', (event) => void (fingerInUse.value = event.pointerType !== 'mouse'), true);
-}
-
 /** How the reader touches the page now. */
 export const tipWay = computed<TipWay>(() => {
-  if (!fingerInUse.value) return clickChangesLevel.value ? 'mouse' : 'click-for-meaning';
+  if (pointsWithMouse()) return clickChangesLevel.value ? 'mouse' : 'click-for-meaning';
   return tapGivesMeaning(gestureScheme.value) ? 'tap-for-meaning' : 'tap-for-level';
 });
 

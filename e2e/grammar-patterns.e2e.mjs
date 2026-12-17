@@ -299,3 +299,34 @@ export async function phoneAPhraseSavedBeforeItsPatternIsFoldedIntoThePatternWit
   const back = await storedPhraseIds(page);
   assert.deepEqual(back, ['he vuelto a perder:3', 'tratando de mantener la calma:1'], `Undo puts the phrase back (${JSON.stringify(back)})`);
 }
+
+export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBook(ctx) {
+  // Pattern leftovers round (17 Dec 2026): Vocabulary names "volver a + infinitive" as "volver a [do]", and the
+  // pattern's Forms tab lists the forms met in the book ("volviera a moverse") in place of "No other forms".
+  const page = await ctx.newPage({ width: 1280, height: 800, newReaderDefaults: true, formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  const row = { language: 'es', id: 'volver a -ar', text: 'volver a + infinitive', words: ['volver', 'a', '-ar'], translation: null, definition: { text: '(do) again', from: 'dictionary' }, sentence: null, book: null, level: 2, saved: '2026-12-01T10:00:00.000Z' };
+  await seedPhrases(page, [row]);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel' });
+  const name = await page.waitFor(() => {
+    const el = document.querySelector('#vocab-panel .vb-item .pattern-name');
+    return el ? { own: el.querySelector('.level-mark')?.textContent, slot: el.querySelector('.pattern-name-slot')?.textContent, said: el.getAttribute('aria-label') } : null;
+  }, { message: "the pattern's row" });
+  assert.deepEqual(name, { own: 'volver a', slot: 'do', said: 'volver a + infinitive' });
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-item .vb-row-btn').click());
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-word .pattern-name'), { message: "the pattern's page" });
+  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].find((b) => b.textContent.trim() === 'Forms')?.click());
+  const forms = await page.waitFor(() => {
+    const heads = [...document.querySelectorAll('#vocab-panel .vt-pattern-form .vt-chapter-head')].map((h) => h.textContent);
+    return heads.length > 0 ? heads : null;
+  }, { message: 'the forms met in the book', timeout: 15_000 });
+  assert.ok(forms.some((head) => /^volviera a moverse · 1 sentence$/.test(head)), `the form in the book (${JSON.stringify(forms)})`);
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-forms.png`);
+}

@@ -1,19 +1,57 @@
 # Russian grammar patterns: a word with an infinitive after it (see src/phrases/grammar-patterns.ts). The list follows
 # English Wiktionary's entries (стать, собираться, нельзя; CC BY-SA 4.0) and the common ones of beginner textbooks, in
 # plain English.
-# @INF is an infinitive.
-@INF	-ть|-ти|-чь|-ться|-тись|-чься
-быть + infinitive (future)	will (be doing)	буду|будешь|будет|будем|будете|будут @INF
-начать + infinitive	start to, begin to	=начать|начинать @INF
-стать + infinitive	start to, begin to	=стать @INF
-перестать + infinitive	stop (doing)	=перестать|переставать @INF
-продолжать + infinitive	keep (doing), go on (doing)	=продолжать @INF
-пытаться + infinitive	try to	=пытаться|попытаться @INF
-собираться + infinitive	be going to, plan to	=собираться @INF
-успеть + infinitive	manage (in time) to	=успеть|успевать @INF
+# @INF is an infinitive; of the infinitives in -сть only those written out, as nouns end so too (неисправность).
+@INF	-ать|-ять|-еть|-ить|-оть|-уть|-ыть|-ти|-чь|-ться|-тись|-чься|есть|сесть|класть|упасть|красть|попасть|пасть|прочесть|счесть|съесть|надоесть|расти|ползти
+быть + infinitive (future)	will (be doing)	буду|будешь|будет|будем|будете|будут …2? @INF
+начать + infinitive	start to, begin to	=начать|начинать …2? @INF
+стать + infinitive	start to, begin to	=стать …2? @INF
+перестать + infinitive	stop (doing)	=перестать|переставать …2? @INF
+продолжать + infinitive	keep (doing), go on (doing)	=продолжать …2? @INF
+пытаться + infinitive	try to	=пытаться|попытаться …2? @INF
+собираться + infinitive	be going to, plan to	=собираться …2? @INF
+успеть + infinitive	manage (in time) to	=успеть|успевать …2? @INF
 удаться + infinitive	manage to (it worked out)	удалось|удаётся|удастся|удавалось @INF
-нужно + infinitive	need to, have to (with не: no need to, don't)	нужно|надо|необходимо @INF
-можно + infinitive	one may, one can	можно @INF
-нельзя + infinitive	one must not, one cannot	нельзя @INF
-должен + infinitive	must, have to	должен|должна|должно|должны @INF
-чтобы + infinitive	in order to, (so as) to	чтобы|чтоб @INF
+нужно + infinitive	need to, have to (with не: no need to, don't)	нужно|надо|необходимо …2? @INF
+можно + infinitive	one may, one can	можно …2? @INF
+нельзя + infinitive	one must not, one cannot	нельзя …2? @INF
+должен + infinitive	must, have to	должен|должна|должно|должны …2? @INF
+чтобы + infinitive	in order to, (so as) to	чтобы|чтоб не? @INF
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. Points inside one word (cases, aspect, the past tense) are left to the word's forms.
+#
+# A1
+у меня есть	I have (and so for each person: у тебя есть, you have; у меня нет, I don't have)	у меня|тебя|него|неё|нее|нас|вас|них есть|был|была|было|были|будет|будут|нет|не …?
+мне нравится	I like (and so for each person: ему нравится, he likes; the thing liked is the subject)	мне|тебе|ему|ей|нам|вам|им нравится|нравятся|нравилось|нравился|нравилась|нравились|понравилось|понравился|понравилась|понравились …?
+хотеть + infinitive	want to (do)	=хотеть|=захотеть …2? @INF
+мочь + infinitive	can, be able to (do)	=мочь|=смочь …2? @INF
+уметь + infinitive	know how to, can (do)	=уметь …2? @INF
+любить + infinitive	like to, love to (do)	=любить …2? @INF
+мне надо	I need to, I have to (and so for each person: ему надо, he has to)	мне|тебе|ему|ей|нам|вам|им нужно|надо|пора @INF
+#
+# A2
+как бы	as if, as it were, sort of	как бы …?
+бы	would (бы with a verb in the past: я бы пошёл, I would go)	бы …?
+если бы	if (it were so), if only: если бы я знал, if I had known	если бы|б …?
+ни … ни	neither … nor	ни …3 ни
+не … ни	not a single, no … at all (ни before the noun: не было ни души, there wasn't a soul)	не …3 ни
+не только … но и	not only … but also	не только …,6 но и
+или … или	either … or	или …,4 или
+либо … либо	either … or	либо …,4 либо
+так … что	so … that	так|такой|такая|такое|такие|столько …,3 что
+#
+# B1
+чем … тем	the more … the more	чем …,5 тем
+как … так и	both … and	как …,5 так и
+чтобы + past	so that, (wanting) someone to: я хочу, чтобы ты пришёл, I want you to come	чтобы|чтоб …2? -л=ть|-л=чь|-л=ти|-ла=ть|-ла=чь|-ла=ти|-ло=ть|-ло=чь|-ло=ти|-ли=ть|-ли=чь|-ли=ти|-лся=ться|-лась=ться|-лось=ться|-лись=ться
+один из	one of (один из крупнейших: one of the biggest)	один|одна|одно|одного|одной|одним|одном|одну из …?
+следует + infinitive	one should, it is necessary to (do)	следует|следовало бы? …2? @INF
+стоит + infinitive	it is worth (doing), one should	стоит|стоило …2? @INF
+приходиться + infinitive	have to (because there is no choice): мне пришлось уйти, I had to leave	приходится|пришлось|придётся|приходилось …2? @INF
+не стоит	there's no need to, it's not worth (doing); also: you're welcome	не стоит …?
+#
+# B2
+несмотря на то что	although, despite the fact that	несмотря на то …,1? что
+вместо того чтобы	instead of (doing)	вместо того …,1? чтобы
+по мере того как	as (one thing goes on, so does another)	по мере того …,1? как
