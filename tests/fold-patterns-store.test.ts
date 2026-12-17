@@ -83,3 +83,29 @@ describe('a saved pattern whose pattern is now written with other words or anoth
     expect(phraseStore.get('zh', '是 … … 的')).toBeUndefined();
   });
 });
+
+describe('phrases the reader kept apart with Undo', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  it('are not folded again when an update brings new patterns', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns, PATTERNS_FOLDED_KEY } = await import('../src/app/fold-patterns');
+    const { placedMessage } = await import('../src/app/state');
+    const voy = { language: 'es', id: 'voy a leer', text: 'voy a leer', words: ['voy', 'a', 'leer'], translation: 'I am going to read', sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    await phraseStore.put(voy);
+    (await import('../src/forms/registry')).settleFormTable('es');
+    expect(await foldPhrasesIntoPatterns('es')).toBe(1);
+    await placedMessage.value!.undo!();
+    expect(phraseStore.get('es', 'voy a leer')).toEqual(voy);
+    // An update with another list of Spanish patterns.
+    const stored = JSON.parse(localStorage.getItem(PATTERNS_FOLDED_KEY)!);
+    localStorage.setItem(PATTERNS_FOLDED_KEY, JSON.stringify({ ...stored, es: { ...stored.es, patterns: 'an older list' } }));
+    expect(await foldPhrasesIntoPatterns('es')).toBe(0);
+    expect(phraseStore.get('es', 'voy a leer')).toEqual(voy);
+  });
+});

@@ -20,16 +20,32 @@ import { moveRecords, type RecordMove } from './join-words';
 import { savedAsList } from './noun-readings';
 import { showUndo } from './state';
 
-/** localStorage: per language, the list of patterns its saved phrases were last folded by, { "es": { "patterns": "1f3a…", "at": "…" } }. */
+/**
+ * localStorage: per language, the list of patterns its saved phrases were last folded by, and the phrases the reader
+ * kept apart with Undo, never folded again: { "es": { "patterns": "1f3a…", "at": "…", "apart": ["voy a leer"] } }.
+ */
 export const PATTERNS_FOLDED_KEY = 'hilight-phrases-in-patterns';
+
+type Folded = Record<string, { patterns?: unknown; apart?: unknown }>;
+
+/** The ids of the language's phrases the reader kept apart from their patterns with Undo. */
+function keptApart(language: string): Set<string> {
+  const apart = foldedBefore()[language]?.apart;
+  return new Set(Array.isArray(apart) ? apart.filter((id): id is string => typeof id === 'string') : []);
+}
+
+function rememberApart(language: string, ids: readonly string[]): void {
+  const all = foldedBefore();
+  writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...all, [language]: { ...all[language], apart: [...new Set([...keptApart(language), ...ids])] } }));
+}
 
 /** Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their pattern. */
 const FOLD_VERSION = 2;
 
-function foldedBefore(): Record<string, { patterns?: unknown }> {
+function foldedBefore(): Folded {
   try {
     const parsed: unknown = JSON.parse(readStored(PATTERNS_FOLDED_KEY) ?? '{}');
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, { patterns?: unknown }>) : {};
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Folded) : {};
   } catch {
     return {};
   }
@@ -138,12 +154,13 @@ export async function foldPhrasesIntoPatterns(language: string): Promise<number>
   const fingerprint = `${patternsFingerprint(patterns)}/${FOLD_VERSION}`;
   if (foldedBefore()[language]?.patterns === fingerprint) return 0;
   await Promise.all([phraseStore.load(language), forms.load(language)]);
-  writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { patterns: fingerprint, at: new Date().toISOString() } }));
+  writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { ...foldedBefore()[language], patterns: fingerprint, at: new Date().toISOString() } }));
+  const apart = keptApart(language);
   await followPatterns(language, patterns);
   const formOf = (word: string) => forms.formOf(language, word);
   const groups = new Map<string, { pattern: GrammarPattern; rows: SavedPhrase[] }>();
   for (const row of phraseStore.list(language)) {
-    const pattern = patternOfPhrase(row, patterns, formOf);
+    const pattern = apart.has(row.id) ? null : patternOfPhrase(row, patterns, formOf);
     if (!pattern) continue;
     const id = phraseId(patternWords(pattern));
     // Never the pattern's own row: folding it would put it and then remove it.
@@ -167,12 +184,14 @@ export async function foldPhrasesIntoPatterns(language: string): Promise<number>
     for (const row of rows) moved.push([row.text, pattern.shown]);
   }
   const undoPractice = moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+  const folded = [...groups.values()].flatMap(({ rows }) => rows.map((row) => row.id));
   const undo = async () => {
     for (const [id, row] of before) {
       if (row) await phraseStore.put(row);
       else await phraseStore.remove(language, id);
     }
     await undoPractice();
+    rememberApart(language, folded);
   };
   showUndo(`${savedAsList(moved, '', ['phrase', 'phrases'])}.`, undo, { place: 'what-changed', key: `${language}-patterns` });
   return moved.length;
