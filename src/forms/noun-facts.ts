@@ -3,7 +3,7 @@
  * set them with the word from the first moment (Ane, 10 Dec: "for nouns there's a lag before the article is added",
  * which came from two Wiktionary requests made after the definition had arrived).
  */
-import { ARTICLE_LANGUAGES, articleFor } from '../dictionary/head-facts';
+import { ARTICLE_LANGUAGES, articleFor, isProperNoun } from '../dictionary/head-facts';
 import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
 
 export interface TableNounFacts {
@@ -30,6 +30,8 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
   const code = codeOf(language);
   if (!table || !ARTICLE_LANGUAGES.has(code)) return undefined;
   if (partOfSpeech !== null && !/\bnoun\b/i.test(partOfSpeech)) return undefined;
+  // A name has no article, also where its spelling in lower case is a noun of the tables: Rosa is not "la Rosa".
+  if (isProperNoun(partOfSpeech)) return undefined;
   const all = tablesOf(table, word);
   const nouns = all.filter((p) => p.kind === 'noun');
   if (nouns.length === 0 || nouns.some((p) => p.gender === undefined)) return undefined;

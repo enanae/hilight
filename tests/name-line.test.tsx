@@ -1,0 +1,110 @@
+/**
+ * A name on the low line (17 Dec 2026, panel kinds on main): "el Tomás" (Thomas, the apostle) and "la Ximena" (a
+ * female given name from Old Spanish [in turn from Basque], variant of Jimena). A name takes no article in any language
+ * that gives nouns one, also with head facts kept on the device before the fix, and Wiktionary's note in brackets on
+ * where a name came from is not shown, also in a definition kept from before.
+ */
+import { cleanup, render } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useHeadFacts, type ShownHeadFacts } from '../src/app/components/word-panel/use-head-facts';
+import { isProperNoun } from '../src/dictionary/head-facts';
+import { parseParadigms } from '../src/forms/paradigms';
+import { nounFactsFromTable } from '../src/forms/noun-facts';
+import { readableDefinition, readableEntry, sameDefinition, withoutOriginNotes } from '../src/dictionary/wiktionary';
+import type { DictionaryEntry } from '../src/types';
+
+afterEach(cleanup);
+beforeEach(() => localStorage.clear());
+
+/** The head facts the line shows, with `kept` as the facts the device kept from the word's page. */
+function shown(language: string, page: string, partOfSpeech: string | null, kept: unknown[], name = false): ShownHeadFacts {
+  localStorage.setItem('hilight-head-facts-3', JSON.stringify({ [`${language}\n${page}`]: kept }));
+  let facts: ShownHeadFacts | null = null;
+  function Probe() {
+    facts = useHeadFacts(language, page, partOfSpeech, null, name);
+    return null;
+  }
+  render(<Probe />);
+  return facts!;
+}
+
+const headword = (partOfSpeech: string, genders: string[], plural: string | null = null) => ({ partOfSpeech, genders, pluralNoun: false, plural, hanja: null });
+
+describe('a name has no article on the low line', () => {
+  // One name per language that sets an article before a noun, with the gender Wiktionary gives it.
+  const names: [string, string, string][] = [
+    ['es', 'Tomás', 'm'],
+    ['es', 'Ximena', 'f'],
+    ['pt', 'Tomé', 'm'],
+    ['fr', 'Thomas', 'm'],
+    ['fr', 'Élodie', 'f'],
+    ['it', 'Tommaso', 'm'],
+    ['it', 'Anna', 'f'],
+    ['de', 'Thomas', 'm'],
+    ['nl', 'Thomas', 'm'],
+    ['sv', 'Tomas', 'c'],
+    ['da', 'Thomas', 'c'],
+    ['nb', 'Thomas', 'm'],
+  ];
+  for (const [language, word, gender] of names) {
+    it(`${language} ${word}, with the class the panel shows`, () => {
+      const facts = shown(language, word, 'Proper noun', [headword('Proper noun', [gender], language === 'de' ? 'Thomasse' : null)]);
+      expect(facts.article).toBeNull();
+      expect(facts.plural).toBeNull();
+    });
+    it(`${language} ${word}, before the panel knows its class (kept facts of the page's first line)`, () => {
+      expect(shown(language, word, null, [headword('Proper noun', [gender])]).article).toBeNull();
+    });
+  }
+
+  it('a common noun keeps its article', () => {
+    expect(shown('es', 'casa', 'Noun', [headword('Noun', ['f'])]).article).toBe('la');
+    expect(shown('de', 'Haus', 'Noun', [headword('Noun', ['n'], 'Häuser')])).toMatchObject({ article: 'das', plural: 'Häuser' });
+  });
+
+  it('a word the panel shows as a name has none, whatever class its page gives', () => {
+    // Rosa read as a name, whose page in lower case is the flower (la rosa).
+    expect(shown('es', 'rosa', 'Noun', [headword('Noun', ['f'])], true).article).toBeNull();
+  });
+
+  it('Polish keeps a name\'s gender after it, which is no article', () => {
+    expect(shown('pl', 'Tomasz', 'Proper noun', [headword('Proper noun', ['m'])]).after).toBe('masculine');
+  });
+});
+
+describe('the form tables give a name no article', () => {
+  const es = parseParadigms(['@noun sg pl f.sg f.pl', 'rosa\tnoun\t= 4s - -\tf'].join('\n'));
+  it('Rosa as a name is not "la Rosa", though rosa is a noun of the tables', () => {
+    expect(nounFactsFromTable('es', es, 'Rosa', 'Proper noun')).toBeUndefined();
+    expect(nounFactsFromTable('es', es, 'Rosa', 'Noun')).toEqual({ article: 'la', plural: null });
+  });
+  it('knows a name\'s class by either name', () => {
+    expect(isProperNoun('Proper noun')).toBe(true);
+    expect(isProperNoun('proper noun')).toBe(true);
+    expect(isProperNoun('Noun')).toBe(false);
+    expect(isProperNoun(null)).toBe(false);
+  });
+});
+
+describe('a note in brackets on where a name came from', () => {
+  const XIMENA = 'a female given name from Old Spanish [in turn from Basque], variant of Jimena';
+
+  it('is left out of the definition', () => {
+    expect(readableDefinition(XIMENA)).toBe('a female given name from Old Spanish, variant of Jimena');
+    expect(withoutOriginNotes('a male given name [from Hebrew]')).toBe('a male given name');
+    expect(withoutOriginNotes('a surname [of Basque origin].')).toBe('a surname.');
+    expect(withoutOriginNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
+  });
+
+  it('leaves other brackets alone', () => {
+    expect(withoutOriginNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
+    expect(withoutOriginNotes('[with accusative] to wait for')).toBe('[with accusative] to wait for');
+    expect(withoutOriginNotes('a king [of the Franks]')).toBe('a king [of the Franks]');
+  });
+
+  it('is left out of a definition kept from before, and a meaning picked then is still found', () => {
+    const entry = readableEntry({ word: 'Ximena', phonetic: '', definitions: [{ text: XIMENA, partOfSpeech: 'Proper noun' }] } as DictionaryEntry);
+    expect(entry.definitions[0]!.text).toBe('a female given name from Old Spanish, variant of Jimena');
+    expect(sameDefinition(entry.definitions[0]!.text, XIMENA)).toBe(true);
+  });
+});
