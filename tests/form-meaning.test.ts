@@ -18,3 +18,38 @@ describe("what a verb's form adds, for the word panel's row (word panel family r
     expect(formMeaning(found('With particles', 'subject'))).toBeNull();
   });
 });
+
+describe('the row in every language with verb tables (17 Dec)', () => {
+  it('reads a tense card the same way in every language', () => {
+    expect(formMeaning(found('Simple past', 'je'))).toBe('did (simple past)');
+    expect(formMeaning(found('Past', 'ik, jij, hij'))).toBe('did (past)');
+    expect(formMeaning(found('Past, feminine', 'ona'))).toBe('did (past)');
+    expect(formMeaning(found('Pluperfect', 'eu'))).toBe('had done (pluperfect)');
+    expect(formMeaning(found('Future subjunctive', 'eu'))).toBe('does, after a “when” or “if” about the future (future subjunctive)');
+  });
+  it('leaves the brackets of a card title out, so brackets never sit inside brackets', () => {
+    expect(formMeaning(found('Reported past (-miş)', 'o'))).toBe('did, so they say (reported past)');
+    expect(formMeaning(found('Habitual (-ir)', 'o'))).toBe('does, as a habit (habitual)');
+    expect(formMeaning(found('Present (-iyor)', 'o'))).toBeNull();
+  });
+  it('does not repeat a name the meaning already says', () => {
+    expect(formMeaning(found('Must', 'o'))).toBe('must do');
+    expect(formMeaning(found('Past, not', 'o'))).toBe('did not (past)');
+  });
+  it('reads a card that lists one form per row by the row', () => {
+    expect(formMeaning(found('Active', 'past'))).toBe('did (past)');
+    expect(formMeaning(found('Active', 'supine'))).toBe('done (supine)');
+    expect(formMeaning(found('Active', 'present'))).toBeNull();
+    expect(formMeaning(found('Passive', 'past'))).toBe('was done (past passive)');
+    expect(formMeaning(found('Verb', 'past participle (har …)'))).toBe('done (past participle)');
+    expect(formMeaning(found('Verb', '-ing form'))).toBe('doing (-ing form)');
+    expect(formMeaning(found('Verb', 'he, she, it'))).toBeNull();
+    expect(formMeaning(found('Adverbial participles', 'past'))).toBe('having done (adverbial participle)');
+    expect(formMeaning(found('Participles', 'active past'))).toBe('who did (past active participle)');
+    expect(formMeaning(found('Participles', 'passive past'))).toBe('done (past passive participle)');
+  });
+  it('says nothing for a noun or an adjective', () => {
+    expect(formMeaning(found('Noun', 'plural'))).toBeNull();
+    expect(formMeaning(found('Adjective', 'comparative'))).toBeNull();
+  });
+});

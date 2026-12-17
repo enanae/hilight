@@ -158,13 +158,44 @@ function openStop(span: HTMLElement): void {
   else defineWord(span);
 }
 
-/** Where a step starts from: the word in focus, or the end of the phrase shown (a chunk the mode stopped on, or any phrase on the page) that the step leaves by. */
-function stepFrom(dir: 1 | -1): HTMLElement | null {
+/**
+ * Where a step starts from: the word in focus, or the end of the phrase shown that the step leaves by. A saved phrase
+ * drawn on the page (a chunk) is left by the end it was entered by, so that the step goes on to the words between its
+ * own words (Ane, 17 Dec: Next on 一邊……一邊 jumped past 閒逛, the word in its gap); its own words are passed over
+ * (enteredBy).
+ */
+function stepFrom(dir: 1 | -1, alongTheText = true): HTMLElement | null {
   const word = definition.value ? focusedWord() : null;
   if (word) return word;
   if (!onPhraseSheet()) return null;
   const shown = shownPhrase()!;
+  const chunk = alongTheText && shown.savedId !== undefined && shown.words[0] ? chunkWordsAround(shown.words[0]) : null;
+  if (chunk) return (dir === 1 ? chunk.words[0] : chunk.words.at(-1)) ?? null;
   return (dir === 1 ? shown.words.at(-1) : shown.words[0]) ?? null;
+}
+
+/**
+ * Whether a step in direction `dir` stops at a word: not at a saved phrase's own word other than the one a step in
+ * that direction enters it by (its first going forward, its last going back), so that a phrase is one stop and the
+ * words in its gaps are stops of their own.
+ */
+function enteredBy(span: HTMLElement, dir: 1 | -1): boolean {
+  const chunk = chunkWordsAround(span);
+  if (!chunk) return true;
+  return firstPiece(span) === (dir === 1 ? chunk.words[0] : chunk.words.at(-1));
+}
+
+/** `found`, or the first stop after it that is not one of `words`. */
+function stopPast(words: readonly HTMLElement[], found: { span: HTMLElement; onScreen: boolean } | null, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): { span: HTMLElement; onScreen: boolean } | null {
+  while (found && words.includes(firstPiece(found.span))) found = find(found.span);
+  return found;
+}
+
+/** The stop a step reaches from `from` with `find`, past the saved phrases' own words that are no way in. */
+function stopFound(from: HTMLElement, dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): { span: HTMLElement; onScreen: boolean } | null {
+  let found = find(from);
+  while (found && !enteredBy(found.span, dir)) found = find(found.span);
+  return found;
 }
 
 /** Whether a phrase of the page is shown in its sheet (a chunk the mode stopped on, a phrase chosen, a sentence): Previous and Next step from its ends. */
@@ -231,7 +262,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? reader.wordBeside(from, dir, stopAtKnown.value)?.span ?? null;
+  const span = justLeft ?? stopFound(from, dir, (word) => reader.wordBeside(word, dir, stopAtKnown.value))?.span ?? null;
   return span ? wordText(span) : null;
 }
 
@@ -260,7 +291,8 @@ function isOnScreen(span: HTMLElement): boolean {
 
 /** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
 export function stepLine(dir: 1 | -1): void {
-  step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value));
+  // A line step may land on any word of a saved phrase, which then opens: only its neighbours in that phrase are passed.
+  step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value), false);
 }
 
 /** Open the stop a step reached. */
@@ -270,8 +302,8 @@ function stepTo(span: HTMLElement, onScreen: boolean): void {
   open(span, onScreen);
 }
 
-function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
-  const from = stepFrom(dir);
+function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null, alongTheText = true): void {
+  const from = stepFrom(dir, alongTheText);
   if (!from) return;
   if (crossing && dir === -1) {
     clearWordModeNote();
@@ -279,10 +311,10 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
     return;
   }
   clearWordModeNote();
-  let found = find(from);
-  // A word in focus inside a chunk (opened on its own from the chunk's sheet): its neighbours in the chunk are passed over.
+  // A word in focus inside a chunk (opened on its own from the chunk's sheet): its neighbours in the chunk are passed
+  // over; along the text, so are a chunk's own words after a word in its gap.
   const around = definition.value ? chunkWordsAround(from) : null;
-  while (found && around?.words.includes(firstPiece(found.span))) found = find(found.span);
+  const found = alongTheText ? stopFound(from, dir, find) : stopPast(around?.words ?? [], find(from), find);
   if (found) {
     if (dir === 1) rememberStep(from, found.span);
     tipDone('word-by-word');

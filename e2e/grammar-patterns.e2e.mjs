@@ -330,3 +330,34 @@ export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBoo
   assert.ok(forms.some((head) => /^volviera a moverse · 1 sentence$/.test(head)), `the form in the book (${JSON.stringify(forms)})`);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-forms.png`);
 }
+
+export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
+  // Ane, 17 Dec 2026: on 一邊……一邊, saved, Next word went straight on to 找 and never stopped at 閒逛, the word in the
+  // pattern's gap. Now the pattern is one stop, the words in its gap are stops of their own, and its own words are
+  // passed over; Previous walks back the same way.
+  const page = await openWithAnalyser(ctx, ctx.books.chineseBothWhile, 'zh');
+  const rect = await page.wordRect('一邊', 0, { scroll: true });
+  assert.ok(rect, '一邊 is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /一邊.*閒逛.*一邊/.test(window.__e2e.popup()?.querySelector('.pattern-card')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
+  await openPattern(page);
+  await page.waitFor(() => !!window.__e2e.button('Unknown', '.hl-popup'), { message: 'the sheet for the pattern', timeout: 10_000 });
+  await page.clickButton('Unknown', { within: '.hl-popup' });
+  await closePanel(page);
+  await page.waitFor(() => window.__e2e.words('一邊')[0]?.closest('.hl-chunk') !== null, { message: 'the pattern drawn on the page', timeout: 10_000 });
+  // The word before the pattern, then Next word along the text.
+  const before = await page.wordRect('那兒', 0) ?? await page.wordRect('在那兒', 0);
+  assert.ok(before, 'the word before the pattern is on the page');
+  await page.click(before.x, before.y);
+  await page.waitFor(() => !!window.__e2e.button('Next word', '.hl-popup'), { message: 'the panel of the word before', timeout: 10_000 });
+  const step = async (name, test, what) => {
+    await page.clickButton(name, { within: '.hl-popup' });
+    await page.waitFor(test, { message: what, timeout: 10_000 });
+  };
+  const showsPattern = () => /一邊閒逛一邊/.test((window.__e2e.popup()?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+  await step('Next word', showsPattern, 'Next word: the pattern');
+  await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Next word: 閒逛, the word in its gap');
+  await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('找') && !p.textContent.includes('閒逛'); }, 'Next word: 找, past the second 一邊');
+  await step('Previous word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Previous: back to 閒逛');
+  await step('Previous word', showsPattern, 'Previous: back to the pattern');
+}

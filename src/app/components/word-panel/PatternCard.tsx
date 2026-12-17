@@ -42,7 +42,7 @@ export function PatternCard(props: {
   const named = sameWords(name, pieces) ? null : name;
   const gaps = pieces.filter(isGap);
   const fillings = useFillings(gaps, lang);
-  const filled = fillings ? fillDefinition(definition, fillings) : null;
+  const filled = fillings ? fillDefinition(definition, fillings.words, fillings.dictionaryForms) : null;
   const body = (
     <span class="pattern-card-body">
       <span id={named ? undefined : nameId} class="pattern-card-words book-lang" lang={lang} dir="auto">
@@ -125,7 +125,7 @@ function sameWords(name: string, pieces: readonly PatternPiece[]): boolean {
  * What fills each gap: its part of the sentence's translation, where this device translates without a download or a
  * question; else, for a gap of one word, that word's own short definition. Null while any gap has none.
  */
-function useFillings(gaps: readonly GapPiece[], lang: string): string[] | null {
+function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]; dictionaryForms: boolean[] } | null {
   const to = targetLanguage(lang);
   const key = gaps.map((gap) => `${gap.before}\u0000${gap.gap}\u0000${gap.after}`).join('\u0001');
   useEffect(() => {
@@ -138,12 +138,13 @@ function useFillings(gaps: readonly GapPiece[], lang: string): string[] | null {
   }, [key, lang, to]);
   const lone = gaps.length === 1 && gaps[0]!.slots.length === 1 ? gaps[0]!.slots[0]! : null;
   const loneDefinition = useSlotDefinition(lang, lone);
+  // A word's definition is in its dictionary form ("arrive"); the sentence's translation already has the form it needs.
   const fillings = gaps.map((gap) => {
     const words = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to)?.words ?? [];
-    if (words.length > 0) return words.join(' ');
-    return gap.slots.length === 1 && lone ? loneDefinition : '';
+    if (words.length > 0) return { text: words.join(' '), dictionary: false };
+    return { text: gap.slots.length === 1 && lone ? loneDefinition : '', dictionary: true };
   });
-  return fillings.every(Boolean) ? fillings : null;
+  return fillings.every((filling) => filling.text) ? { words: fillings.map((filling) => filling.text), dictionaryForms: fillings.map((filling) => filling.dictionary) } : null;
 }
 
 /** A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found. */
