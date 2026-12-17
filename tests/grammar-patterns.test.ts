@@ -823,6 +823,28 @@ describe('Japanese set phrases (17 Dec)', () => {
   });
 });
 
+describe('zh ……過……來 (direction, split): only a verb’s direction, with what moves or where between (pat2-6, 17 Dec)', () => {
+  const zh = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const split = (...printed: string[]) => patternsIn(words(...printed.map((p): [string, string] => [p, p])), zh).some((at) => at.pattern.shown === '……過……來 (direction, split)');
+
+  // Words as the CC-CEDICT word list cuts them.
+  it('is no 過幾天去 (in a few days, go) or 下了班就去 (after work, go)', () => {
+    expect(split('我', '過', '幾天', '去', '北京')).toBe(false);
+    expect(split('我', '下', '了', '班', '就', '去', '找', '你')).toBe(false);
+    expect(split('我', '過', '兩', '天', '再', '來')).toBe(false);
+  });
+
+  it('is still 拿出一本書來, 探過身來 and 走進教室來', () => {
+    expect(split('他', '拿出', '一', '本', '書', '來')).toBe(true);
+    expect(split('他', '探', '過', '身', '來')).toBe(true);
+    expect(split('她', '走進', '教室', '來')).toBe(true);
+  });
+
+  it('is saved under the same words as before', () => {
+    expect(patternWords(zh.find((p) => p.shown === '……過……來 (direction, split)')!)).toEqual(['進', '…', '來']);
+  });
+});
+
 describe('every pattern of every file, as saved (pat2-5, 17 Dec)', () => {
   // A grammar pattern is known as a pattern (Ane, 17 Dec 2026): saved as only plain words ("bin gegangen", "أقل من"),
   // the page marked those words as an ordinary phrase and nothing else, and some were a saved expression's id.
