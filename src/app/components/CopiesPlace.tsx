@@ -130,7 +130,7 @@ function lastCopyLine(): string {
   const saved = lastCopySaved();
   if (saved === undefined) return `You have no backup yet, so your words are only on ${deviceHere()}.`;
   const changed = changesSinceBackup();
-  const since = changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
+  const since = changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
   return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
 }
 
@@ -506,7 +506,14 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
       ? gapText(preview.lastChangeHere - preview.savedAt)
       : null;
   const shown = preview.languages.map((lang) => withLanguagePicks(lang, picks.get(lang.language)));
-  const nothingNewer = shown.length > 0 && shown.every((l) => l.added === 0 && l.newer === 0);
+  const noWordNewer = shown.length > 0 && shown.every((l) => l.added === 0 && l.newer === 0);
+  // Phrases and books the backup has that are not here are something newer too: Add brings them (promise D-052).
+  const count = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
+  const extras = [
+    preview.phrasesNew && count(preview.phrasesNew, 'phrase', 'phrases'),
+    preview.booksNew && count(preview.booksNew, 'book', 'books'),
+  ].filter((part): part is string => Boolean(part));
+  const nothingNewer = noWordNewer && extras.length === 0;
   const add = () => answer({ kind: 'add', picks });
   const pick = (language: string, word: string, side: 'copy' | 'here') => {
     const next = new Map(picks);
@@ -533,6 +540,11 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
         </Fragment>
       ))}
       {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this {noun} is newer than your words here.</p>}
+      {noWordNewer && extras.length > 0 && (
+        <p class="copies-warning copies-nothing-newer">
+          No word in this {noun} is newer than your words here, but it has {joinAnd(extras)} that {(preview.phrasesNew ?? 0) + (preview.booksNew ?? 0) === 1 ? 'is' : 'are'} not here.
+        </p>
+      )}
       <p class="try-hint">Where a word differs, the newer change is kept. Notes from both are kept.</p>
       {/* A backup with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
@@ -676,7 +688,8 @@ function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPr
       <BookSection title={`Replace your ${name} words with the ${noun}${day ? ` from ${day}` : ''}?`}>
         <p class="copies-replace-facts">{nothing ? `Your ${name} words already match this ${noun}.` : facts.join(' ')}</p>
         <p class="try-hint">
-          HiLight first saves your words as they are now, so Undo under Recent changes can bring them back.
+          HiLight first saves your word levels as they are now, so Undo under Recent changes can bring them back.
+          {` Phrases, notes and books in the ${noun} that are not here are added, and stay.`}
           {others.length > 0 && ` Your ${joinAnd(others)} words are not touched.`}
         </p>
       </BookSection>

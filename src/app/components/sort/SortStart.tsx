@@ -66,7 +66,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
         {!source ? (
           <EmptyPage
             drawing="sort"
-            line={everyWordHasALevel() ? 'Every word in this book has a level, so there is nothing to sort.' : 'There are no words to sort yet. As you read, HiLight adds words you see often or look up more than once.'}
+            line={everyWordHasALevel() ? 'Every word in this book has a level, so there is nothing to sort.' : 'There are no words to sort yet. As you read, HiLight adds words you see often or look up in more than one reading session.'}
             button={{ label: 'Continue reading', onClick: onBack }}
           />
         ) : (

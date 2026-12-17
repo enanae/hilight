@@ -54,7 +54,8 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
             <span class="level-mark vt-share-aa" data-level={level} aria-hidden="true">
               Aa
             </span>
-            {levelName(config, level)}
+            {/* The pale part holds every word not Known yet, Learning ones too, not only Unknown (promise B-022). */}
+            {level === KNOWN ? levelName(config, level) : `Not ${levelName(config, KNOWN)} yet`}
           </span>
         ))}
       </p>

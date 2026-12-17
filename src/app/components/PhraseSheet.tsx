@@ -40,6 +40,9 @@ export function limitText(limit: PhraseLimit): string {
   return limit === 'words' ? 'A phrase can be up to 12 words long.' : 'A phrase cannot go past the end of a paragraph.';
 }
 
+/** The reader's own definitions of phrases not saved yet (`language|id`), until a level is picked (promise A-004). */
+const drafts = new Map<string, PhraseDefinition>();
+
 export function PhraseSheet({
   phrase,
   onResize,
@@ -89,8 +92,15 @@ export function PhraseSheet({
     keepFound(lang, id, { translation: null, definition: dictionary });
   }, [dictionary]);
   // The reader's own definition, written before the phrase is saved: kept with it when a level is picked (PD4).
-  const [draft, setDraft] = useState<{ id: string; definition: PhraseDefinition } | null>(null);
-  const own = draft?.id === id ? draft.definition : null;
+  // Kept for this visit to the app, not only while the panel is open: closing the panel, Next or a tap elsewhere does
+  // not throw it away, and the phrase shows it again when chosen again (promise A-004).
+  const draftKey = `${lang}|${id}`;
+  const [, redrawDraft] = useState(0);
+  const own = drafts.get(draftKey) ?? null;
+  const setDraft = (definition: PhraseDefinition) => {
+    drafts.set(draftKey, definition);
+    redrawDraft((n) => n + 1);
+  };
   const shownDefinition = row
     ? definitionOf(row)
     : own
@@ -106,7 +116,7 @@ export function PhraseSheet({
     if (!definition) return;
     found.current = { ...found.current, definition };
     if (row) void phraseStore.put({ ...row, definition });
-    else setDraft({ id, definition });
+    else setDraft(definition);
   };
   const heard = (text: string) => {
     found.current = { ...found.current, translation: text };
@@ -132,9 +142,12 @@ export function PhraseSheet({
   async function choose(level: Level): Promise<void> {
     const before = phraseStore.get(lang, id) ?? null;
     if (before?.level === level) return;
-    const next = before ? withFound({ ...before, level }, found.current) : rowFor(phrase, found.current, level);
+    // The reader's own definition, written on an earlier visit to this phrase, is kept with it too (promise A-004).
+    const seen = own && !before ? { ...found.current, definition: own } : found.current;
+    const next = before ? withFound({ ...before, level }, seen) : rowFor(phrase, seen, level);
     if (!next) return;
     await phraseStore.put(next);
+    drafts.delete(draftKey);
     if (before) levelSet(level);
     else phraseSaved();
     const name = levelName(level);

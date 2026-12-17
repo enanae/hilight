@@ -25,7 +25,7 @@ function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
       <li>In Safari, open HiLight and tap Back up now (on Home, or in Help).</li>
-      <li>Choose Download. The file goes to Downloads in the Files app.</li>
+      <li>Choose Save to Files, or Download if Safari asks. Either way, the file is then in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
   );

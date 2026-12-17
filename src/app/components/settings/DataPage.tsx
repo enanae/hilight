@@ -542,6 +542,9 @@ function ForgetCard(): JSX.Element {
   const bookWords = openBookWords();
   // Counted as Vocabulary counts them (src/vocab/word-count.ts).
   const saved = savedWordCount(lang, levels.value).total;
+  // A level is kept under the word's dictionary form, so the book's forms are looked up through it (promise F-056).
+  const inThisBook = bookWords ? new Set([...bookWords.keys()].map((key) => vocabulary.levelWord(lang, key))) : null;
+  const bookHasLevels = inThisBook !== null && vocabulary.saved(lang).some((w) => w.level !== UNKNOWN && inThisBook.has(w.word));
   const forget = async (inBook: ReadonlySet<string> | null) => {
     setConfirming(false);
     const entries = vocabulary
@@ -578,7 +581,7 @@ function ForgetCard(): JSX.Element {
       ) : (
         <>
           {reader.book.value && (
-            <SmallAction danger class="forget-button" disabled={!bookWords || saved === 0} onClick={() => bookWords && void forget(new Set(bookWords.keys()))}>
+            <SmallAction danger class="forget-button" disabled={!bookHasLevels} onClick={() => inThisBook && void forget(inThisBook)}>
               Forget this book’s words
             </SmallAction>
           )}
@@ -628,7 +631,7 @@ function UseRecord(): JSX.Element {
         ) : (
           kept && (
             <>
-              {saved !== null && `Your statistics were saved as ${saved}. `}
+              {saved !== null && `Your statistics are in the file ${saved}. `}
               <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the statistics</SmallAction>
             </>
           )

@@ -11,13 +11,13 @@ A reader's words, phrases, notes, practice records, books and settings live in I
 1. A push to `main` deploys (`.github/workflows/deploy.yml`). Every build makes a new `sw.js`, because the worker's cache name is a hash of the files.
 2. When a reader next opens HiLight, the browser fetches `sw.js` past its HTTP cache, sees that it changed, and installs the new worker. The new worker stores all the new files before it does anything else. If any file fails to download, the install fails and the old version stays in use.
 3. The new worker waits. The open page shows "A new version of HiLight is ready" with **Reload to update**. Nothing changes until the reader presses it, or until every HiLight tab is closed.
-4. The new worker deletes the old version's cache and takes over.
+4. The new worker deletes the caches of older versions, except the last version that started well (kept in `hilight-versions`), and takes over.
 
 `e2e/storage.e2e.mjs` (`anUpdateKeepsWordsPlaceAndSettings`) checks this whole path: words, reading place and a setting survive it.
 
 ## What a reader sees when a version cannot start
 
-If the app's script fails before it draws its first screen (a file that did not load, an error while starting), or nothing is drawn within 25 seconds, the safe start screen in `index.html` takes the page: it says the words are still saved on the device and offers Try again, Save my words to a file and Report a problem. It uses none of the app's own code. The file it saves is a backup file (`backup: 1`, with the words, phrases and notes as stored and every stored value under `storage`) that Backups opens like any other. `tests/safe-start.test.ts` and `e2e/safe-start.e2e.mjs` keep it working.
+If the app's script fails before it draws its first screen (a file that did not load, an error while starting), or nothing is drawn within 25 seconds, the safe start screen in `index.html` takes the page: it says the words are still saved on the device and offers Try again, Save my words to a file, Open the previous version (when a version that started well is kept) and Report a problem. It uses none of the app's own code. The file it saves is a backup file (`backup: 1`, with the words, phrases and notes as stored and every stored value under `storage`) that Backups opens like any other. `tests/safe-start.test.ts` and `e2e/safe-start.e2e.mjs` keep it working.
 
 ## Checks around every deploy
 
