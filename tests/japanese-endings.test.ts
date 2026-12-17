@@ -49,4 +49,11 @@ describe('Japanese endings', () => {
       { text: '〜た', meaning: 'past' },
     ]);
   });
+  it('names a compound\'s second half when it works as an ending (受けやすい, し始めた)', () => {
+    const ukeyasui = [piece('受け', '動詞', '自立', '受ける'), piece('やすい', '形容詞', '非自立', 'やすい')];
+    expect(japaneseEndings(ukeyasui, 1)).toEqual(['やすい/JA']);
+    expect(japaneseEndingMeaning('やすい')).toBe('easy to; tends to');
+    const shihajimeta = [piece('し', '動詞', '自立', 'する'), piece('始め', '動詞', '非自立', '始める'), piece('た', '助動詞', '*', 'た')];
+    expect(japaneseEndings(shihajimeta, 1)).toEqual(['始める/JA', 'た/JA']);
+  });
 });

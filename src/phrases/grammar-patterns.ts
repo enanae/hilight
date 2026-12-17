@@ -242,10 +242,10 @@ function matchFrom(steps: readonly PatternStep[], words: readonly PatternWord[],
 function matchSteps(steps: readonly PatternStep[], i: number, words: readonly PatternWord[], at: number, taken: number[], end: number): { taken: number[]; end: number } | null {
   if (i === steps.length) return taken.length > 0 ? { taken, end } : null;
   const step = steps[i]!;
-  // Neighbouring steps' words have only spaces between them; nothing runs across the end of a sentence.
+  // Neighbouring steps' words have only spaces (or a closing CJK quote, see acrossQuote) between them; nothing runs across the end of a sentence.
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
-  const joined = (where: number) => i === 0 || !/\S/u.test(words[where]!.before) || (afterCommas && gapMayFollow(words[where]!.before, true));
+  const joined = (where: number) => i === 0 || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true));
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
@@ -264,6 +264,14 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
     if (found) return found;
   }
   return step.optional ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+}
+
+/**
+ * The text before a word, less a closing CJK quote or bracket, which ends a quoted name, not a clause: 「狂人」的表現
+ * still reads as one phrase. Not before the Japanese quoting と or って (「止めよう」といった quotes, not names).
+ */
+function acrossQuote(word: PatternWord): string {
+  return /^(と|って)/u.test(word.printed) ? word.before : word.before.replace(/[」』》〉）”’]/gu, '');
 }
 
 /** Whether a gap's word may follow the text before it: spaces, or a comma where the gap may cross one; never a stop. */
