@@ -6,6 +6,8 @@ import type { Level } from '../../../types';
 import type { ListOrder } from '../../../vocab/list-view';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../../phrases/store';
 import { lacksDefinition } from '../../../phrases/definition';
+import { isSavedPattern } from '../../../phrases/chunks';
+import { patternSortText } from '../../../phrases/grammar-patterns';
 
 export interface PhraseListing {
   /** This language's saved phrases, newest first. */
@@ -57,7 +59,9 @@ export function useSavedPhrases({ open, lang, search, filter, config, order }: P
     // Recent: newest first, as the store keeps them; A to Z by the phrase.
     if (order !== 'az') return shown;
     const collator = new Intl.Collator(lang);
-    return [...shown].sort((a, b) => collator.compare(a.text, b.text));
+    // A grammar pattern is filed under its first fixed word: "〜なければならない" under な (readers, 17 Dec).
+    const sortText = (p: SavedPhrase) => (isSavedPattern(p) ? patternSortText(p.text) : p.text);
+    return [...shown].sort((a, b) => collator.compare(sortText(a), sortText(b)));
   }, [saved, filter, query, config, missingOnly, order, lang]);
   const levelCounts = useMemo(() => {
     const tally = new Map<Level, number>();

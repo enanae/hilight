@@ -1689,6 +1689,18 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Job: Says which saved phrases are now kept as their grammar pattern, and offers to put them back.
 - Known problems: none.
 
+#### `vocab.pattern-name`
+- Text: a grammar pattern's own words with the place for the reader's word in a small grey box: `do` (infinitive or verb), `doing` (gerund), `done` (participle), `someone`, `something`, `time`; `…` for Japanese, Korean and Chinese places. Read out as the dictionary's name (`volver a + infinitive`).
+- Where: `src/app/components/vocab/PhraseName.tsx`, in the Phrases list and the phrase page's title.
+- Job: Shows what kind of word goes in the pattern in plain words, so that the name reads like its definition (`volver a [do]`, `(do) again`).
+- Known problems: none.
+
+#### `vocab.pattern-forms`
+- Text: for each form met in the book, `volviera a moverse · 1 sentence` and the first sentence; empty states `Open a book to see other forms of this phrase in it.`, `Looking through the book…`, `No form of this phrase appears in this book.`
+- Where: `src/app/components/vocab/PhraseView.tsx` (PatternForms), the Forms tab of a grammar pattern's page.
+- Job: Shows the forms of the pattern the reader met, each opening in the book.
+- Known problems: none.
+
 #### `practice.other-words`
 - Text: `Or is botas another word?`, then a button for each other dictionary form (`bota`); after a press: `“botas” is now saved as bota.` with Undo.
 - Where: `src/app/components/practice/DefinitionsSheet.tsx`, under the definitions in the Practice definitions sheet, once the card shows the word.

@@ -26,6 +26,8 @@ import { pressWord } from '../../input-modality';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
 import { PhraseSimilar } from './PhraseSimilar';
+import { PhraseName } from './PhraseName';
+import { isSavedPattern } from '../../../phrases/chunks';
 import { ContextSentence } from './ContextSentence';
 import type { Place } from './open-in-book';
 import type { TabName } from '../PlaceTabs';
@@ -79,7 +81,11 @@ export function PhraseView(props: {
           <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} onReadThere={props.onReadThere} />
         </>
       ) : tab === 'similar' ? (
-        <PhraseSimilar row={row} form={props.form} book={props.book} />
+        isSavedPattern(row) ? (
+          <PatternForms row={row} book={props.book} onReadThere={props.onReadThere} />
+        ) : (
+          <PhraseSimilar row={row} form={props.form} book={props.book} />
+        )
       ) : (
         <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />
       )}
@@ -93,7 +99,7 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
     <div class="vt-word-head">
       <div class="vt-word-title">
         <h3 class="vt-word-word vt-phrase-word book-lang" lang={row.language} dir="auto">
-          <LevelMark level={row.level}>{row.text}</LevelMark>
+          <PhraseName row={row} />
         </h3>
         <p class="vt-word-def">
           <PhraseDefinitionLine row={row} plain editable />
@@ -201,6 +207,74 @@ function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase
     );
   }
   return <SavedSentence row={row} />;
+}
+
+/**
+ * A grammar pattern's Forms (pattern leftovers round, 17 Dec 2026: 16 of 17 readers): each form of the pattern met in
+ * the open book ("vuelvo a leer", "he vuelto a perder"), how many sentences hold it, and the first of them, which opens
+ * in the book. The places are Context's, so the counts agree. A pattern's other forms are already the pattern: nothing
+ * to answer, as a phrase's near-matches are.
+ */
+function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book | null; onReadThere(place: Place): void }): JSX.Element {
+  const places = usePhrasePlaces(book, row.language, row);
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  useEffect(() => setOpen(new Set()), [row.id]);
+  if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
+  if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
+  if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
+  const groups = patternFormGroups(places, row.language);
+  const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));
+  return (
+    <div class="vt-context">
+      <div class="vt-sentences">
+        {groups.map(({ form, places: theirs }, index) => (
+          <section key={form} class="vt-chapter-group vt-pattern-form" aria-label={form}>
+            <h4 class="vt-chapter-head">
+              <span class="book-lang" lang={row.language}>
+                {form}
+              </span>
+              <span class="vt-chapter-count">
+                {' · '}
+                {formatCount(theirs.length)} {theirs.length === 1 ? 'sentence' : 'sentences'}
+              </span>
+            </h4>
+            <ul class="vt-sentence-list">
+              <ContextSentence
+                index={index}
+                sentence={theirs[0]!.sentence}
+                open={open.has(index)}
+                language={row.language}
+                onToggle={() => toggle(index)}
+                onReadThere={() => onReadThere(theirs[0]!)}
+                class="vt-phrase-place"
+              >
+                {theirs[0]!.sentence.slice(0, theirs[0]!.start)}
+                <LevelMark level={row.level} class="vt-sentence-word">
+                  {theirs[0]!.sentence.slice(theirs[0]!.start, theirs[0]!.end)}
+                </LevelMark>
+                {theirs[0]!.sentence.slice(theirs[0]!.end)}
+              </ContextSentence>
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A pattern's places grouped by the words as printed there (case aside), the forms met most often first. */
+export function patternFormGroups<P extends Pick<PhrasePlace, 'sentence' | 'start' | 'end'>>(places: readonly P[], language: string): { form: string; places: P[] }[] {
+  const groups = new Map<string, { form: string; places: P[] }>();
+  for (const place of places) {
+    const printed = place.sentence.slice(place.start, place.end);
+    // A form that starts its sentence is named as it reads inside one ("Vuelvo a leer" is "vuelvo a leer").
+    const form = place.start === 0 ? printed.charAt(0).toLocaleLowerCase(language) + printed.slice(1) : printed;
+    const key = form.toLocaleLowerCase(language);
+    const group = groups.get(key);
+    if (group) group.places.push(place);
+    else groups.set(key, { form, places: [place] });
+  }
+  return [...groups.values()].sort((a, b) => b.places.length - a.places.length);
 }
 
 /** How many sentences are listed before Show more, as on a word's Context. */
