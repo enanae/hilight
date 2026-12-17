@@ -284,6 +284,27 @@ export function fixGrowth(top: number, held: number, needed: number, word: Box, 
 }
 
 /**
+ * How much further a word's card grows downwards for its Fix or Forms tab, once growing up (fixGrowth) has used the
+ * room above it: a card near the top of the page has none, and its Fix list was cut to a strip with its own scroll bar
+ * (design check, 17 Dec). Downwards only while the card stays clear of the word: beside it, or wholly under it. What the
+ * tab holds showing whole comes before its bottom row staying put; the row moves down only by what did not fit above.
+ * Up to the room below and the same share of the visible height as growing up.
+ */
+export function fixGrowthDown(top: number, held: number, needed: number, word: Box, room: Box, area: Box, left?: number, width?: number): number {
+  if (!growsForTab()) return 0;
+  const beside = left !== undefined && width !== undefined && (left >= word.right || left + width <= word.left);
+  if (!beside && top < word.bottom) return 0;
+  const cap = (wordTab.value === 'forms' ? CARD_MOST_SHARE : CARD_SHARE) * (area.bottom - area.top);
+  return Math.max(0, Math.min(needed - held, room.bottom - GAP - (top + held), cap - held));
+}
+
+/** How much a word's card grows for its Fix or Forms tab: up first (fixGrowth), then down by what did not fit (fixGrowthDown). */
+export function tabGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box, left?: number, width?: number): { up: number; down: number } {
+  const up = fixGrowth(top, held, needed, word, room, area, left, width);
+  return { up, down: fixGrowthDown(top - up, held + up, needed, word, room, area, left, width) };
+}
+
+/**
  * How much taller a laptop card grows when Previous or Next moved it to a word whose body needs more room than the
  * box it keeps from the last word (fit check, 8 Dec: "No definition found… Look it up online / Add my own" half under
  * the fade). Only upwards: its bottom, with the tabs, the levels and ‹ Close ›, stays where it was, so that the button
