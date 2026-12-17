@@ -32,7 +32,7 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         {hasTouch() && <TapsRow />}
         {hasMouse() && <ClicksRow />}
         <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
-        {canSpeak() && <TickRow label="Read out words you open" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />}
+        {canSpeak() && <TickRow label="Read words aloud when you open them" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />}
         {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
         <TickRow label="Show the parts of long words" checked={showsWordParts.value} onChange={(on) => (showsWordParts.value = on)} />
       </CardSection>

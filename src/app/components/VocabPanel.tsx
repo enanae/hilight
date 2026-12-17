@@ -846,9 +846,7 @@ export function VocabPanel(): JSX.Element {
         ? 'Search this book’s words'
         : listed > 0
           ? `Search ${formatCount(listed)} ${tongue} ${noun}`
-          : showingPhrases
-            ? `Search your ${tongue} phrases`
-            : `Search your ${tongue} words`;
+          : `Search your ${noun}`;
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
