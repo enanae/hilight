@@ -1,6 +1,6 @@
 /**
- * Reading a word or phrase aloud with the browser's own voices (Listen, and Settings → Reading's "Read words aloud
- * when you open them").
+ * Reading a word or phrase aloud with the browser's own voices (Listen, and Settings → Reading's "Read out words you
+ * open").
  */
 import { readsAloud } from './settings';
 
