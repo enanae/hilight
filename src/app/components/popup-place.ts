@@ -320,6 +320,33 @@ export function keptCardGrowth(box: Box, needed: number, word: Box, room: Box, a
 }
 
 /**
+ * How much further a kept card grows downwards once growing up (keptCardGrowth) has used the room above it: a card
+ * near the top of the page has little, and the lists it opened were cut, with their row of buttons under the levels
+ * (Ane, 17 Dec). As for Fix (fixGrowthDown): what the card holds showing whole comes before its bottom row staying
+ * put; the row moves down only by what did not fit above. Only while it stays clear of the word, up to the room below
+ * and 60 % of the visible height.
+ */
+export function keptCardGrowthDown(box: Box, up: number, needed: number, word: Box, room: Box, area: Box): number {
+  // Downwards only while the card stays clear of the word: beside it, or wholly under it.
+  const beside = box.left >= word.right || box.right <= word.left;
+  if (!beside && box.top < word.bottom) return 0;
+  const held = box.bottom - box.top + up;
+  const cap = CARD_SHARE * (area.bottom - area.top);
+  return Math.max(0, Math.min(needed - held, room.bottom - GAP - box.bottom, cap - held));
+}
+
+/**
+ * Where a kept card stands and how tall it is: grown upwards for what it holds (keptCardGrowth), then, for a step the
+ * reader `opened` in it (Translate the sentence, Add to your lists), downwards by what did not fit above
+ * (keptCardGrowthDown); kept after Next or Previous, its bottom never moves (press in place). As tall as what it holds.
+ */
+export function keptCardFit(box: Box, needed: number, word: Box, room: Box, area: Box, opened = false): { top: number; maxHeight: number; minHeight: number } {
+  const up = keptCardGrowth(box, needed, word, room, area);
+  const down = opened ? keptCardGrowthDown(box, up, needed, word, room, area) : 0;
+  return fitted(box.bottom + down, box.bottom - box.top + up + down, needed);
+}
+
+/**
  * The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in, and clear
  * of a notch or rounded corner at the sides (a phone on its side).
  */
@@ -442,6 +469,32 @@ export function stateHeight(el: HTMLElement): number {
   if (!rest) return box.height;
   const without = box.bottom - rest.getBoundingClientRect().top + (parseFloat(getComputedStyle(rest).marginTop) || 0);
   return Math.max(0, box.height - without);
+}
+
+/**
+ * A card kept in place (after Next, Translate the sentence or Add to your lists, or held from tab to tab): its bottom,
+ * with the levels and ‹ Close ›, stays at `bottom`, and it is as tall as what it holds, up to `most`. A step that
+ * closes (the lists, a Fix tool, the translation) gives its room back from the top, so no empty band is left between
+ * the buttons and the levels (Ane, 17 Dec), and the row of buttons, just above the levels, stays under the pointer.
+ */
+export function fitted(bottom: number, most: number, needed: number): { top: number; maxHeight: number; minHeight: number } {
+  const height = Math.max(0, Math.min(most, needed));
+  return { top: bottom - height, maxHeight: height, minHeight: height };
+}
+
+/**
+ * The height the popup needs for what it holds, also while its body scrolls (or the whole popup, when `cramped`). Not
+ * the height it is held at: a kept card's min-height (press in place) would count as content, and a card grown for a
+ * step that then closed (Add to your lists, a Fix tool, the sentence's translation) would keep that height for good
+ * (Ane, 17 Dec). So the min-height is lifted while measuring, and put back before anything is drawn.
+ */
+export function neededHeight(el: HTMLElement, inner: HTMLElement, cramped: boolean): number {
+  const held = el.style.minHeight;
+  if (held) el.style.minHeight = '';
+  const needed = cramped ? el.scrollHeight : el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
+  if (held) el.style.minHeight = held;
+  // Whole pixels: a card grown by a fraction less than it needs scrolls its body by that fraction, and its buttons move.
+  return Math.ceil(needed);
 }
 
 /** The height of the popup's parts that do not scroll: its padding and border, its header, the lead under it and the controls under the body, and the body's own padding. */
