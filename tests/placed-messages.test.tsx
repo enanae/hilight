@@ -71,6 +71,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/give-back-levels.ts': ["place: 'what-changed'"],
       'app/join-words.ts': ["place: 'what-changed'"],
       'app/noun-readings.ts': ["place: 'what-changed'"],
+      'app/fold-patterns.ts': ["place: 'what-changed'"],
       'app/joined-back.ts': ["place: 'what-changed'"],
       'app/components/practice/DefinitionsSheet.tsx': ["place: 'practice-card'"],
       'app/analysers.ts': ["place: 'setting'"],

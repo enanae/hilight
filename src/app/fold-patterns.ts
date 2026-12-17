@@ -1,0 +1,126 @@
+/**
+ * Phrases saved before the app knew their grammar pattern ("voy a comer" before ir a + infinitive) are folded into the
+ * pattern, once per language and per list of its patterns (pattern panel round, 17 Dec 2026: 9 of 17 readers wanted
+ * it done for them, 7 wanted to be told once; nobody wanted the phrases left apart). A phrase is folded only when the
+ * pattern takes all its words, so "tratando de mantener la calma" stays a phrase of its own. The pattern keeps its
+ * level where the reader saved it, else the level further along; notes are joined, practice records move, the first
+ * phrase's sentence and book become the pattern's, and the What changed card says what moved, with one Undo.
+ */
+import { joinNotes } from '../notes/store';
+import { isSavedPattern } from '../phrases/chunks';
+import { forms } from '../phrases/forms';
+import { loadPatterns, patternDefinition, patternsIn, patternWords, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
+import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
+import { PHRASE_PRACTICE_KEY } from '../practice/store';
+import { readStored, writeStored } from '../storage';
+import { levelForms } from '../vocab/level-forms';
+import { keptLevel } from '../vocab/same-word';
+import { levelOrder } from '../vocab/vocabulary';
+import { moveRecords, type RecordMove } from './join-words';
+import { savedAsList } from './noun-readings';
+import { showUndo } from './state';
+
+/** localStorage: per language, the list of patterns its saved phrases were last folded by, { "es": { "patterns": "1f3a…", "at": "…" } }. */
+export const PATTERNS_FOLDED_KEY = 'hilight-phrases-in-patterns';
+
+function foldedBefore(): Record<string, { patterns?: unknown }> {
+  try {
+    const parsed: unknown = JSON.parse(readStored(PATTERNS_FOLDED_KEY) ?? '{}');
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, { patterns?: unknown }>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A short fingerprint of a language's patterns: a new pattern in an update folds the phrases it now takes. */
+export function patternsFingerprint(patterns: readonly GrammarPattern[]): string {
+  let hash = 5381;
+  for (const char of patterns.map((pattern) => `${pattern.shown}\t${patternWords(pattern).join(' ')}`).join('\n')) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;
+  return `${patterns.length}-${hash.toString(16)}`;
+}
+
+/**
+ * A saved phrase's words as the page reads them for patterns (chunks.ts chunkBlock): each as printed in the phrase's
+ * text where it can be found there, with its dictionary form and the text before it.
+ */
+export function phraseAsPatternWords(row: Pick<SavedPhrase, 'text' | 'words'>, formOf: (word: string) => string): PatternWord[] {
+  const text = row.text;
+  const lower = text.toLowerCase();
+  let at = 0;
+  return row.words.map((word, k) => {
+    const found = lower.indexOf(word.toLowerCase(), at);
+    const before = found < 0 ? (k === 0 ? '' : ' ') : text.slice(at, found);
+    const printed = found < 0 ? word : text.slice(found, found + word.length);
+    if (found >= 0) at = found + word.length;
+    return { printed, forms: [word, formOf(word)], before: k === 0 ? '' : before };
+  });
+}
+
+/** The pattern that takes all of a saved phrase's words, or null (also for a saved pattern). */
+export function patternOfPhrase(row: SavedPhrase, patterns: readonly GrammarPattern[], formOf: (word: string) => string): GrammarPattern | null {
+  if (isSavedPattern(row)) return null;
+  const words = phraseAsPatternWords(row, formOf);
+  const found = patternsIn(words, patterns);
+  const only = found.length === 1 ? found[0]! : null;
+  return only && only.first === 0 && only.last === words.length - 1 ? only.pattern : null;
+}
+
+/** The pattern's row once the phrases are folded into it (`there`: the pattern as saved, if it was). */
+export function foldedRow(pattern: GrammarPattern, rows: readonly SavedPhrase[], there: SavedPhrase | null): SavedPhrase {
+  const all = there ? [there, ...rows] : rows;
+  const level = there ? there.level : keptLevel(rows.map((row) => ({ word: row.id, level: row.level })), levelOrder).level;
+  const note = all.reduce((text, row) => (row.note ? joinNotes(text, row.note) : text), '');
+  const oldest = [...rows].sort((a, b) => (a.saved < b.saved ? -1 : a.saved > b.saved ? 1 : 0))[0]!;
+  const words = patternWords(pattern);
+  const next: SavedPhrase = there
+    ? { ...there }
+    : { language: oldest.language, id: phraseId(words), text: pattern.shown, words, translation: null, definition: patternDefinition(pattern), sentence: oldest.sentence, book: oldest.book, level, saved: oldest.saved };
+  next.level = level;
+  if (note) next.note = note;
+  return next;
+}
+
+/** Fold the language's saved phrases into the grammar patterns that take all their words. Returns how many phrases moved. */
+export async function foldPhrasesIntoPatterns(language: string): Promise<number> {
+  if (levelForms.settled?.(language) === false) return 0;
+  const patterns = await loadPatterns(language);
+  if (patterns.length === 0) return 0;
+  const fingerprint = patternsFingerprint(patterns);
+  if (foldedBefore()[language]?.patterns === fingerprint) return 0;
+  await Promise.all([phraseStore.load(language), forms.load(language)]);
+  writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { patterns: fingerprint, at: new Date().toISOString() } }));
+  const formOf = (word: string) => forms.formOf(language, word);
+  const groups = new Map<string, { pattern: GrammarPattern; rows: SavedPhrase[] }>();
+  for (const row of phraseStore.list(language)) {
+    const pattern = patternOfPhrase(row, patterns, formOf);
+    if (!pattern) continue;
+    const id = phraseId(patternWords(pattern));
+    const group = groups.get(id);
+    if (group) group.rows.push(row);
+    else groups.set(id, { pattern, rows: [row] });
+  }
+  if (groups.size === 0) return 0;
+  const before: [string, SavedPhrase | null][] = [];
+  const recordMoves: RecordMove[] = [];
+  const moved: [string, string][] = [];
+  for (const [id, { pattern, rows }] of groups) {
+    const there = phraseStore.get(language, id) ?? null;
+    const next = foldedRow(pattern, rows, there);
+    before.push([id, there], ...rows.map((row): [string, SavedPhrase] => [row.id, row]));
+    await phraseStore.put(next);
+    for (const row of rows) await phraseStore.remove(language, row.id);
+    const first = there ? id : keptLevel(rows.map((row) => ({ word: row.id, level: row.level })), levelOrder).word;
+    recordMoves.push({ to: id, from: rows.map((row) => row.id), first });
+    for (const row of rows) moved.push([row.text, pattern.shown]);
+  }
+  const undoPractice = moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+  const undo = async () => {
+    for (const [id, row] of before) {
+      if (row) await phraseStore.put(row);
+      else await phraseStore.remove(language, id);
+    }
+    await undoPractice();
+  };
+  showUndo(`${savedAsList(moved, '', ['phrase', 'phrases'])}.`, undo, { place: 'what-changed', key: `${language}-patterns` });
+  return moved.length;
+}

@@ -233,3 +233,69 @@ export async function phoneAPatternAroundAClauseIsOneCardAndKeepsTheClausesMarks
   await page.click(chen.x, chen.y);
   await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'the pattern opens from its own word', timeout: 10_000 });
 }
+
+/** Saved phrases, written into the phrases' database before the app reads it. */
+async function seedPhrases(page, rows) {
+  await page.evaluate(
+    (rows) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-phrases', 1);
+        open.onupgradeneeded = () => {
+          const store = open.result.createObjectStore('phrases', { keyPath: ['language', 'id'] });
+          store.createIndex('by_language', 'language');
+        };
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('phrases', 'readwrite');
+          for (const row of rows) tx.objectStore('phrases').put(row);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve(true);
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    rows,
+  );
+}
+
+const storedPhraseIds = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-phrases');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction('phrases').objectStore('phrases').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.map((row) => `${row.id}:${row.level}`).sort());
+          };
+        };
+      }),
+  );
+
+export async function phoneAPhraseSavedBeforeItsPatternIsFoldedIntoThePatternWithUndo(ctx) {
+  // Pattern panel round (17 Dec 2026): "he vuelto a perder", saved as a plain phrase before the app knew volver a +
+  // infinitive, becomes that pattern with its level; "tratando de mantener la calma" holds more, and stays.
+  const page = await ctx.newPage({ newReaderDefaults: true, formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  const row = (text, words, level) => ({ language: 'es', id: words.join(' '), text, words, translation: null, sentence: null, book: null, level, saved: '2026-12-01T10:00:00.000Z' });
+  await seedPhrases(page, [row('he vuelto a perder', ['he', 'vuelto', 'a', 'perder'], 3), row('tratando de mantener la calma', ['tratando', 'de', 'mantener', 'la', 'calma'], 1)]);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await page.waitFor(() => /“he vuelto a perder” is now saved as volver a \+ infinitive/.test(document.querySelector('.what-changed')?.textContent ?? ''), { message: 'the What changed card names the phrase and its pattern', timeout: 20_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-folded-card.png`);
+  const folded = await storedPhraseIds(page);
+  assert.deepEqual(folded, ['tratando de mantener la calma:1', 'volver a -ar:3'], `stored after the fold (${JSON.stringify(folded)})`);
+  await page.clickButton('Undo', { within: '.what-changed' });
+  for (let i = 0; i < 50; i++) {
+    if ((await storedPhraseIds(page)).includes('he vuelto a perder:3')) break;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  const back = await storedPhraseIds(page);
+  assert.deepEqual(back, ['he vuelto a perder:3', 'tratando de mantener la calma:1'], `Undo puts the phrase back (${JSON.stringify(back)})`);
+}

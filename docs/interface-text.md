@@ -1682,6 +1682,13 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Job: Says the level moved to the usual word, and offers to put it back.
 - Known problems: none.
 
+#### `undo.phrases-in-patterns`
+- Text: `“he vuelto a perder” is now saved as volver a + infinitive.`; for more than one: `“voy a comer” is now saved as ir a + infinitive and “tengo que irme” as tener que + infinitive.`; past three: `…, and 2 more phrases were changed the same way.`
+- Where: `src/app/fold-patterns.ts`, in the What changed card, with Undo.
+- When: Once per language and per list of its grammar patterns: a phrase saved before the app knew its grammar pattern, whose words the pattern takes all of. The pattern keeps its own level if it was saved, else the phrase's; notes are joined and practice moves with it.
+- Job: Says which saved phrases are now kept as their grammar pattern, and offers to put them back.
+- Known problems: none.
+
 #### `practice.other-words`
 - Text: `Or is botas another word?`, then a button for each other dictionary form (`bota`); after a press: `“botas” is now saved as bota.` with Undo.
 - Where: `src/app/components/practice/DefinitionsSheet.tsx`, under the definitions in the Practice definitions sheet, once the card shows the word.

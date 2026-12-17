@@ -160,9 +160,9 @@ const NAMED_MOVES = 3;
  * Which word each printed word is now saved as, in one sentence (Ane, 11 Dec, found "saved as the word they usually
  * are" weird): "“pobladas” is now saved as poblado and “quejó” as quejar", with the rest counted after three.
  */
-export function savedAsList(moves: readonly (readonly [string, string])[], kind = ''): string {
+export function savedAsList(moves: readonly (readonly [string, string])[], kind = '', noun: readonly [string, string] = ['word', 'words']): string {
   const named = moves.slice(0, NAMED_MOVES).map(([spelling, to], i) => (i === 0 ? `“${spelling}” is now saved as ${kind}${to}` : `“${spelling}” as ${to}`));
   const more = moves.length - named.length;
-  if (more > 0) return `${named.join(', ')}, and ${more} more ${more === 1 ? 'word was' : 'words were'} changed the same way`;
+  if (more > 0) return `${named.join(', ')}, and ${more} more ${more === 1 ? `${noun[0]} was` : `${noun[1]} were`} changed the same way`;
   return named.length === 1 ? named[0]! : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
 }
