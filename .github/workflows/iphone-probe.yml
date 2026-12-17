@@ -7,6 +7,8 @@
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe
 on:
+  push:
+    branches: [claude/project-thread-qug1va]
   workflow_dispatch:
     inputs:
       probe:
@@ -35,7 +37,7 @@ jobs:
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
-          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'probe.js' }}" > ios-probe-out/server.log 2>&1 &)
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'first-session.js' }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
           xcrun simctl openurl "$UDID" http://localhost:4173/hilight/
           for i in $(seq 1 120); do
