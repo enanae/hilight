@@ -492,6 +492,23 @@ function pressable(buttons: HTMLElement[], scroller: HTMLElement, onScreen: bool
   return buttons.filter((button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)));
 }
 
+/**
+ * Where a title page block stands on screen as it is taken away. Measured before the block is emptied: empty, it has
+ * no height and never counted as in view, so the hold on the place taken when the block was shown went on and put the
+ * first paragraph back where it had been, a screen below the top, with the text before it on screen (a press with no
+ * pointer, as a screen reader or a test makes; 17 Dec). The caller lets that hold go first: the block's room goes, and
+ * the page's offset already puts what was under it where the block began. Only a block scrolled partly away
+ * (`scrolledInto`) brings the paragraph to the top by a scroll.
+ */
+function leadInView(host: HTMLElement, scroller: HTMLElement | null, vertical: boolean): { inView: boolean; scrolledInto: boolean } {
+  if (scroller === null || !host.isConnected) return { inView: false, scrolledInto: false };
+  const box = host.getBoundingClientRect();
+  const screen = scroller.getBoundingClientRect();
+  const inView = box.bottom > screen.top;
+  const scrolledInto = inView && (vertical ? box.right > screen.right + 1 : box.top < screen.top - 1);
+  return { inView, scrolledInto };
+}
+
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = shownIn?.book ?? signal<Book | null>(null);
@@ -1967,16 +1984,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (lead?.host !== host) return;
         lead = null;
         // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
-        // Measured before the block is emptied: empty, it has no height and never counted as in view, so the hold on the
-        // place taken when the block was shown went on and put the first paragraph back where it had been, a screen below
-        // the top, with the text before it on screen (a press with no pointer, as a screen reader or a test makes;
-        // 17 Dec). That hold lets go first: the block's room goes, and the page's offset already puts what was under it
-        // where the block began. Only a block scrolled partly away brings the paragraph to the top by a scroll.
         const under = host.nextElementSibling;
-        const box = mounted !== null && host.isConnected ? host.getBoundingClientRect() : null;
-        const screen = mounted?.scroller.getBoundingClientRect() ?? null;
-        const inView = box !== null && screen !== null && box.bottom > screen.top;
-        const scrolledInto = inView && (vertical.value ? box.right > screen.right + 1 : box.top < screen.top - 1);
+        const { inView, scrolledInto } = leadInView(host, mounted?.scroller ?? null, vertical.value);
         if (inView) releasePlace?.();
         draw(null);
         host.remove();
