@@ -14,6 +14,25 @@ export const PAGES = [
   { slug: 'privacy', name: 'Privacy' },
 ];
 
+/**
+ * The page's place on the site, Home then the page, as schema.org BreadcrumbList structured data. Google may show it
+ * in place of the bare address in search results (Search gallery: Breadcrumb). `<` is written as \u003c so a name can
+ * never end the script element early.
+ */
+export function breadcrumbs(slug) {
+  const here = PAGES.find((p) => p.slug === slug);
+  if (!here) throw new Error(`No page named ${slug}`);
+  const list = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'HiLight', item: SITE },
+      { '@type': 'ListItem', position: 2, name: here.name, item: `${SITE}${slug}/` },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(list).replace(/</g, '\\u003c')}</script>`;
+}
+
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** The tools the page bodies are written with; `icons` maps each app icon's name to its SVG. */
@@ -48,6 +67,7 @@ export function makeKit(icons) {
 <meta property="og:url" content="${SITE}${slug}/" />
 <meta property="og:image" content="${SITE}preview.png" />
 <meta name="twitter:card" content="summary_large_image" />
+${breadcrumbs(slug)}
 <link rel="stylesheet" href="../site/site.css" />
 </head>
 <body>
