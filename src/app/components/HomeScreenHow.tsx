@@ -6,7 +6,7 @@ import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
 
-/** Placeholder text, for the writer. WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
+/** WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
  * site's stored data after seven days of use without a visit; a Home Screen web app counts only the days it is used. */
 const TITLE = 'HiLight on your Home Screen';
 const WHY = "On the Home Screen, HiLight opens full screen, like an app. Safari can delete a website's saved data after seven days without a visit, but HiLight on the Home Screen keeps it.";

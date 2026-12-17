@@ -84,8 +84,8 @@ describe('what takes the room', () => {
 
     const parts = await space.spaceParts(NOW);
     const diaryPart = parts.find((p) => p.key === 'diary')!;
-    expect(diaryPart.hint).toBe('1 entry is older than 6 months.');
-    expect(diaryPart.freeLabel).toBe('Remove older entries');
+    expect(diaryPart.hint).toBe('1 reading session is older than 6 months.');
+    expect(diaryPart.freeLabel).toBe('Remove older sessions');
     expect(parts.find((p) => p.key === 'notes')?.free).toBeUndefined();
 
     await space.freePart(diaryPart);

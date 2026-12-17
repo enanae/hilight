@@ -5,7 +5,7 @@ import { lastInput } from '../input-modality';
 import { analyserDownloaded, languageName } from '../state';
 import { BookCover } from './BookCover';
 
-/** Placeholder text, for the writer: why the language needs a word list, and what HiLight does with it. */
+/** Why the language needs a word list, and what HiLight does with it. */
 const WHY: Record<string, { why: string; to: string }> = {
   ja: { why: 'Japanese has no spaces between words.', to: 'find where each word begins and ends' },
   zh: { why: 'Chinese has no spaces between words.', to: 'find where each word begins and ends' },

@@ -35,15 +35,15 @@ export const USE_RECORD_MAX_DAYS = 400;
 const TICK_SECONDS = 15;
 const WRITE_DELAY_MS = 3000;
 
-/** The counts, in the order Settings shows them; `label` is placeholder text, for the writer. */
+/** The counts, in the order Settings shows them; `label` names each count in plain words. */
 export const USE_COUNTS = [
-  { id: 'tap-level', label: 'Level changed by a tap' },
-  { id: 'popup-level', label: 'Level set with a popup button' },
-  { id: 'key-level', label: 'Level set with a key' },
+  { id: 'tap-level', label: 'Levels changed by tapping or clicking a word' },
+  { id: 'popup-level', label: 'Levels set with a button in the word panel' },
+  { id: 'key-level', label: 'Levels set with a key' },
   { id: 'ring-level', label: 'Levels set with a long press' },
   { id: 'lookup', label: 'Definitions opened' },
   { id: 'stepped', label: 'Words opened with Next or Previous' },
-  { id: 'tapped-to', label: 'Words opened by tapping while a definition was open' },
+  { id: 'tapped-to', label: 'Words opened by tapping or clicking them while a definition was open' },
   { id: 'phrase-selected', label: 'Phrases selected' },
   { id: 'phrase-saved', label: 'Phrases saved' },
   { id: 'same-expression', label: 'Marked as another form of a phrase' },
@@ -58,7 +58,7 @@ export const USE_COUNTS = [
   { id: 'open-help', label: 'Help opened' },
   { id: 'open-practice', label: 'Practice opened' },
   { id: 'open-desk', label: 'Menu opened' },
-  { id: 'open-shelf', label: 'Your books opened' },
+  { id: 'open-shelf', label: 'Recent books opened' },
   { id: 'undo', label: 'Undo used' },
   { id: 'error', label: 'Errors shown' },
   { id: 'storage-problem', label: 'Storage problems shown' },

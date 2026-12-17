@@ -325,7 +325,6 @@ export function setDictionaryForm(
   // Chosen over the other dictionary forms a table of forms gives: the word keeps a status of its own (src/vocab/level-forms.ts).
   if (itself && lemma === word) {
     if (existing?.form === word) return;
-    // Placeholder text, for the writer.
     change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as it is written, but only here` : `${word} now has its own level`);
     return;
   }
@@ -358,7 +357,6 @@ export function moveDictionaryForm(
   const forms = correctionList(language).filter((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word);
   const removed = forms.filter((c) => at(c, fromPlace) || at(c, toPlace));
   const added: Correction = toPlace ? { kind: 'form', printed: word, form: lemma, at: toPlace } : { kind: 'form', printed: word, form: lemma };
-  // Placeholder text, for the writer.
   change(language, { removed, added: [added] }, toPlace ? `${word}: looked up as ${lemma} here` : `${word}: looked up as ${lemma} every time`);
 }
 
@@ -579,7 +577,7 @@ export function splitMixedNames(language: string, isOrdinary: (word: string) => 
 
 const quoted = (words: readonly string[]) => words.slice(0, 3).map((word) => `“${word}”`).join(', ');
 
-/** Placeholder text, for the writer: which ordinary words were ignored as part of a name, and are not any more. */
+/** Which ordinary words were ignored as part of a name, and are not any more. */
 function givenBackMessage(givenBack: readonly string[], kept: readonly string[], names: readonly string[]): string {
   if (givenBack.length === 1 && kept.length === 1) {
     return `“${givenBack[0]}” was ignored as part of the name “${names[0]}”. It is no longer ignored, and “${kept[0]}” still is.`;

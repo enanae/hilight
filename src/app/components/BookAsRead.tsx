@@ -17,7 +17,6 @@ import { PickOne } from './PickOne';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
-/** Placeholder text, for the writer. */
 const TITLE = 'Book details';
 const FIRST_PAGE = 'The first page';
 const STORY_START = 'Where the story starts';
@@ -34,7 +33,7 @@ function endName(book: Book, end: Exclude<StoryEdge, 'file'>): string {
   return end.textOffset > 0 ? 'Before the licence' : FOUND_END;
 }
 
-/** Why HiLight chose the language, under the language row: "Marked as English in the file, but the text looks like Spanish." */
+/** Why HiLight chose the language, under the language row: "The file is marked as English, but the text looks like Spanish." */
 export function languageHint(read: AsRead): string | null {
   return languageAssumed(read) ? saidLanguage(read) : null;
 }
