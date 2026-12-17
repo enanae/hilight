@@ -67,7 +67,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 被 + verb	(passive) is … by …, gets …	=被 …3
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
-因為……而……	because of …, … (as a result)	=因為|=因为 …10 =而
+因為……而……	because of …, so …	=因為|=因为 …10 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
 在……中	in …, among …, during …	=在 …4 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
@@ -89,7 +89,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 15 Dec 2026 (held-out UD Chinese GSD dev): frames a learner needs that were not marked.
 一方面……一方面	on the one hand …, on the other …	=一方面 …,12 =一方面|=另一方面
 在……期間	during …, in the course of …	=在|=於|=于 …6 =期間|=期间
-以……為……	(take) … as …, with … as …	=以 …10 =為|=为
+以……為……	take … as …, with … as …	=以 …10 =為|=为
 任命……為……	appoint … as …	=任命 …6 =為|=为
 由……組成	made up of …, consisting of …	=由 …6 =組成|=组成|=構成|=构成
 由……負責	… is in charge (of it), handled by …	=由 …6 =負責|=负责
@@ -161,7 +161,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
 不能不	has to, cannot help (doing)	=不能 =不
 不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
-用……來……	use … to (do)	=用 …8 =來|=来
+用……來……	use … to do …	=用 …8 =來|=来
 與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
 離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
 ……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
