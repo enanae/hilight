@@ -15,6 +15,7 @@ import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { parsePatterns, patternsIn, type PatternWord } from '../src/phrases/grammar-patterns';
+import { elidedParts } from '../src/text/tokenizer';
 
 function main(): void {
   const args = process.argv.slice(2);
@@ -46,9 +47,11 @@ function main(): void {
       const read: PatternWord[] = [];
       const offsets: number[] = [];
       for (const match of line.matchAll(/(\P{L}*)([\p{L}\p{M}'’-]+)/gu)) {
-        const printed = match[2]!;
-        offsets.push(match.index! + match[1]!.length);
-        read.push({ printed, forms: formsOf(printed.toLocaleLowerCase(language)), before: read.length === 0 ? '' : match[1]! });
+        // As the page splits a word: an elided article or pronoun is a word of its own ("d'arriver": d', arriver).
+        elidedParts(match[2]!, language).forEach((printed, k) => {
+          offsets.push(match.index! + match[1]!.length);
+          read.push({ printed, forms: formsOf(printed.toLocaleLowerCase(language)), before: read.length === 0 ? '' : k === 0 ? match[1]! : '' });
+        });
       }
       words += read.length;
       for (const at of patternsIn(read, patterns)) {

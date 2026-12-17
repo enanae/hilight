@@ -299,6 +299,58 @@ describe('the German learner list, A1 to B2 (17 Dec)', () => {
   });
 });
 
+describe('the French learner list, A1 to B2 (17 Dec)', () => {
+  const fr = parsePatterns(readFileSync('src/phrases/patterns/patterns-fr.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, fr)?.pattern.shown ?? null;
+
+  it('find the negation around the verb, the passé composé and a verb with se', () => {
+    expect(shown(0, ['ne', 'ne'], ['sais', 'savoir'], ['pas', 'pas'])).toBe('ne … pas');
+    expect(shown(1, ['il', 'il'], ['a', 'avoir'], ['mangé', 'manger'])).toBe('avoir + participle');
+    expect(shown(2, ['il', 'il'], ["s'", 'se'], ['est', 'être'], ['levé', 'lever'])).toBe('se + participle');
+  });
+
+  it('take a participle only where its dictionary form is a verb: il a un ami is no passé composé', () => {
+    expect(shown(1, ['il', 'il'], ['a', 'avoir'], ['un', 'un'], ['ami', 'ami'])).toBeNull();
+  });
+});
+
+describe('the Russian learner list, A1 to B2 (17 Dec)', () => {
+  const ru = parsePatterns(readFileSync('src/phrases/patterns/patterns-ru.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(spaced(...pairs), at, ru)?.pattern.shown ?? null;
+
+  it('find "I have", "I like" and "so that" with a verb in the past', () => {
+    expect(shown(0, ['у', 'у'], ['меня', 'я'], ['есть', 'быть'], ['кот', 'кот'])).toBe('у меня есть');
+    expect(shown(0, ['мне', 'я'], ['нравится', 'нравиться'], ['музыка', 'музыка'])).toBe('мне нравится');
+    expect(shown(0, ['чтобы', 'чтобы'], ['он', 'он'], ['пришёл', 'прийти'])).toBe('чтобы + past');
+  });
+
+  it('take no noun in -ость for an infinitive (стала неисправность)', () => {
+    expect(shown(0, ['стала', 'стать'], ['неисправность', 'неисправность'])).toBeNull();
+    expect(shown(0, ['стала', 'стать'], ['читать', 'читать'])).toBe('стать + infinitive');
+  });
+});
+
+describe('the Danish learner list, A1 to B2 (17 Dec)', () => {
+  const da = parsePatterns(readFileSync('src/phrases/patterns/patterns-da.txt', 'utf8'));
+  const shown = (at: number, ...words: [string, string, string?][]) =>
+    patternAt(words.map(([printed, form, before], i) => ({ printed, forms: [form], before: i === 0 ? '' : (before ?? ' ') })), at, da)?.pattern.shown ?? null;
+
+  it('find "der er" (there is) at the start of a sentence or after at, hvis, om', () => {
+    expect(shown(0, ['Der', 'der'], ['er', 'være'], ['en', 'en'], ['kat', 'kat'])).toBe('der er');
+    expect(shown(2, ['Jeg', 'jeg'], ['sov', 'sove'], ['Der', 'der', '. '], ['er', 'være'], ['en', 'en'])).toBe('der er');
+    expect(shown(1, ['hvis', 'hvis'], ['der', 'der'], ['er', 'være'], ['tid', 'tid'])).toBe('at der er');
+  });
+
+  it('take no "der" that means "who" after a noun for "there is" (en mand, der var far)', () => {
+    expect(shown(2, ['en', 'en'], ['mand', 'mand'], ['der', 'der', ', '], ['var', 'være'], ['far', 'far'])).toBeNull();
+  });
+
+  it('find a modal verb with the verb after it, and the perfect with har', () => {
+    expect(shown(0, ['kan', 'kunne'], ['ikke', 'ikke'], ['komme', 'komme'])).toBe('modal verb + verb');
+    expect(shown(0, ['har', 'have'], ['spist', 'spise'])).toBe('har + participle');
+  });
+});
+
 describe('Chinese frames and Korean gaps from the phrase and grammar check (15 Dec)', () => {
   const file = (name: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8'));
 
