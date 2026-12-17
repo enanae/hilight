@@ -153,7 +153,7 @@ export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
   assert.deepEqual(row.definition, { text: 'twice', from: 'yours' });
 }
 
-export async function phoneOfflineSaysItIsAddedLater(ctx) {
+export async function phoneOfflineSaysSo(ctx) {
   const page = await openSpanish(ctx);
   await page.openBook(ctx.books.spanish);
   await page.waitForOfflineReady();
@@ -165,7 +165,8 @@ export async function phoneOfflineSaysItIsAddedLater(ctx) {
   });
   try {
     await selectPhrase(page, 'carta', 2);
-    assert.equal(await lowLine(page), 'Added when you are online');
+    // Not saved yet, so nothing is kept to be filled in later (promise A-003).
+    assert.equal(await lowLine(page), 'You are offline');
     assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.phrase-low-actions button')].map((b) => b.textContent).join('|')), 'Add a definition');
   } finally {
     await page.setOffline(false);

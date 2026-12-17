@@ -1,6 +1,6 @@
 # HiLight
 
-Read epub books in the language you are learning, and see how well you know every word.
+Read books (epub, PDF, Kindle, text and subtitle files) in the language you are learning, and see how well you know every word.
 
 **[Open HiLight](https://enanae.github.io/hilight/)**: free, no account, works offline.
 
@@ -19,7 +19,7 @@ Read epub books in the language you are learning, and see how well you know ever
 
 Underlined: unknown. Highlighted: learning. Plain: known.
 
-Tested with English, Spanish, French, German, Italian, Japanese, Korean, Chinese and Norwegian. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+Works in 21 languages; 19 are well tested, and Arabic and English are in beta. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
@@ -67,7 +67,7 @@ Definitions come from the English Wiktionary. When the word as written has no en
 - **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
 - **Compounds**: for Norwegian, Danish, Swedish and German, a word with no entry at all is cut into two words that have entries (krigsakademiet into krig and akademi), and both are shown.
 
-Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. **Download definitions ahead** in Settings, on the Data tab (always, on Wi-Fi, never; on Wi-Fi at first), looks up a few unknown words on screen once the page has been still for 1.5 s, two at a time and at most 12 per page and 300 requests per session, never with data saver on; where the browser does not say how it is connected, On Wi-Fi works as Always. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
+Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. **Download definitions ahead** in Settings, on the Data tab (always, on Wi-Fi, never; on Wi-Fi at first), looks up a few unknown words on screen once the page has been still for 1.5 s, two at a time and at most 12 per page and 300 requests an hour, never with data saver on; where the browser does not say how it is connected, On Wi-Fi works as Always. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
 
 ## Languages
 
@@ -86,7 +86,7 @@ Each of these steps costs requests, so a word with no entry takes longer to answ
 
 ## Backup and restore
 
-**Back up now** in Backups (the ⋯ menu, or Home) saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book and where each book was left, font size, vertical text, dictionary choices and whether each word analyser is on. **Restore from backup** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
+**Back up now** in Backups (the ⋯ menu, or Home) saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book and where each book was left, font size, vertical text, dictionary choices and whether each word analyser is on. **Restore from backup** reads such a file back, or an older export file that holds only a list of words, and says what it restored. It also holds the books on the shelf with their files. Word analysers and stored definitions are not in the file, because they are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
 
 ## When storage is not available
 
@@ -198,7 +198,7 @@ After the first visit, hilight opens without a network. A service worker keeps t
 - definitions you have looked up before
 - word analysers you have downloaded
 
-What needs a network: looking up a word for the first time (the panel says "Could not reach the dictionary. Marking words still works."), and downloading a language pack. The fonts come with the app.
+What needs a network: looking up a word for the first time (the panel says it could not reach the dictionary, and you can still mark words), and downloading a language pack. The fonts come with the app.
 
 A new version is fetched in the background on a visit with a network, and is used from the next time hilight is opened after all its tabs were closed.
 
@@ -244,7 +244,7 @@ Book content is untrusted: chapters go through [DOMPurify](https://github.com/cu
 - A language pack holds 75 to 750 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, or 700 MB with Sudachi, Korean about 750 MB). On an older phone the larger ones can be too much. Settings, on the Data tab, removes a pack.
 - The first lookup of a word, and the download of a word analyser, need a network.
 - A book's own page layout is not applied: a chapter is shown as one scrolling page.
-- Name suggestions exist for Chinese only (**Find names in this book**). In other languages, a name is set aside by hand with **This is a name** on the word's Forms tab.
+- Name suggestions exist for Chinese only (**Find names in this book**). In other languages, a name is set aside by hand with **Ignore** in the word's panel (the I key).
 
 ## Development
 

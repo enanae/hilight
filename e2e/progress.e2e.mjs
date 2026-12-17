@@ -127,7 +127,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   // Dated (R21 B): the day the book was first opened.
   assert.match(note.began, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/);
   // The key: two "Aa" samples, as words at those levels look on the page (GV1).
-  assert.equal(note.key, 'AaKnownAaUnknown');
+  assert.equal(note.key, 'AaKnownAaNot Known yet');
   assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, you looked up 1 word in every 25\.$/);
@@ -135,7 +135,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
 
   // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
-  await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
+  await page.clickButton('Sort unknown words seen in this book', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('This sort has only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
   await page.close();
 }
@@ -275,7 +275,7 @@ export async function desktopProgressFitsTheColumn(ctx) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  // The first page then and today is under Your words and what’s next (SP5): the first chapter end showed its words already.
+  // The first page then and today is under Show your words and what’s next (SP5): the first chapter end showed its words already.
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-toggle'), { timeout: 10_000, message: 'the end of the book' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle[aria-expanded="false"]')?.click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-first-page'), { timeout: 10_000, message: 'the first page then and today' });

@@ -11,11 +11,11 @@
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
 @NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
-一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …2? =就 …
-一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …4 =一邊|=一边
+一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …3? =就 …
+一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …,6 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
 一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …,8 =一面
-越……越……	the more … the more …	=越 …3 =越
+越……越……	the more … the more …	=越 …,4 =就? =越
 愈……愈……	the more … the more …	=愈 …3 =愈
 既……又……	both … and …	=既 …3 =又
 既……也……	both … and also …	=既 …3 =也
@@ -24,7 +24,8 @@
 # Only before a no (一個人也沒有, 一分鐘也捨不得): 一年也考 is "also took the exam in one year".
 一……也……	(not) … at all	=一 …2 =也 =不|=沒|=没|=沒有|=没有|=別|=别|=捨不得|=舍不得
 不是……而是……	not … but …	=不是 …,6 =而是
-不是……就是……	either … or …	=不是 …,6 =就是
+# A new subject before 就是 starts a sentence of its own: 我不是那種人，我就是愛玩 is "I am not that kind; I just love fun".
+不是……就是……	either … or …	=不是 …,5 !我|!你|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们 =就是
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,8 =所以
@@ -101,3 +102,40 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 當……時	when …, at the time of …	=當|=当 …8 =時|=时|=的時候|=的时候|=之時|=之时
 是……之一	is one of …	=是 …6 =之一
 
+# Added 17 Dec 2026: phrases and frames a learner needs in the Chinese starter book (African Storybook stories), which
+# the word list cuts into several words (有 一 天, 很 久 很 久 以前, 的 時候).
+有一天	one day	=有 =一 =天
+總有一天	one day (in the future), sooner or later	=總|=总 =有 =一 =天
+一天早上	one morning (one evening, one afternoon …)	=一 =天 =早上|=晚上|=下午|=中午|=夜裡|=夜里|=清晨|=傍晚
+很久很久以前	a long, long time ago, once upon a time	=很 =久 =很 =久 =以前
+很久以前	a long time ago	=很 =久 =以前
+從那以後	from then on, after that	=從|=从 =那 =以後|=以后
+從此以後	from then on, ever after	=從此|=从此 =以後|=以后
+過了一會兒	after a while	=過|=过 =了 =一會兒|=一会儿
+不一會兒	before long, in a moment	=不 =一會兒|=一会儿
+就在那時	just then, at that very moment	=就 =在 =那時|=那时
+嚇了一跳	got a fright, jumped (in surprise)	=嚇|=吓 =了 =一跳
+什麼都不	nothing, not … anything	=什麼|=什么 =都|=也 =不|=沒|=没|=沒有|=没有
+……的時候	when …, (at the time) when …	… =的 =時候|=时候
+當……的時候	when …, at the time when …	=當|=当 …,10 =的 =時候|=时候
+趁……的時候	while …, taking the chance when …	=趁 …8 =的? =時候|=时候
+每當……就……	whenever …, (then) …	=每當|=每当|=每次 …,8 =就|=都
+再也……了	never again, no longer	=再也 …4 =了
+從來沒有……過	have never (ever) …	=從來沒有|=从来没有|=從來沒|=从来没 …4 =過|=过
+直到……才……	not until … (did) …	=直到 …,8 =才
+和……一起	together with …	=和|=跟|=同 …4 =一起
+在……的路上	on the way (to) …	=在 …6 =的 =路上
+是……的意思	means …	=是 …6 =的 =意思
+# After a person or an adverb, 得 is "have to" (我得回家, read děi), not the 得 that says how something is done.
+……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真 =得 !了|!到
+得 (must)	have to, must (this 得 is read děi)	=我|=你|=您|=他|=她|=它|=我們|=你們|=他們|=她們|=我们|=你们|=他们|=她们|=咱們 =得 !到|!很|!太|!不|!好|!多|!非常|!真|!更|!最 …?
+……來……去	(doing) … back and forth, … around	… =來|=来 … =去
+該……了	it is time to …, should … now	=該|=该 …3 =了 @AFTER_LE $
+別……了	don't … (any more)	=別|=别 …3 =了 @AFTER_LE $
+快……了	about to …, nearly …	=快 !點|!点|!樂|!乐|!就 …2? =了 @AFTER_LE $
+比……還……	even more … than …	=比 …3 =還|=还|=更
+不是……嗎	isn't it …?, surely …	=不是 …6 =嗎|=吗
+如果……怎麼辦	what if …?, what should one do if …?	=如果|=要是 …,8 =怎麼辦|=怎么办
+等……再……	wait until …, then …	=等 …6 =再
+還沒……就……	before … (even) …	=還沒|=还没|=還沒有|=还没有 …4 =就
+關於……的	about …, on the subject of …	=關於|=关于 …6 =的

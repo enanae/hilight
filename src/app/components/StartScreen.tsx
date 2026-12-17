@@ -503,7 +503,7 @@ function CopiesLine() {
   const text =
     saved === undefined
       ? whereWordsAre(clues)
-      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
+      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
@@ -591,7 +591,7 @@ function Inspiration() {
         <a href="https://www.lingq.com/" target="_blank" rel="noopener">
           LingQ
         </a>
-        . It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website.
+        . It adds a few features I find helpful and looks a little different. It reads books you open as files (epub, PDF, Kindle, text and subtitles); Vocab Tracker works on almost any website.
       </p>
       <p class="start-about">
         What HiLight can do, and how it compares with LingQ, Readlang and Vocab Tracker:

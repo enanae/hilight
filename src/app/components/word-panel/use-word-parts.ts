@@ -55,7 +55,7 @@ function partsOf(data: FamilyData, language: string, word: string): ShownParts {
 }
 
 /**
- * The row the low word panel shows: a Korean word's endings and particles with what each adds (korean-endings.ts),
+ * The row the low word panel shows: a Korean or Japanese word's endings with what each adds (korean-endings.ts),
  * or its parts. Verb endings (and the copula's: 사람이라) come first, since they say how the word is used in this sentence;
  * a word with only particles shows its parts when it has any, and its particles otherwise.
  */
@@ -63,7 +63,7 @@ export function lowRow(parts: ShownParts, span: HTMLElement | null): ShownParts 
   const raw = span?.dataset.endings;
   const endings = shownEndings(raw);
   if (!endings) return parts;
-  const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC)/.test(piece));
+  const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC|JA$)/.test(piece));
   if (parts && !verbEndings) return parts;
   return { kind: 'parts', parts: endings };
 }

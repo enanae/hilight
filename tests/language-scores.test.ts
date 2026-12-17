@@ -43,6 +43,6 @@ describe('which languages are promised expression and grammar help', () => {
   });
 
   it('promises it today in Spanish, Korean, Russian and Italian', () => {
-    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual(['es', 'ko', 'ru', 'it']);
+    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual(['es', 'ko', 'zh', 'ru', 'it']);
   });
 });

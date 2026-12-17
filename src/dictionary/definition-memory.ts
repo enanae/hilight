@@ -14,7 +14,7 @@ import { getDictionarySetting } from './settings';
 import { grammarSensesSettled, withGrammarSenses } from './grammar-senses';
 import { usualSensesSettled, withUsualSenses } from './usual-senses';
 import { withUsualLemma } from './usual-lemma';
-import { withLemmaDefinitionsOfItsKind } from './wiktionary';
+import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
 export const WIKTIONARY_SOURCE = 'wiktionary:9';
@@ -119,7 +119,7 @@ function madeWhole(key: string, kept: Remembered): Remembered {
   if (language === undefined || word === undefined) return kept;
   const whole = grammarSensesSettled(language) && usualSensesSettled(language);
   if (!whole && kept.entry !== kept.given) return kept;
-  const made = { given: kept.given, entry: withUsualSenses(language, word, withGrammarSenses(language, word, kept.given)), whole };
+  const made = { given: kept.given, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(kept.given))), whole };
   remembered.set(key, made);
   return made;
 }

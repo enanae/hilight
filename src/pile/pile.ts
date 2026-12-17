@@ -16,9 +16,9 @@ export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] 
   { id: 'tapped', name: 'Marked New', detail: 'Words you marked New while reading, still waiting for you to choose their level' },
   { id: 'before', name: 'Most common in this book', detail: 'The words this book uses most, most used first' },
   { id: 'came-back', name: 'Seen most often', detail: 'Words you have seen three times or more in the pages you read' },
-  { id: 'looked-up', name: 'Looked up again', detail: 'Words you looked up more than once that are still unknown' },
+  { id: 'looked-up', name: 'Looked up again', detail: 'Words you looked up in more than one reading session that are still unknown' },
   { id: 'coming-up', name: 'In the next pages', detail: 'Words that come up most in the next pages' },
-  { id: 'marked', name: 'Marked Known at a chapter end', detail: 'Words you marked all at once at the end of a chapter' },
+  { id: 'marked', name: 'Marked Known all at once', detail: 'Words you marked Known all at once: at a chapter end, with the K key or by reading past them' },
 ];
 
 /** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */

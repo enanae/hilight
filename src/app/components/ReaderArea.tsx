@@ -37,7 +37,7 @@ export function fileSize(bytes: number): string {
 }
 
 /** Placeholder text, for the writer's review: beside the line that fills while a long chapter's words are marked. */
-export const MARKING_WORDS = 'Marking words…';
+export const MARKING_WORDS = 'Showing your marks…';
 
 /**
  * The reading screen. It stays mounted while no book is open (hidden), so

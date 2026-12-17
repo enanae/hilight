@@ -217,6 +217,26 @@ describe('a backup', () => {
     expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size.');
   });
 
+  it('carries "Share anonymous usage data" turned off, and never turns it back on (promise N-Settings-01)', async () => {
+    const { setVisitCount, visitCountOn } = await import('../src/app/visit-count');
+    try {
+      setVisitCount(false);
+      const backup = await makeBackup();
+      expect(backup.settings.visitCount).toEqual({ off: true });
+      setVisitCount(true);
+      const summary = await restoreBackup(backup);
+      expect(visitCountOn.value).toBe(false);
+      expect(describeRestore(summary)).toContain('sharing anonymous usage data, now off');
+      // A file can only carry it turned off: one that says otherwise changes nothing here.
+      await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], settings: { visitCount: { off: false } } });
+      expect(visitCountOn.value).toBe(false);
+      setVisitCount(true);
+      expect((await makeBackup()).settings.visitCount).toBeUndefined();
+    } finally {
+      setVisitCount(true);
+    }
+  });
+
   it('drops garbage inside a valid backup and restores the rest', async () => {
     const summary = await restoreBackup({
       app: 'hilight',
@@ -590,7 +610,7 @@ describe('restoring a file can be undone', () => {
     vi.spyOn(phraseStore, 'importRows').mockRejectedValueOnce(new Error('the disk is full'));
     await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
-    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. None of your words were changed. Try again, or choose another backup.' });
+    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. Your word levels are as they were, but phrases, notes or books from it may have been added. Try again, or choose another backup.' });
     vi.restoreAllMocks();
   });
 

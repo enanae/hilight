@@ -107,8 +107,11 @@ export function DefinitionBox({
   onLeave,
   class: extra,
   buttonClass = 'btn btn-secondary btn-small',
+  placeholder = 'Your definition',
 }: {
   initial: string;
+  /** The box's grey words before anything is typed. */
+  placeholder?: string;
   onDone(text: string): void;
   onLeave(): void;
   class?: string;
@@ -135,7 +138,7 @@ export function DefinitionBox({
         value={text}
         enterKeyHint="done"
         autoComplete="off"
-        placeholder="Your definition"
+        placeholder={placeholder}
         dir="auto"
         aria-label="Your definition"
         onInput={(event) => setText(event.currentTarget.value)}

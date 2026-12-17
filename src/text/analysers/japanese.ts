@@ -59,6 +59,7 @@
  * pronouns (彼, それ) and nouns such as こと, もの and ところ stay vocabulary,
  * since a learner looks them up and learns them.
  */
+import { japaneseEndings } from './japanese-endings';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { withDrawnDashes } from './japanese-dashes';
@@ -295,6 +296,9 @@ function numberReading(pieces: readonly LinderaPiece[], text: string): string | 
   return reading;
 }
 
+/** The kinds of word whose endings the word panel explains. */
+const INFLECTS_HEAD = new Set(['動詞', '形容詞']);
+
 function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const head = pieces[0]!;
   const second = pieces[1];
@@ -314,6 +318,11 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   // 二三人 and 四五日 have no entry of their own: the panel then shows each number and the counter.
   if (counted || suffixed) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
+  // What the endings joined to a verb or adjective add (寝ている: -ている "is doing"), for the word panel's row.
+  if (!counted && !suffixed && INFLECTS_HEAD.has(field(head, 0) ?? '')) {
+    const endings = japaneseEndings(pieces, compound ? 2 : 1);
+    if (endings.length > 0) token.endings = endings;
+  }
   // A prefixed word is of its noun's class.
   const classed = prefixed ? pieces[1]! : head;
   const wordClass = counted || classed.is_unknown ? undefined : japaneseWordClass(field(classed, 0), field(classed, 1));

@@ -88,6 +88,17 @@ function plainText(paragraph: Element): string {
   return text;
 }
 
+/**
+ * A reconstructed old pronunciation in brackets, which only a linguist can read: "(OC *qʰʷljil?)" (Old Chinese),
+ * "(MC ɦɑ)", "(Baxter–Sagart: *[g]ˤaj)". Ane, 17 Dec 2026, on 河's Origin: readers won't understand it.
+ */
+const RECONSTRUCTION = /\s*\((?:(?:OC|MC|Old Chinese|Middle Chinese|Baxter[–-]Sagart|Zhengzhang)\b[^()]*|[^()]*?(?:^|[\s:])\*\S[^()]*)\)/gu;
+
+/** A history's sentence as the app shows it: without reconstructed old pronunciations in brackets (RECONSTRUCTION). */
+export function readableHistory(text: string): string {
+  return text.replace(RECONSTRUCTION, '').replace(/\s+([,;.])/gu, '$1').trim();
+}
+
 /** The first sentence of a text: up to the first full stop that ends a sentence (not "e.g." or "cf."). */
 export function firstSentence(text: string): string {
   const match = /^.*?[^.\s]{3,}[.!?](?=\s+[A-Z(]|$)/s.exec(text) ?? /^.*?[.!?](?=\s|$)/s.exec(text);

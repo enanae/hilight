@@ -103,7 +103,7 @@ describe('Backups', () => {
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
     await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
-    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words have changed since then\.$/);
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No word levels have changed since then\.$/);
   });
 
   it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {
@@ -291,6 +291,15 @@ describe('Backups', () => {
     fireEvent.click(main);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Restore from backup' })).toBeTruthy());
     expect(vocabulary.level('es', 'casa')).toBe(1);
+  });
+
+  it('keeps Add as the main answer when the copy has phrases that are not here, and says so (promise D-052)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    render(<CopiesPlace />);
+    const phrase = { language: 'es', id: 'de vez en cuando', text: 'de vez en cuando', words: ['de', 'vez', 'en', 'cuando'], translation: null, sentence: null, book: null, level: 2, saved: '2026-12-01T00:00:00.000Z' };
+    choose(copy([{ language: 'es', word: 'casa', level: 2, changed: Date.now() - 86_400_000 }], { phrases: [phrase] }));
+    expect(await screen.findByText('No word in this backup is newer than your words here, but it has 1 phrase that is not here.')).toBeTruthy();
+    expect(document.querySelector('.copies-actions .btn-primary')!.textContent).toBe('Add from this backup');
   });
 
   it('shows the words of a change at their levels now', async () => {
