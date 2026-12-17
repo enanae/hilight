@@ -44,6 +44,12 @@ export interface SheetDragContext {
   reveal(): void;
 }
 
+/** Inside a pattern's word rows that scroll in their own box (LowLine.tsx): the finger scrolls them, and does not drag the sheet. */
+function inScrollingRows(target: EventTarget | null): boolean {
+  const rows = target instanceof Element ? target.closest('.word-panel-low-slots') : null;
+  return rows !== null && rows.scrollHeight > rows.clientHeight + 1;
+}
+
 export function useSheetDrag(ctx: SheetDragContext) {
   const { element, body, placement, surface, popup, sheetHeight, lowFits, lowShown, lowHeight, restHeight, drawnPose, setPose, settleSheet, pressedControl, liveRect, liveScroller, reveal } = ctx;
   /** A drag of the handle or the heading, from pointerdown to its release. */
@@ -112,6 +118,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     // handle used to be.
     const handle = target?.closest('.hl-popup-head, .word-panel-low') ?? (target?.matches('.word-panel-low-sheet') ? target : null);
     if (!handle || target?.closest('button, a')) return;
+    if (inScrollingRows(target)) return;
     // The top edge: a pull there, or a sideways swipe to another word.
     const onHandle = handle.matches('.word-panel-low-sheet');
     if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, onHandle, handle.classList.contains('word-panel-low'))) return;
@@ -285,6 +292,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];
       const field = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]');
+      if (inScrollingRows(event.target)) return void (pending = null);
       pending = event.touches.length === 1 && touch && !field && box.scrollTop <= 0 && !drag.current ? { x: touch.clientX, y: touch.clientY } : null;
     };
     const onTouchMove = (event: TouchEvent) => {
