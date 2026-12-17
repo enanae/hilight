@@ -70,6 +70,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   tr: async () => (await import('./patterns/patterns-tr.txt?raw')).default,
   hi: async () => (await import('./patterns/patterns-hi.txt?raw')).default,
   ar: async () => (await import('./patterns/patterns-ar.txt?raw')).default,
+  th: async () => (await import('./patterns/patterns-th.txt?raw')).default,
 };
 
 /** One step of a pattern; see above. */

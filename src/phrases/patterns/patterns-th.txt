@@ -1,0 +1,72 @@
+# Thai grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026): HiLight's
+# own, from the points every beginner's course covers, in plain English. Thai words never change their form; grammar
+# is carried by small words before and after the verb (กำลัง, จะ, แล้ว, ได้) and by two-part linkers. These are those.
+# Thai is written without spaces between words: each step is one word as the page parts the text.
+#
+# A1
+กำลัง + verb	is doing, are doing (เขากำลังกิน: he is eating)	กำลัง|กําลัง …
+กำลัง … อยู่	is in the middle of doing (เขากำลังอ่านหนังสืออยู่: he is reading a book)	กำลัง|กําลัง …3 อยู่
+ที่จะ + verb	to do (ละเลยที่จะทำ: neglect to do)	ที่ จะ !ต้อง
+จะต้อง + verb	will have to, must (จะต้องไป: will have to go)	จะ ต้อง …
+จะ + verb	will, would; also what usually happens, or a guess (หรือจะเป็น: or could it be)	จะ …
+verb + แล้ว	already, now (กินแล้ว: have eaten; ไปแล้ว: has gone)	!ที่|!ก่อน|!ปี|!เดือน|!สัปดาห์|!อาทิตย์|!คราว|!ครั้ง แล้ว $
+ไม่ … แล้ว	no longer, not any more (ไม่ไปแล้ว: not going any more)	ไม่ …2 แล้ว
+ยัง … อยู่	still doing (ยังนอนอยู่: is still sleeping)	ยัง …3 อยู่
+ยังไม่ … เลย	not … at all yet (ยังไม่ได้กินเลย: haven't eaten at all yet)	ยัง ไม่ …3 เลย
+ยังไม่	not yet (ยังไม่มา: has not come yet)	ยัง ไม่
+ไม่ … เลย	not … at all (ไม่ชอบเลย: don't like it at all)	ไม่ …3 เลย
+อยาก + verb	want to (อยากไป: want to go)	อยาก …
+ต้อง + verb	have to, must (ต้องทำงาน: have to work)	ต้อง !สงสัย
+verb + ได้	can (พูดได้: can speak)	!มัน|!เขา|!พวกเขา|!เรา|!ฉัน|!ผม|!คุณ|!นี้|!นั้น|!ซึ่ง|!ที่|!ก็|!จะ|!ไม่|!ยัง ได้ $
+verb + ไม่ได้	cannot (พูดไม่ได้: cannot speak)	… ไม่ ได้ $
+เคย + verb	have ever, used to (เคยไป: have been there)	เคย …
+ไม่เคย + verb	have never (ไม่เคยไป: have never been)	ไม่ เคย …
+สามารถ … ได้	can, be able to (สามารถพูดได้: can speak)	สามารถ …6 ได้
+ไม่สามารถ … ได้	cannot (ไม่สามารถไปได้: cannot go)	ไม่ สามารถ …6 ได้
+สามารถ + verb	can, be able to (สามารถเป็น: can be)	สามารถ …
+#
+# A2
+พยายาม + verb	try to (พยายามเรียน: try to learn)	พยายาม …
+ต้องการให้	want someone to (ต้องการให้เขามา: want him to come)	ต้องการ ให้
+อนุญาตให้	allow someone to (อนุญาตให้เข้า: allowed to enter)	อนุญาต ให้
+เป็นเวลา	for, with a length of time (เป็นเวลาสามปี: for three years)	เป็น เวลา …
+ควร + verb	should (ควรพัก: should rest)	ควร|ควรจะ ที่? จะ? !และ|!หรือ|!ได้|!แก่
+อาจ + verb	may, might (อาจจะฝนตก: it may rain)	อาจ|อาจจะ …
+ช่วย + verb	please (ช่วยปิดประตู: please close the door)	^ ช่วย …
+เริ่ม + verb	start to (เริ่มเรียน: start to study)	เริ่ม …
+adjective + กว่า	more … than (ใหญ่กว่า: bigger than)	!ไป|!ยิ่ง|!เกิน กว่า
+adjective + ที่สุด	the most (ดีที่สุด: the best)	!ใน|!ท้าย ที่สุด
+… เกินไป	too, too much (แพงเกินไป: too expensive)	… เกินไป
+ถูก + verb	is done to someone, a passive (ถูกขโมย: was stolen)	ถูก|โดน !กฎหมาย|!ต้อง|!ทาง|!ใจ|!ลง|!ที่|!และ
+ทำให้	make, cause (ทำให้เขาโกรธ: made him angry)	ทำให้ …
+ทำ … ให้	make something … (ทำห้องให้สะอาด: make the room clean)	ทำ …3 ให้
+เพื่อ + verb	in order to, for (เพื่อเรียน: in order to study)	เพื่อ|เพื่อที่จะ|เพื่อจะ …
+มัก + verb	usually, tend to (มักจะมาสาย: usually comes late)	มัก จะ? …
+ห้าม + verb	do not, it is not allowed to (ห้ามสูบบุหรี่: no smoking)	ห้าม …
+ได้รับการ + verb	is done, was done, in polite writing (ได้รับการฝึก: was trained)	ได้รับ การ …
+#
+# B1
+ระหว่าง … กับ	between … and (ระหว่างไทยกับลาว: between Thailand and Laos)	ระหว่าง …6 กับ|และ
+ตั้งแต่ … จนถึง	from … to, from … until (ตั้งแต่เช้าจนถึงเย็น: from morning until evening)	ตั้งแต่ …,8 จนถึง|ถึง|จน
+ดังนั้น … จึง	so, therefore (ดังนั้นเขาจึงไป: so he went)	ดังนั้น …,8 จึง
+ไม่ … อีกเลย	never again (ไม่กลับมาอีกเลย: never came back again)	ไม่ …4 อีก เลย
+ทน … ไม่ได้	cannot bear, cannot stand (ทนไม่ได้: can't stand it)	ทน …3? ไม่ ได้
+ถ้า … ก็	if … then (ถ้าฝนตกก็ไม่ไป: if it rains, I won't go)	ถ้า|หาก|หากว่า|ถ้าหาก …,14 ก็
+แม้ว่า … แต่, ก็	although …, still … (แม้ว่าจะเหนื่อยแต่ก็ทำ: although tired, still did it)	แม้|แม้ว่า|ถึงแม้|ถึงแม้ว่า …,16 แต่|ก็
+ทั้ง … และ	both … and (ทั้งเขาและฉัน: both he and I)	ทั้ง …6 และ|กับ
+ยิ่ง … ยิ่ง	the more … the more (ยิ่งเรียนยิ่งเก่ง: the more you study, the better you get)	ยิ่ง …,8 ยิ่ง
+ไม่ว่า … ก็	no matter … (ไม่ว่าใครก็ได้: anyone at all)	ไม่ว่า …,10 ก็
+ไม่ใช่ … แต่	not … but (ไม่ใช่ครู แต่เป็นนักเรียน: not a teacher but a student)	ไม่ใช่ …,10 แต่
+จน	until, up to; so … that (เหนื่อยจนหลับ: so tired that he fell asleep)	จน|จนกระทั่ง|จนถึง …
+เมื่อ … ก็	when … then	เมื่อ …,10 ก็
+ก่อนที่จะ	before doing (ก่อนที่จะไป: before going)	ก่อน ที่ จะ?
+หลังจากที่	after (หลังจากที่กินข้าว: after eating)	หลังจาก ที่?
+ในช่วง … ที่ผ่านมา	over the past … (ในช่วงสามปีที่ผ่านมา: over the past three years)	ใน? ช่วง …4 ที่ ผ่าน มา
+… ก็ได้	any … at all, whichever (ที่ไหนก็ได้: anywhere at all)	ไหน|ไร|ใด|อะไร|ใคร|ไหร่ …2? ก็ ได้
+#
+# B2
+… เท่านั้น	only (แค่นี้เท่านั้น: only this)	… เท่านั้น
+แค่ … เท่านั้น	just … only	แค่|เพียง|เพียงแค่ …5 เท่านั้น
+คง + verb	probably (คงจะมา: will probably come)	คง|คงจะ !อยู่|!ไว้|!เป้า|!ที่|!เดิม|!ทน
+น่าจะ	should, probably (น่าจะถึงแล้ว: should be there by now)	น่า จะ
+เกือบ + verb	almost (เกือบตก: almost fell)	เกือบ|เกือบจะ …
