@@ -31,7 +31,7 @@ import { namePhrase } from '../word-mode';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
-import { patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
+import { patternDefinition, patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
 import { isSavedPattern } from '../../phrases/chunks';
 import { patternPiecesBetween, patternSlotWords, slotWordOf } from '../expression-here';
 
@@ -327,7 +327,3 @@ function grammarOf(phrase: Phrase, lang: string): GrammarPattern | null {
   return saved && isSavedPattern(saved) ? patternNamed(lang, saved.text) : null;
 }
 
-/** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
-function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
-  return { text: pattern.definition, from: 'dictionary' };
-}

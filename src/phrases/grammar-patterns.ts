@@ -37,6 +37,7 @@
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { holdsStop } from '../text/sentence-stops';
+import type { PhraseDefinition } from './db';
 
 /** The languages with a file of patterns, each loaded only when one of its words is asked about. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
@@ -194,6 +195,11 @@ export function patternWords(pattern: GrammarPattern): string[] {
     if (first.kind === 'not') return ['…'];
     return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
   });
+}
+
+/** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
+export function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
+  return { text: pattern.definition, from: 'dictionary' };
 }
 
 /** Whether a phrase's saved words are a pattern's (see patternWords). */

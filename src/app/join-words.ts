@@ -55,7 +55,7 @@ function markJoined(language: string): void {
 type Undo = () => Promise<unknown>;
 
 /** A practice record moved from other spellings to the key's: each spelling's record before, for the undo. */
-interface RecordMove {
+export interface RecordMove {
   to: string;
   from: string[];
   /** The spelling whose record goes first (the one whose level was kept). */
@@ -72,7 +72,7 @@ export function joinedRecord(kept: PracticeRecord, others: readonly PracticeReco
 }
 
 /** Move practice records (under `key`) to the keys' spellings: the first spelling's record, else any other's, with every spelling's answers. */
-function moveRecords(language: string, moves: readonly RecordMove[], key: string): Undo {
+export function moveRecords(language: string, moves: readonly RecordMove[], key: string): Undo {
   const current = records(language, key);
   const before: [string, PracticeRecord | undefined][] = [];
   for (const { to, from, first } of moves) {
