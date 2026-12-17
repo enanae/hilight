@@ -412,7 +412,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const isOpen = hasChildren && expanded.has(key);
         return (
           <li key={i} class={`toc-entry ${state}${role === 'looking' ? ' now' : ''}`}>
-            <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--space-6) + ${depth * 16}px)` } : undefined}>
+            <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--toc-row-pad) + ${depth * 16}px)` } : undefined}>
               {hasChildren ? (
                 <button
                   type="button"
