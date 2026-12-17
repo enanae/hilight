@@ -31,6 +31,8 @@
  * - "^": a sentence starts here: the next word is the first of the text or comes after a stop, not after a comma. It
  *   takes no word. Danish "der er" ("there is") opens a sentence (Der er en kat), while after a comma "der" is
  *   most often "who": en mand, der var far.
+ * - "&2": the same one-character word as the word two before (or "&1", the word right before). Chinese says a verb
+ *   twice to do it briefly, any verb: 搓了搓 "rubbed a little" is "… =了 &2", 尝尝 "have a taste" is "… &1".
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME": Spanish has one for an infinitive,
  * with the pronouns it may take ("@INF").
@@ -80,7 +82,8 @@ export type PatternStep =
   | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
   | { kind: 'clause-end' }
-  | { kind: 'sentence-start' };
+  | { kind: 'sentence-start' }
+  | { kind: 'repeat'; back: number };
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
@@ -178,7 +181,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
-    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin')))) patterns.push({ shown, definition, steps: parsed });
+    if (parsed.some((step) => step.kind === 'gap' || step.kind === 'repeat' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin')))) patterns.push({ shown, definition, steps: parsed });
     else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
@@ -187,6 +190,8 @@ export function parsePatterns(text: string): GrammarPattern[] {
 function parseStep(written: string): PatternStep {
   if (written === '$') return { kind: 'clause-end' };
   if (written === '^') return { kind: 'sentence-start' };
+  const repeat = /^&([1-9])$/u.exec(written);
+  if (repeat) return { kind: 'repeat', back: Number(repeat[1]) };
   const gap = GAP.exec(written);
   if (gap) return { kind: 'gap', least: gap[3] ? 0 : 1, most: Number(gap[2] ?? 1), acrossCommas: gap[1] !== undefined };
   const optional = written.endsWith('?');
@@ -221,6 +226,8 @@ export function patternWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
     if (step.kind === 'clause-end' || step.kind === 'sentence-start') return [];
+    // A ditto mark: the word said again.
+    if (step.kind === 'repeat') return ['〃'];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
     if (first.kind === 'not') return ['…'];
@@ -379,6 +386,11 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+  if (step.kind === 'repeat') {
+    const said = words[at - step.back]?.printed;
+    const again = at < words.length && at >= step.back && joined(at) && words[at]!.printed === said && [...said].length === 1;
+    return again ? matchSteps(steps, i + 1, words, at + 1, [...taken, at], at, ends) : null;
+  }
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);

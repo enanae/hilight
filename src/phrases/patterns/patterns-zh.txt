@@ -34,7 +34,7 @@
 要是……就……	if … then …	=要是 …,20 =就
 假如……就……	if … then …	=假如 …,14 =就
 只要……就……	as long as …, …	=只要 …,24 =就|=也就|=便
-只有……才……	only if … (then) …	=只有 …,8 =才|=才能
+只有……才……	only if …, …; not unless …	=只有|=必须|=必須 …,8 =才|=才能
 非……不可	must, have to	=非|=非要|=非得 …8 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
 從……起	from … on	=從|=从 …3 =起
@@ -299,7 +299,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……後 (after)	after …; behind …	…2 =後|=后|=之後|=之后|=以後|=以后
 從……至……	from … to …	=從|=从|=由|=自 …6 =至
 不太……	not very …, not quite …	=不 =太|=大 …1
-挺……的	quite …, rather …: 挺好的 quite good	=挺 …3 =的
+挺……的	quite …, rather …: 挺好的 quite good	=挺|挺- …3? =的
 豈不……	(rhetorical) wouldn't that be …, isn't it …	=豈|=岂 =不|=不是 …2
 有的……有的……	some …, others …	=有的 …,8 =有的
 只不過是……罷了	merely …, it's just …	=只不過|=只不过|=不過|=不过 =是? …6 =罷了|=罢了|=而已
@@ -481,7 +481,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 摔跟頭	take a tumble, fall over	=摔 …3 =跟頭|=跟头
 ……口之家	a family of … people: 六口之家 a family of six	=口 =之 =家
 # Added 17 Dec 2026 (m17 held-out easy modern stories, Chinese Reading Practice)
-看了看	did it briefly, with the verb said twice: 看了看 took a look, 笑了笑 gave a smile	=看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳 =了 =看|=笑|=想|=点|=點|=摇|=搖|=摸|=听|=聽|=试|=試|=问|=問|=拍|=闻|=聞|=尝|=嘗|=揉|=挥|=揮|=眨|=动|=動|=抬|=低|=伸|=转|=轉|=说|=說|=望|=瞧|=敲|=咳|=舔|=抓|=挠|=撓|=耸|=聳
+看了看	did it briefly, with the verb said twice: 看了看 took a look, 笑了笑 gave a smile	!的|!了|!一|!個|!个|!是 =了|=一 &2
 ……下 (down)	(after a verb) down, so that it stays: 吃下 swallowed, 坐下 sat down, 記下 wrote down	=吃|=咽|=吞|=喝|=放|=坐|=躺|=蹲|=跪|=写|=寫|=记|=記|=留|=停|=倒|=脱|=脫|=摘|=剪|=扔|=丢|=丟|=跳|=落|=掉|=拉|=按|=压|=壓|=咬|=扯|=撕|=买|=買|=住|=搁|=擱|=卸|=取|=拿 =下
 ……好 (done, ready)	(after a verb) done properly, ready: 量好的 already measured, 準備好 ready	=量|=做|=写|=寫|=准备|=準備|=想|=画|=畫|=穿|=戴|=修|=收拾|=洗|=煮|=包|=装|=裝|=放|=排|=选|=選|=商量|=约|=約|=定|=搭|=盖|=蓋|=铺|=鋪|=系|=繫|=绑|=綁|=坐|=站|=藏|=保管|=照顾|=照顧|=治|=学|=學|=练|=練|=搞|=办|=辦|=弄|=整理|=打扮|=安排|=算|=切|=剪|=叠|=疊|=摆|=擺|=填|=打包|=缝|=縫|=炒|=烤|=蒸|=熬 =好
 ……不到 (can or can't)	(after a verb) can't with 不, can with 得: 看不到 can't see, 找得到 can find	=看|=听|=聽|=找|=买|=買|=吃|=做|=走|=睡|=想|=拿|=搬|=记|=記|=学|=學|=读|=讀|=说|=說|=写|=寫|=等|=猜|=抓|=追|=打|=跑|=爬|=搬|=举|=舉|=洗|=修|=用|=抱|=搞|=办|=辦|=借|=赶|=趕|=飞|=飛 =不到|=不見|=不见|=不懂|=不完|=不動|=不动|=不起|=不住|=不清楚|=不着|=不著|=得見|=得见|=得懂|=得完|=得動|=得动|=得起|=得住|=得清楚|=得着|=得著
@@ -536,7 +536,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 好不容易……才……	only after a lot of effort, finally …	=好不容易|=好容易 …6? =才
 等……就……	once …, …; when …, …	=等 …,10 =就
 就行了	that will do, that is enough, all you need to do is …	=就 =行 =了
-一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問
+一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問|=回头|=回頭|=抬头|=抬頭|=转身|=轉身
 到……去	to …, off to …: 卖到外县去 sold off to another county	=到 …5 =去
 到……上, 到……面前	onto …, up to someone: 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
 ……了個…… (completely)	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
@@ -547,3 +547,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒怎麼	hardly, not much: 没怎么走 hardly walked	=没|=沒 =怎么|=怎麼
 頭也不回	without looking back	=头|=頭 =也 =不 =回
 這麼說	so, in that case, so you mean	=这么|=這麼 =说|=說 $
+# Added 17 Dec 2026 evening, round 26 (modern web novel 默读 chapters 10-11 and modern essays)
+有意思的是	what is interesting is …, interestingly	=有意思|=奇怪|=重要|=可惜|=幸运|=幸運|=遗憾|=遺憾|=没想到|=沒想到|=更重要|=最重要|=好笑|=可笑 =的 =是
+辛苦了	thanks for your trouble, you must be tired	=辛苦 =了
+我是說	I mean …	=我 =是 =说|=說
