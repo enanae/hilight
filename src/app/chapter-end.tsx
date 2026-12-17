@@ -20,13 +20,14 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with "See
- * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
- * button reads "Hide your words and what’s next", kept under the finger. The first chapter end a reader sees starts open.
+ * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with "Show
+ * your words and what’s next" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet
+ * and the button goes: nothing needs hiding again before going on (Ane, 17 Dec: "i dunno if we need the hide option
+ * here and its instruction is a bit vague"). Go on stays where it was. The first chapter end a reader sees starts open.
  *
  * At the end of the book (story Q14, SP5), "Fin", "End of <title>" and two
  * plain sentences on how much of it the reader knew at its first opening and
- * today; under "Your words and what’s next", the first page then and today, mark the
+ * today; under "Show your words and what’s next", the first page then and today, mark the
  * rest of the last chapter and the Learning words to practise; then "Choose
  * your next book", which opens the start page.
  *
@@ -247,7 +248,7 @@ function noteSeenOpen(place: string): void {
   }
 }
 
-/** Whether the chapter end has anything to show under "Your words and what’s next". */
+/** Whether the chapter end has anything to show under "Show your words and what’s next". */
 function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
@@ -258,51 +259,57 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
 }
 
 /**
- * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "Your words and what’s next"
- * above the main button; pressed, what was marked and the offers open in place above it, and the same button reads
- * "Hide your words and what’s next", kept under the finger. The very first chapter end the reader sees starts open.
+ * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "Show your words and
+ * what’s next" above the main button; pressed, what was marked and the offers open in place above it and the button
+ * goes, with no way to hide them again (Ane, 17 Dec). The main button stays where it was, so a second tap where the
+ * finger was does not go on to the next chapter. The very first chapter end the reader sees starts open.
  */
 function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
   const [open, setOpen] = useState(() => !seenOpenBefore(place));
-  const toggle = useRef<HTMLButtonElement>(null);
+  const band = useRef<HTMLDivElement>(null);
   const opened = useRef<HTMLDivElement>(null);
   const before = useRef<number | null>(null);
-  const seen = useSeen(() => open && noteSeenOpen(place));
+  const shown = open && more;
+  // Seen open: what opened came into view (the band can be empty once open, and an empty band is not drawn).
+  const seen = useSeen(() => noteSeenOpen(place), shown);
   useLayoutEffect(() => {
     const top = before.current;
     before.current = null;
-    if (top === null || !toggle.current) return;
-    keepAt(toggle.current, top);
+    const goOn = band.current && goOnAfter(band.current);
+    if (top === null || !goOn) return;
+    keepAt(goOn, top);
     // What opened grows up from the button: taller than the room above it, its top went under the book's title
     // (Ane, 10 Dec), so its top is brought into view, even though the button then moves down.
     if (opened.current) showTopOf(opened.current);
   }, [open]);
-  const shown = open && more;
   return (
     <>
       {!shown && <div class="hl-end-lead">{lead}</div>}
       {shown && (
-        <div ref={opened} class="hl-end-open">
+        <div
+          ref={(el) => {
+            opened.current = el;
+            seen.current = el;
+          }}
+          class="hl-end-open"
+        >
           {children}
         </div>
       )}
-      <div ref={seen} class="hl-end-band">
-        {more && (
+      <div ref={band} class="hl-end-band">
+        {more && !shown && (
           <button
-            ref={toggle}
             type="button"
             class="hl-end-button hl-end-toggle"
             tabIndex={-1}
-            aria-expanded={shown}
+            aria-expanded={false}
             onClick={() => {
-              before.current = toggle.current?.getBoundingClientRect().top ?? null;
-              // Hiding: the page is scrolled to where it will end up before what opened goes, so that it is never past
-              // the page's new end, where Safari on the iPhone would stay and show an empty screen (scroll-range.ts).
-              if (shown && opened.current) scrollAheadOfShrink(opened.current);
-              setOpen(!shown);
+              const goOn = band.current && goOnAfter(band.current);
+              before.current = goOn ? goOn.getBoundingClientRect().top : null;
+              setOpen(true);
             }}
           >
-            {shown ? 'Hide your words and what’s next' : 'Your words and what’s next'}
+            Show your words and what’s next
           </button>
         )}
         {main}
@@ -334,15 +341,14 @@ function showTopOf(element: HTMLElement): void {
 }
 
 /**
- * Before the element is taken away: scroll up by its height (what is below it moves up by as much, so the button under
- * the finger stays put), but no further down than the page's end will be without it.
+ * The main button after the band: "Choose your next book" inside it at the book's end; at a chapter end, the reader's
+ * "Go on to …" row just after the end (chapter-rows.ts).
  */
-function scrollAheadOfShrink(element: HTMLElement): void {
-  const scroller = scrollerOf(element);
-  if (!scroller) return;
-  const height = element.getBoundingClientRect().height;
-  const newEnd = Math.max(0, scroller.scrollHeight - height - scroller.clientHeight);
-  scroller.scrollTop = Math.min(Math.max(0, scroller.scrollTop - height), newEnd);
+function goOnAfter(band: HTMLElement): HTMLElement | null {
+  const main = band.querySelector<HTMLElement>(':scope > :not(.hl-end-toggle)');
+  if (main) return main;
+  const row = band.closest('.hl-chapter-end-row')?.nextElementSibling;
+  return row instanceof HTMLElement && !row.hidden ? row : null;
 }
 
 /** Scroll the book so that the element is back where its top was (press in place). */
@@ -672,7 +678,7 @@ const markedHere = signal<{ book: Book | null; section: number; part?: number; c
 
 /**
  * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
- * and for "Your words and what’s next": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ * and for "Show your words and what’s next": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
  */
 function markedHereFor(section: number, part?: number): { count: number } | null {
   const marked = markedHere.value;
@@ -681,7 +687,7 @@ function markedHereFor(section: number, part?: number): { count: number } | null
 
 /**
  * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
- * words are nearly all unknown). "Your words and what’s next" asks the same, so a beginner's first chapter end has no empty sheet.
+ * words are nearly all unknown). "Show your words and what’s next" asks the same, so a beginner's first chapter end has no empty sheet.
  */
 function offersMarkRest(unmarked: number): boolean {
   return unmarked > 0 && !newHere(language.value);

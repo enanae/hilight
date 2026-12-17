@@ -1,7 +1,7 @@
 /**
  * Keep the book's scroll inside the text when the page grows shorter (thread "Fix the chapter end in short chapters",
  * 11 Dec 2026). Chrome and Firefox pull a scroller back when what it holds shrinks below where it was scrolled to;
- * Safari on the iPhone does not: after "Hide your words and what's next" took the opened chapter end away, the book
+ * Safari on the iPhone does not: after the opened chapter end was taken away (a "Hide" button, removed 17 Dec), the book
  * stayed scrolled past its own end, and the screen showed a blank or half-empty page (iPhone simulator, Safari 26).
  * So whenever the book's page changes size, a scroll past the end is brought back to the end, as other browsers do.
  */
