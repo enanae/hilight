@@ -26,6 +26,16 @@ describe('pageShift', () => {
     expect(pageShift({ roomLeft: 0, roomRight: 900, textLeft: 10, textRight: 890, column: 340 })).toBe(0);
   });
 
+  it('in a right-to-left book on a computer, slides the page right, clear of a column on the left', () => {
+    expect(pageShift({ ...laptop, column: 340, side: 'left' })).toBe(170);
+  });
+
+  it('with a column on the left, keeps the text 16 px from the right edge and never moves the page left', () => {
+    expect(pageShift({ roomLeft: 0, roomRight: 900, textLeft: 90, textRight: 810, column: 340, side: 'left' })).toBe(74);
+    expect(pageShift({ roomLeft: 0, roomRight: 900, textLeft: 10, textRight: 890, column: 340, side: 'left' })).toBe(0);
+    expect(pageShift({ roomLeft: 0, roomRight: 1440, textLeft: 360, textRight: 1080, column: 340, side: 'left' })).toBe(0);
+  });
+
   it('steps a block of vertical columns left as one piece (story V5: 16 columns of 42 px in a 1280 px window)', () => {
     expect(pageShift({ roomLeft: 0, roomRight: 1280, textLeft: 304, textRight: 976, column: 340 })).toBe(-170);
   });

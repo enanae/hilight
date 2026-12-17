@@ -590,6 +590,17 @@ export const shownBook = signal<Book | null>(null);
 export const verticalShown = signal(false);
 /** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
 export const rtlShown = signal(false);
+/**
+ * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns open on the
+ * left, beside Close, which the bottom bar puts at the left in such a book (rtl-columns.css; product owner, 17 Dec 2026:
+ * the usual right-to-left convention). The start page and left-to-right books keep them on the right.
+ */
+effect(() => {
+  if (typeof document === 'undefined') return;
+  const rtl = rtlShown.value && shownBook.value !== null;
+  if (rtl) document.documentElement.dataset.bookDir = 'rtl';
+  else delete document.documentElement.dataset.bookDir;
+});
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);

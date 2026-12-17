@@ -40,24 +40,34 @@ const MIN_ROOM = 260;
 export interface Room {
   /** The left edge of the reading area, in screen pixels. */
   roomLeft: number;
-  /** The right edge of the window, where the column is anchored. */
+  /** The right edge of the window, where a column on the right is anchored. */
   roomRight: number;
   /** The text's left and right edges as laid out with no shift. */
   textLeft: number;
   textRight: number;
   /** The column's width; 0 when no column is open. */
   column: number;
+  /** The side the column opens on: the right, or the left in a right-to-left book on a computer (rtl-columns.css). */
+  side?: 'left' | 'right';
 }
 
 /**
- * How far to move the page, in pixels (0 or less): none when the column fits in the margin, else enough to
- * centre the text in the room left of the column, never closer than MIN_LEFT_GAP to the window's edge.
+ * How far to move the page, in pixels: none when the column fits in the margin, else enough to centre the text in the
+ * room beside the column, never closer than MIN_LEFT_GAP to the window's edge. Left (0 or less) for a column on the
+ * right, right (0 or more) for one on the left.
  */
-export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: Room): number {
+export function pageShift({ roomLeft, roomRight, textLeft, textRight, column, side = 'right' }: Room): number {
   if (column <= 0) return 0;
+  const width = textRight - textLeft;
+  if (side === 'left') {
+    const columnRight = roomLeft + column;
+    if (textLeft >= columnRight) return 0;
+    const centred = columnRight + (roomRight - columnRight - width) / 2;
+    const left = Math.min(roomRight - MIN_LEFT_GAP - width, centred);
+    return Math.round(Math.max(0, left - textLeft));
+  }
   const columnLeft = roomRight - column;
   if (textRight <= columnLeft) return 0;
-  const width = textRight - textLeft;
   const centred = roomLeft + (columnLeft - roomLeft - width) / 2;
   const left = Math.max(roomLeft + MIN_LEFT_GAP, centred);
   return Math.round(Math.min(0, left - textLeft));
@@ -81,6 +91,12 @@ function openColumn(doc: Document): HTMLElement | null {
  * Settings, Practice) slide the page clear when the room allows, which saves rewrapping a long chapter; where sliding
  * cannot clear them, as on a tablet, the text rewraps beside them too (see clearsBySliding).
  */
+/** Which side the column is on: its middle left of the window's middle is the left (a right-to-left book on a computer). */
+function columnSide(column: HTMLElement, doc: Document): 'left' | 'right' {
+  const box = column.getBoundingClientRect();
+  return box.left + box.width / 2 < doc.documentElement.clientWidth / 2 ? 'left' : 'right';
+}
+
 function rewrapsBeside(column: HTMLElement): boolean {
   return column.classList.contains('side-by-side') || column.classList.contains('showing-entry') || column.classList.contains('sort-column');
 }
@@ -209,6 +225,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
         textLeft: text.left,
         textRight: text.right,
         column: column.offsetWidth,
+        side: columnSide(column, doc),
       }),
       target,
     );
