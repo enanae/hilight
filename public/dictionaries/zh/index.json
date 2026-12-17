@@ -2,378 +2,673 @@
 "format": 1,
 "language": "zh",
 "source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
-"entries": 194933,
-"bytes": 5096977,
+"entries": 338118,
+"bytes": 7886392,
 "parts": [
 {
 "first": "%",
-"file": "2c3bbd811db4.txt.gz",
-"bytes": 60555
+"file": "af88ab6a2c49.txt.gz",
+"bytes": 59143
 },
 {
-"first": "䇦",
-"file": "459941ec3110.txt.gz",
-"bytes": 68968
+"first": "㒄",
+"file": "60d35f1a4f42.txt.gz",
+"bytes": 64849
 },
 {
-"first": "三寶太監",
-"file": "fd60045b337b.txt.gz",
-"bytes": 70602
+"first": "㸁",
+"file": "9363cc1ebfb2.txt.gz",
+"bytes": 62215
 },
 {
-"first": "不虞之譽",
-"file": "ac9277592f05.txt.gz",
-"bytes": 71042
+"first": "䴬",
+"file": "dd44bf1df877.txt.gz",
+"bytes": 58028
 },
 {
-"first": "事兒媽",
-"file": "3c55a9605572.txt.gz",
-"bytes": 73052
+"first": "万寿桥",
+"file": "d70f38f21b90.txt.gz",
+"bytes": 58414
 },
 {
-"first": "仝字勻",
-"file": "dcf8a63e6f97.txt.gz",
-"bytes": 69334
+"first": "下司马",
+"file": "079cd2a7ffd7.txt.gz",
+"bytes": 57075
 },
 {
-"first": "依西美坦",
-"file": "20abe9e1dc17.txt.gz",
-"bytes": 69987
+"first": "世运会",
+"file": "8cf2cdc123e4.txt.gz",
+"bytes": 60448
 },
 {
-"first": "催淚彈",
-"file": "63c526f40acf.txt.gz",
-"bytes": 71642
+"first": "临摹",
+"file": "24734de49b00.txt.gz",
+"bytes": 62716
 },
 {
-"first": "兩岸",
-"file": "8fc2f35bab2b.txt.gz",
-"bytes": 71821
+"first": "买卖人",
+"file": "21f6d0a8f101.txt.gz",
+"bytes": 58412
 },
 {
-"first": "出社會",
-"file": "3f025b56c780.txt.gz",
-"bytes": 71196
+"first": "亞偷情",
+"file": "0afaf214a527.txt.gz",
+"bytes": 61050
 },
 {
-"first": "力挽狂瀾",
-"file": "e718ec2af3fa.txt.gz",
-"bytes": 71949
+"first": "仗節",
+"file": "c464705d3c85.txt.gz",
+"bytes": 59454
 },
 {
-"first": "半中央",
-"file": "9891691612b3.txt.gz",
-"bytes": 68831
+"first": "伴彈",
+"file": "33daaf120f1a.txt.gz",
+"bytes": 59967
 },
 {
-"first": "叔子",
-"file": "d9a4c4285848.txt.gz",
-"bytes": 71029
+"first": "便中",
+"file": "93097b507170.txt.gz",
+"bytes": 57136
 },
 {
-"first": "向陽",
-"file": "62d8d3cb5bcb.txt.gz",
-"bytes": 69956
+"first": "偍",
+"file": "73c516ca056c.txt.gz",
+"bytes": 61710
 },
 {
-"first": "唔鬆爽",
-"file": "66eb7d39ca49.txt.gz",
-"bytes": 70167
+"first": "儼若",
+"file": "fdd4e0f5f593.txt.gz",
+"bytes": 59482
 },
 {
-"first": "四六兒不懂",
-"file": "6521bf79ee85.txt.gz",
-"bytes": 70720
+"first": "兩漢",
+"file": "b58ba6ff6936.txt.gz",
+"bytes": 60956
 },
 {
-"first": "坑口",
-"file": "534f082343da.txt.gz",
-"bytes": 69715
+"first": "冇腦",
+"file": "030d08a90e09.txt.gz",
+"bytes": 61194
 },
 {
-"first": "外圍",
-"file": "6905ab5ca2da.txt.gz",
-"bytes": 70821
+"first": "出國",
+"file": "64dbd1d639dd.txt.gz",
+"bytes": 55783
 },
 {
-"first": "大風大浪",
-"file": "eea52124289d.txt.gz",
-"bytes": 71960
+"first": "到訪",
+"file": "ca50d2d99792.txt.gz",
+"bytes": 58559
 },
 {
-"first": "好狗唔攔路",
-"file": "3dddec947fa3.txt.gz",
-"bytes": 66289
+"first": "加里寧格勒",
+"file": "410c01337f70.txt.gz",
+"bytes": 58848
 },
 {
-"first": "學潮",
-"file": "e0b7a8e1f9c1.txt.gz",
-"bytes": 70130
+"first": "匙羹儿",
+"file": "5e4a9db638f3.txt.gz",
+"bytes": 57949
 },
 {
-"first": "寬貸",
-"file": "02c853d18e11.txt.gz",
-"bytes": 72193
+"first": "南式",
+"file": "035ce6bdc0ce.txt.gz",
+"bytes": 58988
 },
 {
-"first": "屈節",
-"file": "274e6843f44b.txt.gz",
-"bytes": 67144
+"first": "厭女",
+"file": "ff4edadfc434.txt.gz",
+"bytes": 59707
 },
 {
-"first": "布匿",
-"file": "ee69d63bae17.txt.gz",
-"bytes": 69054
+"first": "口嫌体正直",
+"file": "549ec8c7d51c.txt.gz",
+"bytes": 56648
 },
 {
-"first": "延後",
-"file": "d0813a688170.txt.gz",
-"bytes": 70835
+"first": "合拢",
+"file": "fddf4f82c26a.txt.gz",
+"bytes": 57638
 },
 {
-"first": "德薄",
-"file": "43b89a2b8aa8.txt.gz",
-"bytes": 71230
+"first": "吹風會",
+"file": "0dcd7d805f27.txt.gz",
+"bytes": 57765
 },
 {
-"first": "感人",
-"file": "d2cf6f971bf9.txt.gz",
-"bytes": 69436
+"first": "响朵",
+"file": "55cebc7d3e55.txt.gz",
+"bytes": 58417
 },
 {
-"first": "打卜成",
-"file": "6a764b9fb170.txt.gz",
-"bytes": 70259
+"first": "喟",
+"file": "7b1f7a149873.txt.gz",
+"bytes": 62549
 },
 {
-"first": "拍廝告",
-"file": "3afefad0b0f6.txt.gz",
-"bytes": 69307
+"first": "四胞胎",
+"file": "b427edff4c7c.txt.gz",
+"bytes": 63206
 },
 {
-"first": "探囊",
-"file": "27025cfbd62c.txt.gz",
-"bytes": 68773
+"first": "土伦",
+"file": "7b21b57d8286.txt.gz",
+"bytes": 58794
 },
 {
-"first": "擁護",
-"file": "178d73892219.txt.gz",
-"bytes": 69626
+"first": "城下之盟",
+"file": "2a7e69ad04df.txt.gz",
+"bytes": 61109
 },
 {
-"first": "文化遺產",
-"file": "3110278ae3f1.txt.gz",
-"bytes": 69620
+"first": "壮医",
+"file": "346eaba6bcd8.txt.gz",
+"bytes": 59320
 },
 {
-"first": "明銳",
-"file": "fdaf7cbb6e27.txt.gz",
-"bytes": 69960
+"first": "大埠",
+"file": "f0446b05114a.txt.gz",
+"bytes": 58852
 },
 {
-"first": "月貰",
-"file": "bd2ce42de0e3.txt.gz",
-"bytes": 69743
+"first": "天啟宗教",
+"file": "5157dc802b98.txt.gz",
+"bytes": 58069
 },
 {
-"first": "析疑",
-"file": "032d8b867dcf.txt.gz",
-"bytes": 70235
+"first": "套娃",
+"file": "35f90bfa931b.txt.gz",
+"bytes": 54102
 },
 {
-"first": "楓橋夜泊",
-"file": "ce0e77b9dbd9.txt.gz",
-"bytes": 71553
+"first": "姨婆",
+"file": "ee7b1e7faee8.txt.gz",
+"bytes": 56178
 },
 {
-"first": "正月正頭",
-"file": "8b6080cafba7.txt.gz",
-"bytes": 70202
+"first": "学车",
+"file": "e5f2dc43d75f.txt.gz",
+"bytes": 59188
 },
 {
-"first": "水暖工",
-"file": "3f75f04e546d.txt.gz",
-"bytes": 70247
+"first": "室温",
+"file": "cb1a9343e548.txt.gz",
+"bytes": 60415
 },
 {
-"first": "波士頓龍蝦",
-"file": "f0fedc23e8e6.txt.gz",
-"bytes": 71347
+"first": "封地",
+"file": "3ebb27493e1f.txt.gz",
+"bytes": 58964
 },
 {
-"first": "淫亂",
-"file": "6fad5b6e8853.txt.gz",
-"bytes": 70610
+"first": "尪仔头",
+"file": "1b4c4b53647e.txt.gz",
+"bytes": 56550
 },
 {
-"first": "漢語拼音方案",
-"file": "a729a51cd811.txt.gz",
-"bytes": 68181
+"first": "峰峦",
+"file": "33ae15effe83.txt.gz",
+"bytes": 53883
 },
 {
-"first": "烏鴉喙",
-"file": "7715c43dcaf3.txt.gz",
-"bytes": 69293
+"first": "布莉欧",
+"file": "bded750c0816.txt.gz",
+"bytes": 56824
 },
 {
-"first": "父權",
-"file": "494e746e7929.txt.gz",
-"bytes": 69791
+"first": "广东水师",
+"file": "0f1c056af054.txt.gz",
+"bytes": 63298
 },
 {
-"first": "玉米片",
-"file": "99a6d0fdacd7.txt.gz",
-"bytes": 70172
+"first": "异噻唑",
+"file": "3ede0ef7cc4d.txt.gz",
+"bytes": 56108
 },
 {
-"first": "甲乙丙丁",
-"file": "4891da94e600.txt.gz",
-"bytes": 69067
+"first": "征兆",
+"file": "134fa1c0b786.txt.gz",
+"bytes": 58611
 },
 {
-"first": "白客",
-"file": "182e2898e763.txt.gz",
-"bytes": 71078
+"first": "忠實",
+"file": "2850619f2802.txt.gz",
+"bytes": 60461
 },
 {
-"first": "看街的",
-"file": "b938c731ee83.txt.gz",
-"bytes": 67732
+"first": "惘",
+"file": "a5a99490432c.txt.gz",
+"bytes": 61046
 },
 {
-"first": "磅清揚",
-"file": "a974630d35b5.txt.gz",
-"bytes": 70552
+"first": "戏骨",
+"file": "77496d0fbf74.txt.gz",
+"bytes": 54419
 },
 {
-"first": "穜",
-"file": "20c903829ddd.txt.gz",
-"bytes": 70080
+"first": "打擾",
+"file": "e896e54e4fb7.txt.gz",
+"bytes": 57748
 },
 {
-"first": "簽子",
-"file": "56ad55fb157b.txt.gz",
-"bytes": 70738
+"first": "抚弄",
+"file": "11eb129bfb7d.txt.gz",
+"bytes": 55919
 },
 {
-"first": "細胞器",
-"file": "7de3af95bb3b.txt.gz",
-"bytes": 71304
+"first": "拘",
+"file": "f137896a9746.txt.gz",
+"bytes": 58432
 },
 {
-"first": "罐兒",
-"file": "363add4c965b.txt.gz",
-"bytes": 69548
+"first": "换手",
+"file": "84cdfefa4da5.txt.gz",
+"bytes": 59279
 },
 {
-"first": "耳重",
-"file": "33cf58a86cc9.txt.gz",
-"bytes": 70116
+"first": "揲笃",
+"file": "4d467dfe643c.txt.gz",
+"bytes": 58640
 },
 {
-"first": "腦梗塞",
-"file": "b06339726b40.txt.gz",
-"bytes": 69562
+"first": "撲癇酮",
+"file": "92cfa45e8fa2.txt.gz",
+"bytes": 60375
 },
 {
-"first": "船杆",
-"file": "7e519d063872.txt.gz",
-"bytes": 70198
+"first": "敎書匠",
+"file": "38957850d2fe.txt.gz",
+"bytes": 56845
 },
 {
-"first": "莫斯科窪",
-"file": "feba8eeffa00.txt.gz",
-"bytes": 69470
+"first": "斯石英",
+"file": "71a48e63c6c9.txt.gz",
+"bytes": 58253
 },
 {
-"first": "薈",
-"file": "5cbdd5623f43.txt.gz",
-"bytes": 69226
+"first": "日對夜對",
+"file": "a1285533692b.txt.gz",
+"bytes": 59120
 },
 {
-"first": "蟶田",
-"file": "e067fe0a5fc5.txt.gz",
-"bytes": 69077
+"first": "晚清",
+"file": "dc2df6f16982.txt.gz",
+"bytes": 58386
 },
 {
-"first": "西瓜",
-"file": "6b711ed26faf.txt.gz",
-"bytes": 70210
+"first": "月裏",
+"file": "994b11cfa401.txt.gz",
+"bytes": 56635
 },
 {
-"first": "說家子",
-"file": "98e121594ba0.txt.gz",
-"bytes": 69800
+"first": "杀毒软件",
+"file": "01211dea4bb4.txt.gz",
+"bytes": 62301
 },
 {
-"first": "貧困線",
-"file": "16d9c89a38b2.txt.gz",
-"bytes": 69400
+"first": "架次",
+"file": "5cced2954248.txt.gz",
+"bytes": 60729
 },
 {
-"first": "跋萬六",
-"file": "a711b6653850.txt.gz",
-"bytes": 69268
+"first": "梗兒",
+"file": "d48eebe5e70a.txt.gz",
+"bytes": 65097
 },
 {
-"first": "辟",
-"file": "fdcbefb8398d.txt.gz",
-"bytes": 70054
+"first": "樫",
+"file": "1f92f2157a04.txt.gz",
+"bytes": 62647
 },
 {
-"first": "遏絕",
-"file": "7d334afb8721.txt.gz",
-"bytes": 69514
+"first": "步韵",
+"file": "0cf829434aa1.txt.gz",
+"bytes": 56481
 },
 {
-"first": "里士滿希爾",
-"file": "dcc66134a565.txt.gz",
-"bytes": 70351
+"first": "毫米水銀柱",
+"file": "bf71be07d709.txt.gz",
+"bytes": 54207
 },
 {
-"first": "鐵山",
-"file": "631711d2a79b.txt.gz",
-"bytes": 69805
+"first": "江鱼",
+"file": "7a5725129d6e.txt.gz",
+"bytes": 59391
 },
 {
-"first": "阿姐",
-"file": "bc6ba102ef7f.txt.gz",
-"bytes": 69761
+"first": "法硕",
+"file": "d6e4c5969b4d.txt.gz",
+"bytes": 59543
 },
 {
-"first": "雜扒",
-"file": "92da4c024c97.txt.gz",
-"bytes": 69776
+"first": "浑球",
+"file": "f938c755a501.txt.gz",
+"bytes": 60053
 },
 {
-"first": "面面俱到",
-"file": "a823796fcd13.txt.gz",
-"bytes": 70557
+"first": "淿",
+"file": "589dc7c288ae.txt.gz",
+"bytes": 62518
 },
 {
-"first": "食管炎",
-"file": "9a36416d9e1e.txt.gz",
-"bytes": 69116
+"first": "滞碍",
+"file": "3402cdd86d15.txt.gz",
+"bytes": 59642
 },
 {
-"first": "體外膜氧合",
-"file": "87802340088d.txt.gz",
-"bytes": 69169
+"first": "濷",
+"file": "9cfffb5ef32b.txt.gz",
+"bytes": 59905
 },
 {
-"first": "鷹手營子",
-"file": "4b6d601cf71b.txt.gz",
-"bytes": 70534
+"first": "烏魴",
+"file": "46c9dafceb2b.txt.gz",
+"bytes": 62664
 },
 {
-"first": "齧蟲",
-"file": "d8b7d163ee8d.txt.gz",
-"bytes": 56896
+"first": "熥烧",
+"file": "f29d9d42fbbc.txt.gz",
+"bytes": 61680
 },
 {
-"first": "𪛜",
-"file": "675602b3fe59.txt.gz",
-"bytes": 6441
+"first": "牧工",
+"file": "429d635a4969.txt.gz",
+"bytes": 58568
+},
+{
+"first": "獋",
+"file": "bb74e91fa36f.txt.gz",
+"bytes": 60529
+},
+{
+"first": "環境污染",
+"file": "2ef60e84a786.txt.gz",
+"bytes": 57005
+},
+{
+"first": "电罐",
+"file": "17b4d6794097.txt.gz",
+"bytes": 58192
+},
+{
+"first": "痼习",
+"file": "ef5e1e405d8b.txt.gz",
+"bytes": 57365
+},
+{
+"first": "的",
+"file": "1a3bfabbdd10.txt.gz",
+"bytes": 57392
+},
+{
+"first": "看怎麼說",
+"file": "8533ad65ead6.txt.gz",
+"bytes": 53415
+},
+{
+"first": "石錾",
+"file": "39096c96228b.txt.gz",
+"bytes": 57931
+},
+{
+"first": "社會心理",
+"file": "0e95d67002f5.txt.gz",
+"bytes": 57636
+},
+{
+"first": "秮仔",
+"file": "4026e974bdfd.txt.gz",
+"bytes": 59322
+},
+{
+"first": "竭诚",
+"file": "f94773d260a0.txt.gz",
+"bytes": 59080
+},
+{
+"first": "簧管",
+"file": "aaa7770c2d92.txt.gz",
+"bytes": 59944
+},
+{
+"first": "紅麴霉",
+"file": "679329f7862d.txt.gz",
+"bytes": 66780
+},
+{
+"first": "綴人走",
+"file": "7e4b4bdd54a4.txt.gz",
+"bytes": 68716
+},
+{
+"first": "练舞",
+"file": "9932361c049f.txt.gz",
+"bytes": 68757
+},
+{
+"first": "置氣",
+"file": "ae68688e90ad.txt.gz",
+"bytes": 56561
+},
+{
+"first": "老祖宗",
+"file": "d699819f1beb.txt.gz",
+"bytes": 60064
+},
+{
+"first": "肘击",
+"file": "8760e1d13b2f.txt.gz",
+"bytes": 56287
+},
+{
+"first": "脸颊",
+"file": "9a56477631aa.txt.gz",
+"bytes": 57945
+},
+{
+"first": "臭賤骨",
+"file": "779807e2db82.txt.gz",
+"bytes": 61771
+},
+{
+"first": "花栗鼠",
+"file": "5eb73fa12492.txt.gz",
+"bytes": 58813
+},
+{
+"first": "荡口杯",
+"file": "f35ddad91521.txt.gz",
+"bytes": 63059
+},
+{
+"first": "落聘",
+"file": "e466c915bd3b.txt.gz",
+"bytes": 62547
+},
+{
+"first": "藍牙",
+"file": "714e4222c572.txt.gz",
+"bytes": 61483
+},
+{
+"first": "蜜饯砒霜",
+"file": "fb56aaa1ec67.txt.gz",
+"bytes": 58636
+},
+{
+"first": "表字",
+"file": "d85c8eb59443.txt.gz",
+"bytes": 55870
+},
+{
+"first": "要想富先修路",
+"file": "288c0f49a608.txt.gz",
+"bytes": 60993
+},
+{
+"first": "詈身詈命",
+"file": "01639f8d4be7.txt.gz",
+"bytes": 66672
+},
+{
+"first": "讓與人",
+"file": "30f0f26e9860.txt.gz",
+"bytes": 68259
+},
+{
+"first": "豆腐乳",
+"file": "bacff1276e8b.txt.gz",
+"bytes": 65630
+},
+{
+"first": "贝尔格勒",
+"file": "4d5aedf01e0e.txt.gz",
+"bytes": 62098
+},
+{
+"first": "趁緊",
+"file": "c3a0ca59dd53.txt.gz",
+"bytes": 55181
+},
+{
+"first": "身尸",
+"file": "86d38d8bef15.txt.gz",
+"bytes": 68232
+},
+{
+"first": "辈份",
+"file": "33d488a79f35.txt.gz",
+"bytes": 63227
+},
+{
+"first": "迷魂汤",
+"file": "e690d8f241ed.txt.gz",
+"bytes": 60673
+},
+{
+"first": "過載",
+"file": "4516c3a801da.txt.gz",
+"bytes": 61354
+},
+{
+"first": "鄸",
+"file": "9c76dfa5e9bd.txt.gz",
+"bytes": 56540
+},
+{
+"first": "金银蛋",
+"file": "f272eb07aae5.txt.gz",
+"bytes": 64306
+},
+{
+"first": "鑶",
+"file": "6ae75642239f.txt.gz",
+"bytes": 68392
+},
+{
+"first": "长江三峡",
+"file": "eb65a74c2244.txt.gz",
+"bytes": 66193
+},
+{
+"first": "阔少",
+"file": "f693125ea202.txt.gz",
+"bytes": 56971
+},
+{
+"first": "险固",
+"file": "acb095a8a4bf.txt.gz",
+"bytes": 61139
+},
+{
+"first": "雞種",
+"file": "5589defa1085.txt.gz",
+"bytes": 59389
+},
+{
+"first": "青黴素",
+"file": "1d8bcdefb4a3.txt.gz",
+"bytes": 58838
+},
+{
+"first": "顄淡",
+"file": "fc05c43d24f7.txt.gz",
+"bytes": 63631
+},
+{
+"first": "食人夠夠",
+"file": "c0960d8cff55.txt.gz",
+"bytes": 59158
+},
+{
+"first": "馬快",
+"file": "9f989123a30e.txt.gz",
+"bytes": 65673
+},
+{
+"first": "體裁",
+"file": "225d2de204fa.txt.gz",
+"bytes": 60570
+},
+{
+"first": "鲍峡",
+"file": "f332f04bd15f.txt.gz",
+"bytes": 65403
+},
+{
+"first": "鹰嘴",
+"file": "6a63a9a16c69.txt.gz",
+"bytes": 54216
+},
+{
+"first": "黑鍵",
+"file": "d8f42f9195cd.txt.gz",
+"bytes": 51267
+},
+{
+"first": "𠀠",
+"file": "4c18ed94d1bc.txt.gz",
+"bytes": 53902
+},
+{
+"first": "𠒇",
+"file": "353a6149408f.txt.gz",
+"bytes": 57179
+},
+{
+"first": "𡰪",
+"file": "0d272605b091.txt.gz",
+"bytes": 56027
+},
+{
+"first": "𣲬",
+"file": "a972726cd973.txt.gz",
+"bytes": 55140
+},
+{
+"first": "𦤀",
+"file": "5b81f1728e1c.txt.gz",
+"bytes": 52812
+},
+{
+"first": "𨾎",
+"file": "a811a5f7c8de.txt.gz",
+"bytes": 51156
+},
+{
+"first": "𫕛",
+"file": "74394f3efcba.txt.gz",
+"bytes": 64842
+},
+{
+"first": "𮣵",
+"file": "4b48b9808c42.txt.gz",
+"bytes": 63920
+},
+{
+"first": "𲄧钻",
+"file": "96cca8a2020a.txt.gz",
+"bytes": 12754
 }
 ]
 }

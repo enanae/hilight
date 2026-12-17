@@ -16,9 +16,11 @@ import {
   removeDictionary,
   storedDictionary,
   useDictionaryStorage,
+  dictionaryBuild,
   type DictionaryIndex,
   type DictionaryStorage,
 } from '../src/dictionary/offline-dictionary';
+import { dictionaryBuildOnSite, dropDictionary, updateDictionary } from '../src/app/offline-dictionaries';
 
 vi.mock('../src/vocab/db', () => ({
   getDefinitionFrom: vi.fn(async () => null),
@@ -83,7 +85,7 @@ function build(lines: string[], perPart: number, tag = 'a') {
 }
 
 function server(perPart = 2) {
-  const state = { ...build(LINES, perPart), offline: false, fail: null as string | null, requests: [] as string[] };
+  const state = { ...build(LINES, perPart), offline: false, fail: null as string | null, requests: [] as string[], gate: null as Promise<void> | null };
   const cache = new MemoryCache();
   const storage: DictionaryStorage = {
     base: BASE,
@@ -94,6 +96,7 @@ function server(perPart = 2) {
       if (state.offline) throw new TypeError('Failed to fetch');
       const path = url.slice(BASE.length);
       if (path === 'es/index.json') return new Response(JSON.stringify(state.index));
+      if (state.gate) await state.gate;
       const file = state.files.get(path.replace(/^es\//, ''));
       if (!file || path.endsWith(state.fail ?? '\0')) return new Response('', { status: 404 });
       return new Response(file as BodyInit);
@@ -249,11 +252,11 @@ describe('looking a word up', () => {
 });
 
 /** A dictionary of the given lines for `language`, in one part, as the site would serve it. */
-function serveOnePart(language: string, lines: string[]) {
+function serveOnePart(language: string, lines: string[], format = 1) {
   const key = (line: string) => line.split('\t')[0]!;
   const sorted = [...lines].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
   const bytes = gzipSync(strToU8(sorted.join('\n') + '\n'));
-  const index: DictionaryIndex = { format: 1, language, entries: lines.length, bytes: bytes.length, parts: [{ first: key(sorted[0]!), file: 'p.txt.gz', bytes: bytes.length }] };
+  const index: DictionaryIndex = { format, language, entries: lines.length, bytes: bytes.length, parts: [{ first: key(sorted[0]!), file: 'p.txt.gz', bytes: bytes.length }] };
   const cache = new MemoryCache();
   useDictionaryStorage({
     base: BASE,
@@ -280,5 +283,90 @@ describe('a form looked up offline', () => {
     const result = await lookupWord('ar', 'دستورية');
     expect(result.ok && result.entry.lemma).toBe('دستوري');
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['constitutional']);
+  });
+});
+
+describe('an Arabic word printed with its vowels, offline', () => {
+  // The download had no headwords, so كُتُب "books" showed كَتَبَ "to draw (figures)" first (upd-7, 17 Dec 2026).
+  // Format 2 gives each line its headword, and the line is chosen by it as online (arabic-vowels.ts).
+  const LINES_AR = [
+    'كتب\tVerb\tكَتَبَ\tto draw (figures)\tto write',
+    'كتب\tNoun\tكَتْب\t@كَتَبَ@verbal noun of كَتَبَ (kataba)',
+    'كتب\tNoun\tكُتُب\t@كِتَاب@plural of كِتَاب (kitāb)',
+    'كتاب\tNoun\tكِتَاب\tbook',
+  ];
+
+  it('takes the lines whose headword has the printed vowels', async () => {
+    serveOnePart('ar', LINES_AR, 2);
+    expect(await downloadDictionary('ar')).toBe('done');
+    const books = await lookupWord('ar', 'كتب', { printed: 'كُتُب' });
+    expect(books.ok).toBe(true);
+    if (!books.ok) return;
+    expect(books.entry.definitions.map((d) => d.text).join(' | ')).not.toMatch(/draw|write|verbal noun/u);
+    expect(books.entry.lemma).toBe('كتاب');
+    expect(books.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['book']);
+    const wrote = await lookupWord('ar', 'كتب', { printed: 'كَتَبَ' });
+    expect(wrote.ok && wrote.entry.definitions[0]?.text).toBe('to draw (figures)');
+  });
+
+  it('keeps every line for the word printed without vowels, and never shows a headword as a definition', async () => {
+    serveOnePart('ar', LINES_AR, 2);
+    await downloadDictionary('ar');
+    const sections = await offlineSections('ar', 'كتب');
+    expect(sections?.map((s) => [s.partOfSpeech, s.headword])).toEqual([
+      ['Verb', 'كَتَبَ'],
+      ['Noun', 'كَتْب'],
+      ['Noun', 'كُتُب'],
+    ]);
+    expect(JSON.stringify(sections)).not.toContain('"كُتُب"]');
+    expect(sections?.[0]?.definitions).toEqual(['to draw (figures)', 'to write']);
+  });
+});
+
+describe('a dictionary downloaded before the site rebuilt it', () => {
+  it('is replaced in the background when a book opens online, the old one answering until the new one is whole', async () => {
+    const { state, cache } = server();
+    await downloadDictionary('es');
+    const old = dictionaryBuild((await storedDictionary('es'))!);
+    expect(old).not.toBe(dictionaryBuildOnSite('es'));
+    Object.assign(state, build(LINES, 4, 'b'));
+    state.fail = 'b1.txt.gz';
+    // A failed update says nothing and keeps the stored dictionary whole.
+    expect(await updateDictionary('es')).toBe('failed');
+    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/index.json']);
+    expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
+    state.fail = null;
+    expect(await updateDictionary('es')).toBe('done');
+    expect(cache.stored()).toEqual(['es/b0.txt.gz', 'es/b1.txt.gz', 'es/index.json']);
+    // The site's build is stored now: nothing more to download, even where this app expects another build.
+    state.requests.length = 0;
+    expect(await updateDictionary('es')).toBeNull();
+    expect(state.requests.filter((url) => url.endsWith('.txt.gz'))).toEqual([]);
+  });
+
+  it('is left alone with none stored, offline, or when it is the build this app came with', async () => {
+    const { state } = server();
+    expect(await updateDictionary('es')).toBeNull();
+    await downloadDictionary('es');
+    vi.stubGlobal('navigator', { onLine: false });
+    resetNetworkState();
+    Object.assign(state, build(LINES, 4, 'b'));
+    expect(await updateDictionary('es')).toBeNull();
+    expect(await updateDictionary('xx')).toBeNull();
+  });
+
+  it('stores nothing when Remove is pressed while it downloads', async () => {
+    const { state, cache } = server();
+    await downloadDictionary('es');
+    Object.assign(state, build(LINES, 1, 'b'));
+    let open = () => {};
+    state.gate = new Promise((resolve) => (open = resolve));
+    const update = updateDictionary('es');
+    await vi.waitFor(() => expect(state.requests.some((url) => url.endsWith('b0.txt.gz'))).toBe(true));
+    const removed = dropDictionary('es');
+    open();
+    await Promise.all([removed, update]);
+    expect(cache.stored()).toEqual([]);
+    expect(await storedDictionary('es')).toBeNull();
   });
 });
