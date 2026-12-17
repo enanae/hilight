@@ -11,7 +11,7 @@
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
 @NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
-一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …3? =就 …
+一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …,3? =就|=便 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …,6 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
 一面……一面……	(doing) … while (doing) …; on the one hand … on the other	=一面 …,8 =一面
@@ -20,7 +20,7 @@
 既……又……	both … and …	=既 …3 =又
 既……也……	both … and also …	=既 …3 =也
 又……又……	both … and …	=又 …3 =又
-連……都……	even …	=連|=连 …4 =都|=也
+連……都……	even …	=連|=连 …6 =都|=也
 # Only before a no (一個人也沒有, 一分鐘也捨不得): 一年也考 is "also took the exam in one year".
 一……也……	(not) … at all	=一 …2 =也 =不|=沒|=没|=沒有|=没有|=別|=别|=捨不得|=舍不得
 不是……而是……	not … but …	=不是 …,6 =而是
@@ -28,12 +28,12 @@
 不是……就是……	either … or …	=不是 …,5 !我|!你|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们 =就是
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
-因為……所以……	because … (so) …	=因為|=因为 …,8 =所以
-雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,8 =但是|=可是|=但|=卻|=却|=然而
-如果……就……	if … then …	=如果 …,8 =就|=便
-要是……就……	if … then …	=要是 …,8 =就
-假如……就……	if … then …	=假如 …,8 =就
-只要……就……	as long as … (then) …	=只要 …,8 =就|=也就|=便
+因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
+雖然……但是……	although … (still) …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,14 =但是|=可是|=但|=卻|=却|=然而
+如果……就……	if … then …	=如果 …,14 =就|=便
+要是……就……	if … then …	=要是 …,14 =就
+假如……就……	if … then …	=假如 …,14 =就
+只要……就……	as long as … (then) …	=只要 …,14 =就|=也就|=便
 只有……才……	only if … (then) …	=只有 …,8 =才
 非……不可	must, have to	=非 …3 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
@@ -44,9 +44,9 @@
 跟……一樣	the same as …, as … as	=跟 …3 =一樣|=一样
 和……一樣	the same as …, as … as	=和 …3 =一樣|=一样
 像……一樣	like …, as … as	=像 …3 =一樣|=一样
-就是……也……	even if … (still) …	=就是 …,6 =也
-即使……也……	even if … (still) …	=即使 …,8 =也
-就算……也……	even if … (still) …	=就算 …,8 =也
+就是……也……	even if … (still) …	=就是 …,14 =也
+即使……也……	even if … (still) …	=即使 …,14 =也
+就算……也……	even if … (still) …	=就算 …,14 =也
 不管……都……	no matter … , (always) …	=不管 …,8 =都|=也
 無論……都……	no matter … , (always) …	=無論|=无论 …,8 =都|=也
 一旦……就……	once … , (then) …	=一旦 …,8 =就
@@ -54,7 +54,7 @@
 先……再……	first … , then …	=先 …4 =再
 # 是……的 stresses a fact, or when, where or how something was done (我是昨天來的); with one word between it is mostly "is …'s"
 # (是我的), so at least two words stand between, and 的 ends the clause.
-是……的	it is (the case) that …; stresses how, when or where	=是 … …3 =的 $
+是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是 …3? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
@@ -139,13 +139,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 等……再……	wait until …, then …	=等 …6 =再
 還沒……就……	before … (even) …	=還沒|=还没|=還沒有|=还没有 …4 =就
 關於……的	about …, on the subject of …	=關於|=关于 …6 =的
-倘……就……	if … then …	=倘|=倘若|=倘使|=倘或 …,8 =就|=便|=則|=则|=那便
+倘……就……	if … then …	=倘|=倘若|=倘使|=倘或 …,14 =就|=便|=則|=则|=那便|=那麼|=那么
 像……似的	like …, as if …	=像|=像是|=如|=有如|=就如 …6 =似的|=一般|=一樣|=一样
 除……之外	apart from …, except …	=除 …4 =以外|=之外
 為……起見	for the sake of …, in order to …	=為|=为 …4 =起見|=起见
 為了……而……	(does something) in order to …	=為了|=为了 …,6 =而
 被……所 + verb	(written passive) is … by …	=被|=為|=为 …3 =所
-自從……以來	ever since …	=自從|=自从 …,6 =以來|=以来|=以後|=以后|=之後|=之后
+自從……以來	ever since …	=自從|=自从 …,12 =以來|=以来|=以後|=以后|=之後|=之后
 從……看來	judging from …	=從|=从 …4 =看來|=看来
 先……然後……	first … then …	=先 …,6 =然後|=然后
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
@@ -159,3 +159,36 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 和……都	(A and B) both …	=和|=與|=与|=跟 …2 =都
 在……面前	in front of …	=在 …4 =面前
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
+不能不	cannot but, has to	=不能 =不
+不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
+用……來……	use … to (do)	=用 …3 =來|=来
+與……相同	the same as …, different from …	=與|=与|=和|=跟 …4 =相同|=不同
+離……遠	far from …, near …	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
+……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
+沒有……過	has never …, did not ever …	=沒有|=没有|=沒|=没 …2 =過|=过
+沒……嗎	didn't …?, don't …? (often expects "yes")	=沒|=没|=沒有|=没有 …,8 =了? =嗎|=吗
+……了沒有	has … (yet) or not?	=了 =沒有|=没有 $
+已經……了	already …	=已經|=已经 …4 =了
+還沒……呢	not … yet	=還|=还 =沒|=没|=沒有|=没有 …4 =呢
+正在……呢	is (right now) doing …	=正在|=正 …4 =呢
+會……的	will (surely) …	=會|=会 …4 =的 $
+# Particles (Ane, 17 Dec: 了, 嗎 and 的 should be marked as grammar, with what they do to the words around them,
+# and particles that come together add their own nuance). Pairs first: they have two own words, so they win.
+……了嗎	has it (already) happened?, did …? (often surprised or reproachful: 你踩到我的腳了嗎 did you just step on my foot?)	=了 =嗎|=吗 $
+……了吧	it has probably happened, hasn't it?	=了 =吧 $
+……了呢	it has (now) happened, you know	=了 =呢 $
+……了啊	it has happened! (with feeling)	=了 =啊|=呀 $
+……的呢	that's how it is, you know (soft emphasis)	=的 =呢 $
+……的吧	it is so, isn't it?	=的 =吧 $
+……的啊	that's how it is! (with feeling)	=的 =啊|=呀 $
+……的……	(the words before 的 describe what comes after: 該死的河馬 the damned hippo, 我的腳 my foot)	…2 =的 !了|!呢|!吧|!啊|!呀|!嗎|!吗|!是|!時候|!时候
+……地……	(the words before 地 say how the action is done: 慢慢地走 walk slowly)	…2 =地 !上|!下|!裡|!里|!方|!面|!區|!区|!球|!點|!点
+……了 (done)	(the action is done: did, has done)	…1 =了 !嗎|!吗|!吧|!呢|!啊|!呀|!一會兒|!一会儿
+……了 (now)	(at the end of a sentence: now, a new situation; has become)	…1 =了 $
+……著	(keeps doing, in the state of: 站著 standing, 笑著說 said with a smile)	!不|!沒|!没|!用|!找|!睡 =著|=着
+……嗎	(turns the sentence into a yes-or-no question)	…3 =嗎|=吗 $
+……吧	(suggests or asks to agree: let's …; …, right?)	…3 =吧 $
+……呢	(softens a question, or asks "and what about …?")	…3 =呢 $
+……啊	(adds feeling: surprise, warmth or stress)	…3 =啊|=呀|=哪 $
+……啦	(了 and 啊 together: it has happened, with feeling)	…3 =啦 $
+……嘛	(it's obvious, isn't it)	…3 =嘛 $

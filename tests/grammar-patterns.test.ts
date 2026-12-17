@@ -329,6 +329,18 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(spaced(['刺した', '刺す'], ['に', 'に'], ['相違', '相違'], ['ない', 'ない']), 1, ja)?.pattern.shown).toBe('〜に相違ない');
   });
 
+  it('zh: particles as grammar, alone and together (Ane, 17 Dec)', () => {
+    const zh = file('zh');
+    const foot = words(['踩到', '踩到', ''], ['我', '我', ''], ['的', '的', ''], ['腳', '腳', ''], ['了', '了', ''], ['嗎', '嗎', ''], ['他', '他', '？']);
+    expect(patternAt(foot, 5, zh)?.pattern.shown).toBe('……了嗎');
+    expect(patternAt(spaced(['該死', '該死'], ['的', '的'], ['河馬', '河馬']), 1, zh)?.pattern.shown).toBe('……的……');
+    expect(patternAt(spaced(['睡', '睡'], ['不', '不'], ['著', '著']), 2, zh)).toBeNull();
+    const onPurpose = words(['是', '是', ''], ['故意', '故意', ''], ['的', '的', ''], ['總', '總', '！']);
+    expect(patternAt(onPurpose, 0, zh)?.pattern.shown).toBe('是……的');
+    const mine = words(['是', '是', ''], ['我', '我', ''], ['的', '的', ''], ['總', '總', '。']);
+    expect(patternAt(mine, 0, zh)?.pattern.shown).not.toBe('是……的');
+  });
+
   it('sv: dels … dels, and a "-a" adjective after försöka is no infinitive', () => {
     const sv = file('sv');
     expect(patternAt(words(['dels', 'dels', ' '], ['roligt', 'rolig', ' '], ['dels', 'dels', ', '], ['sorgligt', 'sorglig', ' ']), 0, sv)?.pattern.shown).toBe('dels … dels …');

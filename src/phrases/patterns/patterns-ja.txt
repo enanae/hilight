@@ -16,11 +16,11 @@
 〜ばいい	should, it would be good to	-ば|-たら|-だら =いい|=よい
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も? =ある
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
-〜ことがある	sometimes (does), there are times when	… こと|事 が|も? =ある
+〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
 〜ことができる	can, be able to	… こと|事 が|も? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
-〜ようになる	come to (do), get so that; (〜ようになっている) is made so that	… よう|様 に =なる
+〜ようになる	come to (do), get so that; (〜ようになっている) is made so that	!の|!な よう|様 に =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
 〜ほうがいい	had better, should	… ほう|方 が =いい|=よい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
@@ -38,7 +38,7 @@
 〜に行く	go (out) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
 〜ので	because, so	… ので
 〜ながら	while (doing)	… ながら
-〜のだ	(explains or stresses: it is that …, you see)	… の|ん =だ|=です
+〜のだ	(explains or stresses: it is that …, you see)	… の|ん だ|です|だった|でした|だろう|でしょう
 〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
 〜たあとで	after (doing)	-た|-だ あと|後 で?
 〜ように	so that …; like …	… よう|様 に
@@ -59,7 +59,7 @@
 決して〜ない	never, not … at all	決して|けっして …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 二度と〜ない	never again	二度と …4 -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
-〜という	called …; (it is said) that …	… と|って いう|言う|云う|いい|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
+〜という	called …; (it is said) that …	… と|って いう|言う|云う|いいます|言います|云います|いわれる|言われる|云われる|いわれている|言われている
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みる|=見る|=みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
@@ -93,7 +93,7 @@
 〜ものだ	used to (do); (it is) natural that; how …!	-た|-る|-い|-ない もの|もん だ|です|だった|でした|だろう|でしょう
 〜ものか	as if I would! (I never will)	-る|-い|-ない|-た もの|もん か $
 〜くらいなら	rather than (do that), if it comes to	-る|-ない くらい|ぐらい なら
-〜がいい	may as well, had better	-る|-い が =いい|=よい
+〜がいい	may as well, had better	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない が =いい|=よい
 〜つもり	intend to; believe oneself to be	-る|-た|-ない|-い|な|の つもり
 〜ような気がする	have a feeling that, it seems that	… よう|様 な 気 が =する
 〜わけではない	it is not that …, does not mean …	… わけ|訳 で は =ない|=ありません
@@ -105,7 +105,7 @@
 〜うちに	while …, before … (changes)	-る|-ない|-いる|の うち|内 に|は
 〜ずに済む	get by without …	-ず に =済む|=すむ
 〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
-〜そうだ (I hear)	I hear that, they say that	-る|-た|-い|-ない|だ そう =だ|=です $
+〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ そう =だ|=です $
 〜ことはない	there is no need to	-る こと|事 は =ない
 〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
 到底〜ない	cannot possibly, not … at all	到底|とうてい …4 -ない|-なかった|-ません|-ず|-ぬ|-ん
@@ -117,3 +117,10 @@
 〜を元に	based on	を 元|もと に
 〜ほど	to the extent that, so … that	-ない|-える|-れる|-いる|-きる|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ほど
 〜とみえる	it seems, it looks like	… と =見える|=みえる
+〜ようとして	trying to, about to (〜ようとする)	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう として
+〜はずがない	there is no way that …	-る|-た|-い|-ない|の はず|筈 が|は =ない
+〜ものだから	because (you see) …	-た|-る|-い|-ない もの|もん だ|です|で から
+〜たと思うと	no sooner had … than	-た と =思う|=おもう と
+〜たばかり	has just (done)	-た ばかり
+〜たり〜たり	doing things like … and …	-たり …4 -たり
+〜でいっぱい	full of …	で いっぱい|一杯
