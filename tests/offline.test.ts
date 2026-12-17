@@ -113,7 +113,7 @@ describe('files only some readers need', () => {
   });
 
   /** The filled worker run against a stand-in for the browser: its caches, fetch and events. */
-  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}) {
+  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}, { unreadable = [] as string[] } = {}) {
     const scope = 'https://x.test/hilight/';
     const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
     const fetched: string[] = [];
@@ -123,8 +123,12 @@ describe('files only some readers need', () => {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name)!;
       return {
-        put: async (url: string, response: { body: string }) => void store.set(url, response.body),
-        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url) } : undefined),
+        put: async (url: string, response: { body: string; unreadable?: boolean }) => {
+          // The browser reads the body to store it; a damaged earlier copy fails there.
+          if (response.unreadable) throw new TypeError('The body could not be read');
+          store.set(url, response.body);
+        },
+        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url), unreadable: name !== 'hilight-app-new' && unreadable.some((u) => scope + u === url) } : undefined),
         keys: async () => [...store.keys()].map((url) => ({ url })),
       };
     };
@@ -173,6 +177,12 @@ describe('files only some readers need', () => {
     expect(worker.installed).toEqual(['index.html']);
     expect(worker.body('assets/index-a1b2c3d4.js')).toBe('old');
     expect(worker.body('index.html')).toBe('new');
+  });
+
+  it('download an unchanged file whose earlier copy cannot be read, rather than fail the update', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/index-a1b2c3d4.js'] }, { unreadable: ['assets/index-a1b2c3d4.js'] });
+    expect(worker.installed.sort()).toEqual(['assets/index-a1b2c3d4.js', 'index.html']);
+    expect(worker.body('assets/index-a1b2c3d4.js')).toBe('new');
   });
 
   it('download a changed file, the page past the HTTP cache and content-named files through it', async () => {

@@ -89,13 +89,19 @@ async function earlierCaches() {
   return (await Promise.all(names.map((name) => caches.open(name).catch(() => null)))).filter(Boolean);
 }
 
-/** Puts an earlier version's copy of this file in `cache`; false when none holds it (or it cannot be read). */
+/**
+ * Puts an earlier version's copy of this file in `cache`; false when none holds it or it cannot be read, so that the
+ * file is downloaded instead: a copy whose body cannot be read failed the whole install, at every update.
+ */
 async function copyFrom(earlier, cache, url) {
   for (const old of earlier) {
     const hit = await old.match(url).catch(() => undefined);
-    if (hit?.ok) {
+    if (!hit?.ok) continue;
+    try {
       await cache.put(url, hit);
       return true;
+    } catch {
+      // Read on in the next earlier version, else download it.
     }
   }
   return false;
