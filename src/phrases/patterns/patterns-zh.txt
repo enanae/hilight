@@ -306,3 +306,60 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 以……為代表	represented by …, with … as the best example	=以 …4 =為|=为 =代表
 使用……來	use … to (do)	=使用|=利用|=採用|=采用|=借助 …4 =來|=来
 在……時	when …, at the time of …	=在 …6 =時|=时|=時候|=时候|=之時|=之时
+半……半……	half … half …: 半真半假 half true, half false	=半 …1 =半 …1
+不……而……	not … yet …: 不寒而慄 shiver without being cold	=不 …1 =而 …1
+東……西……	here and there: 東張西望 look all around	=東|=东 …1 =西 …1
+非……非……	neither … nor …	=非 …1 =非 …1
+忽……忽……	now … now …: 忽冷忽熱 now cold, now hot	=忽 …1 =忽 …1
+或……或……	some … others …; either … or …	=或 …1 =或 …1
+可……可……	could be … or …: 可大可小 could go either way	=可 …1 =可 …1
+連……帶……	… and … at once: 連說帶笑 talking and laughing	=連|=连 …1 =帶|=带 …1
+七……八……	all kinds of, a mess of: 七嘴八舌 everyone talking at once	=七 …1 =八 …1
+時……時……	sometimes … sometimes …	=時|=时 …1 =時|=时 …1
+無……不……	there is no … that isn't …: 無所不能 able to do anything	=無|=无 …1 =不 …1
+無……可……	nothing to …: 無話可說 nothing to say	=無|=无 …1 =可 …1
+自……自……	by oneself, to oneself: 自言自語 talk to oneself	=自 …1 =自 …1
+愛……不……	… or not, I don't care: 愛去不去 go or don't, up to you	=愛|=爱 …1 =不 …1
+不瞞你說	to be honest with you	=不瞞|=不瞒 =你 =說|=说
+話是這麼說	that's true, but …	=話|=话 =是 =這麼|=这么 =說|=说
+話又說回來	then again, on the other hand	=話|=话 =又? =說|=说 =回來|=回来
+說真的	seriously, to be honest	=說|=说 =真的
+要我說	if you ask me	=要 =讓|=让? =我 =說|=说
+這樣一來	this way, as a result	=這樣|=这样 =一來|=一来
+還別說	you know, actually (it's true)	=還|=还 =別|=别 =說|=说
+……得要命	terribly, to death: 累得要命 dead tired	…1 =得 =要命|=要死
+別提多……了	incredibly …: 別提多高興了 so happy you wouldn't believe	=別|=别 =提 =有? =多 …2 =了
+不亞於……	no less than …, as good as …	=不亞於|=不亚于 …1
+不知……才好	don't know what to …: 不知說什麼才好 don't know what to say	=不知|=不知道 …5 =才 =好
+動不動就……	at the slightest thing, always: 動不動就哭 cries at the slightest thing	=動不動|=动不动 =就
+何至於……	how could it come to …	=何至於|=何至于 …1
+僅次於……	second only to …	=僅次於|=仅次于 …1
+看在……的面子上	for …'s sake	=看 =在 …4 =的 =面子 =上
+沒什麼好……的	there's nothing worth …ing	=沒什麼|=没什么 =好 …2 =的
+沒什麼……頭	nothing worth …ing: 沒什麼看頭 nothing worth seeing	=沒什麼|=没什么|=有什麼|=有什么 …1 =頭兒|=头儿|=頭|=头
+莫過於……	nothing is more … than …	=莫過於|=莫过于 …1
+視……而定	depends on …	=視|=视 …4 =而定
+談何……	how can one talk of …: 談何容易 far from easy	=談何|=谈何 …1
+向……致以……	extends (thanks, greetings) to …	=向 …4 =致以 …1
+因……而……	(written) because of …, (so) …	=因 …4 =而
+有何……	what … is there	=有何 …1
+……之餘	besides …, after …: 工作之餘 after work	…2 =之餘|=之余
+值此……之際	on the occasion of …	=值此 …5 =之際|=之际
+一來……二來	for one thing …, for another …	=一來|=一来 …,10 =二來|=二来
+一則……二則	for one thing …, for another …	=一則|=一则 …,10 =二則|=二则
+所謂……就是	what is called … is …	=所謂|=所谓 …,8 =就是
+與其……寧可	rather … than …	=與其|=与其 …,8 =寧可|=宁可|=寧願|=宁愿
+別看……	despite …, don't judge by …	=別看|=别看 …2
+雖說……但	although …, (but) …	=雖說|=虽说 …,10 =但|=但是|=可|=可是|=卻|=却
+無論……與否	whether or not …	=無論|=无论|=不論|=不论 …6 =與否|=与否
+凡……均	all …, every …	=凡 …6 =均|=皆
+假若……	if …	=假若|=假使|=倘若 …2
+幸虧……不然	luckily …, otherwise …	=幸虧|=幸亏|=幸好 …,10 =不然|=否則|=否则|=要不然
+縱然……也	even if …, still …	=縱然|=纵然|=縱使|=纵使 …,10 =也
+……以至於	so much that …, to the point that …	…2 =以至於|=以至于|=以至|=以致
+別說……也	let alone …; not to mention …, even …	=別說|=别说 …,8 =都|=也|=就是|=連|=连
+……不說，還	not only …, (but) also …	…3 =不說|=不说 …,4 =還|=还
+更不用說……	let alone …, not to mention …	=更不用說|=更不用说|=更别说|=更別說 …2
+尚且……何況	even …, let alone …	=尚且 …,10 =何況|=何况|=更何況|=更何况
+非得……才	only by … can …; have to … first	=非得 …,8 =才
+任……也	no matter …, still …	=任 …6 =也|=都
