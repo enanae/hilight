@@ -23,7 +23,7 @@
 連……都……	even …	=連|=连 …6 =都|=也
 # Only before a no (一個人也沒有, 一分鐘也捨不得): 一年也考 is "also took the exam in one year".
 一……也……	(not) … at all, not a single …: 一個人也不認識 doesn't know a single person	=一|=一個|=一个 …2 =也|=都 =不|=沒|=没|=沒有|=没有|=別|=别|=捨不得|=舍不得
-不是……而是……	not … but …	=不是 …,6 =而是
+不是……而是……	not … but …	=不是|=不只是|=不仅是|=不僅是|=不光是 …,6 =而是
 # A new subject before 就是 starts a sentence of its own: 我不是那種人，我就是愛玩 is "I am not that kind; I just love fun".
 不是……就是……	either … or …	=不是 …,5? !我|!你|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们 =就是
 不但……而且……	not only … but also …	=不但 …,8 =而且|=還|=还|=也|=又|=並且|=并且|=更
@@ -31,11 +31,11 @@
 因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
 雖然……但是……	although …, still …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可|=也|=還|=还
 如果……就……	if … then …	=如果 …,14 =就|=便|=就是
-要是……就……	if … then …	=要是 …,14 =就
+要是……就……	if … then …	=要是 …,20 =就
 假如……就……	if … then …	=假如 …,14 =就
 只要……就……	as long as …, …	=只要 …,24 =就|=也就|=便
 只有……才……	only if … (then) …	=只有 …,8 =才|=才能
-非……不可	must, have to	=非 …3 =不可
+非……不可	must, have to	=非|=非要|=非得 …8 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
 從……起	from … on	=從|=从 …3 =起
 # 來說 is two words to the word list (來 + 說), so it is matched as two.
@@ -54,7 +54,7 @@
 先……再……	first … , then …	=先 …4 =再
 # 是……的 stresses a fact, or when, where or how something was done (我是昨天來的); with one word between it is mostly "is …'s"
 # (是我的), so at least two words stand between, and 的 ends the clause.
-是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是 …5? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
+是……的	it is (the case) that …; stresses how, when, where or why it was done (是故意的: did it on purpose)	=是|=就是 …8? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己|!誰|!谁 =的 $
 # 把 puts the object before the verb (把門關上: shut the door); 被 makes it passive (被他看見: seen by him).
 把 + object + verb	(puts what is acted on before the verb)	=把 …2 …
 # 將 is the written style's 把 (將書名忘卻: forgot the book's title); not before 要/會/近/來 or a verb or preposition
@@ -147,7 +147,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 被……所 + verb	is …ed by …, in writing	=被|=為|=为|=受 …3 =所
 自從……以來	ever since …	=自從|=自从 …,12 =以來|=以来|=以後|=以后|=之後|=之后
 從……看來	judging from …	=從|=从 …4 =看來|=看来
-先……然後……	first … then …	=先 …,16 =然後|=然后
+先……然後……	first … then …	=先 …,16 =然後|=然后|=后来|=後來
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
 是……還是……	is it … or …?	=是 !这样|!這樣 …,5? =還是|=还是
@@ -219,7 +219,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 乃……	(written) is; and so, then	=乃 …1
 ……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $
 以……告終	ends in …	=以 …3 =告終|=告终
-……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	…1 =過|=过
+……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	!的|!得|!地 =過|=过
 ……起來	(after a verb) starts to …; seems, looks, sounds (聽起來 sounds like); together (加起來 add up); (alone) gets up	…1 =起來|=起来
 ……個不停	keeps on … without stopping	…1 =個|=个 =不停|=不住
 ……一般	(after a noun) like …, as … as: 鐵一般青 as grey as iron	…1 =一般
@@ -516,7 +516,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……的那一刻	the moment when …	=的 =那 =一刻
 鬆了一口氣	breathed a sigh of relief	=鬆|=松 =了? =一口氣|=一口气
 怎麼一回事	what's going on, what happened	=怎麼|=怎么 =一回事|=回事
-……進……裡	into …: 扔進垃圾桶裡 throw into the bin	-進|-进|=到 …3 =裡|=里|=裏|=手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡
+……進……裡	into …: 扔進垃圾桶裡 throw into the bin	-進|-进 …3 =裡|=里|=裏|=手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡
 有什麼辦法呢	what can you do?, nothing can be done	=有 =什麼|=什么 =辦法|=办法 …1? =呢
 有……就夠了	… is enough, all you need is …	=有 …5 =就 =夠|=够 =了
 沒有比……更……了	nothing is more … than …	=沒有|=没有 =比 …4 =更 …3 =了
@@ -531,3 +531,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……也不一定	not necessarily, may well …, who knows	=也 =不一定
 說大話	talk big, boast	=说|=說 =大话|=大話
 盡……所能	do all you can	=尽|=盡 …2 =所 =能
+# Added 17 Dec 2026 evening, round 24 (held-out Chinese Reading Practice intermediate stories 37-48)
+到……裡	into …: 塞到她手里 pushed into her hand	=到 …3 =手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡|=家里|=家裡|=屋里|=屋裡
+好不容易……才……	only after a lot of effort, finally …	=好不容易|=好容易 …6? =才
+等……就……	once …, (then) …; when …, …	=等 …,10 =就
+就行了	that will do, that is enough, all you need to do is …	=就 =行 =了
+一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問
+到……去	(off) to …: 卖到外县去 sold off to another county	=到 …5 =去
+到……上, 到……面前	onto …, up to (someone): 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
+……了個精光	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
+……在一起	together: 连在一起 joined together	=在 =一起
