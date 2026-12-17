@@ -1,0 +1,21 @@
+# Hindi: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
+# found unmarked on new text by readers acting as Hindi teachers.
+पता चलना	to find out, to come to know (मुझे पता चला: I found out)
+ध्यान में रखना	to keep in mind
+के रूप में	as, in the role of
+कोशिश करना	to try
+के मामले में	in the matter of, when it comes to
+के प्रति	towards (feelings or duty towards someone)
+के तहत	under (a law, a plan)
+अभी तक	so far, until now; (with नहीं) not yet
+नजर रखना	to keep an eye on
+इंतजार करना	to wait (for)
+शुरू करना	to start, to begin
+शुरू होना	to start, to begin (as in: the film began)
+मदद करना	to help
+इस्तेमाल करना	to use
+हिस्सा लेना	to take part
+भाग लेना	to take part
+की वजह से	because of
+के द्वारा	by, through
+हो सकता है	maybe, it may be that

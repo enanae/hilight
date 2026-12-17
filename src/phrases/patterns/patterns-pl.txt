@@ -1,0 +1,45 @@
+# Polish grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026): HiLight's
+# own, from the points every beginner's course covers, in plain English. Points inside one word (cases, aspect, the
+# past tense) are left to the word's forms.
+# @INF is an infinitive: a word that is its own dictionary form, ending in -ć or -c (robić, móc); @PART a passive
+# participle (zrobiony, napisana, zbudowane).
+@INF	-ć=ć|-c=c|!pięć|!sześć|!siedem|!część|!chęć|!śmierć|!pamięć|!nić|!kość|!złość|!miłość|!młodość|!radość|!przyszłość|!przeszłość|!całość|!wielkość|!ilość|!jakość|!wartość|!możliwość|!wolność|!działalność|!rzeczywistość|!odpowiedzialność|!moc|!noc|!pomoc|!owoc|!koc|!tysiąc|!miesiąc|!zając|!chłopiec|!koniec|!ojciec|!początek|!wiec|!prac|!ulic|!granic|!tablic|!więc|!lecz|!obec|!wobec|!wiec
+@PART	-any|-ana|-ane|-ani|-anego|-anej|-anym|-anych|-ony|-ona|-one|-eni|-onego|-onej|-onym|-onych|-ęty|-ęta|-ęte|-ęci|-ętego|-ętej|-yty|-yta|-yte|-yci|-ity|-ita|-ite|-uty|-uta|-ute|-arty|-arta|-arte|-erty|-erta|!pany|!pani|!pana|!pan|!wszystkie|!te|!ta|!ty|!to|!sobie|!jeszcze|!który|!która|!które|!którzy|!żona|!strona|!ona|!one|!ani|!tamte|!owe|!inne|!całe|!dane|!znane|!stare|!nowe|!całą|!mamy|!nasze|!wasze|!swoje|!moje|!twoje|!jego|!jej|!ich|!czasy|!lata|!kwiaty|!światy|!data|!dziecięce|!duży|!mały|!dobry|!zły|!ważny|!pewny|!pełny|!wolny|!silny|!słaby|!całkowity|!złoty|!święty|!bogaty|!kobieta|!gazeta|!planeta|!poeta|!sporty|!plany|!ściany|!zmiany|!rany|!ekrany|!kraje|!dzieci|!goście|!ludzie|!liście|!mieście|!jedzenie
+@BYC	jest|są|był|była|było|byli|były|będzie|będą|zostanie|zostaną|został|została|zostało|zostali|zostały|zostać|być|zostaje|zostają
+#
+# A1
+chcieć + infinitive	want to	=chcieć …2? @INF
+móc + infinitive	can, may	=móc …2? @INF
+musieć + infinitive	must, have to	=musieć …2? @INF
+umieć + infinitive	know how to, can	=umieć|=potrafić …2? @INF
+lubić + infinitive	like to	lubię|lubisz|lubi|lubimy|lubicie|lubią|lubił|lubiła|lubili|lubiły|wolę|wolisz|woli|wolimy|wolą|wolał|wolała|wolałbym|wolałabym|kocham|kocha|kochają …? @INF
+trzeba + infinitive	you have to, it is necessary to	trzeba|należy|należało …2? @INF
+można + infinitive	you can, you may (można wejść: you can go in)	można|wolno …2? @INF
+warto + infinitive	it is worth (doing)	warto …2? @INF
+mieć + infinitive	be supposed to, should (mam to zrobić: I am supposed to do it)	mam|masz|ma|mamy|macie|mają|miał|miała|miało|mieli|miały …2? @INF
+#
+# A2
+będzie + infinitive	will be doing (będę czytać: I will be reading)	będę|będziesz|będzie|będziemy|będziecie|będą …2? @INF
+będzie + past form	will be doing (będę czytał: I will be reading)	będę|będziesz|będzie|będziemy|będziecie|będą …? -ł=ć|-ła=ć|-ło=ć|-li=ć|-ły=ć
+passive	is done, was done (jest zrobiony: is done; został zbudowany: was built)	@BYC …2? @PART
+coraz + comparative	more and more (coraz lepiej: better and better)	coraz bardziej|mniej|lepiej|gorzej|więcej|częściej|rzadziej|szybciej|wolniej|większy|mniejszy|lepszy|gorszy|trudniej|łatwiej|-szy|-sza|-sze|-ej
+zarówno … jak i	both … and	zarówno …,8 jak i
+nie tylko … ale	not only … but also	nie tylko …,8 ale|lecz|lecz|ale też|także|również?
+ani … ani	neither … nor	ani …,6 ani
+albo … albo	either … or	albo …,6 albo
+#
+# B1
+żeby + infinitive	in order to, to (żeby zdążyć: to make it in time)	żeby|aby|by|ażeby …? @INF
+żeby + past form	so that, that (chcę, żeby przyszedł: I want him to come)	żeby|aby|ażeby|żebym|żebyś|żebyśmy|żebyście|abym|abyś …2? -ł=ć|-ła=ć|-ło=ć|-li=ć|-ły=ć
+gdyby	if, were to (gdybym miał czas: if I had time)	gdyby|gdybym|gdybyś|gdybyśmy|gdybyście …3? -ł=ć|-ła=ć|-ło=ć|-li=ć|-ły=ć
+by + past form	would (zrobiłbym: I would do; on by przyszedł: he would come)	by|bym|byś|byśmy|byście …2? -ł=ć|-ła=ć|-ło=ć|-li=ć|-ły=ć
+im … tym	the more … the more	im …,6 tym
+tak … że	so … that	tak …,3 że
+taki … że	such … that	taki|taka|takie|tacy|takiego|takiej …,3 że
+zamiast + infinitive	instead of (doing)	zamiast @INF
+#
+nie … już	no longer, not any more (nie był już młody: he was no longer young)	nie …2 już
+#
+# B2
+mimo że	although, even though	mimo że|iż
+dlatego że	because	dlatego że|iż

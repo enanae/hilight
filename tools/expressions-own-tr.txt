@@ -1,0 +1,45 @@
+# Turkish: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
+# found unmarked on new text by readers acting as Turkish teachers.
+yol açmak	to lead to, to cause
+bir araya gelmek	to come together, to meet
+bir araya getirmek	to bring together
+bununla birlikte	however, even so
+öte taraftan	on the other hand
+öte yandan	on the other hand
+daha sonra	later, afterwards
+karar vermek	to decide
+bunun yerine	instead
+akla gelmek	to come to mind
+dahil olmak üzere	including
+özetlemek gerekirse	to sum up, in short
+kısa bir süre önce	a short while ago
+kısa süre içinde	shortly, soon
+söz konusu	in question, being talked about (söz konusu olmak: to be at issue)
+yer almak	to take place; to take part, to be located
+ortaya çıkmak	to appear, to come out, to emerge
+ortaya koymak	to put forward, to show
+göz önünde bulundurmak	to take into account
+dikkat etmek	to pay attention, to be careful
+farkında olmak	to be aware of
+farkına varmak	to notice, to realise
+önem vermek	to care about, to value
+yardım etmek	to help
+devam etmek	to continue, to go on
+neden olmak	to cause
+sahip olmak	to have, to own
+ihtiyaç duymak	to need
+hoşuna gitmek	to please, to be liked (hoşuma gitti: I liked it)
+işe yaramak	to be useful, to work
+ne var ki	but, however
+her şeyden önce	above all, first of all
+bir yandan	on the one hand
+diğer yandan	on the other hand
+ne de olsa	after all
+bu sayede	thanks to this
+bu şekilde	in this way
+o kadar	so, that much
+o zaman	then, in that case
+bir kez daha	once more
+her ne kadar	although
+ne zaman	when
+hiç değilse	at least

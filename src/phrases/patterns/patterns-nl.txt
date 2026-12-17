@@ -1,0 +1,42 @@
+# Dutch grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026): HiLight's
+# own, from the points every beginner's course covers, in plain English. Points inside one word (the past tense, -je)
+# are left to the word's forms. In a clause after dat, omdat, als... the verbs come at the end: a gap of up to twelve
+# words, up to the end of the clause ("$"), reaches them (dat ik het boek gelezen heb).
+# @V is an infinitive (werken, gaan, zijn); @PART a past participle whose dictionary form is a verb (gewerkt, gegeten,
+# betaald, vergeten).
+@V	-en=en|gaan|staan|slaan|doen|zien|zijn|!een|!geen|!heen|!meteen|!men|!hen|!ben|!steen|!even|!open|!even|!boven|!beneden|!buiten|!binnen|!tegen|!zonder|!sinds|!alleen|!samen|!eigen|!volgen|!toen|!dan|!wanneer|!tussen|!achteren|!voren|!heden|!verleden
+@PART	ge-=en|ge-=ijn|ge-=aan|ge-=oen|ge-=ien|vertaald|ontwikkeld|beschouwd|bepaald|beschermd|bestudeerd|verkregen|veroorzaakt|verbeterd|verplaatst|vervangen|verricht|verspreid|verzameld|ontworpen|ontslagen|behandeld|benoemd|beïnvloed|bedreigd|begraven|bewaard|verkozen|verboden|benut|beheerd|bewezen|verworven|vernietigd|verwijderd|verloren|vermeld|vermoord|opge-=en|aange-=en|afge-=en|uitge-=en|inge-=en|meege-=en|nage-=en|omge-=en|toege-=en|terugge-=en|samenge-=en|voorge-=en|wegge-=en|doorge-=en|overge-=en|onderge-=en|bijge-=en|vastge-=en|voortge-=en|tegenge-=en|rondge-=en|neerge-=en|losge-=en|thuisge-=en|gedaan|gegaan|gezien|geweest|gestaan|geslagen|vergeten|verloren|vertrokken|verdwenen|verschenen|veranderd|verteld|verkocht|verklaard|verbonden|vermoord|verwacht|verlaten|begonnen|besloten|bezocht|betaald|beloofd|besproken|bedoeld|bekend|beschreven|bevestigd|bereikt|ontmoet|ontdekt|ontvangen|ontwikkeld|herkend|herhaald|erkend|!geven|!geeft|!gebeuren|!gebeurt|!gebruiken|!gebruikt|!gelden|!geldt|!geloven|!gelooft|!genieten|!geniet|!gewinnen|!gewint|!geen|!genoeg|!gewoon|!geleden|!gelijk|!gezond|!gerust|!gek|!geld|!gedicht|!gebied|!gebouw|!geluk|!gevaar|!gevoel|!gezicht|!gesprek|!gedrag|!gebruik|!geval|!gemeente|!gezin|!geest|!geschiedenis|!gebeurtenis|!gebeurtenissen|!gevallen|!gebieden|!gebouwen|!gedichten|!gesprekken|!gezichten|!gemeenten|!genen|!gegevens|!gevat
+@MOD	kan|kun|kunt|kunnen|kon|konden|moet|moeten|moest|moesten|wil|wilt|willen|wou|wilde|wilden|mag|mogen|mocht|mochten|zal|zult|zullen|zou|zouden
+#
+# A1
+modal verb + verb	can, must, want to, may, will (kunnen, moeten, willen, mogen, zullen with the verb at the end: ik kan niet komen)	@MOD …12? @V $
+modal verb + passive	can be done, must be done (kan worden gegeven, moet gegeven worden)	@MOD …12? worden @PART $
+modal verb + participle + worden	can be done, must be done (with the verbs at the end: dat het kan gegeven worden)	@MOD …12? @PART worden $
+gaan + verb	is going to (do), will (ik ga morgen werken: I am going to work tomorrow)	ga|gaat|gaan|ging|gingen …8? @V $
+er is	there is, there are	er is|zijn|was|waren|bestaat|bestaan|komt|komen
+is er	is there, are there (Is er koffie? Is there coffee?)	is|zijn|was|waren er
+aan het + verb	is (doing) right now (ik ben aan het lezen: I am reading)	aan het @V
+#
+# A2
+hebben + participle	has done, have done (the perfect: ik heb gewerkt, I have worked; with the verb at the end in a clause after dat)	heb|hebt|heeft|hebben|had|hadden …10? @PART $
+participle + hebben	has done, have done (the perfect, the verbs at the end: dat hij het gedaan heeft)	@PART heb|hebt|heeft|hebben|had|hadden $
+zijn + participle	has gone, has come, has become (the perfect of verbs of moving or changing)	ben|bent|is|zijn|was|waren …12? gestopt|gestart|gegroeid|opgehouden|gegaan|gekomen|geworden|gebleven|geweest|vertrokken|gestorven|geboren|gevallen|gestegen|gedaald|verdwenen|verschenen|ontstaan|gebeurd|begonnen|gelopen|gereden|gevlogen|teruggekomen|aangekomen|opgegroeid|veranderd
+worden + participle	is done, was done (the passive: het huis wordt gebouwd, the house is being built)	word|wordt|worden|werd|werden …8? @PART
+is … geworden	has been done (the passive in the perfect: het is gebouwd geworden, it has been built; geworden is often left out)	is|was|waren|ben|bent …4? @PART geworden? $
+om … te + verb	to, in order to (om te leren: to learn)	om …6? te @V
+#
+# B1
+zowel … als	both … and, as well as	zowel …,8 als
+niet alleen … maar ook	not only … but also	niet alleen …,8 maar ook?
+of … of	either … or	of …,6 of
+noch … noch	neither … nor	noch …,6 noch
+hoe … hoe	the more … the more (hoe eerder hoe beter: the sooner the better)	hoe …,4 hoe|des
+zo … dat	so … that	zo …,3 dat
+te … om te	too … to (te moe om te lopen: too tired to walk)	te …2 om te @V
+staan te + verb	stand (doing), sit (doing), lie (doing), be busy (doing) (zat te lezen: sat reading)	staat|staan|stond|stonden|zit|zitten|zat|zaten|ligt|liggen|lag|lagen|loopt|lopen|liep|liepen …2? te @V
+blijken te + verb	turn out to, appear to (het blijkt te werken: it turns out to work)	blijkt|blijken|bleek|bleken|schijnt|schijnen|scheen|lijkt|lijken|leek|leken …4? te @V
+laten + verb	let, have (something done) (hij laat het huis schilderen: he has the house painted)	laat|laten|liet|lieten …6? @V
+#
+# B2
+zou … hebben	would have done (ik zou het gedaan hebben: I would have done it)	zou|zouden …12? @PART hebben|zijn
+als … zou	if … would, if … were to (als het zou regenen: if it should rain)	als …6 zou|zouden

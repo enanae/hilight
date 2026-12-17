@@ -3,6 +3,7 @@
 अक़्ल बड़ी या भैंस	used to mock or question someone who prefers brute force or size over intelligence
 अपने आप	by oneself, without assistance; without external help
 अब तक	yet
+अभी तक	so far, until now; (with नहीं) not yet
 अलग अलग	separately; apart
 अल्लाहो अकबर	Allahu akbar
 असल में	in fact; really
@@ -20,6 +21,8 @@
 आसानी से	easily
 आस्तीन का साँप	a snake in the grass
 इंक़िलाब ज़िंदाबाद	long live the revolution
+इंतजार करना	to wait (for)
+इस्तेमाल करना	to use
 ईश्वर जाने	I don't know; God knows
 उदाहरण के लिए	for example
 उनका नाम क्या हैं	what are their names (formal/plural)
@@ -49,6 +52,7 @@
 की तरह	like; in the manner of
 की तुलना में	in comparison, compared to, versus
 की भाँति	like, similar to
+की वजह से	because of
 कुएँ का मेंढक	frog in a well
 के अंतर्गत	within, inside of
 के अंदर	inside, within, in; under, within
@@ -61,13 +65,16 @@
 के कारण	because, due to
 के ख़िलाफ़	against
 के ज़रिए	by means of, by, via, using; through
+के तहत	under (a law, a plan)
 के दौरान	during
+के द्वारा	by, through
 के नज़दीक	near, close to
 के निकट	near, close to
 के परे	beyond, removed from; away from
 के पार	across (from one side to another)
 के पास	near to; belonging to (possession marker)
 के पीछे	behind
+के प्रति	towards (feelings or duty towards someone)
 के बग़ल में	near, about, around, next to (in the immediate neighborhood of)
 के बग़ैर	without
 के बजाय	instead of, in place of
@@ -80,9 +87,11 @@
 के बीच	between
 के भीतर	inside of, within; included in
 के मद्देनज़र	in view of, in light of
+के मामले में	in the matter of, when it comes to
 के मुक़ाबले	in comparison, compared to, versus, than
 के मुताबिक	according to
 के मुताबिक़	according to
+के रूप में	as, in the role of
 के लिए	marks a recipient or beneficiary: for; marks purpose: for, to, in order to
 के वास्ते	for the sake of, for
 के विपरीत	contrary to, inverse to
@@ -95,6 +104,7 @@
 के सिवाय	except; besides, other than
 कैसे हो	how are you?
 कोई बात नहीं	no problem; it’s no big deal
+कोशिश करना	to try
 कौड़ी को तंग	steeped in poverty, destitute
 क्या बात है	amazing; good job
 क्या वक़्त है	what time is it
@@ -162,11 +172,14 @@
 दो नावों की सवारी	to try to pursue two conflicting paths at once; to be indecisive or duplicitous
 धीरे धीरे	gradually; bit by bit
 धूम्रपान निषेध	no smoking
+ध्यान में रखना	to keep in mind
 नंगे पाँव	barefoot
 नए वर्ष की शुभकामनाएँ	happy New Year
+नजर रखना	to keep an eye on
 नया साल मुबारक	Happy New Year
 नौ दो ग्यारह होना	colloq. to slip quietly away; to take to one's heels
 पचड़े में पड़ना	to get embroiled in a muddle, to get involved in a mess
+पता चलना	to find out, to come to know (मुझे पता चला: I found out)
 पल्ले नहीं पड़ना	to not to understand something; to go over one's head
 पहले से	already
 पीठ पीछे	behind someone's back
@@ -186,8 +199,10 @@
 बीच में आना	to intervene, interfere; to obstruct; to come in the middle
 भगवान की कृपा से	by the Grace of God (not necessarily in a religious context)
 भगवान न करे	^ God forbid
+भाग लेना	to take part
 भूखे पेट	on an empty stomach
 भौ भौ	^ bow-wow, woof-woof; representing the sound of a dog barking
+मदद करना	to help
 मरता क्या न करता	desperate times call for desperate measures
 माफ़ कीजिए	^ excuse me; (I am) sorry; forgive me (apology)
 मिच्छामि दुक्कड़म	Micchami Dukkadam; may all the evil that has been done by me be in vain
@@ -217,6 +232,8 @@
 शुभ क्रिस्मस	merry Christmas
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
+शुरू करना	to start, to begin
+शुरू होना	to start, to begin (as in: the film began)
 सत श्री अकाल	^ hello; goodbye, farewell
 सत्यमेव जयते	Satyameva Jayate; national motto of India, meaning "truth alone triumphs"
 सब कुछ	everything
@@ -245,5 +262,7 @@
 हाय रब्बा	^ oh my Lord!
 हिंदी की चिंदी करना	synonym of हिंदी की चिंदी निकालना (hindī kī cindī nikālnā)
 हिंदी की चिंदी निकालना	To explain a very obvious fact; to nitpick.
+हिस्सा लेना	to take part
 हो जाना	to become; to occur, be done
+हो सकता है	maybe, it may be that
 होली की शुभकामनाएँ	^ Happy Holi! (an interjection commonly used on the festival of Holi to greet each other)
