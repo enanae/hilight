@@ -17,6 +17,7 @@ const AFTER_TE: Record<string, string> = {
   まいる: 'will go on doing; is doing (humble)',
   いく: 'goes on doing; (does and) goes',
   行く: 'goes on doing; (does and) goes',
+  ゆく: 'goes on doing; (does and) goes',
   くる: 'comes to; has been doing; (does and) comes',
   来る: 'comes to; has been doing; (does and) comes',
   しまう: 'completely; ends up doing (often sadly)',
