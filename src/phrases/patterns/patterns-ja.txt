@@ -28,6 +28,7 @@
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
 〜に違いない	must be, surely	… に は? 違い|ちがい|違 =ない
 〜わけにはいかない	cannot very well, cannot afford to	… わけ|訳 に は =いく|=行く
+〜でしかない	is nothing but …, is merely …	… で しか ない|ありません|なかった
 〜しかない	have no choice but to, can only	… しか =ない
 〜ずにはいられない	can't help (doing), feel compelled to	-ず に は =いる|=居る
 〜てから	after (doing)	-て|-で|!かねて から
@@ -67,6 +68,7 @@
 〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
+〜ようなので	it seems …, so …	… よう|様 な ので
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
@@ -82,7 +84,7 @@
 〜どころではない	far from …, no time for …	… どころ|所 で は? =ない|=ありません|=なかった
 〜たまま	(left) as it is, still (doing)	-た|-だ まま
 〜にもかかわらず	despite …, although …	… に も かかわらず|拘らず
-〜からだ	it is because …	!して|!いて|!って|!んで|!きて|!みて|!て|!で から =だ|=です $
+〜からだ	it is because …	!いつ|!どこ|!何時|!して|!いて|!って|!んで|!きて|!みて|!て|!で から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
 〜とすれば	if we suppose …, if …	… と すれば|したら|すると
 〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
@@ -150,6 +152,7 @@
 〜し (and also)	and (what is more) …, gives one reason among others	だ|です|-い|-た|!お願い|!思い|!違い|!手伝い|!勘違い し $
 〜じゃないか	isn't it …?, surely …; (let's) …	… じゃ|じゃあ|では ない|ねえ|ありません か
 〜かしら	I wonder (if) …	… かしら
+〜という方が正しい	it is more accurate to say …	… という|と言う 方 が 正しい|いい|適切
 〜という + noun	the … that …, a … called …	… という|といった|っていう !。|!の|!のは|!ので|!のに|!のです|!だけ|!よう|!ような|!ん|!んだ|!んです
 〜こともある	sometimes …, it can happen that …; (こともあり) partly because …	-る|-た|-ない こと|事 も ある|在る|あります|あった|あるだろう|あり
 〜から成る	consists of …	… から 成る|なる|成っている|なっている|成り|なり
@@ -170,7 +173,7 @@
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
 〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
-お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご …1 に =なる
+お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご|お-|ご-|!お金|!お茶|!お湯|!お腹|!ご飯|!お客|!お客さん|!お母さん|!お父さん|!お兄さん|!お姉さん|!お前|!お嫁|!ご主人|!お世話|!ご馳走|!お手本|!お手伝い|!お友達|!お家|!おばさん|!おじさん|!おばあさん|!おじいさん|!お嬢さん|!お姫様|!お兄ちゃん|!お姉ちゃん|!お母様|!お父様|!お嫁さん …1? に =なる
 〜になる	becomes …, turns into …	… に =なる|=成る
 〜にする	decides on …, makes it …; (after a describing word) acts …: 親切にする be kind	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
 〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
@@ -1194,7 +1197,7 @@
 〜しか〜ない	only …, nothing but …	… しか …3? -ない|-ません|-なかった
 どの〜ても	no matter which …, whichever …	どの|どんな|何|誰|どこ|いつ|どれ|どう …4 -て|-で も
 〜ことなく	without …ing	… こと|事 なく|無く
-〜までに	by (a time), before …	… まで に !は|!も
+〜までに	by (a time), before …	… まで に !も
 〜なくなる	can no longer …, stops …ing	-なく|なく =なる
 〜でさえ	even …	… で さえ
 〜の中でも	among …, even among …	… の 中 で も
@@ -1205,7 +1208,7 @@
 だんだん〜なる	gradually becomes …	だんだん|段々|次第に|しだいに …4 =なる
 いくら〜ても	no matter how …, however much …	いくら|幾ら …5? -て|-で も
 いくら〜たって	(spoken) no matter how …, however much …	いくら|幾ら …5 たって|だって
-あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった
+あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった|-ませんでした|-なくて
 〜よりほかない	there is nothing to do but …, no choice but to …	… より ほか|外|他 に? ない|仕方|しかた|は
 ことによると	possibly, perhaps, it might be that …	ことに よる|よれ と|ば
 〜とかいう	something like …, someone called …	… とか =いう|=言う|=云う
@@ -1318,6 +1321,7 @@
 時間をかける	spend time on, take your time	=時間|=年月|=月日|=歳月|=手間|=日数 を =かける|=掛ける
 勢い余って	carried away, going further than meant	=勢い =余る|=あまる
 # Added 17 Dec 2026 (held-out easy modern stories on Kakuyomu, 童話 tag): frames and set phrases readers missed.
+〜ものじゃないの	isn't it supposed to …?, … is what you do, isn't it?	もの|物 じゃ|では ない の|か|かな|でしょう
 〜ものではない	you should not …: 夜は歩くものではない you shouldn't walk at night	… もの|物 で|じゃ は ない|ありません
 〜なんて	things like …, such a thing as …, often surprised or scornful: やめるなんて quit? no way	… なんて
 どこからともなく	from out of nowhere	どこ から とも なく
@@ -1417,3 +1421,18 @@
 文句を言う	to complain, grumble	文句 を =言う|=いう
 音を立てる	to make a sound	音 を =立てる|=たてる
 火の手が上がる	flames break out	火の手 が =上がる|=あがる
+# Added 17 Dec 2026 evening, round 24 (held-out Kakuyomu stories)
+どんなに〜ても	no matter how …, however much …	どんなに …,8 -ても|-でも|も
+〜こともなく	without even …	こと|事 も なく
+〜のは初めてだ	it is the first time that …	の は 初めて|はじめて
+頭から離れない	can't get it out of your head	頭 から 離れな-|離れませ-
+我に返る	to come to your senses, snap out of it	我 に =返る|=かえる
+気を遣う	to be considerate, worry about others' feelings	気 を =遣う|=使う|=つかう
+毒気を抜かれる	to be taken aback, lose your fight	毒気 を =抜かれる|抜か-
+# Added 17 Dec 2026 evening, round 25 (held-out Kakuyomu stories)
+〜を前に	faced with …, in front of …, just before …	… を 前 に
+〜に構わず	regardless of …, without minding …	… に 構わ|かまわ ず
+〜気はないか	do you feel like …?, would you like to …?	… 気 は ない|ありません か
+どれだけ〜なんだ	just how … is it!	どれだけ …,8 ん|の だ|です
+〜に一度	once every …: 年に一度 once a year	… に 一 度|回
+血の気の多い	hot-blooded, hot-tempered	血の気 の 多い

@@ -56,7 +56,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
           These stay on this {noun} unless you share a backup yourself
         </p>
         <p class="data-device-stays data-device-none">
-          <span aria-hidden="true">✕</span> HiLight has no account, cookies, ads or trackers
+          <span aria-hidden="true">✕</span> No account, no cookies and no ads. Once a day, HiLight counts that it was opened, and you can turn that off.
         </p>
       </section>
       <p class="data-edge">

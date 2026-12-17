@@ -134,7 +134,7 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
     parts.push({
       key: `book:${book.id}`,
       name: book.title || book.name,
-      hint: 'Removing this book keeps your words and your place. To read it again, open its file.',
+      hint: 'Removing this book keeps your words and your place, but not how many words in it you knew when you began. To read it again, open the file.',
       bytes: file?.size ?? 0,
       freeLabel: 'Remove',
       free: async () => {

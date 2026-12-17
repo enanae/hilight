@@ -46,7 +46,7 @@ export function CopiesPlace(): JSX.Element {
       // Looking at a copy is one step in: "‹ Backups" goes back and opens nothing.
       back={question ? { label: 'Backups', onBack: () => question.answer(null) } : null}
     >
-      {question ? <CopyQuestion preview={question.preview} answer={question.answer} /> : <CopiesMain />}
+      {question ? <CopyQuestion preview={question.preview} answer={question.answer} replaceFirst={question.replaceFirst} /> : <CopiesMain />}
     </Modal>
   );
 }
@@ -196,7 +196,7 @@ function UpdateCopiesSection(): JSX.Element | null {
   if (list.length === 0) return null;
   const restore = (copy: UpdateCopy) => {
     const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;
-    void openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }));
+    void openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }), undefined, { replaceFirst: true });
   };
   return (
     <BookSection title="Before each update">
@@ -532,10 +532,12 @@ export const MOST_CLASHES = 20;
 
 type LanguagePicks = ReadonlyMap<string, ReadonlyMap<string, 'copy' | 'here'>>;
 
-function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: CopyAnswer | null): void }): JSX.Element {
+function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: CopyPreview; answer(open: CopyAnswer | null): void; replaceFirst?: boolean }): JSX.Element {
   const [picks, setPicks] = useState<LanguagePicks>(new Map());
-  // Replace asks first (KW9): which language, when the backup holds several, then the numbers.
-  const [replacing, setReplacing] = useState<string | 'which' | null>(null);
+  // Replace asks first (KW9): which language, when the backup holds several, then the numbers. A copy kept before an
+  // update opens at that question: Add keeps the newer change of each word, so it could not undo what an update did.
+  const replaceAt = (): string | 'which' => (preview.languages.length === 1 ? preview.languages[0]!.language : 'which');
+  const [replacing, setReplacing] = useState<string | 'which' | null>(replaceFirst && preview.languages.length > 0 ? replaceAt() : null);
   const before =
     preview.savedAt !== undefined && preview.lastChangeHere !== undefined && preview.savedAt < preview.lastChangeHere
       ? gapText(preview.lastChangeHere - preview.savedAt)
@@ -560,7 +562,7 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
     const lang = preview.languages.find((l) => l.language === replacing)!;
     return <ReplaceQuestion preview={preview} lang={lang} onKeep={() => answer(null)} onReplace={() => answer({ kind: 'replace', language: replacing })} />;
   }
-  const replace = () => setReplacing(preview.languages.length === 1 ? preview.languages[0]!.language : 'which');
+  const replace = () => setReplacing(replaceAt());
   const noun = copyNoun(preview);
   return (
     <div class="book-page-body copies">

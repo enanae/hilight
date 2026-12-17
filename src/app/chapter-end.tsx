@@ -1190,7 +1190,7 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
   const known = levels.value.at(-1)!.name;
   const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
   return (
-    <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now)}>
+    <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now, known)}>
       <p class="hl-book-known-head" aria-hidden="true">
         <span class="hl-book-known-percent">{percentOf(now)}%</span>
         <span class="hl-book-known-what">of the text in this book you marked {known}</span>
@@ -1225,9 +1225,10 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
  * "When you began, 12% of the text in this book was marked Known. Today, 41% is marked Known." Only today's when the start is not
  * known or the same.
  */
-export function knownSaid(start: number | null, now: number): string {
-  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book Known.`;
-  return `When you began, ${percentOf(start)}% of the text in this book was marked Known. Today, ${percentOf(now)}% is marked Known.`;
+export function knownSaid(start: number | null, now: number, known = 'Known'): string {
+  // The last level by the reader's own name, as the bar draws it (promise N-reading-10).
+  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book ${known}.`;
+  return `When you began, ${percentOf(start)}% of the text in this book was marked ${known}. Today, ${percentOf(now)}% is marked ${known}.`;
 }
 
 /**
