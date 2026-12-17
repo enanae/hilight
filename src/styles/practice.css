@@ -1008,6 +1008,64 @@
   }
 }
 
+/* A phone on its side (short and wide): the answers and Close stand in a column beside the card, as Vocabulary's
+   controls do (sizes.css), so the card has the screen's whole height. Under the card, the answers, Close and the title
+   took 220 of 375 px and hid Sort's sentence, the word page's text and Practice's end (design check, 17 Dec). The
+   column is at the end of the line, where a right thumb holds a phone on its side; the answers sit at its foot. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .practice-content.frame {
+    --side-col: min(40%, 20rem);
+  }
+  .practice-content.frame > :is(.frame-head, .frame-body) {
+    margin-inline-end: var(--side-col);
+  }
+  .practice-content.frame.frame-page > .frame-handle {
+    display: none;
+  }
+  /* Sort, a low sheet elsewhere, is a whole page here: the book's title showed in a strip above it. */
+  .modal.frame-modal.frame-page.frame-low.practice-content {
+    inset: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band) {
+    position: fixed;
+    inset: 0 0 var(--frame-last-h) auto;
+    width: var(--side-col);
+    margin: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    overflow-y: auto;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band)::before {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body .practice-actions > * {
+    flex: none;
+  }
+  .practice-content .practice-choices {
+    flex-direction: column;
+  }
+  .practice-content .sort-band .sort-answers:not(.sort-answers-side) {
+    grid-template-columns: 1fr;
+  }
+  /* Each answer has the column's width to itself: its › comes back (left out only beside Previous in a narrow row). */
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: inline;
+  }
+  .practice-content.frame > .frame-last {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: var(--side-col);
+    background: var(--desk);
+  }
+}
+
 /* In the chosen (ink) cell: the track is the cell's own colour, faint; Known is the cell's text colour (known-share.css). */
 .joined-row > [aria-pressed='true'] .known-share-bar {
   background: color-mix(in srgb, currentColor 18%, transparent);
