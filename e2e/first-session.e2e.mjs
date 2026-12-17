@@ -59,6 +59,22 @@ export async function phoneFreeBookTappedWhileTheReaderIsMissingOpensOnceItComes
   await intoTheBook(page);
 }
 
+// The reading app's actions come in a file of their own, which a dropped connection misses as well: the tap waited
+// for the reading app but not for them, and the book was dropped with "Part of HiLight could not load".
+export async function phoneFreeBookTappedWhileTheReaderAndItsActionsAreMissingOpensOnceTheyCome(ctx) {
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/reading-part-*.js', '*/assets/actions-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.startsWith('Could not load the read')), { message: 'the reader could not load' });
+  await pressStart(page);
+  await page.settled({ atLeast: 500 });
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => /could not load/i.test(m)), [], 'no message that part of HiLight could not load');
+  await intoTheBook(page);
+}
+
 /** The middle of a button and whether a finger there touches it (and not a message lying over it). */
 const startButtonReachable = () => {
   const b = window.__e2e.button('Start with this book', document, true);
