@@ -167,6 +167,8 @@ node scripts/fetch-voices.mjs --out ~/hilight-voices          # downloads, check
 node scripts/fetch-voices.mjs --out ~/hilight-voices --write-table   # also rewrites src/voice/voices.json
 ```
 
+`bash scripts/publish-voices.sh` does all of the below in one go (on a computer signed in to GitHub with `gh`), and prints the `VITE_VOICES` line.
+
 The script downloads each voice from the sherpa-onnx releases (tag `tts-models`), keeps the files each needs with its model card or licence, and fills sites of at most 950 MB (GitHub Pages allows 1 GB per site and 100 MB per file; GitHub release downloads do not send `Access-Control-Allow-Origin`). Upload each `site-<n>` folder to its own GitHub Pages repository, add the Supertonic model's own licence (OpenRAIL-M, from its Hugging Face page) to `site-2/supertonic-3/`, and build with:
 
 ```bash
