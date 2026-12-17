@@ -325,7 +325,7 @@ export function PatternSentence({ pieces, lang, level, blank }: { pieces: readon
 }
 
 /**
- * The sentence a grammar pattern is practised in: a place of it in the open book, another at each card, preferring one
+ * The sentence a grammar pattern is practised in: a place of it in the chapters of the open book read so far, another at each card, preferring one
  * that is not the sentence it was saved from (17 readers: "a new sentence each time"); else that sentence. Null for a
  * phrase that is not a pattern, or a pattern in neither.
  */
@@ -343,7 +343,9 @@ export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | nu
   }, [pattern, row?.language]);
   if (!pattern || !row) return null;
   const formOf = (word: string) => forms.formOf(row.language, word);
-  const fresh = (places ?? []).filter((place) => place.sentence !== row.sentence);
+  // Only from the chapters read, as a word's card sentence (card-sentence.ts): one further on may give the story away.
+  const readUpTo = reader.sectionIndex.value;
+  const fresh = (places ?? []).filter((place) => place.sectionIndex <= readUpTo && place.sentence !== row.sentence);
   const chosen = fresh.length > 0 ? fresh[Math.floor(pick * fresh.length)]!.sentence : null;
   return (chosen ? patternPiecesIn(chosen, row.language, row, formOf) : null) ?? (row.sentence ? patternPiecesIn(row.sentence, row.language, row, formOf) : null);
 }
