@@ -288,19 +288,13 @@ export function isPatternWord(word: string): boolean {
   return word === '…' || /^[-〜]/u.test(word) || /\p{L}-$/u.test(word);
 }
 
-/**
- * The pattern that holds the word at `index` among `words` as one of its own words, or null: of several, the one with
- * the most own words, then the first. With `endsHold`, also one whose end the word carries: in Japanese and Korean the
- * pattern's grammar is the end of the verb itself, so 変えなければ in 変えなければならない is read as 〜なければならない
- * ("must"), not as its endings 〜ない + 〜ば, "if not" (17 Dec 2026). Elsewhere the word a pattern is built around keeps
- * its own meaning ("empujar" in "comenzó a empujar").
- */
-export function patternAt(words: readonly PatternWord[], index: number, patterns: readonly GrammarPattern[], endsHold = false): PatternAt | null {
+/** The pattern that holds the word at `index` among `words` as one of its own words, or null: of several, the one with the most own words, then the first. */
+export function patternAt(words: readonly PatternWord[], index: number, patterns: readonly GrammarPattern[]): PatternAt | null {
   let best: PatternAt | null = null;
   for (let start = 0; start <= index; start++) {
     for (const pattern of patterns) {
       const own = matchFrom(pattern.steps, words, start);
-      if (!own || !(own.taken.includes(index) || (endsHold && own.ends.includes(index)))) continue;
+      if (!own || !own.taken.includes(index)) continue;
       if (best && own.taken.length <= best.own.length) continue;
       const last = own.end;
       best = { pattern, first: start, last, own: own.taken, printed: printedRun(words, start, last) };
@@ -329,19 +323,12 @@ function printedRun(words: readonly PatternWord[], first: number, last: number):
 }
 
 /** The pattern's own words and its last word, when its steps are found from the word at `at`. */
-function matchFrom(steps: readonly PatternStep[], words: readonly PatternWord[], at: number): Matched | null {
-  return matchSteps(steps, 0, words, at, [], at - 1, []);
+function matchFrom(steps: readonly PatternStep[], words: readonly PatternWord[], at: number): { taken: number[]; end: number } | null {
+  return matchSteps(steps, 0, words, at, [], at - 1);
 }
 
-/** A pattern's own words, the words it takes by their end ("-なければ"), and its last word. */
-interface Matched {
-  taken: number[];
-  end: number;
-  ends: number[];
-}
-
-function matchSteps(steps: readonly PatternStep[], i: number, words: readonly PatternWord[], at: number, taken: number[], end: number, ends: number[]): Matched | null {
-  if (i === steps.length) return taken.length > 0 ? { taken, end, ends } : null;
+function matchSteps(steps: readonly PatternStep[], i: number, words: readonly PatternWord[], at: number, taken: number[], end: number): { taken: number[]; end: number } | null {
+  if (i === steps.length) return taken.length > 0 ? { taken, end } : null;
   const step = steps[i]!;
   // Neighbouring steps' words have only spaces (or a closing CJK quote, see acrossQuote) between them; nothing runs across the end of a sentence.
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
@@ -350,14 +337,14 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   // llegar" after a full stop is acabar de + infinitive without @HABER (it was counted 0 times, 17 Dec 2026).
   const first = i === 0 || steps[i - 1]!.kind === 'sentence-start';
   const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
-  if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
-  if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+  if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
+  if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end) : null;
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
       const crossed = run.some((word, k) => (k > 0 || i > 0) && !gapMayFollow(word.before, step.acrossCommas));
       if (crossed) break;
-      const found = matchSteps(steps, i + 1, words, at + length, taken, at + length - 1, ends);
+      const found = matchSteps(steps, i + 1, words, at + length, taken, at + length - 1);
       if (found) return found;
     }
     return null;
@@ -365,10 +352,10 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
   if (shape) {
     const own = shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
-    const found = matchSteps(steps, i + 1, words, at + 1, own, at, shape.kind === 'end' ? [...ends, at] : ends);
+    const found = matchSteps(steps, i + 1, words, at + 1, own, at);
     if (found) return found;
   }
-  return step.optional ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+  return step.optional ? matchSteps(steps, i + 1, words, at, taken, end) : null;
 }
 
 /** Whether step `i` takes the first word found, after optional first steps left out (asked only where text stands before it). */

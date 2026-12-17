@@ -61,9 +61,6 @@ function fixedExpressionHere(block: Block, index: number, language: string): Exp
   return firstSpan && lastSpan ? { ...found, firstSpan, lastSpan } : null;
 }
 
-/** Languages whose patterns' grammar is the end of a word itself (変えなければ, 가고): tapping that word reads the pattern. */
-const ENDS_HOLD_GRAMMAR = new Set(['ja', 'ko']);
-
 /** The grammar pattern the word at `index` is one of the own words of, within its sentence, and how many own words it has; null for none. */
 function patternHere(block: Block, index: number, language: string): { at: ExpressionOnPage; own: number } | null {
   const patterns = knownPatterns(language);
@@ -75,7 +72,7 @@ function patternHere(block: Block, index: number, language: string): { at: Expre
   while (end < block.words.length - 1 && !holdsStop(between(end + 1))) end++;
   const words = block.words.slice(start, end + 1);
   const read: PatternWord[] = words.map((word, k) => ({ printed: word.printed, forms: formsOf(word, language), before: k === 0 ? '' : between(start + k) }));
-  const found = patternAt(read, index - start, patterns, ENDS_HOLD_GRAMMAR.has(language.split('-')[0]!));
+  const found = patternAt(read, index - start, patterns);
   if (!found) return null;
   const firstSpan = words[found.first]!.spans[0];
   const lastSpan = words[found.last]!.spans.at(-1);
