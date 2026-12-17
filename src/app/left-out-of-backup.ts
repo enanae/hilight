@@ -79,6 +79,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-word-histories-3': 'word histories read from the dictionary (older version)',
   'hilight-word-histories-4': 'word histories read from the dictionary',
   'hilight-word-data': 'downloaded language packs, in the browser’s file cache',
+  'hilight-data-files': 'word families, grammar tables and word lists kept for offline use, in the browser’s file cache',
   'hilight-book-splits': 'books as a language pack split them, so they open without it, in the browser’s file cache',
   'hilight-translation-data': 'downloaded translation files, in the browser’s file cache',
   'hilight-app-': 'the app’s own files, in the browser’s file cache',

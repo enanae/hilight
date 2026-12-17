@@ -14,9 +14,14 @@
  *   ('previous-version') and asks to use it ('use-previous'), which serves that version's files until the next
  *   version takes over.
  * - Fetch: the page itself and the listed files come from the cache, falling
- *   back to the network. Everything else (the analyser files and the tables
- *   of word forms, which the page stores in caches of its own; dictionaries;
- *   fonts) is left to the browser.
+ *   back to the network. The language data files the page fetches by a fixed
+ *   name (DATA_FILES: word families, grammar tables, compound lists, word
+ *   lists) come from the network while there is one, and a copy is kept in
+ *   DATA_CACHE for when there is not (the Family tab and the grammar tables
+ *   were missing offline once the browser's own short cache had let them go,
+ *   17 Dec 2026). Everything else (the analyser files and the tables of word
+ *   forms, which the page stores in caches of its own; dictionaries; fonts)
+ *   is left to the browser.
  */
 const CACHE = '__CACHE_NAME__';
 const PREFIX = '__CACHE_PREFIX__';
@@ -29,6 +34,14 @@ const FILES = [/* __FILES__ */];
  * version had stored are stored again at install, so a reader who used one keeps it offline.
  */
 const LATER = [/* __LATER__ */];
+
+/**
+ * Where the language data files are kept for offline use. Not one version's cache: the files keep their names from
+ * version to version, and a reader offline after an update still needs the copies the last version used.
+ */
+const DATA_CACHE = 'hilight-data-files';
+/** The language data files, by path relative to this file. Each new version of one replaces the kept copy. */
+const DATA_FILES = /^(families\/[\w-]+\.json\.gz|forms\/(paradigms|compounds)\.[\w-]+\.txt\.gz|words\/[\w-]+\.txt\.gz)$/;
 
 /** Where the worker keeps which versions started well on this device, and the one to use instead of this one. */
 const STATE = 'hilight-versions';
@@ -175,7 +188,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (STORED.has(url.href)) event.respondWith(fromCache(url.href, request));
+  else if (url.href.startsWith(SCOPE.href) && DATA_FILES.test(url.href.slice(SCOPE.href.length))) event.respondWith(dataFile(url.href, request));
 });
+
+/** A language data file: from the network, keeping a copy; the kept copy when the network fails. */
+async function dataFile(key, request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const copy = response.clone();
+      void caches
+        .open(DATA_CACHE)
+        .then((cache) => cache.put(key, copy))
+        .catch(() => undefined);
+    }
+    return response;
+  } catch (error) {
+    const kept = await caches
+      .open(DATA_CACHE)
+      .then((cache) => cache.match(key))
+      .catch(() => undefined);
+    if (kept) return kept;
+    throw error;
+  }
+}
 
 /** The earlier version's copy of this file, or null when none was chosen; a file it does not hold comes from the network. */
 function fromPinned(key) {
