@@ -863,7 +863,9 @@ export async function lookupExact(language: string, forms: readonly string[], op
       const known = current(remembers(memoryKey(source, language, form)) ?? null);
       const entry = known ?? (await entryOf(form, lookup, controller.signal));
       if (controller.signal.aborted) return CANCELLED;
-      if (entry !== undefined) dictionaryAnswered = Date.now();
+      // Only Wiktionary's answer says the device is online: not the downloaded dictionary's (DictionaryEntry.offline),
+      // nor a word it lacks, which it answers only while Wiktionary is known to be out of reach (isOnline).
+      if (entry === null ? isOnline() : entry !== undefined && !entry.offline) dictionaryAnswered = Date.now();
       if (entry) return { ok: true, entry };
       if (entry === undefined) failed = true;
     }

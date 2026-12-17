@@ -4,7 +4,7 @@
  */
 import { gunzipSync, gzipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { dictionaryAnsweredLately, fetchLemmas, forgetCompounds, lookupExact, lookupWord } from '../src/dictionary/lookup';
 import { putDefinition } from '../src/vocab/db';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
@@ -225,6 +225,18 @@ describe('looking a word up', () => {
     expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
     expect(online.ok && online.entry.offline).toBeUndefined();
     expect(vi.mocked(putDefinition).mock.calls.some(([, word, , entry]) => word === 'casa' && entry.offline === undefined)).toBe(true);
+  });
+
+  // The answer of a dictionary on the device says nothing of the connection: taken for Wiktionary's, it made a phrase
+  // with no translation offer a download instead of saying "you are offline" (why-none.ts).
+  it('does not count as the dictionary answering, which says the device is online', async () => {
+    server();
+    await downloadDictionary('es');
+    vi.stubGlobal('navigator', { onLine: false });
+    resetNetworkState();
+    expect((await lookupExact('es', ['casa'])).ok).toBe(true);
+    expect(await lookupExact('es', ['de la casa'])).toMatchObject({ ok: false });
+    expect(dictionaryAnsweredLately()).toBe(false);
   });
 
   it('asks Wiktionary first whenever it can be reached', async () => {
