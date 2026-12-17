@@ -54,3 +54,15 @@ describe('reading an English page (17 Dec 2026)', () => {
     expect(entry?.definitions[0]?.text).toBe('smallest in size.');
   });
 });
+
+describe("a prefix's senses (u-, Ane 17 Dec 2026)", () => {
+  it('puts a sense that is only short for a longer word after the others', () => {
+    const entry = entryFrom(
+      [{ partOfSpeech: 'Prefix', definitions: ['abbreviation of utviklings- (“development-”)', 'Forms words with a negative, lacking, or opposite meaning.'] }],
+      'u-',
+      () => false,
+      'nb',
+    );
+    expect(entry?.definitions[0]?.text).toBe('Forms words with a negative, lacking, or opposite meaning.');
+  });
+});

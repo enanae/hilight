@@ -62,6 +62,25 @@ export function nameForms(language: string, name: string): string[] {
   return [...new Set(forms)];
 }
 
+/**
+ * Prefixes the dictionary has entries for, per language: a first part spelled like one is asked for as the prefix
+ * first (unn-vike "avoid", not unne "grant" + vik "bay"; u-gjerne "reluctantly"). Only prefixes that are no common
+ * word of their own (not "for", "til", "over").
+ */
+const PREFIXES: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
+  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
+  da: new Set(['u', 'und', 'mis', 'van', 'be', 'gen', 'sam', 'ur', 'bi']),
+  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam', 'ur', 'bi']),
+  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
+  nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
+};
+
+/** Whether a first part is one of the language's prefixes. */
+export function isPrefix(language: string, part: string): boolean {
+  return PREFIXES[language.toLowerCase().split('-')[0] ?? '']?.has(part.toLocaleLowerCase()) === true;
+}
+
 export interface CompoundSplit {
   /** The first part, as the dictionary writes it. */
   first: string;

@@ -546,6 +546,22 @@ function isNote(text: string, language: string): boolean {
  */
 const ENGLISH_NOTE = /^(?:senses? relating to|(?:chiefly|usually|often|mostly|especially) (?:preceded|followed) by|(?:preceded|followed) by|used in (?:the )?(?:phrases?|constructions?|expressions?)\b|used other than)/iu;
 
+/** A line that names the longer word the word is short for. */
+const SHORT_FOR = /^(?:abbreviation|clipping|short(?:ening)?|initialism|acronym) of\b/iu;
+
+/** A prefix or a suffix, as Wiktionary names it: "u-", "-vis". */
+const AFFIX = /^-|-$/u;
+
+/**
+ * A prefix's senses with the ones that are only short for a longer word after the rest: u- is first "abbreviation of
+ * utviklings- (development-)" on Wiktionary, and ugjerne "reluctantly" showed "development- + gladly" (Ane, 17 Dec
+ * 2026). The prefix that makes a word mean its opposite comes first.
+ */
+function abbreviationsLast(definitions: Definition[], shortFor: ReadonlySet<Definition>): Definition[] {
+  const short = (d: Definition) => SHORT_FOR.test(d.text) || shortFor.has(d);
+  return [...definitions.filter((d) => !short(d)), ...definitions.filter(short)];
+}
+
 /** The note Wiktionary puts where a sense has no definition yet ({{rfdef}}: "This term needs a translation to English…"). */
 const REQUESTS_DEFINITION = /\{\{rfdef\}\}|^this (?:term|word|entry|sense) needs an? (?:translation|definition)/iu;
 
@@ -581,6 +597,8 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   const definitions: (Definition & { pointer?: true })[] = [];
   /** The forms named by lines that also give a meaning, kept for Forms after the meanings. */
   const formsSaid: Definition[] = [];
+  // Senses that are only short for a longer word (see abbreviationsLast).
+  const shortFor = new Set<Definition>();
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     const group = sections.indexOf(section);
@@ -617,7 +635,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
           // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
           // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
           const after = pointer && ANALYSED.has(language);
-          definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
+          const gloss: Definition = { partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) };
+          if (SHORT_FOR.test(line.text)) shortFor.add(gloss);
+          definitions.push(gloss);
           formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
         } else if (line.formOf) {
           definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
@@ -639,9 +659,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
-  const kept: Definition[] = lettersLast(ownMeanings
+  const kept: Definition[] = ((d: Definition[]) => (AFFIX.test(word) ? abbreviationsLast(d, shortFor) : d))(lettersLast(ownMeanings
     ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified, note }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }), ...(note && { note }) }))]
-    : definitions.map(({ pointer: _, ...d }) => d));
+    : definitions.map(({ pointer: _, ...d }) => d)));
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
   // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".

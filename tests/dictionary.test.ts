@@ -1460,6 +1460,22 @@ describe('compounds without an entry', () => {
     expect(await lookupWord('nb', 'russlands')).toMatchObject({ ok: false, parts: [{ word: 'rus' }, { word: 'lands' }] });
   });
 
+  it('splits the dictionary form the table gives, and asks for a prefix as the prefix (unnviker, Ane 17 Dec 2026)', async () => {
+    setFormTable('nb', { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'unnlusker' ? ['unnluske'] : null) });
+    try {
+      knownWords('nb', { 'unn-': 'away', unne: 'to grant', luske: 'to sneak', lusk: 'sneak', lusker: 'sneaks' });
+      expect(await lookupWord('nb', 'unnlusker')).toMatchObject({ ok: false, parts: [{ word: 'unn-' }, { word: 'luske' }] });
+    } finally {
+      setFormTable('nb', null);
+    }
+  });
+
+  it('finds a particle verb in the app\'s own definitions when asked for exactly (slippe inn)', async () => {
+    knownWords('nb', {});
+    const { lookupExact } = await import('../src/dictionary/lookup');
+    expect(await lookupExact('nb', ['slippe inn'])).toMatchObject({ ok: true, entry: { word: 'slippe inn', definitions: [{ text: 'to let in' }] } });
+  });
+
   it('looks German parts up with a capital', async () => {
     knownWords('de', { Modal: 'modal verb', Kategorie: 'category' });
     expect(await lookupWord('de', 'Modalkategorie')).toMatchObject({ parts: [{ word: 'Modal' }, { word: 'Kategorie' }] });

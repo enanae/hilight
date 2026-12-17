@@ -5,7 +5,7 @@ import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { TABLE_SPLITS_ONLY, compoundSplits, nameForms, tableSplit } from './compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } from './compounds';
 import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
@@ -431,17 +431,26 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   };
   const recorded = await untilAborted(recordedSplit(lookup.language, word), signal);
   if (signal?.aborted) return undefined;
+  // The word's dictionary form is split, when the table of forms gives one: unnviker is a form of unnvike, unn- +
+  // vike, not unn + viker, the plural of vik "bay" (Ane, 17 Dec 2026).
+  const whole = dictionaryFormToSplit(lookup.language, word);
   // A split whose parts the language's table of forms knows is looked up next.
   const fromTable = tableSplit(
     lookup.language,
-    word,
+    whole,
     (part) => tableForm(lookup.language, part, true),
     (part) => tableHeadForm(lookup.language, part),
   );
+  // A first part that is one of the language's prefixes is asked for as the prefix first (unn-, not unne "grant").
+  const firstsOf = (first: string) => (isPrefix(lookup.language, first) ? [`${first}-`, first] : [first]);
   const splits = [
     ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
-    ...(fromTable ? [{ firsts: [fromTable.first], heads: [fromTable.head] }] : []),
-    ...(TABLE_SPLITS_ONLY.has(primary(lookup.language)) ? [] : compoundSplits(lookup.language, word)).map(({ first, heads }) => ({ firsts: [first], heads })),
+    ...(fromTable ? [{ firsts: firstsOf(fromTable.first), heads: [fromTable.head] }] : []),
+    ...(TABLE_SPLITS_ONLY.has(primary(lookup.language)) ? [] : compoundSplits(lookup.language, whole)).map(({ first, heads }) => ({
+      firsts: firstsOf(first),
+      // A dictionary form's head is a dictionary form already: as printed first (vike, not vik "bay").
+      heads: whole === word ? heads : [...heads.slice(-1), ...heads.slice(0, -1)],
+    })),
   ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(heads)].map(start) }));
   let parts: DictionaryEntry[] | null = null;
   try {
@@ -494,6 +503,18 @@ async function recordedSplit(language: string, word: string): Promise<KnownSplit
     if (split) return split;
   }
   return null;
+}
+
+/**
+ * The form of a word to split into parts: its dictionary form when the table of forms gives one other than the word
+ * (unnviker: unnvike), so that the head is read as the word's own kind of word; otherwise the word.
+ */
+function dictionaryFormToSplit(language: string, word: string): string {
+  const table = formTable(language);
+  const lower = word.toLocaleLowerCase();
+  const answer = table && lookUpForms(table, language, lower);
+  const lemma = answer?.candidates[0];
+  return answer && lemma && lemma !== answer.self && lemma !== lower && !lemma.includes(' ') ? lemma : word;
 }
 
 /** Compounds looked into in this session: their parts, or null when no split had both. The key is source, language and word. */
@@ -892,6 +913,14 @@ export async function lookupExact(language: string, forms: readonly string[], op
       if (entry === null ? isOnline() : entry !== undefined && !entry.offline) dictionaryAnswered = Date.now();
       if (entry) return { ok: true, entry };
       if (entry === undefined) failed = true;
+    }
+    // The app's own definitions, of the forms themselves: a particle verb such as "slippe inn" that Wiktionary lacks
+    // (see app/particle-verbs.ts; Ane, 17 Dec 2026).
+    if (!template && hasWordGlosses(language)) {
+      for (const form of forms) {
+        const own = await glossEntry(language, form);
+        if (own) return { ok: true, entry: own };
+      }
     }
   } finally {
     release();

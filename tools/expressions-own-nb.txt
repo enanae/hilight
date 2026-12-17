@@ -64,3 +64,61 @@ ta stilling til	to take a stand on, to decide about
 komme til uttrykk	to be expressed, to show
 i forbindelse med	in connection with
 i og med at	since, now that
+# Added 17 Dec 2026: fixed expressions found among the most frequent word pairs of the Norwegian Dependency Treebank
+# (UD_Norwegian-Bokmaal) that no dictionary list had ("ikke minst" showed "least"; Ane, Knausgård first page).
+ikke minst	not least, especially
+i stor grad	to a large extent
+i større grad	to a greater extent
+så vidt	barely, just
+så vidt jeg vet	as far as I know
+stort sett	mostly, on the whole
+heller ikke	neither, nor, not either
+tvert imot	on the contrary
+tross alt	after all
+et par	a couple (of)
+så lenge	as long as, for now
+slik at	so that, with the result that
+for at	so that, in order that
+samtidig som	while, at the same time as
+ikke engang	not even
+slett ikke	not at all
+folk flest	most people, ordinary people
+de aller fleste	the vast majority
+få tak i	to get hold of
+på plass	in place
+ved hjelp av	with the help of, by means of
+i forhold til	in relation to, compared with
+i tillegg til	in addition to, besides
+som følge av	as a result of
+i hovedsak	mainly, mostly
+i forkant av	ahead of, before
+i ferd med å	in the process of
+på linje med	in line with
+i tråd med	in line with, in accordance with
+i strid med	in conflict with, contrary to
+ut fra	based on, from
+i form av	in the form of
+uten videre	just like that, without further ado
+ut over	beyond, apart from
+i bruk	in use
+hver eneste	every single
+hva slags	what kind of
+en slags	a kind of, a sort of
+få lov til	to be allowed to
+stå overfor	to face
+det dreier seg om	it is about, it concerns
+ingen ting	nothing
+på besøk	on a visit, visiting
+på samme måte	in the same way
+hjemme hos	at the home of
+med sikte på	with a view to, aimed at
+sammen med	together with, along with
+frem til	until, up to
+fram til	until, up to
+ved siden av	next to, besides
+hele tiden	all the time, constantly
+langt fra	far from, by no means
+hver gang	every time, whenever
+nok en	yet another
+i nærheten av	near, in the vicinity of
+noen gang	ever, at some time
