@@ -38,7 +38,7 @@
 〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と =する
 〜に行く	go (or come) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
 〜ので	because, so	… ので
-〜でありながら	although (it) is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
+〜でありながら	although it is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
 〜ながら	while (doing)	… !残念|!失礼|!恐縮|!勝手|!当然|!陰|!蔭|!及ばず|!今更|!我 ながら
 〜のだ	(explains or stresses: it is that …, you see)	… の|ん だ|です|だった|でした|だろう|でしょう
 〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
@@ -1311,14 +1311,14 @@
 時間をかける	spend time on, take one's time	=時間 を =かける|=掛ける
 勢い余って	carried away, going further than meant	=勢い =余る|=あまる
 # Added 17 Dec 2026 (held-out easy modern stories on Kakuyomu, 童話 tag): frames and set phrases readers missed.
-〜ものではない	one should not …: 夜は歩くものではない you shouldn't walk at night	… もの|物 で|じゃ は ない|ありません
-〜なんて	things like …, such a thing as … (often surprised or scornful): やめるなんて quit? no way	… なんて
+〜ものではない	you should not …: 夜は歩くものではない you shouldn't walk at night	… もの|物 で|じゃ は ない|ありません
+〜なんて	things like …, such a thing as …, often surprised or scornful: やめるなんて quit? no way	… なんて
 どこからともなく	from out of nowhere	どこ から とも なく
 役に立つ	be useful, be of help	=役|お役 に =立つ|=立てる
 うまくいく	go well, work out	うまく|上手く|旨く =いく|=行く
 目の前	right in front of you, before your eyes	=目 の =前
 姿を消す	disappear, vanish	=姿 を =消す
-首を振る	shake your head (to say no)	=首 を =振る
+首を振る	shake your head, to say no	=首 を =振る
 どんな〜も	any … at all, every …	どんな …3 も
 いくつもの	many, a great number of	いくつ も の
-〜でないと	unless (it is) …, if not …	… でない と
+〜でないと	unless it is …, if not …	… でない と
