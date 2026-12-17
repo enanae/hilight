@@ -51,3 +51,11 @@ bevare skinnet	to keep up appearances
 # Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
 slå lag med	to team up with, to join company with
 takk for kaffen	thanks for the coffee (said on leaving)
+dårlig samvittighet	a guilty conscience
+for godt	for good, for ever
+ha rett	to be right
+ta feil	to be wrong, to make a mistake
+gjøre et godt valg	to do well in an election; to make a good choice
+komme * i forkjøpet	to get in first, to beat someone to it
+stille spørsmål ved	to question, to cast doubt on
+gå frem av	to be clear from, to follow from

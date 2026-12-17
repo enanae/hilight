@@ -4,7 +4,7 @@
 # @HABER is a form of haber that may come first, for the compound tenses: "he vuelto a perder" is volver a + infinitive.
 @HABER	he|has|ha|hemos|habéis|han|había|habías|habíamos|habíais|habían|hube|hubiste|hubo|hubimos|hubieron|habré|habrás|habrá|habremos|habréis|habrán|habría|habrías|habríamos|habríais|habrían|haya|hayas|hayamos|hayáis|hayan|hubiera|hubieras|hubiéramos|hubierais|hubieran|hubiese|hubieses|hubiésemos|hubiesen|haber|habiendo?
 # @INF is an infinitive, with the pronouns it may take (decírselo); @GER a gerund (diciéndolo).
-@INF	-ar|-arse|-arme|-arte|-arlo|-arla|-arle|-arlos|-arlas|-arles|-arnos|-aros|-árselo|-ársela|-árselos|-árselas|-ármelo|-ármela|-ártelo|-ártela|-árnoslo|-er|-erse|-erme|-erte|-erlo|-erla|-erle|-erlos|-erlas|-erles|-ernos|-eros|-érselo|-érsela|-érselos|-érselas|-érmelo|-érmela|-értelo|-értela|-érnoslo|-ir|-irse|-irme|-irte|-irlo|-irla|-irle|-irlos|-irlas|-irles|-irnos|-iros|-írselo|-írsela|-írselos|-írselas|-írmelo|-írmela|-írtelo|-írtela|-írnoslo|-ír|ir|irse
+@INF	-ar|-arse|-arme|-arte|-arlo|-arla|-arle|-arlos|-arlas|-arles|-arnos|-aros|-árselo|-ársela|-árselos|-árselas|-ármelo|-ármela|-ártelo|-ártela|-árnoslo|-er|-erse|-erme|-erte|-erlo|-erla|-erle|-erlos|-erlas|-erles|-ernos|-eros|-érselo|-érsela|-érselos|-érselas|-érmelo|-érmela|-értelo|-értela|-érnoslo|-ir|-irse|-irme|-irte|-irlo|-irla|-irle|-irlos|-irlas|-irles|-irnos|-iros|-írselo|-írsela|-írselos|-írselas|-írmelo|-írmela|-írtelo|-írtela|-írnoslo|-ír|ir|irse|!mujer|!lugar|!mar|!hogar|!azar|!altar|!collar|!militar|!popular|!familiar|!similar|!particular|!regular|!nuclear|!solar|!polar|!titular|!singular|!placer|!alquiler|!taller|!menor|!mayor|!amor|!dólar|!cáncer
 @GER	-ando|-ándose|-ándome|-ándote|-ándolo|-ándola|-ándole|-ándolos|-ándolas|-ándoles|-ándonos|-ándoos|-ándoselo|-ándosela|-ándoselos|-ándoselas|-ándomelo|-ándomela|-ándotelo|-ándotela|-ándonoslo|-iendo|-iéndose|-iéndome|-iéndote|-iéndolo|-iéndola|-iéndole|-iéndolos|-iéndolas|-iéndoles|-iéndonos|-iéndoos|-iéndoselo|-iéndosela|-iéndoselos|-iéndoselas|-iéndomelo|-iéndomela|-iéndotelo|-iéndotela|-iéndonoslo|-yendo|-yéndose|-yéndome|-yéndote|-yéndolo|-yéndola|-yéndole|-yéndolos|-yéndolas|-yéndoles|-yéndonos|-yéndoos|-yéndoselo|-yéndosela|-yéndoselos|-yéndoselas|-yéndomelo|-yéndomela|-yéndotelo|-yéndotela|-yéndonoslo
 estar a punto de + infinitive	be about to	@HABER =estar a punto de @INF
 ir a + infinitive	be going to	voy|vas|va|vamos|vais|van|iba|ibas|íbamos|ibais|iban|vaya|vayas|vayamos|vayáis|vayan|ir|yendo a @INF
@@ -39,3 +39,61 @@ terminar + gerund	end up (doing)	@HABER =terminar @GER
 venir + gerund	have been (doing), come (doing)	@HABER =venir @GER
 andar + gerund	go around (doing), be (doing)	@HABER =andar @GER
 quedarse + gerund	stay (doing), be left (doing)	se|me|te|nos|os? @HABER =quedar @GER
+#
+# The rest of a learner's list from A1 to B2 (17 Dec 2026): HiLight's own, from the points every course covers, so
+# that every multi-word point of the list is marked. Single-word points (tenses, the subjunctive) are left to word forms.
+@PART	-ado|-ido|-ído|hecho|dicho|visto|escrito|puesto|vuelto|abierto|muerto|roto|cubierto|resuelto|descubierto|devuelto|propuesto|supuesto|impuesto|compuesto|satisfecho|frito|impreso|provisto|vivido|!nada|!todo|!lado|!pasado|!cuidado|!mercado|!grado|!soldado|!partido|!sentido|!ruido|!vestido|!marido|!sonido|!apellido|!contenido
+@PARTS	-ado|-ada|-ados|-adas|-ido|-ida|-idos|-idas|-ído|-ída|-ídos|-ídas|hecho|hecha|hechos|hechas|dicho|dicha|visto|vista|vistos|vistas|escrito|escrita|escritos|escritas|puesto|puesta|abierto|abierta|muerto|muerta|muertos|roto|rota|cubierto|cubierta|descubierto|descubierta|compuesto|compuesta|impreso|impresa|!nada|!todo|!toda|!lado|!pasado|!pasada|!cuidado|!mercado|!grado|!soldado|!partido|!sentido|!ruido|!vestido|!marido|!sonido|!vida|!salida|!comida|!bebida|!medida|!partida|!llegada|!entrada|!mirada|!mañana|!nada|!cada|!casado|!casada|!estado|!sido|!privado|!privada|!encargado|!adecuado|!adecuada|!dedicado|!dedicada|!cansado|!cansada|!enfadado|!enfadada|!preocupado|!preocupada|!sentado|!sentada|!dormido|!dormida|!conocido|!conocida|!querido|!querida|!aburrido|!aburrida|!divertido|!divertida|!parecido|!parecida|!unido|!unida|!unidos|!unidas
+#
+# A1
+haber + participle	has done, have done; with había, had done (he comido: I have eaten)	he|has|ha|hemos|habéis|han|había|habías|habíamos|habíais|habían|habré|habrás|habrá|habremos|habrán|habría|habrías|habríamos|habrían|haya|hayas|hayamos|hayan|hubiera|hubieras|hubiéramos|hubieran|hubiese|hubiesen|haber|habiendo @PART
+gustar	like; the thing liked comes after (me gusta el café: I like coffee)	me|te|le|nos|os|les =gustar
+encantar	love, really like (me encanta bailar: I love dancing)	me|te|le|nos|os|les =encantar
+interesar	be interested in (me interesa la historia: I am interested in history)	me|te|le|nos|os|les =interesar
+importar	matter to, mind (no me importa: I don't mind)	me|te|le|nos|os|les =importar
+doler	hurt (me duele la cabeza: my head hurts)	me|te|le|nos|os|les =doler
+faltar	be missing, lack (me falta tiempo: I don't have enough time)	me|te|le|nos|os|les =faltar
+costar + infinitive	find it hard to (me cuesta respirar: I find it hard to breathe)	me|te|le|nos|os|les =costar @INF
+parecer + infinitive	seem to (parecen estar cansados: they seem to be tired)	@HABER =parecer @INF
+poder + infinitive	can, be able to (puedo nadar: I can swim)	@HABER =poder @INF
+querer + infinitive	want to (quiero ir: I want to go)	@HABER =querer @INF
+deber + infinitive	must, should (debes estudiar: you should study)	@HABER =deber @INF
+saber + infinitive	know how to (sé nadar: I know how to swim)	@HABER =saber @INF
+necesitar + infinitive	need to (necesito dormir: I need to sleep)	@HABER =necesitar @INF
+pensar + infinitive	plan to, intend to (pienso viajar: I plan to travel)	@HABER =pensar @INF
+tener … años	be … years old (tengo veinte años: I am twenty)	=tener …2 años
+hace + weather	it is cold, hot, sunny … (hace frío: it is cold)	hace|hacía|hizo|hará frío|calor|sol|viento|buen|mal|fresco
+más … que	more … than (más alto que: taller than)	más …3 que !nunca
+menos … que	less … than, fewer … than	menos …3 que
+tan … como	as … as (tan alto como: as tall as)	tan …3 como
+tan … que	so … that (tan cansado que se durmió: so tired that he fell asleep)	tan …3 que
+tanto … como	as much … as; both … and	tanto|tanta|tantos|tantas …4 como
+el más … de	the most … in, the … -est (el más alto de la clase: the tallest in the class)	el|la|los|las …2? más|menos …2 de|del
+#
+# A2
+no … nada, nadie, nunca	not … anything, anyone, ever (no veo nada: I see nothing)	no …4 nada|nadie|nunca|jamás|ninguno|ninguna|ningún|tampoco
+ni … ni	neither … nor	ni …,6 ni
+o … o	either … or	^ o …,6 o
+hace + time	ago; with que, for (hace dos años: two years ago)	hace|hacía …2? años|año|meses|mes|días|día|semanas|semana|horas|hora|minutos|tiempo|rato|siglos|décadas
+desde hace	for, up to now (vivo aquí desde hace dos años: I have lived here for two years)	desde hacía|hace
+al + infinitive	when, on doing (al llegar: when he arrived)	al @INF
+sin + infinitive	without doing (salió sin decir nada: he left without saying anything)	sin @INF
+antes de + infinitive	before doing (antes de salir: before leaving)	antes de @INF
+después de + infinitive	after doing (después de comer: after eating)	después de @INF
+para + infinitive	to, in order to (estudio para aprender: I study to learn)	para @INF
+es + adjective + que	it is … that, it is … to (es importante que vengas: it is important that you come)	es|era|fue|será|sería importante|necesario|posible|imposible|mejor|difícil|fácil|probable|normal|raro|obvio|evidente|claro|lógico|interesante|bueno|malo|preciso|conveniente|cierto|verdad que|-ar|-er|-ir
+#
+# B1
+ser + participle	is done, was done (fue construido en 1900: it was built in 1900)	=ser @PARTS
+se + verb	one does, it is done (se dice que: it is said that; se venden pisos: flats for sale)	se dice|dicen|decía|dijo|espera|esperan|esperaba|cree|creía|considera|consideran|sabe|sabía|puede|pueden|podía|trata|habla|hablan|hablaba|vende|venden|necesita|necesitan|busca|buscan|encuentra|encuentran|produce|producen|utiliza|utilizan|usa|usan|conoce|conocía|llama|llaman|prevé|estima|calcula|construyó|construyeron|fundó|creó|celebra|celebran|realiza|realizan|recomienda|ve|ven|veía|oye|oía|observa|nota|debe|deben|permite|prohíbe
+si … -ría	if … would (si tuviera dinero, viajaría: if I had money, I would travel)	si …,10 -ría|-rías|-ríamos|-ríais|-rían|!tía|!día|!vía|!sería|!sería
+ojalá + verb	I hope, if only (ojalá llueva: I hope it rains)	ojalá que? …
+para que + verb	so that (te lo digo para que lo sepas: I tell you so that you know)	para que …
+no solo … sino	not only … but also (no solo canta, sino que baila: not only does she sing, she dances too)	no solo|sólo|solamente …,10 sino
+no … sino	not … but rather (no es rojo sino azul: it is not red but blue)	no …,8 sino
+cuanto más … más	the more … the more (cuanto más estudias, más sabes: the more you study, the more you know)	cuanto|cuanta|cuantos|cuantas más|menos …,10 más|menos|mejor|peor
+#
+# B2
+estar + participle	is, for a state (la puerta está cerrada: the door is closed)	=estar @PARTS
+seguir sin + infinitive	still not doing (sigue sin llamar: he still hasn't called)	@HABER =seguir sin @INF
+lo + adjective	the … thing, what is … (lo mejor: the best thing; lo importante: what matters)	^ lo mejor|peor|importante|bueno|malo|curioso|raro|interesante|único|primero|difícil|fácil|mismo|demás|cierto|contrario|normal|negativo|positivo|peor|triste|bonito|extraño|esencial|principal|lógico|malo

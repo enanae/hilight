@@ -1,0 +1,53 @@
+# Vietnamese grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (17 Dec 2026):
+# HiLight's own, from the points every beginner's course covers, in plain English. Vietnamese words never change their
+# form; tense, negation and questions are small words before and after the verb (đã, đang, sẽ, chưa, không), and many
+# points are two-part frames. Each step is one word as the page parts the text (words of two syllables are one).
+#
+# A1
+đã + verb	did, has done (tôi đã ăn: I ate, I have eaten)	đã …
+đang + verb	is doing, are doing (tôi đang ăn: I am eating)	đang …
+sẽ + verb	will (tôi sẽ đi: I will go)	sẽ …
+có … không	asks a yes or no question (bạn có khỏe không?: are you well?)	có …4 không $
+đã … chưa	have you … yet? (bạn đã ăn chưa?: have you eaten yet?)	đã …4 chưa $
+chưa bao giờ	never, not once (tôi chưa bao giờ đi: I have never gone)	chưa|không|chẳng -giờ
+chưa + verb	not yet (tôi chưa ăn: I haven't eaten yet)	chưa …
+muốn + verb	want to (tôi muốn đi: I want to go)	muốn …
+phải + verb	must, have to (tôi phải đi: I have to go)	!có|!không|!chẳng|!chả|!bên|!tay|!đúng|!là|!Có phải !là|!không|!chăng|!chứ|!trái|!lòng|!đã|!hay
+nên + verb	should (bạn nên nghỉ: you should rest)	-tôi|-ta|-mình|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|cần|sẽ|đã|vẫn|cũng|đều nên|-nên !là|!thì
+adjective + hơn	more … than, -er (cao hơn: taller)	!nói|!là|!có hơn
+adjective + nhất	the most, the … -est (đẹp nhất: the most beautiful)	!giải|!thứ|!hạng|!số|!khách nhất
+#
+# A2
+sắp + verb	about to (trời sắp mưa: it is about to rain)	sắp …
+vừa … vừa	both … and, at the same time (vừa ăn vừa nói: eating and talking at once)	vừa …,8 vừa
+vừa + verb	have just done (tôi vừa ăn: I have just eaten)	vừa !như|!là|!rồi|!vặn|!phải|!đủ|!lòng
+verb + rồi	already (tôi ăn rồi: I have already eaten)	!năm|!số|!tháng|!ngày|!tuần|!lần|!lúc … rồi $
+không … gì	not … anything (tôi không biết gì: I don't know anything)	không …3 gì
+không … đâu	not … at all; not anywhere (không sao đâu: it's nothing at all)	không …4 đâu
+bị + verb	is done to someone, for something bad (anh ấy bị phạt: he was punished)	bị …
+được + verb	gets to, is allowed to; is done, for something good (tôi được khen: I was praised)	-tôi|-ta|-mình|tôi|ta|mình|ấy|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|Tôi|Bạn|Anh|Chị|Em|Họ|Ông|Bà|Cô|Nó|Ai|Mình|Cháu|Con|đã|sẽ|đang|không|chưa|cũng|đều|vẫn|mới|có|thì|lại|còn|-dần|Đã|Sẽ|Không|Chưa|Cũng được !không|!phép|!rồi
+verb + được	can, managed to (tôi làm được: I can do it)	!-tôi|!-ta|!-mình|!tôi|!ta|!mình|!ấy|!bạn|!anh|!chị|!em|!họ|!nó|!-ấy|!Tôi|!Bạn|!Anh|!Chị|!Em|!Họ|!Ông|!Bà|!Cô|!Nó|!Ai|!Mình|!Cháu|!Con|!Đã|!Sẽ|!Không|!Chưa|!Cũng|!còn|!dần|!-dần|!vừa|!đã|!sẽ|!đang|!không|!chưa|!cũng|!đều|!vẫn|!mới|!có|!thì|!lại|!là|!và được
+đừng + verb	don't (đừng đi: don't go)	đừng …
+hãy + verb	do, let's (hãy ngồi xuống: please sit down)	hãy …
+để + verb	to, in order to; let someone (tôi học để biết: I study to know)	để …
+từ … đến	from … to (từ sáng đến tối: from morning to night)	từ …6 đến|tới
+#
+# B1
+nếu … thì	if … then (nếu mưa thì tôi ở nhà: if it rains, I stay at home)	nếu …,10 thì
+tuy … nhưng	although …, still … (tuy mệt nhưng vui: tired but happy)	tuy|-dù|dẫu !vậy|!thế …,10 nhưng|vẫn
+vì … nên	because … so (vì mưa nên tôi ở nhà: because it rained, I stayed at home)	-vì|do …,10 nên
+khi … thì	when … then	khi …,10 thì
+càng … càng	the more … the more (càng học càng giỏi: the more you study, the better you get)	càng …,6 càng
+cả … lẫn	both … and (cả tôi lẫn anh: both you and I)	cả …4 lẫn
+hoặc … hoặc	either … or	hoặc …6 hoặc
+làm cho	make, cause (làm cho tôi buồn: made me sad)	làm cho
+#
+# B2
+không những … mà còn	not only … but also	không|chẳng những|chỉ …,10 mà
+không phải … mà là	not … but rather (không phải tôi mà là anh: not me but you)	không phải …8 mà
+chỉ … thôi	only (tôi chỉ có một cái thôi: I have only one)	chỉ …5 thôi
+dù … cũng	no matter, even if (dù khó cũng làm: even if it is hard, do it)	-dù …,10 cũng
+không … nữa	no longer, not … any more (tôi không đi nữa: I'm not going any more)	không|chẳng|chưa …4 nữa
+nào … cũng	every, any … at all (ngày nào cũng đi: goes every day)	nào …4? cũng
+tất cả … đều	all, all of them (tất cả đều biết: everyone knows)	-cả|mọi|Mọi …5? đều
+phải … mới	only then, not until (phải đến tối mới về: not back until night)	phải …,6 mới
