@@ -75,8 +75,11 @@ interface PileProps {
 
 function SortPlace(pile: PileProps): JSX.Element {
   const root = useRef<HTMLDivElement>(null);
-  // The focus goes into the sort when it opens, so that its keys (SP12) work at once; only there.
-  useEffect(() => root.current?.focus({ preventScroll: true }), []);
+  // The focus goes into the sort when it opens, so that its keys (SP12) work at once; only there. Opened by a key, the
+  // frame has put it on the first choice already (Modal.tsx), inside the sort, where the keys work too.
+  useEffect(() => {
+    if (!root.current?.contains(document.activeElement)) root.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <PracticeFrame title={sortTitle.value} onClose={closeSort} columnClass="sort-column" low>
       <div

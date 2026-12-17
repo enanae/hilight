@@ -17,6 +17,9 @@
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
  */
+import { isActionKey } from '../action-keys';
+import { firstChoice } from '../focus';
+import { lastInput } from '../input-modality';
 import { loadParadigms } from '../../forms/paradigms';
 import type { ComponentProps, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -647,8 +650,6 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (after.session.queue.length === 0 && after.session.answered.length > 0) practiceRoundDone();
   }
 
-  // Enter on the start screen presses Start, also while the focus is still on the close button where the dialog put
-  // it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUpOffered = !run && ahead !== null && itemsOf('ahead').length > 0;
   const missedOffered = !run && missedItems().length > 0;
@@ -660,21 +661,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const dueShown = shownSource === 'any' ? dueCountOf(shownItems) : available;
   // The size the start screen shows: a first round of 5 after time away, for Words due today (sizeAfterTimeAway).
   const startSize = (chosen: Source): PracticeSize => (chosen === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDueOf(itemsOf(chosen))) : sessionSize.value);
-  const tabbed = useRef(false);
-  useEffect(() => {
-    if (run || available === 0) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Tab') tabbed.current = true;
-      if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const target = event.target as Element | null;
-      if (target?.closest('input, select, textarea')) return;
-      if (tabbed.current && target?.closest('button, a')) return;
-      event.preventDefault();
-      start(shownSource, startSize(shownSource));
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  });
+  // Enter on the start screen presses Start: StartChoice's useEnterStarts (fix story S13).
 
   // A session opens with the focus on its cards, not on the close button where the dialog put it, so that Space or
   // Enter turns the first card over and never closes the session (fix story FS8).
@@ -683,17 +670,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   useLayoutEffect(() => {
     const box = practiceBox.current;
     if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+    // Back from a session to the start with a key (Escape, ‹ Practice): the keys start on the choice again, as on opening.
+    else if (!running && box && document.activeElement === box && lastInput() === 'keyboard') firstChoice(box)?.focus({ preventScroll: true });
   }, [running]);
 
   // Previous, at the start of the answer band (PreviousCard), goes back one card at a time and takes its answer back.
   // No message line names each answer (Ane, 10 Dec): the session's dots show how each card went.
   const canGoBack = run !== null && undos.length > 0;
 
-  // Backspace goes back to the previous card, as Previous does.
+  // P goes back to the previous card, as P goes to the previous word in the word panel (one key for one action
+  // everywhere, Ane 17 Dec); Backspace too, as before.
   useEffect(() => {
     if (!canGoBack) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Backspace' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.key !== 'Backspace' && !isActionKey(event.key, 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
       if ((event.target as Element | null)?.closest('input, select, textarea')) return;
       event.preventDefault();
       back();

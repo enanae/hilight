@@ -16,6 +16,7 @@
  * above it. bandRows and withIgnore are kept for rows that still show names. The digit keys 1 to 6 follow the same
  * order (popup-keys.ts).
  */
+import { ACTION_KEYS } from '../../action-keys';
 import { displayLevel, type LevelDef } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
@@ -184,8 +185,8 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
     <button
       type="button"
       class={`level-band-ignore ${extra}`.trim()}
-      title={`Ignore names and words in other languages. Ignored words are not counted, and Next word skips them.${keys ? ' (I)' : ''}`}
-      aria-keyshortcuts={keys ? 'I' : undefined}
+      title={`Ignore names and words in other languages. Ignored words are not counted, and Next word skips them.${keys ? ` (${ACTION_KEYS.ignore})` : ''}`}
+      aria-keyshortcuts={keys ? ACTION_KEYS.ignore : undefined}
       disabled={disabled || onIgnore === null}
       onClick={() => onIgnore?.()}
     >

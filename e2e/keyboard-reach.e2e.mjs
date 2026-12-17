@@ -118,3 +118,70 @@ export async function vocabularyShowsTheLevelKeys(ctx) {
   const keys = await page.evaluate(() => [...document.querySelectorAll('.vt-word-levels > button')].map((b) => [b.querySelector('kbd.key-chip')?.textContent ?? null, b.getAttribute('aria-keyshortcuts')]));
   assert.deepEqual(keys, [['1', '1'], ['2', '2'], ['3', '3']]);
 }
+
+/**
+ * From the book to each place's task with keys alone (Ane, 17 Dec: "when i press l to practice i can't choose in the
+ * menu with my keyboard directly"): a place opened by a key starts on its chosen choice, the arrows change it, and
+ * Enter goes on with it. The comma opens Settings.
+ */
+export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('casa', 'Learning');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  const chosenCell = () => page.evaluate(() => {
+    const a = document.activeElement;
+    return a?.parentElement?.classList.contains('joined-row') ? { text: a.textContent.trim(), pressed: a.getAttribute('aria-pressed'), ring: a.matches(':focus-visible') } : null;
+  });
+
+  // Practice: L, then the arrows choose what to practise, and Enter starts it.
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'L opened Practice' });
+  let cell = await chosenCell();
+  assert.ok(cell && cell.pressed === 'true' && cell.ring, `focus starts on the chosen choice, with its ring (${JSON.stringify(cell)})`);
+  const firstChoice = cell.text;
+  await page.key('ArrowDown');
+  cell = await chosenCell();
+  assert.ok(cell && cell.pressed === 'true' && cell.text !== firstChoice, `↓ chose the next row (${JSON.stringify(cell)})`);
+  await page.key('ArrowUp');
+  assert.equal((await chosenCell())?.text, firstChoice, '↑ chose it back');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start') === null && document.querySelector('#practice-column .practice')?.textContent.includes('casa'), { message: 'Enter started the session' });
+  // The card's keys are the map's (action-keys.ts): Space shows the answer, → Knew it, as Sort's → is Know it, and P
+  // goes back to the card before, as P goes to the word before in the word panel.
+  assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show') !== null), true, 'the card waits for its answer');
+  await page.key(' ');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-knew'), { message: 'Space showed the answer' });
+  assert.match(await page.evaluate(() => document.querySelector('#practice-column .practice-knew').textContent), /Knew it\s*→/, 'Knew it shows its key, →');
+  await page.key('ArrowRight');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-knew') === null, { message: '→ answered Knew it' });
+  await page.key('p');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-knew[aria-pressed="true"]'), { message: 'P went back to the card, its answer marked' });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'Escape went back to the start' });
+  assert.equal((await chosenCell())?.text, firstChoice, 'back at the start, the keys are on the choice again');
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#practice-column') === null, { message: 'Escape closed Practice' });
+
+  // Sort: the same.
+  await page.key('s');
+  await page.waitFor(() => document.querySelector('.sort .btn-primary'), { message: 'S opened Sort' });
+  cell = await chosenCell();
+  assert.ok(cell && cell.pressed === 'true', `Sort starts on its chosen choice (${JSON.stringify(cell)})`);
+  await page.key('ArrowDown');
+  assert.notEqual((await chosenCell())?.text, cell.text, '↓ chose the other words');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.sort') && !document.querySelector('.sort .joined-row'), { message: 'Enter started sorting' });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('.sort') === null, { message: 'Escape closed Sort' });
+
+  // Settings: the comma, onto its first row.
+  await page.key(',');
+  await page.waitFor(() => document.querySelector('.modal .settings-row-page, .modal .settings-row'), { message: 'the comma opened Settings' });
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('.settings-row, .settings-row-page') && document.activeElement.matches(':focus-visible')), 'focus is on its first row, with its ring');
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('dialog[open]') === null, { message: 'Escape closed Settings' });
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), 'and the keys are back in the book');
+}

@@ -4,6 +4,7 @@
  * buttons. A name or a grammar word has no level: its level row keeps its room,
  * empty, so that nothing under the thumb moves.
  */
+import { ACTION_KEYS } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -87,7 +88,7 @@ export function PanelBand(props: {
               <p class="word-panel-no-level">
                 {noLevel}
                 {onStopIgnoring && (
-                  <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts="I" onClick={onStopIgnoring}>
+                  <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts={ACTION_KEYS.ignore} onClick={onStopIgnoring}>
                     Stop ignoring
                   </button>
                 )}
@@ -132,7 +133,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   // The phone's sheet leaves the keys out: they never show on a touch screen, and they would join the buttons' names.
   const keys = !asSheet();
   const back = (
-    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title={`Previous word (${ACTION_KEYS.previous})`} aria-keyshortcuts={ACTION_KEYS.previous} onClick={() => stepWord(-1)}>
       <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
       {vertical && <StepWord dir={-1} />}
       {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
@@ -173,7 +174,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
  */
 export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
   return (
-    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" data-key={dataKey} onClick={onNext}>
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title={`Next word (${ACTION_KEYS.next})`} aria-keyshortcuts={ACTION_KEYS.next} data-key={dataKey} onClick={onNext}>
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">
           N

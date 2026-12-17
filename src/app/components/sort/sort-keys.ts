@@ -1,6 +1,6 @@
 /**
- * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← Not sure, → Know it, N A name,
- * X Not for me, Z Undo, Enter and Space to go on, 1 2 3… for the levels. Each key presses the button that carries it
+ * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← Not sure, → Know it, I Ignore
+ * (the word panel's key for it: one key for one action everywhere, Ane 17 Dec), N Next word, Z Undo, Enter and Space to go on, 1 2 3… for the levels. Each key presses the button that carries it
  * (data-key, or a level's aria-keyshortcuts), so that every key has a button that does the same, and the button
  * shows it was pressed.
  */

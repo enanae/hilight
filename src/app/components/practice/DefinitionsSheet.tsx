@@ -4,6 +4,7 @@
  * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), write your own in a note,
  * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
  */
+import { ACTION_KEYS } from '../../action-keys';
 import type { JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -91,8 +92,8 @@ export function DefinitionCheckButton({ onOpen, later = false }: { onOpen(): voi
       tabIndex={later ? -1 : undefined}
       disabled={later}
       aria-label="Check or fix the definition"
-      title="Check or fix the definition (F)"
-      aria-keyshortcuts="F"
+      title={`Check or fix the definition (${ACTION_KEYS.fix})`}
+      aria-keyshortcuts={ACTION_KEYS.fix}
       onClick={(event) => {
         // The card shows its answer on a tap; this button only opens the sheet.
         event.stopPropagation();

@@ -4,6 +4,7 @@
  * at the thumb end. With the left-handed setting it runs the other way. Every message line also goes with a swipe
  * sideways, as × puts it away (swipe-away.ts): the word panel's and the tips' did not, the page's toasts did.
  */
+import { ACTION_KEYS } from '../action-keys';
 import type { ComponentChildren, JSX } from 'preact';
 import { language, levels, verticalShown } from '../state';
 import { levelSample } from '../../levels/sample';
@@ -153,7 +154,7 @@ function UndoLine(props: MessageLineProps & { parts: NonNullable<ReturnType<type
   const classes = ['message-line', 'message-line-undo-wide', `message-line-kind-${props.kind}`, readingHand.value === 'left' && 'message-line-left-hand', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} {...swipeAway(() => onClose())}>
-      <button type="button" class="btn btn-secondary btn-small undo-button message-line-undo" aria-keyshortcuts="Z" title={`Undo ${text}`} onClick={undo}>
+      <button type="button" class="btn btn-secondary btn-small undo-button message-line-undo" aria-keyshortcuts={ACTION_KEYS.undo} title={`Undo ${text}`} onClick={undo}>
         <span class="btn-label message-line-undo-label">
           <span>Undo</span> <WordNamed word={parts.word} />
           <span class={parts.joiner.startsWith(':') ? 'message-line-state message-line-state-joined' : 'message-line-state'}>

@@ -5,6 +5,7 @@
  * in the bottom band and Undo, named with the last word, at the end of the title row. The next word comes at once, and
  * the pressed button stays where it was.
  */
+import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
@@ -90,23 +91,23 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
       <div class="sort-band">
         {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={onCut} />}
         <div class="sort-answers">
-          <button type="button" class="btn-secondary sort-big" data-key="ArrowLeft" aria-keyshortcuts="ArrowLeft" onClick={() => onAnswer('unsure')}>
+          <button type="button" class="btn-secondary sort-big" data-key={dataKey('notKnown')} aria-keyshortcuts={ACTION_KEYS.notKnown} onClick={() => onAnswer('unsure')}>
             <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
-            <Key>←</Key>
+            <Key>{keyLabel('notKnown')}</Key>
             Not sure
           </button>
-          <button type="button" class="btn-secondary sort-big" data-key="ArrowRight" aria-keyshortcuts="ArrowRight" onClick={() => onAnswer('know')}>
+          <button type="button" class="btn-secondary sort-big" data-key={dataKey('known')} aria-keyshortcuts={ACTION_KEYS.known} onClick={() => onAnswer('know')}>
             Know it
-            <Key>→</Key>
+            <Key>{keyLabel('known')}</Key>
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </div>
         <div class="sort-answers sort-answers-side">
           {/* Beside Close on a phone (GR3), in the thumb's reach; under the answers in the column on a computer. */}
           <FrameSlot name="last-start">
-            <button type="button" class="btn btn-secondary sort-side" data-key="x" aria-keyshortcuts="X" onClick={() => onAnswer('skip')}>
+            <button type="button" class="btn btn-secondary sort-side" data-key={dataKey('ignore')} aria-keyshortcuts={ACTION_KEYS.ignore} onClick={() => onAnswer('skip')}>
               Ignore
-              <Key>X</Key>
+              <Key>{keyLabel('ignore')}</Key>
             </button>
             {notAWord && (
               <button type="button" class="btn btn-secondary sort-side" aria-expanded={open !== null} onClick={ask}>
@@ -118,7 +119,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
           {/* Nothing to undo: gone but keeping its room, as the phone's Undo does, so the answers never move (design check F-11). */}
           <button type="button" class="btn-secondary btn-small sort-undo-lap" hidden={sort.at === 0} onClick={onUndo}>
             Undo
-            <Key>Z</Key>
+            <Key>{keyLabel('undo')}</Key>
           </button>
         </div>
       </div>

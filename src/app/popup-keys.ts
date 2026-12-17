@@ -12,6 +12,7 @@
  * - L, T, W, + and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
  *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */
+import { ACTION_KEYS, type Action } from './action-keys';
 import { wordTab } from './panel-state';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
@@ -32,6 +33,9 @@ import {
   toggleName,
   wordModeNote,
 } from './word-mode';
+
+/** The key of an action as event.key gives it with Shift up: its letter in lower case (action-keys.ts). */
+const letter = (action: Action): string => ACTION_KEYS[action].toLowerCase();
 
 /** Kept for the callers of the step's end: any other action forgets a waiting chapter crossing. */
 export const clearPopupStep = clearWordModeNote;
@@ -171,30 +175,30 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     return true;
   }
   // + takes Shift on many keyboards; = is the same key without it.
-  if (event.key === '+' || event.key === '=') return pressPanelButton('+', event);
+  if (event.key === ACTION_KEYS.lists || event.key === '=') return pressPanelButton(ACTION_KEYS.lists, event);
   if (event.shiftKey) return false;
   switch (event.key.toLowerCase()) {
-    case 'n':
+    case letter('next'):
       event.preventDefault();
       stepWord(1);
       return true;
-    case 'p':
+    case letter('previous'):
       event.preventDefault();
       stepWord(-1);
       return true;
-    case 'i':
+    case letter('ignore'):
       event.preventDefault();
       clearWordModeNote();
       toggleName();
       return true;
-    case 'l':
-    case 't':
-    case 'w':
-    case 'v':
+    case letter('listen'):
+    case letter('translate'):
+    case letter('wholePhrase'):
+    case letter('vocabulary'):
       return pressPanelButton(event.key.toUpperCase(), event);
-    case 'f':
+    case letter('fix'):
       // The low panel's Fix button where it shows one; else the word's Fix step (story FX1); a phrase has none.
-      if (pressPanelButton('F', event)) return true;
+      if (pressPanelButton(ACTION_KEYS.fix, event)) return true;
       if (!definition.value?.context) return false;
       event.preventDefault();
       wordTab.value = 'fix';

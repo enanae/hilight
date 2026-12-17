@@ -5,6 +5,7 @@
  * Undo, or the chapter's edge ("End of chapter II"), beside the grab handle.
  * The row is 40 px tall whatever it says, so the panel never changes height.
  */
+import { ACTION_KEYS } from '../../action-keys';
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
@@ -117,7 +118,7 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
       {canListen(lang) && (
-        <button type="button" class="word-panel-say" aria-label="Listen" title="Listen (L)" aria-keyshortcuts="L" aria-busy={voiceWorking.value?.lang === lang} onClick={() => void listen(say, lang)}>
+        <button type="button" class="word-panel-say" aria-label="Listen" title={`Listen (${ACTION_KEYS.listen})`} aria-keyshortcuts={ACTION_KEYS.listen} aria-busy={voiceWorking.value?.lang === lang} onClick={() => void listen(say, lang)}>
           <span aria-hidden="true">▶</span>
         </button>
       )}

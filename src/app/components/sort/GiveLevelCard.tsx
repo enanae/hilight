@@ -8,6 +8,7 @@
  * from word to word.
  * Keys: 1 2 3… the levels, N Next word (Esc closes, as everywhere in Sort).
  */
+import { dataKey } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -52,7 +53,7 @@ export function GiveLevelCard({ sort, onLevel, onNext }: Props): JSX.Element {
         <LevelBand current={vocabulary.level(sort.language, item.word)} label={`Level of ${item.word}`} onChoose={onLevel} />
         {/* The word panel's row, without ‹ and Ignore: Next word in the same place and the same look. */}
         <div class={`hl-popup-moves panel-nav panel-nav-words give-next${asSheet() ? ' panel-nav-sheet' : ''}`} role="group" aria-label="Step through words">
-          <NextWordButton onNext={onNext} keys={!asSheet()} rtl={reader.rtl?.value === true} dataKey="n" />
+          <NextWordButton onNext={onNext} keys={!asSheet()} rtl={reader.rtl?.value === true} dataKey={dataKey('next')} />
         </div>
       </div>
     </>

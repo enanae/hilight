@@ -2,6 +2,7 @@
  * Parts shared by the screens of a sort (stories SP4 to SP7): the top line with its dots and Undo, the word's
  * sentence and a short piece of it, the strip of where it is met, and the row of answers outside the levels.
  */
+import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import { bookText } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
@@ -50,8 +51,8 @@ export function TopLine({
         <button
           type="button"
           class="btn-secondary btn-small sort-undo"
-          data-key="z"
-          aria-keyshortcuts="Z"
+          data-key={dataKey('undo')}
+          aria-keyshortcuts={ACTION_KEYS.undo}
           title={last ?? undefined}
           // Nothing to undo: gone, not greyed out (style guide, Close, Back, Undo), keeping its room so the title row
           // never moves; a greyed Undo was read as broken.
@@ -59,7 +60,7 @@ export function TopLine({
           onClick={() => onUndo?.()}
         >
           {last && onUndo ? undoLabel(last) : 'Undo'}
-          <Key>Z</Key>
+          <Key>{keyLabel('undo')}</Key>
         </button>
       </FrameSlot>
     </div>
@@ -149,8 +150,8 @@ export function WordHead({ item, lang, live = false, children }: { item: SortIte
 export function OutsideRow({ current, onChoose, keys = false }: { current: Outcome | null; onChoose(outcome: Outcome): void; keys?: boolean }): JSX.Element {
   return (
     <div class="sort-outside">
-      <button type="button" class="btn-secondary btn-small" data-key={keys ? 'x' : undefined} aria-pressed={isIgnored(current)} onClick={() => onChoose('skip')}>
-        Ignore{keys && <Key>X</Key>}
+      <button type="button" class="btn-secondary btn-small" data-key={keys ? dataKey('ignore') : undefined} aria-pressed={isIgnored(current)} onClick={() => onChoose('skip')}>
+        Ignore{keys && <Key>{keyLabel('ignore')}</Key>}
       </button>
     </div>
   );

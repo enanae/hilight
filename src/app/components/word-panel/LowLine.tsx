@@ -4,6 +4,7 @@
  * A covered definition (Recall, or "Show the definition: After I tap Show definition") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import { ACTION_KEYS } from '../../action-keys';
 import { listen, voiceWorking } from '../../../voice/listen';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
@@ -223,8 +224,8 @@ export function LowLine(props: {
         <button
           type="button"
           class="panel-button word-panel-low-phrase-button"
-          title="Show the whole phrase (W)"
-          aria-keyshortcuts="W"
+          title={`Show the whole phrase (${ACTION_KEYS.wholePhrase})`}
+          aria-keyshortcuts={ACTION_KEYS.wholePhrase}
           onClick={(event) => {
             event.stopPropagation();
             expression.onShow();
@@ -268,8 +269,8 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
       aria-busy={working !== null}
       style={working?.fraction ? { '--done': `${Math.round(working.fraction * 100)}%` } : undefined}
       aria-label="Listen"
-      title={working?.fraction ? `Downloading the voice: ${Math.round(working.fraction * 100)}%` : 'Listen (L)'}
-      aria-keyshortcuts="L"
+      title={working?.fraction ? `Downloading the voice: ${Math.round(working.fraction * 100)}%` : `Listen (${ACTION_KEYS.listen})`}
+      aria-keyshortcuts={ACTION_KEYS.listen}
       onClick={(event) => {
         event.stopPropagation();
         void listen(say, lang);
@@ -318,8 +319,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             aria-pressed={translating}
             aria-busy={busy}
             aria-label="Translate the sentence"
-            title="Translate the sentence (T)"
-            aria-keyshortcuts="T"
+            title={`Translate the sentence (${ACTION_KEYS.translate})`}
+            aria-keyshortcuts={ACTION_KEYS.translate}
             style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
             onClick={() => {
               if (!translating) onHold?.();
@@ -354,7 +355,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
           )}
           {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
           {onFix && (
-            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix (F)" aria-keyshortcuts="F" onClick={onFix}>
+            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title={`Fix (${ACTION_KEYS.fix})`} aria-keyshortcuts={ACTION_KEYS.fix} onClick={onFix}>
               <Icon name="tab-fix" />
             </button>
           )}
@@ -364,8 +365,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
               type="button"
               class="panel-button word-panel-low-lists"
               aria-label="Add to your lists"
-              title="Add to your lists (+)"
-              aria-keyshortcuts="+"
+              title={`Add to your lists (${ACTION_KEYS.lists})`}
+              aria-keyshortcuts={ACTION_KEYS.lists}
               aria-pressed={picking}
               onClick={() => {
                 if (!picking) onHold?.();
@@ -393,8 +394,8 @@ function OpenInVocabulary({ onPress }: { onPress: () => void }) {
       type="button"
       class="panel-button word-panel-low-open"
       aria-label="Open in Vocabulary"
-      title="Open in Vocabulary (V)"
-      aria-keyshortcuts="V"
+      title={`Open in Vocabulary (${ACTION_KEYS.vocabulary})`}
+      aria-keyshortcuts={ACTION_KEYS.vocabulary}
       onClick={(event) => {
         event.stopPropagation();
         onPress();
@@ -412,7 +413,7 @@ function NameButton({ name }: { name: LowName }) {
     <button
       type="button"
       class="panel-button word-panel-low-name-button"
-      aria-keyshortcuts="I"
+      aria-keyshortcuts={ACTION_KEYS.ignore}
       onClick={(event) => {
         event.stopPropagation();
         if (name.kind === 'name') name.onTakeBack();

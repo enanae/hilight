@@ -222,7 +222,7 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   };
   for (let word = await shown(); word !== null && seen.length < 60; word = await next()) {
     seen.push(word);
-    await page.key('x');
+    await page.key('i');
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: `the card after ${word}` }, word);
     const line = await page.evaluate(() => document.querySelector('.sort-undo')?.title ?? '');
     if (/^[A-ZÁÉÍÓÚÑ]/.test(word)) {
