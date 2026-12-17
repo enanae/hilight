@@ -116,7 +116,7 @@ function DropZone({ onFile, onBrowse }: { onFile(file: File): Promise<void>; onB
         if (file) void onFile(file);
       }}
     >
-      Drop an epub or PDF here
+      Drop an EPUB or PDF here
       <br />
       or click Open above
     </button>
