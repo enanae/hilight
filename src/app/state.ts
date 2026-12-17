@@ -158,13 +158,17 @@ export function appLanguage(code: string | null): string | null {
 /**
  * A first guess at the language a new reader is learning, from the browser's
  * languages (navigator.languages): the first one listed after the reader's own
- * (the first), as a browser lists the languages its user reads; else the
- * reader's own; else English. Only languages in LANGUAGES are chosen.
+ * (the first), as a browser lists the languages its user reads. With no other
+ * listed, the reader's own is the one they read already, not the one they learn:
+ * the guess is then English, the language learned most, or Spanish for a reader
+ * whose own is English (an English-only browser was guessed as learning English,
+ * first-session break test, 17 Dec). Only languages in LANGUAGES are chosen; the
+ * reader changes the guess under "I am learning".
  */
 export function guessLearningLanguage(browserLanguages: readonly string[]): string {
   const codes = [...new Set(browserLanguages.map((tag) => tag.toLowerCase().split('-')[0] ?? ''))].map(appLanguage);
   const [own, ...others] = codes;
-  return others.find((code) => code !== null) ?? own ?? 'en';
+  return others.find((code) => code !== null && code !== own) ?? (own === 'en' ? 'es' : 'en');
 }
 
 /** A language's name from LANGUAGES, or the code itself. */
