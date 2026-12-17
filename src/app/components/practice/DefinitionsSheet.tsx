@@ -221,10 +221,12 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                 Write your own
               </button>
               <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
-                Report a problem
+                Report on GitHub
                 <Icon name="out" class="btn-arrow" />
               </a>
             </div>
+            {/* The report is a public GitHub issue with the card's sentence in it: said before it opens (C-050). */}
+            <p class="hint">{check.sentence ? 'Anyone can read the report, and it includes the sentence.' : 'Anyone can read the report.'}</p>
           </>
         )}
         <button type="button" class="btn btn-secondary practice-sheet-close" onClick={onClose}>

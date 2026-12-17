@@ -198,10 +198,14 @@ export function SpacingChoice(): JSX.Element {
   );
 }
 
-/** On or off as the reader sees it now; until they choose, it follows the screen (on wide screens, off on phones). */
+/**
+ * On or off as the reader sees it now. Until they choose, the tick says what the open book really does (F-015): the
+ * CSS justifies Chinese and Japanese at every width and leaves a narrow column beside the reference pane ragged, so
+ * the tick reads the book's own alignment, and only with no book on screen falls back to the screen's width.
+ */
 function EvenEdge(): JSX.Element {
   const auto = justify.value === 'auto';
-  const on = auto ? window.innerWidth >= WIDE_SCREEN_PX : justify.value === 'on';
+  const on = auto ? bookIsJustified() : justify.value === 'on';
   return (
     <div class="try-field try-card">
       <TickRow label="Justify text" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />
@@ -209,12 +213,19 @@ function EvenEdge(): JSX.Element {
   );
 }
 
-/** What each choice puts in the bottom bar, drawn in its cell; `strong` is the bold part, as the bar draws it. */
+function bookIsJustified(): boolean {
+  const text = document.querySelector('.book-host .book-content');
+  if (text) return getComputedStyle(text).textAlign === 'justify';
+  return window.innerWidth >= WIDE_SCREEN_PX;
+}
+
+/** What each choice puts in the bottom bar, drawn in its cell in the bar's own words; `strong` is the bold part, as the bar draws it. */
 const BAR_SAMPLES: Record<BottomBarShows, { strong: string; rest: string }> = {
-  'pages-left': { strong: '1 page left', rest: '' },
-  book: { strong: '34%', rest: '' },
+  'pages-left': { strong: '1 page left', rest: ' in this chapter' },
+  book: { strong: '34%', rest: ' of the book' },
   'chapter-of': { strong: '', rest: 'Chapter 3 of 12' },
-  none: { strong: '', rest: '' },
+  // With no number the bar still names the chapter (Footline.tsx): the cell draws a chapter's name, not an empty bar (F-016).
+  none: { strong: '', rest: 'The Letter' },
 };
 
 /**

@@ -319,6 +319,10 @@ export function PracticeDots({ word, language }: { word: string; language: strin
   const missed = answers.filter((a) => a === 'm').length;
   return (
     <p class="vt-word-dots practice-dots">
+      {/* Named in words (B-041): alone, the dots were read as page dots. */}
+      <span class="vt-word-dots-label" aria-hidden="true">
+        Recent practice
+      </span>
       {answers.map((a, i) => (
         <PracticeDot key={i} state={a === 'm' ? 'missed' : 'done'} />
       ))}

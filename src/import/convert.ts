@@ -8,15 +8,16 @@ import { withoutGutenbergNotice } from './gutenberg';
 import { kindleBook, LockedKindleError } from './kindle';
 import { GarbledTextError, NoTextError, pdfBook } from './pdf';
 import { subtitlesBook, textBook } from './plain-text';
+import { isCodeLoadFailure, loadCode } from './code-load';
 
 export type MadeFrom = 'pdf' | 'kindle' | 'text' | 'subtitles';
 
-/** Why a file could not be made into a book. */
-export type NotMade = 'scanned' | 'unreadable' | 'password' | 'locked' | 'empty' | 'damaged';
+/** Why a file could not be made into a book; 'offline': the code that reads its kind of file could not be loaded. */
+export type NotMade = 'scanned' | 'unreadable' | 'password' | 'locked' | 'empty' | 'damaged' | 'offline';
 
 /** pdf.js and its worker, served from the app's own address so that nothing leaves the device. */
 async function loadPdfJs() {
-  const [pdfjs, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]);
+  const [pdfjs, worker] = await loadCode(() => Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]));
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
   return pdfjs;
 }
@@ -61,6 +62,9 @@ export async function fileAsEpub(file: File, kind: MadeFrom): Promise<File | Not
     // pdf.js's error for a PDF that needs a password to open.
     if ((error as Error | null)?.name === 'PasswordException') return 'password';
     console.error('[hilight] could not read the file:', error);
+    // The reader for PDFs or Kindle books did not load: the file is fine (N-reading-02). Offline, the first PDF or
+    // Kindle book cannot load its reader, whatever the error says.
+    if (isCodeLoadFailure(error) || (kind !== 'text' && kind !== 'subtitles' && navigator.onLine === false)) return 'offline';
     return 'damaged';
   }
 }

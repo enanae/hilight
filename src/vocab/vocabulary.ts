@@ -32,13 +32,16 @@
  * keeps them apart from then on.
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
-import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordLevel } from '../types';
+import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordHow, type WordLevel } from '../types';
 import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 import { putBack } from './put-back';
+import { createWordHows, howOfRow, type WordHows } from './word-hows';
+import { onChangeKept } from './changes';
+import { markedByVersion } from './marked-by';
 import { slicePauses } from '../reader/slices';
 
 export { putBack };
@@ -112,6 +115,13 @@ export interface Vocabulary {
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
+  // The three below are optional for stand-ins of the vocabulary in tests; the vocabulary itself has them.
+  /** How the word got its level, where that is kept with it (src/vocab/word-hows.ts); undefined otherwise. */
+  how?(language: string, word: string): WordHow | undefined;
+  /** The words of a language whose `how` is kept. */
+  hows?(language: string): ReadonlyMap<string, WordHow>;
+  /** HiLight marked these words (row keys) in one of its own ways: kept with each word that still has a level. */
+  markHow?(language: string, words: readonly string[], how: WordHow): Promise<void>;
   subscribe(listener: (change: VocabChange) => void): () => void;
 }
 
@@ -156,6 +166,34 @@ const WORK_OUT_IN_SLICES_FROM = 300;
 /** localStorage key prefix (one per language) of the rows kept before levels moved to dictionary forms. */
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
+/**
+ * The language's rows as they were the first time this version read them,
+ * before any level moved from a printed form to its dictionary form: kept
+ * once, in localStorage, so that the earlier state can be brought back by
+ * hand if the move turns out wrong for someone's data. Never read by the app.
+ */
+function keepBeforeForms(forms: WordForms | undefined, language: string, rows: VocabRow[]): void {
+  if (!forms || rows.length === 0) return;
+  const key = `${BEFORE_FORMS_KEY}:${language}`;
+  if (readStored(key) !== null) return;
+  writeStored(key, JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) }));
+}
+
+/** An export file's rows by language: each valid row with its level, date and `how`, the rest left out. */
+function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> {
+  const byLanguage = new Map<string, VocabRow[]>();
+  for (const row of rows) {
+    if (!isVocabRow(row)) continue;
+    const changed = changedOf(row);
+    const how = howOfRow(row);
+    const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) };
+    const group = byLanguage.get(row.language);
+    if (group) group.push(clean);
+    else byLanguage.set(row.language, [clean]);
+  }
+  return byLanguage;
+}
+
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
   /** Per language, when each saved word's level was last set, where that is known (story VT3). */
@@ -165,6 +203,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     if (!found) dates.set(language, (found = new Map()));
     return found;
   };
+  /** Per language, how each word got its level, where that is kept (B-011). */
+  const hows = createWordHows();
   /** Reads in flight, by language. */
   const reading = new Map<string, Promise<Map<string, Level>>>();
   /** Languages whose saved words could not be read: their map holds only this session's changes. */
@@ -225,6 +265,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       const changed = row && changedOf(row);
       if (changed === undefined) known.delete(word);
       else known.set(word, changed);
+      hows.take(language, word, row);
       const level = row?.level ?? 0;
       if ((words.get(word) ?? 0) !== level) entries.push({ word, level });
     }
@@ -266,7 +307,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       loaded.set(language, words);
       return words;
     }
-    keepBeforeForms(language, rows);
+    keepBeforeForms(forms, language, rows);
+    hows.read(language, rows, unsaved.get(language));
     // The stored words, with this session's changes that are not stored yet on top.
     const words = new Map(rows.map((row) => [row.word, row.level]));
     const known = datesOf(language);
@@ -291,19 +333,6 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     return words;
   }
 
-  /**
-   * The language's rows as they were the first time this version read them,
-   * before any level moved from a printed form to its dictionary form: kept
-   * once, in localStorage, so that the earlier state can be brought back by
-   * hand if the move turns out wrong for someone's data. Never read by the app.
-   */
-  function keepBeforeForms(language: string, rows: VocabRow[]): void {
-    if (!forms || rows.length === 0) return;
-    const key = `${BEFORE_FORMS_KEY}:${language}`;
-    if (readStored(key) !== null) return;
-    writeStored(key, JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) }));
-  }
-
   function load(language: string): Promise<void> {
     return wordsOf(language).then(() => undefined);
   }
@@ -326,7 +355,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       if (level === 0) forgotten.push(word);
       else {
         const changed = dates.get(language)?.get(word);
-        rows.push(changed === undefined ? { language, word, level } : { language, word, level, changed });
+        rows.push(hows.row(changed === undefined ? { language, word, level } : { language, word, level, changed }));
       }
     }
     try {
@@ -425,11 +454,15 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
           winner = words.get(word)!;
         }
       }
-      if (own !== winner) entries.push({ word: key, level: winner });
+      if (own !== winner) {
+        entries.push({ word: key, level: winner });
+        hows.forget(language, key);
+      }
       const newest = Math.max(...[key, ...members].map((word) => known.get(word) ?? 0));
       if (newest > 0) known.set(key, newest);
       for (const word of members) {
         known.delete(word);
+        hows.forget(language, word);
         entries.push({ word, level: 0 });
         moved.push({ from: word, to: key });
         forms.keep(language, word);
@@ -580,6 +613,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         if (level === 0 || at === undefined) known.delete(word);
         else known.set(word, at);
       }
+      hows.set(language, changed);
       apply(words, next);
       remember(language, next);
       // A form whose level went to its dictionary form is no longer apart from it.
@@ -619,24 +653,15 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
     async importRows(rows) {
       if (!Array.isArray(rows)) throw new Error('Expected an array of rows');
-      const byLanguage = new Map<string, VocabRow[]>();
-      for (const row of rows as unknown[]) {
-        if (!isVocabRow(row)) continue;
-        const changed = changedOf(row);
-        const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(changed !== undefined && { changed }) };
-        const group = byLanguage.get(row.language);
-        if (group) group.push(clean);
-        else byLanguage.set(row.language, [clean]);
-      }
-
       let stored = 0;
-      for (const [language, rowsAsGiven] of byLanguage) {
+      for (const [language, rowsAsGiven] of validRowsByLanguage(rows)) {
         // An older file, or a device that saved both, may have "don’t" and "don't", or Arabic كَتَبَ and كتب: one word, under its key.
         const languageRows: VocabRow[] = withWordKeys(rowsAsGiven, language, rank).map((row) => ({ language, ...row }));
         const entries = languageRows.map(({ word, level }) => ({ word, level }));
         const known = datesOf(language);
         // A read in flight would otherwise miss the rows written below.
         await reading.get(language);
+        hows.imported(language, languageRows, rowsAsGiven, unread.has(language) ? undefined : loaded.get(language));
         // What the rows had here before, with their dates, when the language is in memory (the count of words changed since the last backup reads it).
         const here = loaded.get(language);
         const before: DatedWordLevel[] | undefined = here
@@ -676,15 +701,17 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       return stored;
     },
 
-    exportRows(language) {
-      const rows: VocabRow[] = [];
-      const known = dates.get(language);
-      for (const [word, level] of loaded.get(language) ?? []) {
-        if (level === 0) continue;
-        const changed = known?.get(word);
-        rows.push(changed === undefined ? { language, word, level } : { language, word, level, changed });
-      }
-      return rows;
+    exportRows: (language) => exportedRows(language, loaded.get(language), dates.get(language), hows),
+
+    how: hows.get,
+    hows: hows.all,
+
+    async markHow(language, words, how) {
+      const here = loaded.get(language);
+      const marked = here ? hows.mark(language, words, here, how) : [];
+      if (marked.length === 0) return;
+      remember(language, marked);
+      await flush(language);
     },
 
     subscribe(listener) {
@@ -694,6 +721,17 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       };
     },
   };
+}
+
+/** The rows of a loaded language, as an export file holds them: each with its date and `how` where they are kept. */
+function exportedRows(language: string, words: ReadonlyMap<string, Level> | undefined, dates: ReadonlyMap<string, number> | undefined, hows: WordHows): VocabRow[] {
+  const rows: VocabRow[] = [];
+  for (const [word, level] of words ?? []) {
+    if (level === 0) continue;
+    const changed = dates?.get(word);
+    rows.push(hows.row(changed === undefined ? { language, word, level } : { language, word, level, changed }));
+  }
+  return rows;
 }
 
 /** Per vocabulary: how many changes it announced, and the number of the last change to each word ("language\nword"). */
@@ -743,3 +781,11 @@ export function levelOrder(level: Level): number {
 }
 
 export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level), tabs: 'hilight-words', left: formsLeft });
+
+// A change HiLight keeps in Changes (a page turned, the rest of a chapter, a backup) marks the words it gave a level as
+// HiLight's, with the word itself, so that this outlives the 30 days the change is kept (B-011, N-vocab-12).
+onChangeKept((language, cause, words) => {
+  if (cause !== 'read-past' && cause !== 'rest-of-chapter' && cause !== 'copy') return;
+  const marked = words.filter((w) => w.after !== 0).map((w) => w.word);
+  void vocabulary.markHow?.(language, marked, cause).then(() => markedByVersion.value++);
+});

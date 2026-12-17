@@ -173,13 +173,13 @@ describe('App', () => {
     expect(document.getElementById('live-region')).toBe(region);
   });
 
-  /** Settings open at Language, with "your own dictionary link" chosen. */
+  /** Settings open at Language, with "your own dictionary service (one that returns JSON)" chosen. */
   async function chooseOwnDictionary(): Promise<HTMLElement> {
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Language' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: Wiktionary' }));
-    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary link' }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary service (one that returns JSON)' }));
     return dialog;
   }
 
@@ -201,7 +201,7 @@ describe('App', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: your own dictionary link' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: your own dictionary service (one that returns JSON)' }));
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Wiktionary' }));
     expect(getDictionarySetting('en')).toBeNull();
     expect(within(dialog).queryByRole('textbox', { name: 'Dictionary link' })).toBeNull();
@@ -221,7 +221,25 @@ describe('App', () => {
     const again = await findDialog('Settings');
     fireEvent.click(within(again).getByRole('tab', { name: 'Data' }));
     fireEvent.click(within(again).getByRole('button', { name: /^Words from your book go to your dictionary/ }));
-    expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary link: Change dictionary' })).toBeTruthy();
+    expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary service (one that returns JSON): Change dictionary' })).toBeTruthy();
+    act(() => void (modal.value = null));
+  });
+
+  // Promise F-039: with the reader's own dictionary chosen but no link saved yet, words still go to Wiktionary.
+  it('says words go to Wiktionary until a link of your own is saved (F-039)', async () => {
+    render(<App />);
+    act(() => void (modal.value = 'settings'));
+    const dialog = await findDialog('Settings');
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Language' }));
+    // An earlier test may have left the choice made, in memory: the pill is opened by either name.
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Dictionary: / }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary service (one that returns JSON)' }));
+    expect(getDictionarySetting('en')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Data' }));
+    expect(within(dialog).getByRole('button', { name: /^Words from your book go to Wiktionary/ })).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Language' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Dictionary: your own dictionary service/ }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Wiktionary' }));
     act(() => void (modal.value = null));
   });
 

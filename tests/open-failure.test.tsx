@@ -90,3 +90,27 @@ describe('the failure screen', () => {
     await waitFor(() => expect(openFailure.value).toBeNull());
   });
 });
+
+describe('a reader that could not load is not a damaged file (N-reading-02)', () => {
+  afterEach(cleanup);
+
+  it('tells a failed code load from a bad file', async () => {
+    const { CodeNotLoadedError, isCodeLoadFailure, loadCode } = await import('../src/import/code-load');
+    expect(isCodeLoadFailure(new TypeError('Failed to fetch dynamically imported module: https://x/assets/pdf-1.js'))).toBe(true);
+    expect(isCodeLoadFailure(new TypeError('Importing a module script failed.'))).toBe(true);
+    expect(isCodeLoadFailure(new Error('Setting up fake worker failed: "Failed to fetch".'))).toBe(true);
+    expect(isCodeLoadFailure(new Error('Invalid PDF structure.'))).toBe(false);
+    await expect(loadCode(() => Promise.reject(new TypeError('x')))).rejects.toBeInstanceOf(CodeNotLoadedError);
+  });
+
+  it('says the file is fine and needs the internet once, with Try again opening it again', async () => {
+    const retry = vi.fn(async () => false);
+    openFailure.value = { cause: 'offline', file: { name: 'libro.pdf', kind: 'PDF', size: 1000 }, retry };
+    render(<OpenFailurePage onChooseFile={() => {}} />);
+    expect(screen.getByRole('heading').textContent).toBe(FAILURE_TEXT.offline.heading);
+    expect(screen.getByText('The file is fine. To read a PDF file for the first time, HiLight needs the internet.')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/damaged/);
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalled();
+  });
+});

@@ -104,10 +104,11 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
  * The word as it will be: wearing the level its answer gives, or dotted when ignored. Held, or clicked with a mouse, it
  * takes a level as on the page (design rule 1), which becomes its answer; nothing is saved before Save.
  */
-export function AnswerMark({ word, outcome, lang, class: className = 'sort-check-head', onLevel, children }: { word: string; outcome: Outcome; lang: string; class?: string; onLevel(level: Level): void; children: string }): JSX.Element {
+export function AnswerMark({ word, outcome, lang, class: className = 'sort-check-head', onLevel, inRow = false, children }: { word: string; outcome: Outcome; lang: string; class?: string; onLevel(level: Level): void; inRow?: boolean; children: string }): JSX.Element {
   if (outcome === 'skip' || outcome === 'name') return <span class={`${className} sort-ignored-word book-lang`}>{children}</span>;
   return (
-    <PanelWord word={word} level={outcome.level} class={`${className} book-lang`} lang={lang} onLevel={onLevel}>
+    // In a row that is itself a button (the list on a computer), a click on the word is the row's (C-076).
+    <PanelWord word={word} level={outcome.level} class={`${className} book-lang`} lang={lang} onLevel={onLevel} clickIsTheRows={inRow}>
       {children}
     </PanelWord>
   );

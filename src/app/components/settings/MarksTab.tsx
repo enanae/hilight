@@ -28,10 +28,12 @@ import { offPath } from '../../level-order';
 import { chosenStrongerMarks, strongerMarks } from '../../mark-strength';
 import { pressWord } from '../../input-modality';
 import { fontSample, language, levels, messageAt, showUndo } from '../../state';
+import { UNKNOWN } from '../../../types';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { TickRow, SmallAction } from './parts';
+import { LEFT_OUT, StartCircle } from './PracticeStart';
 
 const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
@@ -99,8 +101,12 @@ export function MarksTab(): JSX.Element {
             </ol>
             {aside.length > 0 && (
               <>
-                <p class="try-label level-off-label">Other levels</p>
-                <ol class="level-cards" aria-label="Other levels">
+                {/* Named for what these levels are (F-020): "Other levels" did not say they are left out of practice. */}
+                <p class="try-label level-off-label">
+                  <StartCircle value={LEFT_OUT} size={16} />
+                  Left out of practice
+                </p>
+                <ol class="level-cards" aria-label="Left out of practice">
                   {aside.map(cardOf)}
                 </ol>
               </>
@@ -382,17 +388,25 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
   };
 }
 
-/** "Aa → Aa": a mark as it is, then as Stronger marks draws it (a thin pale line, then a thick one in the text colour). */
+/**
+ * "Aa Aa → Aa Aa": an underlined and a highlighted word as they are, then as Thicker underlines draws them (F-025:
+ * readers saw only the line change): a thin pale line becomes a thick one in the text colour, and the highlight gains
+ * a 1.5 px line along its lower edge, the values of data-marks="strong" (theme-tokens.css).
+ */
 function StrongerSample(): JSX.Element {
+  // The tinted level beside the line, so the sample shows both kinds of mark: the first level with a highlight.
+  const tinted = levels.value.find((level) => level.style === 'highlight')?.id;
+  const marks = (when: 'before' | 'after') => (
+    <span class={`stronger-sample-${when}`} aria-hidden="true">
+      <LevelMark level={UNKNOWN}>Aa</LevelMark>
+      {tinted !== undefined && <LevelMark level={tinted}>Aa</LevelMark>}
+    </span>
+  );
   return (
-    <span class="stronger-sample" aria-label="Thin underlines become thick">
-      <span class="stronger-sample-thin" aria-hidden="true">
-        Aa
-      </span>
+    <span class="stronger-sample" role="img" aria-label="Thin underlines become thick, and highlights get a line along their lower edge">
+      {marks('before')}
       <span aria-hidden="true">→</span>
-      <span class="stronger-sample-thick" aria-hidden="true">
-        Aa
-      </span>
+      {marks('after')}
     </span>
   );
 }

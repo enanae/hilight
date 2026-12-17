@@ -151,14 +151,13 @@ describe('the phrase sheet', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 
-  it('asks before a download once Download is pressed, as for a sentence', async () => {
+  it('starts the download at once when Download is pressed, with no second question (A-009)', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme.');
     fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
-    await screen.findByText(/The download is 42 MB/);
-    expect(route.translate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Download and translate'));
     await screen.findByText('[El gato]');
+    expect(screen.queryByText('Download and translate')).toBeNull();
+    expect(screen.queryByText(/The download is 42 MB/)).toBeNull();
   });
 
   it('offers a link where nothing can translate', async () => {

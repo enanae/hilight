@@ -4,6 +4,7 @@
  * list. Pictures are left out: HiLight reads the words.
  */
 import { unzlibSync } from 'fflate';
+import { loadCode } from './code-load';
 import type { DraftBook, DraftChapter } from './book-file';
 import { titleFromFileName } from './book-file';
 
@@ -108,7 +109,7 @@ const titleLike = (block: { text: string; heading: boolean }, more: boolean): bo
 /** Open the Kindle file as a book. Throws LockedKindleError for a locked one. */
 export async function kindleBook(file: Blob, fileName: string): Promise<DraftBook> {
   if (await kindleLocked(file)) throw new LockedKindleError();
-  const { MOBI } = await import('foliate-js/mobi.js');
+  const { MOBI } = await loadCode(() => import('foliate-js/mobi.js'));
   const book = (await new MOBI({ unzlib: (data: Uint8Array) => unzlibSync(data) }).open(file)) as MobiBook;
   // Where each entry of the contents list leads: a part of the book, and the place inside it.
   const entries: { label: string; at: Resolved }[] = [];

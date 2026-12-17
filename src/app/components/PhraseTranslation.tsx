@@ -105,6 +105,7 @@ export function PhraseTranslation({
   noneLine,
   onNone,
   onWorking,
+  startDownload = false,
 }: {
   text: string;
   /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
@@ -134,6 +135,11 @@ export function PhraseTranslation({
    * downloading, -1 while translating, and null when that is over.
    */
   onWorking?(progress: number | null): void;
+  /**
+   * The reader already pressed Download (the low phrase panel, whose line named the download): it starts at once,
+   * with no second question (promise A-009).
+   */
+  startDownload?: boolean;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -184,11 +190,11 @@ export function PhraseTranslation({
       setState({ kind: 'offline' });
       return;
     }
-    if (typeof support === 'object') {
+    if (typeof support === 'object' && !startDownload) {
       setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
       return;
     }
-    await go(support === 'download');
+    await go(support !== 'ready');
   }
 
   /** The attempt under way; an earlier one's late answer is ignored (one stopped for want of any bytes, say). */
@@ -331,7 +337,8 @@ export function PhraseTranslation({
             {extra?.('link')}
             {!compact && offersShare() && (
               <button type="button" class="btn btn-secondary btn-small" onClick={() => void navigator.share({ text }).catch(() => {})}>
-                Open in a translation app on this phone
+                {/* It opens the share sheet, where the reader picks an app: said as that (promise A-017). */}
+                {`Share the ${noun} with another app`}
               </button>
             )}
           </div>

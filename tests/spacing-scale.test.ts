@@ -33,7 +33,7 @@ function offScale(css: string): string[] {
 /** How many each file had on 10 Dec 2026. Lower a number when a file loses some; never raise one. */
 const OLD: Record<string, number> = {
   'known-share.css': 2,
-  'message-line.css': 2,
+  'message-line.css': 1,
   'practice.css': 10,
   'reading-screen.css': 19,
   'settings-book.css': 40,

@@ -18,7 +18,7 @@ import { getDictionarySetting } from '../../../dictionary/settings';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { pressWord } from '../../input-modality';
 import { language } from '../../state';
-import { DictionaryLinkField, DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
+import { DictionaryLinkField, DictionaryPill, FetchAheadPill, OWN_DICTIONARY, looksUpOwnDictionary, usesOwnDictionary } from './DictionaryChoices';
 import { deviceNoun } from './DataPage';
 
 export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX.Element {
@@ -93,7 +93,8 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
 function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
   const lang = language.value;
   const own = usesOwnDictionary(lang);
-  const name = own ? (hostOf(getDictionarySetting(lang)?.customUrl) ?? 'Your dictionary') : 'Wiktionary';
+  // The card names where words go now: Wiktionary until a link of the reader's own is saved (F-039).
+  const name = looksUpOwnDictionary(lang) ? (hostOf(getDictionarySetting(lang)?.customUrl) ?? 'Your dictionary') : 'Wiktionary';
   return (
     <Service
       direction="out"
@@ -102,7 +103,7 @@ function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
       control={
         controls && (
           <div class="data-service-under">
-            <DictionaryPill name={own ? 'Dictionary: your own dictionary link' : 'Dictionary: Wiktionary'} shown={own ? 'Change dictionary' : 'Use another dictionary'} />
+            <DictionaryPill name={own ? `Dictionary: ${OWN_DICTIONARY}` : 'Dictionary: Wiktionary'} shown={own ? 'Change dictionary' : 'Use another dictionary'} />
             <DictionaryLinkField />
           </div>
         )

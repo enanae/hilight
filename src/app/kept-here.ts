@@ -10,6 +10,7 @@
 import { readStored, writeStored } from '../storage';
 import { lastCopySaved } from './backup-reminder';
 import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
+import { currentPlace } from './home-screen';
 
 /** "Kept on this iPhone" (at a chapter end, beside a tick). */
 export function keptHere(kind: DeviceKind = thisDevice()): string {
@@ -20,10 +21,23 @@ export const TOLD_KEPT_HERE_KEY = 'hilight-told-kept-here';
 /** How many marked words, with no backup yet, before the reader is told once where they are kept. */
 export const TELL_AFTER_WORDS = 10;
 
-/** The message said once: where the words are, and what keeps them safe. */
-export function keptHereMessage(kind: DeviceKind = thisDevice()): string {
-  const other = sendsCopies(kind) ? `if you get a new ${kind === 'iPad' || kind === 'Android tablet' ? 'tablet' : 'phone'}` : 'if this computer is lost or the browser is cleared';
-  return `Your words are kept on ${deviceHere(kind)}, in this browser, not online. Back up to keep them ${other}.`;
+/** Whether HiLight is open as an app of its own (from the Home Screen, or installed), where no browser is in sight. */
+function openAsApp(): boolean {
+  if (currentPlace() === 'ios-home-screen') return true;
+  try {
+    return typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The message said once: where the words are, and what keeps them safe. Opened from the Home Screen, the reader sees
+ * no browser, so the words are said to be in the HiLight app (D-003), as persist.ts says it.
+ */
+export function keptHereMessage(kind: DeviceKind = thisDevice(), app = openAsApp()): string {
+  const other = sendsCopies(kind) ? `if you get a new ${kind === 'iPad' || kind === 'Android tablet' ? 'tablet' : 'phone'}` : app ? 'if this computer is lost' : 'if this computer is lost or the browser is cleared';
+  return `Your words are kept on ${deviceHere(kind)}, ${app ? 'in the HiLight app' : 'in this browser'}, not online. Back up to keep them ${other}.`;
 }
 
 /**
