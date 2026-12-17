@@ -3,7 +3,8 @@
 # plain English. "…3?" is up to three words between, such as the infinitive's object ("um ihn zu sehen").
 # @INF is an infinitive.
 @INF	-en|-ern|-eln|sein|tun
-um … zu + infinitive	in order to	um …3? zu @INF
+um … zu + infinitive	in order to	um …6? zu @INF
+um … zu + separable verb	in order to (zu sits inside the verb: um es abzuholen, to pick it up)	um …4? abzu-=en|anzu-=en|aufzu-=en|auszu-=en|beizu-=en|einzu-=en|festzu-=en|fortzu-=en|herzu-=en|hinzu-=en|loszu-=en|mitzu-=en|nachzu-=en|vorzu-=en|wegzu-=en|zurückzu-=en|zusammenzu-=en|weiterzu-=en|darzu-=en|herauszu-=en|hereinzu-=en|herumzu-=en|hinauszu-=en|voranzu-=en|vorbeizu-=en
 ohne … zu + infinitive	without (doing)	ohne …3? zu @INF
 statt … zu + infinitive	instead of (doing)	statt|anstatt …3? zu @INF
 scheinen zu + infinitive	seem to	=scheinen …3? zu @INF
@@ -12,3 +13,59 @@ pflegen zu + infinitive	usually (do), be in the habit of (doing)	=pflegen …3? 
 brauchen nicht zu + infinitive	need not, don't have to	=brauchen nicht|kein|keine|keinen|nichts|nie …3? zu @INF
 es gibt … zu + infinitive	there is (something) to (do)	es gibt|gab …3? zu @INF
 beginnen zu + infinitive	start to, begin to	=beginnen …3? zu @INF
+#
+# The learner's list, A1 to B2 (17 Dec 2026): HiLight's own, from the points every beginner's course covers, in plain
+# English. A German verb often waits at the end of its clause ("Ich habe das Buch gestern gelesen."), so most of these
+# take up to eight words between and end where the clause does ("$"). Points inside one word (cases, the simple past,
+# separable verbs, which the app joins already) are left to the word's forms.
+# @V is an infinitive that a dictionary form ends like (sehen, ändern; not Trainern, whose form is Trainer).
+# @PART is a past participle: gekauft, gelesen, angekommen, studiert (whose dictionary form is a verb), not Geld.
+@PART	ge-=en|ge-=ern|ge-=eln|abge-=en|abge-=ern|abge-=eln|ange-=en|ange-=ern|ange-=eln|aufge-=en|aufge-=ern|aufge-=eln|ausge-=en|ausge-=ern|ausge-=eln|beige-=en|beige-=ern|beige-=eln|einge-=en|einge-=ern|einge-=eln|festge-=en|festge-=ern|festge-=eln|fortge-=en|fortge-=ern|fortge-=eln|herge-=en|herge-=ern|herge-=eln|hinge-=en|hinge-=ern|hinge-=eln|losge-=en|losge-=ern|losge-=eln|mitge-=en|mitge-=ern|mitge-=eln|nachge-=en|nachge-=ern|nachge-=eln|vorge-=en|vorge-=ern|vorge-=eln|wegge-=en|wegge-=ern|wegge-=eln|zuge-=en|zuge-=ern|zuge-=eln|zurückge-=en|zurückge-=ern|zurückge-=eln|zusammenge-=en|zusammenge-=ern|zusammenge-=eln|weiterge-=en|weiterge-=ern|weiterge-=eln|darge-=en|darge-=ern|darge-=eln|herausge-=en|herausge-=ern|herausge-=eln|hereinge-=en|hereinge-=ern|hereinge-=eln|herumge-=en|herumge-=ern|herumge-=eln|hinausge-=en|hinausge-=ern|hinausge-=eln|vorange-=en|vorange-=ern|vorange-=eln|vorbeige-=en|vorbeige-=ern|vorbeige-=eln|-iert=ieren|-iert=ern|-t=en|-t=ern|-t=eln|verstanden|begonnen|verloren|entschieden|beschrieben|empfohlen|erschienen|verschwunden|bestanden|betrogen|erfunden|verboten|unterschrieben|zerbrochen|entstanden|vergangen|befohlen|behalten|erzogen|verzogen|entzogen|bezogen|überzogen|verraten|erraten|beraten|!gehen|!geben|!gehören|!gewinnen|!genießen|!gelingen|!geschehen|!gelten|!gebrauchen|!gefallen|!gestehen|!gewöhnen|!gewähren|!genügen|!gestatten|!gestalten|!gedenken|!gebären|!gebieten
+@V	-en=en|-ern=ern|-eln=eln|sein|tun|!offen|!eben|!trocken|!eigen|!selten|!verschieden|!zufrieden|!vorhanden|!gelegen|!golden|!silbern|!hölzern|!seiden
+@MOD	können|kann|kannst|könnt|konnte|konntest|konnten|konntet|könnte|könntest|könnten|könntet|müssen|muss|musst|müsst|musste|musstest|mussten|musstet|müsste|müsstest|müssten|müsstet|wollen|will|willst|wollt|wollte|wolltest|wollten|wolltet|dürfen|darf|darfst|dürft|durfte|durftest|durften|durftet|dürfte|dürftest|dürften|dürftet|sollen|soll|sollst|sollt|sollte|solltest|sollten|solltet|mögen|mag|magst|mögt|möchte|möchtest|möchten|möchtet|muß|mußt|mußte|mußtest|mußten|mußtet|müßte|müßtest|müßten|müßtet
+#
+# A1
+modal verb + passive	must be done, can be done	@MOD …12? @PART werden $
+modal verb + infinitive	can, must, want to, may, should (the infinitive comes at the end: ich kann gut schwimmen)	@MOD …12? @V $
+infinitive + modal verb	can, must, want to, may, should (at the end of a clause after dass or weil: dass er kommen kann)	-en|-ern|-eln|sein|tun @MOD $
+haben + participle	has done, have done (the perfect)	habe|hab|hast|hat|haben|habt …12? @PART $
+sein + participle	has gone, have come (the perfect of verbs of moving or changing)	bin|bist|ist|sind|seid|sei|seien …12? gegangen|gekommen|gefahren|geflogen|gelaufen|geblieben|gewesen|geworden|gestorben|geboren|passiert|geschehen|gefallen|gestiegen|gesprungen|gereist|gefolgt|aufgestanden|eingeschlafen|aufgewacht|angekommen|abgefahren|eingestiegen|ausgestiegen|umgezogen|zurückgekommen|losgegangen|weggegangen|mitgekommen|hingegangen|hereingekommen|hinausgegangen|aufgewachsen|gewachsen|verschwunden|erschienen|entstanden|begegnet|gelungen|zusammengebrochen $
+#
+# A2
+werden + participle	is (being) done (the passive)	werde|wirst|wird|werden|werdet …12? @PART $
+werden + infinitive	will (do): the future, or a guess about now (er wird müde sein: he must be tired)	werde|wirst|wird|werden|werdet …12? @V $
+wurde + participle	was done (the passive in the past)	wurde|wurdest|wurden|wurdet …12? @PART $
+würde + infinitive	would (do)	würde|würdest|würden|würdet …12? @V $
+lassen + infinitive	let (someone do), have (something done)	=lassen …12? @V $
+-er als	more … than (the word before als ends in -er: größer als, bigger than)	größer|kleiner|älter|jünger|besser|mehr|weniger|lieber|eher|länger|kürzer|schneller|langsamer|höher|tiefer|stärker|schwächer|schöner|leichter|schwerer|wichtiger|früher|später|näher|weiter|teurer|billiger|einfacher|schwieriger|größere|größeren|bessere|besseren|ältere|älteren|-erer|-eres|-erem …2? als
+so … wie	as … as	so …2 wie
+#
+# B1
+hatte + participle	had done	hatte|hattest|hatten|hattet …12? @PART $
+war + participle	had gone, had come	war|warst|waren|wart …12? gegangen|gekommen|gefahren|geflogen|gelaufen|geblieben|gewesen|geworden|gestorben|passiert|geschehen|gefallen|gestiegen|gesprungen|gereist|gefolgt|aufgestanden|eingeschlafen|aufgewacht|angekommen|abgefahren|eingestiegen|ausgestiegen|umgezogen|zurückgekommen|losgegangen|weggegangen|mitgekommen|aufgewachsen|gewachsen|verschwunden|erschienen|entstanden|begegnet|gelungen|zusammengebrochen $
+hätte + participle	would have done; after wenn: if (one) had done	hätte|hättest|hätten|hättet …12? @PART $
+wäre + participle	would have gone, would have come; after wenn: if (one) had gone	wäre|wärst|wären|wärt|wärest …12? gegangen|gekommen|gefahren|geflogen|gelaufen|geblieben|gewesen|geworden|gestorben|passiert|geschehen|gefallen|gestiegen|gereist|gefolgt|aufgestanden|eingeschlafen|aufgewacht|angekommen|abgefahren|umgezogen|zurückgekommen|aufgewachsen|verschwunden|erschienen|entstanden|begegnet|gelungen $
+ist … worden	has been done (the passive in the perfect)	bin|bist|ist|sind|seid …12? @PART worden $
+war … worden	had been done (the passive in the past perfect)	war|warst|waren|wart …12? @PART worden $
+haben … zu + infinitive	have to (do)	habe|hast|hat|haben|habt|hatte|hattest|hatten|hattet …3? zu @V $
+sein … zu + infinitive	can be done, must be done (das ist nicht zu ändern: that can't be changed)	bin|bist|ist|sind|seid|war|warst|waren|wart …3? zu @V $
+nicht nur … sondern auch	not only … but also	nicht nur …,10 sondern auch?
+sowohl … als auch	both … and	sowohl …4 als|wie auch
+weder … noch	neither … nor	weder …4 noch
+entweder … oder	either … or	entweder …,6 oder
+zwar … aber	it is true that … but	zwar …,8 aber|doch|jedoch
+je … desto	the more … the more	je …,6 desto|umso|um
+#
+# B2
+als ob	as if (the verb after it is often in the subjunctive: als ob er schliefe, as if he were asleep)	als ob|wenn …12? hätte|hättest|hätten|hättet|wäre|wärst|wären|wärt|wärest|würde|würdest|würden|würdet|-te|-ten $
+ohne dass	without (something happening)	ohne …,1? dass|daß
+anstatt dass	instead of (something happening)	anstatt|statt …,1? dass|daß
+so dass	so that, with the result that	so …,1? dass|daß
+#
+# The same, where the clause puts its verbs at the end (after dass, weil, wenn, or in a clause with a comma before it)
+participle + haben	has done, have done (the perfect, with the verbs at the end: weil er es gesagt hat)	@PART habe|hab|hast|hat|haben|habt $
+participle + hatte	had done (with the verbs at the end: nachdem er es gesagt hatte)	@PART hatte|hattest|hatten|hattet $
+participle + hätte	would have done (with the verbs at the end: wenn er es gewusst hätte, if he had known)	@PART hätte|hättest|hätten|hättet $
+participle + sein	has gone, has come (with the verbs at the end: weil er gekommen ist)	gegangen|gekommen|gefahren|geflogen|gelaufen|geblieben|gewesen|geworden|gestorben|geboren|passiert|geschehen|gefallen|gestiegen|gesprungen|gereist|gefolgt|aufgestanden|eingeschlafen|aufgewacht|angekommen|abgefahren|eingestiegen|ausgestiegen|umgezogen|zurückgekommen|losgegangen|weggegangen|mitgekommen|hingegangen|hereingekommen|hinausgegangen|aufgewachsen|gewachsen|verschwunden|erschienen|entstanden|begegnet|gelungen|zusammengebrochen bin|bist|ist|sind|seid|sei|seien|war|warst|waren|wart|wäre|wären $
+participle + werden	is (being) done (the passive, with the verbs at the end: weil es gebaut wird)	@PART werde|wirst|wird|werden|werdet $
+participle + wurde	was done (the passive, with the verbs at the end: als es gebaut wurde)	@PART wurde|wurdest|wurden|wurdet $

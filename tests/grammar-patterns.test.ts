@@ -282,6 +282,23 @@ describe('the Finnish learner list, A1 to B2 (17 Dec)', () => {
   });
 });
 
+describe('the German learner list, A1 to B2 (17 Dec)', () => {
+  const de = parsePatterns(readFileSync('src/phrases/patterns/patterns-de.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt([...spaced(...pairs), { printed: 'x', forms: [], before: '. ' }], at, de)?.pattern.shown ?? null;
+
+  it('find the verb at the end of the clause: the perfect, the passive and the future', () => {
+    expect(shown(0, ['habe', 'haben'], ['das', 'der'], ['Buch', 'Buch'], ['gelesen', 'lesen'])).toBe('haben + participle');
+    expect(shown(0, ['wird', 'werden'], ['schnell', 'schnell'], ['gebaut', 'bauen'])).toBe('werden + participle');
+    expect(shown(0, ['wird', 'werden'], ['morgen', 'morgen'], ['kommen', 'kommen'])).toBe('werden + infinitive');
+  });
+
+  it('take a participle only where it starts as one and its dictionary form is a verb: not Geld, not Wagen', () => {
+    expect(shown(0, ['habe', 'haben'], ['kein', 'kein'], ['Geld', 'Geld'])).toBeNull();
+    expect(shown(0, ['habe', 'haben'], ['einen', 'ein'], ['Wagen', 'Wagen'])).toBeNull();
+    expect(shown(0, ['wird', 'werden'], ['von', 'von'], ['Trainern', 'Trainer'])).toBeNull();
+  });
+});
+
 describe('Chinese frames and Korean gaps from the phrase and grammar check (15 Dec)', () => {
   const file = (name: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8'));
 
