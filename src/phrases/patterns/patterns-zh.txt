@@ -300,3 +300,9 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不太……	not very …, not quite …	=不 =太|=大 …1
 挺……的	quite …, rather …: 挺好的 quite good	=挺 …3 =的
 豈不……	(rhetorical) wouldn't that be …, isn't it …	=豈|=岂 =不|=不是 …2
+有的……有的……	some …, others …	=有的 …,8 =有的
+只不過是……罷了	merely …, it's just …	=只不過|=只不过|=不過|=不过 =是? …6 =罷了|=罢了|=而已
+諸如……等	such as … (and so on)	=諸如|=诸如|=如|=例如|=比如|=像 …8 =等|=等等
+以……為代表	represented by …, with … as the best example	=以 …4 =為|=为 =代表
+使用……來	use … to (do)	=使用|=利用|=採用|=采用|=借助 …4 =來|=来
+在……時	when …, at the time of …	=在 …6 =時|=时|=時候|=时候|=之時|=之时

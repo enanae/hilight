@@ -1159,4 +1159,10 @@
 このため	for this reason, so	この|その ため|為
 〜を及ぼす	has (an effect) on …	… を =及ぼす|=およぼす
 〜のあと	after …	… の あと|後
-〜と (when, if)	when …, if … (then)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-い|-ない|-ます と
+〜と考えられる	is thought to …, it is believed that …	… と =考える|=考えられる|=かんがえる
+〜とともに	together with …; at the same time as …	… と|に とともに|共に|ともに
+〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
+〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう か
+〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
+〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
+〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に
