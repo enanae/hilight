@@ -35,6 +35,22 @@ describe('kiwiTokens', () => {
     expect([particle.text, particle.gloss]).toEqual(['도', 'also; even']);
   });
 
+  it('gives 고 after a closing quote mark its meaning as the quoting particle, not 고 "the late"', () => {
+    const text = '된다"고';
+    const morphemes = [...word(0, ['되', 'VV'], ['ᆫ다', 'EF']), ...word(2, ['"', 'SSC']), ...word(3, ['고', 'JKQ'])];
+    const particle = kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!;
+    expect([particle.text, particle.gloss]).toEqual(['고', 'that, after a quote']);
+  });
+
+  it('reads kinds of place listed with middle dots as places (읍•면•동), not 면 "side" or 동 "the"', () => {
+    const text = '읍•면•동 센터';
+    const morphemes = [...word(0, ['읍', 'NNG']), ...word(1, ['•', 'SW']), ...word(2, ['면', 'NNG']), ...word(3, ['•', 'SW']), ...word(4, ['동', 'MM']), ...word(6, ['센터', 'NNG'])];
+    const glosses = kiwiTokens(text, morphemes).filter((t) => t.isWord).map((t) => [t.text, t.gloss]);
+    expect(glosses.slice(0, 3)).toEqual([['읍', 'town (eup)'], ['면', 'township (myeon)'], ['동', 'neighbourhood (dong)']]);
+    const alone = kiwiTokens('면 센터', [...word(0, ['면', 'NNG']), ...word(2, ['센터', 'NNG'])]).filter((t) => t.isWord)[0]!;
+    expect(alone.gloss).not.toBe('township (myeon)');
+  });
+
   it('covers the text exactly, breaking words at spaces and punctuation', () => {
     const text = '금도끼를 주었다.';
     const morphemes = [...word(0, ['금', 'NNG'], ['도끼', 'NNG'], ['를', 'JKO']), ...word(5, ['주', 'VV'], ['었', 'EP'], ['다', 'EF']), ...word(8, ['.', 'SF'])];

@@ -6,7 +6,7 @@ through the Wiktextract export (kaikki.org), into public/forms/paradigms.<langua
 
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | python3 tools/build-paradigms.py es
 
-The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi, ko, ja and tr (see LANGS below).
+The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi, ko, ja, tr and ar (see LANGS below).
 
 The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
@@ -602,6 +602,56 @@ def tr_verb(word, d):
     if 'past.3s' not in cells or 'pres.3s' not in cells: return None
     return [cells.get(cell.name) for cell in TR['verb']]
 
+# ---- Arabic (17 Dec) ----------------------------------------------------------------------------------------------------
+# Arabic verbs: the past, the present, the present after أن/لن (subjunctive) and after لم (jussive), each in the 13
+# persons grammar books list, the commands, and the participles, verbal noun and passive. Nouns: one, two and more
+# than two, each without and with ال ("the"), in the pausal form books print (no case ending); the subject forms of
+# two and more than two are added where they are spelled differently (كتابان, معلمون). Adjectives: masculine and
+# feminine in the three numbers, and the comparative (أكبر). The forms keep their vowel marks, so the table shows how
+# a word is said; the app finds a form without them (src/forms/paradigms.ts reads Arabic keys without the marks).
+
+AR_PERSONS = [('1s', {'first-person', 'singular'}), ('2ms', {'second-person', 'masculine', 'singular'}),
+              ('2fs', {'second-person', 'feminine', 'singular'}), ('3ms', {'third-person', 'masculine', 'singular'}),
+              ('3fs', {'third-person', 'feminine', 'singular'}), ('2d', {'second-person', 'dual'}),
+              ('3md', {'third-person', 'masculine', 'dual'}), ('3fd', {'third-person', 'feminine', 'dual'}),
+              ('1p', {'first-person', 'plural'}), ('2mp', {'second-person', 'masculine', 'plural'}),
+              ('2fp', {'second-person', 'feminine', 'plural'}), ('3mp', {'third-person', 'masculine', 'plural'}),
+              ('3fp', {'third-person', 'feminine', 'plural'})]
+AR_COMMANDS = [p for p in AR_PERSONS if p[0] in ('2ms', '2fs', '2d', '2mp', '2fp')]
+AR_VERB = ([Cell(f'past.{p}', {'active', 'past', 'indicative'} | t) for p, t in AR_PERSONS] +
+           [Cell(f'pres.{p}', {'active', 'non-past', 'indicative'} | t) for p, t in AR_PERSONS] +
+           [Cell(f'subj.{p}', {'active', 'subjunctive'} | t) for p, t in AR_PERSONS] +
+           [Cell(f'juss.{p}', {'active', 'jussive'} | t) for p, t in AR_PERSONS] +
+           [Cell(f'imp.{p}', {'active', 'imperative'} | t) for p, t in AR_COMMANDS] +
+           [Cell('part.act', {'active', 'participle'}), Cell('part.pass', {'passive', 'participle'}), Cell('vn', {'noun-from-verb'}),
+            Cell('pass.past', {'passive', 'past', 'indicative', 'third-person', 'masculine', 'singular'}),
+            Cell('pass.pres', {'passive', 'non-past', 'indicative', 'third-person', 'masculine', 'singular'})])
+AR_NUMBERS = [('sg', {'singular'}, {'dual'}), ('du', {'dual'}, set()), ('pl', {'plural'}, set())]
+AR_NOUN = ([Cell(f'{n}.{d}', {'informal', dt} | nt, skip | {'construct'}) for n, nt, skip in AR_NUMBERS
+            for d, dt in (('indef', 'indefinite'), ('def', 'definite'))] +
+           [Cell(f'{n}.nom', {'nominative', 'indefinite'} | nt, {'construct'}) for n, nt, _ in AR_NUMBERS[1:]])
+AR_ADJ = ([Cell(f'{n}.{g}', {'informal', 'indefinite', gt} | nt, skip | {'construct'}) for n, nt, skip in AR_NUMBERS
+           for g, gt in (('m', 'masculine'), ('f', 'feminine'))] + [Cell('elative', {'elative'})])
+AR = {'verb': AR_VERB, 'noun': AR_NOUN, 'adj': AR_ADJ}
+AR_LETTERS = re.compile('^[\u0621-\u064a\u064b-\u0652\u0670\u0671\u0640]+$')
+AR_MARKS = re.compile('[\u064b-\u0652\u0670\u0640]')
+
+
+def ar_key(text):
+    """An Arabic word as the app keys it: without its vowel marks, superscript alef and tatweel (src/text/word-key.ts)."""
+    return AR_MARKS.sub('', unicodedata.normalize('NFC', text))
+
+
+def ar_cells(kind, forms):
+    """A word's cells, the subject forms of two and more than two only where they are spelled differently."""
+    cells = [cell.find(None, forms) for cell in AR[kind]]
+    if kind == 'noun':
+        names = [cell.name for cell in AR_NOUN]
+        for n in ('du', 'pl'):
+            i, informal = names.index(f'{n}.nom'), cells[names.index(f'{n}.indef')]
+            if cells[i] and informal and ar_key(cells[i]) == ar_key(informal): cells[i] = None
+    return cells
+
 # ---- Languages -------------------------------------------------------------------------------------------------------
 
 # ---- Personal pronouns (9 Dec) -----------------------------------------------------------------------------------------
@@ -844,6 +894,7 @@ LANGS = {
     'ko': Lang(KO),
     'ja': Lang(JA, keep_case=True),
     'tr': Lang(TR),
+    'ar': Lang(AR),
 }
 
 LETTERS = re.compile(r"^[\ẁ-ͯऀ-ॿ']+$")
@@ -949,6 +1000,18 @@ def main():
             cells = ko_noun(word)
             if cells and (word, kind) not in entries: entries[(word, kind)] = (cells, None)
             continue
+        if code == 'ar':
+            if kind not in AR or only_form_of(d): continue
+            key = (ar_key(d['word']), kind)
+            forms = [(unicodedata.normalize('NFC', f['form']), set(f['tags'])) for f in d.get('forms', [])
+                     if f.get('form') and f.get('tags') and not (set(f['tags']) & SKIP_ALWAYS - {'informal'})
+                     and ' ' not in f['form'] and AR_LETTERS.match(f['form'])]
+            cells = ar_cells(kind, forms)
+            filled = sum(1 for c in cells if c)
+            # Two pages spelled alike without marks (درس: darasa, darrasa; معلم: maʿlam, muʿallim): the first, as the
+            # panel's definition is the dictionary's first. A noun needs its two or its plural, a verb most persons.
+            if filled >= (20 if kind == 'verb' else 3) and key not in entries: entries[key] = (cells, None)
+            continue
         if code == 'tr' and kind == 'verb':
             cells = tr_verb(word, d) if not only_form_of(d) else None
             if cells and (word, kind) not in entries:
@@ -971,7 +1034,7 @@ def main():
         key = (word, kind)
         senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
         if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
-    if code not in ('es', 'ko', 'ja'): entries = main_kinds(entries, senses, lang.min_senses)
+    if code not in ('es', 'ko', 'ja', 'ar'): entries = main_kinds(entries, senses, lang.min_senses)
     if code in ('hi', 'fi'):
         # ये and वे (Finnish he, me, ne) have tables of their own, and are the "more than one" of यह and वह (hän, minä,
         # se): they are kept as those words' forms. The plural is the second cell of both languages' tables.

@@ -131,14 +131,22 @@ function definitionHtml(item: Element): string {
 /** The labels a definition line may carry in place of a definition: "(Modern Standard Polish)", "(countable)". */
 const LABEL_ONLY = '.usage-label-sense, .qualifier-content, .label-content, .ib-content, .ib-brac';
 
-/** Whether a definition line holds only labels over the senses nested under it. */
+/** Whether a definition line holds only labels, or only a heading, over the senses nested under it. */
 function isLabelsOver(item: Element): boolean {
   const own = [...item.children].find((child) => child.tagName === 'OL');
   if (!own) return false;
   const copy = item.cloneNode(true) as Element;
   for (const el of copy.querySelectorAll(`ul, ol, dl, style, script, link, ${LABEL_ONLY}`)) el.remove();
-  return !/\p{L}/u.test(copy.textContent ?? '');
+  const text = (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+  // A heading over grouped senses: draw's "Senses relating to exerting force or pulling." over its senses of pulling,
+  // tell's italic "Mental senses related to determining, reckoning, or perceiving" (English check, 17 Dec 2026: the
+  // heading was all the panel showed of the verb).
+  const heading = [...copy.querySelectorAll(`${GROUP_HEADING}, :scope > i`)].some((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim() === text);
+  return !/\p{L}/u.test(text) || heading;
 }
+
+/** A description written in place of a definition: over nested senses it is their heading. */
+const GROUP_HEADING = '.use-with-mention:not(.form-of-definition)';
 
 /**
  * The definition lines of a list. A line that holds only labels stands over the senses nested under it: Polish

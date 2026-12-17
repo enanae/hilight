@@ -1026,6 +1026,95 @@ const TURKISH: KindLayouts = {
   ],
 };
 
+/** Arabic (17 Dec 2026): the 13 persons of a grammar book, by their pronouns. */
+const ARABIC_PERSONS = [
+  ['1s', 'أنا'],
+  ['2ms', 'أنتَ'],
+  ['2fs', 'أنتِ'],
+  ['3ms', 'هو'],
+  ['3fs', 'هي'],
+  ['2d', 'أنتما'],
+  ['3md', 'هما (masculine)'],
+  ['3fd', 'هما (feminine)'],
+  ['1p', 'نحن'],
+  ['2mp', 'أنتم'],
+  ['2fp', 'أنتنّ'],
+  ['3mp', 'هم'],
+  ['3fp', 'هنّ'],
+] as const;
+
+const ARABIC_COMMANDS = new Set(['2ms', '2fs', '2d', '2mp', '2fp']);
+
+function arabicPersons(prefix: string, only?: ReadonlySet<string>): CardSpec['rows'] {
+  return ARABIC_PERSONS.filter(([person]) => !only || only.has(person)).map(([person, label]) => [`${prefix}.${person}`, label, label] as const);
+}
+
+const ARABIC_NUMBERS = [
+  ['sg', 'one'],
+  ['du', 'two'],
+  ['pl', 'more than two'],
+] as const;
+
+/** Arabic verbs: past, present, the present after أن, لن and لم, commands; nouns and adjectives by number (and gender). */
+const ARABIC: KindLayouts = {
+  verb: [
+    {
+      name: 'Past and present',
+      cards: [
+        { title: 'Past', rows: arabicPersons('past') },
+        { title: 'Present', rows: arabicPersons('pres') },
+      ],
+    },
+    {
+      name: 'After أن, لن, لم',
+      cards: [
+        { title: 'After أن and لن (subjunctive)', rows: arabicPersons('subj') },
+        { title: 'After لم (jussive)', rows: arabicPersons('juss') },
+      ],
+    },
+    { name: 'Commands', cards: [{ title: 'Commands', rows: arabicPersons('imp', ARABIC_COMMANDS) }] },
+    {
+      name: 'Other forms',
+      cards: [
+        listCard('Other forms', [
+          ['part.act', 'active participle (doing)'],
+          ['part.pass', 'passive participle (done)'],
+          ['vn', 'verbal noun'],
+          ['pass.past', 'passive, past (it was …)'],
+          ['pass.pres', 'passive, present (it is …)'],
+        ]),
+      ],
+    },
+  ],
+  noun: [
+    {
+      name: '',
+      cards: [
+        namedGrid('Noun', ARABIC_NUMBERS, [
+          ['indef', 'a …'],
+          ['def', 'the … (ال)'],
+        ]),
+        listCard('As the subject', [
+          ['du.nom', 'two'],
+          ['pl.nom', 'more than two'],
+        ]),
+      ],
+    },
+  ],
+  adj: [
+    {
+      name: '',
+      cards: [
+        namedGrid('Adjective', ARABIC_NUMBERS.map(([key, label]) => [key, label] as const), [
+          ['m', 'masculine'],
+          ['f', 'feminine'],
+        ]),
+        listCard('Comparative', [['elative', 'more …, most …']]),
+      ],
+    },
+  ],
+};
+
 /** Per language, the groups of cards of each kind of word. */
 export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   fr: FRENCH,
@@ -1042,6 +1131,7 @@ export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   fi: FINNISH,
   hi: HINDI,
   tr: TURKISH,
+  ar: ARABIC,
 };
 
 /** Per language, the nouns and adjectives drawn as one grid shaped by the word (its gender, its feminine). */

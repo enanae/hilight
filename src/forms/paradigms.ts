@@ -8,6 +8,7 @@ import { gunzipText } from './download';
 import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
 import { slicePauses } from '../reader/slices';
+import { ARABIC_MARKS } from '../text/arabic-marks';
 
 /** Lines read between two chances to give the page a turn (parseParadigmsInSlices). */
 const LINES_A_STEP = 500;
@@ -40,7 +41,7 @@ export interface Paradigm {
 }
 
 /** The languages with a table file (public/forms/paradigms.<language>.txt.gz), by primary language subtag. */
-export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi', 'ja', 'tr']);
+export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi', 'ja', 'tr', 'ar']);
 
 /** The table file a language tag reads (pt-BR reads pt's), or null when it has none. */
 export function paradigmLanguage(language: string): string | null {
@@ -153,7 +154,7 @@ function* readParadigms(text: string): Generator<void, Read, void> {
           if (spellings[0] === null) return;
           for (const form of spellings) {
             if (form === null) continue;
-            const key = form.toLowerCase();
+            const key = indexKey(form);
             const list = index.get(key);
             if (!list) index.set(key, [word]);
             else if (!list.includes(word)) list.push(word);
@@ -184,7 +185,7 @@ function* readParadigms(text: string): Generator<void, Read, void> {
     },
     lemmasOf(form) {
       if (!lemmas) for (const steps = indexSteps(); !steps.next().done; );
-      return lemmas!.get(form.toLowerCase()) ?? [];
+      return lemmas!.get(indexKey(form)) ?? [];
     },
     ...(unsplit && { unsplit }),
   };
@@ -220,6 +221,14 @@ export function asMet(paradigm: Paradigm, met: (form: string) => boolean): Parad
     cells.set(cell, other);
   }
   return cells ? { ...paradigm, cells } : paradigm;
+}
+
+/**
+ * How a form is found: in lower case, and without Arabic vowel marks. Arabic tables keep the marks, so that they show how
+ * each form is said (كَتَبْتُ), while books mostly print the letters alone (كتبت) and the app keys words without them.
+ */
+function indexKey(form: string): string {
+  return form.toLowerCase().replace(ARABIC_MARKS, '');
 }
 
 function isGender(gender: string | undefined): gender is NounGender {
