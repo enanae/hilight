@@ -67,7 +67,7 @@
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も? =ない
-〜通り	as …, just as …, in the way that …	!を|!が|!、 通り|とおり|どおり
+〜通り	as …, just as …, in the way that …	!を|!が|!、|!で 通り|とおり|どおり
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
@@ -78,7 +78,7 @@
 〜どころではない	far from …, no time for …	… どころ|所 で は? =ない|=ありません|=なかった
 〜たまま	(left) as it is, still (doing)	-た|-だ まま
 〜にもかかわらず	despite …, although …	… に も かかわらず|拘らず
-〜からだ	it is because …	… から =だ|=です $
+〜からだ	it is because …	!して|!いて|!って|!んで|!きて|!みて|!て|!で から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
 〜とすれば	if we suppose …, if …	… と すれば|したら|すると
 〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
@@ -98,7 +98,7 @@
 〜がいい	may as well, had better	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない が =いい|=よい
 〜つもり	intend to; believe oneself to be; (after a past form) believe one has done	-る|-た|-ない|-い|な|の つもり
 〜ような気がする	have a feeling that, it seems that	… よう|様 な 気 が =する
-〜わけではない	it is not that …, does not mean …	… わけ|訳 で は =ない|=ありません
+〜わけではない	it is not that …, does not mean …	… わけ|訳 で|じゃ は? =ない|=ありません
 〜わけがない	there is no way that …	… わけ|訳 が|は =ない
 〜はずだ	should (be), is expected to	… はず|筈
 〜たびに	every time …	-る|の たび|度 に
@@ -258,7 +258,7 @@
 〜にしたがって	in accordance with …; as …	… に =したがう|=従う
 〜に沿って	along …, in line with …	… に =沿う|=そう
 〜ものなら	if (it were) possible to …	… もの なら
-〜上に	in addition to …, on top of …	… 上 に $
+〜上に	in addition to …, on top of …	-い|-た|-る|な|である 上 に
 〜上は	now that …, since …	… 上 は
 〜ばかりだ	keeps (getting) …, nothing but …	-る ばかり だ|です|の
 〜ざるを得ない	cannot help but, have no choice but to	… ざる|せざる を 得ない|得ません|えない|得なかった
@@ -1160,7 +1160,7 @@
 このため	for this reason, so	この|その ため|為
 〜を及ぼす	has (an effect) on …	… を =及ぼす|=およぼす
 〜のあと	after …	… の あと|後
-〜と考えられる	is thought to …, it is believed that …	… と =考える|=考えられる|=かんがえる
+〜と考えられる	it is thought that …, can be seen as …	… と 考えられ-|かんがえられ-
 〜とともに	together with …; at the same time as …	… と|に? とともに|共に|ともに
 〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
 〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう|ないでしょう|ありません か|でしょう
@@ -1246,7 +1246,7 @@
 いくら〜でも	no matter how …, however …: いくら丈夫でも however strong it is	いくら|幾ら …5 でも
 どうでもいい, どっちでもいい	any … will do, … does not matter: どっちでもいい either is fine	どう|どっち|どちら|どこ|どれ|いつ で? も|でも =いい|=よい|=好い|=良い|=構う|=かまう
 どんな〜でも	any … at all, whatever …: どんな時でも at any time	どんな …3 でも
-〜ないといけない	must, have to: 気をつけないといけない you have to be careful	-ない|-ん と =いける|=だめ|=駄目
+〜ないといけない	must, have to: 気をつけないといけない you have to be careful	-ない|-ん と =いける|=だめ|=駄目|=ダメ
 〜といい (I hope)	it would be good if …, I hope …: 鳥がおりるといいな I hope the bird lands	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ|-た|-い|-ない と いい|よい|良い な|なあ|ね|のに|けど|です|が
 〜ことが多い	often …, it is common to …: 遅れることが多い (he) is often late	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-た|-だ|-ない|-い こと|事 が|も =多い
 〜可能性がある	there is a chance that …, may …	… 可能 性 が|も|は =ある|=高い|=低い|=ない
@@ -1292,3 +1292,20 @@
 始末が悪い	hard to deal with, a nuisance	=始末 =が|=に =悪い|=負える
 〜の上に	on top of …; besides …	… の 上 に
 〜く見える	looks …: 若く見える looks young	-く =見える|=みえる
+# Added 17 Dec 2026 (held-out modern web novel on Kakuyomu, episodes 1, 28, 57): casual frames readers missed.
+〜と言うか	or rather, I mean	… と =いう|=言う か
+〜たりする	does things like …, sometimes …	… たり|だり =する
+〜ていい	may, it's fine to; (as a question) should I …?	-て|-で =いい|=よい
+〜かわからない	don't know whether …, don't know what …	… か は? わからない|分からない|わかりません|分かりません|わからなかった
+〜とは思わなかった	never thought that …	… と は 思わなかった|思っていなかった|思ってもいなかった|思いませんでした
+〜ないことはない	it's not that … can't, could … after all: 行けないことはない it's not that I can't go	-ない こと|事 は ない|ないだろう|ありません
+〜ほうだ	is on the … side, rather …	-い|-る|-た|な ほう|方 =だ|=です
+〜でなく	not … but …	… でなく|でなくて
+〜てもおかしくない	it would not be strange if …, could well …	… も おかしく|おかしくない|おかしくなかった ない|なかった|ありません?
+〜ので精一杯	it takes all you have just to …	… ので|のが 精一杯
+〜で何より	glad that …, … is the main thing	… で 何より
+力を貸す	help, lend a hand	=力 を =貸す
+手をつける	touch (food, work), start on	=手 を =つける|=付ける
+口に合う	suit your taste	=口 に =合う
+時間をかける	spend time on, take one's time	=時間 を =かける|=掛ける
+勢い余って	carried away, going further than meant	=勢い =余る|=あまる
