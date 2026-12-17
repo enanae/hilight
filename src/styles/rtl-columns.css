@@ -1,0 +1,43 @@
+/* === Right-to-left books on a computer: the places open on the left ===
+   In a right-to-left book the bottom bar runs right to left and puts ⋯ and Close at the left (Footline.tsx, R23
+   youssef-16). The columns of Contents, Vocabulary and every place opened in the column (Settings, Help, Practice, Sort,
+   the Reading log, Backups) open on the same side, the left edge, as Arabic, Hebrew and Persian apps put their side
+   panels: Close then sits under the column, and the page slides right to clear it (page-room.ts). Product owner,
+   17 Dec 2026. state.ts writes data-book-dir="rtl" on <html> while such a book is open; the start page and left-to-right
+   books keep the columns on the right. Only the side changes: the cards, their gaps and their corners are the same.
+   Loaded last (main.tsx), so that these win over laptop-layers.css and motion.css. */
+
+@keyframes hl-arrive-from-left {
+  from {
+    translate: calc(-100% - 24px) 0;
+  }
+}
+
+@media (min-width: 600.02px) and (min-height: 500.02px) {
+  :root[data-book-dir='rtl'] .reader-area.open ~ :is(.toc-panel[dir], .toc-panel, .vocab-panel) {
+    right: auto;
+    left: var(--layers-gap);
+    box-shadow: var(--shadow-panel-left);
+  }
+  /* Closed, a column parks past the screen's left edge, with no shadow on the page (R19). */
+  :root[data-book-dir='rtl'] .reader-area.open ~ :is(.toc-panel[dir], .toc-panel, .vocab-panel):not(.open) {
+    box-shadow: none;
+    transform: translateX(calc(-100% - var(--layers-gap)));
+  }
+  :root[data-book-dir='rtl'] .modal.frame-column {
+    inset: calc(var(--frame-top) + var(--layers-gap)) auto calc(var(--frame-last-h) + var(--layers-gap)) var(--layers-gap);
+    box-shadow: var(--shadow-panel-left);
+  }
+  :root[data-book-dir='rtl'] .modal.frame-column[open] {
+    animation-name: hl-arrive-from-left;
+  }
+  :root[data-book-dir='rtl'] .modal.frame-page.frame-column.arrived[open] {
+    animation: none;
+  }
+  /* The column's edge to drag is the one facing the book: its right edge (PanelResizer.tsx turns the drag round). */
+  :root[data-book-dir='rtl'] .reader-area.open ~ :is(.toc-panel, .vocab-panel) > .panel-resizer,
+  :root[data-book-dir='rtl'] .modal.frame-column > .panel-resizer {
+    right: 0;
+    left: auto;
+  }
+}

@@ -171,6 +171,10 @@
 .vocab-list {
   padding: 0 0 var(--space-2);
 }
+/* The "Click a word" tip lines up with the search field and the cards, not with the column's outer edge (design check, 17 Dec). */
+.vocab-list > .panel-tap-hint {
+  margin-inline: var(--space-6);
+}
 
 /* Empty state */
 .vb-empty {
