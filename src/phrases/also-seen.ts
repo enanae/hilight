@@ -148,6 +148,8 @@ export async function placesInBook(
   row: SavedPhrase,
   formOf: (word: string) => string,
   signal?: AbortSignal,
+  /** Whether formOf's answers are final (forms.ts settled): places found before the language's table is in use are not kept for later. */
+  formsSettled = true,
 ): Promise<readonly PhrasePlace[] | null> {
   const before = placesBefore(book, language, row);
   if (before !== null) return before;
@@ -169,6 +171,7 @@ export async function placesInBook(
       places.push(...placesInBlock(block, language, patterns, i, seen));
     }
   }
+  if (!formsSettled) return places;
   if (!found.has(book)) found.set(book, new Map());
   found.get(book)!.set(placesKey(language, row), places);
   return places;

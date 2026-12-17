@@ -202,6 +202,64 @@ export function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
   return { text: pattern.definition, from: 'dictionary' };
 }
 
+/** A piece of a pattern's name as Vocabulary shows it: its own words, or the place for the reader's word. */
+export type NamePart = { text: string } | { slot: string };
+
+/**
+ * The plain word a place in a pattern's name is shown with (pattern leftovers round, 17 Dec 2026: 17 readers ranked
+ * "volver a [do]", which reads like its definition "(do) again", over the dictionary's "volver a + infinitive"). Grammar
+ * terms a beginner does not know become what goes there; other places ("……", "〜", "-") keep the "…" the panel's card
+ * fills with the sentence's own words.
+ */
+const SLOT_WORDS: Readonly<Record<string, string>> = {
+  infinitive: 'do',
+  verb: 'do',
+  gerund: 'doing',
+  '-ant': 'doing',
+  participle: 'done',
+  someone: 'someone',
+  object: 'something',
+  time: 'time',
+};
+
+/**
+ * A pattern's name ("volver a + infinitive", "〜なければならない", "趁……的時候", "-고 싶다") as its own words and the
+ * places for the reader's word: "+ infinitive" is the place "do", a leading 〜 or - and every … are the place "…".
+ * A "+ word" not known here stays as written.
+ */
+export function patternNameParts(shown: string): NamePart[] {
+  const parts: NamePart[] = [];
+  const text = (t: string) => {
+    const trimmed = t.trim();
+    if (trimmed) parts.push({ text: trimmed });
+  };
+  let rest = shown;
+  const lead = /^[〜～-](?=\S)/u.exec(rest);
+  if (lead) {
+    parts.push({ slot: '…' });
+    rest = rest.slice(lead[0].length);
+  }
+  const place = /\s*\+\s*(-?[\p{L}]+)|…+/gu;
+  let at = 0;
+  for (const match of rest.matchAll(place)) {
+    const word = match[1];
+    const slot = word === undefined ? '…' : SLOT_WORDS[word.toLowerCase()];
+    if (slot === undefined) continue;
+    text(rest.slice(at, match.index));
+    parts.push({ slot });
+    at = match.index + match[0].length;
+  }
+  text(rest.slice(at));
+  return parts;
+}
+
+/** The text a pattern is filed under in A to Z: its own words, from its first fixed word (readers, 17 Dec). */
+export function patternSortText(shown: string): string {
+  return patternNameParts(shown)
+    .flatMap((part) => ('text' in part ? [part.text] : []))
+    .join(' ');
+}
+
 /** Whether a phrase's saved words are a pattern's (see patternWords). */
 export function isPatternWord(word: string): boolean {
   return word === '…' || /^[-〜]/u.test(word);
