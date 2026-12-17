@@ -69,6 +69,23 @@ const endsClause = (text: string) => CLAUSE_BREAK.test(text.replace(NUMBER, ''))
 /** A gap that ends a sentence, after which a word is capitalised whatever it is. */
 const SENTENCE_START = /[.!?:…"«»„“”‹›]\s*$/u;
 
+/**
+ * A joined verb's particle and the verb after it, in a language whose particle stands alone at the end of the clause
+ * ("umsehen": um + sehen, "opbellen": op + bellen), or null. The verb after the particle must be a verb of three
+ * letters or more ("anen" is no an + en).
+ */
+export function separableParts(verb: string, language: string): { particle: string; verb: string } | null {
+  const particles = CLAUSE_END[primary(language)];
+  const facts = verbFacts(language);
+  if (!particles || !facts) return null;
+  for (let length = Math.min(verb.length - 3, 12); length >= 2; length--) {
+    const particle = verb.slice(0, length);
+    const rest = verb.slice(length);
+    if (particles.has(particle) && facts.infinitive.test(rest) && rest.length >= 3) return { particle, verb: rest };
+  }
+  return null;
+}
+
 /** Whether the language has verbs whose particle stands apart from them. */
 export function hasParticleVerbs(language: string): boolean {
   const code = primary(language);

@@ -147,6 +147,36 @@ describe('German expressions written with the verb last (14 Dec)', () => {
     expect(expressionAt(['wurde', 'zur', 'Verfügung', 'gestellt'], 3, 'de', de, formOf)?.text).toBe('zur verfügung stellen');
   });
 
+  it('take a reflexive verb with its pronoun after it, in any person, and a joined verb with its particle at the clause end (17 Dec)', async () => {
+    // Held-out German novels: "setzte sich", "sah sich im Zimmer um", "es handelte sich um" were never found.
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('de');
+    const de = parseExpressions('sich setzen\tto sit down\nsich umsehen\tto look around\nsich handeln um\tto be about\nsich hüten\tto be wary\nsich aufsetzen\tto sit up\nsich schonen\tto take care of oneself\n');
+    const formOf = (word: string) => ({ setzte: ['setzen'], gesetzt: ['setzen'], sah: ['sehen'], handelte: ['handeln'], hüte: ['hüten'], schon: ['schonen'] })[word] ?? [word];
+    expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)).toMatchObject({ text: 'sich setzen', printed: 'setzte sich' });
+    expect(expressionAt(['als', 'er', 'sich', 'setzte'], 3, 'de', de, formOf)?.text).toBe('sich setzen');
+    expect(expressionAt(['Sie', 'hat', 'sich', 'gesetzt'], 3, 'de', de, formOf)?.text).toBe('sich setzen');
+    expect(expressionAt(['Er', 'sah', 'sich', 'im', 'Zimmer', 'um'], 1, 'de', de, formOf)).toMatchObject({ text: 'sich umsehen', printed: 'sah sich im Zimmer um' });
+    expect(expressionAt(['Es', 'handelte', 'sich', 'um', 'einen', 'Fehler'], 1, 'de', de, formOf)).toMatchObject({ text: 'sich handeln um', printed: 'handelte sich um' });
+    expect(expressionAt(['Ich', 'hüte', 'mich', 'davor'], 1, 'de', de, formOf)?.text).toBe('sich hüten');
+  });
+
+  it('take no particle that does not end its clause, no word spelt as the bare stem, nor words past "und" (17 Dec)', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('de');
+    const de = parseExpressions('sich aufsetzen\tto sit up\nsich schonen\tto take care of oneself\nsich freuen\tto be glad\n');
+    const formOf = (word: string) => ({ setzte: ['setzen'], schon: ['schonen'], freuen: ['freuen'], beschäftigte: ['beschäftigen'] })[word] ?? [word];
+    expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['das', 'sich', 'schon', 'oft', 'wiederholt', 'hatte'], 2, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)).toBeNull();
+    // The reflexive belongs to a preposition before it, or to the infinitive after it at the clause end.
+    const more = parseExpressions('sich sprechen\tto talk to oneself\nsich fühlen\tto feel\n');
+    const forms = (word: string) => ({ sprach: ['sprechen'], fühlte: ['fühlen'] })[word] ?? [word];
+    expect(expressionAt(['sprach', 'er', 'vor', 'sich', 'hin'], 0, 'de', more, forms)).toBeNull();
+    expect(expressionAt(['fühlte', 'nur', 'Ahnung', 'sich', 'regen'], 0, 'de', more, forms)).toBeNull();
+    expect(expressionAt(['fühlte', 'er', 'sich', 'müde'], 0, 'de', more, forms)?.text).toBe('sich fühlen');
+  });
+
   it('are found from a verb and one grammar word in any form ("sorgte für")', () => {
     expect(expressionAt(['Das', 'sorgte', 'für', 'Ärger'], 1, 'de', de, formOf)?.text).toBe('sorgen für');
   });
