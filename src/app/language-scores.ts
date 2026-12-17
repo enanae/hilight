@@ -87,7 +87,7 @@ export const PHRASE_HELP_SCORES: Readonly<Record<string, PhraseHelpScore>> = {
   es: { right: 87.5, misleading: 0, missed: 4.5, grammar: true, measured: '2026-12-17' },
   ko: { right: 89, misleading: 5, missed: 2.75, grammar: true, measured: '2026-12-17' },
   nb: { right: 95, misleading: 2.5, missed: 6.25, grammar: true, measured: '2026-12-17' },
-  zh: { right: 98, misleading: 3, missed: 3, grammar: true, measured: '2026-12-17' },
+  zh: { right: 96, misleading: 4, missed: 10, grammar: true, measured: '2026-12-17' },
   fr: { right: 90, misleading: 10, missed: 6, grammar: true, measured: '2026-12-16' },
   vi: { right: 79, misleading: 10, missed: 9.5, grammar: true, measured: '2026-12-17' },
   pt: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
@@ -96,7 +96,7 @@ export const PHRASE_HELP_SCORES: Readonly<Record<string, PhraseHelpScore>> = {
   sv: { right: 91, misleading: 9, missed: 5, grammar: true, measured: '2026-12-16' },
   da: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
   de: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
-  ja: { right: 99, misleading: 1, missed: 8, grammar: true, measured: '2026-12-17' },
+  ja: { right: 84, misleading: 16, missed: 10, grammar: true, measured: '2026-12-17' },
   fi: { right: 85, misleading: 10, missed: 7, grammar: true, measured: '2026-12-15' },
 };
 
