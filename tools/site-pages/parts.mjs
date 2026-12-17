@@ -67,6 +67,7 @@ export function makeKit(icons) {
 <meta property="og:url" content="${SITE}${slug}/" />
 <meta property="og:image" content="${SITE}preview.png" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="robots" content="max-image-preview:large" />
 ${breadcrumbs(slug)}
 <link rel="stylesheet" href="../site/site.css" />
 </head>
