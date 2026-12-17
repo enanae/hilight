@@ -20,8 +20,9 @@ import { seeSections, seeTarget } from './wiktionary-see';
 
 export type WiktionaryAnswer =
   /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
-  | { kind: 'found'; word: string; sections: Section[] }
-  | { kind: 'missing' }
+  /** `offline`: the answer is the downloaded dictionary's (offline-dictionary.ts), given when Wiktionary could not answer. */
+  | { kind: 'found'; word: string; sections: Section[]; offline?: true }
+  | { kind: 'missing'; offline?: true }
   /** `unreadable`: an error status other than 404, or a body that is not JSON. */
   | { kind: 'failed'; reason: 'offline' | 'timeout' | 'unreadable' };
 
@@ -212,7 +213,7 @@ export async function fetchWiktionary(language: string, word: string, options: R
 async function fromDownloadedDictionary(language: string, word: string): Promise<WiktionaryAnswer | null> {
   const sections = await offlineSections(language, word).catch(() => null);
   if (sections === null) return null;
-  return sections.length > 0 ? { kind: 'found', word, sections } : MISSING;
+  return sections.length > 0 ? { kind: 'found', word, sections, offline: true } : { kind: 'missing', offline: true };
 }
 
 /** Search results read before giving up: one that only quotes the form may come before the dictionary form. */

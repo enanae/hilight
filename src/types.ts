@@ -194,6 +194,12 @@ export interface DictionaryEntry {
    * 日曜日"), when the entry has meanings of its own: its definitions come as lemmaDefinitions, after the word's own.
    */
   seeAlso?: string;
+  /**
+   * Set when any of the entry came from the dictionary downloaded for offline use (offline-dictionary.ts), not from
+   * Wiktionary: kept like any entry, for the word's meaning offline, and looked up again once Wiktionary may be
+   * reachable (lookup.ts, current).
+   */
+  offline?: true;
 }
 
 export type LookupResult =

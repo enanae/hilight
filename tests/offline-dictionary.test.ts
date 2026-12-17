@@ -4,7 +4,8 @@
  */
 import { gunzipSync, gzipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { putDefinition } from '../src/vocab/db';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { resetNetworkState } from '../src/dictionary/network';
@@ -205,6 +206,25 @@ describe('looking a word up', () => {
     server();
     const result = await lookupWord('es', 'casa');
     expect(result).toMatchObject({ ok: false, reason: 'offline' });
+  });
+
+  // Used as it was, the downloaded dictionary's answer stood in for Wiktionary's for good: once online again the word
+  // still showed it, without the page's readings and headwords (17 Dec 2026).
+  it('is kept marked as the download’s, and Wiktionary answers once it can be reached again', async () => {
+    server();
+    await downloadDictionary('es');
+    vi.mocked(putDefinition).mockClear();
+    const offline = await lookupWord('es', 'casa');
+    expect(offline.ok && offline.entry.definitions[0]?.text).toBe('house');
+    expect(vi.mocked(putDefinition).mock.calls.every(([, , , entry]) => entry.offline === true)).toBe(true);
+    expect(await fetchLemmas('es', ['casa'])).toEqual(new Map());
+    wiktionaryReachable = true;
+    resetNetworkState();
+    vi.mocked(putDefinition).mockClear();
+    const online = await lookupWord('es', 'casa');
+    expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
+    expect(online.ok && online.entry.offline).toBeUndefined();
+    expect(vi.mocked(putDefinition).mock.calls.some(([, word, , entry]) => word === 'casa' && entry.offline === undefined)).toBe(true);
   });
 
   it('asks Wiktionary first whenever it can be reached', async () => {
