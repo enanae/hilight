@@ -450,6 +450,13 @@ describe('expressions in Hindi, Vietnamese, Arabic and Thai (14 Dec)', () => {
     expect(expressionAt(['مِنْ', 'دُونِ', 'مَاءٍ'], 0, 'ar', arabic)?.text).toBe('من دون');
   });
 
+  it('finds an Arabic expression whose later word is printed without hamza (من اجل, قبل ان)', () => {
+    const arabic = parseExpressions('من أجل\tfor, in order to\nقبل أن\tbefore (doing)\n');
+    expect(expressionAt(['من', 'اجل', 'السلام'], 0, 'ar', arabic)?.text).toBe('من أجل');
+    expect(expressionAt(['قبل', 'ان', 'يذهب'], 0, 'ar', arabic)?.text).toBe('قبل أن');
+    expect(expressionAt(['من', 'اخل', 'السلام'], 0, 'ar', arabic)).toBeNull();
+  });
+
   it('does not end a Vietnamese expression inside a word of two syllables ("có điều kiện" is not "có điều")', () => {
     const vietnamese = parseExpressions('có điều\tyet; but\n');
     expect(expressionAt(['nhiều', 'gia đình', 'có', 'điều kiện'], 2, 'vi', vietnamese)).toBeNull();
