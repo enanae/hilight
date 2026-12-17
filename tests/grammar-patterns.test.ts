@@ -514,6 +514,15 @@ describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
   it('find a word with a nukta printed as one letter (पड़ा with U+095C)', () => {
     expect(shown(1, ['जाना', 'जाना'], ['प\u095Cा', 'पड़ना'])).toBe('-ना पड़ना');
   });
+
+  // सामने (in front) and अपने (own) end in -ने but are no verbs: "सामने वाला घर" is the house opposite.
+  it('take सामने, अपने or मैंने for no verb in -ने (सामने वाला: the one opposite)', () => {
+    expect(shown(1, ['सामने', 'सामने'], ['वाला', 'वाला'], ['घर', 'घर'])).toBeNull();
+    expect(shown(2, ['वे', 'वह'], ['अपने', 'अपना'], ['लगते', 'लगना'], ['हैं', 'है'])).toBeNull();
+    expect(shown(1, ['मैंने', 'मैं'], ['लगा', 'लगना'], ['दिया', 'देना'])).toBeNull();
+    expect(shown(1, ['छूटने', 'छूटना'], ['वाली', 'वाला'], ['है', 'है'])).toBe('-ने वाला');
+    expect(shown(1, ['होने', 'होना'], ['लगी', 'लगना'])).toBe('-ने लगना');
+  });
 });
 
 describe('the Arabic learner list, A1 to B2 (17 Dec)', () => {
