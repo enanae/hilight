@@ -16,7 +16,7 @@
 〜てはだめ	must not	-て|-で は =だめ|=駄目
 〜ばいい	should; it would be good if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も|は? ある|あります|あった|ありました|あるか|ありますか
-〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない
+〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない|=無い
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
 〜ことができる	can, be able to	… こと|事 が|も|は? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する|=致す|=いたす
@@ -35,7 +35,7 @@
 〜と思う	think that, I think	… と =思う|=おもう
 # Added 17 Dec 2026: patterns and set phrases a learner needs in the Japanese starter book (African Storybook stories),
 # which the app cuts into several words (飲もう と している, 探し に 行き, ある 日).
-〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と =する
+〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と は|も? =する
 〜に行く	go (or come) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
 〜ので	because, so	… ので
 〜でありながら	although it is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
@@ -56,8 +56,8 @@
 〜と一緒に	together with …	… と 一緒|いっしょ に
 ある日	one day	ある 日
 昔むかし	once upon a time, long, long ago	昔 むかし|昔
-何も〜ない	nothing, not … anything	何|なに に? も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
-誰も〜ない	nobody, no one	誰|だれ も -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+何も〜ない	nothing, not … anything	何|なに に? も …,5? -ない|ない|-なかった|なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
+誰も〜ない	nobody, no one	誰|だれ も …,5? -ない|ない|-なかった|なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 決して〜ない	never, not … at all	決して|けっして …,8? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ|ない|なく|なかった|ありません
 二度と〜ない	never again	二度と …,6? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
@@ -112,7 +112,7 @@
 〜ことはない	there is no need to	-る こと|事 は =ない
 〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
 到底〜ない	cannot possibly, not … at all	到底|とうてい …4? -ない|-なかった|-ません|-ず|-ぬ|-ん|ない|なく|なかった
-少しも〜ない	not … at all	少しも|すこしも …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
+少しも〜ない	not … at all	少しも|すこしも|ちっとも …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
 一向〜ない	not … at all	一向|いっこう …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
 なかなか〜ない	not easily, not readily	なかなか|中々 …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
 〜ないでもない	to some extent, sort of (分からないでもない: I can sort of see it)	-ない|-ず で も =ない
@@ -212,7 +212,7 @@
 〜べく	in order to (written)	… べく
 〜はもちろん	not to mention …, … of course	… は もちろん|勿論
 〜を込めて	with (a feeling), putting (a feeling) into	… を =込める|=こめる
-〜にしては	for …, considering …	… に して は
+〜にしては	for …, considering …	… に して は !なら|!ならない|!ならぬ|!いけない|!いけません|!ならず
 〜だけのことはある	as expected of …, lives up to …	… だけ の こと|事 は =ある
 〜までもない	no need to (even) …	… まで も ない|なく
 〜というものだ	that is what … is, that is (just) …	… という もの だ|です|である
@@ -1335,3 +1335,19 @@
 手を引く	lead by the hand; pull out of	=手 =を =引く
 仲良くなる	become friends	仲良く|なかよく =なる
 お礼を言う	say thank you	お礼|礼 を|は|も =言う|=いう
+# Added 17 Dec 2026 (m18 held-out easy modern stories on Kakuyomu)
+〜てしまう (split)	ends up …, … completely (often with regret)	-て|-で しまう|しまった|しまいました|しまって|しまい|しまいます|しまおう
+〜ただけで	just by …ing, only …ed and already	-た|-だ だけ で
+どんなに〜だろう	how … it would be	どんなに …5 だろう|でしょう|だろうか
+せめて〜でも	at least …	せめて …4 でも|だけ|は
+〜限り (as far as)	as far as …, as long as …	-る|-う|-く|-す|-つ|-ぬ|-む|-ぶ|-ぐ|-ている 限り|かぎり
+見るからに	obviously, at a glance	見る から に
+しばらくして	after a while	=しばらく|=暫く して
+口にする	say, mention; (also) eat	=口 =に =する
+手にする	take in your hand, get	=手 =に =する
+耳にする	hear (of)	=耳 =に =する
+手を貸す	lend a hand, help	=手 =を =貸す
+頭を下げる	bow; apologize, ask humbly	=頭 =を =下げる
+首をひねる	tilt your head, puzzle over	=首 =を =ひねる|=捻る
+腹をすかす	be hungry	=腹|=お腹 =を|=が =すかす|=空かす|=すく|=空く
+どうやって	how, in what way	どう =やる

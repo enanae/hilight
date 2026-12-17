@@ -68,7 +68,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 包括……在內	including …	=包括 …6 =在內|=在内
 與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
 因為……而……	because of …, so …	=因為|=因为 …10 =而
-在……上	on …; in terms of …, as far as … goes	=在 …6 =上
+在……上	on …; in terms of …, as far as … goes	=在 …6 =上|=路上|=地上|=身上|=桌上|=街上|=床上|=手上|=臉上|=脸上|=天上|=世上|=頭上|=头上|=墙上|=牆上|=岸上|=船上|=山上|=树上|=樹上|=马路上|=馬路上|=小路上
 在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
@@ -255,7 +255,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為的是……	(it is) so that …, in order to …	=為的是|=为的是 …1
 沒有……就沒有	without … there would be no …	=沒有|=没有 …,6 =就 =沒有|=没有
 不……不	(two negatives) if not … then not: 不見不散 don't leave until we meet	=不 …1 =不 …1
-再……也	however (much) …, still …: 再累也要堅持 however tired, keep going	=再 …2 =也
+再……也	however (much) …, still …: 再累也要堅持 however tired, keep going	=再 …4 =也
 一時……一時	now … now …	=一時|=一时 …3 =一時|=一时
 要麼……要麼	either … or …	=要麼|=要么 …,8 =要麼|=要么
 凡是……都	all …, every …	=凡是 …,8 =都|=也|=全|=一定
@@ -487,3 +487,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 誰……就……	whoever …, …: 誰看到就會幸福 whoever sees it will be happy	=誰|=谁 …4 =就
 先……就……	first …, then …; as soon as … then …	=先 …,6 =就
 沒辦法	there's nothing to be done, can't help it, no way to …	=沒|=没|=沒有|=没有 =辦法|=办法
+# Added 17 Dec 2026 (m18 held-out easy modern stories, Chinese Reading Practice newbie level)
+……在 (at, onto)	(after a verb) at, onto, in: 掉在地上 fell onto the ground, 走在路上 walking along the road	=掉|=落|=走|=坐|=站|=躺|=住|=放|=写|=寫|=挂|=掛|=停|=睡|=跪|=倒|=摔|=趴|=蹲|=生|=活|=留|=藏|=贴|=貼|=画|=畫|=种|=種|=跳|=飞|=飛|=扔|=丢|=丟|=停留|=出生|=长|=長|=死|=围|=圍|=挤|=擠|=靠|=放置|=游|=飘|=飄|=照|=洒|=灑|=落 =在
+……一點 (a bit more)	a bit …er, a little more …: 大一點 a bit bigger	=大|=小|=多|=少|=快|=慢|=高|=低|=长|=長|=短|=好|=早|=晚|=近|=远|=遠|=便宜|=贵|=貴|=轻|=輕|=重|=深|=浅|=淺|=新|=干净|=乾淨|=简单|=簡單|=容易|=小心|=安静|=安靜|=清楚|=热|=熱|=冷 =一点|=一點|=一些|=点|=點
+誰……誰……	whoever …, that one …: 誰先到誰就贏 whoever gets there first wins	=誰|=谁 …4 =誰|=谁
+很快……就……	soon …, before long …	=很快 …,4 =就
+……前 (ago)	… ago: 三年前 three years ago	=年|=多年|=天|=个月|=個月|=星期|=小时|=小時|=分钟|=分鐘|=周|=週|=世纪|=世紀 =前
+到……了 (someone's turn)	it's (someone)'s turn: 到他了 it's his turn	=到 =我|=你|=他|=她|=我们|=我們|=你们|=你們|=他们|=他們|=谁|=誰 =了
