@@ -397,6 +397,11 @@ export interface Reader {
    */
   endControls(onScreen?: boolean): HTMLElement[];
   /**
+   * The buttons of what showLead drew before the first paragraph (a book's title page, with Start reading); with
+   * `onScreen`, only those on screen. The shortcuts take Tab to them before the words (shortcuts.ts).
+   */
+  leadControls(onScreen?: boolean): HTMLElement[];
+  /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
@@ -480,6 +485,11 @@ function laysOutLate(): boolean {
 /** Text compared without case, accents or spaces: a correction's text against a block's. */
 function folded(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
+}
+
+/** The buttons that can be pressed now: shown and not greyed out; with `onScreen`, only those in the scroller's view. */
+function pressable(buttons: HTMLElement[], scroller: HTMLElement, onScreen: boolean): HTMLElement[] {
+  return buttons.filter((button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)));
 }
 
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
@@ -2030,13 +2040,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (by > 0) axis().scrollBy(mounted.scroller, by, smoothScroll());
     },
 
+    leadControls(onScreen = false) {
+      if (!mounted || !lead?.host.isConnected) return [];
+      return pressable([...(lead.host.shadowRoot?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])], mounted.scroller, onScreen);
+    },
+
     endControls(onScreen = false) {
       if (!mounted) return [];
       const { endOffer, end, scroller } = mounted;
-      const buttons = [...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end];
-      return buttons.filter(
-        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
-      );
+      return pressable([...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end], scroller, onScreen);
     },
 
     wordBeside(from, dir, includeKnown = false) {

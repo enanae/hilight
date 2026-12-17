@@ -18,6 +18,16 @@ describe('what kind of thing failed, told from the error', () => {
     expect(failureKind(typeError('error loading dynamically imported module: https://x/a.js'))).toBe('app-part');
   });
 
+  it('a part of the app that could not load while offline is the connection, not a new version', () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    try {
+      expect(failureKind(typeError('Failed to fetch dynamically imported module: https://x/assets/a.js'))).toBe('network');
+      expect(failureKind(typeError('Importing a module script failed.'))).toBe('network');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('no internet, in each browser', () => {
     expect(failureKind(typeError('Failed to fetch'))).toBe('network');
     expect(failureKind(typeError('Load failed'))).toBe('network');

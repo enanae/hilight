@@ -17,6 +17,7 @@ vi.mock('../src/app/actions', async () => {
       setLevel: vi.fn(async () => {}),
       firstStop: vi.fn(() => null),
       endControls: vi.fn(() => []),
+      leadControls: vi.fn(() => []),
     },
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),

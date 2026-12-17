@@ -4,6 +4,7 @@
  * once, right after the start page shows, and is usually there long before the first tap.
  */
 import type { ShelfBook } from '../vocab/db';
+import { readingPartWhenItComes } from './reading-part-loader';
 
 /**
  * One promise for every call: calls that wait on the same promise go on in the order they were made. Each call's own
@@ -11,7 +12,21 @@ import type { ShelfBook } from '../vocab/db';
  * and then lose to the one chosen before it (edge-files, 5 in 30 tries under load, 16 Dec 2026).
  */
 let loading: Promise<typeof import('./actions')> | null = null;
-const actions = () => (loading ??= import('./actions'));
+/** A fetch that failed (a shaky connection) is tried again on the next call, not held as failed until a reload. */
+const actions = () =>
+  (loading ??= import('./actions').catch((error: unknown) => {
+    loading = null;
+    throw error;
+  }));
+/**
+ * A book opens into the reading app: a fetch of it that failed is tried again now, and the book opens once it is
+ * there (reading-part-loader.ts), its opening shown meanwhile. Otherwise "Start with this book" did nothing until a
+ * reload.
+ */
+const bookActions = async () => {
+  const [loaded] = await Promise.all([actions(), readingPartWhenItComes()]);
+  return loaded;
+};
 
 /** The reader's choice of language (actions.ts). */
 export async function changeLanguage(code: string): Promise<void> {
@@ -20,7 +35,7 @@ export async function changeLanguage(code: string): Promise<void> {
 
 /** Open a book kept on this device (actions.ts). */
 export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
-  return (await actions()).openShelfBook(entry);
+  return (await bookActions()).openShelfBook(entry);
 }
 
 /** Take a book off the shelf (actions.ts). */
@@ -30,10 +45,10 @@ export async function removeFromShelf(id: string): Promise<void> {
 
 /** Open the first of the files chosen or dropped (actions.ts). */
 export async function openBookFiles(files: ArrayLike<File>): Promise<void> {
-  (await actions()).openBookFiles(files);
+  (await bookActions()).openBookFiles(files);
 }
 
 /** Open a file, with the book's language when the app knows it (actions.ts). */
 export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof actions>>['openBookFile']>): Promise<void> {
-  return (await actions()).openBookFile(...args);
+  return (await bookActions()).openBookFile(...args);
 }
