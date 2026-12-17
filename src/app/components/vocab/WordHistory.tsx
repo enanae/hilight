@@ -19,7 +19,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
-import { historyFor, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
+import { historyFor, readableHistory, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
 import { characterFacts, koreanHanja, type FamilyData } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
@@ -40,11 +40,11 @@ interface DrawnPart extends HistoryPart {
 export type ShownHistory = History & { of: string };
 
 /**
- * The history above the shown definition, or null while it is fetched and when there is none. A form of another word
+ * The history above the shown definition; undefined while it is fetched, null when there is none. A form of another word
  * (`lemma`: Arabic طيور, plural of طير; Spanish hicimos) whose own page tells no history of its own takes its
  * dictionary form's: such pages say at most "See the etymology of the corresponding lemma form".
  */
-export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null, lemma: string | null = null): ShownHistory | null {
+export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null, lemma: string | null = null): ShownHistory | null | undefined {
   const heading = headingOf(shownPartOfSpeech);
   const pick = (of: string, groups: ReturnType<typeof keptHistory>): ShownHistory | null => {
     const found = groups ? historyFor(groups, heading) : null;
@@ -55,12 +55,13 @@ export function useWordHistory(language: string, word: string | null, shownPartO
   const drawn = (of: string) => drawnAsCharacters(language, of) || hanjaParts(families, of).length >= 2;
   const characters = (): ShownHistory | null => (word !== null && drawn(word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
   const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters()));
-  const [history, setHistory] = useState<ShownHistory | null>(known);
+  // Undefined while the word's history is still asked for and none is kept: the Origin tab waits in its place.
+  const [history, setHistory] = useState<ShownHistory | null | undefined>(() => (word === null ? null : (known() ?? undefined)));
   useEffect(() => {
     // No word: nothing is asked for (the word panel asks only once its page is open).
     if (word === null) return setHistory(null);
     const controller = new AbortController();
-    setHistory(known());
+    setHistory(known() ?? undefined);
     const ask = async (of: string) => {
       const answer = await fetchWordHistory(language, of, controller.signal);
       return answer.kind === 'found' ? pick(of, answer.groups) : null;
@@ -92,7 +93,7 @@ export function WordHistory(props: { history: History; language: string; word: s
   return (
     <section class="vt-history" aria-label="Word history">
       {picture}
-      {(!picture || characters.length >= 2) && history.first && <p class="vt-history-line">{history.first}</p>}
+      {(!picture || characters.length >= 2) && history.first && <p class="vt-history-line">{readableHistory(history.first)}</p>}
       {history.more && (
         <a class="btn btn-secondary vt-history-more" href={`${wiktionaryPageUrl(word, language).split('#')[0]}#Etymology`} target="_blank" rel="noopener noreferrer">
           Read more on Wiktionary
@@ -126,7 +127,7 @@ function hanjaParts(families: FamilyData | null, word: string): DrawnPart[] {
 function Steps({ history, word, language }: { history: History; word: string; language: string }): JSX.Element {
   const steps = history.steps;
   return (
-    <ol class="vt-history-steps" aria-label={history.first}>
+    <ol class="vt-history-steps" aria-label={readableHistory(history.first)}>
       {steps.map((step) => (
         <li key={`${step.language}${step.word}`} class="vt-history-step">
           <span class="vt-history-dot" aria-hidden="true" />

@@ -15,7 +15,7 @@ import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } 
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
@@ -111,13 +111,38 @@ export function reflexiveFirst(language: string, word: string, senses: Definitio
  * era serio" is "was"). Null when there is none other than the word.
  */
 function lemmaToAdd(entry: DictionaryEntry): string | null {
-  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
+  const lemma = entry.lemma ?? formLines(entry).find((d) => d.lemma)?.lemma ?? seeAlso(entry);
   return lemma && lemma !== entry.word ? lemma : null;
 }
 
 /** The dictionary forms the entry's form lines name, in their order ("baja": bajar, bajo). */
 function namedLemmas(entry: DictionaryEntry): string[] {
-  return [...new Set(entry.definitions.flatMap((d) => (d.formOf && d.lemma && d.lemma !== entry.word ? [d.lemma] : [])))];
+  return [...new Set(formLines(entry).flatMap((d) => (d.lemma && d.lemma !== entry.word ? [d.lemma] : [])))];
+}
+
+/** A line that says the word is a shortening of a longer one: "short for 河粉 (héfěn)", "abbreviation of 北京". */
+const SHORTENING = /^(?:\([^)]*\)\s*)?(?:short for|abbreviation of|clipping of|ellipsis of|initialism of|acronym of)\b/iu;
+
+/**
+ * The word a line points to whose meanings the entry offers after its own (gerne: gern), unless the line only says the
+ * word is short for it: the longer word is another word, and its line already says so (河 "short for 河粉", 日 "short
+ * for 日曜日: Sunday"). Read off the text too, so that an entry kept from before reads the same.
+ */
+function seeAlso(entry: DictionaryEntry): string | undefined {
+  const named = entry.seeAlso;
+  return named && entry.definitions.some((d) => SHORTENING.test(d.text) && d.text.includes(named)) ? undefined : named;
+}
+
+/**
+ * The entry's lines that make it a form of another word. A shortening is one only for a word with no meanings of its
+ * own: 河 "river" is not a form of 河粉 "rice noodles", which its Cantonese line "short for 河粉" names. Fetching that
+ * page too kept 河 waiting for a second round trip, and for good when it failed (Ane, 17 Dec 2026: 河 took very long
+ * to load on the Vocabulary word page). Most Chinese characters have such a line (京: short for 北京).
+ */
+function formLines(entry: DictionaryEntry): Definition[] {
+  const forms = entry.definitions.filter((d) => d.formOf);
+  const ownMeanings = entry.definitions.some((d) => !d.formOf && !d.ownSense);
+  return ownMeanings ? forms.filter((d) => !SHORTENING.test(d.text)) : forms;
 }
 
 /** How many of a word's dictionary forms are asked for: the one it usually is, and up to two more (botas: bota, boto, botar). */
@@ -579,7 +604,7 @@ export async function lookupWord(
     // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
     // lookup, so the lookup starts at once.
     const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
-    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, result.entry)) };
+    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(result.entry))) };
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;

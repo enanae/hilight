@@ -6,7 +6,7 @@
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
  * as one list under its chapters), Forms (a conjugation table where the language has one, seen forms wearing their
- * highlight), Family (the tree) and History (the word's history, only when it has one). The last
+ * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
 import { ListsPicker } from '../ListsPicker';
@@ -54,6 +54,7 @@ import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
+import type { TabName } from '../PlaceTabs';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -131,12 +132,13 @@ export function WordSheet(props: Props): JSX.Element {
   // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
   const parts = useWordParts(language, family ? group.key : null);
   // Define first (Ane, 10 Dec); the Note tab is at the top of Define, so the page keeps five tabs at 320 px.
-  const tabs: [WordTab, string][] = [
+  const tabs: [WordTab, TabName][] = [
     ['define', 'Define'],
     ['context', 'Context'],
     ['forms', 'Forms'],
-    ...(family ? [['family', 'Family'] as [WordTab, string]] : []),
-    ...(history ? [['history', 'Origin'] as [WordTab, string]] : []),
+    ...(family ? [['family', 'Family'] as [WordTab, TabName]] : []),
+    // Kept in its place, greyed out, while the history is asked for (undefined), so that the others do not move.
+    ...(history !== null ? [['history', 'Origin'] as [WordTab, TabName]] : []),
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
@@ -155,6 +157,7 @@ export function WordSheet(props: Props): JSX.Element {
       tab={tab}
       onTab={(next) => setTab(next)}
       changed={changed > 0 ? { tabs: FOLLOWING_TABS, count: changed } : undefined}
+      waiting={history === undefined ? WAITING_TABS : undefined}
       tabsLabel="About this word"
       noun="word"
       backLabel={props.backLabel}
@@ -193,6 +196,9 @@ export function WordSheet(props: Props): JSX.Element {
     </SheetFrame>
   );
 }
+
+/** The tab that waits for the word's history. */
+const WAITING_TABS: readonly WordTab[] = ['history'];
 
 /** The tabs that follow the definition chosen on Define. */
 const FOLLOWING_TABS: readonly WordTab[] = ['forms', 'family', 'history'];
