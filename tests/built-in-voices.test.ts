@@ -139,7 +139,7 @@ describe('Listen', () => {
     await listen('reven', 'nb');
     expect(spoken).toEqual([]);
     expect(actionToast.value?.message).toBe('This device has no Norwegian voice. HiLight has one you can download.');
-    expect(actionToast.value?.detail).toMatch(/^\d+ MB, kept on this device/);
+    expect(actionToast.value?.detail).toMatch(/^\d+ MB\. It stays on this device and works offline\.$/);
     actionToast.value!.run();
     await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
     expect(voice.soundOf).toHaveBeenCalledWith('reven', 'nb', expect.any(Function));

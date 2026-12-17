@@ -34,7 +34,7 @@ async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
     await play(sound);
   } catch (error) {
     console.error('[hilight] the built-in voice could not speak:', error);
-    showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `HiLight's ${languageName(lang)} voice could not speak.`, () => void listen(text, lang));
+    showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with HiLight's ${languageName(lang)} voice.`, () => void listen(text, lang));
   } finally {
     voiceWorking.value = null;
   }
@@ -45,8 +45,8 @@ function offerDownload(text: string, lang: string, mb: number): void {
   const name = languageName(lang);
   const hasDevice = deviceVoiceFor(lang) !== null;
   actionToast.value = {
-    message: hasDevice ? `HiLight's ${name} voice needs a one-time download.` : `This device has no ${name} voice. HiLight has one you can download.`,
-    detail: `${mb} MB, kept on this device, so it works offline after that.`,
+    message: hasDevice ? `To use HiLight's ${name} voice, download it once.` : `This device has no ${name} voice. HiLight has one you can download.`,
+    detail: `${mb} MB. It stays on this device and works offline.`,
     label: 'Download',
     run: () => void speakWithBuiltIn(text, lang),
     dismissed: () => {

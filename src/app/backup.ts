@@ -712,7 +712,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'listenVoice',
-    said: 'the voice that reads words aloud',
+    said: 'your choice of voice for reading aloud',
     key: LISTEN_VOICE_KEY,
     format: 'text',
     clean: (v) => (v === 'device' || v === 'hilight' ? v : undefined),
