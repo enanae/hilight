@@ -44,6 +44,7 @@
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { japaneseWordClass } from './japanese-word-class';
+import { hasKanji } from '../furigana';
 
 /**
  * The form of what sudachi.worker.ts gives for a text, for the splits kept on the device (kept-splits.ts): raise it
@@ -249,6 +250,8 @@ function toHiragana(katakana: string): string {
 }
 
 function readingOf(pieces: readonly SudachiPiece[], text: string): string | undefined {
+  // Only kanji need a reading: a word in kana is read as printed (see furigana.ts).
+  if (!hasKanji(text)) return undefined;
   if (pieces.some((piece) => piece.isUnknown || !piece.reading)) return undefined;
   const reading = toHiragana(pieces.map((piece) => piece.reading).join(''));
   return reading === text ? undefined : reading;

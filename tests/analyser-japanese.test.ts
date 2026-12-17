@@ -180,9 +180,9 @@ describe('japanese analyser', () => {
     expect(summary('彼の帰りを待った')).toEqual([['彼', '彼'], ['の', 'の'], ['帰り', '帰り'], ['を', 'を'], ['待った', '待つ']]);
   });
 
-  it('gives readings in hiragana, left out when they repeat the text', () => {
+  it('gives readings in hiragana to words with kanji only, none to words in kana (Ane, 17 Dec)', () => {
     const [harry, wa, , , self, , told] = words('ハリーはきっぱりと自分に言い聞かせた');
-    expect(harry?.reading).toBe('はりー');
+    expect(harry?.reading).toBeUndefined();
     expect(wa?.reading).toBeUndefined();
     expect(self?.reading).toBe('じぶん');
     expect(told?.reading).toBe('いいきかせた');

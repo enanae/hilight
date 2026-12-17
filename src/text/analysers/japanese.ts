@@ -66,6 +66,7 @@ import { withDrawnDashes } from './japanese-dashes';
 import { keepIdioms } from './japanese-idioms';
 import { keepKanaWords } from './japanese-kana-words';
 import { japaneseWordClass } from './japanese-word-class';
+import { hasKanji } from '../furigana';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 export type { LinderaPiece, LinderaTokenizer };
@@ -230,6 +231,8 @@ function toHiragana(katakana: string): string {
 
 /** The pieces' readings joined, in hiragana; undefined when one has none or it would repeat the printed text. */
 function readingOf(pieces: readonly LinderaPiece[], text: string): string | undefined {
+  // Only kanji need a reading: a word in kana is read as printed (see furigana.ts).
+  if (!hasKanji(text)) return undefined;
   let reading = '';
   for (const piece of pieces) {
     const part = piece.is_unknown ? undefined : field(piece, 7);
