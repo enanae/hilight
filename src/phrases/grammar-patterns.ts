@@ -278,9 +278,12 @@ export function patternSortText(shown: string): string {
     .join(' ');
 }
 
-/** Whether a phrase's saved words are a pattern's (see patternWords). */
+/**
+ * Whether a phrase's saved words are a pattern's (see patternWords): a place ("…"), an end ("-ar", "〜なければ") or a
+ * start ("ge-", German haben + participle). Words of a page never start or end with a hyphen: the tokenizer leaves it out.
+ */
 export function isPatternWord(word: string): boolean {
-  return word === '…' || /^[-〜]/u.test(word);
+  return word === '…' || /^[-〜]/u.test(word) || /\p{L}-$/u.test(word);
 }
 
 /** The pattern that holds the word at `index` among `words` as one of its own words, or null: of several, the one with the most own words, then the first. */

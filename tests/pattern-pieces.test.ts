@@ -26,3 +26,18 @@ describe('a sentence cut at a pattern\'s own words', () => {
     expect(patternPiecesIn('Marta abrió la carta.', 'es', row('es', 'volver a + infinitive', ['volver', 'a', '-ar']), formOf)).toBeNull();
   });
 });
+
+describe('a pattern saved by the start of its word (German ge-, 17 Dec)', () => {
+  it('is saved as a grammar pattern, so the page and Practice find it (haben + participle)', async () => {
+    const { isSavedPattern, chunkPatterns } = await import('../src/phrases/chunks');
+    const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    await loadPatterns('de');
+    const perfect = patternNamed('de', 'haben + participle')!;
+    const saved = row('de', perfect.shown, patternWords(perfect));
+    expect(saved.words).toEqual(['habe', 'ge-']);
+    expect(isSavedPattern(saved)).toBe(true);
+    expect(chunkPatterns([saved], (word) => word, 'de')?.grammar?.saved.has('haben + participle')).toBe(true);
+    const pieces = patternPiecesIn('Sie hat das Buch gekauft.', 'de', saved, (word) => ({ gekauft: 'kaufen' })[word] ?? word);
+    expect(pieces?.filter((p) => p.own).map((p) => p.text)).toEqual(['hat']);
+  });
+});
