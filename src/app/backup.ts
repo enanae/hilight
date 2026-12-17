@@ -15,8 +15,8 @@ import { TOP_STRIP_KEY, isTopStrip, topStrip } from './top-strip';
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
-import { SHELF_MAX, getAllWords } from '../vocab/db';
-import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
+import { SHELF_MAX, getAllWords, shelfBooks } from '../vocab/db';
+import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
 import { wordsInLanguages } from './word-levels';
@@ -86,6 +86,7 @@ import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { refreshShelf } from './shelf';
+import { setVisitCount, visitCountOn, VISIT_COUNT_KEY } from './visit-count';
 import { withoutCounting } from './use-record';
 import {
   appLanguage,
@@ -402,6 +403,17 @@ const SETTINGS: Setting[] = [
           : undefined,
       ),
     backupOnly: true,
+  },
+  // "Share anonymous usage data" turned off goes with the reader's words to a new device or a restore (promise
+  // N-Settings-01). Only the choice travels, not the day last counted, and a restore never turns counting back on.
+  {
+    name: 'visitCount',
+    said: 'sharing anonymous usage data, now off',
+    key: VISIT_COUNT_KEY,
+    format: 'json',
+    read: () => (visitCountOn.peek() ? undefined : { off: true }),
+    clean: (v) => (isObject(v) && v.off === true ? { off: true } : undefined),
+    merge: () => setVisitCount(false),
   },
   {
     name: 'fontSize',
@@ -1290,6 +1302,9 @@ export interface CopyPreview {
   languages: LanguagePreview[];
   /** The latest change of a level here, in the copy's languages (ms). */
   lastChangeHere?: number;
+  /** Saved phrases and books in the copy that are not on this device, which Add brings (promise D-052). */
+  phrasesNew?: number;
+  booksNew?: number;
 }
 
 /** The reader's answer to a preview: how to open it, or null to leave it. */
@@ -1349,7 +1364,24 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
     ...(Number.isFinite(created) && { savedAt: created }),
     ...(device && { device }),
     ...(lastChangeHere !== undefined && { lastChangeHere }),
+    ...(await notHereYet(data)),
   };
+}
+
+/** How many of the copy's saved phrases and books this device does not have yet. */
+async function notHereYet(data: unknown): Promise<Pick<CopyPreview, 'phrasesNew' | 'booksNew'>> {
+  if (!isObject(data)) return {};
+  const rows: unknown[] = Array.isArray(data.phrases) ? data.phrases : [];
+  const phrases = rows.flatMap((row) => {
+    const clean = cleanPhrase(row);
+    return clean && LANGUAGES.some(({ code }) => code === clean.language) ? [clean] : [];
+  });
+  await Promise.all([...new Set(phrases.map((row) => row.language))].map((code) => phraseStore.load(code)));
+  const phrasesNew = phrases.filter((row) => !phraseStore.get(row.language, row.id)).length;
+  const books = Array.isArray(data.books) ? data.books.filter(isObject) : [];
+  const onShelf = books.length > 0 ? new Set((await shelfBooks().catch(() => [])).map((b) => b.id)) : new Set<string>();
+  const booksNew = new Set(books.map((b) => b.id).filter((id) => typeof id === 'string' && !onShelf.has(id))).size;
+  return { ...(phrasesNew > 0 && { phrasesNew }), ...(booksNew > 0 && { booksNew }) };
 }
 
 /** How every backup HiLight saves begins (see makeBackup): a file that begins so and does not parse was cut short. */
@@ -1431,7 +1463,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     if (error instanceof BackupError) failure(error.message, at);
     else {
       console.error('[vocab] import failed:', error);
-      failure('Could not restore that file. None of your words were changed. Try again, or choose another backup.', at);
+      failure('Could not restore that file. Your word levels are as they were, but phrases, notes or books from it may have been added. Try again, or choose another backup.', at);
     }
     return false;
   }

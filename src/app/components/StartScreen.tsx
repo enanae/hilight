@@ -503,7 +503,7 @@ function CopiesLine() {
   const text =
     saved === undefined
       ? whereWordsAre(clues)
-      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No words have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
+      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">

@@ -48,16 +48,17 @@ export function reasonText(reason: NoTranslation, languageName: string): string 
  * The small panel's line (PD3), short enough for one line beside Ignore on a 375 px phone ("Download needed (42 MB)"):
  * the panel does not grow, and the whole line is in the whole panel.
  */
-export function shortLine(reason: NoTranslation, languageName: string): string {
+export function shortLine(reason: NoTranslation, languageName: string, saved = false): string {
   if (reason.kind === 'download') return `Download needed${size(reason.mb)}`;
-  if (reason.kind === 'offline') return 'Added when you are online';
+  // Only a saved phrase is kept to be filled in later; an unsaved one is gone once its panel closes (promise A-003).
+  if (reason.kind === 'offline') return saved ? 'Added when you are online' : 'You are offline';
   return `No translator for ${languageName}`;
 }
 
 /** The whole line (PD3): why, and, for a saved phrase, what happens next. */
 export function noTranslationLine(reason: NoTranslation, languageName: string, saved: boolean): string {
   const why = `There is no definition yet, because ${reasonText(reason, languageName)}.`;
-  if (reason.kind === 'offline') return `${why} HiLight adds it when you are back online.`;
+  if (reason.kind === 'offline' && saved) return `${why} HiLight adds it when you are back online.`;
   if (reason.kind === 'download' && saved) return `${why} HiLight adds it after the download.`;
   return why;
 }

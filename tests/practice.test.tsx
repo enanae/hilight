@@ -1043,6 +1043,25 @@ describe('the warm-up (P4)', () => {
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });
   });
+
+  it('from the book\'s end: ends with "Back to the book", which leaves the reader at the end (promise N-practice-02)', async () => {
+    await save(['rabo', 'regalo', 'bigote']);
+    const book = bookWith('El rabo y el regalo. El rabo, el rabo y el bigote. Otro regalo.');
+    (reader.book as { value: Book | null }).value = book;
+    const { nextChapter } = await import('../src/app/warm-up');
+    const ahead = (await nextChapter(book, 'es', 0)) as PagesAhead;
+    vi.mocked(reader.goTo).mockClear();
+    warmUpRequest.value = { ahead, size: 5, bookEnd: true };
+    modal.value = 'practice';
+    await open({}, 'Warm-up');
+    await lookupsSettle();
+    for (let i = dots().length; i > 0; i--) await answer(true);
+    expect(screen.queryByText(/^Ready for/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start the chapter' })).toBeNull();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Back to the book' })));
+    expect(modal.value).toBe(null);
+    expect(reader.goTo).not.toHaveBeenCalled();
+  });
 });
 
 describe('practice: checking and fixing a definition (PD1 to PD8)', () => {

@@ -380,12 +380,31 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     expect(phraseStore.list('es')[0]!.definition).toEqual({ text: 'the cat', from: 'yours' });
   });
 
-  it('says a phone is offline, and that the translation comes when it is back', async () => {
+  it('keeps a definition written before a level is picked when the panel closes, until the phrase is opened again (promise A-004)', async () => {
+    route.translationSupport.mockImplementation(async () => 'none');
+    open(0, 1, 'El perro come pan.');
+    await screen.findByLabelText('There is no definition yet, because there is no translator for Spanish in this browser.');
+    fireEvent.click(screen.getByRole('button', { name: 'Add a definition' }));
+    const box = screen.getByRole('textbox', { name: 'Your definition' }) as HTMLInputElement;
+    expect(box.placeholder).toBe('Your definition, kept once you pick a level');
+    fireEvent.input(box, { target: { value: 'the dog' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await screen.findByText('the dog');
+    cleanup();
+    expect(phraseStore.list('es')).toHaveLength(0);
+    open(0, 1, 'El perro come pan.');
+    await screen.findByText('the dog');
+    await pick(/Unknown/);
+    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
+    expect(phraseStore.list('es')[0]!.definition).toEqual({ text: 'the dog', from: 'yours' });
+  });
+
+  it('says a phone is offline, and promises nothing for a phrase that is not saved', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     try {
       open(0, 1, 'El gato duerme mucho.');
-      await screen.findByLabelText('There is no definition yet, because you are offline. HiLight adds it when you are back online.');
+      await screen.findByLabelText('There is no definition yet, because you are offline.');
       expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     } finally {
       online.mockRestore();

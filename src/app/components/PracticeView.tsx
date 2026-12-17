@@ -123,6 +123,18 @@ const MORE_SIZE = 5;
 /** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
 const FIT_WAIT_MS = 1500;
 
+/**
+ * The end's main button. After a warm-up for the pages ahead (`from` set): the chapter is named in the title over it
+ * ("Ready for 2 El vidrio que se desvaneció"), not in the button, where it wrapped onto two lines (Ane, 10 Dec); from the
+ * book's end there is no chapter to start, so it goes back to the book where the reader was (promise N-practice-02).
+ */
+function endButtonLabel(from: 'book' | 'menu' | 'book-end' | null, named: boolean, moreCount: number): string | null {
+  if (from === 'book-end') return 'Back to the book';
+  if (from === 'book') return named ? 'Start the chapter' : 'Start the next chapter';
+  if (from === 'menu') return 'Read on';
+  return moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
+}
+
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords, formsFor = formsMet }: Props) {
   const lang = language.value;
   const config = levels.value;
@@ -891,15 +903,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     // some (R21 D); when there are none, it says so and ends with the frame's Close alone (CF9).
     const more = aheadDone ? [] : moreAfter(current);
     const moreCount = Math.min(MORE_SIZE, more.length);
-    // The chapter is named in the title over it ("Ready for 2 El vidrio que se desvaneció"); in the button its name
-    // wrapped onto two lines (Ane, 10 Dec).
-    const doneLabel = aheadDone ? (current.from === 'book' ? (ahead.label ? 'Start the chapter' : 'Start the next chapter') : 'Read on') : moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
+    const atBookEnd = aheadDone && request?.bookEnd === true;
+    const doneLabel = endButtonLabel(aheadDone ? (atBookEnd ? 'book-end' : current.from) : null, Boolean(ahead?.label), moreCount);
     const nothingDue = !aheadDone && moreCount === 0;
     return (
       <SessionEnd
         rows={rows}
         summary={`You practised ${answeredText(current.session.answered)}. You got ${formatCount(current.session.answered.length - current.session.missed.length)} right and missed ${formatCount(current.session.missed.length)}.`}
-        title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : nothingDue ? 'Nothing more due today' : 'Done for now'}
+        title={!atBookEnd && aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : nothingDue ? 'Nothing more due today' : 'Done for now'}
         scope={ahead ? `${scopeOf(ahead)}${current.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
         warmUp={warmUp}
         wordsIn={warmUp ? null : lang}
@@ -907,7 +918,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         onDone={() => {
           if (!aheadDone) return start(current.source, moreCount, 'menu', more);
           close();
-          if (current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
+          if (!atBookEnd && current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
         }}
         onMore={
           aheadDone

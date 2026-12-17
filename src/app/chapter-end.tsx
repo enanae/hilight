@@ -1111,7 +1111,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
                 type="button"
                 class="hl-end-button"
                 onClick={() => {
-                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning };
+                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning, bookEnd: true };
                   modal.value = 'practice';
                 }}
               >
