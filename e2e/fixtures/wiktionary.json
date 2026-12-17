@@ -817,6 +817,34 @@
           ]
         }
       ]
+    },
+    "bolsillo": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "pocket",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "cocina": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "kitchen",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

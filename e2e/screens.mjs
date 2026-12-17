@@ -1189,8 +1189,9 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      // The canned dictionary has entries for these three (and their dictionary forms) only.
-      for (const word of ['casa', 'hablaba', 'era']) {
+      // The canned dictionary has entries for these (and their dictionary forms). Recognise offers only definitions of
+      // the same word class, so the nouns casa and bolsillo are the wrong choices for cocina there.
+      for (const word of ['casa', 'hablaba', 'era', 'bolsillo', 'cocina']) {
         // A tap moves the word one level on; as many as it takes to reach learning. A place in the middle of a paragraph, not under a bar.
         for (let i = 0; i < 6; i++) {
           const rect = await page.wordRect(word, i % 2 === 0 ? 1 : 0, { scroll: true }) ?? (await page.wordRect(word, 0, { scroll: true }));
@@ -1207,17 +1208,21 @@ const SCENES = [
       }
       // The other learning words the scenes saved have no canned definition: they are put off for a month, so the session has these three.
       await page.evaluate(() => {
-        const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => !['casa', 'hablaba', 'era'].includes(w));
+        const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => !['casa', 'hablaba', 'era', 'cocina'].includes(w));
         const later = Date.now() + 30 * 86_400_000;
         localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
       });
       await ctx.chapterTop();
-      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise). era was missed twice lately, so
-      // the start offers "Words you often miss" (R21 D).
+      // One word at each step: cocina at Recognise, casa at Remember, hablar at Produce (stored code 2). era, not due,
+      // was missed twice lately, so the start offers "Words you often miss" (R21 D). A step counts only while the word
+      // is at the level stored with it, so the records carry the level the words have now (design check, 17 Dec: every
+      // card had become Remember, and Recognise and Produce were no longer pictured).
       await page.evaluate(() => {
         const due = Date.now() - 1000;
+        const level = Number(window.__e2e.levelsOf('casa')[0]);
         const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
-        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1, answers: 'rmrmr' }, ser: { box: 2, due, step: 2, level: 1 } };
+        const later = Date.now() + 30 * 86_400_000;
+        stored.es = { ...stored.es, cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
       await page.openPlace('Practice');
@@ -1486,6 +1491,40 @@ const SCENES = [
       await pause(page, 400);
       await ctx.capture('start-practice');
       await calm(page);
+    },
+  },
+  {
+    /**
+     * Sort words in the Spanish starter book, a real story shipped with the app: the first word card, for the project's
+     * GitHub page (tools/readme-pictures.mjs). The library's other phone pictures of Sort are of test books, whose
+     * sentences are made up (design check, 17 Dec).
+     */
+    name: 'starter-sort',
+    keys: ['starter-sort'],
+    sizes: ['phone'],
+    async run(page, ctx) {
+      await calm(page);
+      await openBook(page, new URL('../public/starters/es.epub', import.meta.url).pathname);
+      await page.settled({ atLeast: 800 });
+      // The page is scrolled past the chapter's heading and the note that says where the book opened, so the story's
+      // own lines show above Sort.
+      await page.evaluate(() => {
+        const s = window.__e2e.scroller();
+        s.scrollTop = Math.min(s.scrollHeight - s.clientHeight, 0.35 * s.clientHeight);
+      });
+      await pause(page, 400);
+      await openMenuItem(page, 'Sort words');
+      await page.waitFor(() => document.querySelector('.modal .sort-card, .modal button'), { timeout: 15_000, message: 'Sort' });
+      // Sort opens on its start, with the words to sort. In the next pages, the cards' sentences come from the story,
+      // where the book's most common words first appear in its title; the main button ("Sort 20 words") starts them.
+      if (!(await page.evaluate(() => document.querySelector('.sort-pass .sort-card:not(.under)')))) {
+        await page.clickButton('In the next pages', { within: '.modal' }).catch(() => {});
+        await pause(page, 300);
+        await page.evaluate(() => [...document.querySelectorAll('.modal button')].find((b) => /^Sort \d+ words/.test(b.textContent.trim()))?.click());
+      }
+      await page.waitFor(() => document.querySelector('.sort-pass .sort-card:not(.under)'), { timeout: 15_000, message: 'the first card' });
+      await page.settled({ atLeast: 600 });
+      await ctx.capture('starter-sort');
     },
   },
   {
@@ -1793,7 +1832,7 @@ function writeIndex(options, results, timing, liveRequests) {
     '',
     options.live
       ? `Dictionary: live answers from en.wiktionary.org (${liveRequests} requests).`
-      : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba", "hablar", "mostraba", "mostraban" and "mostrar" have entries.',
+      : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba", "hablar", "mostraba", "mostraban", "mostrar", "bolsillo" and "cocina" have entries.',
     options.fonts ? 'Fonts: Google Fonts loaded from the network.' : 'Fonts: none loaded (--no-fonts): the fallback typefaces.',
     `Colour scheme: ${options.theme ?? 'System (light in headless Chrome)'}.`,
     '',
