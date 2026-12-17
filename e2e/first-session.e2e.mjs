@@ -11,7 +11,7 @@ import { answerSetup, startFromTitlePage, waitForSetup } from './lib/before-read
 
 export const knownDefects = {};
 
-const READER_FAILED = 'Could not load the reader. Check your internet connection. HiLight tries again on its own.';
+const READER_FAILED = 'Could not load the reading screen. Check your internet connection. HiLight will try again as soon as you are back online.';
 const messages = () => [...document.querySelectorAll('.message-line-text')].map((m) => m.textContent.trim());
 
 async function startPageWithoutTheReader(ctx) {
@@ -19,7 +19,7 @@ async function startPageWithoutTheReader(ctx) {
   await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/reading-part-*.js'] });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
-  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.startsWith('Could not load the reader')), { message: 'the reader could not load' });
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.startsWith('Could not load the read')), { message: 'the reader could not load' });
   return page;
 }
 
@@ -78,4 +78,32 @@ export async function phoneAMessageOnTheStartPageLeavesStartWithThisBookFree(ctx
   await page.click(start.x, start.y);
   await waitForSetup(page);
   await intoTheBook(page);
+}
+
+/** The focused element, through the book's shadow roots. */
+const focused = () => {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  return at ? { tag: at.tagName.toLowerCase(), text: at.textContent.trim() } : null;
+};
+
+export async function laptopTabFromTheTitlePageGoesToStartReading(ctx) {
+  // A reader using only the keyboard: Tab is how a button is reached. On the title page the first Tab started the
+  // words instead, and the first word's panel opened over Start reading.
+  const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true, sortFirst: true, titlePage: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await page.clickButton('Start with this book', { partial: true });
+  await answerSetup(page, 'New to');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start'), { message: 'the title page' });
+  await page.settled({ quietMs: 300 });
+  await page.key('Tab');
+  assert.deepEqual(await page.evaluate(focused), { tag: 'button', text: 'Start reading' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel over the title page');
+  await page.key('Enter');
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-lead-row'), { message: 'the title page gone' });
+  // Then Tab starts the words, as on any page.
+  await page.settled({ quietMs: 300 });
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab starts the words after Start reading' });
 }

@@ -94,6 +94,9 @@ export const SHORTCUTS: Shortcut[] = [
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
+      // Before the first word, a title page's Start reading comes first: the words' panel would open over it, and a
+      // reader using only the keyboard could not reach it (first-session break test, 17 Dec).
+      if (e.key === 'Tab' && tabToLead()) return e.preventDefault();
       // Past the last word on screen, the buttons at the chapter's end are next.
       if (e.key === 'Tab' && tabToChapterEnd()) return e.preventDefault();
       // With no word to stop at (a cover), Tab moves focus as usual.
@@ -287,6 +290,14 @@ function deepTarget(event: KeyboardEvent): EventTarget | null {
  * button takes focus. Returns whether it did. Words on screen come first: Tab opens the first of them, and Tab from
  * its definition's last control comes here (tabInsidePopup).
  */
+/** Tab from the text onto the first button of a title page on screen (reader.leadControls). Returns whether it did. */
+function tabToLead(): boolean {
+  const first = reader.leadControls(true)[0];
+  if (!first) return false;
+  first.focus({ preventScroll: true });
+  return true;
+}
+
 function tabToChapterEnd(): boolean {
   const first = reader.endControls(true)[0];
   if (!first || reader.firstStop(stopAtKnown.value)?.onScreen) return false;

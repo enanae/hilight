@@ -397,6 +397,11 @@ export interface Reader {
    */
   endControls(onScreen?: boolean): HTMLElement[];
   /**
+   * The buttons of what showLead drew before the first paragraph (a book's title page, with Start reading); with
+   * `onScreen`, only those on screen. The shortcuts take Tab to them before the words (shortcuts.ts).
+   */
+  leadControls(onScreen?: boolean): HTMLElement[];
+  /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
@@ -2028,6 +2033,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const toWord = along(from.getBoundingClientRect()) - screenStart - ROOM_ABOVE_WORD;
       const by = Math.min(toEnd, toWord);
       if (by > 0) axis().scrollBy(mounted.scroller, by, smoothScroll());
+    },
+
+    leadControls(onScreen = false) {
+      if (!mounted || !lead?.host.isConnected) return [];
+      const { scroller } = mounted;
+      const buttons = [...(lead.host.shadowRoot?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])];
+      return buttons.filter(
+        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
+      );
     },
 
     endControls(onScreen = false) {

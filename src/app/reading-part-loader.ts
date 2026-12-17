@@ -14,7 +14,7 @@ type ReadingPart = typeof import('./reading-part');
 /** The reading app once it has arrived. */
 export const readingPart = signal<ReadingPart | null>(null);
 
-export const READER_FAILED = 'Could not load the reader. Check your internet connection. HiLight tries again on its own.';
+export const READER_FAILED = 'Could not load the reading screen. Check your internet connection. HiLight will try again as soon as you are back online.';
 
 /** Waits before trying again on its own: a few seconds at first, then less often. */
 const RETRY_MS = [3_000, 10_000, 30_000];
