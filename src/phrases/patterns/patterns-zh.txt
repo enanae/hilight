@@ -66,10 +66,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 是……家的	is …'s family's, belongs to …'s family	=是 …2 =家|=一家 =的 $
 被 + verb	(passive) is … by …, gets …	=被 …3
 包括……在內	including …	=包括 …6 =在內|=在内
-與……一樣	the same as …, as … as	=與|=与 …3 =一樣|=一样
-因為……而……	because of …, … (as a result)	=因為|=因为 …8 =而
+與……一樣	the same as …, as … as	=與|=与 …8 =一樣|=一样
+因為……而……	because of …, so …	=因為|=因为 …10 =而
 在……上	on …; in terms of …, as far as … goes	=在 …4 =上
-在……中	in …, among …, during …	=在 …4 =中|=當中|=当中|=之中
+在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
 哪怕……也……	even if … (still) …	=哪怕 …,8 =也|=都|=還|=还
@@ -89,7 +89,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 15 Dec 2026 (held-out UD Chinese GSD dev): frames a learner needs that were not marked.
 一方面……一方面	on the one hand …, on the other …	=一方面 …,12 =一方面|=另一方面
 在……期間	during …, in the course of …	=在|=於|=于 …6 =期間|=期间
-以……為……	(take) … as …, with … as …	=以 …6 =為|=为
+以……為……	take … as …, with … as …	=以 …10 =為|=为
 任命……為……	appoint … as …	=任命 …6 =為|=为
 由……組成	made up of …, consisting of …	=由 …6 =組成|=组成|=構成|=构成
 由……負責	… is in charge (of it), handled by …	=由 …6 =負責|=负责
@@ -151,7 +151,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
 是……還是……	is it … or …?	=是 …,6 =還是|=还是
-在……之前	before …	=在 …4 =之前|=以前
+在……之前	before …	=在 …8 =之前|=以前|=前
 在……之後	after …	=在 …4 =之後|=之后|=以後|=以后
 ……起……來	starts to … (with what is done in between: 下起雪來 started to snow)	!想 =起 …2 =來|=来
 誰也不……	nobody …	=誰|=谁 =也|=都 =不|=沒|=没|=沒有|=没有
@@ -161,7 +161,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
 不能不	has to, cannot help (doing)	=不能 =不
 不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
-用……來……	use … to (do)	=用 …3 =來|=来
+用……來……	use … to do …	=用 …8 =來|=来
 與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
 離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
 ……出……來	(brings) out …, (manages to) …	=出 …2 =來|=来
@@ -279,7 +279,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 針對……	aimed at …, in response to …	=針對|=针对 …2
 憑……	by (relying on), on the strength of …	=憑|=凭|=憑著|=凭着|=憑藉|=凭借 …2
 經過……	after (going through) …; through …	=經過|=经过 …2
-通過……	by means of …, through …	=通過|=通过 …2
+通過……	by means of …, through …; (a law, a test) passes	=通過|=通过 …2
 至於……	as for …	=至於|=至于 …2
 連同……	together with …	=連同|=连同 …2
 ……以上	more than …, above …	!於|!于|!如|!的|!述 =以上
@@ -291,7 +291,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為方便……	to make … easier, for the convenience of …	=為|=为 =方便 …2?
 為……奪得	won … for …	=為|=为 …4 =奪得|=夺得|=贏得|=赢得|=取得
 並不……	not at all, not really (stronger than 不)	=並不|=并不|=並不是|=并不是|=並非|=并非|=並沒有|=并没有 …2
-以…… (by means of)	(written) by means of, with, in the form of …: 以群族聚居 live in clans	=以 …2
+以…… (by means of)	(written) by means of, with; so as to …: 以群族聚居 live in clans	=以 …2
 佔……的	makes up … (of), accounts for …: 佔人口的三成 makes up 30% of the population	=佔|=占 …4 =的
 ……以南	south of …; (with 以北, 以東, 以西) north, east, west of …	…1 =以南|=以北|=以東|=以东|=以西
 ……之一 (one of)	one of …	…3 =之一
@@ -306,3 +306,87 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 以……為代表	represented by …, with … as the best example	=以 …4 =為|=为 =代表
 使用……來	use … to (do)	=使用|=利用|=採用|=采用|=借助 …4 =來|=来
 在……時	when …, at the time of …	=在 …6 =時|=时|=時候|=时候|=之時|=之时
+半……半……	half … half …: 半真半假 half true, half false	=半 …1 =半 …1
+不……而……	not … yet …: 不寒而慄 shiver without being cold	=不 …1 =而 …1
+東……西……	here and there: 東張西望 look all around	=東|=东 …1 =西 …1
+非……非……	neither … nor …	=非 …1 =非 …1
+忽……忽……	now … now …: 忽冷忽熱 now cold, now hot	=忽 …1 =忽 …1
+或……或……	some … others …; either … or …	=或 …1 =或 …1
+可……可……	could be … or …: 可大可小 could go either way	=可 …1 =可 …1
+連……帶……	… and … at once: 連說帶笑 talking and laughing	=連|=连 …1 =帶|=带 …1
+七……八……	all kinds of, a mess of: 七嘴八舌 everyone talking at once	=七 …1 =八 …1
+時……時……	sometimes … sometimes …	=時|=时 …1 =時|=时 …1
+無……不……	there is no … that isn't …: 無所不能 able to do anything	=無|=无 …1 =不 …1
+無……可……	nothing to …: 無話可說 nothing to say	=無|=无 …1 =可 …1
+自……自……	by oneself, to oneself: 自言自語 talk to oneself	=自 …1 =自 …1
+愛……不……	… or not, I don't care: 愛去不去 go or don't, up to you	=愛|=爱 …1 =不 …1
+不瞞你說	to be honest with you	=不瞞|=不瞒 =你 =說|=说
+話是這麼說	that's true, but …	=話|=话 =是 =這麼|=这么 =說|=说
+話又說回來	then again, on the other hand	=話|=话 =又? =說|=说 =回來|=回来
+說真的	seriously, to be honest	=說|=说 =真的
+要我說	if you ask me	=要 =讓|=让? =我 =說|=说
+這樣一來	this way, as a result	=這樣|=这样 =一來|=一来
+還別說	you know, actually (it's true)	=還|=还 =別|=别 =說|=说
+……得要命	terribly, to death: 累得要命 dead tired	…1 =得 =要命|=要死
+別提多……了	incredibly …: 別提多高興了 so happy you wouldn't believe	=別|=别 =提 =有? =多 …2 =了
+不亞於……	no less than …, as good as …	=不亞於|=不亚于 …1
+不知……才好	don't know what to …: 不知說什麼才好 don't know what to say	=不知|=不知道 …5 =才 =好
+動不動就……	at the slightest thing, always: 動不動就哭 cries at the slightest thing	=動不動|=动不动 =就
+何至於……	how could it come to …	=何至於|=何至于 …1
+僅次於……	second only to …	=僅次於|=仅次于 …1
+看在……的面子上	for …'s sake	=看 =在 …4 =的 =面子 =上
+沒什麼好……的	there's nothing worth …ing	=沒什麼|=没什么 =好 …2 =的
+沒什麼……頭	nothing worth …ing: 沒什麼看頭 nothing worth seeing	=沒什麼|=没什么|=有什麼|=有什么 …1 =頭兒|=头儿|=頭|=头
+莫過於……	nothing is more … than …	=莫過於|=莫过于 …1
+視……而定	depends on …	=視|=视 …4 =而定
+談何……	how can one talk of …: 談何容易 far from easy	=談何|=谈何 …1
+向……致以……	extends (thanks, greetings) to …	=向 …4 =致以 …1
+因……而……	(written) because of …, (so) …	=因 …4 =而
+有何……	what … is there	=有何 …1
+……之餘	besides …, after …: 工作之餘 after work	…2 =之餘|=之余
+值此……之際	on the occasion of …	=值此 …5 =之際|=之际
+一來……二來	for one thing …, for another …	=一來|=一来 …,10 =二來|=二来
+一則……二則	for one thing …, for another …	=一則|=一则 …,10 =二則|=二则
+所謂……就是	what is called … is …	=所謂|=所谓 …,8 =就是
+與其……寧可	rather … than …	=與其|=与其 …,8 =寧可|=宁可|=寧願|=宁愿
+別看……	despite …, don't judge by …	=別看|=别看 …2
+雖說……但	although …, (but) …	=雖說|=虽说 …,10 =但|=但是|=可|=可是|=卻|=却
+無論……與否	whether or not …	=無論|=无论|=不論|=不论 …6 =與否|=与否
+凡……均	all …, every …	=凡 …6 =均|=皆
+假若……	if …	=假若|=假使|=倘若 …2
+幸虧……不然	luckily …, otherwise …	=幸虧|=幸亏|=幸好 …,10 =不然|=否則|=否则|=要不然
+縱然……也	even if …, still …	=縱然|=纵然|=縱使|=纵使 …,10 =也
+……以至於	so much that …, to the point that …	…2 =以至於|=以至于|=以至|=以致
+別說……也	let alone …; not to mention …, even …	=別說|=别说 …,8 =都|=也|=就是|=連|=连
+……不說，還	not only …, (but) also …	…3 =不說|=不说 …,4 =還|=还
+更不用說……	let alone …, not to mention …	=更不用說|=更不用说|=更别说|=更別說 …2
+尚且……何況	even …, let alone …	=尚且 …,10 =何況|=何况|=更何況|=更何况
+非得……才	only by … can …; have to … first	=非得 …,8 =才
+任……也	no matter …, still …	=任 …6 =也|=都
+……到 (reaching)	(after a verb) to, reaching (a place or point), or managing to: 走到門口 walked to the door, 看到 saw; (alone) arrives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!從|!从|!由|!自 =到
+……給 (to)	(after a verb) to (someone): 送給他 give to him; (alone) gives	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人|!以便|!為|!为|!並|!并|!也|!還|!还|!都|!要|!會|!会|!可以|!能|!再|!就|!才|!又 =給|=给
+……掉 (off)	(after a verb) off, away: 拆掉 tear down, 忘掉 forget; (alone) falls	!我|!你|!您|!他|!她|!它|!我們|!我们|!你們|!你们|!他們|!他们|!她們|!她们|!人 =掉
+坦白說	frankly, to be honest	=坦白 =說|=说|=講|=讲
+與……不同的是	unlike …, what differs from … is	=與|=与|=和|=跟 …5 =不同 =的 =是
+除……外	apart from …, besides …	=除 …5 =外|=以外|=之外
+值得一提的是	it is worth mentioning that	=值得 =一提 =的 =是
+以……身份	as (a) …, in the role of …	=以 …4 =身份|=身分|=名義|=名义
+遭到……	suffers …, is subjected to …: 遭到攻擊 was attacked	=遭到|=遭受 …3
+……起 (from a date on)	from (that day, month, year) on: 即日起 from today on	=日|=月|=年|=號|=号|=天|=今|=即日 =起
+在……當中	among …, in …	=在 …10 =當中|=当中|=之中
+而……則……	whereas …, while …	=而 …6 =則|=则
+比起……	compared with …	=比起 …3
+……眼中	in the eyes of …	…2 =眼中|=眼裡|=眼里
+據……所……	according to what … (said, reported)	=據|=据 …6 =所 =述|=說|=说|=言|=稱|=称|=報導|=报道
+墜入愛河	fall in love	=墜入|=坠入 =愛河|=爱河
+沒什麼大不了	it's no big deal	=沒什麼|=没什么 =大不了
+早在……就……	as early as …, already …	=早在 …8 =就
+正如……那樣	just as …, as …	=正如 …8 =那樣|=那样
+從……角度	from the point of view of …	=從|=从 …4 =角度
+這就是為什麼	that is why	=這|=这 =就是 =為什麼|=为什么
+對……進行……	carry out … on …: 對文物進行修復 restore the relics	=對|=对 …6 =進行|=进行
+把……作為……	treat … as …, use … as …	=把 …6 =作為|=作为|=當作|=当作|=當成|=当成
+為……服務	serve …, work for …	=為|=为 …4 =服務|=服务
+最……的就是……	the most … thing is …	=最 …3 =的 =就是
+若……則……	if …, then …	=若 …8 =則|=则
+按照……來……	do … according to …	=按照|=依照 …6 =來|=来

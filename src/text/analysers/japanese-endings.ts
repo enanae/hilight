@@ -13,6 +13,8 @@ import { field, type LinderaPiece } from './lindera';
 const AFTER_TE: Record<string, string> = {
   いる: 'is doing; has done (and still is)',
   おる: 'is doing (humble)',
+  参る: 'will go on doing; is doing (humble)',
+  まいる: 'will go on doing; is doing (humble)',
   いく: 'goes on doing; (does and) goes',
   行く: 'goes on doing; (does and) goes',
   くる: 'comes to; has been doing; (does and) comes',
