@@ -12,7 +12,7 @@ Every item was checked against the code and the tests on `main`, not against old
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (58) | 30 | 14 | 12 | 2 |
+| Musts (58) | 31 | 16 | 9 | 2 |
 
 The work left falls into three groups: checks on real devices (Lane D, step D3, and Ane's three iPhone sessions), the six-week plan's measures (each lane's last story), and three green full runs in a row. The three Musts that went back on 15 December are done again (part 8).
 
