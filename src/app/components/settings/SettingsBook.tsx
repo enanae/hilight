@@ -9,6 +9,7 @@ import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
 import { backOutOfSettings, closeSettings } from '../../state';
+import { reader } from '../../actions';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
 import { PlaceTabs, type PlaceTab } from '../PlaceTabs';
@@ -56,8 +57,9 @@ export function SettingsBook(): JSX.Element {
     <Modal
       title={isTab(page) ? 'Settings' : INNER_TITLES[page]}
       // Data holds "Forget this book's words" and Language holds "This book is in…" and choices kept per language, so
-      // "For all books" would promise the wrong scope on either (findings 20-7; B1 promise F-003).
-      subtitle={page === 'data' || page === 'edits' ? undefined : 'For all books'}
+      // "For all books" would promise the wrong scope on either (findings 20-7; B1 promise F-003). Language names the
+      // book it is about. The row keeps room for the line on every tab, so the title never moves (design check F4).
+      subtitle={page === 'edits' ? reader.book.value?.title : page === 'data' ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
       // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3).

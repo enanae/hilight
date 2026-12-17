@@ -1680,6 +1680,17 @@
   .vocab-panel > .vocab-header.frame-head {
     padding-top: 2px;
   }
+  /* A full page like Settings, Help, Practice and the Reading log, so the title row is theirs: the same height, room
+     above and title size, and the title does not jump between places (design check F-10). */
+  .vocab-scroll {
+    --vt-title-h: calc(52px + var(--frame-handle-h));
+  }
+  .vocab-scroll > .vocab-header.frame-head {
+    padding-top: var(--frame-handle-h);
+  }
+  .vocab-scroll > .vocab-header .frame-title {
+    font: 600 20px / 1.2 var(--font-book);
+  }
 }
 
 /* === Wherever the bars sit above the list, phone or computer (VT17): the title row stays, the rest scrolls away ===
