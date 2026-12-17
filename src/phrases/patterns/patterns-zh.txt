@@ -232,7 +232,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 對……來說 (one word)	for …, as far as … is concerned	=對|=对|=對於|=对于 …8 =來說|=来说
 正在……	is (right now) doing …	=正在 …1
 不要……	don't …! (an order); (with a thing) doesn't want …	=不要|=別|=别 …1
-都……了	already … (so late, so much): 都十點了 it's already ten o'clock	=都 …3 =了 $
+都……了	already … (so late, so much): 都十點了 it's already ten o'clock	=都 一|兩|两|三|四|五|六|七|八|九|十|幾|几|半|這麼|这么|那麼|那么|快|一-|兩-|两-|三-|四-|五-|六-|七-|八-|九-|十-|幾-|几-|半- …2? =了 $
 沒有……這麼	not as … as …: 他沒有我這麼高 he is not as tall as me	=沒有|=没有 …3 =這麼|=这么|=那麼|=那么
 ……之前	before …; (alone) in the past	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之前|=以前
 一會兒……一會兒	now … now …, one moment … the next …	=一會兒|=一会儿 …4 =一會兒|=一会儿
@@ -507,3 +507,17 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 有……有……	has both … and …: 有吃有穿 has food and clothes	=有 …1 =有
 想盡辦法	tried every possible way	=想盡|=想尽 =辦法|=办法
 ……進去 (direction, split)	(after a verb) in, out or back, away from or toward the speaker: 鑽進去 squeeze in, 拿出來 take out	-進|-进|-出|-回 =去|=來|=来
+# Added 17 Dec 2026 evening, round 22 (held-out Chinese Reading Practice intermediate stories 13-24)
+不知……多少	who knows how many, countless: 不知多少人 countless people	=不知|=不知道 …4? =多少
+聽……的	do as … says: 聽哥哥的 do as your brother says	=聽|=听 …2 =的 $
+怎麼……也……	no matter how … (still): 怎麼找也找不到 couldn't find it however hard he looked	=怎麼|=怎么 …3 =也
+用……形容	use … to describe …	=用 …5 =形容|=來形容|=来形容
+……的那一刻	the moment when …	=的 =那 =一刻
+鬆了一口氣	breathed a sigh of relief	=鬆|=松 =了? =一口氣|=一口气
+怎麼一回事	what's going on, what happened	=怎麼|=怎么 =一回事|=回事
+……進……裡	into …: 扔進垃圾桶裡 throw into the bin	-進|-进 …3 =裡|=里|=裏
+有什麼辦法呢	what can you do? (nothing can be done)	=有 =什麼|=什么 =辦法|=办法 …1? =呢
+有……就夠了	… is enough, all you need is …	=有 …5 =就 =夠|=够 =了
+沒有比……更……了	nothing is more … than …	=沒有|=没有 =比 …4 =更 …3 =了
+和……差不多	about the same as …, about as … as …	=和|=跟|=與|=与 …4 =差不多
+再來一……	another … (please): 再來一盤 another plate	=再 =來|=来 一-|一
