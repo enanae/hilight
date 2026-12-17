@@ -157,3 +157,63 @@ function formsOfSpan(span: HTMLElement, language: string): string[] {
   const key = span.dataset.word;
   return [...(key ? [key] : []), ...forms.candidates(language, (span.textContent ?? '').toLocaleLowerCase(language))];
 }
+
+/** A piece of a grammar pattern as printed on the page: its own words, or the words it is built around (a gap). */
+export type PatternPiece = { own: string } | GapPiece;
+
+/** The words a pattern is built around in one place, with the rest of their sentence, to translate them where they stand. */
+export interface GapPiece {
+  gap: string;
+  /** The sentence before and after the gap. */
+  before: string;
+  after: string;
+  /** The gap's words that have a definition of their own (not names or grammar words). */
+  slots: SlotWord[];
+}
+
+/**
+ * A grammar pattern on the page in its pieces, in order: 趁 | 河馬從水裡出來吃草 | 的時候. The pattern's card shows them,
+ * with the gaps filled in (pattern-filling.ts), instead of a row for each word of the gap (pattern panel round, 17 Dec).
+ * Empty when the pattern is not found in the words.
+ */
+export function patternPiecesHere(at: ExpressionOnPage, language: string): PatternPiece[] {
+  const pattern = at.pattern ? knownPatterns(language)?.find((known) => known.shown === at.pattern) : undefined;
+  return pattern ? patternPiecesBetween(at.firstSpan, at.lastSpan, pattern, language) : [];
+}
+
+/** The pieces of a pattern whose words run from one word span to another (see patternPiecesHere). */
+export function patternPiecesBetween(from: HTMLElement, to: HTMLElement, pattern: GrammarPattern, language: string): PatternPiece[] {
+  const block = blockWordsAt(from.firstChild);
+  if (!block) return [];
+  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
+  const first = index(from);
+  const last = index(to);
+  if (first < 0 || last < first) return [];
+  const words = block.words.slice(first, last + 1);
+  const read: PatternWord[] = words.map((word, k) => ({ printed: word.printed, forms: formsOf(word, language), before: k === 0 ? '' : block.text.slice(words[k - 1]!.end, word.start) }));
+  const found = patternsIn(read, [pattern])[0];
+  if (!found) return [];
+  const between = (k: number) => (k === 0 ? '' : block.text.slice(block.words[k - 1]!.end, block.words[k]!.start));
+  let start = first + found.first;
+  while (start > 0 && !holdsStop(between(start))) start--;
+  let end = first + found.last;
+  while (end < block.words.length - 1 && !holdsStop(between(end + 1))) end++;
+  const sentenceStart = block.words[start]!.start;
+  const sentenceEnd = block.words[end]!.end;
+  const pieces: PatternPiece[] = [];
+  for (let k = found.first; k <= found.last; ) {
+    const own = found.own.includes(k);
+    let stop = k;
+    while (stop < found.last && found.own.includes(stop + 1) === own) stop++;
+    const text = block.text.slice(words[k]!.start, words[stop]!.end);
+    if (own) {
+      pieces.push({ own: text });
+    } else {
+      const spans = words.slice(k, stop + 1).map((word) => word.spans[0]!);
+      const slots = spans.filter(hasOwnDefinition).map(slotWordOf);
+      pieces.push({ gap: text, before: block.text.slice(sentenceStart, words[k]!.start), after: block.text.slice(words[stop]!.end, sentenceEnd), slots });
+    }
+    k = stop + 1;
+  }
+  return pieces;
+}

@@ -47,7 +47,10 @@ import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab,
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense, translationKeepsName } from '../sense-fit';
 import { isPersonSense, senseByVerb } from '../pronoun-person';
-import { expressionHere, expressionWords, slotWordsHere } from '../expression-here';
+import { expressionHere, expressionWords, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../expression-here';
+import { phraseId, phraseStore, phrasesVersion } from '../../phrases/store';
+import { patternNamed, patternWords } from '../../phrases/grammar-patterns';
+import type { ShownPattern } from './word-panel/LowLine';
 import { useExpressionForSentence } from '../expression-meaning';
 import { lemmaByFrame } from '../frame-lemma';
 import { isPreposition, prepositionRange } from '../preposition-senses';
@@ -1071,7 +1074,7 @@ function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         machine={machine}
-        expression={inExpression ? { text: expression.text, slots: slotWordsHere(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
+        expression={inExpression ? { text: expression.text, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
@@ -1300,4 +1303,19 @@ function looksLikeName(lang: string, popup: DefinitionPopupState, printed: strin
   if (!context || lang.toLowerCase().split('-')[0] === 'de') return false;
   const first = printed.charAt(0);
   return first !== first.toLowerCase() && first === first.toUpperCase() && !opensSentence(context.before);
+}
+
+/**
+ * A grammar pattern the word is read inside, for its card (pattern panel round, 17 Dec 2026): its pieces on the page,
+ * its definition and the level it is saved with, which its own words wear. Null for a fixed expression, or where the
+ * pattern is not found in its words.
+ */
+function shownPattern(expression: ExpressionOnPage, lang: string): ShownPattern | null {
+  const pattern = expression.pattern ? patternNamed(lang, expression.pattern) : null;
+  if (!pattern) return null;
+  const pieces = patternPiecesHere(expression, lang);
+  if (pieces.length === 0) return null;
+  void phrasesVersion.value;
+  const saved = phraseStore.get(lang, phraseId(patternWords(pattern)));
+  return { name: pattern.shown, pieces, definition: expression.definition, level: saved?.level ?? null };
 }
