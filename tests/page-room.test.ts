@@ -1,6 +1,6 @@
 // Making room for the Contents or Vocabulary column wider than a phone (story W1).
 import { describe, expect, it } from 'vitest';
-import { pageShift } from '../src/app/page-room';
+import { clearsBySliding, pageShift } from '../src/app/page-room';
 
 // A 1280 px window with a 720 px text centred in it: a right margin of 280 px.
 const laptop = { roomLeft: 0, roomRight: 1280, textLeft: 280, textRight: 1000 };
@@ -28,5 +28,17 @@ describe('pageShift', () => {
 
   it('steps a block of vertical columns left as one piece (story V5: 16 columns of 42 px in a 1280 px window)', () => {
     expect(pageShift({ roomLeft: 0, roomRight: 1280, textLeft: 304, textRight: 976, column: 340 })).toBe(-170);
+  });
+});
+
+describe('clearsBySliding', () => {
+  it('slides when the text fits in the room left of the column (a laptop: 720 px of text, 840 px of room)', () => {
+    expect(clearsBySliding(720, 840)).toBe(true);
+  });
+  it('rewraps when no slide can clear the column (a tablet: 700 px of text, 360 px of room; design check, 17 Dec)', () => {
+    expect(clearsBySliding(700, 360)).toBe(false);
+  });
+  it('slides, as before, while the text is not laid out yet', () => {
+    expect(clearsBySliding(0, 360)).toBe(true);
   });
 });
