@@ -131,6 +131,19 @@
   min-width: 0;
   max-width: none;
 }
+/* "casa and 148 more: Known" flows as a sentence and goes on to a second line, rather than cut the word to a letter
+   ("c.. and 148 more: Known" left the reader guessing which word it was: design check, 17 Dec). It breaks only
+   between words: never inside the word, and ": Known" stays with "more". */
+.message-line:has(.message-line-more) .message-line-text-word {
+  display: block;
+  white-space: normal;
+}
+.message-line:has(.message-line-more) .message-line-text-word > .message-line-word {
+  white-space: nowrap;
+}
+.message-line:has(.message-line-more) .message-line-more {
+  white-space: normal;
+}
 
 .message-line-left-hand .message-line-text-word {
   justify-content: flex-end;

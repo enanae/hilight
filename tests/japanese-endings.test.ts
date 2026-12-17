@@ -39,6 +39,8 @@ describe('Japanese endings', () => {
     const warau = [piece('笑う', '動詞', '自立', '笑う'), piece('べから', '助動詞', '*', 'べし'), piece('ず', '助動詞', '*', 'ぬ')];
     expect(japaneseEndings(warau, 1)).toEqual(['べからず/JA']);
     expect(japaneseEndingMeaning('べからず')).toBe('must not');
+    const nomasareta = [piece('飲ま', '動詞', '自立', '飲む'), piece('さ', '動詞', '接尾', 'せる'), piece('れ', '動詞', '接尾', 'れる'), piece('た', '助動詞', '*', 'た')];
+    expect(japaneseEndings(nomasareta, 1)).toEqual(['させられる/JA', 'た/JA']);
   });
 
   it('shows in the word panel row as 〜ending with its meaning', () => {

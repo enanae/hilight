@@ -172,7 +172,8 @@ export async function koreanWholePhraseStaysOpen(ctx) {
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
-  const offer = () => window.__e2e.button('Show the whole phrase', window.__e2e.popup(), true) !== null;
+  // A fixed expression offers Show the whole phrase; a grammar pattern is a card that shows it (pattern panel round, 17 Dec).
+  const offer = () => window.__e2e.button('Show the whole phrase', window.__e2e.popup(), true) !== null || !!window.__e2e.popup()?.querySelector('button.pattern-card');
   let tried = 0;
   for (; tried < 80 && !(await page.evaluate(offer)); tried++) {
     await page.clickButton('Next word', { partial: true });
@@ -181,7 +182,12 @@ export async function koreanWholePhraseStaysOpen(ctx) {
   assert.ok(tried < 80, 'a word of a phrase within 80 words');
   const before = await page.evaluate(() => window.__e2e.popupLabel());
   const pressed = Date.now();
-  await page.clickButton('Show the whole phrase', { partial: true });
+  const card = await page.evaluate(() => {
+    const button = window.__e2e.popup()?.querySelector('button.pattern-card');
+    return button ? window.__e2e.rect(button) : null;
+  });
+  if (card) await page.click(card.x, card.y);
+  else await page.clickButton('Show the whole phrase', { partial: true });
   await page.waitFor((b) => window.__e2e.popupLabel() !== b, { timeout: 5000, interval: 10, message: 'the phrase open' }, before);
   const ms = Date.now() - pressed;
   ctx.measure('Show the whole phrase, press to phrase shown', ms, 'ms');
