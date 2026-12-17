@@ -217,7 +217,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -480,6 +480,23 @@ describe('the Arabic learner list, A1 to B2 (17 Dec)', () => {
   it('give "less than" its own definition, apart from "more than"', () => {
     expect(shown(0, ['أقل', 'أقل'], ['من', 'من'])).toBe('أقل … من');
     expect(shown(0, ['أكبر', 'أكبر'], ['من', 'من'])).toBe('أكثر … من');
+  });
+});
+
+describe('the Thai learner list, A1 to B2 (17 Dec)', () => {
+  const th = parsePatterns(readFileSync('src/phrases/patterns/patterns-th.txt', 'utf8'));
+  const shown = (at: number, ...pairs: [string, string][]) => patternAt(words(...pairs.map(([printed, form]): [string, string, string] => [printed, form, ''])), at, th)?.pattern.shown ?? null;
+
+  it('read ที่จะ as "to (do)" and ควรที่จะ as "should", not as "will"', () => {
+    expect(shown(1, ['ละเลย', 'ละเลย'], ['ที่', 'ที่'], ['จะ', 'จะ'], ['รักษา', 'รักษา'])).toBe('ที่จะ + verb');
+    expect(shown(0, ['ควร', 'ควร'], ['ที่', 'ที่'], ['จะ', 'จะ'], ['นอบน้อม', 'นอบน้อม'])).toBe('ควร + verb');
+    expect(shown(0, ['จะ', 'จะ'], ['ไป', 'ไป'])).toBe('จะ + verb');
+  });
+
+  it('take ในที่สุด (finally) for no superlative, and ผู้ต้องสงสัย for no "must"', () => {
+    expect(shown(1, ['ใน', 'ใน'], ['ที่สุด', 'ที่สุด'])).toBeNull();
+    expect(shown(1, ['ดี', 'ดี'], ['ที่สุด', 'ที่สุด'])).toBe('adjective + ที่สุด');
+    expect(shown(0, ['ต้อง', 'ต้อง'], ['สงสัย', 'สงสัย'])).toBeNull();
   });
 });
 

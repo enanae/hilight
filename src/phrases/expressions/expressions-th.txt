@@ -9,12 +9,15 @@
 คน เดียว	alone; unaccompanied; by oneself
 ครับ ผม	synonym of ครับ (kráp)
 ครั้ง หนึ่ง	one time, once; once upon a time
+ความจริง แล้ว	in fact, actually
 คาบ เจ้า	first-person pronoun
 คำ ต่อ คำ	verbatim, word for word
 คืน นี้	tonight, this night, this evening
+จะ เห็น ได้ ว่า	it can be seen that
 ชน แก้ว	^ cheers!
 ช่วย ด้วย	^ help! (an urgent call for assistance and saving)
 ดู ก่อน	^ synonym of ดูกร (duu-gɔɔn)
+ดูเหมือน จะ	seems to
 ด้วย กัน	together; altogether; in company with
 ด้วย ความ ยินดี	my pleasure; you're welcome
 ด้วย ตัวเอง	by oneself
@@ -25,6 +28,7 @@
 ตลอด กาล	always, incessantly; forever, perpetually
 ตลอด ไป	all the time; always; forever (from this or the understood time on)
 ตาม ที่	as to
+ตาม ปกติ	as usual
 ต่อม ตง	to tell the truth
 ถึง อย่าง นั้น	yet
 ทรง พระ เจริญ	^ long live
@@ -60,11 +64,14 @@
 พวก คุณ	you; you all; you guys (plural)
 มัก จะ	often; frequently; usually
 มา ก่อน	before, in the past
+มาก ขึ้น เรื่อย	more and more
 มาก ที่สุด	the most, very most
 มาก ไป	too much; too
 มุกิ้ ว	^ an interjection expressing an invitation to engage in a sexual activity
 ยินดี ต้อนรับ	^ welcome, you are welcome, glad to welcome you
+ยิ่ง กว่า ที่ เคย	more than ever
 ยิ่ง นัก	a lot; much; truly; very; quite; indeed
+ยิ่ง ไป กว่า นั้น	moreover, what is more
 รอบ ตัว	around
 รับ บัตร เครดิต ไหม	do you accept credit cards?
 ราตรี สวัสดิ์	^ good night
@@ -88,10 +95,12 @@
 สิ้น ดี	completely; absolutely
 สุขสันต์ วัน คริสต์มาส	^ Merry Christmas
 ส่วน เกิน	excessively
+หนี ไม่ พ้น	cannot escape, is bound to be
 หมด เวลา	time's up
 หยั่ม มา	^ an exclamation telling someone not to do something, roughly equivalent to "don't"
 หรือ ยัง	... or not; whether
 หรือ เปล่า	..or not?
+หรือ ไม่ ก็	or else
 หลับ ให้ สบาย	^ sleep tight. (rest well); rest in peace
 ห้าม จอด	no parking
 ห้าม สูบ บุหรี่	no smoking
@@ -112,10 +121,16 @@
 เจี๊ ยก	^ the crying sound of monkey; the exclaimed sound when someone frightened
 เชิญ ทาน ครับ	bon appétit!, enjoy your meal! (said by a man)
 เชิญ ทาน ค่ะ	bon appétit!, enjoy your meal! (said by a woman)
+เดียวกัน กับ	the same as
 เต็ม ร้อย	one hundred percent (fully; completely)
 เป็น กันเอง	friendly; informally; intimately
+เป็น ที่ รู้จัก	well known
+เป็น ที่ รู้จัก กัน ใน ชื่อ	known as
 เป็น ธรรม	fairly; justly; rightly
+เป็น เพราะ	it is because
+เป็น เวลา นาน	for a long time
 เป็น ไป ตาม	as to, in accordance with
+เป็น ไป ได้ ว่า	it is possible that
 เป็นต้น ว่า	for instance, just to mention
 เพราะ ว่า	because
 เพื่อ ประโยชน์ แห่ง ความยุติธรรม	in the interest of justice
@@ -126,6 +141,7 @@
 เมื่อ วาน	yesterday
 เมื่อ วาน นี้	yesterday
 เมื่อ เย็น	this evening, this late afternoon
+เมื่อ เร็ว นี้	recently
 เมื่อกี้ นี้	just now, just a moment ago, a short while ago
 เรื่อย ไป	continuously, ceaselessly, continually
 เสีย จริง	really, so very much
@@ -143,10 +159,16 @@
 โดย ใช่ เหตุ	inappropriately
 โปรด ติดตาม ตอน ต่อไป	used to request viewers to continue seeing further parts of a show
 ใคร ขาย ไข่ไก่	A phrase for Thai language learners used to practice speaking Thai
+ใช้ประโยชน์ จาก	to make use of, to take advantage of
+ใน ฐานะ	as, in the role of
+ใน ทาง กลับ กัน	on the other hand
 ใน ที่สุด	finally, at last, eventually, lastly, ultimately, in the end
+ใน นาม ของ	on behalf of
+ได้รับ ผลกระทบ	to be affected
 ไป ก่อน	first; for the time being; in the meantime
 ไม่ กี่	not many, few
 ไม่ บ่อย	rarely; seldom; infrequently; not often
+ไม่ ว่า จะ เป็น	whether it is, be it
 ไม่ เคย	never
 ไม่ เบา	quite; so; considerably; very
 ไม่ แน่	perhaps, maybe

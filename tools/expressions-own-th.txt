@@ -1,0 +1,24 @@
+# Thai: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
+# found unmarked on new text by readers acting as Thai teachers. Words are parted as the page parts them.
+หนี ไม่ พ้น	cannot escape, is bound to be
+จะ เห็น ได้ ว่า	it can be seen that
+เดียวกัน กับ	the same as
+เป็น ที่ รู้จัก	well known
+เป็น ที่ รู้จัก กัน ใน ชื่อ	known as
+เป็น เวลา นาน	for a long time
+เมื่อ เร็ว นี้	recently
+ใช้ประโยชน์ จาก	to make use of, to take advantage of
+ใน ฐานะ	as, in the role of
+ใน ทาง กลับ กัน	on the other hand
+ได้รับ ผลกระทบ	to be affected
+ยิ่ง ไป กว่า นั้น	moreover, what is more
+ดูเหมือน จะ	seems to
+ไม่ ว่า จะ เป็น	whether it is, be it
+ใน นาม ของ	on behalf of
+เป็น ไป ได้ ว่า	it is possible that
+มาก ขึ้น เรื่อย	more and more
+เป็น เพราะ	it is because
+ความจริง แล้ว	in fact, actually
+ตาม ปกติ	as usual
+หรือ ไม่ ก็	or else
+ยิ่ง กว่า ที่ เคย	more than ever
