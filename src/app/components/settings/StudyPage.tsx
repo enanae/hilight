@@ -20,7 +20,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
 import { levelSetBy } from '../../level-source';
 import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
-import { marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
+import { highlightedOnly, marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
@@ -51,7 +51,9 @@ export function StudyPage(): JSX.Element {
   return (
     <div class="book-page-body">
       <BookSection title="Next and previous word">
-        <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
+        <TickRow label="Go to highlighted words only" checked={highlightedOnly.value} onChange={(on) => (highlightedOnly.value = on)} />
+        {/* Going to highlighted words only passes over known words anyway: the choice would change nothing. */}
+        {!highlightedOnly.value && <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />}
         <AfterMarkChoice />
         {/* Only the phone's low panel covers the definition, so the choice is offered on touch screens only (B1, F-030). */}
         {hasTouch() && <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />}

@@ -29,19 +29,19 @@ describe('nextStops', () => {
         word('bestemoren'),
     );
     const from = root.querySelectorAll<HTMLElement>('.hl-word')[1]!;
-    expect(nextStops(from, false).map((s) => s.dataset.word)).toEqual(['med', 'bestemoren']);
+    expect(nextStops(from, 'not-known').map((s) => s.dataset.word)).toEqual(['med', 'bestemoren']);
   });
 
   it('stops at known words too when the mode does', () => {
     const root = page(word('bodde') + word('sammen', 'data-level="2"') + word('med'));
     const from = root.querySelector<HTMLElement>('.hl-word')!;
-    expect(nextStops(from, true).map((s) => s.dataset.word)).toEqual(['sammen', 'med']);
+    expect(nextStops(from, 'every').map((s) => s.dataset.word)).toEqual(['sammen', 'med']);
   });
 
   it('goes on into the next paragraph, and skips a word piece cut by markup', () => {
     const root = page(word('bodde') + '<b>' + word('kuene') + '</b><span class="hl-word" data-word="kuene" data-cont="">ne</span>');
     root.append(Object.assign(document.createElement('p'), { innerHTML: word('soldatene') }));
     const from = root.querySelector<HTMLElement>('.hl-word')!;
-    expect(nextStops(from, false).map((s) => s.dataset.word)).toEqual(['kuene', 'soldatene']);
+    expect(nextStops(from, 'not-known').map((s) => s.dataset.word)).toEqual(['kuene', 'soldatene']);
   });
 });

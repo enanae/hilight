@@ -17,11 +17,12 @@
  * Known by mistake can be put right where it happened (launch plan E10).
  */
 import { shownLevels } from './level-order';
-import { effect, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
 import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
+import type { StopRule } from '../reader/word-stops';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, forgetMoveOn, nextOpenMovesOn, nextOpenSteps, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, addNameRun, removeName, storedName } from './corrections';
@@ -41,11 +42,30 @@ import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
+/** Stored as 'on' when Next and Previous stop only at the highlighted words. */
+export const HIGHLIGHTED_ONLY_KEY = 'hilight-word-mode-highlighted-only';
 /** Stored as 'on' when marking a word moves on to the next. */
 export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
 
 /** The mode stops on every word, known ones too; off: only on words not known. */
 export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
+/**
+ * Next and Previous stop only at the highlighted words, those at one of the reader's levels between Unknown and Known
+ * (Ane, 17 Dec: a key "changing the setting from every word to only highlighted words when you press next and
+ * previous, kind of like giving it the VIM feeling"). M switches it, from the book or from the word panel; the step
+ * buttons wear the highlight while it is on (PanelControls.tsx), so the reader sees which way Next goes.
+ */
+export const highlightedOnly = signal(readStored(HIGHLIGHTED_ONLY_KEY) === 'on');
+/**
+ * Switch highlightedOnly. From the book, with no word open, a message says which way Next goes now (`say`); in the word
+ * panel the step buttons show it.
+ */
+export function switchHighlightedOnly(say: boolean): void {
+  highlightedOnly.value = !highlightedOnly.value;
+  if (say) showNotice(highlightedOnly.value ? 'Next word now goes to highlighted words only.' : 'Next word now goes to every word again.');
+}
+/** Which words Next and Previous stop at now (word-stops.ts). */
+export const stepRule = computed<StopRule>(() => (highlightedOnly.value ? 'highlighted' : stopAtKnown.value ? 'every' : 'not-known'));
 /**
  * Marking a word (a digit, a level button in the popup) moves on to the next word.
  * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
@@ -59,6 +79,7 @@ export function marksMoveOn(chosen: Level, current: Level | null, on: boolean = 
   return on && (chosen !== UNKNOWN || current === UNKNOWN);
 }
 effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
+effect(() => void writeStored(HIGHLIGHTED_ONLY_KEY, highlightedOnly.value ? 'on' : 'off'));
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
 /**
@@ -111,10 +132,10 @@ effect(() => {
   }
   if (!shown.result) return;
   const lang = language.peek();
-  const includeKnown = stopAtKnown.peek();
+  const rule = stepRule.peek();
   setTimeout(() => {
     const from = definition.peek() === shown ? focusedWord() : null;
-    if (from) lookUpNextWords(from, lang, includeKnown);
+    if (from) lookUpNextWords(from, lang, rule);
   }, NEXT_WORDS_AFTER_MS);
 });
 
@@ -136,7 +157,7 @@ const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
  * false when the section has no such word from there on.
  */
 export function startWordMode(): boolean {
-  const found = reader.firstStop(stopAtKnown.value);
+  const found = reader.firstStop(stepRule.value);
   if (!found) return false;
   tipDone('word-by-word');
   open(found.span, found.onScreen);
@@ -212,7 +233,7 @@ export const onPhraseSheet = (): boolean => {
  */
 export function stepWord(dir: 1 | -1): void {
   if (dir === -1 && goBackToWordJustLeft()) return;
-  step(dir, (from) => reader.wordBeside(from, dir, stopAtKnown.value));
+  step(dir, (from) => reader.wordBeside(from, dir, stepRule.value));
 }
 
 /** A forward step: the stop it left and the stop it reached, each by its first word. */
@@ -262,7 +283,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? stopFound(from, dir, (word) => reader.wordBeside(word, dir, stopAtKnown.value))?.span ?? null;
+  const span = justLeft ?? stopFound(from, dir, (word) => reader.wordBeside(word, dir, stepRule.value))?.span ?? null;
   return span ? wordText(span) : null;
 }
 
@@ -292,7 +313,7 @@ function isOnScreen(span: HTMLElement): boolean {
 /** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
 export function stepLine(dir: 1 | -1): void {
   // A line step may land on any word of a saved phrase, which then opens: only its neighbours in that phrase are passed.
-  step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value), false);
+  step(dir, (from) => reader.wordOnLine(from, dir, stepRule.value), false);
 }
 
 /** Open the stop a step reached. */
@@ -323,7 +344,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   }
   if (dir === 1) {
     // A step down from the last line with words still after it on that line goes nowhere; past the last word, the end.
-    if (!reader.wordBeside(from, 1, stopAtKnown.value)) finishChapter(from);
+    if (!reader.wordBeside(from, 1, stepRule.value)) finishChapter(from);
     return;
   }
   crossing = true;
@@ -343,7 +364,7 @@ function finishChapter(from: HTMLElement): void {
 /** Back into the previous chapter, after the press that said its start was reached. */
 async function crossBack(from: HTMLElement): Promise<void> {
   const section = reader.sectionIndex.value;
-  const found = await reader.crossFrom(from, -1, stopAtKnown.value);
+  const found = await reader.crossFrom(from, -1, stepRule.value);
   if (!found) {
     // The popup's word is still on the page when the book has no earlier section; if it is not, the mode ends.
     if ((definition.value || onPhraseSheet()) && from.isConnected) wordModeNote.value = 'book-start';
@@ -436,12 +457,12 @@ function knock(span: HTMLElement): void {
  */
 function stepAfterMark(marked: HTMLElement, level: Level): void {
   knock(marked);
-  const includeKnown = stopAtKnown.value;
-  const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
+  const rule = stepRule.value;
+  const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word;
   nextOpenMovesOn();
   step(1, (from) => {
-    let found = reader.wordBeside(from, 1, includeKnown);
-    while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, includeKnown);
+    let found = reader.wordBeside(from, 1, rule);
+    while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, rule);
     return found;
   });
 }
@@ -473,7 +494,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
     defineWord(span);
     return;
   }
-  const found = reader.wordBeside(span, 1, stopAtKnown.value);
+  const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) {
     rememberStep(span, found.span);
     nextOpenMovesOn();
@@ -551,7 +572,7 @@ export function namePhrase(): void {
   reader.finishMarking();
   const span = place ? spanAt(place) : null;
   if (!span) return;
-  const found = reader.wordBeside(span, 1, stopAtKnown.value);
+  const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) {
     nextOpenMovesOn();
     open(found.span, found.onScreen);

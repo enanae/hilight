@@ -10,7 +10,7 @@ import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { moveAfterMark, startWordMode, stopAtKnown } from './word-mode';
+import { moveAfterMark, startWordMode, stepRule, switchHighlightedOnly } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
 import { closePopup, shownPhrase } from '../phrases/selection';
@@ -205,6 +205,16 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+T, S, L, W',
+    help: 'Open Contents, Sort or Practice, or close the book, while a word is open',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.highlightedOnly,
+    help: 'Switch Next and Previous between every word and only highlighted words',
+    run: () => {},
+  },
+  {
     mode: 'popup', section: 'In a definition', keys: [], label: 'Esc',
     help: 'Close the definition',
     run: () => {},
@@ -269,6 +279,12 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
+    // The same key as in the word panel: Tab then starts at the first highlighted word.
+    mode: 'reading', section: 'Reading', keys: ['m', 'M'], label: ACTION_KEYS.highlightedOnly,
+    help: 'Switch Next and Previous between every word and only highlighted words', letter: true, needsBook: true,
+    run: () => switchHighlightedOnly(true),
+  },
+  {
     // The comma, as many programs open their settings (⌘ comma on a Mac, which the browser keeps for its own): Settings
     // was reached only through the menu, after many presses of Tab (Ane, 17 Dec).
     mode: 'reading', section: 'General', keys: [','], label: ',',
@@ -310,7 +326,7 @@ function tabToLead(): boolean {
 
 function tabToChapterEnd(): boolean {
   const first = reader.endControls(true)[0];
-  if (!first || reader.firstStop(stopAtKnown.value)?.onScreen) return false;
+  if (!first || reader.firstStop(stepRule.value)?.onScreen) return false;
   first.focus({ preventScroll: true });
   return true;
 }
@@ -482,11 +498,31 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
  * and Space on a button or link focused from the keyboard are left to it. Otherwise the
  * shortcut of the current mode runs.
  */
+/**
+ * Shift and a letter runs the book's own key (T Contents, S Sort, L Practice, W Close book...) also while a word is
+ * open, where the plain letter is the word's (T Translate, S the sentence, L Listen, W the whole phrase): the two modes
+ * stay, and Shift is the way to the book's key from either (Ane, 17 Dec: "i think shift is a good backup option").
+ * The word's panel closes first. True when the key was taken.
+ */
+function readingLetterWithShift(event: KeyboardEvent): boolean {
+  if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return false;
+  if (!definition.value && !shownPhrase()) return false;
+  if (isTextEntry(event.target)) return false;
+  const hasBook = reader.book.value !== null;
+  const shortcut = SHORTCUTS.find((s) => s.mode === 'reading' && s.letter && s.keys.includes(event.key) && !(s.needsBook && !hasBook) && !(s.needsClosedPanels && panel.value !== null));
+  if (!shortcut) return false;
+  event.preventDefault();
+  closePopup();
+  shortcut.run(event);
+  return true;
+}
+
 export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
   // Held down, Escape would close one layer after another. Taken already (an open place's step back, Modal.tsx): done.
   if (event.key === 'Escape' && (event.repeat || event.defaultPrevented)) return;
   if (keepKeyForWritingField(event)) return;
+  if (readingLetterWithShift(event)) return;
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
     if (isTextEntry(event.target)) clearPopupStep();

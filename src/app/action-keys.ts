@@ -35,6 +35,8 @@ export const ACTION_KEYS = {
   notKnown: 'ArrowLeft',
   /** Know it (Sort's Know it, Practice's Knew it). */
   known: 'ArrowRight',
+  /** Switch Next and Previous between every word and only the highlighted words (word-mode.ts highlightedOnly). */
+  highlightedOnly: 'M',
   /** Show what is hidden on a card: the definition in Sort, the answer in Practice. */
   show: 'Space',
 } as const;

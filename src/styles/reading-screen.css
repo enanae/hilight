@@ -1665,6 +1665,18 @@
   color: var(--text);
   cursor: pointer;
 }
+/* Next and Previous going to highlighted words only (M, Ane 17 Dec): the arrow wears the highlight of the words it goes
+   to (.level-mark, style.css), a band with round ends behind it, so the reader sees which way Next goes. */
+.panel-nav-mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--mark-cap, 4px);
+  /* The band over the whole arrow, not its lower part: an icon has no baseline for the lower 60 %. */
+  background-size: 100% 100%;
+  border-radius: var(--mark-ends, 999px);
+  background-color: var(--level-band, transparent);
+  background-image: none;
+}
 /* Close drawn as a button between the arrows, as the arrows are (round E, CF4, CF12): a secondary button. */
 .panel-nav-close {
   min-height: 44px;

@@ -100,7 +100,7 @@ export function wordsOnScreen(
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
     if (printed && !span.dataset.lookup) printed.set(word, { text: span.textContent ?? '', opening: opensSentence(textBefore(span)) });
-    if (stopsAt(span, false)) words.push(word);
+    if (stopsAt(span, 'not-known')) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
     seen.add(word);

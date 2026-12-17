@@ -218,7 +218,7 @@ describe('a level digit in the word-by-word mode', () => {
     expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 1);
     // The step waits for the level to be stored.
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
-    expect(mocked.wordBeside).toHaveBeenCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenCalledWith(pressed, 1, 'not-known');
     press({ key: '§', code: 'Digit3', shiftKey: true });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 2);
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledTimes(2));
@@ -279,18 +279,18 @@ describe('moving in the word-by-word mode', () => {
   it('opens the next word with N or the forward arrow, and the previous with P or the back arrow; down and up change line', () => {
     open();
     press({ key: 'n', code: 'KeyN' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     expect(defineWord).toHaveBeenLastCalledWith(next);
     press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'p', code: 'KeyP' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'ArrowUp', code: 'ArrowUp' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     expect(defineWord).toHaveBeenCalledTimes(6);
     expect(definition.value).not.toBeNull();
   });
@@ -327,7 +327,7 @@ describe('moving in the word-by-word mode', () => {
     pressed = casa;
     mocked.wordBeside.mockClear();
     press({ key: 'p', code: 'KeyP' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(casa, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(casa, -1, 'not-known');
   });
 
   it('forgets the way back when a word is opened another way, as by a tap', () => {
@@ -337,28 +337,28 @@ describe('moving in the word-by-word mode', () => {
     pressed = elsewhere;
     mocked.wordBeside.mockClear();
     press({ key: 'p', code: 'KeyP' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, 'not-known');
   });
 
   it('mirrors left and right in right-to-left text; in vertical text goes forward with left and down, back with right and up (V2)', () => {
     mocked.rtl.value = true;
     open();
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     mocked.rtl.value = false;
     mocked.vertical.value = true;
     press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'ArrowUp', code: 'ArrowUp' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     expect(definition.value).not.toBeNull();
   });
 
@@ -367,7 +367,7 @@ describe('moving in the word-by-word mode', () => {
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'every');
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(false);
   });
@@ -376,9 +376,9 @@ describe('moving in the word-by-word mode', () => {
     const popup = open();
     const button = (name: string) => within(popup).getByRole('button', { name });
     act(() => void fireEvent.click(button('Next word')));
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     act(() => void fireEvent.click(button('Previous word')));
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
   });
 
   it('past the chapter\'s last word closes the panel and scrolls on to the chapter\'s end, without going into the next chapter', () => {
@@ -398,7 +398,7 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.crossFrom).not.toHaveBeenCalled();
     mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo uno' });
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, -1, false);
+    expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, -1, 'not-known');
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
   });
 
@@ -445,7 +445,7 @@ describe('a name and a sentence in the word-by-word mode', () => {
     });
     press({ key: 'i', code: 'KeyI' });
     expect(corrections.value.es?.names).toEqual(['casa']);
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     expect(defineWord).toHaveBeenCalledWith(next);
     act(() => void (corrections.value = {}));
   });
@@ -525,6 +525,8 @@ describe('the keys in help and in the popup', () => {
       ['+', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
       ['A', 'Choose whether Next word skips known words'],
+      ['Shift+T, S, L, W', 'Open Contents, Sort or Practice, or close the book, while a word is open'],
+      ['M', 'Switch Next and Previous between every word and only highlighted words'],
       ['Esc', 'Close the definition'],
     ]);
   });

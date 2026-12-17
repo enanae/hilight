@@ -10,7 +10,7 @@
  * reader then opens while it is on its way joins that lookup (dictionary/shared-lookups.ts). Where HiLight's own voice
  * reads words aloud, their sound is made ahead as well (voice/listen.ts).
  */
-import { stopsAt } from '../reader/word-stops';
+import { stopsAt, type StopRule } from '../reader/word-stops';
 import { CHUNK_CLASS } from '../phrases/chunks';
 import { lookupWord } from '../dictionary/lookup';
 import { isLookupCached } from '../dictionary/cached-lookup';
@@ -24,7 +24,7 @@ export const WORDS_AHEAD = 2;
 const MAX_SPANS_WALKED = 400;
 
 /** The next `count` stops after `from` in reading order (words only: a saved phrase's stop opens the phrase instead). */
-export function nextStops(from: HTMLElement, includeKnown: boolean, count = WORDS_AHEAD): HTMLElement[] {
+export function nextStops(from: HTMLElement, rule: StopRule, count = WORDS_AHEAD): HTMLElement[] {
   const root = from.getRootNode();
   if (!(root instanceof ShadowRoot || root instanceof Document)) return [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
@@ -38,7 +38,7 @@ export function nextStops(from: HTMLElement, includeKnown: boolean, count = WORD
     if (!span) break;
     if (span.dataset.cont !== undefined || span.closest(`.${CHUNK_CLASS}`)) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
-    if (!word || seen.has(word) || !stopsAt(span, includeKnown)) continue;
+    if (!word || seen.has(word) || !stopsAt(span, rule)) continue;
     seen.add(word);
     found.push(span);
   }
@@ -49,10 +49,10 @@ export function nextStops(from: HTMLElement, includeKnown: boolean, count = WORD
 let current: HTMLElement | null = null;
 
 /** Look up the next words after the word in focus, in the background. */
-export function lookUpNextWords(from: HTMLElement, language: string, includeKnown: boolean): void {
+export function lookUpNextWords(from: HTMLElement, language: string, rule: StopRule): void {
   if (current === from) return;
   current = from;
-  const next = nextStops(from, includeKnown);
+  const next = nextStops(from, rule);
   // Their sound too, when HiLight's voice is reading words aloud: made on the device, so the lookup's rules do not apply.
   listenAhead(next.map((span) => printedAt(span)?.text.trim() || span.dataset.word!), language);
   if (!mayLookAhead()) return;
