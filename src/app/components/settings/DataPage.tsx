@@ -254,9 +254,10 @@ interface Stored {
 
 const MB = 1e6;
 
+/** A size, never split over two lines: "7.3 MB" (a no-break space). */
 function sizeText(bytes: number): string {
-  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
-  return bytes >= 10 * MB ? `${Math.round(bytes / MB)} MB` : `${(bytes / MB).toFixed(1)} MB`;
+  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))}\u00a0KB`;
+  return bytes >= 10 * MB ? `${Math.round(bytes / MB)}\u00a0MB` : `${(bytes / MB).toFixed(1)}\u00a0MB`;
 }
 
 /** The bar of what is stored, and a row per download; books and words are what the device's storage holds besides. */
@@ -326,10 +327,7 @@ function Downloads(): JSX.Element {
                 style={row.cached || row.service ? { borderColor: STORAGE_COLOURS[row.colour] } : { background: STORAGE_COLOURS[row.colour] }}
                 aria-hidden="true"
               />
-              <span class="storage-name">
-                {row.name}
-                {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
-              </span>
+              <span class="storage-name">{row.name}</span>
               <WhereIcon where={row.where} />
               <span class="storage-size">{row.note || missing || row.service ? '' : sizeText(row.bytes)}</span>
               {confirming === row.key ? (
@@ -350,6 +348,8 @@ function Downloads(): JSX.Element {
               ) : (
                 <span />
               )}
+              {/* On a line of its own under the row, across it: beside a Download button it was squeezed to a few words a line. */}
+              {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
             </li>
           );
         })}

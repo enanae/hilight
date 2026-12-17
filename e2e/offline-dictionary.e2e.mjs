@@ -62,7 +62,7 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
     },
     { message: 'a Download button for the Spanish dictionary' },
   );
-  assert.match(row, /For looking up words without a connection \(\d+(\.\d)? MB\)/);
+  assert.match(row, /For looking up words without a connection \(\d+(\.\d)?\sMB\)/);
   await page.clickButton('Download Spanish dictionary', { within: '.modal' });
   await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, {
     message: 'the dictionary downloaded and listed with its size',

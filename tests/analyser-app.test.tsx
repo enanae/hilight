@@ -298,7 +298,7 @@ describe('word data on the Data page', () => {
     vi.mocked(reader.setLanguage).mockClear();
 
     render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('18 MB'));
+    await waitFor(() => expect(row().textContent).toContain('18\u00a0MB'));
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack' }));
     expect(removeAnalyserData).not.toHaveBeenCalled();
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack for now' }));

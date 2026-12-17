@@ -50,13 +50,13 @@ describe('Settings → Data, translation data', () => {
     const caches = fakeCaches([30_000_000, 28_000_000]);
     vi.stubGlobal('caches', caches.api);
     render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('58 MB'));
+    await waitFor(() => expect(row().textContent).toContain('58\u00a0MB'));
 
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
     // Nothing is deleted until it is confirmed, and Keep leaves it.
     expect(caches.stores.has(TRANSLATION_CACHE)).toBe(true);
     fireEvent.click(within(row()).getByRole('button', { name: 'Keep' }));
-    expect(row().textContent).toContain('58 MB');
+    expect(row().textContent).toContain('58\u00a0MB');
     expect(caches.stores.has(TRANSLATION_CACHE)).toBe(true);
 
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
@@ -84,7 +84,7 @@ describe('Settings → Data, translation data', () => {
 
     vi.stubGlobal('caches', fakeCaches([5_000_000]).api);
     render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('5.0 MB'));
+    await waitFor(() => expect(row().textContent).toContain('5.0\u00a0MB'));
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences for now' }));
     // Nothing left and nothing to download: the row goes.
