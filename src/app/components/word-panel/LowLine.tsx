@@ -4,6 +4,7 @@
  * A covered definition (Recall, or "Show the definition: After I tap Show definition") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import { listen, voiceWorking } from '../../../voice/listen';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -20,7 +21,6 @@ import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } 
 import { POPUP_NAME_ID } from '../popup-ids';
 import { retryDefinition } from '../../actions';
 import { glossSenses, meaningParts, type Sense } from './senses';
-import { speak } from '../../../sound/speech';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
@@ -258,16 +258,21 @@ export interface ShownPattern {
 
 /** Listen, a round button beside the word: its own press, which does not open the page. */
 function ListenButton({ say, lang }: { say: string; lang: string }) {
+  // While HiLight's voice downloads or speaks for the first time, the button shows it is working, its download filling it
+  // as Translate the sentence's does.
+  const working = voiceWorking.value?.lang === lang ? voiceWorking.value : null;
   return (
     <button
       type="button"
-      class="panel-button word-panel-low-listen"
+      class={working ? 'panel-button word-panel-low-listen word-panel-low-working' : 'panel-button word-panel-low-listen'}
+      aria-busy={working !== null}
+      style={working?.fraction ? { '--done': `${Math.round(working.fraction * 100)}%` } : undefined}
       aria-label="Listen"
-      title="Listen (L)"
+      title={working?.fraction ? `Downloading the voice: ${Math.round(working.fraction * 100)}%` : 'Listen (L)'}
       aria-keyshortcuts="L"
       onClick={(event) => {
         event.stopPropagation();
-        speak(say, lang);
+        void listen(say, lang);
       }}
     >
       <Icon name="play" />

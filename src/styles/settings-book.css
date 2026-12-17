@@ -1441,7 +1441,13 @@ button.settings-row {
   gap: 2px;
 }
 .settings-row-choice > .joined-row {
-  flex: 1 0 196px;
+  /* As wide as its cells' names on one line, at least 196 px: a name that does not fit beside the row's own name puts
+     the joined row under it, rather than breaking a cell's name over two lines ("Your device's", 17 Dec). */
+  flex: 1 0 auto;
+  min-width: 196px;
+}
+.settings-row-choice > .joined-row .cell-label {
+  white-space: nowrap;
 }
 
 /* A page row's name wraps beside a value that keeps its size (the levels' samples): on a phone "Levels and how they

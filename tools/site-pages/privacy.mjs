@@ -27,7 +27,7 @@ export function privacyPage({ icon, contactFoot }) {
 <div class="services">
   ${service('Wiktionary', 'dictionary', 'HiLight sends words from your book to Wiktionary to get their definitions: each word you look up, and, if “Download definitions ahead” is on in Settings, a few of the new words on your page. You can choose a different dictionary in Settings.')}
   ${service('GoatCounter', 'visitor count', 'Once a day, HiLight tells GoatCounter that it was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to “Do Not Track”.')}
-  ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs and its translation files from there, like any website.')}
+  ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs, its translation files and its voices for reading aloud from there, like any website.')}
   ${service('Google Translate', 'only if you ask', 'Only when you use a Google Translate link. HiLight then opens the sentence or phrase on Google’s website.', true)}
   ${service('Online voices', 'only if you ask', 'HiLight uses a voice on your device whenever there is one. If your browser has none for the language, as in Chrome on some computers, pressing Listen sends the word to the company that runs the online voice.', true)}
   ${service('An app you choose', 'only if you ask', 'Only when you send a backup from a phone or tablet, or share a phrase or sentence with another app. You then pick an app, and only that app gets the file or the sentence.', true)}

@@ -2,15 +2,16 @@
  * Settings → Reading (shared parts SP3, drawing 09): grouped rows on cards. A row shows its name on the left and what
  * it is set to on the right; a › only where the row opens a page. Choices that change in place are joined rows on
  * the card (Taps, Clicks), at a fixed height, so nothing below them moves. A choice of one thing on or off is a row
- * with the app's one tick box (Sound, reading words aloud, Vibration, the last sentence). Language has one home, Edits (guidelines GB4).
+ * with the app's one tick box (Sound, reading words aloud, Vibration, the last sentence); the voice that reads is a joined row. Language has one home, Edits (guidelines GB4).
  */
 import { Fragment, type JSX } from 'preact';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { turnSoundsOn } from '../../../sound/feedback';
 import { playClip } from '../../../sound/player';
-import { readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
+import { listenVoiceChoice, readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';
 import { canVibrate } from '../../../sound/vibration';
+import { hasBuiltInVoices } from '../../../voice/voice-table';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
@@ -32,11 +33,31 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         {hasTouch() && <TapsRow />}
         {hasMouse() && <ClicksRow />}
         <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
-        {canSpeak() && <TickRow label="Read words aloud when you open them" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />}
+        {(canSpeak() || hasBuiltInVoices()) && <TickRow label="Read words aloud when you open them" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />}
+        {canSpeak() && hasBuiltInVoices() && <VoiceRow />}
         {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
         <TickRow label="Show the parts of long words" checked={showsWordParts.value} onChange={(on) => (showsWordParts.value = on)} />
       </CardSection>
     </div>
+  );
+}
+
+/**
+ * Which voice reads words aloud, where the device has one too (Ane, 17 Dec 2026: HiLight's voice "sounds better than
+ * my on device model"). Without a device voice HiLight's is used whatever this says, so the row shows only where
+ * there is a choice to make.
+ */
+function VoiceRow(): JSX.Element {
+  return (
+    <ChoiceRow
+      label="Voice for reading aloud"
+      options={[
+        { value: 'device', label: "Your device's" },
+        { value: 'hilight', label: "HiLight's" },
+      ]}
+      value={listenVoiceChoice.value}
+      onChange={(value) => (listenVoiceChoice.value = value)}
+    />
   );
 }
 

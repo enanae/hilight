@@ -2175,12 +2175,14 @@
   order: -1;
   margin: 0;
 }
-/* Translate the sentence while it works: the download fills it from its start (--done), and translating, which has no
-   measure, is a soft band that moves across it. Nothing else in the panel moves. */
-.word-panel-low-actions > .word-panel-low-working {
+/* Translate the sentence, and Listen with HiLight's voice, while they work: a download fills the button from its start
+   (--done), and work with no measure is a soft band that moves across it. Nothing else in the panel moves. */
+.word-panel-low-actions > .word-panel-low-working,
+.word-panel-low-row > .word-panel-low-working {
   background-image: linear-gradient(90deg, color-mix(in srgb, currentColor 18%, transparent) 0 var(--done, 0%), transparent var(--done, 0%));
 }
-.word-panel-low-actions > .word-panel-low-working:not([style*='--done']) {
+.word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
+.word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
   background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, currentColor 18%, transparent) 50%, transparent 100%);
   background-size: 50% 100%;
   background-repeat: no-repeat;
@@ -2195,7 +2197,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .word-panel-low-actions > .word-panel-low-working:not([style*='--done']) {
+  .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
+  .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
     animation: none;
     background-size: 100% 100%;
   }

@@ -1,0 +1,64 @@
+/**
+ * Which built-in voice reads each language (voices.json, written by scripts/fetch-voices.mjs) and where its files are
+ * hosted: the sites listed in the build-time variable VITE_VOICES, in order, separated by commas (see README, "Built-in
+ * voices"). The voices come to more than one GitHub Pages site may hold, so each voice names its site by number.
+ * Without the variable no language has a built-in voice, and Listen uses the device's voices only.
+ */
+import type { ExpectedFile } from '../translate/files';
+import table from './voices.json';
+
+export type VoiceEngine = 'piper' | 'supertonic';
+
+interface VoiceEntry {
+  engine: VoiceEngine;
+  site: number;
+  licence: string;
+  files: { name: string; size: number; sha256: string }[];
+}
+
+/** A built-in voice, ready to download: its files with their addresses. */
+export interface BuiltInVoice {
+  id: string;
+  engine: VoiceEngine;
+  files: ExpectedFile[];
+  /** The download, in whole MB. */
+  downloadMb: number;
+  /** About how much memory it takes while it speaks, in MB (measured in Chrome, 17 Dec 2026). */
+  memoryMb: number;
+}
+
+const voices = table.voices as Record<string, VoiceEntry>;
+const languages = table.languages as Record<string, string>;
+
+/** Memory while speaking, per engine, the engine and espeak-ng's data included. */
+const MEMORY_MB: Record<VoiceEngine, number> = { piper: 250, supertonic: 450 };
+
+/** Files the voices need that no voice speaks from: their model cards and licences, kept on the site for the record. */
+const NOT_LOADED = new Set(['MODEL_CARD', 'LICENSE']);
+
+/** The sites' addresses, each ending in '/', from VITE_VOICES; none when it is not set. */
+export function voiceSites(): string[] {
+  const raw = (import.meta.env.VITE_VOICES as string | undefined)?.trim() ?? '';
+  return raw
+    .split(',')
+    .map((site) => site.trim())
+    .filter(Boolean)
+    .map((site) => (site.endsWith('/') ? site : `${site}/`));
+}
+
+/** The built-in voice for a language, or null when it has none or its site is not set. */
+export function builtInVoice(lang: string): BuiltInVoice | null {
+  const id = languages[lang.toLowerCase().split('-')[0]!];
+  const entry = id ? voices[id] : undefined;
+  const site = entry ? voiceSites()[entry.site - 1] : undefined;
+  if (!id || !entry || !site) return null;
+  const files = entry.files.filter((file) => !NOT_LOADED.has(file.name)).map((file) => ({ url: new URL(`${id}/${file.name}`, new URL(site, location.href)).href, size: file.size, sha256: file.sha256 }));
+  const bytes = files.reduce((sum, file) => sum + file.size, 0);
+  return { id, engine: entry.engine, files, downloadMb: Math.round(bytes / 1e6), memoryMb: MEMORY_MB[entry.engine] };
+}
+
+/** The language codes that have a built-in voice in the table, hosted or not (for the record pages). */
+export const languagesWithVoices = (): string[] => Object.keys(languages);
+
+/** Whether this build has built-in voices at all (VITE_VOICES is set). */
+export const hasBuiltInVoices = (): boolean => voiceSites().length > 0;

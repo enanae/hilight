@@ -17,3 +17,15 @@ export const readsAloud = signal(readStored(READ_ALOUD_KEY) === 'on');
 effect(() => void writeStored(SOUNDS_KEY, soundsOn.value ? 'on' : 'off'));
 effect(() => void writeStored(VIBRATION_KEY, vibrationOn.value ? 'on' : 'off'));
 effect(() => void writeStored(READ_ALOUD_KEY, readsAloud.value ? 'on' : 'off'));
+
+export const LISTEN_VOICE_KEY = 'hilight-listen-voice';
+
+/**
+ * Which voice Listen uses where both could (Ane, 17 Dec 2026: HiLight's "sounds better than my on device model"): the
+ * device's own, or HiLight's built-in one. The device's for a new reader, since it needs no download. Where the
+ * device has no voice of its own for the language, HiLight's is used whatever this says.
+ */
+export type ListenVoice = 'device' | 'hilight';
+export const listenVoiceChoice = signal<ListenVoice>(readStored(LISTEN_VOICE_KEY) === 'hilight' ? 'hilight' : 'device');
+
+effect(() => void writeStored(LISTEN_VOICE_KEY, listenVoiceChoice.value));

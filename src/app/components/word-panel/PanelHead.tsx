@@ -14,7 +14,7 @@ import { unsavedWarning } from '../../state';
 import { UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
 import { asSheet } from '../popup-place';
-import { canSpeak, speak } from '../../../sound/speech';
+import { canListen, listen, voiceWorking } from '../../../voice/listen';
 
 /** An action's undo (a name, a fix, a note removed), else a level just set with its Undo: they say themselves in the same place. */
 function panelNote(): (HeaderNote & { dismiss(): void }) | null {
@@ -116,8 +116,8 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
   return (
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
-      {canSpeak() && (
-        <button type="button" class="word-panel-say" aria-label="Listen" title="Listen (L)" aria-keyshortcuts="L" onClick={() => speak(say, lang)}>
+      {canListen(lang) && (
+        <button type="button" class="word-panel-say" aria-label="Listen" title="Listen (L)" aria-keyshortcuts="L" aria-busy={voiceWorking.value?.lang === lang} onClick={() => void listen(say, lang)}>
           <span aria-hidden="true">▶</span>
         </button>
       )}

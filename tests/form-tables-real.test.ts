@@ -1,6 +1,5 @@
 // @vitest-environment node
 // The real tables in public/forms/, read as the app reads them (in index.json's order), and the dictionary form each test word follows.
-// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { IDBFactory } from 'fake-indexeddb';

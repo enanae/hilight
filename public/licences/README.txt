@@ -46,6 +46,19 @@ Translation
     models by Mozilla (Mozilla Public License 2.0), with the licence text in that repository's LICENSE file
     (https://github.com/enanae/hilight-translation-models).
 
+Voices for reading aloud
+  The engine: onnxruntime-web (ONNX Runtime, Microsoft, MIT, https://github.com/microsoft/onnxruntime), in assets/
+    (ort-wasm-simd-threaded), and @diffusionstudio/piper-wasm (MIT, https://github.com/diffusionstudio/piper-wasm),
+    which holds espeak-ng (GNU General Public License 3.0 or later, https://github.com/espeak-ng/espeak-ng) and its
+    language data, in assets/ (piper_phonemize). Their licences and notices are in packages.md.
+  The voices, downloaded from HiLight's voice sites only when a reader asks for one, each with its licence beside it
+    (the file MODEL_CARD or LICENSE in the voice's folder):
+    Piper voices (Rhasspy, https://github.com/rhasspy/piper), as packed by sherpa-onnx (k2-fsa, Apache License 2.0):
+      Danish, Dutch, Finnish, German, Norwegian, Polish, Portuguese, Russian, Spanish, Swedish and Turkish voices
+      under CC0 1.0; the English (alba), French (siwis) and Vietnamese (vais1000) voices under CC BY 4.0.
+    Supertonic 3 (Supertone Inc., https://github.com/supertone-inc/supertonic), for Arabic, Hindi, Italian, Japanese
+      and Korean: the model under the OpenRAIL-M licence, with its use restrictions, the code under MIT.
+
 Fonts
   Literata, Eczar, Noto Sans Thai Looped, Noto Serif KR, SC and TC, Scheherazade New and Zen Old Mincho
   (SIL Open Font License 1.1): copyright lines and the licence text in fonts.txt. They come from the packages

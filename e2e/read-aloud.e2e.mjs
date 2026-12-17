@@ -1,7 +1,8 @@
 /**
  * "Read words aloud when you open them" (Settings → Reading; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
  * character to its sound). Off for a new reader; once ticked, each word the panel opens on is read aloud, the word
- * Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said.
+ * Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said,
+ * and the browser lists a Spanish voice of its own, so Listen uses it rather than offering HiLight's built-in voice.
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
@@ -16,6 +17,10 @@ const RECORD_SPEECH = `
   if (window.speechSynthesis) {
     window.speechSynthesis.speak = (utterance) => window.__said.push({ text: utterance.text, lang: utterance.lang });
     window.speechSynthesis.cancel = () => {};
+    const spanish = { name: 'Mónica', lang: 'es-ES', localService: true, default: true, voiceURI: 'Mónica' };
+    window.speechSynthesis.getVoices = () => [spanish];
+    // The browser's own utterance takes only a voice it listed itself: a plain one, so the made-up voice can be set.
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.lang = ''; this.voice = null; } };
   }
 `;
 

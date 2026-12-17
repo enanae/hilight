@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 import { entryFrom } from '../src/dictionary/wiktionary';

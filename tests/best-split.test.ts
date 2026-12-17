@@ -1,6 +1,5 @@
 // @vitest-environment node
 // Golden splits of real sentences, with the real word lists and counts the app loads (best-split.ts).
-// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

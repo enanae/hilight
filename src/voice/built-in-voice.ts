@@ -1,0 +1,247 @@
+/**
+ * HiLight's built-in voices (Ane, 17 Dec 2026): for readers whose device has no voice for the book's language, and
+ * for readers who prefer them. The voice is downloaded once, after the reader agrees, checked and kept on the device
+ * (Cache API 'hilight-voice-data'); it speaks in a worker (voice.worker.ts) that ends after a while unused and makes
+ * room by putting a language pack's worker to sleep first (big-workers.ts). What it said lately is kept, so a word
+ * heard again, or made ahead (sayAhead), plays at once.
+ */
+import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
+import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
+import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
+import { makeRoomFor, registerBigWorker, type BigWorker } from '../big-workers';
+import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
+import { builtInVoice, type BuiltInVoice } from './voice-table';
+import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
+
+export const VOICE_CACHE = 'hilight-voice-data';
+
+const MESSAGES = downloadFailureMessages('voice files');
+const voiceFiles = createFileStore(VOICE_CACHE, (reason, detail) => new DownloadError(reason, detail, MESSAGES[reason]));
+
+/** The engine's own files, the same for every voice: ONNX Runtime, and espeak-ng for Piper. Sizes in bytes, about. */
+const ENGINE_BYTES = { runtime: 14.8e6, phonemizer: 18.7e6 };
+
+/** A worker unused this long ends, to give its memory back. */
+const SLEEP_AFTER_MS = 30_000;
+/** How many sounds made lately are kept. */
+const KEPT_SOUNDS = 40;
+
+export interface Sound {
+  samples: Float32Array;
+  sampleRate: number;
+}
+
+/** The whole first download for a language's voice, in MB: the voice and the engine files it needs. */
+export function voiceDownloadMb(voice: BuiltInVoice): number {
+  const engine = ENGINE_BYTES.runtime + (voice.engine === 'piper' ? ENGINE_BYTES.phonemizer : 0);
+  return Math.round(voice.downloadMb + engine / 1e6);
+}
+
+/** Whether the language's built-in voice is on this device, so it can speak with no download. */
+export async function voiceStored(lang: string): Promise<boolean> {
+  const voice = builtInVoice(lang);
+  if (!voice) return false;
+  const found = await voiceFiles.storedOf(voice.files);
+  return found.size === voice.files.length;
+}
+
+/** How many voice files are on this device and how many bytes they take (Settings, Data). */
+export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData();
+
+/** Delete every downloaded voice (Settings, Data). */
+export async function removeVoices(): Promise<void> {
+  speaker?.stop();
+  speaker = null;
+  sounds.clear();
+  await voiceFiles.removeStored();
+}
+
+/** An engine file from the site, kept in the voice cache so the voice also works offline. */
+async function engineFile(url: string): Promise<ArrayBuffer> {
+  const cache = typeof caches === 'undefined' ? null : await caches.open(VOICE_CACHE).catch(() => null);
+  const kept = await cache?.match(url);
+  if (kept) return kept.arrayBuffer();
+  const response = await fetch(url);
+  if (!response.ok) throw new DownloadError('server', `Download of ${url} failed: HTTP ${response.status}`, MESSAGES.server);
+  const bytes = await response.arrayBuffer();
+  await cache?.put(url, new Response(bytes.slice(0), { headers: { 'Content-Length': String(bytes.byteLength) } })).catch(() => undefined);
+  return bytes;
+}
+
+/** One voice's worker: started when asked, ended when unused for a while or when a language pack needs the room. */
+class Speaker implements BigWorker {
+  private worker: Promise<Worker> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private asking = 0;
+  private nextId = 0;
+  private readonly waiting = new Map<number, { resolve(sound: Sound): void; reject(error: Error): void }>();
+  private readonly unregister = registerBigWorker(this);
+
+  constructor(readonly voice: BuiltInVoice) {}
+
+  get running(): boolean {
+    return this.worker !== null;
+  }
+
+  async say(text: string, lang: string, onProgress?: DownloadProgress): Promise<Sound> {
+    this.asking++;
+    this.cancelSleep();
+    try {
+      const worker = await (this.worker ??= this.start(onProgress));
+      const id = this.nextId++;
+      return await new Promise<Sound>((resolve, reject) => {
+        this.waiting.set(id, { resolve, reject });
+        worker.postMessage({ type: 'say', id, text, lang } satisfies VoiceSayRequest);
+      });
+    } catch (error) {
+      this.end();
+      throw error;
+    } finally {
+      this.asking--;
+      this.sleepLater();
+    }
+  }
+
+  sleepNow(): void {
+    if (this.asking === 0) this.end();
+  }
+
+  stop(): void {
+    this.end();
+    this.unregister();
+  }
+
+  private async start(onProgress?: DownloadProgress): Promise<Worker> {
+    const { voice } = this;
+    const bytes = await voiceFiles.fetchFiles(voice.files, onProgress);
+    const [runtime, phonemizer, phonemizerData] = await Promise.all([
+      engineFile(runtimeUrl),
+      voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
+      voice.engine === 'piper' ? engineFile(phonemizerDataUrl) : undefined,
+    ]);
+    makeRoomFor(this);
+    const worker = new Worker(new URL('./voice.worker.ts', import.meta.url), { type: 'module' });
+    const files = Object.fromEntries(voice.files.map((file, i) => [file.url.split('/').at(-1)!, bytes[i]!]));
+    await new Promise<void>((resolve, reject) => {
+      worker.onmessage = (event: MessageEvent<VoiceReply>) => {
+        const reply = event.data;
+        if (reply.type === 'loaded') resolve();
+        else if (reply.type === 'failed' && reply.id === undefined) reject(new Error(reply.message));
+        else this.answer(reply);
+      };
+      worker.onerror = (event) => reject(new Error(event.message || 'The voice could not start'));
+      const engineFiles = { runtime, phonemizer, phonemizerData };
+      const transfer = [...bytes, runtime, phonemizer, phonemizerData].filter((buffer): buffer is ArrayBuffer => buffer !== undefined);
+      worker.postMessage({ type: 'load', engine: voice.engine, files, engineFiles } satisfies VoiceLoadRequest, transfer);
+    });
+    worker.onerror = () => this.failAll(new Error('The voice stopped'));
+    return worker;
+  }
+
+  private answer(reply: VoiceReply): void {
+    if (reply.type === 'loaded' || reply.id === undefined) return;
+    const waiting = this.waiting.get(reply.id);
+    this.waiting.delete(reply.id);
+    if (reply.type === 'said') waiting?.resolve({ samples: reply.samples, sampleRate: reply.sampleRate });
+    else waiting?.reject(new Error(reply.message));
+  }
+
+  private failAll(error: Error): void {
+    for (const { reject } of this.waiting.values()) reject(error);
+    this.waiting.clear();
+  }
+
+  private sleepLater(): void {
+    if (this.asking > 0 || this.worker === null) return;
+    this.cancelSleep();
+    this.timer = setTimeout(() => this.sleepNow(), SLEEP_AFTER_MS);
+  }
+
+  private cancelSleep(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private end(): void {
+    this.cancelSleep();
+    const ending = this.worker;
+    this.worker = null;
+    this.failAll(new Error('The voice was put to sleep'));
+    void ending?.then(
+      (worker) => worker.terminate(),
+      () => undefined,
+    );
+  }
+}
+
+let speaker: Speaker | null = null;
+/** What was said lately, by language and text, oldest first. */
+const sounds = new Map<string, Promise<Sound>>();
+
+function speakerFor(voice: BuiltInVoice): Speaker {
+  if (speaker?.voice.id !== voice.id) {
+    speaker?.stop();
+    speaker = new Speaker(voice);
+  }
+  return speaker;
+}
+
+/**
+ * The sound of `text` in the language's built-in voice: kept from before, else made (downloading the voice first if it
+ * is not on the device, which the caller asks the reader about). Rejects when the language has no built-in voice.
+ */
+export function soundOf(text: string, lang: string, onProgress?: DownloadProgress): Promise<Sound> {
+  const voice = builtInVoice(lang);
+  if (!voice) return Promise.reject(new Error(`No built-in voice for ${lang}`));
+  const key = `${lang}\u0000${text}`;
+  const kept = sounds.get(key);
+  if (kept) {
+    sounds.delete(key);
+    sounds.set(key, kept);
+    return kept;
+  }
+  const made = speakerFor(voice).say(text, lang, onProgress);
+  sounds.set(key, made);
+  made.catch(() => sounds.delete(key));
+  while (sounds.size > KEPT_SOUNDS) sounds.delete(sounds.keys().next().value!);
+  return made;
+}
+
+/**
+ * Make the sound of words the reader is likely to ask for next, so that Listen plays them at once (Korean and Japanese
+ * take about two seconds a word). Only while the voice is already running because the reader is listening: this
+ * never downloads a voice or starts one, so a reader who does not listen pays nothing, and a language pack that needs
+ * the memory is not pushed out.
+ */
+export function sayAhead(texts: readonly string[], lang: string): void {
+  const voice = builtInVoice(lang);
+  if (!voice || speaker?.voice.id !== voice.id || !speaker.running) return;
+  for (const text of texts) soundOf(text, lang).catch(() => undefined);
+}
+
+let audio: AudioContext | null = null;
+let playing: AudioBufferSourceNode | null = null;
+
+/**
+ * Ready the page's sound while the reader's press is still going on: iOS lets a page play only after a press has
+ * started its sound, and the voice's answer comes later, after the press.
+ */
+export function unlockAudio(): void {
+  audio ??= new AudioContext();
+  if (audio.state === 'suspended') void audio.resume();
+}
+
+/** Play a sound, stopping the one before. */
+export async function play(sound: Sound): Promise<void> {
+  unlockAudio();
+  if (audio!.state === 'suspended') await audio!.resume();
+  const context = audio!;
+  playing?.stop();
+  const buffer = context.createBuffer(1, sound.samples.length, sound.sampleRate);
+  buffer.copyToChannel(sound.samples as Float32Array<ArrayBuffer>, 0);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start();
+  playing = source;
+}
