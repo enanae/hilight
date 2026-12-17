@@ -31,8 +31,12 @@ export function PatternCard(props: {
   onOpen?: () => void;
   /** The id that names the panel, on the pattern's words, in the pattern's own panel. */
   nameId?: string;
+  /** In a word's panel, the word tapped: marked among the card's own words, so the reader sees where it stands. */
+  tapped?: string;
 }) {
-  const { name, pieces, definition, lang, level, onOpen, nameId } = props;
+  const { name, pieces, definition, lang, level, onOpen, nameId, tapped } = props;
+  // The tapped word's first place among the own words, which the card marks (word panel family round, 17 Dec).
+  const mark = tapped ? pieces.findIndex((piece) => !isGap(piece) && piece.own.includes(tapped)) : -1;
   // The dictionary's name where the page's words do not already say it: "tratar de + infinitive" for "tratando de",
   // 〜なければならない for なりませんでした; not 趁……的時候 for 趁 and 的時候.
   const named = sameWords(name, pieces) ? null : name;
@@ -49,11 +53,11 @@ export function PatternCard(props: {
             </span>
           ) : level !== null ? (
             <LevelMark key={i} level={level} class="pattern-card-own">
-              {piece.own}
+              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} />
             </LevelMark>
           ) : (
             <span key={i} class="pattern-card-own">
-              {piece.own}
+              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} />
             </span>
           ),
         )}
@@ -89,6 +93,19 @@ export function PatternCard(props: {
       {body}
       <Icon name="chevron-right" size={18} class="pattern-card-chevron" />
     </button>
+  );
+}
+
+/** A piece's own words, with the tapped word among them marked. */
+function OwnWords({ text, tapped }: { text: string; tapped: string | undefined }) {
+  const at = tapped ? text.indexOf(tapped) : -1;
+  if (!tapped || at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span class="pattern-card-tapped">{tapped}</span>
+      {text.slice(at + tapped.length)}
+    </>
   );
 }
 

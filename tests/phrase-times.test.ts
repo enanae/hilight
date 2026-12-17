@@ -42,6 +42,16 @@ describe('how many times a phrase is in the book (Ane, 10 Dec)', () => {
     expect(await timesInBook(book, 'es', saved, (w) => w)).toBe(2);
   });
 
+  it('counts a pattern whose optional first word is left out, after a full stop (acabar de: it was counted 0 times)', async () => {
+    const { loadPatterns, patternWords } = await import('../src/phrases/grammar-patterns');
+    const pattern = (await loadPatterns('es')).find((p) => p.shown === 'acabar de + infinitive')!;
+    const words = patternWords(pattern);
+    const saved: SavedPhrase = { ...row(words), text: pattern.shown };
+    const book = bookOf([['Tomás abrió la puerta. Acababa de llegar de la ciudad. Acabo de comer.']]);
+    const formOf = (word: string) => ({ acababa: 'acabar', acabo: 'acabar' })[word] ?? word;
+    expect(await timesInBook(book, 'es', saved, formOf)).toBe(2);
+  });
+
   it('stops when the panel closes', async () => {
     const controller = new AbortController();
     controller.abort();
