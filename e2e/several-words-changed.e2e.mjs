@@ -12,13 +12,13 @@ const PHONE = {};
 const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
-async function openBook(ctx, size) {
+async function openBook(ctx, size, book = ctx.books.spanish) {
   const page = await ctx.newPage(size);
   const theme = process.env.E2E_THEME;
   if (theme) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
+  await page.openBook(book);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   await settle(page);
   return page;
@@ -80,4 +80,34 @@ export async function laptopMarkingAChapterKnownNamesTheWordsAndListsThem(ctx) {
 
 export async function phoneMarkingAChapterKnownNamesTheWordsAndListsThem(ctx) {
   await markChapterAndList(ctx, 'phone', PHONE);
+}
+
+/**
+ * A long first word ("Geschwindigkeitsbegrenzung") on a phone, 375 and 320 px: the line flows onto a second line, and
+ * a word too long for a line of its own is cut short, not run under "See N" or off the line (design check, 17 Dec:
+ * after "c.. and 148 more" became a sentence, a long German word ran under the button).
+ */
+export async function phoneALongFirstWordStaysClearOfSee(ctx) {
+  for (const width of [375, 320]) {
+    const page = await openBook(ctx, { width, height: 640 }, ctx.books.germanLongWord);
+    await page.key('k');
+    await page.waitFor(() => document.querySelector('.message-line-act'), { message: 'See N on the line' });
+    await settle(page, 300);
+    const m = await page.evaluate(() => {
+      const line = document.querySelector('.message-line:has(.message-line-act)');
+      const word = line.querySelector('.message-line-word').getBoundingClientRect();
+      const act = line.querySelector('.message-line-act').getBoundingClientRect();
+      const box = line.getBoundingClientRect();
+      return {
+        text: line.querySelector('.message-line-text').textContent,
+        clearOfSee: word.right <= act.left + 0.5 || word.left >= act.right - 0.5 || word.bottom <= act.top + 0.5 || word.top >= act.bottom - 0.5,
+        insideLine: word.left >= box.left - 0.5 && word.right <= box.right + 0.5,
+      };
+    });
+    await shot(page, `several-long-word-${width}`);
+    assert.match(m.text, /geschwindigkeitsbegrenzung and \d+ more: Known$/i, 'the first word is the long one');
+    assert.ok(m.clearOfSee, `at ${width} px the word is clear of See N (${JSON.stringify(m)})`);
+    assert.ok(m.insideLine, `at ${width} px the word stays inside the line (${JSON.stringify(m)})`);
+    await page.close();
+  }
 }
