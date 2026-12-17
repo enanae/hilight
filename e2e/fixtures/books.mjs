@@ -646,6 +646,8 @@ export function writeBooks(dir) {
     // Grammar patterns (Ane, 12 Dec): 〜なければならない and 要……了 are one phrase each, in any form, around any verb.
     japanesePattern: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。'),
     chinesePattern: oneChapterBook('zh', '第一章', '天要下雨了。我们快要走了。'),
+    // A pattern around a whole clause (Ane, 17 Dec: 趁……的時候, whose panel listed every word inside it).
+    chineseChen: oneChapterBook('zh', '第一章', '兔子對火說：「趁河馬從水裡出來吃草的時候，你就去燒他的草地！」火答應了。'),
     // A grammar pattern around a word with a definition of its own (Ane, 13 Dec: tratando de mantener).
     spanishTratarDe: oneChapterBook('es', 'Capítulo uno', 'Seguía tratando de pasar la tarde aquí. Luego se fue a casa.'),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).

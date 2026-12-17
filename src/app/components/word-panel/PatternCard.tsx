@@ -1,0 +1,145 @@
+/**
+ * A grammar pattern as it is used in one sentence (pattern panel round, 17 Dec 2026): its own words with the words it
+ * is built around here in their gap, 趁 [河馬從水裡出來吃草] 的時候, and under them its definition with the gap filled
+ * in by their translation, "while [the hippo comes out of the water to eat grass]". It takes the place of a row for each
+ * word in the gap, which 12 of 17 simulated readers put last: word by word, "acabar de" reads "finished of".
+ *
+ * In a word's panel the card is the button that opens the pattern, and its own words wear the pattern's level once it
+ * is saved, so the reader sees what it opens. In the pattern's own panel it heads the panel, and is no button.
+ */
+import { useEffect, useState } from 'preact/hooks';
+import type { Level } from '../../../types';
+import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
+import { lookupWord } from '../../../dictionary/lookup';
+import { peekDefinition } from '../../../dictionary/definition-memory';
+import { asFilling, fillDefinition, type FilledPart } from '../../../phrases/pattern-filling';
+import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
+import { LevelMark } from '../LevelMark';
+import { Icon } from '../Icon';
+import { shortGloss } from '../vocab/meaning';
+import { glossSenses, meaningParts } from './senses';
+
+export function PatternCard(props: {
+  /** The pattern as the dictionary writes it: "tratar de + infinitive", 〜なければならない. */
+  name: string;
+  pieces: readonly PatternPiece[];
+  definition: string;
+  lang: string;
+  /** The saved pattern's level, worn by its own words; null while it is not saved. */
+  level: Level | null;
+  /** Opens the pattern's own panel; absent in that panel. */
+  onOpen?: () => void;
+  /** The id that names the panel, on the pattern's words, in the pattern's own panel. */
+  nameId?: string;
+}) {
+  const { name, pieces, definition, lang, level, onOpen, nameId } = props;
+  // The dictionary's name where the page's words do not already say it: "tratar de + infinitive" for "tratando de",
+  // 〜なければならない for なりませんでした; not 趁……的時候 for 趁 and 的時候.
+  const named = sameWords(name, pieces) ? null : name;
+  const gaps = pieces.filter(isGap);
+  const fillings = useFillings(gaps, lang);
+  const filled = fillings ? fillDefinition(definition, fillings) : null;
+  const body = (
+    <span class="pattern-card-body">
+      <span id={named ? undefined : nameId} class="pattern-card-words book-lang" lang={lang} dir="auto">
+        {pieces.map((piece, i) =>
+          isGap(piece) ? (
+            <span key={i} class="pattern-card-gap">
+              {piece.gap}
+            </span>
+          ) : level !== null ? (
+            <LevelMark key={i} level={level} class="pattern-card-own">
+              {piece.own}
+            </LevelMark>
+          ) : (
+            <span key={i} class="pattern-card-own">
+              {piece.own}
+            </span>
+          ),
+        )}
+      </span>
+      <span class="pattern-card-definition" dir="auto">
+        {filled ? filled.parts.map((part, i) => <Part key={i} part={part} />) : definition}
+      </span>
+      {(named || (filled && filled.rest)) && (
+        <span class="pattern-card-rest">
+          {named && (
+            <span id={nameId} class="pattern-card-name book-lang" lang={lang}>
+              {named}
+            </span>
+          )}
+          {named && filled?.rest && ' · '}
+          {filled?.rest}
+        </span>
+      )}
+    </span>
+  );
+  if (!onOpen) return <div class="pattern-card pattern-card-head">{body}</div>;
+  return (
+    <button
+      type="button"
+      class="panel-button pattern-card"
+      title="Show the whole phrase (W)"
+      aria-keyshortcuts="W"
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+    >
+      {body}
+      <Icon name="chevron-right" size={18} class="pattern-card-chevron" />
+    </button>
+  );
+}
+
+function Part({ part }: { part: FilledPart }) {
+  return 'gap' in part ? <span class="pattern-card-gap pattern-card-gap-filled">{part.gap}</span> : <>{part.text}</>;
+}
+
+const isGap = (piece: PatternPiece): piece is GapPiece => 'gap' in piece;
+
+/** Whether the pattern's name is just its own words on the page, with its gaps and dashes left out (趁……的時候). */
+function sameWords(name: string, pieces: readonly PatternPiece[]): boolean {
+  const bare = (text: string) => text.replace(/[…〜~\-\s]/gu, '').toLocaleLowerCase();
+  return bare(name) === bare(pieces.filter((piece) => !isGap(piece)).map((piece) => ('own' in piece ? piece.own : '')).join(''));
+}
+
+/**
+ * What fills each gap: its part of the sentence's translation, where this device translates without a download or a
+ * question; else, for a gap of one word, that word's own short definition. Null while any gap has none.
+ */
+function useFillings(gaps: readonly GapPiece[], lang: string): string[] | null {
+  const to = targetLanguage(lang);
+  const key = gaps.map((gap) => `${gap.before}\u0000${gap.gap}\u0000${gap.after}`).join('\u0001');
+  useEffect(() => {
+    let live = true;
+    void translationSupport(lang, to).then((support) => {
+      if (!live || support !== 'ready') return;
+      for (const gap of gaps) void translateWord(gap.before, gap.gap, gap.after, lang, to).catch(() => {});
+    });
+    return () => void (live = false);
+  }, [key, lang, to]);
+  const lone = gaps.length === 1 && gaps[0]!.slots.length === 1 ? gaps[0]!.slots[0]! : null;
+  const loneDefinition = useSlotDefinition(lang, lone);
+  const fillings = gaps.map((gap) => {
+    const words = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to)?.words ?? [];
+    if (words.length > 0) return words.join(' ');
+    return gap.slots.length === 1 && lone ? loneDefinition : '';
+  });
+  return fillings.every(Boolean) ? fillings : null;
+}
+
+/** A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found. */
+function useSlotDefinition(lang: string, slot: SlotWord | null): string {
+  const own = slot ? glossSenses(slot.gloss)[0] : undefined;
+  const word = slot && !own ? (slot.lookup ?? slot.word) : null;
+  const [entry, setEntry] = useState(() => (word ? peekDefinition(lang, word) : null));
+  useEffect(() => {
+    if (!word) return;
+    const controller = new AbortController();
+    void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
+    return () => controller.abort();
+  }, [lang, word]);
+  if (own) return asFilling(meaningParts(own.text).gloss);
+  return entry ? asFilling(shortGloss(entry)) : '';
+}

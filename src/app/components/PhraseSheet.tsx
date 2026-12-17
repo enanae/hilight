@@ -33,7 +33,7 @@ import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
 import { patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
 import { isSavedPattern } from '../../phrases/chunks';
-import { patternSlotWords, slotWordOf } from '../expression-here';
+import { patternPiecesBetween, patternSlotWords, slotWordOf } from '../expression-here';
 
 /** What the panel says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -110,6 +110,13 @@ export function PhraseSheet({
         : dictionary && dictionary !== 'looking'
           ? shownOf(dictionary)
           : null;
+  /** The pattern as read on the page, for its card (pattern panel round, 17 Dec); null for a phrase, or one opened from Vocabulary. */
+  const shownPatternOf = () => {
+    const first = phrase.words[0];
+    const last = phrase.words.at(-1);
+    const pieces = pattern && first && last ? patternPiecesBetween(first, last, pattern, lang) : [];
+    return pattern && pieces.length > 0 ? { name: pattern.shown, pieces, definition: shownDefinition?.shown ?? pattern.definition, level: row?.level ?? null } : null;
+  };
   /** Keep the reader's own definition: on the saved phrase, or until a level is picked. */
   const keepOwn = (written: string) => {
     const definition = ownDefinition(written);
@@ -190,6 +197,7 @@ export function PhraseSheet({
         lang={lang}
         definition={shownDefinition}
         slots={slots}
+        pattern={shownPatternOf()}
         looking={dictionary === 'looking' || !ready}
         saved={row !== null}
         covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}
