@@ -44,7 +44,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         {practiceMovesLevels.value ? (
           <>
             <dt>Practice moves words between levels</dt>
-            <dd>When a word reaches the step of the next level, practice moves it up to that level. After Produce, a word you keep getting right becomes Known. A miss that takes a word below its level’s step moves it down one level. You can turn this off in Settings, on the Study page, with Let Practice move words between levels.</dd>
+            <dd>When a word reaches the step of the next level, Practice moves it up to that level. After Produce, a word you keep getting right becomes Known. If you miss a word and it drops below its level’s step, Practice moves it down one level. You can turn this off in Settings, on the Study page, with Let Practice move words between levels.</dd>
           </>
         ) : (
           <>

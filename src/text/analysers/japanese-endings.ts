@@ -11,7 +11,7 @@ import { field, type LinderaPiece } from './lindera';
 
 /** A -て form and the helping verb after it, by the helping verb's dictionary form. */
 const AFTER_TE: Record<string, string> = {
-  いる: 'is doing; has done (and so is)',
+  いる: 'is doing; has done (and still is)',
   おる: 'is doing (humble)',
   いく: 'goes on doing; (does and) goes',
   行く: 'goes on doing; (does and) goes',
@@ -29,7 +29,7 @@ const AFTER_TE: Record<string, string> = {
   いただく: 'gets someone to do (humble)',
   おく: 'does ahead of time; leaves as it is',
   みる: 'tries doing',
-  ある: 'has been done (and stays so)',
+  ある: 'has been done (and still is)',
   ほしい: 'wants someone to',
   みせる: 'will (do) and show that one can; does to show others',
   見せる: 'will (do) and show that one can; does to show others',
@@ -55,7 +55,7 @@ const ALONE: Record<string, string> = {
   ます: 'polite',
   です: 'polite',
   たい: 'want to',
-  たがる: 'wants to (someone else)',
+  たがる: 'wants to (said of someone else)',
   れる: 'is done (to); can; (polite) does; comes to feel',
   られる: 'is done (to); can; (polite) does; comes to feel',
   させられる: 'is made to (do)',

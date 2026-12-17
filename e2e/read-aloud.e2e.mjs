@@ -1,5 +1,5 @@
 /**
- * "Read out words you open" (Settings → Reading; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
+ * "Read words aloud when you open them" (Settings → Reading; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
  * character to its sound). Off for a new reader; once ticked, each word the panel opens on is read aloud, the word
  * Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said.
  */
@@ -8,7 +8,7 @@ import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
-const LABEL = 'Read out words you open';
+const LABEL = 'Read words aloud when you open them';
 
 /** Every utterance the page asks the browser to say goes in window.__said instead. */
 const RECORD_SPEECH = `

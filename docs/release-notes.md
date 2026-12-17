@@ -1,6 +1,6 @@
 # Release notes
 
-The newest release is at the top. The version is the one in `package.json`; the app shows it in Help, under Sources, and puts it in every problem report.
+The newest release is at the top. The version is the one in `package.json`; the app shows it at the end of Help and puts it in every problem report.
 
 ## HiLight 2.0.0
 
@@ -9,7 +9,7 @@ The first public release. HiLight is a free reader for books in the language you
 ### Reading
 
 - Open your own books (EPUB, PDF, Kindle, text files or subtitles), or start with a free book in your language.
-- New words are underlined and the words you are learning are highlighted, so you can see at a glance what you know.
+- Unknown words are underlined and the words you are learning are highlighted, so you can see at a glance what you know.
 - Tap a word for its definition from Wiktionary, and mark how well you know it. A finger slid along a line selects a phrase, which you can save like a word.
 - Translate the whole sentence. Where the browser allows it, the translation runs on your device.
 - Hear a word or phrase read aloud.

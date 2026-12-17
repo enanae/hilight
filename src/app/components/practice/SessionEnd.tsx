@@ -202,10 +202,11 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
             <KnownShareBar readiness={warmUp.after} />
             {phrases.length > 0 && (
               <p class="practice-end-phrases">
+                You knew{' '}
                 <b>
                   {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
                 </b>{' '}
-                phrases that you knew today
+                phrases today.
               </p>
             )}
           </div>
