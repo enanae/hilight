@@ -34,7 +34,7 @@
 要是……就……	if … then …	=要是 …,20 =就
 假如……就……	if … then …	=假如 …,14 =就
 只要……就……	as long as …, …	=只要 …,24 =就|=也就|=便
-只有……才……	only if … (then) …	=只有|=必须|=必須 …,8 =才|=才能
+只有……才……	only if …, …; not unless …	=只有|=必须|=必須 …,8 =才|=才能
 非……不可	must, have to	=非|=非要|=非得 …8 =不可
 除了……以外	apart from …, except …	=除了 …4 =以外|=之外
 從……起	from … on	=從|=从 …3 =起
@@ -548,6 +548,6 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 頭也不回	without looking back	=头|=頭 =也 =不 =回
 這麼說	so, in that case, so you mean	=这么|=這麼 =说|=說 $
 # Added 17 Dec 2026 evening, round 26 (modern web novel 默读 chapters 10-11 and modern essays)
-有意思的是	what is interesting is …, the … thing is	=有意思|=奇怪|=重要|=可惜|=幸运|=幸運|=遗憾|=遺憾|=没想到|=沒想到|=更重要|=最重要|=好笑|=可笑 =的 =是
+有意思的是	what is interesting is …, interestingly	=有意思|=奇怪|=重要|=可惜|=幸运|=幸運|=遗憾|=遺憾|=没想到|=沒想到|=更重要|=最重要|=好笑|=可笑 =的 =是
 辛苦了	thanks for your trouble, you must be tired	=辛苦 =了
 我是說	I mean …	=我 =是 =说|=說
