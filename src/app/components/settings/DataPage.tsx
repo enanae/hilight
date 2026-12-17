@@ -17,6 +17,7 @@ import languageFiles from '../../language-files.json';
 import { canSpeak, listenVoice } from '../../../sound/speech';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
+import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
 import { reader } from '../../actions';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
@@ -253,9 +254,10 @@ interface Stored {
 
 const MB = 1e6;
 
+/** A size, never split over two lines: "7.3 MB" (a no-break space). */
 function sizeText(bytes: number): string {
-  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
-  return bytes >= 10 * MB ? `${Math.round(bytes / MB)} MB` : `${(bytes / MB).toFixed(1)} MB`;
+  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))}\u00a0KB`;
+  return bytes >= 10 * MB ? `${Math.round(bytes / MB)}\u00a0MB` : `${(bytes / MB).toFixed(1)}\u00a0MB`;
 }
 
 /** The bar of what is stored, and a row per download; books and words are what the device's storage holds besides. */
@@ -270,6 +272,7 @@ function Downloads(): JSX.Element {
     void refreshTranslation();
     void refreshFormTables();
     for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
+    for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
     void navigator.storage?.estimate?.().then(({ usage: used }) => setUsage(used ?? null), () => setUsage(null));
     if (!canSpeak()) return;
     // Browsers list their voices late (Chrome after "voiceschanged").
@@ -324,10 +327,7 @@ function Downloads(): JSX.Element {
                 style={row.cached || row.service ? { borderColor: STORAGE_COLOURS[row.colour] } : { background: STORAGE_COLOURS[row.colour] }}
                 aria-hidden="true"
               />
-              <span class="storage-name">
-                {row.name}
-                {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
-              </span>
+              <span class="storage-name">{row.name}</span>
               <WhereIcon where={row.where} />
               <span class="storage-size">{row.note || missing || row.service ? '' : sizeText(row.bytes)}</span>
               {confirming === row.key ? (
@@ -348,6 +348,8 @@ function Downloads(): JSX.Element {
               ) : (
                 <span />
               )}
+              {/* On a line of its own under the row, across it: beside a Download button it was squeezed to a few words a line. */}
+              {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
             </li>
           );
         })}
@@ -412,7 +414,44 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       get: formTablesEnabled(code) ? undefined : () => setFormTablesEnabled(code, true, reader.book.value ? language.value : undefined),
     });
   }
+  for (const code of Object.keys(dictionaryBytes.value)) {
+    const row = dictionaryRow(code);
+    if (row) rows.push(row);
+  }
   return rows;
+}
+
+/** Why a dictionary download stopped, said under its Download button. */
+function dictionaryFailed(reason: 'offline' | 'no-room' | 'failed', code: string): string {
+  if (reason === 'offline') return 'This device is offline. Connect to the internet and press Download again.';
+  if (reason === 'no-room') return 'There is not enough room on this device. Remove other downloads and press Download again.';
+  return `Could not download the ${languageName(code)} dictionary. Press Download to try again.`;
+}
+
+/** The language's dictionary for looking words up offline (offline-dictionaries.ts): downloaded only when asked. */
+function dictionaryRow(code: string): Stored | null {
+  const size = dictionarySize(code);
+  const bytes = dictionaryBytes.value[code] ?? 0;
+  if (size === 0 && bytes === 0) return null;
+  const load = dictionaryLoads.value[code];
+  return {
+    key: `dictionary-${code}`,
+    language: code,
+    name: `${languageName(code)} dictionary`,
+    bytes,
+    colour: 'blue',
+    where: 'device',
+    note:
+      load?.kind === 'loading'
+        ? `Downloading: ${percentText(load.progress)}`
+        : load?.kind === 'failed'
+          ? dictionaryFailed(load.reason, code)
+          : bytes === 0
+            ? `For looking up words when you are offline (${sizeText(size)})`
+            : undefined,
+    remove: () => dropDictionary(code),
+    get: load?.kind === 'loading' ? undefined : () => void getDictionary(code),
+  };
 }
 
 /** The smaller word lists HiLight fetches for some languages, with what each is for (tools/language-files.mjs). */

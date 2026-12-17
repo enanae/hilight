@@ -1,0 +1,469 @@
+{
+"format": 1,
+"language": "fi",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 267734,
+"bytes": 4810401,
+"parts": [
+{
+"first": "'auhelawa",
+"file": "b2cd7f4e87c3.txt.gz",
+"bytes": 44219
+},
+{
+"first": "Eerika",
+"file": "3802e9872ce9.txt.gz",
+"bytes": 42262
+},
+{
+"first": "Koste",
+"file": "139df078a89f.txt.gz",
+"bytes": 41102
+},
+{
+"first": "Priha",
+"file": "ee8f4267d1db.txt.gz",
+"bytes": 40464
+},
+{
+"first": "Vuori",
+"file": "72cc2e72097e.txt.gz",
+"bytes": 39283
+},
+{
+"first": "afrikaansiksi",
+"file": "33ed7aa04ea6.txt.gz",
+"bytes": 41286
+},
+{
+"first": "ajankäytön suunnittelu",
+"file": "064ab78110b2.txt.gz",
+"bytes": 40545
+},
+{
+"first": "alipainepumppu",
+"file": "08dd21a9943a.txt.gz",
+"bytes": 43550
+},
+{
+"first": "ammatillistutaan",
+"file": "9bd707cc6fee.txt.gz",
+"bytes": 46064
+},
+{
+"first": "apupiste",
+"file": "39fa1af4ec35.txt.gz",
+"bytes": 43527
+},
+{
+"first": "asianharrastaja",
+"file": "e35ca328add5.txt.gz",
+"bytes": 45756
+},
+{
+"first": "avajaisnäyttely",
+"file": "4b96d11c10e5.txt.gz",
+"bytes": 41823
+},
+{
+"first": "bistroon",
+"file": "1593861be2b8.txt.gz",
+"bytes": 37061
+},
+{
+"first": "definiittisesti",
+"file": "e66f2184b444.txt.gz",
+"bytes": 42164
+},
+{
+"first": "edistyttäkö",
+"file": "124dab243a37.txt.gz",
+"bytes": 50739
+},
+{
+"first": "empiirikot",
+"file": "befe74ef4bad.txt.gz",
+"bytes": 53712
+},
+{
+"first": "esimerkkilause",
+"file": "f5a76986afa3.txt.gz",
+"bytes": 54942
+},
+{
+"first": "flokit",
+"file": "df700e0ba84b.txt.gz",
+"bytes": 52243
+},
+{
+"first": "haikean",
+"file": "ced9837c77cc.txt.gz",
+"bytes": 52418
+},
+{
+"first": "harkitsen",
+"file": "c55212160d93.txt.gz",
+"bytes": 54440
+},
+{
+"first": "henkikaarti",
+"file": "6f0814af99b7.txt.gz",
+"bytes": 56605
+},
+{
+"first": "hissivalaisin",
+"file": "594f3479b2fe.txt.gz",
+"bytes": 52861
+},
+{
+"first": "huopahattu",
+"file": "d8d719e0f949.txt.gz",
+"bytes": 54726
+},
+{
+"first": "häviten",
+"file": "aeddda73339b.txt.gz",
+"bytes": 53065
+},
+{
+"first": "imppaus",
+"file": "7055ac8dc85d.txt.gz",
+"bytes": 53848
+},
+{
+"first": "itsestäänselvä",
+"file": "6b2da057b524.txt.gz",
+"bytes": 57598
+},
+{
+"first": "jouselle",
+"file": "82b25ce2ae0b.txt.gz",
+"bytes": 56063
+},
+{
+"first": "järjestyneisyys",
+"file": "3178709b3efe.txt.gz",
+"bytes": 48477
+},
+{
+"first": "kahvitaukona",
+"file": "82349e96f300.txt.gz",
+"bytes": 53365
+},
+{
+"first": "kanavassa",
+"file": "a5e0bee09909.txt.gz",
+"bytes": 55234
+},
+{
+"first": "karuuntua",
+"file": "6e6edb0779d4.txt.gz",
+"bytes": 57072
+},
+{
+"first": "kehitysetiikka",
+"file": "4023a53e5abc.txt.gz",
+"bytes": 58009
+},
+{
+"first": "keskiviikkoisella",
+"file": "d33876d733a5.txt.gz",
+"bytes": 56652
+},
+{
+"first": "kiivaampi",
+"file": "464e02567405.txt.gz",
+"bytes": 55052
+},
+{
+"first": "klausuuli",
+"file": "24be1bd41294.txt.gz",
+"bytes": 55690
+},
+{
+"first": "kongruentti",
+"file": "781552c48887.txt.gz",
+"bytes": 55861
+},
+{
+"first": "koukistaa",
+"file": "53c0a76f5c1b.txt.gz",
+"bytes": 56713
+},
+{
+"first": "kumarrus",
+"file": "3a21f545090f.txt.gz",
+"bytes": 53682
+},
+{
+"first": "kuulaat",
+"file": "b3aa3b498862.txt.gz",
+"bytes": 54006
+},
+{
+"first": "kyynikko",
+"file": "248680d9318f.txt.gz",
+"bytes": 54291
+},
+{
+"first": "laajennettu todellisuus",
+"file": "e74ce4755608.txt.gz",
+"bytes": 56470
+},
+{
+"first": "laskeutui",
+"file": "dd7edf48ad45.txt.gz",
+"bytes": 57852
+},
+{
+"first": "letkupuristin",
+"file": "7811828cd6f1.txt.gz",
+"bytes": 56747
+},
+{
+"first": "listavaali",
+"file": "bd8485d72368.txt.gz",
+"bytes": 54987
+},
+{
+"first": "lumoojattaren",
+"file": "353d55a305b3.txt.gz",
+"bytes": 55504
+},
+{
+"first": "lämpimiltä",
+"file": "4e9a873e2d64.txt.gz",
+"bytes": 55081
+},
+{
+"first": "maiksi",
+"file": "381251337363.txt.gz",
+"bytes": 54633
+},
+{
+"first": "matsku",
+"file": "6b6b8a55fae3.txt.gz",
+"bytes": 56009
+},
+{
+"first": "mielsi",
+"file": "c77e7870b619.txt.gz",
+"bytes": 55986
+},
+{
+"first": "mukaiseen",
+"file": "43963b849099.txt.gz",
+"bytes": 57463
+},
+{
+"first": "myönsi",
+"file": "e3572190a1cc.txt.gz",
+"bytes": 53610
+},
+{
+"first": "nelikukkula",
+"file": "5af38370b40d.txt.gz",
+"bytes": 55324
+},
+{
+"first": "norua",
+"file": "d30cd9c1a466.txt.gz",
+"bytes": 50797
+},
+{
+"first": "näytösoikeudenkäynti",
+"file": "842bfb7f7886.txt.gz",
+"bytes": 53244
+},
+{
+"first": "ominaisesti",
+"file": "0e5631e5137f.txt.gz",
+"bytes": 50520
+},
+{
+"first": "otsikkoaine",
+"file": "56a96f92f0a9.txt.gz",
+"bytes": 55269
+},
+{
+"first": "palkintosijoille",
+"file": "277a13b4855a.txt.gz",
+"bytes": 56132
+},
+{
+"first": "pausseinesi",
+"file": "18653ef54b1b.txt.gz",
+"bytes": 54963
+},
+{
+"first": "peräänajaja",
+"file": "71339f1f24e8.txt.gz",
+"bytes": 54887
+},
+{
+"first": "pimeä aine",
+"file": "8c09ecdf5e29.txt.gz",
+"bytes": 45130
+},
+{
+"first": "poi'it",
+"file": "c13f03908fb0.txt.gz",
+"bytes": 55225
+},
+{
+"first": "propagandakirjallisuus",
+"file": "c333f835cfa5.txt.gz",
+"bytes": 55352
+},
+{
+"first": "puolustuslinja",
+"file": "e40e548e0416.txt.gz",
+"bytes": 57189
+},
+{
+"first": "päiväsaikaan",
+"file": "10bfdf95d2dd.txt.gz",
+"bytes": 56260
+},
+{
+"first": "raja-aita",
+"file": "b04bc2d2c562.txt.gz",
+"bytes": 55100
+},
+{
+"first": "reipastuttaa",
+"file": "504d7360382c.txt.gz",
+"bytes": 57395
+},
+{
+"first": "robotisoitua",
+"file": "4fa22b0ad6a4.txt.gz",
+"bytes": 59228
+},
+{
+"first": "ryppyvoide",
+"file": "674ccf365c8f.txt.gz",
+"bytes": 53647
+},
+{
+"first": "salottisipuli",
+"file": "94c4ca7bbbd1.txt.gz",
+"bytes": 52700
+},
+{
+"first": "seisaalta",
+"file": "3d0f35fccc75.txt.gz",
+"bytes": 55774
+},
+{
+"first": "siirtolento",
+"file": "119701176f36.txt.gz",
+"bytes": 53470
+},
+{
+"first": "sitomisleikki",
+"file": "1f007ca9c386.txt.gz",
+"bytes": 57980
+},
+{
+"first": "sotilasvankila",
+"file": "122cc36c6ea2.txt.gz",
+"bytes": 54751
+},
+{
+"first": "suojaussuunnitelma",
+"file": "6c337811cc1d.txt.gz",
+"bytes": 54730
+},
+{
+"first": "synnytyksestä",
+"file": "17040f0d16a1.txt.gz",
+"bytes": 51689
+},
+{
+"first": "t-luupihvi",
+"file": "240eded72113.txt.gz",
+"bytes": 55846
+},
+{
+"first": "tapahtuma",
+"file": "016075f9a204.txt.gz",
+"bytes": 55470
+},
+{
+"first": "tekstiililanka",
+"file": "80a1731f0a09.txt.gz",
+"bytes": 53829
+},
+{
+"first": "tilinpäätös",
+"file": "6d56b6dd0425.txt.gz",
+"bytes": 55100
+},
+{
+"first": "trimmaus",
+"file": "a3418004f89f.txt.gz",
+"bytes": 55842
+},
+{
+"first": "tuotantolaitos",
+"file": "a1e4f2efb7d4.txt.gz",
+"bytes": 54666
+},
+{
+"first": "työkyvyttömyyspäivä",
+"file": "84ba33e6ff09.txt.gz",
+"bytes": 54147
+},
+{
+"first": "ulkolähetysauto",
+"file": "3260c3d59fc5.txt.gz",
+"bytes": 53910
+},
+{
+"first": "vaatturintyö",
+"file": "93373ddd8c6e.txt.gz",
+"bytes": 55808
+},
+{
+"first": "valopakoinen",
+"file": "0c0e3d025d7f.txt.gz",
+"bytes": 56862
+},
+{
+"first": "vastaavanmuotoinen",
+"file": "ed52be814eab.txt.gz",
+"bytes": 55183
+},
+{
+"first": "vesikirppu",
+"file": "4d6b93c1ed9f.txt.gz",
+"bytes": 57318
+},
+{
+"first": "viljakirva",
+"file": "825ac51660b4.txt.gz",
+"bytes": 57320
+},
+{
+"first": "vuoriöljy",
+"file": "a47c37f306bc.txt.gz",
+"bytes": 56983
+},
+{
+"first": "yhteiskuntaelämä",
+"file": "7b76b3af9968.txt.gz",
+"bytes": 52891
+},
+{
+"first": "yrjöän",
+"file": "04854c8681a0.txt.gz",
+"bytes": 40683
+},
+{
+"first": "äännyttiin",
+"file": "b4b4025c329d.txt.gz",
+"bytes": 10975
+}
+]
+}

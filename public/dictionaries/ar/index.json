@@ -1,0 +1,89 @@
+{
+"format": 1,
+"language": "ar",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 36908,
+"bytes": 1011636,
+"parts": [
+{
+"first": "אבן",
+"file": "771bb9a5dbcb.txt.gz",
+"bytes": 64668
+},
+{
+"first": "أقسم",
+"file": "33519d6f897b.txt.gz",
+"bytes": 60847
+},
+{
+"first": "احتياج",
+"file": "0ceec5885025.txt.gz",
+"bytes": 57653
+},
+{
+"first": "اليسع",
+"file": "6ddd121fba8c.txt.gz",
+"bytes": 64187
+},
+{
+"first": "تبب",
+"file": "497c93592e7e.txt.gz",
+"bytes": 59988
+},
+{
+"first": "تمايز",
+"file": "8b33fd534a15.txt.gz",
+"bytes": 65274
+},
+{
+"first": "حدق",
+"file": "d2b55f82026b.txt.gz",
+"bytes": 65902
+},
+{
+"first": "دساتير",
+"file": "045815ac7088.txt.gz",
+"bytes": 65900
+},
+{
+"first": "سارة",
+"file": "2c09dc0b185a.txt.gz",
+"bytes": 65064
+},
+{
+"first": "شهلاء",
+"file": "56fd51f72c0b.txt.gz",
+"bytes": 63683
+},
+{
+"first": "عدد زوجي",
+"file": "75368e885919.txt.gz",
+"bytes": 66363
+},
+{
+"first": "فصوص",
+"file": "0b093dae09bf.txt.gz",
+"bytes": 66743
+},
+{
+"first": "كفاح",
+"file": "5771e4a4e679.txt.gz",
+"bytes": 63473
+},
+{
+"first": "محرمة",
+"file": "c139fae749a3.txt.gz",
+"bytes": 61814
+},
+{
+"first": "مقبول",
+"file": "4593a8b8fc37.txt.gz",
+"bytes": 64483
+},
+{
+"first": "نقى",
+"file": "1711287ad3ea.txt.gz",
+"bytes": 55594
+}
+]
+}

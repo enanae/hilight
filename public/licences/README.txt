@@ -31,6 +31,8 @@ Word lists, word forms and word families
   forms/: Wiktionary (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0) and the Universal Dependencies treebanks (CC BY 4.0 and
     CC BY-SA 4.0). Details and changes: forms/NOTICE.txt, which also covers the lists built into the app's code.
   families/: Wiktionary (CC BY-SA 4.0) and Bokmålsordboka (CC BY 4.0). Details: families/NOTICE.txt.
+  dictionaries/: Wiktionary (CC BY-SA 4.0), the dictionaries a reader can download to look words up offline.
+    Details and changes: dictionaries/NOTICE.txt.
   words/: PyThaiNLP (CC0 1.0), jieba (MIT, full text in jieba.txt) and CC-CEDICT (CC BY-SA 4.0). Details: words/NOTICE.txt.
   Korean definitions built into the app's code: the Korean Learners' Dictionary (한국어기초사전, National Institute of
     Korean Language, CC BY-SA 2.0 KR) and Kengdic (Joe Speigle and contributors, https://github.com/garfieldnate/kengdic,
