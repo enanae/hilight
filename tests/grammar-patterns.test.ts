@@ -811,3 +811,14 @@ describe('a Chinese verb said twice (17 Dec 2026)', () => {
     expect(patternsIn(words(['哈'], ['哈']), twice)).toHaveLength(0);
   });
 });
+
+describe('Japanese set phrases (17 Dec)', () => {
+  const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+
+  // 時間があまりありません is "there is not much time": the analyser reads ありません as a form of ある, and the set
+  // phrase あまりある (more than enough) said the opposite of the sentence.
+  it('take あまり before a "not" (あまりありません: not much) for no あまりある (more than enough)', () => {
+    expect(patternAt(words(['時間', '時間'], ['が', 'が'], ['あまり', 'あまり'], ['ありません', 'ある']), 2, ja)?.pattern.shown ?? null).not.toBe('あまりある');
+    expect(patternAt(words(['想像', '想像'], ['に', 'に'], ['あまり', 'あまり'], ['ある', 'ある']), 2, ja)?.pattern.shown).toBe('あまりある');
+  });
+});

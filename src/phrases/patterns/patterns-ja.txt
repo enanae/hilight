@@ -716,7 +716,7 @@
 鰐の口	a very dangerous situation	=鰐 =の =口
 面会謝絶	no visitors	=面会 =謝絶
 万国の労働者よ、団結せよ	workers of the world, unite!	=万国 =の =労働者 =よ =団結 =せよ
-あまりある	more than enough	=あまり =ある
+あまりある	more than enough	=あまり =ある|!ありません|!ありませんでした|!あらず|!あらない
 身を尽くす	to give oneself completely, heart and soul	=身 =を =尽くす
 そでをしぼる	to weep bitterly	=そで =を =しぼる
 天は自ら助くる者を助く	heaven helps those who help themselves	=天 =は =自ら =助くる =者 =を =助く
