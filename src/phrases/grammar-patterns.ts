@@ -16,6 +16,8 @@
  *   (行かなければ, 가야, "comer"), not one of the pattern's own words. In Korean a lone consonant stands for a
  *   syllable's last sound: "-ㄹ" is the end of 할 and 갈. Written "-도=다", the word's dictionary form must also end
  *   so: Korean 가도 "even if (one) goes" (가다) but not 밤도 "the night too" (밤), which ends in 도 as well.
+ * - "ge-": the start of a word that goes on with something else, which, as with an end, is the word the pattern is
+ *   built around: a German participle (gekauft, or angekommen as "ange-"). Written "ge-=en", one of the word's dictionary forms must also end so: gekauft (kaufen), not Geld.
  * - "も": a word printed so (in lower case).
  * - "=なる": a word whose dictionary form is this, in any of its forms (ならない, なりません).
  * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
@@ -30,7 +32,7 @@
  * with the pronouns it may take ("@INF").
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
- * sentence (sentence-stops.ts). A pattern has at least one step of the first or the last kind. A line without one is
+ * sentence (sentence-stops.ts). A pattern has at least one end, start or gap among its steps. A line without one is
  * a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as words and dictionary forms
  * because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
@@ -67,9 +69,9 @@ export type PatternStep =
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
-  kind: 'end' | 'word' | 'form' | 'not';
+  kind: 'end' | 'begin' | 'word' | 'form' | 'not';
   text: string;
-  /** For an end: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
+  /** For an end or a start: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
   formEnd?: string;
 }
 
@@ -155,7 +157,7 @@ export function parsePatterns(text: string): GrammarPattern[] {
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
     const parsed = steps.split(/\s+/u).map((step) => parseStep(named.get(step) ?? step));
-    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end')))) patterns.push({ shown, definition, steps: parsed });
+    if (parsed.some((step) => step.kind === 'gap' || (step.kind === 'words' && step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin')))) patterns.push({ shown, definition, steps: parsed });
     else if (parsed.length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
@@ -175,6 +177,8 @@ function parseShape(written: string): Shape {
     const [text = '', formEnd] = written.slice(1).split('=');
     return formEnd ? { kind: 'end', text, formEnd } : { kind: 'end', text };
   }
+  const begin = /^([^-=!][^-=]*)-(?:=(.+))?$/u.exec(written);
+  if (begin) return begin[2] ? { kind: 'begin', text: begin[1]!, formEnd: begin[2] } : { kind: 'begin', text: begin[1]! };
   if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
   if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
   return { kind: 'word', text: written };
@@ -192,7 +196,9 @@ export function patternWords(pattern: GrammarPattern): string[] {
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
     const first = step.shapes[0]!;
     if (first.kind === 'not') return ['…'];
-    return step.optional ? [] : [first.kind === 'end' ? mark + first.text : first.text];
+    if (step.optional) return [];
+    if (first.kind === 'begin') return [`${first.text}-`];
+    return [first.kind === 'end' ? mark + first.text : first.text];
   });
 }
 
@@ -260,7 +266,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   }
   const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!) : null;
   if (shape) {
-    const own = shape.kind === 'end' || shape.kind === 'not' ? taken : [...taken, at];
+    const own = shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at);
     if (found) return found;
   }
@@ -329,6 +335,8 @@ function fits(shape: Shape, printed: string, forms: readonly string[]): boolean 
       return shape.text === printed || forms.includes(shape.text);
     case 'end':
       return endsWith(printed, shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
+    case 'begin':
+      return printed.length > shape.text.length && printed.startsWith(shape.text) && (shape.formEnd === undefined || forms.some((form) => form.endsWith(shape.formEnd!)));
     case 'not':
       return !fits({ ...shape, kind: 'form' }, printed, forms);
   }
