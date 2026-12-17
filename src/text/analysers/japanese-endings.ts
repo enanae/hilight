@@ -29,6 +29,8 @@ const AFTER_TE: Record<string, string> = {
   みる: 'tries doing',
   ある: 'has been done (and stays so)',
   ほしい: 'wants someone to',
+  みせる: 'will (do) and show that one can; does to show others',
+  見せる: 'will (do) and show that one can; does to show others',
 };
 
 /** An ending on its own, by its dictionary form (and, for a few, the form printed). */
@@ -37,6 +39,10 @@ const ALONE: Record<string, string> = {
   とく: 'does ahead of time (spoken -ておく)',
   ちゃう: 'completely; ends up doing (spoken -てしまう)',
   じゃう: 'completely; ends up doing (spoken -でしまう)',
+  ちまう: 'completely; ends up doing (spoken -てしまう)',
+  やがる: '(rude, scornful) has the nerve to (do)',
+  かねる: 'can hardly; hesitates to',
+  たまう: 'do it, will you (an order, in older speech)',
   た: 'past',
   たら: 'if; when',
   ない: 'not',
@@ -53,7 +59,8 @@ const ALONE: Record<string, string> = {
   させる: 'makes or lets someone do',
   う: "let's; will; try to",
   よう: "let's; will; try to",
-  まい: 'will not',
+  まい: 'will not; surely not',
+  べからず: 'must not',
   ば: 'if',
   だろう: 'probably; I suppose',
   なさい: 'do it (order)',
@@ -69,6 +76,13 @@ export interface JapaneseEnding {
 }
 
 const isTe = (piece: LinderaPiece): boolean => field(piece, 0) === '助詞' && (piece.surface === 'て' || piece.surface === 'で');
+
+/** Whether a う after this piece is a guess ("probably"), not "let's": after だ, です, た, or an adjective's -かろ. */
+function isGuessBefore(piece: LinderaPiece): boolean {
+  const base = field(piece, 6) ?? '';
+  if (/^(だ|です|た)$/u.test(base)) return true;
+  return piece.surface.endsWith('かろ') && (field(piece, 0) === '形容詞' || base === 'ない');
+}
 
 /**
  * The endings after a verb's or adjective's own pieces, as "form/JA" (〜ている/JA): the pieces after `from` that
@@ -87,10 +101,14 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
     }
     // た in its conditional form is たら (行ったら): "if, when"; ぬ printed ず (知らず) is "without".
     if (base === 'た' && /^[たださ]ら$/u.test(piece.surface)) out.push('たら/JA');
-    else if (base === 'ぬ' && piece.surface === 'ず') out.push('ず/JA');
+    else if (base === 'べし' && piece.surface === 'べから' && next?.surface === 'ず') {
+      out.push('べからず/JA');
+      i++;
+    } else if (base === 'ぬ' && piece.surface === 'ず') out.push('ず/JA');
     // The volitional is shown as the reader knows it, -よう (確かめよう, 行こう), whichever of う and よう is printed.
     // After だ or です it is a guess: だろう, でしょう "probably".
-    else if (base === 'う' && /^(だ|です)$/u.test(field(pieces[i - 1]!, 6) ?? '')) {
+    // So it is after a past (乗ったろう) or an adjective's -かろ (よかろう, なかろう): "probably".
+    else if (base === 'う' && isGuessBefore(pieces[i - 1]!)) {
       if (out.at(-1) === 'です/JA') out.pop();
       out.push('だろう/JA');
     } else if (base === 'う') out.push('よう/JA');

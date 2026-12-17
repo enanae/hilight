@@ -1,0 +1,99 @@
+{
+"format": 1,
+"language": "da",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 58572,
+"bytes": 805358,
+"parts": [
+{
+"first": "-'",
+"file": "d8d6ed1caf86.txt.gz",
+"bytes": 45971
+},
+{
+"first": "afløser",
+"file": "396efa8613a4.txt.gz",
+"bytes": 44683
+},
+{
+"first": "befolkningernes",
+"file": "cba6c30b6fac.txt.gz",
+"bytes": 46142
+},
+{
+"first": "bævret",
+"file": "eb8788a98bcd.txt.gz",
+"bytes": 43108
+},
+{
+"first": "dødssynd",
+"file": "252d960e66b6.txt.gz",
+"bytes": 46829
+},
+{
+"first": "foranstalt",
+"file": "9942fc063257.txt.gz",
+"bytes": 48179
+},
+{
+"first": "gi'r",
+"file": "5b81e673ceca.txt.gz",
+"bytes": 47571
+},
+{
+"first": "hundesygt",
+"file": "e2f29b8bd1ef.txt.gz",
+"bytes": 49514
+},
+{
+"first": "kasino",
+"file": "98bb9993dd5e.txt.gz",
+"bytes": 43277
+},
+{
+"first": "kz-lejr",
+"file": "618153e43125.txt.gz",
+"bytes": 48640
+},
+{
+"first": "megalomaniers",
+"file": "bc1da846a668.txt.gz",
+"bytes": 45708
+},
+{
+"first": "ofrer",
+"file": "82e642fb7e67.txt.gz",
+"bytes": 47448
+},
+{
+"first": "præfikser",
+"file": "e90f292ba475.txt.gz",
+"bytes": 47920
+},
+{
+"first": "sejres",
+"file": "f2b424146ddc.txt.gz",
+"bytes": 49728
+},
+{
+"first": "splitternøgen",
+"file": "e0c3498651c2.txt.gz",
+"bytes": 48989
+},
+{
+"first": "tehus",
+"file": "06e8a68d5f9d.txt.gz",
+"bytes": 48927
+},
+{
+"first": "undergørende",
+"file": "0141709c2653.txt.gz",
+"bytes": 48670
+},
+{
+"first": "øies",
+"file": "15e741c93fba.txt.gz",
+"bytes": 4054
+}
+]
+}

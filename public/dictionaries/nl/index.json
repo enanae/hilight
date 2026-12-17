@@ -1,0 +1,279 @@
+{
+"format": 1,
+"language": "nl",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 146707,
+"bytes": 2425549,
+"parts": [
+{
+"first": "'er",
+"file": "6f69734685c5.txt.gz",
+"bytes": 40534
+},
+{
+"first": "Brummen",
+"file": "a912cf7eb0d5.txt.gz",
+"bytes": 38416
+},
+{
+"first": "Gildebuurt",
+"file": "5c0b6a3f7bd4.txt.gz",
+"bytes": 38656
+},
+{
+"first": "Kosovaar",
+"file": "86f609da9224.txt.gz",
+"bytes": 38902
+},
+{
+"first": "Oosten",
+"file": "bba8e9a06b6a.txt.gz",
+"bytes": 37939
+},
+{
+"first": "Stokkelen",
+"file": "c158d8283252.txt.gz",
+"bytes": 37554
+},
+{
+"first": "a capella",
+"file": "52972ae33e88.txt.gz",
+"bytes": 40794
+},
+{
+"first": "absoluut",
+"file": "a525310b03f7.txt.gz",
+"bytes": 40976
+},
+{
+"first": "afwisselingetje",
+"file": "13d92cee290b.txt.gz",
+"bytes": 51740
+},
+{
+"first": "baanatletiek",
+"file": "a06d14dd4053.txt.gz",
+"bytes": 45776
+},
+{
+"first": "bekende",
+"file": "64f2b7111c0a.txt.gz",
+"bytes": 38713
+},
+{
+"first": "bestuurdertje",
+"file": "82b8a9873697.txt.gz",
+"bytes": 42100
+},
+{
+"first": "blaaskaak",
+"file": "2833fff6b26e.txt.gz",
+"bytes": 50041
+},
+{
+"first": "braambes",
+"file": "33db36093a1a.txt.gz",
+"bytes": 48886
+},
+{
+"first": "chatbot",
+"file": "a188dfee45be.txt.gz",
+"bytes": 49054
+},
+{
+"first": "danspas",
+"file": "97910c99434f.txt.gz",
+"bytes": 48563
+},
+{
+"first": "dodo",
+"file": "ef53020b5591.txt.gz",
+"bytes": 42737
+},
+{
+"first": "dropping",
+"file": "0373973e7b6b.txt.gz",
+"bytes": 50784
+},
+{
+"first": "erfgenamen",
+"file": "d5c3f6bb4f50.txt.gz",
+"bytes": 47365
+},
+{
+"first": "fragmentenhypothese",
+"file": "37ad396a42ee.txt.gz",
+"bytes": 46168
+},
+{
+"first": "geleid",
+"file": "8cb34ead014e.txt.gz",
+"bytes": 44546
+},
+{
+"first": "ginge mee",
+"file": "61ed91b3c65f.txt.gz",
+"bytes": 48151
+},
+{
+"first": "hale",
+"file": "bd47dfd930d6.txt.gz",
+"bytes": 48265
+},
+{
+"first": "hinge samen",
+"file": "a7a3471bc89f.txt.gz",
+"bytes": 50548
+},
+{
+"first": "implementaties",
+"file": "b10b8ee2c26c.txt.gz",
+"bytes": 42763
+},
+{
+"first": "jazzzangers",
+"file": "87ff608ed180.txt.gz",
+"bytes": 52164
+},
+{
+"first": "kiesgerechtigde",
+"file": "1eab33a74875.txt.gz",
+"bytes": 49023
+},
+{
+"first": "kom tegemoet",
+"file": "315d3f04b9aa.txt.gz",
+"bytes": 48539
+},
+{
+"first": "kwelden",
+"file": "c470c9ed0d6a.txt.gz",
+"bytes": 46000
+},
+{
+"first": "liegbeestje",
+"file": "24741384d58a.txt.gz",
+"bytes": 46770
+},
+{
+"first": "makte",
+"file": "87af90bbb428.txt.gz",
+"bytes": 50095
+},
+{
+"first": "minutenlang",
+"file": "6eb7e6528052.txt.gz",
+"bytes": 48290
+},
+{
+"first": "neergehaald",
+"file": "5aaf9effdd4b.txt.gz",
+"bytes": 47494
+},
+{
+"first": "onderaannemertje",
+"file": "a5ca58e74e26.txt.gz",
+"bytes": 37996
+},
+{
+"first": "ontwikkelinkje",
+"file": "d6a0f46a0642.txt.gz",
+"bytes": 40130
+},
+{
+"first": "opzoek",
+"file": "6c0aba0c770a.txt.gz",
+"bytes": 45672
+},
+{
+"first": "pauzerend",
+"file": "5f9bc7e3dfe1.txt.gz",
+"bytes": 51323
+},
+{
+"first": "positiejurk",
+"file": "a2e7893aa806.txt.gz",
+"bytes": 48308
+},
+{
+"first": "rechtsstaatje",
+"file": "260719dbfee9.txt.gz",
+"bytes": 45675
+},
+{
+"first": "rondjes",
+"file": "ca9e1303750a.txt.gz",
+"bytes": 45827
+},
+{
+"first": "schijterigs",
+"file": "d4e9d07386a5.txt.gz",
+"bytes": 46871
+},
+{
+"first": "sleurhut",
+"file": "7de8f9b92182.txt.gz",
+"bytes": 46355
+},
+{
+"first": "spoel terug",
+"file": "adea218507fd.txt.gz",
+"bytes": 45196
+},
+{
+"first": "stoker",
+"file": "3c6b7640def9.txt.gz",
+"bytes": 49037
+},
+{
+"first": "techgiganten",
+"file": "0e1dd14ac9cf.txt.gz",
+"bytes": 43451
+},
+{
+"first": "tooie",
+"file": "e8cf64c518c8.txt.gz",
+"bytes": 44451
+},
+{
+"first": "uithale",
+"file": "11ea08217b1e.txt.gz",
+"bytes": 41476
+},
+{
+"first": "veldeling",
+"file": "3a48f45d356c.txt.gz",
+"bytes": 35414
+},
+{
+"first": "verleent",
+"file": "d06ce98c568d.txt.gz",
+"bytes": 32909
+},
+{
+"first": "verwelkte",
+"file": "cb4fadb65c4a.txt.gz",
+"bytes": 43153
+},
+{
+"first": "voltooide deelwoordjes",
+"file": "7751ac5ac8e7.txt.gz",
+"bytes": 44236
+},
+{
+"first": "wandelstokjes",
+"file": "4551b5dc2711.txt.gz",
+"bytes": 46593
+},
+{
+"first": "wijnoogsten",
+"file": "f3debf4baa5b.txt.gz",
+"bytes": 49441
+},
+{
+"first": "zet gevangen",
+"file": "4c32a9137a9c.txt.gz",
+"bytes": 43689
+}
+]
+}

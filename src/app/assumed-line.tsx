@@ -11,7 +11,7 @@ import { chapterStartBox } from '../reader/section-view';
 import { bookAsReadOpen } from './light-surfaces';
 import { Icon } from './components/Icon';
 
-/** Placeholder text, for the writer: the line's button that opens "This book, as HiLight read it". */
+/** The line's button that opens "This book, as HiLight read it". */
 export const CHANGE_ASSUMED = 'Change';
 
 export interface AssumedLine {

@@ -1,0 +1,94 @@
+{
+"format": 1,
+"language": "vi",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 45842,
+"bytes": 1066281,
+"parts": [
+{
+"first": "-iếc",
+"file": "4e84a101298a.txt.gz",
+"bytes": 53548
+},
+{
+"first": "TP",
+"file": "40e4687dc304.txt.gz",
+"bytes": 67159
+},
+{
+"first": "bẹt",
+"file": "0de75907b902.txt.gz",
+"bytes": 71813
+},
+{
+"first": "cá rô phi",
+"file": "127bab22465d.txt.gz",
+"bytes": 72629
+},
+{
+"first": "giả kim thuật",
+"file": "63cbb84aa796.txt.gz",
+"bytes": 71146
+},
+{
+"first": "khứng",
+"file": "99c1ebaece4e.txt.gz",
+"bytes": 72300
+},
+{
+"first": "mạnh khỏe",
+"file": "4761a65af0a7.txt.gz",
+"bytes": 71948
+},
+{
+"first": "nốt chu sa",
+"file": "f4e7dbd87028.txt.gz",
+"bytes": 72161
+},
+{
+"first": "sầu bi",
+"file": "4578d929e4c8.txt.gz",
+"bytes": 70473
+},
+{
+"first": "trung thứ",
+"file": "6c903dda6db0.txt.gz",
+"bytes": 71521
+},
+{
+"first": "vô tuyến",
+"file": "265f75bac9ce.txt.gz",
+"bytes": 71649
+},
+{
+"first": "đánh cắp",
+"file": "9513af7dd549.txt.gz",
+"bytes": 65575
+},
+{
+"first": "供",
+"file": "4568e3fbbe5d.txt.gz",
+"bytes": 56324
+},
+{
+"first": "岖",
+"file": "67fc90e7cbac.txt.gz",
+"bytes": 57312
+},
+{
+"first": "燕巢",
+"file": "d7c666f1d919.txt.gz",
+"bytes": 57921
+},
+{
+"first": "踽",
+"file": "66eb2a778aed.txt.gz",
+"bytes": 54891
+},
+{
+"first": "𪩪",
+"file": "3f6bbc06427f.txt.gz",
+"bytes": 7911
+}
+]
+}

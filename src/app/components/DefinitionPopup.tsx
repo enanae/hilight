@@ -1121,7 +1121,7 @@ function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sens
   return { reading: popup.reading || undefined, base: base || undefined, baseReading: (inflected && popup.wordReading) || undefined };
 }
 
-/** What the header says at a chapter's edge (story Q11): "End of chapter II". Placeholder text, for the writer. */
+/** What the header says at a chapter's edge (story Q11): "End of chapter II". */
 function edgeText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   const label = reader.partLabel.value;
@@ -1154,9 +1154,8 @@ function headPhonetic(popup: DefinitionPopupState, result: LookupResult | null):
   return result.entry.word === (popup.lookup ?? popup.word) ? result.entry.phonetic : '';
 }
 
-/** Placeholder text, for the writer. */
 const SLOW_MESSAGE = 'HiLight is still waiting for the dictionary.';
-/** Said once per offline period, as a notice. Placeholder text, for the writer. */
+/** Said once per offline period, as a notice. */
 export const OFFLINE_MESSAGE =
   'You are offline. You can still read, mark words, see definitions you already looked up, and practise saved words.';
 
@@ -1194,7 +1193,7 @@ function sameFields(a: object, b: object): boolean {
   return keys.length === Object.keys(right).length && keys.every((key) => Object.is(left[key], right[key]));
 }
 
-/** What the popup says at the end of a chapter or of the book (word-mode.ts). Placeholder text, for the writer. */
+/** What the popup says at the end of a chapter or of the book (word-mode.ts). */
 function stepText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   switch (note) {

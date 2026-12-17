@@ -26,7 +26,6 @@ async function keep(row: SavedPhrase, found: Found): Promise<void> {
 
 /** Why the phrase has none, said in the list (the past offline reason is now's). */
 export function missingText(reason: NoTranslation | null, language: string): string {
-  // Placeholder text, for the writer.
   return reason ? `There is no definition yet, because ${reasonText(reason, languageName(language))}.` : 'No definition yet';
 }
 

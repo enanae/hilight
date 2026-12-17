@@ -1,0 +1,379 @@
+{
+"format": 1,
+"language": "zh",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 194933,
+"bytes": 5096977,
+"parts": [
+{
+"first": "%",
+"file": "2c3bbd811db4.txt.gz",
+"bytes": 60555
+},
+{
+"first": "䇦",
+"file": "459941ec3110.txt.gz",
+"bytes": 68968
+},
+{
+"first": "三寶太監",
+"file": "fd60045b337b.txt.gz",
+"bytes": 70602
+},
+{
+"first": "不虞之譽",
+"file": "ac9277592f05.txt.gz",
+"bytes": 71042
+},
+{
+"first": "事兒媽",
+"file": "3c55a9605572.txt.gz",
+"bytes": 73052
+},
+{
+"first": "仝字勻",
+"file": "dcf8a63e6f97.txt.gz",
+"bytes": 69334
+},
+{
+"first": "依西美坦",
+"file": "20abe9e1dc17.txt.gz",
+"bytes": 69987
+},
+{
+"first": "催淚彈",
+"file": "63c526f40acf.txt.gz",
+"bytes": 71642
+},
+{
+"first": "兩岸",
+"file": "8fc2f35bab2b.txt.gz",
+"bytes": 71821
+},
+{
+"first": "出社會",
+"file": "3f025b56c780.txt.gz",
+"bytes": 71196
+},
+{
+"first": "力挽狂瀾",
+"file": "e718ec2af3fa.txt.gz",
+"bytes": 71949
+},
+{
+"first": "半中央",
+"file": "9891691612b3.txt.gz",
+"bytes": 68831
+},
+{
+"first": "叔子",
+"file": "d9a4c4285848.txt.gz",
+"bytes": 71029
+},
+{
+"first": "向陽",
+"file": "62d8d3cb5bcb.txt.gz",
+"bytes": 69956
+},
+{
+"first": "唔鬆爽",
+"file": "66eb7d39ca49.txt.gz",
+"bytes": 70167
+},
+{
+"first": "四六兒不懂",
+"file": "6521bf79ee85.txt.gz",
+"bytes": 70720
+},
+{
+"first": "坑口",
+"file": "534f082343da.txt.gz",
+"bytes": 69715
+},
+{
+"first": "外圍",
+"file": "6905ab5ca2da.txt.gz",
+"bytes": 70821
+},
+{
+"first": "大風大浪",
+"file": "eea52124289d.txt.gz",
+"bytes": 71960
+},
+{
+"first": "好狗唔攔路",
+"file": "3dddec947fa3.txt.gz",
+"bytes": 66289
+},
+{
+"first": "學潮",
+"file": "e0b7a8e1f9c1.txt.gz",
+"bytes": 70130
+},
+{
+"first": "寬貸",
+"file": "02c853d18e11.txt.gz",
+"bytes": 72193
+},
+{
+"first": "屈節",
+"file": "274e6843f44b.txt.gz",
+"bytes": 67144
+},
+{
+"first": "布匿",
+"file": "ee69d63bae17.txt.gz",
+"bytes": 69054
+},
+{
+"first": "延後",
+"file": "d0813a688170.txt.gz",
+"bytes": 70835
+},
+{
+"first": "德薄",
+"file": "43b89a2b8aa8.txt.gz",
+"bytes": 71230
+},
+{
+"first": "感人",
+"file": "d2cf6f971bf9.txt.gz",
+"bytes": 69436
+},
+{
+"first": "打卜成",
+"file": "6a764b9fb170.txt.gz",
+"bytes": 70259
+},
+{
+"first": "拍廝告",
+"file": "3afefad0b0f6.txt.gz",
+"bytes": 69307
+},
+{
+"first": "探囊",
+"file": "27025cfbd62c.txt.gz",
+"bytes": 68773
+},
+{
+"first": "擁護",
+"file": "178d73892219.txt.gz",
+"bytes": 69626
+},
+{
+"first": "文化遺產",
+"file": "3110278ae3f1.txt.gz",
+"bytes": 69620
+},
+{
+"first": "明銳",
+"file": "fdaf7cbb6e27.txt.gz",
+"bytes": 69960
+},
+{
+"first": "月貰",
+"file": "bd2ce42de0e3.txt.gz",
+"bytes": 69743
+},
+{
+"first": "析疑",
+"file": "032d8b867dcf.txt.gz",
+"bytes": 70235
+},
+{
+"first": "楓橋夜泊",
+"file": "ce0e77b9dbd9.txt.gz",
+"bytes": 71553
+},
+{
+"first": "正月正頭",
+"file": "8b6080cafba7.txt.gz",
+"bytes": 70202
+},
+{
+"first": "水暖工",
+"file": "3f75f04e546d.txt.gz",
+"bytes": 70247
+},
+{
+"first": "波士頓龍蝦",
+"file": "f0fedc23e8e6.txt.gz",
+"bytes": 71347
+},
+{
+"first": "淫亂",
+"file": "6fad5b6e8853.txt.gz",
+"bytes": 70610
+},
+{
+"first": "漢語拼音方案",
+"file": "a729a51cd811.txt.gz",
+"bytes": 68181
+},
+{
+"first": "烏鴉喙",
+"file": "7715c43dcaf3.txt.gz",
+"bytes": 69293
+},
+{
+"first": "父權",
+"file": "494e746e7929.txt.gz",
+"bytes": 69791
+},
+{
+"first": "玉米片",
+"file": "99a6d0fdacd7.txt.gz",
+"bytes": 70172
+},
+{
+"first": "甲乙丙丁",
+"file": "4891da94e600.txt.gz",
+"bytes": 69067
+},
+{
+"first": "白客",
+"file": "182e2898e763.txt.gz",
+"bytes": 71078
+},
+{
+"first": "看街的",
+"file": "b938c731ee83.txt.gz",
+"bytes": 67732
+},
+{
+"first": "磅清揚",
+"file": "a974630d35b5.txt.gz",
+"bytes": 70552
+},
+{
+"first": "穜",
+"file": "20c903829ddd.txt.gz",
+"bytes": 70080
+},
+{
+"first": "簽子",
+"file": "56ad55fb157b.txt.gz",
+"bytes": 70738
+},
+{
+"first": "細胞器",
+"file": "7de3af95bb3b.txt.gz",
+"bytes": 71304
+},
+{
+"first": "罐兒",
+"file": "363add4c965b.txt.gz",
+"bytes": 69548
+},
+{
+"first": "耳重",
+"file": "33cf58a86cc9.txt.gz",
+"bytes": 70116
+},
+{
+"first": "腦梗塞",
+"file": "b06339726b40.txt.gz",
+"bytes": 69562
+},
+{
+"first": "船杆",
+"file": "7e519d063872.txt.gz",
+"bytes": 70198
+},
+{
+"first": "莫斯科窪",
+"file": "feba8eeffa00.txt.gz",
+"bytes": 69470
+},
+{
+"first": "薈",
+"file": "5cbdd5623f43.txt.gz",
+"bytes": 69226
+},
+{
+"first": "蟶田",
+"file": "e067fe0a5fc5.txt.gz",
+"bytes": 69077
+},
+{
+"first": "西瓜",
+"file": "6b711ed26faf.txt.gz",
+"bytes": 70210
+},
+{
+"first": "說家子",
+"file": "98e121594ba0.txt.gz",
+"bytes": 69800
+},
+{
+"first": "貧困線",
+"file": "16d9c89a38b2.txt.gz",
+"bytes": 69400
+},
+{
+"first": "跋萬六",
+"file": "a711b6653850.txt.gz",
+"bytes": 69268
+},
+{
+"first": "辟",
+"file": "fdcbefb8398d.txt.gz",
+"bytes": 70054
+},
+{
+"first": "遏絕",
+"file": "7d334afb8721.txt.gz",
+"bytes": 69514
+},
+{
+"first": "里士滿希爾",
+"file": "dcc66134a565.txt.gz",
+"bytes": 70351
+},
+{
+"first": "鐵山",
+"file": "631711d2a79b.txt.gz",
+"bytes": 69805
+},
+{
+"first": "阿姐",
+"file": "bc6ba102ef7f.txt.gz",
+"bytes": 69761
+},
+{
+"first": "雜扒",
+"file": "92da4c024c97.txt.gz",
+"bytes": 69776
+},
+{
+"first": "面面俱到",
+"file": "a823796fcd13.txt.gz",
+"bytes": 70557
+},
+{
+"first": "食管炎",
+"file": "9a36416d9e1e.txt.gz",
+"bytes": 69116
+},
+{
+"first": "體外膜氧合",
+"file": "87802340088d.txt.gz",
+"bytes": 69169
+},
+{
+"first": "鷹手營子",
+"file": "4b6d601cf71b.txt.gz",
+"bytes": 70534
+},
+{
+"first": "齧蟲",
+"file": "d8b7d163ee8d.txt.gz",
+"bytes": 56896
+},
+{
+"first": "𪛜",
+"file": "675602b3fe59.txt.gz",
+"bytes": 6441
+}
+]
+}

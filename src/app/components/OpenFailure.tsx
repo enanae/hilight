@@ -8,7 +8,6 @@ import { formatCount } from '../format';
 import { FAILURE_TEXT, openFailure, type OpenFailure } from '../open-failure';
 import { fileSize } from './ReaderArea';
 
-/** Placeholder text, for the writer. */
 export const CHOOSE_ANOTHER = 'Choose another file';
 export const TRY_AGAIN = 'Try again';
 const START_PAGE = 'Back to Home';

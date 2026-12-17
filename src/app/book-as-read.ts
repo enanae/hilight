@@ -48,21 +48,21 @@ export function languageAssumed(read: AsRead): boolean {
 }
 
 /**
- * Placeholder text, for the writer: why HiLight chose the language it did, in plain words about the file and the text
+ * Why HiLight chose the language it did, in plain words about the file and the text
  * (Ane, 15 Dec: no object acts or speaks, never "the book said" or "the file says"; HiLight's own acts go without a subject, "Opened the book…").
  */
 export function saidLanguage(read: AsRead): string {
   const said = labelName(read.tag);
   if (read.source === 'current') {
     return said
-      ? `Marked as ${said} in the file, a language HiLight cannot read yet, so used the language you have set.`
+      ? `The file is marked as ${said}, a language HiLight cannot read yet, so HiLight used the language you have set.`
       : 'Could not read the book’s language from the file, so used the language you have set.';
   }
-  return said ? `Marked as ${said} in the file, but the text looks like ${languageName(read.language)}.` : 'Could not read the book’s language from the file, so guessed from the text.';
+  return said ? `The file is marked as ${said}, but the text looks like ${languageName(read.language)}.` : 'Could not read the book’s language from the file, so guessed from the text.';
 }
 
 /**
- * Placeholder text, for the writer: "Skipped the 9 pages before it.", in the pages Contents counts
+ * "Skipped the 9 pages before it.", in the pages Contents counts
  * (`charsPerPage`, the reader's screen where measured): each section passed over at least one, as Contents gives each
  * entry.
  */

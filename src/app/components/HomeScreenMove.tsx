@@ -9,7 +9,7 @@ import { Icon } from './Icon';
  * Moving words and books between Safari and the Home Screen app on an iPhone
  * or iPad, which keep separate storage (see home-screen.ts). A file made in
  * Safari carries them across: the empty Home Screen app's welcome (story O6)
- * opens it. All text here is placeholder text, for the writer's pass.
+ * opens it.
  */
 
 /** The backup code is fetched only when a button needs it. */
@@ -24,7 +24,7 @@ const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its words and 
 function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
-      <li>In Safari, open HiLight and tap Back up now (on Home, or in Help).</li>
+      <li>In Safari, open HiLight and tap Back up now (on HiLight’s Home page, or in Help).</li>
       <li>Choose Save to Files, or Download if Safari asks. Either way, the file is then in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
@@ -60,7 +60,7 @@ function ChooseFileButton({ class: className, onStartScreen, restored }: { class
   );
 }
 
-/** Placeholder text, for the writer (story O6, mockup 3B). */
+/** Story O6, mockup 3B. */
 const WELCOME = 'Welcome to HiLight on your Home Screen';
 const HAVE_WORDS = 'Have words in Safari?';
 const HAVE_WORDS_TEXT = 'HiLight on the Home Screen keeps its words and books separate from Safari, so it starts empty. Choose the backup file you made in Safari to bring them here.';

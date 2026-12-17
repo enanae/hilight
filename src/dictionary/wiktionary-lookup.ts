@@ -1,6 +1,8 @@
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from './limit';
+import { isOnline } from './network';
+import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
 import { type Section, sectionNames, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
 import {
@@ -191,11 +193,26 @@ async function fetchPage(language: string, word: string, options: RequestOptions
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
   if (misses.has(key)) return MISSING;
+  // Known to be offline: the downloaded dictionary answers at once, without waiting for a request to fail.
+  const offline = isOnline() ? null : await fromDownloadedDictionary(language, word);
+  if (offline) return offline;
   let answer = await fetchPage(language, word, options);
   if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);
   if (answer.kind === 'see') answer = MISSING;
+  // Not remembered as missing: online, Wiktionary may have an entry the downloaded copy lacks.
+  if (answer.kind === 'failed' && !options.signal?.aborted) return (await fromDownloadedDictionary(language, word)) ?? answer;
   if (answer.kind === 'missing') misses.add(key);
   return answer;
+}
+
+/**
+ * The word's entry from the language's dictionary on the device (offline-dictionary.ts), for when Wiktionary cannot
+ * answer: null when none is downloaded, so the failure stands.
+ */
+async function fromDownloadedDictionary(language: string, word: string): Promise<WiktionaryAnswer | null> {
+  const sections = await offlineSections(language, word).catch(() => null);
+  if (sections === null) return null;
+  return sections.length > 0 ? { kind: 'found', word, sections } : MISSING;
 }
 
 /** Search results read before giving up: one that only quotes the form may come before the dictionary form. */
