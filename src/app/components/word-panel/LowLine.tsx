@@ -200,7 +200,7 @@ export function LowLine(props: {
       {name?.kind === 'run' && <NameButton name={name} />}
       {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
           meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
-      {!covered && !name && expression?.slots?.map((slot) => <SlotWordLine key={slot.word} slot={slot} lang={lang} />)}
+      {!covered && !name && expression?.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
       {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
       {!name && expression && (
         <button
@@ -511,7 +511,7 @@ export function PhraseLowLine(props: {
         </div>
         </div>
       </div>
-      {!covered && slots.map((slot) => <SlotWordLine key={slot.word} slot={slot} lang={lang} />)}
+      {!covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
       {!covered && fetching && missing ? (
         <div class="word-panel-low-translation phrase-low-download">
           <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
@@ -543,6 +543,21 @@ export function PhraseLowLine(props: {
  * A word a grammar pattern is built around, under the pattern's line: its dictionary form in the book's face and its
  * definition, as the word's own panel gives it ("mantener  to keep, to maintain"), so the phrase as read can be put together.
  */
+/**
+ * The words a pattern is built around, one row each. A long pattern has many (趁河馬從水裡出來吃草的時候: seven), so the
+ * rows scroll in a box of their own: the panel stays low enough for the whole phrase to show above it, and Show the
+ * whole phrase and the buttons under the rows stay in place (Ane, 17 Dec 2026).
+ */
+function SlotWordLines({ slots, lang }: { slots: readonly SlotWord[]; lang: string }) {
+  return (
+    <div class="word-panel-low-slots">
+      {slots.map((slot) => (
+        <SlotWordLine key={slot.word} slot={slot} lang={lang} />
+      ))}
+    </div>
+  );
+}
+
 function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   const { word } = slot;
   // Looked up as the word's own panel looks it up: by the form the analyser gives, where it gives one (see SlotWord).

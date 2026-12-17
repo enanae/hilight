@@ -32,6 +32,14 @@ export function expressionHere(span: HTMLElement | null, language: string): Expr
   return pattern.own > expression.last - expression.first + 1 ? pattern.at : expression;
 }
 
+/** The first span of every word of an expression on the page, from its first word to its last. */
+export function expressionWords(at: ExpressionOnPage): HTMLElement[] {
+  const block = blockWordsAt(at.firstSpan.firstChild);
+  if (!block) return [at.firstSpan];
+  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
+  return block.words.slice(index(at.firstSpan), index(at.lastSpan) + 1).flatMap((word) => word.spans);
+}
+
 type Block = { text: string; words: BlockWord[] };
 
 function fixedExpressionHere(block: Block, index: number, language: string): ExpressionOnPage | null {

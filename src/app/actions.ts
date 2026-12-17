@@ -22,7 +22,7 @@ import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { findStoryStart } from '../reader/story-start';
-import { closePhrase, closePopup, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
+import { closePhrase, closePopup, firstPiece, openPhrase, phrase, phraseRect, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { forms } from '../phrases/forms';
@@ -1268,6 +1268,24 @@ export function pressedWordSpan(): HTMLElement | null {
 /** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
 export function pressedWordRect(): DOMRect | null {
   return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;
+}
+
+/** The words of the fixed expression or grammar pattern the open popup's word is read inside, while its panel shows it. */
+let pressedExpression: readonly HTMLElement[] | null = null;
+
+/** Set while the popup's word shows the meaning of the expression it is read inside; null once it does not. */
+export function showExpressionOfPressed(words: readonly HTMLElement[] | null): void {
+  pressedExpression = words;
+}
+
+/**
+ * The box around the whole expression the open popup's word is read inside, on screen: the sheet keeps it clear, so
+ * that the reader sees the whole of 趁河馬從水裡出來吃草的時候 above its panel, not only 趁 (Ane, 17 Dec 2026). Null
+ * when the word is read alone.
+ */
+export function pressedExpressionRect(): DOMRect | null {
+  if (!pressed?.span.isConnected || !pressedExpression?.includes(pressed.span)) return null;
+  return phraseRect([...pressedExpression]);
 }
 
 /** The sentence of the open popup's word, its spans found once per word: the card keeps clear of it. */
