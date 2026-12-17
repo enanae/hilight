@@ -6,15 +6,26 @@
  */
 import { computed, effect } from '@preact/signals';
 import { findStoryEnd } from '../reader/story-end';
+import { setStoryBoundsSource } from '../reader/story-blocks';
 import { findStoryStart } from '../reader/story-start';
 import type { Book } from '../types';
 import { reader } from './actions';
+import { asRead } from './book-as-read';
 import { bookReading, readingOf, storyEdgesOf, updateReading, type StoryEdge } from './book-reading';
 import type { StoryChars } from './contents';
 import { language } from './state';
 import { storyChars, storyShare } from './story-share';
 
 export { charsAt, storyChars, storyShare } from './story-share';
+
+// Example sentences come from the story only, between these edges (story-blocks.ts). Until they are kept with a book
+// opened for the first time, the start it opened at stands in: Sort and a card's sentence can be asked for at once.
+setStoryBoundsSource((book) => {
+  const kept = storyEdgesOf(readingOf(book));
+  if (kept) return kept;
+  const opened = book === reader.book.peek() ? asRead.peek()?.start : null;
+  return opened ? { start: { sectionIndex: opened.sectionIndex, textOffset: opened.textOffset, share: opened.share }, end: 'file' } : null;
+});
 
 /** Where the open book's story starts and ends: the reader's corrections, else what was found. */
 export const storyEdges = computed<{ start: StoryEdge; end: StoryEdge } | null>(() => {

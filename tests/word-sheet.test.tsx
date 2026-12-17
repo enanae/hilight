@@ -58,7 +58,7 @@ vi.mock('../src/forms/paradigms', async () => {
 
 /** A book of one section holding the given blocks. */
 function bookOf(blocks: string[]): Book {
-  return { sectionCount: 1, toc: [], textBlocks: async () => blocks } as unknown as Book;
+  return { title: '', author: '', sectionCount: 1, toc: [], textBlocks: async () => blocks } as unknown as Book;
 }
 
 function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | null }) {
@@ -105,7 +105,7 @@ describe('In context', () => {
   });
 
   it('writes each chapter once, as a heading with its count', async () => {
-    const book = { sectionCount: 2, toc: [], textBlocks: async (i: number) => (i === 0 ? ['Yo canto. Tú cantas.'] : ['Quiero cantar.']) } as unknown as Book;
+    const book = { title: '', author: '', sectionCount: 2, toc: [], textBlocks: async (i: number) => (i === 0 ? ['Yo canto. Tú cantas.'] : ['Quiero cantar.']) } as unknown as Book;
     forms.learn('es', 'canto', 'cantar');
     forms.learn('es', 'cantas', 'cantar');
     const chapters = [
