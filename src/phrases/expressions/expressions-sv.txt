@@ -39,7 +39,7 @@ bakom lås och bom	behind bars
 balla ur	to move away from the normal or usual, to turn crazy, to go off the rails; to go mad
 banne mig	bloody well, sure as heck (in truth, emphasizing a statement)
 bara barnet	a mere child
-baske mig	synonym of banne mig
+baske mig	bloody well, sure as heck (in truth, emphasizing a statement)
 be om ursäkt	to apologize
 beblanda sig	to interact with, become involved with
 befinna sig	to be located (at); to be (positioned) at
@@ -80,7 +80,7 @@ bland annat	among other things; inter alia
 bli av	^ to happen, chiefly of activities planned by humans
 bli av med	to accidentally lose (something); to willingly get rid of
 bli blåst på konfekten	be cheated, be swindled, be deprived of something one had been promised
-bli lurad på konfekten	synonym of bli blåst på konfekten
+bli lurad på konfekten	be cheated, be swindled, be deprived of something one had been promised
 bli tagen på sängen	to be caught off guard; to be caught unprepared by something quite unexpected
 bli tal om	to arise talk of; to be no question of (to be completely ruled out)
 bli till	to come into being (of something concrete or abstract); to become very excited
@@ -314,7 +314,7 @@ för det mesta	mostly, most of the time
 för en gångs skull	for once
 för evigt	forever
 för fan	^ hell (yes); damnit
-för fem lingon	synonym of för fem öre
+för fem lingon	(not) at all
 för fem öre	(not) at all
 för full maskin	at max power (of an engine); at full steam (working as hard as possible)
 för fulla muggar	very intensely, with all one's might
@@ -492,8 +492,8 @@ gå ut	^ to expire; to go out, exit
 gå ut på	to be about, to aim at (det går ut på att: the idea is to)
 gå åt	to be used up or consumed; to be destroyed, especially in an accident or disaster
 gå åt helvete	synonym of gå åt skogen, to go to hell, to go to shit
-gå åt pepparn	synonym of gå åt skogen
-gå åt pipan	synonym of gå åt skogen
+gå åt pepparn	to fail miserably, to go to pot
+gå åt pipan	to fail miserably, to go to pot
 gå åt skogen	to fail miserably, to go to pot
 gå över	to cease, to pass
 gång efter annan	time and again, time after time
@@ -537,7 +537,7 @@ ha rätt	to be right
 ha råd	to afford
 ha råd med	to be able to afford
 ha råg i ryggen	to have strength (to do what's morally right or the like), to have a bit of backbone
-ha sin gilla gång	synonym of gå sin gilla gång
+ha sin gilla gång	to take/run one's usual or expected course (happen, in the usual or expected way)
 ha tomtar på loftet	to be crazy
 hack i häl	hot on someone's heels, (snapping) at someone's heels
 haka i	to get hooked (stuck on something hook-like, not figuratively)
@@ -601,7 +601,7 @@ huka sig	to go down into or be in a (half) sitting position; to squat, to crouch
 huller om buller	helter-skelter, higgledy-piggledy (in a disorganized manner)
 hungrig som en varg	very hungry
 hur kommer det sig	how come
-hur som haver	synonym of hur som helst
+hur som haver	in any case, anyway, anyhow; in any way or manner whatever
 hur som helst	in any case, anyway, anyhow; in any way or manner whatever
 hur står det till	how are you?
 hux flux	all of a sudden
@@ -623,7 +623,7 @@ hänge sig	to devote
 härda ut	endure, prevail
 hävda sig	to assert oneself
 håll klaffen	^ shut your gob, shut your trap, shut up
-håll käft	^ synonym of håll käften
+håll käft	^ shut up
 håll käften	shut up
 håll mun	shut up
 håll truten	^ shut up!; shut your gob!
@@ -705,7 +705,7 @@ i görligaste mån	to the greatest extent possible
 i hela fridens namn	in heaven's name, for all that is holy
 i hela världen	on earth
 i helvete	the hell, the fuck (after an interrogative term)
-i helvete heller	synonym of så fan heller
+i helvete heller	the hell; my ass, not a chance
 i herrans namn	in God's name
 i högan sky	loudly
 i högsta hugg	held (high) in front of oneself (as if ready to strike); at the ready
@@ -808,7 +808,7 @@ installera sig	to install; to settle in
 inställa sig	to heed a summon; to come when someone calls for you
 intala sig	to tell oneself, to (try to) convince oneself of (something, sometimes through wishful thinking)
 inte alls	not at all, absolutely not
-inte desto mindre	synonym of icke desto mindre
+inte desto mindre	nevertheless, nonetheless
 inte ens	not even
 inte fy skam	great ("not terrible"); not bad, not to be scoffed at
 inte ha en aning	not have a clue; not have the foggiest
@@ -887,7 +887,7 @@ klä ut	to dress up (as a character); to dress someone up (as a character)
 klämma sig	to injure oneself as above
 knacka på	to knock on a door
 knappa in	to enter information (e.g. into a computer) by pushing buttons or keys, to key in
-knip käft	^ synonym of håll käften
+knip käft	^ shut up
 knip näbb	^ shut your gob!
 knorra sig	to curl (move in a curve or curl up)
 knyckla till	synonym of knyckla ihop
@@ -1193,7 +1193,7 @@ passa på	to seize an opportunity; to watch; to monitor
 passa sig	to watch out; to beware; to be appropriate, to be suitable (according to some norm)
 passa upp	to attend to; to wait on
 peta på	to poke, to pick ((lightly) touch or fiddle, prod or jam)
-piffa till	synonym of piffa upp
+piffa till	to make more refined or elegant; to spruce up, to jazz up, to spiff up, etc.
 piffa upp	to make more refined or elegant; to spruce up, to jazz up, to spiff up, etc.
 pigg som en lärka	very alert (see pigg for senses), fit as a fiddle
 pigg som en mört	very alert (see pigg for senses), fit as a fiddle
@@ -1315,7 +1315,7 @@ på öppen gata	in the street and (idiomatically) in broad daylight
 påta sig	to shoulder, to assume (responsibility), to take upon oneself
 pö om pö	a little bit at a time, in chunks; bit by bit, little by little, gradually, by degrees
 rada upp	line (place along a line); enumerate, list
-radda upp	synonym of rada upp
+radda upp	line (place along a line); enumerate, list
 ragga sig	to regret
 rakt inte	not at all
 rama in	to frame (put (a picture) in a frame); to frame (act as a frame around something)
@@ -1518,7 +1518,7 @@ snoppa av	separate the tip of something; snub, blow off, dismiss curtly
 snudd på	"almost but not quite", as close as it can be without actually being; practically speaking
 snudda vid	to graze; to touch slightly enough to be almost no touch at all
 snygga till	to make nicer looking; to clean up, to tidy up, to smarten up, etc.
-snygga upp	synonym of snygga till
+snygga upp	to make nicer looking; to clean up, to tidy up, to smarten up, etc.
 snyta sig	to blow one's nose
 snäsa av	to snap at (someone), to snub (someone)
 snöa in	to snow in; to be canceled due to snow
@@ -1593,7 +1593,7 @@ strunta i	to not care about, to ignore, to skip
 stryka med	to die; to perish, to be killed; to be destroyed, especially in an accident or disaster
 sträcka sig	to stretch (out); to reach (for)
 strö salt i såren	to rub salt in the wounds
-stup i ett	synonym of stup i kvarten
+stup i ett	every five minutes, constantly (very often)
 stup i kvarten	every five minutes, constantly (very often)
 styra upp	to take care of something which has been in a bad state; to bring to order
 styra ut	to dress (someone) up (in a conspicious manner)

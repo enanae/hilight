@@ -389,7 +389,7 @@ außer reichweite	out of reach
 außer sich	beside oneself
 außer spesen nichts gewesen	Said of a failed (but costly) project.
 avancieren zu	to be promoted, to advance
-behalte eins	synonym of eins gemerkt
+behalte eins	carry the one
 bei allem gebotenen respekt	with all due respect
 bei anecken	to behave in a way that causes offense or disagreement, to rub people the wrong way
 bei beharren	to persevere, to persist
@@ -429,7 +429,7 @@ bis zum getno	synonym of bis zum Gehtnichtmehr
 bitte schön	don't mention it, not at all, you're welcome; would you like?, here you are, thank you
 blau wie ein veilchen	drunk as a fiddler
 bleiben zu	to remain
-bleibt eins	synonym of eins gemerkt
+bleibt eins	carry the one
 blind vor wut sein	to be blind with rage
 cum laude	cum laude
 da nicht für	you're welcome: a response to an expression of thanks; it's a pleasure
@@ -628,8 +628,8 @@ eines nachts	one night
 eines tages	one day, someday (in the future); one day (in the past)
 einladen zu	to invite (to ask someone to come)
 eins gemerkt	carry the one
-eins im sinn	synonym of eins gemerkt
-eins weiter	synonym of eins gemerkt
+eins im sinn	carry the one
+eins weiter	carry the one
 en gros	in bulk, wholesale
 en masse	en masse, in large amounts
 erbieten sich zu	to volunteer, to undertake, to make oneself available
@@ -2239,7 +2239,7 @@ von haus aus	by origin, by default, by nature
 von herzen	from the heart
 von heute auf morgen	within a short period of time; overnight; suddenly
 von jetzt an	from now on
-von kindesbeinen an	synonym of von klein auf
+von kindesbeinen an	since childhood; from an early age
 von klein auf	since childhood; from an early age
 von kommen	to be due to; to be the result of
 von leben	to live off, subsist (on), to survive (off)

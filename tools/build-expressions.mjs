@@ -309,6 +309,17 @@ for (const [expression, definition] of found) {
   if (own && !/(?:^|\s)form of /u.test(own)) found.set(expression, own);
   else found.delete(expression);
 }
+/**
+ * An expression that Wiktionary defines only as a synonym of another ("a seguito di: synonym of in seguito a") tells a
+ * reader nothing: it takes that one's definition, where the list has one of its own (17 Dec, Italian check). One the
+ * list lacks keeps the pointer, which at least names an expression to look up.
+ */
+const SYNONYM_ONLY = /^(\^\s*)?synonym of (.+?)\.?$/iu;
+for (const [expression, definition] of found) {
+  const [, alone = '', target = ''] = SYNONYM_ONLY.exec(definition) ?? [];
+  const own = target && found.get(target);
+  if (own && !SYNONYM_ONLY.test(own)) found.set(expression, alone + own.replace(/^\^\s*/u, ''));
+}
 
 /**
  * Expressions from another dictionary, given with --more as JSON, each with its definitions in English: for Norwegian,

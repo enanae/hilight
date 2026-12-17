@@ -535,7 +535,7 @@ do mundo	^ non-religious
 do nada	out of nowhere
 do que	than (after more, less, better...)
 do zero	from scratch (from the beginning)
-doces ou travessuras	synonym of gostosuras ou travessuras
+doces ou travessuras	trick or treat (request for candy tied to an unstated light-hearted threat)
 doer em	to pain; to grieve
 donde quer que	wherever from
 dormir com as galinhas	to sleep early
@@ -556,7 +556,7 @@ e uns quebrados	and change (and some quantity, but less than the increment to th
 elevado a	to the power of (indicates an exponent)
 elevar-se às alturas	to skyrocket (to increase suddenly and extremely)
 em andamento	ongoing; occurring (presently or currently happening; being in progress)
-em antemão	synonym of de antemão
+em antemão	beforehand; in advance (before it is necessary)
 em baixo	below, underneath; downstairs
 em boas mãos	in good hands (under guidance)
 em bom português	candidly, frankly
@@ -684,7 +684,7 @@ explodir em risadas	to burst out laughing (suddenly start laughing intensely)
 face a face	vis-à-vis; face to face; in person
 fala inglês	do you speak English?
 falar coisa com coisa	to express oneself coherently, concisely, or in a way that makes sense
-falar com a porta	synonym of falar com as paredes
+falar com a porta	to talk to a brick wall
 falar com as paredes	to talk to a brick wall
 falar em línguas	to speak in tongues (to speak in an elaborate but apparently meaningless speech)
 falas português	Do you speak Portuguese?
@@ -948,7 +948,7 @@ o que diabos	what the hell (introducing a question with a mildly vulgar intensif
 o que quer que	whatever (+ subjunctive)
 o quê	what (only in a sentence’s object)
 o tempo inteiro	all the time (for the entire duration of); all the time; frequently; often
-o tempo todo	synonym of o tempo inteiro
+o tempo todo	all the time (for the entire duration of); all the time; frequently; often
 oitenta e cinco	eighty-five
 oitenta e dois	eighty-two
 oitenta e nove	eighty-nine
@@ -1293,7 +1293,7 @@ tomar chá de banco	to ride the pine (to sit on the bench, to not be used in a g
 tomar chá de sumiço	to be nowhere to be seen; to disappear (figuratively)
 tomar conta de	to take care of; to seize = to have a sudden and powerful effect upon
 tomara que	I hope (that)
-travessuras ou gostosuras	synonym of gostosuras ou travessuras
+travessuras ou gostosuras	trick or treat (request for candy tied to an unstated light-hearted threat)
 tremer as bases	to act apprehensively
 trinta e cinco	thirty-five
 trinta e dois	thirty-two

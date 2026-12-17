@@ -277,9 +277,9 @@ avoir fort à faire	to have a lot to do; to have one's work cut out
 avoir l'air	to seem, to look
 avoir la berlue	to see things
 avoir la conscience tranquille	to have a clear conscience, to have a clean conscience, to have an easy conscience
-avoir la cuisse accueillante	synonym of avoir la cuisse légère
-avoir la cuisse gaie	synonym of avoir la cuisse légère
-avoir la cuisse hospitalière	synonym of avoir la cuisse légère
+avoir la cuisse accueillante	to be easy; to open one's legs for everybody
+avoir la cuisse gaie	to be easy; to open one's legs for everybody
+avoir la cuisse hospitalière	to be easy; to open one's legs for everybody
 avoir la cuisse légère	to be easy; to open one's legs for everybody
 avoir la dent	to be starving
 avoir la dent creuse	to be hungry
@@ -996,7 +996,7 @@ déverser sa bile	to vent one's spleen
 dévorer des yeux	to stare hungrily at, to eye intensely
 dévorer du regard	to stare hungrily at, to eye intensely
 dîner aux chandelles	to have a candlelit dinner
-effectuer ses classes	synonym of faire ses classes
+effectuer ses classes	to attend school (somewhere); to do one's basic training (somewhere)
 effeuiller la marguerite	to play "she loves me, she loves me not"
 eh bien	well (used to introduce a statement that may be contrary to expectations)
 emboîter le pas	to follow in someone's footsteps, to follow suit
@@ -1734,7 +1734,7 @@ jurer comme un charretier	to swear like a trooper, to swear like a sailor, to sw
 jurer ses grands dieux	to swear to God that, to swear on one's life that
 jusqu'au bout	all the way, to the bitter end
 jusqu'au sang	hard enough to draw blood, until you draw blood
-jusqu'au trognon	synonym of jusqu'au bout
+jusqu'au trognon	all the way, to the bitter end
 jusqu'à ce que	until (up to a given moment in time)
 jusqu'à l'os	to the bone, to the core
 jusqu'à la moelle	to the bone, to the core
@@ -2462,7 +2462,7 @@ près de	close to, near.; almost, nearly.
 préparer le terrain	to lay the groundwork, to prepare the ground
 prêcher dans le désert	to preach in the wilderness, to speak in the wilderness
 prêcher pour sa paroisse	to look after one's own interests, to advance one's own agenda
-prêcher pour son saint	synonym of prêcher pour sa paroisse
+prêcher pour son saint	to look after one's own interests, to advance one's own agenda
 prêcher un convaincu	to preach to the choir
 prêcher un converti	to preach to the choir
 prêter le flanc	to lay oneself open, to leave oneself wide open
@@ -2596,7 +2596,7 @@ retenir son souffle	to hold one's breath
 retomber en enfance	to fall back into childhood
 retomber sur ses pattes	to land on one's feet, to fall on one's feet
 retomber sur ses pieds	to land on one's feet, to fall on one's feet
-retourner sa chemise	synonym of retourner sa veste
+retourner sa chemise	to turn one's coat; to change sides; to change one's mind
 retourner sa veste	to turn one's coat; to change sides; to change one's mind
 retrousser ses manches	to roll up one's sleeves, to pull one's socks up
 revenir de loin	to have had a close shave; to have come a long way; to have been to hell and back
@@ -2736,7 +2736,7 @@ sauf votre respect	with due respect, with all due respect
 sauf à	Without excluding the risk of or while reserving the right to.
 saut de l'ange	swan dive
 sauter au cou	to fall on someone's neck
-sauter sur le paletot	synonym of tomber sur le paletot
+sauter sur le paletot	to ambush
 sauter à la corde	to jump rope, to skip rope
 sauve qui peut	every man for himself; devil take the hindmost
 sauver la face	to save face
@@ -2986,7 +2986,7 @@ tant pis	too bad, never mind
 tant que	as long as, for as long as; as long as; provided (that); assuming
 tant s'en faut	far from it, not by a long shot, not by a long chalk, not by any means
 tant soit peu	so little, to a very low degree or extent; very little
-taper la manche	synonym of faire la manche
+taper la manche	to beg, to panhandle
 taquiner la muse	to dabble in poetry, to try one's hand at writing poetry
 tel et tel	such-and-such
 tel ou tel	one or another, this or that
@@ -3001,7 +3001,7 @@ tenir compagnie	to keep company
 tenir compte	to take into account
 tenir de	to take after, act similarly to
 tenir en compte	to take into account
-tenir en considération	synonym of tenir en estime
+tenir en considération	to have a good opinion of, to esteem
 tenir en estime	to have a good opinion of, to esteem
 tenir en joue	to hold at gunpoint
 tenir en place	to stand still, to stay put
@@ -3134,7 +3134,7 @@ toutes voiles dehors	in full sail, at full sail, full sail (making use of all sa
 traduire en justice	to arraign, to bring to justice
 trait pour trait	exactly, line for line
 trancher le nœud gordien	to cut the Gordian knot
-transpirer à grosses gouttes	synonym of suer à grosses gouttes
+transpirer à grosses gouttes	to sweat streams, to sweat bullets, to sweat like a pig, to sweat abundantly
 travailler au corps	to beat up (to assault with repeated blows)
 travailler comme un forçat	to work like a dog, to work like a mule, to work like a horse
 traîner dans la boue	to drag through the mud
@@ -3334,7 +3334,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à dire la vérité	to tell the truth, to be completely honest, to be completely frank
 à disposition	available, at one's disposal
 à distance	remote; long-distance
-à donf	synonym of à fond
+à donf	right to the bottom
 à double tour	with two turns of the key
 à double tranchant	double-edged
 à droite	on the right; to the right
