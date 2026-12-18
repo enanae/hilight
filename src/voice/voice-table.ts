@@ -57,6 +57,15 @@ export function builtInVoice(lang: string): BuiltInVoice | null {
   return { id, engine: entry.engine, files, downloadMb: Math.round(bytes / 1e6), memoryMb: MEMORY_MB[entry.engine] };
 }
 
+/** The voice model's own name, as readers see it (Ane, 18 Dec 2026: name the models, not "HiLight's voice"). */
+export const ENGINE_NAMES: Record<VoiceEngine, string> = { piper: 'Piper', supertonic: 'Supertonic' };
+
+/** "the Supertonic Korean voice": the downloadable voice for a language, by its model's name; null when it has none. */
+export function voiceName(lang: string, languageName: string): string | null {
+  const voice = builtInVoice(lang);
+  return voice ? `the ${ENGINE_NAMES[voice.engine]} ${languageName} voice` : null;
+}
+
 /** The language codes that have a built-in voice in the table, hosted or not (for the record pages). */
 export const languagesWithVoices = (): string[] => Object.keys(languages);
 

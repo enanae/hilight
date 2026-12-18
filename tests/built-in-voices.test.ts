@@ -148,7 +148,7 @@ describe('Listen', () => {
     deviceWith([deviceVoice(false)]);
     await listen('reven', 'nb');
     expect(spoken).toEqual([]);
-    expect(actionToast.value?.message).toBe('This device has no Norwegian voice. HiLight has one you can download.');
+    expect(actionToast.value?.message).toBe('This device has no Norwegian voice. You can download the Piper Norwegian voice.');
     expect(actionToast.value?.detail).toMatch(/^\d+ MB\. It stays on this device and works offline\.$/);
     actionToast.value!.run();
     await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
@@ -169,7 +169,7 @@ describe('Listen', () => {
     actionToast.value = null;
     offer.run();
     const shown = () => actionToast.value;
-    await vi.waitFor(() => expect(shown()?.message).toBe("Downloading HiLight's Norwegian voice: 40%"));
+    await vi.waitFor(() => expect(shown()?.message).toBe('Downloading the Piper Norwegian voice: 40%'));
     expect(shown()?.detail).toBe('Only this once. It stays on this device.');
     expect(shown()?.label).toBe('Stop');
     shown()!.run();

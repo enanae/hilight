@@ -11,7 +11,7 @@ import { playClip } from '../../../sound/player';
 import { listenVoiceChoice, readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';
 import { canVibrate } from '../../../sound/vibration';
-import { builtInVoice, hasBuiltInVoices } from '../../../voice/voice-table';
+import { builtInVoice, ENGINE_NAMES, hasBuiltInVoices } from '../../../voice/voice-table';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
@@ -50,14 +50,16 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
  * for Arabic on her iPhone and heard her device's voice, before the big voice worked on iPhones).
  */
 function VoiceRow(): JSX.Element {
+  // The voice to download is named by its model (Ane, 18 Dec 2026: "HiLight's own voice" is not accurate).
   const lang = language.value;
+  const voice = lang ? builtInVoice(lang) : null;
   return (
     <ChoiceRow
       label="Voice for reading aloud"
-      hint={lang && builtInVoice(lang) === null ? `HiLight has no ${languageName(lang)} voice yet.` : undefined}
+      hint={lang && voice === null ? `No Piper or Supertonic voice reads ${languageName(lang)} yet.` : undefined}
       options={[
         { value: 'device', label: "Your device's" },
-        { value: 'hilight', label: "HiLight's" },
+        { value: 'hilight', label: voice ? ENGINE_NAMES[voice.engine] : 'Downloaded' },
       ]}
       value={listenVoiceChoice.value}
       onChange={(value) => (listenVoiceChoice.value = value)}

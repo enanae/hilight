@@ -9,7 +9,7 @@ import { signal } from '@preact/signals';
 import { actionToast, languageName, showError } from '../app/state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
-import { builtInVoice } from './voice-table';
+import { builtInVoice, voiceName } from './voice-table';
 import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from './built-in-voice';
 import type { DownloadBytes } from '../translate/files';
 
@@ -28,6 +28,9 @@ function deviceVoiceFor(lang: string): SpeechSynthesisVoice | null {
 /** Whether Listen can say anything in the language: with the device's voice, or a built-in one that can be downloaded. */
 export const canListen = (lang: string): boolean => canSpeak() || builtInVoice(lang) !== null;
 
+/** "the Supertonic Korean voice". */
+const voiceNameOf = (lang: string): string => voiceName(lang, languageName(lang)) ?? `the ${languageName(lang)} voice`;
+
 /** Percent in steps of five, so that the message changes every few seconds rather than many times a second. */
 const roughPercent = (bytes: DownloadBytes): number => Math.floor((bytes.received / Math.max(1, bytes.total)) * 20) * 5;
 
@@ -40,7 +43,7 @@ function showDownload(lang: string, id: string, bytes: DownloadBytes, stopped: {
   const shown = actionToast.value;
   if (shown !== null && shown.id !== id) return;
   if (stopped.now || hiddenDownloads.has(id)) return;
-  const message = `Downloading HiLight's ${languageName(lang)} voice: ${roughPercent(bytes)}%`;
+  const message = `Downloading ${voiceNameOf(lang)}: ${roughPercent(bytes)}%`;
   if (shown?.message === message) return;
   actionToast.value = {
     id,
@@ -71,7 +74,7 @@ async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
   } catch (error) {
     if (stopped.now) return;
     console.error('[hilight] the built-in voice could not speak:', error);
-    showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with HiLight's ${languageName(lang)} voice.`, () => void listen(text, lang));
+    showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, () => void listen(text, lang));
   } finally {
     voiceWorking.value = null;
     if (actionToast.peek()?.id === id) actionToast.value = null;
@@ -84,7 +87,7 @@ function offerDownload(text: string, lang: string, mb: number): void {
   const name = languageName(lang);
   const hasDevice = deviceVoiceFor(lang) !== null;
   actionToast.value = {
-    message: hasDevice ? `To use HiLight's ${name} voice, download it once.` : `This device has no ${name} voice. HiLight has one you can download.`,
+    message: hasDevice ? `To use ${voiceNameOf(lang)}, download it once.` : `This device has no ${name} voice. You can download ${voiceNameOf(lang)}.`,
     detail: `${mb} MB. It stays on this device and works offline.`,
     label: 'Download',
     run: () => void speakWithBuiltIn(text, lang),

@@ -162,12 +162,13 @@ describe('what taps and clicks do, on Reading', () => {
     try {
       language.value = 'zh';
       render(<ReadingPage onGo={() => {}} />);
-      expect(screen.getByText('HiLight has no Chinese voice yet.')).toBeTruthy();
+      expect(screen.getByText('No Piper or Supertonic voice reads Chinese yet.')).toBeTruthy();
       cleanup();
       language.value = 'ko';
       render(<ReadingPage onGo={() => {}} />);
       expect(group('Voice for reading aloud')).toBeTruthy();
-      expect(screen.queryByText(/HiLight has no .* voice yet/)).toBeNull();
+      expect(screen.queryByText(/voice reads .* yet/)).toBeNull();
+      expect(within(group('Voice for reading aloud')).getByRole('button', { name: 'Supertonic' })).toBeTruthy();
     } finally {
       language.value = learning;
       vi.unstubAllEnvs();
