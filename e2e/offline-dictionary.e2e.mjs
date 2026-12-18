@@ -77,3 +77,41 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
   assert.ok(wiktionary.asked >= asked, 'Wiktionary was tried first');
   await page.close();
 }
+
+/**
+ * A dictionary downloaded before the site rebuilt it (Arabic and Chinese were rebuilt on 17 Dec 2026, Arabic in a new
+ * format): it keeps answering, and opening a book online replaces it with the site's build in the background.
+ */
+export async function aDictionaryDownloadedBeforeARebuildIsReplaced(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  // An earlier build, stored as a download leaves it: its one part, then its index.
+  await page.evaluate(async () => {
+    const folder = new URL('dictionaries/es/', location.href).href;
+    const text = 'ventana\tNoun\twindow (an earlier build)\n';
+    const gzipped = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    const cache = await caches.open('hilight-dictionaries');
+    await cache.put(`${folder}old000000000.txt.gz`, new Response(gzipped));
+    const index = { format: 1, language: 'es', entries: 1, bytes: gzipped.byteLength, parts: [{ first: 'ventana', file: 'old000000000.txt.gz', bytes: gzipped.byteLength }] };
+    await cache.put(`${folder}index.json`, new Response(JSON.stringify(index)));
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const stored = await page.waitFor(
+    async () => {
+      const folder = new URL('dictionaries/es/', location.href).href;
+      const cache = await caches.open('hilight-dictionaries');
+      const index = await (await cache.match(`${folder}index.json`))?.json();
+      if (!index || index.parts.some((part) => part.file.startsWith('old'))) return null;
+      const urls = (await cache.keys()).map((request) => request.url);
+      return { parts: index.parts.length, old: urls.filter((url) => url.includes('old000')).length, stored: urls.length };
+    },
+    { message: 'the site’s build of the Spanish dictionary stored in place of the earlier one', timeout: 60_000 },
+  );
+  assert.ok(stored.parts > 1, 'the whole dictionary is stored');
+  assert.equal(stored.old, 0, 'the earlier build’s part is removed');
+  assert.equal(stored.stored, stored.parts + 1, 'every part and the index, nothing else');
+  await page.close();
+}

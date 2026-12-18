@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 export const knownDefects = {};
 
 async function openWithAnalyser(ctx, book, language, options = {}) {
-  const page = await ctx.newPage({ newReaderDefaults: true, ...options });
-  await page.goto(ctx.appUrl);
+  const page = options.page ?? (await ctx.newPage({ newReaderDefaults: true, ...options }));
+  if (!options.page) await page.goto(ctx.appUrl);
   await page.evaluate((lang) => {
     localStorage.setItem('hilight-fetch-ahead', 'off');
     localStorage.setItem('hilight-theme', 'dark');
@@ -207,6 +207,48 @@ export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbo
   assert.match(card.definition, /describes the word after it/, 'the first sense on the card');
   assert.doesNotMatch(card.definition, /older books/, 'and only that one');
   assert.match(card.rest, /older books/, 'the other sense on the short line');
+}
+
+export async function phoneALevelSavedUnderTheDictionarysVariantSpellingShowsOnThePrintedOne(ctx) {
+  // pat-6, 17 Dec 2026: since #1053 閒逛 is saved as printed; a reader who gave 閑逛 (the dictionary's spelling) a level
+  // before saw 閒逛 as a new word. The level moves to 閒逛 once the page shows it, and nothing is left under 閑逛.
+  const page = await ctx.newPage({ newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  const store = (rows) =>
+    page.evaluate(
+      (rows) =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('hilight-vocab');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction('words', 'readwrite');
+            const words = tx.objectStore('words');
+            const found = [];
+            if (rows) for (const row of rows) words.put(row);
+            else words.getAll().onsuccess = (event) => found.push(...event.target.result.filter((row) => row.language === 'zh').map((row) => `${row.word}:${row.level}`));
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve(found);
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+      rows,
+    );
+  await store([{ language: 'zh', word: '閑逛', level: 1, changed: Date.now() - 86_400_000 }]);
+  await openWithAnalyser(ctx, ctx.books.chineseStroll, 'zh', { page });
+  await page.waitFor(() => window.__e2e.levelsOf('閒逛').length > 0 && window.__e2e.levelsOf('閒逛').every((level) => level === '1'), {
+    message: '閒逛 shows the level saved as 閑逛',
+    timeout: 15_000,
+  });
+  let rows = [];
+  for (let tries = 0; tries < 20; tries++) {
+    rows = await store(null);
+    if (rows.length === 1) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  assert.deepEqual(rows, ['閒逛:1'], `the level is kept under 閒逛 only (${JSON.stringify(rows)})`);
 }
 
 export async function phoneAPatternsSheetGivesTheDefinitionOfTheWordItIsBuiltAround(ctx) {

@@ -74,7 +74,7 @@ describe('a saved pattern whose pattern is now written with other words or anoth
     await foldPhrasesIntoPatterns('zh');
     const kotoNow = patternWords(patternNamed('ja', '〜ことがある')!).join(' ');
     const shiNow = patternWords(patternNamed('zh', '是……的')!).join(' ');
-    expect(JSON.parse(localStorage.getItem('hilight-phrases-in-patterns')!).ja.patterns).toMatch(/\/2$/);
+    expect(JSON.parse(localStorage.getItem('hilight-phrases-in-patterns')!).ja.patterns).toMatch(/\/3$/);
     expect(phraseStore.get('ja', kotoNow)).toMatchObject({ text: '〜ことがある', level: 3, note: 'mine', sentence: '行くことがある。', book: 'こころ' });
     expect(phraseStore.get('ja', '… こと ある')).toBeUndefined();
     expect(records('ja', PHRASE_PRACTICE_KEY)[kotoNow]).toEqual({ box: 3, due: 99 });
@@ -164,5 +164,135 @@ describe('a saved fixed expression whose words a new pattern also takes', () => 
     await phraseStore.load('fr');
     expect(phraseStore.get('en', 'as soon as')).toEqual(en);
     expect(phraseStore.get('fr', "pour l'heure")).toEqual(fr);
+  });
+});
+
+describe('a pattern saved as only words, before it was kept with its "…" (pat2-5, 17 Dec)', () => {
+  beforeEach(async () => {
+    const { closeDatabases } = await import('../src/vocab/db');
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.clear();
+  });
+
+  // The store keeps each language's rows in memory across tests: start each with none.
+  const clean = async (...languages: string[]) => {
+    const { phraseStore } = await import('../src/phrases/store');
+    for (const language of languages) {
+      await phraseStore.load(language);
+      for (const left of phraseStore.list(language)) await phraseStore.remove(language, left.id);
+    }
+  };
+  const settle = async (...languages: string[]) => {
+    const registry = await import('../src/forms/registry');
+    for (const language of languages) registry.settleFormTable(language);
+  };
+  const idOf = async (language: string, name: string) => {
+    const { loadPatterns, patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    await loadPatterns(language);
+    return patternWords(patternNamed(language, name)!).join(' ');
+  };
+
+  it('moves to the pattern’s words of today with its level, note, translation, sentence and practice', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { records, saveRecord, PHRASE_PRACTICE_KEY } = await import('../src/practice/store');
+    const { placedMessage } = await import('../src/app/state');
+    await clean('de');
+    const card = placedMessage.value;
+    const sein = { language: 'de', id: 'bin gegangen', text: 'sein + participle', words: ['bin', 'gegangen'], translation: 'I went', definition: { text: 'has gone, have come (the perfect of verbs of moving or changing)', from: 'dictionary' as const }, sentence: 'Ich bin nach Hause gegangen.', book: 'Emil', level: 3 as Level, saved: '2026-12-17T09:00:00.000Z', note: 'mine' };
+    await phraseStore.put(sein);
+    saveRecord('de', 'bin gegangen', { box: 2, due: 77 }, PHRASE_PRACTICE_KEY);
+    await settle('de');
+    const now = await idOf('de', 'sein + participle');
+    expect(now).toBe('bin gegangen …');
+    expect(await foldPhrasesIntoPatterns('de')).toBe(0);
+    expect(phraseStore.get('de', 'bin gegangen')).toBeUndefined();
+    expect(phraseStore.get('de', now)).toEqual({ ...sein, id: now, words: ['bin', 'gegangen', '…'] });
+    expect(records('de', PHRASE_PRACTICE_KEY)[now]).toEqual({ box: 2, due: 77 });
+    expect(records('de', PHRASE_PRACTICE_KEY)['bin gegangen']).toBeUndefined();
+    // A silent move: nothing to undo, and no What changed card.
+    expect(placedMessage.value).toBe(card);
+  });
+
+  it('joins the old row into the one saved again under today’s words, which keeps its level', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { records, saveRecord, PHRASE_PRACTICE_KEY } = await import('../src/practice/store');
+    await clean('de');
+    const now = await idOf('de', '-er als');
+    const old = { language: 'de', id: 'größer als', text: '-er als', words: ['größer', 'als'], translation: 'bigger than', sentence: 'Er ist größer als ich.', book: 'Emil', level: 2 as Level, saved: '2026-12-17T09:00:00.000Z', note: 'old note' };
+    const again = { language: 'de', id: now, text: '-er als', words: now.split(' '), translation: null, sentence: null, book: null, level: 4 as Level, saved: '2026-12-17T12:00:00.000Z', note: 'new note' };
+    await phraseStore.put(old);
+    await phraseStore.put(again);
+    saveRecord('de', now, { box: 4, due: 10 }, PHRASE_PRACTICE_KEY);
+    saveRecord('de', 'größer als', { box: 1, due: 5 }, PHRASE_PRACTICE_KEY);
+    await settle('de');
+    await foldPhrasesIntoPatterns('de');
+    expect(phraseStore.list('de').map((row) => row.id)).toEqual([now]);
+    const row = phraseStore.get('de', now)!;
+    expect(row).toMatchObject({ level: 4, translation: 'bigger than', sentence: 'Er ist größer als ich.', book: 'Emil' });
+    expect(row.note).toContain('new note');
+    expect(row.note).toContain('old note');
+    expect(records('de', PHRASE_PRACTICE_KEY)[now]).toMatchObject({ box: 4 });
+    expect(records('de', PHRASE_PRACTICE_KEY)['größer als']).toBeUndefined();
+  });
+
+  it('leaves the saved expression “أقل من” (less than) as it is, and moves the pattern أكثر … من', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    await clean('ar');
+    const expression = { language: 'ar', id: 'أقل من', text: 'أقل من', words: ['أقل', 'من'], translation: 'less than', definition: { text: 'less than', from: 'dictionary' as const }, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
+    const pattern = { language: 'ar', id: 'أكثر من', text: 'أكثر … من', words: ['أكثر', 'من'], translation: null, sentence: null, book: null, level: 3 as Level, saved: '2026-12-17T10:00:00.000Z' };
+    await phraseStore.put(expression);
+    await phraseStore.put(pattern);
+    await settle('ar');
+    await foldPhrasesIntoPatterns('ar');
+    const now = await idOf('ar', 'أكثر … من');
+    expect(phraseStore.get('ar', 'أقل من')).toEqual(expression);
+    expect(phraseStore.get('ar', 'أكثر من')).toBeUndefined();
+    expect(phraseStore.get('ar', now)).toMatchObject({ text: 'أكثر … من', level: 3 });
+    expect(await idOf('ar', 'أقل … من')).not.toBe('أقل من');
+  });
+
+  it('“der er”, named as its words: the pattern by its definition; the reader’s phrase stays and is not folded', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { loadPatterns, patternNamed } = await import('../src/phrases/grammar-patterns');
+    await loadPatterns('da');
+    await clean('da');
+    const derEr = patternNamed('da', 'der er')!;
+    const asPattern = { language: 'da', id: 'at der er', text: 'at der er', words: ['at', 'der', 'er'], translation: null, definition: { text: patternNamed('da', 'at der er')!.definition, from: 'dictionary' as const }, sentence: null, book: null, level: 3 as Level, saved: '2026-12-17T10:00:00.000Z' };
+    const phrase = { language: 'da', id: 'der er', text: 'der er', words: ['der', 'er'], translation: 'who is', sentence: 'en mand, der er glad', book: null, level: 2 as Level, saved: '2026-12-17T10:00:00.000Z' };
+    await phraseStore.put(asPattern);
+    await phraseStore.put(phrase);
+    await settle('da');
+    expect(await foldPhrasesIntoPatterns('da')).toBe(0);
+    expect(phraseStore.get('da', 'der er')).toEqual(phrase);
+    expect(phraseStore.get('da', 'at der er')).toBeUndefined();
+    expect(phraseStore.get('da', await idOf('da', 'at der er'))).toMatchObject({ text: 'at der er', level: 3 });
+    expect(phraseStore.get('da', await idOf('da', 'der er'))).toBeUndefined();
+    expect(derEr.definition).not.toBe('');
+  });
+
+  it('then takes in a phrase the pattern also takes, and Undo puts the phrase back but keeps the pattern moved', async () => {
+    const { phraseStore } = await import('../src/phrases/store');
+    const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
+    const { placedMessage } = await import('../src/app/state');
+    await clean('de');
+    const now = await idOf('de', 'sein + participle');
+    const sein = { language: 'de', id: 'bin gegangen', text: 'sein + participle', words: ['bin', 'gegangen'], translation: null, sentence: null, book: null, level: 4 as Level, saved: '2026-12-17T09:00:00.000Z' };
+    const phrase = { language: 'de', id: 'ist gekommen', text: 'ist gekommen', words: ['ist', 'gekommen'], translation: 'has come', sentence: 'Er ist gekommen.', book: null, level: 1 as Level, saved: '2026-12-10T09:00:00.000Z' };
+    await phraseStore.put(sein);
+    await phraseStore.put(phrase);
+    await settle('de');
+    expect(await foldPhrasesIntoPatterns('de')).toBe(1);
+    expect(phraseStore.list('de').map((row) => row.id)).toEqual([now]);
+    expect(phraseStore.get('de', now)).toMatchObject({ level: 4, text: 'sein + participle' });
+    await placedMessage.value!.undo!();
+    expect(phraseStore.list('de').map((row) => row.id).sort()).toEqual([now, 'ist gekommen'].sort());
+    expect(phraseStore.get('de', 'ist gekommen')).toEqual(phrase);
+    expect(phraseStore.get('de', now)).toMatchObject({ level: 4, text: 'sein + participle', words: ['bin', 'gegangen', '…'] });
+    expect(phraseStore.get('de', 'bin gegangen')).toBeUndefined();
   });
 });

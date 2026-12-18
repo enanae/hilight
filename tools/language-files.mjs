@@ -17,17 +17,35 @@ function sizes(folder, pattern) {
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 }
 
-/** Each language's downloadable dictionary (tools/build-dictionary.py): its parts' bytes together, from its index. */
-function dictionaries() {
-  const out = {};
-  const folder = new URL('public/dictionaries/', root);
-  for (const code of fs.existsSync(folder) ? fs.readdirSync(folder).sort() : []) {
-    const index = new URL(`${code}/index.json`, folder);
-    if (fs.existsSync(index)) out[code] = JSON.parse(fs.readFileSync(index, 'utf8')).bytes;
+/** Which build an index is, as src/dictionary/offline-dictionary.ts dictionaryBuild says: FNV-1a of its parts' names. */
+function build(index) {
+  let hash = 0x811c9dc5;
+  for (const char of index.parts.map((part) => part.file).join(',')) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return out;
+  return hash.toString(16).padStart(8, '0');
 }
 
-const files = { families: sizes('families', /^([a-z]{2})\.json\.gz$/), words: sizes('words', /^([a-z]{2})(?:-[a-z]+)?\.txt\.gz$/), dictionaries: dictionaries() };
+/**
+ * Each language's downloadable dictionary (tools/build-dictionary.py), from its index: its parts' bytes together, and
+ * which build it is, so that the app replaces a dictionary downloaded before a rebuild (offline-dictionaries.ts).
+ */
+function dictionaries() {
+  const bytes = {};
+  const builds = {};
+  const folder = new URL('public/dictionaries/', root);
+  for (const code of fs.existsSync(folder) ? fs.readdirSync(folder).sort() : []) {
+    const file = new URL(`${code}/index.json`, folder);
+    if (!fs.existsSync(file)) continue;
+    const index = JSON.parse(fs.readFileSync(file, 'utf8'));
+    bytes[code] = index.bytes;
+    builds[code] = build(index);
+  }
+  return { bytes, builds };
+}
+
+const { bytes: dictionarySizes, builds: dictionaryBuilds } = dictionaries();
+const files = { families: sizes('families', /^([a-z]{2})\.json\.gz$/), words: sizes('words', /^([a-z]{2})(?:-[a-z]+)?\.txt\.gz$/), dictionaries: dictionarySizes, dictionaryBuilds };
 fs.writeFileSync(new URL('src/app/language-files.json', root), JSON.stringify(files, null, 2) + '\n');
 console.log(files);

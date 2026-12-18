@@ -14,6 +14,11 @@ export interface LinderaPiece {
   byte_end: number;
   /** Not in the dictionary. */
   is_unknown: boolean;
+  /**
+   * Chinese: the dictionary's Traditional spelling, when the word is printed in another variant and kept as printed
+   * (chinese-words.ts, sameWordSimplified: 閒逛 is filed as 閑逛). Before 17 Dec 2026 the word was saved under it.
+   */
+  filedAs?: string;
 }
 
 /** What the adapters use of a lindera tokenizer. */

@@ -271,7 +271,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 更名為	renamed (as) …	=更名|=改名 =為|=为
 怎麼能……	how could …	=怎麼|=怎么 =能|=可以
 由於……因此	because …, (so) therefore …	=由於|=由于 …,12 =故|=因此|=所以
-……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …2? !前 =來|=来|=去
+# The words between a split direction ending are what is moved or where to (拿出一本書來, 探過身來, 跑回家去), never 了,
+# 就, 前 or a time: 過幾天去 is "in a few days, go", 下了班就去 "after work, go" (17 Dec 2026).
+@SPLIT_MID	!了|!着|!著|!過|!过|!就|!才|!再|!又|!也|!都|!還|!还|!要|!會|!会|!能|!不|!沒|!没|!幾|!几|!幾天|!几天|!兩天|!两天|!些|!一會|!一会|!一會兒|!一会儿|!會兒|!会儿|!一下|!天|!年|!前
+……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 @SPLIT_MID @SPLIT_MID? @SPLIT_MID? =來|=来|=去
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
 ……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编|=断|=斷|=碎|=摔|=砍|=撕|=劈|=拆|=揉|=捏|=搓|=折叠|=堆|=排|=围|=圍|=连|=連 =成
 ……得…… / ……不…… (can or can't do it)	(after a verb) can do it with 得, can't with 不: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想|=說|=说|=猜 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚|=清|=透

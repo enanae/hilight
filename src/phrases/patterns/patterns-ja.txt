@@ -74,7 +74,8 @@
 〜ような	like …, as if …	… よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
-〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある 通り|とおり|どおり
+# Not followed by を, へ or から, where 通り is a street (その通りを歩いた: walked along that street).
+〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある 通り|とおり|どおり >!を|!へ|!から
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
@@ -557,7 +558,8 @@
 猫に鰹節	setting a wolf to mind the sheep; fox in the henhouse	=猫 =に =鰹節
 突拍子も無い	crazy, wild	=突拍子 =も =無い
 右に同じ	ditto, what someone said	=右 =に =同じ
-その通り	that's right, you can say that again (that is very true), quite so	=その =通り
+# その通り is not followed by を, へ or から: その通りを歩いた is "walked along that street" (17 Dec 2026).
+その通り	that's right, you can say that again (that is very true), quite so	=その =通り >!を|!へ|!から
 二階から目薬	being roundabout or indirect to the point of being ineffective, often irritatingly so	=二階 =から =目薬
 明日の百より今日の五十	a bird in the hand is worth two in the bush	=明日 =の =百 =より =今日 =の =五十
 雀の涙	a tiny amount	=雀 =の =涙
@@ -698,7 +700,8 @@
 洋の東西を問わず	everywhere in the world	=洋 =の =東西 =を 問わず
 何でも	anything; whatever one likes	=何 =でも
 下手をすると	if done badly; perhaps	=下手 =を =する =と
-とばかり	as if to say	=と =ばかり
+# とばかり "as if to say" goes on with に (とばかりに); 友達とばかり遊んでいる is "plays only with friends".
+とばかり	as if to say	=と =ばかり >に
 一字一句	every single word and phrase	=一字 =一句
 みんなして	all together; in unison	=みんな して
 お初にお目にかかります	pleased to meet you	=お初 =に お目にかかります
@@ -716,7 +719,7 @@
 鰐の口	a very dangerous situation	=鰐 =の =口
 面会謝絶	no visitors	=面会 =謝絶
 万国の労働者よ、団結せよ	workers of the world, unite!	=万国 =の =労働者 =よ =団結 =せよ
-あまりある	more than enough	=あまり =ある
+あまりある	more than enough	=あまり =ある|!ありません|!ありませんでした|!あらず|!あらない
 身を尽くす	to give oneself completely, heart and soul	=身 =を =尽くす
 そでをしぼる	to weep bitterly	=そで =を =しぼる
 天は自ら助くる者を助く	heaven helps those who help themselves	=天 =は =自ら =助くる =者 =を =助く
@@ -1025,7 +1028,8 @@
 陰で糸を引く	to pull the strings (control behind the scenes) from the shadows	=陰 =で =糸 =を =引く
 ゾーンにはいる	to get in the zone	=ゾーン =に =は =いる
 血も涙も無い	cruel; heartless	=血 =も =涙 =も =無い
-まである	it could even be	=まで =ある
+# まである "it could even be" never follows a time or a place: 三時まであります is "there is class until three".
+まである	it could even be	<!時|!-時|!時間|!-時間|!時半|!-時半|!分|!秒|!-秒|!日|!-日|!週|!-週|!週間|!-週間|!月|!-月|!ヶ月|!-ヶ月|!か月|!-か月|!年|!-年|!頃|!-頃|!ごろ|!今|!明日|!昨日|!朝|!夜|!晩|!夕方|!午前|!午後|!ここ|!そこ|!あそこ|!どこ|!キロ|!メートル|!円 =まで =ある
 外堀を埋める	to remove obstacles in the way of one's objective	=外堀 =を =埋める
 神のみぞ知る	god only knows	=神 =のみ =ぞ =知る
 梃子でも動かない	to never go back on one's decision no matter what	=梃子 =で =も 動かない
