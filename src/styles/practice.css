@@ -1100,9 +1100,9 @@
   flex: none;
 }
 
-/* While a practice card asks for the word itself (Choose before a pick, Produce before the word shows), the book beside
-   Practice on a laptop shows as plain paper, so that the word's highlight on the page doesn't give the answer away
-   (F1). It was blurred until 15 Dec: edges and text are never blurred (Ane). */
+/* While a practice session runs, the book beside Practice on a laptop shows as plain paper, so that the word's highlight
+   on the page doesn't give the answer away (F1), and stays so from the first card to the end rather than flashing
+   between cards (Ane, 18 Dec). It was blurred until 15 Dec: edges and text are never blurred (Ane). */
 @media (min-width: 600.02px) {
   .epub-viewer.answer-hidden > .epub-scroller {
     visibility: hidden;

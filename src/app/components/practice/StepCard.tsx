@@ -85,11 +85,15 @@ export interface GivenAnswer {
  */
 export const GivenAnswerContext = createContext<GivenAnswer | null>(null);
 
-/** The cards that hide the answer now. A card drawn anew can come before the old one's cleanup: the book stays blurred while any still does. */
+/** What hides the book now. A card drawn anew can come before the old one's cleanup: the book stays hidden while any still does. */
 const hidingAnswer = new Set<object>();
 
-/** While `hidden`, the book beside Practice is blurred, so that it doesn't show the word the card asks for (F1). */
-function useHidesAnswer(hidden: boolean): void {
+/**
+ * While `hidden`, the book beside Practice shows as plain paper, so that it doesn't show the word a card asks for (F1).
+ * A running session hides it from its first card to its end too (PracticeView), so that it doesn't show and hide again
+ * between cards (Ane, 18 Dec: "just leave it hidden").
+ */
+export function useHidesAnswer(hidden: boolean): void {
   useEffect(() => {
     if (!hidden) return;
     const card = {};
