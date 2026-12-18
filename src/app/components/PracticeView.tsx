@@ -69,7 +69,7 @@ import { SessionName } from './practice/SessionName';
 import { BUILT_IN_ID, keepSession, lastChoice, rememberChoice, removeSession } from '../../practice/sessions';
 import { sessionName } from '../../practice/session-words';
 import { LevelMark } from './LevelMark';
-import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './practice/StepCard';
+import { GivenAnswerContext, PhraseCard, WordCard, useHidesAnswer, type GivenAnswer } from './practice/StepCard';
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
 import { NothingSaved } from './practice/NothingSaved';
@@ -690,6 +690,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Enter turns the first card over and never closes the session (fix story FS8).
   const practiceBox = useRef<HTMLDivElement>(null);
   const running = run !== null;
+  // On a laptop the book beside a running session stays plain paper from its first card to its end, rather than showing
+  // and hiding again between cards as each card asks for its word or shows it (Ane, 18 Dec: "it gets frustrating when it
+  // flashes on and off all the time. just leave it hidden").
+  useHidesAnswer(running);
   useLayoutEffect(() => {
     const box = practiceBox.current;
     if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });

@@ -114,7 +114,8 @@ export async function chooseOnALaptop(ctx) {
   const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
   await page.key(String(right));
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
-  assert.equal(await bookShows(), 'visible', 'the book shows again once the word is picked');
+  // The book stays hidden for the whole session, rather than showing and hiding again between cards (Ane, 18 Dec).
+  assert.equal(await bookShows(), 'hidden', 'the book stays hidden once the word is picked');
   await shot(page, 'laptop-1a-picked');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end screen' });
@@ -123,7 +124,11 @@ export async function chooseOnALaptop(ctx) {
   );
   assert.deepEqual(ladder.map((column) => column.name), ['Recognise', 'Remember', 'Choose', 'Produce']);
   assert.match(ladder[3].chips, /^hablar ↑/, `hablar moved up into Produce: ${JSON.stringify(ladder)}`);
+  assert.equal(await bookShows(), 'hidden', 'the book stays hidden to the end of the session');
   await shot(page, 'laptop-end-row');
+  // Out of the session, the book shows again.
+  await page.key('Escape');
+  await page.waitFor(() => getComputedStyle(document.querySelector('.epub-scroller')).visibility === 'visible', { message: 'the book back once the session is left' });
 }
 
 export async function theEndRowFitsAPhone(ctx) {

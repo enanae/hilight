@@ -610,8 +610,8 @@ effect(() => {
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);
 /**
- * A practice card is asking for the word itself (Choose before a pick, Produce before the word shows): on a laptop the
- * book beside Practice is blurred meanwhile, so that the word's highlight on the page doesn't give the answer away (F1).
+ * A practice session is running, or a card is asking for the word itself: on a laptop the book beside Practice shows as
+ * plain paper meanwhile, so that the word's highlight on the page doesn't give the answer away (F1).
  */
 export const practiceAnswerHidden = signal(false);
 /**
