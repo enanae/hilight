@@ -17,7 +17,7 @@ import languageFiles from '../../language-files.json';
 import { canSpeak, listenVoice } from '../../../sound/speech';
 import { removeVoices, storedVoiceData } from '../../../voice/built-in-voice';
 import { usesBuiltIn } from '../../../voice/listen';
-import { builtInVoice } from '../../../voice/voice-table';
+import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
@@ -502,7 +502,7 @@ function languageRows(code: string, support: TranslationSupport | null, voices: 
     rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'ink', where: 'online', service: true });
   }
   if (builtInVoice(code) && usesBuiltIn(code)) {
-    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `HiLight's ${name} voice`, bytes: 0, colour: 'faint', where: 'device', service: true });
+    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `${ENGINE_NAMES[builtInVoice(code)!.engine]} ${name} voice`, bytes: 0, colour: 'faint', where: 'device', service: true });
   } else if (canSpeak()) {
     const voice = listenVoice(code, voices);
     rows.push({

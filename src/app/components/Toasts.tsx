@@ -290,10 +290,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   }, [all]);
   const saidOf = overdue ?? app ?? update;
   useEffect(() => {
-    if (action && saidOf && !said.has(saidOf)) {
-      said.add(saidOf);
-      say(action.detail ? `${action.message} ${action.detail}` : action.message);
-    }
+    if (!action || !saidOf || said.has(saidOf) || (saidOf.id !== undefined && saidIds.has(saidOf.id))) return;
+    said.add(saidOf);
+    if (saidOf.id !== undefined) saidIds.add(saidOf.id);
+    say(action.detail ? `${action.message} ${action.detail}` : action.message);
   }, [saidOf]);
 
   if (place === 'page') {
@@ -517,6 +517,8 @@ if (typeof window !== 'undefined') {
 
 /** Toasts already said. */
 const said = new WeakSet<object>();
+/** Messages with an id that were read aloud: a download's progress is said once, not at every step. */
+const saidIds = new Set<string>();
 
 /**
  * The page's live region, again inside a modal dialog: the dialog makes the page inert, which takes the page's region

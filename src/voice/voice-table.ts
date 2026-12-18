@@ -60,11 +60,28 @@ export function builtInVoice(lang: string): BuiltInVoice | null {
 }
 
 /**
- * Whether this device has the memory for the engine. Supertonic crashed the page on an iPhone, with a Korean book open
- * (Ane, 17 Dec 2026): on an iPhone or iPad those languages use the device's own voice until that is fixed.
+ * Whether this device has the memory for the engine. Supertonic crashed a Korean book on an iPhone (Ane, 17 Dec 2026),
+ * and in the iPhone simulator (18 Dec) it took the page to about 600 MB while it spoke: on an iPhone or iPad those
+ * languages use the device's own voice until it is tested there with a language pack running.
  */
 function fitsThisDevice(engine: VoiceEngine): boolean {
   return engine !== 'supertonic' || currentPlace() === 'elsewhere';
+}
+
+/** The model of a voice the language has but this device leaves out (Supertonic on an iPhone), or null. */
+export function voiceLeftOut(lang: string): VoiceEngine | null {
+  const id = languages[lang.toLowerCase().split('-')[0]!];
+  const entry = id ? voices[id] : undefined;
+  return entry && !fitsThisDevice(entry.engine) ? entry.engine : null;
+}
+
+/** The voice model's own name, as readers see it (Ane, 18 Dec 2026: name the models, not "HiLight's voice"). */
+export const ENGINE_NAMES: Record<VoiceEngine, string> = { piper: 'Piper', supertonic: 'Supertonic' };
+
+/** "the Supertonic Korean voice": the downloadable voice for a language, by its model's name; null when it has none. */
+export function voiceName(lang: string, languageName: string): string | null {
+  const voice = builtInVoice(lang);
+  return voice ? `the ${ENGINE_NAMES[voice.engine]} ${languageName} voice` : null;
 }
 
 /** The language codes that have a built-in voice in the table, hosted or not (for the record pages). */

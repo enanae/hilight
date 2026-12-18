@@ -1030,6 +1030,11 @@ export interface ActionToast {
   run: () => void;
   /** Runs when the reader puts it away with ×. */
   dismissed?: () => void;
+  /**
+   * The same message shown again with new numbers (a download's progress) keeps its id, and is read aloud only the
+   * first time.
+   */
+  id?: string;
 }
 export const actionToast = signal<ActionToast | null>(null);
 

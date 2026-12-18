@@ -10,7 +10,7 @@
  *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,6 +32,31 @@ const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`
 const books = writeBooks(join(tmpdir(), 'ios-probe-books'));
 const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object.values(books).filter((path) => basename(path) === name)].find((path) => existsSync(path));
 
+/**
+ * The memory of the simulator's Safari page (its WebKit WebContent processes, which run the page and its workers), in
+ * MB: sampled every 200 ms, with the highest since the probe last asked (/probe/memory?reset=1). For the voice probe
+ * (voice-memory.js): iOS closes a page that holds about 1 GB.
+ */
+const memory = { now: 0, peak: 0 };
+let sampling = false;
+function sampleMemory() {
+  if (sampling) return;
+  sampling = true;
+  // Asked without waiting, so that the server answers the page while ps runs.
+  execFile('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }, (error, out) => {
+    sampling = false;
+    if (error) return;
+    const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
+    memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
+    memory.peak = Math.max(memory.peak, memory.now);
+  });
+}
+if (process.platform === 'darwin') {
+  setInterval(sampleMemory, 250).unref();
+  // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
+  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
+}
+
 function body(request) {
   return new Promise((done) => {
     let text = '';
@@ -46,6 +71,11 @@ createServer(async (request, response) => {
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  if (url.pathname === '/probe/memory') {
+    const answer = { ...memory };
+    if (url.searchParams.has('reset')) memory.peak = memory.now;
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
   }
   if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   if (url.pathname === '/probe/report') {

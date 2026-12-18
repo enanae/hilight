@@ -3,7 +3,8 @@
 # tools/ios-probe/probe.js added, and prints what it measures (REPORT lines) and its screenshots (base64 between
 # SHOT-BEGIN and SHOT-END) in the job's log, which `gh api repos/{owner}/{repo}/actions/jobs/{id}/logs` reads.
 # Start it with: gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches -f ref=<branch>
-# (add -f inputs[probe]=file-types.js to open one file of every kind the start page names).
+# (add -f inputs[probe]=file-types.js to open one file of every kind the start page names, or voice-memory.js to
+# measure HiLight's big voice with a Korean book open).
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe
 on:
@@ -17,7 +18,7 @@ permissions:
 jobs:
   probe:
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -37,13 +38,19 @@ jobs:
           mkdir -p ios-probe-out
           (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'probe.js' }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
-          xcrun simctl openurl "$UDID" http://localhost:4173/hilight/
-          for i in $(seq 1 120); do
+          # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
+          for try in 1 2 3; do xcrun simctl openurl "$UDID" http://localhost:4173/hilight/ && break; sleep 20; done
+          for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
           done
           xcrun simctl io "$UDID" screenshot ios-probe-out/final.png || true
           cat ios-probe-out/server.log
+      - name: Reports and memory into the log
+        if: always()
+        run: |
+          echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
+          echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log
         if: always()
         run: |

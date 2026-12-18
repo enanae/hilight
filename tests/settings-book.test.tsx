@@ -5,7 +5,7 @@ import { ReadingPage } from '../src/app/components/settings/ReadingPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
-import { chooseBookLanguage, defaultBookLanguage } from '../src/app/state';
+import { chooseBookLanguage, defaultBookLanguage, language } from '../src/app/state';
 import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
 afterEach(() => {
@@ -152,6 +152,32 @@ describe('what taps and clicks do, on Reading', () => {
     fireEvent.click(cell('When you click a word', 'Set level'));
     expect(clickChangesLevel.value).toBe(true);
     expect(gestureScheme.value).toBe('ring');
+  });
+
+  it("says when HiLight has no voice for the language being learned, so choosing HiLight's would change nothing", () => {
+    vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
+    vi.stubGlobal('speechSynthesis', { getVoices: () => [], cancel: () => {}, speak: () => {} });
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const learning = language.value;
+    try {
+      language.value = 'zh';
+      render(<ReadingPage onGo={() => {}} />);
+      expect(screen.getByText('No Piper or Supertonic voice reads Chinese yet.')).toBeTruthy();
+      cleanup();
+      language.value = 'ko';
+      render(<ReadingPage onGo={() => {}} />);
+      expect(group('Voice for reading aloud')).toBeTruthy();
+      expect(screen.queryByText(/voice reads .* yet/)).toBeNull();
+      expect(within(group('Voice for reading aloud')).getByRole('button', { name: 'Supertonic' })).toBeTruthy();
+      cleanup();
+      vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
+      render(<ReadingPage onGo={() => {}} />);
+      expect(screen.getByText("The Supertonic Korean voice can't be used on iPhone or iPad yet.")).toBeTruthy();
+    } finally {
+      language.value = learning;
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 });
 

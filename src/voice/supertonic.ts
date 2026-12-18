@@ -112,7 +112,8 @@ export class SupertonicVoice {
     return this.config.ae.sample_rate;
   }
 
-  async say(text: string, lang: string): Promise<Float32Array> {
+  /** `onStep` hears how far the speech has got, for measuring (the iPhone probe). */
+  async say(text: string, lang: string, onStep?: (step: string) => void): Promise<Float32Array> {
     const { ort, sessions, style, config } = this;
     const prepared = prepareText(text, lang);
     const codes = Array.from(prepared, (character) => this.characters[character.codePointAt(0)!] ?? -1);
@@ -121,8 +122,10 @@ export class SupertonicVoice {
 
     const { duration } = await sessions.durationPredictor.run({ text_ids: textIds, style_dp: style.dp, text_mask: textMask });
     const seconds = (duration!.data as Float32Array)[0]! / SPEED;
+    onStep?.(`duration ${seconds.toFixed(2)} s`);
     const { text_emb: textEmbedding } = await sessions.textEncoder.run({ text_ids: textIds, style_ttl: style.ttl, text_mask: textMask });
 
+    onStep?.('text read');
     const samples = Math.floor(seconds * config.ae.sample_rate);
     const chunk = config.ae.base_chunk_size * config.ttl.chunk_compress_factor;
     const frames = Math.ceil(samples / chunk);
@@ -141,6 +144,7 @@ export class SupertonicVoice {
         total_step: totalStep,
       });
       latent = denoised!.data as Float32Array;
+      onStep?.(`step ${step + 1} of ${STEPS}`);
     }
     const { wav_tts: wave } = await sessions.vocoder.run({ latent: new ort.Tensor('float32', latent, [1, channels, frames]) });
     return (wave!.data as Float32Array).slice(0, samples);
