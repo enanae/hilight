@@ -41,7 +41,7 @@ export const CATALOG = [
   ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
   ['ja-vertical', 'ja-vertical', BOTH, 'Japanese with vertical text on.'],
   ['ja-vertical-popup', 'ja-vertical-popup', BOTH, 'A definition popup in vertical text.'],
-  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the footline while the word data downloads.'],
+  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the loading page while the language pack downloads.'],
   ['zh-reading', 'zh-reading', BOTH, 'Chinese reading, with the word data in use.'],
   ['zh-popup', 'zh-popup', BOTH, "A Chinese popup with pinyin and the local dictionary's lines."],
   ['ar-reading', 'ar-reading', BOTH, 'Arabic reading, right to left.'],

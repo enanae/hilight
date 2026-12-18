@@ -1065,12 +1065,17 @@ const SCENES = [
       await calm(page);
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.zh]);
       await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 20_000, message: 'the word list question' });
+      // The book waits for its language pack under the loading page, whose last step names the download. The pack is
+      // held back until the picture is taken: from the app's own server it would otherwise come too fast to see.
+      const release = page.holdRequests('lindera_wasm_bg');
       await page.clickButton('Download and start reading', { within: '.word-list-question' }).catch(() => page.clickButton('Start reading with it', { within: '.word-list-question' }));
       ctx.current = 'zh';
-      // From the app's own server the download is quick: look for the bar's percentage at once.
-      const loading = await page.waitFor(() => document.querySelector('#footline .footline-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);
-      const shown = loading && (await ctx.capture('zh-downloading', { note: loading, quick: true, still: () => document.querySelector('#footline .footline-analyser') !== null }));
-      if (!shown) ctx.skip('zh-downloading', 'the word data was ready before the bar could be captured');
+      const step = await page
+        .waitFor(() => [...document.querySelectorAll('.hl-opening-steps li.now')].map((li) => li.textContent).find((text) => /language pack/.test(text)) ?? null, { timeout: 20_000, message: 'the language pack step on the loading page' })
+        .catch(() => null);
+      const shown = step && (await ctx.capture('zh-downloading', { note: step }));
+      release();
+      if (!shown) ctx.skip('zh-downloading', 'the loading page never showed the language pack step');
       const ready = await waitForAnalyser(page);
       if (!ready) throw new Error('the Chinese language pack did not finish loading');
       await waitForOpenBook(page);
