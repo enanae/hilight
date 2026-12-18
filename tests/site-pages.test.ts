@@ -80,11 +80,11 @@ describe('the Languages page', () => {
     expect(rows).toHaveLength(Object.keys(LANGUAGE_SCORES).length);
   });
 
-  it('follows the files the app loads: no word families for Thai, no tables needed for Chinese', () => {
+  it('follows the files the app loads: no word families for Thai, no conjugation tables for Chinese', () => {
     // Column 5 is Word families, column 4 Conjugation tables (column 0 is the language).
     expect(cellOf('Thai', 5)).toBe('–');
     expect(cellOf('Spanish', 5)).toBe('✓');
-    expect(cellOf('Chinese', 4)).toContain('Not needed');
+    expect(cellOf('Chinese', 4)).toContain('verbs are not conjugated');
   });
 });
 

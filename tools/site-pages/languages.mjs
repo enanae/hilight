@@ -21,7 +21,7 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
   const columns = [
     { ic: 'tab-definitions', title: 'Definitions', cell: (l) => level(l.definitions) },
     { ic: 'tab-words', title: 'Expressions and grammar', cell: (l) => level(l.phrases) },
-    { ic: 'text', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes() : no('Not into English')) },
+    { ic: 'text', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes(`Bergamot, ${l.translationMb} MB`) : no('Not into English')) },
     { ic: 'tab-forms', title: 'Conjugation tables', cell: (l) => tables(l) },
     { ic: 'tab-family', title: 'Word families', cell: (l) => (l.families === 'yes' ? yes() : no()) },
     { ic: 'play', title: 'Read aloud', cell: (l) => voice(l.voice) },
@@ -62,7 +62,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
   };
 
   function tables(l) {
-    if (l.tables === 'unneeded') return say('Not needed: words do not change form');
+    if (l.tables === 'unneeded') return say('No tables: verbs are not conjugated');
     if (l.tables === 'no') return no();
     return yes(l.notes.tables);
   }
@@ -78,9 +78,9 @@ ${contactFoot('Is something here wrong for your language, or is there another la
 function notes({ leastFit, mostMisleading, leastPhrasesRight, mostPhrasesMisleading, mostPhrasesMissed, checked }) {
   const date = new Date(`${checked}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return [
-    `Each language is checked on text it was never tuned on. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
+    `We check each language on text we didn’t previously tune it on. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
     `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are left unmarked in 25 sentences.`,
-    'Sentences are translated into your device’s language, or into English when the book is in your device’s language.',
+    'Sentences are translated on your device into your device’s language, or into English when the book is in your device’s language. Your browser’s own translator is used where it has one. Otherwise HiLight uses Bergamot, the translation models made for Firefox, downloaded once for each language.',
     'Read aloud: Piper and Supertonic are voice models that HiLight downloads and runs on your device. Every language can also be read aloud by your browser’s voice.',
     `Last checked on ${date}.`,
   ];
