@@ -373,12 +373,44 @@
   box-shadow: 0 -1px 0 var(--border-control);
 }
 
-/* One step inside the word panel (a Fix tool, writing a note): "‹ Fix" or "‹ casa", narrower, and Close, in the row
-   where ‹ Close › was, at its height (CF3, CF4). It stays on the keyboard while a note is written (CF13). */
-.hl-popup-moves.panel-nav.panel-nav-step,
-.word-panel-over-keyboard .panel-nav.panel-nav-step {
+/* One step inside the word panel (a Fix tool, writing a note): "‹ Back" or "‹ Fix", and Close, laid on the word's own row
+   of moves (Ane's rule, 18 Dec): Close keeps the place it has for the word, and the way back takes a place that never
+   holds Close once it has gone back, so a finger that presses it twice does not close the panel. On a phone's sheet the
+   way back is in the row above Close, over ‹ and Next word (on the right end where ‹ is: held in the left hand, or in a
+   right-to-left book); on a computer's card it is the ‹ beside Close. With a phone's keyboard up (writing a note,
+   CF13) the word's moves are not shown, and the two stand in one row. */
+.hl-popup-moves.panel-nav.panel-nav-step {
+  grid-template-areas: 'back close .';
+}
+.hl-popup-sheet .hl-popup-moves.panel-nav.panel-nav-step {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-areas:
+    'back back .'
+    'close close close';
+  column-gap: var(--gap-buttons);
+  row-gap: var(--space-6);
+}
+.hl-popup-moves.panel-nav.panel-nav-step.panel-nav-step-end {
+  grid-template-areas: '. close back';
+}
+.hl-popup-sheet .hl-popup-moves.panel-nav.panel-nav-step.panel-nav-step-end {
+  grid-template-areas:
+    '. back back'
+    'close close close';
+}
+.panel-nav-step > .panel-nav-back {
+  grid-area: back;
+  padding: 0;
+}
+.panel-nav-step > .panel-nav-close {
+  grid-area: close;
+}
+.word-panel-over-keyboard .hl-popup-moves.panel-nav.panel-nav-step,
+.word-panel-over-keyboard .hl-popup-moves.panel-nav.panel-nav-step.panel-nav-step-end {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-areas: 'back close';
+  row-gap: 0;
 }
 .panel-nav-back {
   display: inline-flex;
