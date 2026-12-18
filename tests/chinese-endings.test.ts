@@ -65,7 +65,7 @@ describe('chinese verb endings', () => {
     expect(aroundEndings({ text: '看' }, null, ['了', null], table)).toEqual({ endings: [], covered: 0 });
     expect(aroundEndings({ text: '看' }, null, ['看', '他'], table)).toEqual({ endings: ['=看/ZH'], covered: 1 });
     expect(aroundEndings({ text: '摆手', gloss: 'to wave one\'s hand' }, '一', [null], table).endings).toEqual(['一…/ZH']);
-    expect(chineseEndingMeaning('了')).toBe('done (did, has done)');
+    expect(chineseEndingMeaning('了')).toBe('done: did, has done');
     expect(chineseEndingMeaning('一…')).toBe('one quick move; as soon as');
     expect(shownEndings('一…/ZH =看/ZH')).toEqual([
       { text: '一…', meaning: 'one quick move; as soon as' },

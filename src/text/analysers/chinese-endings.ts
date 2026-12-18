@@ -182,7 +182,7 @@ export function splitEnding(head: { text: string; gloss?: string }, next: string
  * Korean particles do): 吃了 "did eat", 站着 "standing", 去过 "has been".
  */
 const ASPECT: Record<string, string> = {
-  了: 'done (did, has done)',
+  了: 'done: did, has done',
   着: 'is doing; in that state',
   著: 'is doing; in that state',
   过: 'has done before, has ever',
