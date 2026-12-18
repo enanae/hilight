@@ -22,7 +22,7 @@ vi.mock('../src/voice/built-in-voice', () => ({
 }));
 
 const { listen, listenAhead, readOpenedAloud } = await import('../src/voice/listen');
-const { actionToast } = await import('../src/app/state');
+const { actionToast, toasts } = await import('../src/app/state');
 const { listenVoiceChoice, readsAloud } = await import('../src/sound/settings');
 
 const SITES = 'https://voices.example/one,https://voices.example/two/';
@@ -176,6 +176,19 @@ describe('Listen', () => {
     expect(voice.stopVoiceDownload).toHaveBeenCalled();
     stop(new Error('aborted'));
     await vi.waitFor(() => expect(actionToast.value).toBeNull());
+    expect(voice.play).not.toHaveBeenCalled();
+  });
+
+  it("reads with the device's voice, and says so, when the downloaded voice stopped working", async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    voice.stored = true;
+    voice.soundOf.mockImplementationOnce(async () => {
+      throw Object.assign(new Error('The voice stopped answering'), { name: 'VoiceStopped' });
+    });
+    await listen('ulv', 'nb');
+    expect(spoken).toEqual(['ulv']);
+    expect(toasts.value.at(-1)?.message).toBe("The Piper Norwegian voice stopped working, so your device's voice read it.");
     expect(voice.play).not.toHaveBeenCalled();
   });
 

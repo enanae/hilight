@@ -23,8 +23,21 @@ const ENGINE_BYTES = { runtime: 14.8e6, phonemizer: 18.7e6 };
 
 /** A worker unused this long ends, to give its memory back. */
 const SLEEP_AFTER_MS = 30_000;
-/** The longest a sound may take to make: a long sentence on a slow phone takes well under this (about 15 s in Chrome). */
-const ANSWER_WITHIN_MS = 90_000;
+/**
+ * The longest the voice's worker may be silent while it loads or speaks. It reports each model it loads and each step
+ * of speaking (about a second apart in Chrome; Piper answers a word in a fraction of a second), so silence this long
+ * means the browser ended it: iPhone Safari ends a worker that runs out of memory without an error event (iPhone
+ * simulator, 18 Dec 2026).
+ */
+const SILENT_FOR_MS = 20_000;
+
+/** The same while it loads: before its first model is loaded, the engine itself is compiled. */
+const LOAD_SILENT_FOR_MS = 60_000;
+
+/** The voice's worker ended or stopped answering: Listen reads with the device's voice instead (listen.ts). */
+export class VoiceStopped extends Error {
+  override name = 'VoiceStopped';
+}
 /** How many sounds made lately are kept. */
 const KEPT_SOUNDS = 40;
 
@@ -79,6 +92,8 @@ class Speaker implements BigWorker {
   private ends = 0;
   private nextId = 0;
   private readonly waiting = new Map<number, { resolve(sound: Sound): void; reject(error: Error): void }>();
+  /** Ends the worker when it has been silent too long while asked something (SILENT_FOR_MS). */
+  private watchdog: ReturnType<typeof setTimeout> | null = null;
 
   constructor(readonly voice: BuiltInVoice) {}
 
@@ -93,24 +108,9 @@ class Speaker implements BigWorker {
       const worker = await (this.worker ??= this.start(onProgress));
       const id = this.nextId++;
       return await new Promise<Sound>((resolve, reject) => {
-        // A worker the browser ended (out of memory, in iPhone Safari) answers nothing and says nothing: after this
-        // long the reader is told, instead of the Listen button working for ever.
-        const timer = setTimeout(() => {
-          this.waiting.delete(id);
-          reject(new Error('The voice stopped answering'));
-          this.end();
-        }, ANSWER_WITHIN_MS);
-        this.waiting.set(id, {
-          resolve: (sound) => {
-            clearTimeout(timer);
-            resolve(sound);
-          },
-          reject: (error) => {
-            clearTimeout(timer);
-            reject(error);
-          },
-        });
+        this.waiting.set(id, { resolve, reject });
         worker.postMessage({ type: 'say', id, text, lang } satisfies VoiceSayRequest);
+        this.heard();
       });
     } catch (error) {
       this.end();
@@ -158,32 +158,65 @@ class Speaker implements BigWorker {
     const worker = new Worker(new URL('./voice.worker.ts', import.meta.url), { type: 'module' });
     const files = voice.files.map((file, i) => ({ name: file.url.split('/').at(-1)!, url: file.url, size: file.size, bytes: unstored[i] ?? undefined }));
     await new Promise<void>((resolve, reject) => {
+      // Loading is watched as speaking is, with more time: the engine's first model takes about 13 s in the simulator.
+      let loading: ReturnType<typeof setTimeout> | null = null;
+      const loadHeard = (done = false) => {
+        if (loading !== null) clearTimeout(loading);
+        loading = done ? null : setTimeout(() => reject(new VoiceStopped('The voice stopped while it was loading')), LOAD_SILENT_FOR_MS);
+      };
+      loadHeard();
       worker.onmessage = (event: MessageEvent<VoiceReply>) => {
         const reply = event.data;
-        if (reply.type === 'loading') mark(reply.step);
-        else if (reply.type === 'loaded') {
+        if (reply.type === 'loaded') {
+          loadHeard(true);
           mark('ready');
           resolve();
+        } else if (reply.type === 'failed' && reply.id === undefined) {
+          loadHeard(true);
+          reject(new Error(reply.message));
+        } else {
+          if (reply.type === 'loading') loadHeard(loading === null);
+          this.answer(reply);
         }
-        else if (reply.type === 'failed' && reply.id === undefined) reject(new Error(reply.message));
-        else this.answer(reply);
       };
-      worker.onerror = (event) => reject(new Error(event.message || 'The voice could not start'));
+      worker.onerror = (event) => {
+        loadHeard(true);
+        reject(new VoiceStopped(event.message || 'The voice could not start'));
+      };
       const engineFiles = { runtime, phonemizer, phonemizerData };
       const transfer = [...files.map((file) => file.bytes), runtime, phonemizer, phonemizerData].filter((buffer): buffer is ArrayBuffer => buffer !== undefined);
       worker.postMessage({ type: 'load', engine: voice.engine, cache: VOICE_CACHE, files, engineFiles } satisfies VoiceLoadRequest, transfer);
     });
-    worker.onerror = () => this.failAll(new Error('The voice stopped'));
+    worker.onerror = () => {
+      this.failAll(new VoiceStopped('The voice stopped'));
+      this.end();
+    };
     return worker;
   }
 
+  /** The worker was just asked or just answered: it has SILENT_FOR_MS more to say something, while anything is asked. */
+  private heard(): void {
+    if (this.watchdog !== null) clearTimeout(this.watchdog);
+    this.watchdog = null;
+    if (this.waiting.size === 0) return;
+    this.watchdog = setTimeout(() => {
+      this.watchdog = null;
+      this.failAll(new VoiceStopped('The voice stopped answering'));
+      this.end();
+    }, SILENT_FOR_MS);
+  }
+
   private answer(reply: VoiceReply): void {
-    if (reply.type === 'loading') mark(reply.step);
+    if (reply.type === 'loading') {
+      mark(reply.step);
+      this.heard();
+    }
     if (reply.type === 'loaded' || reply.type === 'loading' || reply.id === undefined) return;
     const waiting = this.waiting.get(reply.id);
     this.waiting.delete(reply.id);
     if (reply.type === 'said') waiting?.resolve({ samples: reply.samples, sampleRate: reply.sampleRate });
     else waiting?.reject(new Error(reply.message));
+    this.heard();
   }
 
   private failAll(error: Error): void {

@@ -6,7 +6,7 @@
  * it has an online one.
  */
 import { signal } from '@preact/signals';
-import { actionToast, languageName, showError } from '../app/state';
+import { actionToast, languageName, showError, showNotice } from '../app/state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
 import { builtInVoice, voiceName } from './voice-table';
@@ -27,6 +27,9 @@ function deviceVoiceFor(lang: string): SpeechSynthesisVoice | null {
 
 /** Whether Listen can say anything in the language: with the device's voice, or a built-in one that can be downloaded. */
 export const canListen = (lang: string): boolean => canSpeak() || builtInVoice(lang) !== null;
+
+/** "The Supertonic Korean voice", to begin a sentence. */
+const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "the Supertonic Korean voice". */
 const voiceNameOf = (lang: string): string => voiceName(lang, languageName(lang)) ?? `the ${languageName(lang)} voice`;
@@ -80,6 +83,12 @@ async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
   } catch (error) {
     if (stopped.now) return;
     console.error('[hilight] the built-in voice could not speak:', error);
+    // The voice was ended mid-way (out of memory, in iPhone Safari): the device's voice reads the word instead.
+    if (error instanceof Error && error.name === 'VoiceStopped' && canSpeak()) {
+      speakWithDevice(text, lang);
+      showNotice(`${capitalised(voiceNameOf(lang))} stopped working, so your device's voice read it.`);
+      return;
+    }
     showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, () => void listen(text, lang));
   } finally {
     voiceWorking.value = null;
