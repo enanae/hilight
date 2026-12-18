@@ -48,20 +48,51 @@ function labelledForm(line: Element, label: string): string | null {
   return null;
 }
 
+/** Kinds of word not made from a root: Arabic grammar words. */
+const ROOTLESS = /^(?:conjunction|preposition|particle|pronoun|determiner|interjection|article|postposition)$/iu;
+
+/**
+ * Which Arabic root box (ar-rootbox, a link to the root's appendix page) a headword line stands under. A page has one
+ * box per etymology that has a root: a box above the first etymology is the whole page's (ذهب: the verb and the
+ * noun "gold"), one inside "Etymology 2" is that etymology's and its sub-etymologies' (2.1, 2.2). A headword under an
+ * etymology with no box has no root: أَسَد "lion" is not of س د د, the root of Etymology 2's أَسَدّ (Arabic starter
+ * check, 18 Dec 2026).
+ */
+class RootBoxes {
+  current: string | null = null;
+  private page: string | null = null;
+  private etymology: string | null = null;
+
+  heading(text: string): void {
+    const major = /^Etymology\s+(\d+)/iu.exec(text)?.[1];
+    if (major === undefined || major === this.etymology) return;
+    this.etymology = major;
+    this.current = this.page;
+  }
+
+  element(element: Element): void {
+    const letters = element.querySelector('a[title^="Appendix:Arabic roots/"]')?.textContent?.trim();
+    if (!letters || (this.current !== this.page && this.etymology !== null)) return;
+    this.current = letters;
+    if (this.etymology === null) this.page = letters;
+  }
+}
+
 /** The facts of each headword line in a language section's HTML (a section answer of the MediaWiki API). */
 export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
   const root = sectionRoot(data);
   if (!root) return [];
   const facts: HeadFacts[] = [];
   let heading = '';
-  // The root box stands once in the section, beside the first headword (ar-rootbox: a link to the root's appendix page).
-  const rootLetters = root.querySelector('a[title^="Appendix:Arabic roots/"]')?.textContent?.trim() || null;
+  const roots = new RootBoxes();
   for (const element of root.children) {
     const text = headingText(element);
     if (text !== null) {
       heading = text;
+      roots.heading(text);
       continue;
     }
+    roots.element(element);
     const line = element.querySelector('.headword-line') ?? (element.querySelector('.headword') ? element : null);
     if (!line) continue;
     const abbrs = [...line.querySelectorAll('.gender abbr')];
@@ -71,6 +102,8 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
     const perfective = labelledForm(line, 'perfective');
     const imperfective = perfective ? null : labelledForm(line, 'imperfective');
     const partner = perfective ? { aspect: 'perfective' as const, word: perfective } : imperfective ? { aspect: 'imperfective' as const, word: imperfective } : null;
+    // A grammar word (أَنْ, مِنْ, بَلْ) is not made from a root, whatever box stands in its etymology.
+    const rootLetters = ROOTLESS.test(heading) ? null : roots.current;
     facts.push({ partOfSpeech: heading, genders, pluralNoun, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters });
   }
   return facts;

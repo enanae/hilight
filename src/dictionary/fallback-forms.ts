@@ -64,6 +64,15 @@ function withoutPronoun(word: string, doubledYa = false): string[] {
   const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
   if (!pronoun) return [];
   const stem = word.slice(0, -pronoun.length);
+  // ـني is "me" after a verb, but a word ending in ن with ـي "my" (لَكِنِّي) or a word of its own (ثَمَانِي "eight",
+  // ثمان with its ي) ends the same: that reading goes first. A verb with "me" leaves no word without its ي (أعطن,
+  // ساعدن), so it loses nothing (Arabic starter check, 18 Dec 2026: ثَمَانِي was read as ثَمَّ "to mend" with "me").
+  if (pronoun === 'ني') return [word.slice(0, -1), ...withoutPronounStem(stem, pronoun, doubledYa)];
+  return withoutPronounStem(stem, pronoun, doubledYa);
+}
+
+/** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
+function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
   if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
@@ -120,7 +129,10 @@ function arabicForms(word: string): string[] {
   // A first و or ف the table of forms knows as the word's own letter goes before the word without it: فكرتي "my idea"
   // is فكرة, not ف + كرتي, a form of كرى "to dig" (hand check of modern Arabic pages, 18 Dec 2026).
   const own = base !== bare ? tableForm('ar', bare) : null;
-  const forms = [bare, ...(own ? [own] : []), ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  // A word with the article has no pronoun on its end: without the article it is most likely the word itself
+  // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
+  const article = ARABIC_ARTICLE.test(base) ? [base, front] : [];
+  const forms = [bare, ...(own ? [own] : []), ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 

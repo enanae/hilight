@@ -39,6 +39,23 @@ describe("a noun's head facts from its Wiktionary page (WP4)", () => {
     expect(headFactsFromSectionHtml(ar)[0]).toMatchObject({ genders: ['m'], root: 'ك ت ب' });
   });
 
+  it("gives each headword its own etymology's Arabic root, and none to a grammar word (Arabic starter check, 18 Dec)", () => {
+    const box = (letters: string) => `<div class="floatright"><table><tbody><tr><td><a title="Appendix:Arabic roots/${letters}">${letters}</a></td></tr></tbody></table></div>`;
+    const head = (pos: string, word: string) => `<div class="mw-heading mw-heading4"><h4>${pos}</h4></div><p><span class="headword-line"><strong class="Arab headword" lang="ar">${word}</strong></span></p>`;
+    const etymology = (n: string) => `<div class="mw-heading mw-heading3"><h3>Etymology ${n}</h3></div>`;
+    // أسد: the noun "lion" has no box; Etymology 2's س د د is the verb's and the adjective's.
+    const lion = section(etymology('1') + head('Noun', 'أَسَد') + etymology('2') + box('س د د') + head('Verb', 'أَسَدَّ') + head('Adjective', 'أَسَدّ'));
+    expect(headFactsFromSectionHtml(lion).map((f) => f.root)).toEqual([null, 'س د د', 'س د د']);
+    // ذهب: a box above the first etymology is the whole page's; جد's sub-etymologies 1.1 and 1.2 share theirs.
+    const go = section(box('ذ ه ب') + etymology('1') + head('Verb', 'ذَهَبَ') + etymology('3') + head('Noun', 'ذَهَب'));
+    expect(headFactsFromSectionHtml(go).map((f) => f.root)).toEqual(['ذ ه ب', 'ذ ه ب']);
+    const shared = section(etymology('1.1') + box('ن ح و') + head('Noun', 'نَحْو') + etymology('1.2') + head('Noun', 'نَحْو') + etymology('2') + head('Verb', 'نَحَا'));
+    expect(headFactsFromSectionHtml(shared).map((f) => f.root)).toEqual(['ن ح و', 'ن ح و', null]);
+    // أَنْ "that" is a conjunction: no root, though Wiktionary puts one beside it.
+    const that = section(etymology('1.1') + box('ه م م') + head('Conjunction', 'أَنْ') + etymology('2.1') + box('ء ن ن') + box('ه م م') + head('Verb', 'أَنَّ'));
+    expect(headFactsFromSectionHtml(that).map((f) => f.root)).toEqual([null, 'ء ن ن']);
+  });
+
   it('gives the article a learner is taught, and none for two genders', () => {
     expect(articleFor('es', 'casa', ['f'])).toBe('la');
     expect(articleFor('es', 'mar', ['m', 'f'])).toBeNull();
