@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book } from '../src/types';
-import { findExamples, scanBookWords } from '../src/vocab/book-scan';
+import { bookHoldsBlock, findExamples, readBook, scanBookWords } from '../src/vocab/book-scan';
 
 /** A book whose sections hold the given blocks; a null section fails to load. */
 function fakeBook(sections: (string[] | null)[]): Book {
@@ -34,6 +34,19 @@ describe('scanBookWords', () => {
     const progress: number[] = [];
     await scanBookWords(fakeBook([['a'], null, ['b'], ['c']]), 'en', (fraction) => progress.push(fraction));
     expect(progress).toEqual([0.25, 0.5, 0.75, 1]);
+  });
+});
+
+describe('bookHoldsBlock', () => {
+  // Ane, 18 Dec 2026: each word the Chinese pack answered for again started a new read of the whole book.
+  it('tells a block of the book from a word or sentence looked up elsewhere', async () => {
+    const book = fakeBook([['The cat sat.', 'The  dog\nran.'], ['A bird.']]);
+    expect(bookHoldsBlock(book, ['The cat sat.'])).toBe(false);
+    await readBook(book, 'en', 0);
+    expect(bookHoldsBlock(book, ['cat', 'The cat'])).toBe(false);
+    expect(bookHoldsBlock(book, ['cat', 'A bird.'])).toBe(true);
+    expect(bookHoldsBlock(book, ['The dog ran.'])).toBe(false);
+    expect(bookHoldsBlock(book, ['The  dog\nran.'])).toBe(true);
   });
 });
 

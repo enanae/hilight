@@ -197,12 +197,16 @@ async function prepareShownBook(language: string): Promise<void> {
 }
 
 analyserRefined.notify = (language, texts) => {
-  if (isAnalyserLoaded(language)) splittingChanged(language, texts);
+  if (isAnalyserLoaded(language)) splittingChanged(language, texts, texts !== undefined && !analyserBookText.holdsAny(texts));
 };
 
-/** The shown section is split again: only the blocks that hold one of `texts`, when given. */
-function splittingChanged(language: string, texts?: readonly string[]): void {
-  wordSplitting.value = texts ? { count: wordSplitting.value.count + 1, language, texts } : { count: wordSplitting.value.count + 1, language };
+/**
+ * The shown section is split again: only the blocks that hold one of `texts`, when given. `outsideBook`: none of
+ * `texts` is one of the book's blocks, so the reads of the whole book stay (see bookSplitting in state.ts).
+ */
+function splittingChanged(language: string, texts?: readonly string[], outsideBook = false): void {
+  const count = wordSplitting.value.count + 1;
+  wordSplitting.value = { count, language, ...(texts && { texts }), ...(outsideBook && { outsideBook: true as const }) };
 }
 
 /**

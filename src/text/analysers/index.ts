@@ -43,7 +43,11 @@ export interface LoadedAnalyser {
  * The text of the book shown, block by block, for an analyser that splits a
  * book ahead of time (Kiwi) to split it while it starts (set by app/actions.ts).
  */
-export const analyserBookText = { blocks: (): Promise<string[]> => Promise.resolve([]) };
+export const analyserBookText = {
+  blocks: (): Promise<string[]> => Promise.resolve([]),
+  /** Whether any of these texts is a block of the book shown, as far as the book has been read (set by app/actions.ts). */
+  holdsAny: (_texts: readonly string[]): boolean => true,
+};
 
 /** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
 export const analyserRefined = { notify: (_language: string, _texts?: readonly string[]): void => {} };
