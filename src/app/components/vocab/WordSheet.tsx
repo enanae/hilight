@@ -17,7 +17,7 @@ import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
-import type { ParadigmTable } from '../../../forms/paradigms';
+import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { pickedSense, pickSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
@@ -713,7 +713,7 @@ function FormsTab({
   // The definition chosen on Define sets which tables show (Ane, 10 Dec: decir "saying", a noun, showed the verb's
   // tenses too): only the tables of its word type, where the word has one of that type. A word picked in the row
   // above is shown whole, as is a word with no table of the chosen type (a preposition: see `unchanging`).
-  const all = paradigms && shownWord ? paradigms.of(shownWord) : [];
+  const all = paradigms && shownWord ? ownTables(paradigms.of(shownWord)) : [];
   const ofKind = chosen === null && chosenKind ? all.filter((p) => KIND_NAMES[p.kind] === chosenKind) : [];
   const tables = (ofKind.length > 0 ? ofKind : all)
     .map((p) => layParadigm(language, p, timesOf))

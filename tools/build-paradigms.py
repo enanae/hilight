@@ -636,6 +636,7 @@ AR_ADJ = ([Cell(f'{n}.{g}', {'informal', 'indefinite', gt} | nt, skip | {'constr
           [Cell(f'{n}.{g}.nom', {'nominative', 'indefinite', gt} | nt, {'construct'}) for n, nt, g, gt in
            (('du', {'dual'}, 'm', 'masculine'), ('du', {'dual'}, 'f', 'feminine'), ('pl', {'plural'}, 'm', 'masculine'))])
 AR = {'verb': AR_VERB, 'noun': AR_NOUN, 'adj': AR_ADJ}
+AR_PAST_3MS = [cell.name for cell in AR_VERB].index('past.3ms')
 AR_LETTERS = re.compile('^[\u0621-\u064a\u064b-\u0652\u0670\u0671\u0640]+$')
 AR_MARKS = re.compile('[\u064b-\u0652\u0670\u0640]')
 
@@ -992,6 +993,7 @@ def main():
     kinds = lang.kinds
     norm = normaliser(lang)
     entries, senses, pronouns, articles = {}, {}, {}, {}
+    ar_homographs = {}  # Arabic verbs spelled alike without marks, after the first (see below)
     if code == 'ja':
         entries = {key: (cells, None) for key, cells in build_japanese(sys.stdin).items()}
     for line in ([] if code == 'ja' else sys.stdin):
@@ -1048,7 +1050,12 @@ def main():
             filled = sum(1 for c in cells if c)
             # Two pages spelled alike without marks (درس: darasa, darrasa; معلم: maʿlam, muʿallim): the first, as the
             # panel's definition is the dictionary's first. A noun needs its two or its plural, a verb most persons.
-            if filled >= (20 if kind == 'verb' else 3) and key not in entries: entries[key] = (cells, None)
+            if filled >= (20 if kind == 'verb' else 3):
+                if key not in entries: entries[key] = (cells, None)
+                # Verbs spelled alike without marks (عَلِمَ "to know", عَلَّمَ "to teach"; مَكُنَ, مَكَّنَ): each keeps
+                # its table, after the first, so that a print's vowels find its own verb (Ane, 18 Dec 2026).
+                elif kind == 'verb' and cells[AR_PAST_3MS] and all(cells != other for other in [entries[key][0], *ar_homographs.get(key, [])]):
+                    ar_homographs.setdefault(key, []).append(cells)
             continue
         if code == 'tr' and kind == 'verb':
             cells = tr_verb(word, d) if not only_form_of(d) else None
@@ -1091,6 +1098,11 @@ def main():
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]
     for (word, kind), (cells, gender) in sorted(entries.items()):
         out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))
+        # Under its vowelled headword, so that the word's own table (of(word)) stays the first verb's: the app finds
+        # these by their forms (lemmasOf) and reads the headword without marks as the dictionary word.
+        for more in ar_homographs.get((word, kind), []):
+            head = more[AR_PAST_3MS]
+            out.append(f'{head}\t{kind}\t' + ' '.join(encode(c, head) for c in more))
     data = ('\n'.join(out) + '\n').encode()
     with open(f'public/forms/paradigms.{code}.txt.gz', 'wb') as fh:
         fh.write(gzip.compress(data, 9, mtime=0))
