@@ -35,6 +35,7 @@
 〜ために	in order to, for the sake of, because of	… ため|為 に
 〜かどうか	whether or not	… か どう か
 〜と思われる	thought to be …, apparently …	… と =思われる|=おもわれる
+〜だろうと思う	I think … probably	-だろ|-だろう|-でしょう|だろ|だろう|でしょう と =思う
 〜と思う	think that, I think	… と =思う|=おもう
 # Added 17 Dec 2026: patterns and set phrases a learner needs in the Japanese starter book (African Storybook stories),
 # which the app cuts into several words (飲もう と している, 探し に 行き, ある 日).
@@ -44,7 +45,7 @@
 〜でありながら	although it is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
 〜ながら	while (doing)	… !残念|!失礼|!恐縮|!勝手|!当然|!陰|!蔭|!及ばず|!今更|!我 ながら
 〜のだ	(explains or stresses: it is that …, you see)	… の|ん だ|です|だった|でした|だろう|でしょう
-〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に
+〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に|は
 〜たあとで	after (doing)	-た|-だ あと|後 で?
 〜ますように	I hope …, may …: 届きますように may it reach you	-ます ように
 〜ように	so that …; like …	… !名|!人 よう|様 に
@@ -90,7 +91,7 @@
 〜とすれば	if we suppose …, if …	… と すれば|したら|すると
 〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
 〜ということで	so, since …; on the grounds that …	という こと|事 で
-〜ことで	by (doing) …	… こと で
+〜ことで	by (doing) …	… こと で !は|!も|!す|!し
 〜ことから	because …, from the fact that …	… こと から
 〜の代わりに	instead of …	… の 代わり|かわり に
 〜場合	in case …, when …	… 場合|ばあい
@@ -112,7 +113,7 @@
 〜たびに	every time …	… たび|度 に?
 〜途端に	the moment …, just as …	-た 途端|とたん に
 〜かと思うと	no sooner … than	-た か と =思う
-〜うちに	while …, before … (changes)	-る|-ない|-いる うち|内 に|は
+〜うちに	while …, before … (changes)	-る|-ない|-いる|の うち|内 に|は
 〜ずに済む	get by without …	-ず に =済む|=すむ
 〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
 〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ|!-しまい|!-ちまい|!-じまい そう =だ|=です $
@@ -262,7 +263,7 @@
 〜というか	or rather, I mean	… という か
 〜ともなく	without meaning to, absent-mindedly	… とも なく|なし
 〜から言うと	speaking from …, in terms of …	… から =いう|=言う と|ば|て
-〜にかかっている	depends on …	… に =かかる
+〜にかかっている	depends on …	!目|!顔|!肩|!額|!気 に =かかる
 〜というのは	what is called …, the thing about … is	… という の は
 〜ということは	which means that …; the fact that …	… という こと|事 は
 〜あとは	after …; all that's left is …	… あと|後 は
@@ -1179,7 +1180,7 @@
 〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう|ないでしょう|ありません か|でしょう
 〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
 〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
-〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	… そう だ|です|な|に|だった|でした
+〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	!も|!は|!が|!こう|!ああ|!そう そう だ|です|な|に|だった|でした
 〜がきっかけで	triggered by …, … led to it	… が|を きっかけ で|に|と
 〜とは別に	apart from …, separately from …	… と は 別 に
 もう〜ない	no longer …, not any more	もう …4? -ない|-ません|-なかった
@@ -1446,3 +1447,16 @@
 〜てくれてありがとう	thank you for …ing	-てくれて|-でくれて ありがとう|ありがとう-
 手に入る	to come into your hands, to get hold of	手 に =入る|=はいる
 身に着ける	to wear, put on; to learn a skill	身 に =着ける|=付ける|=つける
+〜の方が	… is more …, when comparing: こっちの方がいい this one is better	の 方|ほう が|は
+よくある	common, typical, the usual	よく =ある
+〜ておしまい	… and that's the end of it	-て|-で おしまい|お終い
+〜ない人はいない	there is nobody who doesn't …	-ない 人|者 は いない|いません
+お構いなし	with no regard for, not caring about	お構い|おかまい なし|無し
+端的に言って	to put it simply	端的 に =言う
+誓って言う	I swear …	誓って|誓っ =言う
+力が抜ける	strength drains away, go limp	力 が =抜ける
+夢を見る	have a dream, dream	夢 を =見る
+食事をとる	have a meal	食事 を|が =とる|=取る|=とれる|=取れる
+そうそう〜ない	hardly ever, not so readily	そうそう …6 -ない|ない|ません|-ません|なかっ-|-なかった
+〜とするか	I suppose I'll …, let's …	-う|-よう と =する か
+別にいい	it's fine, I don't mind	別に いい|良い|構わ-
