@@ -169,7 +169,7 @@ describe('Listen', () => {
     actionToast.value = null;
     offer.run();
     const shown = () => actionToast.value;
-    await vi.waitFor(() => expect(shown()?.message).toBe('Downloading the Piper Norwegian voice: 40%'));
+    await vi.waitFor(() => expect(shown()?.message).toBe('Downloading the Piper Norwegian voice (40%)'));
     expect(shown()?.detail).toBe('Only this once. It stays on this device.');
     expect(shown()?.label).toBe('Stop');
     shown()!.run();

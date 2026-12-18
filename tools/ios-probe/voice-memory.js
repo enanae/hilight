@@ -75,7 +75,7 @@
     }
     await report('start', { ua: navigator.userAgent });
     // What the page shows, every 10 s, so that a page closed by iOS shows how far it got.
-    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000), shows: document.body.innerText.replace(/\s+/g, ' ').slice(0, 160), errors: errors.splice(0) }), 10000);
+    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000), listenBusy: listenBusy(), messages: [...document.querySelectorAll('.message-line')].map((m) => m.textContent.trim()), errors: errors.splice(0) }), 10000);
     const pill = await until(() => document.querySelector('[aria-label^="Language you are learning"]'), 'the start page');
     pill.click();
     const korean = await until(() => [...document.querySelectorAll('.ink-menu button, .ink-menu [role^=menuitem]')].find((x) => x.textContent.trim().startsWith('Korean')), 'the language menu');

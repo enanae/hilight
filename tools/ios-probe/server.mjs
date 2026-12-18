@@ -10,7 +10,7 @@
  *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -38,19 +38,23 @@ const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object
  * (voice-memory.js): iOS closes a page that holds about 1 GB.
  */
 const memory = { now: 0, peak: 0 };
+let sampling = false;
 function sampleMemory() {
-  try {
-    const lines = execFileSync('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }).split('\n').filter((line) => line.includes('WebKit.WebContent'));
+  if (sampling) return;
+  sampling = true;
+  // Asked without waiting, so that the server answers the page while ps runs.
+  execFile('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }, (error, out) => {
+    sampling = false;
+    if (error) return;
+    const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
-  } catch {
-    // Not on a Mac: no numbers.
-  }
+  });
 }
 if (process.platform === 'darwin') {
-  setInterval(sampleMemory, 200).unref();
-  // A line a second in the server's log, so that a page closed by iOS shows what it held just before.
-  setInterval(() => console.log(`MEMORY ${new Date().toISOString().slice(11, 19)} ${memory.now} MB`), 1000).unref();
+  setInterval(sampleMemory, 250).unref();
+  // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
+  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
 }
 
 function body(request) {
@@ -69,7 +73,6 @@ createServer(async (request, response) => {
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
   if (url.pathname === '/probe/memory') {
-    sampleMemory();
     const answer = { ...memory };
     if (url.searchParams.has('reset')) memory.peak = memory.now;
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));

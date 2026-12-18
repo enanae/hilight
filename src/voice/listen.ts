@@ -43,7 +43,13 @@ function showDownload(lang: string, id: string, bytes: DownloadBytes, stopped: {
   const shown = actionToast.value;
   if (shown !== null && shown.id !== id) return;
   if (stopped.now || hiddenDownloads.has(id)) return;
-  const message = `Downloading ${voiceNameOf(lang)}: ${roughPercent(bytes)}%`;
+  // Downloaded: the message goes, and the Listen button shows the voice getting ready, as it does every time it starts.
+  if (bytes.received >= bytes.total) {
+    if (shown !== null) actionToast.value = null;
+    return;
+  }
+  // No colon: the message line reads "word: state" as a word and its level (message-words.ts).
+  const message = `Downloading ${voiceNameOf(lang)} (${roughPercent(bytes)}%)`;
   if (shown?.message === message) return;
   actionToast.value = {
     id,
