@@ -306,7 +306,6 @@
 سلالة	dynasty
 سلامة	safety
 سلة	basket
-سلسلة	series
 سلطان	sultan
 سلطة	salad
 سلك	wire

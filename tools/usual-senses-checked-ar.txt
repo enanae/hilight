@@ -57,7 +57,6 @@
 زار	visit
 سبح	swim
 سلامة	safety
-سلسلة	series
 سيطر	control
 شاسع	vast
 شرعية	legitimacy
