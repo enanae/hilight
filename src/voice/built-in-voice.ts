@@ -116,7 +116,8 @@ class Speaker implements BigWorker {
   private async start(onProgress?: DownloadProgress): Promise<Worker> {
     const { voice } = this;
     const ends = this.ends;
-    const bytes = await voiceFiles.fetchFiles(voice.files, onProgress);
+    // Only made sure of here: the worker reads each file from the device itself, one at a time (voice.worker.ts).
+    const unstored = await voiceFiles.keepFiles(voice.files, onProgress);
     const [runtime, phonemizer, phonemizerData] = await Promise.all([
       engineFile(runtimeUrl),
       voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
@@ -128,7 +129,7 @@ class Speaker implements BigWorker {
       throw new Error('The voice was put to sleep before it started');
     }
     const worker = new Worker(new URL('./voice.worker.ts', import.meta.url), { type: 'module' });
-    const files = Object.fromEntries(voice.files.map((file, i) => [file.url.split('/').at(-1)!, bytes[i]!]));
+    const files = voice.files.map((file, i) => ({ name: file.url.split('/').at(-1)!, url: file.url, size: file.size, bytes: unstored[i] ?? undefined }));
     await new Promise<void>((resolve, reject) => {
       worker.onmessage = (event: MessageEvent<VoiceReply>) => {
         const reply = event.data;
@@ -138,8 +139,8 @@ class Speaker implements BigWorker {
       };
       worker.onerror = (event) => reject(new Error(event.message || 'The voice could not start'));
       const engineFiles = { runtime, phonemizer, phonemizerData };
-      const transfer = [...bytes, runtime, phonemizer, phonemizerData].filter((buffer): buffer is ArrayBuffer => buffer !== undefined);
-      worker.postMessage({ type: 'load', engine: voice.engine, files, engineFiles } satisfies VoiceLoadRequest, transfer);
+      const transfer = [...files.map((file) => file.bytes), runtime, phonemizer, phonemizerData].filter((buffer): buffer is ArrayBuffer => buffer !== undefined);
+      worker.postMessage({ type: 'load', engine: voice.engine, cache: VOICE_CACHE, files, engineFiles } satisfies VoiceLoadRequest, transfer);
     });
     worker.onerror = () => this.failAll(new Error('The voice stopped'));
     return worker;

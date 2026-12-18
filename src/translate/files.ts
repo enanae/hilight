@@ -86,6 +86,8 @@ export interface FileStore {
   pruneStored(keep: string[]): Promise<void>;
   /** The files' bytes, in order, each from the cache or fetched, checked and stored (see fetchFiles below). */
   fetchFiles(files: ExpectedFile[], onProgress?: DownloadProgress, signal?: AbortSignal): Promise<ArrayBuffer[]>;
+  /** Make sure the files are on this device, without holding them all in memory (see keepFiles below). */
+  keepFiles(files: ExpectedFile[], onProgress?: DownloadProgress, signal?: AbortSignal): Promise<(ArrayBuffer | null)[]>;
 }
 
 /** The store of the files kept in the cache named, whose failed downloads throw what `failure` makes. */
@@ -188,14 +190,19 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
     }
   }
 
-  async function store(url: string, bytes: ArrayBuffer): Promise<void> {
+  /** Store the bytes; whether they were stored. */
+  async function store(url: string, bytes: ArrayBuffer): Promise<boolean> {
     try {
+      const cache = await openCache();
+      if (!cache) return false;
       const headers = { 'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes.byteLength) };
-      await (await openCache())?.put(url, new Response(bytes, { headers }));
+      await cache.put(url, new Response(bytes, { headers }));
+      return true;
     } catch {
       // Not stored (no space, or no permission): it works this time and is fetched again next time.
       // Nothing of it is left behind.
       await discard(url);
+      return false;
     }
   }
 
@@ -236,6 +243,32 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
   }
 
   /**
+   * Make sure the files are on this device: those not stored are fetched one at a time, checked and stored, and let go
+   * of once stored, so that no more than one file is held in memory (HiLight's big voice is 145 MB, and an iPhone
+   * closes a page that holds too much: Ane, 17 Dec 2026). For each file, in order: null when it is on the device, to
+   * be read from the cache by whoever needs it, or its bytes when it could not be stored (no space, or no cache).
+   * `onProgress` and the errors thrown are as for fetchFiles.
+   */
+  async function keepFiles(files: ExpectedFile[], onProgress?: DownloadProgress, signal?: AbortSignal): Promise<(ArrayBuffer | null)[]> {
+    const stored = await storedOf(files);
+    const missing = files.filter((file) => !stored.has(file.url));
+    const total = missing.reduce((sum, file) => sum + file.size, 0);
+    let done = 0;
+    const result: (ArrayBuffer | null)[] = [];
+    for (const file of files) {
+      if (stored.has(file.url)) {
+        result.push(null);
+        continue;
+      }
+      const bytes = await fetchChecked(file, (received) => onProgress?.(Math.min(1, (done + received) / total), { received: done + received, total }), signal);
+      signal?.throwIfAborted();
+      done += file.size;
+      result.push((await store(file.url, bytes)) ? null : bytes);
+    }
+    return result;
+  }
+
+  /**
    * Whether the browser says the device is offline. Used only to word a failure that has already happened:
    * the flag is not reliable enough to refuse a download on (iOS Safari reported offline on a working
    * connection, on the page and in the worker these downloads run in), so the request is always made.
@@ -251,31 +284,34 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
     }
     if (!response.ok) throw failure('server', `Download of ${file.url} failed: HTTP ${response.status}`);
     let bytes: ArrayBuffer;
+    let tooLarge = false;
     try {
       if (response.body) {
+        // Written straight into one buffer of the expected size, so that a big file is not held twice (its pieces and
+        // then the whole) while it arrives.
         const reader = response.body.getReader();
-        const chunks: Uint8Array[] = [];
+        const joined = new Uint8Array(file.size);
         let received = 0;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
-          chunks.push(value);
+          if (received + value.length > file.size) {
+            tooLarge = true;
+            await reader.cancel().catch(() => undefined);
+            break;
+          }
+          joined.set(value, received);
           received += value.length;
-          onReceived(Math.min(received, file.size));
+          onReceived(received);
         }
-        const joined = new Uint8Array(received);
-        let offset = 0;
-        for (const chunk of chunks) {
-          joined.set(chunk, offset);
-          offset += chunk.length;
-        }
-        bytes = joined.buffer;
+        bytes = received === file.size ? joined.buffer : joined.slice(0, received).buffer;
       } else {
         bytes = await response.arrayBuffer();
       }
     } catch (error) {
       throw failure(isOffline() ? 'offline' : 'interrupted', `Download of ${file.url} interrupted: ${String(error)}`);
     }
+    if (tooLarge) throw failure('mismatch', `Download of ${file.url} is larger than expected: more than ${file.size} bytes`);
     if (bytes.byteLength < file.size) {
       throw failure('interrupted', `Download of ${file.url} incomplete: ${bytes.byteLength} of ${file.size} bytes`);
     }
@@ -286,7 +322,7 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
     return bytes;
   }
 
-  return { storedOf, storedData, removeStored, pruneStored, fetchFiles };
+  return { storedOf, storedData, removeStored, pruneStored, fetchFiles, keepFiles };
 }
 
 const translationFiles = createFileStore(TRANSLATION_CACHE, (reason, detail) => new TranslationDownloadError(reason, detail));

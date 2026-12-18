@@ -58,12 +58,12 @@ describe('the table of built-in voices', () => {
     expect(korean.files.some((file) => file.url.endsWith('LICENSE'))).toBe(false);
   });
 
-  it('leaves Supertonic out on an iPhone or iPad, where it crashed the page; Piper stays', () => {
+  it('offers every voice on an iPhone or iPad too, now that the big one takes turns and loads one file at a time', () => {
     vi.stubEnv('VITE_VOICES', SITES);
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
-    expect(builtInVoice('ko')).toBeNull();
-    expect(builtInVoice('ja')).toBeNull();
-    expect(builtInVoice('nb')).not.toBeNull();
+    expect(builtInVoice('ko')?.engine).toBe('supertonic');
+    expect(builtInVoice('ja')?.engine).toBe('supertonic');
+    expect(builtInVoice('nb')?.engine).toBe('piper');
   });
 
   it('has no voice for a site that is not listed', () => {
