@@ -10,6 +10,13 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
 const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'a free book from HiLight' };
 
+/**
+ * Said under the steps once the page has been up a while (cover.ts, LONG_WAIT_MS): what makes opening slow. The packs
+ * named are those of 40 MB or more (analysers/index.ts; tests/opening-note.test.ts keeps them in step). index.html's
+ * loading page holds the same line, unseen, so that the page is the same height from its first frame.
+ */
+export const SLOW_OPENING_NOTE = 'Long books and the Japanese and Korean language packs take longer to open.';
+
 /** While the book waits for its language pack: the last step's words, and how far the pack has got (0 to 1). */
 export interface PackStep {
   label: string;
@@ -24,9 +31,10 @@ export function fileSize(bytes: number): string {
 
 /**
  * In the page's place while a book opens with none on screen (story O1): the book's title (the file's name until the
- * title is read), where it came from and its size, a bar, and the three steps with the current one in bold.
+ * title is read), where it came from and its size, a bar, and the three steps with the current one in bold. After a
+ * while, a line under them says what makes opening slow.
  */
-export function OpeningPage({ open, pack }: { open: Opening; pack?: PackStep }) {
+export function OpeningPage({ open, pack, long = false }: { open: Opening; pack?: PackStep; long?: boolean }) {
   const at = pack ? OPENING_STEP_ORDER.indexOf('mark') : OPENING_STEP_ORDER.indexOf(open.step);
   const name = open.title ?? open.file?.name ?? null;
   const { file } = open;
@@ -50,6 +58,8 @@ export function OpeningPage({ open, pack }: { open: Opening; pack?: PackStep }) 
           </li>
         ))}
       </ol>
+      {/* Its place is kept from the start, so that the page never moves when it shows. */}
+      <p class={long ? 'hl-opening-note shown' : 'hl-opening-note'}>{SLOW_OPENING_NOTE}</p>
     </>
   );
 }

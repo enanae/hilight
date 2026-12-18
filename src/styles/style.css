@@ -1974,6 +1974,22 @@ kbd,
   border-color: var(--text);
   background: radial-gradient(var(--text) 35%, transparent 40%);
 }
+/* Once the page has been up a while (cover.ts, LONG_WAIT_MS): what makes opening slow. Its place is kept, unseen, from
+   the first frame (index.html too), so the page never moves; it fades in where it is (motion round 8, 3C). */
+.hl-opening-note {
+  max-width: 22em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+  visibility: hidden;
+}
+.hl-opening-note.shown {
+  visibility: visible;
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
 
 /* While a long section's words are marked after it is shown: a line along the top that fills, and
    a short label under its end, both from 200 ms on. Taps go through to the text. */

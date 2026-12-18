@@ -1073,6 +1073,8 @@ const SCENES = [
       const step = await page
         .waitFor(() => [...document.querySelectorAll('.hl-opening-steps li.now')].map((li) => li.textContent).find((text) => /language pack/.test(text)) ?? null, { timeout: 20_000, message: 'the language pack step on the loading page' })
         .catch(() => null);
+      // A wait this long also says what makes opening slow (cover.ts, LONG_WAIT_MS): the picture shows the page as a long wait does.
+      if (step) await page.waitFor(() => document.querySelector('.hl-opening-note.shown'), { timeout: 10_000, message: 'the slow-opening line' }).catch(() => null);
       const shown = step && (await ctx.capture('zh-downloading', { note: step }));
       release();
       if (!shown) ctx.skip('zh-downloading', 'the loading page never showed the language pack step');
