@@ -38,7 +38,7 @@ export interface VoiceSayRequest {
   lang: string;
 }
 
-export type VoiceReply = { type: 'loaded' } | { type: 'said'; id: number; samples: Float32Array; sampleRate: number } | { type: 'failed'; id?: number; message: string };
+export type VoiceReply = { type: 'loaded' } | { type: 'loading'; step: string } | { type: 'said'; id: number; samples: Float32Array; sampleRate: number } | { type: 'failed'; id?: number; message: string };
 
 interface Speaker {
   sampleRate: number;
@@ -104,7 +104,10 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
     return { sampleRate: voice.sampleRate, say: (text) => voice.say(text) };
   }
   const models: Partial<Record<(typeof SUPERTONIC_MODELS)[number], ort.InferenceSession>> = {};
-  for (const model of SUPERTONIC_MODELS) models[model] = await session(await files.take(`${model}.int8.onnx`));
+  for (const model of SUPERTONIC_MODELS) {
+    models[model] = await session(await files.take(`${model}.int8.onnx`));
+    reply({ type: 'loading', step: model });
+  }
   const voice = new SupertonicVoice(
     ort,
     { durationPredictor: models.duration_predictor!, textEncoder: models.text_encoder!, vectorEstimator: models.vector_estimator!, vocoder: models.vocoder! },

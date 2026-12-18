@@ -25,6 +25,14 @@
   const errors = [];
   addEventListener('error', (event) => errors.push(String(event.message)));
   addEventListener('unhandledrejection', (event) => errors.push(String(event.reason?.message ?? event.reason)));
+  // What the app writes to the console as an error or a warning (a language pack or the voice that could not start).
+  for (const level of ['error', 'warn']) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => {
+      errors.push(`${level}: ${args.map((a) => (a instanceof Error ? `${a.name}: ${a.message}` : String(a))).join(' ')}`.slice(0, 400));
+      original(...args);
+    };
+  }
   const t0 = performance.now();
   // Each step: the memory now and the highest since the step before.
   const report = async (step, extra = {}) => {
@@ -75,7 +83,7 @@
     }
     await report('start', { ua: navigator.userAgent });
     // What the page shows, every 10 s, so that a page closed by iOS shows how far it got.
-    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000), listenBusy: listenBusy(), messages: [...document.querySelectorAll('.message-line')].map((m) => m.textContent.trim()), errors: errors.splice(0) }), 10000);
+    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000), listenBusy: listenBusy(), voice: performance.getEntriesByType('mark').filter((m) => m.name.startsWith('hilight-voice')).map((m) => `${m.name.slice(15)} ${Math.round(m.startTime / 1000)}s`), messages: [...document.querySelectorAll('.message-line')].map((m) => m.textContent.trim()), errors: errors.splice(0) }), 10000);
     const pill = await until(() => document.querySelector('[aria-label^="Language you are learning"]'), 'the start page');
     pill.click();
     const korean = await until(() => [...document.querySelectorAll('.ink-menu button, .ink-menu [role^=menuitem]')].find((x) => x.textContent.trim().startsWith('Korean')), 'the language menu');

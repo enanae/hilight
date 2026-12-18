@@ -48,6 +48,9 @@ jobs:
           done
           xcrun simctl io "$UDID" screenshot ios-probe-out/final.png || true
           cat ios-probe-out/server.log
+      - name: Reports and memory into the log
+        if: always()
+        run: |
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log

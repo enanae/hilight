@@ -130,7 +130,9 @@ class Speaker implements BigWorker {
       voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
       voice.engine === 'piper' ? engineFile(phonemizerDataUrl) : undefined,
     ]);
+    mark('waiting for the turn');
     await takeTurn(this);
+    mark('has the turn');
     if (ends !== this.ends) {
       endTurn(this);
       throw new Error('The voice was put to sleep before it started');
@@ -140,7 +142,11 @@ class Speaker implements BigWorker {
     await new Promise<void>((resolve, reject) => {
       worker.onmessage = (event: MessageEvent<VoiceReply>) => {
         const reply = event.data;
-        if (reply.type === 'loaded') resolve();
+        if (reply.type === 'loading') mark(`loaded ${reply.step}`);
+        else if (reply.type === 'loaded') {
+          mark('ready');
+          resolve();
+        }
         else if (reply.type === 'failed' && reply.id === undefined) reject(new Error(reply.message));
         else this.answer(reply);
       };
@@ -154,7 +160,7 @@ class Speaker implements BigWorker {
   }
 
   private answer(reply: VoiceReply): void {
-    if (reply.type === 'loaded' || reply.id === undefined) return;
+    if (reply.type === 'loaded' || reply.type === 'loading' || reply.id === undefined) return;
     const waiting = this.waiting.get(reply.id);
     this.waiting.delete(reply.id);
     if (reply.type === 'said') waiting?.resolve({ samples: reply.samples, sampleRate: reply.sampleRate });
@@ -188,6 +194,15 @@ class Speaker implements BigWorker {
       () => undefined,
     );
     endTurn(this);
+  }
+}
+
+/** How far the voice's start has got, as a performance mark ("hilight-voice: has the turn"), for the iPhone probe. */
+function mark(step: string): void {
+  try {
+    performance.mark(`hilight-voice: ${step}`);
+  } catch {
+    // Marks are only for measuring.
   }
 }
 
