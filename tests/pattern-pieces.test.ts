@@ -21,6 +21,18 @@ describe('a sentence cut at a pattern\'s own words', () => {
     expect(pieces?.filter((p) => p.own).map((p) => p.text).join('|')).toMatch(/^趁\|.*時候$/);
   });
 
+  it('marks every place of the pattern in the sentence, so a second one does not give the blank away (break test, 18 Dec)', async () => {
+    await loadPatterns('es');
+    // Unamuno, Niebla: only the first "ni" was blanked at Produce, and "ni muerto ni vivo" stood beside the gap.
+    const sentence = 'Te dije antes que no estabas ni despierto ni dormido, y ahora te digo que no estás ni muerto ni vivo.';
+    const ni = patternPiecesIn(sentence, 'es', row('es', 'ni … ni', ['ni', '…', 'ni']), formOf);
+    expect(ni?.filter((p) => p.own).map((p) => p.text)).toEqual(['ni', 'ni', 'ni', 'ni']);
+    const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    const goingTo = patternNamed('es', 'ir a + infinitive')!;
+    const going = patternPiecesIn('—Pero eso se va a acabar y voy a encontrarme otra vez libre.', 'es', row('es', goingTo.shown, patternWords(goingTo)), formOf);
+    expect(going?.filter((p) => p.own).map((p) => p.text)).toEqual(['va a', 'voy a']);
+  });
+
   it('is null when the pattern is not there', async () => {
     await loadPatterns('es');
     expect(patternPiecesIn('Marta abrió la carta.', 'es', row('es', 'volver a + infinitive', ['volver', 'a', '-ar']), formOf)).toBeNull();
