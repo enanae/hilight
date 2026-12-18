@@ -51,6 +51,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
+import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { pressWord } from '../../input-modality';
@@ -710,24 +711,30 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
   // A phrase with no definition is practised from its sentence with a gap (PD7), decided as the card opens: a
   // definition got on its back is for the next time.
-  const [gap] = useState(() => !translation && sentence !== null && sentence !== text && sentence.includes(text));
+  // The phrase is marked or blanked where it stands whole in its sentence (phrase-in-sentence.ts); a grammar pattern's
+  // name is never in a sentence, so it is only ever shown in one its words were found in (usePatternSentence).
+  const isPattern = Array.isArray(props.row?.words) && isSavedPattern(props.row!);
+  const placed = !isPattern && sentence !== null && phrasePlacesIn(sentence, text).length > 0;
+  const [gap] = useState(() => !translation && placed);
   const reading = readingOf(text, lang);
   // A grammar pattern is practised in a sentence of the open book, its own words marked or blanked (17 Dec).
   const pieces = usePatternSentence(props.row ?? null);
   // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
   const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" {...bookText(lang)}>
-      {Array.isArray(props.row?.words) && isSavedPattern(props.row!) ? <PhraseName row={{ ...props.row, text, level }} /> : <LevelMark level={level}>{text}</LevelMark>}
+      {isPattern ? <PhraseName row={{ ...props.row!, text, level }} /> : <LevelMark level={level}>{text}</LevelMark>}
       {withReading && reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
     </div>
   );
   const label = <p class="practice-kind">Phrase</p>;
   /** The button that opens the phrase's definition sheet, to check or fix it, as for a word (PhraseDefinitionSheet). */
   const checkButton = (later = false) => props.row && translation && <DefinitionCheckButton later={later} onOpen={() => props.row && openPhraseDefinitionCheck(props.row)} />;
+  // A sentence the phrase or the pattern was not found in is left out: shown whole, it held the answer at Produce (break
+  // test, 18 Dec 2026: a pattern whose words the language's analyser was not there to find).
   const inSentence = (blank: boolean) =>
     pieces ? (
       <PatternSentence pieces={pieces} lang={lang} level={level} blank={blank} />
-    ) : sentence && sentence !== text ? <PhraseSentence text={sentence} phrase={text} lang={lang} level={level} blank={blank} /> : null;
+    ) : placed ? <PhraseSentence text={sentence!} phrase={text} lang={lang} level={level} blank={blank} /> : null;
   if (step === RECOGNISE && props.choices && translation) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>

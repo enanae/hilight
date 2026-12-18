@@ -945,6 +945,17 @@ describe('phrases in practice (P9)', () => {
     expect(records('es', PHRASE_PRACTICE_KEY)['de vez']).toMatchObject({ step: 1 });
   });
 
+  it("never offers a grammar pattern's name for a phrase's gap (break test, 18 Dec)", async () => {
+    // A pattern is saved under words such as "voy a -ar"; its name, "ir a + infinitive", gave itself away beside phrases.
+    await phraseStore.put({ ...phrase(['voy', 'a', '-ar'], null, '2026-11-03T00:00:00Z'), text: 'ir a + infinitive', definition: { text: 'be going to', from: 'dictionary' } });
+    practicePhrases.value = 'mixed';
+    saveRecord('es', 'de vez', { box: 2, due: NOW, step: 0, level: 1, missed: true }, PHRASE_PRACTICE_KEY);
+    await open();
+    await start();
+    expect(cardText()).toContain('Phrase: fill in the gap');
+    expect(choices()).not.toContain('ir a + infinitive');
+  });
+
   it('Say it blanks the whole phrase', async () => {
     saveRecord('es', 'no mostraba señales', { box: 2, due: NOW, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
     await open();

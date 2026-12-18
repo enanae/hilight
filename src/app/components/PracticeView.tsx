@@ -37,6 +37,8 @@ import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelA
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
+import { isSavedPattern } from '../../phrases/chunks';
+import { phrasePlacesIn } from '../../practice/phrase-in-sentence';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
@@ -469,8 +471,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
   function gapChoices(id: string, target: string): { choices: string[]; right: string } | null {
     const row = phraseStore.get(lang, id);
-    if (!row?.sentence || row.sentence === row.text || !row.sentence.includes(row.text)) return null;
-    const others = allPhrases.filter((p) => p.id !== id).map((p) => p.text);
+    if (!row?.sentence || isSavedPattern(row) || phrasePlacesIn(row.sentence, row.text).length === 0) return null;
+    // Not a grammar pattern's name: "ir a + infinitive" or "要……了" beside set phrases is no phrase that fills a gap.
+    const others = allPhrases.filter((p) => p.id !== id && !isSavedPattern(p)).map((p) => p.text);
     const choices = threeChoices(row.text, others, target, new Set(), shownBefore(target));
     return choices ? { choices, right: row.text } : null;
   }
