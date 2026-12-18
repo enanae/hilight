@@ -20,6 +20,20 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     expect(wordSenses(era).map((s) => s.text)).toEqual(['to be', 'era, age']);
   });
 
+  it('keeps a participle\'s own meaning first, also when its level follows the verb (ذَاهِب "going", Arabic starter check 18 Dec)', () => {
+    const going: DictionaryEntry = {
+      word: 'ذاهب',
+      phonetic: '',
+      lemma: 'ذَهَبَ',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go, to travel', of: 'ذَهَبَ' }],
+      definitions: [
+        { partOfSpeech: 'Participle', text: 'active participle of ذَهَبَ (ḏahaba)', formOf: true, lemma: 'ذَهَبَ', group: 0 },
+        { partOfSpeech: 'Participle', text: 'going', group: 0 },
+      ],
+    };
+    expect(wordSenses(going, undefined, [], 'ذَهَبَ').map((s) => s.text)).toEqual(['going', 'to go, to travel']);
+  });
+
   it("keeps the word's own meanings first when the form comes after them", () => {
     const entry: DictionaryEntry = {
       word: 'vino',

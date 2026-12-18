@@ -25,7 +25,7 @@ import { getDefinitionFrom, putDefinition } from '../src/vocab/db';
 import { setFormTable } from '../src/forms/registry';
 
 /** An entry as the cache gives it back: kept under the current Wiktionary key. */
-const kept = (entry: DictionaryEntry) => ({ entry, source: 'wiktionary:9' });
+const kept = (entry: DictionaryEntry) => ({ entry, source: 'wiktionary:10' });
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
 for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
@@ -238,6 +238,15 @@ describe('wiktionary parsing', () => {
     const entry = parseWiktionary(hay, 'es', 'hay');
     expect(entry?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'there is, there are', group: 0 });
     expect(entry?.lemma).toBeUndefined();
+  });
+
+  it("puts a verb's meaning given beside a noun made from it after the noun's own (ضَوْء is light, not to shine; 18 Dec)", () => {
+    const gloss = (text: string) => ` <span class="mention-gloss-paren">(</span><span class="mention-gloss-double-quote">“</span><span class="mention-gloss">${text}</span><span class="mention-gloss-double-quote">”</span><span class="mention-gloss-paren">)</span>`;
+    const light = { ar: [{ partOfSpeech: 'Noun', definitions: [{ definition: formOf('verbal noun', 'ضَاءَ', gloss('to shine')) }, { definition: 'light' }] }] };
+    expect(parseWiktionary(light, 'ar', 'ضوء')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['light', 'to shine']);
+    // With no meaning of its own, the verb's is still given.
+    const alone = { ar: [{ partOfSpeech: 'Noun', definitions: [{ definition: formOf('verbal noun', 'ضَاءَ', gloss('to shine')) }] }] };
+    expect(parseWiktionary(alone, 'ar', 'ضوء')?.definitions[0]?.text).toBe('to shine');
   });
 
   it('takes the words before a form-of part as the meaning, not the linked word\'s gloss (walk of 6 Dec)', () => {
@@ -601,6 +610,17 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'للبيت')).toEqual(['بيت']);
   });
 
+  it('reads ـني as ـي "my" on a word ending in ن first, and a word with the article as itself first (Arabic starter check, 18 Dec)', () => {
+    // ثَمَانِي is ثمان "eight" with its ي, not ثما with ـني "me"; لكني is لكن with ـي.
+    expect(fallbackForms('ar', 'ثَمَانِي').slice(0, 3)).toEqual(['ثماني', 'ثمان', 'ثما']);
+    expect(fallbackForms('ar', 'لكني')[0]).toBe('لكن');
+    // الياباني is ياباني "Japanese", not اليابان "Japan" with ـي; الحملة is حملة "campaign", not الحمل with its ending.
+    expect(fallbackForms('ar', 'الياباني')[0]).toBe('ياباني');
+    expect(fallbackForms('ar', 'الحملة')[0]).toBe('حملة');
+    // وَحْشِيَّةٍ is وحشي "wild" with its feminine ending, not و "and" with حشية.
+    expect(fallbackForms('ar', 'وَحْشِيَّةٍ').slice(0, 3)).toEqual(['وحشية', 'وحشي', 'حشية']);
+  });
+
   it('takes a joined pronoun and an ending off an Arabic word, the end before the front (first-page check, 8 Dec 2026)', () => {
     expect(fallbackForms('ar', 'أُخْتِي')).toEqual(['أختي', 'أخت', 'أخة']);
     expect(fallbackForms('ar', 'زَرَافَتَانِ')).toEqual(['زرافتان', 'زرافة']);
@@ -886,14 +906,14 @@ describe('lookupWord', () => {
     const result = await lookupWord('es', 'libro');
     expect(result).toMatchObject({ ok: true, entry: { word: 'libro' } });
     expect(fetchMock).toHaveBeenCalledWith(wiktionaryUrl('libro'), expect.anything());
-    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:9', expect.objectContaining({ word: 'libro' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:10', expect.objectContaining({ word: 'libro' }));
   });
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining(['wiktionary:9']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining(['wiktionary:10']));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -1057,7 +1077,7 @@ describe('lookupWord', () => {
       const result = await lookupWord('es', 'manzanas');
       expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
       expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/manzana$/);
-      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', 'wiktionary:9', expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
+      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', 'wiktionary:10', expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
     });
 
     it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
@@ -1233,7 +1253,7 @@ describe('lookupWord on the whole page', () => {
     });
     const result = await lookupWord('es', 'a');
     expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
-    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:9', expect.objectContaining({ word: 'a' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:10', expect.objectContaining({ word: 'a' }));
   });
 
   it('does not read the page when the definition answer has the language', async () => {
@@ -1308,7 +1328,7 @@ describe('lookupWord with fallback forms', () => {
       'الكتاب',
       'كتاب',
     ]);
-    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:9', expect.objectContaining({ word: 'كتاب' }));
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:10', expect.objectContaining({ word: 'كتاب' }));
   });
 
   it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
@@ -1356,7 +1376,7 @@ describe('lookupWord with fallback forms', () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining(['wiktionary:9']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining(['wiktionary:10']));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -1380,7 +1400,7 @@ describe('lookupWord in German and Korean', () => {
       sections: () => jsonResponse(MISSING_PAGE),
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:9', expect.objectContaining({ word: '돈' }));
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:10', expect.objectContaining({ word: '돈' }));
   });
 });
 
@@ -1427,7 +1447,7 @@ describe('compounds without an entry', () => {
     });
     // The word, its 2 base forms, and at most 12 parts.
     expect(requested('rest').length).toBeLessThanOrEqual(15);
-    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:9', expect.objectContaining({ word: 'akademi' }));
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:10', expect.objectContaining({ word: 'akademi' }));
 
     fetchMock.mockClear();
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
@@ -1501,7 +1521,7 @@ describe('lookupWord through a "see" pointer', () => {
     });
     const result = await lookupWord('zh', '电话');
     expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:9', expect.objectContaining({ word: '電話' }));
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:10', expect.objectContaining({ word: '電話' }));
   });
 
   it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {
