@@ -42,6 +42,12 @@ describe('chinese verb endings', () => {
     expect(chineseEndingMeaning('下')).toBe('down; off');
   });
 
+  it('knows the commoner results in web novels too (拿 稳, 看 不 明白), 18 Dec 2026', () => {
+    expect(splitEnding({ text: '拿' }, '稳', null, table)).toBe('稳/ZH');
+    expect(splitEnding({ text: '看' }, '不', '明白', table)).toBe('不明白/ZH');
+    expect(chineseEndingMeaning('不明白')).toBe("can't figure out");
+  });
+
   it('leaves alone what is not a verb with its result: aspect words, 來/去, a noun or preposition before', () => {
     expect(splitEnding({ text: '看' }, '过', null, table)).toBeNull();
     expect(splitEnding({ text: '拿' }, '来', null, table)).toBeNull();

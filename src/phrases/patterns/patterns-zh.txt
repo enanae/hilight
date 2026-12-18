@@ -11,6 +11,7 @@
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
 @NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只|!团|!團|!开始|!開始
+@QUICK_MOVE	愣|怔|笑|摆|擺|挥|揮|拍|拉|推|抬|指|抿|咬|跺|踢|震|惊|驚|抖|歪|扭|甩|伸|缩|縮|皱|皺|眯|瞇|瞪|瞥|瞅|扫|掃|摸|按|抓|扯|拽|扔|丢|丟|撇|扬|揚|叹|嘆|吼|喊|怒|慌|闪|閃|碰|撞|晃|转|轉|摊|攤|耸|聳|弯|彎|跪|躺|扑|撲|拧|擰|捏|掐|揉|吸|吹|想|挑|拂|戳|敲|踩|蹬|扶|搂|摟|抱|亮|僵|顿住|怔住|愣住|点头|點頭|摆手|擺手|挥手|揮手|抿嘴|跺脚|跺腳|咬牙|皱眉|皺眉|摇头|搖頭|低头|低頭|侧身|側身|摊手|攤手|耸肩|聳肩|瞪眼|抬手|扬手|揚手|拍手|弯腰|彎腰|叹气|嘆氣|挑眉|撇嘴|歪头|歪頭|转头|轉頭|扭头|扭頭|抬眼|闭眼|閉眼|眯眼|瞇眼|回神|愣神|拍桌子|抬腿|伸手|招手|摆摆手|擺擺手|甩手|撇撇嘴
 一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …,3? =就|=便 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …,6 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
@@ -98,7 +99,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……裡	in …, inside …	=在 …6 =裡|=里|=裏
 在……途中	on the way …, during the journey …	=在 …4 =途中
 在……的基礎上	on the basis of …	=在 …6 =的 =基礎|=基础 =上
-從……到……	from … to …	=從|=从 …6 =到
+從……到……	from … to …	=從|=从 …,10 =到
 當……時	when …, at the time of …	=當|=当 …8 =時|=时|=的時候|=的时候|=之時|=之时|=後|=后|=之後|=之后|=以後|=以后
 是……之一	is one of …	=是 …6 =之一
 
@@ -114,7 +115,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 過了一會兒	after a while	=過|=过 =了 =一會兒|=一会儿
 不一會兒	before long, in a moment	=不 =一會兒|=一会儿
 就在那時	just then, at that very moment	=就 =在 =那時|=那时
-嚇了一跳	got a fright, jumped (in surprise)	=嚇|=吓 =了 =一跳
+嚇了一跳	got a fright, jumped (in surprise)	=嚇|=吓 =了 =一跳|一 跳?
 什麼都不	nothing, not … anything	=什麼|=什么 =都|=也 =不|=沒|=没|=沒有|=没有
 ……的時候	when …, (at the time) when …	… =的 =時候|=时候
 當……的時候	when …, at the time when …	=當|=当 …,10 =的 =時候|=时候
@@ -219,7 +220,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 乃……	(written) is; and so, then	=乃 …1
 ……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $
 以……告終	ends in …	=以 …3 =告終|=告终
-……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	!的|!得|!地 =過|=过
+……過 (have done)	(after a verb) has done before, has ever …: 吃過 have eaten	!的|!得|!地|!太|!超|!不 =過|=过
 ……起來	(after a verb) starts to …; seems, looks, sounds (聽起來 sounds like); together (加起來 add up); (alone) gets up	…1 =起來|=起来
 ……個不停	keeps on … without stopping	…1 =個|=个 =不停|=不住
 ……一般	(after a noun) like …, as … as: 鐵一般青 as grey as iron	…1 =一般
@@ -237,7 +238,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 沒有……這麼	not as … as …: 他沒有我這麼高 he is not as tall as me	=沒有|=没有 …3 =這麼|=这么|=那麼|=那么
 ……之前	before …; (alone) in the past	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之前|=以前
 一會兒……一會兒	now … now …, one moment … the next …	=一會兒|=一会儿 …4 =一會兒|=一会儿
-……的話	if …	…2? !说|!說|!讲|!講 =的話|=的话
+……的話	if …	…2? !说|!說|!讲|!講|!后面|!後面|!前面|!剩下|!下面|!上面|!这些|!那些|!這些 =的話|=的话
 ……過來 (direction)	(after a verb) shows the direction: 走過來 come over (toward the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
 在……方面	in terms of …, as for …	=在 …4 =方面
 夠……的	quite …, really …: 夠貴的 really expensive	=夠|=够 …2 =的 $
@@ -492,7 +493,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 先……就……	first …, then …; as soon as … then …	=先 …,6 =就
 沒辦法	there's nothing to be done, can't help it, no way to …	=沒|=没|=沒有|=没有 =辦法|=办法
 # Added 17 Dec 2026 (m18 held-out easy modern stories, Chinese Reading Practice newbie level)
-……在 (at, onto)	(after a verb) at, onto, in: 掉在地上 fell onto the ground, 走在路上 walking along the road	=掉|=落|=走|=坐|=站|=躺|=住|=放|=写|=寫|=挂|=掛|=停|=睡|=跪|=倒|=摔|=趴|=蹲|=生|=活|=留|=藏|=贴|=貼|=画|=畫|=种|=種|=跳|=飞|=飛|=扔|=丢|=丟|=停留|=出生|=长|=長|=死|=围|=圍|=挤|=擠|=靠|=放置|=游|=飘|=飄|=照|=洒|=灑|=落 =在
+……在 (at, onto)	(after a verb) at, onto, in: 掉在地上 fell onto the ground, 走在路上 walking along the road	=出现|=出現|=捅|=插|=刺|=按|=贴|=貼|=扔|=砸|=撞|=印|=藏|=躲|=掉|=落|=走|=坐|=站|=躺|=住|=放|=写|=寫|=挂|=掛|=停|=睡|=跪|=倒|=摔|=趴|=蹲|=生|=活|=留|=藏|=贴|=貼|=画|=畫|=种|=種|=跳|=飞|=飛|=扔|=丢|=丟|=停留|=出生|=长|=長|=死|=围|=圍|=挤|=擠|=靠|=放置|=游|=飘|=飄|=照|=洒|=灑|=落 =在
 ……一點 (a bit more)	a bit …er, a little more …: 大一點 a bit bigger	=大|=小|=多|=少|=快|=慢|=高|=低|=长|=長|=短|=好|=早|=晚|=近|=远|=遠|=便宜|=贵|=貴|=轻|=輕|=重|=深|=浅|=淺|=新|=干净|=乾淨|=简单|=簡單|=容易|=小心|=安静|=安靜|=清楚|=热|=熱|=冷 =一点|=一點|=一些|=点|=點
 誰……誰……	whoever …, that one …: 誰先到誰就贏 whoever gets there first wins	=誰|=谁 …4 =誰|=谁
 很快……就……	soon …, before long …	=很快 …,4 =就
@@ -540,6 +541,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 等……就……	once …, …; when …, …	=等 !着|!著|!了|!一下 …,9? =就
 就行了	that will do, that is enough, all you need to do is …	=就 =行 =了
 一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問|=回头|=回頭|=抬头|=抬頭|=转身|=轉身
+一 + verb (a quick move)	one quick move, or as soon as: 一擺手 with a wave of the hand, 他一愣 he was taken aback	=一 @QUICK_MOVE
 到……去	to …, off to …: 卖到外县去 sold off to another county	=到 …5 =去
 到……上, 到……面前	onto …, up to someone: 撞到树桩上 ran into the stump	=到 …4 =上|=面前|=跟前
 ……了個…… (completely)	completely, to the full: 败了个精光 lost every last bit, 吃了个饱 ate their fill	=了 =个|=個 =精光|=饱|=飽|=够|=夠|=痛快|=干净|=乾淨|=遍
@@ -562,7 +564,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不都……嗎	aren't … all …?, don't … all …?	=不 =都 …6 =嗎|=吗
 ……向 (toward)	(after a verb) toward: 看向他 looked toward him	看|望|瞥|瞪|轉|转|撲|扑|衝|冲|飛|飞|射|伸|指 =向
 ……著呢	really …, quite …, in speech; still …ing: 好著呢 really fine	=著|=着 =呢
-……就……了 (so what)	… and that's that, so what if …, with the verb said twice: 打就打了 so I hit him, so what	!的|!了|!是 =就 &2 =了
+……就……了 (so what)	… and that's that, so what if …, with the verb said twice: 打就打了 so I hit him, so what	!的|!了|!是 =就 &2 =了?
 ……沒有 (or not?)	… or not?, at the end of a question: 聽見沒有 did you hear me?	!我|!你|!他|!她|!還|!还|!也|!都|!並|!并|!可|!就|!從|!从|!再|!又|!根本|!並沒|!有 =沒有|=没有 $
 白了……一眼	gave … a scornful look	白 =了 …2? 一眼
 明知……還……	knowing full well …, still …	=明知|=明明知道 …,10 =还|=還|=还是|=還是|=却|=卻|=仍
@@ -575,3 +577,14 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 把……怎麼樣	do anything to …	=把 …4 =怎么样|=怎麼樣
 像……這種	people or things like …	=像 …6 =这种|=這種|=这样的|=這樣的
 在……那裡	at …'s place; as far as … is concerned	=在 …4 =那里|=那裡|=那儿|=那兒
+剛要……卻……	was just about to … when …	=刚要|=剛要|=正要|=刚|=剛 =要? …,10 =却|=卻|=就|=突然
+是因為……才……	it's only because … that …	=是 =因为|=因為 …,10 =才
+怎麼……就……了	how come … just …?	=怎么|=怎麼 …4 =就 …4 =了
+沒什麼……的	there's nothing … about it	=没什么|=沒什麼 …4 =的 $
+還沒等……	before someone could even …	=还没|=還沒|=没|=沒 =等
+在……身邊	beside …, at …'s side	=在 …4 =身边|=身邊
+跟……過不去	give … a hard time	=跟|=和|=与|=與 …3 =过不去|=過不去
+verb said twice (a little)	do it a little, give it a go: 問問 ask a bit, 聊聊 have a chat	问|問|聊|看|想|试|試|走|说|說|听|聽|谈|談|找|玩|歇|坐|摸|尝|嘗|洗|帮|幫|学|學|练|練|查|讲|講|算|揉|敲|逛|转|轉|笑|动|動 &1
+……也不……	without even …ing: 想也不想 without even thinking	!的|!了 =也 =不|=没|=沒 &3
+就在這時	just at that moment	=就 =在 这时|這時
+從……上	from, off …: 從桌上拿起 picked up from the table	=从|=從 …4 =上|=里|=裡|=中
