@@ -201,7 +201,13 @@ export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbo
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-de-panel.png`);
   const card = await page.evaluate(() => {
     const at = (selector) => window.__e2e.popup()?.querySelector(selector)?.textContent ?? '';
-    return { words: at('.pattern-card-words'), definition: at('.pattern-card-definition'), rest: at('.pattern-card-rest') };
+    // The words as printed, without the pinyin over them.
+    const printed = (selector) => {
+      const element = window.__e2e.popup()?.querySelector(selector)?.cloneNode(true);
+      element?.querySelectorAll('rt').forEach((rt) => rt.remove());
+      return element?.textContent ?? '';
+    };
+    return { words: printed('.pattern-card-words'), definition: at('.pattern-card-definition'), rest: at('.pattern-card-rest') };
   });
   assert.equal(card.words.replace(/\s/gu, ''), '河馬的解釋', `only the word before 的 describes the word after it (${JSON.stringify(card)})`);
   assert.match(card.definition, /describes the word after it/, 'the first sense on the card');
@@ -466,7 +472,12 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
     await page.clickButton(name, { within: '.hl-popup' });
     await page.waitFor(test, { message: what, timeout: 10_000 });
   };
-  const showsPattern = () => /一邊閒逛一邊/.test((window.__e2e.popup()?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+  // The panel's text as printed, without the pinyin over the card's words.
+  const showsPattern = () => {
+    const popup = window.__e2e.popup()?.cloneNode(true);
+    popup?.querySelectorAll('rt').forEach((rt) => rt.remove());
+    return /一邊閒逛一邊/.test((popup?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+  };
   await step('Next word', showsPattern, 'Next word: the pattern');
   await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Next word: 閒逛, the word in its gap');
   await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('找') && !p.textContent.includes('閒逛'); }, 'Next word: 找, past the second 一邊');
