@@ -212,16 +212,24 @@ describe('the last row', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it('has no Family tab where the language has no family data, and no Origin tab for a word without a history', async () => {
+  it('has no Family tab where the language has no family data, and keeps Origin greyed out in its place for a word without a history', async () => {
     sheet({ book: null, startTab: 'context' });
     // While the history is asked for, Origin waits greyed out in its place, so that the other tabs do not move when it comes (Ane, 17 Dec 2026).
-    expect(screen.getAllByRole('tab').map((t) => [t.textContent, t.getAttribute('aria-disabled')])).toEqual([
+    const tabs = () => screen.getAllByRole('tab').map((t) => [t.textContent, t.getAttribute('aria-disabled')]);
+    const waiting = [
       ['Define', null],
       ['Context', null],
       ['Forms', null],
       ['Origin', 'true'],
-    ]);
-    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms']));
+    ];
+    expect(tabs()).toEqual(waiting);
+    // None found: Origin stays where it was, greyed out, so no tab moves (taking it away moved the others 60 px, 18 Dec).
+    await waitFor(() => expect(document.querySelector('.vt-history-line')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(tabs()).toEqual(waiting);
+    fireEvent.click(screen.getByRole('tab', { name: 'Origin' }));
+    await waitFor(() => expect(document.querySelector('.vt-history-line')?.textContent).toBe('No history of this word was found.'));
+    expect(tabs()).toEqual(waiting);
   });
 
   it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {

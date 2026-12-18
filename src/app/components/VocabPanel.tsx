@@ -394,7 +394,10 @@ export function VocabPanel(): JSX.Element {
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
   // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
   const cardPageComing = open && seek !== null && seek.page === true && seek.fromCard === true && seek.language === lang && sought.current !== seek;
-  const pageOnly = cardPageComing || (entries.length > 0 && openedFromCard.current);
+  // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE);
+  // Only where the page covers the list: beside it, the list read "No words match the current filters" (Ane, 18 Dec).
+  const pageOnly = !sideBySide && (cardPageComing || (entries.length > 0 && openedFromCard.current));
   const view = useMemo(
     () =>
       pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, compareNames: byName }) } :
@@ -436,8 +439,6 @@ export function VocabPanel(): JSX.Element {
     openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? (unsavedPhrase?.id === openPhraseId ? unsavedPhrase : null));
   const openPhraseSaved = openPhrase !== null && savedPhrases.some((p) => p.id === openPhrase.id);
   /** Something is open over the list: the list and its bars are left alone until it closes. */
-  // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
-  const sideBySide = useMediaQuery(SIDE_BY_SIDE);
   const covered = !sideBySide && (entryGroup !== null || openPhrase !== null);
   const wordBeside = sideBySide && (entryGroup !== null || openPhrase !== null);
   /** Open a phrase in its sheet (VT9); the list keeps it as the row pointed at. */
