@@ -1324,7 +1324,9 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
   const { backup, file } = made;
   if (sendsCopies() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: file.name });
+      // The file alone: with a title, iPhone's Save to Files also saved a small text file holding the name
+      // ("text 3.txt" beside the backup, Ane's iPhone, 18 Dec).
+      await navigator.share({ files: [file] });
       backupMade();
       notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
       return;
