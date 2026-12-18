@@ -23,3 +23,7 @@ Every pull request that changes the app must pass the **Speed budget** checks be
 page got laggy after a day of merges and nothing caught it). See [`docs/speed-budget.md`](docs/speed-budget.md). Run
 `node e2e/run.mjs --files=speed-budget.e2e.mjs` yourself for any change to reading, the word panel, opening a book,
 or anything that runs in the background while reading.
+
+## Versions
+
+A new version comes out every Friday, with reader-facing notes in `docs/release-notes.md`; GitHub publishes it as a release by itself. See [`docs/releasing.md`](docs/releasing.md). An urgent fix between Fridays raises only the last number.
