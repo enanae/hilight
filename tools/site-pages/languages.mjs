@@ -34,7 +34,7 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
 
   return {
     title: `Supported languages: what HiLight can do in each of the ${support.length} languages`,
-    description: `What works in each of the ${support.length} languages HiLight reads: definitions, expressions and grammar, sentence translation, conjugation tables, word families and read aloud.`,
+    description: `What works in each of the ${support.length} languages HiLight reads, from definitions and grammar to sentence translation and read aloud.`,
     body: `
 <h1>Languages</h1>
 <p class="lead">HiLight reads books in ${support.length} languages. Here is what it can do in each, so you know what to expect.</p>
