@@ -1280,7 +1280,10 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
       await pause(page, 1000);
       await ctx.capture('practice-end');
+      // Escape at a session's end steps back to Practice's start (PR 1135), and a second Escape closes Practice.
       await page.key('Escape');
+      await page.waitFor(() => document.querySelector('.practice-end') === null, { message: "back at Practice's start" });
+      if (await page.evaluate(() => document.querySelector('.modal') !== null)) await page.key('Escape');
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
       await page.key('Escape');
     },
