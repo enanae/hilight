@@ -99,6 +99,16 @@ function backPiece(back: string): { letters: string; meaning: string } | null {
   return found ? { letters: found[0], meaning: found[1] } : null;
 }
 
+/**
+ * Whether an end ي is the word's own letter, not "my": on a number (ثَمَانِي is ثَمَان "eight", Arabic story check,
+ * 18 Dec 2026), and after a fatha, where it ends a dual or plural before the word it belongs to (مِلْيُونَيْ "two
+ * million"); "my" follows a kasra (جَدَّتِي).
+ */
+function ownLastYa(back: string, partOfSpeech: string | null, marksBefore: string): boolean {
+  if (back !== 'ي') return false;
+  return /^(?:numeral|number)$/iu.test(partOfSpeech ?? '') || (marksBefore.includes('\u064E') && !marksBefore.includes('\u0650'));
+}
+
 /** ـي on a noun is "my" (جَدَّتِي); on a preposition or particle it is "me" (لِي "to me", عَلَيَّ "on me"). */
 function endMeaning(meaning: string, partOfSpeech: string | null): string {
   const onNoun = partOfSpeech === null || /^(?:noun|proper noun|adjective)$/iu.test(partOfSpeech);
@@ -116,12 +126,17 @@ export function arabicPieces(printed: string, word: string, partOfSpeech: string
   const letters = marked.map((unit) => unit.letter).join('');
   const bareWord = [...word.normalize('NFC')].filter((char) => !MARK.test(char) && char !== TATWEEL).join('');
   if (bareWord.length < 2) return null;
-  const place = findWord(letters, bareWord);
-  if (!place) return null;
+  const found = findWord(letters, bareWord);
+  if (!found) return null;
+  let back = letters.slice(found.at + found.length);
+  // A ي that is the word's own letter stays with the word (ثَمَانِي), not shown as "my".
+  const ownYa = ownLastYa(back, partOfSpeech, marked[found.at + found.length - 1]?.marks ?? '');
+  const place = ownYa ? { at: found.at, length: found.length + 1 } : found;
+  const kept = ownYa ? `${bareWord}ي` : bareWord;
+  if (ownYa) back = '';
   const front = letters.slice(0, place.at);
-  const back = letters.slice(place.at + place.length);
   if (front === '' && back === '') return null;
-  const fronts = frontPieces(front, bareWord, /^verb$/iu.test(partOfSpeech ?? ''));
+  const fronts = frontPieces(front, kept, /^verb$/iu.test(partOfSpeech ?? ''));
   const end = back === '' ? null : backPiece(back);
   if (!fronts || (back !== '' && !end)) return null;
   const shown = (from: number, to: number) => marked.slice(from, to).map((unit) => unit.letter + unit.marks).join('');
@@ -134,12 +149,12 @@ export function arabicPieces(printed: string, word: string, partOfSpeech: string
   // The word as the dictionary writes it, with the print's vowels on the letters they share (جَدَّتِ is جَدَّة), and
   // without the case vowel on its last letter, which belongs to the sentence (كِتَابُهُ: كِتَاب).
   const own = marked.slice(place.at, place.at + place.length);
-  const last = bareWord.length - 1;
+  const last = kept.length - 1;
   const marksOf = (letter: string, i: number) => {
     const marks = own[i]?.letter === letter ? (own[i]?.marks ?? '') : '';
     return i === last ? marks.replace(/[^\u0651]/gu, '') : marks;
   };
-  parts.push({ text: [...bareWord].map((letter, i) => letter + marksOf(letter, i)).join(''), meaning: null });
+  parts.push({ text: [...kept].map((letter, i) => letter + marksOf(letter, i)).join(''), meaning: null });
   if (end) parts.push({ text: `${TATWEEL}${shown(place.at + place.length, marked.length)}`, meaning: endMeaning(end.meaning, partOfSpeech) });
   return parts;
 }

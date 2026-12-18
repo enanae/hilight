@@ -34,3 +34,19 @@ describe('the pieces Arabic writes onto a word (Ane, 18 Dec 2026)', () => {
     expect(row('سَمَكَةٌ', 'مكة')).toBeNull();
   });
 });
+
+describe('an end ي that is the word’s own letter (Arabic story check, 18 Dec 2026)', () => {
+  it('is not "my" on a number, nor after a fatha, where it ends a dual before its word', () => {
+    expect(arabicPieces('ثَمَانِي', 'ثمان', 'Numeral')).toBeNull();
+    expect(arabicPieces('وَثَمَانِي', 'ثمان', 'Numeral')).toEqual([
+      { text: 'وَـ', meaning: 'and' },
+      { text: 'ثَمَانِي', meaning: null },
+    ]);
+    expect(arabicPieces('لِوَزِيرَيْ', 'وزير', 'Noun')).toEqual([
+      { text: 'لِـ', meaning: 'for, to' },
+      { text: 'وَزِيرَي', meaning: null },
+    ]);
+    // After a kasra it is "my".
+    expect(arabicPieces('كِتَابِي', 'كتاب', 'Noun')?.at(-1)).toEqual({ text: 'ـي', meaning: 'my' });
+  });
+});
