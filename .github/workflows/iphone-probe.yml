@@ -40,7 +40,8 @@ jobs:
           mkdir -p ios-probe-out
           (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'voice-memory.js' }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
-          xcrun simctl openurl "$UDID" http://localhost:4173/hilight/
+          # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
+          for try in 1 2 3; do xcrun simctl openurl "$UDID" http://localhost:4173/hilight/ && break; sleep 20; done
           for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
