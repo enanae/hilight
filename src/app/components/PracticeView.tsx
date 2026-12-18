@@ -29,6 +29,7 @@ import { withCompoundEntry } from '../../dictionary/compound-entry';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import { type Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
+import { practiceDefinition, practiceGloss } from '../../practice/phrase-definition';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
@@ -72,7 +73,8 @@ import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './pr
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
 import { NothingSaved } from './practice/NothingSaved';
-import { definitionOf, definitionText } from '../../phrases/definition';
+import { definitionOf } from '../../phrases/definition';
+import { forms } from '../../phrases/forms';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -439,6 +441,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const session = run?.session;
   const item = session?.queue[0];
 
+  /** A printed word's dictionary form in this language, as far as this device knows it: tells a phrase's examples. */
+  const formOfHere = (word: string) => forms.formOf(lang, word);
+
   /** The meanings of the round's cards other than `own`, with their classes: wrong choices only when nothing else is left (FS11). */
   function roundOptionsBesides(own: string): ClassedOption[] {
     const fromWords = [...lookups.current.entries()].flatMap(([word, result]): ClassedOption[] => {
@@ -447,7 +452,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     });
     const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target): ClassedOption[] => {
       const id = phraseIdOf(target);
-      const translation = id !== null && target !== own ? definitionText(phraseStore.get(lang, id)) : null;
+      const translation = id !== null && target !== own ? practiceGloss(phraseStore.get(lang, id), formOfHere) : null;
       return translation ? [{ text: translation, wordClass: PHRASE_CLASS }] : [];
     });
     return [...fromWords, ...fromPhrases];
@@ -462,7 +467,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    */
   function meaningsBesides(own: string, wanted: WordClass | null, answer: readonly string[]): string[] {
     const fromPhrases = allPhrases.flatMap((p): ClassedOption[] => {
-      const definition = definitionText(p);
+      const definition = practiceGloss(p, formOfHere);
       return definition && phraseItem(p.id) !== own ? [{ text: definition, wordClass: PHRASE_CLASS }] : [];
     });
     return ofClass(wanted, [...pool.current, ...fromPhrases, ...roundOptionsBesides(own)], answer);
@@ -506,7 +511,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function cardOf(target: string): CardShown {
     let step = stepOf(target);
     const id = phraseIdOf(target);
-    const meaning = id !== null ? definitionText(phraseStore.get(lang, id)) : (() => {
+    const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : (() => {
       const result = lookups.current.get(target);
       return result?.ok ? shortMeaning(result.entry) : null;
     })();
@@ -802,7 +807,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           text={row.text}
           level={displayLevel(config, row.level)}
           step={shown.step}
-          translation={definitionText(row)}
+          translation={practiceDefinition(row, formOfHere)}
           source={definitionOf(row)?.source ?? null}
           row={row}
           sentence={row.sentence}

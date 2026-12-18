@@ -40,6 +40,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { shownForm } from '../../../vocab/shown-forms';
 import { LevelMark } from '../LevelMark';
 import type { SavedPhrase } from '../../../phrases/store';
+import type { PatternPiece } from '../../../phrases/also-seen';
 import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
 import { PhraseName } from '../vocab/PhraseName';
 import { isSavedPattern } from '../../../phrases/chunks';
@@ -706,6 +707,16 @@ export interface PhraseCardProps extends Answers {
   languageName: string;
 }
 
+/**
+ * The words a pattern's Produce card asks for, hidden wherever its definition names them: the own words blanked in
+ * this sentence, and the pattern's own words. Not in English, whose words an English definition uses anyway ("to").
+ */
+function askedWords(lang: string, pieces: readonly PatternPiece[] | null, row: SavedPhrase | null): string[] {
+  if (!pieces || !row || !Array.isArray(row.words) || lang.toLowerCase().startsWith('en')) return [];
+  const own = row.words.map((word) => word.replace(/^[-〜～]+|[-〜～]+$/gu, '')).filter((word) => /\p{L}/u.test(word));
+  return [...new Set([...pieces.filter((piece) => piece.own).map((piece) => piece.text.trim()), ...own])];
+}
+
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Produce blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
@@ -719,6 +730,8 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const reading = readingOf(text, lang);
   // A grammar pattern is practised in a sentence of the open book, its own words marked or blanked (17 Dec).
   const pieces = usePatternSentence(props.row ?? null);
+  // At Produce the definition may not name the words asked for ("the word before 的 describes the word after it").
+  const hiddenWords = askedWords(lang, pieces, props.row ?? null);
   // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
   const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" {...bookText(lang)}>
@@ -737,7 +750,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     ) : placed ? <PhraseSentence text={sentence!} phrase={text} lang={lang} level={level} blank={blank} /> : null;
   if (step === RECOGNISE && props.choices && translation) {
     return (
-      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right ?? translation} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
@@ -762,7 +775,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <p class="practice-meaning">{translation}</p>
+              <p class="practice-meaning">{withHidden(translation, shown ? [] : hiddenWords)}</p>
               {checkButton(!shown)}
             </div>
             {inSentence(!shown)}

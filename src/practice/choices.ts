@@ -46,9 +46,17 @@ export function firstGloss(text: string): string {
   return text.trim();
 }
 
-/** A meaning that only describes what a grammar word does, in brackets ("(marks the object)"), rather than translating it. */
-function describes(meaning: string): boolean {
-  return /^\(.*\)$/u.test(meaning.trim());
+/**
+ * The shape of a meaning, which a reader can see without knowing the word: a description in brackets ("(marks the
+ * object)"), a grammar pattern's meaning with a place for other words ("while …", "the more … the more …", "(do)
+ * something"), or a plain translation. Beside two of another shape, the one of its own shape is the answer.
+ */
+type Shape = 'description' | 'gap' | 'plain';
+
+function shapeOf(meaning: string): Shape {
+  const text = meaning.trim();
+  if (/^\(.*\)$/u.test(text)) return 'description';
+  return /…|\.\.\.|\((?:do|doing|done|someone|something)\)/u.test(text) ? 'gap' : 'plain';
 }
 
 /** A number from a text, the same each time: picks and orders choices without chance. */
@@ -71,8 +79,10 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
   const others: string[] = [];
   const draw = `${seed}#${shownBefore}`;
   // A wrong meaning of another shape than the right one comes last: beside two translations, the one description in
-  // brackets is the answer ("(marks the topic: as for)" for Japanese は, break test 18 Dec 2026).
-  const order = (meaning: string) => (describes(meaning) !== describes(right) ? 2 : 0) + (avoid.has(meaning) ? 1 : 0);
+  // brackets is the answer ("(marks the topic: as for)" for Japanese は), and beside two idioms, the one with a place
+  // for other words is the grammar pattern ("while …" for 趁……的時候; break test 18 Dec 2026).
+  const shape = shapeOf(right);
+  const order = (meaning: string) => (shapeOf(meaning) !== shape ? 2 : 0) + (avoid.has(meaning) ? 1 : 0);
   for (const meaning of [...pool].sort((a, b) => order(a) - order(b) || hash(draw + a) - hash(draw + b))) {
     const key = meaning.toLowerCase();
     if (seen.has(key)) continue;
@@ -81,7 +91,7 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
     if (others.length === 2) break;
   }
   // The right one alone of its shape would give itself away: no choices then, as for too few.
-  if (others.length < 2 || others.every((other) => describes(other) !== describes(right))) return null;
+  if (others.length < 2 || others.every((other) => shapeOf(other) !== shape)) return null;
   return placeRight(right, others, seed, shownBefore);
 }
 
