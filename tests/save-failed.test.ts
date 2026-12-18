@@ -116,6 +116,8 @@ describe('a database connection Safari dropped (Ane, 15 Dec)', () => {
     const { storage } = await fresh();
     expect(storage.isLostConnection(lost())).toBe(true);
     expect(storage.isLostConnection(new DOMException("Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.", 'InvalidStateError'))).toBe(true);
+    // Safari after the page was put away, for a transaction it no longer holds (Ane's iPhone, 18 Dec).
+    expect(storage.isLostConnection(new DOMException('Attempt to delete range from database without an in-progress transaction', 'UnknownError'))).toBe(true);
     expect(storage.isLostConnection(quota())).toBe(false);
     expect(storage.isLostConnection(new TypeError('boom'))).toBe(false);
   });

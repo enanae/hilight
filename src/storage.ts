@@ -66,7 +66,7 @@ export function saveFailed(thing: SavedThing, error?: unknown): void {
   // again at once; only if that fails too is the reader told.
   if (isLostConnection(error) && !reconnected.has(thing)) {
     reconnected.add(thing);
-    for (const listener of [...lostListeners]) listener();
+    connectionLost();
     keepRetrying();
     setTimeout(() => void retrySaving(), 0);
     return;
@@ -77,6 +77,11 @@ export function saveFailed(thing: SavedThing, error?: unknown): void {
 /** The things written again on a fresh connection since saving last worked: a second failure is said. */
 const reconnected = new Set<SavedThing>();
 const lostListeners = new Set<() => void>();
+
+/** A database connection was lost: every database is opened afresh at its next use. */
+export function connectionLost(): void {
+  for (const listener of [...lostListeners]) listener();
+}
 
 /** Hear when a database connection was lost: forget the open connection, so that the next write opens a new one. */
 export function onConnectionLost(listener: () => void): () => void {
@@ -97,6 +102,9 @@ export function isLostConnection(error: unknown): boolean {
     const { name, message } = e as { name?: unknown; message?: unknown };
     const text = typeof message === 'string' ? message : '';
     if (/Indexed ?D(ata)?B(ase)? server lost|connection is clos(ing|ed)|connection was lost/i.test(text)) return true;
+    // Safari, when it dropped the database's side of a transaction while the page was put away: "Attempt to delete
+    // range from database without an in-progress transaction" (Ane's iPhone, 18 Dec), and likewise for other requests.
+    if (/without an in-progress transaction/i.test(text)) return true;
     if (name === 'InvalidStateError' && /transaction|database/i.test(text)) return true;
   }
   return false;

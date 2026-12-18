@@ -38,6 +38,7 @@ describe('what kind of thing failed, told from the error', () => {
     expect(failureKind(domError('QuotaExceededError', 'The quota has been exceeded.'))).toBe('storage-full');
     expect(failureKind(domError('UnknownError', 'Connection to Indexed Database server lost. Refresh the page to try again'))).toBe('storage-lost');
     expect(failureKind(domError('InvalidStateError', "Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing."))).toBe('storage-lost');
+    expect(failureKind(domError('UnknownError', 'Attempt to delete range from database without an in-progress transaction'))).toBe('storage-lost');
   });
 
   it('anything else, a plain TypeError from the app included', () => {

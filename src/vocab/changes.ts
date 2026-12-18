@@ -14,8 +14,9 @@
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { signal } from '@preact/signals';
 import type { Level } from '../types';
-import { DatabaseBlockedError, DatabaseTimeoutError, open } from './db';
+import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
 import { putBack } from './put-back';
+import { connectionLost, isLostConnection } from '../storage';
 
 /** How long a change can be undone. */
 export const KEEP_CHANGES_MS = 30 * 24 * 60 * 60 * 1000;
@@ -154,28 +155,42 @@ export async function recordChange(
     }
   }
   try {
-    const db = await changes();
-    const all = await db.getAll('changes');
-    const tx = db.transaction('changes', 'readwrite');
-    for (const old of all) if (now - old.at > KEEP_CHANGES_MS) void tx.store.delete(old.id);
-    const latest = all.filter((r) => now - r.at <= KEEP_CHANGES_MS).sort((a, b) => b.at - a.at)[0];
-    let record: ChangeRecord;
-    if (latest && joins(latest, language, cause, now)) {
-      // A word marked twice keeps the level (and date) it had before the first time.
-      const byWord = new Map(latest.words.map((w) => [w.word, w]));
-      for (const w of words) {
-        const first = byWord.get(w.word) ?? w;
-        byWord.set(w.word, { word: w.word, before: first.before, ...(first.changed !== undefined && { changed: first.changed }), after: w.after });
-      }
-      record = { ...latest, at: now, words: [...byWord.values()] };
-    } else record = { id: newId(now), at: now, language, cause, words };
-    await Promise.all([tx.store.put(record), tx.done]);
-    changesVersion.value++;
-    return record.id;
+    return await keepRecord(language, cause, words, now);
   } catch (error) {
+    // Safari drops the database while the phone puts the page away: open it afresh and keep the change on that.
+    if (isLostConnection(error)) {
+      connectionLost();
+      try {
+        return await keepRecord(language, cause, words, now);
+      } catch (again) {
+        error = again;
+      }
+    }
     console.error('[hilight] could not keep the change for a later undo:', error);
     return null;
   }
+}
+
+/** Store the change, joined to the record before it where it belongs there, and drop records past 30 days; returns its id. */
+async function keepRecord(language: string, cause: ChangeCause, words: WordChange[], now: number): Promise<string> {
+  const db = await changes();
+  const all = await db.getAll('changes');
+  const tx = db.transaction('changes', 'readwrite');
+  for (const old of all) if (now - old.at > KEEP_CHANGES_MS) queued(tx.store.delete(old.id));
+  const latest = all.filter((r) => now - r.at <= KEEP_CHANGES_MS).sort((a, b) => b.at - a.at)[0];
+  let record: ChangeRecord;
+  if (latest && joins(latest, language, cause, now)) {
+    // A word marked twice keeps the level (and date) it had before the first time.
+    const byWord = new Map(latest.words.map((w) => [w.word, w]));
+    for (const w of words) {
+      const first = byWord.get(w.word) ?? w;
+      byWord.set(w.word, { word: w.word, before: first.before, ...(first.changed !== undefined && { changed: first.changed }), after: w.after });
+    }
+    record = { ...latest, at: now, words: [...byWord.values()] };
+  } else record = { id: newId(now), at: now, language, cause, words };
+  await Promise.all([tx.store.put(record), tx.done]);
+  changesVersion.value++;
+  return record.id;
 }
 
 /** The changes of the last 30 days, newest first. */
