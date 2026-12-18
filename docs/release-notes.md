@@ -2,7 +2,7 @@
 
 The newest release is at the top. The version is the one in `package.json`; the app shows it at the end of Help and puts it in every problem report.
 
-A new version comes out every Friday, with the changes from that week. Between Fridays, an urgent fix raises only the last number, as in 2.1.1.
+A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
 ## HiLight 2.1.0
 
@@ -10,11 +10,11 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 ### Grammar and phrases
 
-- Common grammar patterns, such as "tener que" with a verb, are now marked in your book in most languages, from beginner to advanced level. When you tap one, you see what it means, with the words that belong to it picked out in the sentence, and you can save it like a word.
+- Common grammar patterns, such as "tener que" with a verb, are now marked in your book in most languages, from beginner to advanced level. When you tap one, you see what it means, with the words that belong to it highlighted in the sentence, and you can save it like a word.
 - Many more set phrases, and verbs that go with a preposition, are now marked in most languages.
 - You can now test yourself on a saved grammar pattern in Practice, in a new sentence from your book.
 - In Practice, you are no longer offered two answers that could both be right.
-- In the word panel, you can see what the ending of a verb adds, such as the past or a question.
+- In the word panel, you can see what the ending on a verb means, such as past tense or a question.
 
 ### Reading
 
@@ -23,20 +23,20 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 - When you open a book, you see one loading page, then the finished page, without the text jumping about.
 - With the phone held sideways, the buttons in Practice, Sort and on the page for a word are shown in a column at the side.
 - With large text or on a small screen, buttons are moved onto a second line instead of being cut off.
-- Lists and panels are ended with a thin line instead of fading out at their top and bottom edges.
+- Lists and panels now have a thin line at the top and bottom, instead of fading out.
 - On a laptop, you can reach most screens and actions with a keyboard shortcut, and in right-to-left books, panels are opened on the left.
 - When the app is updated, only the parts that changed are downloaded, so updates are quicker.
 
 ### Languages
 
-- German verbs are now found in any word order, Finnish long words are split into their parts, and 3,130 definitions were added for Norwegian.
-- Arabic word forms are now told apart by their vowels, and tables of forms were added for Arabic verbs.
-- Chinese verb endings (了, 着, 过) are now shown in the row of endings for the verb, and in Japanese, reading hints are shown only over kanji.
+- German verbs are now found in any word order, long Finnish words are split into their parts, and 3,130 definitions were added for Norwegian.
+- Arabic words that are spelled the same but have different vowels are now told apart, and tables of forms were added for Arabic verbs.
+- Chinese verb endings (了, 着, 过) are now shown in the row of endings for the verb, and in Japanese, furigana are now shown only over kanji, not over kana.
 
 ### Keeping your words safe
 
-- If HiLight cannot start, you are shown a plain screen where you can try again or save your words to a file.
-- A copy of your words is kept before each update, and you can find it in Backups. Other open tabs are asked to reload after an update.
+- If HiLight cannot start, you see a screen where you can try again or save your words to a file.
+- A copy of your words is kept before each update, and you can find it in Backups. If HiLight is open in other tabs during an update, you are asked to reload them.
 - In Safari, your changes are saved again after Safari has cleared stored data, instead of an error saying “Something went wrong”.
 - On a phone, when you share a backup, only the file is sent, with no extra text.
 - You can download a dictionary for a language in Settings, to look words up offline.
