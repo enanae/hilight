@@ -21,6 +21,9 @@ const VOWELS = 'aeiouyåæøäöü';
 /** How many of the word's base forms give a head (see compoundSplits). */
 const MAX_BASES = 2;
 
+/** The last vowel a first part may drop before the second: Swedish grädd|tårta (grädde), kyrk|klocka (kyrka). */
+const DROPPED_VOWELS: Record<string, string[]> = { sv: ['e', 'a'] };
+
 /** The letters that may join the two parts: krig-s-akademi, orm-e-sjel, Frau-en-kirche. */
 const LINKERS: Record<string, string[]> = {
   nb: ['s', 'e'],
@@ -162,6 +165,13 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
     add(withLinker, at);
   }
   for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) add(lower.slice(0, at), at);
+  // A Swedish first part drops its last vowel: grädd|tårta is grädde + tårta, kyrk|klocka kyrka + klocka (18 Dec 2026:
+  // gräddtårtan had no definition on a page of Harry Potter in Swedish). Tried after every split as printed.
+  for (const vowel of DROPPED_VOWELS[language] ?? []) {
+    for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) {
+      if (!VOWELS.includes(lower[at - 1] ?? '')) add(lower.slice(0, at) + vowel, at);
+    }
+  }
   return splits;
 }
 

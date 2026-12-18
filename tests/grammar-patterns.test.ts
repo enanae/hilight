@@ -790,3 +790,28 @@ describe('a Chinese verb said twice (17 Dec 2026)', () => {
     expect(patternsIn(words(['哈'], ['哈']), twice)).toHaveLength(0);
   });
 });
+
+describe('a named step for an open word class is a slot, never an own word', () => {
+  // 18 Dec 2026, a hand check of modern Swedish pages: "tro" in "kunde inte tro" opened "modal verb + verb" instead of
+  // "believe", because @V writes short verbs out (tro, gå, få) and a written-out word was taken as the pattern's own.
+  const swedish = parsePatterns(
+    ['@V\t-a|gå|tro', 'modal verb + verb\tcan, must\tkan|kunde …2? @V', '@HAR\thar|hade', 'har + supine\thas done\t@HAR -t'].join('\n'),
+  );
+  const page = words(['kunde'], ['inte'], ['tro']);
+
+  it('leaves the verb out of the own words, written out or found by its end', () => {
+    expect(patternAt(page, 2, swedish)).toBeNull();
+    expect(patternAt(words(['kunde'], ['inte'], ['komma']), 2, swedish)).toBeNull();
+  });
+
+  it('still finds the pattern from its own word', () => {
+    const found = patternAt(page, 0, swedish);
+    expect(found?.pattern.shown).toBe('modal verb + verb');
+    expect(found?.own).toEqual([0]);
+    expect(found?.last).toBe(2);
+  });
+
+  it('keeps a named step of closed-class words own', () => {
+    expect(patternAt(words(['har'], ['ätit']), 0, swedish)?.pattern.shown).toBe('har + supine');
+  });
+});
