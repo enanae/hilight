@@ -83,15 +83,33 @@
     await until(() => pill.textContent.includes('Korean'), 'Korean chosen');
     localStorage.setItem(STEP_KEY, 'starting the book');
     tap(await until(() => button('Start with this book'), 'Start with this book'));
-    await until(() => document.querySelector('dialog.before-page[open]'), 'Before you start', 300000);
-    tap(await until(() => button('New to', document.querySelector('dialog.before-page[open]')), 'New to Korean'));
-    await sleep(500);
-    localStorage.setItem(STEP_KEY, 'opening the book');
-    tap(await until(() => { const b = document.querySelector('dialog.before-page .before-open'); return b && !b.disabled && b; }, 'Open the book', 300000));
+    // Then, in whatever order they come: the language pack's question, Before you start, the title page.
     const title = () => e2e().root()?.querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start');
-    await until(title, 'the title page', 300000);
-    tap(title());
-    await until(() => !title() && e2e().words().length > 0 && !e2e().busy(), 'the first chapter', 300000);
+    const opened = () => !title() && e2e()?.words?.().length > 0 && !e2e().busy() && !document.querySelector('dialog[open]');
+    const answered = new Set();
+    await until(() => {
+      if (opened()) return true;
+      const dialog = document.querySelector('dialog[open]');
+      const press = (text, root) => {
+        const b = button(text, root);
+        if (!b || b.disabled || answered.has(b)) return false;
+        answered.add(b);
+        tap(b);
+        post('/probe/report', { step: 'pressed', button: text });
+        return true;
+      };
+      if (dialog) press('Download and use', dialog) || press('Turn on', dialog) || press('New to', dialog);
+      const open = document.querySelector('dialog.before-page .before-open');
+      if (open && !open.disabled && !answered.has(open)) {
+        answered.add(open);
+        tap(open);
+      }
+      if (title() && !answered.has(title())) {
+        answered.add(title());
+        tap(title());
+      }
+      return false;
+    }, 'the first chapter', 600000);
     await sleep(3000);
     await report('book-open-language-pack');
     await shot('book-open');
