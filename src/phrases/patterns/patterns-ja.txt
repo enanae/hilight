@@ -40,6 +40,7 @@
 # Added 17 Dec 2026: patterns and set phrases a learner needs in the Japanese starter book (African Storybook stories),
 # which the app cuts into several words (飲もう と している, 探し に 行き, ある 日).
 〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と は|も? =する
+〜ようと (meaning to)	meaning to …, intending to …	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と
 〜に行く	go (or come) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
 〜ので	because, so	… ので
 〜でありながら	although it is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
@@ -56,6 +57,7 @@
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
 〜ことに決める	decide to …	… こと に|を =決める
 〜のに	although …, even though …; for (doing)	… のに
+〜のに (although)	although …, even though …; for doing, in order to	-る|-た|-い|-ない|だ|な の に
 気がつく	to notice, to realise; to come to (one's senses)	気 が =つく|=付く
 一緒に	together	一緒|いっしょ に
 〜と一緒に	together with …	… と 一緒|いっしょ に
@@ -187,6 +189,7 @@
 〜ようがない	there is no way to (do)	… しようが|しようも|ようが|ようも ない
 何にしても	in any case, anyway	何 に して も
 〜にしても	even if …, even for …	… に して も
+にしても (even so)	even so, still	^ に して も
 〜とは限らない	not necessarily, not always	… と は =限る
 〜にかわって	instead of …, on behalf of …	… に かわって|代わって|代わり|かわり|替わって
 〜だけに	all the more because, as might be expected of	… だけ に $
@@ -236,6 +239,7 @@
 〜とはいうものの	that said, although one says …	… と は いう|言う ものの
 〜にしてみれば	from …'s point of view	… に してみれば|してみたら|してみると
 〜つつある	is in the process of, is gradually …	… つつ =ある
+〜つつ	while …, though …	… つつ
 〜だけましだ	at least …, (it) could be worse	… だけ ましだ|まし
 〜や否や	as soon as …, the moment …	… や 否 や
 〜じゃあるまいし	it's not as if …	… じゃ|では あるまい し
@@ -1338,7 +1342,7 @@
 〜でないと	unless it is …, if not …	… でない と
 # Added 17 Dec 2026 (m17 held-out easy modern stories on Kakuyomu)
 〜ているところ	just as someone is …, in the middle of …	-ている|-ていた|-てる|-てた ところ|所
-〜に向かって	toward …, facing …, speaking to …	… に|へ 向かって|向かい|向かう|向けて|向け
+〜に向かって	toward …, facing …, speaking to …	… に|へ 向かって|向かい|向けて|向け
 〜てもくれない	won't even … for me	-て|-で も くれない|くれなかった|くれません|くれませんでした
 〜たりはしない	would never …, would not go as far as to …	たり は しない|しません|しなかった|しませんでした
 〜というだけで	just because …, only that …	… と いう だけ で
@@ -1469,3 +1473,20 @@
 〜反面	while …, on the other hand …	-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-る|-た|-い|な|である 反面
 〜に思う	feel that it is …, find it …	不思議|残念|誇り|疑問|かわいそう|可哀想|気の毒|大切|心外|嬉しく|うれしく に =思う
 そこまでして	going that far, after all that	そこ まで して|して-|した|しても
+いつ〜ても	no matter when …, every time …	いつ …3? -て|-で も
+〜てまで	going so far as to …, even at the cost of …	-て|-で まで
+〜ことはしない	won't go so far as to …	-る こと|事 は しない|しません|-しない
+〜のうちの一人	one of …	の うち|内 の 一人|ひとり|一つ
+〜に等しい	as good as …, no different from …	に 等しい|等しかっ-|ひとしい
+〜を横目に	glancing at …, passing … by	を 横目 に
+〜と言わんばかりに	as if to say …	と 言わ-|いわ- ん? ばかり
+記憶に新しい	still fresh in memory	記憶 に 新しい|新し-
+どこへやら	gone who knows where	どこ へ やら
+そうこうするうちに	meanwhile, while all this was going on	そう こう …2? うち に
+かくいう	I, the very one saying this, …	かく いう|言う
+ひどい目に遭う	go through a bad time; with 遭わせる, put someone through one	目 に =遭わせる|=合わせる|=あわせる|=遭う|=あう|=合う
+重点を置く	put the emphasis on	重点 を =置く
+腰を上げる	get up, finally get going	腰 を =上げる
+視線を向ける	turn your eyes to, look at	視線 を =向ける
+悪いことをした	did someone wrong; feel bad about it	悪い こと|事 を =する
+〜途中	on the way …, in the middle of …ing	-る|-ている|-てる 途中 だ|で|に

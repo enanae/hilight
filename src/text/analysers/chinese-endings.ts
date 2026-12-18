@@ -40,6 +40,17 @@ const SIMPLIFIED: Record<string, Complement> = {
   破: { result: 'broken, through', can: 'break it' },
   烂: { result: 'to pieces, ruined' },
   倒: { result: 'over, down', can: 'knock it over' },
+  稳: { result: 'steady, firmly', can: 'keep steady' },
+  晕: { result: 'until dizzy or knocked out' },
+  扁: { result: 'flat' },
+  紧: { result: 'tight' },
+  翻: { result: 'over, upside down', can: 'turn it over' },
+  碎: { result: 'to pieces' },
+  断: { result: 'off, broken off', can: 'break it off' },
+  满: { result: 'full' },
+  成: { result: 'into, as', can: 'get it done' },
+  干净: { result: 'clean', can: 'get it clean' },
+  明白: { result: 'clearly, understood', can: 'figure out' },
   着: { can: 'succeed in it (睡不着 can\'t fall asleep)' },
   了: { can: 'manage it, be able to' },
   动: { result: 'moving', can: 'move it' },
@@ -69,7 +80,7 @@ const SIMPLIFIED: Record<string, Complement> = {
 
 /** Traditional forms of the complements above. */
 const TRADITIONAL: Record<string, string> = {
-  見: '见', 開: '开', 爛: '烂', 錯: '错', 壞: '坏', 飽: '饱', 著: '着', 動: '动', 來: '来', 進: '进', 過: '过',
+  見: '见', 開: '开', 穩: '稳', 暈: '晕', 緊: '紧', 斷: '断', 滿: '满', 乾淨: '干净', 爛: '烂', 錯: '错', 壞: '坏', 飽: '饱', 著: '着', 動: '动', 來: '来', 進: '进', 過: '过',
   起來: '起来', 上來: '上来', 下來: '下来', 進來: '进来', 進去: '进去', 出來: '出来', 回來: '回来', 過來: '过来', 過去: '过去',
 };
 
