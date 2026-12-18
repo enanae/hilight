@@ -107,9 +107,21 @@ describe('single characters from the table', () => {
     expect(first('头子边儿个家上下里面')).toBe('tóu zǐ biān r gè jiā shàng xià lǐ miàn');
   });
 
-  it('sets the reading only when there is just one', () => {
+  it('sets the reading of a character of several readings to its commonest (Ane, 18 Dec: no pinyin on 水 and 和)', () => {
     expect(word('我')).toEqual({ text: '我', isWord: true, lemma: '我', reading: 'wǒ', gloss: 'wǒ\tI; me; my' });
-    expect(word('好').reading).toBeUndefined();
+    expect(word('好').reading).toBe('hǎo');
+    expect(word('和').reading).toBe('hé');
+    expect(word('了').reading).toBe('le');
+    expect(word('水').reading).toBe('shuǐ');
+    expect(word('更').reading).toBe('gèng');
+  });
+
+  it('reads a character as the word after it says: 長成 zhǎng, 種出 zhòng, 數了數 shǔ, and 長 alone cháng', () => {
+    const reading = (text: string, character: string) => withTable.tokenize(text).find((t) => t.text === character)?.reading;
+    expect(reading('小樹長成了大樹。', '長')).toBe('zhǎng');
+    expect(reading('她種出大樹。', '種')).toBe('zhòng');
+    expect(withTable.tokenize('他數了數錢。').filter((t) => t.text === '數').map((t) => t.reading)).toEqual(['shǔ', 'shǔ']);
+    expect(reading('他做了一個很長的鋤柄。', '長')).toBe('cháng');
   });
 
   it('gives the traditional form when it is the only one', () => {

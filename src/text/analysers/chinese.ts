@@ -61,6 +61,7 @@ import { joinSplitWords } from './chinese-split-words';
 import { chineseWords, keyOf } from './chinese-words';
 import { doubledEnding } from '../doubled-words';
 import { noteVariantMet } from './chinese-variants';
+import { characterReadingHere } from './chinese-character-readings';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -133,6 +134,14 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if ([...text].length === 1) {
     const entry = table?.get(text);
     const token: Token = { text, isWord: true, ...(entry && writtenEntry(entry)), lemma: lemma(characterForm(text, entry)) };
+    // A character of several readings shows the one it is most often read with, the table's first: with none, 水, 和
+    // and 了 showed no pinyin at all (Ane, 18 Dec 2026). Not the analyser's, which reads 好 alone as hào. A name's
+    // capital reading (Shuǐ) only when the character has no other.
+    if (entry && !token.reading) {
+      const readings = readingsOf(entry);
+      const reading = readings.find((one) => one === one.toLowerCase()) ?? readings[0];
+      if (reading) token.reading = characterReading(reading);
+    }
     // The table keeps a short gloss per reading; the analyser's entry has all the senses of the reading it chose.
     const senses = !piece.is_unknown && entry && firstReading(entry) === pinyinWithToneMarks(field(piece, 4) ?? '') ? allSensesOf(piece.details.slice(7)) : undefined;
     if (senses) token.senses = senses;
@@ -181,6 +190,7 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
   const joined = withoutThrice(withFourCharacterDoubles(tokens));
   splitEndings(joined, table);
+  readCharactersHere(joined, table);
   return joinSplitWords(joined, (character) => table !== undefined && isVerbCharacter(table.get(character)));
 }
 
@@ -229,6 +239,24 @@ function withFourCharacterDoubles(tokens: Token[]): Token[] {
     out.push(a);
   }
   return out;
+}
+
+/** A lone character of several readings read as the word after it says (chinese-character-readings.ts). */
+function readCharactersHere(tokens: Token[], table: HanziTable | undefined): void {
+  if (!table) return;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (!token.isWord || [...token.text].length !== 1) continue;
+    const entry = table.get(token.text);
+    if (!entry?.gloss.includes('\n')) continue;
+    const next = tokens[i + 1]?.isWord ? tokens[i + 1]!.text : null;
+    // Said twice with 了 or 一 between (數了數, 看一看): the second as the first.
+    const first = tokens[i - 2];
+    const twice = first?.text === token.text && (tokens[i - 1]?.text === '了' || tokens[i - 1]?.text === '一') ? first.reading : undefined;
+    const reading = characterReadingHere(token.text, next, readingsOf(entry));
+    if (twice) token.reading = twice;
+    else if (reading) token.reading = characterReading(reading);
+  }
 }
 
 /**

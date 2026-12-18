@@ -88,6 +88,9 @@ export function LowLine(props: {
   facts: LowFacts;
   result: LookupResult | null;
   sense: Sense | null;
+  /** Inside a grammar pattern or fixed expression, which its card shows: the word's own sense, for the line (Ane, 18 Dec
+   *  2026: 念 in 念給誰聽 showed the card for 念給 but not that 念 means read aloud). */
+  ownSense?: Sense | null;
   /** For a word with no entry: its part of the sentence's machine translation, when this device made one. */
   machine: string | null;
   covered: boolean;
@@ -111,7 +114,7 @@ export function LowLine(props: {
     pattern?: ShownPattern | null;
   } | null;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
+  const { word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
   // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
   // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
@@ -121,7 +124,8 @@ export function LowLine(props: {
   const looking = result === null && sense === null;
   const arrived = useArrivesAfterWait(looking);
   // A grammar pattern is shown as one card under the word, filled in with this sentence (pattern panel round, 17 Dec):
-  // the card names the pattern and says what it means here, so the line holds the word alone.
+  // the card names the pattern and says what it means here. The line keeps the word's own definition beside the word:
+  // the card alone left 念 and 聽 in 念給誰聽 without theirs (Ane, 18 Dec 2026: "where's the translation for nian??").
   // A fixed expression ("de repente") takes the same card (word panel family round, 17 Dec: 1B, 1.71 average of 17
   // readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
   // is part of something bigger, which means this; press to open it".
@@ -177,7 +181,13 @@ export function LowLine(props: {
             >
               Show definition
             </button>
-          ) : card ? null : (
+          ) : card ? (
+            ownSense && (
+              <span class="word-panel-low-gloss" dir="auto">
+                {lineText(result, ownSense, null, word, lang)}
+              </span>
+            )
+          ) : (
             // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
             <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
               {lineText(result, sense, machine, word, lang, name?.kind === 'word')}

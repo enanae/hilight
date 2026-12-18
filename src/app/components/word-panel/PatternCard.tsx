@@ -13,7 +13,7 @@ import type { Level } from '../../../types';
 import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
 import { lookupWord } from '../../../dictionary/lookup';
 import { peekDefinition } from '../../../dictionary/definition-memory';
-import { asFilling, fillDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
+import { asFilling, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
 import { Icon } from '../Icon';
@@ -141,8 +141,9 @@ function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]
   const loneDefinition = useSlotDefinition(lang, lone);
   // A word's definition is in its dictionary form ("arrive"); the sentence's translation already has the form it needs.
   const fillings = gaps.map((gap) => {
-    const words = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to)?.words ?? [];
-    if (words.length > 0) return { text: words.join(' '), dictionary: false };
+    const known = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to);
+    const words = known?.words ?? [];
+    if (known && words.length > 0) return { text: inDefinition(words.join(' '), known.sentence), dictionary: false };
     return { text: gap.slots.length === 1 && lone ? loneDefinition : '', dictionary: true };
   });
   return fillings.every((filling) => filling.text) ? { words: fillings.map((filling) => filling.text), dictionaryForms: fillings.map((filling) => filling.dictionary) } : null;
