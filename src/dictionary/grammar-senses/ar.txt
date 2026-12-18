@@ -70,6 +70,10 @@
 لي	Preposition	to me, for me, I have
 لك	Preposition	to you, for you, you have
 لنا	Preposition	to us, for us, we have
+لمن	Pronoun	for whom, to whom, whose
+بمن	Pronoun	with whom, by whom
+عمن	Pronoun	about whom, from whom
+ممن	Pronoun	from whom, of those who
 به	Preposition	with it, in it, with him
 بها	Preposition	with it, in it, with her
 فيه	Preposition	in it, in him

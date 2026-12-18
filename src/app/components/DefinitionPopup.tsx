@@ -65,6 +65,8 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { lowRow, useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
+import { arabicPieces } from '../../text/arabic-pieces';
+import { primary } from '../../forms/table';
 import { useFormRow } from './word-panel/use-form-row';
 import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -1066,7 +1068,10 @@ function WordPanelBody(props: {
   // only where the word has no row of its own, and only on the word's own line, not an expression's.
   const formRow = useFormRow(lang, low && !inExpression ? printed : null, low && !inExpression ? (lowBase ?? null) : null, entry);
   // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
-  const parts = lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow;
+  // An Arabic word with "and", "for", "the" or "my" written onto it names them first (وَ + جَدَّة + ـي, arabic-pieces.ts),
+  // with what its form adds after them.
+  const joined = low && !inExpression && entry && primary(lang) === 'ar' ? arabicPieces(printed, entry.word) : null;
+  const parts = joined ? { kind: 'parts' as const, parts: [...joined, ...(formRow?.kind === 'parts' ? formRow.parts : [])] } : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
