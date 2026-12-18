@@ -121,3 +121,26 @@ describe('changes to many words at once (story KW4)', () => {
     expect(record!.words).toEqual([{ word: 'casa', before: 1, changed: 5, after: 3 }]);
   });
 });
+
+describe('a change kept after Safari dropped the database (Ane, 18 Dec)', () => {
+  it('opens the database afresh and keeps the change there, with no error', async () => {
+    const proto = (globalThis as unknown as { IDBDatabase: { prototype: { transaction: (...args: unknown[]) => unknown } } }).IDBDatabase.prototype;
+    const real = proto.transaction;
+    let refused = 0;
+    proto.transaction = function (this: unknown, ...args: unknown[]) {
+      if (refused === 0) {
+        refused++;
+        throw new DOMException('Attempt to delete range from database without an in-progress transaction', 'UnknownError');
+      }
+      return real.apply(this, args);
+    };
+    try {
+      const id = await recordChange('es', { kind: 'forget' }, [{ word: 'casa', level: 2 }], () => 0, T);
+      expect(refused).toBe(1);
+      expect(id).not.toBeNull();
+      expect((await listChanges(T)).map((c) => c.id)).toEqual([id]);
+    } finally {
+      proto.transaction = real;
+    }
+  });
+});
