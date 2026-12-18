@@ -156,7 +156,7 @@ describe('a Spanish verb used only with its pronoun', () => {
 
   it('looks escabullía up again when it was cached as a form of me', async () => {
     const stale = { word: 'escabullía', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'only used in me escabullía, first-person singular imperfect indicative of escabullirse', formOf: true as const, lemma: 'me' }], lemma: 'me' };
-    vi.mocked(getDefinitionFrom).mockResolvedValueOnce({ entry: stale, source: 'wiktionary:9' });
+    vi.mocked(getDefinitionFrom).mockResolvedValueOnce({ entry: stale, source: 'wiktionary:11' });
     const result = await lookupWord('es', 'escabullía');
     expect(result.ok && result.entry.lemma).toBe('escabullirse');
   });

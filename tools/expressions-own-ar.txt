@@ -90,3 +90,26 @@
 من عدمه	or not
 لفت انتباه	to catch the attention of
 مقارنة مع	compared with
+# Added 18 Dec 2026: everyday expressions a hand check of modern Arabic pages (two translated books) found missing. Written with the و, ل or ب they are printed with, since expressions are matched word by word as printed.
+لحسن الحظ	fortunately
+لسوء الحظ	unfortunately
+ومع ذلك	even so; nevertheless
+على كل حال	anyway; in any case
+بشكل خاطئ	wrongly
+بشكل صحيح	correctly
+بشكل فعال	effectively
+بشكل أفضل	better
+بشكل كامل	completely
+كما ينبغي	as it should be; properly
+حتى وإن	even if
+حتى لو	even if
+الثقة بالنفس	self-confidence
+دون جدوى	in vain
+في الكثير من الأحيان	often
+في كثير من الأحيان	often
+مما يعني	which means
+ما يلي	the following
+يوما ما	one day; someday
+تماما كما	just as
+ردود الفعل	reactions
+ينطوي على	involves

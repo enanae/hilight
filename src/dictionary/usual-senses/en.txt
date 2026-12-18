@@ -1,0 +1,200 @@
+# word<TAB>words of its usual sense: built by tools/build-english-usual-senses.py (WordNet counts, Wiktionary labels and translation tables)
+of	belonging they possess
+just	only
+ever	continuously
+hard	difficult requiring lot
+room	a separate part of a building
+win	to gain
+watch	to look at
+light	a source of illumination
+deal	to distribute among a number of recipients
+self	individual person object
+inside	within or towards the interior of something
+interest	great attention concern
+fast	moving with great speed
+forward	near towards front
+style	a particular manner of creating
+lord	one possessing similar mastery over others
+mark	indication sign reference
+pass	to go past
+album	a book specially designed to keep photographs
+peace	a state free of war
+student	person formally enrolled
+content	subject matter
+particular	specialised
+section	a part
+ability	the quality or state of being able
+hotel	establishment provides accommodation
+lady	a woman who behaves in a polite way
+product	a commodity offered for sale
+physical	do body opposed
+wonder	something that causes amazement or awe
+economy	system production distribution
+interview	a conversation in person
+wonderful	surprisingly excellent
+previously	at an earlier time
+scale	an ordered
+feature	a long
+seat	a piece of furniture made for sitting
+sexual	pertaining to sexuality as a cultural phenomenon
+apparently	seemingly
+develop	to progress through a sequence of stages
+driver	person drives motorized
+fix	to mend
+fly	to travel through the air
+responsibility	a duty
+parliament	in many countries
+ill	unwell in terms of health or physical condition
+prince	male member royal
+remove	to move from one place to another
+dick	a contemptible or obnoxious person
+planet	body massive enough
+factor	one of the elements
+actor	person acts part
+confidence	a feeling of certainty
+measure	to judge
+gender	a division of nouns and pronouns
+instance	case offered exemplification
+sentence	grammatically complete series
+scheme	a systematic plan of future action
+consumer	trades money goods
+tournament	a series of games
+turkey	a domesticated bird of meleagris gallopavo domesticus
+constantly	in an unchangeable or invariable manner
+comedy	a light
+lesson	a learning task assigned to a student
+proposal	the terms or conditions proposed
+concrete	a building material created by mixing cement
+rank	row people things
+plain	evident to one's senses or reason
+romantic	pertaining to an idealised form of love
+nervous	easily agitated or alarmed
+cousin	when without qualifying
+memorial	a service of remembrance or commemoration
+broadcast	a programme
+connect	join join link
+hence	as a result
+ward	guardianship
+initiative	a beginning
+satellite	man-made apparatus designed
+explore	to travel somewhere in search of discovery
+craft	a branch of skilled work or trade
+celebrity	person has high
+globe	spherical model earth
+enormous	extremely large
+amateur	created
+ken	knowledge
+privilege	a particular benefit
+punk	ellipsis of punk rock
+clue	object indication may
+deadly	causing death
+inform	to impart information or knowledge
+strain	an injury resulting from violent effort
+blank	empty
+curve	bend turn gradually
+mighty	very
+receiver	several electronic devices
+fabric	a material made of fibers
+tolerance	the ability or practice of tolerating
+declare	to assert or announce formally
+median	situated in a middle
+headline	heading title top
+carol	a ballad or song of joy
+liquor	strong
+vaccine	substance given stimulate
+defendant	in criminal proceedings
+sequel	narrative written after
+admire	look upon elevated
+amber	of a brownish yellow colour
+fare	to proceed or progress
+motive	an incentive to act in a particular way
+vegetable	plant raised edible
+discretion	the freedom to make one's own judgements
+shaft	the long
+terrific	very strong or intense
+bastard	a contemptible
+bury	hide conceal if
+marshal	arrange methodical order
+fade	to sink away
+relay	competition between teams
+composer	especially
+correspondence	reciprocal exchange of civilities
+disclose	to expose to the knowledge of others
+discourse	expression in words
+sofa	upholstered seat raised
+spoil	to go bad
+modification	act making change
+stoke	to feed
+hulk	a big
+crisp	of something heard or seen clearly defined
+emission	the act of emitting
+idle	averse to work
+squadron	a tactical air force unit
+staple	wire fastener thin
+pronounce	to sound out
+loneliness	condition state alone
+sultan	a hereditary ruler in various muslim states
+cockpit	compartment aircraft spacecraft
+flaw	a defect
+hereby	by this means
+strait	narrow channel water
+crusade	a grand
+prostitute	woman has sexual
+abdomen	the belly
+concussion	an injury to part of the body
+cater	to provide anything required or desired
+pun	joke type wordplay
+snatch	to take or seize hastily
+descend	physically move pass
+foe	an enemy
+loft	an attic or similar space
+primer	an introductory text on any subject
+wink	blink only eye
+axle	transverse bar shaft
+myriad	great in number
+ecstasy	state emotion so
+ordeal	a painful or trying experience
+applaud	to express approval
+bead	small round ball
+cupboard	a cabinet
+handbag	small bag chiefly
+carve	to cut meat in order to serve it
+hospice	specialized facility organization
+melancholy	great sadness or depression
+abrupt	sudden transitions subject
+plumber	one who furnishes
+torment	any extreme pain
+tyrant	a despot
+anon	an anonymous person
+corvette	in a modern navy
+penthouse	apartment suite found
+medley	collection related songs
+specialize	to focus one's study upon a particular skill
+quaint	strange or odd
+undead	a creature that is undead
+fathom	often followed by out to deeply understand
+denounce	to criticize or speak out against
+revolve	to rotate around an axis
+imp	a small
+convection	transmission heat fluid
+repel	to drive back
+naturalist	expert natural history
+shrapnel	any shot
+innovate	to introduce something new to a particular environment
+cipher	to write in code or cipher
+crypt	an underground vault
+apprehension	anticipation
+morgue	building room where
+quorum	minimum number members
+jest	to tell a joke
+stow	to arrange
+acreage	an area of land measured in acres
+bosom	the seat of one's inner thoughts
+insistent	urgent in dwelling upon anything
+alienate	to estrange
+veer	to change direction or course suddenly
+overture	a medley of themes from a larger work
+alight	often followed by at
+pantomime	the act of gesturing without speaking
+swain	a rural lover
+abhorrent	detestable or repugnant

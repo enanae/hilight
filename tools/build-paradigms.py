@@ -607,7 +607,7 @@ def tr_verb(word, d):
 # persons grammar books list, the commands, and the participles, verbal noun and passive. Nouns: one, two and more
 # than two, each without and with ال ("the"), in the pausal form books print (no case ending); the subject forms of
 # two and more than two are added where they are spelled differently (كتابان, معلمون). Adjectives: masculine and
-# feminine in the three numbers, and the comparative (أكبر). The forms keep their vowel marks, so the table shows how
+# feminine in the three numbers, the comparative (أكبر), and the subject forms of two and of men. The forms keep their vowel marks, so the table shows how
 # a word is said; the app finds a form without them (src/forms/paradigms.ts reads Arabic keys without the marks).
 
 AR_PERSONS = [('1s', {'first-person', 'singular'}), ('2ms', {'second-person', 'masculine', 'singular'}),
@@ -631,8 +631,12 @@ AR_NOUN = ([Cell(f'{n}.{d}', {'informal', dt} | nt, skip | {'construct'}) for n,
             for d, dt in (('indef', 'indefinite'), ('def', 'definite'))] +
            [Cell(f'{n}.nom', {'nominative', 'indefinite'} | nt, {'construct'}) for n, nt, _ in AR_NUMBERS[1:]])
 AR_ADJ = ([Cell(f'{n}.{g}', {'informal', 'indefinite', gt} | nt, skip | {'construct'}) for n, nt, skip in AR_NUMBERS
-           for g, gt in (('m', 'masculine'), ('f', 'feminine'))] + [Cell('elative', {'elative'})])
+           for g, gt in (('m', 'masculine'), ('f', 'feminine'))] + [Cell('elative', {'elative'})] +
+          # The subject forms of two and of men, spelled otherwise (مَشْغُولَانِ, مَشْغُولَتَانِ, مَشْغُولُونَ; Ane, 18 Dec 2026).
+          [Cell(f'{n}.{g}.nom', {'nominative', 'indefinite', gt} | nt, {'construct'}) for n, nt, g, gt in
+           (('du', {'dual'}, 'm', 'masculine'), ('du', {'dual'}, 'f', 'feminine'), ('pl', {'plural'}, 'm', 'masculine'))])
 AR = {'verb': AR_VERB, 'noun': AR_NOUN, 'adj': AR_ADJ}
+AR_PAST_3MS = [cell.name for cell in AR_VERB].index('past.3ms')
 AR_LETTERS = re.compile('^[\u0621-\u064a\u064b-\u0652\u0670\u0671\u0640]+$')
 AR_MARKS = re.compile('[\u064b-\u0652\u0670\u0640]')
 
@@ -645,11 +649,38 @@ def ar_key(text):
 def ar_cells(kind, forms):
     """A word's cells, the subject forms of two and more than two only where they are spelled differently."""
     cells = [cell.find(None, forms) for cell in AR[kind]]
-    if kind == 'noun':
-        names = [cell.name for cell in AR_NOUN]
-        for n in ('du', 'pl'):
-            i, informal = names.index(f'{n}.nom'), cells[names.index(f'{n}.indef')]
-            if cells[i] and informal and ar_key(cells[i]) == ar_key(informal): cells[i] = None
+    pairs = {'noun': [('du.nom', 'du.indef'), ('pl.nom', 'pl.indef')],
+             'adj': [('du.m.nom', 'du.m'), ('du.f.nom', 'du.f'), ('pl.m.nom', 'pl.m')]}.get(kind, [])
+    names = [cell.name for cell in AR[kind]]
+    for subject, other in pairs:
+        i, informal = names.index(subject), cells[names.index(other)]
+        if cells[i] and informal and ar_key(cells[i]) == ar_key(informal): cells[i] = None
+    return cells
+
+def ar_adj_from_head(cells, canonical, forms):
+    """An adjective whose page has no declension table, only its head line (نَائِم, feminine نَائِمَة, plural نَائِمُون):
+    its singulars and sound plurals from the head line, and its two, which is always regular, made from them."""
+    names = [cell.name for cell in AR_ADJ]
+    cells = list(cells)
+    if not canonical or not AR_LETTERS.match(canonical) or any(cells[names.index(n)] for n in ('du.m', 'du.f')): return cells
+    head = {frozenset(t): f for f, t in reversed(forms)}
+    feminine = head.get(frozenset({'feminine'}))
+    plural_m = head.get(frozenset({'masculine', 'plural'}))
+    plural_f = head.get(frozenset({'feminine', 'plural'}))
+    put = lambda name, form: cells.__setitem__(names.index(name), cells[names.index(name)] or form)
+    put('sg.m', canonical)
+    stem_m = canonical.rstrip('\u064b-\u0652')
+    put('du.m', stem_m + '\u064e\u064a\u0652\u0646')            # ـَيْن
+    put('du.m.nom', stem_m + '\u064e\u0627\u0646\u0650')        # ـَانِ
+    if feminine and feminine.endswith('\u0629'):
+        put('sg.f', feminine)
+        stem_f = feminine[:-1] + '\u062a'                          # ة → ت before an ending
+        put('du.f', stem_f + '\u064e\u064a\u0652\u0646')
+        put('du.f.nom', stem_f + '\u064e\u0627\u0646\u0650')
+    if plural_m and plural_m.endswith('\u064f\u0648\u0646'):    # ـُون, the subject form; the other is ـِين
+        put('pl.m.nom', plural_m + '\u064e')
+        put('pl.m', plural_m[:-3] + '\u0650\u064a\u0646')
+    if plural_f: put('pl.f', plural_f)
     return cells
 
 # ---- Languages -------------------------------------------------------------------------------------------------------
@@ -962,6 +993,7 @@ def main():
     kinds = lang.kinds
     norm = normaliser(lang)
     entries, senses, pronouns, articles = {}, {}, {}, {}
+    ar_homographs = {}  # Arabic verbs spelled alike without marks, after the first (see below)
     if code == 'ja':
         entries = {key: (cells, None) for key, cells in build_japanese(sys.stdin).items()}
     for line in ([] if code == 'ja' else sys.stdin):
@@ -1001,16 +1033,29 @@ def main():
             if cells and (word, kind) not in entries: entries[(word, kind)] = (cells, None)
             continue
         if code == 'ar':
-            if kind not in AR or only_form_of(d): continue
+            # A participle sits under the verb's part of speech but declines as an adjective (ذَاهِب "going",
+            # نَائِم "sleeping"): its table is an adjective's (Ane, 18 Dec 2026).
+            if kind == 'verb' and any(f.get('form', '').startswith('ar-decl') and 'inflection-template' in f.get('tags', [])
+                                      for f in d.get('forms', [])): kind = 'adj'
+            # A participle is a form of its verb, but a reader meets it declined as an adjective: its table is kept.
+            if kind not in AR or (only_form_of(d) and kind != 'adj'): continue
             key = (ar_key(d['word']), kind)
             forms = [(unicodedata.normalize('NFC', f['form']), set(f['tags'])) for f in d.get('forms', [])
                      if f.get('form') and f.get('tags') and not (set(f['tags']) & SKIP_ALWAYS - {'informal'})
                      and ' ' not in f['form'] and AR_LETTERS.match(f['form'])]
             cells = ar_cells(kind, forms)
+            if kind == 'adj':
+                canonical = next((unicodedata.normalize('NFC', f['form']) for f in d.get('forms', []) if 'canonical' in f.get('tags', [])), None)
+                cells = ar_adj_from_head(cells, canonical, forms)
             filled = sum(1 for c in cells if c)
             # Two pages spelled alike without marks (درس: darasa, darrasa; معلم: maʿlam, muʿallim): the first, as the
             # panel's definition is the dictionary's first. A noun needs its two or its plural, a verb most persons.
-            if filled >= (20 if kind == 'verb' else 3) and key not in entries: entries[key] = (cells, None)
+            if filled >= (20 if kind == 'verb' else 3):
+                if key not in entries: entries[key] = (cells, None)
+                # Verbs spelled alike without marks (عَلِمَ "to know", عَلَّمَ "to teach"; مَكُنَ, مَكَّنَ): each keeps
+                # its table, after the first, so that a print's vowels find its own verb (Ane, 18 Dec 2026).
+                elif kind == 'verb' and cells[AR_PAST_3MS] and all(cells != other for other in [entries[key][0], *ar_homographs.get(key, [])]):
+                    ar_homographs.setdefault(key, []).append(cells)
             continue
         if code == 'tr' and kind == 'verb':
             cells = tr_verb(word, d) if not only_form_of(d) else None
@@ -1053,6 +1098,11 @@ def main():
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]
     for (word, kind), (cells, gender) in sorted(entries.items()):
         out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))
+        # Under its vowelled headword, so that the word's own table (of(word)) stays the first verb's: the app finds
+        # these by their forms (lemmasOf) and reads the headword without marks as the dictionary word.
+        for more in ar_homographs.get((word, kind), []):
+            head = more[AR_PAST_3MS]
+            out.append(f'{head}\t{kind}\t' + ' '.join(encode(c, head) for c in more))
     data = ('\n'.join(out) + '\n').encode()
     with open(f'public/forms/paradigms.{code}.txt.gz', 'wb') as fh:
         fh.write(gzip.compress(data, 9, mtime=0))

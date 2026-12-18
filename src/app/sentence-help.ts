@@ -53,8 +53,9 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .join('');
   const { text: word } = tokens[at]!;
   const before = text(0, at);
-  const wordClass = tokens[at]!.wordClass ?? classInSentence(before, lang, word);
-  return { sentence, before, word, after: text(at + 1), ...(wordClass && { wordClass }) };
+  const after = text(at + 1);
+  const wordClass = tokens[at]!.wordClass ?? classInSentence(before, lang, word, after);
+  return { sentence, before, word, after, ...(wordClass && { wordClass }) };
 }
 
 /** Punctuation that ends a clause, in the scripts of the app's languages. */

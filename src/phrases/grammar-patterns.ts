@@ -40,7 +40,8 @@
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
  * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF"). A named step for a word of an open
- * class (SLOTS: a verb, an infinitive, a participle) is a place the pattern is built around, as a gap is: its word is
+ * class (SLOTS: a verb, an infinitive, a participle), or for the small words that may stand between a pattern's words
+ * (Norwegian @ADV: ikke, aldri, hun; French @CLITIC: me, le, y), is a place the pattern is built around, as a gap is: its word is
  * never one of the pattern's own words, even one written out in it because no end finds it (Swedish "tro" in @V).
  * Tapped, "tro" in "kunde inte tro" is "believe", not "modal verb + verb" (18 Dec 2026, a hand check of modern Swedish
  * pages), and the pattern is drawn, practised and named by its own words alone (kunde), as with "kunde inte komma".
@@ -179,8 +180,13 @@ export function knownPatterns(language: string): readonly GrammarPattern[] | nul
 }
 
 /** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
-/** Named steps for a word of an open class: the verb, infinitive or participle a pattern is built around (see the top of this file). */
-const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK']);
+/**
+ * Named steps for a word that is not the pattern's own (see the top of this file): a word of an open class, the verb,
+ * infinitive or participle a pattern is built around; or a word that may stand between its words, as a gap's does
+ * (Norwegian @ADV, "hadde ikke vært"; French and Portuguese @CLITIC, "pour me voir": Practice blanked "hadde ikke" for
+ * "had done" and "pour me" for "in order to", break test, 18 Dec 2026).
+ */
+const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK', '@ADV', '@CLITIC']);
 
 export function parsePatterns(text: string): GrammarPattern[] {
   const patterns: GrammarPattern[] = [];
@@ -529,6 +535,15 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
   return acrossCommas || !COMMA.test(before);
 }
 
+/**
+ * Whether the word starts with a capital letter and does not start its sentence: a name (or an older spelling's noun,
+ * Hamsun's "Barnet"), never the verb or participle a step's end or start stands for: "har Arbeiderpartiet" is no "ha +
+ * participle" (break test, 18 Dec 2026).
+ */
+function capitalInside(word: PatternWord): boolean {
+  return /^\p{Lu}/u.test(word.printed) && word.before !== '' && !holdsStop(word.before);
+}
+
 /** The first of a step's shapes that the word takes; null for none. */
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord, gluedNegatives = false): Shape | null {
   const word = foldedWord(given);
@@ -537,7 +552,9 @@ function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWo
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
   // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
-  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? (gluedNegatives ? gluedNegativeEnd(step, printed) : null);
+  const named = capitalInside(given);
+  const takes = (shape: Shape) => shape.kind !== 'not' && !(named && (shape.kind === 'end' || shape.kind === 'begin')) && fits(shape, printed, word.forms, whole);
+  return candidatesFor(step, printed).find(takes) ?? (gluedNegatives && !named ? gluedNegativeEnd(step, printed) : null);
 }
 
 /**

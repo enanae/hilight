@@ -31,6 +31,7 @@ const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
   hi: async () => (await import('./grammar-senses/hi.txt?raw')).default,
   it: async () => (await import('./grammar-senses/it.txt?raw')).default,
   ja: async () => (await import('./grammar-senses/ja.txt?raw')).default,
+  ko: async () => (await import('./grammar-senses/ko.txt?raw')).default,
   nb: async () => (await import('./grammar-senses/nb.txt?raw')).default,
   nl: async () => (await import('./grammar-senses/nl.txt?raw')).default,
   pl: async () => (await import('./grammar-senses/pl.txt?raw')).default,
@@ -115,12 +116,24 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
 }
 
 /**
+ * Arabic: only the own senses of the word classes the entry has, when it has any of them. A vowelled print keeps only
+ * its own lines (arabic-vowels.ts), and the own senses must follow: مَنْ is the pronoun "who", not the preposition مِنْ
+ * "from, of" (Arabic story check, 18 Dec 2026). Printed without vowels, the entry has every class and keeps them all.
+ */
+function inEntrysClasses(language: string, senses: readonly Definition[] | null, entry: DictionaryEntry): readonly Definition[] | null {
+  if (!senses || primary(language) !== 'ar') return senses;
+  const classes = new Set(entry.definitions.map((definition) => definition.partOfSpeech.toLowerCase()));
+  const kept = senses.filter((sense) => classes.has(sense.partOfSpeech.toLowerCase()));
+  return kept.length > 0 ? kept : senses;
+}
+
+/**
  * The entry with the word's own senses first, before the dictionary's; the entry itself when the word has none, or
  * they are already there. Never stored: the cache keeps the dictionary's answer, so a better file reaches every word.
  */
 export function withGrammarSenses(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
   if (entry.definitions.some((definition) => definition.ownSense)) return entry;
-  const senses = grammarSensesOf(language, word);
+  const senses = inEntrysClasses(language, grammarSensesOf(language, word), entry);
   if (!senses) return entry;
   const ownSenses = senses.map((sense) => {
     const of = dictionaryFormIn(entry, sense.partOfSpeech);

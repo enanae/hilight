@@ -7,6 +7,8 @@
 import { Fragment, type JSX } from 'preact';
 import { layParadigm, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
+import { primary } from '../../../forms/table';
+import { vowelledPrint, vowelsAgree } from '../../../dictionary/arabic-vowels';
 import { normalizeWord } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { PanelWord } from '../vocab/PanelWord';
@@ -21,12 +23,19 @@ export interface FoundCard {
 
 /** The card that holds `printed`: among the cards that hold it, the one the dictionary's description names, else the first. */
 export function cardHolding(tables: readonly LaidTable[], printed: string, lang: string, described: string): FoundCard | null {
-  const same = (form: string) => normalizeWord(form, lang) === normalizeWord(printed, lang);
+  const sameLetters = (form: string) => normalizeWord(form, lang) === normalizeWord(printed, lang);
+  // An Arabic print's vowels tell its forms apart where the letters do not: أَقْرَأُ is "I read" (present), not
+  // أَقْرَأَ "he made someone read" (past); كَتَبْتُ is "I wrote", كَتَبْتَ "you wrote" (Ane, 18 Dec 2026).
+  const vowelled = vowelledPrint(primary(lang), printed) !== null;
+  const agrees = (form: string) => sameLetters(form) && vowelsAgree(printed, form, { strictEnd: true });
+  const anyAgrees = vowelled && tables.some((table) => table.groups.some((group) => group.cards.some((card) => card.cells.some((cell) => agrees(cell.form)))));
+  // A vowelled print that no form's vowels fit is no form of this word's table: no card rather than a wrong one.
+  const same = !vowelled ? sameLetters : anyAgrees ? agrees : () => false;
   const found = tables.flatMap((table) =>
     table.groups.flatMap((group) =>
       group.cards
         .filter((card) => card.cells.some((cell) => same(cell.form)))
-        .map((card) => ({ card, group: table.groups.length > 1 ? group.name : '', place: placeOf(card, same) })),
+        .map((card) => ({ card, group: table.groups.length > 1 ? group.name : '', place: vowelled ? everyPlace(card, same) : placeOf(card, same) })),
     ),
   );
   const text = described.toLowerCase();
@@ -45,6 +54,15 @@ function placeOf(card: LaidCard, same: (form: string) => boolean): string {
     return [grid.columns[i] ?? '', rowName].filter(Boolean).join(' ');
   }
   return '';
+}
+
+/**
+ * Every place of a card that holds the print, as one: an Arabic present such as تَكْتُبُ is "you (a man)" and "she"
+ * alike, so the row names both (held-out check, 18 Dec 2026). Joined with " | " (form-meaning.ts splits them).
+ */
+function everyPlace(card: LaidCard, same: (form: string) => boolean): string {
+  if (card.grid) return placeOf(card, same);
+  return [...new Set(card.cells.filter((cell) => same(cell.form)).map((cell) => cell.label))].join(' | ');
 }
 
 /** Card titles that only name the kind of word ("Noun"): a hint says the place in them without the title. */

@@ -223,7 +223,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不由得……	can't help …, (does) despite oneself	=不由得|=不由的|=不由 …1
 ……下來	(after a verb) down; so that it stays (記下來 write down); has gone on until now	…1 =下來|=下来
 ……下去	(after a verb) down; goes on doing	…1 =下去
-對……	to, toward, about …: 對他說 said to him	=對|=对 …2
+對……	to, toward, about …: 對他說 said to him	=對|=对 >!麼|!么|!嗎|!吗|!吧|!啊|!呀|!了|!的|!啦|!呢|!門|!门|!面 …2
 於……	(written) at, in, on (a time or place); to; than; after a verb: 熱衷於 keen on	=於|=于 …2
 以……為主	mainly …, chiefly …	=以 …4 =為主|=为主
 是……而不是……	is … rather than …	=是 …6 =而不是
@@ -235,7 +235,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……之前	before …; (alone) in the past	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之前|=以前
 一會兒……一會兒	now … now …, one moment … the next …	=一會兒|=一会儿 …4 =一會兒|=一会儿
 ……的話	if …	…2? !说|!說|!讲|!講|!后面|!後面|!前面|!剩下|!下面|!上面|!这些|!那些|!這些 =的話|=的话
-……過來 (direction)	(after a verb) shows the direction: 走過來 come over (toward the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
+……過來 (direction)	(after a verb) shows the direction: 走過來 come over (toward the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快|!了|!着|!著|!过|!過 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
 在……方面	in terms of …, as for …	=在 …4 =方面
 夠……的	quite …, really …: 夠貴的 really expensive	=夠|=够 …2 =的 $
 拿……來說	take … for example	=拿 …4 =來|=来|=來說|=来说 =說|=说?

@@ -39,6 +39,11 @@ export interface ChooseSources {
   definitionOf(word: string): string | null;
   /** A dictionary word's main word class as its dictionary entry names it first ("Verb", "Numeral"); null when not known. */
   classOf?(word: string): string | null;
+  /**
+   * A word's senses when known, the one its card shows first: German "am" is "at the, on the" first, but also "on; in;
+   * at", so it fits a gap asked as "in, into" (break test, 18 Dec 2026).
+   */
+  sensesOf?(word: string): readonly string[];
 }
 
 /**
@@ -98,13 +103,13 @@ export function formOptions(answer: string, word: string, tables: FormTables, so
     // A saved word is its dictionary form where levels follow those, else the word as printed (French "parlait").
     const lemma = tables.formOf(saved);
     const option = lemmas.includes(lemma) || !sameKind(lemma) ? null : formIn(tables.of(lemma), form, tables.gendered);
-    return option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
+    return option ? [candidate(option, lemma, sources)] : [];
   });
   const book = inSeedOrder(sources.book, seed).flatMap((option): Candidate[] => {
     const lemma = tables.formOf(option);
-    return !lemmas.includes(lemma) && sameKind(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
+    return !lemmas.includes(lemma) && sameKind(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [candidate(option, lemma, sources)] : [];
   });
-  const others = pickFair(printed, sources.definitionOf(word), [...own, ...book]);
+  const others = pickFair(printed, askedMeanings(word, sources), [...own, ...book]);
   return others && others.map((option) => matchCase(option, answer));
 }
 
@@ -120,8 +125,8 @@ export function unchangingOptions(answer: string, language: string, sources: Cho
   const fits = (candidate: string) => candidate !== answer && classKey(classOf(candidate)) === wanted && (!chinese || [...candidate].length === length);
   const candidates = unique([...inSeedOrder(sources.own, seed), ...inSeedOrder(sources.book, seed)])
     .filter(fits)
-    .map((w) => ({ word: w, definition: sources.definitionOf(w) }));
-  return pickFair(answer, sources.definitionOf(answer), candidates);
+    .map((w) => candidate(w, w, sources));
+  return pickFair(answer, askedMeanings(answer, sources), candidates);
 }
 
 /**
@@ -139,6 +144,8 @@ function kindsOfWord(lemma: string, tables: FormTables, sources: ChooseSources):
 export interface Candidate {
   word: string;
   definition: string | null;
+  /** All the word's senses, when known: a word one of whose other senses is the meaning asked fits the gap too. */
+  senses?: readonly string[];
 }
 
 /** The form `printed` takes in `paradigms`: the first table whose cells hold it, of the wanted kind when one is given. */
@@ -162,15 +169,29 @@ function formIn(paradigms: readonly Paradigm[], form: AnswerForm, gendered: bool
   return null;
 }
 
+/** The option `word` for the dictionary word `lemma`: its definition and senses as known. */
+function candidate(word: string, lemma: string, sources: ChooseSources): Candidate {
+  const senses = sources.sensesOf?.(lemma);
+  return { word, definition: sources.definitionOf(lemma), ...(senses && { senses }) };
+}
+
+/** What the card asks for: the answer's short definition, and the whole sense the card shows. */
+function askedMeanings(word: string, sources: ChooseSources): string[] {
+  return [sources.definitionOf(word), sources.sensesOf?.(word)[0]].filter((meaning): meaning is string => !!meaning);
+}
+
 /**
  * The first two of `candidates` that are fair beside `answer` and each other: not the same word, not a look-alike,
- * not meaning nearly the same as another's known definition, and not a letter's name. Null when fewer than two.
+ * not meaning nearly the same as another's known definition, none of whose senses is the meaning asked
+ * (`answerDefinition`), and not a letter's name. Null when fewer than two.
  */
-export function pickFair(answer: string, answerDefinition: string | null, candidates: readonly Candidate[]): string[] | null {
+export function pickFair(answer: string, answerDefinition: string | readonly string[] | null, candidates: readonly Candidate[]): string[] | null {
   const picked: string[] = [];
-  const definitions = new Set<string>(answerDefinition ? [answerDefinition.toLowerCase()] : []);
-  for (const { word, definition } of candidates) {
+  const asked = (typeof answerDefinition === 'string' ? [answerDefinition] : (answerDefinition ?? [])).map((meaning) => meaning.toLowerCase());
+  const definitions = new Set<string>(asked);
+  for (const { word, definition, senses = [] } of candidates) {
     if ([answer, ...picked].some((other) => other.toLowerCase() === word.toLowerCase() || lookAlike(other, word))) continue;
+    if (senses.some((sense) => asked.some((meaning) => sharesMeaning(meaning, sense.toLowerCase())))) continue;
     const key = definition?.toLowerCase();
     // Never two words that mean nearly the same, and never a letter's name (the same rule as Recognise's, word-class.ts).
     if (key && ([...definitions].some((known) => sharesMeaning(known, key)) || namesNoWord(key))) continue;

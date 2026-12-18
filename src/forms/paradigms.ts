@@ -127,7 +127,10 @@ function* readParadigms(text: string): Generator<void, Read, void> {
     }
     const tab = line.indexOf('\t');
     if (tab <= 0) continue;
-    const word = line.slice(0, tab);
+    // An Arabic verb spelled like another word has its own line under its vowelled headword (مَكَّنَ "to enable" beside
+    // مكن, which is مَكُنَ "to be strong"): both are the one word مكن, as on its dictionary page, with a table each.
+    const spelled = line.slice(0, tab);
+    const word = isArabic(spelled) ? spelled.replace(ARABIC_MARKS, '') : spelled;
     const list = lines.get(word);
     if (list) list.push(line);
     else lines.set(word, [line]);
@@ -192,6 +195,16 @@ function* readParadigms(text: string): Generator<void, Read, void> {
   return { table, indexSteps };
 }
 
+/**
+ * A word's tables without those of other Arabic words spelled like it (مَكَّنَ "to enable" beside مكن's own مَكُنَ "to be
+ * strong"), whose lines carry their vowelled headword: for a screen that shows the word as saved, by its letters only,
+ * and so cannot tell which of them the reader met. The word panel, which has the print's vowels, keeps them all.
+ */
+export function ownTables(paradigms: readonly Paradigm[]): Paradigm[] {
+  const own = paradigms.filter((paradigm) => paradigm.word.replace(ARABIC_MARKS, '') === paradigm.word);
+  return own.length > 0 ? own : [...paradigms];
+}
+
 /** Every spelling in a table's cells, the other spellings included. */
 export function everyForm(paradigm: Paradigm): Set<string> {
   const forms = new Set(paradigm.cells.values());
@@ -229,6 +242,12 @@ export function asMet(paradigm: Paradigm, met: (form: string) => boolean): Parad
  */
 function indexKey(form: string): string {
   return form.toLowerCase().replace(ARABIC_MARKS, '');
+}
+
+/** Whether a line's word is Arabic, by its first letter: the other languages' lines are read without a look for marks. */
+function isArabic(word: string): boolean {
+  const code = word.charCodeAt(0);
+  return code >= 0x0600 && code <= 0x06ff;
 }
 
 function isGender(gender: string | undefined): gender is NounGender {

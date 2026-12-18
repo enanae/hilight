@@ -42,7 +42,7 @@
 〜ようとする	try to, be about to	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と は|も? =する
 〜ようと (meaning to)	meaning to …, intending to …	-おう|-こう|-ごう|-そう|-とう|-のう|-ぼう|-もう|-ろう|-よう と
 〜に行く	go (or come) to do	-し=す|-み=む|-き=く|-ぎ=ぐ|-ち=つ|-に=ぬ|-び=ぶ|-り=る|-い=う|-べ=る|-け=る|-せ=る|-め=る|-れ=る|-え=る|-て=る|-ね=る|-げ=る|-で=る|-じ=る|-へ=る|-ぎ=る|-き=る|-み=る|-り=る|-い=る|-ち=る|-び=る|-し=る|-に=る に =行く|=いく|=来る|=くる|=やってくる|=出かける|=戻る|=帰る
-〜ので	because, so	… ので
+〜ので	because, so	… ので >!ある
 〜でありながら	although it is …: 奴隷の身でありながら though she was a slave	… であり|で あり? ながら|ながらも
 〜ながら	while (doing)	… !残念|!失礼|!恐縮|!勝手|!当然|!陰|!蔭|!及ばず|!今更|!我 ながら
 〜のだ	(explains or stresses: it is that …, you see)	… の|ん だ|です|だった|でした|だろう|でしょう
@@ -1173,7 +1173,7 @@
 〜ずつ	each, at a time: 一つずつ one at a time	… ずつ
 〜程度	about, around (an amount); to the degree of …	… 程度
 〜にこだわる	be particular about …, fuss over …	… に =こだわる
-〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと|事 に
+〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと|事 に >!する|!なる|!気づく|!気付く
 〜以上に	more than …	… 以上 に
 〜よりも	(even) more than …, rather than …	… より も
 〜など	such as …, and so on	… など|なんか

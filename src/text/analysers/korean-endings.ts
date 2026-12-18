@@ -418,7 +418,13 @@ export function shownEndings(endings: string | undefined, partOfSpeech: string |
   for (let i = 0; i < pieces.length; i++) {
     const { form, tag } = pieces[i]!;
     const next = pieces[i + 1];
-    if (tag === 'EC' && next?.tag === 'VX') {
+    if (form === '지' && tag === 'EC' && next?.form === '않' && pieces[i + 2]?.tag === 'EF') {
+      // -지 않 inside one word is -잖-, "you know": 죽잖아 is "it dies, you know", never "it does not die", which is
+      // written apart (죽지 않아). Hand check of modern Korean pages, 18 Dec 2026: two in one page read as "not".
+      const last = pieces[i + 2]!.form;
+      parts.push({ text: `-잖${last.replace(/^[아어]/, '아')}`, meaning: /요$/.test(last) ? 'you know (polite)' : 'you know' });
+      i += 2;
+    } else if (tag === 'EC' && next?.tag === 'VX') {
       // An ending and the helping verb after it are one piece of grammar: -어 주다 "for someone".
       const together = ENDING_AND_HELPER[`${keyOf(form, tag).replace(/\/EC$/, '')} ${next.form}`];
       parts.push({ text: `${shownForm(form)} ${next.form}다`, meaning: together ?? HELPING_VERBS[next.form] ?? null });

@@ -21,6 +21,8 @@ const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
   ar: async () => (await import('./usual-senses/ar.txt?raw')).default,
   da: async () => (await import('./usual-senses/da.txt?raw')).default,
   de: async () => (await import('./usual-senses/de.txt?raw')).default,
+  // English from WordNet's counts and Wiktionary's labels instead (tools/build-english-usual-senses.py, 18 Dec 2026).
+  en: async () => (await import('./usual-senses/en.txt?raw')).default,
   es: async () => (await import('./usual-senses/es.txt?raw')).default,
   fi: async () => (await import('./usual-senses/fi.txt?raw')).default,
   fr: async () => (await import('./usual-senses/fr.txt?raw')).default,

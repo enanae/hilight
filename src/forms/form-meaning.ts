@@ -100,8 +100,65 @@ const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(t
 /** As grammars write them: "imperfect", "subjunctive II". */
 const named = (name: string) => name.replace(/\b(i+)\b/g, (numeral) => numeral.toUpperCase());
 
-/** The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say. */
-export function formMeaning(found: FoundCard): string | null {
+/** Arabic persons in English, by the pronoun the table names the row with (more-layouts.ts ARABIC_PERSONS). */
+const ARABIC_PERSONS: Record<string, string> = {
+  'أنا': 'I',
+  'أنتَ': 'you, a man',
+  'أنتِ': 'you, a woman',
+  'هو': 'he',
+  'هي': 'she',
+  'أنتما': 'you two',
+  'هما (masculine)': 'the two of them, men',
+  'هما (feminine)': 'the two of them, women',
+  'نحن': 'we',
+  'أنتم': 'you all, men',
+  'أنتنّ': 'you all, women',
+  'هم': 'they, men',
+  'هنّ': 'they, women',
+};
+
+/** Arabic forms with no person: the participles, the verbal noun and the passive (more-layouts.ts "Other forms"). */
+const ARABIC_OTHER: Record<string, string> = {
+  'active participle': 'doing, who does (active participle)',
+  'passive participle': 'done (passive participle)',
+  'verbal noun': 'the act of doing it (verbal noun)',
+  'passive, past': 'was done (passive)',
+  'passive, present': 'is done (passive)',
+};
+
+/**
+ * What an Arabic form adds (Ane, 18 Dec 2026: أَقْرَأُ should say "I", مَشْغُولَتَانِ "two" and "feminine"): a verb's
+ * person and tense ("I (present)"), a noun's or adjective's number and gender ("two, feminine (dual)"). The
+ * article ال and the joined words are pieces of their own (arabic-pieces.ts). Null for the plain singular.
+ */
+function arabicMeaning(found: FoundCard): string | null {
+  const title = found.card.title.toLowerCase();
+  const persons = found.place.split(' | ').map((place) => ARABIC_PERSONS[place]);
+  const person = persons.every(Boolean) ? persons.join(' or ') : undefined;
+  if (person) {
+    // The person alone, with the tense in brackets: the row may already say "will" (سَـ) before it.
+    const tense = title === 'past' ? 'past' : title === 'present' ? 'present' : title.includes('subjunctive') ? 'after أن or لن' : title.includes('jussive') ? 'after لم' : null;
+    if (tense) return `${person} (${tense})`;
+    return title === 'commands' ? `an order to ${person}: do it!` : null;
+  }
+  const other = ARABIC_OTHER[bare(found.place.split(' | ')[0]!)];
+  if (other) return other;
+  // Nouns and adjectives: "feminine two", "the … (ال) more than two", "two, feminine".
+  const place = found.place.toLowerCase();
+  const feminine = /\bfeminine\b/u.test(place);
+  const plural = place.includes('more than two');
+  const two = !plural && /\btwo\b/u.test(place);
+  if (two) return feminine ? 'two, feminine (dual)' : 'two (dual)';
+  if (plural) return feminine ? 'more than two, feminine (plural)' : 'more than two (plural)';
+  return feminine ? 'feminine' : null;
+}
+
+/**
+ * The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say.
+ * `language`: the book's, for the languages whose tables name their rows in their own way (Arabic).
+ */
+export function formMeaning(found: FoundCard, language = ''): string | null {
+  if (language.toLowerCase().split('-')[0] === 'ar') return arabicMeaning(found);
   if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
   const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];
@@ -113,4 +170,15 @@ export function formMeaning(found: FoundCard): string | null {
   // "must do", not "must do (must)": the meaning already says the card's name. "Past, not" is named "past".
   const name = title.replace(/, not$/u, '');
   return meaning.includes(name) ? meaning : `${meaning} (${named(name)})`;
+}
+
+/**
+ * Verbs whose past forms speak of now, so that no row says "did": Arabic لَيْسَ "is not" has only the past's forms
+ * (لَيْسَتْ "she is not"). Hand check of modern Arabic pages, 18 Dec 2026: ليست was "did (past)".
+ */
+const PAST_IS_NOW: Record<string, ReadonlySet<string>> = { ar: new Set(['ليس']) };
+
+/** Whether the forms of `lemma` in `lang` say nothing about time (PAST_IS_NOW). */
+export function formSaysNoTime(lang: string, lemma: string): boolean {
+  return PAST_IS_NOW[lang]?.has(lemma.replace(/[\u064B-\u0652\u0670]/gu, '')) ?? false;
 }

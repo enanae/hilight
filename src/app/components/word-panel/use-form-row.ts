@@ -6,7 +6,7 @@
  * later, as a definition does, and the panel's top edge grows for it while its buttons stay where they are.
  */
 import { useEffect, useState } from 'preact/hooks';
-import { formMeaning } from '../../../forms/form-meaning';
+import { formMeaning, formSaysNoTime } from '../../../forms/form-meaning';
 import { loadedParadigms, loadParadigms, paradigmLanguage } from '../../../forms/paradigms';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
@@ -15,7 +15,7 @@ import type { ShownParts } from './use-word-parts';
 
 /** `printed`: the word as printed; `lemma`: its dictionary form, the line's; null when no row is wanted. */
 export function useFormRow(lang: string, printed: string | null, lemma: string | null, entry: DictionaryEntry | null): ShownParts {
-  const key = printed && lemma && paradigmLanguage(lang) && normalizeWord(printed, lang) !== normalizeWord(lemma, lang) ? `${lang}|${printed}|${lemma}` : null;
+  const key = printed && lemma && paradigmLanguage(lang) && normalizeWord(printed, lang) !== normalizeWord(lemma, lang) && !formSaysNoTime(lang, lemma) ? `${lang}|${printed}|${lemma}` : null;
   const [row, setRow] = useState<{ key: string; parts: ShownParts } | null>(null);
   useEffect(() => {
     if (!key || !printed || !lemma) return;
@@ -26,7 +26,7 @@ export function useFormRow(lang: string, printed: string | null, lemma: string |
       const tables = tablesFor(paradigms, lemma, printed, lang);
       const described = entry?.definitions.map((definition) => definition.text).join('; ') ?? '';
       const found = tables && cardHolding(tables.tables, printed, lang, described);
-      const meaning = found && formMeaning(found);
+      const meaning = found && formMeaning(found, lang);
       setRow({ key, parts: meaning ? { kind: 'parts', parts: [{ text: '', meaning }] } : null });
     };
     const timer = setTimeout(() => {

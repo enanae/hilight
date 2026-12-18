@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TABLE_SPLITS_ONLY, compoundSplits, tableSplit } from '../src/dictionary/compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
+import { useGrammarLists } from '../src/text/grammar-lists';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 
 /** The splits as "first+head" for every head offered. */
@@ -190,5 +191,44 @@ describe('Finnish endings for whose a thing is are taken off to find the word', 
     expect(fallbackForms('fi', 'kotini')).toEqual(['koti']);
     expect(fallbackForms('fi', 'kolinallaan')).toEqual(['kolinalla']);
     expect(fallbackForms('fi', 'hetkeäkään')).toEqual(['hetkeä']);
+  });
+});
+
+describe('parts no compound has (18 Dec 2026)', () => {
+  // Grammar words, as the Danish, Swedish and German lists have them.
+  useGrammarLists('da', 'conjunctions: og men eller\npronouns: han hun den det\npersonal: han hun\nsubject: han hun\n');
+  useGrammarLists('sv', 'conjunctions: och men eller\npronouns: den det vår\npersonal: vår\n');
+
+  it('takes no conjunction as a first part and no grammar word as a head', () => {
+    expect(mayBeParts('da', 'mod', 'eller')).toBe(false);
+    expect(mayBeParts('da', 'eller', 'hus')).toBe(false);
+    expect(mayBeParts('da', 'hun', 'ter')).toBe(true);
+    expect(mayBeParts('da', 'bil', 'hun')).toBe(false);
+    expect(read('da', 'modeller')).not.toContain('mod+eller');
+  });
+
+  it('keeps a pronoun that is a noun too as a first part: Swedish vår|möte is a spring meeting', () => {
+    expect(mayBeParts('sv', 'vår', 'möte')).toBe(true);
+    expect(read('sv', 'norden')).not.toContain('nor+den');
+  });
+
+  it('never reads a head as a dictionary form shorter than three letters', () => {
+    // The table reads le as the dictionary form of ler: stråler was strå "straw" + le "to laugh".
+    const forms: Record<string, string> = { strå: 'strå', ler: 'le', data: 'data', sett: 'se' };
+    const formOf = (part: string) => forms[part] ?? null;
+    expect(tableSplit('da', 'stråler', formOf)).toEqual({ first: 'strå', head: 'ler' });
+    // The head as printed stands in: data|sett is data + sett "a set", not + se "to see".
+    expect(tableSplit('nb', 'datasett', formOf)).toEqual({ first: 'data', head: 'sett' });
+  });
+});
+
+describe('prefixes asked for before a first part', () => {
+  it('leaves out prefixes that are common words of their own (check of each language, 18 Dec 2026)', () => {
+    expect(isPrefix('nb', 'unn')).toBe(true);
+    expect(isPrefix('da', 'und')).toBe(true);
+    // ur is a clock (urmaker), bi a bee (bikupa), Danish gen a gene (gensplejset).
+    expect(isPrefix('nb', 'ur')).toBe(false);
+    expect(isPrefix('sv', 'bi')).toBe(false);
+    expect(isPrefix('da', 'gen')).toBe(false);
   });
 });

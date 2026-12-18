@@ -57,6 +57,8 @@ export async function findChooseCard(word: string, language: string, needs: Choo
       return entry && shortMeaning(entry);
     },
     classOf: (w) => classOfEntry(entryOf(w)),
+    // The card's own word by the entry it is asked with (its sentence's sense first), any other by its kept entry.
+    sensesOf: (w) => sensesOf(w === answer || w === word ? (needs.entry ?? entryOf(w)) : entryOf(w)),
   };
   // The answer's word class, from its own entry: a word with no table of its kind (a numeral, an adverb) is offered
   // beside words of its class that don't change, never beside another kind's forms (Ane, 10 Dec: diez, andar, poder).
@@ -85,6 +87,11 @@ function dictionaryForm(language: string, printed: string, tables: ParadigmTable
   if (followed !== printed) return followed;
   const lemmas = tables.lemmasOf(printed);
   return lemmas.length === 1 ? lemmas[0]! : printed;
+}
+
+/** An entry's senses, its dictionary form's after its own, "plural of" lines left out; none without an entry. */
+function sensesOf(entry: DictionaryEntry | null | undefined): string[] {
+  return entry ? [...entry.definitions, ...(entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
 }
 
 /** The word class of an entry's first line ("Numeral"), or null. */

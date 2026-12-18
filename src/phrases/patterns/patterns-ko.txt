@@ -141,7 +141,7 @@
 -나 싶다	wonder whether, think (it) may be	@NA =싶다
 -ㄴ가 하다	wonder whether, think (it) may be	@NA =하다
 # Last: when a longer pattern holds the same words, it is the one found (-을 것이다, -을 것 같다, -은 적이 있다).
--다는 것	the fact that, that (something is so); what is called	-다는|-라는|-냐는|-자는|-단|-란 =것|=거
+-다는 것	the fact that, that (something is so); what is called	-다는|-라는|-냐는|-자는|-단|-란|!-다란 =것|=거
 -는 것이다	it is that …, the fact is; explains or stresses what is said (위험한 것이다: it is dangerous, that is the point)	-는=다|-ㄴ=다 것이다|거다|것입니다|겁니다|것이었다|거예요|것이에요|거야
 말할 것도 없다	needless to say, it goes without saying	말할 것도 =없다
 -는 것	(doing), what (one does), the fact that	-는=다|-ㄴ=다|-ㄹ=다|-던=다 =것|=거
@@ -198,7 +198,7 @@
 -을 나위가 없다	there is no need to, could not be better (더할 나위 없다: it could not be better)	-ㄹ=다 =나위 …? =없다
 -을 법하다	be likely to, could well (그럴 법하다: that could well be)	-ㄹ=다 =법
 -을 지경이다	to the point of, nearly (죽을 지경이다: I could die)	-ㄹ=다 =지경
--는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|-ㄴ=다 =마당
+-는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|-ㄴ=다 마당에|마당인데|마당이니|마당이니까|마당이라
 -는 탓에	because of, through the fault of (늦게 일어난 탓에: because I got up late)	-는=다|-ㄴ=다 =탓
 -은 나머지	so much that, as a result of too much (너무 놀란 나머지: so shocked that)	-ㄴ=다 =나머지
 -는 가운데	while, amid (비가 오는 가운데: while it was raining)	-는=다|-ㄴ=다 =가운데
@@ -209,3 +209,16 @@
 -을 바에야	rather than, if … at all (포기할 바에야: rather than give up)	-ㄹ=다 바에야|바에는|바엔
 -기 십상이다	be very likely to, easily (잊어버리기 십상이다: it is easy to forget)	-기=다 =십상
 -기 이를 데 없다	extremely, beyond words (기쁘기 이를 데 없다: I am happy beyond words)	-기=다 =이르다 =데 =없다
+#
+# Set phrases a hand check of modern Korean pages (two translated novels, 18 Dec 2026) found missing.
+진을 치다	take up position, settle in (진을 치고 앉았다: settled down to sit)	진을 =치다
+목을 빼고 기다리다	wait eagerly, crane your neck waiting	목을 =빼다 =기다리다
+예의 바르다	polite, well-mannered	예의|예의가 =바르다
+나이 들다	grow old (나이 든 고양이: an old cat)	나이|나이가 =들다|=먹다
+그 밖에	besides, apart from that	그 밖에|밖에도|밖의
+그 뒤로	after that, since then	그 뒤로|뒤로는
+긴장을 풀다	relax, ease up	긴장을 =풀다
+어깨를 으쓱하다	shrug your shoulders	어깨를 =으쓱하다|=으쓱이다|=으쓱거리다
+단서를 달다	add a condition to what you say	단서를|단서도 =달다
+-려던 참이다	be just about to (나가려던 참이었다: was just about to go out)	-려던=다 =참
+-지 그래	why don't you (먹지 그래: why don't you eat)	-지=다 그래|그래요|그래라

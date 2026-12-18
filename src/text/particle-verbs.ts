@@ -148,7 +148,7 @@ export function clauseParticle(tokens: readonly Token[], index: number, language
   const atEnd = CLAUSE_END[code];
   if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], COORDINATING[code], normalize);
   const afterVerb = AFTER_VERB[code];
-  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize, BETWEEN[code]);
+  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize, BETWEEN[code], PREPOSITIONS[code]);
   return null;
 }
 
@@ -218,6 +218,18 @@ const BETWEEN: Record<string, ReadonlySet<string>> = {
 };
 const MOST_BETWEEN = 2;
 
+/**
+ * Particles that are also prepositions. After a word in between, one of these is the verb's particle only where it
+ * ends the clause ("kjente ham ikke igjen", "får det til."): followed by more words it starts a phrase of its own
+ * ("fikk ham til å", "dro han til Oslo", "sto han på ski"). Measured on the Bokmål, Talbanken and DDT treebanks
+ * (18 Dec 2026): about half of the joins across a pronoun were such phrases.
+ */
+const PREPOSITIONS: Record<string, ReadonlySet<string>> = {
+  nb: new Set('av etter fra med om over på til'.split(' ')),
+  sv: new Set('av efter emot från för med om på till åt över'.split(' ')),
+  da: new Set('af efter fra med om over på til'.split(' ')),
+};
+
 function particleAfterVerb(
   tokens: readonly Token[],
   index: number,
@@ -225,16 +237,19 @@ function particleAfterVerb(
   reflexives: { forms: ReadonlySet<string>; lemma: string } | undefined,
   normalize: (text: string) => string,
   between: ReadonlySet<string> = new Set(),
+  prepositions: ReadonlySet<string> = new Set(),
 ): FoundParticle | null {
   // Only a space between them: "tok på", not "tok, på".
   const breaks = (text: string) => text.trim() !== '';
   let at = nextWord(tokens, index, breaks);
   const isBetween = (i: number) => between.has(normalize(tokens[i]!.text)) && !particles.has(normalize(tokens[i]!.text));
-  for (let skipped = 0; at >= 0 && skipped < MOST_BETWEEN && isBetween(at); skipped++) at = nextWord(tokens, at, breaks);
+  let skipped = 0;
+  for (; at >= 0 && skipped < MOST_BETWEEN && isBetween(at); skipped++) at = nextWord(tokens, at, breaks);
   if (at < 0) return null;
   const particle = normalize(tokens[at]!.text);
   if (!particles.has(particle)) return null;
   const after = nextWord(tokens, at, breaks);
+  if (skipped > 0 && prepositions.has(particle) && after >= 0) return null;
   if (after >= 0 && reflexives?.forms.has(normalize(tokens[after]!.text))) return { particle, at, reflexive: reflexives.lemma, reflexiveAt: after };
   return { particle, at };
 }
