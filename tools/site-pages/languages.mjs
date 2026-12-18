@@ -57,7 +57,7 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
   ${EXTRAS.map(({ code, items }) => `<div class="row extras"><h3>${name(code)}</h3><div class="chips">${items.map((i) => `<span class="pill">${i}</span>`).join('')}</div></div>`).join('\n  ')}
 </div>
 
-${contactFoot('Is something here wrong for your language, or would you like another language? Tell me.')}
+${contactFoot('Is something here wrong for your language, or is there another language you would like? Let me know.')}
 `,
   };
 
@@ -68,8 +68,8 @@ ${contactFoot('Is something here wrong for your language, or would you like anot
   }
 
   function voice(kind) {
-    if (kind === 'hilight') return yes();
-    if (kind === 'hilight-not-ios') return yes('Not on iPhone or iPad');
+    if (kind === 'hilight') return yes('Piper');
+    if (kind === 'hilight-not-ios') return yes('Supertonic, not on iPhone or iPad');
     return no('Your browser’s voice only');
   }
 }
@@ -81,7 +81,7 @@ function notes({ leastFit, mostMisleading, leastPhrasesRight, mostPhrasesMislead
     `Each language is checked on text it was never tuned on. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
     `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are left unmarked in 25 sentences.`,
     'Sentences are translated into your device’s language, or into English when the book is in your device’s language.',
-    'Read aloud: a tick means HiLight has its own voice for this language. Every language can also be read aloud by your browser’s voice.',
+    'Read aloud: Piper and Supertonic are voice models that HiLight downloads and runs on your device. Every language can also be read aloud by your browser’s voice.',
     `Last checked on ${date}.`,
   ];
 }
