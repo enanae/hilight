@@ -85,16 +85,17 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   // name: the panel keeps its height and nothing is cut.
   const fits = await page.evaluate(() => {
     const gloss = window.__e2e.popup().querySelector('.word-panel-low-gloss');
-    const shown = gloss.textContent;
+    // The app's own text node is put back after, so that the app goes on updating the line it drew.
+    const nodes = [...gloss.childNodes];
     const out = {};
-    for (const text of [shown, 'Added when you are online', 'No translator for Portuguese']) {
+    for (const text of [gloss.textContent, 'Added when you are online', 'No translator for Portuguese', 'Downloading: 99%', 'Download failed']) {
       gloss.textContent = text;
       out[text] = gloss.scrollWidth <= gloss.clientWidth;
     }
-    gloss.textContent = shown;
+    gloss.replaceChildren(...nodes);
     return { out, title: gloss.title };
   });
-  assert.deepEqual(Object.values(fits.out), [true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
+  assert.deepEqual(Object.values(fits.out), [true, true, true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
   assert.match(fits.title, /^There is no definition yet, because offline translation for Spanish needs a download \(\d+ MB\)\.$/, 'the whole line is kept as its title');
   assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
   // Picking a level saves it at once, and the line adds what happens next.
@@ -107,11 +108,73 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   assert.equal(row.definition, undefined);
   // Download starts the download at once: the line already said its size, so nothing asks again (A-009).
   page.holdRequests('hilight-translation-models/');
+  const heightBefore = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().height);
   await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
-  await page.waitFor(() => /^Downloading the translation/.test(window.__e2e.popup()?.querySelector('.phrase-translation .hint')?.textContent ?? ''), {
-    message: 'the download under way',
+  // The line that said "Download needed" says how the download goes, and no second line comes under it (Ane, 18 Dec).
+  await page.waitFor(() => /^Downloading/.test(window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent ?? ''), {
+    message: 'the download under way, in the line',
   });
-  assert.equal(await page.evaluate(() => !!window.__e2e.popup()?.querySelector('.phrase-translation .question-main')), false, 'no question');
+  const during = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    return { hint: !!popup.querySelector('.phrase-translation .hint'), question: !!popup.querySelector('.phrase-translation .question-main'), height: popup.getBoundingClientRect().height };
+  });
+  assert.equal(during.question, false, 'no question');
+  assert.equal(during.hint, false, 'no second line about the download');
+  assert.ok(Math.abs(during.height - heightBefore) <= 1, `the panel keeps its height: ${heightBefore} -> ${during.height}`);
+}
+
+/**
+ * Ane, 18 Dec (an Arabic phrase): after Download the panel said "Download needed (37 MB)" in its line and
+ * "Downloading the translation: 0%" on a line of its own under it; once done, the translation came under the line,
+ * which still said "Download needed". Now the line itself says how the download goes, then holds the translation.
+ */
+export async function phoneLineHoldsTheDownloadThenTheTranslation(ctx) {
+  const page = await ctx.newPage();
+  // A browser translator that needs a download, held until the test lets it finish.
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      let release;
+      const released = new Promise((r) => (release = r));
+      let made = false;
+      window.__finishDownload = () => release();
+      Object.defineProperty(globalThis, 'Translator', {
+        configurable: true,
+        value: {
+          availability: async () => (made ? 'available' : 'downloadable'),
+          create: async ({ monitor }) => {
+            const target = new EventTarget();
+            monitor?.(target);
+            target.dispatchEvent(Object.assign(new Event('downloadprogress'), { loaded: 0.4 }));
+            await released;
+            made = true;
+            return { translate: async (text) => 'translated: ' + text, destroy() {} };
+          },
+        },
+      });
+    })();`,
+  });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'veces', 2);
+  assert.equal(await lowLine(page), 'Download needed', 'the line names the download');
+  const heightBefore = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().height);
+  await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent === 'Downloading: 40%', { message: 'the progress, in the line' });
+  const during = await page.evaluate(() => ({
+    hint: !!window.__e2e.popup().querySelector('.phrase-translation .hint'),
+    height: window.__e2e.popup().getBoundingClientRect().height,
+  }));
+  assert.equal(during.hint, false, 'no second line about the download');
+  assert.ok(Math.abs(during.height - heightBefore) <= 1, `the panel keeps its height: ${heightBefore} -> ${during.height}`);
+  await page.evaluate(() => window.__finishDownload());
+  await page.waitFor(() => /^translated: /.test(window.__e2e.popup()?.querySelector('.word-panel-low-definition')?.textContent ?? ''), { message: 'the translation in the line' });
+  const after = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    return { text: popup.textContent, under: !!popup.querySelector('.phrase-translation .sentence-translation-text') };
+  });
+  assert.equal(after.text.includes('Download needed'), false, 'nothing says a download is needed any more');
+  assert.equal(after.under, false, 'the translation is not repeated under the line');
 }
 
 export async function phoneDictionaryEntryComesFirst(ctx) {

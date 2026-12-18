@@ -17,6 +17,9 @@
  * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
  * FIRST_PAGE_BOOKS=<dir> opens <dir>/<lang>.epub in place of the starter, and FIRST_PAGE_TRANSLATIONS=<dir> reads the
  * stand-in translations from <dir>/<lang>.json, so that a check can run on new text never used before (held-out rule).
+ * FIRST_PAGE_CHAPTERS=<n> stops after the book's first n chapters, and FIRST_PAGE_EVERY=1 opens every word on those
+ * pages, repeats included, as a reader tapping word after word would (Ane, 18 Dec 2026: the Arabic starter's first
+ * five stories).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -119,6 +122,23 @@ async function readPanel(page, dictionary) {
   }
   await clickTab(page, 'Context');
   return out;
+}
+
+/**
+ * With FIRST_PAGE_MARK=<n>: give the word the n-th level of the panel's row (1 is the first), as a reader marking
+ * words while reading does, then open it again and read what the panel shows now.
+ */
+async function markAndReopen(page, dictionary, index, nth) {
+  const marked = await page.evaluate((n) => {
+    const button = window.__e2e.popup()?.querySelectorAll('.level-band-row button[aria-pressed]')[n - 1];
+    if (button?.getAttribute('aria-pressed') !== 'true') button?.click();
+    return button !== undefined;
+  }, nth);
+  if (!marked) return '(no level row)';
+  await sleep(400);
+  await closePanel(page);
+  if (!(await openWord(page, index))) return '(the panel did not open again)';
+  return settledBody(page, dictionary);
 }
 
 /** Open the word span at `index` of the reader with a click, and wait for its panel. */
@@ -239,18 +259,21 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   const phrasesWanted = new Set(out.phrases ?? []);
   const phrases = [];
   let chapter = 0;
-  while (keys.size < target && chapter < 40) {
+  const chapters = Number(process.env.FIRST_PAGE_CHAPTERS ?? 40);
+  const everyWord = Boolean(process.env.FIRST_PAGE_EVERY);
+  while ((everyWord || keys.size < target) && chapter < chapters) {
     const spans = await page.evaluate(() =>
       window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
     );
     const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
     // The book opens where its story starts (past a Gutenberg notice and title pages): the check starts there too.
     const opensAt = chapter > 0 ? 0 : await page.evaluate(() => Math.max(0, window.__e2e.words().findIndex((s) => s.getBoundingClientRect().bottom > 0)));
-    for (let i = opensAt; i < spans.length && keys.size < target; i++) {
+    for (let i = opensAt; i < spans.length && (everyWord || keys.size < target); i++) {
       const s = spans[i];
       const printed = s.text.toLowerCase();
       keys.add(s.key);
-      if (printedSeen.has(printed)) continue;
+      // With FIRST_PAGE_EVERY every word on the page is opened, as a reader tapping one after another would.
+      if (printedSeen.has(printed) && !everyWord) continue;
       printedSeen.add(printed);
       const before = page.requests.filter((u) => u.includes('wiktionary')).length;
       const started = Date.now();
@@ -263,6 +286,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       const record = { n: words.length + 1, chapter, chapterTitle, index: i, printed: s.text, key: s.key, sentence: s.sentence };
       if (!opened) record.error = 'the panel did not open';
       else Object.assign(record, await readPanel(page, dictionary));
+      if (opened && process.env.FIRST_PAGE_MARK) record.afterMark = await markAndReopen(page, dictionary, i, Number(process.env.FIRST_PAGE_MARK));
       record.requests = page.requests.filter((u) => u.includes('wiktionary')).length - before;
       record.ms = Date.now() - started;
       await closePanel(page);
@@ -296,7 +320,8 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       await closePanel(page);
       phrases.push(record);
     }
-    if (keys.size >= target) break;
+    if (keys.size >= target && !everyWord) break;
+    if (chapter + 1 >= chapters) break;
     // The top "Next chapter" is scrolled out of view by now: any of the chapter's Next chapter controls will do.
     const firstWord = spans[0]?.text + spans.length;
     const next = await page.evaluate(() => {

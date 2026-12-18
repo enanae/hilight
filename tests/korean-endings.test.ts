@@ -38,4 +38,11 @@ describe('Korean endings', () => {
     expect(shownEndings('ᆯ/ETM 것/NNB 이/VCP 다/EF')).toEqual([{ text: '-ㄹ 것이다', meaning: 'will; is going to' }]);
     expect(shownEndings('ᆫ/ETM 채/NNB')).toEqual([{ text: '-ㄴ 채', meaning: 'still; as it is' }]);
   });
+
+  it('reads -지 않 inside one word as -잖아 "you know", never "not" (hand check, 18 Dec 2026)', () => {
+    expect(shownEndings('지/EC 않/VX 아/EF')).toEqual([{ text: '-잖아', meaning: 'you know' }]);
+    expect(shownEndings('지/EC 않/VX 어요/EF')).toEqual([{ text: '-잖아요', meaning: 'you know (polite)' }]);
+    // Before another ending it is still the helping verb: 죽지않고.
+    expect(shownEndings('지/EC 않/VX 고/EC')?.[0]).toEqual({ text: '-지 않다', meaning: 'not' });
+  });
 });

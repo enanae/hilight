@@ -5,6 +5,7 @@
  */
 import { fallbackForms, longEndings } from './fallback-forms';
 import { withoutParticle } from './korean-particles';
+import { grammarLists, type GrammarList } from '../text/grammar-lists';
 
 const MIN_PART = 3;
 /**
@@ -71,10 +72,12 @@ export function nameForms(language: string, name: string): string[] {
  * word of their own (not "for", "til", "over").
  */
 const PREFIXES: Record<string, ReadonlySet<string>> = {
-  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
-  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
-  da: new Set(['u', 'und', 'mis', 'van', 'be', 'gen', 'sam', 'ur', 'bi']),
-  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam', 'ur', 'bi']),
+  // Not ur (a clock in nb, da and sv: urmaker), bi (a bee in da and sv: bikupa) or Danish gen (a gene: gensplejset),
+  // common words of their own that start compounds as often as the prefix does (check of each language, 18 Dec 2026).
+  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
+  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
+  da: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
+  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
   de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
   nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
 };
@@ -82,6 +85,26 @@ const PREFIXES: Record<string, ReadonlySet<string>> = {
 /** Whether a first part is one of the language's prefixes. */
 export function isPrefix(language: string, part: string): boolean {
   return PREFIXES[language.toLowerCase().split('-')[0] ?? '']?.has(part.toLocaleLowerCase()) === true;
+}
+
+/**
+ * Words that start no compound: conjunctions (Danish mod|eller is no "against" + "or"). Pronouns may: many are nouns
+ * too, and start real compounds (Swedish vår|möte "spring meeting", Dutch zij|straat "side street", German ein|klagen).
+ */
+const NO_FIRST: readonly GrammarList[] = ['conjunctions'];
+/** Words that end no compound: conjunctions, pronouns and articles (Danish hun|ter, Swedish nor|den, German Lea|der). */
+const NO_HEAD: readonly GrammarList[] = ['conjunctions', 'pronouns', 'personal', 'subject', 'articles', 'articles-or-pronouns'];
+
+/**
+ * Whether two words may be a compound's parts: the first is no conjunction, the head no conjunction, pronoun or
+ * article, by the language's grammar lists (18 Dec 2026). A word the dictionary lacks was read as such parts (Danish modeller as mod
+ * "against" + eller "or", Swedish norden as nor + den "the"); a real compound joins words that name things, actions
+ * or qualities. Prefixes and prepositions stay allowed: German ein|bauen, Danish der|til, for|fra.
+ */
+export function mayBeParts(language: string, first: string, head: string): boolean {
+  const lists = grammarLists(language);
+  const is = (names: readonly GrammarList[], word: string) => names.some((name) => lists.has(name, word.toLocaleLowerCase()));
+  return !is(NO_FIRST, first) && !is(NO_HEAD, head);
 }
 
 export interface CompoundSplit {
@@ -153,7 +176,7 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   const add = (first: string, at: number) => {
     const key = `${first}|${at}`;
     // Only when the first part is the word's own letters: krig + s + skip is a linker, not a doubling.
-    const heads = first.length === at && doubledBeforeEnding(at) ? [] : headsAt(at);
+    const heads = (first.length === at && doubledBeforeEnding(at) ? [] : headsAt(at)).filter((head) => mayBeParts(language, first, head));
     if (first.length < MIN_PART || heads.length === 0 || seen.has(key)) return;
     seen.add(key);
     splits.push({ first: asWritten(language, first), heads });
@@ -267,6 +290,17 @@ function finnishParts(first: string, firstForm: string, head: string, headForm: 
 }
 
 /**
+ * The head's dictionary form, or the head as printed where that form is shorter than a part may be: Norwegian data|sett
+ * is data + sett "a set", not + se "to see", and Danish stråler is never strå + le "to laugh" (18 Dec 2026). Null
+ * where neither will do.
+ */
+function headOf(head: string, form: string | null): string | null {
+  if (!form) return null;
+  if (form.length >= MIN_PART) return form;
+  return head.length >= MIN_PART ? head : null;
+}
+
+/**
  * The likeliest split whose two parts a table of forms knows, as the
  * dictionary forms to look up ("militærledelsen": militær + ledelse, the
  * second part an inflected form), or null. `formOfPart` gives a part's
@@ -287,8 +321,10 @@ export function tableSplit(
     // The table knows the head as printed (lyset: lys), so that comes before the guessed base forms (lyse).
     const printed = heads.at(-1);
     for (const head of printed === undefined ? heads : [printed, ...heads.slice(0, -1)]) {
-      const headForm = formOfHead(head);
-      if (headForm && language === 'fi' && !finnishParts(first, firstForm, head, headForm)) continue;
+      const found = formOfHead(head);
+      if (found && language === 'fi' && !finnishParts(first, firstForm, head, found)) continue;
+      const headForm = headOf(head, found);
+      if (headForm && !mayBeParts(language, firstForm, headForm)) continue;
       if (headForm) return { first: firstForm, head: headKeepingS(language, word, first, head, formOfHead) ?? headForm };
     }
   }

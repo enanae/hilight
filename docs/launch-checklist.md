@@ -108,7 +108,7 @@ The rule behind them: **a screen that takes time to get ready is shown once, fin
 | 5.2 (H2) | Credits for every source of data, fonts and models, and a licence reviewer's read of `public/forms/NOTICE.txt` | Done (14 Dec). A licence review of every outside part found 7 gaps, all fixed: the full licence texts and notices are now in `public/licences/` (Apache 2.0 for Kiwi, Sudachi and mecab-ko-dic, IPADIC, jieba, lindera, the 8 fonts), the build writes the licences of the bundled packages to `licences/packages.md`, the NOTICE files name every list built into the code, and Help credits the Norwegian expressions, offline translation, every font and the code, with a link to the full list. A lawyer's read is still welcome but not needed for a small release | `tests/licences.test.ts`, `tests/vendored-files.test.ts` |
 | 5.3 (H3) | Fair use of Wiktionary: every request names the app, requests go one at a time, and the app pauses after a refusal | Done. The endpoint `rest_v1/page/definition` should be checked once more for a notice that it will be turned off | `lookups:*`; a look at Wikimedia's API notices in the week before launch |
 | 5.4 (H4) | Send feedback and Report a problem, from Help and the start page | Done | `tests/site-links.test.tsx` |
-| 5.5 (H5) | A version number and a short list of what the release contains | Done on 14 Dec: [`release-notes.md`](release-notes.md) for 2.0.0 in plain English, and Help, Your words, shows "Version 2.0.0" with a Release notes button. Publishing it as a GitHub release is Ane's (part 6) | `tests/release-notes.test.ts` (the notes are headed by the version in `package.json`), `tests/app.test.tsx` (Help names the version and links the notes) |
+| 5.5 (H5) | A version number and a short list of what the release contains | Done on 14 Dec: [`release-notes.md`](release-notes.md) for 2.0.0 in plain English, and Help, Your words, shows "Version 2.0.0" with a Release notes button. Since 18 Dec a new version comes out every Friday ([`releasing.md`](releasing.md)), and `.github/workflows/release.yml` publishes each one as a tagged GitHub release by itself | `tests/release-notes.test.ts` (the notes are headed by the version in `package.json`), `tests/app.test.tsx` (Help names the version and links the notes) |
 | 5.6 | The app's name | Only Ane can decide | See part 6 |
 | 5.7 | The web address | Only Ane can decide | See part 6 |
 
@@ -123,7 +123,7 @@ The rule behind them: **a screen that takes time to get ready is shown once, fin
 | 6.5 | **Real learners** (optional): who could try the app for an hour (step D4) | Only Ane knows them | Week 3 |
 | 6.6 | **Go or no-go** on day 29, from the go/no-go page (step D8) | It is her launch | Day 29 |
 
-Smaller things only Ane's accounts can do: paste the repository's About text and website link on GitHub (the cloud is refused), read Google Search Console's first search words (a reminder is set for 14 Dec), and publish a GitHub release.
+Smaller things only Ane's accounts can do: paste the repository's About text and website link on GitHub (the cloud is refused), read Google Search Console's first search words (a reminder is set for 14 Dec), and nothing more for releases: GitHub publishes each Friday's version by itself (`release.yml`).
 
 ## 7. Choices that were marked as waiting
 
@@ -234,11 +234,11 @@ Ane asked on 15 December to plan the six weeks as sprints. Each sprint is one we
 | 4.4 | **Ane: the web address decided**; then the address changed in `index.html`, the sitemap and the visit count together, and checked live (Must 5.7) | The site answers at its address |
 | 4.5 | Search Console search words read together on 4 January, as planned | |
 
-**Sprint 5, 11 to 15 January: the release candidate.** Done when version 2.0.0 is built, frozen, and the last walk found nothing that blocks launch.
+**Sprint 5, 11 to 15 January: the release candidate.** Done when that week's version (2.5.0 on Friday 15 January, by the weekly numbers in `docs/releasing.md`) is built, frozen, and the last walk found nothing that blocks launch.
 
 | # | Story | Done when |
 |---|---|---|
-| 5.1 | Release candidate 2.0.0 built and frozen; release notes checked against what it holds (step D6, S1, S9) | A tagged commit; release notes match |
+| 5.1 | Release candidate (that Friday's version, 2.5.0) built and frozen; release notes checked against what it holds (step D6, S1, S9) | A tagged commit; release notes match |
 | 5.2 | The simulated readers' last walk on the release candidate, first use as the focus (Must 4.8) | The walk's report page, with no Must-level finding left |
 | 5.3 | Dependency updates merged once their tests pass; old branches tidied (**Ane's yes**, S7) | |
 | 5.4 | Full browser suite, green run 3 of 3 (Must 3.8) | Three green runs in a row |

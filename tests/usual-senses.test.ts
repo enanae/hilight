@@ -79,3 +79,40 @@ describe('usual senses of Chinese characters', () => {
     expect(file.get('江')).toEqual(['river']);
   });
 });
+
+describe('usual senses of English words (18 Dec 2026)', () => {
+  const file = parseUsualSenses(readFileSync('src/dictionary/usual-senses/en.txt', 'utf8'));
+
+  it('ships lines for words whose first sense is old or rare', () => {
+    // Wiktionary's first sense of fix is "to pierce", of hard "solid and firm".
+    expect(file.get('fix')).toEqual(['to', 'mend']);
+    expect(file.get('watch')).toEqual(['to', 'look', 'at']);
+  });
+
+  it('puts the usual sense first', () => {
+    useUsualSenses('en', 'fix\tto mend\n');
+    expect(texts(withUsualSenses('en', 'fix', entry('fix', ['To pierce; now generally replaced by transfix.', 'To attach; to affix.', 'To mend, to repair.'])))[0]).toBe('To mend, to repair.');
+  });
+});
+
+describe('usual senses of Arabic words checked against modern news (18 Dec 2026)', () => {
+  const text = readFileSync('src/dictionary/usual-senses/ar.txt', 'utf8');
+  const file = parseUsualSenses(text);
+
+  it('keeps the earlier lines and adds the checked ones', () => {
+    expect(file.get('أصبح')).toEqual(['become']);
+    expect(file.get('شكل')).toEqual(['shape']);
+    expect(file.get('صفق')).toEqual(['clap']);
+    for (const line of readFileSync('tools/usual-senses-checked-ar.txt', 'utf8').split('\n')) {
+      if (line && !line.startsWith('#')) expect(text).toContain(line);
+    }
+  });
+
+  it('puts the usual sense first', () => {
+    useUsualSenses('ar', text);
+    const shape = entry('شكل', ['to be ambiguous', 'to form, to shape', 'shape, form, figure']);
+    expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form, figure');
+    const clap = entry('صفق', ['to slap, to smack', 'to set into motion', 'to flap, to clap']);
+    expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
+  });
+});

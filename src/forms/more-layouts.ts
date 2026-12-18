@@ -1109,6 +1109,11 @@ const ARABIC: KindLayouts = {
           ['m', 'masculine'],
           ['f', 'feminine'],
         ]),
+        listCard('As the subject', [
+          ['du.m.nom', 'two, masculine'],
+          ['du.f.nom', 'two, feminine'],
+          ['pl.m.nom', 'more than two, masculine'],
+        ]),
         listCard('Comparative', [['elative', 'more …, most …']]),
       ],
     },

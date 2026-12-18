@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formMeaning } from '../src/forms/form-meaning';
+import { formMeaning, formSaysNoTime } from '../src/forms/form-meaning';
 import type { FoundCard } from '../src/app/components/word-panel/FormCard';
 
 const found = (title: string, place = 'yo'): FoundCard => ({ card: { title, cells: [] } as unknown as FoundCard['card'], group: '', place });
@@ -65,3 +65,12 @@ describe('a Finnish place case (Ane, 18 Dec 2026)', () => {
     expect(formMeaning(found('Cases', 'plural nominative'))).toBeNull();
   });
 });
+
+describe('verbs whose past forms speak of now (hand check of modern Arabic pages, 18 Dec 2026)', () => {
+  it('gives Arabic ليس "is not" no "did (past)" row, printed with or without its vowels', () => {
+    expect(formSaysNoTime('ar', 'ليس')).toBe(true);
+    expect(formSaysNoTime('ar', 'لَيْسَ')).toBe(true);
+    expect(formSaysNoTime('ar', 'كان')).toBe(false);
+  });
+});
+

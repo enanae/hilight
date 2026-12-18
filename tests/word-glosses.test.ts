@@ -48,4 +48,15 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect((await glossEntry('ko', '다재다능'))?.definitions[0]?.text).toBe('having many talents, being good at many things');
     expect((await glossEntry('ko', '주객전도'))?.definitions[0]?.partOfSpeech).toBe('Noun');
   });
+
+  it('has Danish words English Wiktionary lacks, from DanNet (18 Dec: stråler was split as strå + ler, bilagt as bil + agt)', async () => {
+    expect(hasWordGlosses('da')).toBe(true);
+    expect((await glossEntry('da', 'stråle'))?.definitions[0]?.text).toMatch(/\bray\b/u);
+    expect((await glossEntry('da', 'stråle'))?.definitions.at(-1)).toEqual({ partOfSpeech: 'Verb', text: 'to radiate' });
+    // The senses in the dictionary's order, and a word shown once: serie is a series before it is a comic strip.
+    expect((await glossEntry('da', 'serie'))?.definitions.map((d) => d.text)).toEqual(['series', 'strip']);
+    // A spelling that is another word's form is left to the table of forms: koster is "costs", not "stolen goods".
+    expect(await glossEntry('da', 'koster')).toBeNull();
+    expect(await glossEntry('da', 'hus')).toBeNull();
+  });
 });

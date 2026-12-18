@@ -4,6 +4,7 @@
  * form tables (form-meaning.ts), for the word without these; this names the endings after it.
  */
 import type { WordPart } from '../families/word-parts';
+import { formTable, lookUpForms } from '../forms/registry';
 
 /** Particles written onto the end, longest first, with what they add. */
 const PARTICLES: [ending: string, meaning: string][] = [
@@ -37,8 +38,20 @@ export interface FinnishSplit {
   ends: WordPart[];
 }
 
-/** The word as printed without its particles and its ending for whose it is; null when it has none. `lemma` is never cut. */
-export function finnishSplit(printed: string, lemma: string): FinnishSplit | null {
+/** Whether the table of forms gives `lemma` for `form`, or `form` is the lemma. */
+function formOf(form: string, lemma: string): boolean {
+  if (form === lemma) return true;
+  const table = formTable('fi');
+  const answer = table && lookUpForms(table, 'fi', form);
+  return answer?.candidates.includes(lemma) === true;
+}
+
+/**
+ * The word as printed without its particles and its ending for whose it is; null when it has none. `lemma` is never
+ * cut, a verb's endings are never read as "your" or "our" (olisi, voimme: held-out check, 18 Dec 2026), and the word
+ * left must be a form of the lemma in the table (hauskin is no hauska + -kin, vanhan no vanha + -han).
+ */
+export function finnishSplit(printed: string, lemma: string, partOfSpeech: string | null = null): FinnishSplit | null {
   let rest = printed.toLocaleLowerCase('fi');
   const base = lemma.toLocaleLowerCase('fi');
   const ends: WordPart[] = [];
@@ -52,6 +65,6 @@ export function finnishSplit(printed: string, lemma: string): FinnishSplit | nul
   };
   while (cut(PARTICLES, SHORTEST_BEFORE_PARTICLE));
   // -ksi is a case ending ("becoming"), not -si "your".
-  if (!rest.endsWith('ksi')) cut(OWNERS, SHORTEST_BEFORE_OWNER);
-  return ends.length > 0 ? { core: rest, ends } : null;
+  if (!rest.endsWith('ksi') && !/verb/iu.test(partOfSpeech ?? '')) cut(OWNERS, SHORTEST_BEFORE_OWNER);
+  return ends.length > 0 && formOf(rest, base) ? { core: rest, ends } : null;
 }

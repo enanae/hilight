@@ -40,6 +40,7 @@
 استد ساعده	to grow strong, powerful, vigorous
 الأيام بيننا	time will tell
 البحر يحب الزيادة	the more one has, the more one wants (literally, the sea likes to increase)
+الثقة بالنفس	self-confidence
 الحصول على	getting, obtaining
 الحق في	the right to
 الحمد لله	praise be to God, thank God; alhamdulillah
@@ -68,8 +69,13 @@
 بسم الله	bismillah, in the name of God
 بسم الله الرحمن الرحيم	"In the name of God, the Most Merciful, the Most Compassionate"; basmala; ﷽
 بشق الأنفس	by grinding out
+بشكل أفضل	better
 بشكل خاص	in particular; especially
+بشكل خاطئ	wrongly
+بشكل صحيح	correctly
 بشكل عام	in general
+بشكل فعال	effectively
+بشكل كامل	completely
 بشكل كبير	greatly, a lot
 بعد أن	after (doing)
 بعد ذلك	after that; then
@@ -95,6 +101,7 @@
 بين يدي	in front of, before
 بيني وبينك	between you and me; frankly, honestly, to be honest
 تصبح على خير	good night
+تماما كما	just as
 تمكن من	to be able to, to manage to
 ثقيل الدم	unfunny, lame, unpleasant
 ثم ماذا	^ so what (reply of indifference)
@@ -107,6 +114,8 @@
 حاضرا ومستقبلا	now and in the future, at present and in the future, presently and in the future
 حبذا لو	^ how great would it be..
 حتى الآن	so far; until now
+حتى لو	even if
+حتى وإن	even if
 حرفا بحرف	word for word; literally
 حضورا وغيابا	in presence and absence
 حقا وصدقا	truly and honestly
@@ -119,10 +128,12 @@
 دائما وأبدا	always and forever
 داخليا وخارجيا	internally and externally
 دوما وأبدا	always and forever
+دون جدوى	in vain
 ذهابا وإيابا	back and forth
 رحمة الله عليه	A honorific used to honour the deceased.
 رحمه الله	A honorific used to honour walis, prominent ulama and other pious deceased.
 رد فعل	reaction
+ردود الفعل	reactions
 رش السكر على الموت	to gild the pill
 رش الملح على الجرح	to rub salt in the wound
 رضي الله عنه	A honorific used to honour companions of Muhammad.
@@ -177,6 +188,7 @@
 على خير ما يرام	it couldn't be better
 على سبيل المثال	for example
 على غرار	similar to, in the manner of, akin to, on a par with
+على كل حال	anyway; in any case
 على مرأى ومسمع	in full view of
 على هامش	on the sidelines of
 على وشك	almost, nearly; about to, almost
@@ -202,6 +214,7 @@
 في إطار	within the framework of; as part of
 في البداية	at first, in the beginning
 في البين	in the meantime, meanwhile
+في الكثير من الأحيان	often
 في المقام الأول	first and foremost, above all
 في النهاية	in the end, finally
 في الواقع	in fact
@@ -214,6 +227,7 @@
 في شك	in doubt
 في ظل	under; in the light of
 في غير حينه	unseasonably, untimely
+في كثير من الأحيان	often
 في نهاية المطاف	finally, in the end, at the end of the day
 في وضح النهار	in broad daylight
 فيما بعد	in the following; later, in the future
@@ -244,6 +258,7 @@
 كما لو أن	as though, as if
 كما وكيفا	quantitatively and qualitatively
 كما ونوعا	quantitatively and qualitatively
+كما ينبغي	as it should be; properly
 كيف حالك	how are you? (when addressing a male)
 لأول مرة	for the first time
 لا بأس	it is not a problem, it is all right, it can't hurt; a rather large, quite a few
@@ -259,7 +274,9 @@
 لا يبقي ولا يذر	to destroy everything
 لا يجوز	is not allowed, must not
 لا يزال	still (is, does)
+لحسن الحظ	fortunately
 لدي سؤال	I have a question
+لسوء الحظ	unfortunately
 لعب دورا	to play a role
 لعب على الحبلين	to play a double game (to be two-faced or to engage in double-dealing)
 لعل وعسى	hopefully
@@ -282,6 +299,7 @@
 ما غير	only, just, nothing besides that, nothing more, nothing else, merely
 ما قبل التاريخ	prehistoric
 ما من شك	there is no doubt
+ما يلي	the following
 متى ما	whenever; at any time
 مر مرور الكرام	to pass unnoticed, to go by without notice
 مرارا وتكرارا	time and again, over and over again
@@ -293,6 +311,7 @@
 مع ذلك	even so; nevertheless
 معاذ الله	God forbid
 مقارنة مع	compared with
+مما يعني	which means
 من أجل	for, in order to (من أجل السلام: for peace)
 من أين	where from, from where
 من الآن فصاعدا	henceforth, from now on, hereafter
@@ -329,6 +348,7 @@
 وقع على عاتق	to fall on someone (as a duty), to be someone's responsibility
 ولا سيما	especially
 وما إلى ذلك	and so on, etc.
+ومع ذلك	even so; nevertheless
 وهكذا دواليك	and so on, and so forth, and on
 وهلم جرا	and so on, and so forth
 يا عمال العالم اتحدوا	^ workers of the world, unite!
@@ -336,4 +356,6 @@
 يبدو أن	it seems that
 يصول ويجول	to roam freely, to do as one pleases
 يفترض أن	is supposed to, should
+ينطوي على	involves
 يوما عن الآخر	day by day
+يوما ما	one day; someday

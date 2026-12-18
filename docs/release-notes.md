@@ -2,6 +2,49 @@
 
 The newest release is at the top. The version is the one in `package.json`; the app shows it at the end of Help and puts it in every problem report.
 
+A new version comes out every Friday, with the changes from that week. Between Fridays, an urgent fix raises only the last number, as in 2.1.1.
+
+## HiLight 2.1.0
+
+Released on 18 December 2026, with the changes from 15 to 18 December.
+
+### Grammar and phrases
+
+- HiLight now finds common grammar patterns in your book, such as "tener que" with a verb, in most languages, from beginner to advanced level. Tap one to see what it means, with the words that belong to it picked out in the sentence, and save it like a word.
+- Many more set phrases and verbs that go with a preposition are found, in most languages.
+- Practise a saved grammar pattern in a new sentence from your book.
+- Practice no longer offers two answers that could both be right.
+- The word panel says what a verb's ending adds, such as the past or a question.
+
+### Reading
+
+- Hear words read aloud with HiLight's own voices on devices that have none of their own, except on iPhone and iPad for some languages. In Settings you can also have each word read aloud when you open it.
+- A book opens on one loading page, then shows the finished page, without the text jumping about.
+- With the phone held sideways, the buttons of Practice, Sort and a word's page sit in a column at the side.
+- With large text or on a small screen, buttons go onto a second line instead of being cut off.
+- Lists and panels end in a thin line instead of fading out at their top and bottom edges.
+- On a laptop, most screens and actions have a keyboard shortcut, and in right-to-left books, panels open on the left.
+- An update downloads only the parts of the app that changed, so it is quicker.
+
+### Languages
+
+- German verbs are found in any word order, Finnish long words are split into their parts, and Norwegian has 3,130 new definitions.
+- Arabic word forms are told apart by their vowels, and verbs have tables of their forms.
+- Chinese verb endings (了, 着, 过) show in the verb's row, and Japanese reading hints sit only over kanji.
+
+### Keeping your words safe
+
+- If HiLight cannot start, a plain screen offers to try again or to save your words to a file.
+- HiLight keeps a copy of your words before each update, which you can find in Backups, and asks other open tabs to reload after an update.
+- In Safari, HiLight saves your changes again after Safari has cleared stored data, instead of showing “Something went wrong”.
+- On a phone, sharing a backup sends only the file, with no extra text.
+- You can download a dictionary for a language in Settings to look words up offline.
+
+### Other
+
+- Plainer wording all through the app, and every error says what happened and what to do next.
+- The website has a Languages page showing what works in each language.
+
 ## HiLight 2.0.0
 
 The first public release. HiLight is a free reader for books in the language you are learning. It runs in the browser, needs no account, and keeps your books and words on your device.

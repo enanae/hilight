@@ -5,6 +5,8 @@
 import { ARABIC_MARKS } from '../text/word-key';
 import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
+import { tableForm } from '../forms/registry';
+import type { DictionaryEntry } from '../types';
 
 const MIN_ARABIC_LETTERS = 2;
 /** The fewest letters a stem keeps once a particle, a joined pronoun or an ending is taken off: Arabic roots have three. */
@@ -48,6 +50,9 @@ const ARABIC_ENDINGS: [RegExp, string][] = [
 
 const letters = (word: string) => [...word].length;
 
+/** The feminine, dual and plural endings of an adjective in ـيّ (وحشية, وحشيات, وحشيتان, وحشيين), after its ي. */
+const NISBA_ENDING = /ي(?:ة|ات|تان|تين|ين|ون)$/;
+
 /** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
 const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
 
@@ -62,6 +67,15 @@ function withoutPronoun(word: string, doubledYa = false): string[] {
   const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
   if (!pronoun) return [];
   const stem = word.slice(0, -pronoun.length);
+  // ـني is "me" after a verb, but a word ending in ن with ـي "my" (لَكِنِّي) or a word of its own (ثَمَانِي "eight",
+  // ثمان with its ي) ends the same: that reading goes first. A verb with "me" leaves no word without its ي (أعطن,
+  // ساعدن), so it loses nothing (Arabic starter check, 18 Dec 2026: ثَمَانِي was read as ثَمَّ "to mend" with "me").
+  if (pronoun === 'ني') return [word.slice(0, -1), ...withoutPronounStem(stem, pronoun, doubledYa)];
+  return withoutPronounStem(stem, pronoun, doubledYa);
+}
+
+/** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
+function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
   if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
@@ -115,7 +129,16 @@ function arabicForms(word: string): string[] {
   const unjoined = withoutConjunction(word);
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
   const front = withoutFront(base);
-  const forms = [bare, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  // A first و or ف the table of forms knows as the word's own letter goes before the word without it: فكرتي "my idea"
+  // is فكرة, not ف + كرتي, a form of كرى "to dig" (hand check of modern Arabic pages, 18 Dec 2026).
+  const own = base !== bare ? tableForm('ar', bare) : null;
+  // A word with the article has no pronoun on its end: without the article it is most likely the word itself
+  // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
+  const article = ARABIC_ARTICLE.test(base) ? [base, front] : [];
+  // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
+  // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
+  const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
+  const forms = [bare, ...(own ? [own] : []), ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
@@ -127,6 +150,34 @@ export function arabicAfterFuture(word: string, form: string): boolean {
   const unjoined = withoutConjunction(word);
   return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
 }
+
+/** A kind of word that names a verb, and one that names a pronoun or a name: never "adverb", "pronominal adjective". */
+const VERB_KIND = /^verb$/iu;
+const PRONOUN_OR_NAME = /^(?:pronoun|personal pronoun|proper noun)$/iu;
+
+/**
+ * Whether the entry of `form`, a shorter form of the unvowelled Arabic word, reads as the word with something written
+ * onto it, where the word's own page is only a form of a verb (findAsAlone): لحسن is ل + حسن "good", الحظ the article
+ * and حظ "luck". A preposition or the article written onto the front goes with a noun, an adjective or a particle such
+ * as أنّ (بأنه), never with a verb, a name or a pronoun (but الأنا, "the ego"): كانت is "she was", not ك + انت "like you". Only a pronoun or a particle
+ * is taken from a word with a pronoun on its end alone (أناك, "your ego", is أنا with ـك): كتبنا is "we wrote" as often
+ * as "our books". A conjunction is never taken off for this: فتحت is "she opened", not ف + تحت "and under".
+ */
+export function arabicJoinedReading(word: string, form: string, entry: DictionaryEntry): boolean {
+  const bare = word.replace(ARABIC_MARKS, '');
+  const kinds = entry.definitions.filter((d) => !d.formOf || !VERB_KIND.test(d.partOfSpeech)).map((d) => d.partOfSpeech);
+  // The form may end otherwise than in the word: فكرتي is فكرة with ـي.
+  const at = bare.includes(form) ? bare.indexOf(form) : bare.indexOf(form.slice(0, -1));
+  if (at < 0) return false;
+  if (at === 0) return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind));
+  const front = bare.slice(0, at);
+  if (!ARABIC_FRONT.test(front)) return false;
+  // The article goes with a pronoun made a noun: الأنا is "the ego".
+  return kinds.some((kind) => !VERB_KIND.test(kind) && (!PRONOUN_OR_NAME.test(kind) || (/ال$/u.test(front) && /pronoun/iu.test(kind))));
+}
+
+/** What may be written onto the front of an Arabic word, without a conjunction: the article, or one of ب ل ك. */
+const ARABIC_FRONT = /^(?:[بلك]?ال|لل|[بلك])$/u;
 
 /**
  * Whether `form` is the Arabic word without ـي "my" (and what is written onto its front): أُمِّي is أم, جَدَّتِي is

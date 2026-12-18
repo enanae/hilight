@@ -98,6 +98,12 @@ describe('the particle in a verb’s clause (RC4)', () => {
     expect(particleOf('nb', 'Han tok den ikke på.', 'tok')).toBe('på');
     expect(particleOf('da', 'Hun lukker dem ind.', 'lukker')).toBe('ind');
     expect(particleOf('sv', 'Hon släpper inte in dem.', 'släpper')).toBe('in');
+    // A particle that is also a preposition, after a word in between, starts a phrase unless it ends the clause
+    // (treebank check, 18 Dec 2026): "fikk ham til å", "dro han til Oslo", "sto han på ski".
+    expect(particleOf('nb', 'Hun fikk ham til å le.', 'fikk')).toBeNull();
+    expect(particleOf('nb', 'Så dro han til Oslo.', 'dro')).toBeNull();
+    expect(particleOf('sv', 'Det är inte på grund av det.', 'är')).toBeNull();
+    expect(particleOf('nb', 'Jeg skjønner ikke hvordan hun får det til, sier han.', 'får')).toBe('til');
     // A noun between them is no pronoun: "tok bussen ut" is not read as "ta ut".
     expect(particleOf('nb', 'Han tok bussen ut.', 'tok')).toBeNull();
     // Three words between are too many.

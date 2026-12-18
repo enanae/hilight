@@ -126,6 +126,23 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'ko', { message: 'the book listed as Korean' });
 }
 
+/**
+ * With the starter book already opened and no free library to point to (Korean has few books on Gutenberg), there is
+ * nothing to start: no "Start another book" card, which would be a heading alone that looks like a button.
+ */
+export async function noEmptyStartAnotherBookCard(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'ko', { within: '.start-language' });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('.word-list-question h2'), { timeout: 30_000, message: 'the question about the Korean word list' });
+  await page.clickButton('Start without it', { within: '.word-list-question' });
+  await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Korean starter book open' });
+  await closeBook(page);
+  assert.equal(await page.evaluate(() => document.querySelector('.start-another')), null, 'no card with nothing in it');
+}
+
 /** Continue from the start page, again and again, comes back to the same first word: the place does not creep up a line each time. */
 export async function continueKeepsTheSameFirstWord(ctx) {
   const page = await ctx.newPage();

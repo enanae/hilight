@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { turkishPieces } from '../src/text/turkish-pieces';
 
-const row = (printed: string, word: string) => turkishPieces(printed, word)?.map((part) => `${part.text}${part.meaning ? ` ${part.meaning}` : ''}`) ?? null;
+const row = (printed: string, word: string) => turkishPieces(printed, word, 'Noun')?.map((part) => `${part.text}${part.meaning ? ` ${part.meaning}` : ''}`) ?? null;
 
 describe('the endings Turkish writes onto a noun (Ane, 18 Dec 2026)', () => {
   it('names each ending of a word that reads one way', () => {
@@ -21,5 +21,12 @@ describe('the endings Turkish writes onto a noun (Ane, 18 Dec 2026)', () => {
     expect(row('ev', 'ev')).toBeNull();
     expect(row('geliyorum', 'gelmek')).toBeNull();
     expect(row('evdeki', 'ev')).toBeNull();
+  });
+
+  it('reads endings on nouns and adjectives only, never on pronouns or verbs (held-out check, 18 Dec 2026)', () => {
+    expect(turkishPieces('benden', 'ben', 'Pronoun')).toBeNull();
+    expect(turkishPieces('bunlar', 'bu', 'Noun')).toBeNull();
+    expect(turkishPieces('yapma', 'yapmak', 'Verb')).toBeNull();
+    expect(turkishPieces('evde', 'ev', null)).toBeNull();
   });
 });

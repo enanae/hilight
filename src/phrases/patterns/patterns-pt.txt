@@ -63,8 +63,10 @@ mais … do que	more … than (mais alto do que: taller than)	mais …3 do? que
 menos … do que	less … than (menos caro do que: cheaper than)	menos …3 do? que
 tão … como	as … as (tão alto como: as tall as)	tão …3 como|quanto
 tanto … como	both … and; as much … as	tanto …,6 como|quanto
-para + infinitive	to, in order to (para aprender: to learn)	para me|te|se|lhe|lhes|nos|vos|o|a|os|as|não? @V
-sem + infinitive	without (doing)	sem me|te|se|lhe|lhes|nos|vos|o|a|os|as? @V
+# @CLITIC: an object pronoun (or não) of the verb after it, the reader's own word, not the pattern's (para me ver).
+@CLITIC	me|te|se|lhe|lhes|nos|vos|o|a|os|as|não?
+para + infinitive	to, in order to (para aprender: to learn)	para @CLITIC @V
+sem + infinitive	without (doing)	sem @CLITIC @V
 ao + infinitive	when, on (doing) (ao chegar: when he arrived)	ao @V
 depois de + infinitive	after (doing)	depois de @V
 #

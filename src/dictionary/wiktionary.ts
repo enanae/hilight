@@ -200,10 +200,15 @@ function objectBracketAround(el: Element, body: HTMLElement): Element | null {
   return null;
 }
 
-/** What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a note left without its point. */
+/**
+ * What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a "[with …]"
+ * note, which says what the word is used with, never what it means. A note written straight into the line, its tags
+ * not inside one element, kept its words once the tags went: Finnish pyytää read "to ask (for), request [with or ‘who
+ * is asked’, along with ‘for something’ …]" (hand check of modern Finnish pages, 18 Dec 2026).
+ */
 export function withoutEmptyNotes(text: string): string {
   return text
-    .replace(/\s*\[with\b[^\]]*\(\s*\+?\s*\)[^\]]*\]/gu, '')
+    .replace(/\s*\[with\b[^\]]*\]/gu, '')
     .replace(/\s*\(\s*\+?\s*\)|\s*\[\s*\]/gu, '')
     .replace(/\s+([,;.])/gu, '$1')
     .replace(/[\s,;]+$/u, '')
@@ -489,9 +494,25 @@ const SCRIPT_PIECES = new Set(['letter', 'syllable', 'symbol']);
  * lists first (walk of 6 Dec), Japanese で is the particle "at, in", not "the hiragana syllable で" (language
  * check of 7 Dec), and Arabic لِ "for" is not "the twelfth numeral symbol" (first-page check of 8 Dec).
  */
-function inReadingOrder(sections: Section[]): Section[] {
+function inReadingOrder(sections: Section[], word = ''): Section[] {
   const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());
-  return [...sections.filter((section) => !piece(section)), ...sections.filter(piece)];
+  const isName = (section: Section) => /^proper noun$/iu.test(section.partOfSpeech.trim());
+  const formOfAWord = sections.some((section) => !isName(section) && section.definitions.some((d) => d.includes('form-of-definition')));
+  const name = (section: Section) => !hasLetterCase(word) && formOfAWord && isName(section);
+  const later = (section: Section) => piece(section) || name(section);
+  return [...sections.filter((section) => !later(section)), ...sections.filter(name), ...sections.filter(piece)];
+}
+
+/**
+ * Whether the word is written in a script with capital letters. Where there are none (Arabic, Chinese, Thai), nothing
+ * in the print tells a name from a word. When the page also says the word is a form of another word, a name it lists
+ * first comes after that reading, as casing.ts puts it after them for a word printed in lower case: الأَسَدِ is "the
+ * lion" (definite of أَسَد), not the zodiac's "Leo"; المصرية "Egyptian" (feminine of مصري), not a surname (Arabic
+ * starter check, 18 Dec 2026). A name with no such reading keeps its place: مصر is Egypt. The sentence's translation
+ * can still choose the name.
+ */
+function hasLetterCase(word: string): boolean {
+  return word.toLowerCase() !== word.toUpperCase();
 }
 
 /**
@@ -578,6 +599,9 @@ export function withoutHeadingTrailer(text: string): string | undefined {
   return /\p{L}/u.test(kept) ? kept : undefined;
 }
 
+/** A form-of line naming the verb a noun or adjective was made from: "verbal noun of ضَاءَ (“to shine”)". */
+const MADE_FROM_A_VERB = /\b(?:verbal noun|nominalization|gerund|agent noun) of\b/iu;
+
 /**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
@@ -599,7 +623,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   const formsSaid: Definition[] = [];
   // Senses that are only short for a longer word (see abbreviationsLast).
   const shortFor = new Set<Definition>();
-  for (const section of inReadingOrder(sections)) {
+  // Meanings read off a line that names the verb the word was made from (see MADE_FROM_A_VERB).
+  const madeFromVerb = new Set<Definition & { pointer?: true }>();
+  for (const section of inReadingOrder(sections, word)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     const group = sections.indexOf(section);
     const read = section.readings ? { readings: section.readings } : {};
@@ -635,8 +661,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
           // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
           // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
           const after = pointer && ANALYSED.has(language);
-          const gloss: Definition = { partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) };
+          const gloss: Definition & { pointer?: true } = { partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) };
           if (SHORT_FOR.test(line.text)) shortFor.add(gloss);
+          if (MADE_FROM_A_VERB.test(line.text)) madeFromVerb.add(gloss);
           definitions.push(gloss);
           formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
         } else if (line.formOf) {
@@ -658,6 +685,14 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
     }
   }
   if (definitions.length === 0) return null;
+  // The meaning given beside a word made from a verb is the verb's, not the word's own:
+  // ضَوْء is "verbal noun of ضَاءَ (“to shine”)", then "light"; بُطْء "verbal noun of بَطُؤَ (“to be slow”)", then
+  // "slowness" (Arabic starter check, 18 Dec 2026: بِالضَّوْءِ showed "to shine"). Where the same part of speech gives
+  // meanings of its own, they come first. Other glosses beside a form-of line are the word's own (le "to him", ihn "him"),
+  // and are left where they are.
+  for (const gloss of madeFromVerb) {
+    if (definitions.some((d) => d.group === gloss.group && !d.formOf && !d.pointer && !madeFromVerb.has(d))) gloss.pointer = true;
+  }
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ((d: Definition[]) => (AFFIX.test(word) ? abbreviationsLast(d, shortFor) : d))(lettersLast(ownMeanings
     ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified, note }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }), ...(note && { note }) }))]
