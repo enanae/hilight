@@ -7,16 +7,8 @@
 // Make each file with extract.mjs (run it in a worktree of the older commit for <before>).
 
 import { readFileSync } from 'node:fs';
-import { lineHints } from './patterns.mjs';
+import { lineHints, OLD_WORDS } from './patterns.mjs';
 
-// Old or banned words, matched as whole words. "line" is left to the reader,
-// because a line of text is fine.
-const OLD_WORDS = [
-  /\bquiet(er)?\b/i, /\bmeanings?\b/i, /\bsay it\b/i, /\bfootline\b/i, /\bshelf\b/i, /\bsitting\b/i,
-  /\boff the path\b/i, /\bnot for me\b/i, /\bgive back\b/i, /\bword data\b/i, /\bdiary\b/i, /\bcopies\b/i,
-  /\bstart page\b/i, /\bmet\b/i, /\bout of practice\b/i, /\bunmarked\b/i,
-  /\bwhat leaves this device\b/i, /\bsay hello\b/i, /\bwhat changed\b/i, /\bin one go\b/i,
-];
 // Vague promises and dead ends (RULES.md rule 6): a retry that says neither what nor when, "later" with no time,
 // a failure with no next step. Flagged wherever they appear, not only in new text.
 const VAGUE = [

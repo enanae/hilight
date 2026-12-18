@@ -17,6 +17,7 @@ const CAUGHT_BY_ANE = [
   "Chinese verb endings (了, 着, 过) show in the verb's row, and Japanese reading hints sit only over kanji.",
   'Arabic word forms are told apart by their vowels, and verbs have tables of their forms.',
   "Hear words read aloud with HiLight's own voices on devices that have none of their own.",
+  'In a reading log, you can see the new words you met each time you read.',
   'If HiLight cannot start, a plain screen offers to try again or to save your words to a file.',
 ];
 

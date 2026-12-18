@@ -13,6 +13,14 @@ const THING_VERBS =
   'downloads|show|shows|sit|sits|send|sends|find|finds|let|lets|try|tries|need|needs|give|gives|look|looks|' +
   'remember|remembers|expect|expects|notice|notices|learn|learns|see|sees';
 
+// Old or banned words, matched as whole words. "line" is left to the reader,
+// because a line of text is fine.
+export const OLD_WORDS = [
+  /\bquiet(er)?\b/i, /\bmeanings?\b/i, /\bsay it\b/i, /\bfootline\b/i, /\bshelf\b/i, /\bsitting\b/i,
+  /\boff the path\b/i, /\bnot for me\b/i, /\bgive back\b/i, /\bword data\b/i, /\bdiary\b/i, /\bcopies\b/i,
+  /\bstart page\b/i, /\bmet\b/i, /\bout of practice\b/i, /\bunmarked\b/i,
+  /\bwhat leaves this device\b/i, /\bsay hello\b/i, /\bwhat changed\b/i, /\bin one go\b/i,
+];
 // Rule 7: a thing written as if it acts or has intentions ("A book opens", "Practice offers", "An update downloads").
 export const THING_ACTS = new RegExp(
   `\\b(an?|the|this|that|your|its|each|every)\\s+(${THINGS})s?\\s+(did not |does not |doesn't |didn't |no longer |now |also |only |still )?(${THING_VERBS})\\b`,
@@ -52,6 +60,7 @@ export const MIXED_SPELLINGS = [
 /** The reasons a single line is worth reading again, as short labels; empty when nothing is flagged. */
 export function lineHints(line) {
   const hints = [];
+  if (OLD_WORDS.some((word) => word.test(line))) hints.push('old or banned word (rule 3 or 5)');
   if (THING_ACTS.test(line) || THING_ACTS_AT_START.test(line)) hints.push('a thing acts (rule 7)');
   if (THING_OWNS.test(line)) hints.push('a thing owns something (rule 8)');
   else if (ITS_OR_THEIR.test(line)) hints.push('its/their: who owns it? (rule 8)');
