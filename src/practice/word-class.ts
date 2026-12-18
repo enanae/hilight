@@ -129,3 +129,17 @@ export function ofClass(wanted: WordClass | null, options: readonly ClassedOptio
     .filter((o) => o.wordClass === wanted && !namesNoWord(o.text) && !senses.some((sense) => sharesMeaning(sense, o.text)))
     .map((o) => o.text);
 }
+
+/**
+ * A definition that is only the word itself: Norwegian "for" is "for", Dutch "was" is "was" (break test, 18 Dec 2026).
+ * Asked by it, a card shows its own answer (Produce, Choose), or its right choice is the word on the card (Recognise).
+ */
+export function echoesWord(meaning: string, word: string): boolean {
+  const bare = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/^to\s+/u, '')
+      .replace(/[\s.,;:!?]+$/u, '')
+      .trim();
+  return bare(meaning) === bare(word);
+}

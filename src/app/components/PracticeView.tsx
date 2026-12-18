@@ -28,9 +28,9 @@ import { lookupWord } from '../../dictionary/lookup';
 import { withCompoundEntry } from '../../dictionary/compound-entry';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import { type Readiness } from '../../practice/ahead';
-import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
+import { placeRight, shortMeaning, threeChoices, wholeMeaning } from '../../practice/choices';
 import { practiceDefinition, practiceGloss } from '../../practice/phrase-definition';
-import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
+import { echoesWord, entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
@@ -507,6 +507,12 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return phraseIdOf(target) === null && choosesIn(lang) ? ALL_STEPS : WITHOUT_CHOOSE;
   }
 
+  /** Whether the word's meaning a card would ask by, short or whole, is only the word itself (as printed or saved). */
+  function echoesItself(target: string, entry: DictionaryEntry): boolean {
+    const meanings = [shortMeaning(entry), wholeMeaning(entry)].filter((m): m is string => m !== null);
+    return meanings.some((meaning) => echoesWord(meaning, target) || echoesWord(meaning, shownForm(lang, target)));
+  }
+
   /**
    * The card's step and choices as shown: Recognise needs three meanings; Choose a meaning and a fair Choose card
    * (while one is looked for, the card waits; without one it is Produce); Produce a meaning; else Remember.
@@ -520,6 +526,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     })();
     const result = id === null ? lookups.current.get(target) : undefined;
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
+    // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
+    if (id === null && result?.ok && echoesItself(target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) {
       const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
       // Every sense of the word, not only the one shown: a wrong option must mean none of them.

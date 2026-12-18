@@ -21,7 +21,7 @@ import { resetNetworkState } from '../src/dictionary/network';
 import { downloadDictionary, useDictionaryStorage } from '../src/dictionary/offline-dictionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { shortMeaning, threeChoices, wholeMeaning } from '../src/practice/choices';
-import { entryClass, ofClass, type ClassedOption } from '../src/practice/word-class';
+import { echoesWord, entryClass, ofClass, type ClassedOption } from '../src/practice/word-class';
 import { choosesIn, FORM_TABLE_CHOOSE, kindOfClass, unchangingOptions } from '../src/practice/choose';
 import type { DictionaryEntry } from '../src/types';
 
@@ -171,8 +171,10 @@ async function scan(language: string): Promise<Counts> {
         problems.push(`${language} Choose ${word} "${shown}": ${fitting.map((o) => `${o} (${sensesOf(entries.get(o)!).join(' | ')})`).join(', ')}`);
       }
     }
-    // Produce: a definition that is only the word itself shows it whole (withHidden), the answer given away.
-    if (shown && [...listed(shown)].every((part) => part === word.toLowerCase())) {
+    // Produce: a definition that is only the word itself shows it whole (withHidden), the answer given away. Practice
+    // asks such a word at Remember only (echoesWord, PracticeView's cardOf), so a card that still asks by it counts.
+    const remembersOnly = [shortMeaning(entry), shown].some((meaning) => meaning !== null && echoesWord(meaning, word));
+    if (shown && !remembersOnly && [...listed(shown)].every((part) => part === word.toLowerCase())) {
       counts.produceGivenAway++;
       problems.push(`${language} Produce ${word} "${shown}"`);
     }
@@ -223,6 +225,7 @@ describe('Practice options for grammar words, over the real dictionaries', () =>
       const counts = await scan(language);
       found.set(language, counts);
       expect(counts.recogniseAlsoRight).toBe(0);
+      expect(counts.produceGivenAway).toBe(0);
     }, 300_000);
   }
 });
