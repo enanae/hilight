@@ -28,6 +28,13 @@ const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'forms
 const BUILT = '2026-11-30';
 
 const SOURCES = {
+  cor: {
+    source: 'COR (Det Centrale Ordregister), Dansk Sprognævn, through DanNet (export of 2026-10-02)',
+    licence: 'CC0 1.0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    credit: 'Inflected forms from COR (Det Centrale Ordregister, Dansk Sprognævn, https://ordregister.dk), as included in DanNet (https://wordnet.dk/dannet), export of 2026-10-02.',
+    changes: 'Only the forms Wiktionary\'s table lacks, of words that have a definition, were kept; spellings were lower-cased; the pairs were re-encoded in a compact format.',
+  },
   wiktionary: {
     source: 'English Wiktionary, through the Wiktextract export (export of 2026-10)',
     licence: 'CC BY-SA 4.0',
@@ -63,7 +70,11 @@ const LANGUAGES = {
   ru: [['forms.ru.txt.gz', 'wiktionary']],
   tr: [['forms.tr.txt.gz', 'wiktionary']],
   sv: [['forms.sv.txt.gz', 'wiktionary']],
-  da: [['forms.da.txt.gz', 'wiktionary']],
+  // Danish: Wiktionary's table first, then the forms of COR it lacks (lækkert, stråler; tools/build-danish-dannet.py).
+  da: [
+    ['forms.da.txt.gz', 'wiktionary'],
+    ['forms.da.cor.txt.gz', 'cor'],
+  ],
   nl: [['forms.nl.txt.gz', 'wiktionary']],
   pl: [['forms.pl.txt.gz', 'wiktionary']],
   fi: [['forms.fi.txt.gz', 'wiktionary']],

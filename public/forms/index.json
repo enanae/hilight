@@ -170,6 +170,19 @@
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
           "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
           "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        },
+        {
+          "path": "forms.da.cor.txt.gz",
+          "bytes": 48454,
+          "sha256": "ebdd2674b070b050",
+          "forms": 25701,
+          "pairs": 25737,
+          "lemmas": 5817,
+          "source": "COR (Det Centrale Ordregister), Dansk Sprognævn, through DanNet (export of 2026-10-02)",
+          "licence": "CC0 1.0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "credit": "Inflected forms from COR (Det Centrale Ordregister, Dansk Sprognævn, https://ordregister.dk), as included in DanNet (https://wordnet.dk/dannet), export of 2026-10-02.",
+          "changes": "Only the forms Wiktionary's table lacks, of words that have a definition, were kept; spellings were lower-cased; the pairs were re-encoded in a compact format."
         }
       ]
     },
