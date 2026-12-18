@@ -1,89 +1,109 @@
 {
-"format": 1,
+"format": 2,
 "language": "ar",
 "source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
 "entries": 36908,
-"bytes": 1011636,
+"bytes": 1184682,
 "parts": [
 {
 "first": "אבן",
-"file": "771bb9a5dbcb.txt.gz",
-"bytes": 64668
+"file": "be099b078d9e.txt.gz",
+"bytes": 62948
 },
 {
-"first": "أقسم",
-"file": "33519d6f897b.txt.gz",
-"bytes": 60847
+"first": "أعشار",
+"file": "697b80983272.txt.gz",
+"bytes": 60580
 },
 {
-"first": "احتياج",
-"file": "0ceec5885025.txt.gz",
-"bytes": 57653
+"first": "إعفاء",
+"file": "425405a769ff.txt.gz",
+"bytes": 53568
 },
 {
-"first": "اليسع",
-"file": "6ddd121fba8c.txt.gz",
-"bytes": 64187
+"first": "استوطأ",
+"file": "ce40a83701f7.txt.gz",
+"bytes": 59445
 },
 {
-"first": "تبب",
-"file": "497c93592e7e.txt.gz",
-"bytes": 59988
+"first": "باطلة",
+"file": "387c18e4926d.txt.gz",
+"bytes": 62015
 },
 {
-"first": "تمايز",
-"file": "8b33fd534a15.txt.gz",
-"bytes": 65274
+"first": "تجويف",
+"file": "000fd1e467e4.txt.gz",
+"bytes": 58453
 },
 {
-"first": "حدق",
-"file": "d2b55f82026b.txt.gz",
-"bytes": 65902
+"first": "تلطيفي",
+"file": "b0262e069588.txt.gz",
+"bytes": 62019
 },
 {
-"first": "دساتير",
-"file": "045815ac7088.txt.gz",
-"bytes": 65900
+"first": "جهاز",
+"file": "681367f92c94.txt.gz",
+"bytes": 64723
 },
 {
-"first": "سارة",
-"file": "2c09dc0b185a.txt.gz",
-"bytes": 65064
+"first": "خصوصيون",
+"file": "9c7b1bf3a143.txt.gz",
+"bytes": 64922
 },
 {
-"first": "شهلاء",
-"file": "56fd51f72c0b.txt.gz",
-"bytes": 63683
+"first": "رحيم",
+"file": "ee953b6da021.txt.gz",
+"bytes": 63747
 },
 {
-"first": "عدد زوجي",
-"file": "75368e885919.txt.gz",
-"bytes": 66363
+"first": "سلافة",
+"file": "37d80c166a77.txt.gz",
+"bytes": 62783
 },
 {
-"first": "فصوص",
-"file": "0b093dae09bf.txt.gz",
-"bytes": 66743
+"first": "صباحة",
+"file": "0c45676b370d.txt.gz",
+"bytes": 61519
 },
 {
-"first": "كفاح",
-"file": "5771e4a4e679.txt.gz",
-"bytes": 63473
+"first": "عتاد",
+"file": "aa7c7234334f.txt.gz",
+"bytes": 64180
 },
 {
-"first": "محرمة",
-"file": "c139fae749a3.txt.gz",
-"bytes": 61814
+"first": "فاصلة عليا",
+"file": "8044cba7f462.txt.gz",
+"bytes": 64593
 },
 {
-"first": "مقبول",
-"file": "4593a8b8fc37.txt.gz",
-"bytes": 64483
+"first": "قلمرية",
+"file": "c2a61f23c572.txt.gz",
+"bytes": 65596
 },
 {
-"first": "نقى",
-"file": "1711287ad3ea.txt.gz",
-"bytes": 55594
+"first": "لوطيون",
+"file": "9364c7de6487.txt.gz",
+"bytes": 57668
+},
+{
+"first": "مرة اخرى",
+"file": "74c7cf890a51.txt.gz",
+"bytes": 59673
+},
+{
+"first": "مقياس",
+"file": "682870671275.txt.gz",
+"bytes": 62544
+},
+{
+"first": "نظم تشغيل",
+"file": "feea24751ddd.txt.gz",
+"bytes": 64864
+},
+{
+"first": "يتوع",
+"file": "869ca64bd4e7.txt.gz",
+"bytes": 8842
 }
 ]
 }

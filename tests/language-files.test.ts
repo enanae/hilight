@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import files from '../src/app/language-files.json';
+import { dictionaryBuild } from '../src/dictionary/offline-dictionary';
 
 const fs = await vi.importActual<{ statSync(path: string): { size: number }; readdirSync(path: string): string[]; readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 const size = (path: string) => fs.statSync(`public/${path}`).size;
@@ -30,6 +31,14 @@ describe('the sizes Settings lists for the smaller language files', () => {
     for (const [code, bytes] of Object.entries(files.families)) expect([code, size(`families/${code}.json.gz`)]).toEqual([code, bytes]);
     for (const [code, bytes] of Object.entries(files.words)) expect([code, wordFiles(code)]).toEqual([code, bytes]);
     for (const [code, bytes] of Object.entries(files.dictionaries)) expect([code, dictionaryParts(code)]).toEqual([code, bytes]);
+  });
+
+  // The app replaces a dictionary stored before a rebuild by the build named here (offline-dictionaries.ts).
+  it('name the build of each dictionary on the site', () => {
+    for (const code of Object.keys(files.dictionaries)) {
+      const index = JSON.parse(fs.readFileSync(`public/dictionaries/${code}/index.json`, 'utf8')) as { parts: { file: string }[] };
+      expect([code, dictionaryBuild(index)]).toEqual([code, (files.dictionaryBuilds as Record<string, string>)[code]]);
+    }
   });
 
   it('name every such file on the site', () => {

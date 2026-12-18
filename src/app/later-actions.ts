@@ -21,11 +21,13 @@ const actions = () =>
 /**
  * A book opens into the reading app: a fetch of it that failed is tried again now, and the book opens once it is
  * there (reading-part-loader.ts), its opening shown meanwhile. Otherwise "Start with this book" did nothing until a
- * reload.
+ * reload. The actions come with the reading app (reading-part.tsx imports them), so they are asked for once it has
+ * arrived: asked for alongside, a connection that dropped both failed the actions at once, and the book chosen was
+ * dropped with "Part of HiLight could not load", though the reading app came a few seconds later.
  */
 const bookActions = async () => {
-  const [loaded] = await Promise.all([actions(), readingPartWhenItComes()]);
-  return loaded;
+  await readingPartWhenItComes();
+  return actions();
 };
 
 /** The reader's choice of language (actions.ts). */
