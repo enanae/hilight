@@ -192,6 +192,7 @@ hyvissä ajoin	in good time (before an appointed time, with time to spare)
 hyvissä käsissä	in good hands
 hyvä huomio	good point, good catch, well spotted
 hyvä on	^ fine, all right, very well (expression of (possibly reluctant) agreement)
+hyvän aikaa	for a good while
 hyvän sään aikana	before it's too late, while one still can
 hyvänen aika	^ oh my goodness, good heavens
 hyvät naiset ja herrat	ladies and gentlemen
@@ -253,6 +254,7 @@ joka puolelle	all over the place
 joka tapauksessa	at any rate, in any case, anyway, anyhow, regardless
 joka toinen	every other, every second
 jokin aika sitten	some time ago
+joksikin aikaa	for a while
 jonakin päivänä	one day, someday, some day; one of these days
 jonkin aikaa	some time (period of some length)
 jonkin verran	somewhat (to a limited extent or degree)
@@ -409,6 +411,8 @@ kun lehmät lentävät	when pigs fly (never)
 kun taas	whereas, while
 kunnes toisin ilmoitetaan	until further notice
 kunnes toisin todistetaan	until proven otherwise
+kuoli nälkään	starved to death
+kuolla nälkään	to starve to death
 kurkku suorana	at the top of one's lungs, screaming one's head off
 kurkkua myöten täynnä	fed up, fed up to the back teeth (frustrated, annoyed, tired)
 kusi sukassa	very quiet(ly) (avoiding making noise as much as possible)
@@ -416,6 +420,7 @@ kuten tahdot	as you wish
 kuten tahdotte	as you wish
 kuten tavallista	as usual
 kuti kuti	^ onomatopoeia for tickling
+kuukauden päivät	for a whole month
 kuuluu vastaus	is the answer; used to narrate an answer to a question
 kuuna kullan valkeana	synonym of koskaan
 kuuna päivänä	synonym of koskaan
@@ -501,7 +506,9 @@ milloin vain	whenever, any time
 millä tahansa	any, whatever (with, by)
 minkä ikäinen olet	how old are you?
 minkä tahansa	anything, whatever
+minkä takia	why; which is why
 minkä tähden	what for
+minkä vuoksi	why; which is why
 minkäs teet	that's life
 minähän sanoin	I told you so, I told you
 missä määrin	to what extent
@@ -569,6 +576,7 @@ nipin napin	barely (by a small margin, almost not at all)
 niska limassa	nose to the grindstone (working very hard)
 niskat nurin	with a broken neck
 niukin naukin	synonym of juuri ja juuri
+noin vain	just like that
 nukkua kuin tukki	to sleep like a log
 nukkua yön yli	to sleep on
 nuotin vierestä	out of tune, off-key
@@ -667,6 +675,7 @@ ollut ja mennyt	gone, water under the bridge
 oma itsensä	oneself; as one truly is, behaving or acting naturally
 omaa luokkaansa	something else, exceptional, special
 omaa sukua	nee, née
+omalla tavallaan	in its own way
 omalla vastuulla	on one's own responsibility, at one's own risk
 omalta osaltaan	for one's part; as far as one is concerned
 oman maun mukaan	to taste
@@ -702,6 +711,7 @@ ottaa vastaan	to receive, accept; to meet, welcome, greet, pick up, see; to take
 ottaa yhteyttä	get in touch, contact
 ovelta ovelle	door-to-door; door to door
 paavillisempi kuin paavi itse	more Catholic than the Pope
+pahaksi onneksi	unfortunately; as bad luck would have it
 pahan päivän varalle	for a rainy day
 pahemman kerran	(especially) badly (especially of negative things: more or worse than usual)
 pahimmassa tapauksessa	in the worst-case scenario, at worst, worse comes to worst
@@ -908,6 +918,7 @@ sika säkissä	pig in a poke
 sikin sokin	topsy-turvy (disorderly; chaotically)
 silloin tällöin	every now and then, once in a while, every so often, from time to time
 sillä aikaa	in the meantime, meanwhile
+sillä aikaa kun	while, at the same time as
 sillä haavaa	at that time
 sillä lailla	^ way to go, that's it, there we go
 sillä siisti	^ that's it, that's that, that's the lot
@@ -974,6 +985,9 @@ tehdä mieli	feel like (having or doing)
 tehdä päätös	make a decision
 tehdä selväksi	make clear
 tehdä töitä	work
+tekee mieleni	I feel like having or doing something
+teki mieleni	I felt like having or doing something
+tekisi mieleni	I would like to have or do something
 telkien taakse	behind bars (to prison)
 telkien takana	behind bars (in prison)
 terve kuin pukki	healthy as a horse, right as rain, sound as a bell
