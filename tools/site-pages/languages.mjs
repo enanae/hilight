@@ -33,8 +33,8 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
   const everywhere = ['Free starter book', 'Offline dictionary', 'Words marked by how well you know them', 'Flashcards with spaced repetition', 'Fix a wrong definition'];
 
   return {
-    title: `Supported languages: what HiLight can do in each of its ${support.length} languages`,
-    description: `What works in each of HiLight’s ${support.length} languages: definitions, expressions and grammar, sentence translation, conjugation tables, word families and read aloud.`,
+    title: `Supported languages: what HiLight can do in each of the ${support.length} languages`,
+    description: `What works in each of the ${support.length} languages HiLight reads: definitions, expressions and grammar, sentence translation, conjugation tables, word families and read aloud.`,
     body: `
 <h1>Languages</h1>
 <p class="lead">HiLight reads books in ${support.length} languages. Here is what it can do in each, so you know what to expect.</p>
@@ -81,7 +81,7 @@ function notes({ leastFit, mostMisleading, leastPhrasesRight, mostPhrasesMislead
     `Each language is checked on text it was never tuned on. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
     `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are left unmarked in 25 sentences.`,
     'Sentences are translated into your device’s language, or into English when the book is in your device’s language.',
-    'Read aloud: a tick means HiLight’s own voice. Every language can also be read aloud by your browser’s voice.',
+    'Read aloud: a tick means HiLight has its own voice for this language. Every language can also be read aloud by your browser’s voice.',
     `Last checked on ${date}.`,
   ];
 }
