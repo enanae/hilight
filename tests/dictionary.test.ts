@@ -1299,6 +1299,7 @@ describe('lookupWord with fallback forms', () => {
     routeFetch({
       rest: (word) => (word === 'كتاب' ? jsonResponse(book) : jsonResponse({ title: 'Not found' }, 404)),
       sections: () => jsonResponse(MISSING_PAGE),
+      text: () => jsonResponse(MISSING_PAGE),
     });
     const result = await lookupWord('ar', 'وَالْكِتَابُ');
     expect(result).toMatchObject({ ok: true, entry: { word: 'كتاب', definitions: [{ text: 'book' }] } });
@@ -1339,7 +1340,7 @@ describe('lookupWord with fallback forms', () => {
   });
 
   it('tries at most 3 other forms and reports not-found', async () => {
-    routeFetch({ rest: () => jsonResponse({}, 404), sections: () => jsonResponse(MISSING_PAGE) });
+    routeFetch({ rest: () => jsonResponse({}, 404), sections: () => jsonResponse(MISSING_PAGE), text: () => jsonResponse(MISSING_PAGE) });
     expect(await lookupWord('ar', 'وَالْكِتَابُ')).toEqual({ ok: false, reason: 'not-found' });
     expect(requested('rest')).toHaveLength(4);
     expect(putDefinition).not.toHaveBeenCalled();
@@ -1348,7 +1349,7 @@ describe('lookupWord with fallback forms', () => {
   it('tries no other form when the dictionary cannot be reached', async () => {
     routeFetch({});
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: false, reason: 'offline' });
-    // The definition endpoint, then the page's section list.
+    // The definition endpoint, then the page's first section (Arabic's, wiktionary-lookup.ts FIRST_SECTION).
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

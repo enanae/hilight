@@ -41,6 +41,20 @@ export interface FetchAheadPage {
    */
   yields?(): boolean;
   onYield?(listener: () => void): () => void;
+  /**
+   * The first words to stop at in the chapter after the one shown, nearest first, each with how it is printed there:
+   * looked up while this chapter's end is on screen, so that the next chapter's first words are ready when it opens.
+   * None at the book's end.
+   */
+  nextChapterWords?(): Promise<readonly WordAhead[]>;
+}
+
+/** A word not on the page yet, as the page will print it, for its lookup. */
+export interface WordAhead {
+  /** Its lookup form, as a span's data-lookup or data-word. */
+  word: string;
+  /** How it is printed; none for a word with a lookup form of its own, looked up by that alone (printedAt). */
+  printed?: PrintedWord;
 }
 
 /** The most candidate words taken from one screen; more than the per-page cap, as cached ones are skipped. */
@@ -106,6 +120,22 @@ export function wordsOnScreen(
     seen.add(word);
   }
   return [...words, ...later];
+}
+
+/**
+ * Whether the chapter's end (the row under its text) is on screen in `scroller`, whichever way the lines run: the
+ * reader is about to go on to the next chapter.
+ */
+export function chapterEndOnScreen(scroller: HTMLElement): boolean {
+  const root = scroller.querySelector(':scope > div')?.shadowRoot;
+  if (!root) return false;
+  const view = scroller.getBoundingClientRect();
+  // The chapter end's cards, or the row with Go on under them (a hidden one takes no room).
+  return [...root.querySelectorAll('.hl-chapter-end-row, .hl-banner-row-end')].some((row) => {
+    const box = row.getBoundingClientRect();
+    if (box.width === 0 && box.height === 0) return false;
+    return box.top < view.bottom && box.bottom > view.top && box.left < view.right && box.right > view.left;
+  });
 }
 
 /** How a word is printed where it was first read from the page, and whether it starts a sentence there (see casing.ts). */
@@ -181,25 +211,54 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   let words: string[] | null = null;
   /** How the words read from the page are printed there (Mutter for mutter), for the lookup. */
   const printed = new Map<string, PrintedWord>();
+  /** Whether the chapter's end was on screen when the words were read. */
+  let atEnd = false;
+  /** The next chapter's first words, once read (keys), and how they are printed; null until asked for. */
+  let after: { keys: string[]; printed: Map<string, PrintedWord> } | null = null;
+  /** Counts the chapters shown, so that an answer for the chapter left is dropped; -1 while nothing is asked. */
+  let chapter = 0;
+  let askedFor = -1;
   const read = (): string[] => {
     if (words) return words;
     printed.clear();
     const scroller = page.scroller();
     const language = page.language();
+    atEnd = scroller !== null && chapterEndOnScreen(scroller);
     // Without a table of forms, words shown as known whose dictionary form is not known are asked for too, after the others, so that they take their word's level.
     const formUnknown = formTable(language) ? undefined : (_span: HTMLElement, word: string) => !forms.known(language, word);
     words = scroller ? wordsOnScreen(scroller, page.vertical(), formUnknown, printed).map((word) => keyOf(language, word)) : [];
     return words;
   };
+  const readAfter = (): string[] => {
+    read();
+    if (!atEnd || !page.nextChapterWords) return [];
+    if (after) return after.keys;
+    if (askedFor !== chapter) {
+      const asking = (askedFor = chapter);
+      const language = page.language();
+      void page
+        .nextChapterWords()
+        .then((list) => {
+          // Another chapter was opened meanwhile: these words are not the next chapter's any more.
+          if (asking !== chapter) return;
+          after = { keys: list.map((w) => keyOf(language, w.word)), printed: new Map(list.flatMap((w) => (w.printed ? [[w.word, w.printed] as const] : []))) };
+          fetchAhead.check();
+        })
+        .catch(() => {});
+    }
+    return [];
+  };
+  const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word);
 
   const fetchAhead: FetchAhead = createFetchAhead({
     clock,
     words: read,
+    wordsAfter: readAfter,
     isCached: async (key) => {
       // A word with no entry when asked lately counts as cached: nothing to fetch (missed-words.ts).
       if (missedLately(key)) return true;
       const { language, word } = split(key);
-      const as = printed.get(word);
+      const as = printedOfWord(word);
       const print = as && { printed: as.text, opening: as.opening, before: as.before };
       const cached = await isLookupCached(language, word, print);
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
@@ -210,8 +269,9 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     },
     lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
       const { language, word } = split(key);
-      const as = printed.get(word);
-      const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening }) });
+      const as = printedOfWord(word);
+      // As the panel will ask for it, before included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts).
+      const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening, before: as.before }) });
       if (result.ok) {
         page.onEntry?.(language, word, result.entry);
         return 'found';
@@ -264,6 +324,8 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   const stops = [
     page.onChapter(() => {
       words = null;
+      after = null;
+      chapter++;
       observe();
       fetchAhead.chapterChanged();
     }),

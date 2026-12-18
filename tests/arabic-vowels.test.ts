@@ -133,6 +133,48 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     for (const joined of ['بطريق', 'لهم', 'علي', 'تمكننا', 'تعطينا']) expect(fallbackForms('ar', joined).length, joined).toBeGreaterThan(0);
   });
 
+  it('reads an Arabic page in one request, and only once, when no line has the printed vowels (18 Dec 2026)', async () => {
+    const html =
+      '<div class="mw-parser-output"><div class="mw-heading mw-heading2"><h2 id="Arabic">Arabic</h2></div><h4>Verb</h4><p><strong class="Arab headword" lang="ar">أَنْظَرَ</strong></p><ol><li>to grant a delay</li></ol></div>';
+    const asked: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const page = url.searchParams.get('page');
+        asked.push(`${page ?? decodeURIComponent(url.pathname.split('/').pop()!)} ${url.searchParams.get('prop') ?? 'rest'}`);
+        if (page === 'أنظر' && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (page) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const result = await lookupWord('ar', 'أنظر', { printed: 'أَنْظُرُ' });
+    vi.unstubAllGlobals();
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['to grant a delay']);
+    // Its first section, Arabic's, without the list of sections first; not read again whole.
+    expect(asked.filter((a) => a.startsWith('أنظر'))).toEqual(['أنظر text']);
+  });
+
+  it('reads the list of sections when the first section is another language\'s', async () => {
+    const persian = '<div class="mw-parser-output"><h2 id="Persian">Persian</h2><h4>Noun</h4><ol><li>Persian sense</li></ol></div>';
+    const arabic = '<div class="mw-parser-output"><h2 id="Arabic">Arabic</h2><h4>Noun</h4><ol><li>Arabic sense</li></ol></div>';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const p = url.searchParams;
+        if (p.get('page') === 'کتاب' && p.get('prop') === 'sections')
+          return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Persian', level: '2', toclevel: 1 }, { index: '2', line: 'Arabic', level: '2', toclevel: 1 }] } }));
+        if (p.get('page') === 'کتاب' && p.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': p.get('section') === '1' ? persian : arabic } } }));
+        if (p.get('page')) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const result = await lookupWord('ar', 'کتاب', { printed: 'کِتَاب' });
+    vi.unstubAllGlobals();
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['Arabic sense']);
+  });
+
   it('reads a doubled last letter as part of the word, and the last vowel only after the future\'s sa', () => {
     expect(vowelsAgree('أُمِّي', 'أُمِّيّ')).toBe(false); // "my mother" is not "maternal"
     expect(vowelsAgree('مِنّ', 'مِنْ')).toBe(true); // a doubled letter printed before a pronoun

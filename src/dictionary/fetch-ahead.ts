@@ -9,9 +9,15 @@
  * - Words come from `words()`, in reading order: the words on screen that
  *   the word-by-word mode stops at. A word already cached, already looked up, or not
  *   found in the dictionary earlier in this session is skipped.
+ * - Then the words after the screen from `wordsAfter()`: the first words of the
+ *   next chapter while the chapter's end is on screen, so that a new chapter's
+ *   first words are ready when it opens (Ane's iPhone, Arabic starter, 18 Dec
+ *   2026: the first word of each new chapter waited 1.7 to 5.7 s). At most
+ *   `perAfter` (10) of them per still page.
  * - At most `inFlight` (2) lookups run at once, and only once the page has
- *   been still for `stillMs` (1.5 s): `moved()` (a scroll, a chapter change)
- *   starts the wait again.
+ *   been still for `stillMs` (1.5 s): `moved()` (a scroll) starts the wait
+ *   again. A chapter just opened has not moved: its words start after
+ *   `arriveMs` (0.3 s), once its marking has settled.
  * - Nothing new starts while `conditions()` says the reader's own lookup is
  *   running (and the running fetch-ahead lookups are cancelled, so the
  *   reader's goes first), the tab is hidden, the device is offline, data
@@ -22,7 +28,8 @@
  *   reading with nothing saved, every word waited for its definition: 10 Dec
  *   2026); after a failed lookup (no connection, a slow
  *   answer, "too many requests") nothing starts for `pauseMs` (60 s).
- * - `chapterChanged()` cancels the running lookups.
+ * - `chapterChanged()` cancels the running lookups, except those of words
+ *   after the screen: they are the new chapter's words.
  */
 
 /** found: an entry was found (and cached by the lookup); missing: no entry; failed: no connection, timeout or a refusal such as HTTP 429. */
@@ -48,6 +55,8 @@ export interface FetchAheadDeps {
   clock: FetchAheadClock;
   /** The candidate words on screen, in reading order (lookup forms). */
   words(): string[];
+  /** The candidate words after the screen, nearest first (the next chapter's first words at a chapter's end); none when absent. */
+  wordsAfter?(): string[];
   isCached(word: string): Promise<boolean>;
   /** Look the word up; `onRequest` is called for each request it sends. */
   lookup(word: string, signal: AbortSignal, onRequest: () => void): Promise<LookupOutcome>;
@@ -57,7 +66,11 @@ export interface FetchAheadDeps {
 export interface FetchAheadOptions {
   inFlight: number;
   stillMs: number;
+  /** How long after a chapter is opened its words start: the page has not moved, only its marking may still settle. */
+  arriveMs: number;
   perPage: number;
+  /** The most words after the screen looked up per still page. */
+  perAfter: number;
   /** The most requests in any hour (Wikimedia's budget for one reader, safety epic S16). */
   perHour: number;
   pauseMs: number;
@@ -65,7 +78,7 @@ export interface FetchAheadOptions {
 
 const HOUR_MS = 3_600_000;
 
-export const FETCH_AHEAD_DEFAULTS: FetchAheadOptions = { inFlight: 2, stillMs: 1500, perPage: 12, perHour: 300, pauseMs: 60_000 };
+export const FETCH_AHEAD_DEFAULTS: FetchAheadOptions = { inFlight: 2, stillMs: 1500, arriveMs: 300, perPage: 12, perAfter: 10, perHour: 300, pauseMs: 60_000 };
 
 export interface FetchAheadStats {
   running: number;
@@ -79,7 +92,7 @@ export interface FetchAheadStats {
 export interface FetchAhead {
   /** The reader scrolled or moved: wait for the page to be still again; the page's count starts again. */
   moved(): void;
-  /** Another chapter: cancel the running lookups, then as moved(). */
+  /** Another chapter: cancel the running lookups of the chapter left, then wait `arriveMs`, not `stillMs`. */
   chapterChanged(): void;
   /** The conditions or the words on screen may have changed (late-marked words, back online, the tab shown again). */
   check(): void;
@@ -95,9 +108,12 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   /** Words the dictionary has no entry for: never again this session. */
   const missed = new Set<string>();
   const running = new Map<string, AbortController>();
+  /** The running lookups of words after the screen: a chapter change leaves them running. */
+  const runningAfter = new Set<string>();
   let lastMove = clock.now();
   let pausedUntil = 0;
   let startedOnPage = 0;
+  let startedAfter = 0;
   let requests = 0;
   /** When each request of the last hour was sent, oldest first. */
   const sentAt: number[] = [];
@@ -128,9 +144,13 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     }
   }
 
-  function cancelRunning(): void {
-    for (const controller of running.values()) controller.abort();
-    running.clear();
+  function cancelRunning(keepAfter = false): void {
+    for (const [word, controller] of running) {
+      if (keepAfter && runningAfter.has(word)) continue;
+      controller.abort();
+      running.delete(word);
+      runningAfter.delete(word);
+    }
   }
 
   /** Why nothing may start now, or null. */
@@ -153,17 +173,26 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     return null;
   }
 
-  function next(): string | null {
-    for (const word of deps.words()) {
-      if (!done.has(word) && !missed.has(word) && !running.has(word)) return word;
-    }
-    return null;
+  const free = (word: string) => !done.has(word) && !missed.has(word) && !running.has(word);
+
+  /**
+   * The next word to look up, null when none is left or allowed: a word on screen and a word after it in turn, so that
+   * the next chapter's first word is not left until every word of a long last screen is done.
+   */
+  function next(): { word: string; after: boolean } | null {
+    const onScreen = startedOnPage < opts.perPage ? deps.words().find(free) : undefined;
+    const after = startedAfter < opts.perAfter ? deps.wordsAfter?.().find(free) : undefined;
+    if (after !== undefined && (onScreen === undefined || startedAfter < startedOnPage)) return { word: after, after: true };
+    return onScreen === undefined ? null : { word: onScreen, after: false };
   }
 
-  function start(word: string): void {
+  function start(word: string, after: boolean): void {
     const controller = new AbortController();
     running.set(word, controller);
-    startedOnPage++;
+    if (after) {
+      runningAfter.add(word);
+      startedAfter++;
+    } else startedOnPage++;
     lookups++;
     peak = Math.max(peak, running.size);
     const onRequest = () => {
@@ -177,7 +206,10 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   }
 
   function finish(word: string, controller: AbortController, outcome: LookupOutcome): void {
-    if (running.get(word) === controller) running.delete(word);
+    if (running.get(word) === controller) {
+      running.delete(word);
+      runningAfter.delete(word);
+    }
     // A cancelled lookup leaves the word to be tried again.
     if (controller.signal.aborted || stopped) return;
     if (outcome === 'found') done.add(word);
@@ -190,9 +222,10 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   }
 
   async function pump(): Promise<void> {
-    while (running.size < opts.inFlight && startedOnPage < opts.perPage && blocked() === null) {
-      const word = next();
-      if (word === null) return;
+    while (running.size < opts.inFlight && blocked() === null) {
+      const found = next();
+      if (found === null) return;
+      const { word, after } = found;
       const onPage = page;
       // Marked before the check, so that the next round does not take the same word.
       done.add(word);
@@ -205,8 +238,8 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
       if (cached) continue;
       done.delete(word);
       // The page moved, or something blocks now: the word waits for the next round.
-      if (onPage !== page || blocked() !== null || running.size >= opts.inFlight || startedOnPage >= opts.perPage) return;
-      start(word);
+      if (onPage !== page || blocked() !== null || running.size >= opts.inFlight || (after ? startedAfter >= opts.perAfter : startedOnPage >= opts.perPage)) return;
+      start(word, after);
     }
   }
 
@@ -230,16 +263,22 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     })();
   }
 
+  /** The page moved: its counts start again, and nothing starts before `at`. */
+  function movedUntil(at: number): void {
+    page++;
+    startedOnPage = 0;
+    startedAfter = 0;
+    lastMove = at - opts.stillMs;
+    wake('still', at);
+  }
+
   return {
     moved() {
-      lastMove = clock.now();
-      page++;
-      startedOnPage = 0;
-      wake('still', lastMove + opts.stillMs);
+      movedUntil(clock.now() + opts.stillMs);
     },
     chapterChanged() {
-      cancelRunning();
-      this.moved();
+      cancelRunning(true);
+      movedUntil(clock.now() + opts.arriveMs);
     },
     check,
     stop() {
