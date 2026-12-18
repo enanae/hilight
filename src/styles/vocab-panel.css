@@ -884,13 +884,21 @@
   font-variant-numeric: tabular-nums;
 }
 /* The bar, its "when you began" notch and the label under the notch (story GT3). The label takes its own line under
-   the bar, so that it pushes the key down as the text grows rather than lying over it; without one the room stays. */
+   the bar, so that it pushes the key down as the text grows rather than lying over it. Until the label comes (the
+   share before is read after the panel opens) an empty line of the same type keeps its room, so nothing under the
+   bar moves when it arrives: a fixed padding fell out of step with the label's size and moved the list by 6.5 px. */
 .vt-share-track {
   position: relative;
   margin: 10px 0 0;
 }
-.vt-share-track:not(:has(> .vt-share-began-label)) {
-  padding-bottom: 22px;
+.vt-share-began-label,
+.vt-share-track:not(:has(> .vt-share-began-label))::after {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-base);
+}
+.vt-share-track:not(:has(> .vt-share-began-label))::after {
+  content: '\a0';
 }
 .vt-share-bar {
   display: flex;
@@ -914,11 +922,8 @@
 /* Moved along the bar by its inline start (KnownTextShare.tsx), in a share of the bar's width. */
 .vt-share-began-label {
   position: relative;
-  display: block;
   inline-size: max-content;
-  margin-top: 6px;
   translate: -50% 0;
-  font-size: var(--text-base);
   color: var(--text);
   white-space: nowrap;
 }

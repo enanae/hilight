@@ -113,7 +113,7 @@ export async function laptopFormsTab(ctx) {
   await page.close();
 }
 
-/** Saved rows written straight into the app's database before a book opens (rows of an earlier version, or of before a rule of forms). */
+/** Saved rows written straight into the app's database before a book opens (rows of an earlier version, or of before a rule of forms); reload after, as the app has read them already. */
 async function saveRows(page, rows) {
   await page.evaluate(
     (given) =>
@@ -145,12 +145,17 @@ async function openDecirOnForms(ctx, rows, listName, size = {}) {
     await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   }
   await saveRows(page, rows);
+  // Rows of an earlier version are there before the app starts: the app reads a language's words once, and the start
+  // page already reads the language it guesses (Spanish for an English browser since 17 Dec).
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen again' });
   await page.openBook(ctx.books.spanish);
   await settle(page, 300);
   await page.openPlace('Vocabulary');
   await page.clickButton(listName, { within: '#vocab-panel .vt-level-row', partial: true });
-  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-row-btn')].some((b) => /^decir\b/.test(b.textContent.trim())), { message: 'decir in the list' });
-  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row-btn')].find((b) => /^decir\b/.test(b.textContent.trim())).click());
+  // By the row's word, not its text: the definition beside it runs on without a space ("decirto say").
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="decir"] .vb-row-btn'), { message: 'decir in the list' });
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-row[data-key="decir"] .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await page.clickButton('Forms', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-forms .vt-form-met'), { message: 'the forms' });
