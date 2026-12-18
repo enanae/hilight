@@ -56,9 +56,9 @@ export function saidLanguage(read: AsRead): string {
   if (read.source === 'current') {
     return said
       ? `The file is marked as ${said}, a language HiLight cannot read yet, so HiLight used the language you have set.`
-      : 'Could not tell from the file which language the book is in, so used the language you have set.';
+      : 'HiLight could not tell from the file which language the book is in, so it used the language you have set.';
   }
-  return said ? `The file is marked as ${said}, but the text looks like ${languageName(read.language)}.` : 'Could not tell from the file which language the book is in, so guessed from the text.';
+  return said ? `The file is marked as ${said}, but the text looks like ${languageName(read.language)}.` : 'HiLight could not tell from the file which language the book is in, so it guessed from the text.';
 }
 
 /**
