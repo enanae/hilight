@@ -86,9 +86,34 @@ in `BUDGETS` in the same pull request, with the reason in a comment beside it.
   Then each of the first 300 rows read its definition in a transaction of its own, twice for a word with no entry
   under the current key: the rows asked for at the same moment are now read in one transaction, once each, and handed
   back a few at a time (db.ts `definitionRow`). "open Vocabulary" blocked: 782 to 514 ms.
+- 18 Dec 2026: the WebKit check's "Next word" step was about 100 ms blocked in some rounds and 340 ms in others, in
+  the base build as much as in the pull request, so it could fail any change. A few seconds after reopening, once the
+  book had been read, its "% known" (the bottom bar and the top strip) was counted for the first time in one piece: 200
+  to 300 ms at 4x slower, wherever the reader was then. It is now counted in slices once the browser is idle
+  (`CoverageTally.inSlices`, book-coverage.ts), and the book's phrases found later change only the strip's words inside
+  them (`setPhrases`). Next word at 4x slower: 750-880 to 530-560 ms blocked.
+- 18 Dec 2026: Practice's Start froze the page for 1.9 s at 4x slower on the full-size book before the first card:
+  every sentence of the book was read in one task for the cards' sentences (`examplesBySection`, which now pauses
+  between blocks), and Practice now starts that reading when it opens, not at the press.
+
+## Moves and flashes: the stability probe
+
+Speed is one half of a smooth page; the other is that nothing on it moves, flashes or changes size unless the reader
+asked. `node e2e/run.mjs --files=stability-probe.e2e.mjs stability-probe` runs the surprise probe's tasks (phone in the
+dark theme, laptop in the light one) and notes every frame where each control, heading and some of the book's words
+are, and their text size (e2e/lib/stability.mjs): a small move to a new resting place (0.5-8 px), a move that comes
+back within 600 ms, a change of text size, and anything shown or hidden for under 200 ms. It also films each task, and
+`python3 tools/flash-frames.py <out>/frames/<size>` looks in the film for frames unlike those either side (flashes).
+`STABILITY_ONLY=<task name pattern>` runs only some tasks; `STABILITY_SLOWDOWN=1` runs the phone at full speed, which
+separates real moves from frames a slowed page took long to draw. A one-frame finding needs checking in the film: the
+probe reads the page at the start of a frame, before the app's own callbacks in that frame may put things back.
+First run (18 Dec): no flashes. Fixed: laptop Sort's list rows moved up 8 px after each answer (a row's "Seen 16 times"
+wrapped under a long word, "Known" did not; the answer column now keeps the room of the longest); Contents rows moved
+0.8 px when "Viewing" came under a chapter's name. Meant, and left: the word's knock when it is marked, sheets sliding,
+text size and line spacing changes, Sort's named Undo changing width.
 
 ## Known costs inside the budgets (13 Dec 2026)
 
-- The word family file (`families.ts`, `parseFamilies`) is read in one piece once the browser is idle after reopening:
-  about 400 ms at 4x slower. It often falls in the Next word step.
+- The word family file (`families.ts`, `parseFamiliesInSlices`) is read once the browser is idle after reopening:
+  about 400 ms at 4x slower in all, now in slices.
 - Closing the word panel with Escape runs the shortcuts' key handler for about 150 ms at 4x slower.

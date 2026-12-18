@@ -74,4 +74,27 @@ describe('the top strip counts words inside saved phrases', () => {
     expect(tally.coverage().total).toBe(18);
     phrases.set('a pesar', 1);
   });
+
+  it('counts the same in slices as at once', async () => {
+    const levelOf = (w: string) => words.get(w) ?? 0;
+    const whole = new CoverageTally(counts, levelOf, DEFAULT_LEVELS, new Set(), cover).coverage();
+    let pauses = 0;
+    const sliced = await CoverageTally.inSlices(counts, levelOf, DEFAULT_LEVELS, new Set(), cover, () => {
+      pauses++;
+      return Promise.resolve();
+    });
+    expect(sliced.coverage()).toEqual(whole);
+    expect(pauses).toBe(counts.size);
+  });
+
+  it('counts the same when the phrases are found after the tally was made, and when they go again', () => {
+    const levelOf = (w: string) => words.get(w) ?? 0;
+    const whole = new CoverageTally(counts, levelOf, DEFAULT_LEVELS, new Set(), cover).coverage();
+    const later = new CoverageTally(counts, levelOf, DEFAULT_LEVELS);
+    const before = later.coverage();
+    expect(later.setPhrases(cover)).toBe(true);
+    expect(later.coverage()).toEqual(whole);
+    expect(later.setPhrases(null)).toBe(true);
+    expect(later.coverage()).toEqual(before);
+  });
 });
