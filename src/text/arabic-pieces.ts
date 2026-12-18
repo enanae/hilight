@@ -37,6 +37,9 @@ const PRONOUNS: [ending: string, meaning: string][] = [
   ['ي', 'my'],
 ];
 
+/** What لِ says before a verb in the present: "so that, to", or "let" as an order. */
+const LI_BEFORE_VERB = 'so that, to; let';
+
 /** The future's سَ comes before a verb's person letter: سَأَقْرَأُ, سَتَذْهَبُ, سَيَكْتُبُ, سَنَلْعَبُ. */
 const PERSON_LETTERS = /^[أاتين]/u;
 
@@ -68,7 +71,7 @@ function findWord(letters: string, word: string): { at: number; length: number }
 }
 
 /** The front letters as named pieces, or null when any letter is not one of them. */
-function frontPieces(front: string, word: string): { letters: string; meaning: string }[] | null {
+function frontPieces(front: string, word: string, verb = false): { letters: string; meaning: string }[] | null {
   const pieces: { letters: string; meaning: string }[] = [];
   let rest = front;
   const take = (letters: string, meaning: string) => {
@@ -81,7 +84,9 @@ function frontPieces(front: string, word: string): { letters: string; meaning: s
   const preposition = PREPOSITIONS[rest[0] ?? ''];
   if (preposition) {
     const li = rest[0] === 'ل';
-    take(rest[0]!, preposition);
+    // لِ before a verb in the present is "so that, to" or, as an order, "let" (لِنَعُدَّ "let us count"; Arabic story
+    // check, 18 Dec 2026): never "for".
+    take(rest[0]!, li && verb && PERSON_LETTERS.test(word) ? LI_BEFORE_VERB : preposition);
     if (li && rest === ARTICLE_AFTER_LI) take(ARTICLE_AFTER_LI, 'the');
   }
   if (rest === ARTICLE) take(ARTICLE, 'the');
@@ -116,7 +121,7 @@ export function arabicPieces(printed: string, word: string, partOfSpeech: string
   const front = letters.slice(0, place.at);
   const back = letters.slice(place.at + place.length);
   if (front === '' && back === '') return null;
-  const fronts = frontPieces(front, bareWord);
+  const fronts = frontPieces(front, bareWord, /^verb$/iu.test(partOfSpeech ?? ''));
   const end = back === '' ? null : backPiece(back);
   if (!fronts || (back !== '' && !end)) return null;
   const shown = (from: number, to: number) => marked.slice(from, to).map((unit) => unit.letter + unit.marks).join('');
