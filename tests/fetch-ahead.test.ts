@@ -45,17 +45,19 @@ async function settle(): Promise<void> {
 }
 
 /** A page of words, a cache, and lookups that answer when the test says. */
-function setup(words: string[], options: Partial<FetchAheadOptions> = {}, { cached = [] as string[], requestsPerLookup = 1 } = {}) {
+function setup(words: string[], options: Partial<FetchAheadOptions> = {}, { cached = [] as string[], requestsPerLookup = 1, after = [] as string[] } = {}) {
   const clock = fakeClock();
   const conditions: FetchAheadConditions = { allowed: true, online: true, hidden: false, saveData: false, foreground: false };
   const cache = new Set(cached);
   const started: string[] = [];
   const pending = new Map<string, { answer: (o: LookupOutcome) => void; signal: AbortSignal }>();
   let onScreen = [...words];
+  let afterScreen = [...after];
   const fetchAhead = createFetchAhead(
     {
       clock,
       words: () => onScreen,
+      wordsAfter: () => afterScreen,
       isCached: async (word) => cache.has(word),
       lookup: (word, signal, onRequest) => {
         started.push(word);
@@ -82,6 +84,7 @@ function setup(words: string[], options: Partial<FetchAheadOptions> = {}, { cach
     started,
     pending,
     setWords: (next: string[]) => (onScreen = next),
+    setAfter: (next: string[]) => (afterScreen = next),
     async answerAll(outcome: LookupOutcome = 'found') {
       for (const p of [...pending.values()]) p.answer(outcome);
       await settle();
@@ -185,7 +188,7 @@ describe('fetch-ahead', () => {
     }
   });
 
-  it('cancels its lookups on a chapter change and waits for the new page to be still', async () => {
+  it('cancels its lookups on a chapter change and starts the new chapter\'s words 0.3 s after it opens', async () => {
     const t = setup(WORDS);
     t.fetchAhead.moved();
     await t.clock.advance(1500);
@@ -194,10 +197,39 @@ describe('fetch-ahead', () => {
     t.fetchAhead.chapterChanged();
     await settle();
     expect(running.every((p) => p.signal.aborted)).toBe(true);
-    await t.clock.advance(1499);
+    await t.clock.advance(299);
     expect(t.started).toEqual(['w0', 'w1']);
     await t.clock.advance(1);
     expect(t.started).toEqual(['w0', 'w1', 'x0', 'x1']);
+  });
+
+  it('looks up the words after the screen (the next chapter\'s first) in turn with the screen\'s, at most 10 per page', async () => {
+    const after = Array.from({ length: 15 }, (_, i) => `n${i}`);
+    const t = setup(['a', 'b', 'c'], {}, { after });
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    expect(t.started).toEqual(['a', 'n0']);
+    await t.answerAll();
+    expect(t.started).toEqual(['a', 'n0', 'b', 'n1']);
+    for (let i = 0; i < 10; i++) await t.answerAll();
+    expect(t.started).toEqual(['a', 'n0', 'b', 'n1', 'c', ...after.slice(2, 10)]);
+    expect(t.fetchAhead.stats().peak).toBe(2);
+  });
+
+  it('keeps the next chapter\'s lookups running when that chapter opens, and goes on with its other words', async () => {
+    const t = setup(['a'], {}, { cached: ['a'], after: ['n0', 'n1', 'n2'] });
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    expect(t.started).toEqual(['n0', 'n1']);
+    const running = [...t.pending.values()];
+    t.setWords(['n0', 'n1', 'n2', 'n3']);
+    t.setAfter([]);
+    t.fetchAhead.chapterChanged();
+    await t.clock.advance(300);
+    expect(running.some((p) => p.signal.aborted)).toBe(false);
+    expect(t.started).toEqual(['n0', 'n1']);
+    await t.answerAll();
+    expect(t.started).toEqual(['n0', 'n1', 'n2', 'n3']);
   });
 
   it('looks up at most 12 words per page', async () => {

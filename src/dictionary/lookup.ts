@@ -22,7 +22,7 @@ import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
 import { isOnline } from './network';
-import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
+import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
@@ -353,6 +353,24 @@ async function completed(
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
 /**
+ * The pages one lookup has read, so that it reads none twice: a vowelled print whose page has no line with its vowels
+ * reads the same page again whole (أُحِبُّ on أحب), two requests and their round trips more, one after the other, on a
+ * word that already took two (Arabic starter, 18 Dec 2026). Failed reads are not kept.
+ */
+type PageReads = Map<string, Promise<WiktionaryAnswer>>;
+
+function readOnce(reads: PageReads | undefined, language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
+  if (!reads) return fetchWiktionary(language, word, options);
+  const key = `${word}\n${options.headwords === true}`;
+  const kept = reads.get(key);
+  if (kept) return kept;
+  const read = fetchWiktionary(language, word, options);
+  reads.set(key, read);
+  void read.then((answer) => answer.kind === 'failed' && reads.delete(key), () => reads.delete(key));
+  return read;
+}
+
+/**
  * One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions.
  * `vowelled`: the word as printed with its vowels, read from the page first; `wholePage` keeps every line of it.
  */
@@ -364,6 +382,7 @@ function formLookup(
   vowelled: string | null = null,
   wholePage = false,
   rules: PrintRules = {},
+  reads?: PageReads,
 ): FormLookup {
   return async (signal) => {
     if (template) {
@@ -372,7 +391,7 @@ function formLookup(
       const entry = fetched.kind === 'data' ? parseCustom(fetched.data, word) : null;
       return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
     }
-    const answer = await fetchWiktionary(language, word, { signal, limit, headwords: vowelled !== null });
+    const answer = await readOnce(reads, language, word, { signal, limit, headwords: vowelled !== null });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
     const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
@@ -799,10 +818,11 @@ async function findAsAlone(
   // for when the page lists only the past written the same (أَقْرَأَ "he made someone read": قَرَأَ "to read").
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
+  const pageReads: PageReads = new Map();
   const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
-    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present })], signal);
+    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
     if (!notFound(result)) break;
   }
   if (notFound(result) && !exact && language.split('-')[0] === 'hi') {
@@ -858,7 +878,7 @@ async function findAsAlone(
     // No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is
     // still its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ
     // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
-    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
+    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
   }
   if (!result.ok && !template && !exact && !signal?.aborted && hasWordGlosses(language)) {
     // The app's own definitions of words Wiktionary lacks (nødt, dit, tvert): kept with the app, so offline too.
@@ -875,7 +895,7 @@ async function findAsAlone(
     result = await searchLookup(language, word, limit, signal);
   }
   if (notFound(result) && vowelled && !exact && otherForms.length === 0 && wholePageLast) {
-    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
+    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
   }
   if (notFound(result) && !exact && name) {
     // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec

@@ -88,6 +88,10 @@ function get(url: string, options: RequestOptions): Promise<Fetched> {
  */
 async function fetchFromPage(languageNames: readonly string[], word: string, options: RequestOptions): Promise<PageAnswer> {
   const languageName = languageNames[0] ?? '';
+  if (FIRST_SECTION.has(languageName)) {
+    const first = await fromFirstSection(languageName, word, options);
+    if (first !== null) return first;
+  }
   let page = word;
   let fetched = await get(pageSectionsUrl(page), options);
   if (fetched.kind !== 'data') return notData(fetched);
@@ -107,6 +111,40 @@ async function fetchFromPage(languageNames: readonly string[], word: string, opt
 
   const text = await get(sectionTextUrl(page, index), options);
   if (text.kind !== 'data') return notData(text);
+  const sections = [...sectionsFromPageHtml(text.data), ...seeSections(text.data)];
+  if (sections.length > 0) return { kind: 'found', word, sections };
+  const target = seeTarget(text.data);
+  return target ? { kind: 'see', target } : MISSING;
+}
+
+/**
+ * Languages whose section is the page's first on nearly every page that has one: Arabic comes before the other
+ * languages written in its script (Persian, Urdu, Ottoman Turkish…) in Wiktionary's order. Measured on 162 Arabic
+ * pages of the Arabic starter (18 Dec 2026): Arabic was the first section on 159. Their first section is asked for at
+ * once, without the page's list of sections first: one request and its round trip instead of two, one after the other.
+ */
+const FIRST_SECTION = new Set(['Arabic']);
+
+/** The text of the first level-2 heading of a section's HTML, past the page's table of contents. */
+function firstHeading(html: string): string | null {
+  for (const m of html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/gu)) {
+    if (m[1]!.includes('mw-toc-heading')) continue;
+    return m[2]!.replace(/<[^>]*>/gu, '').trim();
+  }
+  return null;
+}
+
+/**
+ * The language's section read as the page's first section; missing when the page does not exist; null when the first
+ * section is another language's (or the answer is not one), so that the page's list of sections is read as usual.
+ */
+async function fromFirstSection(languageName: string, word: string, options: RequestOptions): Promise<PageAnswer | null> {
+  const text = await get(sectionTextUrl(word, '1'), options);
+  if (text.kind !== 'data') return notData(text);
+  const data = text.data as { error?: { code?: string }; parse?: { text?: { '*'?: string } } };
+  if (data.error?.code === 'missingtitle') return MISSING;
+  const html = data.parse?.text?.['*'];
+  if (typeof html !== 'string' || firstHeading(html) !== languageName) return null;
   const sections = [...sectionsFromPageHtml(text.data), ...seeSections(text.data)];
   if (sections.length > 0) return { kind: 'found', word, sections };
   const target = seeTarget(text.data);
