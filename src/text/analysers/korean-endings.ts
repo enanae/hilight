@@ -430,7 +430,7 @@ export function shownEndings(endings: string | undefined): EndingPart[] | null {
       i += will ? 2 : 1;
     } else if (tag === 'ZH') {
       // A Chinese verb's result or direction (chinese-endings.ts): …不懂 "can't understand".
-      parts.push({ text: form.endsWith('…') ? form : `…${form.replace(/^=/, '')}`, meaning: chineseEndingMeaning(form) });
+      parts.push({ text: form.endsWith('…') ? form : `…${form.replace(/^[=+]/, '')}`, meaning: chineseEndingMeaning(form) });
     } else if (tag === 'JA') {
       // A Japanese ending (japanese-endings.ts): 〜ている "is doing".
       parts.push({ text: `〜${form}`, meaning: japaneseEndingMeaning(form) });
