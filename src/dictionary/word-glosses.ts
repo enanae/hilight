@@ -3,7 +3,8 @@
  * of the 50,000 most used spellings (nødt, dit, tvert, samvittighet, km), written from Bokmålsordboka's explanations
  * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
  * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"),
- * and, from Kengdic, words neither has (천운, 부지하다; Ane, 15 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
+ * and, from Kengdic, words neither has (천운, 부지하다; Ane, 15 Dec 2026); for Danish, about 2,500 words DanNet links to
+ * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
  * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
@@ -12,6 +13,9 @@ import { primary } from '../forms/table';
 /** The languages with a file of definitions, each loaded only when one of its words is missing. */
 const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
+  // Danish words English Wiktionary has no entry for (stråle, kampagne, program), from DanNet's English equivalents
+  // (tools/build-danish-dannet.py, 18 Dec 2026).
+  da: async () => (await import('./glosses/glosses-da.txt?raw')).default,
   // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
   // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs;
   // then about 5,400 words neither has, from Kengdic (천운 "destiny, fortune", 부지하다 "to endure"; Ane, 15 Dec 2026),

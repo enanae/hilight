@@ -28,8 +28,8 @@ Language packs
     lindera-wasm-cc-cedict-web, and in words/zh-entries.txt.gz (see words/NOTICE.txt).
 
 Word lists, word forms and word families
-  forms/: Wiktionary (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0) and the Universal Dependencies treebanks (CC BY 4.0 and
-    CC BY-SA 4.0). Details and changes: forms/NOTICE.txt, which also covers the lists built into the app's code.
+  forms/: Wiktionary (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0), COR (Dansk Sprognævn, CC0 1.0) and the Universal
+    Dependencies treebanks (CC BY 4.0 and CC BY-SA 4.0). Details and changes: forms/NOTICE.txt, which also covers the lists built into the app's code.
   families/: Wiktionary (CC BY-SA 4.0) and Bokmålsordboka (CC BY 4.0). Details: families/NOTICE.txt.
   dictionaries/: Wiktionary (CC BY-SA 4.0), the dictionaries a reader can download to look words up offline.
     Details and changes: dictionaries/NOTICE.txt.
@@ -38,6 +38,9 @@ Word lists, word forms and word families
     Korean Language, CC BY-SA 2.0 KR) and Kengdic (Joe Speigle and contributors, https://github.com/garfieldnate/kengdic,
     Mozilla Public License 2.0; licence text: translation-engine/LICENSE). Kengdic's rows are in the file
     src/dictionary/glosses/glosses-ko-kengdic.txt of HiLight's repository, cleaned as tools/build-korean-kengdic-glosses.mjs says.
+  Danish definitions built into the app's code: DanNet (Centre for Language Technology, University of Copenhagen, and
+    The Society for Danish Language and Literature, CC BY-SA 4.0) with English words from the Open English Wordnet
+    (CC BY 4.0). Details: forms/NOTICE.txt.
 
 Translation
   translation-engine/: the Bergamot translation engine by Mozilla (Mozilla Public License 2.0).
