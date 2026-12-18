@@ -89,3 +89,22 @@ describe('a pattern whose steps give only words (sein + participle, -er als, …
     expect(patternWords(patternNamed('ar', 'أكثر … من')!).join(' ')).not.toBe('أكثر من');
   });
 });
+
+describe('a word that may stand between a pattern\'s words is not one of them (break test, 18 Dec)', () => {
+  // Hamsun, Markens grøde: "ha + participle" blanked "hadde ikke" and "hadde hun" at Produce, so the answer shown
+  // after Show held a "not" and a "she" that the definition ("had done") never asked for.
+  const cases: [string, string, string[]][] = [
+    ['ha + participle', 'Den tiden hadde ikke vært god for ham.', ['hadde']],
+    ['ha + participle', 'Retnu saa hadde hun været aarsgammel.', ['hadde']],
+    ['skulle + verb', 'Vi skal nok reise i morgen.', ['skal']],
+  ];
+  for (const [name, sentence, own] of cases) {
+    it(`nb ${name} in “${sentence}”`, async () => {
+      const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns('nb');
+      const pattern = patternNamed('nb', name)!;
+      const pieces = patternPiecesIn(sentence, 'nb', row('nb', pattern.shown, patternWords(pattern)), (word) => ({ hadde: 'ha', skal: 'skulle', vært: 'være' })[word] ?? word);
+      expect(pieces?.filter((p) => p.own).map((p) => p.text)).toEqual(own);
+    });
+  }
+});
