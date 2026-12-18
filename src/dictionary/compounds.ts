@@ -72,10 +72,12 @@ export function nameForms(language: string, name: string): string[] {
  * word of their own (not "for", "til", "over").
  */
 const PREFIXES: Record<string, ReadonlySet<string>> = {
-  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
-  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'ur', 'bi']),
-  da: new Set(['u', 'und', 'mis', 'van', 'be', 'gen', 'sam', 'ur', 'bi']),
-  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam', 'ur', 'bi']),
+  // Not ur (a clock in nb, da and sv: urmaker), bi (a bee in da and sv: bikupa) or Danish gen (a gene: gensplejset),
+  // common words of their own that start compounds as often as the prefix does (check of each language, 18 Dec 2026).
+  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
+  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
+  da: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
+  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
   de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
   nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
 };
