@@ -99,6 +99,13 @@
         return true;
       };
       if (dialog) press('Download and use', dialog) || press('Turn on', dialog) || press('New to', dialog);
+      // The book's own question about the language pack, in the book's place (WordListQuestion.tsx): yes.
+      const pack = document.querySelector('.word-list-question .btn-primary');
+      if (pack && !answered.has(pack)) {
+        answered.add(pack);
+        tap(pack);
+        post('/probe/report', { step: 'pressed', button: pack.textContent.trim() });
+      }
       const open = document.querySelector('dialog.before-page .before-open');
       if (open && !open.disabled && !answered.has(open)) {
         answered.add(open);
