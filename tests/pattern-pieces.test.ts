@@ -98,6 +98,21 @@ describe('a word that may stand between a pattern\'s words is not one of them (b
     ['ha + participle', 'Retnu saa hadde hun været aarsgammel.', ['hadde']],
     ['skulle + verb', 'Vi skal nok reise i morgen.', ['skal']],
   ];
+  // Maupassant: "pour + infinitive" blanked "pour nous" and "pour vous la" for "in order to".
+  const clitics: [string, string, string, string[]][] = [
+    ['fr', 'pour + infinitive', 'Dites-nous quelque chose pour nous faire rire.', ['pour']],
+    ['fr', 'sans + infinitive', 'Il partit sans me voir.', ['sans']],
+    ['pt', 'para + infinitive', 'Ela veio para me ajudar.', ['para']],
+  ];
+  for (const [language, name, sentence, own] of clitics) {
+    it(`${language} ${name} in “${sentence}”`, async () => {
+      const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns(language);
+      const pattern = patternNamed(language, name)!;
+      const pieces = patternPiecesIn(sentence, language, row(language, pattern.shown, patternWords(pattern)), (word) => word);
+      expect(pieces?.filter((p) => p.own).map((p) => p.text)).toEqual(own);
+    });
+  }
   for (const [name, sentence, own] of cases) {
     it(`nb ${name} in “${sentence}”`, async () => {
       const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');

@@ -41,7 +41,7 @@
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
  * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF"). A named step for a word of an open
  * class (SLOTS: a verb, an infinitive, a participle), or for the small words that may stand between a pattern's words
- * (Norwegian @ADV: ikke, aldri, hun), is a place the pattern is built around, as a gap is: its word is
+ * (Norwegian @ADV: ikke, aldri, hun; French @CLITIC: me, le, y), is a place the pattern is built around, as a gap is: its word is
  * never one of the pattern's own words, even one written out in it because no end finds it (Swedish "tro" in @V).
  * Tapped, "tro" in "kunde inte tro" is "believe", not "modal verb + verb" (18 Dec 2026, a hand check of modern Swedish
  * pages), and the pattern is drawn, practised and named by its own words alone (kunde), as with "kunde inte komma".
@@ -183,9 +183,10 @@ export function knownPatterns(language: string): readonly GrammarPattern[] | nul
 /**
  * Named steps for a word that is not the pattern's own (see the top of this file): a word of an open class, the verb,
  * infinitive or participle a pattern is built around; or a word that may stand between its words, as a gap's does
- * (Norwegian @ADV, "hadde ikke vært": Practice blanked "hadde ikke" for "had done", break test, 18 Dec 2026).
+ * (Norwegian @ADV, "hadde ikke vært"; French and Portuguese @CLITIC, "pour me voir": Practice blanked "hadde ikke" for
+ * "had done" and "pour me" for "in order to", break test, 18 Dec 2026).
  */
-const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK', '@ADV']);
+const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK', '@ADV', '@CLITIC']);
 
 export function parsePatterns(text: string): GrammarPattern[] {
   const patterns: GrammarPattern[] = [];
