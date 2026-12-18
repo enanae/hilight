@@ -172,7 +172,7 @@ export function PhraseSheet({
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
-  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence && !pattern;
+  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
   // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole. A grammar
   // pattern's too, saved or only suggested (Ane, 14 Dec: "-을 만하다" showed none): its places are found by its own
   // rules (also-seen.ts placesInBook).

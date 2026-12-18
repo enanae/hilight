@@ -47,7 +47,7 @@ import {
   RECORD_KEYS,
   LOOKUPS_KEY,
 } from './backup-records';
-import { HIGHLIGHTED_ONLY_KEY, highlightedOnly, moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
+import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
 import {
   chosenStartSteps,
@@ -498,22 +498,12 @@ const SETTINGS: Setting[] = [
   {
     // The open book was read in the current language, so a different one waits for a reload.
     name: 'wordModeAllWords',
-    said: 'stop at known words too',
+    said: 'go to every word, Known words too',
     key: STOP_AT_KNOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       stopAtKnown.value = v === 'on';
-    },
-  },
-  {
-    name: 'wordModeHighlightedOnly',
-    said: 'go to highlighted words only',
-    key: HIGHLIGHTED_ONLY_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      highlightedOnly.value = v === 'on';
     },
   },
   {

@@ -370,24 +370,22 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
 }
 
 /**
- * M, with a saved phrase among the words, forward and back (Ane, 18 Dec: "the m button isn't working correctly, at least
- * not inside phrases and when going both back and forth"). Walked forward over every word, then switched to highlighted
- * words only, Previous went back through every word the steps had passed: the walk back followed the steps taken under
- * the other rule. With M on, both ways stop only at the highlighted words and at the phrase, which is one stop.
+ * Next and Previous, forward and back, over a saved phrase and a Known word (Ane, 18 Dec: "default is highlighted words
+ * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels and
+ * word by word inside phrases"). Until then a saved phrase was one stop, its own words passed over, and M went to the
+ * highlighted words only.
  */
-export async function highlightedOnlyHoldsForwardAndBackAcrossAPhrase(ctx) {
+export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords(ctx) {
   const page = await ctx.newPage({ ...DESKTOP, moveOn: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  // Learning: vivía, río and ventana; "casa pequeña" (two unknown words) saved as a Learning phrase.
-  for (const [text, nth] of [['vivía', 0], ['río', 1], ['ventana', 0]]) {
-    await define(page, text, nth);
-    await page.key('2');
-    await page.waitFor((t, n) => window.__e2e.words(t)[n].dataset.level === '1', { message: `${text} marked Learning` }, text, nth);
-    await page.key('Escape');
-    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
-  }
+  // "una" Known; "casa pequeña" (two unknown words) saved as a Learning phrase.
+  await define(page, 'una');
+  await page.key('3');
+  await page.waitFor(() => window.__e2e.words('una')[0].dataset.level === '2', { message: 'una marked Known' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
   await define(page, 'casa', 1);
   await page.key('ArrowRight', { shift: true });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: casa pequeña', { message: 'the phrase casa pequeña' });
@@ -396,7 +394,7 @@ export async function highlightedOnlyHoldsForwardAndBackAcrossAPhrase(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed' });
 
-  // Where the mode is: a word's text, or the phrase.
+  // The word open: its text, or the phrase's sheet if one opened.
   const at = () => page.evaluate(() => {
     const label = window.__e2e.popupLabel() ?? '';
     if (label.startsWith('Phrase: ')) return label;
@@ -412,20 +410,33 @@ export async function highlightedOnlyHoldsForwardAndBackAcrossAPhrase(ctx) {
     }, { message }, before);
     assert.equal(now, expected, message);
   };
+  const walk = async (key, words, how) => {
+    for (const word of words) await press(key, word, `${key.toUpperCase()} to ${word} ${how}`);
+  };
 
-  // Every word first (M off): forward from vivía past the phrase to abría.
+  // By default: the Known word passed over, the phrase word by word.
   await define(page, 'vivía');
-  for (const word of ['en', 'una', 'Phrase: casa pequeña', 'junto', 'al', 'río', 'Cada', 'mañana', 'abría']) await press('n', word, `N to ${word} with every word`);
+  await walk('n', ['en', 'casa', 'pequeña', 'junto'], 'by default');
+  await walk('p', ['pequeña', 'casa', 'en'], 'back by default');
+  // Back from a word reached another way, with no steps to retrace.
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await define(page, 'junto');
+  await walk('p', ['pequeña', 'casa', 'en'], 'back from junto by default');
+
+  // M: every word, the Known one too, still word by word inside the phrase.
   await page.key('m');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('[data-stops="highlighted"]'), { message: 'M showed highlighted words only on the arrows' });
-  // Back with M on: the highlighted words and the phrase only, though the steps here passed every word.
-  for (const stop of ['río', 'Phrase: casa pequeña', 'vivía']) await press('p', stop, `P back to ${stop} with highlighted words only`);
-  // And forward again over the same stops, the phrase entered once and left by its end.
-  for (const stop of ['Phrase: casa pequeña', 'río', 'ventana']) await press('n', stop, `N on to ${stop} with highlighted words only`);
-  for (const stop of ['río', 'Phrase: casa pequeña']) await press('p', stop, `P back to ${stop} again`);
-  // M on the phrase's own sheet switches back to every word: N then goes on to the word after the phrase.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('[data-stops="every"]'), { message: 'M switched to every word' });
+  await walk('n', ['una', 'casa', 'pequeña'], 'with every word');
+  await walk('p', ['casa', 'una', 'en'], 'back with every word');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await define(page, 'junto');
+  await walk('p', ['pequeña', 'casa', 'una', 'en'], 'back from junto with every word');
+
+  // M again: back to the default, the Known word passed over again.
   await page.key('m');
-  await page.waitFor(() => !window.__e2e.popup()?.querySelector('[data-stops="highlighted"]'), { message: 'M on the phrase switched back to every word' });
-  await press('n', 'junto', 'N from the phrase to the word after it, with every word');
+  await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('[data-stops]'), { message: 'M switched back' });
+  await walk('n', ['casa'], 'by default again');
   await page.close();
 }

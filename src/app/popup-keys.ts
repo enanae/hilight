@@ -28,8 +28,7 @@ import {
   repeatLastLevel,
   stepLine,
   stepWord,
-  stopAtKnown,
-  switchHighlightedOnly,
+  switchEveryWord,
   takeSentence,
   toggleName,
   wordModeNote,
@@ -113,7 +112,7 @@ export const phraseLevelChooser: { current: ((level: Level) => void) | null } = 
 /** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
 function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   const shown = shownPhrase();
-  if (!shown || shown.stop || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (!shown || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
   const digit = digitOf(event);
   if (digit === null) return false;
   event.preventDefault();
@@ -222,15 +221,10 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       clearWordModeNote();
       takeSentence();
       return true;
-    case letter('highlightedOnly'):
-      // The step buttons show the change: they wear the highlight while Next goes to highlighted words only.
-      event.preventDefault();
-      switchHighlightedOnly(false);
-      return true;
-    case 'a':
+    case letter('everyWord'):
       event.preventDefault();
       clearWordModeNote();
-      stopAtKnown.value = !stopAtKnown.value;
+      switchEveryWord(false);
       return true;
   }
   return false;

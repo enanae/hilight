@@ -1367,14 +1367,14 @@ export function extendSelection(span: HTMLElement, from: HTMLElement | null = sh
 
 /**
  * Open the sheet of the saved phrase drawn around a word span (a chunk), with
- * that word offered on its own; `stop`: as a stop of the word-by-word mode.
+ * that word offered on its own.
  * False when the word is in no chunk.
  */
-export function openChunk(span: HTMLElement, stop = false): boolean {
+export function openChunk(span: HTMLElement): boolean {
   const chunk = chunkWordsAround(span);
   if (!chunk) return false;
   const pressed = firstPiece(span);
-  const opened = openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(stop && { stop }) });
+  const opened = openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id });
   if (opened) readOpenedAloud(opened.text, language.value);
   return opened !== null;
 }

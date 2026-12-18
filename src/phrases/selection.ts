@@ -36,8 +36,6 @@ export interface Phrase {
   pressed?: HTMLElement;
   /** The id of the saved phrase a chunk shows, which may differ from its words' (another inflection). */
   savedId?: string;
-  /** A stop of the word-by-word mode (a chunk it stepped onto): the sheet has the mode's moves. */
-  stop?: boolean;
   /** A whole sentence taken at once ("Whole sentence"): not cut at MAX_PHRASE_WORDS, and possibly of one word. */
   sentence?: boolean;
   /** A grammar pattern's words (grammar-patterns.ts): the pattern's id, which the phrase is saved under whatever its words. */
@@ -217,7 +215,7 @@ export function openSentence(spans: HTMLElement[], text: string): Phrase | null 
  * that was open closes. Returns the phrase, or null when it is a single word
  * (nothing is shown then, and an open phrase closes).
  */
-export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'stop' | 'savedId' | 'grammar' | 'shownFrom'> = {}): Phrase | null {
+export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'savedId' | 'grammar' | 'shownFrom'> = {}): Phrase | null {
   showStop(null);
   const next = { ...makePhrase(from, to), ...extra };
   if (next.words.length < 2) {

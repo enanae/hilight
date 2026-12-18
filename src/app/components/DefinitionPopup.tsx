@@ -15,7 +15,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedExpressionRect, pressedSentenceRect, pressedWordRect, showExpressionOfPressed, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { highlightedOnly, nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
 import { popupUndo } from '../popup-undo';
@@ -1210,7 +1210,6 @@ function stepText(note: WordModeNote): string {
     case 'first':
       return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
     case 'book-start':
-      if (highlightedOnly.value) return 'There are no more highlighted words before this one in this book.';
       return stopAtKnown.value ? 'This is the first word in this book.' : 'There are no more words to mark before this one in this book.';
   }
 }
