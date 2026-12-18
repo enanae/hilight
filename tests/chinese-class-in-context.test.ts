@@ -28,6 +28,8 @@ describe('a Chinese grammar character in its sentence', () => {
     expect(at('時紹興等地農村', '地')).toBe('noun');
     expect(at('他想著，默默地喝酒', '地')).toBe('particle');
     expect(at('低著頭，慢慢地走來', '地')).toBe('particle');
+    // Ane, 18 Dec: a list of adverbs parted by 、.
+    expect(at('他慢慢地、悄悄地去找東西吃', '地')).toBe('particle');
   });
 
   it('reads 過 as "has done before" after a verb, and as the verb "pass" at a clause start or before its direction', () => {

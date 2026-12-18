@@ -22,6 +22,12 @@ const AFTER_ACROSS = new Set([...'去来來身头頭']);
 /** Punctuation, a space or nothing: the start or end of a clause. */
 const CLAUSE_EDGE = /^$|[\s\p{P}]/u;
 
+/** Whether the text ends with a character said twice, as 慢慢 or 悄悄; not 一一 or 地地. */
+function saidTwice(before: string): boolean {
+  const [first, second] = [...before].slice(-2);
+  return first !== undefined && first === second && /\p{Script=Han}/u.test(first) && first !== '一' && first !== '地';
+}
+
 /** The class (as sense-fit.ts names classes) of `word` between `before` and `after`; undefined when the word is not one of these. */
 export function chineseClassInContext(word: string, before: string, after: string): string | undefined {
   const last = [...before].at(-1) ?? '';
@@ -32,6 +38,9 @@ export function chineseClassInContext(word: string, before: string, after: strin
       if (next === '了' || next === '到') return 'verb';
       return startsClause || SUBJECT_OR_ADVERB.has(last) ? 'auxiliary' : 'particle';
     case '地':
+      // After a describing word said twice (慢慢地、悄悄地去) it makes an adverb whatever follows: a list of such
+      // adverbs is parted by 、 (Ane, 18 Dec 2026: 慢慢地 showed "ground").
+      if (saidTwice(before)) return 'particle';
       return startsClause || CLAUSE_EDGE.test(next) || BEFORE_GROUND.has(last) || AFTER_GROUND.has(next) ? 'noun' : 'particle';
     case '过':
     case '過':
