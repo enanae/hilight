@@ -204,6 +204,14 @@ const SAID_TWICE = new Set([...'问問聊看想试試走说說听聽谈談找玩
 /** The ending form for 一 before a quick move (一摆手): shown before the verb, not after. */
 export const QUICK_MOVE_FORM = '一…';
 
+/**
+ * 过 before a body part is the direction "over" (转 过 头 "turned his head over"), not "has done before"; the form
+ * marks it apart from the aspect word, which is spelled the same.
+ */
+const OVER_FORM = '+';
+const BODY_PARTS = new Set([...'头頭身脸臉']);
+const turnsOver = (after: readonly (string | null)[]): boolean => (after[0] === '过' || after[0] === '過') && BODY_PARTS.has(after[1] ?? '');
+
 /** The ending form for a verb said twice (问问), shown as …问. */
 const twice = (verb: string) => `=${verb}`;
 
@@ -221,6 +229,9 @@ export function aroundEndings(head: { text: string; gloss?: string }, before: st
   let at = 0;
   if (after[0] === head.text && SAID_TWICE.has(head.text)) {
     endings.push(`${twice(head.text)}/ZH`);
+    at = 1;
+  } else if (turnsOver(after)) {
+    endings.push(`${OVER_FORM}${after[0]}/ZH`);
     at = 1;
   } else {
     const result = splitEnding(head, after[0] ?? null, after[1] ?? null, table);
@@ -251,6 +262,7 @@ export function aspectAt(after: readonly (string | null)[], at: number): boolean
 export function chineseEndingMeaning(form: string): string | null {
   if (form === QUICK_MOVE_FORM) return 'one quick move; as soon as';
   if (form.startsWith('=')) return 'said twice: a little, give it a go';
+  if (form.startsWith(OVER_FORM)) return COMPLEMENTS.get('过')?.result ?? null;
   if (ASPECT[form]) return ASPECT[form];
   const potential = POTENTIAL[form[0]!];
   const rest = form.slice(1);
