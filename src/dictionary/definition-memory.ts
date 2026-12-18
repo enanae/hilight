@@ -17,7 +17,7 @@ import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
-export const WIKTIONARY_SOURCE = 'wiktionary:9';
+export const WIKTIONARY_SOURCE = 'wiktionary:10';
 
 /**
  * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
@@ -26,7 +26,7 @@ export const WIKTIONARY_SOURCE = 'wiktionary:9';
  * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
  * joins this list rather than the deleted ones.
  */
-export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8'];
+export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9'];
 
 /** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
 const earlierShape = new WeakSet<DictionaryEntry>();
