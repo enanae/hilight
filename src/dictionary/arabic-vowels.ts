@@ -40,8 +40,14 @@ export function vowelSource(source: string, vowelled: string | null, present = f
  */
 const BEFORE_PRESENT = new Set(['أن', 'لن', 'كي', 'لكي', 'لم', 'لا', 'سوف']);
 
-/** Words before أَنْ after which a verb may be a past: بَعْدَ أَنْ فَتَحَتْ "after she opened", مُنْذُ أَنْ "since". */
-const PAST_AFTER_AN = new Set(['بعد', 'منذ']);
+/**
+ * Words before أَنْ after which a verb may be a past: بَعْدَ أَنْ فَتَحَتْ "after she opened", مُنْذُ أَنْ "since",
+ * سَبَقَ أَنْ أَعْلَنَ "had already announced", (مَا) لَبِثَ أَنْ "it was not long before".
+ */
+const PAST_AFTER_AN = new Set(['بعد', 'منذ', 'سبق', 'لبث']);
+
+/** Verbs whose past follows لا as "still": لَا زَالَ "is still", لَا بَرِحَ, لَا فَتِئَ, لَا انْفَكَّ. */
+const STILL_VERBS = new Set(['زال', 'برح', 'فتئ', 'انفك']);
 
 const bareArabic = (word: string) => word.normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
 const withoutAnd = (bare: string) => (/^[وف]/u.test(bare) && bare.length > 2 ? bare.slice(1) : bare);
@@ -106,8 +112,10 @@ export function vowelsAgree(printed: string, form: string, { strictEnd = false }
 function endAgrees(printed: { marks: string } | undefined, form: { marks: string } | undefined, strictEnd: boolean): boolean {
   if (!printed || !form) return true;
   if (form.marks.includes(SHADDA) && !printed.marks.includes(SHADDA)) return false;
-  if (!strictEnd || printed.marks === '' || form.marks === '') return true;
-  return printed.marks.replace(SHADDA, '') === form.marks.replace(SHADDA, '');
+  // A shadda alone is no vowel: the table's pausal ظِلّ agrees with the print's ظِلِّ (held-out check, 18 Dec 2026).
+  const [own, its] = [printed.marks.replace(SHADDA, ''), form.marks.replace(SHADDA, '')];
+  if (!strictEnd || own === '' || its === '') return true;
+  return own === its;
 }
 
 /**
@@ -176,7 +184,7 @@ export function sectionsForPrint(sections: Section[], printed: string, { strictE
   return sections.flatMap((section) => {
     const verb = /^verb$/iu.test(section.partOfSpeech);
     if (noVerbs && verb) return [];
-    const itsWord = verb && present ? false : section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd: strictEnd || (verb && !endsUnmarked(printed)) });
+    const itsWord = verb && present && !STILL_VERBS.has(bareArabic(section.headword ?? '')) ? false : section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd: strictEnd || (verb && !endsUnmarked(printed)) });
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
       return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form, { strictEnd })) : itsWord;

@@ -16,8 +16,10 @@ export async function anArabicWordNamesWhatIsWrittenOntoIt(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-parts') !== null, { message: 'the row of parts' });
   const row = await page.evaluate(() => {
     const parts = window.__e2e.popup().querySelector('.word-panel-low-parts');
-    return { text: parts.textContent.replace(/\s+/g, ' ').trim(), dir: parts.getAttribute('dir') };
+    return { text: parts.textContent.replace(/\s+/g, ' ').trim(), dir: parts.getAttribute('dir'), overflowY: getComputedStyle(parts).overflowY };
   });
   assert.match(row.text, /يَد\s*\+\s*ـهِ\s*his, him, its/, `the word, then "his": ${row.text}`);
   assert.equal(row.dir, 'rtl', 'the row runs right to left, as the book does');
+  // The dots under ـي and the marks above and below the letters reach past the line: the row cuts only sideways.
+  assert.equal(row.overflowY, 'visible', 'nothing above or below the row\'s letters is cut off');
 }
