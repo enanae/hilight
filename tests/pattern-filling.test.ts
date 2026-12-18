@@ -85,3 +85,25 @@ describe('a definition that cannot be filled in shows one sense, the others on t
     expect(unfilledDefinition('as soon as, no sooner … than')).toEqual({ parts: [{ text: 'as soon as, no sooner … than' }], rest: '' });
   });
 });
+
+describe('a gap filled from the sentence translation reads as part of the definition (Ane, 18 Dec: "gives Who to to eat")', () => {
+  const text = async (definition: string, filling: string) => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    return fillDefinition(definition, [filling], [false])!.parts.map((p) => ('gap' in p ? p.gap : p.text)).join('');
+  };
+  it('drops a word at the edge of the filling that the definition already says', async () => {
+    expect(await text('to …, for … to hear: 念給他聽 read to him', 'who to')).toBe('to who');
+    expect(await text('gives … (something) to eat', 'to him')).toBe('gives him (something) to eat');
+  });
+  it('never drops the whole filling, nor words inside it', async () => {
+    expect(await text('to …', 'to')).toBe('to to');
+    expect(await text('while …', 'the hippo comes out of the water to eat grass')).toBe('while the hippo comes out of the water to eat grass');
+  });
+  it('takes away a capital that only came from standing first in the sentence, and keeps a name', async () => {
+    const { inDefinition } = await import('../src/phrases/pattern-filling');
+    expect(inDefinition('Who to', 'Who can I read to?')).toBe('who to');
+    expect(inDefinition('Mary', 'Mary can read to me.')).toBe('Mary');
+    expect(inDefinition('I', 'I can read.')).toBe('I');
+    expect(inDefinition('The hippo', 'When the hippo came')).toBe('The hippo');
+  });
+});

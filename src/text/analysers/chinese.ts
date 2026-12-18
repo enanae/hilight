@@ -133,6 +133,14 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if ([...text].length === 1) {
     const entry = table?.get(text);
     const token: Token = { text, isWord: true, ...(entry && writtenEntry(entry)), lemma: lemma(characterForm(text, entry)) };
+    // A character of several readings shows the one it is most often read with, the table's first: with none, 水, 和
+    // and 了 showed no pinyin at all (Ane, 18 Dec 2026). Not the analyser's, which reads 好 alone as hào. A name's
+    // capital reading (Shuǐ) only when the character has no other.
+    if (entry && !token.reading) {
+      const readings = readingsOf(entry);
+      const reading = readings.find((one) => one === one.toLowerCase()) ?? readings[0];
+      if (reading) token.reading = characterReading(reading);
+    }
     // The table keeps a short gloss per reading; the analyser's entry has all the senses of the reading it chose.
     const senses = !piece.is_unknown && entry && firstReading(entry) === pinyinWithToneMarks(field(piece, 4) ?? '') ? allSensesOf(piece.details.slice(7)) : undefined;
     if (senses) token.senses = senses;

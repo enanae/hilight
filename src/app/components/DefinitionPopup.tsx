@@ -893,6 +893,12 @@ function ignoredHere(word: string): boolean {
   return storedName(language.value, span.textContent ?? word, word) !== null || isNotForMe(language.value, word);
 }
 
+/** The word's own sense here, as the line shows it outside an expression: what the expression's card leaves the line. */
+function ownSenseHere(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): Sense | null {
+  const { senses, here } = panelSenses(popup, result, around, null);
+  return senses[here] ?? null;
+}
+
 /**
  * The word's meanings and the one Here shows (F1): the reader's own pick; else the one that fits the word in its
  * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
@@ -1083,6 +1089,7 @@ function WordPanelBody(props: {
         facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
         result={result}
         sense={machine ? null : sense}
+        ownSense={inExpression ? ownSenseHere(popup, result, around) : null}
         machine={machine}
         expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
         covered={low.covered}

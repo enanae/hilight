@@ -212,7 +212,12 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 為了……	in order to …, for (the sake of) …	=為了|=为了 …2
 由於……	because of …, owing to …	=由於|=由于 …2
 受……	(written passive) suffers …, is …ed: 不受騷擾 is not harassed	=受|=受到 …2
-給……吃	gives … to eat; with 看, shows …	=給|=给 …3 =吃|=看|=喝|=用|=聽|=听
+# One line for each verb after the gap: 給他聽 after 念 or 唱 is "to him", not "gives him to eat" (Ane, 18 Dec 2026).
+給……吃	gives … (something) to eat	=給|=给 …3 =吃
+給……喝	gives … (something) to drink	=給|=给 …3 =喝
+給……看	shows …, lets … see	=給|=给 …3 =看
+給……用	lets … use (it)	=給|=给 …3 =用
+給……聽	to …, for … to hear: 念給他聽 read to him	=給|=给 …3 =聽|=听
 ……之……	(written) of, same as 的: 學者之名 the name of a scholar	…2 =之 !處|!处|!後|!后|!前|!間|!间|!中|!一|!所以|!外|!內|!内|!上|!下 …1
 乃……	(written) is; and so, then	=乃 …1
 ……左右	about, around (with numbers): 二十左右 about twenty	…1 =左右 $

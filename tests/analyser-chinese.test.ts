@@ -107,9 +107,12 @@ describe('single characters from the table', () => {
     expect(first('头子边儿个家上下里面')).toBe('tóu zǐ biān r gè jiā shàng xià lǐ miàn');
   });
 
-  it('sets the reading only when there is just one', () => {
+  it('sets the reading of a character of several readings to its commonest (Ane, 18 Dec: no pinyin on 水 and 和)', () => {
     expect(word('我')).toEqual({ text: '我', isWord: true, lemma: '我', reading: 'wǒ', gloss: 'wǒ\tI; me; my' });
-    expect(word('好').reading).toBeUndefined();
+    expect(word('好').reading).toBe('hǎo');
+    expect(word('和').reading).toBe('hé');
+    expect(word('了').reading).toBe('le');
+    expect(word('水').reading).toBe('shuǐ');
   });
 
   it('gives the traditional form when it is the only one', () => {

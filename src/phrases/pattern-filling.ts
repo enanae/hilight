@@ -88,7 +88,7 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
   let k = 0;
   for (const match of sense.matchAll(PLACE)) {
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
-    const filling = fillings[k]!;
+    const filling = withoutEchoes(fillings[k]!, sense);
     const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
     parts.push({ gap: place && dictionaryForms[k] ? verbFor(place, filling) : filling });
     k++;
@@ -102,4 +102,30 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
 export function asFilling(definition: string): string {
   const first = sensesOf(definition)[0] ?? '';
   return first.replace(/^to\s+/i, '');
+}
+
+/**
+ * A filling without the words at its ends that the definition already says around it. A word's part of the sentence's
+ * translation often takes a word of the pattern's own with it: 誰 in 念給誰聽, "Who can I read to?", came back as
+ * "Who to", and "to …" read "to Who to" (Ane, 18 Dec 2026). Never all of it.
+ */
+function withoutEchoes(filling: string, sense: string): string {
+  const said = new Set(sense.replace(PLACE, ' ').toLocaleLowerCase().split(/[\s,;:()]+/u).filter(Boolean));
+  const words = filling.split(/\s+/u).filter(Boolean);
+  while (words.length > 1 && said.has(words[0]!.toLocaleLowerCase())) words.shift();
+  while (words.length > 1 && said.has(words[words.length - 1]!.toLocaleLowerCase())) words.pop();
+  return words.join(' ');
+}
+
+/** English words that start a translated sentence with a capital they lose inside the definition: "Who" in "Who can I read to?". */
+const SENTENCE_STARTS = new Set(['who', 'whom', 'what', 'which', 'where', 'when', 'why', 'how', 'he', 'she', 'it', 'we', 'they', 'you', 'this', 'that', 'these', 'those', 'there', 'the', 'a', 'an', 'my', 'your', 'his', 'her', 'our', 'their', 'its', 'some', 'someone', 'something', 'everyone', 'everything', 'nobody', 'nothing']);
+
+/**
+ * A gap's part of the sentence's translation as it reads inside the definition: without the capital it had only for
+ * standing first in the sentence ("gives Who to" read as a name). A name keeps its capital.
+ */
+export function inDefinition(words: string, sentence: string): string {
+  const first = words.split(/\s+/u)[0] ?? '';
+  if (!sentence.startsWith(first) || !SENTENCE_STARTS.has(first.toLocaleLowerCase())) return words;
+  return first.toLocaleLowerCase() + words.slice(first.length);
 }
