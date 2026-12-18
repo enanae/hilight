@@ -618,7 +618,7 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'الياباني')[0]).toBe('ياباني');
     expect(fallbackForms('ar', 'الحملة')[0]).toBe('حملة');
     // وَحْشِيَّةٍ is وحشي "wild" with its feminine ending, not و "and" with حشية.
-    expect(fallbackForms('ar', 'وَحْشِيَّةٍ')[0]).toBe('وحشي');
+    expect(fallbackForms('ar', 'وَحْشِيَّةٍ').slice(0, 3)).toEqual(['وحشية', 'وحشي', 'حشية']);
   });
 
   it('takes a joined pronoun and an ending off an Arabic word, the end before the front (first-page check, 8 Dec 2026)', () => {
