@@ -51,6 +51,8 @@ import { lemmaOf } from '../word-panel/senses';
 import { lookupFailedText, NO_DEFINITION } from '../word-panel/LookupFailed';
 import { DefinitionText } from '../BookPieces';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
+import { WordTables } from './WordTables';
+import { bookReadNow, indexOfRead } from '../../../vocab/book-scan';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
@@ -193,6 +195,15 @@ export function WordSheet(props: Props): JSX.Element {
             setOnlyForm(form);
             setTab('context');
           }}
+          tables={
+            <WordTables
+              word={group.key}
+              language={language}
+              definition={chosen?.sense.text ?? entry?.definitions[0]?.text ?? null}
+              inBook={inBook(book, language, splitting)}
+              onOpenWord={(word) => props.onOpenWord(word)}
+            />
+          }
         />
       )}
       {tab === 'family' && family?.(chosen?.sense.text ?? null)}
@@ -663,7 +674,20 @@ function kindsOf(table: ParadigmTable, word: string): string {
   return kinds.join(' and ');
 }
 
-/** Other forms (VT15): the conjugation table where the language has one; otherwise every known form in one list. */
+/**
+ * How often a word is in the open book, by its key, from the read the app has already made of it (book-scan.ts): none
+ * is started here, so a page opened before the read is done counts nothing until it is.
+ */
+function inBook(book: Book | null, language: string, splitting: number): (word: string) => number {
+  const read = book ? bookReadNow(book, language, splitting) : null;
+  const words = read ? indexOfRead(read).words : null;
+  return (word) => words?.get(word) ?? 0;
+}
+
+/**
+ * Other forms (VT15): the conjugation table where the language has one; otherwise every known form in one list. Above
+ * them, `tables`: where a word has them, the tables of a language whose words keep one form (WordTables.tsx).
+ */
 function FormsTab({
   group,
   language,
@@ -671,6 +695,7 @@ function FormsTab({
   chosenKind,
   seen,
   onPickForm,
+  tables: wordTables,
 }: {
   group: WordGroup;
   language: string;
@@ -680,6 +705,7 @@ function FormsTab({
   chosenKind: string | null;
   seen: readonly string[] | null;
   onPickForm(form: string): void;
+  tables: JSX.Element;
 }): JSX.Element {
   const paradigms = useParadigms(language);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -735,6 +761,7 @@ function FormsTab({
   if (tables.length === 0)
     return (
       <FormsLevel.Provider value={vocabulary.level(language, group.key)}>
+        {wordTables}
         <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />
       </FormsLevel.Provider>
     );

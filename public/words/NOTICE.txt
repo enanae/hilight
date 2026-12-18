@@ -29,3 +29,9 @@ HiLight word lists (files <lang>.txt.gz)
    Changes: only words of two to six Chinese characters; senses that only point to another entry ("variant
    of", "see") left out; one entry per Simplified spelling; reformatted as Simplified, Traditional, pinyin
    and senses, tab-separated; sorted and gzipped (tools/build-chinese-words.mjs). This file is under CC BY-SA 4.0.
+
+
+4. Vietnamese describing words (src/text/vietnamese-describing-words.ts, in the app's code)
+   The one-syllable Vietnamese words that Wiktionary lists as adjectives, from the Wiktextract Vietnamese dump
+   at https://kaikki.org/ (fetched 2026-12-18), used to find softer doubled words such as "đo đỏ".
+   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) (tools/build-vietnamese-describing-words.py).

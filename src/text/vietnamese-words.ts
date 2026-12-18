@@ -17,6 +17,7 @@
  * printed text is kept as it is.
  */
 import { bestSplit, parseWordCounts, type WordCounts } from './best-split';
+import { doubledEnding, isSofterDouble } from './doubled-words';
 import { wordKeyOf } from './word-key';
 import type { Token } from './tokenizer';
 
@@ -30,10 +31,13 @@ const OTHER_SPACE = /[^\S ]/u;
 
 let words: WordCounts | null = null;
 let loading: Promise<boolean> | null = null;
+/** The describing words of one syllable (vietnamese-describing-words.ts), loaded with the list. */
+let describing: ReadonlySet<string> = new Set();
 
-/** Use this word list from now on; null goes back to one word per syllable. */
-export function setVietnameseWords(list: WordCounts | null): void {
+/** Use this word list from now on; null goes back to one word per syllable. `describingWords`: see describing. */
+export function setVietnameseWords(list: WordCounts | null, describingWords?: Iterable<string>): void {
   words = list;
+  if (describingWords) describing = new Set(describingWords);
 }
 
 /** Whether the word list is in use. */
@@ -59,9 +63,9 @@ function joinsAfterNoTitle(pieces: readonly string[]): boolean {
  */
 export function loadVietnameseWords(): Promise<boolean> {
   if (words) return Promise.resolve(false);
-  loading ??= import('./vietnamese-words-list')
-    .then((module) => {
-      setVietnameseWords(parseVietnameseWords(module.default));
+  loading ??= Promise.all([import('./vietnamese-words-list'), import('./vietnamese-describing-words')])
+    .then(([list, describingWords]) => {
+      setVietnameseWords(parseVietnameseWords(list.default), describingWords.default.split(' '));
       return true;
     })
     .catch((error: unknown) => {
@@ -157,6 +161,50 @@ export function joinVietnameseWords(tokens: Token[], list: WordCounts | null = w
     if (count === 1) out.push(tokens[i]!);
     else out.push(...splitRun(tokens.slice(i, i + count), list));
     i += count;
+  }
+  return withSofterDoubles(out);
+}
+
+/**
+ * The describing word a word of two syllables doubles the softer way (lành lạnh: lạnh, đo đỏ: đỏ), or null. Known once
+ * the word list is loaded (loadVietnameseWords).
+ */
+export function softerDoubleBase(word: string): string | null {
+  const pair = keyOf(word).split(' ');
+  if (pair.length !== 2) return null;
+  const [first, base] = pair as [string, string];
+  return describing.has(base) && isSofterDouble(first, base) ? base : null;
+}
+
+/**
+ * A describing word said twice the softer way (doubled-words.ts): "lành lạnh" (a little cold), "đo đỏ" (reddish). Two
+ * syllables the list left apart become one word, saved and looked up as the describing word (lạnh), which is where the
+ * dictionary has its definitions; a pair the list has (đo đỏ, from the dictionary) stays as it is. Each is marked for the
+ * word panel's row: "lạnh said twice: a little, somewhat".
+ */
+function withSofterDoubles(tokens: Token[]): Token[] {
+  const out: Token[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    const pair = token.isWord ? token.text.split(/\s+/u) : [];
+    if (pair.length === 2) {
+      const [first, base] = pair.map((syllable) => keyOf(syllable)) as [string, string];
+      if (describing.has(base) && isSofterDouble(first, base)) {
+        out.push({ ...token, endings: [doubledEnding(base, 'D')] });
+        continue;
+      }
+    }
+    const next = tokens[i + 2];
+    if (token.isWord && next?.isWord && isGapInRun(tokens, i + 1) && !/\s/u.test(token.text) && !/\s/u.test(next.text)) {
+      const first = keyOf(token.text);
+      const base = keyOf(next.text);
+      if (describing.has(base) && isSofterDouble(first, base)) {
+        out.push({ text: token.text + tokens[i + 1]!.text + next.text, isWord: true, lemma: base, endings: [doubledEnding(base, 'D')] });
+        i += 2;
+        continue;
+      }
+    }
+    out.push(token);
   }
   return out;
 }

@@ -57,15 +57,16 @@ function partsOf(data: FamilyData, language: string, word: string): ShownParts {
 
 /**
  * The row the low word panel shows: a Korean, Japanese or Chinese word's endings with what each adds (korean-endings.ts),
- * or its parts. Verb endings (and the copula's: 사람이라) come first, since they say how the word is used in this sentence;
+ * a word said twice with what that adds (doubled-words.ts), or its parts. Verb endings (and the copula's: 사람이라) come first, since they say how the word is used in this sentence;
  * a word with only particles shows its parts when it has any, and its particles otherwise.
  */
-export function lowRow(parts: ShownParts, span: HTMLElement | null, patternEnd: PatternEnd | null = null): ShownParts {
+export function lowRow(parts: ShownParts, span: HTMLElement | null, patternEnd: PatternEnd | null = null, partOfSpeech: string | null = null): ShownParts {
   const raw = span?.dataset.endings;
-  const endings = shownEndings(raw);
+  const endings = shownEndings(raw, partOfSpeech);
   // A verb whose end is a pattern's names it even where the analyser gave no endings.
   if (!endings) return patternEnd && !parts ? { kind: 'parts', parts: withPattern([], patternEnd) } : parts;
-  const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC|JA$|ZH$)/.test(piece));
+  // A word said twice (doubled-words.ts) says so before its parts, as a verb's endings do.
+  const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC|JA$|ZH$|TW.?$)/.test(piece));
   if (parts && !verbEndings) return parts;
   return { kind: 'parts', parts: patternEnd ? withPattern(endings, patternEnd) : endings };
 }

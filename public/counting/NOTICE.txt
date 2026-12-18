@@ -1,0 +1,14 @@
+HiLight counting-word lists (files <lang>.txt.gz)
+
+1. Counting words (zh.txt.gz, th.txt.gz, vi.txt.gz)
+   Which nouns each measure word (Chinese) or classifier (Thai, Vietnamese) counts, with a short definition of
+   each noun. From Wiktionary (https://en.wiktionary.org/), as extracted by Wiktextract and published at
+   https://kaikki.org/ (Thai and Vietnamese dumps fetched 2026-12-18), and from HiLight's offline Chinese,
+   Thai and Vietnamese dictionaries, which come from the same source. Licence: Creative Commons
+   Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/); these files are
+   under CC BY-SA 4.0. The nouns are put in order of use with the counts of ../words/zh.txt.gz and ../words/th.txt.gz (see ../words/NOTICE.txt),
+   with vi_50k.txt of FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0)
+   and with how often each word is a noun in the Universal Dependencies Vietnamese VTB treebank
+   (https://github.com/UniversalDependencies/UD_Vietnamese-VTB, CC BY-SA 4.0).
+   Changes: Mandarin measure words only; definitions shortened and those that only point to another entry left
+   out; one line per counting word, tab-separated; gzipped (tools/build-counting-words.py).

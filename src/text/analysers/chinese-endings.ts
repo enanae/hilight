@@ -10,6 +10,7 @@
  * enough. A one-character head must be a verb in the single-character table. Words whose sense is
  * not the sum of their parts (看不起 "to look down on", 對不起 "sorry") are listed apart.
  */
+import { doubledEnding } from '../doubled-words';
 import type { HanziEntry, HanziTable } from './hanzi-entries';
 
 /** A result or direction after a verb: what it adds, and, after 得 or 不, what one can or can't do. */
@@ -199,7 +200,7 @@ const QUICK_MOVES = new Set([
 ]);
 
 /** One-character verbs said twice for "a little, give it a go": 问问, 聊聊 (not 等等 "and so on", nor names). */
-const SAID_TWICE = new Set([...'问問聊看想试試走说說听聽谈談找玩歇坐摸尝嘗洗帮幫学學练練查讲講算揉敲逛转轉笑动動']);
+export const SAID_TWICE = new Set([...'问問聊看想试試走说說听聽谈談找玩歇坐摸尝嘗洗帮幫学學练練查讲講算揉敲逛转轉笑动動']);
 
 /** The ending form for 一 before a quick move (一摆手): shown before the verb, not after. */
 export const QUICK_MOVE_FORM = '一…';
@@ -212,8 +213,39 @@ const OVER_FORM = '+';
 const BODY_PARTS = new Set([...'头頭身脸臉']);
 const turnsOver = (after: readonly (string | null)[]): boolean => (after[0] === '过' || after[0] === '過') && BODY_PARTS.has(after[1] ?? '');
 
-/** The ending form for a verb said twice (问问), shown as …问. */
-const twice = (verb: string) => `=${verb}`;
+/**
+ * Describing words said twice for "very, vividly" (慢慢, 好好, 轻轻): a curated list, since many doubled characters are
+ * words of their own whose sense is not the single character's (往往 "often", 刚刚 "just now", 偷偷 "secretly").
+ */
+const DESCRIBING_TWICE = new Set([...'慢快好早大高红紅轻輕远遠静靜满滿亮白黑长長深细細小暖热熱冷软軟甜香胖瘦圆圓弯彎直短厚薄']);
+
+const NUMERALS = new Set([...'一二三四五六七八九十百千万萬两兩']);
+
+/** Nouns said twice for "every": 天天 every day, 人人 everyone. */
+const EVERY_TWICE = new Set([...'天人家年月日处處事样樣']);
+
+/**
+ * What a one-word doubled form is (doubled-words.ts), as an ending for Token.endings, or null: 看看 and 走走 "have a look,
+ * take a walk", from a listed verb; 慢慢 "slowly", from a listed describing word; 天天 "every day"; 高高兴兴 (AABB) from
+ * 高兴 "very happy", 说说笑笑 "talking and laughing" over and over; 研究研究 (ABAB) "look into it a little". `gloss` is
+ * the word's own gloss: one that starts with "to" is a verb's.
+ */
+export function doubledWord(text: string, gloss: string | undefined, listed: (word: string) => boolean = () => true): string | null {
+  const c = [...text];
+  if (c.length === 2 && c[0] === c[1]) {
+    const one = c[0]!;
+    if (SAID_TWICE.has(one)) return doubledEnding(one, 'V');
+    if (DESCRIBING_TWICE.has(one)) return doubledEnding(one, 'A');
+    if (EVERY_TWICE.has(one)) return doubledEnding(one, 'E');
+    return null;
+  }
+  // Numbers said twice are a word of their own: 三三两两 "in twos and threes". So is AABB with no word AB: 大大咧咧.
+  if (c.length !== 4 || c.some((one) => NUMERALS.has(one)) || !listed(c[0]! + c[2]!)) return null;
+  const verb = startsVerb(gloss);
+  if (c[0] === c[1] && c[2] === c[3] && c[0] !== c[2]) return doubledEnding(c[0]! + c[2]!, verb ? 'R' : 'A');
+  if (c[0] === c[2] && c[1] === c[3] && c[0] !== c[1]) return doubledEnding(c[0]! + c[1]!, verb ? 'V' : 'A');
+  return null;
+}
 
 /**
  * The endings a verb takes from the words printed around it: a result or direction (splitEnding), then 了, 着 or 过
@@ -224,16 +256,38 @@ const twice = (verb: string) => `=${verb}`;
 export function aroundEndings(head: { text: string; gloss?: string }, before: string | null, after: readonly (string | null)[], table?: HanziTable): { endings: string[]; covered: number } {
   const endings: string[] = [];
   if (before === '一' && QUICK_MOVES.has(head.text)) endings.push(`${QUICK_MOVE_FORM}/ZH`);
+  // Said twice, not three times (早早早 "morning, morning!", 好好好 "OK, OK"), and not the second of a pair.
+  const twice = after[0] === head.text && after[1] !== head.text && before !== head.text;
+  // A describing word said twice, cut in two: 慢 慢 "slowly".
+  if (twice && DESCRIBING_TWICE.has(head.text)) return { endings: [...endings, doubledEnding(head.text, 'A')], covered: 1 };
+  // A verb of two characters said twice: 研究 研究 "look into it a little"; CC-CEDICT gives 研究 "research; a study; to
+  // research", so any "to" counts. Not a verb with its result or direction (坐下 坐下! "sit down, sit down!").
+  const characters = [...head.text];
+  if (twice && characters.length === 2 && /(^|; )to /u.test(head.gloss ?? '') && !COMPLEMENTS.has(characters[1]!)) return { endings: [...endings, doubledEnding(head.text, 'V')], covered: 1 };
   const isVerb = [...head.text].length === 1 ? table !== undefined && isVerbCharacter(table.get(head.text)) : startsVerb(head.gloss);
   if (!isVerb || NOT_HEAD.has(head.text)) return { endings, covered: 0 };
   let at = 0;
-  if (after[0] === head.text && SAID_TWICE.has(head.text)) {
-    endings.push(`${twice(head.text)}/ZH`);
+  if (twice && SAID_TWICE.has(head.text)) {
+    // 问 问 "ask a little".
+    endings.push(doubledEnding(head.text, 'V'));
     at = 1;
+  } else if (
+    (after[0] === '一' || after[0] === '了') &&
+    after[1] === head.text &&
+    characters.length === 1 &&
+    // Not 一抽一抽 "in jerks, again and again", nor 完了完了 "it's over, it's over!".
+    before !== '一' &&
+    !(after[0] === '了' && after[2] === '了')
+  ) {
+    // 想 一 想 "think a little"; 笑 了 笑 "gave a little smile", whose 了 says it is done.
+    endings.push(doubledEnding(head.text, 'V'));
+    if (after[0] === '了') endings.push('了/ZH');
+    return { endings, covered: 2 };
   } else if (turnsOver(after)) {
     endings.push(`${OVER_FORM}${after[0]}/ZH`);
     at = 1;
-  } else {
+  } else if (!(after[0] === after[1] && SAID_TWICE.has(after[0] ?? ''))) {
+    // Not 去 走走: 走 said twice is a verb of its own, not 去's direction.
     const result = splitEnding(head, after[0] ?? null, after[1] ?? null, table);
     if (result) {
       endings.push(result);
