@@ -284,10 +284,13 @@ export async function desktopProgressFitsTheColumn(ctx) {
   const first = await page.evaluate(() => window.__e2e.root().querySelector('.hl-first-page-text').textContent);
   assert.match(first, /^Marta vivía en una casa pequeña junto al río\./, 'the story, not its heading');
   await shot(page, 'desktop-pg7-book-end');
+  // The book is finished now, so no book is being read: the starter is offered with nothing to compare it with
+  // (phoneCoversComparedWithTheBookBeingRead draws the comparison).
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('.start-compared'), { timeout: 30_000, message: 'a cover compared' });
-  await page.evaluate(() => document.querySelector('.start-compared').closest('.start-tile').scrollIntoView({ block: 'center' }));
+  await page.waitFor(() => document.querySelector('.start-starter'), { timeout: 30_000, message: 'the starter offered' });
+  await page.evaluate(() => document.querySelector('.start-starter').closest('.start-tile').scrollIntoView({ block: 'center' }));
   await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => document.querySelector('.start-compared')), null, 'nothing compared with a finished book');
   await shot(page, 'desktop-pg6-start');
   await page.close();
 }
