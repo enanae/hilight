@@ -9,6 +9,8 @@ import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickSense, pickedSense } from '../../sense-picks';
 import { language } from '../../state';
+import { useRowsFromKeys } from '../../focus';
+import { useRef } from 'preact/hooks';
 import type { Sense } from './senses';
 import { LookupFailed, NO_DEFINITION } from './LookupFailed';
 import { DefinitionText, NamingText } from '../BookPieces';
@@ -28,6 +30,8 @@ export function MeaningsView(props: {
 }) {
   const { word, entry, result, senses, here, glossSource, note, after } = props;
   const lang = language.value;
+  const list = useRef<HTMLDivElement>(null);
+  useRowsFromKeys(list, senses.length > 0);
   if (senses.length === 0) {
     if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
     return (
@@ -44,13 +48,13 @@ export function MeaningsView(props: {
   const picked = pickedSense(lang, word) !== null;
   const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
-    <div class="meanings-view">
+    <div ref={list} class="meanings-view">
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
       {note && <p class="panel-small-line">{note}</p>}
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}
       <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
-          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
+          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} data-panel-row="" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
             {/* The dictionary word it belongs to and the word's own words in the book's face (style guide 6). */}
             {label(sense) && (
               <em>

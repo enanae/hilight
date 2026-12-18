@@ -262,3 +262,30 @@ export async function aComputerCardNearTheTopGrowsDownForFix(ctx) {
   assert.ok(defs.over <= 1, `the definitions show whole (${JSON.stringify(defs)})`);
   assert.equal(defs.coversWord, false, 'the card stays clear of the word');
 }
+
+/**
+ * Fix from the keyboard alone (Ane, 18 Dec: "pressing enter here to enter the definition menu does not work. i told you
+ * all actions should be possible to navigate intuitively with the keyboard"): F starts on the first row, ↓ and ↑ move
+ * between the rows, Enter opens the row; in Definitions, focus starts on the definition shown, ↓ moves on, Enter picks.
+ */
+export async function theKeyboardMovesThroughFixAndItsDefinitions(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  await openWord(page, 'casa');
+  const focused = () => page.evaluate(() => { const f = document.activeElement; return f?.closest('.hl-popup') ? (f.querySelector('.fix-row-title') ?? f).textContent.trim() : null; });
+  await page.key('f');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab after F' });
+  assert.equal(await focused(), 'Definition', 'F starts on the first row');
+  await page.key('ArrowDown');
+  assert.equal(await focused(), 'Word splits', '↓ to the next row');
+  await page.key('ArrowUp');
+  assert.equal(await focused(), 'Definition', '↑ back');
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.meanings-pick').length > 1, { message: 'Enter opened the definitions' });
+  const shown = await page.evaluate(() => document.activeElement?.classList.contains('meanings-pick') && document.activeElement.getAttribute('aria-pressed'));
+  assert.equal(shown, 'true', 'focus starts on the definition shown');
+  await page.key('ArrowDown');
+  const next = await page.evaluate(() => { const rows = [...window.__e2e.popup().querySelectorAll('.meanings-pick')]; return rows.indexOf(document.activeElement); });
+  assert.ok(next > 0, '↓ to another definition');
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-picked:not(.not-yet)'), { message: 'Enter picked it' });
+}
