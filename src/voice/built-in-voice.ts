@@ -10,7 +10,7 @@ import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.was
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
 import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
 import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
-import { builtInVoice, type BuiltInVoice } from './voice-table';
+import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 
 export const VOICE_CACHE = 'hilight-voice-data';
@@ -72,6 +72,18 @@ export async function voiceStored(lang: string): Promise<boolean> {
 
 /** How many voice files are on this device and how many bytes they take (Settings, Data). */
 export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData();
+
+/**
+ * Delete the voice files this device can no longer use: a voice left out here (the Supertonic voices on an iPhone,
+ * turned off there on 17 Dec 2026 after one had been downloaded: about 160 MB kept for nothing), a voice no longer in
+ * the table, and engine files of an earlier version. Nothing is deleted in a build without voices.
+ */
+export async function dropUnusableVoices(): Promise<void> {
+  if (!hasBuiltInVoices()) return;
+  const voices = languagesWithVoices().flatMap((lang) => builtInVoice(lang) ?? []);
+  const engine = [runtimeUrl, ...(voices.some((voice) => voice.engine === 'piper') ? [phonemizerUrl, phonemizerDataUrl] : [])];
+  await voiceFiles.pruneStored([...engine, ...voices.flatMap((voice) => voice.files.map((file) => file.url))]);
+}
 
 /** Delete every downloaded voice (Settings, Data). */
 export async function removeVoices(): Promise<void> {
