@@ -43,7 +43,7 @@ import { phrasePlacesIn } from '../../practice/phrase-in-sentence';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
-import { entryForSentence, entryWithPick } from '../sentence-help';
+import { entryFittingSentence, entryForSentence, entryWithPick, splitAtWord } from '../sentence-help';
 import { forgetPick, pickedSense, pickSense } from '../sense-picks';
 import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
@@ -431,10 +431,13 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   async function fittedToCardSentence(word: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
     const sentence = await Promise.resolve(findSentence(word, lang, chooseSearch.current.signal)).catch(() => null);
     if (!sentence) return entry;
-    const fitted = entryForSentence(entry, sentence, lang, (key) => standsFor(key, word, lang));
-    // The card does not wait long for it: the translation goes on in the background, for this word's next card.
+    const matches = (key: string) => standsFor(key, word, lang);
+    const fitted = entryForSentence(entry, sentence, lang, matches);
+    // The card does not wait long for it: the translation goes on in the background, for this word's next card. Until
+    // then the sentence's own words choose where they can (我得走 asks 得 as "must", break test 18 Dec 2026).
+    const byContext = entryFittingSentence(entry, null, splitAtWord(sentence, lang, matches)?.wordClass);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(entry), FIT_WAIT_MS)));
+    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext), FIT_WAIT_MS)));
     return Promise.race([fitted, late]).finally(() => clearTimeout(timer));
   }
 
