@@ -26,7 +26,7 @@ export function useFormRow(lang: string, printed: string | null, lemma: string |
       const tables = tablesFor(paradigms, lemma, printed, lang);
       const described = entry?.definitions.map((definition) => definition.text).join('; ') ?? '';
       const found = tables && cardHolding(tables.tables, printed, lang, described);
-      const meaning = found && formMeaning(found);
+      const meaning = found && formMeaning(found, lang);
       setRow({ key, parts: meaning ? { kind: 'parts', parts: [{ text: '', meaning }] } : null });
     };
     const timer = setTimeout(() => {

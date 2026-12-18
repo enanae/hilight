@@ -2081,7 +2081,12 @@
   align-items: baseline;
   column-gap: 6px;
   white-space: nowrap;
+  /* Cut only sideways (a row too wide is left out, WordPartsLine): marks above and below a script's letters (Arabic
+     ـي's dots, Thai and Hindi vowel signs, Vietnamese tone marks) reach past the line box and must not be cut off
+     (Ane, 18 Dec 2026). The gap above the buttons gives them room. */
   overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   cursor: auto;
   font-size: var(--text-base);
 }

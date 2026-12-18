@@ -94,13 +94,19 @@ function backPiece(back: string): { letters: string; meaning: string } | null {
   return found ? { letters: found[0], meaning: found[1] } : null;
 }
 
+/** ـي on a noun is "my" (جَدَّتِي); on a preposition or particle it is "me" (لِي "to me", عَلَيَّ "on me"). */
+function endMeaning(meaning: string, partOfSpeech: string | null): string {
+  const onNoun = partOfSpeech === null || /^(?:noun|proper noun|adjective)$/iu.test(partOfSpeech);
+  return meaning === 'my' && !onNoun ? 'me' : meaning;
+}
+
 /**
  * The pieces of an Arabic word as printed, around `word` (the form the dictionary found it under, without vowel
  * marks): each front piece with its printed vowels and a joining stroke after it (وَـ), the word with the print's
- * vowels, then the end piece with a stroke before it (ـي). Null when nothing is written onto the word, when the word
+ * vowels, then the end piece with a stroke before it (ـي). `partOfSpeech`: the word's class, for ـي "my" or "me". Null when nothing is written onto the word, when the word
  * is not inside the print, or when anything around it is not a known piece.
  */
-export function arabicPieces(printed: string, word: string): WordPart[] | null {
+export function arabicPieces(printed: string, word: string, partOfSpeech: string | null = null): WordPart[] | null {
   const marked = units(printed);
   const letters = marked.map((unit) => unit.letter).join('');
   const bareWord = [...word.normalize('NFC')].filter((char) => !MARK.test(char) && char !== TATWEEL).join('');
@@ -129,6 +135,6 @@ export function arabicPieces(printed: string, word: string): WordPart[] | null {
     return i === last ? marks.replace(/[^\u0651]/gu, '') : marks;
   };
   parts.push({ text: [...bareWord].map((letter, i) => letter + marksOf(letter, i)).join(''), meaning: null });
-  if (end) parts.push({ text: `${TATWEEL}${shown(place.at + place.length, marked.length)}`, meaning: end.meaning });
+  if (end) parts.push({ text: `${TATWEEL}${shown(place.at + place.length, marked.length)}`, meaning: endMeaning(end.meaning, partOfSpeech) });
   return parts;
 }

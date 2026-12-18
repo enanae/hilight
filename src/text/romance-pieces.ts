@@ -6,7 +6,7 @@
  */
 import type { WordPart } from '../families/word-parts';
 import { lookUpForms, formTable } from '../forms/registry';
-import { primary } from '../forms/table';
+import { primary, tableKey } from '../forms/table';
 
 /** Each language's pronouns that join a verb, longest first, with what they stand for. */
 const PRONOUNS: Readonly<Record<string, readonly [pronoun: string, meaning: string][]>> = {
@@ -69,6 +69,29 @@ const PRONOUNS: Readonly<Record<string, readonly [pronoun: string, meaning: stri
   ],
 };
 
+/** A dictionary form that is a verb: an infinitive. */
+const VERB_ENDING: Readonly<Record<string, RegExp>> = { es: /(?:ar|er|ir|ír)$/u, pt: /(?:ar|er|ir|ôr|or)$/u, it: /(?:are|ere|ire|rre)$/u };
+
+/**
+ * Whether a verb form can carry pronouns after it: an infinitive or gerund; in Spanish an order, which shows it by a
+ * written accent once they join (tíralo) or is one syllable (dame, dime, hazlo); in Italian an order the table does
+ * not list together with them (guardami, but scusate is a form of its own).
+ */
+function takesPronouns(language: string, stem: string, listed: boolean): boolean {
+  const bare = withoutAccents(stem);
+  if (/(?:r|ndo)$/u.test(bare)) return true;
+  // Syllables: each a, e, o is one (crea is cre-a), and an i or u is one only away from them.
+  const syllables = (bare.match(/[aeo]/gu) ?? []).length + (bare.match(/(?<![aeo])[iu](?![aeo])/gu) ?? []).length;
+  if (language === 'es') return stem !== bare || syllables === 1;
+  return !listed;
+}
+
+/** Whether the table of forms lists the spelling itself, as it is (not read through its pronouns). */
+function listedAsForm(language: string, spelling: string): boolean {
+  const key = tableKey(language, spelling);
+  return key !== null && key !== undefined && key !== '' && (formTable(language)?.candidates(key) ?? null) !== null;
+}
+
 /** The most pronouns one verb carries (dándoselas: se, las). */
 const MOST = 2;
 const SHORTEST_VERB = 2;
@@ -96,6 +119,12 @@ export function romancePieces(language: string, printed: string, verb: string): 
   if (!pronouns) return null;
   const lower = printed.toLocaleLowerCase(code);
   const lemma = verb.toLocaleLowerCase(code);
+  // Only a verb takes pronouns (della is di + la, an article: no row), and only an infinitive, a gerund or an order
+  // takes them: tirase, dejaste, investigados, scusate are verb forms, not tira + se or scusa + te (held-out check,
+  // 18 Dec 2026).
+  if (!VERB_ENDING[code]?.test(lemma)) return null;
+  // Italian marks no stress, so a spelling the table lists as a verb form of its own is that form (scusate).
+  const listed = code === 'it' && listedAsForm(code, printed);
   if (code === 'pt') {
     // Portuguese writes them with a hyphen: dá-lo, deixe-me, dir-lhe-ei (a future around its pronoun) is left out.
     const [head, ...rest] = lower.split('-');
@@ -110,12 +139,14 @@ export function romancePieces(language: string, printed: string, verb: string): 
   // Every pronoun is taken off before the rest is asked for: the table reads dame as da + me itself. An Italian
   // infinitive drops its last e before them (darglielo: dare).
   const split = (rest: string, depth: number): [string, (typeof pronouns)[number][]] | null => {
-    const asVerb = (): [string, (typeof pronouns)[number][]] | null => (depth > 0 && [rest, withoutAccents(rest), ...(code === 'it' ? [`${rest}e`] : [])].some((form) => formOf(code, form, lemma)) ? [rest, []] : null);
+    const asVerb = (): [string, (typeof pronouns)[number][]] | null => (depth > 0 && takesPronouns(code, rest, listed) && [rest, withoutAccents(rest), ...(code === 'it' ? [`${rest}e`] : [])].some((form) => formOf(code, form, lemma)) ? [rest, []] : null);
     if (depth === MOST) return asVerb();
     for (const entry of pronouns) {
       const [pronoun] = entry;
       if (!rest.endsWith(pronoun)) continue;
       const before = rest.slice(0, -pronoun.length);
+      // Spanish -os drops the d of the order it joins (sentad + os is sentaos): a d before it is a plural (investigados).
+      if (code === 'es' && pronoun === 'os' && before.endsWith('d')) continue;
       for (const stem of new Set([before, undoubled(code, pronoun, before)])) {
         if (stem.length < SHORTEST_VERB) continue;
         const deeper = split(stem, depth + 1);

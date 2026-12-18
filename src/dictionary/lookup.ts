@@ -10,7 +10,9 @@ import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
-import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
+import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource, type PrintRules } from './arabic-vowels';
+import { loadedParadigms, loadParadigms } from '../forms/paradigms';
+import { ARABIC_MARKS } from '../text/arabic-marks';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
@@ -203,6 +205,31 @@ function startLemmaEarly(language: string, word: string, limit: Limit, signal: A
   return early;
 }
 
+/** An Arabic letter with a vowel mark (fatha to sukun) on it. */
+const MARKED_LETTER = /[\u0621-\u064A]\u0651?[\u064B-\u0652]/gu;
+
+/**
+ * The dictionary word of an Arabic vowelled print by its tables of forms, which keep the vowels: the first word with a
+ * form whose letters are one of `forms` (the word, then its shorter forms) and whose vowels agree with the print's,
+ * the last vowel too, and no past when `present`. Null when the tables are not to be had or have no such form.
+ */
+async function arabicLemmaByVowels(language: string, forms: readonly string[], vowelled: string, present: boolean): Promise<string | null> {
+  if (primary(language) !== 'ar') return null;
+  const table = loadedParadigms(language) ?? (await loadParadigms(language));
+  if (!table) return null;
+  for (const form of forms) {
+    const print = printOfForm(vowelled, form);
+    // A print with a vowel on one letter only (a name such as بِن) says too little to choose a word by.
+    if (print === null || (print.match(MARKED_LETTER) ?? []).length < 2) continue;
+    for (const lemma of table.lemmasOf(form)) {
+      // After أَنْ, لَمْ or the future's سَ the print is no past (presentAfter, arabicAfterFuture).
+      const cells = table.of(lemma).flatMap((paradigm) => [...paradigm.cells].filter(([name]) => !(present && paradigm.kind === 'verb' && name.startsWith('past.'))).map(([, cell]) => cell));
+      if (cells.some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell, { strictEnd: true }))) return lemma;
+    }
+  }
+  return null;
+}
+
 /**
  * The first dictionary form the table of forms gives the word other than the word itself: أقرأ is its own dictionary
  * form (أَقْرَأَ "to make someone read") and a form of قرأ "to read".
@@ -366,7 +393,9 @@ function joinedReading(language: string, word: string, form: string, template: s
 function vowelledFormLookup(language: string, form: string, template: string | null, limit: Limit, vowelled: string, present: boolean): FormLookup {
   const print = printOfForm(vowelled, form);
   if (print === null) return formLookup(language, form, template, limit);
-  return formLookup(language, form, template, limit, print, false, { strictEnd: arabicAfterFuture(vowelled, form), noVerbs: arabicWithMy(vowelled, form), present });
+  // After the future's سَ a verb is a present, never the past a page heads with (سَأقْرَأ with no last vowel too).
+  const future = arabicAfterFuture(vowelled, form);
+  return formLookup(language, form, template, limit, print, false, { strictEnd: future, noVerbs: arabicWithMy(vowelled, form), present: present || future });
 }
 
 /**
@@ -787,6 +816,13 @@ async function findAsAlone(
     // Each shorter form keeps the print's vowels, so that its page's other words are left out (وَجَدَّتِي is جَدَّة
     // "grandmother", not جِدَّة "newness"; see printOfForm). When none has an entry so, they are read whole below.
     result = await firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled, present)), signal);
+  }
+  if (notFound(result) && vowelled && !exact && !template) {
+    // No page line has the print's vowels (the downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone
+    // read"): the tables of forms say whose form the print is, vowels and all (أَقْرَأُ is "I read", of قَرَأَ), so
+    // that every form of one verb in a book goes to the same dictionary word (Ane, 18 Dec 2026).
+    const lemma = await arabicLemmaByVowels(language, [word, ...tried], vowelled, present || tried.some((form) => arabicAfterFuture(vowelled, form)));
+    if (lemma) result = await tableFormLookup(language, word, limit, signal, new Map([[lemma, fetchWiktionary(language, lemma, { signal, limit })]]));
   }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
