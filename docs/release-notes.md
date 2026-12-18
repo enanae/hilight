@@ -24,7 +24,7 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 - With the phone held sideways, the buttons in Practice, Sort and on the page for a word are shown in a column at the side.
 - With large text or on a small screen, buttons are moved onto a second line instead of being cut off.
 - Lists and panels now have a thin line at the top and bottom, instead of fading out.
-- On a laptop, you can reach most screens and actions with a keyboard shortcut, and in right-to-left books, panels are opened on the left.
+- On a laptop, you can reach most screens and actions with a keyboard shortcut, and in right-to-left books, panels are shown on the left.
 - When the app is updated, only the parts that changed are downloaded, so updates are quicker.
 
 ### Languages
@@ -37,7 +37,7 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 - If HiLight cannot start, you see a screen where you can try again or save your words to a file.
 - A copy of your words is kept before each update, and you can find it in Backups. If HiLight is open in other tabs during an update, you are asked to reload them.
-- In Safari, your changes are saved again after Safari has cleared stored data, instead of an error saying “Something went wrong”.
+- In Safari, your changes are saved again after Safari has cleared stored data and you no longer see the error “Something went wrong”.
 - On a phone, when you share a backup, only the file is sent, with no extra text.
 - You can download a dictionary for a language in Settings, to look words up offline.
 
@@ -48,14 +48,14 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 ## HiLight 2.0.0
 
-The first public release. HiLight is a free reader for books in the language you are learning. It runs in the browser, needs no account, and keeps your books and words on your device.
+The first public release. HiLight is a free reader for books in the language you are learning. You use it in the browser, with no account, and your books and words are kept on your device.
 
 ### Reading
 
 - Open your own books (EPUB, PDF, Kindle, text files or subtitles), or start with a free book in your language.
-- Unknown words are underlined and the words you are learning are highlighted, so you can see at a glance what you know.
-- Tap a word for its definition from Wiktionary, and mark how well you know it. A finger slid along a line selects a phrase, which you can save like a word.
-- Translate the whole sentence. Where the browser allows it, the translation runs on your device.
+- Unknown words are underlined and the words you are learning are highlighted, so you can see what you know.
+- Tap a word for its definition from Wiktionary, and mark how well you know it. Slide your finger along a line to select a phrase, which you can save like a word.
+- Translate the whole sentence. Where the browser allows it, the translation is done on your device.
 - Hear a word or phrase read aloud.
 - Light, sepia and dark colours, text size and line spacing. Japanese and Chinese books can be read in vertical lines.
 - Your place in each book is kept, through reloads, updates and turning the phone.
@@ -63,11 +63,11 @@ The first public release. HiLight is a free reader for books in the language you
 ### Your words
 
 - One list of all the words and phrases you have saved, from every book, for each language.
-- Each word's page shows its definitions, its forms, related words and where the word comes from, for the languages where those are known.
-- Before you start a book, go through its most common words and mark the ones you already know.
-- Practise your saved words with flashcards. Each word comes back after 1, 3, 7, 16 and 35 days.
-- A reading log shows the new words you saw each time you read.
-- Choose up to six levels, with their own names and colours.
+- On the page for each word, you see the definitions, the forms, related words and where the word comes from, for the languages where those are known.
+- Before you start a book, go through the most common words in it and mark the ones you already know.
+- Test yourself on your saved words with flashcards. You see each word again after 1, 3, 7, 16 and 35 days.
+- In a reading log, you can see the new words you met each time you read.
+- Choose up to six levels, and name and colour each one.
 
 ### Languages
 
@@ -75,10 +75,10 @@ The first public release. HiLight is a free reader for books in the language you
 
 ### Keeping your words safe
 
-- Save a backup file, and open it on another device. A backup holds your words, phrases, notes, practice, reading places and settings, and can hold your books too.
-- HiLight reminds you to back up, and offers to add itself to the Home Screen, where Safari keeps your words longer.
-- It works offline once opened, and can be installed as an app on a phone or computer.
+- Save a backup file, and open it on another device. Your words, phrases, notes, practice, places in each book and settings are saved in a backup, and your books can be too.
+- You are reminded to back up, and offered a way to add HiLight to the Home Screen, where your words are kept longer in Safari.
+- Once opened, HiLight can be used offline, and it can be installed as an app on a phone or computer.
 
 ### Privacy
 
-- No account, no cookies and no ads. Words from your book go to Wiktionary to get their definitions, and the app counts once a day that it was opened, which you can turn off. The [Privacy page](https://enanae.github.io/hilight/privacy/) lists everything that leaves your device.
+- No account, no cookies and no ads. Words from your book are sent to Wiktionary to look up definitions, and each day the app is opened is counted once, which you can turn off. On the [Privacy page](https://enanae.github.io/hilight/privacy/) you can see everything that is sent from your device.
