@@ -523,7 +523,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Close, Back, Undo
 - **Close:**
   - One Close row at the bottom of each panel.
-  - Inside a place: "‹ Vocabulary | Close", with Back narrower than Close.
+  - Inside a place: "‹ Vocabulary" in a row of its own just above Close, which keeps its place on every step, so that once Back has gone back Close is never under the finger (Ane, 18 Dec; it was "‹ Vocabulary | Close" side by side).
   - × only on things that float.
   - Swiping down closes to the book. Phone back and Esc go one step at a time.
 - **Undo:**
@@ -548,7 +548,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - **Chosen:** a 56 × 32 soft-fill pill (`--fill-strong`) behind the icon, ink icon, ink word at 600. **Others:** icon and word in second ink (`--ink2`).
 - No bar or underline, so a tab cannot read as a link or as the lilac Unknown underline. No ink fill, so a tab never looks like the main button or a chosen joined cell.
 - Short tab words so four fit at 15 px on a 375 px phone: In context / Test / Forms / Fix.
-- An inner page hides the tabs and shows "‹ Settings | Close" (Back narrower than Close). On laptop, Esc goes back one step.
+- An inner page hides the tabs and shows "‹ Settings" just above Close (Ane, 18 Dec). On laptop, Esc goes back one step.
 - Vocabulary's Words / Phrases switch takes the same parts, laid out sideways in its title row: a 22 px icon beside the word, and the soft pill wraps both (36 px drawn, 44 px target). On a phone held upright the switch, the search field and ⋯ sit in the bottom band instead, above the level row and across its width, where the hand holding the phone reaches them; the order row stays at the top of the list and scrolls away with it (ergonomics round 3, 9 Dec: 17 readers ranked this first, avg 2.0, never last; at the top the three were a stretch for one thumb).
 - Word panel tabs: Context (Test on a Learning word) / Define / Forms / Fix, above the level row. Vocabulary word page tabs: Define / Context / Forms / Family / History, above the level row.
 - Settings tabs: Reading / Study / Language / Data. Help tabs: Reading / Your words / Keys. "Language" (the book's language, Names in this book, Word corrections) replaced a second "Fix" tab (Ane, 7 Dec), so Fix means only fixing a word; it was called "Edits" until R21, when readers looked for their language and could not guess it was under Edits (R21 C, Ane's pick 9 Dec). Its icon is the globe.

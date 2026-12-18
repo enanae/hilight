@@ -162,7 +162,8 @@ export async function phoneLonePreviousAtTheEndNamesItsCard(ctx) {
     assert.deepEqual({ left: end.left, bottom: end.bottom }, { left: onCard.left, bottom: onCard.bottom }, 'it starts where ‹ stood on the cards');
     await shot(page, 'end-named-previous');
     await page.clickButton(`Back to ${last}`, { within: '.practice', partial: true });
-    await page.waitFor((w) => document.querySelector('.practice-card .practice-word')?.textContent === w, { message: 'back on that card' }, last);
+    // The word itself: back on a card already answered, its word class ("Verb") shows beside it (#1071).
+    await page.waitFor((w) => document.querySelector('.practice-card .practice-word')?.firstElementChild?.textContent === w, { message: 'back on that card' }, last);
   } else assert.equal(end.text, '', 'beside a main button it stays a short ‹');
 }
 
@@ -194,9 +195,13 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await answer(page);
   await bandOfTheCard(page);
   const row = await page.evaluate(() => [...document.querySelectorAll('.practice-content .frame-last button')].map((b) => b.textContent.trim()));
-  assert.deepEqual(row, ['Practice'], `the last row is ‹ Practice alone: ${row}`);
+  // Since 18 Dec (Ane): Close keeps its place on every step, and ‹ Practice stands just above it, so that once Back has
+  // gone back to the start, Close is not under the finger (it was ‹ Practice alone, where Close was).
+  assert.deepEqual(row, ['Practice', 'Close'], `the last row is ‹ Practice above Close: ${row}`);
   const back = await box(page, '.practice-content .frame-last .frame-back');
-  assert.deepEqual({ left: back.left, right: back.right, top: back.top }, { left: closeOnStart.left, right: closeOnStart.right, top: closeOnStart.top }, 'it is where Close was');
+  const close = await box(page, '.practice-content .frame-last .frame-close');
+  assert.deepEqual(close, closeOnStart, 'Close is where it was on the start page');
+  assert.ok(back.bottom <= close.top, '‹ Practice is above Close');
   await shot(page, 'session-back-to-practice');
   await page.clickButton('Practice', { within: '.practice-content .frame-last' });
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'back at the start' });
