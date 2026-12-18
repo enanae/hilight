@@ -53,6 +53,19 @@ TIES = {'th'}
 REJECTED = {
     'th': set('ก่อน ตาย ร้อง ไส้ โหล เผือก โคลน มุม มะนาว สมุด ทาก ตอน เลน'.split()),
 }
+# Lines checked by hand from other evidence, added to the built ones: tools/usual-senses-checked-<lang>.txt.
+# Arabic (18 Dec 2026): 8,526 modern news sentences (PADT, PUD) translated whole by the app's own model; a sense
+# whose English words came up in the translations of a word far more often than the first sense's was proposed,
+# then each line was read by hand (news-only senses such as عين "appoint" and ذهب "gold" were left out).
+CHECKED = 'tools/usual-senses-checked-{code}.txt'
+
+
+def read_checked(code):
+    try:
+        with open(CHECKED.format(code=code), encoding='utf8') as lines:
+            return dict(line.rstrip('\n').split('\t', 1) for line in lines if line.strip() and not line.startswith('#'))
+    except FileNotFoundError:
+        return {}
 
 
 def norm(code, word):
@@ -197,8 +210,11 @@ def build(english_path, triples):
         senses = read_senses(code, path)
         with open(alone_path, encoding='utf8') as file:
             alone = {w: (t or [''])[0] for w, t in json.load(file).items()}
-        lines = []
+        checked = read_checked(code)
+        lines = [f'{word}\t{said}' for word, said in checked.items()]
         for word in sorted(senses):
+            if word in checked:
+                continue
             english = tables[code].get(norm(code, word)) or tables[code].get(norm(code, word).lower()) or set()
             if word in REJECTED.get(code, ()):
                 continue
@@ -207,7 +223,7 @@ def build(english_path, triples):
                 lines.append(f'{word}\t{said}')
         header = f'# Usual senses of {code} words where Wiktionary lists another first (tools/build-usual-senses.py).\n'
         with open(f'{OUT}/{code}.txt', 'w', encoding='utf8') as out:
-            out.write(header + '\n'.join(lines) + '\n')
+            out.write(header + '\n'.join(sorted(lines)) + '\n')
         print(code, len(senses), 'words,', len(lines), 'usual senses', file=sys.stderr)
 
 
