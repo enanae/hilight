@@ -177,6 +177,9 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(presentAfter('ar', 'قَالَ ')).toBe(false);
     expect(presentAfter('ar', 'أَنْ')).toBe(false);
     expect(presentAfter('nb', 'أَنْ ')).toBe(false);
+    expect(presentAfter('ar', 'قَالَتْ أَنَّ ')).toBe(false); // أَنَّ "that", before a noun
+    expect(presentAfter('ar', 'وَبَعْدَ أَنْ ')).toBe(false); // بَعْدَ أَنْ فَتَحَتْ "after she opened"
+    expect(presentAfter('ar', 'قَبْلَ أَنْ ')).toBe(true);
     // The page أقرأ: the verb أَقْرَأَ "to make someone read", and the forms of قَرَأَ "to read" written so.
     const causative: Section = { partOfSpeech: 'Verb', definitions: ['to cause one to read or study'], headword: 'أَقْرَأَ' };
     const formOf: Section = {

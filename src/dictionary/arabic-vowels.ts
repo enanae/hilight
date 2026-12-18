@@ -40,15 +40,24 @@ export function vowelSource(source: string, vowelled: string | null, present = f
  */
 const BEFORE_PRESENT = new Set(['أن', 'لن', 'كي', 'لكي', 'لم', 'لا', 'سوف']);
 
+/** Words before أَنْ after which a verb may be a past: بَعْدَ أَنْ فَتَحَتْ "after she opened", مُنْذُ أَنْ "since". */
+const PAST_AFTER_AN = new Set(['بعد', 'منذ']);
+
+const bareArabic = (word: string) => word.normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
+const withoutAnd = (bare: string) => (/^[وف]/u.test(bare) && bare.length > 2 ? bare.slice(1) : bare);
+
 /** Whether an Arabic word printed after `before` (the text before it in its sentence) must be a verb in the present, if a verb. */
 export function presentAfter(language: string, before: string | undefined): boolean {
   if (language.toLowerCase().split('-')[0] !== 'ar' || !before) return false;
   // Only the word right before, with nothing but spaces between (a full stop or comma ends that link).
-  const last = /(\S+)\s+$/u.exec(before)?.[1];
+  const words = /(?:(\S+)\s+)?(\S+)\s+$/u.exec(before);
+  const last = words?.[2];
   if (!last) return false;
-  const bare = last.normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
-  const unjoined = /^[وف]/u.test(bare) && bare.length > 2 ? bare.slice(1) : bare;
-  return BEFORE_PRESENT.has(bare) || BEFORE_PRESENT.has(unjoined);
+  // أَنَّ "that" (with a shadda) comes before a noun, and says nothing about a verb.
+  if (last.includes('\u0651')) return false;
+  const bare = withoutAnd(bareArabic(last));
+  if (!BEFORE_PRESENT.has(bare) && !BEFORE_PRESENT.has(bareArabic(last))) return false;
+  return !(bare === 'أن' && words?.[1] && PAST_AFTER_AN.has(withoutAnd(bareArabic(words[1]))));
 }
 
 /** A word as its letters, each with the vowel marks written on it. */
