@@ -65,6 +65,7 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { lowRow, useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
+import { joinedRow, joinedSplit } from './word-panel/joined-row';
 import { useFormRow } from './word-panel/use-form-row';
 import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -1064,9 +1065,11 @@ function WordPanelBody(props: {
   const wordParts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   // A verb in another form says what the form adds, as Japanese and Korean endings do (word panel family round, 17 Dec):
   // only where the word has no row of its own, and only on the word's own line, not an expression's.
-  const formRow = useFormRow(lang, low && !inExpression ? printed : null, low && !inExpression ? (lowBase ?? null) : null, entry);
+  // A word with other words written onto it names them (joined-row.ts); its own form is read without them.
+  const split = low && !inExpression ? joinedSplit(lang, printed, entry?.word ?? null, lowBase ?? entry?.word ?? null) : null;
+  const formRow = useFormRow(lang, low && !inExpression ? (split?.core ?? printed) : null, low && !inExpression ? (lowBase ?? null) : null, entry);
   // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
-  const parts = lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow;
+  const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
