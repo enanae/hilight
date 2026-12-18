@@ -29,7 +29,7 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 ### Languages
 
-- German verbs are now found in any word order, long Finnish words are split into their parts, and 3,130 definitions were added for Norwegian.
+- German verbs are now found in any word order, long Finnish words are split into parts, and 3,130 definitions were added for Norwegian.
 - Arabic words that are spelled the same but have different vowels are now told apart, and tables of forms were added for Arabic verbs.
 - Chinese verb endings (了, 着, 过) are now shown in the row of endings for the verb, and in Japanese, furigana are now shown only over kanji, not over kana.
 
