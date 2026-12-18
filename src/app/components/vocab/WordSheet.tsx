@@ -142,8 +142,9 @@ export function WordSheet(props: Props): JSX.Element {
     ['context', 'Context'],
     ['forms', 'Forms'],
     ...(family ? [['family', 'Family'] as [WordTab, TabName]] : []),
-    // Kept in its place, greyed out, while the history is asked for (undefined), so that the others do not move.
-    ...(history !== null ? [['history', 'Origin'] as [WordTab, TabName]] : []),
+    // Always in its place: greyed out while the history is asked for (undefined) and when none is found (null), so that
+    // no tab moves when the answer comes (taking it away moved the others up to 60 px, 18 Dec).
+    ['history', 'Origin'],
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
@@ -164,6 +165,7 @@ export function WordSheet(props: Props): JSX.Element {
       onTab={(next) => setTab(next)}
       changed={changed > 0 ? { tabs: FOLLOWING_TABS, count: changed } : undefined}
       waiting={history === undefined ? WAITING_TABS : undefined}
+      empty={history === null ? WAITING_TABS : undefined}
       tabsLabel="About this word"
       noun="word"
       backLabel={props.backLabel}
@@ -207,12 +209,17 @@ export function WordSheet(props: Props): JSX.Element {
         />
       )}
       {tab === 'family' && family?.(chosen?.sense.text ?? null)}
+      {tab === 'history' && history === null && (
+        <section class="vt-history" aria-label="Word history">
+          <p class="vt-history-line">No history of this word was found.</p>
+        </section>
+      )}
       {tab === 'history' && history && <WordHistory history={history} language={language} word={history.of} onOpenWord={props.onOpenWord} />}
     </SheetFrame>
   );
 }
 
-/** The tab that waits for the word's history. */
+/** The tab that waits for the word's history, and stays greyed out when none is found. */
 const WAITING_TABS: readonly WordTab[] = ['history'];
 
 /** The tabs that follow the definition chosen on Define. */

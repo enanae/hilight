@@ -68,3 +68,33 @@ export async function laptopOpenInVocabularyKeepsTheListBesideThePage(ctx) {
   assert.ok(!list.text.includes('No words match'), 'the list beside the page does not say no words match');
   assert.ok(list.rows > 0, `the list beside the page has the book's marked words (${list.rows} rows)`);
 }
+
+/**
+ * The word page's tabs never move under the pointer (press-in-place rule): Origin, greyed out while the word's history
+ * is asked for, stays in its place when none is found. Taking it away moved Context, Forms and Family by 20, 40 and
+ * 60 px a moment after the page came, so a press meant for Family landed on Forms (18 Dec).
+ */
+export async function theWordPagesTabsStayWhereTheyAreWhenAWordHasNoHistory(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.arabic);
+  const word = await page.wordRect('كتاب', 0, { scroll: true });
+  await page.rightClick(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card of كتاب' });
+  await page.evaluate(() => {
+    window.__tabs = [];
+    const look = () => {
+      const tabs = [...document.querySelectorAll('#vocab-panel .vt-tabs [role="tab"]')];
+      if (tabs.length) window.__tabs.push(tabs.map((t) => `${t.textContent.trim()}@${Math.round(t.getBoundingClientRect().x)}`).join(' '));
+      if (window.__tabs.length < 120) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await settle(page, 1500);
+  const seen = [...new Set(await page.evaluate(() => window.__tabs))];
+  assert.equal(seen.length, 1, `the tabs stayed where they came: ${seen.join(' then ')}`);
+  assert.match(seen[0], /Origin@/, 'Origin is in its place');
+  await page.clickButton('Origin', { within: '#vocab-panel .vt-tabs' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-history-line')?.textContent === 'No history of this word was found.', { message: 'Origin says there is no history' });
+}

@@ -35,6 +35,11 @@ export function SheetFrame<T extends string>(props: {
    * the others and pushed them all to the left).
    */
   waiting?: readonly T[];
+  /**
+   * Tabs with nothing to show (Origin for a word with no history found): greyed out in their place like a waiting tab,
+   * so that no tab moves when the answer comes, but a press opens the page that says so.
+   */
+  empty?: readonly T[];
   /** The level row (LevelRow). */
   levels: ComponentChildren;
   /** "word" or "phrase". */
@@ -71,7 +76,7 @@ export function SheetFrame<T extends string>(props: {
               class="place-tab"
               aria-selected={tab === value}
               aria-controls="vt-word-page"
-              aria-disabled={props.waiting?.includes(value) || undefined}
+              aria-disabled={props.waiting?.includes(value) || props.empty?.includes(value) || undefined}
               onClick={() => !props.waiting?.includes(value) && props.onTab(value)}
             >
               {props.changed?.tabs.includes(value) && <span key={props.changed.count} class="vt-changed" aria-hidden="true" />}
