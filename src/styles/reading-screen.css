@@ -3079,6 +3079,13 @@ body:has(.message-line) .vertical-foot {
     padding-inline: var(--space-4);
   }
 }
+/* Close showing its key (esc) beside its name, as the arrows show theirs. */
+.panel-nav-close:has(> .panel-nav-key) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
 
 .word-panel-low-actions-wrap > .lists-picker {
   padding: 0 0 var(--space-4);

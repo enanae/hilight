@@ -4,7 +4,7 @@
  * buttons. A name or a grammar word has no level: its level row keeps its room,
  * empty, so that nothing under the thumb moves.
  */
-import { ACTION_KEYS } from '../../action-keys';
+import { ACTION_KEYS, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -129,9 +129,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
           <Icon name="chevron-left" size={18} />
           {sheet && step.label}
         </button>
-        <button type="button" class="panel-nav-close" onClick={closePopup}>
-          Close
-        </button>
+        <CloseButton keys={!sheet} />
       </div>
     );
   }
@@ -156,11 +154,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
     </button>
   );
   const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} marked={marked} />;
-  const close = (
-    <button type="button" class="panel-nav-close" onClick={closePopup}>
-      Close
-    </button>
-  );
+  const close = <CloseButton keys={keys} />;
   // On a phone's sheet the row stands in two (ergonomics round, 9 Dec): Next word wide in the middle, where a right or a
   // left thumb sweeps without bending, ‹ at the end away from the holding thumb, and Close under them. Held in the left
   // hand, ‹ moves to the right end (story LP7). A laptop's card keeps ‹ Close › in one row (reading-screen.css).
@@ -172,6 +166,20 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
       {ignore && <IgnoreButton ignore={ignore} keys={false} disabled={ignore.disabled} class="panel-nav-ignore" />}
       {close}
     </div>
+  );
+}
+
+/** Close, with its key where a keyboard is likely, as the arrows show theirs (Ane, 18 Dec: "a hint of esc on the close button"). */
+function CloseButton({ keys }: { keys: boolean }) {
+  return (
+    <button type="button" class="panel-nav-close" title={`Close (${ACTION_KEYS.close})`} aria-keyshortcuts={ACTION_KEYS.close} onClick={closePopup}>
+      Close
+      {keys && (
+        <kbd class="key-chip panel-nav-key" aria-hidden="true">
+          {keyLabel('close')}
+        </kbd>
+      )}
+    </button>
   );
 }
 

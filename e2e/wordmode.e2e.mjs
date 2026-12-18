@@ -368,3 +368,64 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
   const moved = await movedFrom(page, after.index, 'Next after the split');
   assert.ok(moved.index > after.index, 'Next steps forward');
 }
+
+/**
+ * M, with a saved phrase among the words, forward and back (Ane, 18 Dec: "the m button isn't working correctly, at least
+ * not inside phrases and when going both back and forth"). Walked forward over every word, then switched to highlighted
+ * words only, Previous went back through every word the steps had passed: the walk back followed the steps taken under
+ * the other rule. With M on, both ways stop only at the highlighted words and at the phrase, which is one stop.
+ */
+export async function highlightedOnlyHoldsForwardAndBackAcrossAPhrase(ctx) {
+  const page = await ctx.newPage({ ...DESKTOP, moveOn: false });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  // Learning: vivía, río and ventana; "casa pequeña" (two unknown words) saved as a Learning phrase.
+  for (const [text, nth] of [['vivía', 0], ['río', 1], ['ventana', 0]]) {
+    await define(page, text, nth);
+    await page.key('2');
+    await page.waitFor((t, n) => window.__e2e.words(t)[n].dataset.level === '1', { message: `${text} marked Learning` }, text, nth);
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  }
+  await define(page, 'casa', 1);
+  await page.key('ArrowRight', { shift: true });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: casa pequeña', { message: 'the phrase casa pequeña' });
+  await page.key('2');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the phrase saved as Learning' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed' });
+
+  // Where the mode is: a word's text, or the phrase.
+  const at = () => page.evaluate(() => {
+    const label = window.__e2e.popupLabel() ?? '';
+    if (label.startsWith('Phrase: ')) return label;
+    return window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent ?? null;
+  });
+  const press = async (key, expected, message) => {
+    const before = await at();
+    await page.key(key);
+    const now = await page.waitFor((b) => {
+      const label = window.__e2e.popupLabel() ?? '';
+      const here = label.startsWith('Phrase: ') ? label : window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent ?? null;
+      return here !== null && here !== b && here;
+    }, { message }, before);
+    assert.equal(now, expected, message);
+  };
+
+  // Every word first (M off): forward from vivía past the phrase to abría.
+  await define(page, 'vivía');
+  for (const word of ['en', 'una', 'Phrase: casa pequeña', 'junto', 'al', 'río', 'Cada', 'mañana', 'abría']) await press('n', word, `N to ${word} with every word`);
+  await page.key('m');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('[data-stops="highlighted"]'), { message: 'M showed highlighted words only on the arrows' });
+  // Back with M on: the highlighted words and the phrase only, though the steps here passed every word.
+  for (const stop of ['río', 'Phrase: casa pequeña', 'vivía']) await press('p', stop, `P back to ${stop} with highlighted words only`);
+  // And forward again over the same stops, the phrase entered once and left by its end.
+  for (const stop of ['Phrase: casa pequeña', 'río', 'ventana']) await press('n', stop, `N on to ${stop} with highlighted words only`);
+  for (const stop of ['río', 'Phrase: casa pequeña']) await press('p', stop, `P back to ${stop} again`);
+  // M on the phrase's own sheet switches back to every word: N then goes on to the word after the phrase.
+  await page.key('m');
+  await page.waitFor(() => !window.__e2e.popup()?.querySelector('[data-stops="highlighted"]'), { message: 'M on the phrase switched back to every word' });
+  await press('n', 'junto', 'N from the phrase to the word after it, with every word');
+  await page.close();
+}

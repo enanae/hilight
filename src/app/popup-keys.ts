@@ -17,7 +17,7 @@ import { wordTab } from './panel-state';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
-import { extendSelection, reader } from './actions';
+import { defineWord, extendSelection, reader } from './actions';
 import { definition } from './state';
 import type { Level } from '../types';
 import {
@@ -136,6 +136,18 @@ function pressPanelButton(key: string, event: KeyboardEvent): boolean {
   return true;
 }
 
+/**
+ * W on the sheet that Show the whole phrase opened: back to the word it was opened from, so that W goes to the phrase
+ * and back again (Ane, 18 Dec). True when there was such a word.
+ */
+function backToWordShownFrom(event: KeyboardEvent): boolean {
+  const from = definition.value ? null : shownPhrase()?.shownFrom;
+  if (!from?.isConnected) return false;
+  event.preventDefault();
+  if (!event.repeat) defineWord(from);
+  return true;
+}
+
 /** Enter and Space on a control inside the popup press the control. */
 function onControl(event: KeyboardEvent): boolean {
   const target = event.target;
@@ -192,9 +204,10 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       clearWordModeNote();
       toggleName();
       return true;
+    case letter('wholePhrase'):
+      return backToWordShownFrom(event) || pressPanelButton(event.key.toUpperCase(), event);
     case letter('listen'):
     case letter('translate'):
-    case letter('wholePhrase'):
     case letter('vocabulary'):
       return pressPanelButton(event.key.toUpperCase(), event);
     case letter('fix'):

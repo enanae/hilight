@@ -247,6 +247,14 @@ const trail: Step[] = [];
 /** Enough steps back for a long session; the oldest are let go. */
 const TRAIL_LIMIT = 500;
 
+// Steps taken under another rule are not walked back: once M has switched Next and Previous to highlighted words only,
+// Previous went back through every word the steps before had passed (Ane, 18 Dec: "the m button isn't working
+// correctly ... when going both back and forth").
+effect(() => {
+  void stepRule.value;
+  trail.length = 0;
+});
+
 function rememberStep(from: HTMLElement, to: HTMLElement): void {
   trail.push({ from: firstPiece(from), to: firstPiece(to) });
   if (trail.length > TRAIL_LIMIT) trail.shift();

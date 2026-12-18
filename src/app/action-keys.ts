@@ -39,6 +39,8 @@ export const ACTION_KEYS = {
   highlightedOnly: 'M',
   /** Show what is hidden on a card: the definition in Sort, the answer in Practice. */
   show: 'Space',
+  /** Close the word panel or a phrase's sheet. */
+  close: 'Escape',
 } as const;
 
 export type Action = keyof typeof ACTION_KEYS;
@@ -56,8 +58,8 @@ export function isActionKey(key: string, action: Action): boolean {
   return own.length === 1 ? key.toLowerCase() === own.toLowerCase() : key === own;
 }
 
-/** The key as a button's hint shows it: ← and → for the arrows. */
+/** The key as a button's hint shows it: ← and → for the arrows, esc for Escape, as a Mac's keyboard prints it. */
 export function keyLabel(action: Action): string {
   const key = ACTION_KEYS[action];
-  return key === 'ArrowLeft' ? '←' : key === 'ArrowRight' ? '→' : key;
+  return key === 'ArrowLeft' ? '←' : key === 'ArrowRight' ? '→' : key === 'Escape' ? 'esc' : key;
 }

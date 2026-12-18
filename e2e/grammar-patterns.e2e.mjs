@@ -473,3 +473,27 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   await step('Previous word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Previous: back to 閒逛');
   await step('Previous word', showsPattern, 'Previous: back to the pattern');
 }
+
+/**
+ * W on a laptop (Ane, 18 Dec): the pattern's card shows its key beside its arrow, W opens the pattern's sheet, and W
+ * pressed again goes back to the word it was opened from. Close shows its key, esc, as the arrows show theirs.
+ */
+export async function laptopWOpensThePatternAndGoesBackToTheWord(ctx) {
+  const page = await openWithAnalyser(ctx, ctx.books.spanishTratarDe, 'es', { formTables: 'real', width: 1280, height: 800, mobile: false });
+  const rect = await page.wordRect('tratando', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('button.pattern-card'), { message: "the pattern's card", timeout: 10_000 });
+  // The chips are in the panel; the test's Chrome hides them as a touch screen would (.key-chip), the arrows' N and P too.
+  const shown = (selector) => page.evaluate((s) => window.__e2e.popup()?.querySelector(s)?.textContent.trim() ?? null, selector);
+  assert.equal(await shown('button.pattern-card kbd'), 'W', 'the card shows W beside its arrow');
+  assert.equal(await shown('.panel-nav-close kbd'), 'esc', 'Close shows esc');
+  await page.key('w');
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'W opened the pattern', timeout: 10_000 });
+  await page.key('w');
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of tratando' && window.__e2e.words('tratando')[0].classList.contains('hl-pressed'), { message: 'W again went back to tratando', timeout: 10_000 });
+  // And there again, and closed with esc.
+  await page.key('w');
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'W opened the pattern a second time', timeout: 10_000 });
+  await page.key('Escape');
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'esc closed the sheet', timeout: 5_000 });
+}

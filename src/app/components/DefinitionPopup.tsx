@@ -1084,7 +1084,7 @@ function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         machine={machine}
-        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
+        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
@@ -1321,6 +1321,12 @@ function looksLikeName(lang: string, popup: DefinitionPopupState, printed: strin
  * its definition and the level it is saved with, which its own words wear. Null for a fixed expression, or where the
  * pattern is not found in its words.
  */
+/** Show the whole phrase the open word is part of, in its sheet; W pressed there goes back to the word (popup-keys.ts). */
+function showWholePhrase(expression: ExpressionOnPage): void {
+  const from = pressedWordSpan();
+  openPhrase(expression.firstSpan, expression.lastSpan, { ...(expression.pattern && { grammar: expression.pattern }), ...(from && { shownFrom: from }) });
+}
+
 function shownPattern(expression: ExpressionOnPage, lang: string): ShownPattern | null {
   const pattern = expression.pattern ? patternNamed(lang, expression.pattern) : null;
   if (!pattern) return null;
