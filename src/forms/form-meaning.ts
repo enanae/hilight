@@ -89,3 +89,14 @@ export function formMeaning(found: FoundCard): string | null {
   const name = title.replace(/, not$/u, '');
   return meaning.includes(name) ? meaning : `${meaning} (${named(name)})`;
 }
+
+/**
+ * Verbs whose past forms speak of now, so that no row says "did": Arabic لَيْسَ "is not" has only the past's forms
+ * (لَيْسَتْ "she is not"). Hand check of modern Arabic pages, 18 Dec 2026: ليست was "did (past)".
+ */
+const PAST_IS_NOW: Record<string, ReadonlySet<string>> = { ar: new Set(['ليس']) };
+
+/** Whether the forms of `lemma` in `lang` say nothing about time (PAST_IS_NOW). */
+export function formSaysNoTime(lang: string, lemma: string): boolean {
+  return PAST_IS_NOW[lang]?.has(lemma.replace(/[\u064B-\u0652\u0670]/gu, '')) ?? false;
+}
