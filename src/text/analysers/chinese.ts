@@ -56,7 +56,7 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
-import { chineseEndings, isVerbCharacter, splitEnding } from './chinese-endings';
+import { aroundEndings, aspectAt, chineseEndings, isVerbCharacter } from './chinese-endings';
 import { joinSplitWords } from './chinese-split-words';
 import { noteVariantMet } from './chinese-variants';
 
@@ -180,14 +180,29 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
   return joinSplitWords(tokens, (character) => table !== undefined && isVerbCharacter(table.get(character)));
 }
 
-/** A verb printed apart from its result or direction (吃 下, 看 不 到) is read with it as its ending (see splitEnding). */
+/**
+ * What the words printed around a verb add to it, shown in its row of endings (see aroundEndings): its result or
+ * direction (吃 下, 看 不 到), then 了, 着 or 过; 一 before a quick move (一 摆手); the verb said twice (问 问).
+ */
 function splitEndings(tokens: Token[], table: HanziTable | undefined): void {
   const wordAt = (i: number) => (tokens[i]?.isWord ? tokens[i]!.text : null);
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]!;
-    if (!token.isWord || token.endings) continue;
-    const ending = splitEnding(token, wordAt(i + 1), wordAt(i + 2), table);
-    if (ending) token.endings = [ending];
+    if (!token.isWord) continue;
+    const next = [wordAt(i + 1), wordAt(i + 2), wordAt(i + 3), wordAt(i + 4)];
+    if (token.endings) {
+      // A word with its ending inside it (看见) takes only what comes after it: 看见 了.
+      if (aspectAt(next, 0)) {
+        token.endings = [...token.endings, `${next[0]}/ZH`];
+        i += 1;
+      }
+      continue;
+    }
+    const { endings, covered } = aroundEndings(token, wordAt(i - 1), next, table);
+    if (endings.length === 0) continue;
+    token.endings = endings;
+    // The words an ending stands for are not verbs with endings of their own: 吃 完 了 is one verb's row.
+    i += covered;
   }
 }
 
