@@ -108,8 +108,8 @@ const ARABIC_PERSONS: Record<string, string> = {
   'هو': 'he',
   'هي': 'she',
   'أنتما': 'you two',
-  'هما (masculine)': 'they two, men',
-  'هما (feminine)': 'they two, women',
+  'هما (masculine)': 'the two of them, men',
+  'هما (feminine)': 'the two of them, women',
   'نحن': 'we',
   'أنتم': 'you all, men',
   'أنتنّ': 'you all, women',
@@ -121,7 +121,7 @@ const ARABIC_PERSONS: Record<string, string> = {
 const ARABIC_OTHER: Record<string, string> = {
   'active participle': 'doing, who does (active participle)',
   'passive participle': 'done (passive participle)',
-  'verbal noun': 'the doing of it (verbal noun)',
+  'verbal noun': 'the act of doing it (verbal noun)',
   'passive, past': 'was done (passive)',
   'passive, present': 'is done (passive)',
 };
