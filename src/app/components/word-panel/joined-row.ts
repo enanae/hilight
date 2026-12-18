@@ -6,6 +6,7 @@
  * is written onto it, and shown with it.
  */
 import type { WordPart } from '../../../families/word-parts';
+import { printOfForm } from '../../../dictionary/arabic-vowels';
 import { primary } from '../../../forms/table';
 import { arabicPieces } from '../../../text/arabic-pieces';
 import { finnishSplit } from '../../../text/finnish-pieces';
@@ -31,7 +32,8 @@ export function joinedSplit(language: string, printed: string, found: string | n
     case 'ar': {
       const parts = found ? arabicPieces(printed, found, partOfSpeech) : null;
       const at = parts ? parts.findIndex((part) => part.meaning === null) : -1;
-      return parts && at >= 0 ? { core: printed, parts, formAt: at } : null;
+      // The form tables are asked for the word without its pieces, with the print's vowels (أَقْرَأُ of سَأَقْرَأُ).
+      return parts && at >= 0 ? { core: (found && printOfForm(printed, found)) ?? printed, parts, formAt: at } : null;
     }
     case 'tr': {
       const parts = lemma ? turkishPieces(printed, lemma, partOfSpeech) : null;

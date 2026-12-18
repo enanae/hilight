@@ -112,8 +112,10 @@ export function vowelsAgree(printed: string, form: string, { strictEnd = false }
 function endAgrees(printed: { marks: string } | undefined, form: { marks: string } | undefined, strictEnd: boolean): boolean {
   if (!printed || !form) return true;
   if (form.marks.includes(SHADDA) && !printed.marks.includes(SHADDA)) return false;
-  if (!strictEnd || printed.marks === '' || form.marks === '') return true;
-  return printed.marks.replace(SHADDA, '') === form.marks.replace(SHADDA, '');
+  // A shadda alone is no vowel: the table's pausal ظِلّ agrees with the print's ظِلِّ (held-out check, 18 Dec 2026).
+  const [own, its] = [printed.marks.replace(SHADDA, ''), form.marks.replace(SHADDA, '')];
+  if (!strictEnd || own === '' || its === '') return true;
+  return own === its;
 }
 
 /**

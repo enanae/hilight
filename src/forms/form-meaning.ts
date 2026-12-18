@@ -100,8 +100,65 @@ const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(t
 /** As grammars write them: "imperfect", "subjunctive II". */
 const named = (name: string) => name.replace(/\b(i+)\b/g, (numeral) => numeral.toUpperCase());
 
-/** The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say. */
-export function formMeaning(found: FoundCard): string | null {
+/** Arabic persons in English, by the pronoun the table names the row with (more-layouts.ts ARABIC_PERSONS). */
+const ARABIC_PERSONS: Record<string, string> = {
+  'أنا': 'I',
+  'أنتَ': 'you, a man',
+  'أنتِ': 'you, a woman',
+  'هو': 'he',
+  'هي': 'she',
+  'أنتما': 'you two',
+  'هما (masculine)': 'they two, men',
+  'هما (feminine)': 'they two, women',
+  'نحن': 'we',
+  'أنتم': 'you all, men',
+  'أنتنّ': 'you all, women',
+  'هم': 'they, men',
+  'هنّ': 'they, women',
+};
+
+/** Arabic forms with no person: the participles, the verbal noun and the passive (more-layouts.ts "Other forms"). */
+const ARABIC_OTHER: Record<string, string> = {
+  'active participle': 'doing, who does (active participle)',
+  'passive participle': 'done (passive participle)',
+  'verbal noun': 'the doing of it (verbal noun)',
+  'passive, past': 'was done (passive)',
+  'passive, present': 'is done (passive)',
+};
+
+/**
+ * What an Arabic form adds (Ane, 18 Dec 2026: أَقْرَأُ should say "I", مَشْغُولَتَانِ "two" and "feminine"): a verb's
+ * person and tense ("I (present)"), a noun's or adjective's number and gender ("two, feminine (dual)"). The
+ * article ال and the joined words are pieces of their own (arabic-pieces.ts). Null for the plain singular.
+ */
+function arabicMeaning(found: FoundCard): string | null {
+  const title = found.card.title.toLowerCase();
+  const persons = found.place.split(' | ').map((place) => ARABIC_PERSONS[place]);
+  const person = persons.every(Boolean) ? persons.join(' or ') : undefined;
+  if (person) {
+    // The person alone, with the tense in brackets: the row may already say "will" (سَـ) before it.
+    const tense = title === 'past' ? 'past' : title === 'present' ? 'present' : title.includes('subjunctive') ? 'after أن or لن' : title.includes('jussive') ? 'after لم' : null;
+    if (tense) return `${person} (${tense})`;
+    return title === 'commands' ? `an order to ${person}: do it!` : null;
+  }
+  const other = ARABIC_OTHER[bare(found.place.split(' | ')[0]!)];
+  if (other) return other;
+  // Nouns and adjectives: "feminine two", "the … (ال) more than two", "two, feminine".
+  const place = found.place.toLowerCase();
+  const feminine = /\bfeminine\b/u.test(place);
+  const plural = place.includes('more than two');
+  const two = !plural && /\btwo\b/u.test(place);
+  if (two) return feminine ? 'two, feminine (dual)' : 'two (dual)';
+  if (plural) return feminine ? 'more than two, feminine (plural)' : 'more than two (plural)';
+  return feminine ? 'feminine' : null;
+}
+
+/**
+ * The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say.
+ * `language`: the book's, for the languages whose tables name their rows in their own way (Arabic).
+ */
+export function formMeaning(found: FoundCard, language = ''): string | null {
+  if (language.toLowerCase().split('-')[0] === 'ar') return arabicMeaning(found);
   if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
   const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];

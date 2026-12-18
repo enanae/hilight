@@ -256,4 +256,34 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(all).not.toContain('to make someone write');
     expect(all).toContain('to write');
   });
+
+  it('finds the verb whose table has the print, vowels and all, when no page line does (Ane, 18 Dec 2026)', async () => {
+    // The downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone read"; the tables list أَقْرَأُ "I read" under قَرَأَ.
+    const page = (headword: string, text: string) =>
+      `<div class="mw-parser-output"><h2>Arabic</h2><h4>Verb</h4><p><strong class="Arab headword" lang="ar">${headword}</strong></p><ol><li>${text}</li></ol></div>`;
+    const pages: Record<string, string> = { أقرأ: page('أَقْرَأَ', 'to make someone read'), قرأ: page('قَرَأَ', 'to read') };
+    const tables = ('#hilight-paradigms 1 ar\n@verb past.3ms pres.1s\nقرأ\tverb\t0قَرَأَ 0أَقْرَأُ\nأقرأ\tverb\t0أَقْرَأَ 0أُقْرِئُ\n');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('paradigms.ar.txt.gz')) return new Response(tables);
+        const url = new URL(String(input));
+        const name = url.searchParams.get('page') ?? decodeURIComponent(url.pathname.split('/').pop() ?? '');
+        const html = pages[name];
+        if (html && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (html && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (url.searchParams.get('page')) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const result = await lookupWord('ar', 'سأقرأ', { printed: 'سَأَقْرَأُ', before: 'لِمَنْ ' });
+    // Printed with no last vowel, as in Ane's story: after سَ it is still no past.
+    const bareEnd = await lookupWord('ar', 'سأقرأ', { printed: 'سَأقْرَأ', before: 'لِمَنْ ' });
+    vi.unstubAllGlobals();
+    expect(bareEnd.ok && bareEnd.entry.lemma).toBe('قرأ');
+    const all = result.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].map((d) => d.text).join(' | ') : String(!result.ok && result.reason);
+    expect(all).not.toContain('to make someone read');
+    expect(all).toContain('to read');
+    expect(result.ok && result.entry.lemma).toBe('قرأ');
+  });
 });
