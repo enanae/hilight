@@ -1970,6 +1970,19 @@
 .word-panel-low-fact {
   color: var(--text-muted);
 }
+/* A phrase's download progress takes the room of the line it replaced ("Download needed (37 MB)"), so the line
+   neither moves from beside the phrase to under it nor back while the download runs (Ane, 18 Dec). */
+.phrase-low-progress {
+  display: inline-grid;
+}
+.phrase-low-progress::before {
+  content: attr(data-room);
+  visibility: hidden;
+  grid-area: 1 / 1;
+}
+.phrase-low-progress > span {
+  grid-area: 1 / 1;
+}
 /* The dictionary form after the word, as a dictionary prints it: in ink and in the book's face (WP4). */
 .word-panel-low-base {
   flex: none;
@@ -2210,7 +2223,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
-  .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+    .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
     animation: none;
     background-size: 100% 100%;
   }
