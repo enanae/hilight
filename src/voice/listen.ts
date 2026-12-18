@@ -10,7 +10,8 @@ import { actionToast, languageName, showError } from '../app/state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
 import { builtInVoice } from './voice-table';
-import { play, sayAhead, soundOf, unlockAudio, voiceDownloadMb, voiceStored } from './built-in-voice';
+import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from './built-in-voice';
+import type { DownloadBytes } from '../translate/files';
 
 /** The language whose voice is being downloaded or is speaking, and how far the download has got (0 to 1); null when idle. */
 export const voiceWorking = signal<{ lang: string; fraction: number | null } | null>(null);
@@ -27,16 +28,54 @@ function deviceVoiceFor(lang: string): SpeechSynthesisVoice | null {
 /** Whether Listen can say anything in the language: with the device's voice, or a built-in one that can be downloaded. */
 export const canListen = (lang: string): boolean => canSpeak() || builtInVoice(lang) !== null;
 
+/** Percent in steps of five, so that the message changes every few seconds rather than many times a second. */
+const roughPercent = (bytes: DownloadBytes): number => Math.floor((bytes.received / Math.max(1, bytes.total)) * 20) * 5;
+
+/**
+ * While the voice downloads, a message says how far it has got, and that this happens only once (Ane, 18 Dec 2026: a
+ * long first wait is fine when the reader sees progress, why it takes long and that next time is quicker). Stop ends the
+ * download; × only puts the message away, and the Listen button goes on filling.
+ */
+function showDownload(lang: string, id: string, bytes: DownloadBytes, stopped: { now: boolean }): void {
+  const shown = actionToast.value;
+  if (shown !== null && shown.id !== id) return;
+  if (stopped.now || hiddenDownloads.has(id)) return;
+  const message = `Downloading HiLight's ${languageName(lang)} voice: ${roughPercent(bytes)}%`;
+  if (shown?.message === message) return;
+  actionToast.value = {
+    id,
+    message,
+    detail: 'Only this once. It stays on this device.',
+    label: 'Stop',
+    run: () => {
+      stopped.now = true;
+      stopVoiceDownload();
+    },
+    dismissed: () => hiddenDownloads.add(id),
+  };
+}
+
+/** Downloads whose message the reader put away with ×. */
+const hiddenDownloads = new Set<string>();
+
 async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
   voiceWorking.value = { lang, fraction: null };
+  const id = `voice-download-${lang}-${Date.now()}`;
+  const stopped = { now: false };
   try {
-    const sound = await soundOf(text, lang, (fraction) => (voiceWorking.value = { lang, fraction }));
+    const sound = await soundOf(text, lang, (fraction, bytes) => {
+      voiceWorking.value = { lang, fraction };
+      if (bytes) showDownload(lang, id, bytes, stopped);
+    });
     await play(sound);
   } catch (error) {
+    if (stopped.now) return;
     console.error('[hilight] the built-in voice could not speak:', error);
     showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with HiLight's ${languageName(lang)} voice.`, () => void listen(text, lang));
   } finally {
     voiceWorking.value = null;
+    if (actionToast.peek()?.id === id) actionToast.value = null;
+    hiddenDownloads.delete(id);
   }
 }
 

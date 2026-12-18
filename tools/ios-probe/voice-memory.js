@@ -74,13 +74,16 @@
       return;
     }
     await report('start', { ua: navigator.userAgent });
+    // What the page shows, every 10 s, so that a page closed by iOS shows how far it got.
+    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000), shows: document.body.innerText.replace(/\s+/g, ' ').slice(0, 160), errors: errors.splice(0) }), 10000);
     const pill = await until(() => document.querySelector('[aria-label^="Language you are learning"]'), 'the start page');
     pill.click();
     const korean = await until(() => [...document.querySelectorAll('.ink-menu button, .ink-menu [role^=menuitem]')].find((x) => x.textContent.trim().startsWith('Korean')), 'the language menu');
     korean.click();
     await until(() => pill.textContent.includes('Korean'), 'Korean chosen');
+    localStorage.setItem(STEP_KEY, 'starting the book');
     tap(await until(() => button('Start with this book'), 'Start with this book'));
-    await until(() => document.querySelector('dialog.before-page[open]'), 'Before you start');
+    await until(() => document.querySelector('dialog.before-page[open]'), 'Before you start', 300000);
     tap(await until(() => button('New to', document.querySelector('dialog.before-page[open]')), 'New to Korean'));
     await sleep(500);
     localStorage.setItem(STEP_KEY, 'opening the book');

@@ -117,7 +117,14 @@ class Speaker implements BigWorker {
     const { voice } = this;
     const ends = this.ends;
     // Only made sure of here: the worker reads each file from the device itself, one at a time (voice.worker.ts).
-    const unstored = await voiceFiles.keepFiles(voice.files, onProgress);
+    const stopper = new AbortController();
+    download = stopper;
+    let unstored: (ArrayBuffer | null)[];
+    try {
+      unstored = await voiceFiles.keepFiles(voice.files, onProgress, stopper.signal);
+    } finally {
+      if (download === stopper) download = null;
+    }
     const [runtime, phonemizer, phonemizerData] = await Promise.all([
       engineFile(runtimeUrl),
       voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
@@ -185,6 +192,14 @@ class Speaker implements BigWorker {
 }
 
 let speaker: Speaker | null = null;
+/** The voice's download under way, if any: Stop ends it. */
+let download: AbortController | null = null;
+
+/** Stop the voice's download (the reader pressed Stop): what has arrived whole stays, the rest comes next time. */
+export function stopVoiceDownload(): void {
+  download?.abort();
+}
+
 /** What was said lately, by language and text, oldest first. */
 const sounds = new Map<string, Promise<Sound>>();
 

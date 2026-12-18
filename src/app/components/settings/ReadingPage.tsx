@@ -11,13 +11,13 @@ import { playClip } from '../../../sound/player';
 import { listenVoiceChoice, readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';
 import { canVibrate } from '../../../sound/vibration';
-import { hasBuiltInVoices } from '../../../voice/voice-table';
+import { builtInVoice, hasBuiltInVoices } from '../../../voice/voice-table';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
 import { firstLevelName, nextLevelOnPath } from '../../level-order';
 import type { SettingsPage } from '../../settings-book';
-import { fontSize, levels, showsWordParts, theme } from '../../state';
+import { fontSize, language, languageName, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
@@ -45,12 +45,16 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
 /**
  * Which voice reads words aloud, where the device has one too (Ane, 17 Dec 2026: HiLight's voice "sounds better than
  * my on device model"). Without a device voice HiLight's is used whatever this says, so the row shows only where
- * there is a choice to make.
+ * there is a choice to make. HiLight has no voice of its own for some languages (Chinese and Thai, 18 Dec 2026): the
+ * row says so for the language being learned, since choosing HiLight's changes nothing there (Ane chose HiLight's
+ * for Arabic on her iPhone and heard her device's voice, before the big voice worked on iPhones).
  */
 function VoiceRow(): JSX.Element {
+  const lang = language.value;
   return (
     <ChoiceRow
       label="Voice for reading aloud"
+      hint={lang && builtInVoice(lang) === null ? `HiLight has no ${languageName(lang)} voice yet.` : undefined}
       options={[
         { value: 'device', label: "Your device's" },
         { value: 'hilight', label: "HiLight's" },

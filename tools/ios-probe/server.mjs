@@ -47,7 +47,11 @@ function sampleMemory() {
     // Not on a Mac: no numbers.
   }
 }
-if (process.platform === 'darwin') setInterval(sampleMemory, 200).unref();
+if (process.platform === 'darwin') {
+  setInterval(sampleMemory, 200).unref();
+  // A line a second in the server's log, so that a page closed by iOS shows what it held just before.
+  setInterval(() => console.log(`MEMORY ${new Date().toISOString().slice(11, 19)} ${memory.now} MB`), 1000).unref();
+}
 
 function body(request) {
   return new Promise((done) => {
