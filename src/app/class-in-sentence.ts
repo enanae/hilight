@@ -6,6 +6,7 @@
  * playing" the noun "an occasion on which a song is played" (round 18, 15 Dec 2026). Where a translation exists, it
  * chooses, and a word's usual class would only hide the sense the sentence needs.
  */
+import { chineseClassInContext } from '../text/chinese-class-in-context';
 import { classFromWordBefore, usualClass } from '../text/degree-words';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
@@ -28,8 +29,12 @@ const ARABIC_ARTICLE = /^[وف]?[بكل]?(?:ال|لل)\p{L}{2}/u;
 const ARABIC_NOT_ARTICLE = new Set(['الى', 'إلى', 'الا', 'إلا', 'الآن', 'الان', 'الذي', 'التي', 'الذين', 'اللذان', 'اللتان', 'اللذين', 'اللتين', 'اللاتي', 'اللواتي', 'اللائي']);
 export const NOUN_OR_ADJECTIVE = 'noun or adjective';
 
-/** The class of `word` (as printed) after `before` (the sentence's text before it), when the words tell; else undefined. */
-export function classInSentence(before: string, lang: string, word: string): string | undefined {
+/**
+ * The class of `word` (as printed) after `before` (the sentence's text before it), and before `after` where known,
+ * when the words tell; else undefined.
+ */
+export function classInSentence(before: string, lang: string, word: string, after = ''): string | undefined {
+  if (lang.split('-')[0] === 'zh') return chineseClassInContext(word, before, after);
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
   if (lang.split('-')[0] === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;

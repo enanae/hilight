@@ -70,14 +70,21 @@ function meaningWords(gloss: string): string[] {
   return (gloss.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length >= 2 && !FILLER.has(w));
 }
 
+/** Every word of a definition, filler words too, in order: "in, at" is in and at. */
+function allWords(gloss: string): string {
+  return (gloss.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).join(' ');
+}
+
 /**
  * Two definitions that mean nearly the same, so that both would be right: every meaning word of the shorter one is in
  * the other, or starts the same way ("to hear" and "I heard it"; "cupboard" and "small cupboard"). "a large house" and
- * "a large dog" share a word but not their meaning. Filler words (to, the, of…) are left out.
+ * "a large dog" share a word but not their meaning. Filler words (to, the, of…) are left out, unless a definition is
+ * made of nothing else: then it is the meaning of a grammar word, and only the same words mean the same ("in" and "in",
+ * "the" and "the"; break test, 18 Dec 2026: Japanese に "in, at, on" and で "in, at" were each other's wrong option).
  */
 export function nearlySame(a: string, b: string): boolean {
   const [shorter, longer] = [meaningWords(a), meaningWords(b)].sort((x, y) => x.length - y.length) as [string[], string[]];
-  if (shorter.length === 0) return false;
+  if (shorter.length === 0) return allWords(a) !== '' && allWords(a) === allWords(b);
   const stem = (w: string) => w.slice(0, Math.max(4, Math.min(w.length, 5)));
   const alike = (x: string, y: string) => x === y || (x.length >= 4 && y.length >= 4 && (stem(x) === stem(y) || x.startsWith(y) || y.startsWith(x)));
   return shorter.every((x) => longer.some((y) => alike(x, y)));
@@ -85,13 +92,15 @@ export function nearlySame(a: string, b: string): boolean {
 
 /**
  * The separate meanings a definition lists: "to pass, to hand, to slip" is three, and "to slip (to give discreetly)"
- * is "to slip" and "to give discreetly". Split at commas, semicolons, slashes and brackets.
+ * is "to slip" and "to give discreetly". Split at commas, semicolons, slashes, brackets and colons ("I: first-person
+ * pronoun", "(softens: isn't it)"). A meaning of small words only ("in", "the") is one too: it is what a grammar word
+ * means.
  */
 export function meaningsIn(gloss: string): string[] {
   return gloss
-    .split(/[,;/()[\]]+/u)
+    .split(/[,;:/()[\]]+/u)
     .map((part) => part.trim())
-    .filter((part) => meaningWords(part).length > 0);
+    .filter((part) => allWords(part) !== '');
 }
 
 /**
@@ -119,4 +128,18 @@ export function ofClass(wanted: WordClass | null, options: readonly ClassedOptio
   return options
     .filter((o) => o.wordClass === wanted && !namesNoWord(o.text) && !senses.some((sense) => sharesMeaning(sense, o.text)))
     .map((o) => o.text);
+}
+
+/**
+ * A definition that is only the word itself: Norwegian "for" is "for", Dutch "was" is "was" (break test, 18 Dec 2026).
+ * Asked by it, a card shows its own answer (Produce, Choose), or its right choice is the word on the card (Recognise).
+ */
+export function echoesWord(meaning: string, word: string): boolean {
+  const bare = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/^to\s+/u, '')
+      .replace(/[\s.,;:!?]+$/u, '')
+      .trim();
+  return bare(meaning) === bare(word);
 }
