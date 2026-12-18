@@ -10,7 +10,7 @@
 就要……了	about to, going to (very soon)	=就要 …4 =了 @AFTER_LE $
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
-@NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只|!团|!團
+@NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只|!团|!團|!开始|!開始
 一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …,3? =就|=便 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …,6 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
@@ -122,7 +122,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 每當……就……	whenever …, (then) …	=每當|=每当|=每次 …,8 =就|=都
 再也……了	never again, no longer	=再也 …4 =了
 從來沒有……過	have never (ever) …	=從來沒有|=从来没有|=從來沒|=从来没 …4 =過|=过
-直到……才……	not until … (did) …	=直到 …,8 =才
+直到……才……	not until … (did) …	=直到 …,8 =才|=方才
 和……一起	together with …	=和|=跟|=同|=與|=与 …4 =一起
 在……的路上	on the way (to) …	=在 …6 =的 =路上
 是……的意思	means …	=是 …6 =的 =意思
@@ -301,7 +301,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不太……	not very …, not quite …	=不 =太|=大 …1
 挺……的	quite …, rather …: 挺好的 quite good	=挺|挺- …3? =的
 豈不……	(rhetorical) wouldn't that be …, isn't it …	=豈|=岂 =不|=不是 …2
-有的……有的……	some …, others …	=有的 …,8 =有的
+有的……有的……	some …, others …	=有的 …,10 =有的
 只不過是……罷了	merely …, it's just …	=只不過|=只不过|=不過|=不过 =是? …6 =罷了|=罢了|=而已
 諸如……等	such as … (and so on)	=諸如|=诸如|=如|=例如|=比如|=像 …8 =等|=等等
 以……為代表	represented by …, with … as the best example	=以 …4 =為|=为 =代表
@@ -526,7 +526,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 就算……還……	even if …, still …	=就算|=即使|=哪怕 …,14 =还|=還|=还是|=還是
 一個個 (one after another)	one after another, … after …: 一個個走了 left one by one, 一棵棵小树 one little tree after another	=一 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
 一次次 (time after time)	time after time, one after another	一次|一个|一個|一天|一步|一层|一層|一片|一张|一張|一句|一年|一遍|一朵|一件|一座|一条|一條|一颗|一顆 个|個|棵|次|天|步|层|層|片|张|張|句|年|遍|朵|件|位|座|条|條|颗|顆|块|塊|只|隻|本|口|滴|行
-有人……有人……	some …, others …	=有人 …,12 =有人|=有的人|=也有人
+有人……有人……	some …, others …	=有人|=有的人 …,12 =有人|=有的人|=也有人
 為……感到……	feel … for …, feel … about …: 为他感到高兴 be happy for him	=为|=為|=替 …5 =感到|=觉得|=覺得
 ……也不一定	not necessarily, may well …, who knows	=也 =不一定
 說大話	talk big, boast	=说|=說 =大话|=大話
@@ -562,3 +562,13 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……就……了 (so what)	… and that's that, so what if …, with the verb said twice: 打就打了 so I hit him, so what	!的|!了|!是 =就 &2 =了
 ……沒有 (or not?)	… or not?, at the end of a question: 聽見沒有 did you hear me?	!我|!你|!他|!她|!還|!还|!也|!都|!並|!并|!可|!就|!從|!从|!再|!又|!根本|!並沒|!有 =沒有|=没有 $
 白了……一眼	gave … a scornful look	白 =了 …2? 一眼
+明知……還……	knowing full well …, still …	=明知|=明明知道 …,10 =还|=還|=还是|=還是|=却|=卻|=仍
+無……無……	with no … and no …: 無憂無慮 without a care	无|無 !无|!無 无|無 !无|!無
+不為什麼	for no reason, just because	=不 为什么|為什麼 $
+有什麼用	what's the use of …?	=有 什么|什麼 =用
+只是時間問題	only a matter of time	只是 时间|時間 问题|問題
+不見蹤影	nowhere to be seen	=不见|=不見 踪影|蹤影
+有事沒事	with or without a reason, all the time	=有事 =没事|=沒事
+把……怎麼樣	do anything to …	=把 …4 =怎么样|=怎麼樣
+像……這種	people or things like …	=像 …6 =这种|=這種|=这样的|=這樣的
+在……那裡	at …'s place; as far as … is concerned	=在 …4 =那里|=那裡|=那儿|=那兒
