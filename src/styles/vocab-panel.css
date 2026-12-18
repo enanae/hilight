@@ -1574,7 +1574,10 @@
 .vocab-panel > .vt-word > .vt-word-last {
   padding-bottom: var(--space-5);
 }
-.vocab-panel.showing-entry > .frame-last {
+/* Under a word's page, the Close row is the bottom of the page's tray: the same tone, no edge between them. */
+.vocab-panel.frame.showing-entry > .frame-last {
+  position: relative;
+  z-index: 22;
   background: var(--layer-card);
 }
 /* Where the footline's Close stands for the panel's (a computer with a book open), there is no Close row to stop above. */
