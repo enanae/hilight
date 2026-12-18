@@ -21,11 +21,12 @@ async function shot(page, name) {
 }
 
 /** A page with the book open, in E2E_THEME's colours when given. */
-async function openBook(ctx, book, language, size) {
+async function openBook(ctx, book, language, size, stored = {}) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   // The language pack that finds where each word begins, already chosen.
   await page.evaluate((lang) => localStorage.setItem('hilight-analysers', JSON.stringify({ [lang]: 'yes' })), language);
+  await page.evaluate((pairs) => pairs.forEach(([key, value]) => localStorage.setItem(key, value)), Object.entries(stored));
   if (process.env.E2E_THEME) await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -129,9 +130,10 @@ export async function aPhoneShowsAJapaneseWordsCharactersAndTheirFamilies(ctx) {
 }
 
 export async function aLaptopShowsAChineseFamilyInTheReadersScript(ctx) {
-  // The reader saves Chinese words in Traditional characters (the app's first setting), so a book printed in
-  // Simplified still shows Traditional words in its families: one script on the page.
-  const page = await openBook(ctx, ctx.books.chinese, 'zh', { width: 1280, height: 800, mobile: false });
+  // A reader who chose Traditional characters in Settings sees Traditional words in the families of a book printed in
+  // Simplified: one script on the page. The choice is stored, as only a reader with no choice has it set by the first
+  // Chinese book they open (promise F-042, PR 1118), which this Simplified book would make Simplified.
+  const page = await openBook(ctx, ctx.books.chinese, 'zh', { width: 1280, height: 800, mobile: false }, { 'hilight-chinese-variant': 'tw' });
   const tab = await openFamily(page, '老人', { laptop: true });
   assert.ok(tab, 'the Family tab');
   assert.deepEqual(

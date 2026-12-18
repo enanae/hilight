@@ -125,6 +125,8 @@ export async function aLaptopShowsTheRootInTheVocabularyColumn(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card of كتاب' });
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
+  // The page's tabs come to rest once the list beside it is laid out (60 px further on), as a reader sees them.
+  await page.settled({ atLeast: 300 });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') !== null, { message: 'the root over the tree' });
   await wait(page, 400);
