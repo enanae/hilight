@@ -22,7 +22,7 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 - A book opens on one loading page, then shows the finished page, without the text jumping about.
 - With the phone held sideways, the buttons of Practice, Sort and a word's page sit in a column at the side.
 - With large text or on a small screen, buttons go onto a second line instead of being cut off.
-- Panels and messages no longer fade in.
+- Lists and panels end in a thin line instead of fading out at their top and bottom edges.
 - On a laptop, most screens and actions have a keyboard shortcut, and in right-to-left books, panels open on the left.
 - An update downloads only the parts of the app that changed, so it is quicker.
 
