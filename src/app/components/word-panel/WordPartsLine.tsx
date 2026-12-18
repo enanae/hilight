@@ -5,6 +5,7 @@
  * under them. One line: a row that would not fit is left out rather than wrapped or cut. The low word panel shows it
  * above its buttons, Practice on the answer side of a card, so the word is split the same way on both.
  */
+import { HanReading } from '../HanReading';
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isRightToLeft } from '../../../text/script';
@@ -32,7 +33,7 @@ export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullabl
             {/* A verb form's row has its meaning alone (use-form-row.ts): no empty part to leave a gap before it. */}
             {part.text && (
               <span class="book-lang" lang={lang}>
-                {part.text}
+                <HanReading text={part.text} lang={lang} />
               </span>
             )}
             {part.meaning && <span class="word-panel-low-part-meaning">{part.meaning}</span>}
