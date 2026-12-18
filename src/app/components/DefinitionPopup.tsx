@@ -15,7 +15,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedExpressionRect, pressedSentenceRect, pressedWordRect, showExpressionOfPressed, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { highlightedOnly, nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
 import { popupUndo } from '../popup-undo';
@@ -1091,7 +1091,7 @@ function WordPanelBody(props: {
         sense={machine ? null : sense}
         ownSense={inExpression ? ownSenseHere(popup, result, around) : null}
         machine={machine}
-        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => openPhrase(expression.firstSpan, expression.lastSpan, expression.pattern ? { grammar: expression.pattern } : {}) } : null}
+        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
@@ -1217,7 +1217,6 @@ function stepText(note: WordModeNote): string {
     case 'first':
       return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
     case 'book-start':
-      if (highlightedOnly.value) return 'There are no more highlighted words before this one in this book.';
       return stopAtKnown.value ? 'This is the first word in this book.' : 'There are no more words to mark before this one in this book.';
   }
 }
@@ -1328,6 +1327,12 @@ function looksLikeName(lang: string, popup: DefinitionPopupState, printed: strin
  * its definition and the level it is saved with, which its own words wear. Null for a fixed expression, or where the
  * pattern is not found in its words.
  */
+/** Show the whole phrase the open word is part of, in its sheet; W pressed there goes back to the word (popup-keys.ts). */
+function showWholePhrase(expression: ExpressionOnPage): void {
+  const from = pressedWordSpan();
+  openPhrase(expression.firstSpan, expression.lastSpan, { ...(expression.pattern && { grammar: expression.pattern }), ...(from && { shownFrom: from }) });
+}
+
 function shownPattern(expression: ExpressionOnPage, lang: string): ShownPattern | null {
   const pattern = expression.pattern ? patternNamed(lang, expression.pattern) : null;
   if (!pattern) return null;

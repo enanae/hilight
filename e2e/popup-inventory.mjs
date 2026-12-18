@@ -657,7 +657,7 @@ const SCENES = [
       await waitForLookup(page);
       await page.clickButton('More', { within: '.hl-popup' });
       await pause(page, 200);
-      await t.cap('', '"Stop at known words too" on', 'The setting "Stop at known words too" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
+      await t.cap('', '"Next and Previous go to every word, Known words too" on', 'The setting "Next and Previous go to every word, Known words too" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
     },
   },
   // ── Whole sentence

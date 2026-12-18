@@ -189,5 +189,7 @@
   "hilight-words-before-forms",
   "hilight-words-joined"
  ],
- "retired": {}
+ "retired": {
+  "hilight-word-mode-highlighted-only": "No longer used (18 Dec 2026): Next and Previous no longer have a highlighted-only choice; M switches hilight-word-mode-all-words (every word, Known words too). A choice, not words: nothing to move."
+ }
 }

@@ -187,40 +187,42 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
 }
 
 /**
- * M switches Next and Previous to the highlighted words only, from the book or the word panel, and the step buttons
- * wear the highlight while it is on (Ane, 17 Dec: "giving it the VIM feeling ... visible to the user which state they're
- * in"). Shift and a letter runs the book's key while a word is open ("shift is a good backup option").
+ * M switches Next and Previous into every word, Known words too, from the book or the word panel; by default they go to
+ * the Unknown and highlighted words (Ane, 18 Dec: "m means all words including known and unknown and levels"). Shift
+ * and a letter runs the book's key while a word is open ("shift is a good backup option").
  */
-export async function mGoesToHighlightedWordsOnlyAndShiftReachesTheBooksKeys(ctx) {
+export async function mGoesIntoEveryWordAndShiftReachesTheBooksKeys(ctx) {
   const page = await ctx.newPage(LAPTOP);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.markWord('agua', 'Learning');
-  await page.markWord('casa', 'Learning');
+  await page.markWord('vivía', 'Known');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
-  const openWord = () => page.evaluate(() => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f ? { at: window.__e2e.words().indexOf(f), word: f.dataset.word, level: f.dataset.level } : null; });
-  // The highlighted words of the chapter, in order, and the words between them that Next passes over.
-  const highlighted = () => page.evaluate(() => window.__e2e.words().map((w, i) => (w.dataset.level === '1' ? i : -1)).filter((i) => i >= 0));
+  const openWord = () => page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent ?? null);
+  const pressAndWait = async (key, expected, message) => {
+    const before = await openWord();
+    await page.key(key);
+    const now = await page.waitFor((b) => { const t = window.__e2e.root().querySelector('.hl-pressed')?.textContent ?? null; return t !== null && t !== b && t; }, { message }, before);
+    assert.equal(now, expected, message);
+  };
 
   await page.key('m');
-  await page.waitFor(() => /highlighted words only/.test(document.body.innerText), { message: 'a message says Next goes to highlighted words only' });
-  await page.key('Tab');
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab opened a word' });
-  const first = await openWord();
-  assert.equal(first?.level, '1', `Tab started at a highlighted word (${JSON.stringify(first)})`);
-  assert.ok(await page.evaluate(() => document.querySelector('.panel-nav[data-stops="highlighted"] .panel-nav-next .panel-nav-mark')), 'the Next arrow wears the highlight');
-  await page.key('n');
-  await page.waitFor((at) => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f && window.__e2e.words().indexOf(f) !== at; }, { message: 'N went on' }, first.at);
-  const second = await openWord();
-  const marks = await highlighted();
-  assert.equal(second.at, marks[marks.indexOf(first.at) + 1], `N went to the next highlighted word, passing the words between (${JSON.stringify({ first, second })})`);
-  await page.key('p');
-  await page.waitFor((at) => { const f = window.__e2e.root().querySelector('.hl-pressed'); return f && window.__e2e.words().indexOf(f) === at; }, { message: 'P went back to the highlighted word before' }, first.at);
+  await page.waitFor(() => /every word, Known words too/.test(document.body.innerText), { message: 'a message says Next goes to every word' });
+  const rect = await page.wordRect('Marta', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup() !== null && document.querySelector('.panel-nav[data-stops="every"]'), { message: "Marta's card, stepping through every word" });
+  await pressAndWait('n', 'vivía', 'N went into vivía, a Known word');
+  await pressAndWait('n', 'en', 'and on to en');
+  await pressAndWait('p', 'vivía', 'P went back into vivía');
 
-  // M in the panel switches back; the arrows lose the highlight.
+  // M in the panel switches back: Next passes over the Known word.
   await page.key('m');
-  await page.waitFor(() => document.querySelector('.panel-nav') && !document.querySelector('.panel-nav[data-stops]') && !document.querySelector('.panel-nav-mark'), { message: 'M switched back, the arrows plain' });
+  await page.waitFor(() => document.querySelector('.panel-nav') && !document.querySelector('.panel-nav[data-stops]'), { message: 'M switched back' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of Marta', { message: "Marta's card again" });
+  await pressAndWait('n', 'en', 'N from Marta passed over vivía, which is Known');
 
   // Shift+T: Contents, though T translates while a word is open.
   await page.key('T', { shift: true });

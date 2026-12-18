@@ -20,18 +20,15 @@ function chunk(level: number, ...words: HTMLElement[]): HTMLElement {
 }
 
 describe('where Word by word stops', () => {
-  it('stops only at the highlighted words, those between Unknown and Known, with the rule "highlighted"', () => {
+  it('stops at every word with the rule "every" (M), and at the Unknown and highlighted words by default (Ane, 18 Dec)', () => {
     const learning = word('ventana', 1);
     const unknown = word('perro', UNKNOWN);
     const known = word('casa', KNOWN);
-    document.body.append(learning, unknown, known);
-    expect([learning, unknown, known].map((span) => stopsAt(span, 'highlighted'))).toEqual([true, false, false]);
-    expect([learning, unknown, known].map((span) => stopsAt(span, 'not-known'))).toEqual([true, true, false]);
-    expect([learning, unknown, known].map((span) => stopsAt(span, 'every'))).toEqual([true, true, true]);
-    // A saved phrase is highlighted: its words are stops.
-    const sin = word('sin', KNOWN);
-    chunk(1, sin);
-    expect(stopsAt(sin, 'highlighted')).toBe(true);
+    const name = word('Marta', UNKNOWN);
+    name.dataset.name = '';
+    document.body.append(learning, unknown, known, name);
+    expect([learning, unknown, known, name].map((span) => stopsAt(span, 'not-known'))).toEqual([true, true, false, false]);
+    expect([learning, unknown, known, name].map((span) => stopsAt(span, 'every'))).toEqual([true, true, true, true]);
   });
 
   it('passes over a known word, unless known words are included', () => {

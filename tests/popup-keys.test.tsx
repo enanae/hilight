@@ -362,13 +362,13 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('stops on known words too with A', () => {
+  it('goes into every word, known words too, with M (Ane, 18 Dec)', () => {
     open();
-    press({ key: 'a', code: 'KeyA' });
+    press({ key: 'm', code: 'KeyM' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'every');
-    press({ key: 'a', code: 'KeyA' });
+    press({ key: 'm', code: 'KeyM' });
     expect(stopAtKnown.value).toBe(false);
   });
 
@@ -524,9 +524,8 @@ describe('the keys in help and in the popup', () => {
       ['W', 'Show the whole phrase, when the word is part of one'],
       ['+', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
-      ['A', 'Choose whether Next word skips known words'],
       ['Shift+T, S, L, W', 'Open Contents, Sort or Practice, or close the book, while a word is open'],
-      ['M', 'Switch Next and Previous between every word and only highlighted words'],
+      ['M', 'Switch Next and Previous between every word and only Unknown and highlighted words'],
       ['Esc', 'Close the definition'],
     ]);
   });
