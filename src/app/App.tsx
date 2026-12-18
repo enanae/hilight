@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
-import { cover } from './cover';
+import { cover, coverLong } from './cover';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
@@ -115,7 +115,7 @@ export function App() {
             </span>
           </div>
           <div class="boot-page">
-            <OpeningPage open={cover.value.open} />
+            <OpeningPage open={cover.value.open} long={coverLong.value} />
           </div>
           <div class="boot-bottom" />
         </div>

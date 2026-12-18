@@ -30,6 +30,33 @@ export const cover = signal<Cover | null>(null);
 /** True while the loading page hides the page under it (not while it fades out): the frame waits for it too. */
 export const pageCovered = computed(() => cover.value !== null && !cover.value.lifting);
 
+/**
+ * How long the loading page stays up before it says what takes longer (Ane, 18 Dec: long books and the heavy language
+ * packs). A usual opening is over well before this, so it never shows the line.
+ */
+export const LONG_WAIT_MS = 3000;
+
+/** True once the loading page has been up for LONG_WAIT_MS, until it goes. */
+export const coverLong = signal(false);
+
+let longTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Time the loading page from when it comes until it goes. */
+effect(() => {
+  const up = cover.value !== null;
+  if (!up) {
+    clearTimeout(longTimer);
+    longTimer = undefined;
+    coverLong.value = false;
+    return;
+  }
+  if (longTimer !== undefined || coverLong.peek()) return;
+  longTimer = setTimeout(() => {
+    longTimer = undefined;
+    if (cover.peek() !== null) coverLong.value = true;
+  }, LONG_WAIT_MS);
+});
+
 /** Each change of opening starts a new wait; a wait that a newer one replaced does nothing. */
 let turn = 0;
 
