@@ -21,6 +21,14 @@ Wiktionary heads it, then its definitions, each one of:
     @lemma@text             a form of another word ("first-person singular present indicative of bajar")
 
 separated by tabs (a definition never holds a tab or a line break).
+
+Format 2 (Arabic, HEADWORD_LANGUAGES) puts the headword as the page prints it third, before the definitions, or
+nothing when it is the word itself: "كتب<tab>Noun<tab>كُتُب<tab>@كِتَاب@plural of كِتَاب (kitāb)". A word printed with its
+vowels takes only the lines whose headword agrees with the print, as online (src/dictionary/arabic-vowels.ts).
+
+Chinese: Wiktionary defines a word under one spelling, mostly the Traditional one, and its page in the other spelling
+only points there ("see 說"), as an entry with no definitions. Each word's lines are also written under its other
+spellings (the pointers and the entry's Simplified and Traditional forms), so that a book in either finds them.
 """
 import gzip
 import hashlib
@@ -32,6 +40,10 @@ import sys
 PART_BYTES = 192 * 1024
 MAX_DEFINITIONS = 12
 FORMAT = 1
+# Languages whose lines carry their headword (format 2): Arabic prints the vowels that tell its words apart.
+HEADWORD_LANGUAGES = {'ar'}
+# The tags of a Chinese entry's forms in the other script.
+OTHER_SCRIPT_TAGS = {'Simplified-Chinese', 'Traditional-Chinese'}
 
 HEADINGS = {
     'noun': 'Noun', 'verb': 'Verb', 'adj': 'Adjective', 'adv': 'Adverb', 'name': 'Proper noun', 'pron': 'Pronoun',
@@ -69,7 +81,18 @@ def definition(sense):
     return text or None
 
 
-def entries(paths, only_missing_from=None):
+def headword(entry):
+    """The headword as the page prints it (with its vowels), or '' when it is the word itself."""
+    for form in entry.get('forms', []):
+        if 'canonical' in form.get('tags', []):
+            head = clean(form.get('form', ''))
+            return head if head != entry['word'] and '\t' not in head else ''
+    return ''
+
+
+def entries(paths, only_missing_from=None, spellings=None):
+    """(word, part of speech, headword, definitions) of each entry. `spellings`, when given, hears each word's other
+    spellings: other spelling -> words whose lines it takes."""
     for path in paths:
         with open(path, encoding='utf-8') as lines:
             for line in lines:
@@ -83,13 +106,24 @@ def entries(paths, only_missing_from=None):
                     continue
                 if only_missing_from is not None and word in only_missing_from:
                     continue
+                if spellings is not None:
+                    # "see 說": the page of the other spelling, which takes the lines of the words it points to.
+                    for target in entry.get('redirects', []):
+                        target = target.split('#', 1)[0]
+                        if target and target != word:
+                            spellings.setdefault(word, []).append(target)
+                    for form in entry.get('forms', []):
+                        other = form.get('form', '')
+                        # The same word in the other script, not another word it may be written as ("alternative").
+                        if set(form.get('tags', [])) in ({tag} for tag in OTHER_SCRIPT_TAGS) and other and other != word and '\t' not in other:
+                            spellings.setdefault(other, []).append(word)
                 definitions = []
                 for sense in entry.get('senses', []):
                     found = definition(sense)
                     if found and found not in definitions:
                         definitions.append(found.replace('\t', ' '))
                 if definitions:
-                    yield word, HEADINGS.get(pos, pos.replace('_', ' ').capitalize()), definitions[:MAX_DEFINITIONS]
+                    yield word, HEADINGS.get(pos, pos.replace('_', ' ').capitalize()), headword(entry), definitions[:MAX_DEFINITIONS]
 
 
 def js_order(word):
@@ -97,7 +131,7 @@ def js_order(word):
     return word.encode('utf-16-be')
 
 
-def write_parts(language, lines, out_dir):
+def write_parts(language, lines, out_dir, format=FORMAT):
     os.makedirs(out_dir, exist_ok=True)
     for old in os.listdir(out_dir):
         os.remove(os.path.join(out_dir, old))
@@ -124,7 +158,7 @@ def write_parts(language, lines, out_dir):
         previous = word
     flush()
     index = {
-        'format': FORMAT,
+        'format': format,
         'language': language,
         'source': 'English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0',
         'entries': len(lines),
@@ -136,17 +170,48 @@ def write_parts(language, lines, out_dir):
     return index
 
 
+def with_other_spellings(found, spellings):
+    """The entries, and under each other spelling the entries of the words it stands for, after its own."""
+    by_word = {}
+    for item in found:
+        by_word.setdefault(item[0], []).append(item)
+    def defined(word, seen):
+        """The words with lines that `word` stands for: itself, or through pointers to pointers (线 → 綫 → 線)."""
+        if word in by_word:
+            return [word]
+        found = []
+        for target in spellings.get(word, []):
+            if target not in seen and len(seen) < 4:
+                found += defined(target, seen | {target})
+        return found
+
+    added = []
+    for other, words in spellings.items():
+        have = {(pos, tuple(definitions)) for _, pos, _, definitions in by_word.get(other, [])}
+        for word in dict.fromkeys(w for target in words for w in defined(target, {other, target})):
+            for _, pos, head, definitions in by_word.get(word, []):
+                if (pos, tuple(definitions)) not in have:
+                    have.add((pos, tuple(definitions)))
+                    added.append((other, pos, head, definitions))
+    return found + added
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     language, own, *sisters = sys.argv[1:]
-    found = list(entries([own]))
-    words = {word for word, _, _ in found}
+    spellings = {} if language == 'zh' else None
+    found = list(entries([own], spellings=spellings))
+    words = {word for word, _, _, _ in found}
     if sisters:
         found += entries(sisters, only_missing_from=words)
-    lines = sorted(((word, '\t'.join([word, pos, *definitions]) + '\n') for word, pos, definitions in found), key=lambda pair: js_order(pair[0]))
+    if spellings:
+        found = with_other_spellings(found, spellings)
+    format = 2 if language in HEADWORD_LANGUAGES else FORMAT
+    fields = (lambda word, pos, head, definitions: [word, pos, head, *definitions]) if format == 2 else (lambda word, pos, head, definitions: [word, pos, *definitions])
+    lines = sorted(((item[0], '\t'.join(fields(*item)) + '\n') for item in found), key=lambda pair: js_order(pair[0]))
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'dictionaries', language)
-    index = write_parts(language, lines, root)
+    index = write_parts(language, lines, root, format)
     print(f"{language}: {index['entries']} entries, {len(index['parts'])} parts, {index['bytes'] / 1e6:.1f} MB")
 
 

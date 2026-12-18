@@ -4,7 +4,8 @@
  * presses Download.
  */
 import { signal } from '@preact/signals';
-import { downloadDictionary, removeDictionary, storedDictionary, type DownloadResult } from '../dictionary/offline-dictionary';
+import { isOnline } from '../dictionary/network';
+import { availableDictionary, dictionaryBuild, downloadDictionary, removeDictionary, storedDictionary, type DownloadResult } from '../dictionary/offline-dictionary';
 import languageFiles from './language-files.json';
 
 export type DictionaryLoad = { kind: 'loading'; progress: number } | { kind: 'failed'; reason: Exclude<DownloadResult, 'done' | 'cancelled'> };
@@ -32,18 +33,58 @@ export async function refreshDictionary(language: string): Promise<void> {
   dictionaryBytes.value = { ...dictionaryBytes.value, [language]: index?.bytes ?? 0 };
 }
 
-/** Download the language's dictionary, showing its progress; a second press while it runs does nothing. */
-export async function getDictionary(language: string): Promise<DownloadResult> {
-  if (dictionaryLoads.value[language]?.kind === 'loading') return 'cancelled';
-  setLoad(language, { kind: 'loading', progress: 0 });
-  const result = await downloadDictionary(language, { progress: (stored, total) => setLoad(language, { kind: 'loading', progress: total > 0 ? stored / total : 0 }) });
-  setLoad(language, result === 'done' || result === 'cancelled' ? null : { kind: 'failed', reason: result });
-  await refreshDictionary(language);
-  return result;
+/** Which build of the language's dictionary this version of the app came with (tools/language-files.mjs), or null. */
+export function dictionaryBuildOnSite(language: string): string | null {
+  return (languageFiles.dictionaryBuilds as Record<string, string>)[language] ?? null;
 }
 
-/** Remove the language's dictionary from this device. */
+/** The downloads running, by language, so that Remove stops one before it stores its index. */
+const running = new Map<string, AbortController>();
+
+async function download(language: string, quiet: boolean): Promise<DownloadResult> {
+  if (dictionaryLoads.value[language]?.kind === 'loading') return 'cancelled';
+  const controller = new AbortController();
+  running.set(language, controller);
+  setLoad(language, { kind: 'loading', progress: 0 });
+  try {
+    const result = await downloadDictionary(language, {
+      signal: controller.signal,
+      progress: (stored, total) => setLoad(language, { kind: 'loading', progress: total > 0 ? stored / total : 0 }),
+    });
+    setLoad(language, result === 'done' || result === 'cancelled' || quiet ? null : { kind: 'failed', reason: result });
+    await refreshDictionary(language);
+    return result;
+  } finally {
+    if (running.get(language) === controller) running.delete(language);
+  }
+}
+
+/** Download the language's dictionary, showing its progress; a second press while it runs does nothing. */
+export function getDictionary(language: string): Promise<DownloadResult> {
+  return download(language, false);
+}
+
+/**
+ * For a book opened in this language: when a dictionary of it is stored and the site has rebuilt it since, download the
+ * new build in the background (the format of its lines may have changed too, as Arabic's did on 17 Dec 2026). The
+ * stored one answers until the new one is whole (downloadDictionary); a failure says nothing, and the next book opened
+ * tries again. Null when nothing was downloaded.
+ */
+export async function updateDictionary(language: string): Promise<DownloadResult | null> {
+  const code = language.split('-')[0]!.toLowerCase();
+  const expected = dictionaryBuildOnSite(code);
+  if (!expected || !isOnline() || running.has(code)) return null;
+  const stored = await storedDictionary(code).catch(() => null);
+  if (!stored || dictionaryBuild(stored) === expected) return null;
+  // The site may hold a newer build than this app knows of (a tab not reloaded): download only a build not stored.
+  const site = await availableDictionary(code);
+  if (!site || dictionaryBuild(site) === dictionaryBuild(stored)) return null;
+  return download(code, true);
+}
+
+/** Remove the language's dictionary from this device, stopping its download if one runs. */
 export async function dropDictionary(language: string): Promise<void> {
+  running.get(language)?.abort();
   await removeDictionary(language);
   setLoad(language, null);
   await refreshDictionary(language);

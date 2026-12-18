@@ -92,10 +92,31 @@ function dictionaryLanguage(language: string): string | null {
 const indexUrl = (store: DictionaryStorage, language: string) => `${store.base}${language}/index.json`;
 const partUrl = (store: DictionaryStorage, language: string, part: DictionaryPart) => `${store.base}${language}/${part.file}`;
 
+/**
+ * The formats of tools/build-dictionary.py this app reads. 1: a line is the word, its part of speech and its definitions;
+ * 2 (Arabic): the headword as the page prints it comes third, before the definitions. An app that reads only 1 takes a
+ * format-2 index for none, so it never shows a headword as a definition.
+ */
+const FORMATS: readonly number[] = [1, 2];
+
 function isIndex(value: unknown): value is DictionaryIndex {
   if (typeof value !== 'object' || value === null) return false;
   const index = value as Partial<DictionaryIndex>;
-  return index.format === 1 && typeof index.bytes === 'number' && Array.isArray(index.parts) && index.parts.every((part) => typeof part?.first === 'string' && typeof part.file === 'string');
+  return FORMATS.includes(index.format as number) && typeof index.bytes === 'number' && Array.isArray(index.parts) && index.parts.every((part) => typeof part?.first === 'string' && typeof part.file === 'string');
+}
+
+/**
+ * Which build of a dictionary an index is: a hash (32-bit FNV-1a, in hex) of its parts' names, which are named by
+ * their contents. tools/language-files.mjs writes each dictionary's build on the site into language-files.json the same
+ * way, so the app tells a dictionary stored before a rebuild without asking the site.
+ */
+export function dictionaryBuild(index: { parts: readonly Pick<DictionaryPart, 'file'>[] }): string {
+  let hash = 0x811c9dc5;
+  for (const char of index.parts.map((part) => part.file).join(',')) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
 }
 
 /** The stored dictionaries' indexes by language: a promise, so that lookups at once read the cache once. */
@@ -180,6 +201,8 @@ export async function downloadDictionary(
       }),
     ),
   );
+  // Removed or cancelled while the last part was being stored: no index, so nothing half is trusted.
+  if (outcome === 'done' && signal?.aborted) outcome = 'cancelled';
   if (outcome !== 'done') {
     // A dictionary stored before stays whole; only parts no stored index names go.
     await removeUnnamedParts(cache, store, code, await storedDictionary(code));
@@ -321,16 +344,22 @@ export function definitionHtml(definition: string, languageName: string, languag
   return withObjectNotes(definition);
 }
 
-/** A word's lines as the sections the definition endpoint gives, one per part of speech, in the dictionary's order. */
-export function sectionsFromLines(lines: string[], languageName: string, language = ''): Section[] {
+/**
+ * A word's lines as the sections the definition endpoint gives, one per part of speech, in the dictionary's order. In
+ * format 2 each line names its headword, which its section keeps (Section.headword), one section per part of speech
+ * and headword as on the page: an Arabic word printed with its vowels then takes only the lines about it (كُتُب "books",
+ * not كَتَبَ "to write"), as online (arabic-vowels.ts).
+ */
+export function sectionsFromLines(lines: string[], languageName: string, language = '', format = 1): Section[] {
   const sections: Section[] = [];
   for (const line of lines) {
-    const [, partOfSpeech = '', ...definitions] = line.split('\t');
-    const html = definitions.filter((d) => d !== '').map((d) => definitionHtml(d, languageName, language));
+    const [word = '', partOfSpeech = '', ...rest] = line.split('\t');
+    const headword = format >= 2 ? rest.shift() || word : undefined;
+    const html = rest.filter((d) => d !== '').map((d) => definitionHtml(d, languageName, language));
     if (html.length === 0) continue;
-    const same = sections.find((section) => section.partOfSpeech === partOfSpeech);
+    const same = sections.find((section) => section.partOfSpeech === partOfSpeech && section.headword === headword);
     if (same) same.definitions.push(...html.filter((d) => !same.definitions.includes(d)));
-    else sections.push({ partOfSpeech, definitions: html });
+    else sections.push({ partOfSpeech, definitions: html, ...(headword !== undefined && { headword }) });
   }
   return sections;
 }
@@ -348,5 +377,5 @@ export async function offlineSections(language: string, word: string): Promise<S
   if (!part) return [];
   const words = await readPart(currentStorage(), code, part);
   if (!words) return null;
-  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '', code);
+  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '', code, index.format);
 }

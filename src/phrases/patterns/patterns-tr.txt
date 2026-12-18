@@ -26,7 +26,7 @@ en + adjective	the most (en güzel: the most beautiful)	en !azından|!başta|!so
 #
 # B1
 -meye devam etmek	keep doing, go on doing (çalışmaya devam etti: he kept working)	-meye|-maya|-mesine|-masına devam =etmek
--mekten ziyade	rather than (doing)	-mekten|-maktan|-mektense|-maktansa ziyade|çok?
+-mekten ziyade	rather than (doing)	-mekten|-maktan|-mektense|-maktansa ziyade|çok
 -miş olmalı	must have (done) (düşmüş olmalı: it must have fallen)	-miş|-mış|-muş|-müş olmalı|olmalıydı|olmalıdır|olmalılar
 -mekle meşgul	busy (doing) (yemek hazırlamakla meşgul: busy cooking)	-mekle|-makla meşgul|meşguldü|meşguldür|meşgulüm
 tarafından	by, after a passive (Orhan Pamuk tarafından yazıldı: written by Orhan Pamuk)	… tarafından

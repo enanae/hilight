@@ -486,6 +486,12 @@ describe('the Turkish learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(0, ['en', 'en'], ['güzel', 'güzel'])).toBe('en + adjective');
     expect(shown(0, ['en', 'en'], ['azından', 'az'])).toBeNull();
   });
+
+  // A sentence that opens with "İster" (capital dotted İ) lower-cases without Turkish rules to "i̇ster", i and a
+  // combining dot, which is no "ister": "İster çay ister kahve" found nothing.
+  it('find "ister … ister" where a sentence opens with a capital İ', () => {
+    expect(shown(0, ['İster', 'istemek'], ['çay', 'çay'], ['ister', 'istemek'], ['kahve', 'kahve'])).toBe('ister … ister');
+  });
 });
 
 describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
@@ -501,6 +507,21 @@ describe('the Hindi learner list, A1 to B2 (17 Dec)', () => {
   it('take a word such as अपना or पानी for no verb in -ना', () => {
     expect(shown(1, ['अपना', 'अपना'], ['है', 'है'])).toBeNull();
     expect(shown(1, ['चला', 'चलना'], ['गया', 'जाना'])).toBeNull();
+  });
+
+  // Hindi text often prints ड़ as one letter (U+095C), which Unicode's composed form (NFC) writes as ड and a nukta,
+  // as the list does: "जाना पड़ा" in such a book was no "have to".
+  it('find a word with a nukta printed as one letter (पड़ा with U+095C)', () => {
+    expect(shown(1, ['जाना', 'जाना'], ['प\u095Cा', 'पड़ना'])).toBe('-ना पड़ना');
+  });
+
+  // सामने (in front) and अपने (own) end in -ने but are no verbs: "सामने वाला घर" is the house opposite.
+  it('take सामने, अपने or मैंने for no verb in -ने (सामने वाला: the one opposite)', () => {
+    expect(shown(1, ['सामने', 'सामने'], ['वाला', 'वाला'], ['घर', 'घर'])).toBeNull();
+    expect(shown(2, ['वे', 'वह'], ['अपने', 'अपना'], ['लगते', 'लगना'], ['हैं', 'है'])).toBeNull();
+    expect(shown(1, ['मैंने', 'मैं'], ['लगा', 'लगना'], ['दिया', 'देना'])).toBeNull();
+    expect(shown(1, ['छूटने', 'छूटना'], ['वाली', 'वाला'], ['है', 'है'])).toBe('-ने वाला');
+    expect(shown(1, ['होने', 'होना'], ['लगी', 'लगना'])).toBe('-ने लगना');
   });
 });
 
@@ -789,4 +810,92 @@ describe('a Chinese verb said twice (17 Dec 2026)', () => {
     expect(patternsIn(words(['搓'], ['了'], ['手']), twice)).toHaveLength(0);
     expect(patternsIn(words(['哈'], ['哈']), twice)).toHaveLength(0);
   });
+});
+
+describe('Japanese set phrases (17 Dec)', () => {
+  const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+
+  // 時間があまりありません is "there is not much time": the analyser reads ありません as a form of ある, and the set
+  // phrase あまりある (more than enough) said the opposite of the sentence.
+  it('take あまり before a "not" (あまりありません: not much) for no あまりある (more than enough)', () => {
+    expect(patternAt(words(['時間', '時間'], ['が', 'が'], ['あまり', 'あまり'], ['ありません', 'ある']), 2, ja)?.pattern.shown ?? null).not.toBe('あまりある');
+    expect(patternAt(words(['想像', '想像'], ['に', 'に'], ['あまり', 'あまり'], ['ある', 'ある']), 2, ja)?.pattern.shown).toBe('あまりある');
+  });
+});
+
+describe('a step that looks at the next word or the one before, and takes none (17 Dec)', () => {
+  const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+  const shown = (index: number, ...pairs: [string, string][]) => patternAt(words(...pairs), index, ja)?.pattern.shown ?? null;
+
+  // Words as Sudachi gives them in the browser (e2e probe, 17 Dec).
+  it('ja: その通り is not followed by を (その通りを歩いた: walked along that street)', () => {
+    expect(shown(4, ['私', '私'], ['たち', 'たち'], ['は', 'は'], ['その', 'その'], ['通り', '通り'], ['を', 'を'], ['歩いた', '歩く'])).toBeNull();
+    expect(shown(1, ['その', 'その'], ['通り', '通り'], ['です', 'です'])).toBe('その通り');
+    expect(patternAt(words(['まさに', 'まさに'], ['その', 'その'], ['通り', '通り', ''], ['。', '。', '']).slice(0, 3), 2, ja)?.pattern.shown).toBe('その通り');
+    expect(shown(1, ['言った', '言う'], ['通り', '通り'], ['に', 'に'], ['した', 'する'])).toBe('〜通り');
+  });
+
+  it('ja: とばかり "as if to say" goes on with に (友達とばかり遊んでいる: plays only with friends)', () => {
+    expect(shown(2, ['友達', '友達'], ['と', 'と'], ['ばかり', 'ばかり'], ['遊んでいる', '遊ぶ'])).toBeNull();
+    expect(shown(2, ['待ってました', '待つ'], ['と', 'と'], ['ばかり', 'ばかり'], ['に', 'に'], ['立ち上がった', '立ち上がる'])).toMatch(/とばかり/u);
+  });
+
+  it('ja: まである "it could even be" is not after a time (三時まであります: until three)', () => {
+    expect(shown(2, ['授業', '授業'], ['は', 'は'], ['三時', '三時'], ['まで', 'まで'], ['あります', 'ある'])).not.toBe('まである');
+    expect(shown(3, ['会議', '会議'], ['は', 'は'], ['明日', '明日'], ['まで', 'まで'], ['あります', 'ある'])).not.toBe('まである');
+    expect(shown(2, ['する', 'する'], ['もの', 'もの'], ['まで', 'まで'], ['ある', 'ある'])).toBe('まである');
+    // At the start of a sentence there is no word before, and nothing to leave out.
+    expect(shown(0, ['まで', 'まで'], ['ある', 'ある'])).toBe('まである');
+  });
+
+  it('is no word of the pattern, saved or marked', () => {
+    const [look] = parsePatterns('とばかり\tas if to say\t=と =ばかり >に\nX\tx\t<!時 =まで =ある\n');
+    expect(look?.setPhrase).toBe(true);
+    expect(patternWords(look!)).toEqual(['と', 'ばかり']);
+    expect(patternAt(words(['と', 'と'], ['ばかり', 'ばかり'], ['に', 'に']), 0, [look!])).toMatchObject({ first: 0, last: 1, own: [0, 1] });
+  });
+
+  it('fi: a named step that may be left out ("@NEG?": minulla ei ole, I have not)', () => {
+    const fi = parsePatterns(readFileSync('src/phrases/patterns/patterns-fi.txt', 'utf8'));
+    expect(patternAt(spaced(['minulla', 'minulla'], ['ei', 'ei'], ['ole', 'olla'], ['kissaa', 'kissa']), 0, fi)?.pattern.shown).toBe('minulla on');
+    expect(patternAt(spaced(['minulla', 'minulla'], ['on', 'olla'], ['kissa', 'kissa']), 0, fi)?.pattern.shown).toBe('minulla on');
+  });
+});
+
+describe('zh ……過……來 (direction, split): only a verb’s direction, with what moves or where between (pat2-6, 17 Dec)', () => {
+  const zh = parsePatterns(readFileSync('src/phrases/patterns/patterns-zh.txt', 'utf8'));
+  const split = (...printed: string[]) => patternsIn(words(...printed.map((p): [string, string] => [p, p])), zh).some((at) => at.pattern.shown === '……過……來 (direction, split)');
+
+  // Words as the CC-CEDICT word list cuts them.
+  it('is no 過幾天去 (in a few days, go) or 下了班就去 (after work, go)', () => {
+    expect(split('我', '過', '幾天', '去', '北京')).toBe(false);
+    expect(split('我', '下', '了', '班', '就', '去', '找', '你')).toBe(false);
+    expect(split('我', '過', '兩', '天', '再', '來')).toBe(false);
+  });
+
+  it('is still 拿出一本書來, 探過身來 and 走進教室來', () => {
+    expect(split('他', '拿出', '一', '本', '書', '來')).toBe(true);
+    expect(split('他', '探', '過', '身', '來')).toBe(true);
+    expect(split('她', '走進', '教室', '來')).toBe(true);
+  });
+
+  it('is saved under the same words as before', () => {
+    expect(patternWords(zh.find((p) => p.shown === '……過……來 (direction, split)')!)).toEqual(['進', '…', '來']);
+  });
+});
+
+describe('every pattern of every file, as saved (pat2-5, 17 Dec)', () => {
+  // A grammar pattern is known as a pattern (Ane, 17 Dec 2026): saved as only plain words ("bin gegangen", "أقل من"),
+  // the page marked those words as an ordinary phrase and nothing else, and some were a saved expression's id.
+  const languages = ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th'];
+  for (const language of languages) {
+    it(`${language}: a pattern is saved with a word no page holds, and a set phrase names no place for a word`, () => {
+      const files = language === 'ko' ? ['ko', 'ko-phrases'] : [language];
+      const patterns = parsePatterns(files.map((name) => readFileSync(`src/phrases/patterns/patterns-${name}.txt`, 'utf8')).join('\n'));
+      const plain = patterns.filter((p) => !p.setPhrase && !patternWords(p).some(isPatternWord)).map((p) => p.shown);
+      const namedAsPatterns = patterns.filter((p) => p.setPhrase && /[…〜～]|\s\+\s/u.test(p.shown)).map((p) => p.shown);
+      const short = patterns.filter((p) => !p.setPhrase && patternWords(p).length < 2).map((p) => p.shown);
+      expect({ plain, namedAsPatterns, short }).toEqual({ plain: [], namedAsPatterns: [], short: [] });
+    });
+  }
 });

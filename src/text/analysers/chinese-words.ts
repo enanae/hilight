@@ -257,5 +257,8 @@ function sameWordSimplified(word: string, tokenizer: LinderaTokenizer): LinderaP
   const alone = readPieces(tokenizer, simplified);
   if (alone.length !== 1 || alone[0]!.is_unknown || isProperName(alone[0]!)) return null;
   const details = alone[0]!.details.map((detail, k) => (k === 5 ? word : detail));
-  return { ...alone[0]!, details, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
+  // The dictionary's spelling, which earlier versions saved: a level found there moves to the printed one (chinese-variants.ts).
+  const filed = alone[0]!.details[5];
+  const filedAs = filed && filed !== '*' && filed !== word ? { filedAs: filed } : {};
+  return { ...alone[0]!, details, ...filedAs, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
 }

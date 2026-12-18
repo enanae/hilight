@@ -655,6 +655,8 @@ export function writeBooks(dir) {
     // A pattern with a word in its gap (Ane, 17 Dec: Next word jumped from 一邊……一邊 past 閒逛).
     chineseBothWhile: oneChapterBook('zh', '第一章', `${'有一天，兔子在河邊散步。河馬也在那兒，一邊閒逛，一邊找些美味的野草來吃。'.repeat(2)}`),
     chineseWhile: oneChapterBook('zh', '第一章', `${'河馬趕緊給兔子道歉：「真不好意思，我的朋友！我沒看見你！請原諒我！」兔子哪裡會聽河馬的解釋，他氣極了，朝著河馬大吼。'.repeat(3)}兔子找到了火，他對火說：「趁河馬從水裡出來吃草的時候，你把草燒了。」${'火聽了兔子的話，就把河邊的草都燒了。'.repeat(8)}`),
+    // A Taiwan variant spelling the dictionary files under another (閒逛, filed as 閑逛): saved as printed since 17 Dec (pat-6).
+    chineseStroll: oneChapterBook('zh', '第一章', '河馬在河邊閒逛，兔子在草地上吃草。'.repeat(4)),
     // A grammar pattern around a word with a definition of its own (Ane, 13 Dec: tratando de mantener).
     spanishTratarDe: oneChapterBook('es', 'Capítulo uno', 'Seguía tratando de pasar la tarde aquí. Luego se fue a casa.'),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).

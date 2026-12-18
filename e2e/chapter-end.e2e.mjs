@@ -135,10 +135,10 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await scrollToEnd(page);
   const button = await rectOf(page, '.hl-mark-rest-btn');
   const count = Number((await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest p').textContent)).match(/^\d+/)[0]);
-  await page.click(button.x + button.width / 4, button.y);
+  await page.click(button.x + button.width / 4, button.y, { quick: true });
   const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
   // The second tap of a double tap lands on the answer, and is not taken.
-  await page.click(button.x + button.width / 4, button.y);
+  await page.click(button.x + button.width / 4, button.y, { quick: true });
   assert.equal(await page.evaluate(() => window.__e2e.counts().unknown > 0), true, 'a double tap marks nothing');
   await shot(page, 'chapter-end-asking');
   assert.equal(question, `Mark ${count} words as Known?`);
@@ -746,6 +746,53 @@ export async function phoneBackUpAtTheChapterEndSaysWhatItSavedInPlace(ctx) {
 
 export async function phoneNotNowAtTheChapterEndKeepsTheCardsRoom(ctx) {
   await requestKeepsItsRoom(ctx, 'Not now');
+}
+
+/**
+ * lay-2 (17 Dec 2026): "Show your words and what’s next" goes once pressed and what it opens fills its spot; on a
+ * 375 × 812 phone the backup reminder's "Not now" came to sit exactly where the finger was, so a double tap dismissed
+ * the reminder that keeps the reader's words safe. A control that has just appeared under the last press takes no
+ * press for a moment (src/app/press-guard.ts); after that moment it takes one as usual.
+ */
+export async function phoneADoubleTapOnShowYourWordsDoesNotPressWhatOpensUnderIt(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-backup-reminder', JSON.stringify({ changed: 260, reminded: 0, since: Date.now() - 9 * 86_400_000 }));
+    localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  for (const word of ['casa', 'puerta']) {
+    await page.markWord(word);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: word }, word);
+  }
+  await page.reload();
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
+  await page.settled({ atLeast: 500 });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle'), { message: 'the calm chapter end' });
+  await page.settled({ atLeast: 300 });
+  const toggle = await rectOf(page, '.hl-end-toggle');
+  const at = { x: toggle.x, y: toggle.y };
+  // Two taps in quick succession on the same spot.
+  await page.click(at.x, at.y, { quick: true });
+  await page.click(at.x, at.y, { quick: true });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'what the button opens' });
+  await page.settled({ atLeast: 500 });
+  const under = await page.evaluate(({ x, y }) => window.__e2e.root().elementFromPoint(x, y)?.closest('button')?.textContent.trim() ?? null, at);
+  const reminder = await page.evaluate(() => [...(window.__e2e.root().querySelectorAll('.hl-request-buttons button') ?? [])].map((b) => b.textContent.trim()));
+  await shot(page, 'chapter-end-double-tap');
+  assert.ok(reminder.includes('Not now'), `the backup reminder is still asking after a double tap (${JSON.stringify(reminder)}; under the finger: ${under})`);
+  // The case of lay-2: a control came under the finger. Where none did, the test still holds (the reminder asks).
+  if (under === 'Not now') {
+    // A moment later, a press on it is taken as usual.
+    await page.click(at.x, at.y);
+    await page.waitFor(() => !window.__e2e.root().querySelector('.hl-request-buttons'), { message: 'Not now taken after the moment' });
+  }
+  await page.close();
 }
 
 /**

@@ -58,12 +58,14 @@ import { startSoundFeedback } from './sound/feedback';
 import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
+import { guardPressesOnNewControls } from './app/press-guard';
 import { startBookFonts } from './reader/book-fonts';
 
 startTheme();
 startPressFeedback();
 titleTapGoesToTop();
 keepPressedButtonsInPlace();
+guardPressesOnNewControls();
 startMarkStrength();
 startLevelMarks();
 startBookFonts();

@@ -54,6 +54,15 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     }
   });
 
+  it('notes the dictionary\'s spelling a Taiwan variant was saved under before 17 Dec, so that its level can move (pat-6)', async () => {
+    const { variantsMet } = await import('../src/text/analysers/chinese-variants');
+    analyser.tokenize('河馬在河邊閒逛');
+    expect(variantsMet().get('閒逛')).toBe('閑逛');
+    // A word printed as the dictionary spells it is not a variant.
+    analyser.tokenize('河馬在河邊散步');
+    expect(variantsMet().has('散步')).toBe(false);
+  });
+
   it('does not take a name\'s entry for a word that shares its Simplified spelling (水裡 is not the township 水里)', () => {
     const water = analyser.tokenize('河馬從水裡出來').filter((t) => t.isWord);
     expect(water.map((t) => t.gloss ?? '').join(' ')).not.toMatch(/Shuili/);

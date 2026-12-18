@@ -58,6 +58,7 @@ import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
 import { chineseEndings, isVerbCharacter, splitEnding } from './chinese-endings';
 import { joinSplitWords } from './chinese-split-words';
+import { noteVariantMet } from './chinese-variants';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -150,6 +151,8 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (traditional && traditional !== text) token.lookup = traditional;
   const saved = chineseScript() === 'traditional' ? traditional : field(piece, 6);
   if (saved) token.lemma = lemma(saved);
+  // Saved under the dictionary's spelling before 17 Dec 2026: its level moves here (chinese-variants.ts).
+  if (piece.filedAs && saved === traditional && token.lemma) noteVariantMet(token.lemma, lemma(piece.filedAs));
   return token;
 }
 

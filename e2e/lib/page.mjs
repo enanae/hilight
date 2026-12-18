@@ -8,6 +8,9 @@ import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs';
 
+/** How long a reader's next press comes after the last at the soonest, in tests: past the app's press guard (400 ms, src/app/press-guard.ts). */
+const READER_MOMENT_MS = 410;
+
 /** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
 /** The binding through which the page reports what the Content Security Policy refused. */
 const CSP_BINDING = '__e2eCspViolation';
@@ -371,8 +374,14 @@ export class Page {
     }
   }
 
-  /** A click: a finger tap on a phone-size page, a left mouse click otherwise. */
-  async click(x, y, { pointer = this.mobile ? 'touch' : 'mouse' } = {}) {
+  /**
+   * A click: a finger tap on a phone-size page, a left mouse click otherwise. Clicks come at least a reader's moment
+   * apart: for 400 ms after a press the app takes no press on a control that has just appeared under it, which is a
+   * double tap (src/app/press-guard.ts). `quick` clicks at once, for a test of that double tap.
+   */
+  async click(x, y, { pointer = this.mobile ? 'touch' : 'mouse', quick = false } = {}) {
+    const wait = quick ? 0 : (this.lastClickAt ?? 0) + READER_MOMENT_MS - Date.now();
+    if (wait > 0) await sleep(wait);
     if (pointer === 'touch') {
       await this.touch('touchStart', [{ x, y }]);
       await sleep(30);
@@ -384,6 +393,8 @@ export class Page {
     }
     // Let the click's handlers run.
     await sleep(60);
+    // Counted from when the click has surely come, also on a busy machine.
+    this.lastClickAt = Date.now();
   }
 
   /** Hold a finger (phone size) or the left button (desktop) still for ms. */

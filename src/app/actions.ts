@@ -64,11 +64,13 @@ import { characterParts } from '../text/character-parts';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
+import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
+import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved, joinSameWords } from './join-words';
 import { foldPhrasesIntoPatterns } from './fold-patterns';
 import { ask } from './requests';
@@ -418,6 +420,9 @@ vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewher
 vocabulary.subscribe(({ entries, elsewhere }) => {
   if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
 });
+
+// A Chinese level kept under the dictionary's variant spelling (閑逛) moves to the printed one (閒逛) once the page shows it.
+followVariantSpellings(() => untracked(() => language.value));
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 
@@ -1031,6 +1036,8 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
   void useThaiWords(language.value);
+  // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
+  void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
   void wordList.then((changed) => {
     if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
   });

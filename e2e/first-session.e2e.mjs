@@ -59,6 +59,33 @@ export async function phoneFreeBookTappedWhileTheReaderIsMissingOpensOnceItComes
   await intoTheBook(page);
 }
 
+// The reading app's actions come in a file of their own, which a dropped connection misses as well: the tap waited
+// for the reading app but not for them, and the book was dropped with "Part of HiLight could not load".
+export async function phoneFreeBookTappedWhileTheReaderAndItsActionsAreMissingOpensOnceTheyCome(ctx) {
+  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/reading-part-*.js', '*/assets/actions-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
+  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.startsWith('Could not load the read')), { message: 'the reader could not load' });
+  await pressStart(page);
+  await page.settled({ atLeast: 500 });
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => /could not load/i.test(m)), [], 'no message that part of HiLight could not load');
+  await intoTheBook(page);
+}
+
+// Try again, pressed while the connection is still gone, takes the message away; the try fails too, and the start page
+// said nothing more, as if nothing were wrong (code review of #1074, 17 Dec).
+export async function phoneTryAgainThatFailsAgainSaysSoAgain(ctx) {
+  const page = await startPageWithoutTheReader(ctx);
+  await page.clickButton('Try again');
+  await page.settled({ atLeast: 1500 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === READER_FAILED), [READER_FAILED], 'the message, once more');
+  await page.session.send('Network.setBlockedURLs', { urls: [] });
+  await page.waitFor(() => !document.querySelector('.message-line-text'), { message: 'the message gone once the reader came', timeout: 20_000 });
+}
+
 /** The middle of a button and whether a finger there touches it (and not a message lying over it). */
 const startButtonReachable = () => {
   const b = window.__e2e.button('Start with this book', document, true);
@@ -169,4 +196,23 @@ export async function phoneAReloadOnBeforeYouStartComesBackToIt(ctx) {
   await page.reload();
   await waitForSetup(page);
   await intoTheBook(page);
+}
+
+// A place whose code does not come says so each time the reader opens it: the message was said once a visit, so once
+// put away, Contents opened again did nothing and said nothing (code review of #1074, 17 Dec).
+export async function laptopContentsThatFailsToLoadTwiceSaysSoBothTimes(ctx) {
+  const PANEL = 'Could not load that panel. Check your internet connection and try again.';
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/TocPanel-*.js'] });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 800 });
+  await page.openPlace('Contents');
+  await page.waitFor((m) => [...document.querySelectorAll('.message-line-text')].some((x) => x.textContent.trim() === m), { message: 'the message', timeout: 8000 }, PANEL);
+  await page.clickButton('Dismiss');
+  await page.settled({ atLeast: 800 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === PANEL), [], 'put away');
+  await page.openPlace('Contents');
+  await page.settled({ atLeast: 1500 });
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => m === PANEL), [PANEL], 'the second open that fails says so too');
 }
