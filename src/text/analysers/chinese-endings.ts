@@ -244,6 +244,12 @@ export function aroundEndings(head: { text: string; gloss?: string }, before: st
   if (aspectAt(after, at)) {
     endings.push(`${after[at]}/ZH`);
     at++;
+    // 伸 了 过来 "reached over": a direction may follow 了 when no result came before it.
+    const direction = at === 1 && !POTENTIAL[after[at] ?? ''] ? splitEnding(head, after[at] ?? null, after[at + 1] ?? null, table) : null;
+    if (direction) {
+      endings.push(direction);
+      at++;
+    }
   }
   return { endings, covered: at };
 }
