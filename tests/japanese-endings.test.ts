@@ -56,4 +56,10 @@ describe('Japanese endings', () => {
     const shihajimeta = [piece('し', '動詞', '自立', 'する'), piece('始め', '動詞', '非自立', '始める'), piece('た', '助動詞', '*', 'た')];
     expect(japaneseEndings(shihajimeta, 1)).toEqual(['始める/JA', 'た/JA']);
   });
+
+  it('reads the kanji spellings of helping verbs as their kana ones (離れて欲しくない)', () => {
+    const hanaretehoshikunai = [piece('離れ', '動詞', '自立', '離れる'), piece('て', '助詞', '接続助詞', 'て'), piece('欲しく', '形容詞', '非自立', '欲しい'), piece('ない', '助動詞', '*', 'ない')];
+    expect(japaneseEndings(hanaretehoshikunai, 1)).toEqual(['て欲しい/JA', 'ない/JA']);
+    expect(japaneseEndingMeaning('て欲しい')).toBe('wants someone to');
+  });
 });
