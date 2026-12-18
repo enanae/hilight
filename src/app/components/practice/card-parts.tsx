@@ -8,6 +8,7 @@ import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
 import { patternPiecesIn, type PatternPiece } from '../../../phrases/also-seen';
+import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { isSavedPattern } from '../../../phrases/chunks';
 import { forms } from '../../../phrases/forms';
 import { loadPatterns } from '../../../phrases/grammar-patterns';
@@ -158,31 +159,30 @@ export function withPunctuationKept(given: readonly ComponentChildren[]): Compon
   return out;
 }
 
-/** The sentence a phrase came from, with the phrase under one mark, or blanked out while it is the answer. */
+/** The sentence a phrase came from, with each place of the phrase under one mark, or blanked out while it is the answer. */
 export function PhraseSentence({ text, phrase, lang, level, blank }: { text: string; phrase: string; lang: string; level: Level; blank: boolean }) {
-  const at = text.indexOf(phrase);
-  if (at < 0) {
-    return (
-      <p class="practice-sentence" lang={lang} dir="auto">
-        {text}
-      </p>
+  const places = phrasePlacesIn(text, phrase);
+  const pieces: ComponentChildren[] = [];
+  let at = 0;
+  for (const [i, place] of places.entries()) {
+    pieces.push(
+      text.slice(at, place.start),
+      blank ? (
+        <span key={`gap-${i}`} class="practice-blank" aria-label="hidden phrase">
+          ___
+        </span>
+      ) : (
+        <mark key={`mark-${i}`} class="practice-mark">
+          <LevelMark level={level}>{text.slice(place.start, place.end)}</LevelMark>
+        </mark>
+      ),
     );
+    at = place.end;
   }
+  pieces.push(text.slice(at));
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
-      {withPunctuationKept([
-        text.slice(0, at),
-        blank ? (
-          <span key="gap" class="practice-blank" aria-label="hidden phrase">
-            ___
-          </span>
-        ) : (
-          <mark key="mark" class="practice-mark">
-            <LevelMark level={level}>{phrase}</LevelMark>
-          </mark>
-        ),
-        text.slice(at + phrase.length),
-      ])}
+      {places.length === 0 ? text : withPunctuationKept(pieces)}
     </p>
   );
 }

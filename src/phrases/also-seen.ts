@@ -255,8 +255,8 @@ export interface PatternPiece {
 /**
  * A sentence cut where a saved grammar pattern's own words are (pattern leftovers round, 17 Dec 2026: Practice marks
  * "volvió a" in a sentence, or blanks it, and leaves the reader's own verb). The words are read as placesInBook reads a
- * block, so a sentence found there is cut the same way. Null when the pattern is not in it, or its patterns have not
- * arrived.
+ * block, so a sentence found there is cut the same way. Every place of the pattern in the sentence is cut so. Null
+ * when the pattern is not in it, or its patterns have not arrived.
  */
 export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string): PatternPiece[] | null {
   const patterns = chunkPatterns([row], formOf, language)?.grammar;
@@ -270,12 +270,13 @@ export function patternPiecesIn(sentence: string, language: string, row: SavedPh
     const word = wordKey(tokens[i]!, language);
     return { printed: tokens[i]!.text, forms: [word, formOf(word)], before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join('') };
   });
-  const at = patternsIn(page, savedOnly(patterns))[0];
-  if (!at) return null;
-  const ownTokens = new Set(at.own.map((k) => wordAt[k]!));
+  // Every place of it, not only the first: a second "ni … ni" left beside the blank gives the answer away (break test, 18 Dec 2026).
+  const own = patternsIn(page, savedOnly(patterns)).flatMap((at) => at.own);
+  if (own.length === 0) return null;
+  const ownTokens = new Set(own.map((k) => wordAt[k]!));
   // The space between two own words is theirs: "volvió a" is one mark, and one blank.
-  for (const k of at.own) {
-    if (!at.own.includes(k + 1)) continue;
+  for (const k of own) {
+    if (!own.includes(k + 1)) continue;
     const between = tokens.slice(wordAt[k]! + 1, wordAt[k + 1]!);
     if (between.every((token) => /^\s*$/u.test(token.text))) for (let i = wordAt[k]! + 1; i < wordAt[k + 1]!; i++) ownTokens.add(i);
   }

@@ -28,8 +28,9 @@ import { lookupWord } from '../../dictionary/lookup';
 import { withCompoundEntry } from '../../dictionary/compound-entry';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import { type Readiness } from '../../practice/ahead';
-import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
-import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
+import { placeRight, shortMeaning, threeChoices, wholeMeaning } from '../../practice/choices';
+import { practiceDefinition, practiceGloss } from '../../practice/phrase-definition';
+import { echoesWord, entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
@@ -37,10 +38,12 @@ import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelA
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
+import { isSavedPattern } from '../../phrases/chunks';
+import { phrasePlacesIn } from '../../practice/phrase-in-sentence';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
-import { entryForSentence, entryWithPick } from '../sentence-help';
+import { entryFittingSentence, entryForSentence, entryWithPick, splitAtWord } from '../sentence-help';
 import { forgetPick, pickedSense, pickSense } from '../sense-picks';
 import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
@@ -70,7 +73,14 @@ import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './pr
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
 import { NothingSaved } from './practice/NothingSaved';
-import { definitionOf, definitionText } from '../../phrases/definition';
+import { definitionOf } from '../../phrases/definition';
+import { forms } from '../../phrases/forms';
+
+/** Whether the word's meaning a card would ask by, short or whole, is only the word itself (as printed or saved). */
+function echoesItself(lang: string, target: string, entry: DictionaryEntry): boolean {
+  const meanings = [shortMeaning(entry), wholeMeaning(entry)].filter((m): m is string => m !== null);
+  return meanings.some((meaning) => echoesWord(meaning, target) || echoesWord(meaning, shownForm(lang, target)));
+}
 
 interface Props {
   /** The time, injectable for tests. */
@@ -427,15 +437,21 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   async function fittedToCardSentence(word: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
     const sentence = await Promise.resolve(findSentence(word, lang, chooseSearch.current.signal)).catch(() => null);
     if (!sentence) return entry;
-    const fitted = entryForSentence(entry, sentence, lang, (key) => standsFor(key, word, lang));
-    // The card does not wait long for it: the translation goes on in the background, for this word's next card.
+    const matches = (key: string) => standsFor(key, word, lang);
+    const fitted = entryForSentence(entry, sentence, lang, matches);
+    // The card does not wait long for it: the translation goes on in the background, for this word's next card. Until
+    // then the sentence's own words choose where they can (我得走 asks 得 as "must", break test 18 Dec 2026).
+    const byContext = entryFittingSentence(entry, null, splitAtWord(sentence, lang, matches)?.wordClass);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(entry), FIT_WAIT_MS)));
+    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext), FIT_WAIT_MS)));
     return Promise.race([fitted, late]).finally(() => clearTimeout(timer));
   }
 
   const session = run?.session;
   const item = session?.queue[0];
+
+  /** A printed word's dictionary form in this language, as far as this device knows it: tells a phrase's examples. */
+  const formOfHere = (word: string) => forms.formOf(lang, word);
 
   /** The meanings of the round's cards other than `own`, with their classes: wrong choices only when nothing else is left (FS11). */
   function roundOptionsBesides(own: string): ClassedOption[] {
@@ -445,7 +461,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     });
     const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target): ClassedOption[] => {
       const id = phraseIdOf(target);
-      const translation = id !== null && target !== own ? definitionText(phraseStore.get(lang, id)) : null;
+      const translation = id !== null && target !== own ? practiceGloss(phraseStore.get(lang, id), formOfHere) : null;
       return translation ? [{ text: translation, wordClass: PHRASE_CLASS }] : [];
     });
     return [...fromWords, ...fromPhrases];
@@ -460,7 +476,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    */
   function meaningsBesides(own: string, wanted: WordClass | null, answer: readonly string[]): string[] {
     const fromPhrases = allPhrases.flatMap((p): ClassedOption[] => {
-      const definition = definitionText(p);
+      const definition = practiceGloss(p, formOfHere);
       return definition && phraseItem(p.id) !== own ? [{ text: definition, wordClass: PHRASE_CLASS }] : [];
     });
     return ofClass(wanted, [...pool.current, ...fromPhrases, ...roundOptionsBesides(own)], answer);
@@ -469,8 +485,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
   function gapChoices(id: string, target: string): { choices: string[]; right: string } | null {
     const row = phraseStore.get(lang, id);
-    if (!row?.sentence || row.sentence === row.text || !row.sentence.includes(row.text)) return null;
-    const others = allPhrases.filter((p) => p.id !== id).map((p) => p.text);
+    if (!row?.sentence || isSavedPattern(row) || phrasePlacesIn(row.sentence, row.text).length === 0) return null;
+    // Not a grammar pattern's name: "ir a + infinitive" or "要……了" beside set phrases is no phrase that fills a gap.
+    const others = allPhrases.filter((p) => p.id !== id && !isSavedPattern(p)).map((p) => p.text);
     const choices = threeChoices(row.text, others, target, new Set(), shownBefore(target));
     return choices ? { choices, right: row.text } : null;
   }
@@ -503,12 +520,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   function cardOf(target: string): CardShown {
     let step = stepOf(target);
     const id = phraseIdOf(target);
-    const meaning = id !== null ? definitionText(phraseStore.get(lang, id)) : (() => {
+    const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : (() => {
       const result = lookups.current.get(target);
       return result?.ok ? shortMeaning(result.entry) : null;
     })();
     const result = id === null ? lookups.current.get(target) : undefined;
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
+    // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
+    if (id === null && result?.ok && echoesItself(lang, target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) {
       const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
       // Every sense of the word, not only the one shown: a wrong option must mean none of them.
@@ -799,7 +818,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           text={row.text}
           level={displayLevel(config, row.level)}
           step={shown.step}
-          translation={definitionText(row)}
+          translation={practiceDefinition(row, formOfHere)}
           source={definitionOf(row)?.source ?? null}
           row={row}
           sentence={row.sentence}

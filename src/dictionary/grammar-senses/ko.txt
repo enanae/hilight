@@ -1,0 +1,50 @@
+# Korean: HiLight's own short definitions of the particles a reader can meet as words of their own, written 18 Dec 2026
+# for the app (src/dictionary/grammar-senses.ts). Korean writes a particle onto its noun (돈을), and the analyser keeps it
+# there; only a particle cut off by a quote mark (“것”도) is a word of its own, which the reader can save and practise.
+# The dictionary has no particle sense for most of them, so Practice asked 도 as "province", 은 as "silver", 에서 as
+# "Esau" (break test, 18 Dec 2026). The meanings follow the word panel's (src/text/analysers/korean-endings.ts) and
+# Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them. Words the dictionary already
+# gives the usual sense of first, standing alone (이 "this", 나 "I", 보다 "to see", 만 "ten thousand"), are left out.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+은	Particle	(marks the topic: as for)
+은	Particle	(sets apart: at least, but)
+는	Particle	(marks the topic: as for)
+는	Particle	(sets apart: at least, but)
+가	Particle	(marks the subject)
+을	Particle	(marks the object)
+를	Particle	(marks the object)
+의	Particle	of, 's
+에	Particle	in, at, on (a place or time)
+에	Particle	to (a place)
+에서	Particle	in, at (where it happens)
+에서	Particle	from (a place)
+에게	Particle	to (a person)
+에게	Particle	by (who does it to someone)
+한테	Particle	to (a person)
+한테	Particle	by (who does it to someone)
+께	Particle	to (a person, polite)
+께서	Particle	(marks the subject, polite)
+도	Particle	also, too
+도	Particle	even
+로	Particle	to, toward
+로	Particle	with, by (the means used)
+로	Particle	as (in the role of)
+으로	Particle	to, toward
+으로	Particle	with, by (the means used)
+으로	Particle	as (in the role of)
+와	Particle	and (between nouns)
+와	Particle	with
+과	Particle	and (between nouns)
+과	Particle	with
+랑	Particle	and, with (spoken)
+이랑	Particle	and, with (spoken)
+하고	Particle	and, with
+부터	Particle	from (a time or a first thing)
+까지	Particle	until, to, as far as
+까지	Particle	even
+처럼	Particle	like, as
+이나	Particle	or
+이나	Particle	as many as, about
+고	Particle	(quotes: that)
+라고	Particle	(quotes: that, called)
+이라고	Particle	(quotes: that, called)

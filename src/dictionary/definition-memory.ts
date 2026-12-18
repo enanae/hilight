@@ -16,8 +16,13 @@ import { usualSensesSettled, withUsualSenses } from './usual-senses';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
 
-/** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
-export const WIKTIONARY_SOURCE = 'wiktionary:10';
+/**
+ * The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, and when a change to how
+ * a page is read changes what a kept entry would say, so that entries kept before are looked up again: a reader's
+ * device keeps every word it looked up, and without a new key a fix never reaches the words it already has (Arabic
+ * starter check, 18 Dec 2026: the key had stayed the same through a week of fixes to how pages are read).
+ */
+export const WIKTIONARY_SOURCE = 'wiktionary:11';
 
 /**
  * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
@@ -26,7 +31,7 @@ export const WIKTIONARY_SOURCE = 'wiktionary:10';
  * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
  * joins this list rather than the deleted ones.
  */
-export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9'];
+export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10'];
 
 /** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
 const earlierShape = new WeakSet<DictionaryEntry>();
