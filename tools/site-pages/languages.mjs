@@ -21,7 +21,7 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
   const columns = [
     { ic: 'tab-definitions', title: 'Definitions', cell: (l) => level(l.definitions) },
     { ic: 'tab-words', title: 'Expressions and grammar', cell: (l) => level(l.phrases) },
-    { ic: 'text', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes(`Bergamot, ${l.translationMb} MB`) : no('Not into English')) },
+    { ic: 'text', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes(`Bergamot, ${l.translationMb}&nbsp;MB`) : no('Not into English')) },
     { ic: 'tab-forms', title: 'Conjugation tables', cell: (l) => tables(l) },
     { ic: 'tab-family', title: 'Word families', cell: (l) => (l.families === 'yes' ? yes() : no()) },
     { ic: 'play', title: 'Read aloud', cell: (l) => voice(l.voice) },
