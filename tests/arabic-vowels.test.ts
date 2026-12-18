@@ -257,12 +257,22 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(all).toContain('to write');
   });
 
+  // The tables of forms are read once a run, so the tests below share them.
+  const tables = [
+    '#hilight-paradigms 1 ar',
+    '@verb past.3ms pres.1s pres.2ms',
+    'قرأ\tverb\t0قَرَأَ 0أَقْرَأُ 0تَقْرَأُ',
+    'أقرأ\tverb\t0أَقْرَأَ 0أُقْرِئُ 0تُقْرِئُ',
+    'مكن\tverb\t0مَكُنَ 0أَمْكُنُ 0تَمْكُنُ',
+    'مَكَّنَ\tverb\t0مَكَّنَ 0أُمَكِّنُ 0تُمَكِّنُ',
+    '',
+  ].join('\n');
+
   it('finds the verb whose table has the print, vowels and all, when no page line does (Ane, 18 Dec 2026)', async () => {
     // The downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone read"; the tables list أَقْرَأُ "I read" under قَرَأَ.
     const page = (headword: string, text: string) =>
       `<div class="mw-parser-output"><h2>Arabic</h2><h4>Verb</h4><p><strong class="Arab headword" lang="ar">${headword}</strong></p><ol><li>${text}</li></ol></div>`;
     const pages: Record<string, string> = { أقرأ: page('أَقْرَأَ', 'to make someone read'), قرأ: page('قَرَأَ', 'to read') };
-    const tables = ('#hilight-paradigms 1 ar\n@verb past.3ms pres.1s\nقرأ\tverb\t0قَرَأَ 0أَقْرَأُ\nأقرأ\tverb\t0أَقْرَأَ 0أُقْرِئُ\n');
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -285,5 +295,28 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(all).not.toContain('to make someone read');
     expect(all).toContain('to read');
     expect(result.ok && result.entry.lemma).toBe('قرأ');
+  });
+
+  it('of two verbs spelled alike, gives the definitions of the one whose table has the print (Arabic starter check)', async () => {
+    const page = `<div class="mw-parser-output"><h2>Arabic</h2><h3>Etymology 1</h3><h4>Verb</h4><p><strong class="Arab headword" lang="ar">مَكُنَ</strong></p><ol><li>to be strong</li></ol><h3>Etymology 2</h3><h4>Verb</h4><p><strong class="Arab headword" lang="ar">مَكَّنَ</strong></p><ol><li>to enable</li></ol></div>`;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('paradigms.ar.txt.gz')) return new Response(tables);
+        const url = new URL(String(input));
+        const name = url.searchParams.get('page') ?? decodeURIComponent(url.pathname.split('/').pop() ?? '');
+        const html = name === 'مكن' ? page : undefined;
+        if (html && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (html && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (url.searchParams.get('page')) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const result = await lookupWord('ar', 'تمكن', { printed: 'تُمَكِّنُ' });
+    vi.unstubAllGlobals();
+    const all = result.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].map((d) => d.text).join(' | ') : String(!result.ok && result.reason);
+    expect(result.ok && result.entry.lemma).toBe('مكن');
+    expect(all).toContain('to enable');
+    expect(all).not.toContain('to be strong');
   });
 });

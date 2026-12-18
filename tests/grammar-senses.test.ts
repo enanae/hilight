@@ -48,6 +48,14 @@ describe('grammar senses', () => {
     }
   });
 
+  it('keeps an Arabic word\'s own senses of the classes its vowelled entry has (Arabic story check, 18 Dec 2026)', () => {
+    useGrammarSenses('ar', 'من\tPreposition\tfrom, of\nمن\tPronoun\twho, whoever\n');
+    const who: DictionaryEntry = { word: 'من', phonetic: '', definitions: [{ partOfSpeech: 'Pronoun', text: '(interrogative) who?' }] };
+    expect(withGrammarSenses('ar', 'من', who).definitions[0]!.text).toBe('who, whoever');
+    const both: DictionaryEntry = { word: 'من', phonetic: '', definitions: [{ partOfSpeech: 'Preposition', text: 'of' }, { partOfSpeech: 'Pronoun', text: 'who?' }] };
+    expect(withGrammarSenses('ar', 'من', both).definitions.map((d) => d.text).slice(0, 2)).toEqual(['from, of', 'who, whoever']);
+  });
+
   it('puts the language own senses first and keeps every dictionary sense below them', () => {
     useGrammarSenses('da', 'de\tPronoun\tthey\nde\tArticle\tthe (before an adjective and a noun)\n');
     const entry = withGrammarSenses('da', 'De', wiktionaryDe);

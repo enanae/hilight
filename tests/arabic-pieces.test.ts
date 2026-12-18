@@ -16,6 +16,11 @@ describe('the pieces Arabic writes onto a word (Ane, 18 Dec 2026)', () => {
     expect(row('بِالْقَلَمِ', 'قلم')).toEqual(['بِـ with, by, in', 'الْـ the', 'قَلَم']);
   });
 
+  it('names لِ before a verb in the present as "so that, to; let", not "for"', () => {
+    expect(arabicPieces('لِنَعُدَّ', 'نعد', 'Verb')?.map((part) => part.meaning)).toEqual(['so that, to; let', null]);
+    expect(arabicPieces('لِبَيْتٍ', 'بيت', 'Noun')?.map((part) => part.meaning)).toEqual(['for, to', null]);
+  });
+
   it('names a pronoun on the end, the longest that fits', () => {
     expect(row('كِتَابُهُمَا', 'كتاب')).toEqual(['كِتَاب', 'ـهُمَا their, them (two)']);
     expect(row('أُمِّي', 'أم')).toEqual(['أُمّ', 'ـي my']);
@@ -27,5 +32,21 @@ describe('the pieces Arabic writes onto a word (Ane, 18 Dec 2026)', () => {
     expect(row('يَكْتُبُونَ', 'كتب')).toBeNull();
     expect(row('مَشْغُولَتَانِ', 'مشغولة')).toBeNull();
     expect(row('سَمَكَةٌ', 'مكة')).toBeNull();
+  });
+});
+
+describe('an end ي that is the word’s own letter (Arabic story check, 18 Dec 2026)', () => {
+  it('is not "my" on a number, nor after a fatha, where it ends a dual before its word', () => {
+    expect(arabicPieces('ثَمَانِي', 'ثمان', 'Numeral')).toBeNull();
+    expect(arabicPieces('وَثَمَانِي', 'ثمان', 'Numeral')).toEqual([
+      { text: 'وَـ', meaning: 'and' },
+      { text: 'ثَمَانِي', meaning: null },
+    ]);
+    expect(arabicPieces('لِوَزِيرَيْ', 'وزير', 'Noun')).toEqual([
+      { text: 'لِـ', meaning: 'for, to' },
+      { text: 'وَزِيرَي', meaning: null },
+    ]);
+    // After a kasra it is "my".
+    expect(arabicPieces('كِتَابِي', 'كتاب', 'Noun')?.at(-1)).toEqual({ text: 'ـي', meaning: 'my' });
   });
 });

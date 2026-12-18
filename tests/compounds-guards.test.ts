@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TABLE_SPLITS_ONLY, compoundSplits, mayBeParts, tableSplit } from '../src/dictionary/compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 
@@ -219,5 +219,16 @@ describe('parts no compound has (18 Dec 2026)', () => {
     expect(tableSplit('da', 'stråler', formOf)).toEqual({ first: 'strå', head: 'ler' });
     // The head as printed stands in: data|sett is data + sett "a set", not + se "to see".
     expect(tableSplit('nb', 'datasett', formOf)).toEqual({ first: 'data', head: 'sett' });
+  });
+});
+
+describe('prefixes asked for before a first part', () => {
+  it('leaves out prefixes that are common words of their own (check of each language, 18 Dec 2026)', () => {
+    expect(isPrefix('nb', 'unn')).toBe(true);
+    expect(isPrefix('da', 'und')).toBe(true);
+    // ur is a clock (urmaker), bi a bee (bikupa), Danish gen a gene (gensplejset).
+    expect(isPrefix('nb', 'ur')).toBe(false);
+    expect(isPrefix('sv', 'bi')).toBe(false);
+    expect(isPrefix('da', 'gen')).toBe(false);
   });
 });

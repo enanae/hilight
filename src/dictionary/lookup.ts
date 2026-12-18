@@ -211,9 +211,10 @@ const MARKED_LETTER = /[\u0621-\u064A]\u0651?[\u064B-\u0652]/gu;
 /**
  * The dictionary word of an Arabic vowelled print by its tables of forms, which keep the vowels: the first word with a
  * form whose letters are one of `forms` (the word, then its shorter forms) and whose vowels agree with the print's,
- * the last vowel too, and no past when `present`. Null when the tables are not to be had or have no such form.
+ * the last vowel too, and no past when `present`, with the vowelled headword of its table. Null when the tables are
+ * not to be had or have no such form.
  */
-async function arabicLemmaByVowels(language: string, forms: readonly string[], vowelled: string, present: boolean): Promise<string | null> {
+async function arabicLemmaByVowels(language: string, forms: readonly string[], vowelled: string, present: boolean): Promise<{ lemma: string; headword: string | null } | null> {
   if (primary(language) !== 'ar') return null;
   const table = loadedParadigms(language) ?? (await loadParadigms(language));
   if (!table) return null;
@@ -222,9 +223,15 @@ async function arabicLemmaByVowels(language: string, forms: readonly string[], v
     // A print with a vowel on one letter only (a name such as بِن) says too little to choose a word by.
     if (print === null || (print.match(MARKED_LETTER) ?? []).length < 2) continue;
     for (const lemma of table.lemmasOf(form)) {
-      // After أَنْ, لَمْ or the future's سَ the print is no past (presentAfter, arabicAfterFuture).
-      const cells = table.of(lemma).flatMap((paradigm) => [...paradigm.cells].filter(([name]) => !(present && paradigm.kind === 'verb' && name.startsWith('past.'))).map(([, cell]) => cell));
-      if (cells.some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell, { strictEnd: true }))) return lemma;
+      for (const paradigm of table.of(lemma)) {
+        // After أَنْ, لَمْ or the future's سَ the print is no past (presentAfter, arabicAfterFuture).
+        const cells = [...paradigm.cells].filter(([name]) => !(present && paradigm.kind === 'verb' && name.startsWith('past.'))).map(([, cell]) => cell);
+        if (!cells.some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell, { strictEnd: true }))) continue;
+        // The word's own vowelled headword, which tells apart verbs spelled alike (مَكُنَ, مَكَّنَ).
+        const head = paradigm.cells.get(paradigm.kind === 'verb' ? 'past.3ms' : paradigm.kind === 'adj' ? 'sg.m' : 'sg.indef');
+        // A word spelled like another's has its line under its vowelled headword (مَكَّنَ): pages are asked by letters.
+        return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: head ?? null };
+      }
     }
   }
   return null;
@@ -821,8 +828,18 @@ async function findAsAlone(
     // No page line has the print's vowels (the downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone
     // read"): the tables of forms say whose form the print is, vowels and all (أَقْرَأُ is "I read", of قَرَأَ), so
     // that every form of one verb in a book goes to the same dictionary word (Ane, 18 Dec 2026).
-    const lemma = await arabicLemmaByVowels(language, [word, ...tried], vowelled, present || tried.some((form) => arabicAfterFuture(vowelled, form)));
-    if (lemma) result = await tableFormLookup(language, word, limit, signal, new Map([[lemma, fetchWiktionary(language, lemma, { signal, limit })]]));
+    const found = await arabicLemmaByVowels(language, [word, ...tried], vowelled, present || tried.some((form) => arabicAfterFuture(vowelled, form)));
+    if (found) {
+      // Only the lines of the word's own headword: مَكَّنَ "to enable", not مَكُنَ "to be strong" on the same page.
+      const { lemma, headword } = found;
+      const answer = fetchWiktionary(language, lemma, { signal, limit, headwords: headword !== null }).then((page) => {
+        const own = page.kind === 'found' && headword ? sectionsForPrint(page.sections, headword, { strictEnd: true }) : [];
+        return own.length > 0 && page.kind === 'found' ? { ...page, sections: own } : page;
+      });
+      // Kept with the early answers, so that the dictionary form's definitions added at the end are its own lines too.
+      early.set(lemma, answer);
+      result = await tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
+    }
   }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);

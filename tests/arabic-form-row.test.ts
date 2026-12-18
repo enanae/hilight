@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { cardHolding, tablesFor } from '../src/app/components/word-panel/FormCard';
 import { formMeaning } from '../src/forms/form-meaning';
-import { loadParadigms, type ParadigmTable } from '../src/forms/paradigms';
+import { loadParadigms, ownTables, type ParadigmTable } from '../src/forms/paradigms';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 const { gunzipSync } = await vi.importActual<{ gunzipSync(bytes: Uint8Array): Uint8Array }>('node:zlib');
@@ -34,6 +34,15 @@ describe('the row of an Arabic form', () => {
     expect(meaning('كتب', 'تَكْتُبُ')).toBe('you, a man or she (present)');
     // No form has these vowels: no row rather than a wrong one.
     expect(meaning('كتب', 'كُتُبٌ')).toBeNull();
+  });
+
+  it('takes the table of the verb whose vowels the print has, of two spelled alike', () => {
+    // مَكُنَ "to be strong" and مَكَّنَ "to enable" are both مكن without vowels (Arabic starter check, 18 Dec 2026).
+    expect(table.of('مكن').map((paradigm) => paradigm.word)).toEqual(['مكن', 'مَكَّنَ', 'مَكِنَ']);
+    expect(meaning('مكن', 'تُمَكِّنُ')).toBe('you, a man or she (present)');
+    expect(meaning('مكن', 'مَكُنَ')).toBe('he (past)');
+    // The Vocabulary page, which has the saved letters only, shows مكن's own table as before.
+    expect(ownTables(table.of('مكن')).map((paradigm) => paradigm.word)).toEqual(['مكن']);
   });
 
   it('names two, more than two and the feminine of an adjective, the subject forms too', () => {
