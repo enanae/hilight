@@ -65,7 +65,7 @@ async function lookUp(span: HTMLElement, language: string, from: HTMLElement): P
   const key = fetchAheadKey(language, word);
   if (missedLately(key)) return;
   const printed = printedAt(span);
-  const print = printed ? { printed: printed.text, opening: printed.opening } : {};
+  const print = printed ? { printed: printed.text, opening: printed.opening, before: printed.before } : {};
   if (await isLookupCached(language, word, print).catch(() => false)) return;
   if (current !== from || !mayLookAhead()) return;
   const result = await lookupWord(language, word, { background: true, ...print }).catch(() => null);

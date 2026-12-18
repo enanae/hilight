@@ -884,13 +884,21 @@
   font-variant-numeric: tabular-nums;
 }
 /* The bar, its "when you began" notch and the label under the notch (story GT3). The label takes its own line under
-   the bar, so that it pushes the key down as the text grows rather than lying over it; without one the room stays. */
+   the bar, so that it pushes the key down as the text grows rather than lying over it. Until the label comes (the
+   share before is read after the panel opens) an empty line of the same type keeps its room, so nothing under the
+   bar moves when it arrives: a fixed padding fell out of step with the label's size and moved the list by 6.5 px. */
 .vt-share-track {
   position: relative;
   margin: 10px 0 0;
 }
-.vt-share-track:not(:has(> .vt-share-began-label)) {
-  padding-bottom: 22px;
+.vt-share-began-label,
+.vt-share-track:not(:has(> .vt-share-began-label))::after {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-base);
+}
+.vt-share-track:not(:has(> .vt-share-began-label))::after {
+  content: '\a0';
 }
 .vt-share-bar {
   display: flex;
@@ -914,11 +922,8 @@
 /* Moved along the bar by its inline start (KnownTextShare.tsx), in a share of the bar's width. */
 .vt-share-began-label {
   position: relative;
-  display: block;
   inline-size: max-content;
-  margin-top: 6px;
   translate: -50% 0;
-  font-size: var(--text-base);
   color: var(--text);
   white-space: nowrap;
 }
@@ -1557,13 +1562,37 @@
   padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-control);
 }
-/* The last row holds Back to list alone (no stepping to the words before and after it: Ane, 8 Dec), centred. */
+/* The last row holds Back to the list alone (no stepping to the words before and after it: Ane, 8 Dec), as wide as the
+   panel's Close under it. The word's page stops above the panel's Close row, so that Close is where it is on the list
+   and Back is just above it (Ane, 18 Dec: once Back has gone back, Close must not be under the finger). */
 .vt-word-nav {
   display: flex;
-  justify-content: center;
 }
 .vt-word-back {
+  flex: 1 1 100%;
+  justify-content: center;
   min-height: 44px;
+}
+.vocab-panel > .vt-word {
+  bottom: var(--frame-last-h);
+}
+.vocab-panel > .vt-word > .vt-word-last {
+  padding-bottom: var(--space-5);
+}
+/* Under a word's page, the Close row is the bottom of the page's tray: the same tone, no edge between them. */
+.vocab-panel.frame.showing-entry > .frame-last {
+  position: relative;
+  z-index: 22;
+  background: var(--layer-card);
+}
+/* Where the footline's Close stands for the panel's (a computer with a book open), there is no Close row to stop above. */
+@media (min-width: 600.02px) and (min-height: 500.02px) {
+  .reader-area.open ~ .vocab-panel > .vt-word {
+    bottom: 0;
+  }
+  .reader-area.open ~ .vocab-panel > .vt-word > .vt-word-last {
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  }
 }
 .vt-word-head .vb-refetch {
   margin: 0 0 6px;

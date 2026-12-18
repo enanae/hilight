@@ -146,3 +146,28 @@ kbd { font: 600 14px/1 -apple-system, 'Inter', system-ui, sans-serif; background
   .ways, .services { grid-template-columns: 1fr; }
   .keys td:first-child { width: auto; }
 }
+/* languages */
+.everywhere { margin-top: 12px; }
+.everywhere .pill { display: inline-flex; gap: 6px; align-items: center; background: var(--card); }
+.everywhere .pill svg { color: var(--known); }
+.marks span { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink2); margin-right: 8px; }
+.beta { display: inline-block; font-size: 12px; font-weight: 600; color: var(--learning); background: var(--learning-bg); border-radius: 999px; padding: 2px 9px; }
+.scroll { overflow-x: auto; margin-top: 14px; border-radius: 18px; }
+.scroll table { margin-top: 0; min-width: 720px; }
+.langs th { vertical-align: bottom; font-size: 13px; line-height: 1.25; }
+.langs th svg { display: block; margin: 0 auto 6px; color: var(--ink2); }
+.langs td { vertical-align: middle; }
+.langs .s { margin-top: 2px; }
+.langs .lang { text-align: left; position: sticky; left: 0; background: var(--card); z-index: 1; min-width: 132px; }
+.langs th.lang { background: var(--desk); }
+.langs td.lang b { display: block; font-weight: 600; }
+.langs td.lang span { font-size: 14px; color: var(--muted); }
+.langs tr:nth-child(odd) td { background: #fdfcf9; }
+ul.note { padding-left: 18px; display: grid; gap: 4px; max-width: 52em; }
+.row.extras { grid-template-columns: 1fr; gap: 8px; }
+.row.extras .chips .pill { font-weight: 500; }
+@media (max-width: 700px) {
+  .scroll table { min-width: 600px; }
+  .langs .lang { min-width: 104px; box-shadow: 1px 0 0 var(--border); }
+  .langs th, .langs td { padding: 10px 8px; }
+}

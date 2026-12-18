@@ -54,6 +54,18 @@ describe('the row in every language with verb tables (17 Dec)', () => {
   });
 });
 
+describe('a Finnish place case (Ane, 18 Dec 2026)', () => {
+  it('says what the case adds, and "more than one" for a plural', () => {
+    expect(formMeaning(found('Cases', 'singular inessive (in)'))).toBe('in (inessive)');
+    expect(formMeaning(found('Cases', 'plural illative (into)'))).toBe('into, more than one (illative plural)');
+    expect(formMeaning(found('Cases', 'singular allative (onto, to)'))).toBe('onto, to (allative)');
+  });
+  it('has nothing to say about the plain cases', () => {
+    expect(formMeaning(found('Cases', 'singular partitive'))).toBeNull();
+    expect(formMeaning(found('Cases', 'plural nominative'))).toBeNull();
+  });
+});
+
 describe('verbs whose past forms speak of now (hand check of modern Arabic pages, 18 Dec 2026)', () => {
   it('gives Arabic ليس "is not" no "did (past)" row, printed with or without its vowels', () => {
     expect(formSaysNoTime('ar', 'ليس')).toBe(true);

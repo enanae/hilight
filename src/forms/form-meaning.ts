@@ -69,6 +69,30 @@ const BY_CARD_AND_PLACE: Record<string, [meaning: string, name: string]> = {
   'adverbial participles|past': ['having done', 'adverbial participle'],
 };
 
+/**
+ * Finnish place cases by name (Ane, 18 Dec 2026: the panel named the endings of Korean and Japanese words, not of
+ * Finnish ones): talossa is "in" a house. Only the cases whose English is a plain preposition; the nominative,
+ * genitive and partitive say nothing a few words can.
+ */
+const BY_CASE: Record<string, string> = {
+  inessive: 'in',
+  elative: 'out of, from',
+  illative: 'into',
+  adessive: 'on, at',
+  ablative: 'off, from',
+  allative: 'onto, to',
+  essive: 'as',
+  translative: 'becoming',
+};
+
+/** A case card's place, "plural inessive (in)": what the case adds, and "more than one" for a plural. */
+function caseMeaning(place: string): string | null {
+  const match = /^(singular|plural) (\w+)/u.exec(place);
+  const meaning = match && BY_CASE[match[2]!];
+  if (!meaning) return null;
+  return match[1] === 'plural' ? `${meaning}, more than one (${match[2]} plural)` : `${meaning} (${match[2]})`;
+}
+
 /** "Reported past (-miş)" as "reported past"; "Past, masculine" as "past" (but "Past, not" stays whole). */
 const bare = (text: string) => text.toLowerCase().replace(/\s*\([^)]*\)/gu, '').trim();
 const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(title).replace(/,.*$/u, ''));
@@ -78,6 +102,7 @@ const named = (name: string) => name.replace(/\b(i+)\b/g, (numeral) => numeral.t
 
 /** The row's words for the form `found` holds: "was doing, used to do (imperfect)"; null where it adds nothing to say. */
 export function formMeaning(found: FoundCard): string | null {
+  if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
   const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];
   if (byBoth) return `${byBoth[0]} (${byBoth[1]})`;

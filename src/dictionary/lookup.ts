@@ -10,7 +10,7 @@ import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
-import { printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
+import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
@@ -193,14 +193,24 @@ type EarlyAnswers = Map<string, Promise<WiktionaryAnswer>>;
  * trip of its own, so an inflected word waited twice as long for its definition (thread "Find what made the app
  * slower today", 10 Dec 2026). The answer waits in `early` for addLemmaDefinitions; unused, it costs one request.
  */
-function startLemmaEarly(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): EarlyAnswers {
+function startLemmaEarly(language: string, word: string, limit: Limit, signal: AbortSignal | undefined, another = false): EarlyAnswers {
   const early: EarlyAnswers = new Map();
-  const usual = tableForm(language, word) ?? shorterTableForm(language, word);
+  const usual = another ? anotherTableForm(language, word) : (tableForm(language, word) ?? shorterTableForm(language, word));
   if (!usual || usual === word || joinedPronouns(language, word)?.reflexive === true) return early;
   const answer = fetchWiktionary(language, usual, { signal, limit });
   answer.catch(() => {});
   early.set(usual, answer);
   return early;
+}
+
+/**
+ * The first dictionary form the table of forms gives the word other than the word itself: أقرأ is its own dictionary
+ * form (أَقْرَأَ "to make someone read") and a form of قرأ "to read".
+ */
+function anotherTableForm(language: string, word: string): string | null {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word);
+  return answer?.candidates.find((candidate) => candidate !== word) ?? null;
 }
 
 /**
@@ -353,10 +363,10 @@ function joinedReading(language: string, word: string, form: string, template: s
 }
 
 /** A shorter form of a vowelled print looked up by the print's own vowels on it (printOfForm), or as it is. */
-function vowelledFormLookup(language: string, form: string, template: string | null, limit: Limit, vowelled: string): FormLookup {
+function vowelledFormLookup(language: string, form: string, template: string | null, limit: Limit, vowelled: string, present: boolean): FormLookup {
   const print = printOfForm(vowelled, form);
   if (print === null) return formLookup(language, form, template, limit);
-  return formLookup(language, form, template, limit, print, false, { strictEnd: arabicAfterFuture(vowelled, form), noVerbs: arabicWithMy(vowelled, form) });
+  return formLookup(language, form, template, limit, print, false, { strictEnd: arabicAfterFuture(vowelled, form), noVerbs: arabicWithMy(vowelled, form), present });
 }
 
 /**
@@ -630,7 +640,7 @@ function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string; opening?: boolean } = {},
+  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string; opening?: boolean; before?: string } = {},
 ): Promise<LookupResult> {
   const counts = options.background !== true;
   if (counts) changeForeground(1);
@@ -653,10 +663,10 @@ export async function lookupWord(
 async function find(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined },
+  options: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined; before?: string | undefined },
 ): Promise<LookupResult> {
   const vowelled = vowelledPrint(language, options.printed);
-  if (vowelled) return findAs(language, word, null, { ...options, vowelled });
+  if (vowelled) return findAs(language, word, null, { ...options, vowelled, present: presentAfter(language, options.before) });
   const casing = lookupCasing(language, word, options.printed, options.opening);
   if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, { ...options, name: printedName(language, word, options.printed) });
   // At the start of a sentence a capitalised German word may be either word, and so may an English word with a
@@ -690,6 +700,8 @@ type FindOptions = {
   onRequest?: (() => void) | undefined;
   exact?: boolean;
   vowelled?: string | null;
+  /** A vowelled print right after أَنْ, لَمْ, سَوْفَ…: a verb is in the present (see presentAfter). */
+  present?: boolean;
   /** The word as a name, when it is printed with a capital: tried before the word is split into parts (see nameForms). */
   name?: string | null;
 };
@@ -715,8 +727,8 @@ const sharing = createSharing<LookupResult>(CANCELLED, SHARE_GRACE_MS);
  */
 function findAs(language: string, word: string, first: { first: string; source: Casing } | null, options: FindOptions): Promise<LookupResult> {
   if (options.fresh) return findAsAlone(language, word, first, options);
-  const { exact = false, vowelled = null, name = null } = options;
-  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', name ?? ''].join('\n');
+  const { exact = false, vowelled = null, name = null, present = false } = options;
+  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', name ?? '', present ? 'present' : ''].join('\n');
   return sharing.share(key, options.signal, (signal) => findAsAlone(language, word, first, { ...options, signal }));
 }
 
@@ -732,27 +744,29 @@ async function findAsAlone(
   language: string,
   word: string,
   first: { first: string; source: Casing } | null,
-  { fresh = false, signal, onRequest, exact = false, vowelled = null, name = null }: FindOptions,
+  { fresh = false, signal, onRequest, exact = false, vowelled = null, name = null, present = false }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
-  const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled);
+  const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled, present);
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
     const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
-      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, name }));
+      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, name, present }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
-  const early = exact || vowelled ? new Map() : startLemmaEarly(language, word, limit, signal);
+  // A vowelled print goes by its page's lines first; after أَنْ or لَمْ its dictionary form is asked for at once too,
+  // for when the page lists only the past written the same (أَقْرَأَ "he made someone read": قَرَأَ "to read").
+  const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
-    result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
+    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present })], signal);
     if (!notFound(result)) break;
   }
   if (notFound(result) && !exact && language.split('-')[0] === 'hi') {
@@ -766,13 +780,13 @@ async function findAsAlone(
   if (result.ok && vowelled && !exact && onlyVerbForms(result.entry)) {
     // أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an entry.
     const mine = tried.filter((form) => arabicWithMy(vowelled, form));
-    const noun = mine.length > 0 ? await firstSettled(mine.map((form) => vowelledFormLookup(language, form, template, limit, vowelled)), signal) : null;
+    const noun = mine.length > 0 ? await firstSettled(mine.map((form) => vowelledFormLookup(language, form, template, limit, vowelled, present)), signal) : null;
     if (noun?.ok) result = noun;
   }
   if (notFound(result) && vowelled && tried.length > 0) {
     // Each shorter form keeps the print's vowels, so that its page's other words are left out (وَجَدَّتِي is جَدَّة
     // "grandmother", not جِدَّة "newness"; see printOfForm). When none has an entry so, they are read whole below.
-    result = await firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled)), signal);
+    result = await firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled, present)), signal);
   }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
@@ -785,7 +799,9 @@ async function findAsAlone(
     const joined = await firstSettled(tried.map((form) => joinedReading(language, word, form, template, limit)), signal);
     if (joined.ok) result = joined;
   }
-  if (notFound(result) && vowelled && !exact && otherForms.length === 0) {
+  // After أَنْ or لَمْ the page's own verb (a past) is wrong, not just unlisted: its table of forms is asked first.
+  const wholePageLast = present;
+  if (notFound(result) && vowelled && !exact && otherForms.length === 0 && !wholePageLast) {
     // No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is
     // still its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ
     // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
@@ -804,6 +820,9 @@ async function findAsAlone(
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);
+  }
+  if (notFound(result) && vowelled && !exact && otherForms.length === 0 && wholePageLast) {
+    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
   }
   if (notFound(result) && !exact && name) {
     // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec

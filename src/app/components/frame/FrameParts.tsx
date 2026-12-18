@@ -2,12 +2,15 @@
  * The parts of the one frame every panel, sheet and page has (round E, story CF1, locked 6 Dec 2026): a handle at
  * the top, a title in the book face with a hairline under it, the scrolling body, and the last row. On a phone the
  * last row is as tall as the footline and covers it, so that a finger that pressed ⋯ lands on Close (CF2); one
- * step inside a place it splits into "‹ <place>" and Close (CF3). On a computer with a book open, places sit in the
+ * step inside a place "‹ <place>" stands in a row of its own just above Close, which keeps its place (Ane, 18 Dec: a
+ * finger that pressed Back must never find Close under it once the step has gone back; it was CF3's split row). On a computer with a book open, places sit in the
  * column beside the book and the footline's button is their Close: the last row is not drawn there, and the step
  * back sits at the start of the title row (Frame A, panel-frame.css).
  */
 import type { ComponentChildren, JSX, Ref } from 'preact';
+import { useLayoutEffect } from 'preact/hooks';
 import { Icon } from '../Icon';
+import { footersMoved } from '../Toasts';
 
 /** One step back inside a place: where it goes ("Vocabulary", "Settings", a word) and how. */
 export interface FrameBack {
@@ -48,21 +51,20 @@ interface LastRowProps {
   /** Room before Close for the place's own small action (Sort's Ignore, GR3), filled by a FrameSlot. */
   withSlot?: boolean;
   /**
-   * The step back takes Close's whole row: inside a place whose start is where the reader goes on from (a running
-   * Practice session, whose ‹ Practice goes back to its start; Ane, 10 Dec). The handle's swipe still closes.
+   * Was: the step back took Close's whole row (a running Practice session). Since 18 Dec every step back stands above
+   * Close, so this changes nothing; kept so that callers need not change at once.
    */
   backOnly?: boolean;
 }
 
-/** The last row: one full-width Close, or "‹ <place>" and Close side by side one step inside (CF2, CF3). */
-export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false, backOnly = false }: LastRowProps): JSX.Element {
-  if (back && backOnly) {
-    return (
-      <div class="frame-last frame-last-back-only">
-        <FrameBackButton back={back} />
-      </div>
-    );
-  }
+/**
+ * The last row: one full-width Close, and one step inside a place "‹ <place>" in a row of its own just above it
+ * (Ane, 18 Dec). Close is in the same place on every step, and where Back was the place's own page is, never Close.
+ */
+export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false }: LastRowProps): JSX.Element {
+  // The row grows by the step back's row and shrinks again: a message over the place is placed again above it.
+  const stepped = Boolean(back);
+  useLayoutEffect(() => void footersMoved.value++, [stepped]);
   return (
     <div class={back ? 'frame-last frame-last-split' : 'frame-last'}>
       {back && <FrameBackButton back={back} />}

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { arabicAfterFuture, arabicWithMy, fallbackForms } from '../src/dictionary/fallback-forms';
 import { lookupWord } from '../src/dictionary/lookup';
-import { printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
+import { setFormTable } from '../src/forms/registry';
+import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
 import { entryFrom, type Section } from '../src/dictionary/wiktionary';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 
@@ -161,9 +162,94 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
   it('leaves out a page\'s verbs for a word with "my", and keeps only the vowels after the future\'s sa', () => {
     const verb: Section = { partOfSpeech: 'Verb', definitions: ['to be new'], headword: 'جَدَّ' };
     const noun: Section = { partOfSpeech: 'Noun', definitions: ['grandfather'], headword: 'جَدّ' };
-    expect(sectionsForPrint([verb, noun], 'جَدِّ').map((s) => s.partOfSpeech)).toEqual(['Verb', 'Noun']);
-    expect(sectionsForPrint([verb, noun], 'جَدِّ', { noVerbs: true }).map((s) => s.partOfSpeech)).toEqual(['Noun']);
+    expect(sectionsForPrint([verb, noun], 'جَدَّ').map((s) => s.partOfSpeech)).toEqual(['Verb', 'Noun']);
+    expect(sectionsForPrint([verb, noun], 'جَدَّ', { noVerbs: true }).map((s) => s.partOfSpeech)).toEqual(['Noun']);
     const past: Section = { partOfSpeech: 'Verb', definitions: ['to make someone read'], headword: 'أَقْرَأَ' };
     expect(sectionsForPrint([past], 'أَقْرَأُ', { strictEnd: true })).toEqual([]);
+  });
+
+  it('reads a verb after an, lan, lam or sawfa as a present, not the past written the same (Ane, 18 Dec 2026)', () => {
+    expect(presentAfter('ar', 'أُحِبُّ أَنْ ')).toBe(true);
+    expect(presentAfter('ar', 'لَمْ ')).toBe(true);
+    expect(presentAfter('ar', 'وَلَنْ ')).toBe(true);
+    expect(presentAfter('ar', 'سَوْفَ ')).toBe(true);
+    expect(presentAfter('ar', 'أَنْ، ')).toBe(false);
+    expect(presentAfter('ar', 'قَالَ ')).toBe(false);
+    expect(presentAfter('ar', 'أَنْ')).toBe(false);
+    expect(presentAfter('nb', 'أَنْ ')).toBe(false);
+    expect(presentAfter('ar', 'قَالَتْ أَنَّ ')).toBe(false); // أَنَّ "that", before a noun
+    expect(presentAfter('ar', 'وَبَعْدَ أَنْ ')).toBe(false); // بَعْدَ أَنْ فَتَحَتْ "after she opened"
+    expect(presentAfter('ar', 'قَبْلَ أَنْ ')).toBe(true);
+    // The page أقرأ: the verb أَقْرَأَ "to make someone read", and the forms of قَرَأَ "to read" written so.
+    const causative: Section = { partOfSpeech: 'Verb', definitions: ['to cause one to read or study'], headword: 'أَقْرَأَ' };
+    const formOf: Section = {
+      partOfSpeech: 'Verb',
+      definitions: ['<span class="form-of-definition">first-person singular non-past active subjunctive of <a href="/wiki/قرأ">قَرَأَ</a> (<i class="Arab" lang="ar"><a class="mw-selflink selflink">أَقْرَأَ</a></i>)</span>'],
+      headword: 'أَقْرَأَ',
+    };
+    const after = sectionsForPrint([causative, formOf], 'أَقْرَأَ', { present: true });
+    expect(after.flatMap((s) => s.definitions)).toEqual(formOf.definitions);
+    // Without the word before, the print agrees with both.
+    expect(sectionsForPrint([causative, formOf], 'أَقْرَأَ').flatMap((s) => s.definitions)).toHaveLength(2);
+    // A print ending in -u or with no vowel is not the past, which ends in -a: أَقْرَأُ is "I read".
+    expect(sectionsForPrint([causative], 'أَقْرَأُ')).toEqual([]);
+    expect(sectionsForPrint([causative], 'أَقْرَأْ')).toEqual([]);
+    expect(sectionsForPrint([causative], 'أقرأ')).toHaveLength(1);
+    // A noun keeps any case ending.
+    const noun: Section = { partOfSpeech: 'Noun', definitions: ['house'], headword: 'بَيْت' };
+    expect(sectionsForPrint([noun], 'بَيْتُ', { present: true })).toHaveLength(1);
+  });
+
+  it('shows "I read" for أَقْرَأَ after أَنْ, and "make someone read" without it, in the lookup itself', async () => {
+    const html = [
+      '<div class="mw-parser-output"><h2>Arabic</h2>',
+      '<h4>Verb</h4><p><strong class="Arab headword" lang="ar">أَقْرَأَ</strong></p><ol><li>to cause one to read or study</li></ol>',
+      '<h4>Verb</h4><p><strong class="Arab headword" lang="ar">أَقْرَأَ</strong></p><ol><li>first-person singular non-past active subjunctive of <a href="/wiki/قرأ">قَرَأَ</a> (<a class="mw-selflink selflink">أَقْرَأَ</a>)</li></ol>',
+      '</div>',
+    ].join('');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const page = url.searchParams.get('page');
+        if (page === 'أقرأ' && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (page === 'أقرأ' && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (page) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const afterAn = await lookupWord('ar', 'أقرأ', { printed: 'أَقْرَأَ', before: 'أُحِبُّ أَنْ ' });
+    const alone = await lookupWord('ar', 'أقرأ', { printed: 'أَقْرَأَ', before: 'قَالَ ' });
+    vi.unstubAllGlobals();
+    const texts = (r: typeof afterAn) => (r.ok ? r.entry.definitions.map((d) => d.text).join(' | ') : '');
+    expect(texts(afterAn)).not.toContain('to cause one to read');
+    expect(texts(afterAn)).toContain('first-person singular');
+    expect(texts(alone)).toContain('to cause one to read');
+    expect(vowelSource('wiktionary', 'أَقْرَأَ', true)).not.toBe(vowelSource('wiktionary', 'أَقْرَأَ'));
+  });
+
+  it('goes to the table of forms after أَنْ when the page lists only the past written the same', async () => {
+    const page = (headword: string, text: string) =>
+      `<div class="mw-parser-output"><h2>Arabic</h2><h4>Verb</h4><p><strong class="Arab headword" lang="ar">${headword}</strong></p><ol><li>${text}</li></ol></div>`;
+    const pages: Record<string, string> = { أكتب: page('أَكْتَبَ', 'to make someone write'), كتب: page('كَتَبَ', 'to write') };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const name = url.searchParams.get('page') ?? decodeURIComponent(url.pathname.split('/').pop() ?? '');
+        const html = pages[name];
+        if (html && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (html && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (url.searchParams.get('page')) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    setFormTable('ar', { size: { pairs: 1, lemmas: 2 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'أكتب' ? ['أكتب', 'كتب'] : null) });
+    const result = await lookupWord('ar', 'أكتب', { printed: 'أَكْتُبَ', before: 'لَنْ ' });
+    setFormTable('ar', null);
+    vi.unstubAllGlobals();
+    const all = result.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].map((d) => d.text).join(' | ') : String(!result.ok && result.reason);
+    expect(all).not.toContain('to make someone write');
+    expect(all).toContain('to write');
   });
 });

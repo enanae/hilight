@@ -7,6 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { isRightToLeft } from '../../../text/script';
 import { showsHanja } from '../../state';
 import type { ShownParts } from './use-word-parts';
 
@@ -22,7 +23,8 @@ export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullabl
   });
   if (!fits) return null;
   return (
-    <p ref={row} class={'word-panel-low-parts' + (extra ? ` ${extra}` : '')}>
+    // A right-to-left book's parts run its way: وَ "and" first, on the right.
+    <p ref={row} class={'word-panel-low-parts' + (extra ? ` ${extra}` : '')} dir={isRightToLeft(lang) ? 'rtl' : undefined}>
       {parts.kind === 'parts' ? (
         parts.parts.map((part, i) => (
           <span key={i} class="word-panel-low-part">

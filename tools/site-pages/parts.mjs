@@ -9,6 +9,7 @@ export const STAR_URL = REPOSITORY;
 /** The pages in the header's order: the folder each lives in and its name in the header. */
 export const PAGES = [
   { slug: 'features', name: 'Features' },
+  { slug: 'languages', name: 'Languages' },
   { slug: 'compare', name: 'Compare' },
   { slug: 'help', name: 'Help' },
   { slug: 'privacy', name: 'Privacy' },

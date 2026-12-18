@@ -949,7 +949,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     <PracticeFrame
       title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : 'Practice'}
       onClose={close}
-      back={run && run.from === 'menu' && item !== undefined ? { label: 'Practice', onBack: toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
+      // At a session's end too (18 Dec): ‹ Practice stays above Close, so the end's buttons stand where the cards' did.
+      back={run && run.from === 'menu' ? { label: 'Practice', onBack: toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
     >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>
