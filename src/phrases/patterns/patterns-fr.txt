@@ -63,8 +63,8 @@ aimer + infinitive	like to (do)	=aimer …2? @INF
 #
 # A2
 se + participle	has (done) oneself (the passé composé of a verb with se: il s'est levé, he got up)	se|s'|me|m'|te|t' est|sont|suis|es|sommes|êtes|était|étaient|étais|serait|seraient …2? @PART
-plus … que	more … than	plus …3 que|qu'
-moins … que	less … than	moins …3 que|qu'
+plus … que	more … than	<!autant plus !rien|!personne|!jamais|!guère|!que|!qu' …2? <!depuis|!avant|!après|!pour|!sans|!parce|!bien|!dès|!alors|!tandis|!ainsi|!sinon que|qu'
+moins … que	less … than	<!autant moins !rien|!personne|!jamais|!guère|!que|!qu' …2? <!depuis|!avant|!après|!pour|!sans|!parce|!bien|!dès|!alors|!tandis|!ainsi|!sinon que|qu'
 aussi … que	as … as	aussi …3 que|qu'
 c'est … que (stress)	it is … that (c'est demain que je pars: it is tomorrow that I leave)	c' est|était …3 que|qu'
 c'est … qui	it is … who, it is … that (to stress what comes between)	c' est|était …3 qui|que|qu'

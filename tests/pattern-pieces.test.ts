@@ -123,3 +123,28 @@ describe('a word that may stand between a pattern\'s words is not one of them (b
     });
   }
 });
+
+describe('"more … than" is not found where its "que" is not the comparison (break test, 18 Dec)', () => {
+  // Unamuno and Maupassant: about a third of the Spanish places were "más de una vez que", "lo más terrible que hay",
+  // "menos mal que", "más compleja de lo que": the card blanked "más" and a "que" that says no "than".
+  const cases: [string, string, string, boolean][] = [
+    ['es', 'más … que', 'Me ha dicho más de una vez que no quisiera morirse.', false],
+    ['es', 'más … que', 'Le despierta lo más terrible que hay en el hombre.', false],
+    ['es', 'más … que', 'La vida es mucho más compleja de lo que tú te figuras.', false],
+    ['es', 'menos … que', 'Y menos mal que ese público no se ha dado cuenta.', false],
+    ['es', 'menos … que', 'Estoy por lo menos persuadido de que carezco de eso.', false],
+    ['es', 'más … que', 'La nada le parecía más pavorosa que el dolor.', true],
+    ['es', 'menos … que', 'Me parece no menos difícil que él.', true],
+    ['fr', 'plus … que', 'On n\'entendait plus rien dedans que le crépitement de l\'incendie.', false],
+    ['fr', 'moins … que', 'Il devenait moins croyant depuis que la République tendait à la séparation.', false],
+    ['fr', 'plus … que', 'Tu as l\'air plus vieux que ton âge.', true],
+  ];
+  for (const [language, name, sentence, found] of cases) {
+    it(`${language} ${name} ${found ? 'is' : 'is not'} in “${sentence}”`, async () => {
+      const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns(language);
+      const pattern = patternNamed(language, name)!;
+      expect(patternPiecesIn(sentence, language, row(language, pattern.shown, patternWords(pattern)), (word) => word) !== null).toBe(found);
+    });
+  }
+});
