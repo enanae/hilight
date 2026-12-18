@@ -10,40 +10,41 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 ### Grammar and phrases
 
-- HiLight now finds common grammar patterns in your book, such as "tener que" with a verb, in most languages, from beginner to advanced level. Tap one to see what it means, with the words that belong to it picked out in the sentence, and save it like a word.
-- Many more set phrases and verbs that go with a preposition are found, in most languages.
-- Practise a saved grammar pattern in a new sentence from your book.
-- Practice no longer offers two answers that could both be right.
-- The word panel says what a verb's ending adds, such as the past or a question.
+- Common grammar patterns, such as "tener que" with a verb, are now marked in your book in most languages, from beginner to advanced level. When you tap one, you see what it means, with the words that belong to it picked out in the sentence, and you can save it like a word.
+- Many more set phrases, and verbs that go with a preposition, are now marked in most languages.
+- You can now test yourself on a saved grammar pattern in Practice, in a new sentence from your book.
+- In Practice, you are no longer offered two answers that could both be right.
+- In the word panel, you can see what the ending of a verb adds, such as the past or a question.
 
 ### Reading
 
-- Hear words read aloud with HiLight's own voices on devices that have none of their own, except on iPhone and iPad for some languages. In Settings you can also have each word read aloud when you open it.
-- A book opens on one loading page, then shows the finished page, without the text jumping about.
-- With the phone held sideways, the buttons of Practice, Sort and a word's page sit in a column at the side.
-- With large text or on a small screen, buttons go onto a second line instead of being cut off.
-- Lists and panels end in a thin line instead of fading out at their top and bottom edges.
-- On a laptop, most screens and actions have a keyboard shortcut, and in right-to-left books, panels open on the left.
-- An update downloads only the parts of the app that changed, so it is quicker.
+- If your device has no built-in text-to-speech, words can still be read aloud, with voices that come with HiLight (Piper, and Supertonic for Arabic, Hindi, Italian, Japanese and Korean). Supertonic is not used on iPhone and iPad, and there is no voice yet for Chinese or Thai.
+- In Settings, you can choose to have each word read aloud when you open it.
+- When you open a book, you see one loading page, then the finished page, without the text jumping about.
+- With the phone held sideways, the buttons in Practice, Sort and on the page for a word are shown in a column at the side.
+- With large text or on a small screen, buttons are moved onto a second line instead of being cut off.
+- Lists and panels are ended with a thin line instead of fading out at their top and bottom edges.
+- On a laptop, you can reach most screens and actions with a keyboard shortcut, and in right-to-left books, panels are opened on the left.
+- When the app is updated, only the parts that changed are downloaded, so updates are quicker.
 
 ### Languages
 
-- German verbs are found in any word order, Finnish long words are split into their parts, and Norwegian has 3,130 new definitions.
-- Arabic word forms are told apart by their vowels, and verbs have tables of their forms.
-- Chinese verb endings (了, 着, 过) show in the verb's row, and Japanese reading hints sit only over kanji.
+- German verbs are now found in any word order, Finnish long words are split into their parts, and 3,130 definitions were added for Norwegian.
+- Arabic word forms are now told apart by their vowels, and tables of forms were added for Arabic verbs.
+- Chinese verb endings (了, 着, 过) are now shown in the row of endings for the verb, and in Japanese, reading hints are shown only over kanji.
 
 ### Keeping your words safe
 
-- If HiLight cannot start, a plain screen offers to try again or to save your words to a file.
-- HiLight keeps a copy of your words before each update, which you can find in Backups, and asks other open tabs to reload after an update.
-- In Safari, HiLight saves your changes again after Safari has cleared stored data, instead of showing “Something went wrong”.
-- On a phone, sharing a backup sends only the file, with no extra text.
-- You can download a dictionary for a language in Settings to look words up offline.
+- If HiLight cannot start, you are shown a plain screen where you can try again or save your words to a file.
+- A copy of your words is kept before each update, and you can find it in Backups. Other open tabs are asked to reload after an update.
+- In Safari, your changes are saved again after Safari has cleared stored data, instead of an error saying “Something went wrong”.
+- On a phone, when you share a backup, only the file is sent, with no extra text.
+- You can download a dictionary for a language in Settings, to look words up offline.
 
 ### Other
 
-- Plainer wording all through the app, and every error says what happened and what to do next.
-- The website has a Languages page showing what works in each language.
+- The wording all through the app is plainer, and every error now says what happened and what you can do next.
+- The website has a new Languages page, where you can see what works in each language.
 
 ## HiLight 2.0.0
 
