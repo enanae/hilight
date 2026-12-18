@@ -23,6 +23,8 @@ const ENGINE_BYTES = { runtime: 14.8e6, phonemizer: 18.7e6 };
 
 /** A worker unused this long ends, to give its memory back. */
 const SLEEP_AFTER_MS = 30_000;
+/** The longest a sound may take to make: a long sentence on a slow phone takes well under this (about 15 s in Chrome). */
+const ANSWER_WITHIN_MS = 90_000;
 /** How many sounds made lately are kept. */
 const KEPT_SOUNDS = 40;
 
@@ -91,7 +93,23 @@ class Speaker implements BigWorker {
       const worker = await (this.worker ??= this.start(onProgress));
       const id = this.nextId++;
       return await new Promise<Sound>((resolve, reject) => {
-        this.waiting.set(id, { resolve, reject });
+        // A worker the browser ended (out of memory, in iPhone Safari) answers nothing and says nothing: after this
+        // long the reader is told, instead of the Listen button working for ever.
+        const timer = setTimeout(() => {
+          this.waiting.delete(id);
+          reject(new Error('The voice stopped answering'));
+          this.end();
+        }, ANSWER_WITHIN_MS);
+        this.waiting.set(id, {
+          resolve: (sound) => {
+            clearTimeout(timer);
+            resolve(sound);
+          },
+          reject: (error) => {
+            clearTimeout(timer);
+            reject(error);
+          },
+        });
         worker.postMessage({ type: 'say', id, text, lang } satisfies VoiceSayRequest);
       });
     } catch (error) {
