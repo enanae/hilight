@@ -46,6 +46,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
 import { bookWords, cardSentence, formIn, formsMet } from '../card-sentence';
+import { whenIdle } from '../../reader/slices';
 import { nextForm, withFormAnswer, type FormMet } from '../../practice/form-rotation';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
@@ -214,6 +215,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Produce's gap names the form it asks for from the form tables: fetched as Practice opens, so its first card has them.
   useEffect(() => void loadParadigms(lang), [lang]);
   useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);
+  // The book's sentences and words, read as Practice opens, in slices, so that Start finds them ready instead of
+  // reading the whole book after the press (2.6 s to the first card at 4x slower, 18 Dec).
+  useEffect(() => void whenIdle().then(() => bookWordsFor(lang)).catch(() => {}), [lang]);
   useEffect(() => {
     practiceSource.value = null;
     if (request) return;
@@ -945,7 +949,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     <PracticeFrame
       title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : 'Practice'}
       onClose={close}
-      back={run && run.from === 'menu' && item !== undefined ? { label: 'Practice', onBack: toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
+      // At a session's end too (18 Dec): ‹ Practice stays above Close, so the end's buttons stand where the cards' did.
+      back={run && run.from === 'menu' ? { label: 'Practice', onBack: toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
     >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>

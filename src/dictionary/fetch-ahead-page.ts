@@ -99,7 +99,7 @@ export function wordsOnScreen(
     if (r.width === 0 && r.height === 0) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
-    if (printed && !span.dataset.lookup) printed.set(word, { text: span.textContent ?? '', opening: opensSentence(textBefore(span)) });
+    if (printed && !span.dataset.lookup) printed.set(word, printedOf(span));
     if (stopsAt(span, 'not-known')) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
@@ -112,6 +112,8 @@ export function wordsOnScreen(
 export interface PrintedWord {
   text: string;
   opening: boolean;
+  /** The text right before the word in its block (an Arabic verb after أَنْ is in the present, see arabic-vowels.ts). */
+  before: string;
 }
 
 /** Elements whose start begins a new run of text: a sentence cannot go on across them. */
@@ -157,7 +159,12 @@ export function mayLookAhead(): boolean {
 /** How the page prints a word span, for its lookup (as the panel asks for it): nothing for a span with a lookup form of its own. */
 export function printedAt(span: HTMLElement): PrintedWord | null {
   if (span.dataset.lookup) return null;
-  return { text: span.textContent ?? '', opening: opensSentence(textBefore(span)) };
+  return printedOf(span);
+}
+
+function printedOf(span: HTMLElement): PrintedWord {
+  const before = textBefore(span);
+  return { text: span.textContent ?? '', opening: opensSentence(before), before };
 }
 
 /** A word together with its language, as the scheduler's key. */
@@ -193,10 +200,11 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       if (missedLately(key)) return true;
       const { language, word } = split(key);
       const as = printed.get(word);
-      const cached = await isLookupCached(language, word, as && { printed: as.text, opening: as.opening });
+      const print = as && { printed: as.text, opening: as.opening, before: as.before };
+      const cached = await isLookupCached(language, word, print);
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
-      if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...(as && { printed: as.text, opening: as.opening }) }).catch(() => {});
-      const entry = cached ? peekLookup(language, word, as ? { printed: as.text, opening: as.opening } : {}) : null;
+      if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...print }).catch(() => {});
+      const entry = cached ? peekLookup(language, word, print ?? {}) : null;
       if (entry) page.onEntry?.(language, word, entry);
       return cached;
     },

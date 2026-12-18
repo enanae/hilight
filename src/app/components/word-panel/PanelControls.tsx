@@ -67,7 +67,7 @@ export function PanelBand(props: {
   label: string;
   onChoose(level: Level): void;
   ignore?: BandIgnore;
-  /** A step of its own (Fix): no levels, and "‹ Back" with Close in the last row (Ane, 10 Dec). */
+  /** A step of its own (Fix): no levels, "‹ Back" where ‹ and Next word are, and Close where it is for the word (Ane, 10 and 18 Dec). */
   step?: PanelStep | null | undefined;
 }) {
   const { level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, step } = props;
@@ -114,13 +114,20 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   const vertical = reader.vertical?.value === true;
   // A Fix tool's step, inside the panel's own step (Fix from the low panel): the tool's way back comes first.
   const step = panelStepBack.value ?? own ?? null;
-  // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
+  // One step in (a Fix tool): its way back and Close, laid on the word's own row of moves so that nothing lands under the
+  // finger that is not what it pressed (Ane's rule, 18 Dec: "‹ Back" beside Close put Close under the finger once Back
+  // had gone back). Close keeps its place on every step; Back takes the place of ‹ and Next word, which the word's row
+  // has there. On a computer's card Back is the ‹ in the place of the ‹ arrow, named in its title.
   if (step) {
+    const sheet = asSheet();
+    const rtl = !vertical && reader.rtl?.value === true;
+    const atEnd = vertical ? false : sheet ? (readingHand.value === 'left') !== rtl : rtl;
+    const classes = ['hl-popup-moves', 'panel-nav', 'panel-nav-step', atEnd && 'panel-nav-step-end'].filter(Boolean).join(' ');
     return (
-      <div class="hl-popup-moves panel-nav panel-nav-step" role="group" aria-label="Back or close">
-        <button type="button" class="panel-nav-back" aria-label={step.name} onClick={step.onBack}>
+      <div class={classes} role="group" aria-label="Back or close">
+        <button type="button" class="panel-nav-back" aria-label={step.name} title={sheet ? undefined : step.name} onClick={step.onBack}>
           <Icon name="chevron-left" size={18} />
-          {step.label}
+          {sheet && step.label}
         </button>
         <button type="button" class="panel-nav-close" onClick={closePopup}>
           Close

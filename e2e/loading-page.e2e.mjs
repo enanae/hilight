@@ -120,6 +120,17 @@ export async function phoneKoreanBookWaitsForItsPackUnderTheLoadingPage(ctx) {
   assert.match(held.step ?? '', /Korean language pack/, 'the last step names the pack');
   assert.equal(held.second, false, 'no second loading page');
   assert.equal(held.place, '', 'the footline says nothing until the page is finished');
+  // A wait this long says what makes it slow (Ane, 18 Dec), in a place kept for it from the start: nothing moves.
+  const steps = () => document.querySelector('.hl-loading-overlay.first .hl-opening-steps')?.getBoundingClientRect().top ?? null;
+  const stepsBefore = await page.evaluate(steps);
+  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first .hl-opening-note.shown'), { timeout: 10_000, message: 'the slow-opening line shows' });
+  const note = await page.evaluate(() => {
+    const line = document.querySelector('.hl-loading-overlay.first .hl-opening-note');
+    return { text: line?.textContent ?? '', seen: line ? getComputedStyle(line).visibility : null };
+  });
+  assert.match(note.text, /Korean language pack/, 'the line names the Korean pack');
+  assert.equal(note.seen, 'visible');
+  assert.equal(await page.evaluate(steps), stepsBefore, 'the steps did not move when the line showed');
   release();
   await page.waitFor(() => document.querySelector('.hl-loading-overlay.first') === null, { timeout: 120_000, message: 'the loading page lifted' });
   assert.ok((await page.evaluate(() => window.__e2e.words().length)) > 0, 'the page has its words');

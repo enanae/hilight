@@ -54,7 +54,7 @@ ist … worden	has been done (the passive in the perfect)	bin|bist|ist|sind|seid
 war … worden	had been done (the passive in the past perfect)	war|warst|waren|wart …12? @PART worden $
 haben … zu + infinitive	have to (do)	habe|hast|hat|haben|habt|hatte|hattest|hatten|hattet …3? zu @V $
 sein … zu + infinitive	can be done, must be done (das ist nicht zu ändern: that can't be changed)	bin|bist|ist|sind|seid|war|warst|waren|wart …3? zu @V $
-nicht … sondern	not … but (er kam nicht heute, sondern gestern: he came not today but yesterday)	nicht …,8 sondern !auch
+nicht … sondern	not … but (er kam nicht heute, sondern gestern: he came not today but yesterday)	nicht …,8 sondern >!auch
 nicht nur … sondern auch	not only … but also	nicht nur …,10 sondern auch?
 sowohl … als auch	both … and	sowohl …4 als|wie auch
 weder … noch	neither … nor	weder …4 noch

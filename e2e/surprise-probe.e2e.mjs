@@ -42,7 +42,7 @@ async function aWordOnScreen(page, { level = null, skip = 8 } = {}) {
 const popupOpen = (page) => page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel', timeout: 8000 });
 
 /** The tasks a reader does most, at either size. Each gets the probe, the page and whether it is a phone. */
-function tasks(phone) {
+export function tasks(phone) {
   const list = [];
   const task = (name, allow, body) => list.push({ name, allow, body });
 

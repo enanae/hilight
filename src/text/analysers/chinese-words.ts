@@ -21,6 +21,7 @@ import { gunzipText } from '../../forms/download';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
 import { spelledNames } from './chinese-names';
+import { keptApart } from './chinese-apart';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 /** The longest word the list holds, in characters. */
@@ -175,7 +176,7 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   };
   // An ordinal's number stays with 第 (第一 | 個, never 第 | 一個): no longer word may begin with that number.
   const afterOrdinal = (from: number) => characters[from - 1] === '第' && NUMERALS.test(characters[from]!);
-  const key = (from: number, to: number) => (to - from > 1 && afterOrdinal(from) ? '' : keyOf(characters.slice(from, to).join('')));
+  const key = (from: number, to: number) => (to - from > 1 && (afterOrdinal(from) || keptApart(characters, from, to, (word) => list.counts.has(keyOf(word)))) ? '' : keyOf(characters.slice(from, to).join('')));
   const sizes = bestSplit(characters.length, MAX_CHARACTERS, key, { ...list, counts });
   const out: Placed[] = [];
   let at = start;

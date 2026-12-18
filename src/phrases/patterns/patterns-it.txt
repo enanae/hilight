@@ -46,7 +46,7 @@ volere + infinitive	want to (voglio andare: I want to go)	=volere solo|anche|anc
 dovere + infinitive	must, have to; with dovrebbe, should, ought to (devo lavorare: I have to work)	=dovere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
 sapere + infinitive	know how to (so nuotare: I know how to swim)	=sapere solo|anche|ancora|già|sempre|più|davvero|pure|soltanto|certo? @INF
 c'è, ci sono	there is, there are (c'è un problema: there is a problem)	c'|ci è|era|erano|sono|saranno|sarà|sia|siano|fosse|fossero|sarebbe|sarebbero|fu|furono
-più … di	more … than (più alto di me: taller than me)	più !volte|!di|!che …1? di|del|della|dei|delle|dello|degli !mai
+più … di	more … than (più alto di me: taller than me)	più !volte|!di|!che …1? di|del|della|dei|delle|dello|degli >!mai
 o meno	or not (che sia vero o meno: whether it is true or not)	o meno
 meno … di	less … than	meno …3 di|che|del|della|dei|delle
 così … come	as … as (così alto come: as tall as)	così|tanto …3 come|quanto

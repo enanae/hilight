@@ -3,16 +3,17 @@
  * without looking anything up. Apart from lookup.ts so that tests that stand in for lookups keep these.
  */
 import type { DictionaryEntry } from '../types';
-import { vowelledPrint, vowelSource } from './arabic-vowels';
+import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
 import { casingSource, lookupCasing, opensSentence } from './casing';
 import { isDefinitionCached, memoryKey, remembers, sourceOf } from './definition-memory';
 
-type Print = { printed?: string | undefined; opening?: boolean | undefined };
+/** How a word is printed: its text, whether it opens a sentence, and the text before it in its sentence. */
+type Print = { printed?: string | undefined; opening?: boolean | undefined; before?: string | undefined };
 
 /** The cache source of a lookup of a word printed as `printed`: by its capital (casing.ts) or its vowels (arabic-vowels.ts). */
-export function printSource(language: string, word: string, { printed, opening }: Print = {}): string {
+export function printSource(language: string, word: string, { printed, opening, before }: Print = {}): string {
   const casing = lookupCasing(language, word, printed, opening)?.casing ?? null;
-  return vowelSource(casingSource(sourceOf(language).source, casing), vowelledPrint(language, printed));
+  return vowelSource(casingSource(sourceOf(language).source, casing), vowelledPrint(language, printed), presentAfter(language, before));
 }
 
 /**
@@ -29,9 +30,9 @@ export function isLookupCached(language: string, word: string, print: Print = {}
 }
 
 /** The printed form and sentence start a word panel's lookup goes by: none for a form given to look up instead. */
-export function printedForLookup(popup: { lookup?: string; printed?: string; context?: { printed: string; before: string } }): { printed?: string; opening?: boolean } {
+export function printedForLookup(popup: { lookup?: string; printed?: string; context?: { printed: string; before: string } }): { printed?: string; opening?: boolean; before?: string } {
   if (popup.lookup) return {};
   const printed = popup.context?.printed ?? popup.printed;
   if (printed === undefined) return {};
-  return popup.context ? { printed, opening: opensSentence(popup.context.before) } : { printed };
+  return popup.context ? { printed, opening: opensSentence(popup.context.before), before: popup.context.before } : { printed };
 }

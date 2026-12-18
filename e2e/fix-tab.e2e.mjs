@@ -88,6 +88,50 @@ export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
   assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'the low panel with its Fix button');
 }
 
+/** The boxes of the panel's way back and Close, and what stands under the middle of a box once the panel has moved on. */
+const navBoxes = (page) =>
+  page.evaluate(() => {
+    const box = (b) => {
+      if (!b) return null;
+      const r = b.getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+    };
+    const popup = window.__e2e.popup();
+    return { back: box(popup.querySelector('.panel-nav-back')), close: box(popup.querySelector('.panel-nav-close')) };
+  });
+const nameAt = (page, { x, y, w, h }) =>
+  page.evaluate(({ px, py }) => {
+    const b = document.elementFromPoint(px, py)?.closest('button');
+    return b ? (b.getAttribute('aria-label') ?? b.textContent.trim()) : null;
+  }, { px: x + w / 2, py: y + h / 2 });
+
+/**
+ * Ane's rule (18 Dec): Back, pressed, must not leave Close under the finger. Close keeps its place on the word and on
+ * the Fix step, and where Back was the word's own moves stand (‹, Next word), never Close.
+ */
+async function backLeavesNoCloseUnderTheFinger(page) {
+  await openWord(page, 'casa');
+  const word = await navBoxes(page);
+  await openFix(page);
+  await page.settled({ atLeast: 300 });
+  const step = await navBoxes(page);
+  assert.deepEqual(step.close, word.close, 'Close keeps its place on the Fix step');
+  await page.clickButton('Back to the word', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') === null, { message: 'the word again' });
+  await page.settled({ atLeast: 300 });
+  const under = await nameAt(page, step.back);
+  assert.notEqual(under, 'Close', 'Close is not where Back was');
+  assert.ok(under === null || /word/.test(under), `under the finger: ${under}`);
+}
+
+export async function backLeavesNoCloseUnderTheFingerOnAPhone(ctx) {
+  await backLeavesNoCloseUnderTheFinger(await openBook(ctx));
+}
+
+export async function backLeavesNoCloseUnderTheFingerOnAComputer(ctx) {
+  await backLeavesNoCloseUnderTheFinger(await openBook(ctx, DESKTOP));
+}
+
 export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');

@@ -283,6 +283,9 @@ export interface SectionExample {
  */
 export async function examplesBySection(book: Book, language: string, signal?: AbortSignal, unread?: number[], inNames?: Map<string, SectionExample[]>): Promise<Map<string, SectionExample[]>> {
   const examples = new Map<string, SectionExample[]>();
+  // In slices: a section already read comes back at once, so the whole book was read in one task, 1.9 s at 4x slower
+  // on the full-size book, and the press that asked for it (Practice's Start) showed nothing until it ended (18 Dec).
+  const pause = slicePauses();
   for (let i = 0; i < book.sectionCount; i++) {
     if (signal?.aborted) break;
     const blocks = await book
@@ -309,6 +312,7 @@ export async function examplesBySection(book: Book, language: string, signal?: A
           else if (found.at(-1)!.section !== i) found.push({ section: i, sentence: example });
         }
       }
+      await pause();
     }
   }
   return examples;

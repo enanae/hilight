@@ -38,3 +38,212 @@ it depends	it is not certain; the answer depends on the situation
 up to	until, as many as; depending on (it's up to you: you decide)
 once in a while	sometimes, now and then
 every now and then	sometimes, from time to time
+# Added 18 Dec 2026: everyday expressions a hand check of modern pages (Harry Potter and Paul Auster in translation,
+# 1990s Danish magazines and news, modern English web fiction and a spoken video) found missing. English Wiktionary
+# has no entry for most of them. Written for HiLight; expressions whose words are mostly meant one by one were left out.
+lose touch with	to stop being in contact with
+get ready	to prepare
+come to the conclusion	to decide after thinking
+pretty much	almost; more or less
+right after	just after
+back when	at the time when
+be in a good mood	to feel happy
+are you kidding me	you cannot be serious
+be inclined to	to tend to; to be likely to
+to be honest	honestly, to tell the truth
+at the end of the day	when everything is considered
+get along with	to have a good relationship with
+run out of	to have no more of
+give up on	to stop hoping for or trying
+break up with	to end a romantic relationship with
+make up for	to make amends for, to compensate for
+catch up with	to reach someone ahead; to hear someone's news
+make fun of	to laugh at in an unkind way
+pay attention to	to watch or listen carefully to
+bear in mind	to remember and consider
+make up * mind	to decide
+lose track of	to forget where or when
+keep track of	to stay aware of
+get used to	to become familiar with
+be used to	to be accustomed to
+get over it	to stop being upset about it
+get through	to survive; to finish
+get together	to meet socially
+keep in touch	to stay in contact
+stay in touch	to stay in contact
+all at once	suddenly; together
+or something	used when you are not sure
+and so on	and similar things
+and stuff	and similar things
+in the middle of nowhere	far from any town
+in other words	to say it another way
+as a matter of fact	actually
+as far as I know	to my knowledge
+as far as I can tell	from what I can see
+no matter how	however much
+no wonder	it is not surprising
+not at all	in no way; you are welcome
+to make matters worse	to add to the problem
+what is more	and also
+oh well	used to accept a bad result
+come on	hurry; please; stop that
+come to think of it	now that I think of it
+come across	to find by chance
+come true	to really happen
+come in handy	to be useful
+go ahead	please do
+go out with	to date
+go wrong	to fail; to make a mistake
+go ahead and	to do something without waiting
+hang on	to wait
+hang out	to spend time relaxing
+keep up with	to stay at the same level as
+let go of	to stop holding
+let alone	not to mention
+let it go	to stop worrying
+make sense of	to understand
+make do with	to manage with
+make a point of	to be sure to do
+make * best of	to do as well as possible with
+make a scene	to cause an embarrassing fuss
+make * mind up	to decide
+make peace with	to accept
+pull over	to stop a car at the side of the road
+pull together	to work as a team
+put * foot down	to be firm
+stick around	to stay
+stick with	to continue with
+take turns	to do something one after another
+take it easy	to relax
+take it or leave it	accept it as it is
+take * word for it	to believe what someone says
+take responsibility for	to accept that you are responsible for
+tell apart	to see the difference between
+think twice	to consider carefully
+think straight	to reason clearly
+turn down	to refuse; to lower
+turn out to be	to prove to be
+work out	to exercise; to solve; to succeed
+do away with	to get rid of
+do without	to manage without
+do me a favor	please help me
+do the trick	to work well
+do justice to	to treat fairly
+have a word with	to speak briefly with
+have nothing to do with	to be unrelated to
+have something to do with	to be connected to
+have to do with	to be about
+have * hands full	to be very busy
+have had enough	to be tired of
+have a crush on	to like secretly
+have a thing for	to be attracted to
+be about to	to be going to very soon
+be bound to	to be certain to
+be supposed to	to be expected to
+be meant to	to be intended to
+be up to something	to be secretly planning something
+be up for	to be willing to do
+be fed up with	to be tired of
+be sick of	to be tired of
+be in the mood for	to want to do
+be in on	to know about a secret plan
+be on the same page	to agree
+be out of the question	to be impossible
+be out of touch	to lack up-to-date knowledge
+be at a loss	to not know what to do
+be here to stay	to be permanent
+be a big deal	to be important
+be no big deal	to be unimportant
+be all ears	to listen eagerly
+be a piece of cake	to be easy
+be none of * business	to be private
+be out of * league	to be far too good for someone
+break the ice	to start a conversation
+break the news	to tell bad news
+break a leg	good luck
+bring up	to raise a topic; to raise a child
+call it quits	to stop
+catch someone off guard	to surprise
+cut down on	to reduce
+cut corners	to do something cheaply
+fall apart	to break; to lose control
+fall behind	to be slower
+fall through	to fail
+fall into place	to become clear
+feel free	you are welcome to
+find fault with	to criticize
+for the time being	for now
+for once	this one time
+from now on	starting now
+give it a try	to try
+give it a shot	to try
+give * a hand	to help
+give * a break	to stop being hard on someone
+give * a call	to phone
+give me a break	do not be silly
+give * the creeps	to make someone feel scared or uneasy
+give * the cold shoulder	to ignore someone on purpose
+give a damn	to care
+give or take	approximately
+good heavens	used to show surprise
+goodness gracious	used to show surprise
+hands down	easily
+here we go	used when something begins
+how dare you	used to express anger
+how's it going	a greeting
+what's going on	what is happening
+what's the matter	what is wrong
+what's wrong	what is the problem
+what's the deal	what is happening
+what's the point	why do it
+what the hell	used to show anger or surprise
+what on earth	used for strong surprise
+you bet	certainly
+you never know	things can be surprising
+I beg your pardon	please repeat; sorry
+I don't mind	it is fine for me
+I'd rather	I prefer to
+I can't wait	I am very eager
+I couldn't care less	I do not care at all
+if you ask me	in my opinion
+if you don't mind	if it is all right
+if I were you	my advice is
+if only	I wish
+it figures	it is not surprising
+it's up to you	you decide
+it's a shame	it is a pity
+it's a long story	it is complicated
+it serves you right	you deserve it
+it goes without saying	it is obvious
+just kidding	I am joking
+let's face it	we must accept the truth
+let's see	let me think
+let me see	let me think
+like I said	as I said before
+look on the bright side	to be positive
+mind your own business	do not interfere
+mind you	please note
+my goodness	used to show surprise
+my pleasure	you are welcome
+none of your business	it is private
+now and then	sometimes
+on and off	sometimes
+on and on	without stopping
+once and for all	finally
+out of * mind	crazy
+settle down	to calm down; to start a settled life
+shoot the breeze	to chat
+sick and tired of	fed up with
+so what if	why does it matter if
+somewhere along the line	at some point
+stay tuned	keep watching
+sure thing	certainly
+the thing is	the main problem is
+there is no way	it is impossible
+to sum up	in summary
+to put it mildly	to say it gently
+whatever you say	fine, I won't argue
+without a doubt	certainly
+would you mind	a polite request
+you got it	certainly
+you name it	anything

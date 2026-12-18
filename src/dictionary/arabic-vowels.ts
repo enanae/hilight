@@ -25,9 +25,39 @@ export function vowelledPrint(language: string, printed: string | undefined): st
   return language === 'ar' && printed !== undefined && VOWEL_MARK.test(printed) ? printed.normalize('NFC') : null;
 }
 
-/** The cache source of the answers for one vowelled print: apart from the plain source, which keeps the whole page. */
-export function vowelSource(source: string, vowelled: string | null): string {
-  return vowelled === null ? source : `${source}#${vowelled}`;
+/**
+ * The cache source of the answers for one vowelled print: apart from the plain source, which keeps the whole page,
+ * and apart again when the word comes right after a word that puts a verb in the present (presentAfter).
+ */
+export function vowelSource(source: string, vowelled: string | null, present = false): string {
+  return vowelled === null ? source : `${source}#${vowelled}${present ? '#present' : ''}`;
+}
+
+/**
+ * The words a verb right after them is in the present (Ane, 18 Dec 2026): أَنْ, لَنْ, كَيْ and لِكَيْ "(so) that",
+ * لَمْ "did not", لَا "not" and سَوْفَ "will". أُحِبُّ أَنْ أَقْرَأَ is "I like to read": أَقْرَأَ is "(that) I read", a
+ * form of قَرَأَ, not أَقْرَأَ "he made someone read", which is written with the same letters and vowels.
+ */
+const BEFORE_PRESENT = new Set(['أن', 'لن', 'كي', 'لكي', 'لم', 'لا', 'سوف']);
+
+/** Words before أَنْ after which a verb may be a past: بَعْدَ أَنْ فَتَحَتْ "after she opened", مُنْذُ أَنْ "since". */
+const PAST_AFTER_AN = new Set(['بعد', 'منذ']);
+
+const bareArabic = (word: string) => word.normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
+const withoutAnd = (bare: string) => (/^[وف]/u.test(bare) && bare.length > 2 ? bare.slice(1) : bare);
+
+/** Whether an Arabic word printed after `before` (the text before it in its sentence) must be a verb in the present, if a verb. */
+export function presentAfter(language: string, before: string | undefined): boolean {
+  if (language.toLowerCase().split('-')[0] !== 'ar' || !before) return false;
+  // Only the word right before, with nothing but spaces between (a full stop or comma ends that link).
+  const words = /(?:(\S+)\s+)?(\S+)\s+$/u.exec(before);
+  const last = words?.[2];
+  if (!last) return false;
+  // أَنَّ "that" (with a shadda) comes before a noun, and says nothing about a verb.
+  if (last.includes('\u0651')) return false;
+  const bare = withoutAnd(bareArabic(last));
+  if (!BEFORE_PRESENT.has(bare) && !BEFORE_PRESENT.has(bareArabic(last))) return false;
+  return !(bare === 'أن' && words?.[1] && PAST_AFTER_AN.has(withoutAnd(bareArabic(words[1]))));
 }
 
 /** A word as its letters, each with the vowel marks written on it. */
@@ -103,6 +133,12 @@ export function printOfForm(printed: string, form: string): string | null {
   return [...kept, ...formLetters.slice(shared)].join('');
 }
 
+/** Whether the print's last letter carries no vowel mark at all (a print may leave the last letter bare). */
+function endsUnmarked(printed: string): boolean {
+  const letters = lettersWithMarks(printed);
+  return (letters[letters.length - 1]?.marks ?? '') === '';
+}
+
 /** The vowelled forms a definition's HTML names as this page's own word (its links to itself, kept or nested). */
 function ownForms(html: string): string[] {
   const body = new DOMParser().parseFromString(html, 'text/html').body;
@@ -117,6 +153,8 @@ export interface PrintRules {
   strictEnd?: boolean;
   /** No verb: the form came with ـي "my", which is written onto nouns and prepositions; a verb takes ـنِي "me". */
   noVerbs?: boolean;
+  /** A verb is in the present: the word came right after أَنْ, لَنْ, لَمْ, سَوْفَ… (presentAfter). */
+  present?: boolean;
 }
 
 /**
@@ -127,14 +165,18 @@ export interface PrintRules {
  * - Any other definition is about its part of speech's headword, and is kept when the headword agrees with the print
  *   (or the page gave none): شَعْرِ is the noun شَعْر "hair", not the verb شَعَرَ "to know" or the noun شِعْر
  *   "poetry"; بَعْدَ is the preposition, not the verb بَعُدَ "to be distant".
+ * - A verb's headword is its past (he did), which ends in -a: a print with the same letters ending in -u, -i or no
+ *   vowel is not that past (أَقْرَأُ is "I read", not أَقْرَأَ "he made someone read").
+ * - With `present`, a verb's headword lines go (the past cannot follow أَنْ or لَمْ) and its form-of lines stay.
  * - With `noVerbs`, verb sections go; with `strictEnd`, the last vowel must agree too (PrintRules).
  * - Sections left empty go. When nothing is left the page has no entry for the printed word, and the lookup goes on
  *   to its other forms: مِنِّي is not مَنِيّ "semen" or مَنَى "to test" on the page مني, but مِنْ "from" with ـي.
  */
-export function sectionsForPrint(sections: Section[], printed: string, { strictEnd = false, noVerbs = false }: PrintRules = {}): Section[] {
+export function sectionsForPrint(sections: Section[], printed: string, { strictEnd = false, noVerbs = false, present = false }: PrintRules = {}): Section[] {
   return sections.flatMap((section) => {
-    if (noVerbs && /^verb$/iu.test(section.partOfSpeech)) return [];
-    const itsWord = section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd });
+    const verb = /^verb$/iu.test(section.partOfSpeech);
+    if (noVerbs && verb) return [];
+    const itsWord = verb && present ? false : section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd: strictEnd || (verb && !endsUnmarked(printed)) });
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
       return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form, { strictEnd })) : itsWord;

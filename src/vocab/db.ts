@@ -191,6 +191,17 @@ export async function open<T>(
   return openWithin<T>(name, repaired, upgrade, forget);
 }
 
+/**
+ * A request in a transaction whose `done` the caller awaits. When the transaction fails, each of its requests fails
+ * too; the caller hears it once, from `done`, so a request's own failure is handled here rather than left unhandled,
+ * where it would reach the reader as "Something went wrong" (Ane's iPhone, 18 Dec: Safari had dropped the database
+ * while the page was put away, and a delete in the transaction failed with "Attempt to delete range from database
+ * without an in-progress transaction"). Use it for every request that is not itself awaited.
+ */
+export function queued(request: Promise<unknown>): void {
+  request.catch(() => undefined);
+}
+
 /** For each database, how to stop forgetting its last connection when a connection is lost (one listener each). */
 const forgetWhenLost = new Map<string, () => void>();
 
@@ -526,16 +537,16 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   const before = all.find((b) => b.id === entry.id);
   const rest = all.filter((b) => b.id !== entry.id);
   const kept = [withHistory(entry, before), ...rest].slice(0, SHELF_MAX);
-  if (!(await tx.store.getKey(bookData(entry.id)))) void tx.store.put(bytes, bookData(entry.id));
+  if (!(await tx.store.getKey(bookData(entry.id)))) queued(tx.store.put(bytes, bookData(entry.id)));
   for (const dropped of rest.slice(SHELF_MAX - 1)) {
-    void tx.store.delete(bookData(dropped.id));
-    void tx.store.delete(bookWordCounts(dropped.id));
+    queued(tx.store.delete(bookData(dropped.id)));
+    queued(tx.store.delete(bookWordCounts(dropped.id)));
   }
-  void tx.store.put(kept, SHELF);
-  void tx.store.put(entry.id, OPEN_BOOK);
+  queued(tx.store.put(kept, SHELF));
+  queued(tx.store.put(entry.id, OPEN_BOOK));
   // The book is on the shelf now: the earlier version's copy is not needed.
-  void tx.store.delete(LEGACY_BOOK);
-  void tx.store.delete(LEGACY_DATA);
+  queued(tx.store.delete(LEGACY_BOOK));
+  queued(tx.store.delete(LEGACY_DATA));
   await tx.done;
 }
 
@@ -557,7 +568,7 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const book = books.find((b) => b.id === id);
   const kept = book !== undefined && book.firstOpenedAt !== undefined && book.start === undefined;
-  if (kept) void tx.store.put(books.map((b) => (b.id === id ? { ...b, start } : b)), SHELF);
+  if (kept) queued(tx.store.put(books.map((b) => (b.id === id ? { ...b, start } : b)), SHELF));
   await tx.done;
   return kept;
 }
@@ -596,7 +607,7 @@ export async function renameOpenShelfBook(title: string): Promise<boolean> {
   const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const found = books.some((b) => b.id === id);
-  if (found) void tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF);
+  if (found) queued(tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF));
   await tx.done;
   return found;
 }
@@ -610,7 +621,7 @@ export async function setShelfLanguages(languages: ReadonlyMap<string, string>):
   const shelf = await tx.store.get(SHELF);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const changed = books.some((b) => languages.has(b.id) && languages.get(b.id) !== b.language);
-  if (changed) void tx.store.put(books.map((b) => (languages.has(b.id) ? { ...b, language: languages.get(b.id)! } : b)), SHELF);
+  if (changed) queued(tx.store.put(books.map((b) => (languages.has(b.id) ? { ...b, language: languages.get(b.id)! } : b)), SHELF));
   await tx.done;
   return changed;
 }
@@ -629,10 +640,10 @@ export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayB
   const known = new Set(shelf.map((b) => b.id));
   const added = books.filter((b) => !known.has(b.id) && known.add(b.id)).slice(0, Math.max(0, SHELF_MAX - shelf.length));
   for (const { bytes, ...entry } of added) {
-    void tx.store.put(bytes, bookData(entry.id));
+    queued(tx.store.put(bytes, bookData(entry.id)));
     shelf.push(entry);
   }
-  void tx.store.put(shelf, SHELF);
+  queued(tx.store.put(shelf, SHELF));
   await tx.done;
   return added.length;
 }
@@ -659,8 +670,8 @@ export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook
   const stored = await tx.store.get(SHELF);
   const shelf: ShelfBook[] = (Array.isArray(stored) ? stored : []).filter((b) => b.id !== entry.id);
   shelf.splice(Math.min(index, shelf.length), 0, entry);
-  void tx.store.put(bytes, bookData(entry.id));
-  void tx.store.put(shelf.slice(0, SHELF_MAX), SHELF);
+  queued(tx.store.put(bytes, bookData(entry.id)));
+  queued(tx.store.put(shelf.slice(0, SHELF_MAX), SHELF));
   await tx.done;
 }
 
@@ -668,10 +679,10 @@ export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook
 export async function removeShelfBook(id: string): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const shelf = await tx.store.get(SHELF);
-  void tx.store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF);
-  void tx.store.delete(bookData(id));
-  void tx.store.delete(bookWordCounts(id));
-  if ((await tx.store.get(OPEN_BOOK)) === id) void tx.store.delete(OPEN_BOOK);
+  queued(tx.store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF));
+  queued(tx.store.delete(bookData(id)));
+  queued(tx.store.delete(bookWordCounts(id)));
+  if ((await tx.store.get(OPEN_BOOK)) === id) queued(tx.store.delete(OPEN_BOOK));
   await tx.done;
 }
 
@@ -725,15 +736,17 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
   // opened is not on the shelf yet, and its place went onto that other copy (R22, graham-1).
   const id = bookId ?? open;
   if (typeof id === 'string' && Array.isArray(shelf)) {
-    void tx.store.put(
-      shelf.map((b) => {
-        if (b.id !== id) return b;
-        // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
-        // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
-        const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
-        return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
-      }),
-      SHELF,
+    queued(
+      tx.store.put(
+        shelf.map((b) => {
+          if (b.id !== id) return b;
+          // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
+          // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
+          const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
+          return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
+        }),
+        SHELF,
+      ),
     );
   }
   await tx.done;
@@ -742,8 +755,8 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
 /** No book is reopened at the next start; the shelf keeps its books. */
 export async function clearBook(): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
-  void tx.store.delete(OPEN_BOOK);
-  void tx.store.delete(LEGACY_BOOK);
-  void tx.store.delete(LEGACY_DATA);
+  queued(tx.store.delete(OPEN_BOOK));
+  queued(tx.store.delete(LEGACY_BOOK));
+  queued(tx.store.delete(LEGACY_DATA));
   await tx.done;
 }

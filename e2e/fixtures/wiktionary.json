@@ -845,6 +845,20 @@
           ]
         }
       ]
+    },
+    "يد": {
+      "ar": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Arabic",
+          "definitions": [
+            {
+              "definition": "hand",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

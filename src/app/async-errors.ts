@@ -37,7 +37,8 @@ export function failureKind(reason: unknown): FailureKind {
   if (/dynamically imported module|Importing a module script failed|Failed to load module script/i.test(text)) return offline() ? 'network' : 'app-part';
   if (name === 'QuotaExceededError') return 'storage-full';
   // Safari, after a phone puts the app away: "Connection to Indexed Database server lost. Refresh the page to try again".
-  if (/Indexed ?D(ata)?B/i.test(text) || (name === 'InvalidStateError' && /transaction/i.test(text))) return 'storage-lost';
+  // Safari, when it dropped a transaction while the page was put away: "Attempt to delete range from database without an in-progress transaction".
+  if (/Indexed ?D(ata)?B|without an in-progress transaction/i.test(text) || (name === 'InvalidStateError' && /transaction/i.test(text))) return 'storage-lost';
   // Chrome: "Failed to fetch"; Safari: "Load failed"; Firefox: "NetworkError when attempting to fetch resource."
   if (name === 'TypeError' && /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)$/.test(text)) return 'network';
   return 'unknown';

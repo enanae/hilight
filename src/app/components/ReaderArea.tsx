@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { frameTitle, opening } from '../opening';
-import { cover } from '../cover';
+import { cover, coverLong } from '../cover';
 import { OpeningPage, type PackStep } from './OpeningPage';
 import { analyserFor } from '../../text/analysers/index';
 import { makeRoomForColumn } from '../page-room';
@@ -124,7 +124,7 @@ function Waiting() {
           loading page, which waits for the page to be finished: for the language pack, say (data-hl-finishing). */}
       <div class={classes} aria-live="polite" data-hl-busy={loading || marking || (held !== null && !held.pack && !held.lifting) ? '' : undefined} data-hl-finishing={held !== null && !held.lifting && open === null ? '' : undefined}>
         {/* Over a page already shown nothing is drawn here: the footline says what is opening (motion round 8, 1C). */}
-        {held && <OpeningPage open={held.open} pack={held.pack ? packStep() : undefined} />}
+        {held && <OpeningPage open={held.open} pack={held.pack ? packStep() : undefined} long={coverLong.value} />}
       </div>
       {marking && (
         <div class="hl-marking" role="progressbar" aria-label={MARKING_WORDS} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((reader.markProgress?.value ?? 0) * 100)}>

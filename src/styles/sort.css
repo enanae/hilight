@@ -569,8 +569,12 @@ button.sort-list-row:focus-visible {
   font: 15px / 1.3 var(--font-book);
 }
 .sort-list-said {
+  /* Room for the longest thing said ("Seen 16 times"), whatever is said now: a row keeps its lines when "Seen 16 times"
+     becomes "Known", so the rows below do not jump up 8 px at each answer (stability probe, 18 Dec). */
+  min-width: 6.6em;
   margin-left: auto;
   font-size: 13px;
+  text-align: end;
   color: var(--text-muted);
   white-space: nowrap;
 }

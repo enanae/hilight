@@ -311,3 +311,357 @@ krama om	to hug
 slita upp	to tear open
 få iväg	to get off, to send off
 ge iväg	to go off, to set off
+# Added 18 Dec 2026: everyday expressions a hand check of modern pages (Harry Potter and Paul Auster in translation,
+# 1990s Danish magazines and news, modern English web fiction and a spoken video) found missing. English Wiktionary
+# has no entry for most of them. Written for HiLight; expressions whose words are mostly meant one by one were left out.
+strängt taget	strictly speaking; actually
+saker och ting	things in general
+i samma ögonblick	at the very moment that
+ge ifrån sig	to emit; to utter
+slita till sig	to grab; to seize
+utgå ifrån	to assume; to start from
+komma på andra tankar	to change your mind
+ta sig fram	to make your way
+ta fasta på	to seize upon; to hold on to
+ta avstånd från	to distance yourself from
+ta vara på	to make good use of; to look after
+ta sig tid	to make time
+ta fel	to be mistaken
+komma till sin rätt	to show to best advantage
+komma till stånd	to come about
+komma i väg	to get going; to get away
+få nog av	to have had enough of
+få grepp om	to get a grip on
+få klart för sig	to realise
+få veta	to find out; to be told
+få till stånd	to bring about
+få ur sig	to get out; to manage to say
+få rätt	to be proved right
+få fart på	to speed up
+ge sig in i	to get involved in
+ge vika	to give way
+ge sig hän	to give yourself over
+ge * en chans	to give someone a chance
+ge rum för	to leave room for
+ge upphov till	to give rise to
+ge sken av	to give the impression of
+ge * en känsla av	to give someone a feeling of
+göra slut	to break up
+göra sig förstådd	to make yourself understood
+göra sig besvär	to go to trouble
+göra det bästa av	to make the best of
+göra * en tjänst	to do someone a favour
+göra anspråk på	to lay claim to
+göra sitt bästa	to do your best
+göra framsteg	to make progress
+göra intryck på	to impress
+hålla * på avstånd	to keep someone at a distance
+hålla sig framme	to push yourself forward
+hålla upp med	to stop doing
+hålla i sig	to last; to persist
+hålla fast vid	to stick to; to hold on to
+hålla igen	to hold back
+hålla på att	to be about to; to be in the middle of
+hålla ögonen på	to keep an eye on
+sätta sig emot	to oppose
+sätta stopp för	to put a stop to
+sätta fart på	to speed up
+sätta * på prov	to put to the test
+sätta press på	to put pressure on
+sätta ord på	to put into words
+sätta * på plats	to put someone in their place
+sätta sin tilltro till	to place your trust in
+sätta i halsen	to choke on, to swallow the wrong way
+sätta sin prägel på	to leave your mark on
+ligga nära till hands	to be the obvious thing
+ligga i farozonen	to be at risk
+ligga till grund för	to be the basis of
+stå ut med	to put up with
+stå emot	to resist
+stå i begrepp att	to be about to
+stå och väga	to hang in the balance
+stå till buds	to be available
+stå i vägen	to be in the way
+stå i skuld till	to owe
+stå på egna ben	to be independent
+stå inför	to face
+stå och falla med	to depend on completely
+tänka sig för	to think twice
+se sig för	to watch where one is going
+se bort från	to disregard
+se * i ögonen	to look someone in the eye
+vara tvungen att	to have to
+vara i färd med	to be in the process of
+vara med om	to experience
+vara ute efter	to be after; to be aiming at
+vara angelägen om	to be keen on
+vara på det klara med	to be clear about
+vara på gång	to be underway
+vara på väg	to be on the way
+vara i full gång	to be in full swing
+vara noga med	to be careful about
+vara mån om	to care about
+vara ense om	to agree on
+vara till nytta	to be of use
+vara på bettet	to be on the ball
+vara van vid	to be used to
+vara sig lik	to be the same as ever
+gå i land med	to cope with
+gå sin egen väg	to go your own way
+gå över styr	to get out of hand
+gå på djupet	to go into depth
+gå lös på	to attack
+gå upp för	to dawn on
+gå i pension	to retire
+ha något emot	to mind
+ha lust att	to feel like
+ha att göra med	to have to do with
+ha i åtanke	to keep in mind
+ha tur	to be lucky
+ha hand om	to take care of
+ha koll på	to keep track of
+ha det svårt	to have a hard time
+ha överseende med	to be lenient with
+ha ett finger med i spelet	to have a hand in it
+ha dåligt samvete	to feel guilty
+ha ansvar för	to be responsible for
+ha inget val	to have no choice
+ha bråttom	to be in a hurry
+ha sin gång	to take its course
+ha sitt på det torra	to be financially secure
+ha betydelse för	to matter to
+ha svårt för	to find difficult
+ha sina skäl	to have your reasons
+ha mage att	to have the nerve to
+ha som mål	to aim at
+ta chansen	to take the chance
+ta ett beslut	to make a decision
+ta ledigt	to take time off
+ta sig i kragen	to pull yourself together
+komma till rätta med	to get to grips with
+bli bekant med	to get to know
+bli varse	to become aware
+bli kär i	to fall in love with
+bli besviken på	to be disappointed in
+bli efter	to fall behind
+bli klok på	to make sense of
+dra sig tillbaka	to retreat
+dra ut på	to drag out
+dra slutsatsen	to draw the conclusion
+dra nytta av	to benefit from
+dra på sig	to catch; to put on
+dra sig för	to be reluctant
+dra till sig	to attract
+dra * över en kam	to lump together
+dra * vid näsan	to lead someone on
+dra en lans för	to take up the cause of
+dra sitt strå till stacken	to do your bit
+ställa sig frågande till	to be doubtful about
+ställa sig på * sida	to take someone's side
+ställa till det för	to make trouble for
+ställa krav på	to make demands on
+ställa * till svars	to hold someone to account
+ställa * mot väggen	to corner someone
+ställa sig bakom	to back
+lägga band på sig	to restrain yourself
+lägga ihop	to add up
+lägga sig till med	to acquire
+lägga * på hjärtat	to urge someone
+lägga * i dagen	to show, to reveal
+lägga beslag på	to seize
+lägga ut texten	to elaborate
+lägga vikt vid	to attach importance to
+komma undan med	to get away with
+komma till insikt om	to come to realise
+komma till makten	to come to power
+komma i kläm	to be caught in a squeeze
+komma ner på jorden	to come back down to earth
+komma till saken	to get to the point
+över lag	on the whole
+i regel	as a rule
+i det stora hela	by and large
+i det hela taget	on the whole
+i all synnerhet	especially
+i sin tur	in turn
+i själ och hjärta	heart and soul
+i hög grad	to a great extent
+i viss mån	to some extent
+i största allmänhet	in general
+i sista minuten	at the last minute
+i huvudsak	mainly
+i och med det	with that
+i ett nafs	in a flash
+i ett svep	in one go
+i all hast	in great haste
+i någon mån	to some extent
+i alla händelser	in any event
+på det viset	in that way
+på så vis	in this way
+på ett eller annat sätt	somehow
+på lång sikt	in the long term
+på kort sikt	in the short term
+på sin vakt	on guard
+på heder och samvete	on your honour
+på nära håll	at close range
+på ett bräde	in one go
+på tok för	far too
+på ort och ställe	on the spot
+på samma våglängd	on the same wavelength
+på begäran	on request
+på bekostnad av	at the expense of
+med undantag av	with the exception of
+med jämna mellanrum	at regular intervals
+med all rätt	quite rightly
+med råge	by a wide margin
+med all sannolikhet	in all likelihood
+med besked	decisively
+med öppna armar	with open arms
+utan tvekan	without doubt
+utan undantag	without exception
+utom allt tvivel	beyond all doubt
+ur askan i elden	out of the frying pan into the fire
+under tidens lopp	over time
+under förutsättning att	provided that
+under inga omständigheter	under no circumstances
+under alla omständigheter	in any case
+under årens lopp	over the years
+över hela linjen	across the board
+av och till	now and then
+fram och tillbaka	back and forth
+här och var	here and there
+förr eller senare	sooner or later
+till varje pris	at all costs
+till synes	apparently
+till följd av	as a result of
+till nöds	if need be
+till förmån för	in favour of
+till skada för	to the detriment of
+ett steg i taget	one step at a time
+för sin del	for your part
+för tydlighetens skull	for clarity
+för ögonblicket	at the moment
+för den delen	for that matter
+vad mig beträffar	as for me
+så pass	so much; fairly
+så till vida	to that extent
+inte minst	not least
+inte sällan	not infrequently
+det gör detsamma	it makes no difference
+det är fråga om	it is a matter of
+det rör sig om	it is a question of
+det handlar om	it is about
+det spelar ingen roll	it doesn't matter
+det ligger något i det	there is something in that
+det gäller att	the thing is to
+det beror på	it depends
+det lönar sig	it pays off
+det räcker med	it is enough
+det är på tiden	it is about time
+det är inte lönt	it is not worth it
+det verkar som	it seems that
+det är bara att	you just have to
+en stor del av	a large part of
+vid det laget	by then
+vid närmare påseende	on closer inspection
+vid sidan av	besides
+vid pass	approximately
+vid sidan om	beside; apart from
+slå ifrån sig	to dismiss
+slå sig fram	to fight your way
+slå sig samman	to join forces
+slå på stora trumman	to make a big fuss
+slå följe med	to join up with
+slå sig för pannan	to slap your forehead
+slå två flugor i en smäll	to kill two birds with one stone
+slå sig loss	to break loose
+slå ner på	to crack down on
+slå vakt om	to guard
+släppa taget	to let go
+släppa lös	to unleash
+skära ner	to cut back
+skjuta fram	to push forward
+skjuta in sig på	to focus on
+skjuta i höjden	to shoot up
+skriva av sig	to write out your feelings
+skämmas för	to be ashamed of
+spela sin roll	to play your part
+spela ett spratt	to play a trick
+springa ifrån	to run away from
+stå fast vid	to stick to
+stå vid sitt ord	to stand by your word
+stå till svars	to answer for
+stå på tröskeln till	to be on the threshold of
+stödja sig på	to rely on
+snubbla över	to trip over
+stryka på foten	to lose out, to be sacrificed
+suga åt sig	to soak up
+svälja stoltheten	to swallow your pride
+sväva i okunnighet	to be in the dark
+säga sin mening	to say your piece
+säga som det är	to say it as it is
+sätta sig i förbindelse med	to contact
+bita ihop	to grit your teeth
+bita i det sura äpplet	to bite the bullet
+bryta ihop	to break down
+bryta mot	to violate
+bära frukt	to bear fruit
+bära ansvar för	to bear responsibility for
+börja om från början	to start all over
+falla i god jord	to be well received
+falla i glömska	to be forgotten
+falla på plats	to fall into place
+falla i smaken	to be liked
+fatta tycke för	to take a liking to
+fatta ett beslut	to make a decision
+fatta mod	to take courage
+fara illa	to fare badly
+fylla år	to have a birthday
+förlora sig i	to lose yourself in
+förlora greppet	to lose your grip
+förlora tråden	to lose the thread
+försöka sig på	to try your hand at
+förlita sig på	to rely on
+förbereda sig på	to prepare for
+gripa efter	to reach for
+gripa tillfället	to seize the moment
+gripa efter halmstrået	to clutch at straws
+glida isär	to drift apart
+glänsa med sin frånvaro	to be conspicuous by your absence
+hamna i kläm	to be caught in the middle
+hamna på efterkälken	to fall behind
+höra talas om	to hear of
+hänga ihop	to be connected
+hänga upp sig på	to get hung up on
+hänga läpp	to sulk
+hänga i luften	to be up in the air
+inse vidden av	to grasp the extent of
+kasta ljus över	to shed light on
+knyta an till	to connect with
+knyta näven	to clench your fist
+känna sig hemma	to feel at home
+känna sig träffad	to feel it applies to yourself
+leva sig in i	to empathise with
+leva rullan	to live it up
+lämna ifrån sig	to hand over
+lämna plats för	to make room for
+läsa in sig	to study up
+läsa mellan raderna	to read between the lines
+låta bli att	to refrain from
+låta höra av sig	to get in touch
+låta sig påverka	to be influenced
+låta ana	to hint
+låta förstå	to imply
+låta sig övertyga	to be convinced
+låta sig lura	to be fooled
+mena allvar	to be serious
+mäta sig med	to compare with
+nå fram	to get through
+nöja sig med	to settle for
+prata ut	to talk it out
+prata sig varm	to get warmed up
+räkna med	to expect; to count on
+lyfta på luren	to pick up the phone
+vara medveten om	to be aware of
+bli medveten om	to become aware of
+alldeles för	far too, much too
+så * som möjligt	as … as possible
