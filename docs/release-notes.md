@@ -66,7 +66,7 @@ The first public release. HiLight is a free reader for books in the language you
 - On the page for each word, you see the definitions, the forms, related words and where the word comes from, for the languages where those are known.
 - Before you start a book, go through the most common words in it and mark the ones you already know.
 - Test yourself on your saved words with flashcards. You see each word again after 1, 3, 7, 16 and 35 days.
-- In a reading log, you can see the new words you met each time you read.
+- In a reading log, you can see the new words you saw each time you read.
 - Choose up to six levels, and name and colour each one.
 
 ### Languages
@@ -81,4 +81,4 @@ The first public release. HiLight is a free reader for books in the language you
 
 ### Privacy
 
-- No account, no cookies and no ads. Words from your book are sent to Wiktionary to look up definitions, and each day the app is opened is counted once, which you can turn off. On the [Privacy page](https://enanae.github.io/hilight/privacy/) you can see everything that is sent from your device.
+- No account, no cookies and no ads. Words from your book are sent to Wiktionary to look up definitions, and each day you open the app is counted once, which you can turn off. On the [Privacy page](https://enanae.github.io/hilight/privacy/) you can see everything that is sent from your device.
