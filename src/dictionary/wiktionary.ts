@@ -496,16 +496,20 @@ const SCRIPT_PIECES = new Set(['letter', 'syllable', 'symbol']);
  */
 function inReadingOrder(sections: Section[], word = ''): Section[] {
   const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());
-  const name = (section: Section) => !hasLetterCase(word) && /^proper noun$/iu.test(section.partOfSpeech.trim());
+  const isName = (section: Section) => /^proper noun$/iu.test(section.partOfSpeech.trim());
+  const formOfAWord = sections.some((section) => !isName(section) && section.definitions.some((d) => d.includes('form-of-definition')));
+  const name = (section: Section) => !hasLetterCase(word) && formOfAWord && isName(section);
   const later = (section: Section) => piece(section) || name(section);
   return [...sections.filter((section) => !later(section)), ...sections.filter(name), ...sections.filter(piece)];
 }
 
 /**
  * Whether the word is written in a script with capital letters. Where there are none (Arabic, Chinese, Thai), nothing
- * on the page tells a name from a word, so a name the page lists first comes after the word's other readings, as
- * casing.ts puts it after them for a word printed in lower case: الأَسَدِ is "the lion" (definite of أَسَد), not the
- * zodiac's "Leo" (Arabic starter check, 18 Dec 2026). The sentence's translation can still choose it.
+ * in the print tells a name from a word. When the page also says the word is a form of another word, a name it lists
+ * first comes after that reading, as casing.ts puts it after them for a word printed in lower case: الأَسَدِ is "the
+ * lion" (definite of أَسَد), not the zodiac's "Leo"; المصرية "Egyptian" (feminine of مصري), not a surname (Arabic
+ * starter check, 18 Dec 2026). A name with no such reading keeps its place: مصر is Egypt. The sentence's translation
+ * can still choose the name.
  */
 function hasLetterCase(word: string): boolean {
   return word.toLowerCase() !== word.toUpperCase();

@@ -46,11 +46,14 @@ describe("a noun's head facts from its Wiktionary page (WP4)", () => {
     // أسد: the noun "lion" has no box; Etymology 2's س د د is the verb's and the adjective's.
     const lion = section(etymology('1') + head('Noun', 'أَسَد') + etymology('2') + box('س د د') + head('Verb', 'أَسَدَّ') + head('Adjective', 'أَسَدّ'));
     expect(headFactsFromSectionHtml(lion).map((f) => f.root)).toEqual([null, 'س د د', 'س د د']);
-    // ذهب: a box above the first etymology is the whole page's; جد's sub-etymologies 1.1 and 1.2 share theirs.
+    // ذهب: a box above the first etymology is the whole page's; تراجع's noun under Etymology 2 keeps Etymology 1's box,
+    // and مصر's Etymology 3 has a box of its own.
     const go = section(box('ذ ه ب') + etymology('1') + head('Verb', 'ذَهَبَ') + etymology('3') + head('Noun', 'ذَهَب'));
     expect(headFactsFromSectionHtml(go).map((f) => f.root)).toEqual(['ذ ه ب', 'ذ ه ب']);
-    const shared = section(etymology('1.1') + box('ن ح و') + head('Noun', 'نَحْو') + etymology('1.2') + head('Noun', 'نَحْو') + etymology('2') + head('Verb', 'نَحَا'));
-    expect(headFactsFromSectionHtml(shared).map((f) => f.root)).toEqual(['ن ح و', 'ن ح و', null]);
+    const back = section(etymology('1') + box('ر ج ع') + head('Verb', 'تَرَاجَعَ') + etymology('2') + head('Noun', 'تَرَاجُع'));
+    expect(headFactsFromSectionHtml(back).map((f) => f.root)).toEqual(['ر ج ع', 'ر ج ع']);
+    const egypt = section(etymology('1.1') + box('م ص ر') + head('Proper noun', 'مِصْر') + etymology('3') + box('ص ر ر') + head('Adjective', 'مُصِرّ'));
+    expect(headFactsFromSectionHtml(egypt).map((f) => f.root)).toEqual(['م ص ر', 'ص ر ر']);
     // أَنْ "that" is a conjunction: no root, though Wiktionary puts one beside it.
     const that = section(etymology('1.1') + box('ه م م') + head('Conjunction', 'أَنْ') + etymology('2.1') + box('ء ن ن') + box('ه م م') + head('Verb', 'أَنَّ'));
     expect(headFactsFromSectionHtml(that).map((f) => f.root)).toEqual([null, 'ء ن ن']);

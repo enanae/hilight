@@ -52,29 +52,28 @@ function labelledForm(line: Element, label: string): string | null {
 const ROOTLESS = /^(?:conjunction|preposition|particle|pronoun|determiner|interjection|article|postposition)$/iu;
 
 /**
- * Which Arabic root box (ar-rootbox, a link to the root's appendix page) a headword line stands under. A page has one
- * box per etymology that has a root: a box above the first etymology is the whole page's (ذهب: the verb and the
- * noun "gold"), one inside "Etymology 2" is that etymology's and its sub-etymologies' (2.1, 2.2). A headword under an
- * etymology with no box has no root: أَسَد "lion" is not of س د د, the root of Etymology 2's أَسَدّ (Arabic starter
- * check, 18 Dec 2026).
+ * Which Arabic root box (ar-rootbox, a link to the root's appendix page) a headword line stands under. Wiktionary puts
+ * a box in the first etymology of a root and seldom repeats it in the later ones of the same root (تراجع: the verb's
+ * box, then "verbal noun of تَرَاجَعَ" under Etymology 2), so a box holds for the headwords after it, until an
+ * etymology with a box of its own (مصر: م ص ر, then ص ر ر under Etymology 3). A headword before every box has none:
+ * أَسَد "lion" is not of س د د, the root of the أَسَدّ under Etymology 2 (Arabic starter check, 18 Dec 2026). An
+ * etymology's later boxes (أَنَّ lists ء ن ن and ه م م) do not replace its first.
  */
 class RootBoxes {
   current: string | null = null;
-  private page: string | null = null;
   private etymology: string | null = null;
+  private boxed: string | null | undefined = undefined;
 
   heading(text: string): void {
     const major = /^Etymology\s+(\d+)/iu.exec(text)?.[1];
-    if (major === undefined || major === this.etymology) return;
-    this.etymology = major;
-    this.current = this.page;
+    if (major !== undefined && major !== this.etymology) this.etymology = major;
   }
 
   element(element: Element): void {
     const letters = element.querySelector('a[title^="Appendix:Arabic roots/"]')?.textContent?.trim();
-    if (!letters || (this.current !== this.page && this.etymology !== null)) return;
+    if (!letters || this.boxed === this.etymology) return;
+    this.boxed = this.etymology;
     this.current = letters;
-    if (this.etymology === null) this.page = letters;
   }
 }
 
