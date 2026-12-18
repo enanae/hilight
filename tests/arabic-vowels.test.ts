@@ -180,6 +180,10 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(presentAfter('ar', 'قَالَتْ أَنَّ ')).toBe(false); // أَنَّ "that", before a noun
     expect(presentAfter('ar', 'وَبَعْدَ أَنْ ')).toBe(false); // بَعْدَ أَنْ فَتَحَتْ "after she opened"
     expect(presentAfter('ar', 'قَبْلَ أَنْ ')).toBe(true);
+    expect(presentAfter('ar', 'سَبَقَ أَنْ ')).toBe(false); // سَبَقَ أَنْ أَعْلَنَ "had already announced"
+    // لَا زَالَ "is still" keeps its past after لا.
+    const still: Section = { partOfSpeech: 'Verb', definitions: ['to cease'], headword: 'زَالَ' };
+    expect(sectionsForPrint([still], 'زَالَ', { present: true })).toHaveLength(1);
     // The page أقرأ: the verb أَقْرَأَ "to make someone read", and the forms of قَرَأَ "to read" written so.
     const causative: Section = { partOfSpeech: 'Verb', definitions: ['to cause one to read or study'], headword: 'أَقْرَأَ' };
     const formOf: Section = {

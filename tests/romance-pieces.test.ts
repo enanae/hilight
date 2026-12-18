@@ -35,4 +35,15 @@ describe('pronouns written onto a verb (Ane, 18 Dec 2026)', () => {
     expect(row('es', 'dámelo', 'dar')).toBeNull();
     expect(row('es', 'comer', 'comer')).toBeNull();
   });
+
+  it('reads pronouns only on a verb that can take them (held-out check, 18 Dec 2026)', () => {
+    setFormTable('es', table({ tira: ['tirar'], deja: ['dejar'], bueno: ['bueno'], investigad: ['investigar'] }));
+    expect(row('es', 'tirase', 'tirar')).toBeNull(); // a past subjunctive, not tira + se
+    expect(row('es', 'dejaste', 'dejar')).toBeNull(); // "you left", not deja + ste
+    expect(row('es', 'buenos', 'bueno')).toBeNull();
+    expect(row('es', 'investigados', 'investigar')).toBeNull();
+    setFormTable('it', table({ scusa: ['scusare'], scusate: ['scusare'], della: ['della'] }));
+    expect(row('it', 'della', 'della')).toBeNull();
+    expect(row('it', 'scusate', 'scusare')).toBeNull(); // listed in the table as its own form, "excuse me" to several people
+  });
 });

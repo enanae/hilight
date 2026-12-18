@@ -24,21 +24,21 @@ export interface JoinedSplit {
 
 /**
  * The split of a printed word into the word and what is written onto it. `found`: the form the dictionary found it
- * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows. Null when nothing is written onto it.
+ * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows; `partOfSpeech`: its sense's word class. Null when nothing is written onto it.
  */
-export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null): JoinedSplit | null {
+export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null, partOfSpeech: string | null = null): JoinedSplit | null {
   switch (primary(language)) {
     case 'ar': {
-      const parts = found ? arabicPieces(printed, found) : null;
+      const parts = found ? arabicPieces(printed, found, partOfSpeech) : null;
       const at = parts ? parts.findIndex((part) => part.meaning === null) : -1;
       return parts && at >= 0 ? { core: printed, parts, formAt: at } : null;
     }
     case 'tr': {
-      const parts = lemma ? turkishPieces(printed, lemma) : null;
+      const parts = lemma ? turkishPieces(printed, lemma, partOfSpeech) : null;
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'fi': {
-      const split = lemma ? finnishSplit(printed, lemma) : null;
+      const split = lemma ? finnishSplit(printed, lemma, partOfSpeech) : null;
       return split ? { core: split.core, parts: [{ text: split.core, meaning: null }, ...split.ends], formAt: 0 } : null;
     }
     case 'es':

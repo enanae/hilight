@@ -46,7 +46,7 @@ const CASES_AFTER_THIRD: Slot[] = [
 type Reading = { letters: string; slot: Slot }[];
 
 /** Every way the letters after the word read as endings in their order; [] when none does. */
-function readings(rest: string): Reading[] {
+function readings(rest: string, stemEndsInOwner = false): Reading[] {
   const found: Reading[] = [];
   const step = (at: number, stage: number, owner: string | null, sofar: Reading) => {
     if (at === rest.length) {
@@ -63,6 +63,9 @@ function readings(rest: string): Reading[] {
     }
   };
   step(0, 0, null, []);
+  // A word that ends in "its" itself (Eminönü, a compound: the front of Önü) takes the n before a case ending too:
+  // Eminönü'nde. Read so as well, which makes the letters read two ways where they also read as "your".
+  if (stemEndsInOwner) step(0, 2, 'his', []);
   return found;
 }
 
@@ -75,19 +78,24 @@ function stems(word: string): string[] {
   return [word, ...(SOFTENED[last] ?? []).map((soft) => word.slice(0, -1) + soft)];
 }
 
+/** Pronouns change shape before their endings (bunu, bana, benim), which the noun endings would misread. */
+const PRONOUNS = new Set(['ben', 'sen', 'o', 'biz', 'siz', 'onlar', 'bu', 'şu', 'kendi', 'hepsi', 'biri', 'kim', 'ne', 'hangi', 'birbiri']);
+
 /**
  * The endings of a Turkish word as printed after `word`, its dictionary form: the word, then each ending with a hyphen
  * before it and what it adds. Null when the print is the word itself, does not start with it, or its endings read more
- * than one way or not at all.
+ * than one way or not at all. Only for a noun or adjective (`partOfSpeech`, the dictionary's word class).
  */
-export function turkishPieces(printed: string, word: string): WordPart[] | null {
+export function turkishPieces(printed: string, word: string, partOfSpeech: string | null = null): WordPart[] | null {
+  // Only nouns and adjectives: a verb's endings are other endings (yapma, süze; held-out check, 18 Dec 2026).
+  if (!/^(?:noun|proper noun|adjective)$/iu.test(partOfSpeech ?? '') || PRONOUNS.has(word.toLocaleLowerCase('tr'))) return null;
   // A name keeps its endings after an apostrophe: İstanbul'da.
   const lower = printed.replace(/['’]/gu, '').toLocaleLowerCase('tr');
   const base = word.toLocaleLowerCase('tr');
   if ([...base].length < 2) return null;
   const stem = stems(base).find((spelling) => lower.startsWith(spelling) && lower.length > spelling.length);
   if (!stem) return null;
-  const all = readings(lower.slice(stem.length));
+  const all = readings(lower.slice(stem.length), /[ıiuü]$/u.test(stem));
   const shown = new Set(all.map((reading) => reading.map((piece) => `${piece.letters}:${piece.slot.meaning}`).join('|')));
   if (shown.size !== 1) return null;
   return [{ text: word, meaning: null }, ...all[0]!.map((piece) => ({ text: `-${piece.letters}`, meaning: piece.slot.meaning }))];
