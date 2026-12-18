@@ -79,3 +79,18 @@ describe('usual senses of Chinese characters', () => {
     expect(file.get('江')).toEqual(['river']);
   });
 });
+
+describe('usual senses of English words (18 Dec 2026)', () => {
+  const file = parseUsualSenses(readFileSync('src/dictionary/usual-senses/en.txt', 'utf8'));
+
+  it('ships lines for words whose first sense is old or rare', () => {
+    // Wiktionary's first sense of fix is "to pierce", of hard "solid and firm".
+    expect(file.get('fix')).toEqual(['to', 'mend']);
+    expect(file.get('watch')).toEqual(['to', 'look', 'at']);
+  });
+
+  it('puts the usual sense first', () => {
+    useUsualSenses('en', 'fix\tto mend\n');
+    expect(texts(withUsualSenses('en', 'fix', entry('fix', ['To pierce; now generally replaced by transfix.', 'To attach; to affix.', 'To mend, to repair.'])))[0]).toBe('To mend, to repair.');
+  });
+});
